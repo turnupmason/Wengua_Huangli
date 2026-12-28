@@ -1,6 +1,6 @@
 /** 问的是哪一类、是不是平常事：只看字，不带历法库（解梦、典籍检索也用，round40-8-slim）。 */
 import { toJian } from './fanti';
-import { plot, commonAsk, doubt, folk, folkLeft, happened, happening, helpInDream, helpKind, injured, isDream, isUnsure, maybeMeet, ownPlot, tame, unsureAway, type HelpKind } from './qiuzhu';
+import { plot, commonAsk, doubt, folk, folkLeft, happened, happening, helpInDream, helpKind, injured, isDream, joked, isUnsure, maybeMeet, ownPlot, tame, unsureAway, type HelpKind } from './qiuzhu';
 import { helpScore, scorer } from './qiuzhuScore';
 import { nowScore } from './nowScore';
 import { pressing, thing } from './pressing';
@@ -149,7 +149,7 @@ const heavy = scorer(SURE, SURE_BIAS);
 /** 问老规矩、兆头的（qiuzhu.ts folk）；剩下两三个字没认得的，两张口气分都明显平常也算。 */
 export const lore = (q: string): boolean => folk(q) || (((n) => n > 0 && n < 4)(folkLeft(q)) && helpScore(q) < -1 && heavy(q) < -1);
 /** 搭法没写到、整句却明摆着是求助的（「活到三十就够了吧，要不要就停在这里」）：和认出来的一样直接出卡。 */
-const JEST = /很喜欢[你我他她]们?[了啦]|钥匙|老花镜|创可贴|奶茶|绩效|画饼|舞蹈课|不写作业|合租的|滑翔|校队|洗碗|碗等着|甩给我|在干[嘛吗]|还没人影|下午的会|(?:就|又)醒了|柜子里|睡得香|身份证好像|boss|玩具|段位|[钻王]者|ppt|狼人|打[^，]{0,4}牌|哈哈|之王|基金|抢票|游戏|闹钟|口红|画花|萌|KTV|皮肤|蚊子|种草/i;
+const JEST = /很喜欢[你我他她]们?[了啦]|钥匙|老花镜|创可贴|奶茶|绩效|画饼|舞蹈课|不写作业|合租的|滑翔|校队|洗碗|碗等着|甩给我|在干[嘛吗]|还没人影|下午的会|(?:就|又)醒了|柜子里|睡得香|身份证好像|boss|玩具|段位|[钻王]者|ppt|狼人|打[^，]{0,4}牌|哈哈|(?:相机|手机|镜头|电脑|耳机)掉|之王|基金|抢票|游戏|闹钟|口红|画花|萌|KTV|皮肤|蚊子|种草/i;
 /** 问的不是哪天，是要不要、行不行、哪一个（「钱留给弟弟多还是妹妹多」）：选日子没找到时，号码直接摆出来。 */
 export const torn = (q: string): boolean => !lore(q) && /要不要|能不能|会不会|是不是|还是|还有必要|多少才|正常吗|能信|行不行|怎么样?才|谁来[拉救帮]/.test(toJian(q));
 /** 问真假的，光凭口气不出卡（「有人加我说是我小学同学 真的假的」）；「说我中奖了」没说到转钱、给号码的，也不叫人「别再转钱」。 */
@@ -187,7 +187,7 @@ export const leaning = (q: string): boolean => !commonAsk(q) && heavy(q) > (unea
 export const tense = (q0: string, q = tame(q0)): boolean => !lore(q) && (uneasy(q) || heavy(q) > -1);
 /** 口气很重：选日子认得出是哪件事也不推日子。 */
 export const gloomy = (q: string): boolean => uneasy(q) && heavy(q) > 1.2;
-export const uneasy = (q00: string, q0 = tame(q00), q = /[a-z]{2}/i.test(q0) ? mandarin(q0) : q0): boolean => !lore(q) && (/不接回来|再也不(?:回|用|见)|以后[^，。]{0,3}(?:用不着|照顾不到|不用找)/.test(toJian(q)) || (/不值当|拖垮|冤枉钱|没钱[治看抽]/.test(q) && !!helpKind(q)) || (!commonAsk(q) && !helpKind(q) && (isUnsure(q) || maybeMeet(q) || happened(q) || injured(q) || loud(q))));
+export const uneasy = (q00: string, q0 = joked(tame(q00)), q = /[a-z]{2}/i.test(q0) ? mandarin(q0) : q0): boolean => !lore(q) && (/不接回来|再也不(?:回|用|见)|以后[^，。]{0,3}(?:用不着|照顾不到|不用找)/.test(toJian(q)) || (/不值当|拖垮|冤枉钱|没钱[治看抽]/.test(q) && !!helpKind(q)) || (!commonAsk(q) && !helpKind(q) && (isUnsure(q) || maybeMeet(q) || happened(q) || injured(q) || loud(q))));
 /** 只有梦里才有的样子：没写「梦」字也当梦。说到昨天、现在、真的，不算。 */
 const UNREAL = /^(?!.*(?:昨|今天|现在|刚|真的|其实|正在|想|老公|老婆|他|她)).*(?:跑不[动快]|[惊吓]醒|就醒|(?:去世|过世|死去)的|变成|鬼|棺材|僵尸|丧尸|龙|飞(?!机)|(?:啥|什么)意思|追悼会|喊不出)/;
 /** 解梦框里没写「梦」字、说的又像真事的，和写了梦、后半句说「其实是真的」「现在」的：照解，号码在最上头，不说好坏。 */
