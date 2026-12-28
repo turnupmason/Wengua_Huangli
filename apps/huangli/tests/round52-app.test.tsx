@@ -54,7 +54,7 @@ describe('做七：周年和三周年中间那年的忌日', () => {
   }, 30000);
 });
 
-describe('出行：先答填的钟点，方向不用红牌', () => {
+describe('出行：先答填的钟点，方向上不挂「凶」', () => {
   it('不叫人改到当天；要避的时辰不写「四方都吉」', async () => {
     open('chuxing');
     fireEvent.change(dates()[0], { target: { value: '2026-12-27' } });
@@ -62,7 +62,7 @@ describe('出行：先答填的钟点，方向不用红牌', () => {
     await press('看出行');
     await until(/12月27日：出行凶，能改就改到(?!12月24日)/);
     await waitFor(() => expect(bare(document.querySelector('.dj-ans-rows > div')?.textContent)).toMatch(/^你填的9点半/), { timeout: 15000 });
-    expect(document.querySelectorAll('.cx-plan .is-xiong')).toHaveLength(0);
+    for (const x of document.querySelectorAll('.cx-plan .is-xiong')) expect(bare(x.textContent)).toBe('不宜'); // 2026-12-27 起方向的「不宜」和安灶、修房同一个红底；等级「凶」不挂在方向上
     expect(result()).toContain('讲究方向的人才看，不讲究的照常走');
     const off = [...document.querySelectorAll('tr.cx-off')];
     expect(off.length).toBeGreaterThan(0);

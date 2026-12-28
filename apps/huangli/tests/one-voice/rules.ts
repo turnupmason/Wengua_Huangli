@@ -62,6 +62,7 @@ export const PAGE: (Root & { on?: Kind[]; test: (p: Page, s: Scene) => Hit[] })[
       const i = p.lines.findIndex((l) => /^共 \d+ 天/.test(l));
       const rows = i < 0 ? [] : p.lines.slice(i).filter((x) => /^农历.*(差在|好在|都说可以)/.test(x));
       const against = (l: string) => (/差在([^；]*)说不宜/.exec(l)?.[1].match(/《/g) ?? []).length;
+      if (p.lines.slice(i).find((x) => /^农历.*日(，|$)/.test(x)) !== rows[0]) return []; // 头一名在最上面那张卡里说过了（为什么也在那里），列表里不重复
       const l = rows[0];
       if (!l) return [];
       if (/差在/.test(l) && !/好在|都说可以|说可以|排第一是因为/.test(l)) return [{ at: p.where, a: ['候选第一名', cut(l)], b: ['应当', '先说为什么排第一，再说哪里差'] }];
