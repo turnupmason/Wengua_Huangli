@@ -539,13 +539,16 @@ const swAssets: Plugin = {
       const main = files.filter((f) => html.includes(f)), all = (l: string[]) => withStyles([...new Set(l)]).map((f) => f.slice(7));
       writeFileSync(join(dir, 'go.js'), `window.__go(${JSON.stringify({ today: all([...main, ...today]), pick: all([...main, ...pick, ...rules, ...modulesFor('AlmanacLeaf'), ...detail]) })})`);
     }
+    // 典籍整句问的问答表约 500 KB，用到才取（取过就存着），不在后台替每个人下一份
+    const lazy = modulesFor('muluFind').filter((f) => /mulu/i.test(f));
+    if (!lazy.length) throw new Error('vite.config.ts 离线清单：找不到 mulu 那一包');
     const sw = join(dir, 'sw.js');
     const build = createHash('sha256').update(entry).update(JSON.stringify([core.slice().sort(), pickOnly.slice().sort(), files.sort()])).digest('hex').slice(0, 10);
     writeFileSync(sw, readFileSync(sw, 'utf8')
       .replace("const BUILD = 'dev';", `const BUILD = '${build}';`)
       .replace('const CORE = [];', `const CORE = ${JSON.stringify(['icon.svg', 'manifest.webmanifest', 'favicon-32.png', 'apple-touch-icon.png', ...core])};`)
       .replace('const PICK = [];', `const PICK = ${JSON.stringify(pickOnly)};`)
-      .replace('const REST = [];', `const REST = ${JSON.stringify(files.filter((f) => !core.includes(f)))};`));
+      .replace('const REST = [];', `const REST = ${JSON.stringify(files.filter((f) => !core.includes(f) && !lazy.includes(f)))};`));
   },
 };
 
