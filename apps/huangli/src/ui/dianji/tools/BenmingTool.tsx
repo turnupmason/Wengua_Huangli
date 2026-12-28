@@ -4,7 +4,7 @@
  * 全部在手机上算（domain/benming.ts），不上传。犯太岁用「我家」同一套（services/jia.ts fanTaisui、taisuiLight）。
  */
 import { Fragment, useState, type ReactNode } from 'react';
-import { tidy, tidyUser, withGo } from '../../tidy';
+import { prose, tidy, tidyUser, withGo } from '../../tidy';
 import { onlyHere } from '../../../services/stays';
 import { ZHI } from '../../../domain/ganzhi';
 import type { Benming } from '../../../domain/benming';
@@ -253,8 +253,9 @@ export default function BenmingTool() {
                 )}
               </More>
               <More title="每个月别动土的方位">
-                <p>{tidy(`把这一年的干支${r.yearGz}放在房子正中，按九宫的次序一格一格往八方数（叫「飞宫」），数到${who}的生年${res.gz}落在${fang(r.nianDe)}。书上说这一年这一处不宜动土修造，叫「年的」（本命的煞）。${r.nianDe === '中' ? '' /* 正中没有朝和靠 */ : '《造命宗镜集》说这一方「可向不可坐」：房子朝着它还可以，背靠它不宜；《永吉通书》说法相同。'}`)}</p>
-                <p>{tidy(`各月：《造命宗镜集》用这个月的干支同样数一遍，本命落的那一方这个月不宜修（比年的轻）；《永吉通书》看这个月飞到年的那一方的干支，它的五行（纳音）克${who}的生年，这个月修那一方更要避开。`)}</p>
+                {/* 两段长文照常折行（只收标点）：引号、书名都不拆的话，右边一行长一行短（f33-23） */}
+                <p>{prose(`把这一年的干支${r.yearGz}放在房子正中，按九宫的次序逐格往八方数（叫「飞宫」），数到${who}的生年${res.gz}落在${fang(r.nianDe)}。书上说这一年这一处不宜动土修造，叫「年的」（本命的煞）。${r.nianDe === '中' ? '' /* 正中没有朝和靠 */ : '《造命宗镜集》说这一方「可向不可坐」：房子朝着它还可以，背靠它不宜；《永吉通书》说法相同。'}`)}</p>
+                <p>{prose(`各月：《造命宗镜集》用这个月的干支同样数一遍，本命落的那一方这个月不宜修（比年的轻）；《永吉通书》看这个月飞到年的那一方的干支，它的五行（纳音）克${who}的生年，这个月修那一方更要避开。`)}</p>
                 {r.months.some((m) => m.yongji.ke) && <p>{tidy(`${noDig}更要避开的月份（《永吉通书》）：${r.months.filter((m) => m.yongji.ke).map((m) => m.name).join('、')}。`)}</p>}
                 <p>{tidy('各月别修哪边（《造命宗镜集》）：')}</p>
                 <div className="dj-table is-short1">

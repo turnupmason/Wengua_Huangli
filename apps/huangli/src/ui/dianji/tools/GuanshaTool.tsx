@@ -5,7 +5,7 @@
  */
 import { onlyHere } from '../../../services/stays';
 import { Fragment, useState, type ReactNode } from 'react';
-import { tidy } from '../../tidy';
+import { Bits, tidy } from '../../tidy';
 import { PERIOD } from '../../../domain/hourSay';
 import { ANIMALS, Bad, BadTime, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, LATE_ZI, useRun } from '../toolKit';
 import { BirthInput } from '../../BirthInput';
@@ -58,10 +58,12 @@ const PLAIN: Record<string, string> = {
 };
 /** 每个关左边写说的是哪样事，书里的旧名写在小字里。 */
 const TOPIC: Record<string, string> = {
-  百日关: '头一百天', 千日关: '三岁前', 夜啼关: '夜里哭闹', 四柱关: '学步车', 鸡飞关: '受惊', 浴盆关: '洗澡', 四季关: '一年四季' /* 不和短命关同一个叫法（iPhone 实拍 App-55） */, 急脚关: '家里动土', 金锁关: '戴的东西', 胸关: '胸口着凉',
+  百日关: '头一百天', 千日关: '三岁前', 夜啼关: '夜里哭闹', 四柱关: '学步车', 鸡飞关: '受惊', 浴盆关: '洗澡', 四季关: '四季照看' /* 不和短命关同一个叫法（iPhone 实拍 App-55） */, 急脚关: '家里动土', 金锁关: '戴的东西', 胸关: '胸口着凉',
   短命关: '平常照看', 阎王关: '多看着', 鬼门关: '出远门', 五鬼关: '去哪儿', 鬼关: '天黑出门', 撞命关: '碰撞', 铁蛇关: '多照看', 锁铁蛇关: '戴的东西', 白虎关: '磕碰',
   雷公关: '大响声', 李广箭: '磕碰', 流霞: '划伤', 天狗关: '遇到狗', 断桥关: '过桥', 落井关: '井边水边', 汤火煞: '烫着', 急脚煞: '学走路',
 };
+/** 只叫人平常多照看、没说具体哪一样的：总表里不当一样事列，说一句还有几个。 */
+const VAGUE = ['短命关', '阎王关', '铁蛇关', '四季关'];
 /** 旧名听着吓人的：小字里也不写，只在「两部古书怎么说」里见（第十一轮 r40-3）。 */
 const SCARY = ['短命关', '阎王关', '鬼门关', '五鬼关', '鬼关', '撞命关'];
 /** 上次查的那个孩子（只存本机）：离开再回来不用重填（r23-10）。 */
@@ -131,9 +133,11 @@ export default function GuanshaTool() {
   const say = !res ? '' : grown ? '关煞是旧时看小孩子的说法，不用放在心上。' : hits.length ? `老书把「小时候哪样多留心」叫作「关」，${who}对上了 ${hits.length} 个；过了童年就不再论。` : '不用特别做什么，照常带孩子就好。';
   // 页面上逐个说的那几行；发出去的只带名目（见下）
   const topics = hits.map((r) => ({ key: r.key, tag: TOPIC[r.key] ?? short((r.a?.hit ? r.a : r.q)!.label), main: PLAIN[r.key] ?? '老书只列了时辰，没说要做什么，平常照看就好。' }));
+  const real = [...new Set(topics.filter((t) => !VAGUE.includes(t.key)).map((t) => t.tag))].join('、'), vague = topics.filter((t) => VAGUE.includes(t.key)).length;
+  const vagueSay = !vague ? '' : real ? `另外 ${vague} 个只是叫人平常多照看` : '都只是叫人平常多照看';
   const freedSay = freed.map((r) => { const h = (r.a?.off ? r.a : r.q)!; return `${short(h.label)}：按生日有这一关，${h.freeSay}，不算在内。`; });
   // 发出去的只带结论和要紧的两三句：对上几个、哪几样、书里说可以不算的；不带生日（D-0047 第 45 条）
-  const shareLines = [say, ...(topics.length ? [`对上的：${topics.map((t) => t.tag).join('、')}`] : []), ...freedSay];
+  const shareLines = [say, ...(topics.length ? [`对上的：${[real, vagueSay].filter(Boolean).join('；')}`] : []), ...freedSay];
   // 条的颜色跟着大字走：要多照看的用提醒色；长大了不论的、没填时刻看不全的不分好坏；一个都没有的是好消息
   const tone = hits.length ? (grown ? undefined : 'ping') : res?.bz.tZhi ? 'ji' : undefined;
   return (
@@ -168,7 +172,7 @@ export default function GuanshaTool() {
               say={say.replace(' 个', '\u00a0个')}
               // 设计复审 g5-38：卡里原唯一一行是「出生时刻 没填」，看不到是哪个关——先列关名，没填时刻的提示放最后、灰字
               rows={[
-                ...(topics.length > 1 ? [['说的是', topics.map((t) => t.tag).filter((t, i, all) => all.indexOf(t) === i).join('、')] as [ReactNode, ReactNode]] : []),
+                ...(topics.length > 1 ? [['说的是', real ? <><Bits>{real}</Bits>{vagueSay && <small>{tidy(vagueSay)}</small>}</> : vagueSay] as [ReactNode, ReactNode]] : []),
                 res.bz.tZhi ? ['出生时刻', <>{tidy(PERIOD[res.bz.tZhi])}<small>{tidy("大多数关看生在哪个时辰")}</small></>] : ['出生时刻', <small>{tidy("没填；大多数关看生在哪个时辰，填上才看得全")}</small>],
               ]}
             />

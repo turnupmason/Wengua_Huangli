@@ -40,7 +40,7 @@ export function GuonianView() {
   const [jia] = useJia();
   const g = guonian(today, useRemind().zao);
   // 家里这一年有白事的，贴红、拜年各地讲究不同（N26f-2、N26g-2）
-  const mourn = mournYear(g.spring), rows = g.rows.filter((s) => s.date >= today).map((s) => (mournYear(s.date) ? inMourning(s) : s)); // 逐天问，和提醒、今日页同一个算法（services/homePlan.ts myFests）
+  const mourn = mournYear(g.spring), rows = g.rows.filter((s) => s.date >= today).map((s) => (mournYear(s.date) ? inMourning(s) : s)).map((s, i, xs) => (s.key === 'xiaonian2' && xs[i - 1]?.key === 'xiaonian' && !/[?&]k=xiaonian2/.test(location.hash) ? { ...s, what: '南方多在这天（廿四），做法和前一天一样。' } : s)); // 上一条刚说过送灶、谢灶，这条不重说；单独放最上面的写全 // 逐天问，和提醒、今日页同一个算法（services/homePlan.ts myFests）
   const got = useRemote<Record<string, string | undefined>>(`guonian:${today}:${JSON.stringify(jia)}`, () => dayHours(rows.map((s) => s.date))); // 远近的日子同一处算，冲自己的钟点一样扣掉（N21f-1）
   // 自己那天定了事、已经说了钟点的，这里不说另一个（N22-4）
   const taken = hourTaken(today), hoursOf = (all: Record<string, string | undefined> = {}) => Object.fromEntries(Object.entries(all).filter(([d]) => !taken.has(d)).map(([d, h]) => [d, d === today && h ? leftOf(h, nowClock().h) /* 今天的，过了的钟点不写，和首页一样（32h-4） */ : h])), hours = hoursOf(got.data ?? undefined);

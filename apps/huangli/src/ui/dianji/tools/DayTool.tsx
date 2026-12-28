@@ -1,6 +1,6 @@
 /** 推算「古书论日」。 */
 import { useState, type ReactNode } from 'react';
-import { tidy } from '../../tidy';
+import { tidy, withGo } from '../../tidy';
 import type { BookEntry } from '../../../domain/bookDay';
 import { type AlmanacLeafData, type EventId } from '../../../domain/almanacShared';
 import { fetchLeaf } from '../../../services/api';
@@ -111,6 +111,8 @@ export function DayTool() {
           // 「没有能用的时辰」的不算能办（和选日子「另挑一天」同一结论）
           const heT = Object.fromEntries(DAY_EV.flatMap((e) => ((t) => (t ? [[e, t.none ? '凶' : t.tier]] : []))(sum.tierOn(e)))) as Partial<Record<EventId, string>>;
           const [heSay, heOk, heNo] = [daySum(heT), bigOk(heT as never), bigNo(heT as never)];
+          // 买房（置产）和签约（立契）在书里是两张日子表，一个能办、一个另挑时读着打架，说一声
+          const maiSay = ((x: string, y: string) => (/买房/.test(x) && /签约/.test(y)) || (/签约/.test(x) && /买房/.test(y)))(heSay.split('；')[0], heSay.split('；')[1] ?? '') ? '（买房和平常签约，老书分开挑日子）' : '';
           const todayBad = /^(不算吉日|不太吉利)|大事不宜|大事另挑|最好另挑/.test(todaySay);
           // 第十轮复测 p22-N5：几本书有说好有说不好的，写「说法不一」并点名，不再笼统说「说得平常」（下一行就是《董公》大吉）
           const good = dongV > 0 ? `《董公选择日要览》说这天${dong!.title.slice(dong!.title.indexOf('：') + 1)}` : '';
@@ -139,9 +141,9 @@ export function DayTool() {
                 tone={own ? (/凶/.test(own.tier) ? (saidOf(own.e, own.tier).startsWith('这天对') ? 'xiong' : 'ping') : /吉/.test(own.tier) ? 'ji' : 'ping') : heOk.length ? 'ji' : allNo ? 'xiong' : 'ping'}
                 head={`${dayCn(ran)}：${headSay}`}
                 // D-0040「一处一个说法」：第一句先说合看的（和选日子同一份等级），老书各自的说法放后面
-                say={`${lao ? `这天逢${lao}。` : ''}${heSay ? `${sum.own ? '按「我家」和' : ''}几部书合起来看：${heSay}。` : '要办哪件事，以「选日子」里那件事的结论为准。'}上班、平常出门照常。${booksSay}`}
+                say={`${lao ? `这天逢${lao}。` : ''}${heSay ? `${sum.own ? '按「我家」和' : ''}几部书合起来看：${heSay}${maiSay}。` : '要办哪件事，以「选日子」里那件事的结论为准。'}上班、平常出门照常。${booksSay}`}
                 rows={[
-                  ...mine.map((e): [string, ReactNode] => { const t = mineTier.tierOn(e)?.tier; return [`你定的${eventLabel(e)}`, <>{t ? `${saidOf(e, t) || t}${/凶/.test(t) && !saidOf(e, t).startsWith('这天对') ? '' : '，以这个为准'}` : '以选日子的结论为准'}<small><a className="dj-inline" href={`#/pick?e=${e}&m=${ran.slice(0, 7)}&d=${ran}`}>看这天的讲究和时辰</a></small></>]; }),
+                  ...mine.map((e): [string, ReactNode] => { const t = mineTier.tierOn(e)?.tier; return [`你定的${eventLabel(e)}`, <>{t ? `${saidOf(e, t) || t}${/凶/.test(t) && !saidOf(e, t).startsWith('这天对') ? '' : '，以这个为准'}` : '以选日子的结论为准'}<small><a className="dj-inline" href={`#/pick?e=${e}&m=${ran.slice(0, 7)}&d=${ran}`}>{withGo('看这天的讲究和时辰')}</a></small></>]; }),
                   // 第九轮 T2（x12-R2、v8-B4 等）：一部书一行，行名就是书名，不再「单书判断」标董公、下一格注诹吉
                   ...(dong ? [['《董公选择日要览》', <>{dong.title.slice(dong.title.indexOf('：') + 1)}{dongV === 0 && /要谨慎/.test(dong.plain) && <small>{tidy('书里又说要谨慎')}</small>}{dongV > 0 && heNo.length > 0 && <small>{tidy('只是这一部书的说法；大字是几部书合看以后的')}</small> /* 大字说别选、这行写「大吉」（iPhone 实拍 App-15） */}</>] as [string, ReactNode]] : []),
                   // 推算 C12、第九轮 T2（x12-R2、v8-B4 等）：一部书一行，行名就是书名；v9-B2、v10-B4：总评偏凶的不列宜做的事
