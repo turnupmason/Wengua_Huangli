@@ -34,7 +34,7 @@ const dream = (t: string) => {
 };
 
 describe('人命、看病的事（r28-1）', () => {
-  it.each(['孩子发烧要不要去医院', '活着没意思，想死', '老公又打我怎么办', '要不要借网贷炒股'])('小六壬问「%s」：不起课、不扣次数、不记占问、没有分享', async (q) => {
+  it.each(['孩子高烧抽搐要不要去医院', '活着没意思，想死', '老公又打我怎么办', '要不要借网贷炒股'])('小六壬问「%s」：不起课、不扣次数、不记占问、没有分享', async (q) => {
     render(<Tools id="xiaoliuren" trial />);
     fireEvent.change(screen.getByPlaceholderText(/面试能不能过/), { target: { value: q } });
     fireEvent.click(screen.getByRole('button', { name: '起一课' }));

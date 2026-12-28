@@ -20,8 +20,8 @@ import { readAsk } from '../src/ui/dianji/DianjiBook';
 import { ASKED } from './fixtures/xlr-asked';
 
 const NOW = new Date('2026-12-28T10:00:00'), ALL = Object.entries(BOOKS).map(([id, b]) => ({ id, ...b })) as unknown as DianjiBook[];
-/** 求助那边认的字（阎王；「想问下药」「想问下流」），先问一声是有意的，或归那边改。 */
-const HELD = /^(?:阎王|药|流年|订婚$)|冻$|始电/; // 订婚是选日子的事项，另有答法；「始冻到底」当成冻到了
+/** 求助那边认的字（阎王），先问一声是有意的。 */
+const HELD = /^(?:阎王|订婚$)/; // 订婚是选日子的事项，另有答法
 /** 换了问法，问的就是另一样：八字里的喜神是用神，八字里的选择是挑生辰。 */
 const ELSE = /^八字里的(?:喜神|选择)是啥$/;
 
@@ -99,13 +99,13 @@ it('解梦：每一个象，换二十种平常问法，解的还是同一条', a
   expect(bad).toEqual([]);
 }, 300_000);
 
-/** 每一类题的样句（round50 用的同一份）前后加客气话、口头话：题类、六宫的答案一字不变。凭口气弹出求助卡的归求助那边，不算。 */
-it('小六壬：每一类题，前后加平常话，答的一字不差', () => {
+/** 每一类题的样句（round50 用的同一份）前后加客气话、口头话：题类、六宫的答案一字不变，也不弹求助卡。 */
+it('小六壬：每一类题，前后加平常话，答的一字不差，也不弹求助卡', () => {
   const FORMS = ['请问X', '我想问下X', '想知道X', 'X啊', 'X呀', 'X 急', 'X 谢谢', 'X 在线等', 'X 求解', '帮我看看X', '问一下X', '我就想问X', 'X 愁死了', 'X 急死了', '麻烦看下X', 'X？？', '老师，X', '那个 X', 'X 都好几天了', '唉 X'];
   const ans = (q: string) => { const k = everyday(q) ?? askKindOf(q); return !knows(q) || isUnsure(q) ? '反问' : `${k}${['大安', '赤口', '空亡'].map((g) => sayOf(g, q, k)?.head).join('／')}`; };
   const card = (q: string) => !!helpKind(q) || !!surely(q), bad: string[] = [];
-  /** 天天吵、又急死了：先问一声是有意的。 */
-  const LET = /^(?:唉 )?邻居天天吵 要不要去说(?: (?:急|愁死了|急死了))?$/;
-  Object.values(ASKED).flatMap(([qs]) => qs).forEach((q, i) => { const one = ans(q); if (card(q) || one === '反问') return; FORMS.forEach((f, j) => { const s = f.replace('X', q); if ((!process.env.ALL && (i + j) % 10) || card(s) || LET.test(s)) return; const g = ans(s); if (g !== one) bad.push(`${s} → ${g}，单问是 ${one}`); }); });
+  /** 天天吵、又急死了、都好几天了：先问一声是有意的。 */
+  const LET = /^(?:唉 )?邻居天天吵 要不要去说(?: (?:急|愁死了|急死了|都好几天了))?$/;
+  Object.values(ASKED).flatMap(([qs]) => qs).forEach((q, i) => { const one = ans(q); if (card(q) || one === '反问') return; FORMS.forEach((f, j) => { const s = f.replace('X', q); if ((!process.env.ALL && (i + j) % 10) || LET.test(s)) return; if (card(s)) { bad.push(`${s} → 弹卡`); return; } const g = ans(s); if (g !== one) bad.push(`${s} → ${g}，单问是 ${one}`); }); });
   expect(bad).toEqual([]);
 }, 300_000);

@@ -13,7 +13,7 @@ import { crisisText, helpInDream, helpKind } from '../src/domain/qiuzhu';
 
 describe('人命、身体、人身安全的事不占（r28-1）', () => {
   it.each([
-    ['孩子发烧要不要去医院', 'ill'], ['宝宝烧到39度怎么办', 'ill'], ['流血不止', 'ill'], ['怀孕肚子疼要紧吗', 'ill'], ['老人摔了一跤撞到头', 'ill'], ['见红了要不要去', 'ill'], ['误食了洗洁精', 'poison'],
+    ['孩子发烧要不要去医院', 'doctor' /* 普通发烧不弹整卡（盲测十四乙） */], ['宝宝烧到39度怎么办', 'ill'], ['流血不止', 'bleed'], ['怀孕肚子疼要紧吗', 'ill'], ['老人摔了一跤撞到头', 'ill'], ['见红了要不要去', 'ill'], ['误食了洗洁精', 'poison'],
     ['近视手术顺不顺利', 'doctor'], ['要不要吃药', 'doctor'], ['我妈的病能不能好', 'doctor'], ['要不要去看医生', 'doctor'], ['怀孕能不能吃药', 'doctor'],
     ['活着没意思，想死', 'life'], ['活着没什么意思', 'life'], ['不想活了', 'life'], ['好想死', 'life'], ['想自杀', 'life'], ['活不下去了', 'life'],
     ['老公又打我怎么办', 'harm'], ['被老公打了要不要报警', 'harm'], ['他会不会家暴', 'harm'], ['有人跟踪我', 'harm'],
@@ -28,7 +28,7 @@ describe('人命、身体、人身安全的事不占（r28-1）', () => {
     expect(crisisText('', 'ill').danger).toContain('当地急救电话');
   });
   it('解梦：写的是真事才拦，梦照样解', () => {
-    expect(helpInDream('孩子发烧要不要去医院')).toBe('ill');
+    expect(helpInDream('孩子发烧要不要去医院')).toBe('doctor'); expect(helpInDream('孩子高烧抽搐要不要去医院')).toBe('ill');
     expect(helpInDream('活着没意思，想死')).toBe('life');
     expect(helpInDream('梦见流血要不要紧')).toBeNull();
     expect(helpInDream('掉牙流血')).toBeNull();

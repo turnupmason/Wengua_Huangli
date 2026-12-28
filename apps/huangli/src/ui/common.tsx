@@ -233,10 +233,11 @@ const SearchMore = lazyRetry(() => import('./SearchMore').then((m) => m.default)
 /** marked：多选时已选上的几件（今日「常看 → 编辑」），标成选中、读屏报「已选」。 */
 /** 没认出是哪件事的（「2027年是寡妇年吗」）：老实说没找到，给几件近的。sos：口气像求助的，不从原话里猜，号码直接摆出来（D-0047 第 267 条起）。 */
 const SAYS = ['下个月哪天搬家', '周末剪头发好不好', '年前哪天请客'];
-function Missed({ q, near, sos, onPick, onSay }: { q: string; near: EventId[]; sos: boolean; onPick: (id: EventId) => void; /** 换一句再搜；空的：回到全部事项 */ onSay: (q: string) => void }) {
+function Missed({ q, near, sos, top, onPick, onSay }: { q: string; near: EventId[]; sos: boolean; /** 口气重的、瞒着人走的：号码在最上头 */ top: boolean; onPick: (id: EventId) => void; /** 换一句再搜；空的：回到全部事项 */ onSay: (q: string) => void }) {
   return <div role="status">
+    {top && <HelpLine loud />}
     <p className="alm-why-note">{tidyUser(`没找到「${q.trim()}」。`)}{tidy('要挑日子的，点一件，或者换个说法再搜：')}</p>
-    {sos && <HelpLine loud />}
+    {sos && !top && <HelpLine loud />}
     <div className="alm-events">{[...new Set([...(sos ? [] : near.slice(0, 4)), ...EVENT_GROUPS[0].ids])].slice(0, 8).map((id) => <button key={id} type="button" title={EVENT_PLAIN[id]} onClick={() => onPick(id)}>{showLabel(EVENT_LIST.find((e) => e.id === id)!.label)}</button>)}</div>
     <p className="alm-why-note">{tidy('可以照这样说：')}{SAYS.map((x) => <button key={x} type="button" className="dj-inline" onClick={() => onSay(x)}>{x}</button>)}</p>
     <p className="alm-why-note"><button type="button" className="dj-inline" onClick={() => onSay('')}>看全部事项 ›</button></p>
@@ -338,7 +339,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
         </p>
       )}
       {searching && !crisis && !dictionary && failed && <p className="alm-why-note" role="alert">搜索暂时不可用，联网后会自动重试。也可以从下面的分组选择。 <button type="button" className="dj-inline" onClick={() => { searchBox.current?.focus(); retrySearch(); }}>重试搜索</button></p>}
-      {crisis ? <HelpCard kind={kind!} lead={kind === 'ill' ? '这种事不用看日子。' : ''} onGo={(aboutWork(q) || !!dictionary?.soft(q, kind)) && (() => setThings(q))} go={aboutWork(q) ? undefined : '没有危险，接着挑日子'} /> : lost && (heavy || still === q) ? <Missed key={q} q={q} sos={sos} near={found?.hits.map((h) => h.id as EventId) ?? []} onPick={(id) => { setQ(''); keepShown(''); onPick(id); land(() => document.querySelector('.alm-picked')?.scrollIntoView?.({ block: 'start', behavior: 'instant' })); }} onSay={(x) => { setQ(x); keepShown(''); searchBox.current?.focus({ preventScroll: true }); }} /> : lost ? <p className="alm-why-note" role="status">正在看…</p> : searching && !dictionary && !failed ? <><p className="alm-why-note" role="status">正在看…</p>{(still === q || (!known && q.trim().length > 2)) /* 认词还没到，三个字起不等手停，号码先摆上 */ && wordy && <HelpLine loud={!known} />}</> : searching && !dictionary && wordy ? <HelpLine loud /> /* 没连上网，认不出是哪件：号码先摆着 */ : found ? (
+      {crisis ? <HelpCard kind={kind!} lead={kind === 'ill' ? '这种事不用看日子。' : ''} onGo={(aboutWork(q) || !!dictionary?.soft(q, kind)) && (() => setThings(q))} go={aboutWork(q) ? undefined : '没有危险，接着挑日子'} /> : lost && (heavy || still === q) ? <Missed key={q} q={q} sos={sos} top={heavy} near={found?.hits.map((h) => h.id as EventId) ?? []} onPick={(id) => { setQ(''); keepShown(''); onPick(id); land(() => document.querySelector('.alm-picked')?.scrollIntoView?.({ block: 'start', behavior: 'instant' })); }} onSay={(x) => { setQ(x); keepShown(''); searchBox.current?.focus({ preventScroll: true }); }} /> : lost ? <p className="alm-why-note" role="status">正在看…</p> : searching && !dictionary && !failed ? <><p className="alm-why-note" role="status">正在看…</p>{(still === q || (!known && q.trim().length > 2)) /* 认词还没到，三个字起不等手停，号码先摆上 */ && wordy && <HelpLine loud={!known} />}</> : searching && !dictionary && wordy ? <HelpLine loud /> /* 没连上网，认不出是哪件：号码先摆着 */ : found ? (
         <div className="alm-found" role={radio ? 'radiogroup' : undefined} aria-label={`搜「${q.trim()}」找到的事`}>
           {(plot || (plain && sos) || (things === q && !aboutWork(q))) && <HelpLine loud />}
           {/* fix16 E-02、E-03k：下面另列的链接也算进去；给了相近几件的不说「没有找到」 */}

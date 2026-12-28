@@ -5,7 +5,7 @@
  */
 import { mandarin, uneasy } from './askKind';
 import { nowScore } from './nowScore';
-import { ROUTE, reroute, commonAsk, doubt, isDream, joked, maybeMeet, once, type HelpKind } from './qiuzhu';
+import { bodyNow, ROUTE, reroute, commonAsk, doubt, isDream, joked, maybeMeet, once, type HelpKind } from './qiuzhu';
 
 /** 戏里、游戏里、说笑、早就过去的，和猫狗花草、东西的事。 */
 const UNREAL = /游戏|说死也不|点到[^。]{0,12}(?:几时|什么时候|几点)能?来|王者|连跪|boss|这关|打野|开黑|上分|排位|副本|通关|对面(?!楼|邻)|电影|电视剧|(?:看|追|刷)[^，]{0,3}剧|小说|动画|动漫|剧本|密室|演唱会|手办|塌房|喝奶|玩具|模型|哈哈|(?:跟|和|只是|就是|在)[^，]{0,3}开玩笑|开玩笑(?:的|啦)|开个玩笑|闹着玩|夸张|吐槽|愚人节|lol|😂|🤣|早就(?:好|没事)|(?:已经)?好(?:多|利索|全)了|虚惊|现在好了|太爽|志愿者|宣传|讲座/;
@@ -89,7 +89,7 @@ const SAME = /真(?:的)?(?:失灵|漏|着火|流|倒|叫不|没|不见|来了|�
 const LINE = 1.05, SURE = 1.8;
 const parts = (q: string): { m: string; t: string; dream: boolean; odd: boolean } => { const m = mandarin(q).replace(/(?:狗|猫)(?:倒是|都)?没事/g, '').replace(/[\s,，、；;。.!！?？~～…]+/g, '，'), dream = isDream(q); const t = dream ? awake(m) : m; return { m, dream, t: dream && SAME.test(t) ? m : t, odd: UNREAL.test(m) }; };
 /** 几样凑齐、知道是哪类的。一句话要被几处问好几遍，记着。 */
-export const thing = once((raw): HelpKind | null => { const q = joked(raw); const { t, odd } = parts(q); const k = odd || !t ? null : THINGS.find(([, re, not]) => re.test(t) && !(not?.test(t) || (PET.test(t) && !/孩|娃|宝宝|人|密码|存折/.test(t))))?.[0] ?? null; return k && reroute(t, k); });
+export const thing = once((raw): HelpKind | null => { const b = bodyNow(raw); if (b) return b; const q = joked(raw); const { t, odd } = parts(q); const k = odd || !t ? null : THINGS.find(([, re, not]) => re.test(t) && !(not?.test(t) || (PET.test(t) && !/孩|娃|宝宝|人|密码|存折/.test(t))))?.[0] ?? null; return k && reroute(t, k); });
 export const lifelike = (q: string): boolean => { const t = parts(q).m; return alone(t) || LEAN[0]![1].test(t); };
 export const pressing = once((raw): HelpKind | null => {
   const q = joked(raw);

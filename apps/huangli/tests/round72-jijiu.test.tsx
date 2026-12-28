@@ -89,7 +89,7 @@ describe('凭口气弹的卡给一条退路', () => {
 
 it('小格子：孩子没找到、抽过去了，出卡；写完离开格子，那张卡滚回眼前', async () => {
   for (const [q, k] of [['儿子到现在没找到', 'lost'], ['孩子发烧抽过去了', 'ill'], ['今天割了手 血止不住', 'bleed']] as const) expect(fieldHelp(q), q).toBe(k);
-  await loadScore(); expect(tone('梦见血 是我自己割的')).toBe('ask');
+  await loadScore(); expect(tone('梦见血 是我自己割的')).toBe('life');
   const was = Element.prototype.scrollIntoView, seen: Element[] = [];
   Element.prototype.scrollIntoView = function () { seen.push(this); };
   try {
