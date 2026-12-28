@@ -1,29 +1,46 @@
 // @vitest-environment jsdom
-/** 解梦拿不准的：头一句不下结论，问醒来是什么感觉，点了再答；拿得准的不问；求助的不出；老存档照旧能开。 */
+/** 解梦头一屏：整句都认得的才说整句，其余照书一样一样说、问醒来是什么感觉；求助的不出；老存档照旧能开。 */
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { askSay, dreamSure, dreamThemes, dreamWhole, feelSaid, feelSay } from '../src/domain/dreamFeel';
+import { ROWS } from '../src/domain/dreamBook';
+import { ZHOUGONG_DATA } from '../src/domain/dream';
+import { bookSay, dreamSure, dreamThemes, dreamWhole, endOf, feelSaid, feelSay } from '../src/domain/dreamFeel';
 import { dreamHalf } from '../src/domain/dreamJudge';
 import { FEELS } from '../src/domain/myDreams';
 import { DreamTool } from '../src/ui/dianji/tools/DreamTool';
 import { menglinRes } from './menglinStub';
 
-const see = (q: string) => { const whole = dreamWhole(q, dreamHalf(q), []), l = dreamThemes(whole, 5); return { whole, l, ...dreamSure(q, whole, l.slice(0, 2)) }; };
+const see = (q: string) => { const whole = dreamWhole(q, dreamHalf(q), []), l = dreamThemes(whole, 5); return { whole, l, sure: dreamSure(q, whole, l.slice(0, 2)), ...bookSay(whole, l, q) }; };
+const names = (q: string) => see(q).list.map((x) => x.label).join('、');
 
-describe('拿不拿得准', () => {
-  it.each(['梦见掉牙', '梦见去世的奶奶给我包饺子', '梦到电梯一直往下掉 最后停住了', '梦见家里着火，东西一样都没烧坏', '梦见中了五百万，去兑奖人家说彩票是去年的', '梦见有人要捅我 被我躲开了', '梦见老公有别的女人，推开门他在偷偷给我做生日蛋糕'])('直接给：%s', (q) => expect(see(q).sure).toBe(true));
+describe('整句说，还是照书一样一样说', () => {
+  it.each(['梦见掉牙', '梦见蛇了', '梦见坐错了火车', '梦见捡到一沓钱，打开全是假的', '梦见刹车失灵一直往下坡冲，最后撞在一堆棉花上人没事'])('整句都认得：%s', (q) => expect(see(q).sure).toBe(true));
   it.each([
-    ['和男朋友分手了在梦里，他一句挽留都没有，我反倒松了口气', '我反倒松了口气'],
-    ['梦见搬家，新房子特别漂亮，住进去发现没有窗户', '住进去发现没有窗户'],
-    ['彩票中了，梦里号码记得清清楚楚，醒了全忘了', '醒了全忘了'],
-    ['梦见家里进小偷了，他坐在沙发上帮我把毛衣叠好了', '他坐在沙发上帮我把毛衣叠好了'],
-    ['梦见打麻将胡了个清一色，没人给钱', '没人给钱'],
-  ])('先问：%s', (q, tail) => { const x = see(q); expect(x.sure).toBe(false); expect(x.tail).toBe(tail); expect(askSay(x.l.slice(0, 2)).head).not.toMatch(/怕|想要|你是/); });
-  it('坏事最后没成，说有惊无险；长辈喊吃饭，先说惦记', () => {
-    for (const q of ['梦到电梯一直往下掉 最后停住了', '梦见从楼上掉下来 有人接住我', '快摔到地上的时候醒了', '梦见有人要捅我 被我躲开了']) expect(see(q).l[0].t.head, q).toMatch(/有惊无险/);
-    for (const q of ['梦见外婆在厨房喊我吃饭', '奶奶给我包饺子', '我妈喊我回家吃饭']) expect(see(q).l[0].t.head, q).toMatch(/惦记着这个人/);
+    ['梦见搬家，新房子特别漂亮，住进去发现没有窗户', '搬家、新房子、没有窗户'],
+    ['梦见家里进小偷了，他坐在沙发上帮我把毛衣叠好了', '小偷、沙发、毛衣'],
+    ['梦见奶奶在老屋灶台前给我烙饼，她走了三年了', '过世的奶奶、灶台、做饭'],
+    ['被一条大狼狗追，追上了它就舔我手，没咬', '被追、大狼狗、手'],
+    ['手机掉进马桶，捞出来还能刷视频', '手机、马桶、救'],
+    ['给去世的爸爸打电话，一直通着没人接', '去世的爸爸、电话'],
+    ['我没看见蛇，只看见一把伞', '伞'],
+  ])('一样一样：%s', (q, l) => { expect(see(q).sure).toBe(false); expect(names(q)).toBe(l); });
+  it('只当别的词的一部分出现的不认；手、家、东西、人、里单独不算', () => {
+    for (const w of '手机壳 大家 累成狗 奶茶 东西 里面 保安 人家 马上 花钱 梦里 气死我了 一把手 狗血 鸡毛蒜皮 手抖 米线 牛逼 头疼 水平 放鸽子 猫眼 我家 打包票 憋屈死了 马尾辫 贼香 落地窗 没人信'.split(' '))
+      for (const x of see(`梦见${w}`).all) expect(`${w}→${x.label}`).toMatch(/手机壳→手机$|花钱→(?:钱|花钱)$/);
+  });
+  it('每一样都有出处、有白话，不评好坏、不替人总结', () => {
+    const west = readFileSync(resolve(__dirname, '../../../docs', 'knowledge/minsu/B086-解梦大全.md'), 'utf8'), zg = readFileSync(resolve(__dirname, '../../../docs', ZHOUGONG_DATA), 'utf8');
+    for (const r of ROWS) {
+      if (r.key[0] !== '@') expect(west.includes(r.key), r.key).toBe(true); else expect([...r.key.slice(1)].some((c) => zg.includes(c)), r.key).toBe(true);
+      expect(r.say, r.key).toMatch(/^.{4,30}$/); expect(r.say, r.key).not.toMatch(/吉|凶|兆|发财|灾|你是|你想|你怕|会死/);
+    }
+  });
+  it('没有切词的老手机，单个字也不乱认', () => {
+    vi.stubGlobal('Intl', { ...Intl, Segmenter: undefined });
+    expect(names('梦见大家喝奶茶')).toBe(''); expect(names('梦见一条蛇')).toMatch(/蛇/);
+    vi.unstubAllGlobals();
   });
   it('他自己说了的感觉先认出来', () => {
     expect(feelSaid('气死我了')).toBe('mad'); expect(feelSaid('醒来枕头湿的')).toBe('sad'); expect(feelSaid('我居然不害怕')).toBe(''); expect(feelSaid('吓醒了，还好是梦')).toBe('ease');
@@ -31,11 +48,12 @@ describe('拿不拿得准', () => {
 });
 
 describe('点了感觉以后的话', () => {
-  const Q = ['和男朋友分手了，我反倒松了口气', '跟老板吵架，工牌摔桌上', '被人追，跑进电影院', '梦见地震，我去拿充电器', '梦见去医院拿报告，报告是空白的', '梦见考试，卷子是菜单', '捡到金子，变成石头', '手机丢了，在冰箱里响', '一直拨号，怎么都拨不出去', '猫变成老虎', '梦见同事搬到楼道', '一口大钟', '梦见去世的爷爷，他不理我', '流产了，肚子还在'];
-  it('每一格都有短标题、有正文、有一件能做的事，不说吉凶、不预告', () => {
-    for (const q of Q) { const x = see(q); for (const [f] of FEELS) { const a = feelSay(f, x.whole, x.l, x.tail), all = `${a.head}。${a.say}${a.todo}`; expect(a.head.length, all).toBeLessThan(26); expect(a.say.length, all).toBeGreaterThan(12); expect(a.todo.length, all).toBeGreaterThan(8); expect(all).not.toMatch(/吉|凶|兆|[好喜]事|发财|运气|会死|undefined|。。/); } }
+  it('结局写明白了才用，拿不准算没说', () => {
+    for (const [q, e] of [['电梯往下掉，最后稳稳停住了', 'good'], ['孩子走丢了，后来找到了', 'good'], ['捡到钱，打开是假的', 'bad'], ['镯子掉地上，碎了', 'bad'], ['在超市挑月亮', 'none'], ['我以为丢了', 'none'], ['跟客户喝酒，对面变成我自己', 'none']]) expect(endOf(q!), q).toBe(e);
   });
-  it('把后来那段原样接住', () => expect(feelSay('sad', '捡到金子，变成石头', [], '变成石头').say).toMatch(/「变成石头」这一段/));
+  it('每一格都有短标题、有正文、有一件能做的事；不提梦里的事，不说吉凶、不预告', () => {
+    for (const [f] of FEELS) for (const q of ['孩子走丢了，后来找到了', '镯子掉地上，碎了', '在超市挑月亮']) { const a = feelSay(f, q), all = `${a.head}。${a.say}${a.todo}`; expect(a.head.length, all).toBeLessThan(30); expect(a.say.length, all).toBeGreaterThan(12); expect(a.todo.length, all).toBeGreaterThan(8); expect(all).not.toMatch(/吉|凶|兆|发财|运气|会死|undefined|。。|孩子|镯子|超市|月亮/); }
+  });
 });
 
 const flat = (el: Element | null) => (el?.textContent ?? '').replace(/[\s\u200b\u2060]+/g, '');
@@ -54,14 +72,15 @@ const ask = async (q: string) => {
 };
 
 describe('页面', () => {
-  it('拿不准的出问句和六颗按钮，点了出答话、能改点、记进「我的梦」、再看时还在', async () => {
+  it('照书列出几样、点开看原文，再出问句和六颗按钮，点了出答话、能改点、记进「我的梦」、再看时还在', async () => {
     const q = '梦见搬家，新房子特别漂亮，住进去发现没有窗户', c = await ask(q);
     const g = await screen.findByRole('group', { name: '醒来是什么感觉？' }), btn = (n: string) => within(g).getByRole('button', { name: n });
     expect(within(g).getAllByRole('button').map((b) => b.textContent)).toEqual(FEELS.map(([, w]) => w));
-    expect(flat(c.querySelector('.dj-ans'))).toMatch(/梦里的「搬家」，多半说的是/);
+    expect(flat(c.querySelector('.dj-ans'))).toMatch(/^你梦里有这几样梦见搬家：.*梦见新房子：.*梦见没有窗户：/);
+    expect(flat(c.querySelector('.dj-ans'))).not.toMatch(/多半是|你是|你想/); expect(c.querySelectorAll('.dj-dream-book details .dj-cards li').length).toBeGreaterThan(0);
     const say = c.querySelector('.dj-feel [role=status]')!; expect(flat(say)).toBe('');
     fireEvent.click(btn('难过'));
-    expect(btn('难过').getAttribute('aria-pressed')).toBe('true'); expect(flat(say)).toMatch(/「住进去发现没有窗户」.*难过.*可以这样做/);
+    expect(btn('难过').getAttribute('aria-pressed')).toBe('true'); expect(flat(say)).toMatch(/难过.*可以这样做/);
     fireEvent.click(btn('说不上来'));
     expect(btn('难过').getAttribute('aria-pressed')).toBe('false'); expect(c.querySelector('.dj-feel [role=status]')).toBe(say);
     await waitFor(() => expect(JSON.parse(localStorage.getItem('huangli.dreams')!)[0]).toMatchObject({ q, feel: 'none' }));
@@ -70,9 +89,14 @@ describe('页面', () => {
     const d = render(<DreamTool />).container; fireEvent.click(within(d).getByRole('button', { name: `再看「${q}」` }));
     await waitFor(() => expect(within(d).getByRole('button', { name: '说不上来' }).getAttribute('aria-pressed')).toBe('true'), { timeout: 30_000 });
   }, 90_000);
-  it('一样都没解到的，也问，不说「换个写法」', async () => {
+  it('像真事、没写「梦」字的：答话和号码一起出，不用先点一下', async () => {
+    const c = await ask('手机一直响，来电显示是我自己的号码');
+    expect(await screen.findByRole('group', { name: '醒来是什么感觉？' })).toBeTruthy(); expect(flat(c.querySelector('.dj-ans'))).toMatch(/梦见手机：/);
+    expect(c.querySelector('.dj-result a[href^="tel:"]')).toBeTruthy(); expect(flat(c)).not.toMatch(/只是梦，看老书怎么说/);
+  }, 60_000);
+  it('书里一样都没有的，照实说没有，也问', async () => {
     const c = await ask('梦见一颗螺帽在念经');
-    expect(await screen.findByRole('group', { name: '醒来是什么感觉？' })).toBeTruthy(); expect(flat(c.querySelector('.dj-result'))).not.toMatch(/换个写法|没对上/);
+    expect(await screen.findByRole('group', { name: '醒来是什么感觉？' })).toBeTruthy(); expect(flat(c.querySelector('.dj-ans'))).toMatch(/这两本老书里没有说到/);
   }, 60_000);
   it('拿得准的、求助的不问；没有感觉的老存档照旧', async () => {
     localStorage.setItem('huangli.dreams', JSON.stringify([{ q: '梦见掉牙', date: '2026-12-01', head: '梦见掉牙：多半是压力大，不用怕' }]));

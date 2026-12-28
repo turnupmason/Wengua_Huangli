@@ -67,7 +67,7 @@ describe('求助句三处：明确的出卡，别的照答也看得见号码', (
     }
   }, 300000);
   it('现成的句子自己都认得', () => { expect(READY.filter((q) => !everyday(q) || helpKind(q) || isUnsure(q) || maybeMeet(q))).toEqual([]); });
-  it('解梦：照梦解，号码在最上头，这一屏不写好坏；点「只是梦」才看老书', async () => {
+  it('解梦：照梦解，号码在最上头，这一屏不写好坏', async () => {
     let under = 0;
     for (const q of HELP) { const { c, r } = dream(q); under += ruled(c, r, q); if (flat(r).startsWith('要是真的在发生')) expect(flat(r.querySelector('.dj-ans') ?? r), q).not.toMatch(/大吉|好兆|吉兆|凶兆|不祥|算好还是不好/); cleanup(); }
     expect(under / HELP.length).toBeLessThan(0.02);
