@@ -227,15 +227,18 @@ final class TapWalk: XCTestCase {
     func test05Join() {
         open("#/pick?e=banjia&m=2027-04", Self.me, free: true)
         guard tap("05-开通", "免费试 7 天", .button, then: 6) else { return }
+        guard find("年度会员", 45) != nil else { return fail("05-开通", "价钱没出来") } // 开发版现打包，头一回要十几秒
         shot("05-开通-1-打开")
         app.swipeUp(velocity: .slow); sleep(2); shot("05-开通-2-往下")
+        for i in 3...5 { app.swipeUp(velocity: .default); sleep(2); shot("05-开通-\(i)-再往下") }
+        guard let go = find(Self.inApp ? "登录／恢复购买" : "已有账号，登录", .button) else { return fail("05-开通-登录", "没有登录") } // 先看价钱，再到填邮箱那步
+        press(go); sleep(4) // 贴着底的，不用拖
         let email = web.textFields.firstMatch
         if type("05-开通-邮箱", email, "jia@") {
             if let d = sys(["完成", "Done"], 2) { d.tap(); sleep(3) }
             shot("05-开通-邮箱-收了键盘")
             if tap("05-开通-取码", "获取验证码", .button, then: 3) { shot("05-开通-邮箱-填错") }
         }
-        for i in 3...5 { app.swipeUp(velocity: .default); sleep(2); shot("05-开通-\(i)-再往下") }
         tap("05-开通-关", "关闭", .button, exact: true, then: 3)
         shot("05-开通-6-关了")
     }
