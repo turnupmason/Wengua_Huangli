@@ -14,7 +14,7 @@ import { toJian } from './fanti';
 import { GONGS, type Gong } from './gongs';
 import { askKindOf, everyday, IDIOM, leaning, mandarin, RISK, humdrum, surely, tense as tense0, topicOf, uneasy, type AskKind } from './askKind';
 import { askFrame, easy, HINT, TURN, whole } from './frame';
-import { bodyAsk, commonAsk, doubt, happened, helpKind, injured, isDream, isUnsure, maybeMeet, type BodyAsk } from './qiuzhu';
+import { bodyAsk, commonAsk, doubt, happened, helpKind, injured, isDream, isUnsure, maybeMeet, usualTalk, type BodyAsk } from './qiuzhu';
 import { helpScore } from './qiuzhuScore';
 import { plainOne, resultWhen } from './askPlain';
 export { askKindOf, everyday, leaning, plainAsk, soft, surely, uneasy, type AskKind } from './askKind';
@@ -43,7 +43,7 @@ const settled = (q: string): boolean => {
   return !RISK.test(t) && (!doubt(t) || (t.length < 22 && !TIED.test(t) && PLAIN_TOPIC.test(sayTopic(q, k)?.id ?? ''))) && !HINT.test(t) && !(helpKind(q) || isUnsure(q) || maybeMeet(q) || happened(q) || injured(q) || surely(q));
 };
 /** 认得问的是什么，不用先问。 */
-const known = (q: string): boolean => LUCKY_DIP.test(toJian(q)) || settled(q) || (!leaning(q) && !uneasy(q) && (!!calm(q) || (!tense0(q) && (!!everyday(q) || !/^(?:other|which|day)$/.test(askKindOf(q))))));
+const known = (q: string): boolean => usualTalk(q) || LUCKY_DIP.test(toJian(q)) || settled(q) || (!leaning(q) && !uneasy(q) && (!!calm(q) || (!tense0(q) && (!!everyday(q) || !/^(?:other|which|day)$/.test(askKindOf(q))))));
 /** 认得是哪类平常事、又没有伤害、绝望、失踪、急病字眼的：答案照出，号码退成底下那行小字（盲测十一乙：九十句里十九句压在答案上头）。要先交钱的、办出国的，号码照旧在上头。 */
 export const mild = (q: string): boolean => {
   if (whole(q) || (settled(q) && !fake(q))) return true;
