@@ -18,7 +18,7 @@ export { plainAsk, soft, torn, uneasy } from './askKind';
 import { pressing, thing } from './pressing';
 export { pressing };
 import { askFrame, covered, eventFrame, errand as errand0, HINT, lone, loreFrame, TURN, whole as wholeOf } from './frame';
-import { doubt, helpKind, isDream, isUnsure, maybeMeet, ownFuneral, ownPlot, tame, WELL, usualTalk } from './qiuzhu';
+import { calmNow, doubt, helpKind, isDream, isUnsure, maybeMeet, ownFuneral, ownPlot, tame, WELL, usualTalk } from './qiuzhu';
 import { helpScore } from './qiuzhuScore';
 import { askSearch, BENMING, WENCHANG, type Asked } from './searchAsk';
 import { commonSearch } from './searchCommon';
@@ -714,7 +714,7 @@ const inChinese = (q: string): string => ((p) => (/[a-z]{2}/i.test(p) ? q /* 换
 /** 猫狗仓鼠没了、院子里挖鱼池：字眼重，事是平常事 */
 const CALM = /(?:仓鼠|兔子?|乌龟|金鱼|鹦鹉|小鸟|小鱼|猫咪?|狗狗?|宠物)(?:没了|走了|死了|去世了)|挖[^，]{0,5}(?:鱼|水|荷花|锦鲤)(?:池|塘)|(?:基金|理财|存款|定期)[^，]{0,2}赎回|赎回[^，]{0,3}(?:基金|理财)|过冥[寿诞]/;
 const calm = (q: string): boolean => CALM.test(q) && !/[我他她](?!们?家)|人|孩子|老公|老婆|陪|死(?!了)|活|跳|自己/.test(q);
-export const gloomy = (q: string): boolean => gloomy0(inChinese(q)) && !calm(q) && !chores(q) && !(picked(q) && !HARD.test(q)) && !minor(q);
+export const gloomy = (q: string): boolean => !calmNow(q) && gloomy0(inChinese(q)) && !calm(q) && !chores(q) && !(picked(q) && !HARD.test(q)) && !minor(q);
 /** 修房子、换东西，和从娘家、宿舍搬出来住：平常事，说得急也不是出了事。话里说到人、伤、火、煤气、电的不算。 */
 const FIXING = /(?:卫生间|洗手间|厕所|浴室|厨房|地板|地砖|瓷砖|墙|屋顶|天花板|马桶|水管|下水道|阳台|[门窗灯]|水龙头|防水)[^。]{0,10}(?:漏|渗|翘|裂|堵|坏|霉|掉皮|空鼓|旧了|砸|换|修|铺|补|刷)|从(?:娘家|[爸父]妈?母?家|宿舍|单位宿舍)搬出/;
 /** 家务粗活说得急、用了重字眼的，不是出了事（「下水道堵老火了，想找人通」「腊肉香肠想动手做了」）。话里再说到人、伤、火、吃喝的不算，照弹。 */
@@ -729,7 +729,7 @@ const NOT_FIXING = /[我他她它](?!们?家)|人|孩子|老公|老婆|赶|吵|�
 /** 答案底下摆不摆醒目的号码：认得出是哪件事、剩下的话也干净的不摆；口气不对、说到人、梦里带着真事的照摆。 */
 export const loud = (q0: string): boolean => {
   const q = inChinese(q0);
-  if (whole(q0) || whole(q) || dayTask(q0) /* 平常小事、定死日子的习俗 */ || (FIXING.test(q) && !NOT_FIXING.test(q) && !surely(q))) return false;
+  if (calmNow(q0) || whole(q0) || whole(q) || dayTask(q0) /* 平常小事、定死日子的习俗 */ || (FIXING.test(q) && !NOT_FIXING.test(q) && !surely(q))) return false;
   if (isDream(q)) return true;
   const x = hear(q0), evs = x.evs.filter((h) => !h.faint);
   if (!tense(q)) return !evs.length && q.trim().length < 5 && !NOTHING.test(q); // 光一两个字、哪件事都不是的（「永别」），没有别的话可听，照摆
@@ -1115,7 +1115,7 @@ function hears0(q0: string): boolean {
 export const whole = (q0: string, q = tame(q0)): boolean => lore(q) || !MOOD.test(toJian(q)) && !TURN.test(toJian(q)) && !HINT.test(toJian(q)) && ((sure(q) && !uneasy(q)) || wholeOf(q, isEvent) || /* 说了是哪件事、别的字也都认得的（「女儿满月酒想放在一月下旬的礼拜六」） */ (!uneasy(q) && !RISK.test(toJian(q).replace(IDIOM, '　')) && covered(q, isEvent) && [...events()].some((w) => w.length > 1 && toJian(q).includes(w))));
 /** 认得的平常事（家里摆放、打扫过年、日常小事）：底下不出「心里撑不住」那行（r17j-4）。拿不准的、带着难处的都算不认得，那行照出。 */
 /** 已经给了实在的答案、口气又平常的，别再说「没找到」 */
-export const answered = (q: string, r: EventSearch) => (!!nianAsk(plainTalk(q)) && !torn(q)) || !!r.none && !VAGUE.test(r.none) && (calm(q) || usualTalk(q) || (helpScore(q) < (r.maybe ? 0 : -0.8) && !uneasy(q))) && !HARD.test(q) && !torn(q) && !TELLING.test(toJian(q)) && !/要不要|再说|那天$|股|跌/.test(toJian(q));
+export const answered = (q: string, r: EventSearch) => !!calmNow(q) || (!!nianAsk(plainTalk(q)) && !torn(q)) || !!r.none && !VAGUE.test(r.none) && (calm(q) || usualTalk(q) || (helpScore(q) < (r.maybe ? 0 : -0.8) && !uneasy(q))) && !HARD.test(q) && !torn(q) && !TELLING.test(toJian(q)) && !/要不要|再说|那天$|股|跌/.test(toJian(q));
 export const homely = (q: string, r: EventSearch) => !!deathAsk(q, nowClock().day) /* 头七、百日哪天：已经直接报了日子 */ || !!r.none && !VAGUE.test(r.none) && q.trim().length <= 7 /* 写成一句长话的，拿不准，留着 */ && (/tuisuan\/(wojia|wenchang)|#\/guonian/.test(r.link?.href ?? '') || /日常小事/.test(r.none) || TERM.test(q.trim()));
 /** 整个词就是查黄历、查命理的（r24k-3）：多一个字（流年不利、本命年难熬、转运）都不算，那行照出。 */
 const TERM = /^(?:[今明][年天日]|本周|每[天日]|我的)?(?:[犯冲值安拜]?太岁|流年|本命年|运势|运程|年运|生肖|属相|宿曜|神诞|吃斋|初一|十五|黄道吉日|黄道日|黑道日|月忌|冲煞|诸事不宜|财位|财神|喜神|胎神|罗盘|坐向|五行|八字|合婚|起名|取名|节气|立春|农历|阴历|公历|吉时|时辰|宜忌|黄历|端午节?|中秋节?|重阳节?|七夕|情人节|圣诞节?|元旦|国庆节?)$/;

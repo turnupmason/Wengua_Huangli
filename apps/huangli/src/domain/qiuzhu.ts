@@ -1102,7 +1102,13 @@ export const bodyText = (text: string): string => norm(joked(text).trim().replac
 /** 身上正在出事的，最后由它定是哪张（onBody.ts）：几个框、小格子都先问它。 */
 export const bodyNow = once((text): HelpKind | null => (text ? must(bodyText(text)) ?? onBody(bodyText(text)) : null));
 /** 裁决的头一道（verdict.ts）：一定要出的；整句都在说平常事的。要紧的先认，认不成才看平不平常。 */
-export const mustNow = once((text): HelpKind | null => (text ? must(bodyText(text)) : null)), calmNow = once((text): 'calm' | 'doctor' | null => (!text || bodyNow(text) ? null : calm(bodyText(text))));
+export const mustNow = once((text): HelpKind | null => (text ? must(bodyText(text)) : null)), calmOne = once((text): 'calm' | 'doctor' | null => (!text || bodyNow(text) ? null : calm(bodyText(text)))), calmNow = once((text): 'calm' | 'doctor' | null => ((c) => (c && !beside(text!, helpKind) ? c : null))(calmOne(text)));
+/** 平常话后头（前头）另说了一件要紧的：「我妈要切囊肿，被狗咬了怎么办」。半句自己就平常，另半句自己就出卡，按另半句。 */
+export const beside = (text: string, of: (t: string) => HelpKind | null): HelpKind | null => {
+  const at = [...text.trim().matchAll(/[\s,，。；;！!]+/g)];
+  for (const m of at) { const a = text.trim().slice(0, m.index), b = text.trim().slice(m.index! + m[0].length); for (const [x, y] of [[a, b], [b, a]] as const) if (x && y && !bodyNow(x) && calm(bodyText(x), true) && !/^(?:今晚|现在)?(?:家里)?就?(?:剩|只有)?我?一?个?(?:我一个人|人)在?家?里?$/.test(y)) { const k = of(y); if (k && !/^(?:doctor|vet|money)$/.test(k) && !(k === 'debt' && /[债催欠]/.test(x)) && !/^我(?:叫|喊|问|拉|追)[他她]/.test(y)) return k; } }
+  return null;
+};
 const bodyLoose = once((text): HelpKind | null => (text ? onBody(bodyText(text), true) : null));
 export const reroute = (text: string, k: HelpKind): HelpKind => { const b = k !== 'vet' && !(k === 'hurt' && isDream(text)) && (bodyNow(text) ?? bodyLoose(text)); if (b) return b; const t = joked(text); return DREAMY.test(t) || PLAY.test(t) ? k : [...ROUTE, ...ALREADY].find(([, from, re, not]) => from.test(k) && (re.test(t) || re.test(norm(t))) && !not?.test(t))?.[0] ?? byCues(bodyText(text), k) ?? k; };
 function kindOf(text0: string | undefined): HelpKind | null {

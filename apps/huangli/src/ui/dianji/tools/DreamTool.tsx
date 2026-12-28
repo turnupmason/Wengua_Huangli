@@ -81,6 +81,7 @@ const NEAR: [RegExp, string[]][] = [[/学|课|教室|班级|高中|初中|作业
 /** 眼下像是哪一类求助：没写「梦」字的看整句，写了的还要看说现实的那半（六甲盲测）。 */
 /** 说好说坏的字眼：像真事的那一屏不出现。 */
 const LUCKY = /吉|凶|兆|彩头|[好喜]事|喜气|发财|[财好]运|福气|灾|祸|不祥|老书|顺[利当]/;
+const SICK = <PhoneLine lead="不舒服先看医生；忽然加重了别等" only={/急救/} />;
 const helpAt = (t: string) => judge.now?.dreamSos(t) ?? null;
 
 /** 梦里被追、躲起来，没有打人、抓人、绑人的：常见的梦，照解。 */
@@ -167,11 +168,13 @@ export function DreamTool() {
   const [asked, setAsked] = useState('');
   /** 短短几个字的梦，第一下就解；说的是险情的，上面照样留着电话（mang5c）。 */
   const once = !!ran && dreamAtOnce(ran), first = !!ran && isDream !== ran && work !== ran;
-  const sos = ran && !once && first ? helpAt(ran) : null;
+  const sos0 = ran && !once && first ? helpAt(ran) : null, /** 小手术、牙疼、普通发烧：照常答，底下一行小字 */ sick = sos0 === 'doctor', sos = sick ? null : sos0;
+  /** 「不喘气了」几个字的：先给急救卡，下面照样解 */
+  const brief = sos === 'cpr' && !!ran && ran.trim().length < 8 && !saysDream(ran);
   /** 写的是在问一件事（「明天能不能搬家」），不是梦。 */
   const frame = (first && !once && !sos && look !== 'mine' && !saysDream(ran) && (holding(ran) /* 「我撑得过这个冬天吗」不解成梦见冬天 */ || /[？?吗呢嘛]|哪|几[点号]|什么时候|怎么|多少|([\u4e00-\u9fff])[不没]\1/.test(ran) && judge.now!.askFrame(ran))) || (!!ran && work === ran);
-  const near0 = first && !once && !sos && !frame && look !== 'mine' && judge.now!.nearDream(ran), /* 拿不准、可说得像梦里的情节：照解，不说吉凶，求助那行在解的底下 */ mid = near0 && judge.now!.likelyDream(ran), near = near0 && !mid, risky = near0 || asked === ran || (once && dreamRisk(ran!));
-  const english = !!ran && (notChinese(ran) || !!sos || frame || soft === ran /* 不用取书，网断了也马上有话 */);
+  const near0 = first && !once && !sos && !frame && look !== 'mine' && judge.now!.nearDream(ran), /* 拿不准、可说得像梦里的情节：照解，不说吉凶，求助那行在解的底下 */ mid = near0 && judge.now!.likelyDream(ran), near = near0 && !mid, risky = near0 || asked === ran || (once && dreamRisk(ran!)) || brief;
+  const english = !!ran && (notChinese(ran) || (!!sos && !brief) || frame || soft === ran /* 不用取书，网断了也马上有话 */);
   // 第十轮 p08-6：一个梦里有几样（照镜子、剪头发），列成小按钮，点哪个只看哪个
   const themes0 = ran && !english && hrs.now ? hrs.now!.dreamThemes(whole, 5) : [];
   const parts = [...themes0]
@@ -287,7 +290,7 @@ export function DreamTool() {
   /** 梦里挨打、被关、有声音叫人去死：只给中性的一句和求助那行，不算好坏、不分享、不记（r28j-3）；书里的原文照列。 */
   const dark0 = ran && !english && !quiet ? darkDream(ran) : null, chased = !!ran && CHASED(ran), dark = (dark0 === 'life' && gone) || (dark0 === 'harm' && chased) ? null /* 过世的亲人叫跟着走，另有一段说法；被追、躲起来是常见的梦，照解 */ : dark0;
   /** 像险情的，电话在标题上面。 */
-  const phoneUp = !!ran && !quiet && asked !== ran && !near && look !== 'friend' && !mid && (!!dark || risky || judge.now!.halfAwake(ran) || (!known && !judge.now!.softDream(ran) && !judge.now!.onlyDream(ran)));
+  const phoneUp = !!ran && !sos && !quiet && asked !== ran && !near && look !== 'friend' && !mid && (!!dark || risky || judge.now!.halfAwake(ran) || (!known && !judge.now!.softDream(ran) && !judge.now!.onlyDream(ran)));
   // 第十轮 p21-10：图上最大的字是结论，梦本身放小字；说得重的旧说不带
   /** 复制文字里的链接：带上「掉牙」这样几个字，朋友打开先看到这一条，再写自己的（r38-2）；不带原话。 */
   const shareUrl = () => { const w = hrs.now!.themeTitle(seen); return `${shareBase()}#/tuisuan/jiemeng${w && hrs.now!.dreamThemes(`梦见${w}`)[0]?.t === seen[0].t ? `?from=1&q=${encodeURIComponent(w)}` : ''}`; };
@@ -427,8 +430,8 @@ export function DreamTool() {
         {look === 'friend' && ready && found && <p className="alm-state" role="note">{/* 放在结果框里：自动滚到结果时这句在最上面，不被顶栏盖住（r38h-3） */ tidy('原话写得更细，这里只按这几个字看，说法会差一点。想解自己的梦，点上面的「改」。')}</p>}
         {waiting && <><Fetching what="解梦资料" busy={judged !== 'net'} net={judged === 'net'} retry={() => { setJudged(null); setAttempt((n) => n + 1); }} /><HelpLine loud /></>}
         {!english && !waiting && <Fetching what="解梦资料" busy={loading} net={failed} retry={() => setLoadVersion((v) => v + 1)} />}
-        {sos && <><CrisisHelp kind={sos} onGo={sos === 'life' && aboutWork(ran!) && (() => setWork(ran!))} />{(sos !== 'life' || judge.now!.soft(ran!, sos)) && <p><button type="button" className="dj-inline" onClick={asDream}>{withGo('说的是梦里的事，接着解')}</button></p>}{saysDream(ran!) && keepBtn}<Spend free input={ran} /></>}
-        {frame && <>{judge.now!.uneasy(ran!) && <PhoneLine lead={REAL} only={/./} />}<Spend free input={ran} /><div className="go-rows"><p>{tidy('这里只解梦。')}</p>{work !== ran && <button type="button" onClick={asDream}>是梦里的，接着解<span className="go" aria-hidden="true"> ›</span></button>}{elsewhere}</div></>}
+        {sos && <><CrisisHelp kind={sos} onGo={sos === 'life' && aboutWork(ran!) && (() => setWork(ran!))} />{!brief && (sos !== 'life' || judge.now!.soft(ran!, sos)) && <p><button type="button" className="dj-inline" onClick={asDream}>{withGo('说的是梦里的事，接着解')}</button></p>}{saysDream(ran!) && keepBtn}<Spend free input={ran} /></>}
+        {frame && <>{judge.now!.uneasy(ran!) && <PhoneLine lead={REAL} only={/./} />}<Spend free input={ran} /><div className="go-rows"><p>{tidy('这里只解梦。')}</p>{work !== ran && <button type="button" onClick={asDream}>是梦里的，接着解<span className="go" aria-hidden="true"> ›</span></button>}{elsewhere}</div>{sick && SICK}</>}
         {near && <PhoneLine lead={REAL} only={/./} /> /* 不等取书 */}
         {english && !sos && !frame && soft !== ran && <p className="alm-state is-error" role="alert">{tidy("目前只支持中文。请用中文写下梦里的人、物和地方，比如「梦见一条蛇」。")}</p>}
         {/* 两本书都没对上的不算用过（第五轮 D-11） */}
@@ -444,8 +447,9 @@ export function DreamTool() {
             {/* 第十轮 F3：先白话、再说老书算好算不好；凶的不标红，过世的亲人不说「彩头」 */}
             {phoneUp && <PhoneLine only={risky ? /./ : undefined} /> /* 拿不准的，电话在标题上面；每样都认得的只有卡片底下那行小字 */}
             <Answer tone={old.tone === '吉' && !gone && !oldWait && !dark && !near0 ? 'ji' : undefined} head={dark ? '这样的梦不好受，先缓一缓' : near0 && LUCKY.test(head) ? '这个梦：多和心里的事有关' : head} say={dark ? '梦多和白天的经历、心情有关，不是预告，也不是你做错了什么。' : near0 ? cutAfter(say, '。').filter((x) => !LUCKY.test(x)).join('') : say} rows={!found || quiet || dark || near ? [] : oldWait ? [...(mid ? [] : [['算好还是不好', late.net ? '没取到' : '正在翻老书…'] as [string, string]]), ['老书怎么说', late.net ? '没取到，点下面的「重试」。' : '马上就好…']] : [...(old.good && !mid ? [['算好还是不好', old.good] as [string, string]] : []), ...(/^老书里没有正好说到/.test(old.say) || (mid && LUCKY.test(old.say.replace(/老书/g, ''))) ? [] /* 书里没有的不用告诉他（p21c-4） */ : [['老书怎么说', old.say] as [string, string]])]} />
+            {sick && SICK}
             {near && !quiet && !dark && found && <Other onClick={asDream}>只是梦，看老书怎么说</Other>}
-            {!quiet && !near && asked !== ran && look !== 'friend' && !phoneUp && <div style={{ margin: '-16px 0' }}><HelpLine loud={mid || !known && !judge.now!.softDream(ran!) /* 有没认全的字、可是平常梦：只留那行小字 */} /></div> /* 自己打的字，这一屏一定有一行（D-0047） */}
+            {!quiet && !near && !sick && !sos && asked !== ran && look !== 'friend' && !phoneUp && <div style={{ margin: '-16px 0' }}><HelpLine loud={mid || !known && !judge.now!.softDream(ran!) /* 有没认全的字、可是平常梦：只留那行小字 */} /></div> /* 自己打的字，这一屏一定有一行（D-0047） */}
             {near1 && !found && !quiet && !dark && <div className="dj-chips no-print" style={{ marginTop: 0 }} role="group" aria-label="点一个最像的，先看它"><span>{tidy('点一个最像的，先看它')}</span>{near1[1].map((w) => <button key={w} type="button" onClick={() => { setText(`梦见${w}`); setPick(''); setShared(''); show(`梦见${w}`, null); }}>{w}</button>)}</div>}
             {quiet && <CrisisHelp />}
             {dark && <Todo items={[dark === 'harm' ? '要是白天也有这样的事，找一个信得过的人说，或者报警。' : '醒来心里还难受，找一个信得过的人说说，也可以打心理热线。', '常做这样的梦、睡不好，去问问医生。']} />}

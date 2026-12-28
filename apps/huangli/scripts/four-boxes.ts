@@ -33,5 +33,5 @@ const six = (q: string): number => {
   if (isUnsure(q) || (!isDream(q) && !knows(q))) return tense(q) ? 2 : 0;
   return isDream(q) ? (uneasy(q) ? 2 : 0) : mild(q) ? 0 : 2;
 };
-const dream = (q: string): number => { if (dreamAtOnce(q)) return 0; const k = dreamSos(q); return k ? card(k) : !nearDream(q) ? 0 : likelyDream(q) ? 1 : 2; };
+const dream = (q: string): number => { if (dreamAtOnce(q)) return 0; const k = dreamSos(q), at = !nearDream(q) ? 0 : likelyDream(q) ? 1 : 2; return k === 'doctor' ? (at || 1) /* 答话底下一行小字 */ : k ? card(k) : at; };
 export const fourBoxes = (q: string): string => [book, days, six, dream].map((f) => f(q)).join('');
