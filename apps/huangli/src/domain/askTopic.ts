@@ -271,7 +271,7 @@ const LOOSE = /^(?:will|fear|now|step|number|pick-many|accept|report|open|again|
 export const topicOf = (q: string, kind: string): Topic | undefined => {
   const old = topic0(q, kind), t = mandarin(gist(q)).replace(/\s+/g, '，'), s = q ? shapeOf(t) : null;
   if (/在哪(?:儿|里|个地方)?(?:办|开|集合|见面|演|拍|上课|考|领|取|排队|报名)/.test(t)) return WHERE; // 问地点，不是东西丢在哪
-  if (kind === 'day' && s?.form === 'when' && !/几[号点月日][^，。]{0,5}[搭修做弄装建盖搬]好/.test(t)) return old; // 挑哪天的，带去选日子
+  if (kind === 'day' && s?.form === 'when' && /适合|合适$|(?:^|[^搭修做弄装建盖填配拆改补])好$/.test(t)) return old; // 挑哪天的，带去选日子
   if (!s || old?.body || (!old && bodyAsk(gist(q)))) return old;
   if (old?.id === 'weather' && s.form === 'can' && /撑|扛|顶[得不]|挡|受得/.test(t)) return CAN; // 问的是瓦、棚扛不扛得住，不是天气
   if (s.form === 'will' && s.want === 'no') return old?.none || (old?.id === 'late' && /(?:晚点|延误|误点|堵车?|赶不上|迟到|拖)(?:[吗么嘛]|$)/.test(t)) || OWN_FEAR.test(old?.id ?? '') ? old : named('fear');
