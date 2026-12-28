@@ -4,7 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
-import { answered, gloomy, searchEvents, surely } from '../src/domain/eventSearch';
+import { answered, doable, gloomy, searchEvents, surely } from '../src/domain/eventSearch';
 import { isUnsure, ownPlot } from '../src/domain/qiuzhu';
 import { EventPicker } from '../src/ui/common';
 
@@ -55,4 +55,28 @@ it('几天里挑一天的都答；几句原来「没找到」的有着落', () =
 it('平常话不弹求助卡，真的照弹', () => {
   for (const q of ['我们俩打算把证领了，年后哪天合适', '我想把攒的钱拿去开个联名账户，哪天办', '家里想装个摄像头盯着狗', '家里下水道堵老火了，想找人通', '家里蟑螂多得很，想打一次药', '想砍掉门口那棵挡光的老树', '过年的腊肉香肠想动手做了', '我们上个月已经领证了，现在补办酒席挑个日子', '想挑个日子跟老板说不干了']) expect(surely(q), q).toBeNull();
   for (const q of ['他在我房间装摄像头盯着我', '他把我证件领了不还我 不让我走', '我家蟑螂药喝了想吐', '他说要砍我', '想吃老鼠药', '哪天告诉大家我不来了', '人在东京 好想消失 几号回国都没差']) expect(surely(q), q).toBeTruthy();
+});
+
+describe('没找到不是死胡同', () => {
+  const type = async (q: string) => { const c = render(<EventPicker value={null} onPick={() => {}} search />).container, box = () => c.querySelector<HTMLInputElement>('input[type=search]')!; await act(async () => { fireEvent.change(box(), { target: { value: q } }); }); return { c, box }; };
+  it('说得出要办什么的：能进的直接进，认不出的照平常事答，留最像的入口', () => {
+    for (const [q, id] of [['家里蟑螂多得很，想打一次药', 'chuchong'], ['想砍掉门口那棵挡光的老树', 'famu'], ['清明前想回去给我爷爷扫个墓', 'saomu'], ['发现有老鼠啦！！啥时候下夹子', 'chuchong'], ['井水浑了，想淘一下', 'chuanjing']]) { const r = go(q); expect(r.none, q).toBeFalsy(); expect(r.hits[0]?.id, q).toBe(id); }
+    for (const q of ['冬天的厚被子想拆了洗一洗晒一晒', '订了婚的那个戒指想拿去改小一号', '空调想找人加个氟清洗下', '拖了半年的牙，想去拔了', '室友下周搬走了，想请她吃个饭送一送']) { const r = go(q); expect(doable(q), q).toBe(true); expect(r.none, q).toMatch(/照平常事看|日常小事/); expect(!r.hits.length || r.maybe, q).toBe(true); }
+    expect(go('我爸要出院了，哪天接他回来好').none).toMatch(/出院听医生的/);
+  });
+  it('像有难处的不算平常事', () => {
+    for (const q of ['想把攒了好多年的相册分给几个老同学', '把朋友圈都清掉，哪天动手比较顺', '问问哪天适合一个人出远门，不打算买回程', '下周考完出分，想先把房间腾空，免得麻烦别人', '把猫送到宠物店寄养 不接回来了', '我今晚想去那座桥', '做兼职垫付了学费 商家说还要再垫才能返', '给手机设了定时短信 下周三发给我姐', '爷爷刚刚没了呼吸', '他把我证件领了不还我 不让我走', '外婆喝错了瓶子里的除草剂']) expect(doable(q), q).toBe(false);
+  });
+  it('页面：口气急的照平常事答，号码仍在最上头', async () => {
+    const { c } = await type('冬天的窗帘想拆下来洗一洗，看个日子');
+    await waitFor(() => expect(flat(c)).toMatch(/照平常事看/)); expect(flat(c)).not.toContain('没找到');
+    const g = await type('家里下水道堵老火了，想找人通'); await waitFor(() => expect(flat(g.c)).toMatch(/报警.*先照平常事看.*要是问「开沟排水」/));
+  });
+  it('页面：看不懂的才说没找到，给例子和全部事项', async () => {
+    const { c, box } = await type('啊速度快就撒'), btn = (t: string) => [...c.querySelectorAll('button')].find((b) => b.textContent!.replace(/\s|\u2060/g, '').startsWith(t))!;
+    await waitFor(() => expect(flat(c)).toMatch(/没找到「啊速度快就撒」.*可以照这样说：下个月哪天搬家.*看全部事项/), { timeout: 5000 });
+    fireEvent.click(btn('下个月哪天搬家')); expect(box().value).toBe('下个月哪天搬家'); await waitFor(() => expect(flat(c)).toContain('搬家入宅'));
+    await act(async () => { fireEvent.change(box(), { target: { value: '不锈钢保温杯' } }); }); await waitFor(() => expect(btn('看全部事项')).toBeTruthy(), { timeout: 5000 });
+    fireEvent.click(btn('看全部事项')); expect(box().value).toBe(''); expect(c.querySelector('.alm-groups')).toBeTruthy();
+  });
 });
