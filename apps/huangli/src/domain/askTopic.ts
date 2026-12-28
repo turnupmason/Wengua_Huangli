@@ -31,7 +31,7 @@ export const TOPICS: Topic[] = [
   { id: 'promise', re: /(?:老板|领导|公司|主管|经理)[^。，]{0,3}(?:说|答应|承诺|许)[^。]{0,20}(?:真的|忽悠|画饼|算数|兑现|说话算|说真的)/, none: ['说话算不算数，一课看不出', '问清是哪个月、多少，请对方发条消息或写进邮件；到时候没动静，拿着它再去谈。'] },
   { id: 'skill', re: /(?:师傅?|医生|大夫|教练|老师|中介|律师|月嫂|保姆|推拿|按摩|技师)[^。]{0,10}(?:真本事|有没有(?:本事|水平|两下子)|靠不靠谱|靠谱[吗么不]|水平怎么样)/, none: ['本事真不真，一课看不出', '先看有没有证、在哪儿做过，再问两个去过的人；先试一次，别一下子办卡、交大钱。'] },
   { id: 'weather', ask: true, re: /(?:带|拿|用)(?:不[带拿用])?(?:把|个)?雨?伞/, none: ['下不下雨，一课看不出', '出门前看一眼天气预报；拿不准就带把折叠的，不占地方。'] },
-  { id: 'weather', re: /天气|冰雹|霜冻|[有下打]霜|沙尘暴|回南天|梅雨|寒潮|冷空气|积雪|雪[^，。]{0,3}积|见[得着][^，。]{0,3}太阳|这[场阵]?[雨雪]|雾(?!霾)|出不出太阳|有没有太阳|出太阳|放晴|下雨|下雪|(?:雨|雪|雾|雹|沙尘|太阳|风)[^，。糕铁车机船课工网电水学班]{0,5}(?:停(?![车课工电水])|散|大不大|小一?点|下多久|下到|出来)|起不起[雾风]|风大[吗么]|淋(?:到|湿|雨)|下不下[雨雪]|晴|台风|[降升]温|刮大?风|大风|打雷|多少度|雾霾|热不热|冷不冷/, none: ['一课看不出天气', '出门前看一眼天气预报，伞带上，再留一个下雨也能去的地方。'] },
+  { id: 'weather', re: /天气|冰雹|霜冻|[有下打]霜|沙尘暴|回南天|梅雨|寒潮|冷空气|积雪|雪[^，。]{0,3}积|见[得着][^，。]{0,3}太阳|这[场阵]?[雨雪]|雾(?!霾)|出不出太阳|有没有太阳|出太阳|放晴|下雨|下雪|(?:雨|雪|雾|雹|沙尘|太阳|风)[^，。糕铁车机船课工网电水学班]{0,5}(?:停(?![车课工电水])|散(?!架|步|场)|大不大|小一?点|下多久|下到|出来)|起不起[雾风]|风大[吗么]|淋(?:到|湿|雨)|下不下[雨雪]|晴|台风|[降升]温|刮大?风|大风|打雷|多少度|雾霾|热不热|冷不冷/, none: ['一课看不出天气', '出门前看一眼天气预报，伞带上，再留一个下雨也能去的地方。'] },
   /* 真的假的、靠不靠谱：哪一宫都是这一句，不给吉凶（盲测十一乙：「是不是骗子」答成「偏顺，过得去」，会害人）。按说的是什么场合给做得到的一两条。 */
   ...([
     ['fate', '算命|看相|手相|大师|先生说|占卜|塔罗|有劫|卦', '算命的话听听就算。叫你花钱化解、买东西挡灾的，别给钱。身体按时查，开车系好安全带。'],
@@ -285,7 +285,7 @@ export const topicOf = (q: string, kind: string): Topic | undefined => {
   if ((old?.id === 'sales' && /卖完/.test(t)) || (old?.id === 'score' && /过期/.test(t))) return FACTS;
   if (old?.id === 'exam' && s.form === 'how' && /志愿|城市|学校|专业/.test(t)) return SHAPED.how;
   if (old && !LOOSE.test(old.id) && !(s.form === 'can' && ((old.id === 'exam' && /[抢占订约]/.test(t)) || (old.id === 'back' && /缓过|活过|救/.test(t))))) return old;
-  const to = s.form === 'when' ? (/^(?:number|pick-many|fear|step|now)$/.test(old?.id ?? '') || (!old && (!COMING.test(t) || kind !== 'wait')) ? SHAPED.when : old)
+  const to = s.form === 'when' ? (/^(?:number|pick-many|fear|step|now)$/.test(old?.id ?? '') || (!old && !(COMING.test(t) && kind === 'wait') && !(kind === 'find' && /找/.test(t))) ? SHAPED.when : old)
     : s.form === 'will' ? (s.want === 'yes' ? ((kind === 'wait' && !/^(?:now|step)$/.test(old?.id ?? '')) || /^(?:buy|open|quit|sales|again)$/.test(old?.id ?? '') || (kind === 'find' && !SEEK.test(t)) ? old : named('will')) : !old || old.id === 'will' || (old.id === 'again' && /回头客/.test(t)) ? SHAPED.either : old)
     : s.form === 'can' ? (/^(?:love|exam|win)$/.test(kind) || (kind === 'find' && !SEEK.test(t)) || /发财|[赚挣]/.test(t) || /^(?:again|sales|breakup)$/.test(old?.id ?? '') || old?.id === 'accept' || (old?.id === 'buy' && !/买[^，。]{0,2}[到着]/.test(t)) ? old : CAN)
     : s.form === 'any' ? (!old || /^(?:accept|now|step|open)$/.test(old.id) ? SHAPED.any : old)
