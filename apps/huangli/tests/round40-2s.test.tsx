@@ -300,7 +300,7 @@ describe('塔罗、占卜、算命（J5）', () => {
     expect(ids(searchEvents('塔罗', NOW))).toEqual([]);
     for (const b of ['B013', 'B018', 'B081', 'B083']) expect(docText(b), b).toMatch(/子不问卜|子日不问卜|子 \| 不问卜/); // 原文在这几本书里
   });
-  it('两个子日能放进手机日历，前一晚提醒', async () => {
+  it('两个子日能加到日历，前一晚提醒', async () => {
     const { t, el } = await box('抽牌');
     expect(t).toMatch(/这两天加到日历，前一晚提醒/);
     expect(searchEvents('抽牌', NOW).extra?.cal).toMatchObject({ dates: ['2026-12-28', '2027-01-09'], title: '子日，老黄历说不宜占卜' });

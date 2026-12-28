@@ -200,7 +200,7 @@ export function fuDue(today: string): Coming | undefined {
   const from = [shift(x.date, [90, 30, 7].find((n) => daysTo(today, x.date) >= n) ?? 7), wait ?? ''].sort()[1];
   return daysTo(today, from) < FU_GAP * 2 ? x : undefined;
 }
-/** 「每天一句」放进手机日历放到哪天（只记在这台设备）：eve 前一晚响的，picks 是放的时候定好的那几件。提醒页写着，快放完首页提一句（N34g-1、L06g-3）。 */
+/** 「每天一句」加到日历放到哪天（只记在这台设备）：eve 前一晚响的，picks 是放的时候定好的那几件。提醒页写着，快放完首页提一句（N34g-1、L06g-3）。 */
 export interface DailyCal { eve: boolean; to: string; picks: string[] }
 const DAILY_CAL = 'huangli.dailycal.v1';
 export const readDailyCal = (): DailyCal | undefined => { const x = read<unknown>(DAILY_CAL) as Partial<DailyCal>; return /^\d{4}-\d\d-\d\d$/.test(x.to ?? '') ? { eve: !!x.eve, to: x.to!, picks: Array.isArray(x.picks) ? x.picks : [] } : undefined; };

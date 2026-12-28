@@ -293,9 +293,9 @@ ${keep(`<a class="brand" href="/huangli/">${LOGO}<b>问卦•黄历</b></a>`)}
 ${keep(body)}
 </main>
 <footer><div class="in">
-<p>传统择日是民俗文化，仅供参考。</p>
-<nav aria-label="页脚">${keep(`<a href="/huangli/">产品介绍</a><a href="${BASE}/">按事看吉日</a><a href="/huangli/app/gengxin">更新记录</a>`)}<a href="/support#almanac">帮助</a><a href="/privacy#almanac">隐私政策</a><a href="/terms#almanac">使用条款</a></nav>
-<p>© ${new Date().getUTCFullYear()} Wengua Labs LLC</p>
+<p>传统民俗文化，仅供参考。</p>
+<nav aria-label="页脚">${keep(`<a href="/huangli/">产品介绍</a><a href="${BASE}/">按事看吉日</a><a href="/huangli/app/gengxin">更新记录</a>`)}<a href="/support#almanac">帮助</a><a href="/terms#almanac">使用条款</a><a href="/privacy#almanac">隐私政策</a></nav>
+<p>© Wengua Labs LLC</p>
 </div></footer>
 <script async src="/huangli/app/pick-intent.js"></script>
 </body>

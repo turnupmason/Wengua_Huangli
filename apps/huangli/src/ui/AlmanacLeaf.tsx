@@ -187,7 +187,7 @@ function YiJi({ kind, items, none, allBad, mark, markWord, markAll, tip, lead, h
         {many && <p className="leaf-ji-note">{tidy(markAll!(marked))}</p>}
         {fold && (
           <button ref={btn} type="button" className="leaf-more" onClick={toggle} aria-expanded={all}>
-            {/* fix16 F-19：「展开全部」「33 项」都不拆开（数字和「项」之间用不断行空格），只在两段之间折行 */}{all ? '收起' : kind === 'ji' && allBad && !head.length ? <>看书上<span className="alm-nw">列了哪些<span className="go" aria-hidden="true"> ›</span></span></> /* 箭头跟着字走：字大栏窄时不单独落到下一行 */ : kind === 'ji' && items.length > 20 ? <><span className="alm-nw">别的大事</span><span className="alm-nw">也多半不宜 ›</span></> /* 第十一轮 r05-12、r16-12：「展开全部 74 项」吓人又没用 */ : <><span className="alm-nw">{head.length ? '展开全部' : '看不常办的'}</span> {items.length}{'\u00a0'}项<span className="go" aria-hidden="true"> ›</span></>}
+            {/* fix16 F-19：「看全部」「33 项」都不拆开（数字和「项」之间用不断行空格），只在两段之间折行 */}{all ? '收起' : kind === 'ji' && allBad && !head.length ? <>看书上<span className="alm-nw">列了哪些<span className="go" aria-hidden="true"> ›</span></span></> /* 箭头跟着字走：字大栏窄时不单独落到下一行 */ : kind === 'ji' && items.length > 20 ? <><span className="alm-nw">别的大事</span><span className="alm-nw">也多半不宜 ›</span></> /* 第十一轮 r05-12、r16-12：「看全部 74 项」吓人又没用 */ : <><span className="alm-nw">{head.length ? '看全部' : '看不常办的'}</span> {items.length}{'\u00a0'}项<span className="go" aria-hidden="true"> ›</span></>}
           </button>
         )}
         {cut < shown.length && list(shown.slice(cut), cut)}
@@ -327,7 +327,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
   const jiHeadGloss = jiMarks.every((x) => x === '诸事不宜') ? `${day}诸事不宜` : `${day}逢${jiMarks.filter((x) => x !== '诸事不宜').map(gl).join('、')}${jiMarks.includes('诸事不宜') && !(f && laoJi(f.ji)) ? '，诸事不宜' : ''}`;
   // 2026-12-17：宜忌说明原来几乎逐字重复总评（大事不宜、小事哪件照常、看医生）；改成只说这天逢的是什么，总评没说的才说
   const jiNote = jiMarks.length ? `${jiHeadGloss /* 第十轮 p31-7：「哪件还能办」忌栏第一句、总评已说，这里只说逢的是什么 */}${smallJi.length ? `；书上这天另把${smallJi.map(showLabel).join('、')}列为忌，仅供民俗参考${smallJi.includes('求医就诊') ? '。就医请按医生安排，不要因择日推迟' : ''}` : ''}${jieling && !festLead([f!.festival ?? '', f!.jieqi ?? ''], f!.ji) /* 总评第一句已说节俗的不再说 */ ? `；${jieling}${jieling === '冬至' ? '做冬、' : ''}拜祖先照节俗办，不用另挑日子` : ''}。` : '';
-  // 诸事不宜、月忌、杨公忌的日子：忌栏不先摊开一长串（第五轮 H-06：月忌「展开全部 101 项」吓人；破日只列「祈福还愿」像只忌祈福）
+  // 诸事不宜、月忌、杨公忌的日子：忌栏不先摊开一长串（第五轮 H-06：月忌「看全部 101 项」吓人；破日只列「祈福还愿」像只忌祈福）
   const jiSmall0 = f ? smallMissing(f.ji, tiers) : [];
   const allBad = !!f && bigBad(f.ji); // 第十轮复测 p27-3：破日也是大事都不宜，同一种写法
   // 第十轮复测 p14-1、p14-N1：家有孕妇、胎神在床的日子，安床不写进大字的「宜」；宜栏里只提一句，长的点开在两栏下面说

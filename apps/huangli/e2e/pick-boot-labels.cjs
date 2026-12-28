@@ -31,14 +31,15 @@ async function check(browser, width, fan, broken) {
     const names = await p.evaluate(() => window.__huangliBootNames);
     for (const month of [a,b]) {
       if (month === b) await grid.locator('.boot-next').press('Enter');
-      const cells = months[month].cells.map(([date, sub]) => ({ date, sub })).filter(c => c.date.startsWith(month));
+      const cells = months[month].cells.map(([date, sub, kind]) => ({ date, sub, kind })).filter(c => c.date.startsWith(month));
       const actual = await grid.locator('[data-day]').evaluateAll(all => all.map(el => [el.dataset.day, el.querySelector('small')?.textContent || '', el.getAttribute('aria-label'), el.clientWidth, el.scrollWidth, el.clientHeight]));
       assert.equal(actual.length, cells.length);
-      cells.forEach(({date,sub},i) => {
+      cells.forEach(({date,sub,kind},i) => {
         const [day,label,spoken,width,scroll,height] = actual[i];
         assert.equal(day,date);
-        assert.equal(label, broken ? '' : (fan && names[sub]) || sub);
-        assert(spoken.endsWith(label));
+        const lunar = (fan && names[sub]) || sub, first = kind === 'month'; // 每月初一：格子写「初一」，读屏连月份一起读
+        assert.equal(label, broken ? '' : first ? '初一' : lunar);
+        assert(spoken.endsWith(broken ? '' : first ? lunar + '初一' : lunar));
         assert(width >= 28 && height >= 44 && scroll <= width + 1);
       });
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth),width);

@@ -24,7 +24,7 @@ describe('「该理发了」（r02-R、N16-12）', () => {
     expect(t).toMatch(/1月23日/); expect(t).toMatch(/次吉|上吉/);
     expect(t).toMatch(/就定这天/);
   });
-  it('放进日历记下的叫「理发」（r02-S）', () => {
+  it('加到日历记下的叫「理发」（r02-S）', () => {
     keepFromUrl(`https://x/${CUT}`, '该理发了：周六合适');
     expect(comingDates('2026-12-24').map((x) => x.name)).toEqual(['理发']);
   });
@@ -74,7 +74,7 @@ describe('过年和假期', () => {
   });
   it('考试还没填哪天，不拿今天去放日历、去定（N29-13）', async () => {
     const t = await face('#/pick?e=kaoshi&huan=1', { tag: '没填哪天' });
-    expect(t).not.toMatch(/会放进去|加到日历/);
+    expect(t).not.toMatch(/会放进去|^加到日历/m /* 说明里那句「填上就替你倒数，加到日历」不算 */);
   });
 });
 describe('查和记', () => {

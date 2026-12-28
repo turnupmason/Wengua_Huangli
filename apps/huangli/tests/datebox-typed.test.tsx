@@ -112,7 +112,7 @@ describe('已经存坏的单子', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const view = render(<ProView query={`c=${c.id}`} entitlement="member" onRetryEntitlement={() => {}} />);
     expect(view.getByRole('heading', { name: '这份委托打不开' })).toBeTruthy();
-    expect(view.getAllByRole('button').map((b) => b.textContent)).toEqual(['导出这一份', '返回列表', '删除这份委托']);
+    expect(view.getAllByRole('button').map((b) => b.textContent)).toEqual(['导出这一份', '返回列表', '删掉这份委托']);
     localStorage.clear();
   });
 });

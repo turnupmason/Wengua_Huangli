@@ -33,7 +33,7 @@ export function Makeup({ x, today }: { x: { name: string; date: string }; today:
   const [jia] = useJia(), [d, setD] = useState(''), [err, setErr] = useState(false);
   const word = /雅思|托福|考研|初试|考公|公务员|资格|职称|教资/.test(x.name) ? '再考' : '补考', name = `${x.name.replace(/出成绩$/, '').replace(/(考试|补考|再考)$/, '')}${word}`;
   const had = comingDates('').filter((y) => y.event === 'kaoshi' && y.name === name && y.date > x.date).pop();
-  if (had) return <div className="home-form"><p role="status"><a href={had.hash}>{withGo(`${word} ${mdOf(had.date)}（${weekOf(had.date)}），首页会倒数`)}</a></p>{!hasNativeBridge() && had.date > today && <CalendarButton label="放进手机日历" name={name} days={() => import('../services/pickedIcs').then((m) => m.pickedIcs([had], jia))} />}</div>;
+  if (had) return <div className="home-form"><p role="status"><a href={had.hash}>{withGo(`${word} ${mdOf(had.date)}（${weekOf(had.date)}），首页会倒数`)}</a></p>{!hasNativeBridge() && had.date > today && <CalendarButton label="加到日历" name={name} days={() => import('../services/pickedIcs').then((m) => m.pickedIcs([had], jia))} />}</div>;
   return (
     <div className="home-form">
       <label><span>{word === '补考' ? '补考哪天？' : '哪天再考？'}</span><DateBox type="date" min={today} value={d} onChange={(e) => setD(e.target.value)} /></label>

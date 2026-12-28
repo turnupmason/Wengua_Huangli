@@ -1,5 +1,5 @@
 /**
- * 家里的日子（D-0040 第六节，排第一）：农历生日、忌日、纪念日记一次，每年替你换成公历；一次放进手机日历五年；发给家人。
+ * 家里的日子（D-0040 第六节，排第一）：农历生日、忌日、纪念日记一次，每年替你换成公历；一次加到日历五年；发给家人。
  * 只存在这台设备，记多少个都免费。带历法库，按需加载。
  */
 import { useEffect, useRef, useState } from 'react';
@@ -61,7 +61,7 @@ function Row({ x, today, yr, act, at = '', said }: { yr: (d: string) => string; 
   );
 }
 
-/** 人在国外的（32h）：下次给家里打电话是这边哪天几点，点开是国内那时几点、说什么，一点放进手机日历。 */
+/** 人在国外的（32h）：下次给家里打电话是这边哪天几点，点开是国内那时几点、说什么，一点加到日历。 */
 function CallRow({ today }: { today: string }) {
   const want = /[?&]call=1/.test(location.hash), [open, setOpen] = useState(want), [off, setOff] = useState(false);
   const x = callNext(today), box = useRef<HTMLUListElement>(null);
@@ -159,7 +159,7 @@ function Share({ list: all, today, close }: { list: HomeEntry[]; today: string; 
   const send = async () => {
     // 不点开也看得懂：谁的什么日子、今年哪天（N05-7）
     const days = on.map((x) => homeDays([{ ...x, name: nameOf(x) }], today)[0]);
-    const text = follow([...days.slice(0, 5).map((o) => `${o.title}，${o.lunar ? `${o.lunar}，` : ''}${dayOf(o.date, today)} ${weekOf(o.date)}`), ...(days.length > 5 ? [`另外还有 ${days.length - 5} 个。`] : []), '点开能一次放进手机日历：'].join('\n'));
+    const text = follow([...days.slice(0, 5).map((o) => `${o.title}，${o.lunar ? `${o.lunar}，` : ''}${dayOf(o.date, today)} ${weekOf(o.date)}`), ...(days.length > 5 ? [`另外还有 ${days.length - 5} 个。`] : []), '点开能一次加到日历：'].join('\n'));
     if (!navigator.share) return setMsg(await copyWords(`${text}\n${link()}`));
     try { await navigator.share({ text, url: link() }); } catch (e) { if (!(e instanceof Error && e.name === 'AbortError')) setMsg(await copyWords(`${text}\n${link()}`)); }
   };
@@ -180,7 +180,7 @@ function Share({ list: all, today, close }: { list: HomeEntry[]; today: string; 
   );
 }
 
-/** 家人发来的：不用登录就能看，一次放进手机日历，也能存进自己的。 */
+/** 家人发来的：不用登录就能看，一次加到日历，也能存进自己的。 */
 function Received({ xs, today, close }: { xs: Omit<FamilyDay, 'id'>[]; today: string; close: () => void }) {
   const [msg, setMsg] = useState(''), yr = yearsIn(xs.map((x) => homeDays([{ id: '', ...x }], today)[0].date), today);
   if (!xs.length) return <section className="home-days is-card"><h2>家里的日子</h2><p>{tidy('这条链接认不出来，请家里人重新发一次。')}</p></section>;
@@ -188,7 +188,7 @@ function Received({ xs, today, close }: { xs: Omit<FamilyDay, 'id'>[]; today: st
     <section className="home-days is-card is-got">
       <h2>{tidy(`家里人发来 ${xs.length} 个日子`)}</h2>
       <ul className="home-rows">{xs.map((x, i) => <Row key={i} x={x} today={today} yr={yr} />)}</ul>
-      <CalendarButton label="一次放进手机日历，往后 5 年" name="家里的日子" days={() => familyIcs(xs.map((x) => ({ id: '', ...x })), today)} />
+      <CalendarButton label="一次加到日历，往后 5 年" name="家里的日子" days={() => familyIcs(xs.map((x) => ({ id: '', ...x })), today)} />
       <div className="home-acts"><button type="button" onClick={() => { if (addFamily(xs)) close(); else setMsg(NO_SAVE); }}>存进我的「家里的日子」</button></div>
       <p><small>{tidy('存在你自己的这台设备上，每年替你换成公历。不用登录，不花钱。')}</small></p>
       {msg && <p role="alert">{tidy(msg)}</p>}
@@ -231,7 +231,7 @@ export function FamilyDays() {
   // 放过的不再放第二份（37c-4）；网页也一样，新记的说清还没放进去（r36f-2）
   const [had, setHad] = useState(() => (readAsk()['历家'] ?? '').split('|'));
   const keyOf = (x: HomeEntry) => `${x.name}${x.m}-${x.d}`, all = familyAll(today, jia), fresh = all.filter((x) => !had.includes(keyOf(x)));
-  const cal = { label: fresh.length && fresh.length < all.length ? `新记的 ${fresh.length} 个放进手机日历，往后 5 年` : hasNativeBridge() && !readRemind().birth ? '放进手机日历' /* 和「到日子提醒我」并排，放不下长的 */ : '一次放进手机日历，往后 5 年', name: '家里的日子', days: () => familyIcs(fresh.length ? fresh : all, today), done: () => { const xs = all.map(keyOf); putAsk('历家', xs.join('|')); setHad(xs); } };
+  const cal = { label: fresh.length && fresh.length < all.length ? `新记的 ${fresh.length} 个加到日历，往后 5 年` : hasNativeBridge() && !readRemind().birth ? '加到日历' /* 和「到日子提醒我」并排，放不下长的 */ : '一次加到日历，往后 5 年', name: '家里的日子', days: () => familyIcs(fresh.length ? fresh : all, today), done: () => { const xs = all.map(keyOf); putAsk('历家', xs.join('|')); setHad(xs); } };
   const swap = (x: HomeEntry) => {
     const solar = !x.solar;
     const done = (ok: boolean) => say(ok ? `好，${x.name}的生日按${solar ? '公历' : '农历'}提醒。` : NO_SAVE, x.id);
@@ -256,14 +256,14 @@ export function FamilyDays() {
         <CallRow today={today} />
         {list.length > 0 && <ul className="home-rows">{near.map((x) => <Row key={x.id} x={x} today={today} yr={yr} at={at} act={acts(x)} said={said && on === x.id && <div ref={sayAt} className="home-said"><p role="status">{tidyUser(said)}</p><KeepAgain what={homeDays([x], today)[0].title} /></div>} />)}</ul>}
         {quiets.length > 0 && <ul className="home-rows">{quiets.map((k) => <li key={k.key}><span><b>{tidy(k.on)}</b><Hushed label="一个日子" text={k.name} /></span><span className="mine-acts"><button type="button" className="is-drop" aria-label={`去掉${k.on}那个日子`} onClick={k.drop}>去掉</button></span></li>)}</ul> /* 只写记的是哪天，不写还有几天（mang5b） */}
-        {!full && <p><button type="button" className="dj-inline" onClick={() => setMore(true)}>{withGo(`看全部 ${list.length} 个`)}</button></p>}
+        {!full && <div className="home-acts"><button type="button" className="is-more" onClick={() => setMore(true)}>{withGo(`看全部 ${list.length} 个`)}</button></div>}
         <div className="home-two">
         {open === 'share' ? <Share list={list} today={today} close={() => setOpen('')} /> /* 只摆这一块，不插在几颗按钮中间（a210） */ : open === 'add' ? <AddForm today={today} done={(s, p, x) => { setOpen(''); setPicked(!!p); say(s, x && readFamily().find((v) => v.kind === x.kind && v.name === x.name && v.m === x.m && v.d === x.d && !v.solar === !x.solar)?.id); }} /> : <div className="home-acts"><button type="button" className={list.length ? undefined : 'is-main'} onClick={() => { setOpen('add'); say(''); }}>＋ 记一个日子</button>{list.length > 0 && <button type="button" onClick={() => { setOpen('share'); say(''); }}>发给家人</button>}</div>}
         {said && !on && <div ref={sayAt}><p role="status">{tidyUser(said)}</p></div>}
         {open !== 'share' && <>{picked && <RemindMe kind="picked" how="到日子说一声" />}
         {/* 没开的一直能开（N26-7），开着的一直写在这儿，能一下关掉（N14-1：默认替他开的，要看得见） */}
         {list.length > 0 && (hasNativeBridge() ? !picked && <RemindMe kind="birth" how={list.every((x) => x.kind === 'god') ? '前一晚 8 点说一声' : undefined /* 只记了拜的神（N15f-4） */} /> : said && <KeepNote cal={cal} />)}
-        {list.length > 0 && (!said || hasNativeBridge()) && (fresh.length ? <CalendarButton key={cal.label} {...cal} /> : <p><small>{tidy('都放进手机日历了。')}</small><button type="button" className="dj-inline" onClick={() => setHad([])}>再放一次</button></p>)}</>}
+        {list.length > 0 && (!said || hasNativeBridge()) && (fresh.length ? <CalendarButton key={cal.label} {...cal} /> : <p><small>{tidy('都加到日历了。')}</small><button type="button" className="dj-inline" onClick={() => setHad([])}>再加一次</button></p>)}</>}
         </div>
       </section>
       <BabyDays today={today} />

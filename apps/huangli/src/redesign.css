@@ -102,11 +102,11 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .app-fs-menu > .is-two { grid-column: auto; margin: 0 6px 0 2px; align-self: center; }
 .is-two + span { grid-column: 2; }
 .app .app-seg-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; padding: 3px; border-radius: 10px; background: var(--rule); }
-.app .app-seg-row button { min-height: 40px; padding: 0 6px; border-radius: 8px; text-align: center; color: var(--mo-2); }
+.app .app-seg-row button { min-height: 40px; padding: 0 2px; border-radius: 8px; text-align: center; color: var(--mo-2); }
 .app .app-seg-row button[aria-pressed='true'] { background: var(--leaf); color: var(--mo); box-shadow: 0 1px 2px rgba(31, 28, 23, 0.18); font-weight: 600; }
 @media screen and (prefers-color-scheme: dark) { .app .app-seg-row { background: var(--xuan); } .app .app-seg-row button[aria-pressed='true'] { background: rgba(237, 227, 200, .24); } } /* 深色：选中的比槽亮，不凹下去 */
 .app .app-fs-menu .app-fs-done::before { content: ''; position: absolute; inset: auto -14px calc(100% + 14px); height: 14px; background: linear-gradient(transparent, var(--card)); } /* 放不下要滑的（超大字）：上面那行淡下去，不切成半截 */
-.app .app-fs-menu .app-fs-done { position: sticky; bottom: 0; margin-top: 16px; box-shadow: 0 0 0 14px var(--card); text-align: center; background: var(--zhu-bg); color: var(--on-zhu); font-weight: 600; }
+.app .app-fs-menu .app-fs-done { position: sticky; bottom: 0; margin-top: 8px; box-shadow: 0 0 0 14px var(--card); text-align: center; background: var(--zhu-bg); color: var(--on-zhu); font-weight: 600; }
 
 
 
@@ -243,6 +243,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .alm-jia-fine.alm-jia-fine > :not(summary) { margin-top: 18px; }
 /* 勾选框全站一个样（单选圈在 pro.css .pro-edition 里）：系统在深色里把空框画成一块纯黑，像已经涂上（2026-12-24 真 iPhone 截图） */
 .app input[type='checkbox']:not([role='switch']) { appearance: none; display: inline-grid; place-content: center; flex: none; width: 22px; height: 22px; margin: 0; padding: 0; border: 1.5px solid var(--mo-3); border-radius: 6px; background: none; }
+.app input[type='checkbox']:disabled { opacity: .6; }
 .app input[type='checkbox']:not([role='switch']):checked { border-color: var(--zhu-bg); background: var(--zhu-bg); }
 .app input[type='checkbox']:not([role='switch']):checked::before { content: ''; width: 5px; height: 10px; border: solid var(--on-zhu); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
 .app .alm-jia-body label:has(> input[type='checkbox']) { display: grid; grid-template-columns: 22px 1fr; align-items: start; gap: 10px; color: var(--mo); }
@@ -289,7 +290,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .alm-side .leaf-tags { scroll-margin-block: calc(var(--app-safe-top) + 64px) calc(122px + env(safe-area-inset-bottom)); }
 /* 忌栏顶上的说明：小字、垫底色，和条目分开；顶端与宜栏第一条对齐 */
 .app .leaf-ji-note { margin: 6px 0 8px; padding: 6px 8px; border-radius: 10px; background: var(--rule); font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-3); }
-/* 一段里同时列有可办和不宜的事，独立于红色忌栏，跨两栏阅读。 */
 /* 手机上冲煞、彭祖等：标题在上、正文通栏（原来左侧 5.5em 标签栏把正文挤成一窄条） */
 @media (max-width: 520px) {
   .app .leaf-foot > div { grid-template-columns: 1fr; gap: 4px; }
@@ -348,7 +348,7 @@ html[data-ptr] .app :is(button, a, summary):focus-visible { outline: none !impor
 .app .pro-back { min-height: 44px; padding: 0; border: 0; white-space: nowrap; color: var(--mo-2); font-weight: 600; }
 /* 勾选框旁的说明是一句话，不该加粗 */
 .app .pro-form label:has(> input[type='checkbox']) { display: grid; grid-template-columns: 22px 1fr; align-items: start; gap: 10px; font-weight: 400; color: var(--mo-2); }
-.app :is(.pro-form, .alm-jia-body) label > input[type='checkbox'] { font: inherit; margin-top: calc((1lh - 22px) / 2); } /* 对着第一行字的正中，字号放大也跟着 */
+.app label > input[type='checkbox']:not([role='switch']) { align-self: start; font: inherit; margin-top: calc((1lh - 22px) / 2); } /* 全站对着第一行字的正中，字号放大也跟着 */
 /* 特大字：候选清单叠成一栏时，日期和星期并排靠左，与下面的文字对齐 */
 @media (max-width: 680px) {
   html[data-fs='3'] .app .alm-list .d { justify-content: start; grid-auto-flow: column; align-items: baseline; gap: 8px; }
@@ -583,7 +583,9 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 
 .work-zone { display: grid; gap: 6px; min-width: 0; color: var(--mo-2); font: 600 var(--fs-sm)/1.5 var(--sn); }
 /* Aa 面板里和「字号」「字形」两个小标题同色、同缩进（字往里 2px，下拉框宽度不动） */
-.app .app-fs-menu .work-zone { margin-top: 4px; text-indent: 2px; color: var(--mo-3); }
+.app .app-fs-menu .work-zone { align-items: center; text-indent: 2px; color: var(--mo-3); }
+html:not([data-fs='2'], [data-fs='3']) .app-fs-menu .work-zone { grid-template-columns: auto 1fr; } /* 名字和框摆一行：393×690、375 宽不用滚 */
+.app-fs-menu .work-zone > span { grid-column: 1 / -1; }
 .app .app-fs-menu .work-zone select { text-indent: 0; }
 .app .app-fs-menu .zone-cn { padding: 0 2px; text-indent: 0; font-weight: 400; }
 .work-zone small { font: 400 var(--fs-sm)/1.4 var(--sn); overflow-wrap: anywhere; }

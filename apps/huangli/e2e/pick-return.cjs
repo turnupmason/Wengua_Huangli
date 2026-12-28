@@ -15,7 +15,7 @@ async function check(browser) {
   const pick = '#/pick?m=2026-12&d=' + date;
   await p.goto(base.href + pick);
   const rest = p.locator('.alm-side .leaf-rest');
-  const summary = rest.locator('summary');
+  const summary = rest.locator('summary').first(); // 里面还分几组，各有一行
   await summary.waitFor();
   // 选日后再点已看过的日期，详情已缓存时，复制按钮应随日期一起恢复。
   const copy = p.locator('.alm-side .today-share button').last();

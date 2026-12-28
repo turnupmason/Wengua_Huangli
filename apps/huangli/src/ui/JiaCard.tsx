@@ -47,7 +47,7 @@ function JiaIO({ editing }: { editing: boolean }) {
     const notes = [`导入 ${r.added} 套`];
     if (r.same) notes.push(`${r.same} 套和这台设备上的一样，没有重复加`);
     if (r.invalidDates) notes.push(`${r.invalidDates} 个生日无效，已略过，请核对后补填`);
-    if (r.over) notes.push(`${r.over} 套没加（最多 ${MAX_SETS} 套，先删去不用的再导入）`);
+    if (r.over) notes.push(`${r.over} 套没加（最多 ${MAX_SETS} 套，先删掉不用的再导入）`);
     if (r.memoryOnly) notes.push(hasNativeBridge() ? '家庭资料只在这次打开时有效，没存进手机，请保留备份' : '家庭资料只在本页生效，未存入本机，请保留备份');
     for (const [key, value, label] of [['huangli.wang', r.wang, '过世的人的生日'], ['huangli.fen', r.fen, '坟的朝向']] as const) {
       if (!value) continue;
@@ -232,7 +232,7 @@ export function SetSwitch({ onAdd, hold }: { onAdd?: () => void; hold?: boolean 
         <button key={i} type="button" aria-pressed={i === store.cur} onClick={() => go(i)}>{setLabel(x)}</button>
       ))}
       {(add || (onAdd && store.sets.length >= MAX_SETS)) && <button type="button" className="alm-jia-add" onClick={add ? onAdd : () => setFull(true)}>＋ 再加一套</button>}
-      {full && store.sets.length >= MAX_SETS && <small className="alm-jia-small">{tidy(["最多 ", MAX_SETS, " 套；要加新的，先删去一套。"])}</small>}
+      {full && store.sets.length >= MAX_SETS && <small className="alm-jia-small">{tidy(["最多 ", MAX_SETS, " 套；要加新的，先删掉一套。"])}</small>}
       {held && hold && <small className="alm-jia-small" role="alert">{tidy('这一套有改动还没保存：先在下面点「保存」或「放弃修改」，再切换。')}</small>}
       {whereNote && (
         <small className="alm-jia-small" role="status">
@@ -431,12 +431,12 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
     who === '已婚' && eff.birth && eff.nvBirth && !eff.lead && '以谁为主（已婚的搬家、开业等按主事的那位算，请选一位）' /* 第八轮 F24（创始人选 A）：不让存，不再说「暂按丈夫算」 */,
     // fix16 D-08：点名是哪一处缺什么
     ...keptPlaces.map((p, i) => (!p.name.trim() ? `另外的地方第 ${i + 1} 处的名称` : !p.shan ? `「${p.name.trim()}」的大门朝向` : '')),
-    kidFirst ? !kids[0]?.birth && '孩子的生日' : keptKids.some((k) => !k.birth) && '孩子的生日（不填就点「删去这个孩子」）',
+    kidFirst ? !kids[0]?.birth && '孩子的生日' : keptKids.some((k) => !k.birth) && '孩子的生日（不填就点「删掉这个孩子」）',
     // 第四轮 O-14：海外填了出生时刻的，出生地要选（不默认北京时间）
     overseas() && draft.birth && draft.time && draft.tz === undefined && `${me}的出生地`,
     overseas() && wed && draft.nvBirth && draft.nvTime && draft.nvTz === undefined && `${she}的出生地`,
     // fix16 D-07：填了年份但不对的，放到「请核对」里说年份不对，这里只管没填的
-    keptElders.some((e) => !e.year && !/^\d+-\d+$/.test(e.lunar ?? '')) && '长辈的出生年或农历生日（不填就点「删去这一位」）',
+    keptElders.some((e) => !e.year && !/^\d+-\d+$/.test(e.lunar ?? '')) && '长辈的出生年或农历生日（不填就点「删掉这一位」）',
     overseas() && adding && !draft.where && !!(draft.birth || draft.nvBirth) && '这一套的人在哪里办事（在国内还是在你这边）', // 第九轮 D7（x17-B2）
     keptPlaces.some((p) => p.shop && p.partner && p.partner.name.trim() && !p.partner.year) && '合伙人的出生年（不填就把称呼也清空）',
   ].filter(Boolean);
@@ -537,7 +537,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
             )}
             {/* 第五轮 B-11：不靠名字带「新」字，勾了就是要搬进的新家（只能勾一处） */}
             {!p.shop && <label className="alm-jia-small"><input type="checkbox" checked={!!p.newHome} onChange={(e) => setDraft({ ...draft, places: places.map((x, j) => ({ ...x, newHome: j === i ? e.target.checked || undefined : e.target.checked ? undefined : x.newHome })) })} />是要搬进的新家：搬家、动土默认按这一处挑</label>}
-            <button type="button" className="alm-jia-clear" onClick={() => setDraft({ ...draft, places: places.filter((_, j) => j !== i) })}>删去这一处</button>
+            <button type="button" className="alm-jia-clear" onClick={() => setDraft({ ...draft, places: places.filter((_, j) => j !== i) })}>删掉这一处</button>
           </div>
         ))}
         {places.length < 3 && <button type="button" className="alm-jia-add" onClick={() => setDraft({ ...draft, places: [...places, { name: '', shan: '' }] })}>＋ 加一处</button>}
@@ -689,7 +689,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
                 </select>
               </label>
               <label className="alm-jia-small">{tidy('出生时刻（选填，起名用）')}<DateBox type="time" aria-label="孩子的出生时刻" value={k.time ?? ''} onChange={(e) => (setKidRow(true), setKid(i, { time: e.target.value || undefined }))} /><TimeBad t={k.time} /></label>
-              <button type="button" className="alm-jia-clear" onClick={() => setDraft({ ...draft, kids: kids.filter((_, j) => j !== i) })}>删去这个孩子</button>
+              <button type="button" className="alm-jia-clear" onClick={() => setDraft({ ...draft, kids: kids.filter((_, j) => j !== i) })}>删掉这个孩子</button>
             </div>
           )))}
           {kids.length < 6 && <button type="button" className="alm-jia-add" onClick={() => setDraft({ ...draft, kids: [...kids, { name: '', birth: '' }] })}>＋ 加一个孩子</button>}
@@ -738,11 +738,11 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
                   <select aria-label="长辈的农历生日，月" value={lm ?? ''} onChange={(x) => setLunar(x.target.value, ld ?? '')}><option value="">农历几月</option>{MONTH_CN.slice(1).map((m, k) => <option key={m} value={k + 1}>{m}月</option>)}</select>
                   <select aria-label="长辈的农历生日，日" value={ld ?? ''} onChange={(x) => setLunar(lm ?? '', x.target.value)}><option value="">农历初几</option>{Array.from({ length: 30 }, (_, k) => <option key={k} value={k + 1}>{DAY_CN(k + 1)}</option>)}</select>
                 </span>
-                <button type="button" className="alm-jia-clear" onClick={() => setDraft({ ...draft, elders: elders.filter((_, j) => j !== i) })}>删去这一位</button>
+                <button type="button" className="alm-jia-clear" onClick={() => setDraft({ ...draft, elders: elders.filter((_, j) => j !== i) })}>删掉这一位</button>
               </div>
               );
             })}
-            {elders.length < MAX_ELDERS ? <button type="button" className="alm-jia-add" onClick={() => setDraft({ ...draft, elders: [...elders, { name: '', year: 0 }] })}>＋ 加一位长辈</button> : <small className="alm-jia-small">{tidy(["最多 ", MAX_ELDERS, " 位长辈；要加别人，先删去一位。"])}</small>}
+            {elders.length < MAX_ELDERS ? <button type="button" className="alm-jia-add" onClick={() => setDraft({ ...draft, elders: [...elders, { name: '', year: 0 }] })}>＋ 加一位长辈</button> : <small className="alm-jia-small">{tidy(["最多 ", MAX_ELDERS, " 位长辈；要加别人，先删掉一位。"])}</small>}
           </div>
         </details>
           </>
@@ -778,18 +778,18 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
           {store.sets.length < MAX_SETS ? (
             <button type="button" className="alm-jia-add" disabled={!store.sets[store.cur] || dirty || adding} onClick={startAdd}>＋ 再加一套</button>
           ) : (
-            <span className="alm-jia-small">最多存 {MAX_SETS} 套；要再加，先删去不用的一套。</span>
+            <span className="alm-jia-small">最多存 {MAX_SETS} 套；要再加，先删掉不用的一套。</span>
           )}
           {store.sets.length < MAX_SETS && !adding && (!store.sets[store.cur] || dirty ? <span className="alm-jia-small">{tidy('先保存这一套，才能再加一套。')}</span> : <span className="alm-jia-small">{tidy('可以帮爸妈、子女、朋友、客户各存一套。') /* 复审 g2-61（创始人 2026-12-21）：按钮只写「再加一套」，说明挪到小字 */}</span>)}
           {!!store.sets[store.cur] && !adding &&
             (askDel ? (
               <span role="alert">
-                {multi ? `删去「${jia.name}」这一套？` : '清除我家资料？'}删了找不回来。
-                <button type="button" className="alm-jia-clear" onClick={() => { update((s) => dropSet(s, s.cur)); setAskDel(false); }}>确定删去</button>
+                {multi ? `删掉「${jia.name}」这一套？` : '删掉我家资料？'}删了找不回来。
+                <button type="button" className="alm-jia-clear" onClick={() => { update((s) => dropSet(s, s.cur)); setAskDel(false); }}>确定删掉</button>
                 <button type="button" className="alm-jia-clear" onClick={() => setAskDel(false)}>不删</button>
               </span>
             ) : (
-              <button type="button" className="alm-jia-clear" onClick={() => setAskDel(true)}>{multi ? '删去这一套' : '清除我家资料'}</button>
+              <button type="button" className="alm-jia-clear" onClick={() => setAskDel(true)}>{multi ? '删掉这一套' : '删掉我家资料'}</button>
             ))}
         </div>
         {!adding && <JiaIO editing={JSON.stringify(draft) !== JSON.stringify(jia) || !!Object.keys(birthIssues).length} />}

@@ -9,7 +9,7 @@ const base = new URL(process.argv[2]);
 assert(base.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(base.hostname));
 const bytes = readFileSync('dist/index.html');
 const html = bytes.toString();
-const cut = 16 * 1024;
+const cut = Buffer.byteLength(html.slice(0, html.indexOf('window.__huangliInitialMonths = '))); // 月历资料之前断开
 const first = bytes.subarray(0, cut).toString();
 assert(first.includes('window.__huangliBootUI();delete window.__huangliBootUI;</script>'));
 assert(!first.includes('window.__huangliInitialMonths = '));

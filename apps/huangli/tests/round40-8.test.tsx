@@ -294,7 +294,7 @@ describe('8.16 在微信里打开：存不了文件的，照实说，不当成�
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {}), said: string[] = [], on = (e: Event) => void said.push(String((e as CustomEvent).detail));
     window.addEventListener('huangli:said', on);
     const { deliverIcs } = await import('../src/ui/AddToCalendar');
-    expect(await deliverIcs([{ title: '搬家', date: '2027-01-08', url: '' }], '搬家')).toMatch(/^没能放进日历.*在浏览器打开/);
+    expect(await deliverIcs([{ title: '搬家', date: '2027-01-08', url: '' }], '搬家')).toMatch(/^没能加到日历.*在浏览器打开/);
     const { deliverPng } = await import('../src/domain/shareDelivery');
     expect(await deliverPng(new File(['x'], 'a.png', { type: 'image/png' }))).toBe('fail');
     const { saveAll } = await import('../src/ui/KeepPanel');
@@ -306,7 +306,7 @@ describe('8.16 在微信里打开：存不了文件的，照实说，不当成�
   });
 });
 
-it('8.07「放进手机日历」手快点两下：只下一份，也不记成「换过一回」', async () => {
+it('8.07「加到日历」手快点两下：只下一份，也不记成「换过一回」', async () => {
   localStorage.setItem('huangli.picked.v1', JSON.stringify({ banjia: ['2027-03-06'] }));
   const { CalendarButton } = await import('../src/ui/AddToCalendar');
   URL.createObjectURL = () => 'blob:x'; URL.revokeObjectURL = () => {};

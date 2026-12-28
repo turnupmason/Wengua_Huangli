@@ -127,7 +127,7 @@ export function callBack(hash: string): void {
   if (!was || callSaid()) return;
   try { localStorage.setItem(CALL_NOTE, was); putAsk(CALL_IN, '1'); } catch { /* 存不了，日历备注里还有 */ }
 }
-/** 放进手机日历的那一条：到这边该打的钟点响。 */
+/** 加到日历的那一条：到这边该打的钟点响。 */
 export const callIcs = (x: Call): IcsDay => { const title = `给${x.who}打电话：${x.birth ? x.why.replace(`${x.who}的`, '') : x.why}`; return { title, date: x.on, mark: `历|${title}|${x.on}`, at: [Math.ceil(x.at), Math.ceil(x.at) + 1], every: '晚上' /* 到点就响，不提前 */, note: callNote(`${x.clock}打。${callSay(x)}`), url: callUrl() }; };
 /** 打完点一下「两周后再响」（32k）：同一个钟点；那边半夜的（除夕那通是零点打的）换成两边都醒着的。两周里本来就有一通的、和长辈说好每周几打的，不给。 */
 export function callAgain(x: Call, today: string): IcsDay | undefined {
@@ -495,7 +495,7 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
   return out;
 }
 
-/** 放进手机日历：往后 years 年，每条带回 App 的链接。自己那条写「我」。 */
+/** 加到日历：往后 years 年，每条带回 App 的链接。自己那条写「我」。 */
 export async function familyIcs(list: FamilyDay[], today: string, years = 5): Promise<IcsDay[]> {
   await loadYan(list, today); // 只问最近一次的；往后几年还没查的不写「提前过」
   const bad = yanBad();

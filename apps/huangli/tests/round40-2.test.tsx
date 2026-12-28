@@ -40,7 +40,7 @@ describe('考试写得上是哪一门（L01h-1）', () => {
     const t = await face('#/pick?e=kaoshi', { act: run(type('.pick-exam input[type=date]', '2027-01-06'), type('.pick-name input', '高数'), tap(/^就定这天$/),
       (c) => { fireEvent.click(c.querySelector('[data-date="2027-01-08"]')!); }, type('.pick-name input', '英语'), tap(/^再加一天$/), () => { got = comingDates('').map((x) => [x.date, x.name]); }) });
     expect(got).toEqual([['2027-01-06', '高数考试'], ['2027-01-08', '英语考试']]);
-    expect(t).toMatch(/英语考试已定 1月8日/); expect(t).toMatch(/还定了\n高数考试 1月6日（周三） ›/); expect(t).toMatch(/2 天都放进手机日历/);
+    expect(t).toMatch(/英语考试已定 1月8日/); expect(t).toMatch(/还定了\n高数考试 1月6日（周三） ›/); expect(t).toMatch(/2 天都加到日历/);
     await face('#/pick?e=kaoshi', { tag: '不写', act: run(type('.pick-exam input[type=date]', '2027-01-06'), tap(/^就定这天$/), () => { plain = comingDates('').map((x) => x.name); }) });
     expect(plain).toEqual(['考试']);
   });

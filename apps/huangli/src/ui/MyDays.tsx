@@ -89,7 +89,7 @@ export function MyDays({ fixed, still, days, on = false, setOn, clear, remove, p
           {list.length > TOP && <button type="button" className="dj-inline" aria-expanded={all} onClick={() => setAll(!all)}>{all ? `只看前 ${TOP} 天` : `另外 ${list.length - TOP} 天也看`}</button>}
           {list.length === 1 && !r.loading && <p className="alm-why-note">{tidy('再圈一两天，就能排先后。')}</p>}
           {list.length > 1 && <ShareButtons text={text} />}
-          {clear && <button type="button" className="dj-inline" onClick={clear}>全部清掉</button>}
+          {clear && <button type="button" className="dj-inline" onClick={clear}>全部去掉</button>}
         </>
       )}
     </section>

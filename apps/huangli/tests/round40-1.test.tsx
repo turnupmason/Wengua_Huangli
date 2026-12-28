@@ -76,7 +76,7 @@ describe('今日页一张卡只讲一件事（主线定的 1.33 次序）', () =
     for (const [i, x] of at.entries()) { expect(x, `第 ${i + 1} 张`).toBeTruthy(); if (i) expect(at[i - 1].compareDocumentPosition(x) & 4, `第 ${i + 1} 张在后面`).toBeTruthy(); }
     // 牌里紧跟着宜忌的是「其余 N 件事」，牌底才是说明
     const t = Z(el.textContent);
-    expect(t.indexOf('其余')).toBeGreaterThan(t.indexOf('展开全部'));
+    expect(t.indexOf('其余')).toBeGreaterThan(t.indexOf('看全部'));
     expect(t.indexOf('宜忌对照了')).toBeGreaterThan(t.indexOf('其余'));
     const seen = new Map<string, number>();
     for (const a of el.querySelectorAll('.today-page a[href^="#/"]')) if (!a.closest('details:not([open]), [hidden], .leaf-yiji')) seen.set(a.getAttribute('href')!, (seen.get(a.getAttribute('href')!) ?? 0) + 1);
@@ -297,7 +297,7 @@ it('往下滑过以后，上面的块晚到变高：看着的那一行留在原�
   } finally { vi.unstubAllGlobals(); doc.elementFromPoint = was; window.scrollY = y0; await setup(); }
 });
 
-describe('宜忌「展开全部」（主线追加）', () => {
+describe('宜忌「看全部」（主线追加）', () => {
   it('点开后多出来的接在钮下面，钮还是那一颗、前几件还在它上面，忌栏次序照书；再点收回', async () => {
     at('2026-12-24T10:00');
     store({ jia: '没填' }); history.replaceState(null, '', '#/today');

@@ -200,7 +200,7 @@ describe('其余显示（CSS 与文字，守住不被改回）', () => {
   });
   it('F-16 典籍首页两句各带链接的分两行；F-18 「发微信」不拆开；F-19 「33 项」不拆开', () => {
     expect(src('src/ui/dianji/DianjiView.tsx')).toMatch(/<p className="pro-intro dj-intro-2">\{tidy\(\['《历学会通》收在《选择》卷五，'/); // 第三十批：自己一段（行首书名号才顶得到左边线），仍是分开的第二行
-    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/'展开全部'[^\n]*<\/span> \{items\.length\}\{'\\u00a0'\}项/);
+    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/'看全部'[^\n]*<\/span> \{items\.length\}\{'\\u00a0'\}项/);
   });
   it('保留两栏，手机上收紧日子与干支的间距', () => {
     expect(src('src/app.css')).toMatch(/\.today-page \.leaf-body \{ --lb-g: 36px; display: grid; grid-template-columns: auto minmax\(0, 1fr\); column-gap: var\(--lb-g\); \}/);

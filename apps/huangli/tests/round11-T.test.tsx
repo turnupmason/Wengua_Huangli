@@ -155,7 +155,7 @@ describe('把生日存进「我家」（p36-7）', () => {
     const c = await suyao();
     expect(c.querySelector('.dj-save')!.textContent).toContain('把这个生日存进「我家」？每天说冲不冲');
     expect(jia()?.birth).toBeUndefined();
-    fireEvent.click(screen.getByRole('button', { name: '存下' }));
+    fireEvent.click(screen.getByRole('button', { name: '保存' }));
     expect(jia()).toMatchObject({ single: true, birth: '1998-05-06' });
     cleanup();
     expect((await suyao()).querySelector('.dj-save')).toBeNull();

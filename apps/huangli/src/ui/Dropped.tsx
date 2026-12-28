@@ -1,4 +1,4 @@
-/** 取消定日以后接一句（N32）：换个日子，还是不办了。不办了的，给一样对得上的下一步；没有就只收个尾，不硬塞。撤回照旧在底下那一条里。 */
+/** 取消定日以后接一句（N32）：换一天，还是不办了。不办了的，给一样对得上的下一步；没有就只收个尾，不硬塞。撤回照旧在底下那一条里。 */
 import { useEffect, useRef, useState } from 'react';
 import { finWord } from '../domain/after';
 import { dayOf, mdOf } from '../domain/familyDays';
@@ -27,8 +27,8 @@ export function Dropped({ x, today, again }: { x: Gone; today: string; again: ()
       {x.cal && <p>{tidy('手机日历里那条还会响，记得删掉。')}</p>}
       <div className="next-thing">
         {no ? <><p role="status" tabIndex={-1} ref={said}>好，收起来了。</p>{go && <p><a href={go[1]}>{withGo(go[0])}</a></p>}</> : <>
-          <p>{tidy(x.sang ? '还要办的，另挑一天。' : `${noWord(x)}，还是换个日子？`)}</p>
-          <div className="home-acts"><button type="button" className="is-main" onClick={again}>{x.sang ? '另挑一天' : '换个日子'}</button>{!x.sang && <button type="button" onClick={() => setNo(true)}>{noWord(x)}</button>}</div>
+          <p>{tidy(x.sang ? '还要办的，换一天。' : `${noWord(x)}，还是换一天？`)}</p>
+          <div className="home-acts"><button type="button" className="is-main" onClick={again}>换一天</button>{!x.sang && <button type="button" onClick={() => setNo(true)}>{noWord(x)}</button>}</div>
         </>}
       </div>
     </>

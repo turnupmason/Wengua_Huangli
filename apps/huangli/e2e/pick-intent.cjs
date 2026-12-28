@@ -49,7 +49,7 @@ async function check(engine, browser, mode) {
     if (mode === 'keyboard') await p.keyboard.press('Enter');
     else await link.click();
     await p.locator('.alm-grid .alm-cell:enabled').first().waitFor();
-    await p.locator('.alm-basis .today-share button:enabled').first().waitFor();
+    await p.locator('.alm-share-card .today-share button:enabled').first().waitFor();
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 1280);
     if (!prefetch && preload) {
       // 从源页面预载的四个资源应命中 HTTP 缓存，页面不能再传一遍。

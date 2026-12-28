@@ -10,6 +10,7 @@ const base = process.argv[2] || 'http://127.0.0.1:5198';
         const page = await browser.newPage({ viewport: { width, height: 820 }, locale: 'zh-CN', timezoneId: 'Asia/Shanghai' });
         const errors = [];
         page.on('pageerror', (err) => { if (!/access control checks/.test(err.message)) errors.push(err.message); }); // 刷新时没取完的请求，Safari 也报一句
+        await page.clock.setFixedTime(new Date('2026-12-24T02:00:00Z')); // 常看的几件，今天能办的才写等级：跟着真日期走，遇上都不合适的一天就等不到
         await page.addInitScript(() => localStorage.setItem('huangli.fs', '超大'));
         await page.goto(base);
         await page.locator('.today-quick b[data-tier]').first().waitFor();

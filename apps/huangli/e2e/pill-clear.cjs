@@ -1,5 +1,5 @@
 /**
- * 「回到刚才」「撤回」不盖东西（2026-12-24：十来个人报过它压住「放进手机日历」「保存」「换成这天」「放弃修改」……）。
+ * 「回到刚才」「撤回」不盖东西（2026-12-24：十来个人报过它压住「加到日历」「保存」「换成这天」「放弃修改」……）。
  *   node e2e/pill-clear.cjs http://127.0.0.1:6521 [只跑名字含这几个字的；「=名字,名字」只跑这几屏；--names 列出名字]
  * 每一屏每隔半屏跳一次让它出来，标准字号、320 宽、超大字号各量一遍；报过的地方再照原路点一遍。量的是：
  *   1. 「回到刚才」：小小一颗（高 40 左右），水平居中，离底栏 12px；底下没有一颗颗的钮、要填的格子、月历的格子，也没有字；底下空着的也不许不出（2026-12-25）；
@@ -16,7 +16,7 @@ if (OUT) fs.mkdirSync(OUT, { recursive: true });
 const s = (name, hash, ls = {}, at = '2026-12-24T10:05') => ({ name, hash, at, ls: Object.fromEntries(Object.entries(ls).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)])) });
 const set = (e, date, n) => ({ ...SEED.ME, 'huangli.picked.v1': { [e]: [date] }, ...(n ? { 'huangli.picked.info.v1': { [`${e}|${date}`]: { n, a: '2026-12-24' } } } : {}) });
 const LZ = { ...SEED.TWO, 'huangli.couple': { bride: '巳', groom: '辰' }, 'huangli.lingzheng': 'true' };
-/** 定好以后的卡：清单、放进手机日历、下一件都在上面，报得最多。 */
+/** 定好以后的卡：清单、加到日历、下一件都在上面，报得最多。 */
 const FIXED = [
   s('定了-理发', '#/pick?e=titou&m=2026-12&d=2026-12-27', set('titou', '2026-12-27')), s('定了-就今天', '#/pick?e=qiuyi&d=2026-12-24', set('qiuyi', '2026-12-24', '近视手术')),
   s('定了-签合同', '#/pick?e=qiyue&m=2027-01&d=2027-01-04', set('qiyue', '2027-01-04', '签合同')), s('定了-出门', '#/pick?e=chuxing&m=2027-01&d=2027-01-14', set('chuxing', '2027-01-14')),

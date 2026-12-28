@@ -37,25 +37,28 @@ async function check(b, route) {
     await p.locator('.today-hours').first().waitFor();
     await p.locator('a[href="#/pick"]:visible').last().press('Enter');
   }
-  await p.locator('.alm-grid .alm-cell[aria-current="date"]').waitFor();
+  await p.locator('#root .alm-grid .alm-cell[aria-current="date"]').waitFor();
   if (route === 'dated') await p.locator('.alm-cell[aria-pressed=true][data-date="' + months[0] + '-18"]').waitFor();
   if (route !== 'topic') {
     // 指定事项的分享已单列在依据卡后，仍需同时确认依据和可用的复制按钮。
     await p.locator('.alm-side .alm-basis').first().waitFor();
-    const panel = route === 'dated' ? '.alm-share-card' : '.alm-basis';
-    await p.locator('.alm-side ' + panel + ' .today-share button:enabled').filter({ hasText: '复制文字' }).waitFor();
+    await p.locator('.alm-side .alm-share-card .today-share button:enabled').filter({ hasText: '复制文字' }).waitFor();
   }
   assert.deepEqual(await p.evaluate(() => window.__huangliInitialMonths), expected);
   if (route === 'pick') {
     // 此页固定了时钟，Resource Timing 在模拟时钟下可能为空。冷开时序另见 pick-priority。
     assert.equal(await p.locator('link[data-page-hint][href*="DayDetail-"]').count(), 0);
-    assert.equal(requests.filter(x => x.includes('/DayDetail-')).length, 0);
+    assert.equal(requests.filter(x => /\/DayDetail-[\w-]+\.js/.test(x)).length, 0);
   }
   for (const [i, m] of [months[0], months[1], months[0]].entries()) {
     if (i) await p.getByRole('button', { name: i === 1 ? '下个月' : '上个月', exact: true }).press('Enter');
-    await p.locator('.alm-grid .alm-cell[data-date="' + m + '-15"]').waitFor();
-    assert.deepEqual(await p.locator('.alm-grid .alm-cell').evaluateAll(a => a.map(x => x.dataset.date)),
-      expected[m].cells.map(x => x.date));
+    await p.locator('#root .alm-grid .alm-cell[data-date="' + m + '-15"]').waitFor();
+    await p.waitForFunction(() => document.querySelectorAll('#root .alm-grid').length === 1); // 翻过去的那个月退场以后再数
+    // 本月过完的几周收起来，只剩后面的
+    const shown = await p.locator('#root .alm-grid .alm-cell').evaluateAll(a => a.map(x => x.dataset.date));
+    const all = expected[m].cells.map(x => x.date);
+    assert(shown.length >= (m === months[0] ? 7 : all.length));
+    assert.deepEqual(shown, all.slice(-shown.length));
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 375);
   }
   assert.deepEqual(await p.evaluate(() => window.monthReads), []);

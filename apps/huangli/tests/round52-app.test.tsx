@@ -44,7 +44,7 @@ describe('做七：周年和三周年中间那年的忌日', () => {
       expect(xs.every((x) => x.date >= '2026-12-24'), death).toBe(true);
     }
   });
-  it('2025 年过世的：大字先说 2027 年忌日，加进日历的也有它', async () => {
+  it('2025 年过世的：大字先说 2027 年忌日，加到日历的也有它', async () => {
     open('zuoqi');
     fireEvent.change(dates()[0], { target: { value: '2025-08-10' } });
     await press('排日期');

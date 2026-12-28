@@ -1,4 +1,4 @@
-/** 第三十三批 h 组（31i、32i、34i 几位）：同一件事放进手机日历只有一条；几处说的是同一天、同一句。资料都是虚构的。 */
+/** 第三十三批 h 组（31i、32i、34i 几位）：同一件事加到日历只有一条；几处说的是同一天、同一句。资料都是虚构的。 */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { uidOf, type IcsDay } from '../src/domain/ics';
@@ -31,7 +31,7 @@ const KEPT = { 'huangli.kept.v1': {
   放假收工: [{ name: '放假收工', date: '2027-01-30', hash: '#/pick?e=kaiye&n=%E6%94%BE%E5%81%87%E6%94%B6%E5%B7%A5&d=2027-01-30' }],
 }, 'huangli.family.v1': [{ id: 'h', kind: 'other', name: '厂房店面合同到期', m: 6, d: 30, lead: 30 }, { id: 'b', kind: 'birth', name: '妈妈', m: 3, d: 8 }] };
 
-describe('放进手机日历', () => {
+describe('加到日历', () => {
   it('同一件事同一天的编号只有一个：过年安排、一年到头（家里、开店）、定日卡、家里的日子、打电话，从哪儿放都是换掉同一条', async () => {
     const day = '2027-01-02'; at(`${day}T10:00`, KEPT);
     const g = guonian(day), call = callHead(day);
@@ -42,7 +42,7 @@ describe('放进手机日历', () => {
     expect(twice).toBeGreaterThan(3); // 真有几处都放同一件的
   }, 60_000);
 
-  it('一年到头：合同哪天到期填了没点「记下」，点「放进手机日历」一起记上、一起放（34i-2）', async () => {
+  it('一年到头：合同哪天到期填了没点「记下」，点「加到日历」一起记上、一起放（34i-2）', async () => {
     at('2027-01-12T09:00', { 'huangli.round.v1': 'shop' });
     history.replaceState(null, '', '#/wode');
     const c = render(<App />).container, box = () => c.querySelector<HTMLInputElement>('section[aria-label="一年到头"] input[type=date]');
@@ -50,9 +50,9 @@ describe('放进手机日历', () => {
     fireEvent.change(box()!, { target: { value: '2027-08-31' } });
     URL.createObjectURL = () => 'blob:x'; URL.revokeObjectURL = () => {};
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    await tap(/这一年的都放进手机日历/)(c);
+    await tap(/这一年的都加到日历/)(c);
     await vi.waitFor(() => expect(readKept().next).toMatchObject([{ name: '厂房店面合同到期', date: '2027-08-31' }]), { timeout: 20_000 });
-    await vi.waitFor(() => expect(c.textContent).toMatch(/已放进手机日历，再放一次/), { timeout: 20_000 });
+    await vi.waitFor(() => expect(c.textContent).toMatch(/已加到日历，再加一次/), { timeout: 20_000 });
   }, 60_000);
 });
 

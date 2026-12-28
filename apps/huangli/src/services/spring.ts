@@ -1,4 +1,4 @@
-/** 立春换年，和太岁怎样，一处说：本命页「这几天放进日历」、每月一条、那个月的页都从这里取。只要属相，不要生日。 */
+/** 立春换年，和太岁怎样，一处说：本命页「这几天加到日历」、每月一条、那个月的页都从这里取。只要属相，不要生日。 */
 import { ZODIAC } from '../domain/almanacShared';
 import { mdOf } from '../domain/familyDays';
 import { lichunDay, lichunTime } from '../domain/lichun';
