@@ -25,6 +25,7 @@ import { currentLang, toJian } from '../../domain/fanti';
 import { dayGz } from '../../domain/ganzhi';
 import { md } from '../../domain/wojia';
 import { plainAsk, surely, term, uneasy } from '../../domain/askKind';
+import { thing } from '../../domain/pressing';
 import { helpInBook, helpKind, maybeMeet, OLD_WORD, unsureAway } from '../../domain/qiuzhu';
 import { CrisisHelp, HelpLine, Other } from '../CrisisHelp';
 import { heldQ, qOf } from '../../domain/held';
@@ -263,7 +264,7 @@ function lastSearch(): { h: string; y: number; hit?: string; top?: number } | nu
 
 const SENDS = '点了才会拿这几个字去书里找。';
 /** 查书的照查；认出来的、整句重得很的给求助。 */
-const sosIn = (raw: string) => helpInBook(raw) ?? (helpKind(raw) ? null : surely(raw));
+const sosIn = (raw: string) => helpInBook(raw) ?? (helpKind(raw) && !(raw.trim().length > 5 && thing(raw)) ? null : surely(raw));
 /**
  * 搜的这句答不答得出、拿哪个词去书里找（盲测九乙）：整句的问话先由 bookAsk 直接答，答不了的照旧认词。
  * 求助的整句不走这里；心里不好的、像碰上危险的（unsureAway、maybeMeet），只有整句每个字都认得才直接答。

@@ -15,7 +15,10 @@ const here = () => helpRegion(deviceTimeZone(true) ?? '');
 /** 名字加号码半行放不下的（「心理援助热线 12356」、带区号的）自己占一行，不断成两截（r28j-9）。 */
 const Call = ({ x, main, three }: { x: { label: string; tel: string }; main: boolean; /** 三个短的排一行，超大字自己折 */ three?: boolean }) => <a href={`tel:${x.tel.replace(/-/g, '')}`} style={{ ...btn(main, x.label.length + x.tel.length * 0.55 > 6), ...(three && x.label.length + x.tel.length * 0.55 <= 6 ? { flex: '1 1 max(28%, 5.5em)' } : {}) }}><span className="alm-nw">{x.label}</span>{' '}<span className="alm-nw">{x.tel}</span></a>;
 
-export function CrisisHelp({ kind = 'life', lead = '', head, last, onGo, go = '是工作、写稿的事，接着查', goNote }: { /** 按钮底下一句：点了会拿这几个字去做什么 */ goNote?: string; /** 是工作、写稿的事（qiuzhu aboutWork），或在查书的：给一条接着查的路 */ onGo?: false | (() => void); go?: string; kind?: HelpKind | 'all'; lead?: string; /** 不急的：先回他的话，电话放最后 */ last?: boolean; /** 先问一声的那种，换个开头 */ head?: string }) {
+/** 总卡底下直达的四样：点了换成那一张。 */
+const FOUR: [HelpKind, string][] = [['lost', '孩子不见了'], ['ill', '有人受伤'], ['harm', '有人打我'], ['life', '不想活了']];
+export function CrisisHelp({ kind: kind0 = 'life', lead = '', head, last, onGo, go = '是工作、写稿的事，接着查', goNote }: { /** 按钮底下一句：点了会拿这几个字去做什么 */ goNote?: string; /** 是工作、写稿的事（qiuzhu aboutWork），或在查书的：给一条接着查的路 */ onGo?: false | (() => void); go?: string; kind?: HelpKind | 'all'; lead?: string; /** 不急的：先回他的话，电话放最后 */ last?: boolean; /** 先问一声的那种，换个开头 */ head?: string }) {
+  const [is, setIs] = useState<HelpKind | null>(null), kind = kind0 === 'danger' && is ? is : kind0;
   // 低烧、睡不好、猫狗拉肚子：说一句看医生、问兽医，号码一行小字，不弹整张卡（盲测十一甲）
   if (kind === 'doctor' || kind === 'vet') return ((t) => <div role="status" style={{ display: 'grid', gap: 8, margin: '12px 0' }}>
     <p style={{ margin: 0 }}><b>{tidy(head ?? t.head)}</b></p>
@@ -23,13 +26,14 @@ export function CrisisHelp({ kind = 'life', lead = '', head, last, onGo, go = '�
     <p style={{ margin: 0 }}>{tidy(t.danger)}</p>
     {kind === 'doctor' && <PhoneLine lead="忽然加重了别等" only={/急救/} />}
   </div>)(crisisText(here(), kind));
-  const t = crisisText(here(), kind), tel = t.tel.length > 0 && <p style={{ scrollMargin: ROOM, display: 'flex', flexWrap: 'wrap', gap: 10, margin: 0 }}>{t.tel.map((x, i) => <Call key={x.tel} x={x} main={!i && !last && kind !== 'money'} />)}</p>;
+  const t = crisisText(here(), kind), tel = t.tel.length > 0 && <p style={{ scrollMargin: ROOM, display: 'flex', flexWrap: 'wrap', gap: 10, margin: 0 }}>{t.tel.map((x, i) => <Call key={x.tel} x={x} main={(kind === 'danger' || !i) && !last && kind !== 'money'} />)}</p>;
   return (
     <div className="alm-found" role="alert" style={{ display: 'grid' /* 选日子页收起搜索时 .alm-found 整个藏掉，格子底下的电话跟着没了（盲测七乙） */, scrollMargin: ROOM, gap: 10, margin: '12px 0', padding: 16, border: '1px solid var(--rule-2)', borderRadius: 16, background: 'var(--card)' }}>
       <p style={{ margin: 0, font: '600 var(--fs-xl)/1.5 var(--hd)' }}>{whole(head ?? t.head)}</p>
       {!last && tel /* 电话紧跟着头一句：超大字也不用往下翻 */}
       <p style={{ margin: 0 }}>{tidy(lead + t.near)}</p>
       {t.danger && <p style={{ margin: 0 }}>{tidy(t.danger)}</p>}
+      {kind === 'danger' && <p style={{ display: 'flex', flexWrap: 'wrap', gap: 10, margin: 0 }}>{FOUR.map(([k, l]) => <button key={k} type="button" style={btn(false)} onClick={() => setIs(k)}><span>{whole(l)}</span></button>)}</p>}
       {last && tel}
       {onGo && <button type="button" style={btn(false, true)} onClick={onGo}><span>{whole(go)}</span></button>}
       {onGo && goNote && <p style={{ margin: 0 }}><small>{tidy(goNote)}</small></p>}

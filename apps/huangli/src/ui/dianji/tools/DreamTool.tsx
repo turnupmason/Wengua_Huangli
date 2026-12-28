@@ -27,11 +27,11 @@ import { backTo } from '../FoldEnd';
 import { DateBox } from '../../DateBox';
 import { CrisisHelp, HelpLine, Other, PhoneLine, REAL, Spent } from '../../CrisisHelp';
 import { askFrame, wholeDream } from '../../../domain/frame';
-import { dreamHalf, halfAwake, nearDream, onlyDream, softDream, wakeKind } from '../../../domain/askKind';
+import { dreamHalf, dreamSos, halfAwake, nearDream, onlyDream, softDream } from '../../../domain/askKind';
 import { uneasy } from '../../../domain/askKind';
 import { qOf } from '../../../domain/held';
 import { land } from '../../stay';
-import { type HelpKind, aboutWork, darkDream, dreamAtOnce, dreamRisk, helpInDream, isCrisis, isDream as saysDream, isSentence } from '../../../domain/qiuzhu';
+import { aboutWork, darkDream, dreamAtOnce, dreamRisk, isCrisis, isDream as saysDream, isSentence } from '../../../domain/qiuzhu';
 
 // 对梦的白话表也是出结果才用：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
 const hrs = late(() => import('../../../domain/dreamPlain'));
@@ -82,7 +82,7 @@ const NEAR: [RegExp, string[]][] = [[/学|课|教室|班级|高中|初中|作业
 /** 眼下像是哪一类求助：没写「梦」字的看整句，写了的还要看说现实的那半（六甲盲测）。 */
 /** 说好说坏的字眼：像真事的那一屏不出现。 */
 const LUCKY = /吉|凶|兆|彩头|[好喜]事|喜气|发财|[财好]运|福气|灾|祸|不祥|老书|顺[利当]/;
-const helpAt = (x: string): HelpKind | null => { const k = helpInDream(x) ?? wakeKind(x); return k === 'ask' ? null : k; };
+const helpAt = dreamSos;
 
 export function DreamTool() {
   // 第十轮 p21-7：从选日子搜「梦见蛇」过来的（#/tuisuan/jiemeng?q=…），把搜的字带进框里

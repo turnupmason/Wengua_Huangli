@@ -141,7 +141,7 @@ export default function XiaoliurenTool() {
     if (pick) setForm(f);
     setAsked(!!pick && !f.as);
     // 第十一轮 r28-1：看病、受伤、不想活、被打这类事不起课；不记次数、不记进「我的占问」、没有分享
-    const cut = SPAY.test(by.replace(/\s+/g, '')) || homeYet(by), about = cut ? null : howAsk(by) ? 'how' : (calc.now?.bodyOf ?? bodyAsk)(by) /* 算法没到，先按字面认，不让求助的等 */, body = about === 'vet' ? null : about, sos = body ? null : sosOf(by) ?? (about === 'vet' ? 'vet' : null) ?? (cut || payoff(by) ? null : calc.now!.surely(by)), inDream = !body && !sos && !isUnsure(by) && isDream(by), ask = !body && !sos && !cut && !inDream && !!q && (isUnsure(by) || !(calc.now!.knows(by) || (LUCK.test(by) && !calc.now!.uneasy(by)))); // 认得是哪类事的照答，口气像求助的号码在最上头（D-0047 第 267 条起）
+    const cut = SPAY.test(by.replace(/\s+/g, '')) || homeYet(by), about = cut ? null : howAsk(by) ? 'how' : (calc.now?.bodyOf ?? bodyAsk)(by) /* 算法没到，先按字面认，不让求助的等 */, body = about === 'vet' ? null : about, sos = body ? null : (cut ? null : calc.now?.thing(by)) ?? sosOf(by) ?? (about === 'vet' ? 'vet' : null) ?? (cut || payoff(by) ? null : calc.now!.surely(by)), inDream = !body && !sos && !isUnsure(by) && isDream(by), ask = !body && !sos && !cut && !inDream && !!q && (isUnsure(by) || !(calc.now!.knows(by) || (LUCK.test(by) && !calc.now!.uneasy(by)))); // 认得是哪类事的照答，口气像求助的号码在最上头（D-0047 第 267 条起）
     setHelp(sos);
     setCare(body);
     setDream(inDream ? q : '');

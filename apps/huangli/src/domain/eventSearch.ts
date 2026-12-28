@@ -14,6 +14,7 @@ import { isSang } from './plain';
 import { surely, gloomy as gloomy0, IDIOM, lore, MOOD, RISK, tense, uneasy } from './askKind';
 export { ownPlot };
 export { plainAsk, surely, torn, uneasy } from './askKind';
+export { pressing } from './pressing';
 import { askFrame, covered, eventFrame, errand as errand0, HINT, lone, loreFrame, TURN, whole as wholeOf } from './frame';
 import { doubt, helpKind, isDream, isUnsure, maybeMeet, ownFuneral, ownPlot, tame, WELL } from './qiuzhu';
 import { helpScore } from './qiuzhuScore';

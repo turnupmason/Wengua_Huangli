@@ -93,7 +93,7 @@ export function noteRaw(e: EventId, d: string, r?: string): void {
 const plainOf = (n: string | undefined): string | undefined => (n && !fieldHelp(n) ? n : undefined);
 /** 记下的日子里名字像求助的：不倒数、不进提醒（mang5b）。QUIET 那一组是家里的日子写的，另列一行（ui/FamilyDays.tsx）。 */
 export const QUIET = 'quiet';
-const sos = once((n): boolean => { const k = helpKind(n); return k ? /^(?:life|hurt|harm|wound|assault)$/.test(k) : isUnsure(n); });
+const sos = once((n): boolean => { const k = helpKind(n); return k ? /^(?:life|hurt|harm|wound|assault|bleed|poison|shock)$/.test(k) : isUnsure(n); });
 /** 定好的这一天叫什么：他写的（旺角店开业、高数考试），没写就是这件事平常的叫法。首页、我的、提醒、手机日历、单子都读这一个。没写、自家开店的日课单上有店名的，照单子叫（34h-1）。 */
 export const calledAs = (e: EventId, d: string): string => plainOf(infos()[`${e}|${d}`]?.n) ?? Object.values(readKept()).flatMap((xs) => xs.filter((x) => x.date === d && (keptEvent(x.name)?.id ?? (x.name === '装修开工' ? 'zhuangxiu' : '')) === e && shopIn(xs, x)).map((x) => keptName(x.name, shopIn(xs, x))))[0] ?? dayName(e, showLabel(EVENT_LIST.find((x) => x.id === e)!.label));
 /** 去掉其中一天。 */
