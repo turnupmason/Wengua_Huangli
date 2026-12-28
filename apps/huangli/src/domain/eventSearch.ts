@@ -746,14 +746,15 @@ const SURE = 2;
 const GUEST = /(?:朋友|同[事学]|闺蜜|哥们|兄弟|室友|邻居|领导|老板|客户|老乡|[表堂][哥姐弟妹]|亲戚|人家|发小)[^，]{0,8}(?:结婚|出嫁|嫁|娶|搬家|开[业张]|乔迁|满月|百日|周岁|订婚|生日|过寿|大寿).*(?:红包|随礼|份子|礼金|花篮|贺礼|送[^，]{0,2}礼|道贺|捧场|帮忙|搭把手|伴[郎娘]|我[^，]{0,3}穿|带什么|拎什么)/;
 function sound(r: EventSearch, said: string, now: Date): EventSearch {
   const q = plainTalk(said).toLowerCase(), raw = toJian(said).toLowerCase(), id = r.hits[0]?.id;
-  if (!id || r.none || r.meet || raw.length < 4 || events().has(raw) || events().has(q) || /[a-z]{3}/.test(q) || !!r.more?.some((x) => x.label.includes(raw))) return r;
   const g = guess(said, dayIso(now)), fits = (e: string) => !!g && g.over(e) > SURE;
+  if (!id && /没单列，照平常事看|还没有单独的一条/.test(r.none ?? '') && raw.length > 3 && g && g.id !== 'none' && fits(g.id) && g.lead > SURE && solid(g.id as EventId, q) && !HIDDEN_EVENTS.includes(g.id as EventId) && !tensed(q)) return { ...r, hits: [{ id: g.id as EventId, label: labelOf(g.id as EventId) }], maybe: true }; // 没敢直接进的，也留那一行
+  if (!id || r.none || r.meet || raw.length < 4 || events().has(raw) || events().has(q) || /[a-z]{3}/.test(q) || !!r.more?.some((x) => x.label.includes(raw))) return r;
   if (!g || (!GUEST.test(q) && fits(id) && g.over(g.id) - g.over(id) < SURE)) return r;
   if (TENDER.test(q) && !VISIT.test(q) && SAD.test(id) && g.over(id) > -5) return r; // 看病、手术、白事：不叫他多点一下
   // 他拿「哪天」「想」指着的就是这件，前头说的是缘由（「刚升职，哪天请客」）
   if (heard(said, now).some((h) => { const w = h.w.replace(/[^\p{L}\p{N}]/gu, '\\$&'); return h.hit.id === id && h.w.length < 5 && new RegExp(`(?:哪[天日]|想|要)${w}(?:$|[，。\\s]|好|合适|行)|${w}(?:哪[天日]|几号)(?:$|[，。\\s]|好|合适|行)`).test(q); })) return r;
   const like = g.id as EventId, two = like !== id && fits(like) && !HIDDEN_EVENTS.includes(like), day = plainDay(said), h = helpScore(q);
-  if (VAGUE.test(day.none!) && !tensed(q) && h < (g.id === 'none' && g.lead > 4 || GUEST.test(q) ? 0 : -0.8) && !/[了过]$|其实/.test(q)) day.none = `「${toJian(said.trim())}」老书没单列，照平常事看。`; // 口气平平、只是认不出动作的，也照那天答
+  if (VAGUE.test(day.none!) && !tensed(q) && h < (g.id === 'none' && g.lead > 4 || GUEST.test(q) ? 0 : -0.8) && !/其实/.test(q) && (!/[了过]$/.test(q) || /[要该得][^，]*了$/.test(q))) day.none = `「${toJian(said.trim())}」老书没单列，照平常事看。`; // 口气平平、只是认不出动作的，也照那天答
   return { ...day, none: day.none!.replace('老书没单列，照平常事看', two && fits(id) ? '像是下面两件里的一件，点一件看得更准。先照平常事看' : '先照平常事看'), hits: [r.hits[0], ...(two ? [{ id: like, label: labelOf(like) }] : [])], maybe: true };
 }
 /**
