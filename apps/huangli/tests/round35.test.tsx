@@ -41,7 +41,7 @@ it('定好的那天不用等服务器就摆出来', async () => {
   const real = globalThis.fetch;
   vi.stubGlobal('fetch', (u: string, init?: RequestInit) => (/\/api\/almanac(\?|$)|teaser/.test(String(u)) ? new Promise(() => {}) : real(u, init)));
   try {
-    const x = await see('#/pick?e=banjia', { member: true, ls: { ...JIA, 'huangli.ent.last': 'member', 'huangli.picked.v1': { banjia: ['2027-03-06'] } }, tag: '定好先摆' });
+    const x = await see('#/pick?e=banjia', { member: true, ls: { ...JIA, 'huangli.ent.last': 'member', 'huangli.picked.v1': { banjia: ['2027-03-06'] } }, tag: '定好先摆', act: async (c) => { for (let i = 0; i < 2000 && !/3月6日/.test(c.textContent ?? ''); i++) await tick(10); } /* 页面分块取，机器忙时等它装好 */ });
     expect(x.txt).toMatch(/3月6日/);
     expect(x.txt).toMatch(/2027年3月/);
   } finally { vi.stubGlobal('fetch', real); }
