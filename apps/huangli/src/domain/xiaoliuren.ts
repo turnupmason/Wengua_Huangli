@@ -12,7 +12,7 @@ export { MON_CN, dayCn };
 import { Solar } from 'lunar-javascript';
 import { toJian } from './fanti';
 import { GONGS, type Gong } from './gongs';
-import { askKindOf, everyday, IDIOM, leaning, mandarin, RISK, humdrum, surely, tense as tense0, topicOf, uneasy, type AskKind } from './askKind';
+import { askKindOf, everyday, gist, IDIOM, plainly, leaning, mandarin, RISK, humdrum, surely, tense as tense0, topicOf, uneasy, type AskKind } from './askKind';
 import { askFrame, easy, HINT, TURN, whole } from './frame';
 import { bodyAsk, commonAsk, doubt, happened, helpKind, injured, isDream, isUnsure, maybeMeet, usualTalk, type BodyAsk } from './qiuzhu';
 import { helpScore } from './qiuzhuScore';
@@ -26,26 +26,30 @@ export const calm = (q: string): AskKind | null => (askFrame(q) || plainOne(q) |
 const LUCKY_DIP = /^(?:啥|什么)?[^，。\s]{0,4}(?:不|没)[^，。\s]{0,3}问?[，。\s]*(?:就)?(?:随便|随手|瞎)(?:算|起|看|测|玩)|^(?:随便|随手)(?:算|起|看|测|玩|问)[^，。]{0,4}$/;
 /** 说得出问的是哪类事：整句认得的，或者认得出事、又说得出怎么问的。没有求助口气的，只要说得出怎么问（要不要、几点回来、成不成）就算。口气像求助的一律不算：先问是哪类事，不给吉凶。 */
 /** 字像出了事、说的是办事的：撑的是异地、批的是贷款、凉的是面试。 */
-const TRITE = /摸鱼|阳台(?=的?(?:衣服|被子|鞋|花|菜))|(?:骑|收|顺|拿|推|捡)走了|[猫狗][^，。孩娃]{0,8}抱走了|还清[^，。]{0,3}(?:房贷|车贷)|面试[^。]{0,8}没(?:有)?(?:消息|回音|通知|动静)|异地恋?[^，。]{0,2}撑(?:得?下去|得?过去?|得?住|多久)|(?:买|送|戴|换|配)[^，。锁]{0,8}锁(?![我他她人孩在着住了])|(?:面完|面试完|投了?简历)[^。]{0,8}没(?:有)?(?:消息|回音|通知|动静)|[一二三四终]面完了|一个人(?:去|出去|出门)?(?:旅[行游]|玩|吃饭|看电影|爬山|自驾)|(?:房贷|车贷|贷款)(?=[^，。]{0,3}(?:批|放款|下来|利率))|裸辞|(?:是不是)?凉了|(?:是不是|是|遇到)骗子|是不是骗我|(?:吵|闹|气|忙|困|饿|贵|热|冷)(?:得要)?死了?/g;
+const TRITE = /摸鱼|阳台(?=的?(?:衣服|被子|鞋|花|菜))|(?:骑|收|顺|拿|推|捡)走了|[猫狗][^，。孩娃]{0,8}抱走了|还清[^，。]{0,3}(?:房贷|车贷)|面试[^。]{0,8}没(?:有)?(?:消息|回音|通知|动静)|异地恋?[^，。]{0,2}撑(?:得?下去|得?过去?|得?住|多久)|(?:买|送|戴|换|配)[^，。锁]{0,8}锁(?![我他她人孩在着住了])|(?:面完|面试完|投了?简历)[^。]{0,8}没(?:有)?(?:消息|回音|通知|动静)|[一二三四终]面完了|一个人(?:去|出去|出门)?(?:旅[行游]|玩|吃饭|看电影|爬山|自驾)|(?:房贷|车贷|贷款)(?=[^，。]{0,3}(?:批|放款|下来|利率))|裸辞|(?:是不是)?凉了|(?:是不是|是|遇到)骗子|是不是骗我|(?:吵|闹|气|忙|困|饿|贵|热|冷|急|愁|烦)(?:得要)?死了?|没出过(?:大)?事故|私房钱|电话(?=[^，。]{0,8}打(?:来|过来))|打(?:来|过来)(?=[吗么不]?$)|(?:护照|证件)(?=[^，。]{0,3}(?:找不[着到见]|放哪|丢哪|不见了))/g;
 /** 问真假的：答案一律是「算不出来」，不配吉凶。 */
 const fake = (q: string): boolean => !/这是游戏|秘密|告诉别人/.test(toJian(q)) && /^(?:fake|cheat$)/.test(sayTopic(q, 'ok')?.id ?? '');
 /** 只问报告、结果几时出来的：「医院说」三个字不算在问医生。 */
 export const waitsPaper = (q: string): boolean => resultWhen(q) && !thing(q) && [helpKind(q), surely(q)].every((k) => !k || k === 'doctor');
 /** 饭局、同学会去不去：平常应酬。 */
-const PARTY = /^[^，。]{0,8}(?:同学会|同学聚会|聚会|饭局|聚餐|年会|喜酒|婚宴|满月酒|酒席)[^，。]{0,4}(?:要不要去|去不去|去好不好|要去吗)[呢啊吗]?$|^(?:要不要|去不去|该不该)[^，。]{0,6}(?:同学会|聚会|饭局|聚餐|年会|喜酒|婚宴|满月酒|酒席)$/;
+const PARTY = /^[^，。]{0,8}(?:同学会|同学聚会|聚会|饭局|聚餐|年会|喜酒|婚宴|满月酒|酒席)[^，。]{0,4}(?:要不要去|去不去|去好不好|要去吗)[呢啊吗]?$|^(?:要不要|去不去|该不该)[^，。]{0,6}(?:同学会|聚会|饭局|聚餐|年会|喜酒|婚宴|满月酒|酒席|唱歌|[kK]歌|看电影|吃火锅|吃烧烤|逛街|爬山|露营|打球|团建)$/;
 /** 问的是东西、报告、收成、天气，话又短：拿不准的分数不拦（「校服是不是被同学穿错拿走了」）。 */
-const PLAIN_TOPIC = /^(?:took|giveback|lent|report|doc|catch|sales|weather)$/, TIED = /不让|不给|不放|扣[着住下]|锁|关[着在]|身份证[^，。]{0,4}(?:拿|收)|护照|逼|怕|救|药|刀|血|钱|[老]?[公婆]|他|她/;
+const PLAIN_TOPIC = /^(?:took|giveback|lent|report|doc|catch|sales|weather|sell|utility|mend|crop|jobwhen|persuade|skill|promise|sex)$/, TIED = /不让|不给|不放|扣[着住下]|锁|关[着在]|身份证[^，。]{0,4}(?:拿|收)|护照|逼|怕|救|药|刀|血|钱|[老]?[公婆]|他|她/;
 /** 口气的分高、话里却没有一个重字眼，又说得出是在找东西、问快递到没到、面试回音的：照答，不先问（盲测十二乙：「我妈的金镯子不知道放哪去了」）。 */
 const settled = (q: string): boolean => {
   if (humdrum(q) || waitsPaper(q) || PARTY.test(toJian(q))) return true;
   const t = mandarin(q).replace(TRITE, '　').replace(IDIOM, '　'), k = askKindOf(q);
-  if (!((k === 'find' && !/[我他她你]们?[^，。]{0,3}不见|找[得不]?到?[我他她你]|迷路|找不到家|掉下来|丢进|(?:[爸妈爷奶]|孩子|[儿女弟妹]|老人|人)(?!的)[^，。]{0,3}(?:丢|不见|没了|找)/.test(t)) || /^(?:called|lostbox|arrive|parcel|took|giveback|back|catch|sales|report|doc|year|weather)$/.test(sayTopic(q, k)?.id ?? ''))) return false;
+  if (!((k === 'find' && !/[我他她你]们?[^，。]{0,3}不见|找[得不]?到?[我他她你]|迷路|找不到家|掉下来|丢进|(?:[爸妈爷奶]|孩子|[儿女弟妹]|老人|人)(?!的)[^，。]{0,3}(?:丢|不见|没了|找)/.test(t)) || /^(?:called|lostbox|arrive|parcel|took|giveback|back|catch|sales|report|doc|year|weather|sell|utility|mend|crop|jobwhen|persuade|skill|promise|hide|safe|sex|heart|buy|fix|test|silent)$/.test(sayTopic(q, k)?.id ?? ''))) return false;
   return !RISK.test(t) && (!doubt(t) || (t.length < 22 && !TIED.test(t) && PLAIN_TOPIC.test(sayTopic(q, k)?.id ?? ''))) && !HINT.test(t) && !(helpKind(q) || isUnsure(q) || maybeMeet(q) || happened(q) || injured(q) || surely(q));
 };
 /** 认得问的是什么，不用先问。 */
-const known = (q: string): boolean => usualTalk(q) || LUCKY_DIP.test(toJian(q)) || settled(q) || (!leaning(q) && !uneasy(q) && (!!calm(q) || (!tense0(q) && (!!everyday(q) || !/^(?:other|which|day)$/.test(askKindOf(q))))));
+const known0 = (q: string): boolean => usualTalk(q) || LUCKY_DIP.test(toJian(q)) || settled(q) || (!leaning(q) && !uneasy(q) && (!!calm(q) || (!tense0(q) && (!!everyday(q) || !/^(?:other|which|day)$/.test(askKindOf(q))))));
+/** 原话夹着「急死了」「都好几天了」这类口头话的，去掉再认；原话里有求助样子的不算。 */
+const eased = (q: string): string | null => { const g = gist(q); return g !== q && !helpKind(q) && !isUnsure(q) && !maybeMeet(q) && !surely(q) && !happened(q) && !injured(q) ? g : null; };
+const known = (q0: string): boolean => { const q = plainly(q0); if (known0(q)) return true; const g = eased(q); return !!g && known0(g); };
 /** 认得是哪类平常事、又没有伤害、绝望、失踪、急病字眼的：答案照出，号码退成底下那行小字（盲测十一乙：九十句里十九句压在答案上头）。要先交钱的、办出国的，号码照旧在上头。 */
-export const mild = (q: string): boolean => {
+export const mild = (q0: string): boolean => { const q = plainly(q0), g = eased(q); return mild0(q) || (!!g && mild0(g)); };
+const mild0 = (q: string): boolean => {
   if (whole(q) || (settled(q) && !fake(q))) return true;
   const m = mandarin(q), t = m.replace(TRITE, '　').replace(IDIOM, '　');
   if (helpKind(q) || isUnsure(q) || uneasy(q) || leaning(q) || maybeMeet(q)) return false;
@@ -56,7 +60,8 @@ export const mild = (q: string): boolean => {
 const WEARY = /还有(?:没有)?必要|熬到|去陪(?:我|他|她)|又挨|借新/;
 /** 先问是哪类事时，号码摆不摆在上头：熬不下去的几句也摆。 */
 export const tense = (q: string): boolean => WEARY.test(toJian(q)) || tense0(q);
-export const knows = (q: string): boolean => !WEARY.test(toJian(q)) && (known(q) || (fake(q) && !surely(q) && !isUnsure(q)) || (!leaning(q) && !uneasy(q) && commonAsk(mandarin(q))));
+export const knows = (q0: string): boolean => knows1(plainly(q0));
+const knows1 = (q: string): boolean => !WEARY.test(toJian(q)) && (known(q) || (fake(q) && !surely(q) && !isUnsure(q)) || (!leaning(q) && !uneasy(q) && commonAsk(mandarin(q))));
 
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 
@@ -205,7 +210,7 @@ export const bodyOf = (q: string): BodyAsk | 'vet' | null => {
 const SMALL = /(开会|约会|聚会|机会|社会|年会|晚会|宴会|班会|同学会|家长会|运动会|音乐会|演唱会|展会|庙会|座谈会|会议|会面|会员|会计|功能|性能|可能|只能|智能)|能不能|会不会|可不可以|肯不肯|能否|[能会肯]|可以/g;
 /** 他问的那件事，去掉「要不要、能不能、吗」，放在答案头里（盲测十二乙：四个不同的问题都答「偏稳，不用赶」）。拆不干净的给空，不硬凑。 */
 export const thingOf = (q: string): string => {
-  const cs = mandarin(q).replace(/[\s，。,.!！?？、；;:：~～…]+/g, '，').split('，').filter(Boolean);
+  const cs = mandarin(gist(q)).replace(/[\s，。,.!！?？、；;:：~～…]+/g, '，').split('，').filter(Boolean);
   const ask = /要不要(?!紧)|该不该|应不应该|需不需要|用不用|值不值|能不能|可不可以|会不会|([\u4e00-\u9fff])不\1|好不好|行不行|[能会该肯]|[吗么嘛]$/;
   const i = cs.findIndex((x) => ask.test(x)), c0 = cs[i] ?? '';
   let c = c0.replace(/打[一二两三四五六七八九0-9.]+折/, '').replace(/^(?:我?想问一?下?|请问|到底|究竟|那(?![个笔件条份套台些张辆边])|所以|你说)+/, '').replace(/(?:到底|究竟)/g, '').replace(/[吗呢啊呀么嘛吧]+$/, '').replace(/([能会肯得].*)不$/, '$1');
@@ -219,6 +224,7 @@ export const thingOf = (q: string): string => {
   c = c.replace(/我/g, '你').replace(/([\u4e00-\u9fff])不\1$/, '');
   // 「这事儿成」「跟客户谈的那笔拿下」接上「偏顺」就成了病句：说的是哪件事，只留那件事
   if (/的|[这那]|事|和|跟/.test(c)) c = c.replace(/(?:能|[办谈做搞弄]得?)?成功?$|[办谈搞弄拿批定](?:得)?下来?$/, '') || c;
+  if (/(?:同意|答应|批准|办成|办好|弄好|出掉|长|通|还)$/.test(c)) return ''; // 「退货商家同意，说不准」「菜地里的瓜长，偏不顺」
   // 拼不通的（「相亲那个男的跟你」「新来的领导对你」「老板答应你」），不拼，用固定的那句
   if (/(?:跟|和|对|给|把|被|让)(?:你|[他她]|对方)$|^(?:你|[他她]们?|这|那|这个|那个|事|成)$|不|没有|[了过着得能会肯该要]$|^[能会]|还没|(?:^|[^生])[活中过赢输]$/.test(c) || /^(?:你|[他她]|老板|领导|房东|对方|客户|爸|妈|孩子)[^的，。]{0,4}(?:会|能|答应|同意|给|理|喜欢)/.test(c)) return '';
   return c.length > 1 && !/[拿考到]$/.test(c) && c.length < 13 && !/怎么|为什么|什么|多少|[几哪谁]|还是|是不是|有没有|没[^，]{0,3}了|还[吃活]$|[a-z]/.test(c) ? c : '';
@@ -230,7 +236,7 @@ export const GONG_SAY: Record<string, string> = {
 };
 /** 问的那件事怎么答：细分得出的用细分的（askTopic.ts），分不出的用这一大类的。plain：不配吉凶颜色（看不出的、身体上的）。 */
 export function sayOf(gong: string, q: string, kind: AskKind): { head: string; todo: string; say: string; plain?: boolean; topic?: string } | null {
-  const t = sayTopic(q, kind) ?? (bodyAsk(q) ? TOPICS.find((x) => x.id === 'heal') : undefined), i = GONGS.findIndex((g) => g.name === gong);
+  const t = sayTopic(q, kind) ?? (bodyAsk(gist(q)) ? TOPICS.find((x) => x.id === 'heal') : undefined), i = GONGS.findIndex((g) => g.name === gong);
   const said = (kind === 'bad' || /^(?:apart|last|laid)$/.test(t?.id ?? '')) && gong === '速喜' ? '书上比作「人就要到」：很快就有准信。' : GONG_SAY[gong]; // 问「会不会被裁」的，「来得快」听着像坏事来得快；问走不走得下去的也不对题
   if (t?.none) return { head: t.none[0], todo: t.none[1], say: '这一课只看事情快慢、顺不顺，别的看不出来。', plain: true, topic: t.id };
   if (t?.rows?.[i]) return { head: t.rows[i][0], todo: t.rows[i][1], say: t.body ? '掐一课只当宽宽心，身体上的事不靠它断。' : said, plain: t.body, topic: t.id };

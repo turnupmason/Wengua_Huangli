@@ -451,7 +451,7 @@ const ERRAND_WORD = new RegExp(`${MADE}|同事|同组|同行|背后说我坏话|
 const JOKED: [RegExp, string][] = [
   // 物件、玩法和拿药带着重字的
   [/(?:打|喷)(?:完|好|过|了)?农药(?![^。]*(?:喝|流口水|抽|吐|晕|昏|倒|叫不|眼|难受|麻))(?=[^。]*(?:回来|浇水|收菜|摘|哪[天日]|几[天号]|下雨))/g, '喷完田'], [/炭火?[^，。]{0,4}[，\s]*(?=围炉煮茶|涮肉|烤肉)/g, ''],
-  [/上吊(?=[柜顶灯扇])/g, '装'], [/跳[桥楼崖](?=蹦极|机)/g, '玩'], [/(灯|花盆?|风铃|沙袋)(?:吊|挂)(?=在|到|起来)/g, '$1装'], [/(^|[，。\s的])药(?:快|都)?(?:吃|喝)完了?(?=[，。\s]*(?:今天|明天|后天|周.|哪天|几号|要|该|得)?(?:再|去)+(?:医院|药店)?(?:拿|开|配|买))/g, '$1药用完了'],
+  [/到底(?=是|有|能|会|要|怎|该|什|几|哪|谁|为|啥)|究竟/g, ''], [/上吊(?=[柜顶灯扇])/g, '装'], [/跳[桥楼崖](?=蹦极|机)/g, '玩'], [/(灯|花盆?|风铃|沙袋)(?:吊|挂)(?=在|到|起来)/g, '$1装'], [/(^|[，。\s的])药(?:快|都)?(?:吃|喝)完了?(?=[，。\s]*(?:今天|明天|后天|周.|哪天|几号|要|该|得)?(?:再|去)+(?:医院|药店)?(?:拿|开|配|买))/g, '$1药用完了'],
   [/(每天|天天|按时|定时|早晚|睡前|饭后)(都|要|得)?吃(?:[一半两][颗片粒])?(?:降[压糖脂]药|安眠药|感冒药|止疼药|中药|药)(?!过量|一把|太多|不)/g, '$1$2吃维生素'], [/(?:安眠药|降[压糖脂]药)(?=(?:什么时候|几号|哪天)(?:打折|有活动|到货)|能不能送人)/g, '维生素'], [/感冒了?(?:有点)?吃(?:了|过)感?冒?药/g, '感冒'], [/开(?:着)?(?:煤气|燃气)(?:灶|炉)?(?=[炖煮炒烧做熬蒸](?!炭|掉|了))/g, '开火'],
   // 平常事带着重字的（第十三次盲测后自查），整句只说这一件才换
   [/^(?:想?给)?(?:[主次小大]?卧室?|房间|卫生间|厕所)的?门[，]?(?:想|要)?(?:换|修)(?:一?[个把])?(?:新的?)?锁(?=(?:哪[天日]|几号|好|合适|行|要|吗|不)*[？?]?$)/g, '换锁'],[/^(?:安眠药|褪黑素|止痛药)(?=(?:能不能|可不可以|能|可以|让)?(?:带|托运|过安检)[^，。]{0,8}[吗么？?]?$)/g, '晕车药'], [/开(?:煤气|燃气)(?=(?:煮|炒|烧水|做饭|烧菜|热饭)[^，。]{0,4}$)/g, '开火'], [/被?纸[划割](?:破了?|到了?|了)?(?:一下|个?小?口子)?$/g, '蹭了一下'], [/吃了(?:点|片|一次)?(?:退烧|感冒|止咳|消炎)药(?=[^，。]{0,3}(?:好了|不烧了|退了)$)/g, '睡一觉'],
@@ -571,7 +571,7 @@ const PLOT = /墓地|坟地|墓|寿[坟穴衣材木]|生基|棺材/, EARLY = /�
 export const ownPlot = (text: string): boolean => { const t = toJian(text); if (/^[约跟找和与请了想要去哪天几号什么时候合适签立谈办见，\s]*(?:律师|公证处?|公证员)[去来那里谈签立办做写公证，\s]*遗嘱[，\s]*(?:哪天|几号|什么时候)?[去签立办合适好谈]*$/.test(t)) return true; /* 约了律师谈遗嘱：照答，号码摆在上面；多一个字都照旧先问 */ return ownFuneral(text) && PLOT.test(t) && EARLY.test(t) && !t.replace(/提前|预先|早点|早早|趁早|寿?[坟穴衣材木]地?|墓地?|生基|棺材|老两口|自己|我们?|咱们?|哪[天日几]|几号|什么时候|好日子|日子|合适|比较|好不好|可以|准备|打算|[给为选挑买看定订做修建造打备着下块座个套口件一先想要好吗呢了的和也能，。？?\s]/g, ''); };
 export const ownFuneral = (text: string): boolean => { const q = toJian(text); return !DREAM.test(q) && SANG.test(q) && (/自己|本人|[我俺](?![家们爸妈爹娘爷奶公婆姥外姑舅叔伯姨哥姐弟妹])|咱/.test(q) || (!ELDER.test(q) && (/最(?!近)/.test(q) || (/忌日|遗[嘱像照]|后事/.test(q) && /哪[天个日]|几|什么时候|啥时|挑|选|定/.test(q))))); };
 export const holding = (text: string): boolean => { const t = norm(text); return !DREAM.test(t) && (HIS_MOOD.test(t) || HOLD_ON.test(t)); };
-export const isUnsure = (text0: string | undefined, text = text0 && joked(text0)): boolean => !!text && !folk(text) && !commonAsk(text) && !helpKind(text) && (score(text) >= 1 || SLIP(norm(text)) || HURRY.test(norm(text)) || ownFuneral(text) || (ODD.test(norm(text)) && !DREAM.test(norm(text))) || holding(text) || (AMISS.test(norm(text)) && !/(?:打球|加班|上班|放学|补课|买菜|出差|上课|遛狗|遛弯|跳舞|钓鱼)[^。]{0,4}(?:还|怎么)?没(?:有)?回/.test(norm(text)) && !DREAM.test(norm(text))) || (WEARY.test(norm(text)) && ILLNESS.test(norm(text)) && !DREAM.test(norm(text))));
+export const isUnsure = (text0: string | undefined, text = text0 && joked(plainly(text0))): boolean => !!text && !folk(text) && !commonAsk(text) && !helpKind(text) && (score(text) >= 1 || SLIP(norm(text)) || HURRY.test(norm(text)) || ownFuneral(text) || (ODD.test(norm(text)) && !DREAM.test(norm(text))) || holding(text) || (AMISS.test(norm(text)) && !/(?:打球|加班|上班|放学|补课|买菜|出差|上课|遛狗|遛弯|跳舞|钓鱼)[^。]{0,4}(?:还|怎么)?没(?:有)?回/.test(norm(text)) && !DREAM.test(norm(text))) || (WEARY.test(norm(text)) && ILLNESS.test(norm(text)) && !DREAM.test(norm(text))));
 const MATE = '(?:[他她]们?|对方|老[公婆]|丈夫|妻子|[男女](?:朋友|友)|对象|爱人|室友|前(?:任|[夫妻])|公婆|公公|婆婆|爸妈?|妈|家里人?)';
 /** 要搬走，又怕他、又不让他知道的（盲测七乙追加）：先问一声。给人惊喜的不算。 */
 const HIDE = new RegExp(`偷偷|悄悄|瞒[着住过]?${MATE}|(?:别|不(?:能|想|敢|要|可以|让)|不方便|没)(?:让|给|告诉|跟)*${MATE}?(?:说|知道|发现|晓得)|怕(?:被)?${MATE}|害怕|躲(?:开|着)?${MATE}`);
@@ -955,7 +955,8 @@ export function unsafeMeet(text: string): boolean {
 /** 明摆着在人多、办正事的地方。 */
 const OPEN = /公司|单位|办公室|餐厅|饭店|咖啡|图书馆|球|学校|医院|银行|商场|公园|爬山|徒步|跑步|吃[^，。]{0,2}饭|吃饭|午饭|签|谈话|汇报|介绍|群里|大堂|展|练|上课|训练|见客户|合同|作业|拜访|一家|麻将|出差/;
 /** 不敢说一定，但像是被人叫去一个说不清的地方：先问是哪一类，原话不配吉凶（r28k-2：靠认「酒店」「半夜」几个字，换个说法就漏）。 */
-export function maybeMeet(text: string): boolean {
+export function maybeMeet(raw: string): boolean {
+  const text = plainly(raw);
   const t = norm(text).replace(/\s/g, '').replace(/(?:采访|受访)对象/g, '受访者');
   if (DREAM.test(t) || CLOSE.test(t) || commonAsk(text)) return false;
   const boss = new RegExp(BOSS).test(t) || STRANGER.test(t), other = boss || PEER.test(t), call = CALL.test(t) || /只肯|才肯|只带|不让我走|[说要][^，。]{0,3}去|让人?去|想要|就[^，。]{0,3}来/.test(t);
@@ -1056,8 +1057,22 @@ export const ROUTE: [HelpKind, RegExp, RegExp, RegExp?][] = [
   ['danger', /^life$/, /心跳[^，。]{0,4}(?:快|停|乱)|眼前发黑|喘不|呼吸|(?:喝|吃|吞)[^。]{0,14}(?:消毒水|清洁剂|拿混|农药)[^。]{0,10}(?:疼|慌|吐)|叫不[^，。]{0,2}醒/, /死|不想活|活着|活下去|攒|遗|抑郁|自杀|割|撑|累|没意思|焦虑|想/],
   ['ill', /^harm$/, /血|砸|烫|骨|肿|昏/, /自己|[他她]|人(?!民)|老[公婆师板]|[爸妈哥姐弟妹叔舅公婆]|男|女|友|同[学事]|邻居|房东|客户|对象|前[任夫妻]|领导|打|揍|追|掐|勒|刀/],
 ];
+/** 去掉客套、着急、等了多久这些口头话，剩下问的那件事（第十四次盲测乙：「房子能不能卖掉 都好几天了」答成「一课看不出数目」）。只拿来认题，求助照原话看。 */
+const LONGIN = '(?:都|已经|挂了|等了|拖了|停了|坏了)+(?:都|快|有)?(?:好几|几|半|[一二两三四五六七八九十0-9]+)个?多?(?:天|周|星期|礼拜|个?月|年|小时|钟头|分钟)了?';
+/** 前后客气、招呼的话：请问、想知道、帮我看看、谢谢、啊、？。没有一点口气，剥掉再认，和单问同一个答案（逐句全排查过）。 */
+const HELLO = /^(?:(?:我|就|只是?|很)*想(?:要)?(?:问|知道|了解|请教|咨询|看看)(?:一?下|问|看)?|请问|请教一?下|问一?下|(?:麻烦|劳驾|能不能)?(?:您|你)?(?:帮我?)?(?:[算看测瞧][看算]?一?下|看看)(?=.{3})|帮我?(?:[算看测问](?:[算看测问]|一?下)?)|大师|老师(?=[，,\s])|你好|您好|那个(?=.{4}))[，,。\s]*|[，,。.！!~～\s]+(?:在线等|谢谢(?:你|您|大师)?|多谢|求[解问]|求解答|拜托了?|帮[我忙]?看看)[啊呀了！!。\s]*$|[啊呀哈噢哦~～。.！!？?…\s]+$/g;
+export const plainly = (q: string): string => { let t = q; for (let i = 0; i < 3; i++) t = t.replace(HELLO, '').trim(); return t.length > 3 ? t : q; };
+/** 夹在里头的急话、口头话：唉、急死了、都好几天了、到底。有口气，去掉再认之前要先看过原话（xiaoliuren.ts eased）。 */
+const FILLER = new RegExp(`^(?:唉|哎|诶)+[，,。\\s]*|[，,。.！!~～\\s]+(?:${LONGIN}|(?:真的?|好|快|要)?(?:急|愁|烦)(?:死)?(?:我|人)?了?|(?:很|挺|有点)(?:急|愁))[啊呀了！!。\\s]*$|到底|究竟`, 'g');
+export const gist = (q: string): string => { const t = plainly(plainly(q).replace(FILLER, '').trim()); return t.length > 3 ? t : q; };
+/** 同一句一屏里要问好几遍：记住答过的，满了清掉。 */
+export const remember = <T>(f: (q: string) => T, m = new Map<string, T>()) => (q: string): T => { if (!m.has(q)) { const v = f(q); if (m.size > 300) m.clear(); m.set(q, v); } return m.get(q)!; };
 /** 话里说到人命、身体、人身安全、借钱去赌的，是哪一类；都没说到给 null。最要紧的先认。说的是梦、是戏的不算。 */
-export function helpKind(text0: string | undefined): HelpKind | null {
+const kindRemembered = remember((q) => kindFresh(q));
+export function helpKind(raw: string | undefined): HelpKind | null { return raw ? kindRemembered(raw) : null; }
+function kindFresh(raw: string): HelpKind | null {
+  const text0 = plainly(raw), g = gist(text0); // 客套壳先去掉；去掉「急死了」「都好几天了」就是一句平常问话的，照平常
+  if (g !== text0 && !helpKind(g) && (commonAsk(g) || folk(g))) return null;
   const b = text0 && (leaned(text0, helpKind) ?? (!commonAsk(text0) && !folk(text0) ? bodyNow(text0) : null)); if (b) return b;
   const k = (text0 && woke(text0)) || kindOf(text0); return k && reroute(text0!, k);
 }

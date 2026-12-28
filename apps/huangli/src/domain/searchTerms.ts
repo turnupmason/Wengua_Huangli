@@ -3,6 +3,7 @@
  * 只看农历、节气就能算的，今天是不是、下一个是哪天直接写在话里；别的由 ui/SearchMore.tsx 照首页同一份当天的黄历接着说。
  * 白话照今日页现成的说法（whyDay.ts laoSay、TodayView.tsx EXPLAIN、plain.ts JIANCHU_SAY）。小标题要和书里一个字不差，tests/round40-2s 核对。
  */
+import { FOLK_TERMS } from './folkTerms';
 import { EVENT_GROUPS, type EventId } from './almanacShared';
 import { CALENDAR_ONLY } from './flags';
 import { CHONG, GAN, JIAZI, SHU_HAI, SHU_PO, SHU_XING, ZHI, caiFang, dayGz, xun, zhiAt, zi } from './ganzhi';
@@ -240,6 +241,7 @@ export const LIB: [RegExp, (w: string, now: Date) => Omit<TermAnswer, 'at' | 'hi
 ];
 /** 日历、老书上常见，今日页没有单列说明的：说法｜一句白话（典籍搜索用） */
 const MORE: [words: string, say: string][] = [
+  ...FOLK_TERMS,
   ['七杀 七煞 偏官', '七杀是批八字的名字：克出生那天的天干、阴阳又一样的那一个，也叫偏官。名字吓人，说的只是八字里的一个位置。这里不批命，看看就好。'],
   ['闰年', '农历有闰月的那一年叫闰年，一年十三个月。公历的闰年是另一回事，说的是二月有 29 天。'],
   ['天瘟 天瘟日 地贼 地贼日 地破 地破日 灭门 灭门日 灭门大祸', '老书里凶日的名字，听着吓人，只有修造、安葬这类大事才拿来挑日子。平常过日子不用管。'],

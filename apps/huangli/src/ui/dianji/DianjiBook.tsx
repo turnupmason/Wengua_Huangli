@@ -15,9 +15,9 @@ import { Labs, LABS, Markdown, signNote, readAt, nextGzDay, type MdLinks, headSh
 import { searchEvents, sure, whole } from '../../domain/eventSearch';
 import { away } from '../../domain/searchAsk';
 import { askedWord, libAnswer } from '../../domain/searchTerms';
-import { bookAsk, longIn, termIn } from '../../domain/bookAsk';
+import { bareWord, bookAsk, longIn, termIn } from '../../domain/bookAsk';
 import { fromPinyin } from '../../domain/dream';
-import { fromPY } from '../../domain/folkAsk';
+import { folkAsk, fromPY } from '../../domain/folkAsk';
 import { EVENT_PLAIN } from '../../domain/eventPlain';
 import { EVENT_LIST, type EventId } from '../../domain/almanacShared';
 import { cutAfter } from '../../domain/cutAfter';
@@ -229,6 +229,8 @@ const alsoOf = (q: string) => (ALSO.find(([re]) => re.test(q.trim()))?.[1] ?? []
 export function pickOf(q: string): { id: string; label: string; note?: string } | null {
   const t = q.trim();
   if (t.length < 2 || /梦/.test(t)) return null;
+  // 只对上一个字、和那件事不相干的老词（食神 → 神位、羊刃 → 买牛），不叫人挑日子
+  if (/^(?:七[杀煞]|食神|亡神|羊刃|华盖|金舆|五鼠遁|打春牛|开门炮|长明灯|孔明灯|冥婚|灭门(?:大祸)?|披麻[日杀煞]?|三金)$/.test(t)) return null;
   for (const w of [t, ...Object.keys(SEARCH_HINTS).filter((k) => SEARCH_HINTS[k].includes(t))]) {
     const r = searchEvents(w);
     if (!r.none && r.hits[0]) return r.hits[0];
@@ -277,7 +279,17 @@ export function readAsk(raw0: string, all: DianjiBook[], now = new Date()): Retu
   // 表情：生肖的换成字，别的去掉；整句只有表情的照原样
   raw0 = raw0.replace(/\p{Extended_Pictographic}/gu, (x) => ZOO[x] ?? ' ').replace(/[\uFE0F\u200D]/g, '').replace(/\s+/g, ' ').trim() || raw0;
   const cn = /^[a-z\s'’?!.,]+$/i.test(raw0) && !sosIn(raw0) ? fromPY(raw0) ?? (CALENDAR_ONLY ? raw0 : fromPinyin(raw0)) : raw0.replace(/^[a-z]+(?:\s+[a-z]+)*(?=\s*[\u4e00-\u9fff])/i, (x) => fromPY(x) ?? x); // 整句拼音的换成汉字再认、再搜；换出来像求助的不换，照原话先问
-  return read(cn !== raw0 && (sosIn(cn) || unsureAway(cn) || maybeMeet(cn)) ? raw0 : cn, all, now);
+  const raw = cn !== raw0 && (sosIn(cn) || unsureAway(cn) || maybeMeet(cn)) ? raw0 : cn, b = sosIn(raw) ? null : bareWord(raw);
+  const one = b && read(b.w, all, now), hit = !!one && !one.hold && (!!one.lib || one.named.length > 0); // 只问一个词是什么的：和单搜它答同一句
+  const std0 = b && !hit && raw !== `${b.w}是什么` ? read(`${b.w}是什么`, all, now) : null, std = std0 && !std0.hold && (std0.ask || std0.lib) ? std0 : null; // 单搜没有、「供品是什么」有话的：「什么是供品」照那样答
+  const book = b?.what && b.w.length > 2 && all.find((x) => toJian(x.title).replace(/[·•《》]/g, '') === b.w || (!libAnswer(b.w) /* 「大六壬」是词，不当《大六壬指南》 */ && x.title.includes(b.w)))?.title, vague = /^(?:问的这一点|没有一条)/; // 书名：有一句专门讲这本书的
+  const whole0 = read(raw, all, now), whole = book && (!whole0.ask?.say.includes(b!.w.slice(0, 2)) || vague.test(whole0.ask.say)) ? read(`${book.replace(/[《》]/g, '')}是什么书`, all, now) : whole0, same = !!one?.lib && !!whole.ask && !vague.test(whole.ask.say) && whole.ask.say.slice(0, 24).includes(one.lib.say.slice(1, 9));
+  if (hit && b!.what && one!.lib && !same && !book) return one!;
+  if (std && b!.what && !same) return std;
+  if ((hit || std) && !whole.ask && (whole.hold || !whole.lib)) return hit ? one : std!;
+  // 只打了「头七」「三金」，加上「是什么」就有答案的：照那样答
+  const s = /^[\u4e00-\u9fff]{2,4}$/.test(raw) && !whole.ask && !whole.lib && !whole.hold && !whole.named.length && !sosIn(raw) ? folkAsk(`${toJian(raw)}是什么`, now, false, true) : null;
+  return s ? { ...whole, lib: { say: s.say, go: s.go } } : whole;
 }
 function read(raw: string, all: DianjiBook[], now: Date) {
   const half: Half = [], src = { books: all, tools: TOOLS }, twin = raw && !sosIn(raw) && !unsureAway(raw) && !maybeMeet(raw) ? twinOf(raw) : undefined;
@@ -285,7 +297,7 @@ function read(raw: string, all: DianjiBook[], now: Date) {
   const home = raw.replace(/[，,\s]*我们(?:南方|北方|这边|这里|那边|老家)(?:人|的|这边)*$/, '');
   // 「同事家老人走了，白包钱数怎么给」：随礼的事只看问的那半截
   const gift = /[，,\s]([^，,\s]*(?:白包|帛金|奠仪|随礼|份子钱)[^，,]*)$/.exec(raw)?.[1];
-  const ask = raw && !sosIn(raw) ? (gift ? bookAsk(gift, now, src) : null) ?? bookAsk(raw, now, src, half) ?? (twin ? bookAsk(twin, now, src) : null) ?? (home !== raw ? bookAsk(home, now, src) : null) ?? longIn(raw, now, src) ?? (raw.length > 4 && (ASKS.test(raw) || raw.length > 7) ? termIn(raw, now, half) : null) : null;
+  const ask = raw && !sosIn(raw) ? (gift ? bookAsk(gift, now, src) : null) ?? bookAsk(raw, now, src, half) ?? (twin ? bookAsk(twin, now, src) : null) ?? (home !== raw ? bookAsk(home, now, src) : null) ?? longIn(raw, now, src) ?? (raw.length > 4 && (ASKS.test(raw) || raw.length > 7) && !all.some((b) => b.title.includes(raw)) ? termIn(raw, now, half) : null) : null;
   // 「本命年要注意什么」「安床忌什么」：认得的词拿出来答、拿去搜；求助的给卡，口气像的不发服务器、带号码（下面都看原话 raw）
   const word = ask?.w || (raw && !sosIn(raw) && !unsureAway(raw) && !maybeMeet(raw) && !libAnswer(toJian(raw.replace(/[《》\s]/g, ''))) && askedWord(toJian(raw), (w) => !!libAnswer(w) || alsoOf(w).length > 0 || !!SEARCH_HINTS[w] || COMMON_TERMS.includes(w) || EVENT_LIST.some((e) => e.label.includes(w)))) || raw;
   // 整句里只认得一个词的（「端午能不能洗冷水澡」认得端午）：那个词的话答不到这一问，就不拿它当答案
