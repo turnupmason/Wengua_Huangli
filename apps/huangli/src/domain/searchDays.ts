@@ -28,6 +28,13 @@ export function nextLunarDay(now: Date, m: number, d: number): string {
   }
   return '';
 }
+/** 下一个除夕：小月那年腊月没有三十，廿九就是除夕（2027 年 2 月 5 日），凡说到除夕、廿八廿九的都从这里取，不写死。 */
+export function eveSay(now: Date): { say: string; short: boolean } {
+  const at = nextLunarDay(now, 12, 30), d = lunarMD(at)?.[1];
+  return { say: at ? `${ymdSay(at)}，腊月${d === 29 ? '廿九' : '三十'}` : '腊月最后一天', short: d === 29 };
+}
+/** 句子里的 {除夕}、{小月} 换成当年的 */
+export const fillEve = (say: string, now: Date) => (say.includes('{') ? say.replace('{除夕}', () => eveSay(now).say).replace('{小月}', () => (eveSay(now).short ? '这个腊月没有三十，廿九就是除夕。' : '')) : say);
 /** 这天是农历几月几日、是不是闰月（闰月和本月同一个数），从每年正月初一往后数。表里没有的给空。 */
 export function lunarMD(day: string): [m: number, d: number, leap: boolean] | null {
   const y0 = Number(day.slice(0, 4));

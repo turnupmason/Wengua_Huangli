@@ -109,10 +109,10 @@ describe('选日子（F-09、F-10）', () => {
     const originalFetch = globalThis.fetch;
     let release!: () => void;
     const gate = new Promise<void>(resolve => { release = resolve; });
-    let first = true;
+    let bad = 2; // 头一次 503 会自动再取（round68-blip），连坏两次才算失败
     vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
-      if (first && init?.body && JSON.parse(String(init.body)).kind === 'year') {
-        first = false;
+      if (bad && init?.body && JSON.parse(String(init.body)).kind === 'year') {
+        bad--;
         await gate;
         return new Response(null, { status: 503 });
       }
@@ -123,7 +123,7 @@ describe('选日子（F-09、F-10）', () => {
     await waitFor(() => expect(r.container.textContent).toContain('正在查后续日期'), { timeout: 20000 });
     expect(r.container.textContent).not.toMatch(/往后 12 个月也没有|丧事不能久等|最早要到/);
     release();
-    const retry = await r.findByText('后续日期查询失败。', { exact: false });
+    const retry = await r.findByText('后续日期查询失败。', { exact: false }, { timeout: 5000 });
     expect(r.container.textContent).not.toMatch(/往后 12 个月也没有|丧事不能久等|最早要到/);
     fireEvent.click(retry.querySelector('button')!);
     await waitFor(() => expect(r.container.textContent ?? '').toMatch(/丧事不能久等/), { timeout: 20000 });

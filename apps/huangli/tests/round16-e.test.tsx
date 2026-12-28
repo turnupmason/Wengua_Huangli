@@ -129,7 +129,7 @@ describe('E-06～E-11 解梦', () => {
     expect(matchZhougong(zg, '梦见蛇缠在身上').filter((e) => !LOOSE.has(e)).map((e) => e.ju)).toContain('蛇绕身者生贵子');
   });
   it('E-10：没对上时举的例子不再用刚搜的词', () => {
-    expect(toolsSrc()).toMatch(/DREAM_EXAMPLES\.filter\(\(w\) => !q\.includes\(w\)/);
+    expect(toolsSrc()).toMatch(/q\.includes\('做饭'\) \?/);
   });
   it('E-11：祖母一条读得通', async () => {
     const all = await dreamIndex(files, {});

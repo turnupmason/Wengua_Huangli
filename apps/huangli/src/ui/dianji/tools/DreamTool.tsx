@@ -77,7 +77,7 @@ export function westLine(d: DreamSymbol, word: string): string {
 /** 吓人的、反复做的梦，才说找人聊、看医生（p21-L2：十一个梦个个都有同一句）。 */
 const BAD_DREAM = /噩梦|恶梦|吓|怕|追|杀|死|鬼|血|哭|坠|掉下|摔|淹|困住|逃|老是|总是|天天|连着|睡不[好着]/;
 /** 没对上的梦，给几样相近的让人点（都是解得出的）。 */
-const NEAR: [RegExp, string[]][] = [[/学|课|教室|班级|高中|初中|作业/, ['上学', '考试', '同学', '老师']], [/公司|办公|开会|加班|客户/, ['上班', '老板', '迟到']], [/屋|房|墙|门|窗|厨房|床|家/, ['房子', '搬家', '过世的亲人']], [/人|朋友|脸/, ['朋友', '吵架', '被人追', '过世的亲人']], [/./, ['蛇', '水', '掉牙', '被人追', '考试']]];
+const NEAR: [RegExp, string[]][] = [[/学|课|教室|班级|高中|初中|作业/, ['上学', '考试', '同学', '老师']], [/公司|办公|开会|加班|客户/, ['上班', '老板', '迟到']], [/屋|房|墙|门|窗|厨房|床|家/, ['房子', '搬家', '过世的亲人']], [/人|朋友|脸/, ['朋友', '吵架', '被人追', '过世的亲人']]];
 
 /** 眼下像是哪一类求助：没写「梦」字的看整句，写了的还要看说现实的那半（六甲盲测）。 */
 /** 说好说坏的字眼：像真事的那一屏不出现。 */
@@ -138,7 +138,6 @@ export function DreamTool() {
     return () => { live = false; };
   }, [loadVersion]);
   const list = Array.isArray(all) ? all : [];
-  const DREAM_EXAMPLES = ['蛇', '鱼', '牙齿', '下雨', '棺材', '大水'];
   const themes = [...new Set(list.map((d) => d.theme).filter(Boolean))];
   // 繁体描述先转简体再匹配；字库第一次点「解梦」时才取，取不到就按原文匹配。
   // 看得出是繁体的先取字库、等它到了再说；其余的等老书那几句到了再取，不和它们抢（第十一轮：慢网上多等半秒）
@@ -257,11 +256,13 @@ export function DreamTool() {
       : dreamHeadline({ lead: tai ? null : dreamLead(zgHits, q), tai, close: zgClose.length, west: westHits, qingren: borrowed.has('情人'), q, short: zgShort });
   /** 记进「我的梦」、朋友打开时说的那一句（合起来看的）。 */
   const west1 = westHits.find((d) => westWord(d.name, q)) ?? westHits[0];
-  const examples = DREAM_EXAMPLES.filter((w) => !q.includes(w) && !q.includes(w.replace(/^下/, ''))).slice(0, 4).join('、');
+  /** 沾得上边的才给例子；一点不沾的不摆「蛇、水、掉牙」（第十二次外人盲测乙）。 */
+  const near1 = ran && NEAR.find(([re]) => re.test(ran));
+  const example = q.includes('做饭') ? '我在学校里考试' : '我妈在厨房做饭';
   const say = seen.length ? hrs.now!.themeSay(seen)
     : west1 ? `《解梦大全》里说到「${westWord(west1.name, q) || west1.name}」${((x) => (WORDS.test(x) ? `，说它代表${x}` : `：${x}`))(westKeep(west1).split(/[；。]/)[0])}。多半反映你最近的心事，不是预告。`
       : top || zgFit.length ? '梦多和白天的经历、心情有关，不是预告。'
-        : `没对上你写的梦。写出梦里见到的东西，比如${examples}；也可以在下面按类别浏览。`;
+        : `没对上你写的梦。写一句「谁、在哪儿、在做什么」，比如「${example}」；也可以在下面按类别浏览。`;
   /** 对上了（常见的梦、老书、《解梦大全》任一样）：没对上的不算用掉免费次数，也不出分享（第五轮 D-11、第十轮 p13-9）。 */
   const found = seen.length > 0 || !!top || zgFit.length > 0 || westNames.length > 0;
   /** f30-5：下面说「没对上」时，大字也说没对上，不一句「多和心事有关」一句「没对上」。 */
@@ -274,7 +275,7 @@ export function DreamTool() {
   const seenWords = ran && ready ? [...themes0.map((t) => t.hit), ...matchDream(list, whole).map((d) => westWord(d.name, whole)), ...Object.keys(TONGYI).filter((k) => whole.includes(k)), ...STOP.filter((k) => whole.includes(k)) /* f30-5：马上、结果这类整词跳过的，不报「书里没有」 */, ...menglin.now!.matchMenglin(mlData!.entries, whole, 30).flatMap((e) => menglin.now!.mlHitKeys(e, whole))] : [];
   const missed = found && ready ? hrs.now!.dreamMissed(whole, seenWords) : [];
   /** 每样都认得、没说眼下的事、也不是先问过才来的：底下不摆求助那行。别的都摆，带着号码（盲测九甲：点了「只是梦」以后一个号码都没有）。 */
-  const known = found && isDream !== ran && wholeDream(ran!, (w) => seenWords.includes(w));
+  const known = found && !hrs.now!.moodOnly(themes0) && isDream !== ran && wholeDream(ran!, (w) => seenWords.includes(w));
   const gone = !!themes0[0]?.word.startsWith('过世的');
   /** 「老是、总是」对书时已去掉（dreamText），这里从原话里看。 */
   const scary = BAD_DREAM.test(whole) || /老是|总是|天天|连着/.test(ran ?? '');
@@ -440,7 +441,7 @@ export function DreamTool() {
             <Answer tone={old.tone === '吉' && !gone && !oldWait && !dark && !near ? 'ji' : undefined} head={dark ? '这样的梦不好受，先缓一缓' : near && LUCKY.test(head) ? '这个梦：多和心里的事有关' : head} say={dark ? '梦多和白天的经历、心情有关，不是预告，也不是你做错了什么。' : near ? cutAfter(say, '。').filter((x) => !LUCKY.test(x)).join('') : say} rows={!found || quiet || dark || near ? [] : oldWait ? [['算好还是不好', late.net ? '没取到' : '正在翻老书…'], ['老书怎么说', late.net ? '没取到，点下面的「重试」。' : '马上就好…']] : [...(old.good ? [['算好还是不好', old.good] as [string, string]] : []), ...(/^老书里没有正好说到/.test(old.say) ? [] /* 书里没有的不用告诉他（p21c-4） */ : [['老书怎么说', old.say] as [string, string]])]} />
             {near && !quiet && !dark && found && <Other onClick={asDream}>只是梦，看老书怎么说</Other>}
             {!quiet && !near && asked !== ran && look !== 'friend' && !phoneUp && <div style={{ margin: '-16px 0' }}><HelpLine loud={!known && !softDream(ran!) /* 有没认全的字、可是平常梦：只留那行小字 */} /></div> /* 自己打的字，这一屏一定有一行（D-0047） */}
-            {!found && !quiet && !dark && <div className="dj-chips no-print" style={{ marginTop: 0 }} role="group" aria-label="点一个最像的，先看它"><span>{tidy('点一个最像的，先看它')}</span>{(NEAR.find(([re]) => re.test(ran!)) ?? NEAR[NEAR.length - 1])[1].map((w) => <button key={w} type="button" onClick={() => { setText(`梦见${w}`); setPick(''); setShared(''); show(`梦见${w}`, null); }}>{w}</button>)}</div>}
+            {near1 && !found && !quiet && !dark && <div className="dj-chips no-print" style={{ marginTop: 0 }} role="group" aria-label="点一个最像的，先看它"><span>{tidy('点一个最像的，先看它')}</span>{near1[1].map((w) => <button key={w} type="button" onClick={() => { setText(`梦见${w}`); setPick(''); setShared(''); show(`梦见${w}`, null); }}>{w}</button>)}</div>}
             {quiet && <CrisisHelp />}
             {dark && <Todo items={[dark === 'harm' ? '要是白天也有这样的事，找一个信得过的人说，或者报警。' : '醒来心里还难受，找一个信得过的人说说，也可以打心理热线。', '常做这样的梦、睡不好，去问问医生。']} />}
             {/* 又做了同一类的梦，翻得出上回（r08） */}
