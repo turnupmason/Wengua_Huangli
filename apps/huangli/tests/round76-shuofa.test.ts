@@ -73,3 +73,47 @@ describe('过寿、坟上的东西、过节、仲裁', () => {
     expect(top('羊圈修补')).toBe('xiuzao');
   });
 });
+
+describe('前半句是由头，后半句才是要办的', () => {
+  it('交房、住院、签证下来……几号之后做别的：从那天往后看，进后头那件', () => {
+    const S = '交房 拿钥匙 收房 办过户 我妈住院 我爸出院 孩子放假 沙发到货 货到 签证下来 签证到手 房贷下来 拿到房本 拆线 毕业 领证 回国 下葬 发工资'.split(' ');
+    const D = [['一月十八号', '2027-01-18'], ['3月2号', '2027-03-02'], ['下周三', '2027-01-06'], ['三月中旬', '2027-03-11'], ['正月十六', '2027-02-21']];
+    const E = [['动工砸墙', 'zhuangxiu dongtu chaiwu'], ['动工', 'zhuangxiu dongtu xiuzao'], ['搬家', 'banjia'], ['安床', 'anchuang'], ['请客', 'yanke'], ['去旅游', 'chuxing'], ['理发', 'titou'], ['提车', 'qiyue']];
+    const F = ['A B 哪天X', 'AB 哪天X好', 'A B，哪天能X', 'AB，之后哪天X好', 'AB了 什么时候X好', 'A B 想X 哪天好', 'AB以后哪天X', 'AB，打算X，挑个日子'];
+    const all = D.flatMap(([a, from]) => S.flatMap((b) => E.flatMap(([x, ok]) => F.map((f) => ({ q: f.replace('A', a!).replace('B', b).replace('X', x!), from: from!, ok: ok!.split(' ') })))));
+    const days = (x: string, y: string) => (Date.parse(x) - Date.parse(y)) / 864e5;
+    expect(pick(all, 13).filter(({ q, from, ok }) => { const s = askSpan(q, T); return !s || s.from < from || days(s.from, from) > 33 || days(s.to, s.from) < 14 || !ok.includes(top(q)); }).map((x) => x.q)).toEqual([]);
+  }, 600_000);
+  it('发工资、面试过了、房子卖了……再去买东西、报到、旅游', () => {
+    const R = '月底发工资了 面试过了 考试过了 出院了 离婚了 辞职了 拿到offer了 贷款批了 房子卖了 彩票中了 手术做完了 毕业了 年终奖发了 婚期定了 合同签了'.split(' ');
+    const E = [['去买金镯子', 'zhuanglian qiyue'], ['买个戒指', 'zhuanglian qiyue'], ['去旅游', 'chuxing'], ['去报到', 'shangren ruxue'], ['剪头发', 'titou'], ['请客', 'yanke'], ['去还愿', 'qifu'], ['换张床', 'anchuang'], ['养只猫', 'namao'], ['装空调', 'anji']];
+    const all = R.flatMap((r) => E.flatMap(([e, ok]) => ['R 想E', 'R E 哪天好', 'R，哪天E', 'RE', 'R，准备E，看个日子'].map((f) => ({ q: f.replace('R', r).replace('E', e!), ok: ok!.split(' ') }))));
+    expect(pick(all, 5).filter(({ q, ok }) => !ok.includes(top(q))).map((x) => `${x.q}→${top(x.q)}`)).toEqual([]);
+    for (const q of ['跟客户把合同签了哪天好', '合同签了哪天合适']) expect(top(q), q).toBe('qiyue');
+    expect([top('拆线，顺便理发，周六'), top('想挖游泳池'), top('下个月辞职，几号递信合适')]).toEqual(['qiuyi', 'dongtu', 'shangren']); // 「顺便」的是第二件
+    for (const q of ['妈下个月过六十 想挑个周末', '外公三月过七十，想挑个周六']) expect(top(q), q).toBe('yanke');
+    expect(top('阳台想搭个小花架种点多肉')).toMatch(/^zai(?:hua|zhong)$/);
+  }, 600_000);
+  it('「开工」「动工」看说的是什么：房子、祠堂、墙、坟、路是动土修造，店、公司、年后是开业', () => {
+    const V = ['要重修 哪天X', '哪天X', 'X哪天好', '准备X 看个日子', '修一下 什么时候X合适', '想三月X'], bad: string[] = [];
+    for (const n of '房子 老家房子 祠堂 庙 围墙 墙 屋顶 厨房 卫生间 厕所 阳台 坟 祖坟 门口那条路 桥 地基 车库 猪圈 院子 客厅'.split(' ')) for (const v of V) for (const x of ['开工', '动工']) { const q = n + v.replace('X', x); if (!/^(?:dongtu|xiuzao|zhuangxiu|xiufang|gaiwu|xiuchu|zuoce|zhuqiang|gaizang|xiuqiao|pingji|cangku|zhujuan|chaiwu)$/.test(top(q))) bad.push(`${q}→${top(q)}`); }
+    for (const n of '店里 公司 厂里 奶茶店 工作室 年后 过完年 节后 饭店'.split(' ')) for (const v of ['哪天开工', '开工哪天好', '准备开工 看个日子', '几号开工合适']) if (top(n + v) !== 'kaiye') bad.push(`${n}${v}→${top(n + v)}`);
+    expect(bad).toEqual([]);
+  }, 120_000);
+  it('东西在前、动作在后，中间隔着「想、不要了、捐了」', () => {
+    const O = [['头发', '剪', 'titou'], ['刘海', '剪', 'titou'], ['门口那棵枯树', '挖', 'famu'], ['院里的老树', '砍', 'famu'], ['旧空调', '换', 'anji'], ['油烟机', '换', 'anji'], ['大门', '换', 'anmen'], ['旧灶台', '拆', 'chaiwu'], ['床', '换', 'anchuang'], ['隔断墙', '拆', 'chaiwu'], ['鱼塘', '挖', 'kaitang']];
+    const bad = O.flatMap(([o, v, id]) => ['把O想V了', 'O想V了', '想把OV了', 'O打算V一下 哪天好', 'O准备V 三月哪天', '想把O给V了 哪天合适'].map((f) => f.replace('O', o!).replace('V', v!)).filter((q) => top(q) !== id).map((q) => `${q}→${top(q)}`));
+    expect(bad).toEqual([]);
+    expect([top('想把头发捐了 哪天剪'), top('把旧空调拆了换个新的'), top('把旧空调拆掉')]).toEqual(['titou', 'anji', '']);
+  }, 120_000);
+  it('别人的店关了，不当成自己关店', () => {
+    for (const q of ['裁缝店关门了衣服改天再取', '我常去的店关门了', '楼下理发店关了 换家店剪头', '奶茶店倒闭了会员卡怎么退']) expect(searchEvents(q, NOW).none ?? '', q).not.toMatch(/把账算清/);
+    expect(searchEvents('想把店关了', NOW).none).toMatch(/把账算清/);
+  });
+});
+
+it('定过的别名（docs/decisions、docs/catalog/EVENTS.md）：换说法不许盖掉', () => {
+  const A = '装修=zhuangxiu 吊顶=zhuangxiu 动工=dongtu 破土=dongtu 打地基=dongtu 奠基=dongtu 动土装修=dongtu+zhuangxiu 动土=dongtu+zhuangxiu 翻修=xiuzao+dongtu+zhuangxiu 盖房=xiuzao+dongtu+zhuangxiu 做寿材=shoumu 修生基=shengji 美甲=titou 美容=titou 做脸=titou 做指甲=titou 入殓=rulian 大殓=rulian 入棺=rulian 封钉=rulian 封棺=rulian 出殡=chubin+anzang 出山=chubin+anzang 移柩=chubin+anzang 发引=chubin+anzang 送殡=chubin+anzang 起灵=chubin+anzang 下葬=anzang+chubin 骨灰=anzang+chubin 百日宴=bairi 百天=bairi 百日=bairi 做功德=jisi 法事=jisi 超度=jisi 坟墓谢土=xietu 安龙谢土=xietu 捡骨=shigu 拾金=shigu 洗骨=shigu 生基=shengji 寿坟=shengji 寿材=shoumu 棺材=shoumu 立碑=libei 安灵=anling 安牌位=anling 灵屋=hulingcuo+rulingcuo 纸厝=hulingcuo+rulingcuo 烧灵厝=hulingcuo+rulingcuo 添葬=fuzang+anzang 合葬=fuzang+anzang 修一角=xiufang+zhuangxiu 局部修缮=xiufang+zhuangxiu 寿衣=caishouyi 寿裤=caishouyi 长生衣=caishouyi 做寿衣=caishouyi 老衣=caishouyi 抓周=yanke';
+  const bad = A.split(' ').flatMap((x) => { const [w, ids] = x.split('=') as [string, string], h = searchEvents(w, NOW).hits.map((x) => String(x.id ?? x)), want = ids.split('+'); return want.every((i) => h.includes(i)) && want.includes(h[0]!) ? [] : [`${w}→${h}`]; });
+  expect(bad).toEqual([]);
+});
