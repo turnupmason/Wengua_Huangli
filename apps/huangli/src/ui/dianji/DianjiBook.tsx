@@ -364,7 +364,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const [yes, setYes] = useState(''); // 点了三条里认出来的那个词的那句
   const ask = (judged || waiting) && (!hold || yes === raw) ? judged?.ans ?? (judged && yes === raw ? judged.base : null) : first.ask, lib = (judged || waiting) && !hold ? ask : first.lib;
   const [no, setNo] = useState(''); // 点过「都不是」的那句
-  const nope = !!judged && no === raw, days = !!judged && !ask && !hold && PICK_DAY.test(raw) ? pickOf(q) : null, maybe = judged && !nope && yes !== raw && !(days && fitsPick(q, days)) && (!judged.ans || hold) && (!hold || (judged.p ?? 0) > 0.5) ? judged.near : [];
+  const days = !!judged && !ask && !hold && PICK_DAY.test(raw) ? pickOf(q) : null, nope = !!judged && (no === raw || (!ask && !hold && !judged.near.length && !(days && fitsPick(q, days)))), maybe = judged && !nope && yes !== raw && !(days && fitsPick(q, days)) && (!judged.ans || hold) && (!hold || (judged.p ?? 0) > 0.5) ? judged.near : [];
   const { data, error, dataKey, retry } = useRemote<DianjiSearch>(open && q && !hold ? key : null, () => searchDianji(q, { o, b: fb, f: ff }));
   const ready = data && dataKey === key ? data : null;
   // 第五轮 L-26：出结果后焦点从页头移到「共 N 处」，读屏不用从头再听一遍（正在输入时不动）
@@ -407,7 +407,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
     });
     return () => cancelAnimationFrame(frame);
   }, [ready]);
-  useEffect(() => { if (nope) document.getElementById('dj-no')?.focus({ preventScroll: true }); }, [nope]);
+  useEffect(() => { if (no === raw) document.getElementById('dj-no')?.focus({ preventScroll: true }); }, [no, raw]);
   const terms = q.split(/\s+/).filter(Boolean);
   const dreamy = /梦/.test(q) || ff === 'minsu'; // 选日子里搜梦的，带着「民俗」过来，词里不一定有「梦」字
   const dreamBits = dreamy && q.replace(/^.*梦[见到]?了?/, '').length <= 6 ? ready?.suggest ?? [] : []; // 整句话的不拆（「他和别人在一起」拆出「一起」）
@@ -503,12 +503,13 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         <section className="dj-none">
           <h2>你想问的是不是</h2>
           <div className="go-rows">{maybe.map((a) => a === judged?.word ? <button key={a} type="button" onClick={() => setYes(raw)}>{tidyUser(`说的是「${a}」`)}<span className="go" aria-hidden="true"> ›</span></button> : <a key={a} href={searchHref({ q: a })}>{tidyUserWords(a)}<span className="go" aria-hidden="true"> ›</span></a>)}</div>
+          <p>{tidy('没找到就换种说法试试。')}</p>
           <Other onClick={() => setNo(raw)}>都不是</Other>
         </section>
       )}
       {nope && (
         <section className="dj-none">
-          <p tabIndex={-1} id="dj-no">{tidy('这里还没有这一条。')}</p>
+          <p tabIndex={-1} id="dj-no">{tidy('这里还没有这一条，换种说法试试。')}</p>
           <div className="go-rows"><a href={`#/fankui?t=4&${heldQ(raw, true)}`}>想知道这个，告诉我们<span className="go" aria-hidden="true"> ›</span></a></div>
         </section>
       )}
