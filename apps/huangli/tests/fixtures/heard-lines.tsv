@@ -438,7 +438,7 @@
 打井	chuanjing
 挖井	chuanjing
 淘井	chuanjing
-填井	chuanjing
+填井	none
 修水井	chuanjing
 挖鱼塘	kaitang
 挖水池	kaitang
@@ -1048,7 +1048,7 @@
 挖一口水井	chuanjing
 打机井	chuanjing
 修井	chuanjing
-封井	chuanjing
+封井	none
 钻井	chuanjing
 挖个鱼塘	kaitang
 修鱼池	kaitang
@@ -1453,7 +1453,7 @@
 把旧棚子拆掉	chaiwu
 旧厂房拆除	chaiwu
 院里要打井	chuanjing
-老井要封	chuanjing
+老井要封	none
 挖鱼塘养鱼	kaitang
 池塘清淤泥	kaitang
 门口排水沟要挖	kaigou
@@ -6395,7 +6395,7 @@ HR约我面试	kaoshi
 刚买完房，哪天拍简历照好	xiezhen
 车子坏了，哪天高考好	kaoshi
 年终奖发了，哪天皮划艇组装好	zaochuan
-老公出差，想封井	chuanjing
+老公出差，想封井	none
 婆婆催，哪天送我妈坐飞机好	chuxing
 领完证了，哪天和公司签劳动合同好	qiyue
 妈妈生病刚好 老人走了哪天送	chubin

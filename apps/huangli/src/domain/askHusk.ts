@@ -46,3 +46,11 @@ export function husk(q0: string, known: (w: string) => boolean): string[] | null
   }
   return null;
 }
+const LEAD = /^(?:请|麻烦|想|就)?(?:帮忙|帮我|帮|给我)?(?:看|查|算|问)(?:看|一?下)(?:看)?(?=.{2})/, TAIL = /(?:(?:挑|选|看|找|定)(?:一?个|一?下)?(?:好|吉)?日子|(?:哪[天日]|(?:什么|啥)时候|几号)(?:比较|最)?(?:好|合适|行|可以|吉利)?|行不行|好不好|(?:行|好|可以|合适)吗)$/;
+/** 剩下的不在词典里、可整句就是「日子＋一件事＋哪天好」的（「三月开镰」「帮忙看下抛秧挑个日子」）：那一小截照单说的认；分不出的给 null */
+export function bare(q0: string): string | null {
+  const q = pauses(q0).replace(/[。！!？?；;、,.…~～\s]+/g, '，').replace(/^，+|，+$/g, ''), cut = [...scan(q)].reverse().reduce((s, p) => `${s.slice(0, p.i)}${s.slice(p.j)}`, q).replace(/^，+|，+$/g, '');
+  const s = cut.replace(LEAD, '').replace(TAIL, '').replace(/^，+|，+$/g, '').replace(/^(?:想要?|打算|准备|要(?![账债钱]))(?=.{2})/, '');
+  if (scan(q).filter((p) => /[DMPW]/.test(p.k)).length > 1) return null; // 两个日子，多半是两件事
+  return s !== q && s.length > 1 && s.length < 10 && !/[，我你他她谁吗呢么不没了哪]|几(?![只头张棵块匹尾])/.test(s) ? s : null;
+}
