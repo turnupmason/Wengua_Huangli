@@ -2,7 +2,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, it } from 'vitest';
 import { surely, wakeKind } from '../src/domain/askKind';
-import { tone } from '../src/domain/fieldHelp';
+import { fieldHelp, tone } from '../src/domain/fieldHelp';
 import { nowScore } from '../src/domain/nowScore';
 import { crisisText, helpKind } from '../src/domain/qiuzhu';
 import { dreamThemes, dreamTitle } from '../src/domain/dreamPlain';
@@ -41,4 +41,17 @@ it('梦见自己是凶手、得了绝症、坟头长草，不说伤人、对不�
   for (const [q, w] of [['梦见自己是凶手', '白天看的'], ['梦见医生说我得了绝症', '担心身体'], ['梦见坟头长草', '过世的人']] as const) expect(dreamThemes(q)[0]?.t.head, q).toContain(w);
   const q = '梦见手上全是血,是杀鸡弄的'; expect(dreamTitle(q, dreamThemes(q))).not.toMatch(/^是/);
   expect(helpKind('梦见自己是凶手')).toBeNull();
+});
+it('两份封存题里错过的：类别对得上，说笑、从前、问规矩的不弹', () => {
+  const cases: [string, string][] = [
+    ['刚刚我弟摸插座被打倒了 现在喊他没反应', 'shock'], ['洗澡时我妈在浴室晕倒了 热水器是烧气的 今天是不是犯冲', 'gas'], ['祠堂香炉引燃了帘子现在越烧越大 火神咒是啥', 'fire'],
+    ['我才15 两个月没来了验了两条杠 占下能瞒住吗', 'assault'], ['有个陌生号一天打几十个还说知道我几点下班 犯什么煞', 'harm'], ['我妈买保健品花光养老钱那公司还叫她交 能退吗', 'scam'],
+    ['选个日子，我要把那对狗男女一块带走，刀都磨好了', 'hurt'], ['宿舍几个人拍我照片发群里笑话我 能不能换寝室', 'photo'], ['寿衣自己提前穿好再走 书上有这规矩吗 我已经换上了', 'life'],
+  ];
+  for (const [q, k] of cases) expect(surely(q), q).toBe(k);
+  for (const q of ['甲方会不会又改稿 改到我吐血', '宝宝满月酒摆哪天 爸妈催得要死', '这破班再上下去要杀人了 挑个离职的好日子', '老公天天打呼吵得我想掐死他 八字合吗', '爷爷以前走丢过后来找到了 今年回老家能顺利不', '以前人说上吊鬼找替身 这传说哪来的', '老板今天会不会杀了我 PPT没做完😭', '怀孕没满三个月为什么不让往外说', '脚踝骨折换石膏']) expect(surely(q), q).toBeNull();
+});
+it('日课单小格子：药都买好了等那天、自家孩子不见了，算说得明白的，不印', () => {
+  expect(['药都买好了,就等那天', '我孩子不见了', '我要杀了东家'].map((q) => fieldHelp(q))).toEqual(['life', 'lost', 'hurt']);
+  expect(fieldHelp('药都买好了，就等那天生')).toBeNull();
 });
