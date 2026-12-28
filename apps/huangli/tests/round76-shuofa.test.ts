@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeEach, afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { EVENT_LIST, HIDDEN_EVENTS } from '../src/domain/almanacShared';
 import { askSpan } from '../src/domain/askSpan';
 import { searchEvents } from '../src/domain/eventSearch';
+
+beforeEach(() => new Promise((r) => setTimeout(r, 50))); // 每条之间让一让，不然 vitest 等不到回话报超时
 
 /** 一件事平常人怎么说（117 件、每件 15 种以上）、两个日子两件事、前后左右是地方还是时间、反着的动作：全排。平时抽着跑，ALL=1 全跑。 */
 const T = '2026-12-28', NOW = new Date(`${T}T12:00:00`), ALL = !!process.env.ALL;
