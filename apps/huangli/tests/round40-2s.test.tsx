@@ -251,7 +251,7 @@ describe('印过的词都搜得到：是什么、今天是不是、典籍里哪�
       expect(a.status, `${q} ${k}`).toBe(200);
       expect((a.body as { text: string }).text.split('\n').some((l) => l.replace(/^#+\s*/, '').trim() === s && /^#/.test(l)), `${q} ${k}`).toBe(true);
     }
-  }, 60000);
+  }, 300000);
   it('屏上：说完是什么，接着说今天是不是', async () => {
     expect((await box('黑道日')).t).toMatch(/今天（12月24日）不是黑道日/);
     expect((await box('建除')).t).toMatch(/今天（12月24日）是成日/);

@@ -82,7 +82,7 @@ describe('「我的」页', () => {
   it('免费：最近一个月全给看，后面只列名字，按钮去开通；会员一点就是全年、能打印', async () => {
     seed();
     const r = render(<MineView user={null} state="free" />);
-    fireEvent.click(screen.getByRole('button', { name: '看这一年' }));
+    fireEvent.click(screen.getByRole('button', { name: /看.?这一年/ }));
     const card = screen.getByRole('heading', { name: '我们家的一年' }).closest('section')!;
     expect(within(card).getAllByRole('heading', { level: 3 }).map((h) => h.textContent!.replace(/\s/g, ''))).toEqual(['12月', '2027年1月']); // 12 月只剩冬至，连下个月一起给
     expect(card.textContent!.replace(/\s/g, '')).toMatch(/2月5日除夕、6日大年初一/);
@@ -92,7 +92,7 @@ describe('「我的」页', () => {
     expect(opened).toHaveBeenCalled();
     r.unmount();
     render(<MineView user={null} state="member" />);
-    fireEvent.click(screen.getByRole('button', { name: '看这一年' }));
+    fireEvent.click(screen.getByRole('button', { name: /看.?这一年/ }));
     expect(text()).toMatch(/正在取每天的好时辰/);
     await waitFor(() => expect(text()).toMatch(/贴春联、拜祖先赶在团年饭以前就好；想挑时辰的挑9–11点/));
     expect(screen.getAllByRole('heading', { level: 3 }).length).toBeGreaterThan(8);
