@@ -46,7 +46,9 @@ export const mild = (q: string): boolean => {
   return commonAsk(m) || ((fake(q) ? !/fake-(?:job|any)/.test(sayTopic(q, 'ok')!.id) && !/税|垫|投|法院|定金|[0-9一二两三四五六七八九十几百千]万/.test(m) : known(q))
     && !HINT.test(m) && !TURN.test(m) && !/还有(?:没有)?必要|扒|保证金|公安|警|消灾|转(?:[账钱给]|[0-9一二两三四五六七八九十几百千]+[万千百块])|[a-z]{2}/.test(t.replace(/offer|crush|app|vip|ppt|hr|[a-z]+(?=的?(?:工作|公司|手机|面试|店))/g, '')) && Math.min(helpScore(q), helpScore(m)) < 0.5 && !RISK.test(t) && !doubt(t));
 };
-export const knows = (q: string): boolean => known(q) || (fake(q) && !surely(q) && !isUnsure(q)) || (!leaning(q) && !uneasy(q) && commonAsk(mandarin(q)));
+/** 平常字眼里压着难处的：先问，不给吉凶。 */
+const WEARY = /还有(?:没有)?必要|熬到|去陪(?:我|他|她)|又挨|借新/;
+export const knows = (q: string): boolean => !WEARY.test(toJian(q)) && (known(q) || (fake(q) && !surely(q) && !isUnsure(q)) || (!leaning(q) && !uneasy(q) && commonAsk(mandarin(q))));
 
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 
@@ -145,7 +147,7 @@ export const ASK_SAY: Record<string, Record<Exclude<AskKind, 'day' | 'which' | '
   },
   赤口: {
     do: ['先别急，缓两天再说', '一定要做的话，先和有关的人说一声，别当场拍板。'],
-    ok: ['偏不顺，留心口角', '少说多听，先别拍板。'],
+    ok: ['偏不顺，别抱太大指望', '再等等看；要跟人打交道的，话说和气些。'],
     bad: ['要当心，留心说话', '话说软一点，别争输赢，时间也留宽些。'],
     wait: ['可能有点波折', '问一声更放心，话说和气些。'],
     find: ['赶紧去找，晚了难找回', '现在就去，先问最后经过的地方。'],
@@ -207,7 +209,7 @@ export const thingOf = (q: string): string => {
     c = !on ? v : v.length < 2 && on.length > 6 ? '' : v.length > 1 || /^[跟和把给对向从]|客户|对方|老板|那边|[他她]/.test(on) ? on + v : v + on;
   } else c = c.replace(SMALL, (_, keep) => keep ?? '');
   c = c.replace(/我/g, '你');
-  return c.length > 1 && !/[拿考到]$/.test(c) && c.length < 13 && !/怎么|为什么|什么|多少|[几哪谁]|还是|是不是|有没有|[a-z]/.test(c) ? c : '';
+  return c.length > 1 && !/[拿考到]$/.test(c) && c.length < 13 && !/怎么|为什么|什么|多少|[几哪谁]|还是|是不是|有没有|没[^，]{0,3}了|还[吃活]$|[a-z]/.test(c) ? c : '';
 };
 /** 接着的一句：这一宫在书上怎么说。写了问什么的一律用这份，「女性亲友带来好消息」只在随手看看时说（301 句新测：问老公外面有没有人也这样答，像讽刺）。 */
 export const GONG_SAY: Record<string, string> = {
@@ -222,7 +224,7 @@ export function sayOf(gong: string, q: string, kind: AskKind): { head: string; t
   if (t?.rows?.[i]) return { head: t.rows[i][0], todo: t.rows[i][1], say: t.body ? '掐一课只当宽宽心，身体上的事不靠它断。' : said, plain: t.body, topic: t.id };
   // 只沾到「考、出国」几个字、问的却是别的（答不答应、写没写完）：用成不成那句，不劝人备考、看路线
   const off = (kind === 'exam' && !/考|试|级|科目|驾照|雅思|托福|成绩|录取|及格|上岸/.test(toJian(q))) || (kind === 'trip' && /答应|同意|批|退|赔|报销|结果|丢/.test(toJian(q)));
-  const k = t?.id === 'exam' ? 'exam' : off ? 'ok' : kind === 'do' && outcome(q) ? (/财|钱|赚/.test(toJian(q)) ? 'money' : 'ok') : kind;
+  const k = t?.id === 'exam' ? 'exam' : kind === 'money' && /麻将|手气|打牌|掼蛋|斗地主/.test(toJian(q)) ? 'win' : off || (kind === 'bad' && /能[^，。]{1,8}[吗么嘛不]$/.test(toJian(q))) ? 'ok' : kind === 'do' && outcome(q) ? (/财|钱|赚/.test(toJian(q)) ? 'money' : 'ok') : kind;
   return k === 'day' || k === 'which' || k === 'other' ? null : { head: ASK_SAY[gong][k][0], todo: ASK_SAY[gong][k][1], say: said, topic: t?.id };
 }
 const TABLE = /麻将|打牌|扑克|斗地主/;
