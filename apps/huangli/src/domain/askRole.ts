@@ -3,7 +3,7 @@
  * 要问的（可以有好几个）、要避开的（spanParts.ts 拆）、当参照的（婚礼是 4 月 10 号、二月底生）、错开几天的（提前两天、前一天）、已经过去的（12 月 25 号走的）。
  * 这里只管认身份、把写法变体换成一种写法；算日子在 askSpan.ts。
  */
-import { addDays, lunarMD, nextLunarDay } from './searchDays';
+import { addDays, lunarMD, nextLeap, nextLunarDay } from './searchDays';
 import { n } from './spanParts';
 
 const C = '[一二三四五六七八九十]', DAY = '(?:3[01]|[12]\\d|0?[1-9]|三十一?|二?十[一二三四五六七八九]?|[一二三四五六七八九])';
@@ -18,7 +18,10 @@ const NO = '(?:3[01]|[12]\\d|0?[1-9]|三十一?|廿[一二三四五六七八九]
 const SHEN: [RegExp, string][] = [['妈祖|天后|天妃', '三月廿三'], ['观音(?:菩萨|娘娘)?', '二月十九'], ['玉皇(?:大帝)?|天公', '正月初九'], ['土地[公神爷]?', '二月初二'], ['文昌(?:帝君)?', '二月初三'], ['佛祖|释迦(?:牟尼)?', '四月初八'], ['药王', '四月廿八'], ['灶[君王]爷?', '八月初三']].map(([a, b]) => [new RegExp(`(?:${a})(?:的?(?:生日|圣诞|寿诞|诞辰?))(?:那[天日]|当[天日])?`), b]);
 /** 几号、期限、节前的写法变体（第十三次盲测乙）：连着写的「十五十六号」、只有末一个带「号」的「30还是31号」、一个「号」都没有的「18还是20」、「还有十来天到期」「年关」「年内」。 */
 export function shapes(s0: string): string {
-  let s = s0;
+  // 「三月二八号」「三月二八」是二十八号；挨着的两个数（二三号）是二号、三号
+  const two = (x: string, h: string, a: string, b: string) => { const i = '〇一二三'.indexOf(a), j = '〇一二三四五六七八九'.indexOf(b === '零' ? '〇' : b); return j === i + 1 || i * 10 + j > 31 ? (j > i ? `${h}${a}号、${b}号` : x) : `${h}${a === '一' ? '' : a}十${j ? b : ''}号`; };
+  let s = s0.replace(/(^|[^周期拜初廿十\d〇零一二三四五六七八九])([一二三])([〇零一二三四五六七八九])[号日](?![元子线楼])/g, two).replace(/(月)([一二三])([〇零一二三四五六七八九])(?![〇零一二三四五六七八九十月日号天个点周])/g, two);
+  s = s.replace(/十一(?=(?:到|至|-|~)(?:十[二三四五六七八九]|[二三]?十[一二三四五六七八九]?|\d\d)[号日])/, '十一号').replace(/十一月?(到|至|和|跟|、|或者?|还是|-|~)?(?=十二月)/, (_, j?: string) => `十一月${j ?? '到'}`).replace(/([二三])是([一二三四五六七八九]?)(?=[号日])/g, '$1十$2');
   for (const [r, d] of SHEN) if (!s.includes(d)) s = s.replace(r, `农历${d}`);
   s = s.replace(/年关(?![几门店铺一二三四五六七八九十\d])(?:(?:之|以)?前|跟前|头上|底下)?/g, '年前').replace(/(^|[^\d一二两三四五六七八九十半几今明后])年(?:之|以)?内/g, '$1今年').replace(/今年(?:之|以)?内/g, '今年');
   // 「0214 还是 0314」「2-14 搬家」：四位数、短横写的也是几月几号；尾号、几点、多少钱的不算
@@ -64,9 +67,24 @@ export function shapes(s0: string): string {
 }
 /** 说到过年的事 */
 const FOLK = /过年|春节|年前|年后|回老?家|年货|开工|复工|开门|开市|开张|开年|返工|拜年|财神|走亲戚|对联|福字|灶|扫尘|扫房/;
+/** 今年 m 月最后一天 */
+const lastOf = (today: string, m: number): string => new Date(Date.UTC(Number(today.slice(0, 4)), m, 0)).toISOString().slice(0, 10);
+/** 「4月31号」「2月29号」（不逢闰年）：没有这一天，说这个月有几天；有这一天的给空 */
+export function noSuchDay(s: string, today: string): string {
+  const m = /^(\d{1,2}|[一二三四五六七八九十]{1,2})月(\d{1,2}|[一二三四五六七八九十]{2,3})[日号]?$/.exec(s), mo = m ? n(m[1]!) : 0; if (!m || mo < 1 || mo > 12) return '';
+  const y = Number(today.slice(0, 4)) + Number(mo < Number(today.slice(5, 7))), len = Number(lastOf(`${y}`, mo).slice(8));
+  return n(m[2]!) > len ? `${y} 年 ${mo} 月只有 ${len} 天` : '';
+}
+/** 「闰五月十五」：往后头一个闰五月里的那天，换成公历 */
+const leapDay = (s: string, today: string): string => s.replace(/(?:农历|阴历|旧历)?闰([二三四五六七八九十]|十一)月(初[一二三四五六七八九十]|廿[一二三四五六七八九]?|三十|[一二]?十[一二三四五六七八九]?)/, (x, m: string, d: string) => {
+  for (let l = nextLeap(today); l; l = nextLeap(addDays(l[2], 40))) if (l[1] === n(m)) { const at = addDays(l[2], n(d.replace('初', '').replace(/^廿/, '二十')) - 1); if (at >= today) return `${at.slice(0, 4)}年${+at.slice(5, 7)}月${+at.slice(8)}日`; }
+  return x;
+});
 /** 同一个日子的几种写法换成一种：「1月14、15、18」「廿八走还是廿九走」「初七定初八」「初几」「二月十几」；话里说到过年的，廿八是腊月廿八、初七是正月初七。 */
 export function tidyDates(s0: string, today: string): string {
-  let s = shapes(s0).replace(/((?:之|以)?后|过完年|过了年|过完)的?那个(?=周末|(?:周|星期|礼拜)[一二三四五六日天末])/, '$1第一个').replace(/(\d{1,2}|[两一二三四五六七八九十]{1,3})天[之以]?后(?=[^，]{0,4}(?:面试|考试|笔试|开庭|答辩|入职|报到|上岗))/, (_, k: string) => ((d) => `${+d.slice(5, 7)}月${+d.slice(8)}日`)(addDays(today, n(k)))) /* 别人定好的日子，说的就是那一天 */.replace(new RegExp(`((?:\\d{1,2}|${C}{1,2})月)(${DAY})[日号]?((?:(?:、|，|/|和|跟|${OR})+${DAY}[日号]?)+)(?![\\d月点:：.个天岁折万元%块楼层路栋单人次张件]|${C}(?![个天]))`, 'g'), (x, m: string, a: string, more: string) => {
+  // 年底说「11月到12月」，说的是明年；「闰五月十五」查历书是哪天
+  s0 = leapDay(shapes(s0), today).replace(/(^|[^年\d一二三四五六七八九十])(\d{1,2}|[一二三四五六七八九]|十[一二]?)(月份?)?(到|至|和|跟|、|或者?|还是|-|~)(\d{1,2}|[一二三四五六七八九]|十[一二]?)(月份?)(?![\d初一二三四五六七八九十])/, (x, h: string, a: string, u: string | undefined, j: string, b: string, v: string) => (n(a) < n(b) && n(b) <= 12 && lastOf(today, n(b)) < addDays(today, 10) && lastOf(today, n(b)) >= today ? `${h}明年${a}${u ?? '月'}${j}明年${b}${v}` : x));
+  let s = s0.replace(/((?:之|以)?后|过完年|过了年|过完)的?那个(?=周末|(?:周|星期|礼拜)[一二三四五六日天末])/, '$1第一个').replace(/(\d{1,2}|[两一二三四五六七八九十]{1,3})天[之以]?后(?=[^，]{0,4}(?:面试|考试|笔试|开庭|答辩|入职|报到|上岗))/, (_, k: string) => ((d) => `${+d.slice(5, 7)}月${+d.slice(8)}日`)(addDays(today, n(k)))) /* 别人定好的日子，说的就是那一天 */.replace(new RegExp(`((?:\\d{1,2}|${C}{1,2})月)(${DAY})[日号]?((?:(?:、|，|/|和|跟|${OR})+${DAY}[日号]?)+)(?![\\d月点:：.个天岁折万元%块楼层路栋单人次张件]|${C}(?![个天]))`, 'g'), (x, m: string, a: string, more: string) => {
     const ds = [a, ...more.match(new RegExp(`${DAY}(?=[日号]?(?:、|，|/|和|跟|${OR}|$))`, 'g'))!];
     return ds.length < 2 ? x : `${m}${a}日${more.replace(new RegExp(`(${DAY})[日号]?(?=、|，|/|和|跟|${OR}|$)`, 'g'), '$1日').replace(/[，/、]+/g, '、')}`;
   });
