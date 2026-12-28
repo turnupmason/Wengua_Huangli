@@ -34,7 +34,7 @@ export function words(): Map<string, string> {
   for (const w of out.keys()) { const g = gave(searchEvents(w, now)); if (g[0] === '?' || g === '无') out.delete(w); else out.set(w, g); }
   return out;
 }
-const own = (w: string) => scan(pauses(w)).length > 0;
+const own = (w: string) => scan(pauses(w)).length > 0 || !!askMiss(w, T); // 单说就按不上的（「盖房前把地基整平」），进了句子还是按不上
 /** 对的给空；不对的说给了什么 */
 export function wrong(t: string, w: string, want: string): string {
   if (/周[六一]?X/.test(t) && /^[一二三四五六日天百]/.test(w)) return ''; // 「下周二婚」「周一百天」：连着写人也分不清，不算

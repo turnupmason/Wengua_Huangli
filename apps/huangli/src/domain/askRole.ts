@@ -124,9 +124,18 @@ const DUE_L = new RegExp(`(?:${DUE})(?:的?日子|那天|时间)?(?:是|在|定�
 /** 问法去掉以后没剩下别的事的（「帮忙挑个日子」），问的就是那件本身 */
 const ASKING = /哪[天日几]?|几[号时]|(?:什么|啥)时候|何时|日子|帮忙?|我们?|你|请|麻烦|看看?|[挑选拣找定办][个一]?|合适|适合|比较|最?好|行|吉利|[吗呢啊呀吧的得了个下想要就]/g;
 const ASK = /哪[天日几]|几[号时]|(?:什么|啥)时候|何时|(?:挑|选|看|找|定)(?:一?个)?好?日子|提前|事先/;
+/** 「一月九号住院，哪天能手术」「3月2号交房，哪天装修」：前头那件已经定了，后头这件得等它办了才轮到，从那天起往后看 */
+const FIRST = /住院|入院|出院|拿到?(?:新房)?钥匙|拿房|收房|到货|领[证了]|出殡|下葬|安葬|火化|回(?:国|来|到?家)|放(?:寒|暑)?假|毕业(?!旅|照|典|晚|酒)|竣工|完工|[装拆修]完|过户|签(?:完)?(?:合同|约)|退伍|满月/, INTO = /装修|搬(?!走|出)|搬进|入住|开工|安床|铺床|安灶/;
+export function fromRef(s: string, i: number, j: number): boolean {
+  const a = s.lastIndexOf('，', i - 1) + 1, z = s.indexOf('，', j) < 0 ? s.length : s.indexOf('，', j), own = s.slice(a, i) + s.slice(j, z), rest = `${s.slice(0, a)}，${s.slice(z)}`;
+  const near = `${s.slice(a, i).slice(-7)}|${s.slice(j, z).slice(0, 7)}`; // 那件事紧挨着日子说的才算
+  if (ASK.test(own) || /(?:之|以)?前|先|启程|动身|出发|机票/.test(rest) || !(FIRST.test(near) || (/交房/.test(own) && INTO.test(rest)))) return false;
+  return rest.split('，').some((c) => ASK.test(c) && c.replace(ASKING, '').length > 0 && !FIRST.test(c));
+}
 /** 这个日子是不是只拿来当参照：它那半句说的是另一件定好的事，问哪天的是别的半句。 */
 export function dueRef(s: string, i: number, j: number): boolean {
   const a = s.lastIndexOf('，', i - 1) + 1, z = s.indexOf('，', j) < 0 ? s.length : s.indexOf('，', j), L = s.slice(a, i), R = s.slice(j, z), left = L || (a ? s.slice(s.lastIndexOf('，', a - 2) + 1, a - 1) : '');
+  if (fromRef(s, i, j)) return false;
   const byL = DUE_L.test(left);
   if (ASK.test(L + R) || !(byL || DUE_R.test(R)) || (/开学/.test(L + R) && /报名|报到/.test(s)) /* 开学报名就在那几天 */) return false;
   return `${s.slice(0, L || !byL ? a : Math.max(0, a - left.length - 1))}，${s.slice(z)}`.split('，').some((c) => ASK.test(c) && c.replace(ASKING, '').length > 0);
