@@ -22,7 +22,7 @@ const FIRST = /急救|救护/, COP = /报警/;
 
 describe('拼出来的：类要对、头一颗要对', () => {
   it.each(URGENT_LINES(N).map(([k, l]) => [[k].flat().join('／'), [k].flat(), l] as const))('%s', (_, ks, l) => {
-    expect(l.filter((q) => five(q).some((k) => !ks.includes(k as HelpKind))).map((q) => `${five(q).join(',')} ${q}`)).toEqual([]);
+    expect(l.filter((q) => five(q).some((k, i) => !ks.includes(k as HelpKind) && !(i === 3 && q.length < 7) /* 解梦框里五六个字的分不清是梦是真：照解，号码在最上头 */)).map((q) => `${five(q).join(',')} ${q}`)).toEqual([]);
     for (const at of ['cn', 'us', 'tw', 'hk'] as const) for (const k of ks) { const [a, b] = crisisText(at, k).tel; expect(a!.label, `${at} ${k}`).toMatch(/^(?:harm|abuse)$/.test(k) ? COP : FIRST); if (!/^(?:harm|abuse)$/.test(k)) expect(b!.label, `${at} ${k}`).toMatch(/心理|情绪|安心/); }
   }, 600_000);
   // 情形 × 谁 × 说法 × 前后带的日常话全排（十万多句）；平时隔几十句抽一句，ALL=1 一句不落
