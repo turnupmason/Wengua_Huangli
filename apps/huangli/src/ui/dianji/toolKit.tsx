@@ -276,7 +276,7 @@ export function useReveal(key: unknown) {
       // 表单收起、软键盘退出时，避免 WebKit 的平滑滚动停在旧位置。
       // 填的收成了一行的，连那一行一起放在顶上；结果里晚到的几行把页面撑长时照这儿再停一次（land），手一碰就放开
       land(() => {
-        const sum = el.closest('.dj-tool')?.querySelector<HTMLElement>('.is-shut') ?? el;
+        const sum = el.closest('.dj-tool')?.querySelector<HTMLElement>(el.querySelector('.dj-nohit') /* 没看懂、要他改字的：停在输入框 */ ? '.pro-card' : '.is-shut') ?? el;
         sum.style.scrollMarginTop = el.style.scrollMarginTop;
         sum.scrollIntoView({ block: 'start', behavior: 'instant' });
       });

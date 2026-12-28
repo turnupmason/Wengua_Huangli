@@ -48,7 +48,7 @@ export function bookSay(whole: string, l: Theme[] = [], ran = ''): { list: BookI
   if (gone || all.some((x) => x.row.kind === 'G')) all = all.filter((x) => x.row.key !== '死' && x.row.key !== '葬礼'); // 说的是人早已不在，不是梦里出的事
   return { all, list: bookPick(all, t.length + 1) };
 }
-export const bookHead = (n: number) => (n > 1 ? '你梦里有这几样' : n ? '你梦里有这一样' : '你梦见的，这两本老书里没有说到');
+export const bookHead = (n: number) => (n > 1 ? '你梦里有这几样' : n ? '你梦里有这一样' : '没看懂这个梦，换种说法试试，比如「梦见掉牙」');
 
 /** 结局：只在写得明明白白的时候用；拿不准算没说。看最后一小段。 */
 const GOOD = /稳稳|找(?:到了|回来了?|着了)|失而复得|没(?:摔着|受伤|烧[着到坏]|一?点?事了?$|塌|丢)|都没事|又(?:好|活)了|说开了|和好|好好的|得救|救(?:了|上来|下来|出来)|接住|躲(?:开|过)|赶上了|修好|粘[好牢]|虚惊|一分没少|活过来|停住了|回来了$|抱住了?我|考上了|通过了|放心了|安全(?:了|落地|到)/;
