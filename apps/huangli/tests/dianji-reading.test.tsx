@@ -54,13 +54,28 @@ describe('典籍阅读', () => {
     const { container: c } = render(<Markdown src={'| 吉凶 | 日子 |\n|--|--|\n| 大吉 | 甲子（善财童子）；庚午（青衣童子） |\n| 吉 | 己丑（司命差童子） |\n| 平平 | 壬子、癸丑 |'} path={path} links={links} gz />);
     expect(c.querySelectorAll('.dj-gzday')).toHaveLength(0);
   });
-  it('翻到底就是 100%，节名是最后那一节；太长的节名只写冒号前头', async () => {
+  // 12-26 改：原来到了页底一律写 100%，后面几节还收着也写，等于告诉人读完了。都展开了才写 100%
+  it('到了页底，还有没展开的写还剩几节、点了展开下一节；都展开了才是 100%，节名是最后那一节；太长的节名只写冒号前头', async () => {
     vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (this: HTMLElement) { return this.classList.contains('dj-md') ? new DOMRect(0, -900, 300, 1200) : new DOMRect(0, this.dataset.line ? 200 : 0, 300, 20); });
     const text = ['一', '二', '三'].map(n => '## 第' + n + '节\n\n' + ('正文' + n + '\n\n').repeat(55)).join('');
     const { container: c } = render(<Markdown src={text} path={path} links={links} toc />);
+    const rest = () => c.querySelector<HTMLElement>('.dj-reading .dj-rest');
+    for (const [n, head] of [[2, '第二节'], [1, '第三节']] as const) {
+      await waitFor(() => expect(rest()?.textContent).toBe(`还有 ${n} 节没展开`));
+      expect(c.querySelector('.dj-reading small')).toBeNull();
+      fireEvent.click(rest()!);
+      expect(document.activeElement?.textContent).toBe(head);
+    }
     await waitFor(() => expect(c.querySelector('.dj-reading small')?.textContent).toBe('100%'));
     expect(c.querySelector('.dj-reading > span')?.textContent).toBe('第三节');
     expect([barName('奇门遁甲占事：出行、走失、生育、疾病、命运'), barName('卷一：天象'), barName('雷霆白虎占中宫日；大杀白虎入中宫；红嘴朱雀')]).toEqual(['奇门遁甲占事', '卷一：天象', '雷霆白虎占中宫日']);
+  });
+  it('不分节的长篇：没显示完的也不写 100%', async () => {
+    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (this: HTMLElement) { return this.classList.contains('dj-md') ? new DOMRect(0, -900, 300, 1200) : new DOMRect(0, this.dataset.line ? 200 : 0, 300, 20); });
+    const { container: c } = render(<Markdown src={'正文\n\n'.repeat(300)} path={path} links={links} toc />);
+    await waitFor(() => expect(c.querySelector('.dj-rest')?.textContent).toBe('还有 50 段没显示'));
+    fireEvent.click(c.querySelector('.dj-rest')!);
+    await waitFor(() => expect(c.querySelector('.dj-reading small')?.textContent).toBe('100%'));
   });
   it('跳到折叠章节并把读屏焦点带过去，目录再次打开时标出所在章节', async () => {
     const text = ['一', '二', '三'].map(n => '## 第' + n + '节\n\n' + ('正文' + n + '\n\n').repeat(55)).join('');
