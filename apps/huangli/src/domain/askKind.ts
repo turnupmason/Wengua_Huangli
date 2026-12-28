@@ -1,6 +1,7 @@
 /** 问的是哪一类、是不是平常事：只看字，不带历法库（解梦、典籍检索也用，round40-8-slim）。 */
 import { toJian } from './fanti';
-import { AWAKE, homely } from './verdict';
+import { homely } from './homely';
+import { AWAKE } from './verdict';
 import { acute, beside, bodyText, calmNow, mustNow, gist, plainly, remember, bodyNow, coreOf, reroute, woke, plot, commonAsk, doubt, folk, folkLeft, happened, happening, helpInDream, helpKind, injured, isDream, joked, isUnsure, maybeMeet, ownPlot, tame, unsureAway, type HelpKind } from './qiuzhu';
 import { lean, leaned } from './onBody';
 import { helpScore, scorer } from './qiuzhuScore';
@@ -154,7 +155,7 @@ export const lore = (q: string): boolean => folk(q) || (!isUnsure(q) && ((n) => 
 /** 搭法没写到、整句却明摆着是求助的（「活到三十就够了吧，要不要就停在这里」）：和认出来的一样直接出卡。 */
 const JEST = /打呼噜?[^。]{0,6}睡不着|黏人要大人|很喜欢[你我他她]们?[了啦]|钥匙|老花镜|创可贴|奶茶|绩效|画饼|舞蹈课|不写作业|合租的|滑翔|校队|洗碗|碗等着|甩给我|在干[嘛吗]|还没人影|下午的会|(?:就|又)醒了|柜子里|睡得香|身份证好像|boss|玩具|段位|[钻王]者|ppt|狼人|打[^，]{0,4}牌|哈哈|(?:相机|手机|镜头|电脑|耳机)掉|之王|基金|抢票|游戏|闹钟|口红|画花|萌|KTV|皮肤|蚊子|种草/i;
 /** 问的不是哪天，是要不要、行不行、哪一个（「钱留给弟弟多还是妹妹多」）：选日子没找到时，号码直接摆出来。 */
-export const torn = (q: string): boolean => !lore(q) && /要不要|能不能|会不会|是不是|还是|还有必要|多少才|正常吗|能信|行不行|怎么样?才|谁来[拉救帮]/.test(toJian(q));
+export const torn = (q: string): boolean => !calmNow(q) && !lore(q) && /要不要|能不能|会不会|是不是|还是|还有必要|多少才|正常吗|能信|行不行|怎么样?才|谁来[拉救帮]/.test(toJian(q));
 /** 问真假的，光凭口气不出卡（「有人加我说是我小学同学 真的假的」）；「说我中奖了」没说到转钱、给号码的，也不叫人「别再转钱」。 */
 const REALLY = /真来[^，。]{0,3}假来|(?:中介|仲介|卖家|销售|房东|店家|老板|商家)[^。]{0,20}(?:骗我|唬我|忽悠我?|蒙我|套路我?)的?[吧吗么]?$|网友[^。]{0,12}(?:寄|送|来看我|来找我)[^。]{0,8}(?:会不会|是不是真|真的)|真的假的|是真的?[吗么嘛不]|是不是真的?|真假|可信吗|能信吗/;
 /** 在找一样东西、等一个回音、问该不该说句话：说得出是哪样，又没有一个重字眼的，口气分再高也是平常事（盲测十二乙：「面完试三天了怎么还没消息」；自测「驾照夹在哪本书里了」弹过心理卡）。 */

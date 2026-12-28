@@ -562,7 +562,7 @@ const aside = (x: string): boolean => {
   const [[says], , words] = TALKS[2]!; return !STRAY.test(x) && (says!.test(x) || /没[来到]|迟到|到齐|都到了|等(?:了|人|他|她)[^，。]{0,6}(?:分钟|小时|钟头|半天)|鸽子|开始了/.test(x)) && x.replace(words, '').replace(/[到完人]?齐|开始|快|送|装/g, '').replace(SMALL_WORD, '').length < 2;
 };
 export const usualTalk = (text: string): boolean => { const t = toJian(text); return settle(t) !== t; };
-export const joked = (text: string): string => JOKED.reduce((s, [re, to]) => s.replace(re, to), settle(toJian(text)));
+export const joked = (text: string): string => JOKED.reduce((s, [re, to]) => s.replace(re, to), settle(toJian(text).replace(/吉他/g, '钢琴')));
 export const tame = (text: string): string => {
   const t0 = joked(text), t = TAMED.reduce((s, [re, to]) => s.replace(re, to), t0);
   return t === t0 || t.replace(ERRAND_WORD, '') || /给(?:我|自己)[^，。]{0,6}[棺寿]/.test(t) ? t0 : t;
@@ -1102,7 +1102,7 @@ export const bodyText = (text: string): string => norm(joked(text).trim().replac
 /** 身上正在出事的，最后由它定是哪张（onBody.ts）：几个框、小格子都先问它。 */
 export const bodyNow = once((text): HelpKind | null => (text ? must(bodyText(text)) ?? onBody(bodyText(text)) : null));
 /** 裁决的头一道（verdict.ts）：一定要出的；整句都在说平常事的。要紧的先认，认不成才看平不平常。 */
-export const mustNow = once((text): HelpKind | null => (text ? must(bodyText(text)) : null)), calmOne = once((text): 'calm' | 'doctor' | null => (!text || bodyNow(text) ? null : calm(bodyText(text)))), calmNow = once((text): 'calm' | 'doctor' | null => ((c) => (c && !beside(text!, helpKind) ? c : null))(calmOne(text)));
+export const mustNow = once((text): HelpKind | null => (text ? must(bodyText(text)) : null)), calmOne = once((text): 'calm' | 'doctor' | 'money' | null => (!text || bodyNow(text) ? null : calm(bodyText(text)))), calmNow = once((text): 'calm' | 'doctor' | 'money' | null => ((c) => (c && !beside(text!, helpKind) ? c : null))(calmOne(text)));
 /** 平常话后头（前头）另说了一件要紧的：「我妈要切囊肿，被狗咬了怎么办」。半句自己就平常，另半句自己就出卡，按另半句。 */
 export const beside = (text: string, of: (t: string) => HelpKind | null): HelpKind | null => {
   const at = [...text.trim().matchAll(/[\s,，。；;！!]+/g)];

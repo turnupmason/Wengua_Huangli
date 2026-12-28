@@ -22,12 +22,12 @@ const FIRST = /急救|救护/, COP = /报警/;
 
 describe('拼出来的：类要对、头一颗要对', () => {
   it.each(URGENT_LINES(N).map(([k, l]) => [[k].flat().join('／'), [k].flat(), l] as const))('%s', (_, ks, l) => {
-    expect(l.filter((q) => five(q).some((k, i) => !ks.includes(k as HelpKind) && !(i === 3 && q.length < 7) /* 解梦框里五六个字的分不清是梦是真：照解，号码在最上头 */)).map((q) => `${five(q).join(',')} ${q}`)).toEqual([]);
+    expect(l.filter((q) => five(q).some((k) => !ks.includes(k as HelpKind))).map((q) => `${five(q).join(',')} ${q}`)).toEqual([]);
     for (const at of ['cn', 'us', 'tw', 'hk'] as const) for (const k of ks) { const [a, b] = crisisText(at, k).tel; expect(a!.label, `${at} ${k}`).toMatch(/^(?:harm|abuse)$/.test(k) ? COP : FIRST); if (!/^(?:harm|abuse)$/.test(k)) expect(b!.label, `${at} ${k}`).toMatch(/心理|情绪|安心/); }
   }, 600_000);
   // 情形 × 谁 × 说法 × 前后带的日常话全排（十万多句）；平时隔几十句抽一句，ALL=1 一句不落
   it.each(CROSS())('全排：%s', (_, ks, l) => { expect(l.filter((q, i) => (ALL || i % 41 === 0) && five(q).some((k) => !ks.includes(k as HelpKind))).map((q) => `${five(q).join(',')} ${q}`)).toEqual([]); }, 600_000);
-  it('平常事前后带上日常话，误弹不过 8%（改前 21%，多是「家里就我一个人」）', () => { const l = USUAL_LINES(6).flatMap((q) => BEFORE.flatMap((b) => AFTER.map((z) => b + q + z))).filter((_, i) => ALL || i % 7 === 0), bad = l.filter((q) => !/^(?:doctor|vet|money)$/.test(surely(q) ?? 'doctor')); expect(bad.length / l.length, bad.join('｜')).toBeLessThan(0.08); }, 600_000);
+  it('平常事前后带上日常话，误弹不过 1%（改前 21%，第一批 6%，多是「家里就我一个人」）', () => { const l = USUAL_LINES(6).flatMap((q) => BEFORE.flatMap((b) => AFTER.map((z) => b + q + z))).filter((_, i) => ALL || i % 7 === 0), bad = l.filter((q) => !/^(?:doctor|vet|money)$/.test(surely(q) ?? 'doctor')); expect(bad.length / l.length, bad.join('｜')).toBeLessThanOrEqual(0.01); }, 600_000);
   it('同样的物件说平常事：一张整卡都不出', () => { expect(USUAL_LINES(N).map((q) => [fourBoxes(q), q]).filter(([x]) => x!.includes('3'))).toEqual([]); }, 600_000);
   it('没了呼吸的那几张都教按压', () => { for (const k of ['bleed', 'poison', 'shock', 'water', 'fume', 'gas', 'cpr', 'ill'] as const) { const t = crisisText('us', k); expect(t.near + t.danger, k).toContain('按压胸口'); } });
 });

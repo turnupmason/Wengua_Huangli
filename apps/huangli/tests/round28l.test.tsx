@@ -107,7 +107,7 @@ it('免费次数用完：认不出的也有电话那一行', () => {
 });
 it('各地：东京有当地电话，多伦多写 911 和安省家暴热线，不认得的照实说', () => {
   expect(quickTel(helpRegion('Asia/Tokyo')).map((x) => x.tel)).toEqual(['110', '119', '0120-279-338']);
-  expect(crisisText(helpRegion('America/Toronto'), 'harm').tel.map((x) => x.tel)).toEqual(['911', '1-866-863-0511', '416-597-8808']);
+  expect(crisisText(helpRegion('America/Toronto'), 'harm').tel.map((x) => x.tel)).toEqual(['911', '988', '1-866-863-0511', '416-597-8808']); // 心理热线放第二颗（盲测十四第二批，协调定）
   expect(quickTel('').map((x) => x.tel)).toEqual(['+86-10-12308']); expect(crisisText('', 'harm').danger).toContain('当地');
 });
 it('整句不写进网址，几个字的照旧（mang3 第 9 条）', () => {

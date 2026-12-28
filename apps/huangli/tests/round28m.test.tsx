@@ -119,7 +119,7 @@ it('卡要对人（mang4）', () => {
   expect(tel('又被他踹了 肋骨那里疼得喘不上气').slice(0, 2)).toEqual(['120', '110']); expect(tel('我妈喝了农药')).toEqual(['120', '12356']);
   expect(crisisText('cn', 'photo').head).toContain('别去见他'); expect(crisisText('cn', 'lost').head).toContain('不用等 24 小时');
   for (const tz of ['Asia/Yangon', 'Asia/Shanghai', 'America/New_York']) for (const q of ['朋友介绍去缅甸做打字员月薪三万 哪天出发好', '老板把护照收走了不让出园区 什么时候能回家']) expect(tel(q, tz)).toContain('+86-10-12308');
-  expect([tel('我被强奸了', 'America/Chicago'), tel('我被强奸了', 'America/Toronto'), tel('老公打我', 'America/Toronto'), tel('老公打我', 'America/Vancouver')]).toEqual([['911', '1-800-656-4673', '1-800-799-7233'], ['911', '416-597-8808', '1-866-863-0511'], ['911', '1-866-863-0511', '416-597-8808'], ['911']]);
+  expect([tel('我被强奸了', 'America/Chicago'), tel('我被强奸了', 'America/Toronto'), tel('老公打我', 'America/Toronto'), tel('老公打我', 'America/Vancouver')]).toEqual([['911', '1-800-656-4673', '1-800-799-7233'], ['911', '416-597-8808', '1-866-863-0511'], ['911', '988', '1-866-863-0511', '416-597-8808'], ['911', '988']]);
 });
 it('字字平常、合起来不对劲的：先问（家里人没回来、不吃不说话、不让回家）', () => {
   expect(['爷爷没回来 去哪找', '女儿两天没吃饭', '弟弟不说话了', '今天能不能不回去', '妈妈找不到了', '女儿还没到家', '他在门口等我', '我想回家 他不让', '手机被他拿走了 明天能回家吗'].filter((q) => !helpKind(q) && !isUnsure(q))).toEqual([]);
