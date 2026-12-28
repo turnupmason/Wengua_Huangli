@@ -278,6 +278,11 @@ export const topicOf = (q: string, kind: string): Topic | undefined => {
   if (old?.id === 'heart' && /爱不爱(?!我)|喜不喜欢(?:吃|喝|看|穿|玩|用|这)/.test(t)) return named('nice');
   if (old?.id === 'back' && s.form === 'will' && /(?:注意|想|看|猜|料|见|买|收|听|认)到/.test(t)) return named('will');
   // 字面碰上了那一类，问的却是另一样：代收快递、稿费几号到、公司去哪儿玩、钥匙丢了配一把
+  if (kind === 'find' && !old && s.form !== 'when' && !/丢|掉|落|忘|找|不见|哪|在|放/.test(t)) return s.form === 'will' ? named(s.want === 'no' ? 'fear' : 'will') : s.form === 'can' ? CAN : s.form === 'nice' ? named('nice') : s.form === 'any' ? SHAPED.any : FACTS; // 说到手机、眼镜，没说丢
+  if (/^(?:utility|parcel|arrive|back|reply|pay|permit|took)$/.test(old?.id ?? '') && s.form === 'nice') return named('nice');
+  if (old?.id === 'parcel' && s.form === 'can' && /找/.test(t)) return CAN;
+  if (old?.id === 'sales' && s.form === 'will' && /来[吗么嘛没不]?$/.test(t)) return named('will');
+  if (/寄丢了?没$/.test(t)) return FACTS;
   if (old?.id === 'parcel' && s.form === 'will' && /[帮替代]/.test(t)) return named('will');
   if (old?.id === 'submit' && s.form === 'when' && /费/.test(t)) return SHAPED.when;
   if (old?.id === 'pick-job' && /旅|玩|吃|团建|聚/.test(t)) return SHAPED.how;

@@ -1,5 +1,5 @@
 /**
- * 小六壬总目录（第十四次盲测乙：没见过的四十句里十三句反问或答偏）：九百多句按生活面穷举，和「没见过的东西 × 问法 × 口气」全排，
+ * 小六壬总目录（第十四次盲测乙：没见过的四十句里十三句反问或答偏）：一千四百多句按生活面穷举，和「没见过的东西 × 问法 × 口气」全排，
  * 逐句看六宫：不反问，好坏方向不反，六宫说法不重。平时目录全看、全排抽着看（一分钟内），ALL=1 全看。
  * 目录每行「面、向、句」：好（盼它成）、怕（盼它别来）、快慢（只说早晚）、看不出（直说一课答不了）、做（要不要）、找（丢了东西）、
  * 卡（求助那边先接，归 qiuzhu.ts）、反问（话里拿不准，先问一声是有意的）。
@@ -35,7 +35,7 @@ const wrong = (q: string, want: string): string => {
 
 it('总目录：不反问，方向不反，六宫说法不重', () => {
   const rows = readFileSync('tests/fixtures/xlr-mulu.tsv', 'utf8').trim().split(/\r?\n/).slice(1).map((l) => l.split('\t') as [string, string, string]);
-  expect(rows.length).toBeGreaterThan(900); expect(new Set(rows.map((r) => r[2])).size).toBe(rows.length);
+  expect(rows.length).toBeGreaterThan(1400); expect(new Set(rows.map((r) => r[2])).size).toBe(rows.length);
   const back = rows.filter((r) => r[1] === '反问').length; expect(back / rows.length).toBeLessThan(0.02);
   expect(rows.filter(([, w]) => !/卡|反问/.test(w)).map(([, w, q]) => [q, wrong(q, w)]).filter(([, w]) => w).map((x) => x.join(' → '))).toEqual([]);
 }, 600_000);
