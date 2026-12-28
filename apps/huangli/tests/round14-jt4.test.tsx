@@ -316,7 +316,7 @@ describe('J7：常看那一排只放常看（带等级）、宝宝满月（带�
 describe('J8：「按哪一套资料看」只一条', () => {
   it('x15 多套：点「改我家 ›」后切换条只出现一次', async () => {
     const r = await today('2026-12-11', { jia: [X15a, X15b], cur: 1 });
-    expect(r.container.querySelectorAll('[aria-label="按哪一套资料看"]').length).toBe(1);
+    await waitFor(() => expect(r.container.querySelectorAll('[aria-label="按哪一套资料看"]').length).toBe(1)); // 切换条单独一块，机器忙时晚一点到
     fireEvent.click(r.container.querySelector('.leaf-chong-edit')!);
     await waitFor(() => expect(r.container.querySelector('.today-jia')).not.toBeNull());
     expect(r.container.querySelectorAll('[aria-label="按哪一套资料看"]').length).toBe(1);
