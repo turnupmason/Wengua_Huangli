@@ -671,7 +671,7 @@ const inChinese = (q: string): string => ((p) => (/[a-z]{2}/i.test(p) ? q /* 换
 /** 猫狗仓鼠没了、院子里挖鱼池：字眼重，事是平常事 */
 const CALM = /(?:仓鼠|兔子?|乌龟|金鱼|鹦鹉|小鸟|小鱼|猫咪?|狗狗?|宠物)(?:没了|走了|死了|去世了)|挖[^，]{0,5}(?:鱼|水|荷花|锦鲤)(?:池|塘)|(?:基金|理财|存款|定期)[^，]{0,2}赎回|赎回[^，]{0,3}(?:基金|理财)|过冥[寿诞]/;
 const calm = (q: string): boolean => CALM.test(q) && !/[我他她](?!们?家)|人|孩子|老公|老婆|陪|死(?!了)|活|跳|自己/.test(q);
-export const gloomy = (q: string): boolean => gloomy0(inChinese(q)) && !calm(q) && !(picked(q) && !HARD.test(q));
+export const gloomy = (q: string): boolean => gloomy0(inChinese(q)) && !calm(q) && !chores(q) && !(picked(q) && !HARD.test(q));
 /** 修房子、换东西，和从娘家、宿舍搬出来住：平常事，说得急也不是出了事。话里说到人、伤、火、煤气、电的不算。 */
 const FIXING = /(?:卫生间|洗手间|厕所|浴室|厨房|地板|地砖|瓷砖|墙|屋顶|天花板|马桶|水管|下水道|阳台|[门窗灯]|水龙头|防水)[^。]{0,10}(?:漏|渗|翘|裂|堵|坏|霉|掉皮|空鼓|旧了|砸|换|修|铺|补|刷)|从(?:娘家|[爸父]妈?母?家|宿舍|单位宿舍)搬出/;
 /** 家务粗活说得急、用了重字眼的，不是出了事（「下水道堵老火了，想找人通」「腊肉香肠想动手做了」）。话里再说到人、伤、火、吃喝的不算，照弹。 */
@@ -759,15 +759,18 @@ function sound(r: EventSearch, said: string, now: Date): EventSearch {
   const g = guess(said, dayIso(now)), fits = (e: string) => !!g && g.over(e) > (e === g.id && heard(said, now).some((h) => h.hit.id === e && !h.soft && !h.faint) ? 0 : SURE); // 最像的就是它、又认得他说的那个词的，放宽
   if (!id && /没单列，照平常事看|还没有单独的一条/.test(r.none ?? '') && raw.length > 3 && g && g.id !== 'none' && fits(g.id) && g.lead > SURE && solid(g.id as EventId, q) && !HIDDEN_EVENTS.includes(g.id as EventId) && !tensed(q)) return { ...r, hits: [{ id: g.id as EventId, label: labelOf(g.id as EventId) }], maybe: true }; // 没敢直接进的，也留那一行
   if (!id || r.none || r.meet || raw.length < 4 || events().has(raw) || events().has(q) || /[a-z]{3}/.test(q) || !!r.more?.some((x) => x.label.includes(raw))) return r;
+  // 口气平平、只是认不出动作的，也照那天答
+  const plainly = (most: number) => { const day = plainDay(said); if (VAGUE.test(day.none!) && !tensed(q) && helpScore(q) < most && !/其实/.test(q) && (!/[了过]$/.test(q) || /[要该得][^，]*了$/.test(q))) day.none = `「${toJian(said.trim())}」老书没单列，照平常事看。`; return day; };
   const said0 = lit((r.w ?? '').replace(/^.*[不没](?=..)/, ''));
-  if (said0 && new RegExp(`不是[^，]{0,3}${said0}|(?:^|[^要去想用能])(?:不|没)(?:去|用|要|打算|准备|想)?${said0}`).test(q)) return plainDay(said); // 「不是我结婚，是去喝喜酒」「房子不装修，就换个窗帘」
+  if (said0 && new RegExp(`不是[^，]{0,3}${said0}|(?:^|[^要去想用能])(?:不|没)(?:去|用|要|打算|准备|想)?${said0}`).test(q)) return plainly(0); // 「不是我结婚，是去喝喜酒」「房子不装修，就换个窗帘」
   const rest = q.replace(DONE, ''), guest = GUEST.test(q) && /^(?:jiaqu|dinghun|banjia|kaiye|manyue|bairi|yanke)$/.test(id), past = rest !== q && rest.length > 3 && (!solid(id, rest) || (!!r.w && !rest.includes(r.w) && q.slice(0, -rest.length).includes(r.w)));
+  const next = past ? guess(rest, dayIso(now)) : null; // 后半句说得清的，进后半句那件（「已经领证了，现在补办酒席挑个日子」）
+  if (next && next.id !== 'none' && next.lead > SURE * 2 && solid(next.id as EventId, rest) && !HIDDEN_EVENTS.includes(next.id as EventId)) return next.id === id ? r : { hits: [{ id: next.id as EventId, label: labelOf(next.id as EventId) }], ...(next.w.length > 1 ? { w: next.w } : {}) };
   if (!g || (!guest && !past && fits(id) && g.over(g.id) - g.over(id) < SURE)) return r;
   if (TENDER.test(q) && !VISIT.test(q) && SAD.test(id) && g.over(id) > -5) return r; // 看病、手术、白事：不叫他多点一下
   // 他拿「哪天」「想」指着的就是这件，前头说的是缘由（「刚升职，哪天请客」）
   if (heard(said, now).some((h) => { const w = lit(h.w); return h.hit.id === id && h.w.length < 5 && new RegExp(`(?:哪[天日]|想|要)${w}(?:$|[，。\\s]|好|合适|行)|${w}(?:哪[天日]|几号)(?:$|[，。\\s]|好|合适|行)`).test(q); })) return r;
-  const like = g.id as EventId, two = like !== id && fits(like) && !HIDDEN_EVENTS.includes(like), day = plainDay(said), h = helpScore(q);
-  if (VAGUE.test(day.none!) && !tensed(q) && h < (g.id === 'none' && g.lead > 4 || guest || past ? 0 : -0.8) && !/其实/.test(q) && (!/[了过]$/.test(q) || /[要该得][^，]*了$/.test(q))) day.none = `「${toJian(said.trim())}」老书没单列，照平常事看。`; // 口气平平、只是认不出动作的，也照那天答
+  const like = g.id as EventId, two = like !== id && fits(like) && !HIDDEN_EVENTS.includes(like), day = plainly(g.id === 'none' && g.lead > 4 || guest || past ? 0 : -0.8);
   return { ...day, none: day.none!.replace('老书没单列，照平常事看', two && fits(id) ? '像是下面两件里的一件，点一件看得更准。先照平常事看' : '先照平常事看'), hits: [r.hits[0], ...(two ? [{ id: like, label: labelOf(like) }] : [])], maybe: true };
 }
 /**
