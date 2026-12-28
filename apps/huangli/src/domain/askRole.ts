@@ -56,6 +56,8 @@ export function tidyDates(s0: string, today: string): string {
   });
   s = s.replace(new RegExp(`(${DATE})([^，\\d初廿${C.slice(1, -1)}]{1,4}?)，?(${OR})，?(${DATE})\\2`, 'g'), '$1$3$4$2').replace(new RegExp(`(${DATE})(?:定系?|抑或)(?=${DATE})`, 'g'), '$1还是');
   s = s.replace(/破五(?!行)/g, '正月初五').replace(/(^|，)人日(?!子)/g, '$1正月初七').replace(/(^|[^每都只到逢])((?:周|星期|礼拜))([一二三四五六日天])(?:到|至|-)(?:周|星期|礼拜)?([一二三四五六日天])(?=[^，]{0,3}哪)/g, (x, h: string, w: string, a: string, b: string) => { const D = '一二三四五六日', i = D.indexOf(a.replace('天', '日')), j = D.indexOf(b.replace('天', '日')); return j > i && j - i < 4 ? `${h}${[...D.slice(i, j + 1)].map((d) => w + d).join('、')}` : x; });
+  // 「年后二十天内开工」：从大年初二数起
+  s = s.replace(new RegExp(`(?:过[完了]年|(?:过|春|新)?[年节][之以]?后)的?(\\d{1,2}|[两一二三四五六七八九十]{1,3})天(?:之|以)?内`), (x, k: string) => (/今年|明年/.test(s) ? x : ((a) => ((b) => `${+a.slice(5, 7)}月${+a.slice(8)}日到${+b.slice(5, 7)}月${+b.slice(8)}日`)(addDays(a, n(k) - 1)))(addDays(nextLunarDay(new Date(`${today}T12:00:00`), 1, 1), 1))));
   // 「避开下个月」「下个月没空」：换成几月，后面才认得出是要避开的
   s = s.replace(/((?:避开|躲开|错开|除了|别在?|不要在?|不想在?)的?)?(下下个?|下个?|这个?|本)月(?=(没空|没时间|不行(?!吗)|不方便|排不开|来不及)?)/g, (x, a: string | undefined, r: string, b: string | undefined) => (a || b ? `${a ?? ''}${(Number(today.slice(5, 7)) - 1 + (/下下/.test(r) ? 2 : /下/.test(r) ? 1 : 0)) % 12 + 1}月` : x));
   // 「初八返工，买哪天的票」：赶在那天前头走；「周五二十九号」：又是周五又是 29 号的那天
