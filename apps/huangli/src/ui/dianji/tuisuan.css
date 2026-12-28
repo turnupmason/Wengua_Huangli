@@ -40,6 +40,12 @@
 .app .dj-west { margin: 16px 0; }
 .app .dj-west > p { margin: 6px 0 0; }
 .app .dj-clamp3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+/* 解梦拿不准时问的那句：两三列排齐，字大了自己减列 */
+.app .dj-feel h3 { margin: 0 0 8px; font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
+.app .dj-feel > [role='group'] { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.9em, 1fr)); gap: 8px; font-size: min(var(--fs-md), 6vw); }
+.app .dj-feel button { min-height: 44px; padding: 6px 4px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: min(var(--fs-md), 6vw)/1.4 var(--sn); white-space: nowrap; cursor: pointer; }
+.app .dj-feel p { margin: 12px 0 0; max-width: 40em; font: var(--fs-lg)/1.8 var(--sn); color: var(--mo); }
+.app .dj-feel p + p { margin-top: 6px; font-size: var(--fs-md); }
 /* 解梦：选填一行贴着输入框 */
 .app .dj-dream-more > label { margin-bottom: 12px; }
 /* 典籍检索翻页下的一行页码 */
