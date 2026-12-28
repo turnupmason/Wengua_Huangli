@@ -337,6 +337,10 @@ html[data-fs='3'] .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):no
   .app .dj-tool .dj-zuoqi a::after { content: ''; position: absolute; inset: -10px 0; }
 }
 /* 设计复审 g5-28：神诞「常查的神」是单独一项，不贴着上一组按钮，照普通字段间距 */
+.app .dj-tool .xl-want { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; gap: 10px; margin: 0; }
+.app .dj-tool .xl-want > span { grid-column: 1 / -1; }
+.app .dj-tool .xl-want button { padding: 4px 8px; }
+.app .dj-tool .xl-want button[aria-pressed="true"] { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .app .dj-tool .sd-pick + .dj-chips { margin-top: 0; }
 .app .dj-tool details > .dj-chips { margin-top: 8px; } /* 折叠里没有表单的行距可抵，负边距会让日期格压住这排按钮（N11g-11） */
 /* 第九轮 iOS 终版：日期框没填时下面不留一行多的空白（「即 …年…月…日」那行填了才出来） */

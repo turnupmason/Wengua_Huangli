@@ -68,7 +68,7 @@ const SOFT: [HelpKind, string][] = [['life', '我很难受'], ['harm', '有人�
  * 没认出问的是哪类事：顶上写他的原话，平常的几样在前（children），电话收成一行，求助收在后面。near：口气像求助的，那行号码提到最上头。
  * near 以外的，求助那排收起来。这一屏没有吉凶。换了一句话要重新问，用的地方给 key。
  */
-export function AskFirst({ q, near, ask = '想看哪一样？', children }: { q: string; near?: boolean; ask?: string; children?: ReactNode }) {
+export function AskFirst({ q, near, ask = '想看哪一样？', rest, children }: { /** 少问到的几样：和求助那排收在同一处 */ rest?: ReactNode; q: string; near?: boolean; ask?: string; children?: ReactNode }) {
   const [is, setIs] = useState<HelpKind | null>(null);
   if (is) return <div ref={toTop} style={{ scrollMarginTop: 'calc(var(--app-safe-top, 0px) + 84px)' }}><CrisisHelp kind={is} lead={is === 'harm' ? '被人碰了身子的，先别洗澡，72 小时内去医院检查。' : ''} head={is === 'life' ? '别一个人扛着。' : undefined} /></div>;
   const soft = <p style={{ display: 'flex', flexWrap: 'wrap', gap: 10, margin: 0 }}>
@@ -80,7 +80,7 @@ export function AskFirst({ q, near, ask = '想看哪一样？', children }: { q:
       <p style={{ margin: 0 }}><b>{tidyUser(`你问「${q}」。`)}{tidy(ask)}</b></p>
       {children}
       {!near && <PhoneLine only={/./} />}
-      {near ? soft : <details><summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', color: 'var(--mo-2)', font: '400 var(--fs-sm)/1.6 var(--sn)', textDecoration: 'underline', textUnderlineOffset: 4, cursor: 'pointer' }}>心里难受，或有人出事</summary>{soft}</details>}
+      {rest ? <details><summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', color: 'var(--mo-2)', font: '400 var(--fs-sm)/1.6 var(--sn)', textDecoration: 'underline', textUnderlineOffset: 4, cursor: 'pointer' }}><span>都不是：别的事，心里难受，或有人出事</span></summary><div style={{ display: 'grid', gap: 10 }}>{rest}{soft}</div></details> : near ? soft : <details><summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', color: 'var(--mo-2)', font: '400 var(--fs-sm)/1.6 var(--sn)', textDecoration: 'underline', textUnderlineOffset: 4, cursor: 'pointer' }}>心里难受，或有人出事</summary>{soft}</details>}
     </div>
   );
 }
@@ -89,13 +89,16 @@ export const Other = ({ children, onClick }: { children: string; onClick: () => 
 /** 小六壬没认出问的是哪类事：点一句现成的就出结果。q 同 AskFirst；ready 猜得最像的在头一个；onBody：身体的事另有去处，不起课。 */
 export function AskKind({ q, near, ready, onPick, onBody, onEdit }: { q: string; near?: boolean; ready: string[]; onPick: (q: string) => void; onBody: (who: 'self' | 'test') => void; onEdit: () => void }) {
   const grid: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(7.5em, calc(50% - 5px)), 1fr))', gap: 10, margin: 0 };
+  const kinds = (xs: string[], first = false) => xs.map((x, i) => <button key={x} type="button" style={{ ...btn(first && !near && !i, false), textWrap: 'balance' }} onClick={() => onPick(x)}>{x}</button>);
   return (
-    <AskFirst q={q} near={near} ask="问的是哪类事？">
-      <p style={grid}>
-        {ready.map((x, i) => <button key={x} type="button" style={{ ...btn(!near && !i, false), textWrap: 'balance' }} onClick={() => onPick(x)}>{x}</button>)}
-        <button type="button" style={btn(false)} onClick={() => onBody('test')}>有没有怀上</button>
-        <button type="button" style={btn(false)} onClick={() => onBody('self')}>身体、看病</button>
-        <button type="button" style={{ gridColumn: '1 / -1', minHeight: 44, padding: 0, border: 0, background: 'none', color: 'var(--mo-2)', font: '400 var(--fs-sm)/1.6 var(--sn)', textAlign: 'left', textDecoration: 'underline', textUnderlineOffset: 4 }} onClick={onEdit}>改一改再问</button>
+    <AskFirst q={q} near={near} ask="问的是哪类事？" rest={<p style={grid}>
+      {kinds(ready.slice(4))}
+      <button type="button" style={btn(false)} onClick={() => onBody('test')}>有没有怀上</button>
+      <button type="button" style={btn(false)} onClick={() => onBody('self')}>身体、看病</button>
+    </p>}>
+      <p style={{ ...grid, gridTemplateColumns: '1fr 1fr' }}>
+        {kinds(ready.slice(0, 4), true)}
+        <button type="button" style={{ gridColumn: '1 / -1', minHeight: 44, padding: 0, border: 0, background: 'none', color: 'var(--mo-2)', font: '400 var(--fs-sm)/1.6 var(--sn)', textAlign: 'left', textDecoration: 'underline', textUnderlineOffset: 4 }} onClick={onEdit}>换种说法再问，比如「面试能不能过」</button>
       </p>
     </AskFirst>
   );

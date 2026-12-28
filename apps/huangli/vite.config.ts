@@ -155,6 +155,8 @@ const jsonlText: Plugin = {
 };
 
 /** 打进页面的历法库去掉用不到的资料（scripts/slimLunar.ts）；服务器那边（ssr）照用原样。 */
+/** App 首版不带小六壬、眼跳耳鸣、解梦（D-0038 第 12 条）：典籍搜索那几张问答表里说到这三项的行，打 App 包时整行去掉；scripts/check-calendar-only.ts 核 */
+const calendarTables = (mode: string): Plugin => ({ name: 'huangli-calendar-tables', apply: 'build', enforce: 'pre', transform: (code, id) => (/\/mulu(?:Table|Wenda|Titles)\.ts(?:\?|$)/.test(id.replace(/\\/g, '/')) && loadEnv(mode, here, 'VITE_').VITE_CALENDAR_ONLY === '1' ? { code: code.split('\n').filter((l) => !/小六壬|掐指|掐到|掐一课|眼跳|眼皮跳|耳鸣|解梦|梦见|问过的事|我的梦|占问/.test(l)).join('\n'), map: null } : undefined) });
 const lunarSlim: Plugin = { name: 'huangli-slim-lunar', apply: 'build', enforce: 'pre', transform: (code, id, o) => (!o?.ssr && /lunar-javascript\/lunar\.js$/.test(id.replace(/\\/g, '/')) ? { code: slimLunar(code), map: null } : undefined) };
 // 新设备第一次打开今日页，让公开日签和脚本并行下载。WebKit 不一定复用 link 预载的 fetch，直接保留请求交给 fetchLeaf。
 // 有日签缓存或自选办事地时一律交给应用决定日期。预加载失败不触发入口脚本的失败提示。
@@ -537,13 +539,16 @@ const swAssets: Plugin = {
       const main = files.filter((f) => html.includes(f)), all = (l: string[]) => withStyles([...new Set(l)]).map((f) => f.slice(7));
       writeFileSync(join(dir, 'go.js'), `window.__go(${JSON.stringify({ today: all([...main, ...today]), pick: all([...main, ...pick, ...rules, ...modulesFor('AlmanacLeaf'), ...detail]) })})`);
     }
+    // 典籍整句问的问答表约 500 KB，用到才取（取过就存着），不在后台替每个人下一份
+    const lazy = modulesFor('muluFind').filter((f) => /mulu/i.test(f));
+    if (!lazy.length) throw new Error('vite.config.ts 离线清单：找不到 mulu 那一包');
     const sw = join(dir, 'sw.js');
     const build = createHash('sha256').update(entry).update(JSON.stringify([core.slice().sort(), pickOnly.slice().sort(), files.sort()])).digest('hex').slice(0, 10);
     writeFileSync(sw, readFileSync(sw, 'utf8')
       .replace("const BUILD = 'dev';", `const BUILD = '${build}';`)
       .replace('const CORE = [];', `const CORE = ${JSON.stringify(['icon.svg', 'manifest.webmanifest', 'favicon-32.png', 'apple-touch-icon.png', ...core])};`)
       .replace('const PICK = [];', `const PICK = ${JSON.stringify(pickOnly)};`)
-      .replace('const REST = [];', `const REST = ${JSON.stringify(files.filter((f) => !core.includes(f)))};`));
+      .replace('const REST = [];', `const REST = ${JSON.stringify(files.filter((f) => !core.includes(f) && !lazy.includes(f)))};`));
   },
 };
 
@@ -586,7 +591,7 @@ function fold(k: string): string {
 
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [splitDecls(here), lunarSlim, react(), checkStyles, almanacApi(mode), jsonlText, dayHint(mode), bootStyles, swAssets, ...(process.env.HUANGLI_WALK_OUT ? [createRequire(import.meta.url)('./e2e/safari/walk.cjs').plugin(process.env.HUANGLI_WALK_OUT) as Plugin] : [])],
+  plugins: [splitDecls(here), calendarTables(mode), lunarSlim, react(), checkStyles, almanacApi(mode), jsonlText, dayHint(mode), bootStyles, swAssets, ...(process.env.HUANGLI_WALK_OUT ? [createRequire(import.meta.url)('./e2e/safari/walk.cjs').plugin(process.env.HUANGLI_WALK_OUT) as Plugin] : [])],
   server: { port: 5180 },
   preview: { port: 5181 },
   // react、react-dom 首屏就要用，不能按需加载；单独成块只为发新版时不必重下（第三轮 M-08）

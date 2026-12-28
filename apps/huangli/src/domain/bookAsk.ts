@@ -25,12 +25,15 @@ import { commonSearch } from './searchCommon';
 import { ASKS } from './nearAsk';
 import { maybeMeet, unsureAway } from './qiuzhu';
 import { fillEve, iso, lunarSay, nextLeap, ymdSay } from './searchDays';
+import { muluAsk } from './muluAsk';
+import { crossed } from './wordCut';
 import { chongSha, cn, doc, libAnswer, lightSui, termAnswer, type Go } from './searchTerms';
 import { JIANCHU_SAY } from './plain';
 import { CAN, gzYear, heChong, jianCan, PLAIN } from './termCan';
 
 /** w：拿去书里找的那个词 */
-export interface BookAns { say: string; go: Go[]; w: string }
+/** sure：总目录里照问的那一面答的，不用再换成单搜那个词的话；1 是整句都认得，2 是还多出个把字 */
+export interface BookAns { say: string; go: Go[]; w: string; /** 1、2：总目录里整句认得的；9：算出来的、整句都对上的，不用再核 */ sure?: number }
 export interface Src { books: { id: string; title: string; author: string; era: string; about: string; toc?: string[] }[]; tools: readonly { id: string; label: string; text: string }[] }
 
 const SHU = '鼠牛虎兔龙蛇马羊猴鸡狗猪', tool = (id: string, label: string): Go => ({ href: `#/tuisuan/${id}`, label });
@@ -326,7 +329,7 @@ const eventOf = (s: string): EventId | undefined => { const w = new RegExp(ACT).
 
 // ── 剥问法 ──
 /** 一句里的每一小截（带着问法的不算），长的在前 */
-const subs = (t: string) => { const out: string[] = []; for (let n = Math.min(t.length, 9); n > 0; n--) for (let i = 0; i + n <= t.length; i++) { const w = t.slice(i, i + n); if (!/□|什|怎|如何|哪|是|吗|呢|的|了$|^(?!会亲友)[有能会可说讲]|[有能可说讲看]$/.test(w)) out.push(w); } return out; };
+const subs = (t: string) => { const out: string[] = []; for (let n = Math.min(t.length, 9); n > 0; n--) for (let i = 0; i + n <= t.length; i++) { const w = t.slice(i, i + n); if (!crossed(t, i, n) && !/□|什|怎|如何|哪|是|吗|呢|的|了$|^(?!会亲友)[有能会可说讲]|[有能可说讲看]$/.test(w)) out.push(w); } return out; };
 /** 一个词自己的那句话 */
 function word(w: string, now: Date, src: Src, q = '是什么'): BookAns | null {
   if (w.length < 2 && !'冲煞宜忌'.includes(w) && !(/[甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥]/.test(w) && new RegExp(`^(?:什么是|什么叫)?${w}(?:$|是|什么|怎么回事|代表|指)`).test(q))) return null;
@@ -414,14 +417,25 @@ export function bookAsk(raw: string, now: Date, src: Src, half: Half = []): Book
   const got = bits.map((x) => answer(x.replace(/^(?:顺便|另外|还有|再)?(?:问一?下|请问)?/, ''), now, src)).filter((x): x is BookAns => !!x).filter((x, i, l) => l.findIndex((y) => y.say === x.say) === i).slice(0, 2);
   return got.length ? { say: got.map((x) => x.say).join(''), go: got.flatMap((x) => x.go.slice(0, 2)).filter((g, i, l) => l.findIndex((h) => h.href === g.href) === i), w: got[0].w } : null;
 }
+function mulu(raw: string, s: string, now: Date): { rest: number; ans: BookAns } | null {
+  const h = /[黄皇]历|通[书胜]/, m = muluAsk(h.test(raw) && !h.test(s) ? `黄历${s}` : s, now, unsureAway(raw) || maybeMeet(raw));
+  return m && { rest: m.rest, ans: { say: m.say, go: m.go, w: m.w, sure: m.sure ? 9 : m.rest + 1 } };
+}
+/** 别的都答不出的整句，才用总目录里还多着几个字的那条；半截话（longIn 拆出来的）不走这里 */
+export const loose = (raw: string, now: Date): BookAns | null => mulu(raw, oneDay(normAsk(clean(raw), now)), now)?.ans ?? null;
 function answer(raw: string, now: Date, src: Src, half: Half = []): BookAns | null {
-  const s0 = clean(raw), s = oneDay(normAsk(s0, now));
+  const s0 = clean(raw).replace(/是神马|神马(?=意思)/g, (m) => m.replace('神马', '什么')) /* 「冲是神马意思」不是冲马 */, s = oneDay(normAsk(s0, now));
   const t = !/《|书|谁|作者|朝代|年代/.test(raw) && src.tools.find((x) => s.includes(x.label) && only(s.replace(x.label, '□')));
   // 冲×煞×：照问的那个属相、那一边讲，不拿「煞北」去答「煞西」（第十一次盲测 m12b）；问能不能办事的，下面各答各的
+  const own = /冲[^煞属]{0,4}?([鼠牛虎兔龙蛇马羊猴鸡狗猪])/.exec(s)?.[1], me = /(我(?!们|家|女|儿|老|[爸妈爷奶]|孩|宝|对象|朋友)|老公|老婆|[爸妈爷奶]|孩子|宝宝|儿子|女儿|对象|朋友)[^属冲煞]{0,5}(?:属|是)(?:的是|的)?([鼠牛虎兔龙蛇马羊猴鸡狗猪])/.exec(s) ?? /()属([鼠牛虎兔龙蛇马羊猴鸡狗猪])的?(?:人|能|可|会|怎|要|咋|有)/.exec(s);
+  if (own && me && !/时冲|婚|结|伴[娘郎]|(?:能|可以).{0,3}(?:出门|上班|上学)/.test(s)) { // 冲到自己属相的，照实说冲到了；话和「常问的」同一个说法
+    const who = me[1] === '我' ? '你' : me[1] ? 'TA' : `属${own}的`, side = /煞[东南西北]|[东南西北]煞/.test(s) ? /「煞.*$/.exec(chongSha(s) ?? '')?.[0] ?? '' : '';
+    return { say: own === me[2] ? `这天正好冲${who}：平常过日子没影响，要办的大事换一天最省心；换不了的，办事那会儿${who === '你' ? '' : `让${who}`}避一避。${side}` : `这天冲的是属${own}的，不冲属${me[2]}的，照常就好。${side}`, go: [TODAY], w: '相冲', sure: 9 };
+  }
   const cs = /我|你|能|可以|怎么办|化解/.test(s) ? null : chongSha(s);
-  if (cs && only(s.replace(/[正]?冲[^煞]{0,6}?[鼠牛虎兔龙蛇马羊猴鸡狗猪]|煞[东南西北][方边]?|[东南西北]煞/g, '□'))) return { say: cs, go: [TODAY, { href: '#/today?to=fang', label: '看今天的方位' }], w: '冲煞' };
+  if (cs && only(s.replace(/[正]?冲[^煞]{0,6}?[鼠牛虎兔龙蛇马羊猴鸡狗猪]|煞[东南西北][方边]?|[东南西北]煞/g, '□'))) return { say: cs, go: [TODAY, { href: '#/today?to=fang', label: '看今天的方位' }], w: '冲煞', sure: 9 };
   if (/冲/.test(s) && !/远门/.test(s) && /(?:能|可以).{0,3}出门/.test(s)) return { say: '能，平常出门、上班都照常。只有要办的大事冲到自己，才换一天；换不了的，办事那会儿避一避。', go: [TODAY], w: '相冲' };
-  if (/^[今明后][天日].{0,2}冲/.test(s)) return null; // 今天冲什么：照原来那句，直接说冲谁
+  if (/^[今明后][天日].{0,2}冲/.test(s)) { const c = /生肖|属相/.test(s) ? commonAsk(s, now) : null; return c && { say: c.say, go: [TODAY], w: '冲' }; } // 今天冲什么：照原来那句，直接说冲谁
   if (t) return word(t.label, now, src);
   // 甲辰年纳音是什么、彭祖百忌里单问一条：各答那一个，不讲总论
   const jz = JIAZI.findIndex((x) => s.includes(x)), ny = NAYIN[jz >> 1];
@@ -441,6 +455,8 @@ function answer(raw: string, now: Date, src: Src, half: Half = []): BookAns | nu
   // 「今天能不能剪头发」：结论是逐日算的，这里不猜，直接带到写着的那一页
   const td = /^(今天|今日|明天|后天)(?:.{0,2})(?:能不能|可不可以|可以|适不适合|适合|合不合适|宜不宜|宜|能)去?(.+?)(?:吗|嘛|么|呢|不|吧)?$/.exec(s), te = td && eventOf(td[2]);
   if (td && te && !/洗头|洗澡/.test(td[2]) && new RegExp(`^(?:${ACT})$`).test(td[2])) return { say: `${td[1]}能不能${td[2]}，看「今日」那一页${/^今/.test(td[1]) ? '' : `，翻到${td[1]}`}：写在宜里就能，写在忌里换一天。想另挑一天，点下面看这个月哪几天合适。`, go: [TODAY, pick(te)], w: td[2] };
+  // 总目录（muluAsk.ts）：问的整句都认得的，照问的那一面答；还剩别的字的先看下面有没有更对题的，都没有再用它
+  const mu = mulu(raw, s, now); if (mu && mu.rest < 2) return mu.ans;
   // 神佛的名字多是两个字（月老、妈祖），也答；拼音换出来的词照词答
   if (s.length < 3) {
     const l = libAnswer(s, now), f = l ? null : folkAsk(s, now, false, false, half);

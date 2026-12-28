@@ -248,7 +248,7 @@ function read2(q0: string, today: string): Read {
   const ys = ps.filter((p) => p.k === 'Y'), yr = ys[0]?.t.replace('的', '') ?? '', solid = ps.filter((p) => p.k !== 'Y' && p.k !== 'W' && p.k !== 'O');
   const single = ps.length === 1 || (ps.length === 2 && ys.length === 1 && solid.length === 1 && gap(ps[0], ps[1]).length < 2);
   const after = solid.length ? solid[solid.length - 1] : undefined, tailed = after && !/前$/.test(after.t) && /^[^，]{0,6}，?(?:之前|以前|前(?![面台后女男夫妻任天]))(?!的)/.exec(s.slice(after.j).replace(/^[^，前]{3,}前/, (x) => (after.k === 'D' ? x : '，')) /* 「八月中旬孩子上学前剪头」：前说的不是八月 */); // 「3月2号手术，之前想去拜拜」「5月22婚礼前染发」
-  const later = after && !tailed && !/前$/.test(after.t) ? /^[^，]{0,6}，(?:之后|以后)(?!的)|^[^，]{0,5}(?:完|结束)了?(?=，)|^(?:号|日)?(?:开始)?放(?:寒|暑)?假?(?=，)/.exec(s.slice(after.j)) : null; // 「3月2号手术，之后哪天能洗头」
+  const later = after && !tailed && !/前$/.test(after.t) ? /^[^，]{0,6}，(?:之后|以后)(?!的)|^[^，]{1,6}(?:之后|以后)(?=，?(?:哪|几[号时]|什么|啥|想|打算|准备))|^[^，]{0,5}(?:完|结束)了?(?=，)|^(?:号|日)?(?:开始)?放(?:寒|暑)?假?(?=，)/.exec(s.slice(after.j)) : null; // 「3月2号手术，之后哪天能洗头」
   // 说的是另一件定好的事（「新床啥时候铺 婚礼是4月10号」「婴儿床啥时候装 二月底生」）：问的那件赶在它前头
   const since = after && !tailed && !later && !/[前后]$/.test(after.t) && fromRef(s, after.i, after.j) ? after : null;
   const refs = solid.filter((p) => !/[前后]$/.test(p.t) && !(p === after && (tailed || later)) && dueRef(s, p.i, p.j));

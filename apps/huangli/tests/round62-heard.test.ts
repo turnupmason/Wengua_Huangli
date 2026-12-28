@@ -1,9 +1,11 @@
 /** 选日子搜索：一句话里认出了事就进那件（第十轮盲测）。平常的叫法一件事一行；整句的是八批盲测里抽的。 */
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { askSpan, read } from '../src/domain/askSpan';
 import { guess } from '../src/domain/eventGuess';
 import { hears, searchEvents, sure } from '../src/domain/eventSearch';
+
+beforeEach(() => new Promise((r) => setTimeout(r, 50))); // 每条之间让一让，不然 vitest 等不到回话报超时
 
 const now = new Date('2026-12-27T12:00:00');
 const WAYS: Record<string, string> = {
