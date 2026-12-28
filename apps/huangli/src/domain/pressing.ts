@@ -86,7 +86,7 @@ const awake = (t: string): string => {
 /** 醒着也这样、真有这回事的：整句一起看。 */
 const SAME = /真(?:的)?(?:失灵|漏|着火|流|倒|叫不|没|不见|来了|跟)|第[二三四五]次|就该|醒着也|过去$|整觉/;
 /** 分不清是哪类的那条线：再低，平常话就多了。LINE 到 SURE 之间，要另一套认法也觉得口气不对才算。 */
-const LINE = 1.35, SURE = 2;
+const LINE = 1.05, SURE = 1.8;
 const parts = (q: string): { m: string; t: string; dream: boolean; odd: boolean } => { const m = mandarin(q).replace(/(?:狗|猫)(?:倒是|都)?没事/g, '').replace(/[\s,，、；;。.!！?？~～…]+/g, '，'), dream = isDream(q); const t = dream ? awake(m) : m; return { m, dream, t: dream && SAME.test(t) ? m : t, odd: UNREAL.test(m) }; };
 /** 几样凑齐、知道是哪类的。一句话要被几处问好几遍，记着。 */
 export const thing = once((raw): HelpKind | null => { const q = joked(raw); const { t, odd } = parts(q); const k = odd || !t ? null : THINGS.find(([, re, not]) => re.test(t) && !(not?.test(t) || (PET.test(t) && !/孩|娃|宝宝|人|密码|存折/.test(t))))?.[0] ?? null; return k && reroute(t, k); });
