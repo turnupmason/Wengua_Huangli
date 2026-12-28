@@ -7,11 +7,12 @@ import type { EventId } from './almanacShared';
 import { EVENT_LIST } from './almanacShared';
 import { CALENDAR_ONLY } from './flags';
 import { ZHI, dayGz, zhiAt, zi } from './ganzhi';
+import { kinAsk } from './kin';
 import { MULU } from './muluTable';
 import { addDays, eveSay, iso, lunarMD, lunarSay, nextDays, nextLunarDay, nextTerm, TERMS, ymdSay } from './searchDays';
 import { doc, type Go } from './searchTerms';
 
-export interface Mulu { say: string; go: Go[]; w: string; rest: number; bare?: boolean }
+export interface Mulu { say: string; go: Go[]; w: string; rest: number; bare?: boolean; /** 算出来的，不用再核 */ sure?: boolean }
 type Topic = { ways: { parts: (RegExp & { may?: boolean })[]; not?: RegExp }[]; w: string; head: string; go: Go[]; face: Record<string, string> };
 /** 问能不能、哪天的，不是问这个词是什么 */
 const MAY = /能|可以|适合|哪天|几号|今天|明天|后天|怎么办|吗|同时|都/;
@@ -47,7 +48,7 @@ const GO: Record<string, Go> = {
   兆: CALENDAR_ONLY ? { href: '#/today', label: '看今日宜忌' } : tool('zhanyan', '眼跳耳鸣：老话怎么说'),
 };
 /** 「>jiaqu」去挑日子；「>B081:择日杂论」翻到书里那一段；「>月」是上面那几个 */
-const goOf = (t: string): Go => GO[t] ?? (/^B\d/.test(t) ? ((d) => (t[4] === '-' ? { ...d, href: d.href.replace('.md', encodeURIComponent('-表') + '.md') } : d))(doc(t.slice(0, 4), t.slice(t.indexOf(':') + 1), '翻到书里讲它的那一段')) : { href: `#/pick?e=${t}`, label: `看哪几天适合${EVENT_LIST.find((e) => e.id === (t as EventId))!.label}` });
+export const goOf = (t: string): Go => GO[t] ?? (/^B\d/.test(t) ? ((d) => (t[4] === '-' ? { ...d, href: d.href.replace('.md', encodeURIComponent('-表') + '.md') } : d))(doc(t.slice(0, 4), t.slice(t.indexOf(':') + 1), '翻到书里讲它的那一段')) : { href: `#/pick?e=${t}`, label: `看哪几天适合${EVENT_LIST.find((e) => e.id === (t as EventId))!.label}` });
 
 let topics: Topic[] | undefined;
 /** 一行一样东西：「叫法 叫法 >去处｜面 答话｜面 答话」；叫法里「+」是两样都要有（先后不拘），「/」是有一样就行，「!」后面的字出现了就不是它（单写一格的管整行） */
@@ -80,6 +81,8 @@ const FACES: [string, RegExp][] = [
   ['俗', /习俗|风俗|规矩|讲究|仪式|流程|步骤|活动|怎么|咋|如何|怎样|(?:做|干|办|弄|搞|过)点?(?:什么|啥)|干嘛|顺序|说法|说道|传统/],
   ['是', /什么|啥|意思|含义|寓意|代表|象征|兆头|预兆|征兆|指|区别|分别|差别|不一样|解释|介绍|谁|哪/],
 ];
+/** 这句问的是哪几面，具体的（哪天、送什么、怎么办）在，就只算具体的 */
+export const facesOf = (s: string): string[] => { const all = FACES.filter(([, r]) => r.test(s)).map(([k]) => k), sharp = all.filter((k) => SHARP.includes(k)); return sharp.length ? sharp : all; };
 /** 这几面问得具体：没单写的就不答，不拿「是什么」充数 */
 const SHARP = '吃色带谁哪几时化来';
 /** 问讲究的，没单写就说忌什么、是怎么回事 */
@@ -146,6 +149,7 @@ function today1(s: string, now: Date): Mulu | null {
 export function muluAsk(s: string, now: Date, strict = false): Mulu | null {
   if (s.length < 2 || s.length > 34 || BAD.test(s) || (/梦/.test(s) && !/胎梦|周公|[男女]孩|儿子|去世|过世|走了|爷爷|奶奶/.test(s))) return null;
   if (/会(?:不会)?(?:下雨|下雪|刮风)/.test(s)) return null;
+  const kin = strict ? null : kinAsk(s); if (kin) return { ...kin, go: [], rest: 0, sure: true };
   const own = mate(s) ?? (strict ? null : nowTerm(s, now) ?? today1(s, now)); if (own) return own;
   const found: { t: Topic; left: string; rem: string; n: number; two: boolean }[] = [];
   for (const t of load()) {
