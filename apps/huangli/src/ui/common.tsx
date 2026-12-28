@@ -232,11 +232,14 @@ const SearchMore = lazyRetry(() => import('./SearchMore').then((m) => m.default)
 
 /** marked：多选时已选上的几件（今日「常看 → 编辑」），标成选中、读屏报「已选」。 */
 /** 没认出是哪件事的（「2027年是寡妇年吗」）：老实说没找到，给几件近的。sos：口气像求助的，不从原话里猜，号码直接摆出来（D-0047 第 267 条起）。 */
-function Missed({ q, near, sos, onPick }: { q: string; near: EventId[]; sos: boolean; onPick: (id: EventId) => void }) {
+const SAYS = ['下个月哪天搬家', '周末剪头发好不好', '年前哪天请客'];
+function Missed({ q, near, sos, onPick, onSay }: { q: string; near: EventId[]; sos: boolean; onPick: (id: EventId) => void; /** 换一句再搜；空的：回到全部事项 */ onSay: (q: string) => void }) {
   return <div role="status">
     <p className="alm-why-note">{tidyUser(`没找到「${q.trim()}」。`)}{tidy('要挑日子的，点一件，或者换个说法再搜：')}</p>
     {sos && <HelpLine loud />}
     <div className="alm-events">{[...new Set([...(sos ? [] : near.slice(0, 4)), ...EVENT_GROUPS[0].ids])].slice(0, 8).map((id) => <button key={id} type="button" title={EVENT_PLAIN[id]} onClick={() => onPick(id)}>{showLabel(EVENT_LIST.find((e) => e.id === id)!.label)}</button>)}</div>
+    <p className="alm-why-note">{tidy('可以照这样说：')}{SAYS.map((x) => <button key={x} type="button" className="dj-inline" onClick={() => onSay(x)}>{x}</button>)}</p>
+    <p className="alm-why-note"><button type="button" className="dj-inline" onClick={() => onSay('')}>看全部事项 ›</button></p>
     {!sos && <HelpLine bare />}
   </div>;
 }
@@ -285,7 +288,10 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
   const has = !!found?.hits.length && !none; // 认得出是哪件事
   const plot = !!dictionary?.ownPlot(q); // 老人提前给自己备寿坟：照答，号码摆在上面
   const heavy = searching && !crisis && things !== q && isUnsure(q) && !plot;
-  const lost = searching && !crisis && things !== q && (heavy || (q.trim().length > 3 && !!dictionary && !has && !isDream(q) && !dictionary.sure(q) && !dictionary.errand(q) && !dictionary.hears(q) && !dictionary.homely(q, found!) && !dictionary.answered(q, found!) && !dictionary.dayTask(q)) || (!!dictionary && !plot && !isDream(q) && dictionary.gloomy(q)) /* 口气很重的，认得出是哪件事也不荐日子 */);
+  const unsure = searching && !crisis && things !== q && (heavy || (q.trim().length > 3 && !!found && !found.hits.length && !plot && !!dictionary?.VAGUE.test(none) /* 单个名词、乱打的：没有要办的事，不拿「还没有单独的一条」搪塞 */) || (q.trim().length > 3 && !!dictionary && !has && !isDream(q) && !dictionary.sure(q) && !dictionary.errand(q) && !dictionary.hears(q) && !dictionary.homely(q, found!) && !dictionary.answered(q, found!) && !dictionary.dayTask(q)) || (!!dictionary && !plot && !isDream(q) && dictionary.gloomy(q)) /* 口气很重的，认得出是哪件事也不荐日子 */);
+  // 说得出要办什么、只是口气急或认不出是哪件的：照平常事答，号码该醒目的照旧摆在最上头
+  const plain = unsure && !heavy && !!dictionary?.doable(q), lost = unsure && !plain;
+  const sos = heavy || !dictionary || dictionary.uneasy(q) || dictionary.torn(q) || dictionary.loud(q);
   const asking = crisis || lost;
   useEffect(() => { if (!searching) return; keepShown(asking ? q : ''); }, [searching, asking, q]);
 
@@ -332,9 +338,9 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
         </p>
       )}
       {searching && !crisis && !dictionary && failed && <p className="alm-why-note" role="alert">搜索暂时不可用，联网后会自动重试。也可以从下面的分组选择。 <button type="button" className="dj-inline" onClick={() => { searchBox.current?.focus(); retrySearch(); }}>重试搜索</button></p>}
-      {crisis ? <HelpCard kind={kind!} lead={kind === 'ill' ? '这种事不用看日子。' : ''} onGo={aboutWork(q) && (() => setThings(q))} /> : lost && (heavy || still === q) ? <Missed key={q} q={q} sos={heavy || !dictionary || dictionary.uneasy(q) || dictionary.torn(q) || dictionary.loud(q)} near={found?.hits.map((h) => h.id as EventId) ?? []} onPick={(id) => { setQ(''); keepShown(''); onPick(id); land(() => document.querySelector('.alm-picked')?.scrollIntoView?.({ block: 'start', behavior: 'instant' })); }} /> : lost ? <p className="alm-why-note" role="status">正在看…</p> : searching && !dictionary && !failed ? <><p className="alm-why-note" role="status">正在看…</p>{(still === q || (!known && q.trim().length > 2)) /* 认词还没到，三个字起不等手停，号码先摆上 */ && wordy && <HelpLine loud={!known} />}</> : searching && !dictionary && wordy ? <HelpLine loud /> /* 没连上网，认不出是哪件：号码先摆着 */ : found ? (
+      {crisis ? <HelpCard kind={kind!} lead={kind === 'ill' ? '这种事不用看日子。' : ''} onGo={aboutWork(q) && (() => setThings(q))} /> : lost && (heavy || still === q) ? <Missed key={q} q={q} sos={sos} near={found?.hits.map((h) => h.id as EventId) ?? []} onPick={(id) => { setQ(''); keepShown(''); onPick(id); land(() => document.querySelector('.alm-picked')?.scrollIntoView?.({ block: 'start', behavior: 'instant' })); }} onSay={(x) => { setQ(x); keepShown(''); searchBox.current?.focus({ preventScroll: true }); }} /> : lost ? <p className="alm-why-note" role="status">正在看…</p> : searching && !dictionary && !failed ? <><p className="alm-why-note" role="status">正在看…</p>{(still === q || (!known && q.trim().length > 2)) /* 认词还没到，三个字起不等手停，号码先摆上 */ && wordy && <HelpLine loud={!known} />}</> : searching && !dictionary && wordy ? <HelpLine loud /> /* 没连上网，认不出是哪件：号码先摆着 */ : found ? (
         <div className="alm-found" role={radio ? 'radiogroup' : undefined} aria-label={`搜「${q.trim()}」找到的事`}>
-          {plot && <HelpLine loud />}
+          {(plot || (plain && sos)) && <HelpLine loud />}
           {/* fix16 E-02、E-03k：下面另列的链接也算进去；给了相近几件的不说「没有找到」 */}
           <p className="sr" role="status">{tidy(!found.hits.length ? (found.link ? `可以看「${found.link.label.replace(/^看/, '')}」` : found.none ?? '没有找到') : `${found.none ? `${found.maybe ? '照平常事答，另' : ''}有 ${found.hits.length} 件相近的` : `找到 ${found.hits.length} 件`}${found.link ? `，另有「${found.link.label}」` : ''}`)}</p>
           {/* 没找到时先说一句，下面再给字面最接近的几件（第四轮 Q-14） */}
@@ -352,7 +358,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
           </p>
           {[...new Set(found.hits.map((h) => h.note).filter(Boolean))].map((n) => n!.includes('点到那天会告诉你') ? <Suspense key={n} fallback={<p className="alm-why-note">{tidy(n!)}</p>}><GuiNote text={n!} /></Suspense> : <p key={n} className="alm-why-note">{tidy(n?.split(/(「[^「」]{7}」)/g).map((part, i) => i % 2 ? <span key={i} className="alm-nw">{part}</span> : part)) /* 六个字以内的引号 tidy 自己整块不拆，连着的标点也收得对（「嫁娶」：后面不多出半格）；这里只补七个字的 */}</p>)}
           {(found.none || found.tail) && goes}
-          {!plot && (found.none || !found.hits.length || q.trim().length > 3) && (!!apartFrom(q) || things === q || /急救电话|报警/.test(found.none ?? '') || !dictionary?.whole(q)) && ((loud) => <HelpLine from={apartFrom(q)} loud={loud} bare={!loud} />)(!!apartFrom(q) || things === q || /急救电话|报警|信得过的人|看看医生/.test(found.none ?? '') || !dictionary || dictionary.loud(q)) /* 有一个字没认出来，就带着号码：漏了也看得见（盲测九甲） */}
+          {!plot && !(plain && sos) && (found.none || !found.hits.length || q.trim().length > 3) && (plain || !!apartFrom(q) || things === q || /急救电话|报警/.test(found.none ?? '') || !dictionary?.whole(q)) && ((loud) => <HelpLine from={apartFrom(q)} loud={loud} bare={!loud} />)(!!apartFrom(q) || things === q || /急救电话|报警|信得过的人|看看医生/.test(found.none ?? '') || !dictionary || dictionary.loud(q)) /* 有一个字没认出来，就带着号码：漏了也看得见（盲测九甲） */}
         </div>
       ) : (
       <>
