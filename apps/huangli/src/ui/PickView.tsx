@@ -102,8 +102,8 @@ const OwnDays = lazyRetry(() => import('./OwnDays').then((m) => m.OwnDays), '挑
 const YearImage = lazyRetry(() => import('./YearImage').then((m) => m.YearImage), '全年一览');
 const QiDay = lazyRetry(() => import('./OwnDays').then((m) => m.QiDay), '这一天');
 /** 这个人用得着的几块（我家、定好的那张卡）先取齐再画，免得一块块冒出来把月历往下推；最多等 60 毫秒。
- * 进来看的这件事已经定了日子的，这一页画的就是那张卡：卡里的内容没到就先不画（最多等 2 秒）。原来 60 毫秒一到就画，机器慢时卡先短后长，把下面整屏推走（量到 0.6）。 */
-export const ready = () => { const e = hashParam('e'), mine = !!e && comingDates('').some((x) => x.event === e); return Promise.race([Promise.all([jiaCardReady(), comingDates('').length ? import('./PickedDays').then((m) => m.pickedReady()) : 0, ownStuff() ? readyOwn() : 0]), new Promise((done) => setTimeout(done, mine ? 2000 : 60))]).then(() => ((e && e !== 'all') || window.innerWidth > 680 /* 宽屏日签摆在旁边，第一眼就用到 */ ? Promise.all([loadRules(), needOwn() ? loadOwn() : 0]) : undefined)); };
+ * 进来看的这件事已经定了日子的，这一页画的就是那张卡：卡里的内容没到就先不画（后到的几块到齐以后，最多再等 2 秒）。原来 60 毫秒一到就画，机器慢时卡先短后长，把下面整屏推走（量到 0.6）。 */
+export const ready = () => { const e = hashParam('e'), mine = !!e && comingDates('').some((x) => x.event === e); const own = ownStuff() ? readyOwn() : undefined, all = Promise.all([jiaCardReady(), comingDates('').length ? import('./PickedDays').then((m) => m.pickedReady()) : 0, own]); return Promise.resolve(mine ? own : undefined).then(() => Promise.race([all, new Promise((done) => setTimeout(done, mine ? 2000 : 60))])).then(() => ((e && e !== 'all') || window.innerWidth > 680 /* 宽屏日签摆在旁边，第一眼就用到 */ ? Promise.all([loadRules(), needOwn() ? loadOwn() : 0]) : undefined)); };
 /** 1.34.0（D-0031）：纯说明（排法两说、只作资料）和本月每天都一样的话，页顶说一次，不逐日重复 */
 export const monthSaid = (ds: AlmanacJudgedData[]): string[] => {
   const every = ds.length > 1 ? ds[0].cautions.filter((c) => !yearWide(c) && !LATE_RE.test(c) && ds.every((d) => d.cautions.includes(c))) : [];

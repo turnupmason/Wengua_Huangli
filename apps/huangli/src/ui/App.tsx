@@ -46,7 +46,7 @@ const PickView = lazyRetry(async () => {
     return whole(await retry());
   }
 }, '选日子');
-const TodayView = lazyRetry(() => import('./todayPage').then((m) => m.TodayView), '今日黄历');
+const TodayView = lazyRetry(() => import('./todayPage').then(async (m) => { if (ownStuff()) await readyOwn(); /* 倒数那行就在日签上头，晚到会把日签往下推 */ return m.TodayView; }), '今日黄历');
 
 // 直达页的分包已由 HTML 并行下载。给它一次解析机会，避免先挂上临时提示再绘制日历。
 // 网络卡住时仍显示加载提示并支持断网重试，顶栏、登录、切页不依赖这个请求。
