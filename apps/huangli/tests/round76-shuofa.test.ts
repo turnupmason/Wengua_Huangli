@@ -90,7 +90,7 @@ describe('前半句是由头，后半句才是要办的', () => {
     const all = R.flatMap((r) => E.flatMap(([e, ok]) => ['R 想E', 'R E 哪天好', 'R，哪天E', 'RE', 'R，准备E，看个日子'].map((f) => ({ q: f.replace('R', r).replace('E', e!), ok: ok!.split(' ') }))));
     expect(pick(all, 5).filter(({ q, ok }) => !ok.includes(top(q))).map((x) => `${x.q}→${top(x.q)}`)).toEqual([]);
     for (const q of ['跟客户把合同签了哪天好', '合同签了哪天合适']) expect(top(q), q).toBe('qiyue');
-    expect([top('拆线，顺便理发，周六'), top('想挖游泳池'), top('下个月辞职，几号递信合适')]).toEqual(['qiuyi', 'dongtu', 'shangren']); // 「顺便」的是第二件
+    expect([top('拆线，顺便理发，周六'), top('想挖游泳池'), top('下个月辞职，几号递信合适'), top('我想签合同，下个月')]).toEqual(['qiuyi', 'dongtu', 'shangren', 'qiyue']); // 「顺便」的是第二件
     for (const q of ['妈下个月过六十 想挑个周末', '外公三月过七十，想挑个周六']) expect(top(q), q).toBe('yanke');
     expect(top('阳台想搭个小花架种点多肉')).toMatch(/^zai(?:hua|zhong)$/);
   }, 600_000);
