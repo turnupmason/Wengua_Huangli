@@ -476,7 +476,7 @@ export function DreamTool() {
             </>}
             {!quiet && !near && <>
             {westMore}
-            <MlTop hits={mlOpen.map(fill)} q={q} />
+            <MlTop hits={mlOpen.map(fill)} q={q} said={dark || oldWait ? '' : old.say} />
             {zgMore}
             {foldMore}
             {farMore}

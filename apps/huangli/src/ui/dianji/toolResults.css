@@ -110,6 +110,9 @@ html[data-fs='3'] .dj-sum { gap: 4px; } /* 超大字：「女 1999年9月12日 2
 .app .dj-more2-body > p + :is(.dj-plan9, .dj-cards) { margin-top: 12px; }
 .app .dj-result > .alm-place-pick { margin: 0; }
 .app .dj-ask .alm-jia-eight button.is-now:not([aria-pressed='true']) { border-color: var(--mo); box-shadow: inset 0 0 0 1px var(--mo); } /* 上面正在看的那一边：粗框，和「本月」同一种标法 */
+.app .dj-tool .alm-jia-eight button { padding-block: 0.25em; line-height: 1.2; } /* 选中的那格两行字（「北／正在看」）不贴着框 */
+.app .alm-jia-eight button.mid { grid-area: c; }
+.app .alm-jia-eight:has(> .mid)::before { content: none; } /* 正中那一格能点的，不再画站人的虚线格 */
 .app .dj-ask .alm-jia-eight { max-width: none; } /* 和上下的正文、按钮右边齐 */
 .app .xl-asks { margin-top: 16px; } /* 「我的梦」「我的占问」是另一段，离上面的折叠和别的段一样远（表单和结果之间已有 14px） */
 .dj-plan9-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }

@@ -67,6 +67,6 @@ it('切日后旧内容迟到不覆盖当前日签', async () => {
   await screen.findByRole('textbox');
   done('第一天');
   await waitFor(() => expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('第二天'));
-  fireEvent.click(screen.getByRole('button', { name: '收起文字' }));
+  fireEvent.click(screen.getByRole('button', { name: '收起' }));
   expect(screen.queryByRole('textbox')).toBeNull();
 });

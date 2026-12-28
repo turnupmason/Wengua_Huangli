@@ -36,12 +36,15 @@ export function homeYear(today: string, j: Jia, hours: Record<string, string | u
   const pick = openDates(today).map((x): YearRow => ({ date: x.date, title: x.name, kind: 'pick', ...(x.sang ? { sang: true } : {}), says: [x.event ? chongSay(x.date, today, x.sang, false, x.event === 'chuxing') : ''].filter(Boolean), ...(picks[x.key] ? { hour: picks[x.key] } : {}) }));
   // 勾过的神也排进来（N15-4）；拜天公那天节令里已经有了，不重说
   const gods = shenDays(readRemind().gods ?? [], today).filter((g) => !(g.name === '玉皇上帝' && fest.some((f) => f.date === g.date))).map((g): YearRow => ({ date: g.date, title: g.what ?? `${g.name}神诞`, kind: 'home', god: true, lunar: g.lunar, says: ['香烛果品前一晚备好'] }));
+  // 迎财神就是正月初五：节令那一行已经写了，两行并成一行，要备的跟过去
+  const cai = [...home, ...gods].filter((g) => g.title === '迎财神' && fest.some((f) => f.date === g.date));
+  for (const f of fest) if (cai.some((g) => g.date === f.date)) f.says.push('香烛果品前一晚备好');
   // 车险续保这类替他排好的（N02-13）
   const follow = followRows(today).map((f): YearRow => ({ date: f.date, title: f.name, kind: 'pick', says: [f.note.replace(/。$/, '')] }));
   // 「过世当天算第一天」一位老人只说一回（App 实拍 72）
   const told = new Set<string>(), once = (r: YearRow): YearRow => { const k = r.title.replace(/([头二三四五六七]七|百日)$/, ''), on = r.says.some((s) => s.startsWith(FROM_DAY)); if (!on) return r; if (!told.has(k)) { told.add(k); return r; } return { ...r, says: r.says.map((s) => s.replace(FROM_DAY, '')) }; };
   const by = new Map<string, YearRow[]>();
-  for (const r of [...pick, ...follow, ...home, ...gods, ...fest].filter((x) => x.date <= end).sort((a, b) => a.date.localeCompare(b.date))) by.set(r.date.slice(0, 7), [...(by.get(r.date.slice(0, 7)) ?? []), once(r)]);
+  for (const r of [...pick, ...follow, ...home, ...gods, ...fest].filter((x) => x.date <= end && !cai.includes(x)).sort((a, b) => a.date.localeCompare(b.date))) by.set(r.date.slice(0, 7), [...(by.get(r.date.slice(0, 7)) ?? []), once(r)]);
   return [...by].map(([ym, rows]) => ({ ym, rows }));
 }
 

@@ -375,7 +375,7 @@ function YearCard({ today, state, retry }: { today: string; state: EntitlementSt
       {ts.length > 0 && <p className="mine-ts">{tidyUser(`${ts.join('；')}。`)}<small>{tidy('老说法，做事稳当些就好。')}</small></p>}
       <div className="mine-months">{(open ? months : months.slice(0, free)).map((m) => <Month key={m.ym} m={m} today={today} />)}</div>
       {!open && months.length > free && (
-        <dl className="mine-rest">{months.slice(free).map((m, k) => <Fragment key={m.ym}><dt>{tidy(m.ym.slice(0, 4) === months[free + k - 1]!.ym.slice(0, 4) ? `${Number(m.ym.slice(5))}月` : monthName(m.ym, today))}</dt><dd>{m.rows.map((r, i, xs) => <span key={r.date + r.title}>{tidyUser(`${r.date === xs[i - 1]?.date ? '' : `${Number(r.date.slice(8))}日 `}${r.title.split('，').pop()}${xs[i + 1] ? '、' : ''}`)}</span>)}</dd></Fragment>)}</dl>
+        <dl className="mine-rest">{months.slice(free).map((m, k) => <Fragment key={m.ym}><dt>{tidy(m.ym.slice(0, 4) === months[free + k - 1]!.ym.slice(0, 4) ? `${Number(m.ym.slice(5))}月` : monthName(m.ym, today))}</dt><dd className="is-days">{[...new Set(m.rows.map((r) => r.date))].map((d) => <span key={d}><span>{Number(d.slice(8))}日</span> <span>{m.rows.filter((r) => r.date === d).map((r, i, xs) => <span key={r.title}>{tidyUser(`${r.title.split('，').pop()}${xs[i + 1] ? '、' : ''}`)}</span>)}</span></span>) /* 一天一行，一天两件事的跟在同一行：原来连着排，看不出除夕是哪天（f33-23） */}</dd></Fragment>)}</dl>
       )}
       {!t && <p className="remind-note" role="status">{tidy('正在取每天的好时辰…')}</p>}
       {!open && !member && state === 'free' && months.length > free && <p className="remind-note no-print">{tidy('后面这些月份也像上面这样写全：每天几点好、冲到家里谁；还能打印贴在家里。')}</p>}
@@ -396,7 +396,7 @@ function Month({ m, today }: { m: YearMonth; today: string }) {
         <li key={r.date + r.title + i} className={r.sang ? 'is-sang' : r.kind === 'fest' ? 'is-fest' : undefined}>
           <a href={`#/today?d=${r.date}`}>{tidy(rowDate(r.date))}</a>
           <span><b>{tidyUser(r.title)}</b>{r.lunar && <small>{tidy(`农历${r.lunar}`)}</small>}
-            {[...r.says, r.hour].filter(Boolean).map((s) => <small key={s}>{tidyUser(s!)}</small>)}</span>
+            {[...r.says, r.hour].filter(Boolean).map((s) => <small key={s}>{s!.split(/(?=（)/).map((x, k) => <Fragment key={k}>{k ? <Zw /> : null}{k && x.length < 13 ? <Nw>{x}</Nw> : tidyUser(x)}</Fragment>) /* 「巳时（9–11 点，上午）」整块不拆，窄栏里「钟点挑」后面就空出半行：放不下时在括号前折 */}</small>)}</span>
         </li>
       ))}</ul>
     </section>

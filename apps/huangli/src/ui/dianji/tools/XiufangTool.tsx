@@ -250,9 +250,9 @@ export default function XiufangTool() {
         <Bad at={at('fang')}><div className="dj-face pro-wide">
           <b>要动工的方位</b>
           <Hint>站在房子正中，看要动工的地方在哪一边，点一下。</Hint>
-          <div className="alm-jia-eight" data-at="房子正中" role="group" aria-label="要动工的方位">
+          <div className="alm-jia-eight" role="group" aria-label="要动工的方位">
             {EIGHT.map((d) => <button key={d} type="button" aria-pressed={!atMid && !!form.fang && (gongPicked(form.fang) ? GONG_DIR[GONG.indexOf(gongPicked(form.fang) as never)] : dirOf(form.fang)) === d} onClick={() => pickFang(`${GONG[GONG_DIR.indexOf(d as never)]}宫`)}>{d}</button>)}
-            <button type="button" className="none" aria-pressed={atMid} onClick={() => pickFang('中')}>就在房子正中</button>
+            <button type="button" className="mid" aria-pressed={atMid} onClick={() => pickFang('中')}>房子正中</button>
           </div>
           <CompassGo title="量要动工的方位" how="站在房子正中，面朝要动工的地方。" say={(d) => `要动的地方在${fangName(shanOf(d))}`} pick="就是这一方" onPick={(d) => pickFang(shanOf(d))}>用手机量在哪一方</CompassGo>
           <details className="alm-jia-fine">
@@ -273,7 +273,7 @@ export default function XiufangTool() {
           </p>
         )}
         <ShanPick optional at={at('shan')} value={form.shan} hint="填了会多看屋前、屋后的讲究。" onChange={(s) => set({ shan: s, place: places.find((p) => p.name === form.place)?.shan === s ? form.place : '' })} />
-        <label><span>{tidy('动工的地方在房子前半边还是后半边（选填）')}</span><Hint>古书说在屋后动工算「修山」，在屋前算「修向」，在正中算「修中宫」，讲究不一样。要看房子正中，在上面点「就在房子正中」。</Hint>
+        <label><span>{tidy('动工的地方在房子前半边还是后半边（选填）')}</span><Hint>古书说在屋后动工算「修山」，在屋前算「修向」，在正中算「修中宫」，讲究不一样。要看房子正中，在上面点「房子正中」。</Hint>
           <select value={form.where === '中' && form.fang && form.fang !== '中' ? '' : form.where} onChange={(e) => set({ where: e.target.value as Where, fang: e.target.value === '中' ? '中' : form.fang === '中' ? '' : form.fang })}>
             {/* 第九轮 T7（z14-A3）：上面已选了某一方（如东南一整方）时不给「屋中」，免得悄悄换成房子正中；要看正中在上面方位里选 */}
             {WHERE.filter(([v]) => v !== '中' || !form.fang || form.fang === '中').map(([v, t]) => <option key={v} value={v}>{t}</option>)}
@@ -295,7 +295,9 @@ export default function XiufangTool() {
           const mixed = new Set(res.picks.map((p) => p.grade)).size > 1;
           const w = WORD[all];
           const items = new Map(res.rows.flatMap((r) => r.shans.map((s) => [s.shan, s.items] as const)));
-          const zg = isZhong && res.zhongGrade ? res.zhongGrade : gradeOf(res.zhong);
+          // 正中那一格不管这回问的是哪一方都照正中的看法算：图上、点它的答话同一个结论
+          const mid = xiufang(res.y, '中', { m: res.m, shan: ran.shan || undefined, where: '中' }), zg = mid.zhongGrade!;
+          const midWhy = zg === 'kong' || zg === 'ji' ? why(mid.zhong, zg) : ((e) => (e ? plainFirst(e) : why(mid.zhong, zg)))(mid.extra.find((e) => e.grade === zg));
           const spot = (c: string) => { const g = gradeOf(items.get(c) ?? []); return { tone: WORD[g].tone, tag: WORD[g].tag, className: WORD[g].className }; };
           // 第十轮 p14-8：不宜动、有煞时给自己做得到的办法——往后一年里哪个月这一方能动；同一时段屋里哪几边能动
           const okMonth = all === 'bu' || all === 'zhi' ? nextOk(res.y, res.m ?? (thisY ? now.m : 0), ran) : undefined;
@@ -327,7 +329,7 @@ export default function XiufangTool() {
                 say={part ? `站在房子正中看，${name}分三段：${noP.join('、')}这时候${all === 'bu' ? '老书说最忌动土' : '有老书说的「煞」'}，另外的没有忌。` : `${say}${mixed ? '这一方左、中、右三段不一样。' : ''}`}
                 rows={[
                   ...((seen: Set<string>) => (same ? res.picks.slice(0, 1) : res.picks).map((p): [ReactNode, ReactNode] => [same ? res.picks.map((x) => fangName(x.shan)).join('、') : fangName(p.shan), <><Tag tone={WORD[p.grade].tone}>{WORD[p.grade].tag}</Tag><small>{tidy(why(p.items, p.grade, seen))}</small></>]))(new Set()),
-                  ...(isZhong && res.zhongGrade ? [['房子正中', <><Tag tone={WORD[res.zhongGrade].tone}>{WORD[res.zhongGrade].tag}</Tag><small>{tidy(res.zhongGrade === 'kong' || res.zhongGrade === 'ji' ? why(res.zhong, res.zhongGrade) : ((e) => (e ? plainFirst(e) : why(res.zhong, res.zhongGrade)))(res.extra.find((e) => e.grade === res.zhongGrade)))}</small></>] as [ReactNode, ReactNode]] : []),
+                  ...(isZhong ? [['房子正中', <><Tag tone={WORD[zg].tone}>{WORD[zg].tag}</Tag><small>{tidy(midWhy)}</small></>] as [ReactNode, ReactNode]] : []),
                   ...(extraG.length ? [[`在屋${ran.where}动`, <><Tag tone={WORD[worst(extraG)].tone}>{WORD[worst(extraG)].tag}</Tag><small>{tidy(`${res.extra.filter((e) => e.grade === worst(extraG)).map(plainFirst).join('；')}`) /* 推算 C9：说出原因 */}</small></>] as [ReactNode, ReactNode]] : []),
                   // 大字结论里已经写了日子的，不再重复一行
                   ...(till ? [['看的时间', <><Keep>{dayY(monthSpan(res.y, 1).a)}到<Zw />{dayY(till)}</Keep><small>{tidy(FROM_CHUN)}</small></>]] as [ReactNode, ReactNode][] : !span || curM ? [['看的时间', span ? <><Keep>{start}到<Zw />{end}</Keep><small>{tidy(`老书叫${monSay(res.m! - 1)}；月份按节气分，不从农历初一起`)}</small></> : <>{`${res.y}年全年`}<small>{tidy(FROM_CHUN)}</small></>]] as [ReactNode, ReactNode][] : []),
@@ -347,7 +349,7 @@ export default function XiufangTool() {
                 ]}
               />
               <ShareBar key={`s${JSON.stringify(ran)}`} tool="修房动土方位" path="xiufang" big={head} lines={((ps: string[], rest: string[]) => (ps.length + rest.length > 5 ? [ps.join('；'), ...rest] : [...ps, ...rest]) /* 最多五条（D-0047 第 53 条）：三段、屋前屋后、改到哪个月都有时，三段并成一条 */)(res.picks.map((p) => `${fangName(p.shan)}：${WORD[p.grade].tag}`), [...(extraG.length ? [`在屋${ran.where}动：${WORD[worst(extraG)].tag}`] : []), `看的是${till ? `${dayY(monthSpan(res.y, 1).a)}到${dayY(till)}` : span ? `${start}到${end}` : `${res.y}年全年（从立春算起）`}`, ...(fix ? [fix.replace(/。$/, '')] : []) /* 图上、复制的各行都不带句号 */])} />
-              <AskFang ask="别的地方要动，在哪一边？" spot={spot} now={name === '房子正中' ? '中' : /^正?(东南|东北|西南|西北|[东南西北])/.exec(name)?.[1]} />
+              <AskFang ask="别的地方要动，在哪一边？" spot={spot} mid={{ tone: WORD[zg].tone, tag: WORD[zg].tag, say: `${midWhy}。` }} now={name === '房子正中' ? '中' : /^正?(东南|东北|西南|西北|[东南西北])/.exec(name)?.[1]} />
               <More title="整张方位图">
                 <PlanGrid
                   caption={`${when}各方位能不能动`}

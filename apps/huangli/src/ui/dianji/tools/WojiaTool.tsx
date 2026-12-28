@@ -197,7 +197,7 @@ export default function WojiaTool() {
           <Spend input={{ shan }} />
           {homes.length > 1 && <p className="alm-place-pick">哪一处：{homes.map((h) => <button key={h.name} type="button" aria-pressed={!pick && place === h.name} onClick={() => { setPlace(h.name); setPick(''); setOpen(''); }}>{h.name}</button>)}</p>}
           <div className="wj-when" role="group" aria-label="看哪个月">
-            {([['这个月', now, 0], ['下个月', next, 1]] as const).map(([t, j, n]) => <button key={t} type="button" aria-pressed={k === n} onClick={() => { setK(n); setOpen(''); }}><b>{t}</b><span>{day(j.a, year)}–<Zw />{calc.now!.md(j.b)}</span></button>)}
+            {([['这个月', now, 0], ['下个月', next, 1]] as const).map(([t, j, n]) => <button key={t} type="button" aria-pressed={k === n} onClick={() => { setK(n); setOpen(''); }}><b>{t}</b><span>{calc.now!.md(j.a)}–<Zw />{calc.now!.md(j.b)}</span></button>)}
           </div>
           {k > 1 && <p className="wj-far" role="status">{tidy(`正在看${span(w, year)}。`)}<button type="button" className="dj-inline" onClick={() => show(0)}>回到这个月</button></p>}
           {/* 第 15 组的罗盘「拿罗盘对一下」放在这一行 */}

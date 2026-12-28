@@ -4,7 +4,7 @@ export { snapChongLine } from '../domain/calendarShare';
 export { amLocal, onlyNow, movedSay, nearGood, qingSay, sujiSkip, whichDay } from '../domain/decisive';
 export { oneBook, compareWith, dayTags, fewSay, hourAltDay, hourAltSay, kidOrder, lateHead, partnerPrefer, againstPrefer, avoidPrefer, booksAgainst, onlyBest, onlyHours, sujiLead, preferJump } from '../domain/rank';
 export { cardBase, cardRows, withStar, cardTitle, cutBefore, laterDay, nearBetter, nhSay, offGhost, rowSay, swapDay, warnSay } from '../domain/pickCard';
-export { bookNos, bookRows, bookTally, noShousi } from '../domain/booksSay';
+export { bookNos, bookRows, bookTally, flatWhy, noShousi } from '../domain/booksSay';
 export { glossTerms } from '../domain/termShort';
 export { fewCompare, fewDays, lightest, sharedSpan } from '../domain/fewDays';
 export { dodged } from '../services/ahead';

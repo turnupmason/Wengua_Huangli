@@ -75,7 +75,7 @@ export interface RemindSet { /** 只要这一通给家里的电话说一声：�
 /** at 是手机当地的「YYYY-MM-DDTHH:MM」；hash 点开去哪一页；daily 每天一句那条（取不到新的时候留着不清）。 */
 export interface Notice { at: string; title: string; body: string; hash: string; daily?: true; /** 哪天说都行的（婚礼先办什么、谁随了多少、过年安排）：那个早上已有别的就往后挪一天，不并成别人末尾半句；给挪到那天的标题 */ move?: (d: string) => string; /** 说的是定好的哪几件（名字|日子）：卡上「到时会提醒你」照它写（services/remind.ts ringsOf） */ of?: string[]; /** 往后挪的那条的记号，跟着排进手机（并成一条的一起带着）：隔天重排时手机里已经没有它，就是响过了 */ wait?: string[] }
 export interface LunarDay { name: string; date: string; lunar: string; /** 不叫「神诞」的（初五迎财神） */ what?: string }
-/** 家里的一个日子（services/homePlan.ts homeDays）。title「奶奶的农历生日」；lunar「腊月二十」；note「三周年」；tell 提前说的那天；early「想周末提前过，可以选…」；sang 忌日、做七；kid 宝宝满月、百日、周岁，要做的一句；care 备什么、几点（familyDays.ts careOf），chong 冲到家里谁。 */
+/** 家里的一个日子（services/homePlan.ts homeDays）。title「奶奶的农历生日」；lunar「腊月二十」；note「三周年」；tell 提前说的那天；early「想周末提前过，选…」；sang 忌日、做七；kid 宝宝满月、百日、周岁，要做的一句；care 备什么、几点（familyDays.ts careOf），chong 冲到家里谁。 */
 /** 开了任一样提醒的；只选过哪天送灶、周几响、写不写明是什么事的不算。 */
 export const anyOn = ({ zao: _z, wd: _w, full: _f, moonAt: _a, moonAmAt: _b, ta, ...r }: RemindSet) => ta === true || Object.values(r).some(Boolean);
 export interface HomeDay { near?: boolean; /** 不满 18 岁的孩子 */ child?: boolean; /** 自己记的「拜的神」 */ god?: boolean; /** 「别的」：只报日子，不叫人吃饭 */ plain?: boolean; /** 「今天和 TA」记着的那位 */ ta?: true; title: string; date: string; tell: string; lunar?: string; note?: string; early?: string; sang?: boolean; birth?: boolean; kid?: string; care?: string[]; /** 就是那天才说的几句（忌日几点上香） */ on?: string[]; chong?: string }

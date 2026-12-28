@@ -75,6 +75,7 @@ export let warnSay: typeof R.warnSay = none;
 export let bookNos: typeof R.bookNos = none;
 export let bookRows: typeof R.bookRows = () => [];
 export let bookTally: typeof R.bookTally = none;
+export let flatWhy: typeof R.flatWhy = none;
 export let noShousi: typeof R.noShousi = same;
 export let glossTerms: typeof R.glossTerms = same;
 export let fewCompare: typeof R.fewCompare = none;
@@ -105,7 +106,7 @@ export let calDay: typeof O.calDay = () => ({}) as never;
 let on = false, onOwn = false, asked: Promise<void> | undefined, askedOwn: Promise<void> | undefined;
 const tell = new Set<() => void>();
 function plug(r: typeof R) {
-  ({ mildHun, xphLine, wgFreeLine, fenZuo, guijiSay, hunPlain, minnanJi, plainXz, plainYxj, xzOwners, slowCure, plainCaution, suDup, snapChongLine, amLocal, onlyNow, movedSay, nearGood, qingSay, sujiSkip, whichDay, oneBook, compareWith, dayTags, fewSay, hourAltDay, hourAltSay, kidOrder, lateHead, partnerPrefer, againstPrefer, avoidPrefer, booksAgainst, onlyBest, onlyHours, sujiLead, preferJump, cardBase, cardRows, withStar, cardTitle, cutBefore, laterDay, nearBetter, nhSay, offGhost, rowSay, swapDay, warnSay, bookNos, bookRows, bookTally, noShousi, glossTerms, fewCompare, fewDays, lightest, sharedSpan, dodged, verdictOf } = r);
+  ({ mildHun, xphLine, wgFreeLine, fenZuo, guijiSay, hunPlain, minnanJi, plainXz, plainYxj, xzOwners, slowCure, plainCaution, suDup, snapChongLine, amLocal, onlyNow, movedSay, nearGood, qingSay, sujiSkip, whichDay, oneBook, compareWith, dayTags, fewSay, hourAltDay, hourAltSay, kidOrder, lateHead, partnerPrefer, againstPrefer, avoidPrefer, booksAgainst, onlyBest, onlyHours, sujiLead, preferJump, cardBase, cardRows, withStar, cardTitle, cutBefore, laterDay, nearBetter, nhSay, offGhost, rowSay, swapDay, warnSay, bookNos, bookRows, bookTally, flatWhy, noShousi, glossTerms, fewCompare, fewDays, lightest, sharedSpan, dodged, verdictOf } = r);
   on = true;
   tell.forEach((f) => f());
 }

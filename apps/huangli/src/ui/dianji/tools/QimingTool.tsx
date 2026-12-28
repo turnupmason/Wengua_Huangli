@@ -64,7 +64,7 @@ const GE: { k: 'tian' | 'ren' | 'di' | 'wai' | 'zong'; name: string; say: string
 const multiFan = (c: string, e?: NonNullable<ReturnType<ZiLib['get']>>) => !!e?.fan_all && c === e.z && e.fan !== e.z && e.fan_all.filter((x) => x.z !== e.z).length >= 2;
 /** 这个字的繁体；填的就是繁体的照填的。 */
 const fanOf = (c: string, e?: NonNullable<ReturnType<ZiLib['get']>>) => (e && c === e.z ? e.fan : c);
-const isHan = (s: string) => /^\p{Script=Han}+$/u.test(s); // 含扩展区（如「𠀀」）：字库里没有的字另说「字库里还没有」
+const isHan = (s: string) => /^\p{Script=Han}+$/u.test(s); // 含扩展区（如「𠀀」）：字表里没有的字另说「笔画查不到」
 /** 字的声母（姓、名比较开头的音用；没有声母的返回空串）。 */
 const iniOf = (py: string) => parsePinyin(py)[0];
 type Pinyin = (s: string, o: Record<string, unknown>) => string | string[];
@@ -330,6 +330,7 @@ export default function QimingTool() {
     const chars = [...rf.xing, ...rf.ming];
     const ents = chars.map((c) => data.lib.get(c));
     const missing = chars.filter((_, i) => !ents[i]);
+    const mute = chars.filter((_, i) => !/[a-zü\u00e0-\u01dc]/.test(py.mark[i] ?? '')); // 拼音也取不到的（取不到时给回原字）
     const want0 = [...(rf.want ?? '')].filter((c) => isHan(c)).join('、');
     const missingXing = [...rf.xing].filter((c) => !data.lib.get(c));
     const strokes = ents.map((e, i) => (e ? strokesOf(e, fan[i] ?? e.fan) : 0));
@@ -350,7 +351,7 @@ export default function QimingTool() {
       }),
       ...(w ? (['ren', 'di', 'zong'] as const).filter((k) => bu.includes(wxOfNum(w[k]))).map((k) => `笔画${GE.find((g) => g.k === k)!.name} ${w[k]} 属${wxOfNum(w[k])}`) : []),
     ];
-    const yin = hasMing ? yinyunHints(rf.xing + rf.ming, py.num, fu, data.yy) : [];
+    const yin = hasMing && !mute.length ? yinyunHints(rf.xing + rf.ming, py.num, fu, data.yy) : [];
     // 和知名人物同名、同音的，算作用字要留意的一条（第四轮 I-23：自填「李易峰」说「用字没问题」）
     const fame = hasMing ? famousOf(toJian(data.lib, rf.xing + rf.ming), py.num) : {};
     const yong = hasMing
@@ -470,9 +471,9 @@ export default function QimingTool() {
     const nw = ran.noWant;
     const head = hasMing
       ? `${rf.xing}${rf.ming}：${!w ? `「${missing.join('、')}」宜换常用字` : bad || sancaiBad ? (plainOk ? '读着顺口、用字没问题' /* 第十轮 p08-16：没有硬伤先说好，笔画放后面 */ : '有一两处可斟酌') : (putonghua && yin.length) || yong.length ? '大体不错，有一两处可斟酌' : '整体不错'}`
-      : ran.pairs?.length ? `${rf.xing}姓${TWIN_SAY[ran.form.gender]}：配好 ${ran.pairs.length} 对名字` : ran.pairs && !missingXing.length ? `${rf.xing}姓${TWIN_SAY[ran.form.gender]}：没有配出成对的` : pz.length ? `${rf.xing}姓${rf.gender ? `${rf.gender}孩` : ''}：配好 ${pz.length} 个名字` : nw?.left ? `带「${nw.zi}」字的没有配上` : missingXing.length ? `「${missingXing.join('、')}」姓：字库还在补` : `${rf.xing}姓${rf.len === '1' ? '单名' : '两字名'}：暂时没有合适的`;
-    const sayNo = nw?.left ? `不是没有名字：笔画、读音合适的名字里，没有带「${nw.zi}」字的。去掉「${nw.zi}」，能配出 ${nw.left} 个。一定要用这个字的，把想好的名字整个填在「名」里，看读音和字义。` : missingXing.length ? `字库里还没有「${missingXing.join('、')}」${theseZi(missingXing.length)}，配不了名字；可以先按读音、字义自己挑。` : `这个姓配${rf.len === '1' ? '单名' : '两个字的名字'}，找不到三才不凶、读音又顺的${rf.len === '1' ? '，可以改成两个字的名字再试' : '；可以改成单名再试，或者填上自己喜欢的名字，看读音和字义'}。`;
-    const yinRow = missing.length ? <>看不了<small>{tidy(`字库没有「${missing.join('、')}」，连起来顺不顺口不好说`)}</small></> /* 字都认不得，不说「顺口」（iPhone 实拍 App-42） */ : <>{yin.length ? <span className="dj-heed">可斟酌</span> /* 和合婚「要留意」同一个提醒色：说的是要留心，不用平常的字色 */ : '顺口'}{yin.length > 0 && <small>{tidy([yin.join('。'), !putonghua && '（按普通话说的；用粤语、闽南语叫名字的，不必因此改名）'])}</small>}</>;
+      : ran.pairs?.length ? `${rf.xing}姓${TWIN_SAY[ran.form.gender]}：配好 ${ran.pairs.length} 对名字` : ran.pairs && !missingXing.length ? `${rf.xing}姓${TWIN_SAY[ran.form.gender]}：没有配出成对的` : pz.length ? `${rf.xing}姓${rf.gender ? `${rf.gender}孩` : ''}：配好 ${pz.length} 个名字` : nw?.left ? `带「${nw.zi}」字的没有配上` : missingXing.length ? `「${missingXing.join('、')}」姓：笔画查不到` : `${rf.xing}姓${rf.len === '1' ? '单名' : '两字名'}：暂时没有合适的`;
+    const sayNo = nw?.left ? `不是没有名字：笔画、读音合适的名字里，没有带「${nw.zi}」字的。去掉「${nw.zi}」，能配出 ${nw.left} 个。一定要用这个字的，把想好的名字整个填在「名」里，看读音和字义。` : missingXing.length ? `「${missingXing.join('、')}」${theseZi(missingXing.length)}的笔画查不到，配不了名字；可以先按读音、字义自己挑。` : `这个姓配${rf.len === '1' ? '单名' : '两个字的名字'}，找不到三才不凶、读音又顺的${rf.len === '1' ? '，可以改成两个字的名字再试' : '；可以改成单名再试，或者填上自己喜欢的名字，看读音和字义'}。`;
+    const yinRow = mute.length ? <>看不了<small>{tidy(`「${mute.join('、')}」的读音查不到，连起来顺不顺口不好说`)}</small></> /* 读音都没有，不说「顺口」（iPhone 实拍 App-42）；只是笔画查不到的照常评（f33-23） */ : <>{yin.length ? <span className="dj-heed">可斟酌</span> /* 和合婚「要留意」同一个提醒色：说的是要留心，不用平常的字色 */ : '顺口'}{yin.length > 0 && <small>{tidy([yin.join('。'), !putonghua && '（按普通话说的；用粤语、闽南语叫名字的，不必因此改名）'])}</small>}</>;
     // 「；」跟在前一条末尾，不落到行首；前一条在繁体界面藏起的（规范简化字那句），分号跟着藏
     const yongRow = <>{yong.length ? <span className="dj-heed">可斟酌</span> : '没问题'}{yong.length > 0 && <small>{yong.map((x, i) => { const at = x.indexOf('规范简化字「') + 5, [a, b] = at > 4 ? [x.slice(0, at), x.slice(at)] : [x], end = i < yong.length - 1 ? '；' : ''; return <span key={i} className={b ? 'qm-dalu' : undefined}>{b ? a : tidy(a + end)}{b && <span data-nofan>{tidy(b + end)}</span>}</span>; })}</small>}</>;
     const ming = hasMing && (
@@ -520,7 +521,7 @@ export default function QimingTool() {
               return (
                 <li key={i}>
                   <b>{tidy(c)}</b>
-                  <span className="qm-py">{py.mark[i] ?? ''}{fu > 0 && ' '}{fu > 0 && <span className="dj-cell-src">{i < fu ? '姓' : '名'}</span>}</span>
+                  <span className="qm-py">{mute.includes(c) ? '读音查不到' : py.mark[i]}{fu > 0 && ' '}{fu > 0 && <span className="dj-cell-src">{i < fu ? '姓' : '名'}</span>}</span>
                   {e && (multiFan(c, e) || fanOf(c, e) !== c) && (
                     <span>
                       {'繁体 '}
@@ -534,7 +535,7 @@ export default function QimingTool() {
                       ) : fanOf(c, e)}
                     </span>
                   )}
-                  {e ? <span>{strokes[i]} 画</span> : <span>{tidy('笔画查不到')}</span> /* 上面「读音」那行说过字库没有 */}
+                  {e ? <span>{strokes[i]} 画</span> : <span>{tidy('笔画查不到')}</span>}
                   {e && wx && <span>五行属{wx}</span>}
                   {i >= fu && yi && <span className="qm-yi"><Bits>{yi}</Bits></span> /* 设计复审 g4：查不到字义不再印「字义请查字典」占位 */}
                 </li>

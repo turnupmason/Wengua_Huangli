@@ -87,8 +87,8 @@
 .pro-count b { font-weight: 600; color: var(--mo); }
 .pro-cands { list-style: none; margin: 0; padding: 0; }
 .pro-cands > li { display: grid; align-content: start; gap: 2px; padding: 14px 0; border-top: 1px solid var(--rule); }
-.pro-cands > li.on { padding: 12px; border: 0; border-radius: 12px; background: linear-gradient(var(--mo), var(--mo)) 0 0 / 3px 100% no-repeat var(--zhu-soft); } /* 定好的一天不用绿（绿只给宜、吉；这天可能只是「平」） */
-.pro-cands > li.is-top:not(.on) { padding-top: 0; border-top: 0; } /* 接在推荐的那张下面：日期、等级上面写了 */
+.pro-cands > li.on:not(.is-top) { padding: 12px; border: 0; border-radius: 12px; background: linear-gradient(var(--mo), var(--mo)) 0 0 / 3px 100% no-repeat var(--zhu-soft); } /* 定好的一天不用绿（绿只给宜、吉；这天可能只是「平」） */
+.pro-cands > li.is-top { padding-top: 0; border-top: 0; } /* 接在推荐的那张下面：日期、等级上面写了 */
 .pro-d { display: grid; gap: 2px; min-width: 0; }
 .pro-dh { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
 .pro-d b { font: 600 var(--fs-lg)/1.5 var(--bd); }
@@ -453,7 +453,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 
 .pro-stages .pro-summary button[aria-current] { background: var(--zhu-soft); }
 .pro-stages .pro-summary button { padding-inline: 8px; }
-.pro-items .pro-acts { flex-basis: 100%; flex-wrap: wrap; }
+.pro-items .pro-acts { flex-basis: 100%; flex-wrap: wrap; margin-bottom: 12px; } /* 和下面的勾选框隔开，黑按钮、黑勾不连成一块 */
 .pro-cmp .pro-acts { margin-top: 8px; }
 @media (min-width: 960px) {
   .pro-stages { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 20px; align-items: start; }
@@ -561,6 +561,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .app .pro-print-end button:first-child { border: 0; background: none; padding-left: 0; color: var(--mo-2); }
 .ps-table td p.ps-sub { font-size: 0.85em; color: #666; }
 .ps-table .ps-hol { display: inline-block; font-size: 0.72em; font-weight: 400; } /* 日期后面跟着的民国年、假日 */
+@media screen { .ps-running .ps-again { display: none; } }
 /* 设计复审 g3：「某年某月某日择」手机上比卡片框内缩，改和标题一样居中 */
 @media screen and (max-width: 600px) {
   .pro-print.print-wrap .ps-table thead, .pro-print.print-wrap .ps-table tr.ps-running, .pro-print.print-wrap .ps-table tr.ps-running td { display: block; }
@@ -896,6 +897,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .pro-page .alm-pagehead h2.is-long { 
   html[data-fs='2'] .pro-print.print-wrap .print-sheet:not(.ps-red) { font-size: 13pt; }
   html[data-fs='3'] .pro-print.print-wrap .print-sheet:not(.ps-red) { font-size: 15pt; }
   html:is([data-fs='2'], [data-fs='3']) .pro-print.print-wrap .print-sheet:not(.ps-red) :is(.ps-meta, .ps-small, .ps-date, .ps-table tr.ps-running td) { font-size: .86em; }
+  html:is([data-fs='2'], [data-fs='3']) .pro-print.print-wrap .ps-client .ps-part { display: inline; } /* 一行十来个字：「煞北，」不单占一行 */
+  html:is([data-fs='2'], [data-fs='3']) .pro-print.print-wrap .ps-client td[data-k='简要理由'] .alm-nw { white-space: normal; } /* 「《玉匣记》「纳婿定亲吉日」列了这天」照字折，不拆成三行短的 */
   html:is([data-fs='2'], [data-fs='3']) .pro-print.print-wrap .print-sheet:not(.ps-red) .ps-by { font-size: 1.075em; } /* 和「致某某」一个字号（1.25 × .86），不多出一号 */
   html:is([data-fs='2'], [data-fs='3']) .pro-print.print-wrap .print-sheet:not(.ps-red) .ps-table tbody td::before { font-size: .86em; }
 }

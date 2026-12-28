@@ -57,11 +57,12 @@ module.exports = [
     await B(page, '复制这段话').click(); await settle(page); must(/先写一句/.test(await text(page, '.home-form [role=alert]')), '空着没拦');
     await page.context().grantPermissions(['clipboard-write']).catch(() => {}); // 按压自查用的 Chromium 无头时不让写剪贴板，先给上；WebKit 不认这一项，照旧
     await B(page, '看不懂').click(); await page.getByLabel('想说的').fill('今天这句看不懂'); await B(page, '复制这段话').click(); await settle(page);
-    const t = await text(page); must(/复制好了/.test(t) && /不带生日/.test(t), '复制以后没说复制好了');
+    const t = await text(page); must(/复制好了|没能复制。字放在下面了/.test(t) && /不带生日/.test(t), '复制以后没说复制好了，也没把字摆出来'); // 真 Safari 里程序点的不算手指点，会拦下来
   } },
   { name: '结果-账号-点开登录', hash: '#/wode', ls: SEED.FULL, run: async (page, { settle }) => {
     await page.locator('.mine-acct').click(); await settle(page); await page.getByRole('button', { name: '获取验证码' }).click(); await settle(page);
     const t = await page.getByRole('dialog').innerText(); must(/先填邮箱/.test(t) && /换设备前先存一份/.test(t), '空着邮箱没拦，或没说资料只在这台设备上');
+    const box = page.getByLabel('邮箱地址'); await box.fill('jia'); await box.fill(''); await settle(page); must(!/先填邮箱/.test(await page.getByRole('dialog').innerText()), '填起来了，红字还在'); // 图上留的是刚点开的样子，不留故意按空的那句红字
   } },
   { name: '结果-设置-打开', hash: '#/today', ls: SEED.FULL, run: async (page, { settle }) => {
     await page.getByRole('button', { name: /^设置：/ }).click(); await settle(page);

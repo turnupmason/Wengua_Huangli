@@ -1,7 +1,7 @@
 /** 推算「八字合婚」：两人生日看几种合婚法，并按女方生肖排宜婚的月份。全部在手机上算（domain/hehun.ts）。 */
 import { PrintButton } from '../../PrintButton';
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { endR, tidy, tidyUser, toldAs } from '../../tidy';
+import { endR, tidy, tidyUser, toldAs, withGo } from '../../tidy';
 import { onlyHere } from '../../../services/stays';
 import { ZHI } from '../../../domain/ganzhi';
 import type { HehunResult, HehunTables } from '../../../domain/hehun';
@@ -399,6 +399,8 @@ export default function HehunTool() {
             tag: d.tier,
             main: <a className="dj-inline" href={`#/pick?e=jiaqu&m=${d.date.slice(0, 7)}&d=${d.date}${hunQuery(res, ran)}`}>{endR(`${cnDate(d.date)}（${weekOf(d.date)}）`)}</a>,
             sub: [
+              // 日子按先后列，只有天亮前能办的放最后（hunPick）：头一句就说清，不然看着像排错了
+              hunDark(d) && `白天的好时辰都和新人${d.hour}，只有天亮前 ${d.back}能办${picked && picked.shown.includes(d) && !hunDark(picked.shown[0]) ? '，所以放在最后' : ''}${noClash ? `；赶不及的看${cnDate(noClash.date)}` : ''}`,
               monthSay(d),
               // f30-1：上面说「2026 年新人宜缓」、列的却是 2027 年 1 月的日子：还没到立春，行里写明算哪一年
               hunDown(p, [d.date]).length > 0 && jieYear(d.date) !== Number(d.date.slice(0, 4)) && `还没到立春，算${jieYear(d.date)}年`,
@@ -406,7 +408,7 @@ export default function HehunTool() {
               !hunDown(p, [d.date]).every((x) => downHit.includes(x)) && `${jieYear(d.date)}年有老讲究说新人宜缓`,
               guiyueOf(d.date) && '逢农历七月（鬼月），民间多不办喜事，介意的另挑',
               ((h) => h && `${h}，是老讲究，介意的另挑`)((d.heed ?? '').split('、').filter((x) => x && x !== picked?.same).join('、')),
-              d.hour && (hunDark(d) ? `白天的好时辰都和新人${d.hour}，要办得挑天亮前 ${d.back}${noClash ? `，赶不及的看${cnDate(noClash.date)}` : ''}` : !picked?.sameHour && `日子好，只是白天的好时辰都和新人${d.hour}${noClash ? `，介意的看${cnDate(noClash.date)}` : d.back ? `，要办挑 ${d.back}` : ''}`), // 第十轮复测 p24-N2
+              d.hour && !hunDark(d) && !picked?.sameHour && `日子好，只是白天的好时辰都和新人${d.hour}${noClash ? `，介意的看${cnDate(noClash.date)}` : d.back ? `，要办挑 ${d.back}` : ''}`, // 第十轮复测 p24-N2
             ].filter(Boolean).join('；'),
           });
           // 还没核对（免费试用、取不到）：只能列书里的月份，写明没一天天核对
@@ -420,7 +422,7 @@ export default function HehunTool() {
             return {
               tone: (tag === '也可以' ? 'ping' : 'ji') as Tone, tag,
               main,
-              sub: <>{rest.replace(/^节气[^，]+月，.月；?/, '').replace(/；?有老讲究说这年新人宜缓/, '').replace(/(.)$/, '$1。') /* 后面跟着链接，先收住这一句 */}{at && <> <a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${at}${hunQuery(res, ran)}${tag === '只领证' ? '&lz=1' : ''}`}>看这个月的日子</a></>}</>,
+              sub: <>{rest.replace(/^节气[^，]+月，.月；?/, '').replace(/；?有老讲究说这年新人宜缓/, '').replace(/(.)$/, '$1。') /* 后面跟着链接，先收住这一句 */}{at && <> <a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${at}${hunQuery(res, ran)}${tag === '只领证' ? '&lz=1' : ''}`}>{withGo('看这个月的日子')}</a></>}</>,
             };
           });
           const f = found || undefined;
@@ -442,7 +444,7 @@ export default function HehunTool() {
             : !f ? (near ? '最近能办的月份已按两人的生肖和出生年一天天核对；大利月是按女方生肖推的，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看。' : `${p.soon.length && near !== null ? '最近能办的月份和' : ''}按女方生肖推的大利月，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看。`)
             // 第八轮 R1-4（k11、x11、k14、x1）：合婚好不好和婚期是两回事，先说清；只找到一天的照实说；看的那一段和「选日子 › 婚嫁」从这个月看同一段（这个月起 36 个月）
             : f.days.length === 1 ? `按两人的生肖和出生年一天天细看，${since}三年里只找到这一天上吉、次吉：`
-            : f.days.length ? `按两人的生肖和出生年一天天细看，${picked!.calmFirst ? '先列讲究少的上吉、次吉日子' : '最近的上吉、次吉日子'}${picked!.same ? `；这几天都逢「${picked!.same}」，是老讲究，不介意就照挑` : ''}${picked!.sameHour ? `；这几天白天的好时辰都和新人${picked!.sameHour}，介意的，点进那天挑别的时辰` : ''}：`
+            : f.days.length ? `按两人的生肖和出生年一天天细看，${picked!.calmFirst ? '先挑讲究少的上吉、次吉日子，按日期先后列' : '最近的上吉、次吉日子'}${picked!.same ? `；这几天都逢「${picked!.same}」，是老讲究，不介意就照挑` : ''}${picked!.sameHour ? `；这几天白天的好时辰都和新人${picked!.sameHour}，介意的，点进那天挑别的时辰` : ''}：`
             : `合婚看的是两人合不合，婚期另要一天天挑：${since}三年没有上吉、次吉的日子。婚嫁要同时照顾两人的生肖、出生年和对新人不利的月份，都能避开的日子本来就少。${f.flat.length ? '下面是离现在最近的几个「平」日子，不得不办时可以考虑。' : '请到「选日子 › 婚嫁」看退一步的日子。'}`;
           const firstAt = (picked?.shown[0]?.date ?? (f ? undefined : near ?? (near === null ? undefined : p.soonAt[0])) ?? p.bestAt[0] ?? '').slice(0, 7);
           const plan = (
@@ -484,7 +486,7 @@ export default function HehunTool() {
                 // 第十轮余项 9：有「要留意」的，先说怎么办（老书自己说单凭一项不能下结论）
                 ...(n('凶') ? [tidy(`标「要留意」的不用破解：老书也说单凭一项不能说不合。${married ? '已经结婚的，照常过日子。' : love ? '照常相处就好。' : '想结婚照常结，婚期挑个好日子就行。'}`)] : []),
                 ...(love ? [<>{tidy('先处着，合得来最要紧。到谈婚事时，')}<button type="button" className="dj-inline" onClick={() => { const f = { ...form, stage: '结婚' as Stage }; setForm(f); void run(f); }}>按准备结婚看，列出宜婚的日子</button></>] : []),
-                ...(wed && !married && !love ? [<>{tidy(`你们的婚礼定在${cnDate(wed)}，${p.bestMonths.includes(jieMonth(wed)) ? '正好在大利月里' : p.okMonths.includes(jieMonth(wed)) ? '月份合适' : '不在大利月里，这是老讲究，不讲究的照常办'}${WED_SAY[wedTier] ? `；按你们两人的生日，这天是${wedTier}，${WED_SAY[wedTier]}` : ''}。`)}{/凶/.test(wedTier) && <><a className="dj-inline" href={`#/pick?e=jiaqu&m=${wed.slice(0, 7)}&huan=${wed}`}>换一天</a>　</>}<a className="dj-inline" href={`#/pick?e=jiaqu&m=${wed.slice(0, 7)}&d=${wed}`}>看那天的时辰</a></>] : []) /* 定过的先说定的那天（N04f-4） */,
+                ...(wed && !married && !love ? [<>{tidy(`你们的婚礼定在${cnDate(wed)}，${p.bestMonths.includes(jieMonth(wed)) ? '正好在大利月里' : p.okMonths.includes(jieMonth(wed)) ? '月份合适' : '不在大利月里，这是老讲究，不讲究的照常办'}${WED_SAY[wedTier] ? `；按你们两人的生日，这天是${wedTier}，${WED_SAY[wedTier]}` : ''}。`)}{/凶/.test(wedTier) && <><a className="dj-inline" href={`#/pick?e=jiaqu&m=${wed.slice(0, 7)}&huan=${wed}`}>换一天</a>　</>}<a className="dj-inline" href={`#/pick?e=jiaqu&m=${wed.slice(0, 7)}&d=${wed}`}>{withGo('看那天的时辰')}</a></>] : []) /* 定过的先说定的那天（N04f-4） */,
                 ...(married || love || wed ? [] : [<>{tidy(f ? '先看下面宜婚的日子，再到' : near || (p.soon.length && near !== null) ? '先看下面最近能办的月份和大利月，再到' : '先看下面的大利月，再到')}<a className="dj-inline" href={`#/pick?e=jiaqu${firstAt ? `&m=${firstAt}` : ''}${hunQuery(res, ran)}`}>选日子 › 婚嫁</a>{tidy(f ? '看那一天的时辰和讲究。' : '挑具体哪一天。')}</>]),
                 // 通读 A89：没填出生时刻那句在下面「两人五行各有几个」里说一次
                 ...(love || married ? [] : [tidy('只去领证的，在「选日子 › 婚嫁」里点「只是去领证」，只列工作日。')]),

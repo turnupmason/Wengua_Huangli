@@ -964,7 +964,7 @@ function TodayHours({ date, z, error, go, clock, big, late = false, cut = '' }: 
   const wgSay = far?.wg ? `；这天逢${far.wg}${far.wg.includes('归忌') ? '，回家、回程的另挑' : ''}` : '';
   const gone = leftSay(g);
   // 盘上几种格子各是什么：只说这张盘里有的（App 实拍 84）
-  const live = z ? z.hours.slice(isToday ? Math.max(0, z.hours.findIndex((h) => h.zhi === now)) : 0) : [], keys = [live.some((h) => /吉/.test(h.verdict)) && '绿的好', live.some((h) => /凶/.test(h.verdict)) && '红的避开', (offNow.length > 0 || preJie.length > 0) && '虚线框的不挑', !!z && live.length < z.hours.length && '灰的过了'].filter(Boolean).map((x) => `${x}，`).join('').replace(/，$/, '。');
+  const live = z ? z.hours.slice(isToday ? Math.max(0, z.hours.findIndex((h) => h.zhi === now)) : 0) : [], keys = [live.some((h) => /吉/.test(h.verdict)) && (['吉', '次吉'].every((v) => live.some((h) => h.verdict === v)) ? '越绿越好' /* 吉、次吉同在一盘，看得出哪个更好 */ : '绿的好'), live.some((h) => /凶/.test(h.verdict)) && '红的避开', (offNow.length > 0 || preJie.length > 0) && '虚线框的不挑', !!z && live.length < z.hours.length && '灰的过了'].filter(Boolean).map((x) => `${x}，`).join('').replace(/，$/, '。');
   const okRow = ok.length > 0 && <div><dt>也可以</dt><dd>{tidy([showHours(ok), away(ok)])}</dd></div>;
   const tripSay = useRemote(at ? `go:${date}|${at}|${JSON.stringify(jia)}` : null, () => import('../services/homePlan').then((m) => m.tripHour(date, at!))).data;
   // 定了还没填几点走的：挑几点也说，和定日卡同一个（32k-3）

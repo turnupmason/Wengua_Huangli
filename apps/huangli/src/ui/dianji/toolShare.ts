@@ -9,6 +9,7 @@ import { dateLabel } from '../../domain/calendarShare';
 import { shareBase } from '../../domain/shareBase';
 import { BAND, IL, IR, PAD, ROW, RULE, SANS, SERIF, W, fold, footH, paintFooter, paintLeaf, paintRows, qrOf, renderPng, rowsH, rule, tailHalf, withLooks } from '../../domain/shareImage';
 import { showPreview } from '../../domain/shareDelivery';
+import './copy-box.css';
 
 export interface ToolCard {
   /** 顶上一行：工具名，如「八字合婚」。 */
@@ -168,14 +169,31 @@ export async function toolCardFile(x: ToolCard): Promise<File | null> {
   return more ? withLooks(['撕页', '大字'], [paint(x), (c) => more.drawToolWord(c, x)], [`问卦黄历-${x.file}.png`, `问卦黄历-${x.file}-大字.png`]) : renderPng(paint(x), follow(`问卦黄历-${x.file}.png`));
 }
 
-/** 用户选择的是复制，失败时保留当前页面和原文。 */
-export async function copyWords(text: string): Promise<string> {
+/** 复制不了的，把字摆出来、选好，长按就能拷贝。手机上点按钮不留焦点，找不到是哪一颗按的，所以贴在屏底，不插进页里。 */
+function copyBox(text: string) {
+  document.querySelector('.copy-box')?.remove();
+  const box = document.createElement('div'), p = document.createElement('p'), t = document.createElement('textarea'), b = document.createElement('button');
+  const off = () => { box.remove(); removeEventListener('hashchange', off); };
+  box.className = 'copy-box';
+  for (const x of ['字已经选好，', '长按它，', '点「拷贝」。']) p.append(Object.assign(document.createElement('span'), { textContent: follow(x) }));
+  t.readOnly = true; t.rows = 4; t.value = text; t.setAttribute('aria-label', follow('要复制的字'));
+  b.type = 'button'; b.textContent = '收起'; b.onclick = off;
+  box.append(p, t, b);
+  (document.querySelector('.app') ?? document.body).append(box);
+  addEventListener('hashchange', off);
+  t.onclick = () => t.setSelectionRange(0, text.length); // iPhone 上只读的框 select() 选不中
+  t.focus({ preventScroll: true }); t.setSelectionRange(0, text.length);
+}
+/** 用户选择的是复制，失败时保留当前页面和原文。box：自己已经摆着那段字的（订阅地址）给 false。 */
+export async function copyWords(text: string, box = true): Promise<string> {
   try {
     await navigator.clipboard.writeText(follow(text));
     haptic('ok');
+    document.querySelector('.copy-box')?.remove();
     return '已复制，可以粘贴了';
   } catch {
     haptic('bad');
-    return '没能复制，再点一次试试。';
+    if (box) copyBox(follow(text));
+    return '没能复制。字放在下面了，长按它，点「拷贝」。';
   }
 }
