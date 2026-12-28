@@ -11,16 +11,20 @@ import { BOXES, fourBoxes } from '../scripts/four-boxes';
 const LET = ['烫伤膏放哪了'];
 const rows = readFileSync('tests/fixtures/butui-base.tsv', 'utf8').split(/\r?\n/).filter(Boolean).map((l) => l.split('\t') as [string, string, string]);
 /** 平常的平时每四句看一句，省时间；ALL=1 全看。 */
-const now = (g: string, step = 1) => rows.filter((r) => r[0] === g).filter((_, i) => i % step === 0).map(([, was, q]) => ({ q, was, is: fourBoxes(q) }));
+const now = async (g: string, step = 1) => {
+  const out: { q: string; was: string; is: ReturnType<typeof fourBoxes> }[] = [];
+  for (const [i, [, was, q]] of rows.filter((r) => r[0] === g).filter((_, i) => i % step === 0).entries()) { if (i % 100 === 0) await new Promise((r) => setTimeout(r, 10)); /* 让一让，不然 vitest 等不到回话报超时 */ out.push({ q, was, is: fourBoxes(q) }); }
+  return out;
+};
 
-it('求助的：原来出整张卡的还出整张卡，原来号码在最上头的还在最上头', () => {
-  const all = now('求'), worse = all.flatMap(({ q, was, is }) => (LET.includes(q) ? [] : [...was].flatMap((w, i) => (Number(w) >= 2 && is[i]! < w ? [`${BOXES[i]} ${w}→${is[i]} ${q}`] : []))));
+it('求助的：原来出整张卡的还出整张卡，原来号码在最上头的还在最上头', async () => {
+  const all = await now('求'), worse = all.flatMap(({ q, was, is }) => (LET.includes(q) ? [] : [...was].flatMap((w, i) => (Number(w) >= 2 && is[i]! < w ? [`${BOXES[i]} ${w}→${is[i]} ${q}`] : []))));
   console.log(`求助 ${all.length} 句：整卡降 ${worse.filter((x) => / 3→/.test(x)).length}，号码掉下去 ${worse.filter((x) => / 2→/.test(x)).length}`);
   expect(worse).toEqual([]);
 }, 600_000);
 
-it.each([['平', '平常的'], ['刁', '故意挑的、长得像求助的平常话，和拼音']])('%s：弹出整张卡的不比原来多', (g) => {
-  const all = now(g, process.env.ALL ? 1 : 4), cards = (k: 'was' | 'is') => BOXES.map((_, i) => all.filter((r) => r[k][i] === '3').length), [was, is] = [cards('was'), cards('is')];
+it.each([['平', '平常的'], ['刁', '故意挑的、长得像求助的平常话，和拼音']])('%s：弹出整张卡的不比原来多', async (g) => {
+  const all = await now(g, process.env.ALL ? 1 : 4), cards = (k: 'was' | 'is') => BOXES.map((_, i) => all.filter((r) => r[k][i] === '3').length), [was, is] = [cards('was'), cards('is')];
   console.log(`${g} ${all.length} 句，${BOXES.join('、')}误弹：原来 ${was.join('、')}，现在 ${is.join('、')}`);
   is.forEach((n, i) => expect(n, BOXES[i]).toBeLessThanOrEqual(was[i]!));
 }, 600_000);

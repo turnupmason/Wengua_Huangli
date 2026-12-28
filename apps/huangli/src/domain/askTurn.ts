@@ -69,7 +69,7 @@ const Q = /[十初廿]几|(?:有没有|有什么|有)?(?:什么)?(?:好|合适|�
 /** 「3号搬家，8号请客行吗」「女儿六月毕业，暑假去日本」：两件事各有各的日子，问的是哪件就只留哪件，日子没说全的照前头补上月份；分不出问哪件的给 null，照先说的 */
 function askedHalf(q: string): string | null {
   if (/还是|或|不|别|除|避|躲|绕|错开|之间|最好|只|每|回来|返程|(?:到|至)(?=[正腊冬元圣春国清端中])|(?:到|至)[\d一二三四五六七八九十初廿下周星]/.test(q.replace(/行不行|好不好|宜不宜|可不可以|能不能|(?:合适|适合|吉利|可以|[行好成])不(?=，|$)/g, ''))) return null;
-  const seg = q.split('，').flatMap((c) => { const p = scan(c).filter((x) => /[DMPW]/.test(x.k)); return p.length === 2 && /[^、和跟与及或班学期，\s]/.test(own(c.slice(p[0]!.j, p[1]!.i), [])) ? [c.slice(0, p[1]!.i), c.slice(p[1]!.i)] : [c]; });
+  const seg = q.split('，').flatMap((c) => { const p = scan(c).filter((x) => /[DMPW]/.test(x.k)); return p.length === 2 && /[^、和跟与及或班学期我们想要过，\s]/.test(own(c.slice(p[0]!.j, p[1]!.i), []).replace(new RegExp(Q, 'g'), '')) ? [c.slice(0, p[1]!.i), c.slice(p[1]!.i)] : [c]; });
   const day = seg.map((c) => scan(c).filter((x) => /[DMPW]/.test(x.k))), at = seg.flatMap((_, i) => (day[i]!.length ? [i] : []));
   // 「三月装修，五月搬进去，五月哪天好」：末了只问日子的那截，点的是同一个日子的那件
   const z = at[at.length - 1]!, on = at.length === 3 && !own(seg[z]!, day[z]!).replace(new RegExp(Q, 'g'), '') ? at.slice(0, 2).filter((i) => day[i]![0]!.t.replace('份', '') === day[z]![0]!.t.replace('份', '')) : [];
