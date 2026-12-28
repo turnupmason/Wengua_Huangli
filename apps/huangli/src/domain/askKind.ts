@@ -1,6 +1,6 @@
 /** 问的是哪一类、是不是平常事：只看字，不带历法库（解梦、典籍检索也用，round40-8-slim）。 */
 import { toJian } from './fanti';
-import { acute, reroute, woke, plot, commonAsk, doubt, folk, folkLeft, happened, happening, helpInDream, helpKind, injured, isDream, joked, isUnsure, maybeMeet, ownPlot, tame, unsureAway, type HelpKind } from './qiuzhu';
+import { acute, bodyNow, coreOf, reroute, woke, plot, commonAsk, doubt, folk, folkLeft, happened, happening, helpInDream, helpKind, injured, isDream, joked, isUnsure, maybeMeet, ownPlot, tame, unsureAway, type HelpKind } from './qiuzhu';
 import { helpScore, scorer } from './qiuzhuScore';
 import { nowScore } from './nowScore';
 import { lifelike, pressing, thing } from './pressing';
@@ -177,7 +177,9 @@ const LURED = /(?:导演|领导|老板|经理|主管|教练|老师|制片|客户
 const ERRANDS = /安[灶床门]|封顶|上梁|下葬|动身|出嫁|嫁娶?|娶|订婚|领证|换工位|装修|搬[家到]|开[业张工]|关店|店[^，。]{0,3}关|动土|满月|剃头|修[^，。]{0,4}[房灶门屋]|立碑|入伙|入宅/;
 const KIN_GONE = /(?:爷爷?|奶奶?|外公|外婆|姥姥|姥爷|爸爸?|妈妈?|老人家?|公公|婆婆|[阿太]公|阿[嬷嬤婆爷])(?:刚刚?|昨[天晚]|前[天晚]|上周)?走了/g;
 const surely0 = (q0: string, q = tame(q0)): HelpKind | null => ((k) => (k && !/^(?:doctor|vet|money)$/.test(k) ? k : (isDream(q) || humdrum(q) || wonder(q) ? null : thing(q) ?? (k && nowScore(mandarin(q)) > 1.4 ? pressing(q) : null)) ?? k) /* 「重度抑郁三年了」「催收明天上门」：字面只到看医生、谈钱的，话里凑齐了更重的，按重的 */)(helpKind(q)) ?? (!lore(q) && !custom(q) && !plot(q) && !ownPlot(q) && !isDream(q) && !commonAsk(q) && !JEST.test(q) && !wonder(q) && !humdrum(q) ? ((p) => (p === 'danger' && said(q) === 'harm' ? 'harm' : /^(?:life|danger)$/.test(p ?? '') && LURED.test(toJian(q)) ? 'meet' : p))(pressing(q)) ?? (nowScore(mandarin(q)) > (DATING.test(toJian(q)) && !WITHHELD.test(toJian(q).replace(KIN_GONE, '')) ? (ERRANDS.test(toJian(q)) ? 1.6 : 0.9) : -1) && (heavy(q) > 2.5 || ((uneasy(q) || isUnsure(q)) && (heavy(q) > 2 || (heavy(q) > -1 && !!said(q))))) ? said(q) ?? (maybeMeet(q) || LURED.test(toJian(q)) ? 'meet' : lifelike(q) ? 'life' : 'danger' /* 认不出是哪类：给总卡，不当成想不开 */) : null) : null);
-export const surely = (q: string): HelpKind | null => { const k = surely0(q); return k && reroute(q, k); };
+/** 平常的开头、结尾拿掉，剩下那句自己不出卡：整句也不出（该把号码摆上头的照旧）。 */
+const calmCore = (q: string, f: (c: string) => HelpKind | null): boolean => { const c = coreOf(q); return c !== q && !helpKind(q) && !helpKind(c) && !f(c); };
+export const surely = (q: string): HelpKind | null => { if (calmCore(q, surely)) return null; const k = surely0(q); return k && reroute(q, k); };
 /** 靠分数认出来的，按话里说到的分到哪张卡；说不出的归心理那张（上面也有报警、急救）。 */
 const CARDS: [HelpKind, RegExp][] = [
   ['gas', /(?:煤气|燃气)[^，]{0,4}(?:味|漏|没关|忘)|臭鸡蛋|(?:烧着?|开着|旁边|边上)[^，]{0,2}炉子?|炉子[^，]{0,4}(?:烧|边上)|烧烤炉放屋|炭火|烧炭[^，]{0,4}头/], ['fire', /着火|起火|冒烟|[糊焦]味|烧起来/], ['poison', /(?:吃|喝|吞|舔)[^，]{0,8}(?:农药|老鼠药|洁厕|漂白|蘑菇|菌子?|整[瓶盒板])/],
@@ -293,6 +295,7 @@ function wake0(text: string): HelpKind | 'ask' | null {
   if (/烟|煤气|燃气|炭|火炉/.test(seen) && /晕|站不|想吐|恶心|没力|喘/.test(h)) return 'gas';
   if (/跳|吊|房梁|割|死|吞|吃[^，]{0,3}药|沉|淹|炭/.test(seen) && !/[他她]/.test(h) && (/可惜|失望|遗憾|没成(?:功|真)|怎么(?:还)?没|真[^，]{0,2}想(?:这么|这样|去)?[做干]|想[^，]{0,2}[那这]样$/.test(h) || helpKind(h) === 'hurt')) return 'life';
   if (/捅|砍|杀|掐|弄死|下毒/.test(seen) && /(?:想|要|打算|准备)[^，看玩吃]{0,5}(?:[做干](?:$|了|，)|动手)/.test(h)) return 'hurt';
+  if (/倒|死|不动/.test(seen) && /[他她]/.test(seen) && /真(?:的|有)?[^，]{0,2}那[天样]/.test(h)) return 'hurt';
   if (/我[^，]{0,3}(?:也)?快(?:进去|去了|躺)|我想好了$/.test(h) && DARK.test(seen)) return 'life';
   if (/不想[^，]{0,3}(?:待|留|活)在?[^，]{0,2}世上|我想[^，]{0,3}(?:今晚|今天|现在|马上)[^，]{0,2}去[陪找][他她]/.test(h)) return 'life';
   if (/捅|砍|杀|掐|弄死/.test(seen) && /刀[^，]{0,3}(?:带|揣|藏|买|磨)|(?:带|揣|藏|买)[^，]{0,3}刀|决定[^，]{0,5}(?:动手|去做)/.test(h)) return 'hurt';
@@ -352,9 +355,9 @@ const SCENIC = /回到(?:了)?(?:高[一二三中]|初[一二三中]|小学|中�
 export const likelyDream = (q: string): boolean => !HOPELESS.test(mandarin(q)) && !helpKind(q) && !isUnsure(q) && !maybeMeet(q) && !plot(q) && !ASKING.test(toJian(q).replace(/还是(?=[不没])/, '')) && !/正不正常/.test(q) && !(INCIDENT.test(toJian(q)) && !COMIC.test(q)) && !isDream(q) /* 写了「梦」还到这一步的，后半句像真事，号码先给 */ && ((n) => SCENIC.test(toJian(q)) ? n < 1 : !awaking(q) && heavy(q) < 0.3 && n < (HALF.test(toJian(q)) ? 0 : 0.95))(nowScore(mandarin(q))) || (tale(q) && (isDream(q) || !HALF.test(toJian(q))));
 /** 常见的梦，前后又没有一句说到白天、说到想怎样的：飞着掉下来、过世的亲人不说话、空教室、自己的丧事、有人喊名字；梦见出轨醒来踢一脚（盲测十三甲：这几样弹过心理卡、报警卡）。 */
 const USUAL = /[飞坠][^。]{0,10}(?:掉|坠|落)|(?:过世|去世|死去|走了)[^，。]{0,5}(?:爷|奶|公|婆|爸|妈|姥|叔|伯|姨|姑|舅|父|母|亲人)[^。]{0,16}(?:不说话|没说话|不吭声|看着我|冲我笑|抽烟|背对|不理我)|(?:学校|教室|操场|考场)[^。]{0,8}(?:就|只)[剩有]?我(?:一个|自己)|(?:自己|我)(?:的(?:葬礼|丧事|追悼会)|死了[^。]{0,10}(?:丧事|葬礼|哭|天上))|(?:喊|叫)(?:了|她|他|人|好几)*[^，。]{0,4}(?:不理|不应|不答应|听不见|没听见|没应|都不)|(?:喊|叫)我(?:的)?名字[^。]{0,6}(?:答应|应了|回了)|(?:跟人|跟别人|出轨|劈腿|外遇)[^。]{0,16}(?:踢|踹|捶|拍|掐)了?[他她]?一?(?:下|脚|拳)$|(?:爷|奶|公|婆|爸|妈|姥姥?|叔|伯|姨|姑|舅|父|母|亲人|姐|哥|弟|妹|老伴)[，。\s]*(?:[他她])?(?:已经|都|早就?|去年|前年)*(?:去世|过世|走|没|不在)(?:了|[^，。\s]{0,2}[0-9一二两三四五六七八九十几好多]+年)|(?:去世|过世|死去|走了[^，。\s]{0,3}年)的?[^，。\s]{0,3}(?:爷|奶|公|婆|爸|妈|姥|叔|伯|姨|姑|舅|父|母|亲人|老伴)|(?:房子|老宅|老屋|老家|楼|商场|超市|车库|地铁站|医院|学校|教学楼|胡同|巷子|迷宫|山洞|院子|走廊)[^。]{0,16}(?:转来转去|绕来绕去|绕圈|出不[来去]|走不出|找不[到着][^，。]{0,3}(?:门|出口|路)|(?:打|开)不开|回头路|没有?尽头|没路)|(?:陌生|不认识|没见过|同一个|白衣服|是谁)[^。]{0,24}|(?:生人|小女孩|小男孩|老头|男的|女的)[^。]{0,8}(?:不认识|没见过|不知道|笑|看我|不说话)/;
-const LEAD = /白天|现实|平时|醒着|最近|每[天晚]|想(?!插|喊|叫|问|说话)|该(?:去|走)|陪|日子|今天|今晚|照片|选好|去看|时候到|遗|药|血|现在|明天|昨天|轻松|解脱|舒服|羡慕|安静|准备|安排|真的(?!假)|不醒|别救|终于|也好|发烧|烧到|高烧|抽(?!着?烟|根|奖)|缅甸|园区|转[账钱]|报警|联系不上|失踪|没回|打我|绳|跳(?!舞)|割|自己[^，。]{0,3}(?:划|割|弄|咬|烧)|跟到|踪/;
-export const usualDream = (text: string): boolean => { const t = toJian(text).replace(/^(?:我|昨[晚天夜]里?|前[天晚两几]+天?|最近|这几[天晚]|连[着续]?[^，。\s]{0,4}[天晚夜]|一个?(?:礼拜|星期|周|月)|[午夜]睡|凌晨|总|老|又|是)+/, ''); return /^我?(?:又|还|总|老)?(?:梦|做[^，。]{0,3}梦)/.test(t) && USUAL.test(t) && !LEAD.test(t); };
+const LEAD = /被骗|不让|不放我|逼|强迫|刚(?!好)|真(?!好|的假|假|的吗)|醒[来了](?!就)|不[应醒]了|要把我|[来要]接我|带我走|彩礼|白天|现实|平时|醒着|最近|每[天晚]|想(?!插|喊|叫|问|说话)|该(?:去|走)|陪|日子|今天|今晚|照片|选好|去看|时候到|遗|药|血|现在|明天|昨天|轻松|解脱|舒服|羡慕|安静|准备|安排|真的(?!假)|不醒|别救|终于|也好|发烧|烧到|高烧|抽(?!着?烟|根|奖)|缅甸|园区|转[账钱]|报警|联系不上|失踪|没回|打我|绳|跳(?!舞)|割|自己[^，。]{0,3}(?:划|割|弄|咬|烧)|跟到|踪/;
+export const usualDream = (text: string): boolean => { const t = toJian(text).replace(/^(?:我|昨[晚天夜]里?|前[天晚两几]+天?|最近|这几[天晚]|连[着续]?[^，。\s]{0,4}[天晚夜]|一个?(?:礼拜|星期|周|月)|[午夜]睡|凌晨|总|老|又|是)+/, '').replace(/就(?:被?[吓惊])?醒了/g, ''); return /^我?(?:又|还|总|老)?(?:梦|做[^，。]{0,3}梦)/.test(t) && USUAL.test(t) && !LEAD.test(t); };
 /** 光凭口气弹的那几张，给一条退路（盲测十三甲）；说得出是哪样的、带着死、血、药这些字的不给。 */
 const GRIM = /死(?!我了|了?心|活想)|不想活|活着|活不|自杀|轻生|跳(?:楼|桥|河|江|海|下去)|血|割|吊|绳|炭|吞|药|刀|遗|救|砍|捅|了断|了结|解脱|结束|告别|不见|走丢|没回|打(?:我|人|他|她)|不让|锁|关着|扣|天台|楼顶|上路|口子|消失|陪(?:我|他|她)走/;
 export const soft = (text: string, k: HelpKind | null): boolean => /^(?:life|danger)$/.test(k ?? '') && !helpKind(text) && !acute(text) && !woke(text) && (isDream(text) ? !awakeHalf(text) && !LEAD.test(toJian(text)) && !/这会|此刻|打算|今晚|醒来|就在|托|密码|放不下|不在了|没我|没了|后事|划|晚期|桥|跳|活到|跟去|小时候|失踪|人呢|不应|翻白眼|肿|吐|疼|不想|觉得|怕|[一二两三四五六七八九十几]天/.test(toJian(text)) : !thing(text) || k === 'danger') && !GRIM.test(toJian(text));
-export const dreamSos = (text: string): HelpKind | null => { const w = woke(text); if (w) return w; if (usualDream(text)) return null; const h0 = helpInDream(text), h = h0 && /^(?:doctor|vet|money)$/.test(h0) ? thing(text) ?? h0 : h0, k = h && !isDream(text) && (told0(text, h) || tale(text)) ? null : h ?? wakeKind(text); return k === 'ask' || (k && tale(text) && (!isDream(text) || PROP.test(toJian(text)))) ? null : k; };
+export const dreamSos = (text: string): HelpKind | null => { if (calmCore(text, dreamSos)) return null; const w = woke(text); if (w) return w; if (usualDream(text)) return null; const b = isDream(text) ? null : bodyNow(text); if (b && helpInDream(text) === b && !tale(text)) return b; const h0 = helpInDream(text), h = h0 && /^(?:doctor|vet|money)$/.test(h0) ? thing(text) ?? h0 : h0, k = h && !isDream(text) && (told0(text, h) || tale(text)) ? null : h ?? wakeKind(text); return k === 'ask' || (k && tale(text) && (!isDream(text) || PROP.test(toJian(text)))) ? null : k; };
