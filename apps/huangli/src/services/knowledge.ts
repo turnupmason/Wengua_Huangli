@@ -5,7 +5,7 @@
 import { withoutBooks, type DianjiFile, type DianjiIndex, type DianjiSearch } from '../domain/dianji';
 import { HIDDEN_BOOKS } from '../domain/flags';
 import type { DreamSymbol } from '../domain/dream';
-import { AlmanacLocked, apiBase, currentToken, jsonOf } from './api';
+import { AlmanacLocked, apiBase, currentToken, jsonOf, fetchAgain } from './api';
 
 const cache = new Map<string, Promise<unknown>>();
 /** 等回音最多 25 秒：这么久连头都没回来就算没取到，页面给「重试」，不让人干等一分钟（f30-5）。推算、典籍取资料都走这里，上限只此一处。 */
@@ -19,7 +19,7 @@ async function get<T>(path: string): Promise<T> {
   const within = (ms: number) => new Promise<never>((_, reject) => { clearTimeout(timer); timer = setTimeout(() => { reject(new Error('calendar timeout')); stop.abort(); }, ms); });
   try {
     const auth = await Promise.race([currentToken(), within(KB_FIRST_MS)]);
-    const res = await Promise.race([fetch(`${apiBase()}${path}`, auth ? { signal: stop.signal, headers: { Authorization: `Bearer ${auth}` } } : { signal: stop.signal }), within(KB_FIRST_MS)]);
+    const res = await Promise.race([fetchAgain(`${apiBase()}${path}`, auth ? { signal: stop.signal, headers: { Authorization: `Bearer ${auth}` } } : { signal: stop.signal }), within(KB_FIRST_MS)]);
     if (res.status === 401) throw new AlmanacLocked('sign-in');
     if (res.status === 403) throw new AlmanacLocked('member');
     if (!res.ok) throw new Error(`knowledge ${res.status}`);

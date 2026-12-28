@@ -79,11 +79,16 @@ export const errText = (e: unknown, what: string) =>
 
 /**
  * 第六轮 M-01：网络层偶发失败（WebKit「rewinding of the data stream」、复用了已断开的连接）先自动再取一次，再不行才报错；
- * 设备说断网了不重试；服务器答了错（4xx、5xx）不重试。
+ * 设备说断网了不重试；服务器答了错（4xx、500）不重试。
+ * 半路上闪了一下的（502、503、504、Cloudflare 的 52x）也再取一次：只因这一下，会员会被说成「先按免费的算」。这里都是只读的请求，多取一次不会多做一件事。
  */
+const blip = (status: number) => (status >= 502 && status <= 504) || (status >= 520 && status <= 527);
 export async function fetchAgain(url: string, init?: RequestInit): Promise<Response> {
   try {
-    return await fetch(url, init);
+    const res = await fetch(url, init);
+    if (!blip(res.status) || offline()) return res;
+    await new Promise((r) => setTimeout(r, 400));
+    return init?.signal?.aborted ? res : await fetch(url, init).catch(() => res);
   } catch (e) {
     if (offline() || init?.signal?.aborted) throw e;
     await new Promise((r) => setTimeout(r, 400));
@@ -139,7 +144,7 @@ export async function readCalendar<T>(path: string, init: RequestInit = {}, alre
         ...init, signal, ...(attempt ? { cache: 'reload' as const } : {}),
       });
       if (!res.ok) {
-        httpError = true;
+        httpError = !blip(res.status);
         throw await failOf(res);
       }
       return jsonOf<T>(res);
