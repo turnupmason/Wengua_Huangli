@@ -113,8 +113,7 @@
 .alm-couple .alm-src { grid-column: 1 / -1; margin: 0; }
 .alm-elders { grid-column: 1 / -1; font: var(--fs-md) var(--sn); color: var(--mo-2); }
 .alm-elders summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
-.alm-couple .alm-elders label { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--mo); }
-.alm-elders input { width: 22px; height: 22px; }
+.alm-couple .alm-elders label { display: flex; gap: 10px; min-height: 44px; padding-block: calc((44px - 1lh) / 2); color: var(--mo); }
 @media (max-width: 999px) {
   /* 手机上十五件事一眼全看见（2026-12-03：横向滑动时用户找不到要看的事）。 */
   .alm-events { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }

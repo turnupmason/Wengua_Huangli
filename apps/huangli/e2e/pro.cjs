@@ -21,7 +21,8 @@ const TODAY = '2026-12-24';
 const hash = (page) => page.evaluate(() => location.hash);
 // 有先后次序、冲新人主事人的提醒时，定稿前要先勾「已核对」（第四轮 G-13、G-08）
 // 第六轮 G-74：「已核对」紧挨定稿键
-const final = async (page) => { const sure = page.locator('label.pro-sure input'); if (await sure.count()) await sure.check(); await page.click('#pro-review .pro-final'); };
+// 资料没取完时没有「已核对」这一格、定稿键也灰着：等到其中一样出来
+const final = async (page) => { const sure = page.locator('label.pro-sure input'); await page.waitForFunction(() => document.querySelector('label.pro-sure input') || document.querySelector('#pro-review .pro-final')?.disabled === false); if (await sure.count()) await sure.check(); await page.click('#pro-review .pro-final'); };
 const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 // 第七轮 R1（n3 x12 k19）：竖排单整张在屏内，最左一列与盖章框不被切（只看文档不横滚不够：原来容器自己溢出、左边被切）
 const sheetFits = (page) => page.evaluate(() => [...document.querySelectorAll('.print-sheet, .print-sheet .ps-seal, .print-sheet footer')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth; }));
@@ -324,13 +325,13 @@ async function freePro(page, ctx) {
   await page.waitForSelector('.pro-versions li');
   // 内容没改：不再出新版
   assert(await page.locator('#pro-review .pro-final').isDisabled(), '刚定稿、内容没改时不能再定稿');
-  // 删除：先确认，删后可撤销
-  await page.click('text=删除这份委托');
+  // 删除：先确认，删后可撤回
+  await page.click('text=删掉这份委托');
   assert((await page.locator('.pro-delask').textContent()).includes('已定稿的 1 版也会一起删掉'), '删除前确认，并说明已定稿的版本也会删');
-  await page.getByRole('button', { name: '确定删除' }).click();
+  await page.getByRole('button', { name: '确定删掉' }).click();
   await page.waitForSelector('.pro-undo');
   await page.click('.pro-undo button');
-  assert((await page.locator('.pro-list li', { hasText: '某某商行（虚构）' }).count()) === 1, '删除后可撤销');
+  assert((await page.locator('.pro-list li', { hasText: '某某商行（虚构）' }).count()) === 1, '删除后可撤回');
   // G-32：导出成文件、清空本机后再导入（换机）
   const nList = await page.locator('.pro-list li').count();
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('text=/^导出全部/')]);

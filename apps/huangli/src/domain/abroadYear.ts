@@ -2,7 +2,7 @@
  * 在国外过年，一周做一件（N34：三回都说只差这张单子）：从小年前往回数，每周一件；小年到初一那几天各做各的；最后是元宵。
  * 日子照农历现算，年年能用；几点照手机时区现算。哪天截止寄、快递哪天停、机票多少钱这类说不准的，只写「去问一声」「早点买」。
  * solo：国内一个人过、不回家的，去掉寄东西、请假和时差那几件。带历法库，按需加载。
- * 放进手机日历、提醒的读 abroadCal()：给日期、标题、备注。
+ * 加到日历、提醒的读 abroadCal()：给日期、标题、备注。
  */
 import { aheadOf, callHome, clock, eveHome, nextCall, type Call } from './callHome';
 import { gap, mdOf, plus, weekOf } from './familyDays';
@@ -95,7 +95,7 @@ export function spanSay(y: AbroadYear, i: number, today: string): string {
   const n = gap(next.on, x.on);
   return next.on <= today ? (n > 4 ? `${mdOf(x.on)}那周` : mdOf(x.on)) : n > 4 ? '这周' : n > 1 ? `这${n > 2 ? '几' : '两'}天` : '今天';
 }
-/** 放进手机日历用（给日期、标题、备注）：还没做的、还没过去的每件一条。 */
+/** 加到日历用（给日期、标题、备注）：还没做的、还没过去的每件一条。 */
 export const abroadCal = (today: string, o: AbroadOpt = {}, done: (key: string) => boolean = () => false): { date: string; title: string; note: string }[] => {
   const y = abroadYear(today, o), i = nowAt(y, today);
   return y.items.filter((x, n) => n >= i && !done(x.key)).map((x) => ({ date: x.day ?? (x.on < today ? today : x.on), title: x.title, note: x.how }));

@@ -108,8 +108,8 @@ const done = async (ctx, page, name, bad) => { if (bad && SHOT) { fs.mkdirSync(S
 async function wechat() {
   const b = await chromium.launch(), out = [], ctx = { isMobile: true, userAgent: 'Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0.0.0 Mobile Safari/537.36 MicroMessenger/8.0.49.2600(0x28003133) WeChat/arm64 Weixin' };
   for (const [name, hash, ls, re, say, no] of [
-    ['存图', '#/today', {}, /分享图片/, /长按图片/, /保存图片|下载/],
-    ['放日历', '#/pick?e=banjia&m=2027-01&d=2027-01-08', { 'huangli.picked.v1': { banjia: ['2027-01-08'] } }, /放进手机日历/, /没能放进日历/, /已下载/],
+    ['存图', '#/today', {}, /分享图片/, /长按图片/, /存成图片|下载/],
+    ['放日历', '#/pick?e=banjia&m=2027-01&d=2027-01-08', { 'huangli.picked.v1': { banjia: ['2027-01-08'] } }, /加到日历/, /没能加到日历/, /已下载/],
     ['存一份', '#/cunfen', { 'huangli.jia.v2': { cur: 0, sets: [{ name: '我', birth: '1990-05-05', single: true }] } }, /^存一份$/, /没能存下来/, /已发起下载|存好了/],
   ]) {
     const { ctx: c, page, errs } = await open(b, { hash, at: '2026-12-24T09:30' }, { ls, ctx }); let dl = 0; page.on('download', () => dl++); await page.goto(`${base}/${hash}`); await settle(page);

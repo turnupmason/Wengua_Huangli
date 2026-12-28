@@ -18,7 +18,7 @@ async function check(engine) {
       const link = response.headers().link || '';
       assert.equal(response.status(), 200);
       assert.equal(link.includes('/react-'), engine === chromium, engine.name() + ' ' + link);
-      await page.waitForFunction(() => document.querySelectorAll('.alm-grid .alm-cell:enabled').length >= 28, null, { timeout: 60000 });
+      await page.waitForFunction(() => document.querySelectorAll('.alm-grid .alm-cell:enabled').length >= 7 /* 月底只剩最后一两周 */, null, { timeout: 60000 });
       const assets = await page.evaluate(() => performance.getEntriesByType('resource')
         .filter(r => r.name.includes('/assets/')).map(r => [r.name, r.transferSize]));
       const rows = assets.filter(([name]) => react.test(name));

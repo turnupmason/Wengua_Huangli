@@ -429,8 +429,6 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-side .leaf-top { padding-inline: 10px; flex-wrap: wrap; gap: 2px 8px; font-size: min(var(--fs-md), 5.6vw); letter-spacing: 0; }
   .app .alm-side .leaf-top > span { white-space: nowrap; }
 }
-/* 免费预告：答案（最好的一天、等级）放大，一眼看到（2026-12-22：原来和说明一样大，埋在句子里） */
-.app .alm-teaser :is(.alm-teaser-best, .seal.alm-teaser-best, .alm-teaser-best button) { font-family: var(--hd); font-size: var(--fs-xl); font-weight: 600; line-height: 1.5; }
 /* 第十轮 F2-1：月历旁的「加到日历」；没内容时不占位 */
 .app .pick-cal-slot, .app .alm-add-cal { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
 .app :is(.pick-cal-slot, .alm-add-cal, .pick-mine-acts) .add-cal { display: contents; } /* 第十一轮 r36-9：提示排在两颗按钮下面，不挤开「分享这天」 */
@@ -629,7 +627,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   html[data-fs='2'] .app .alm-grid:not(.as-list) > .alm-cell > .seal.is-nohr { font-size: 14px; }
   html[data-fs='3'] .app .alm-grid:not(.as-list) > .alm-cell > .seal.is-nohr { font-size: 13px; letter-spacing: 0; padding-inline: 0; } /* 超大字三个字顶出格（r29-新8） */
   /* r03-6、r29-8：「休」「班」跟着放大；章去掉框，不顶到格子边 */
-  html[data-fs='3'] .app .alm-grid:not(.as-list) > .alm-cell > .alm-hol { font-size: 15px; }
+  html[data-fs='3'] .app .alm-grid:not(.as-list) > .alm-cell > .alm-hol { top: 4px; font-size: 15px; }
   html[data-fs='3'] .app .alm-grid:not(.as-list) > .alm-cell:not(.lv-top) > .seal { border: 0; background: none; font: 600 16px/20px var(--sn); transform: translateX(-50%); }
 }
 /* p20-N4：初一、十五那颗是配角，描边 */
@@ -642,7 +640,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-pick.is-folded > .pick-benefits:not([open]) + .pick-join { justify-self: end; margin-left: -60px; }
 }
 /* 280 宽的折叠屏配超大字：月历顶那一行和预告里的日子放不下就换行，不横向出界 */
-@media (max-width: 330px) { html:is([data-fs='2'], [data-fs='3']) .app .alm-calhead { flex-wrap: wrap; } html:is([data-fs='2'], [data-fs='3']) .app :is(.alm-teaser :is(.alm-teaser-best, .alm-teaser-day, .dj-inline), .pick-li > .dj-inline) { white-space: normal; } }
+@media (max-width: 330px) { html:is([data-fs='2'], [data-fs='3']) .app .alm-calhead { flex-wrap: wrap; } html:is([data-fs='2'], [data-fs='3']) .app :is(.alm-teaser :is(.alm-teaser-day, .dj-inline), .pick-li > .dj-inline) { white-space: normal; } }
 /* p16-N5：「我家」展开后标题行右边空出一格，「开通会员」被排上去，叠在「更换事项」上；展开时它自己占一行 */
 .app .alm-pick.is-folded:has(> .alm-jia[open]) > .pick-benefits:not([open]) + .pick-join { grid-column: 1 / -1; justify-self: start; margin-left: 0; }
 /* ===== 第十一轮（P 组） ===== */

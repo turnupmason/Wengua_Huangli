@@ -50,7 +50,7 @@ async function checks(engine) {
       await ready(p);
       const target = seen.filter(u => u.searchParams.get('d') === date);
       const count = suffix => target.filter(u => u.pathname.endsWith(suffix)).length;
-      assert.equal(seen.filter(u => u.pathname.includes('/daily/')).length, scenario === 'saved' ? 0 : 1);
+      assert.equal(seen.filter(u => u.pathname.includes('/daily/') && !u.pathname.includes('/first-') /* 先摆的第一屏另算 */).length, scenario === 'saved' ? 0 : 1);
       assert.equal(count('/day'), ['cold','overseas','fallback-zone'].includes(scenario) ? 0 : 1);
       assert.equal(count('/ziliao'), ['cold','overseas'].includes(scenario) ? 0 : 1);
       if (scenario === 'fallback-zone') assert.ok(target.some(u => u.searchParams.get('tz') === '345'));

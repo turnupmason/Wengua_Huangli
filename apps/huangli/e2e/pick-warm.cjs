@@ -58,7 +58,7 @@ async function test(engine) {
       assert.equal(count(pick), 1);
       assert.equal(count(month), Number(!inline), mode);
       await p.locator('.alm-side .alm-basis').first().waitFor();
-      await p.locator('.alm-basis .today-share button:enabled').first().waitFor();
+      await p.locator('.alm-share-card .today-share button:enabled').first().waitFor();
       assert.equal(count(detail), 0, '普通月历宜忌和复制不依赖专项详情');
       assert.equal(count(dictionary), 0);
       await p.close();
@@ -77,24 +77,24 @@ async function test(engine) {
       });
       await p.goto(base + '#/pick?m=2027-01');
       const box = p.locator('.alm-search input:visible').first();
-      await box.fill('约会');
+      await box.fill('旅游');
       await p.getByText('正在看…').waitFor();
       await p.locator('.alm-search button:visible').first().click();
       assert.equal(await box.inputValue(), '');
       await box.fill('搬家');
-      await box.fill('約會');
+      await box.fill('旅遊');
       release();
       if (fail) {
         await p.getByText(/搜索暂时不可用/).waitFor();
-        assert.equal(await box.inputValue(), '約會');
+        assert.equal(await box.inputValue(), '旅遊');
         await p.locator('.alm-groups:visible button').last().click();
         down = false;
         await p.context().setOffline(true);
         await p.context().setOffline(false);
-        await p.locator('.alm-found a[href="#/today"]').waitFor();
-        assert.equal(await box.inputValue(), '約會');
+        await p.locator('.alm-hit button').first().waitFor();
+        assert.equal(await box.inputValue(), '旅遊');
       } else {
-        await p.locator('.alm-found a[href="#/today"]').waitFor();
+        await p.locator('.alm-hit button').first().waitFor();
         assert.equal(await p.locator('.alm-hit button').count(), 1);
         await p.locator('.alm-hit button').click();
         await p.waitForFunction(() => location.hash.includes('e=chuxing'));

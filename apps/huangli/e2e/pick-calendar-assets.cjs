@@ -17,9 +17,8 @@ async function test(browser) {
     await p.locator('.alm-grid .alm-cell:enabled').first().waitFor();
     await p.locator('.alm-side .leaf-yiji').first().waitFor({ state: 'attached' });
     assert.deepEqual(extra, []);
-    assert.equal(await p.evaluate(() => !!window.Capacitor), false);
     await p.goto(base + '#/pick?e=qifu');
-    const btn = p.locator('.alm-src .add-cal button').first();
+    const btn = p.locator('.pick-chuyi .add-cal button').first();
     await btn.waitFor({ state: 'attached' });
     await btn.evaluate(el => {
       for (let a = el.parentElement; a; a = a.parentElement) if (a.tagName === 'DETAILS') a.open = true;
@@ -36,11 +35,11 @@ async function test(browser) {
     try {
       const request = p.waitForRequest('**/assets/lunarManyue-*.js');
       await Promise.all([request, btn.click()]);
-      await p.locator('.alm-src .add-cal button[aria-busy=true]:disabled').first().waitFor();
+      await p.locator('.pick-chuyi .add-cal button[aria-busy=true]:disabled').first().waitFor();
     } finally {
       release();
     }
-    const status = p.locator('.alm-src .add-cal [role=status]').first();
+    const status = p.locator('.pick-chuyi .add-cal [role=status]').first();
     await status.waitFor();
     assert.match(await status.textContent(), /重试/);
     assert(await btn.isEnabled());

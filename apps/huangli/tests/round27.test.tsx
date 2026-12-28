@@ -74,8 +74,8 @@ describe('页面上', () => {
   }, 90000);
   it('「我的」：放进过日历的写「已放进」（r04f-10）', async () => {
     const ls = { ...jia({ birth: '2003-06-18', single: true }), 'huangli.kept.v1': JSON.stringify({ next: [{ name: '看牙', date: '2026-12-30', hash: '#/today' }] }) };
-    expect((await see('#/wode', { ls, tag: 'k1' })).txt).toContain('放进手机日历');
-    expect((await see('#/wode', { ls: { ...ls, 'huangli.nextask.v1': JSON.stringify({ '历|看牙|2026-12-30': '2026-12-23' }) }, tag: 'k2' })).txt).toContain('已放进，再放一次');
+    expect((await see('#/wode', { ls, tag: 'k1' })).txt).toContain('加到日历');
+    expect((await see('#/wode', { ls: { ...ls, 'huangli.nextask.v1': JSON.stringify({ '历|看牙|2026-12-30': '2026-12-23' }) }, tag: 'k2' })).txt).toContain('已加到日历，再加一次');
   }, 60000);
   it('自己没填生日的，朋友发来的那天先看到他说的那一句（38d-3）', async () => {
     const { DAY_TIP } = await import('../src/domain/talk');

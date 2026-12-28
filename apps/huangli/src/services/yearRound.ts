@@ -1,5 +1,5 @@
 /**
- * 「我的」里「一年到头」（r24、r34）：一年只用几回的人，把一年里要提前备的几件排成一张，一次放进手机日历。家里人用、开店开厂各一组，同一个件。
+ * 「我的」里「一年到头」（r24、r34）：一年只用几回的人，把一年里要提前备的几件排成一张，一次加到日历。家里人用、开店开厂各一组，同一个件。
  * 日子都从现成的来：节从 domain/season.ts，放假收工、年后开工从定好的日子，合同到期从签约时记下的（老资料在「家里的日子」）；每一条和单独放的那条同一个编号（ics.ts uidOf），再放一次是换掉，不多响一声（r34i-1）。
  */
 import { nowClock } from '../domain/almanacShared';
@@ -24,7 +24,7 @@ export const readRound = (): Round | '' => { try { const x = localStorage.getIte
 export const putRound = (x: Round) => { try { localStorage.setItem(KEY, x); } catch { /* 下次再问一回 */ } };
 
 /** ahead：提前几天说一声；prep：那时备什么。date 空着：日子要自己定（ask 点去哪里定）。 */
-export interface RoundRow { key: string; name: string; date: string; ahead: number; prep: string; hash: string; /** 还没定的，写哪天该定 */ ask?: string; /** 已经单独放进手机日历的 */ put?: boolean }
+export interface RoundRow { key: string; name: string; date: string; ahead: number; prep: string; hash: string; /** 还没定的，写哪天该定 */ ask?: string; /** 已经单独加到日历的 */ put?: boolean }
 const FEST: Record<Round, [key: string, name: string, ahead: number, prep: string][]> = {
   home: [
     ['qingming', '清明', 10, '哪天去扫墓、谁一起去先说好，路远的先买票'],

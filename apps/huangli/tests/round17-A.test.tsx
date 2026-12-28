@@ -24,7 +24,7 @@ describe('「该理发了」（r02-R、N16-12）', () => {
     expect(t).toMatch(/1月23日/); expect(t).toMatch(/次吉|上吉/);
     expect(t).toMatch(/就定这天/);
   });
-  it('放进日历记下的叫「理发」（r02-S）', () => {
+  it('加到日历记下的叫「理发」（r02-S）', () => {
     keepFromUrl(`https://x/${CUT}`, '该理发了：周六合适');
     expect(comingDates('2026-12-24').map((x) => x.name)).toEqual(['理发']);
   });

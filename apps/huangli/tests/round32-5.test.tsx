@@ -104,7 +104,7 @@ describe('请客、看病、国庆', () => {
       expect(i, String(member)).toBeGreaterThan(0);
       expect(seg.join('\n')).toMatch(/国庆这 7 天都不在新娘的大利月里.*都不算好，非办不可的，10月\d日（周.）相对轻一点（凶）：/);
       expect(new Set(seg.join().match(/10月[1-7]日(?=,?周.)/g)).size, seg.join('｜')).toBe(7); // 七天都在
-      expect(seg.join()).not.toMatch(/我只有这几天|全部清掉|去掉/); // 不动他自己圈的那几天
+      expect(seg.join()).not.toMatch(/我只有这几天|全部去掉|去掉/); // 不动他自己圈的那几天
     }
     expect(localStorage.getItem('huangli.restDays')).toBeNull();
   }, 90000);

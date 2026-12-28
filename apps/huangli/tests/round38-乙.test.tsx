@@ -170,7 +170,7 @@ describe('第二轮', () => {
     takeBack(readKeepFile(JSON.stringify({ ...old, more: { ...old.more, 'huangli.nextask.v1': { 工期: '45', 别的: 'x' } } }))!);
     expect(lsOf('huangli.nextask.v1')).toBeNull();
   });
-  it('每月都记的发工资：提醒页「定好的日子」和「我的」放进日历的是同一条，放过了两处都认（N01g-2 ②）', async () => {
+  it('每月都记的发工资：提醒页「定好的日子」和「我的」加到日历的是同一条，放过了两处都认（N01g-2 ②）', async () => {
     at('2027-01-21T21:20');
     const { icsCalendar } = await import('../src/domain/ics');
     const { openDates } = await import('../src/services/homeLine');
@@ -195,13 +195,13 @@ describe('第二轮', () => {
 describe('第三轮', () => {
   const jia = { name: '我', birth: '1990-03-03', single: true, where: 'local' } as Jia;
   const until = (re: RegExp) => async (c: HTMLElement) => { for (let i = 0; i < 1500 && !re.test(c.textContent ?? ''); i++) await new Promise((ok) => setTimeout(ok, 10)); };
-  it('做七、忌日的专页最底下留一条出口：去今日页的那一天，一行一条、箭头靠右；忌日的专页不另给「放进手机日历」（家里的日子里已经能放）', async () => {
+  it('做七、忌日的专页最底下留一条出口：去今日页的那一天，一行一条、箭头靠右；忌日的专页不另给「加到日历」（家里的日子里已经能放）', async () => {
     at('2027-01-10T10:00');
     let href = '', tied = false;
     const t = (await see('#/pick?e=jisi&m=2027-01&d=2027-01-17', { jia, ls: { 'huangli.family.v1': [{ id: 'f0', kind: 'ji', name: '外婆', m: 12, d: 10 }] }, tag: 'out', act: async (c) => { await until(/忌日的日子是定的/)(c); const a = [...c.querySelectorAll('a')].find((x) => /这天另外拜神/.test(x.textContent ?? '')); href = a?.getAttribute('href') ?? ''; tied = !!a?.closest('.go-rows') && !!a.querySelector(':scope > .go'); } })).txt;
     expect(t).toMatch(/家里的日子 ?›\n?这天另外拜神、祈福的，看这天的宜忌 ?›/);
     expect([href, tied]).toEqual(['#/today?d=2027-01-17', true]);
-    expect(t).not.toContain('放进手机日历');
+    expect(t).not.toContain('加到日历');
     at('2026-12-23T20:30');
     expect((await see('#/pick?e=jisi&m=2026-12&d=2026-12-25', { jia, ls: { 'huangli.zuoqi': '"2026-12-19"' }, tag: 'out', act: until(/日子按过世那天数/) })).txt).toMatch(/回做七排期 ?›\n?这天另外拜神、祈福的，看这天的宜忌 ?›/);
   }, 120000);

@@ -1,6 +1,6 @@
 /**
  * fix15 td5（第七轮试用：今日、选日子、分享、付费入口）。每条照报告者的复现写成断言；同一结论在两处的写成对比。
- * 页面级（开通卡画没画出来、断网、慢网、从今日点进来滚到那一天）见 e2e/round15-td5.cjs。
+ * 页面级（开通卡画没画出来、断网、慢网、从今日点进来滚到那一天）原来有 e2e 走查，说法改过几轮后跑不过，2026-12-27 删。
  */
 import { describe, expect, it } from 'vitest';
 import { answerMember } from '../server/almanac';

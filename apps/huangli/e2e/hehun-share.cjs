@@ -28,6 +28,7 @@ const shots = process.argv[3];
       await fields.first().fill('1991-02-01');
       await fields.nth(3).fill('1992-10-04');
       await p.locator('.dj-run button').click();
+      await p.getByRole('button', { name: '按准备结婚看' }).click(); // 婚期只在谈婚事时才列、才去核对
       const copy = p.getByRole('button', { name: '复制文字', exact: true });
       await p.getByText(/正在核对婚期/).waitFor();
       await copy.scrollIntoViewIfNeeded();

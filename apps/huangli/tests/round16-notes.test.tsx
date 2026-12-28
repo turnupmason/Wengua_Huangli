@@ -111,7 +111,7 @@ it('两人生日都填了、没说自己是哪一位的，存 TA 不盖掉已填
     cleanup(); localStorage.clear();
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ birth: '1990-05-05', nvBirth: '1992-06-06' }] }));
     const r = render(<SaveTa me={{ birth } as never} ta={{ birth: '1998-03-02' } as never} call="小林" />);
-    const b = [...r.container.querySelectorAll('button')].find((x) => x.textContent === '存下');
+    const b = [...r.container.querySelectorAll('button')].find((x) => x.textContent === '保存');
     if (b) fireEvent.click(b);
     expect(read()).toMatchObject({ birth: '1990-05-05', nvBirth: '1992-06-06' });
     if (b) expect(read().self).toBe(self);

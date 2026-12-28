@@ -186,11 +186,11 @@ describe('到 8 分还差的那一样', () => {
       cleanup();
       put({ 'huangli.family.v1': JSON.stringify([{ id: 'a', kind: 'birth', name: '婆婆', m: 2, d: 18 }, { id: 'b', kind: 'birth', name: '我妈', m: 12, d: 6 }]) });
       const text = () => { const t = render(h(FamilyDays)).container.textContent!; cleanup(); return t; };
-      expect(text()).toContain('放进手机日历'); // App 里没开生日提醒的，和「到日子提醒我」并排，只写短的（第 5 组）
+      expect(text()).toContain('加到日历'); // App 里没开生日提醒的，和「到日子提醒我」并排，只写短的（第 5 组）
       put({ 'huangli.nextask.v1': JSON.stringify({ 历家: '婆婆2-18' }) });
-      expect(text()).toContain('新记的 1 个放进手机日历，往后 5 年');
+      expect(text()).toContain('新记的 1 个加到日历，往后 5 年');
       put({ 'huangli.nextask.v1': JSON.stringify({ 历家: '婆婆2-18|我妈12-6' }) });
-      expect(text()).toMatch(/都放进手机日历了。再放一次/);
+      expect(text()).toMatch(/都加到日历了。再加一次/);
     } finally { vi.unstubAllGlobals(); }
   }, 60000);
   it('订婚同是「平」，白天钟点能用的那天排前面（r11e-2）；满月后最近那天只有几点能用也写（r23e-4）', async () => {

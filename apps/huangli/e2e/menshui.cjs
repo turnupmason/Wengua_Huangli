@@ -25,7 +25,9 @@ const LEAK = /(?<!US)\$|undefined|NaN|null|\[object|[{}]/;
   const y0 = await longY();
   await shan.selectOption(SH[0]);
   if (Math.abs((await longY()) - y0) > 1) bad.push('选了朝向，下面的「来龙」一栏移动了');
+  const again = page.locator('.dj-face, main').getByRole('button', { name: /^改/ }).first(); // 出了结果，表单收成一行
   for (const s of SH) for (const long of ['', SH[(SH.indexOf(s) + 5) % 24]]) {
+    if (!(await shan.isVisible())) await again.click();
     await shan.selectOption(s);
     if (long === '') await page.getByLabel(/兼向，选填/).selectOption({ index: 1 });
     await page.getByLabel(/来龙，选填/).selectOption(long);

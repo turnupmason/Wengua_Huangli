@@ -209,7 +209,7 @@ function AccountCard({ user }: { user: CloudUser }) {
             </div>
           )}
           <div className="remind-acts keep-acts">
-            <button type="button" className="is-main" disabled={busy || !ask.parts.some((p) => want[p])} onClick={goOn}>{busy ? '正在存…' : other && mine.length > 0 ? '是我的，存到我的账号' : theirs.length && mine.length ? '合在一起' : theirs.length ? '拿到这台设备' : '存上去'}</button>
+            <button type="button" className="is-main" disabled={busy || !ask.parts.some((p) => want[p])} onClick={goOn}>{busy ? '正在存…' : other && mine.length > 0 ? '是我的，存到我的账号' : theirs.length && mine.length ? '合在一起' : theirs.length ? '拿到这台设备' : '存一份'}</button>
             <button type="button" disabled={busy} onClick={() => setAsk(null)}>先不存</button>
           </div>
         </div>

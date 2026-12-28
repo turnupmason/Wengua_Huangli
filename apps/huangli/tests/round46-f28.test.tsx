@@ -88,7 +88,7 @@ describe('r08j 每周给妈妈打电话', () => {
     for (const x of xs) { expect(x.say).toMatch(/问问/); expect(x.more).toBe('话说软一点，要紧事隔天再商量'); }
     expect(new Set(xs.map((x) => x.say)).size).toBe(4);
   });
-  it('回国在家那几个周日不响：日历文件跳过，早先放的说清要再放一次', async () => {
+  it('回国在家那几个周日不响：日历文件跳过，早先放的说清要再加一次', async () => {
     go(UK, '2026-12-23T21:10:00', MOM); await trip();
     const { CallOwed, CallWeek, weekCall } = await import('../src/ui/CallWeek'), { icsCalendar } = await import('../src/domain/ics'), { putAsk } = await import('../src/services/homeLine');
     const ta = { name: '妈妈', birth: '1974-05-08', wd: 0 }, day = weekCall(ta, 0, '2026-12-23')!;
@@ -99,11 +99,11 @@ describe('r08j 每周给妈妈打电话', () => {
     expect(show()).toContain('在家那两周（1月3日、1月10日）不响。');
     expect(text()).not.toContain('还会响'); // 没放过的不提
     putAsk('历|每周打电话|妈妈|0', '2026-12-23');
-    expect(show()).toMatch(/1月3日、1月10日你在家，日历里给妈妈打电话那条还会响，去换.*早先放进日历的那条，1月3日、1月10日还会响，再放一次就不响了/);
+    expect(show()).toMatch(/1月3日、1月10日你在家，日历里给妈妈打电话那条还会响，去换.*早先加到日历的那条，1月3日、1月10日还会响，再加一次就不响了/);
     putAsk('历跳|妈妈|0', '2027-01-03,2027-01-10');
-    expect(show()).toContain('已放进手机日历，每周响一回。'); expect(text()).not.toContain('还会响');
+    expect(show()).toContain('已加到日历，每周响一回。'); expect(text()).not.toContain('还会响');
     const { dropPicked } = await import('../src/services/picked'); dropPicked('chuxing', '2026-12-28'); dropPicked('chuxing', '2027-01-16');
-    expect(show()).toContain('1月3日、1月10日不响，再放一次就补上');
+    expect(show()).toContain('1月3日、1月10日不响，再加一次就补上');
   });
   it('上回记的一行看得到，这回写了就换掉，写了又删空的还是上回那句', async () => {
     go(UK, '2027-01-17T12:01:00', { 'huangli.callnote.v1': '1月20日体检' });

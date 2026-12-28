@@ -387,7 +387,7 @@ export function keepSheet(c: Commission, ask = false) {
   keepDates(`pro:${c.id}`, f.items.map((i) => ({ name: `${who && `${who}：`}${i.label.replace(/（.*?）/g, '')}`, date: i.date, ...(i.hour?.trim() ? { hour: i.hour.trim() } : {}), ...(c.home && isShop(c.type) && i.itemId === 'kaiye' && f.office.trim() ? { shop: f.office.trim() } : {}) /* 两家店分得出是哪家（34h-1） */, hash: proHash(c.id, { kind: 'client', v: f.version }) /* 第十一轮 r11-13：点倒数是想看那天，落到成品单，不落到资料表 */, ...(sang || i.itemId === 'anzang' ? { sang: true } : {}) })));
   if (sang && c.death) keepDates('zuoqi', zuoqi(c.death).map((x) => ({ name: x.label, date: x.date, sang: true, hash: '#/tuisuan/zuoqi' })));
 }
-/** 定稿以后问一句「前几天提醒我？」（N39-6）：App 里走现有的到时提醒，网页放进手机日历，提醒带在里面。 */
+/** 定稿以后问一句「前几天提醒我？」（N39-6）：App 里走现有的到时提醒，网页加到日历，提醒带在里面。 */
 function SheetRemind({ c }: { c: Commission }) {
   const f = c.finals[c.finals.length - 1];
   const [kept, setKept] = useState(() => !!readKept()[`pro:${c.id}`]?.length);
@@ -401,7 +401,7 @@ function SheetRemind({ c }: { c: Commission }) {
       <p><b>要不要提前提醒？</b></p>
       {app && (kept ? <Suspense fallback={null}><RemindMe kind="picked" /></Suspense>
         : <button type="button" className="pro-later" onClick={() => { keepSheet(c, true); setKept(true); void turnOn({ picked: true }); }}>到时提醒我</button>)}
-      <CalendarButton label={`${xs.length > 1 ? `${xs.length} 个日子都` : ''}放进手机日历`} says={app ? '' : '提前 7 天提醒一次，前一晚 8 点再提醒一次。'} name={who ? `${who} ${KE_TYPES[c.type].label}` : KE_TYPES[c.type].label}
+      <CalendarButton label={`${xs.length > 1 ? `${xs.length} 个日子都` : ''}加到日历`} says={app ? '' : '提前 7 天提醒一次，前一晚 8 点再提醒一次。'} name={who ? `${who} ${KE_TYPES[c.type].label}` : KE_TYPES[c.type].label}
         days={() => xs.map((i) => ({ title: `${i.label.replace(/（.*?）/g, '')}${who && `（${who}）`}`, date: i.date, hours: i.hour, ahead: 7, uid: `${c.id}-${i.itemId}` }))} />
     </div>
   );
@@ -1453,12 +1453,12 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
         {/* 设计复审 g3：删除放在导出后面、单独一行，不再是最先点到的那颗 */}
         {askDel ? (
           <div className="pro-delask" role="alert">
-            <p>{tidy([`要删除这${home ? '张单子' : '份委托'}吗？`, c.finals.length ? `已定稿的 ${c.finals.length} 版也会一起删掉。` : '', "删掉后回到列表，可以撤销一次。"])}</p>
-            <button type="button" className="is-danger" onClick={() => onDelete(c)}>确定删除</button>
+            <p>{tidy([`要删掉这${home ? '张单子' : '份委托'}吗？`, c.finals.length ? `已定稿的 ${c.finals.length} 版也会一起删掉。` : '', "删掉后回到列表，可以撤回一次。"])}</p>
+            <button type="button" className="is-danger" onClick={() => onDelete(c)}>确定删掉</button>
             <button type="button" onClick={() => setAskDel(false)}>不删</button>
           </div>
         ) : (
-          <button type="button" className="pro-delete" onClick={() => setAskDel(true)}>删除这{home ? '张单子' : '份委托'}</button>
+          <button type="button" className="pro-delete" onClick={() => setAskDel(true)}>删掉这{home ? '张单子' : '份委托'}</button>
         )}
       </section>
     </div>
@@ -1859,7 +1859,7 @@ function ItemPanel({ freeDays, it, c, hourWho, follow: fo, bound, cap, retryPick
   // 候选卡；师傅自定的日子也用它（acts=false：不比较，已定）；不是候选的日子另列诸书合看的不利项（第三轮 G-01：含不宜的理由）
   // 第六轮 G-05：除第一张、已定的那张，候选卡的理由折起来（页面太长）
   // 2026-12-14 交互自查：再点「已定此日」取消（后面几项的先后限制跟着去掉）；候选之间换日子意见照留；
-  // 改过的理由、自定日的意见（fix16 C2-14：写的是为何定那一天，不跟到候选上）不沿用，给一步「撤销」
+  // 改过的理由、自定日的意见（fix16 C2-14：写的是为何定那一天，不跟到候选上）不沿用，给一步「撤回」
   const settled = member && !!it.ruleEvent && !!choice.date && !browse && !li;
   const [undo, setUndo] = useState<ItemChoice | null>(null);
   const keepUndo = () => setUndo(choice.reasons || (choice.custom && choice.note?.trim()) ? choice : null);
@@ -2104,7 +2104,7 @@ function ItemPanel({ freeDays, it, c, hourWho, follow: fo, bound, cap, retryPick
       {/* fix16 C1-13：早于满月、百日或前一项（本不列）的，不说「在候选里」 */}
       {choice.date && pastKept(choice, today) && <p className="pro-why">{tidy(["已定 ", dateLabel(choice.date), "：这天已过，照原定保留，不用改。"])}</p>}
       {choice.date && !choice.custom && choice.date >= today && !(inRange({ date: choice.date }) && good0.some((d) => d.date === choice.date)) /* 2026-12-17：候选里定的，按钮已是「已定此日」，不再说一遍 */ && <p className="pro-why">{tidy(["已定 ", dateLabel(choice.date), "：", inRange({ date: choice.date }) ? '这一天不在这几个月的候选里（候选跟着后面那件事的日子换了月份），已定的照用；要改就点「换一天」。' /* 第十轮回归 g4：安床定好后婚期往后挪 */ : `你自己定的，${babyEarly(c, it.id, choice.date, dateOf) || (!afterBound(choice.date, bound) ? `${choice.date === bound!.date ? '和' : '早于'}${bound!.label}${choice.date === bound!.date ? '同一天' : ''}` : `${choice.date === cap!.date ? '和' : '晚于'}${cap!.label}${choice.date === cap!.date ? '同一天' : ''}`)}；要换就点「换一天」。`])}</p>}
-      {undo && undoWhat && <p className="pro-undo" role="status">改了日子，原来{undoWhat}没有沿用。<button type="button" onClick={() => { onChoice({ date: undo.date, custom: undo.custom, fell: undo.fell, reasons: undo.reasons, buyi: undo.buyi, note: undo.note }); setUndo(null); }}>撤销{undo.date ? `（回到${md(undo.date)}）` : ''}</button></p>}
+      {undo && undoWhat && <p className="pro-undo" role="status">改了日子，原来{undoWhat}没有沿用。<button type="button" onClick={() => { onChoice({ date: undo.date, custom: undo.custom, fell: undo.fell, reasons: undo.reasons, buyi: undo.buyi, note: undo.note }); setUndo(null); }}>撤回{undo.date ? `（回到${md(undo.date)}）` : ''}</button></p>}
       {/* 第四轮 G-08 u3：自定了不宜的日子，可让客户单说一句 */}
       {/* 第五轮 G-08 u3：家用版自定了不是吉日的，默认勾上 */}
       {/* 第六轮 G-66：手填的时辰在交节以前、按上月成了凶的，同样问 */}
@@ -2807,7 +2807,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
     <div className={`print-wrap pro-print${letterPaper() ? ' is-letter' : ''}`} ref={wrap} onCopy={(e) => { const t = window.getSelection()?.toString() ?? ''; if (t.includes('⁠')) { e.clipboardData.setData('text/plain', t.replace(/⁠/g, '')); e.preventDefault(); } } /* 第八轮 U11（x12）：竖排单为不拆列插的 U+2060，复制时去掉 */}>
       <div className="print-tools no-print">
         <button type="button" onClick={onClose}>‹ 返回</button>
-        {sample ? <p className="pro-why" role="note">{tidy('这是样单，人名、日子都是虚构的。你自己的单子定稿后就是这个样子，可以打印、存成图片。')}</p> : <>{kind === 'client' && <button type="button" className="is-send" onClick={() => void send()}>{home ? '发给家里人' : '发给客人'}</button>}<PrintButton disabled={red && tight}>打印或保存</PrintButton></>}
+        {sample ? <p className="pro-why" role="note">{tidy('这是样单，人名、日子都是虚构的。你自己的单子定稿后就是这个样子，可以打印、存成图片。')}</p> : <>{kind === 'client' && <button type="button" className="is-send" onClick={() => void send()}>{home ? '发给家人' : '发给客人'}</button>}<PrintButton disabled={red && tight}>打印或保存</PrintButton></>}
         {/* 设计复审 g3：按钮只写「存成图片」（原来括号一长串在手机上折三行），发微信、WhatsApp 写在下面说明里 */}
         {kind === 'client' && !sample && <button type="button" onClick={() => saveImage()}>存成图片</button>}
         {told && <span role="status">{tidyUser(told)}</span>}
@@ -2881,9 +2881,9 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
         <table className="ps-table">
           <colgroup><col className="ps-c-ev" /><col className="ps-c-day" /><col className="ps-c-lunar" /><col /><col /></colgroup>
           <thead>
-            {/* 表头在每一页重复：委托号与版次只印在这里（馆号在抬头，署名在末尾，各印一次）。 */}
+            {/* 表头在每一页重复：哪张单、给谁的、委托号与版次都在这一行，第二页单独拿着也认得出（馆号在抬头，署名在末尾，各印一次）。 */}
             {kind === 'master' && <tr className="ps-running">
-              <td colSpan={5}>{tidy(running)}</td>
+              <td colSpan={5}>{tidyUserWords([`${title}（核对单）`, metas.find((x) => /^致 /.test(x)), running].filter(Boolean).join('　'))}</td>
             </tr>}
             <tr>
               <th>用事</th>

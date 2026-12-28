@@ -11,7 +11,7 @@ import { moreAfter, nextDays, readAsk, whatSay } from './homeLine';
 import { daysTo, inCal, type Coming, type KeptDate } from './picked';
 
 export { nextDays } from './homeLine';
-/** 网页发不了提醒，办完第二天要记的那条跟着放进手机日历；App 里自己会问，不放。 */
+/** 网页发不了提醒，办完第二天要记的那条跟着加到日历；App 里自己会问，不放。 */
 export function thenOf({ name, date, event }: { name: string; date: string; event?: EventId }): IcsDay | undefined {
   const today = nowClock().day, xs = event && !VAX.test(name) && date >= today && !hasNativeBridge() && !moreAfter({ name, date, event }) /* 连考两天，考完最后一天才问（r06-N1） */ ? nextDays(name, event, today) : [];
   if (!event || !xs.length) return undefined;
@@ -19,7 +19,7 @@ export function thenOf({ name, date, event }: { name: string; date: string; even
 }
 /** 这一天放进过手机日历没有；每月都记的，放过一回就是每个月都有了（N01g-2）。 */
 export const calIn = (x: Pick<Coming, 'name' | 'date' | 'event' | 'every'>): boolean => (x.event ? inCal(x.event, x.date) : Object.keys(readAsk()).some((k) => k === `历|${x.name}|${x.date}` || (!!x.every && k.startsWith(`历|${x.name}|`))));
-/** 记一下的那天放进手机日历：提前几天响、写哪句和 App 的提醒同一处；链接照 calUrl 的写法带上叫法，点回来认得是哪件事。 */
+/** 记一下的那天加到日历：提前几天响、写哪句和 App 的提醒同一处；链接照 calUrl 的写法带上叫法，点回来认得是哪件事。 */
 export function memoIcs(x: Pick<KeptDate, 'name' | 'date' | 'every'>): IcsDay {
   const m = memoOf(x), left = daysTo(x.date, nowClock().day), ahead = m?.at.filter((n) => n > 1 && n < left) ?? [];
   return { title: x.name, date: x.date, mark: `历|${x.name}|${x.date}`, ...(x.every ? { uid: uidOf({ title: x.name, date: `0000-00-${x.date.slice(8)}` }) } : {}) /* 下个月再放一次还是同一条 */, url: `${shareBase()}#/today?d=${x.date}&from=cal&n=${encodeURIComponent(x.name)}${x.every ? '&every=1' : ''}`, ...(m?.say ? { note: `${m.say}。` } : {}), ...(ahead.length ? { ahead } : {}), ...(m && !m.at.includes(1) ? { morning: true } : {}), ...(/成绩$|结果$/.test(x.name) ? { dawn: true as const } : {}) /* 当天也响一次：点进来就是「接下来」（L01-Y） */, ...(x.every ? { monthly: Number(x.date.slice(8)) } : {}) };

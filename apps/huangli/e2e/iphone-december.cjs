@@ -5,7 +5,7 @@ const base = process.argv[2] || 'http://127.0.0.1:5173/';
 (async () => {
   const browser = await webkit.launch();
   try {
-    const page = await browser.newPage({ ...devices['iPhone 17 Pro'], timezoneId: 'Asia/Shanghai', locale: 'zh-CN' });
+    const page = await browser.newPage({ ...devices['iPhone 17 Pro'], timezoneId: 'Asia/Shanghai', locale: 'zh-CN', reducedMotion: 'reduce' /* 翻日那一下的动画里量不准 */ });
     await page.goto(base + '#/today?d=2026-12-01');
     await page.waitForSelector('.leaf-day');
     await page.evaluate(() => document.fonts.ready);

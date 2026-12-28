@@ -128,6 +128,7 @@ const CLOSE = /^(完成|关闭|關閉|收起|取消|×|✕|返回|好|知道了|
         if (!await summary.isVisible()) continue;
         const label = (await summary.textContent() || '').trim().slice(0, 20);
         const wasOpen = await summary.evaluate(el => el.parentElement.open);
+        await page.waitForTimeout(600); // 上一段刚收起，页面还在往回挪，停稳了再点
         if (!wasOpen) await summary.click({ timeout: 5000 });
         const ok = await page.waitForFunction(el => {
           const d = el.parentElement;

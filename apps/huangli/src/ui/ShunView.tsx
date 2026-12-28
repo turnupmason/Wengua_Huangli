@@ -90,7 +90,7 @@ function MonthImage({ m, now }: { m: ShunMonth; now: string }) {
     setSay(file ? '' : navigator.onLine === false ? '网络断了，连上再点一次。' : '没能画出来，再点一次。');
     if (file) await showPreview(file);
   };
-  return <div className="home-acts shun-save"><button type="button" onClick={() => void go()}>{m.month === now ? '把这个月存成一张图' : `把${Number(m.month.slice(5))}月存成一张图`}</button><span role="status">{say && tidy(say)}</span></div>;
+  return <div className="home-acts shun-save"><button type="button" onClick={() => void go()}>{m.month === now ? '把这个月存成图片' : `把${Number(m.month.slice(5))}月存成图片`}</button><span role="status">{say && tidy(say)}</span></div>;
 }
 
 /** 往前 12 个月，一月一行。 */

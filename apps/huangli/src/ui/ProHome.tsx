@@ -151,7 +151,7 @@ export function ImportPanel({ list, onDone, word }: { word: string; list: Commis
   );
 }
 
-/** 委托资料坏了（旧版导入的文件等），这一份画不出来：不让整个 App 白屏，给「返回列表」「删除这份委托」（2026-12-14 交互自查）。 */
+/** 委托资料坏了（旧版导入的文件等），这一份画不出来：不让整个 App 白屏，给「返回列表」「删掉这份委托」（2026-12-14 交互自查）。 */
 export class OrderGuard extends Component<{ c: Commission; route: string; onBack: () => void; onDelete: (c: Commission) => void; children: ReactNode }, { failed: boolean; ask: boolean }> {
   state = { failed: false, ask: false };
   static getDerivedStateFromError() {
@@ -175,15 +175,15 @@ export class OrderGuard extends Component<{ c: Commission; route: string; onBack
         <p className="pro-warn" role="alert">{tidy('里面有看不懂的资料，页面显示不了。资料还在，先导出这一份存好，再决定要不要删。')}</p>
         {this.state.ask ? (
           <div className="pro-delask" role="alert">
-            <p>{tidy([`要删除${what}吗？`, n ? `已定稿的 ${n} 版也会一起删掉。` : '', "删掉后回到列表，可以撤销一次。"])}</p>
-            <button type="button" className="is-danger" onClick={() => onDelete(c)}>确定删除</button>
+            <p>{tidy([`要删掉${what}吗？`, n ? `已定稿的 ${n} 版也会一起删掉。` : '', "删掉后回到列表，可以撤回一次。"])}</p>
+            <button type="button" className="is-danger" onClick={() => onDelete(c)}>确定删掉</button>
             <button type="button" onClick={() => this.setState({ ask: false })}>不删</button>
           </div>
         ) : (
           <div className="pro-acts">
             <button type="button" className="is-primary" onClick={() => saveFile(exportText([c]), `huangli-weituo-${c.id}.json`)}>导出这一份</button>
             <button type="button" onClick={onBack}>返回列表</button>
-            <button type="button" className="pro-delete" onClick={() => this.setState({ ask: true })}>删除{what}</button>
+            <button type="button" className="pro-delete" onClick={() => this.setState({ ask: true })}>删掉{what}</button>
           </div>
         )}
       </div>
@@ -216,7 +216,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
   const [list, setList] = useState<Commission[]>(() => loadCommissions());
   // 出过单子的照上一张先选好（还能改），不用每张再答一遍
   const [startHome, setStartHome] = useState<boolean | null>(() => (new URLSearchParams(query).get('mode') === 'family' ? true : list[0] ? !!list[0].home : null));
-  // 刚删掉的一份（可撤销）；存不下时提示（第三轮 u5、m2）
+  // 刚删掉的一份（可撤回）；存不下时提示（第三轮 u5、m2）
   const [trash, setTrash] = useState<Commission | null>(null);
   const [saveErr, setSaveErr] = useState(false);
   const [find, setFind] = useState('');
@@ -335,8 +335,8 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
       {saveErrNote}
       {trash && (
         <p className="pro-undo" role="status">
-          <span>{tidyUser(`已删除${trash.home ? '单子' : '委托'}「${orderWho(trash) || KE_TYPES[trash.type].label}」。`)}</span>
-          <button type="button" onClick={() => { if (update(trash)) { const was = trash; void sheet().then((m) => m.keepSheet(was)); setTrash(null); } }}>撤销</button>
+          <span>{tidyUser(`已删掉${trash.home ? '单子' : '委托'}「${orderWho(trash) || KE_TYPES[trash.type].label}」。`)}</span>
+          <button type="button" onClick={() => { if (update(trash)) { const was = trash; void sheet().then((m) => m.keepSheet(was)); setTrash(null); } }}>撤回</button>
         </p>
       )}
       {/* 小白通读第三轮：先说日课单是什么、分几步做；已经有单子的不再讲一遍 */}

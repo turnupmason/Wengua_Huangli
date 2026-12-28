@@ -51,7 +51,7 @@ function save(event: EventId, dates: string[], name?: string, r?: string): boole
   if (dates.length) void import('./pickedCheck').then((m) => m.pickChanges()).catch(() => {});
   return true;
 }
-/** 放进过手机日历的（或就是从日历点回来的）那一天：不再给「放进手机日历」（r02-M）。没定下的不记。 */
+/** 放进过手机日历的（或就是从日历点回来的）那一天：不再给「加到日历」（r02-M）。没定下的不记。 */
 export const inCal = (e: EventId, d: string): boolean => !!infos()[`${e}|${d}`]?.c;
 /** 对方发来、点了「就定这天」的：他那边的等级、钟点，往后两台手机一个说法（r12h-1）。 */
 export const toldAt = (e: EventId, d: string): Told | null => toldOf(infos()[`${e}|${d}`]?.g ?? '');

@@ -44,7 +44,7 @@ describe('导入文件里层看不懂', () => {
     expect(dropped).toEqual(['第 2 版起的定稿']);
   });
 
-  it('本机已存的坏委托：不白屏，可返回、可删（可撤销）', () => {
+  it('本机已存的坏委托：不白屏，可返回、可删（可撤回）', () => {
     const c = { ...base(), couple: { bride: 5, groom: '' } } as unknown as Commission;
     localStorage.setItem('huangli.pro.v1', JSON.stringify([c]));
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -52,8 +52,8 @@ describe('导入文件里层看不懂', () => {
       const view = render(<ProView query={`c=${c.id}`} entitlement="member" onRetryEntitlement={() => {}} />);
       expect(view.getByRole('heading', { name: '这份委托打不开' })).toBeTruthy();
       expect(view.getByRole('button', { name: '返回列表' })).toBeTruthy();
-      fireEvent.click(view.getByRole('button', { name: '删除这份委托' }));
-      fireEvent.click(view.getByRole('button', { name: '确定删除' }));
+      fireEvent.click(view.getByRole('button', { name: '删掉这份委托' }));
+      fireEvent.click(view.getByRole('button', { name: '确定删掉' }));
       expect(loadCommissions()).toEqual([]);
     } finally {
       err.mockRestore();

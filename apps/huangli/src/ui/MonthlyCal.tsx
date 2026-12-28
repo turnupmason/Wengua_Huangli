@@ -13,9 +13,9 @@ export function MonthlyCal({ z, who = '你', born, label = '每月一条，放 1
     done={() => { const { day, h } = nowClock(); void import('../services/yue').then((m) => putYueCal({ z, who, to: m.yueMonths(day, h)[11], picks: openDates(day).map(dayKey), good: good.current })); }} />;
 }
 
-/** 同一张卡上「再放一次」说的是这一件，这颗说的是每月那条（r24k-4）。 */
+/** 同一张卡上「再加一次」说的是这一件，这颗说的是每月那条（r24k-4）。 */
 const RENEW = '把每月那条换新';
-/** 放过「每月一条」的，刚定下、记下的那件还不在里头：请他再放一次，放过就不再说（r24j-2）。App 直接写进系统日历，再放会多出一份，不提。 */
+/** 放过「每月一条」的，刚定下、记下的那件还不在里头：请他再加一次，放过就不再说（r24j-2）。App 直接写进系统日历，再放会多出一份，不提。 */
 export function YueAgain({ date, today }: { date: string; today: string }) {
   const [on, setOn] = useState<ReturnType<typeof yueLacks>>();
   const c = on ?? (hasNativeBridge() ? undefined : yueLacks(date, today));

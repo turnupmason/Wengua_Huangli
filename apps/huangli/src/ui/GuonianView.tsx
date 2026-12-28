@@ -1,4 +1,4 @@
-/** 过年安排（#/guonian，D-0042 第六节）：腊八到元宵每天做什么、年前哪几天宜办事；放进手机日历、发给家人。免费，按需加载。 */
+/** 过年安排（#/guonian，D-0042 第六节）：腊八到元宵每天做什么、年前哪几天宜办事；加到日历、发给家人。免费，按需加载。 */
 import { useState } from 'react';
 import { nianLocal, nowClock } from '../domain/almanacShared';
 import { eveHome } from '../domain/callHome';
@@ -86,7 +86,7 @@ export function GuonianView() {
         <p><a href="#/renqing">{withGo(`${mourn ? '人情' : '红包'}记一笔：谁送了、我回了多少`)}</a></p>
         <div className="home-two">
         <div className="home-acts"><button type="button" className="is-main" onClick={() => void send()}>发给家人</button><button type="button" onClick={() => void image()}>存成图片</button></div>
-        {had ? <p><small>{tidy('都放进手机日历了。')}</small><button type="button" className="dj-inline" onClick={() => setHad(false)}>再放一次</button></p> : <CalendarButton label="一次放进手机日历" name="过年安排" done={() => { putAsk('历年', g.spring.slice(0, 4)); }} days={async () => {
+        {had ? <p><small>{tidy('都加到日历了。')}</small><button type="button" className="dj-inline" onClick={() => setHad(false)}>再加一次</button></p> : <CalendarButton label="一次加到日历" name="过年安排" done={() => { putAsk('历年', g.spring.slice(0, 4)); }} days={async () => {
           // 点得快、钟点还没取到的，等一等再出文件，不然「拜土地公挑 7–9 点」就漏了。shortcut: 最多等 2.5 秒，再慢就不带钟点；文件漏钟点还有人提再改成先问
           const all = got.data ?? await Promise.race([dayHours(rows.map((s) => s.date)).catch(() => ({})), new Promise<Record<string, string | undefined>>((ok) => setTimeout(() => ok({}), 2500))]);
           return guonianIcs(g, rows, hoursOf(all), today, sheet && !sheet.off ? abroadCalOf(today, solo, hair) : undefined, (s) => book(s) && jieNote(book(s)!, shareBase()));

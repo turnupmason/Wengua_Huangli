@@ -184,7 +184,7 @@ export const setPageWho = (w: WhoWords | undefined) => {
 };
 /** tidyBook 正在排：书里的字，一个不改。 */
 let asIs = false;
-/** 在电脑上看的：「放进手机日历」写「放进日历」，「手机上的时间」写「这台电脑的时间」（34h-5）。 */
+/** 在电脑上看的：「加到日历」写「加到日历」，「手机上的时间」写「这台电脑的时间」（34h-5）。 */
 const DESK = typeof matchMedia === 'function' && innerWidth > 700 && matchMedia('(hover: hover) and (pointer: fine)')?.matches;
 function say1(t0: string) {
   if (asIs) return t0;

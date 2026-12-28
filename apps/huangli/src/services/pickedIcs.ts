@@ -27,7 +27,7 @@ import { badLines } from './pickedCheck';
 import { comingDates, daysTo, toldAt, type Coming } from './picked';
 
 /**
- * 网页发不了通知：按本人生日，把往后 30 天的「每天一句」放进手机日历，和 App 那条同一句（N11f-2、N06f-3）。只在这台设备上做成文件，不上传。
+ * 网页发不了通知：按本人生日，把往后 30 天的「每天一句」加到日历，和 App 那条同一句（N11f-2、N06f-3）。只在这台设备上做成文件，不上传。
  * eve：前一晚 8 点响，说的是明天，就放在前一晚那一格，几时看都不指错天（N01g-3、N06g-3）；不然放在当天，早上 8 点响。after：上回放到哪天，接着往后放。
  * 链接带 me=1（那天「对你」）、from=cal（手机里没存着生日的，先说从图标打开），不带任何个人资料。最后一条说放完了，点开再放（N06g-1）。
  */
@@ -35,7 +35,7 @@ export async function dailyIcs(eve: boolean, after = ''): Promise<IcsDay[]> {
   const [{ myDigest }, { myTalks }, { planned }, { familyAll }] = await Promise.all([import('./digest'), import('./talk'), import('./remind'), import('./homePlan')]);
   const daily = eve ? '20:00' : '08:00', today = nowClock().day, s = loadStore();
   let days = await myDigest(true); // 日历到点也亮在锁屏上，和提醒一样不写是什么手术
-  // 前一晚响的：那天自己已经放进日历的，同一个钟点会响，不说两遍
+  // 前一晚响的：那天自己已经加到日历的，同一个钟点会响，不说两遍
   const put = (readAsk()['历家'] ?? '').split('|'), own = new Set(!eve ? [] : [...comingDates(today).filter(calIn).map((x) => x.date), ...familyAll(today, s.sets[s.cur] ?? {}).filter((x) => put.includes(`${x.name}${x.m}-${x.d}`)).flatMap((x) => [...zuoqiAhead(x, today), ...occurrences(x, today)].map((o) => o.date))]);
   // 过年安排放过的，那几天前一晚已经响一声：晚上这条不放，早上那条不再说节日；除夕到初三整句都是过年的，也不放（N34h-3：「明天：腊八」「明天腊八：喝腊八粥」同一分钟各一声）
   const g = guonian(today, readRemind().zao), fest = new Set(nianPut(g) ? g.rows.map((x) => x.date) : []);

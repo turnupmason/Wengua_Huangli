@@ -1,6 +1,6 @@
 /**
  * fix16 B1（第七轮修复后独立回归 r1–r6）：选日子——冲合、婚嫁、结论说法。
- * 资料全部虚构；页面上的整页走查见 e2e/round16-b1.cjs。
+ * 资料全部虚构。
  */
 import { pickSource } from './pickSource';
 import { readFileSync } from 'node:fs';

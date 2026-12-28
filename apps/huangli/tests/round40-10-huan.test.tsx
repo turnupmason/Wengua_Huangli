@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** 「换一天」全跑一遍（34h-1）：定 → 放进手机日历 → 换 → 只剩一条、是新的那天，叫法不变，提醒、日历文件都换了，旧的那条叫他删。资料全是虚构的。 */
+/** 「换一天」全跑一遍（34h-1）：定 → 加到日历 → 换 → 只剩一条、是新的那天，叫法不变，提醒、日历文件都换了，旧的那条叫他删。资料全是虚构的。 */
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { EVENT_LIST, HIDDEN_EVENTS, PICK_COUNT, showLabel, type EventId } from '../src/domain/almanacShared';
@@ -72,14 +72,14 @@ describe('走自己那套的，从卡片点「换一天」走到底', () => {
 
 describe('年后开工、辞职：记在自己那一格', () => {
   const kept = (name: string, date: string) => ({ [name]: [{ name, date, hash: `#/pick?e=${name === '辞职' ? 'shangren' : 'kaiye'}&n=${encodeURIComponent(name)}&d=${date}` }] });
-  it('放进手机日历，不再另记一份', () => {
+  it('加到日历，不再另记一份', () => {
     store({ ls: { 'huangli.kept.v1': kept('年后开工', A) } });
     expect(keepFromUrl(`https://x/huangli/app#/pick?e=kaiye&n=${encodeURIComponent('年后开工')}&d=${A}&from=cal`, '年后开工')).toBe('');
     expect(readPicked()).toEqual({});
   });
   it('年后开工 初六换到初八：页上、「我的」只剩初八，说清手机日历里旧的那条；点「删好了」就收', async () => {
     let got: unknown;
-    // 以前点过「放进手机日历」的，存着两份：两份一起换
+    // 以前点过「加到日历」的，存着两份：两份一起换
     const p = await see(`#/pick?e=kaiye&n=${encodeURIComponent('年后开工')}&d=${A}`, {
       ls: { 'huangli.kept.v1': kept('年后开工', A), 'huangli.picked.v1': { kaiye: [A] }, 'huangli.picked.info.v1': { [`kaiye|${A}`]: { n: '年后开工', c: 1, h: '', a: T } }, 'huangli.nextask.v1': { [`历|年后开工|${A}`]: T } },
       act: async (c) => {

@@ -32,6 +32,7 @@ const WAYS = [['拿回来', '#/cunfen', keep, ['#/cunfen', '#/today', '#/wode', 
     await shot('0核对');
     const go = p.locator('main button, [role=dialog] button').filter({ hasText: /^(从文件找回|放进来|都拿回来|确认导入|导入|合进来)/, visible: true }); if (await go.count()) await go.last().click(); await p.waitForTimeout(1200); await shot('1导入后');
     const look = async (n) => {
+      await p.waitForFunction(() => (document.querySelector('.app main')?.innerText ?? '').trim().length >= 20, null, { timeout: 20000 }).catch(() => {}); // 开发版头一回开一页要现编译
       const r = await p.evaluate(() => ({ ran: window.__xss ?? 0, proto: 'bad' in {} || 'date' in {} || 'name' in {}, el: document.querySelectorAll('img[src="x"], body [onerror], a[href^="javascript:"], a[href*="example.invalid"]').length, wide: document.documentElement.scrollWidth - innerWidth, blank: (document.querySelector('.app main')?.innerText ?? document.body.innerText).trim().length < 20, broke: /这一页出了点问题|页面出错|重新打开/.test(document.body.innerText) }));
       const why = [r.ran && '执行了', r.proto && '原型被改', r.el && `坏元素 ${r.el}`, r.wide > 1 && `撑宽 ${r.wide}`, r.blank && '空白', r.broke && '出错页', ...errs.splice(0)].filter(Boolean); say(!why.length, `${name} ${n} ${why.join('；')}`);
     };
@@ -39,10 +40,10 @@ const WAYS = [['拿回来', '#/cunfen', keep, ['#/cunfen', '#/today', '#/wode', 
     for (const [i, h] of pages.entries()) { await p.evaluate((v) => { location.hash = v; }, h); await p.waitForTimeout(1800); await look(h.slice(0, 40)); await shot(`${i + 2}`); }
     // 分享图、打印单子：名字写在画布、纸上的
     if (name !== '日课单') { await p.evaluate(() => { location.hash = '#/today'; }); await p.waitForTimeout(1500); const sh = p.getByRole('button', { name: '分享图片' }).first(); if (await sh.count()) { await sh.click(); await p.waitForTimeout(3000); await look('分享图'); if (out) await p.screenshot({ path: `${out}/${name}-分享图.png` }); await p.keyboard.press('Escape'); } }
-    else { await p.evaluate(() => { location.hash = '#/pro?c=20261224-0001'; }); await p.waitForTimeout(3000); const fin = p.locator('main button', { hasText: /定稿/ }).filter({ visible: true }).last(); await fin.click({ timeout: 5000 }).catch(() => say(false, '定稿没点到')); await p.waitForTimeout(1500);
+    else { await p.evaluate(() => { location.hash = '#/pro?c=20261224-0001'; }); await p.waitForFunction(() => document.querySelector('label.pro-sure input') || document.querySelector('.pro-final')?.disabled === false).catch(() => {}); const sure = p.locator('label.pro-sure input'); if (await sure.count()) await sure.check(); const fin = p.locator('.pro-final'); await fin.click({ timeout: 5000 }).catch(() => say(false, '定稿没点到')); await p.waitForTimeout(1500);
       for (const v of ['print=client', 'print=master', 'print=red']) { await p.evaluate((x) => { location.hash = `#/pro?c=20261224-0001&${x}&v=1`; }, v); await p.waitForTimeout(2500); await look(v); await shot(v.slice(6)); } }
-    // 日历文件：放进手机日历的，换行、字段都得转义
-    if (name === '拿回来') { await p.evaluate(() => { location.hash = '#/wode'; }); await p.waitForTimeout(1500); const c = p.locator('main button', { hasText: /手机日历/ }).filter({ visible: true }); for (let i = 0; i < Math.min(4, await c.count()); i++) { await c.nth(i).click().catch(() => {}); await p.waitForTimeout(600); } }
+    // 日历文件：加到日历的，换行、字段都得转义
+    if (name === '拿回来') { await p.evaluate(() => { location.hash = '#/wode'; }); await p.waitForTimeout(1500); const c = p.locator('main button', { hasText: /加到日历/ }).filter({ visible: true }); for (let i = 0; i < Math.min(4, await c.count()); i++) { await c.nth(i).click().catch(() => {}); await p.waitForTimeout(600); } }
     const ics = await p.evaluate(async () => (await Promise.all(window.__blobs.map(async (x) => (/calendar/.test(x.type) ? x.text() : '')))).filter(Boolean));
     if (ics.length) { say(!ics.some((t) => /^(ATTACH|URL:javascript)/m.test(t)), `${name} 日历文件 ${ics.length} 份`); if (out) fs.writeFileSync(`${out}/${name}.ics`, ics.join('\n---\n')); }
     await ctx.close();

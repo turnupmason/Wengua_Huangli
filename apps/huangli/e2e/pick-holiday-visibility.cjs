@@ -1,6 +1,7 @@
 // node e2e/pick-holiday-visibility.cjs http://127.0.0.1:端口/huangli/app/
 const { chromium, webkit } = require('playwright');
 const assert = require('node:assert/strict');
+const REGIONS = ['', 'cn', 'hk', 'tw', 'sg', 'my', 'jp', 'uk', 'us', 'ca', 'ca-on', 'ca-bc']; // 同 src/domain/holidayTables.ts
 const base = new URL(process.argv[2]);
 if (!['127.0.0.1', 'localhost'].includes(base.hostname)) throw Error('仅供本地测试');
 
@@ -39,7 +40,7 @@ async function check(engine) {
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
       };
       await page.goto(base.href + (mode === 'large' || mode === 'std-ca' ? '#/pick?m=2027-01' : '#/pick'));
-      const heading = page.locator('.pick-hol > summary');
+      const heading = page.locator('#root .pick-hol > summary') /* 先摆的第一屏里也有一份 */;
       await heading.waitFor();
       assert.equal(await page.evaluate(() => window.scrollY), 0);
       await heading.click();
@@ -47,7 +48,7 @@ async function check(engine) {
       const selected = page.locator('.alm-grid .alm-cell[aria-pressed=true]');
       const initial = await selected.getAttribute('data-date');
       await page.evaluate(() => document.fonts.ready);
-      const initialRegion = region === 'tw' ? 3 : 7;
+      const initialRegion = region === 'tw' ? 3 : REGIONS.indexOf('ca');
       await visible(initialRegion);
       await page.setViewportSize({ width: 900, height: 420 });
       await page.waitForFunction(() => document.documentElement.clientWidth === 900);
@@ -56,7 +57,7 @@ async function check(engine) {
       for (const index of [0, 1, 3, 7]) {
         await buttons.nth(index).click();
         await visible(index);
-        assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('huangli.holiday'))), ['', 'cn', 'hk', 'tw', 'sg', 'my', 'us', 'ca', 'ca-on', 'ca-bc'][index]);
+        assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('huangli.holiday'))), REGIONS[index]);
         assert.equal(await buttons.nth(index).getAttribute('aria-pressed'), 'true');
       }
       assert.equal(await selected.getAttribute('data-date'), initial);
