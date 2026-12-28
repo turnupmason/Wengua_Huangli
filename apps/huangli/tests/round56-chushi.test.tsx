@@ -49,7 +49,7 @@ describe('解梦：出了事的先问', () => {
 
 describe('受伤、意外 + 怎么办', () => {
   it('没说是梦的都是看医生那张（落水的是落水那张），小六壬也不起课', () => {
-    for (const q of data.hurt.hurt) { expect(['ill', 'water', 'choke'], q).toContain(helpKind(q)); const c = xl(q); expect(phones(c), q).toContain('120'); expect(flat(c), q).not.toContain('你问「'); cleanup(); }
+    for (const q of data.hurt.hurt) { expect(['ill', 'water', 'choke', 'shock' /* 触电另有一张，8361910f */], q).toContain(helpKind(q)); const c = xl(q); expect(phones(c), q).toContain('120'); expect(flat(c), q).not.toContain('你问「'); cleanup(); }
   }, 120000);
   it('说是梦的照梦解；东西坏了、挨了说的不出卡', () => { for (const q of data.hurt.dream) expect(helpInDream(q), q).toBeNull(); for (const q of data.hurt.plain) expect(helpKind(q), q).toBeNull(); });
 });

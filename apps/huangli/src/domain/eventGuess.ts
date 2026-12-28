@@ -15,7 +15,7 @@ export function feats(s: string): Map<string, number> {
 }
 let table: Map<string, [number, number][]> | undefined;
 const load = () => { if (table) return table; table = new Map(); GUESS.split('\n').forEach((l, k) => l.split(' ').forEach((g) => { const i = g.indexOf(':'), v = Number(g.slice(0, i)); for (const f of g.slice(i + 1).split('|')) { const a = table!.get(f); if (a) a.push([k, v]); else table!.set(f, [[k, v]]); } })); return table; };
-export interface Guess { id: string; /** 比第二像的多几分 */ lead: number; score: number; /** 凭话里哪几个字 */ w: string }
+export interface Guess { id: string; /** 比第二像的多几分 */ lead: number; score: number; /** 凭话里哪几个字 */ w: string; /** 哪件比「平常小事」多几分 */ over: (id: string) => number }
 export function guess(q: string, today: string): Guess | null {
   const t = load(), body = bodyOf(q, today), fs = feats(body), sum = CLASSES.map(() => 0);
   for (const f of fs.keys()) for (const [k, v] of t.get(f) ?? []) sum[k] += v;
@@ -25,5 +25,5 @@ export function guess(q: string, today: string): Guess | null {
   const pull = [...fs].map(([f, i]) => ({ f, i, v: t.get(f)?.find(([k]) => k === top[1])?.[1] ?? 0 })).filter((x) => x.f.length === 2 && x.v > 0).sort((a, b) => b.v - a.v);
   let a = pull[0]?.i ?? -1, b = a + 2; const c = [...body];
   for (let go = a >= 0; go && b - a < 6;) { go = false; if (pull.some((x) => x.i === a - 1)) { a--; go = true; } if (pull.some((x) => x.i + 2 === b + 1)) { b++; go = true; } }
-  return { id: CLASSES[top[1]], lead: (top[0] - second[0]) / 10, score: top[0] / 10, w: a < 0 ? '' : c.slice(a, b).join('') };
+  return { id: CLASSES[top[1]], lead: (top[0] - second[0]) / 10, score: top[0] / 10, w: a < 0 ? '' : c.slice(a, b).join(''), over: (id) => ((sum[CLASSES.indexOf(id)] ?? -99) - (sum[CLASSES.indexOf('none')] ?? 0)) / 10 };
 }

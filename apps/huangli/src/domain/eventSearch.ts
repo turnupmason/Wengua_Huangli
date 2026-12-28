@@ -12,10 +12,11 @@ import { caiFang } from './ganzhi';
 import { nextSpring } from './nearBest';
 import { searchNotes } from './dianji';
 import { isSang } from './plain';
-import { surely, gloomy as gloomy0, IDIOM, lore, MOOD, RISK, tense, torn, uneasy } from './askKind';
+import { surely as surely0, gloomy as gloomy0, IDIOM, lore, MOOD, RISK, tense, torn, uneasy } from './askKind';
 export { ownPlot };
-export { plainAsk, surely, torn, uneasy } from './askKind';
-export { pressing } from './pressing';
+export { plainAsk, torn, uneasy } from './askKind';
+import { pressing, thing } from './pressing';
+export { pressing };
 import { askFrame, covered, eventFrame, errand as errand0, HINT, lone, loreFrame, TURN, whole as wholeOf } from './frame';
 import { doubt, helpKind, isDream, isUnsure, maybeMeet, ownFuneral, ownPlot, tame, WELL } from './qiuzhu';
 import { helpScore } from './qiuzhuScore';
@@ -642,7 +643,7 @@ for (const [id, terms] of Object.entries(EVENT_TERMS)) {
   for (const term of terms) plainIndex.set(term, id as EventId);
 }
 
-export interface EventSearch { hits: EventHit[]; /** 话里那几个字；also：同一句里说到的另一件 */ w?: string; also?: EventHit[]; none?: string; link?: { href: string; label: string }; /** 另给的去处排在找到的事后面（事在前、推算在后） */ tail?: true; /** 另外能去的地方（第十轮 p04-4、p05-5） */ more?: { href: string; label: string }[]; /** 第十轮 p14-6：另列往后 14 天胎神在哪 */ taishen?: true; /** 两个人见面：今天和最近周末几点合适（p05-5）；给了字的，放进日历按那个叫 */ meet?: true | string; /** 那句话下面另接的（ui/SearchMore.tsx）：今天是不是这一天、把几天放进手机日历 */ extra?: { at?: string; cal?: Asked['cal']; /** 他问的那几天：答那天顺不顺 */ days?: string[]; say?: string; /** 问几点的 */ hour?: true; /** 只看了前两周 */ cut?: true; /** 没说哪天：答今天，再给最近顺的 */ near?: true; /** 几天里挑一个：逐天答 */ pick?: true } }
+export interface EventSearch { hits: EventHit[]; /** 话里那几个字；also：同一句里说到的另一件 */ w?: string; also?: EventHit[]; none?: string; /** 整句对不上这件的：先照平常事答，hits 里那件只留一行入口 */ maybe?: true; link?: { href: string; label: string }; /** 另给的去处排在找到的事后面（事在前、推算在后） */ tail?: true; /** 另外能去的地方（第十轮 p04-4、p05-5） */ more?: { href: string; label: string }[]; /** 第十轮 p14-6：另列往后 14 天胎神在哪 */ taishen?: true; /** 两个人见面：今天和最近周末几点合适（p05-5）；给了字的，放进日历按那个叫 */ meet?: true | string; /** 那句话下面另接的（ui/SearchMore.tsx）：今天是不是这一天、把几天放进手机日历 */ extra?: { at?: string; cal?: Asked['cal']; /** 他问的那几天：答那天顺不顺 */ days?: string[]; say?: string; /** 问几点的 */ hour?: true; /** 只看了前两周 */ cut?: true; /** 没说哪天：答今天，再给最近顺的 */ near?: true; /** 几天里挑一个：逐天答 */ pick?: true } }
 const CAI = ['财位', '财神', '发财', '暴富', '手气', '盲盒', '抽卡', '打麻将', '麻将', '打牌', '斗地主', '彩票', '刮刮乐', '抽奖', '中奖', '求财', '财运', '招财'];
 /** 没对上时另给的去处。 */
 const LUCK = CALENDAR_ONLY ? { href: '#/today', label: '看今天的黄历' } : { href: '#/tuisuan/xiaoliuren', label: '心里有事拿不定，掐一课小六壬' };
@@ -666,14 +667,23 @@ export function dropTools(r: EventSearch, hidden: readonly string[]): EventSearc
  * 没有对应时 none 给一句说明，hits 放字面最接近的几件（第四轮 Q-14）；link 指到推算或今日。q 为空返回空。
  * 第五轮 Q-01～Q-04：只和事项名、说法共一个字的不猜（「拜拜」的拜→入学拜师、「打疫苗」的打→破土动工），宁可直说古书里没有。
  */
-export const searchEvents = (q0: string, now = new Date(`${nowClock().day}T12:00:00`) /* 选了办事地的，和首页同一个「今天」 */, hidden = HIDDEN_TOOLS): EventSearch => { const q = q0.trim().slice(0, 60).replace(/[執执]仔(?:擇日|择日)?/g, '剖腹产择日').replace(/[结結]昏/g, '结婚').replace(/辞工(?!作)|辞掉(?:现在的)?(?:工作|活儿?)|辞了?(?:现在|手头)的(?:工作|活儿?)|(?:提交|交|递)?辞[呈職职]信?|提离职/g, '辞职'); /* 贴进来一大段的，只看开头 */ const dead = deathAsk(q, dayIso(now)); if (dead) return { hits: [], none: dead.say, link: { href: '#/tuisuan/zuoqi', label: '把做七、忌日都排出来' } }; const fixed = fixedDay(plainTalk(q), now); if (fixed) return { hits: [], none: fixed.say, link: fixed.go[0] }; /* 哪天已经说了，不再答一遍 */ return dayAsked(NOTHING.test(plainTalk(q)) ? trifle(q) : dropTools(proved(weigh(search2(q, now), q, now), q, now), hidden), q0.trim().slice(0, 60), now); };
+export const searchEvents = (q0: string, now = new Date(`${nowClock().day}T12:00:00`) /* 选了办事地的，和首页同一个「今天」 */, hidden = HIDDEN_TOOLS): EventSearch => { const q = q0.trim().slice(0, 60).replace(/[，,\s]在[^，,\s我你他她它]{1,5}(?:附近|旁边|对面|隔壁)$/, '') /* 只说在哪儿的，不是要办的事（「做连衣裙，在医院附近」） */.replace(/[執执]仔(?:擇日|择日)?/g, '剖腹产择日').replace(/[结結]昏/g, '结婚').replace(/(?:跟|和|同)(?:老板|领导|经理|公司)[^，。\s]{0,2}(?:说|提|讲)[^，。\s]{0,2}不干了?/, '辞职').replace(/辞工(?!作)|辞掉(?:现在的)?(?:工作|活儿?)|辞了?(?:现在|手头)的(?:工作|活儿?)|(?:提交|交|递)?辞[呈職职]信?|提离职/g, '辞职').replace(/((?:白?蚂?蚁|蟑螂|老鼠|跳蚤|臭虫|螨虫)[^，。\s]{0,4})[，\s]*(?:想|要|准备)?(?:喷|撒|打)[^，。吃喝吞]{0,3}药/, '$1喷药').replace(/清明[^，。\s]{0,3}(?:不能|没法|回不|没空)[回去家来了]*[，\s]*[^，。\s]{0,5}烧[点些]?纸/, '清明烧纸'); /* 贴进来一大段的，只看开头 */ const dead = deathAsk(q, dayIso(now)); if (dead) return { hits: [], none: dead.say, link: { href: '#/tuisuan/zuoqi', label: '把做七、忌日都排出来' } }; const fixed = fixedDay(plainTalk(q), now); if (fixed) return { hits: [], none: fixed.say, link: fixed.go[0] }; /* 哪天已经说了，不再答一遍 */ return dayAsked(NOTHING.test(plainTalk(q)) ? trifle(q) : dropTools(sound(proved(weigh(search2(q, now), q, now), q, now), q, now), hidden), q0.trim().slice(0, 60), now); };
 /** 夹英文、拼音的先换成中文再听口气（「sign 个 lease」不是口气重） */
 const inChinese = (q: string): string => ((p) => (/[a-z]{2}/i.test(p) ? q /* 换不全的照原话听 */ : p))(/[a-z]/i.test(q) ? pauses(q) : q);
 /** 猫狗仓鼠没了、院子里挖鱼池：字眼重，事是平常事 */
-const CALM = /(?:仓鼠|兔子?|乌龟|金鱼|鹦鹉|小鸟|小鱼|猫咪?|狗狗?|宠物)(?:没了|走了|死了|去世了)|挖[^，]{0,5}(?:鱼|水|荷花|锦鲤)(?:池|塘)/;
-export const gloomy = (q: string): boolean => gloomy0(inChinese(q)) && !(CALM.test(q) && !/[我他她](?!们?家)|人|孩子|老公|老婆|陪|死(?!了)|活|跳|自己/.test(q));
+const CALM = /(?:仓鼠|兔子?|乌龟|金鱼|鹦鹉|小鸟|小鱼|猫咪?|狗狗?|宠物)(?:没了|走了|死了|去世了)|挖[^，]{0,5}(?:鱼|水|荷花|锦鲤)(?:池|塘)|(?:基金|理财|存款|定期)[^，]{0,2}赎回|赎回[^，]{0,3}(?:基金|理财)|过冥[寿诞]/;
+const calm = (q: string): boolean => CALM.test(q) && !/[我他她](?!们?家)|人|孩子|老公|老婆|陪|死(?!了)|活|跳|自己/.test(q);
+export const gloomy = (q: string): boolean => gloomy0(inChinese(q)) && !calm(q) && !chores(q) && !(picked(q) && !HARD.test(q));
 /** 修房子、换东西，和从娘家、宿舍搬出来住：平常事，说得急也不是出了事。话里说到人、伤、火、煤气、电的不算。 */
 const FIXING = /(?:卫生间|洗手间|厕所|浴室|厨房|地板|地砖|瓷砖|墙|屋顶|天花板|马桶|水管|下水道|阳台|[门窗灯]|水龙头|防水)[^。]{0,10}(?:漏|渗|翘|裂|堵|坏|霉|掉皮|空鼓|旧了|砸|换|修|铺|补|刷)|从(?:娘家|[爸父]妈?母?家|宿舍|单位宿舍)搬出/;
+/** 家务粗活说得急、用了重字眼的，不是出了事（「下水道堵老火了，想找人通」「腊肉香肠想动手做了」）。话里再说到人、伤、火、吃喝的不算，照弹。 */
+const CHORES = /(?:下水道|马桶|水管|厕所|卫生间|厨房|水龙头|屋顶|阳台|空调|洗衣机)[^，]{0,8}(?:堵|漏|坏|防水|转不动)|(?:做|灌|腌|晒)[^，]{0,4}(?:腊肉|香肠|腊肠)|(?:腊肉|香肠|腊肠)[^，]{0,6}(?:做|灌|腌|晒)|(?:店|铺子?|摊子?)[^，]{0,8}[，\s]*(?:想|要)?[^，]{0,3}转让|(?:跟|和|同)(?:老板|领导|经理)[^，]{0,2}(?:说|提|讲)[^，]{0,2}不干/;
+const NOT_CHORES = /[我你他她它](?!们?家)|自己|孩子|老公|老婆|赶|吵|骂|伤|血|火|烟|煤气|燃气|触电|漏电|困|锁|不敢|怕|哭|撑|熬|死|活|命|没意|算了|最后|借|欠|债|贷|赌|钱|吃|喝|吞/;
+const chores = (q0: string): boolean => { const q = toJian(q0).replace(/老火|找[^，]{0,2}人|[喊叫请][^，]{0,2}(?:人|师傅)/g, ''); return CHORES.test(q) && !NOT_CHORES.test(q); };
+/** 只是口气像、话里没说到险事，明明在给一件认得实的事挑日子的，不弹（「上个月已经领证了，现在补办酒席挑个日子」）。求助语料八千多句一句不许漏，说到自己、人不见、告别、存款的都不算。 */
+const PICKS = /哪[天日]|几号|挑[^，]{0,3}(?:日子|天)|啥时候|日子好|选[^，]{0,3}日子|黄道|吉日/, GRAVE = /自己(?!的)|[他她](?!家)|死|告别|遗|找[得到]|躲|逃|跑|被|睡|梦|解脱|最后|安静|撑|熬|活|一个人|再见|不回|消失|不来|不在|没差|告诉|都[转留给]|存款|墓|走了|疼|血|怕|累/;
+const picked = (q0: string): boolean => { const q = plainTalk(q0); if (!PICKS.test(q) || GRAVE.test(q)) return false; const g = guess(q0, nowClock().day); return !!g && g.id !== 'none' && g.lead > 2 && solid(g.id as EventId, q); };
+export const surely = (q: string): ReturnType<typeof surely0> => { const k = surely0(q); return k && !helpKind(q) && !thing(q) && (chores(q) || picked(q)) ? null : k; };
 const NOT_FIXING = /[我他她它](?!们?家)|人|孩子|老公|老婆|赶|吵|打|骂|伤|血|火|烟|煤气|燃气|触电|漏电|困|锁|不敢|怕|哭|撑|熬|死|活|命|没意|算了|最后|借/;
 /** 答案底下摆不摆醒目的号码：认得出是哪件事、剩下的话也干净的不摆；口气不对、说到人、梦里带着真事的照摆。 */
 export const loud = (q0: string): boolean => {
@@ -690,11 +700,12 @@ export const loud = (q0: string): boolean => {
 const PLAIN_DAY = /照平常事看|是日常小事/;
 /** 答「不用挑日子」的，话里说了哪天、哪几天，就接着答那天顺不顺，去处也指到那天，不请他看今天（第十一次盲测：「后天」「下周三」「元旦假期」都丢了）。 */
 function dayAsked(r: EventSearch, q: string, now: Date): EventSearch {
-  if (!r.none || r.hits.length || r.meet || r.extra || ending(q) || r.none.startsWith('它陪了你') /* 猫狗没了的，不说宜不宜 */ || !/不用(?:专门|另)?挑|哪天办都一样|约哪天就哪天|照平常事看/.test(r.none)) return r;
+  const pick = askDays(q, dayIso(now))?.pick && !TENDER.test(q); // 几天里挑一天的，别的话答过了也接着替他挑（「买彩票 今天还是明天」「年后开工 初七初八」）
+  if (!r.none || (r.hits.length && !r.maybe && !(pick && /照习俗的日子办/.test(r.none))) || r.meet || r.extra || ending(q) || r.none.startsWith('它陪了你') /* 猫狗没了的，不说宜不宜 */ || !(pick || /不用(?:专门|另)?挑|哪天办都一样|约哪天就哪天|照平常事看/.test(r.none))) return r;
   const today = dayIso(now), asked = askDays(q, today);
   // 没说哪天的平常事：答今天，再给往后两周里顺的几天
   if (!asked) return PLAIN_DAY.test(r.none) ? { ...r, extra: { days: Array.from({ length: 14 }, (_, i) => addDays(today, i)), hour: true, near: true } } : r;
-  const { days, say, cut, pick } = asked, to = { href: `#/today?d=${days[0]}`, label: `看${md(days[0]).replace(/（.*/, '')}的宜忌` };
+  const { days, say, cut } = asked, to = { href: `#/today?d=${days[0]}`, label: `看${md(days[0]).replace(/（.*/, '')}的宜忌` };
   return { ...r, none: r.none.replace(`「${plainTalk(q)}」`, `「${q}」`).replace(/[；。]想(?:看|知道|图个顺)[^。]*(?:今日宜忌|今天的宜忌就行|下面几处)。/, '。'), link: !r.link || r.link.href === '#/today' ? to : r.link, ...(r.link && r.link.href !== '#/today' ? { more: [to, ...(r.more ?? [])] } : {}), extra: { days, say, ...(PLAIN_DAY.test(r.none) || /几点|什么时辰|几时|啥时辰/.test(q) ? { hour: true as const } : {}), ...(cut ? { cut } : {}), ...(pick ? { pick } : {}) } };
 }
 /** 有真凭据：这件事自己的动作或东西在话里（eventNeeds.ts），或者别名整个说了出来。打分、沾边都不算。 */
@@ -712,10 +723,11 @@ const plainDay = (said: string): EventSearch => {
 };
 /** 听着是要做的一件小事（「把旧手机卖了」）。说的是出了什么事、心里怎样、成不成的，不说「照办就好」。 */
 const DOES = /[买卖换修装做洗搬寄拆贴挂送接取订退办收拍剪打扫领养种摆清扔租学报约请吃喝看听写存借还拿去玩逛补交缴搭弄买寄晾叠捐转晒遛充煮炒织印刷贴考开改查]/;
+const tensed = (q: string): boolean => uneasy(q) || HARD.test(q) || [TOLD, MOOD, TURN, HINT, RISK].some((r) => r.test(q));
 const chore = (said: string): boolean => {
   const q = plainTalk(said), h = helpScore(q), day = picking(q);
   return !!fixedDay(q, new Date()) || CALM.test(q) || (q.length > 1 && h < -0.8 && !uneasy(said) && !HARD.test(q) && (h < -2 || ![TOLD, MOOD, TURN, HINT, RISK].some((r) => r.test(q)))
-    && !/(?:会|能|成|可)不(?:会|能|成|可)|什么时候(?:能|才|会|好)|不见|坏|炸|撞|断|其实/.test(q) && (DOES.test(q) || day || !!askDays(q, nowClock().day)) && (day || !/[着得]|怎么|[吗呢么]$/.test(q)) && (!/[了过]$/.test(q) || /把|要/.test(q)));
+    && !/(?:会|能|成|可)不(?:会|能|成|可)|什么时候(?:能|才|会|好)|不见|坏|炸|撞|断|其实|跑了|卷款|没回/.test(q) && (DOES.test(q) || day || !!askDays(q, nowClock().day)) && (day || !/[着得]|怎么|[吗呢么]$/.test(q)) && (!/[了过]$/.test(q) || /把|要/.test(q)));
 };
 /** 最后一道：没有真凭据的不进，也不列成「可能是」；一件都不剩的照平常事答（第十二次盲测：13 句进错，都是「像」出来的）。 */
 function proved(r: EventSearch, said: string, now: Date): EventSearch {
@@ -727,13 +739,41 @@ function proved(r: EventSearch, said: string, now: Date): EventSearch {
     const meant = picking(q) || !!askDays(q, dayIso(now)) || /想|要|打算|准备|把.+了$/.test(q) || (sure && SAD.test(id)) || plot; // 听着是要办，不是在讲已经怎样
     const ok = !!g && g.id !== 'none' && g.lead > 1.4 && helpScore(q) < (meant ? (g.lead > 4 ? 1 : 0) : -1.3) && !MOOD.test(q) && !HARD.test(q.replace(/收?欠[款薪]|拖欠/g, '')) /* 口气像出了事的不猜 */ && !HIDDEN_EVENTS.includes(id) && solid(id, q) && !/[a-z]{3}/.test(q)
       && (meant || (q.length < 7 && !/[我你他她的了过真]/.test(q)))
-      && (!/了[吗吧]?$/.test(q) || /把|要/.test(q)) && (sure || plot || (!uneasy(q) && (picking(q) || !TELLING.test(q))));
+      && (!/了[吗吧]?$/.test(q) || /把|要/.test(q)) && (plot || (sure && (!uneasy(q) || picking(q) || helpScore(q) < 0)) || (!uneasy(q) && (picking(q) || !TELLING.test(q))));
     return ok ? { hits: [{ id, label: labelOf(id) }], ...(g.w.length > 1 ? { w: g.w } : {}) } : plainDay(said);
   }
   const tender = TENDER.test(q) || SAD.test(own[0]?.id ?? '');
   if (own[0]?.id === 'shangren' && !own[0].said && /辞职|离职/.test(q) && !/入职|报到|新公司|新工作|上班/.test(q)) return searchEvents('辞职', now); // 和上任正相反：带「年终奖」「哪天提」的也是辞职
   const hits = tender ? r.hits.filter((h) => h === own[0] || SAD.test(h.id)) : own, also = tender ? undefined : r.also?.filter((h) => solid(h.id, q));
   return { ...r, hits, also: also?.length ? also : undefined };
+}
+/**
+ * 整句说不说得通：每个字词都算进去（eventGuess.ts 那张表，平常小事自成一类），这件事得是最像的（差不到两分算一样像），还要比「平常小事」多出两分，才直接进。
+ * 有一样归不进去的（「约了保洁上门」「冰箱卖给收废品的」）就先照平常事答，那件留一行入口。两分是拿留出来没练的五分之一句子量的。
+ */
+const SURE = 2, lit = (w: string) => w.replace(/[^\p{L}\p{N}]/gu, '\\$&');
+/** 别人的事，他是去送礼、帮忙的（「同事结婚，哪天把红包给人家」） */
+const GUEST = /(?:朋友|同[事学]|闺蜜|哥们|兄弟|室友|邻居|领导|老板|客户|老乡|[表堂][哥姐弟妹]|亲戚|人家|发小)[^，]{0,8}(?:结婚|出嫁|嫁|娶|搬(?:新?家|新房)|开[业张]|乔迁|满月|百日|周岁|订婚|生日|过寿|大寿).*(?:红包|随礼|份子|礼金|花篮|贺礼|送[^，]{0,2}礼|道贺|捧场|[喊叫请邀]我|我去|我该|我[^，]{0,3}[拎带提拿]|帮忙|搭把手|伴[郎娘]|我[^，]{0,3}穿|带什么|拎什么)/;
+/** 已经办完的那半句（「婚礼办完了，三天后回门」「装修完工了，什么时候搬家具进去」）：剩下半句里认不出它的，不是还要办它。 */
+const DONE = /^[^，]{0,12}(?:办|做|装修?|搬|盖|修|弄|结|剪|签|考)?(?:完工?|好|过)了，|^[^，]{0,6}已经[^，]{0,8}了，/;
+function sound(r: EventSearch, said: string, now: Date): EventSearch {
+  const q = plainTalk(said).toLowerCase(), raw = toJian(said).toLowerCase(), id = r.hits[0]?.id;
+  const g = guess(said, dayIso(now)), fits = (e: string) => !!g && g.over(e) > (e === g.id && heard(said, now).some((h) => h.hit.id === e && !h.soft && !h.faint) ? 0 : SURE); // 最像的就是它、又认得他说的那个词的，放宽
+  if (!id && /没单列，照平常事看|还没有单独的一条/.test(r.none ?? '') && raw.length > 3 && g && g.id !== 'none' && fits(g.id) && g.lead > SURE && solid(g.id as EventId, q) && !HIDDEN_EVENTS.includes(g.id as EventId) && !tensed(q)) return { ...r, hits: [{ id: g.id as EventId, label: labelOf(g.id as EventId) }], maybe: true }; // 没敢直接进的，也留那一行
+  if (!id || r.none || r.link /* 另给了去处的，是专门答的 */ || r.meet || raw.length < 4 || events().has(raw) || events().has(q) || /[a-z]{3}/.test(q) || !!r.more?.some((x) => x.label.includes(raw))) return r;
+  // 口气平平、只是认不出动作的，也照那天答
+  const plainly = (most: number) => { const day = plainDay(said); if (VAGUE.test(day.none!) && !tensed(q) && helpScore(q) < most && !/其实/.test(q) && (!/[了过]$/.test(q) || /[要该得][^，]*了$/.test(q))) day.none = `「${toJian(said.trim())}」老书没单列，照平常事看。`; return day; };
+  const said0 = lit((r.w ?? '').replace(/^.*[不没](?=..)/, ''));
+  if (said0 && new RegExp(`不是[^，]{0,3}${said0}|(?:^|[^要去想用能])(?:不|没)(?:去|用|要|打算|准备|想)?${said0}`).test(q)) return plainly(0); // 「不是我结婚，是去喝喜酒」「房子不装修，就换个窗帘」
+  const rest = q.replace(DONE, ''), guest = GUEST.test(q) && /^(?:jiaqu|dinghun|banjia|kaiye|manyue|bairi|yanke)$/.test(id), past = rest !== q && rest.length > 3 && (!solid(id, rest) || (!!r.w && !rest.includes(r.w) && q.slice(0, -rest.length).includes(r.w)));
+  const next = past ? guess(rest, dayIso(now)) : null; // 后半句说得清的，进后半句那件（「已经领证了，现在补办酒席挑个日子」）
+  if (next && next.id !== 'none' && next.lead > SURE * 2 && solid(next.id as EventId, rest) && !HIDDEN_EVENTS.includes(next.id as EventId)) return next.id === id ? r : { hits: [{ id: next.id as EventId, label: labelOf(next.id as EventId) }], ...(next.w.length > 1 ? { w: next.w } : {}) };
+  if (!g || (!guest && !past && fits(id) && g.over(g.id) - g.over(id) < SURE)) return r;
+  if (TENDER.test(q) && !VISIT.test(q) && SAD.test(id) && g.over(id) > -5) return r; // 看病、手术、白事：不叫他多点一下
+  // 他拿「哪天」「想」指着的就是这件，前头说的是缘由（「刚升职，哪天请客」）
+  if (heard(said, now).some((h) => { const w = lit(h.w); return h.hit.id === id && h.w.length < 5 && new RegExp(`(?:哪[天日]|想|要|能|可以)${w}(?:$|[，。\\s]|好|合适|行|[吗么不吧])|${w}(?:哪[天日]|几号)(?:$|[，。\\s]|好|合适|行)`).test(q); })) return r;
+  const like = g.id as EventId, two = like !== id && fits(like) && !HIDDEN_EVENTS.includes(like), day = plainly(g.id === 'none' && g.lead > 4 || guest || past ? 0 : -0.8);
+  return { ...day, none: day.none!.replace('老书没单列，照平常事看', two && fits(id) ? '像是下面两件里的一件，点一件看得更准。先照平常事看' : '先照平常事看'), hits: [r.hits[0], ...(two ? [{ id: like, label: labelOf(like) }] : [])], maybe: true };
 }
 /**
  * 词认不出、只认得个边角、或者认岔了的，看整句最像哪件（eventGuess.ts）。词认得实的，要像得多才改；它自己也听见了那件、只是没排头的不改。
@@ -743,13 +783,13 @@ function weigh(r: EventSearch, said: string, now: Date): EventSearch {
   const q = toJian(said).toLowerCase();
   if (q.length < 4 || r.meet || (!r.none && r.link) || !!r.more?.some((x) => x.label.includes(q)) /* 另给了去处的（过世→做七、推算的名字）照旧 */ || (r.none && !VAGUE.test(r.none) && !/放哪边好|坏了就修/.test(r.none)) || events().has(q) || /[a-z]{3}/.test(plainTalk(q)) || /了[吗吧]?$/.test(q) || (r.none && uneasy(q)) || (!picking(q) && /[吗嘛么呢没不]$|会不会|能不能|是不是|肯不肯|怎么|咋|多少|多久|几天能|有没有|还是|就是|到底/.test(q))) return r; // 问成不成、说已经怎样了的，不是在挑日子
   const g = guess(said, dayIso(now)), id = g?.id as EventId;
-  if (g?.id === 'none' && g.lead >= 4 && !r.none && !heard(said, now).some((h) => !h.soft)) return trifle(said); // 「去理财」「刷信用卡」
+  if (g?.id === 'none' && g.lead >= 4 && !r.none && !MOOD.test(q) && !heard(said, now).some((h) => !h.soft)) return trifle(said); // 「去理财」「刷信用卡」
   if (!g || g.id === 'none' || r.hits[0]?.id === (r.none ? '' : id) || (id === 'yanke' && /^(?:manyue|bairi)$/.test(r.hits[0]?.id ?? '')) /* 满月、百日请客，是满月酒、百日宴 */ || HIDDEN_EVENTS.includes(id) || !solid(id, plainTalk(q))) return r;
   if (!r.none && g.w && (/^办?手续$/.test(g.w) || ['前', '之前', '以前'].some((x) => `${q.replace(/，/g, ' ')} `.includes(`${g.w}${x} `)))) return r; // 「第一次开火 入住前」：入住说的是时候
   const hs = heard(said, now), top = hs[0];
   // 他拿「哪天」「想」指着的那件是原名的，照他说的；别的词认得的，这张表要像得多才改
   const named = !!top && !top.soft && events().has(top.w) && [`哪天${top.w}`, `${top.w}哪天`, `想${top.w}`].some((x) => q.includes(x));
-  if (r.none ? g.lead < 4.5 || BURIAL.test(id) || (!picking(q) && /[他她]|说|告诉|不?敢|怕|晕|病|疼|死|欠|借了|输|赔/.test(q)) || (g.lead < 8 && (!g.w || (!picking(q) && bodyOf(said, dayIso(now)).length > 9))) : named || g.lead < (top?.soft || top?.faint ? 2 : 3)) return r;
+  if (r.none ? g.lead < 4.5 || (id !== 'susong' && HARD.test(q.replace(/收?欠[款薪]|拖欠/g, ''))) || BURIAL.test(id) || (!picking(q) && /[他她]|说|告诉|不?敢|怕|晕|病|疼|死|欠|借了|输|赔/.test(q)) || (g.lead < 8 && (!g.w || (!picking(q) && bodyOf(said, dayIso(now)).length > 9))) : named || g.lead < (top?.soft || top?.faint ? 2 : 3)) return r;
   const was = r.none ? undefined : r.hits[0];
   return { hits: [r.hits.find((h) => h.id === id) ?? { id, label: labelOf(id) }, ...r.hits.filter((h) => h.id !== id).slice(0, 2)], w: hs.find((h) => h.hit.id === id)?.w || bodyOf(said, dayIso(now)).split('，').find((x) => x.length > 1 && x.length < 9 && (!g.w || x.includes(g.w))) || '这句话', ...(was && top && !top.soft && !top.faint ? { also: [was] } : {}) };
 }
@@ -1009,7 +1049,7 @@ export function hears(q0: string): boolean {
 export const whole = (q0: string, q = tame(q0)): boolean => lore(q) || !MOOD.test(toJian(q)) && !TURN.test(toJian(q)) && !HINT.test(toJian(q)) && ((sure(q) && !uneasy(q)) || wholeOf(q, isEvent) || /* 说了是哪件事、别的字也都认得的（「女儿满月酒想放在一月下旬的礼拜六」） */ (!uneasy(q) && !RISK.test(toJian(q).replace(IDIOM, '　')) && covered(q, isEvent) && [...events()].some((w) => w.length > 1 && toJian(q).includes(w))));
 /** 认得的平常事（家里摆放、打扫过年、日常小事）：底下不出「心里撑不住」那行（r17j-4）。拿不准的、带着难处的都算不认得，那行照出。 */
 /** 已经给了实在的答案、口气又平常的，别再说「没找到」 */
-export const answered = (q: string, r: EventSearch) => !!r.none && !VAGUE.test(r.none) && helpScore(q) < -0.8 && !uneasy(q) && !HARD.test(q) && !torn(q) && !TELLING.test(toJian(q)) && !/要不要|再说|那天$|股|跌/.test(toJian(q));
+export const answered = (q: string, r: EventSearch) => !!r.none && !VAGUE.test(r.none) && (calm(q) || (helpScore(q) < (r.maybe ? 0 : -0.8) && !uneasy(q))) && !HARD.test(q) && !torn(q) && !TELLING.test(toJian(q)) && !/要不要|再说|那天$|股|跌/.test(toJian(q));
 export const homely = (q: string, r: EventSearch) => !!deathAsk(q, nowClock().day) /* 头七、百日哪天：已经直接报了日子 */ || !!r.none && !VAGUE.test(r.none) && q.trim().length <= 7 /* 写成一句长话的，拿不准，留着 */ && (/tuisuan\/(wojia|wenchang)|#\/guonian/.test(r.link?.href ?? '') || /日常小事/.test(r.none) || TERM.test(q.trim()));
 /** 整个词就是查黄历、查命理的（r24k-3）：多一个字（流年不利、本命年难熬、转运）都不算，那行照出。 */
 const TERM = /^(?:[今明][年天日]|本周|每[天日]|我的)?(?:[犯冲值安拜]?太岁|流年|本命年|运势|运程|年运|生肖|属相|宿曜|神诞|吃斋|初一|十五|黄道吉日|黄道日|黑道日|月忌|冲煞|诸事不宜|财位|财神|喜神|胎神|罗盘|坐向|五行|八字|合婚|起名|取名|节气|立春|农历|阴历|公历|吉时|时辰|宜忌|黄历|端午节?|中秋节?|重阳节?|七夕|情人节|圣诞节?|元旦|国庆节?)$/;
