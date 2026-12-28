@@ -461,7 +461,7 @@
 每周日晚上提醒我看下周	button	1	WeekView.tsx:57
 免费试 … 天	button	1	AccountSheet.tsx:644
 目录	button	1	Markdown.tsx:821
-目录	summary	1	DianjiBook.tsx:185
+目录	summary	1	DianjiBook.tsx:186
 拿到这台设备	button	1	KeepPanel.tsx:212
 哪些免费、怎么付款	summary	1	AccountSheet.tsx:601
 哪些免费、怎么扣款、怎么退款	summary	1	AccountSheet.tsx:172
@@ -560,6 +560,7 @@
 手机日历	button	1	AddToCalendar.tsx:130
 书里的老办法（咒语、画符、药方，… 篇）	summary	1	MenglinPart.tsx:152
 刷新重试	button	1	shell.tsx:165
+说的是「…」	button	1	DianjiBook.tsx:505
 说的是梦里的事，接着解	button	1	DreamTool.tsx:453
 说明与出处：…	summary	1	ToolPage.tsx:51
 送出的	button	1	GiftsView.tsx:43
