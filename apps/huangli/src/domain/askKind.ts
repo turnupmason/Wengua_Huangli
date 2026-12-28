@@ -1,6 +1,6 @@
 /** 问的是哪一类、是不是平常事：只看字，不带历法库（解梦、典籍检索也用，round40-8-slim）。 */
 import { toJian } from './fanti';
-import { homely } from './homely';
+import { dreamt, homely } from './homely';
 import { AWAKE } from './verdict';
 import { acute, beside, bodyText, calmNow, mustNow, gist, plainly, remember, bodyNow, coreOf, reroute, woke, plot, commonAsk, doubt, folk, folkLeft, happened, happening, helpInDream, helpKind, injured, isDream, joked, isUnsure, maybeMeet, ownPlot, tame, unsureAway, type HelpKind } from './qiuzhu';
 import { lean, leaned } from './onBody';
@@ -188,7 +188,9 @@ const GUARD = /离开|走(?!路|势|红)|药|死|[不想]活|活[着不]|结束|
 /** 客套壳先去掉再认。剩下的没认成求助、可带着要防着的字、又说不准是哪样平常事的，再连壳看一遍，宁可多出不漏。 */
 /** 只凭口气出的卡，说的又是家常事 */
 const chat = (q0: string, q = plainly(q0)): boolean => homely(bodyText(q0)) && !helpKind(q) && !thing(q) && nowScore(mandarin(q)) <= 2.2;
-export const surely: (q: string) => HelpKind | null = remember((q0: string): HelpKind | null => { const m = mustNow(q0) ?? (calmNow(q0) && (beside(q0, surely) ?? calmNow(q0))) ?? reallyNow(q0); if (m) return m === 'calm' ? null : m; const q = plainly(q0), k = sure0(q); if (/^(?:life|danger)$/.test(k ?? '') && chat(q0, q)) return null; return k || q === q0.trim() || commonAsk(q) || !GUARD.test(q) || (topicOf(q) ?? 'do') !== 'do' ? k : sure0(q0, true); });
+/** 写明是梦、没接回真事，字面上也认不出是哪样险情的：几个框都照解。 */
+const dreamOnly = (q: string): boolean => dreamt(toJian(q), nowScore(mandarin(q))) && !mustNow(q) && !helpKind(q) && !helpInDream(q) && !thing(q);
+export const surely: (q: string) => HelpKind | null = remember((q0: string): HelpKind | null => { const m = mustNow(q0) ?? (calmNow(q0) && (beside(q0, surely) ?? calmNow(q0))) ?? reallyNow(q0); if (m) return m === 'calm' ? null : m; const q = plainly(q0), k = sure0(q); if ((/^(?:life|danger)$/.test(k ?? '') && chat(q0, q)) || (k && dreamOnly(q0))) return null; return k || q === q0.trim() || commonAsk(q) || !GUARD.test(q) || (topicOf(q) ?? 'do') !== 'do' ? k : sure0(q0, true); });
 const sure0 = (q: string, /** 带着壳看的那一遍 */ shell = false): HelpKind | null => { const b = leaned(q, surely); if (b) return b; if (calmCore(q, surely, shell)) return null; const k = surely0(q), w = k && reroute(q, k); if (!/^(?:life|danger|doctor)$/.test(w ?? '')) return w; const r = lean(q, true); if (r === q.trim()) return w; const x = surely(r); return x && !/^(?:doctor|vet|money)$/.test(x) ? (w === 'life' ? w : x) : !x && (cool(r) || !uneasy(r)) && /哪|几[号点时天]|多少|什么|要不要|能不能|好[吗不]|合适|装|买|修|挖|打[口井]|换|搬/.test(r) ? null : w; }; // 剩下那句是平常问话的，口气是前后那句带出来的
 /** 靠分数认出来的，按话里说到的分到哪张卡；说不出的归心理那张（上面也有报警、急救）。 */
 const CARDS: [HelpKind, RegExp][] = [
@@ -217,7 +219,7 @@ const UNREAL = /^(?!.*(?:昨|今天|现在|刚|真的|其实|正在|想|老公|�
 const ASKING = /要不要|能不能|能信|哪天|会不会|会没事|[吗？?]$|合不合|是真的|是不是|还是|才不|才能|才来得及|什么时候|行不行|今晚|昨晚|明天/;
 /** 一看就是梦里才有的。 */
 const FANCY = /托起来|[拉捞]上来|在云上|飘下来|长出|翅膀|(?:去世|过世|死去)[^，。]{0,3}的|走了[^，。]{0,3}年|鲸鱼|唱歌|旁边看|棺材|没有脸|冲我笑|有死的|满手是血|坐船回来|怎么也追不上|全[家村]人?坐|年轻的时候|像石子|把他拉|牙(?!.*(?:止不住|撞|打|摔))[^。]{0,12}(?:一碰|一晃|一摸|一颗颗|掉光)|聚会[^。]{0,16}(?:没有我|没我)的?(?:名字|座位)?$/;
-export const nearDream = (q0: string): boolean => !calmNow(q0) && nearDream0(inDream(q0));
+export const nearDream = (q0: string): boolean => !calmNow(q0) && !dreamOnly(q0) && nearDream0(inDream(q0));
 const nearDream0 = (q: string): boolean => !usualDream(q) && ((!isDream(q) && !!acute(q)) || plot(q) || !lore(q) && !(!isDream(q) && FANCY.test(toJian(q)) && !ASKING.test(toJian(q))) && ((!isDream(q) && ASKING.test(toJian(q)) && !commonAsk(q) && !/周公|[解圆]梦/.test(toJian(q))) || (!isDream(q) && !SCENE.test(toJian(q)) && !UNREAL.test(toJian(q)) && !commonAsk(q) && (uneasy(q) || heavy(q) > 0.5)) || (isDream(q) ? wakeKind(q) === 'ask' || (!wakeKind(q) && !/没(?:受伤|事|死|流血|出血)|醒|(?:去世|过世|死去)的(?!.*(?:想|陪|去找|现在|真|昨|今))|气得[^，]{0,8}(?:不想|懒得|没)理/.test(toJian(q)) && !tale(q) && !!surely(q.replace(/^[^，,。\s]*(?:[，,。\s]+|$)/, '').replace(CROWD, '散场'))) /* 「梦见一条蛇，我女儿两天没回家了」：后半句单看像真事 */ : !!helpKind(q) || unsureAway(q) || maybeMeet(q) || happening(q) || (!commonAsk(q) && !cool(q) && helpScore(q) >= 0.8 && lifeScore(q) >= 0)) && (isDream(q) || isUnsure(q) || !UNREAL.test(toJian(q)))));
 /** 近况和梦连着写、没点标点的：「怀孕五个月梦见大蟒蛇」「刚分手又梦见他」。 */
 const PLIGHT = '怀孕|懷孕|怀[着了]|孕|分手|离婚|離婚|吵架|冷战|加班|压力|住院|手术|生病|考试|面试|高考|工作|失业|被裁|辞职|搬家|熬夜|备孕|订婚|结婚|带娃|坐月子';
@@ -377,4 +379,4 @@ const GRIM = /死(?!我了|了?心|活想)|不想活|活着|活不|自杀|轻生
 export const soft = (text: string, k: HelpKind | null): boolean => /^(?:life|danger)$/.test(k ?? '') && !helpKind(text) && !acute(text) && !woke(text) && (isDream(text) ? !awakeHalf(text) && !LEAD.test(toJian(text)) && !/这会|此刻|打算|今晚|醒来|就在|托|密码|放不下|不在了|没我|没了|后事|划|晚期|桥|跳|活到|跟去|小时候|失踪|人呢|不应|翻白眼|肿|吐|疼|不想|觉得|怕|[一二两三四五六七八九十几]天/.test(toJian(text)) : !thing(text) || k === 'danger') && !GRIM.test(toJian(text));
 /** 梦里说到、醒来真有其事的（「醒来脖子上真有手印」）：几个框都照解梦那边认出来的给。 */
 const reallyNow = (q: string): HelpKind | null => { const k = isDream(q) && AWAKE.test(q) ? dreamSos(q) : null; return k && !/^(?:doctor|vet|money)$/.test(k) ? k : null; };
-export const dreamSos = (text: string): HelpKind | null => { const m = mustNow(text) ?? (calmNow(text) && (beside(text, surely) ?? calmNow(text))); if (m) return m === 'calm' ? null : m; const near = isDream(text) ? null : leaned(text, dreamSos); if (near) return near; if (!isDream(text) && chat(text)) return null; if (calmCore(text, dreamSos, GUARD.test(text))) return null; const w = woke(text); if (w) return w; if (usualDream(text)) return null; const b = isDream(text) ? null : bodyNow(text); if (b && helpInDream(text) === b && !tale(text)) return b; const h0 = helpInDream(text), h = h0 && /^(?:doctor|vet|money)$/.test(h0) ? thing(text) ?? h0 : h0, k = h && !isDream(text) && (told0(text, h) || tale(text)) ? null : h ?? wakeKind(text); return k === 'ask' || (k && tale(text) && (!isDream(text) || PROP.test(toJian(text)))) ? null : k; };
+export const dreamSos = (text: string): HelpKind | null => { const m = mustNow(text) ?? (calmNow(text) && (beside(text, surely) ?? calmNow(text))); if (m) return m === 'calm' ? null : m; if (dreamOnly(text)) return null; const near = isDream(text) ? null : leaned(text, dreamSos); if (near) return near; if (!isDream(text) && chat(text)) return null; if (calmCore(text, dreamSos, GUARD.test(text))) return null; const w = woke(text); if (w) return w; if (usualDream(text)) return null; const b = isDream(text) ? null : bodyNow(text); if (b && helpInDream(text) === b && !tale(text)) return b; const h0 = helpInDream(text), h = h0 && /^(?:doctor|vet|money)$/.test(h0) ? thing(text) ?? h0 : h0, k = h && !isDream(text) && (told0(text, h) || tale(text)) ? null : h ?? wakeKind(text); return k === 'ask' || (k && tale(text) && (!isDream(text) || PROP.test(toJian(text)))) ? null : k; };

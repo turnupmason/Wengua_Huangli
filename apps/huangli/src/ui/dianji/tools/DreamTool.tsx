@@ -173,7 +173,7 @@ export function DreamTool() {
   const brief = sos === 'cpr' && !!ran && ran.trim().length < 8 && !saysDream(ran);
   /** 写的是在问一件事（「明天能不能搬家」），不是梦。 */
   const frame = (first && !once && !sos && look !== 'mine' && !saysDream(ran) && (holding(ran) /* 「我撑得过这个冬天吗」不解成梦见冬天 */ || /[？?吗呢嘛]|哪|几[点号]|什么时候|怎么|多少|([\u4e00-\u9fff])[不没]\1/.test(ran) && judge.now!.askFrame(ran))) || (!!ran && work === ran);
-  const near0 = first && !once && !sos && !frame && look !== 'mine' && judge.now!.nearDream(ran), /* 拿不准、可说得像梦里的情节：照解，不说吉凶，求助那行在解的底下 */ mid = near0 && judge.now!.likelyDream(ran), near = near0 && !mid, risky = near0 || asked === ran || (once && dreamRisk(ran!)) || brief;
+  const near0 = first && !once && !sos0 && !frame && look !== 'mine' && judge.now!.nearDream(ran), /* 拿不准、可说得像梦里的情节：照解，不说吉凶，求助那行在解的底下 */ mid = near0 && judge.now!.likelyDream(ran), near = near0 && !mid, risky = near0 || asked === ran || (once && dreamRisk(ran!)) || brief;
   const english = !!ran && (notChinese(ran) || (!!sos && !brief) || frame || soft === ran /* 不用取书，网断了也马上有话 */);
   // 第十轮 p08-6：一个梦里有几样（照镜子、剪头发），列成小按钮，点哪个只看哪个
   const themesAll = ran && hrs.now ? hrs.now!.dreamThemes(whole, 5) : [], themes0 = english ? [] : themesAll;
@@ -292,7 +292,7 @@ export function DreamTool() {
   /** 吓人、受伤的梦：先叫人缓一缓，也说一句他那个梦（弹过求助卡点「接着解」的也走这里）；寻死、被侵犯的不解。 */
   const hardSay = `${ran && themesAll.length && darkDream(ran) !== 'life' && !themesAll.some((x) => isCrisis(x.hit)) && !/奸|强[暴上]|侵|猥|非礼|性/.test(ran) ? `你梦见的「${themesAll[0].word}」：${hrs.now!.themeSay(themesAll.slice(0, 1))}` : ''}梦多和白天的经历、心情有关，不是预告，也不是你做错了什么。`;
   /** 像险情的，电话在标题上面。 */
-  const phoneUp = !!ran && !sos && !quiet && asked !== ran && !near && look !== 'friend' && !mid && (!!dark || risky || judge.now!.halfAwake(ran) || (!known && !judge.now!.softDream(ran) && !judge.now!.onlyDream(ran)));
+  const phoneUp = !!ran && !sos0 && !quiet && asked !== ran && !near && look !== 'friend' && !mid && (!!dark || risky || judge.now!.halfAwake(ran) || (!known && !judge.now!.softDream(ran) && !judge.now!.onlyDream(ran)));
   // 第十轮 p21-10：图上最大的字是结论，梦本身放小字；说得重的旧说不带
   /** 复制文字里的链接：带上「掉牙」这样几个字，朋友打开先看到这一条，再写自己的（r38-2）；不带原话。 */
   const shareUrl = () => { const w = hrs.now!.themeTitle(seen); return `${shareBase()}#/tuisuan/jiemeng${w && hrs.now!.dreamThemes(`梦见${w}`)[0]?.t === seen[0].t ? `?from=1&q=${encodeURIComponent(w)}` : ''}`; };

@@ -101,7 +101,7 @@ it('真页面：长袖那句号码在上、不下好坏；低烧、猫狗只写�
   await waitFor(() => expect(c.querySelector('.dj-ans')).toBeTruthy(), { timeout: 60000 });
   const tel = c.querySelector('a[href^="tel:"]')!, ans = c.querySelector('.dj-ans')!; expect(tel.compareDocumentPosition(ans) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy(); expect(ans.textContent).not.toMatch(/老书说好|好兆头|算好还是不好/); cleanup(); keepShown('');
   const d = render(<DreamTool />).container; fireEvent.change(d.querySelector('textarea')!, { target: { value: '失眠好几天了，一睡就做乱七八糟的梦' } }); fireEvent.click([...d.querySelectorAll('button')].find((b) => /^解梦/.test((b.textContent ?? '').replace(/[\s⁠]+/g, '')))!);
-  await waitFor(() => expect(d.textContent?.replace(/[\s⁠]+/g, '')).toContain('听医生的'), { timeout: 60000 }); expect(d.querySelector('[role=alert].alm-found')).toBeNull(); expect(d.querySelectorAll('a[href^="tel:"]').length).toBe(1); cleanup(); keepShown('');
+  await waitFor(() => expect(d.textContent?.replace(/[\s⁠]+/g, '')).toContain('不舒服先看医生') /* 看医生的不再挡住解梦：答话底下一行小字（盲测十四第二批，协调定） */, { timeout: 60000 }); expect(d.querySelector('[role=alert].alm-found')).toBeNull(); expect(d.querySelectorAll('a[href^="tel:"]').length).toBe(1); cleanup(); keepShown('');
   const x = render(<XiaoliurenTool />).container; fireEvent.change(x.querySelector('input[type=text]')!, { target: { value: '狗狗拉肚子要不要紧' } }); fireEvent.click([...x.querySelectorAll('button')].find((b) => (b.textContent ?? '').replace(/[\s⁠]+/g, '') === '起一课')!);
   await waitFor(() => expect(x.textContent?.replace(/[\s⁠]+/g, '')).toContain('问兽医')); expect(x.querySelector('[role=alert].alm-found')).toBeNull(); expect(x.querySelector('a[href^="tel:"]')).toBeNull();
 }, 150_000);

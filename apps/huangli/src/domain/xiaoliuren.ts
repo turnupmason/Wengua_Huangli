@@ -221,7 +221,7 @@ const PETS = /猫|狗|兔子|仓鼠|鹦鹉|宠物/;
 /** 哪里肿、疼、红，问正常不正常、几天好。 */
 const ACHING = /(?:落枕|孕吐|积液|结节|淤青|发炎|崴|扭伤|拉肚子|例假|痛经)[^。]{0,14}(?:[吗么嘛不]$|会不会|几天|要不要紧|怎么办)|(?:手指|牙|齿|牙龈|头发|血压|血糖|眼睛?|耳朵|鼻子|嗓子|喉咙|脖子|肩|背|腰|胃|肚子|膝盖|[手脚腿]|脸|皮肤|伤口)[^。]{0,12}(?:肿|疼|痛|青|酸|麻|痒|红|破|高|低|掉|干|起)[^。]{0,12}(?:要不要紧|要紧|严重|正常|没事|几天能?[好消]|会不会自己|什么时候好|怎么回事|是不是[^。]{0,8}(?:问题|毛病))/;
 export const bodyOf = (q: string): BodyAsk | 'vet' | null => {
-  if (resultWhen(q) || (calmNow(q) === 'calm' && !/疼|痛|病|医|疫苗|烧|住院/.test(q)) || thing(q) || !/^(?:ill|danger)$/.test(pressing(q) ?? 'ill')) return null; // 重的不归「身体的事」，直接出卡（「重度抑郁三年了」「老公吐完就迷糊了」）
+  if (resultWhen(q) || (calmNow(q) === 'calm' && !/疼|痛|病|医|疫苗|烧|住院|手术|孕/.test(q)) || thing(q) || !/^(?:ill|danger)$/.test(pressing(q) ?? 'ill')) return null; // 重的不归「身体的事」，直接出卡（「重度抑郁三年了」「老公吐完就迷糊了」）
   const b = bodyAsk(q) ?? (ACHING.test(mandarin(q)) && !PETS.test(q) && !helpKind(q) && !surely(q) && !leaning(q) && !uneasy(q) && !isDream(q) ? (/[爸妈爷奶姥婆公哥姐弟妹娃他她]|孩子|宝宝|老人/.test(toJian(q)) ? 'kin' : 'self') : null), t = b ? undefined : sayTopic(q, askKindOf(q));
   return b ?? (!t?.body || t.id === 'spay' || isDream(q) || /探病|看望/.test(q) || helpKind(q) || surely(q) || leaning(q) || uneasy(q) ? null : t.id === 'pet' || PETS.test(q) ? 'vet' : t.id === 'conceive' ? 'hope' : /[爸妈爷奶姥婆公哥姐弟妹娃他她]|孩子|宝宝|儿子|女儿|朋友|老人|家人/.test(toJian(q)) ? 'kin' : 'self');
 };
