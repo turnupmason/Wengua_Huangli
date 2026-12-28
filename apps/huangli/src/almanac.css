@@ -495,6 +495,7 @@ html[data-fs='3'] .alm-rank-head i { display: table; margin: 0 0 4px; } /* 超�
 .alm-zang .alm-src { margin: 0; }
 .alm-list .alm-year-wk { margin: 0 0 8px; }/* 第五轮 M-05（m4）：WebKit 下 keep-all 遇到全角标点也不折行，断网提示右半截被切；放不下时任意处折行 */
 .alm-page .alm-calnote, .alm-wait { overflow-wrap: anywhere; }
+.alm-wait button:not(.dj-inline) { display: block; margin: 8px auto 0; } /* 「重试」自己一行，不夹在居中那句的行尾 */
 /* 第五轮 F-14：填了「我家」升、降了一等的日子，格子左上角标 ↑↓ */
 .alm-cell .alm-mv { position: absolute; top: 4px; left: 5px; font: 600 var(--fs-xs)/1 var(--sn); font-style: normal; }
 .alm-mv.is-up, .alm-mv-key .is-up { color: var(--ji); }

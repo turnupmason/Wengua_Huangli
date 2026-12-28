@@ -6,8 +6,8 @@
 .app .pro-back.dj-more-books { display: flex; align-items: center; width: fit-content; margin: 12px auto 0; padding: 0 22px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card, transparent); }
 @media (max-width: 680px) and (max-height: 770px) {
   .app .dj-reading { top: calc(var(--app-safe-top) + 51px); }
-  .app .dj-md [data-line] { scroll-margin-top: calc(var(--app-safe-top) + 103px); }
-  .app .dj-row-read select { top: calc(var(--app-safe-top) + 100px); }
+  .app .dj-md [data-line] { scroll-margin-top: calc(var(--app-safe-top) + 103px + var(--dj-r2, 0px)); }
+  .app .dj-row-read select { top: calc(var(--app-safe-top) + 100px + var(--dj-r2, 0px)); }
 }
 .app .dj-tool-head > details > summary { list-style: none; display: flex; align-items: center; gap: 8px; }
 /* 检索没找到：改搜的词另起一行，圆角 10 与其他按钮一致 */
@@ -228,7 +228,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-pager small { font: var(--fs-sm)/1.5 var(--sn); color: var(--zhu); }
 
 /* 本篇目录：桌面在正文右侧；手机、平板点正文顶栏拉出 */
-.dj-md [data-line] { scroll-margin-top: calc(120px + var(--app-safe-top)); }
+.dj-md [data-line] { scroll-margin-top: calc(120px + var(--app-safe-top) + var(--dj-r2, 0px)); }
 .dj-toc { display: none; }
 .dj-toc ol, .dj-toc-sheet ol { list-style: none; margin: 0; padding: 0; }
 .dj-toc li.is-sub, .dj-toc-sheet li.is-sub { padding-left: 1em; }
@@ -284,7 +284,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-md pre code { padding: 0; background: none; }
 .dj-md a { color: var(--zhu); }
 .dj-deadlink { border-bottom: 1px dotted var(--mo-3); }
-.dj-md mark, .dj-hits mark { background: rgba(200, 160, 60, 0.35); color: inherit; border-radius: 2px; }
+.dj-md mark, .dj-hits mark { background: rgba(200, 160, 60, 0.35); color: var(--mo); /* 浅灰小标题里的命中词也用正文的墨色：灰字垫棕黄底只有 3.7:1 */ border-radius: 2px; }
 .dj-hit { outline: 2px solid var(--jin); outline-offset: 4px; border-radius: 4px; }
 .dj-table { max-width: 100%; overflow: auto; margin: 0.8em 0; border: 1px solid var(--rule); border-radius: 10px; }
 .dj-table table { border-collapse: collapse; font: var(--fs-md)/1.6 var(--sn); min-width: 100%; }
@@ -307,7 +307,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-swipe button { min-width: 44px; cursor: pointer; }
 .dj-swipe button:disabled { opacity: .45; cursor: default; }
 @media screen {
-  .dj-row-read select[aria-label] { position: sticky; top: calc(110px + var(--app-safe-top)); z-index: 1; margin-bottom: calc(10px + 6em); }
+  .dj-row-read select[aria-label] { position: sticky; top: calc(110px + var(--app-safe-top) + var(--dj-r2, 0px)); z-index: 1; margin-bottom: calc(10px + 6em); }
   .dj-row-read select + dl { margin-top: -6em; } /* 剩最后两三行就跟着表走，不压着末行露半截 */
 }
 .dj-swipe button, .dj-find, .dj-row-read select {
@@ -636,6 +636,7 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 .app .dj-tool .alm-groups { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; overflow: visible; -webkit-mask: none; mask: none; }
 html:not([data-fs='2'], [data-fs='3']) .app .dj-tool .alm-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(8em, 1fr)); }
 .app .dj-tool .alm-groups button { min-height: 44px; margin: 0; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font-size: var(--fs-md); }
+@media (max-width: 359px) { html:not([data-fs='2'], [data-fs='3']) .app .dj-tool .alm-groups { display: flex; } } /* 320 宽两列放不下「宗教、神话与超自然」，字出了框：和大字号一样按字宽排 */
 .app .sd-pick > small { grid-column: 1 / -1; margin: 0; }
 .app .dj-tintro-foot { padding-inline: 0; }
 .app .dj-tool .pro-form > p.dj-chips { margin-top: -6px; align-items: center; }

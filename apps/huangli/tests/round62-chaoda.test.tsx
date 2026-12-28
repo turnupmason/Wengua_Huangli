@@ -15,7 +15,7 @@ describe('超大字', () => {
     expect(css).toMatch(/@media \(max-width: 680px\) \{[^}]*\.app-fs-menu \{[^}]*position: fixed/);
     expect(css).toMatch(/html\[data-fs='3'\] \.app \.app-fs-menu \.app-fs-link \{[^}]*font-size: var\(--fs-sm\)/);
   });
-  it('九宫格正中：「正在看」单独一行', () => { expect(src('ui/dianji/answer.tsx')).toContain(`'房子正中\\n正在看'`); expect(src('redesign.css')).toMatch(/content: attr\(data-at\);[^}]*white-space: pre;/); });
+  it('九宫格正中：「正在看」单独一行', () => { expect(src('ui/dianji/answer.tsx')).toMatch(/>房子正中\{now === '中' && <small>正在看<\/small>\}<\/button>/); expect(src('redesign.css')).toMatch(/content: attr\(data-at\);[^}]*white-space: pre;/); });
 });
 /** 第三版看图（2026-12-27）：标准、免费两套各 272 屏看下来改的。 */
 it('今日「哪个时辰好」没取到：和别处一样一整条，带「重试」；日期超出范围的不给', () => {

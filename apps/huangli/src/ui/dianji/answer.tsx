@@ -10,7 +10,7 @@
  */
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { bookHref } from '../../domain/dianji';
-import { sqMarks, sqPad, sqPiece, tidy, tidyWords, tuck, Zw } from '../tidy';
+import { Bits, sayPage, sqMarks, sqPad, sqPiece, tidy, tidyWords, tuck, Zw } from '../tidy';
 import { CompassGo } from '../CompassGo';
 import { fangOf } from '../../domain/compass';
 
@@ -31,7 +31,7 @@ export function Answer({ head, say, rows, tone }: { head: ReactNode; say?: React
           {rows.map(([k, v], i) => (
             <div key={i}>
               <dt>{tidy(k)}</dt>
-              <dd>{tidy(v)}</dd>
+              <dd>{typeof v === 'string' && /^[^、，。；：（）\s]{1,7}(?:、[^、，。；：（）\s]{1,7})+$/.test(v) ? <Bits>{sayPage(v)}</Bits> /* 几个短词并列的，一个词不拆在两行 */ : tidy(v)}</dd>
             </div>
           ))}
         </dl>
@@ -162,15 +162,16 @@ const EIGHT = ['北', '东北', '东', '东南', '南', '西南', '西', '西北
 /** 几个方位一起说时，从北起顺着转一圈排。 */
 export const round = (xs: string[]) => EIGHT.filter((d) => xs.includes(d));
 /** 第十轮 p22-7、p17-9：二十四个小格手机上看不进去——先问东西在哪一边，只答这一边；整张图折在下面。 */
-export function AskFang({ ask, spot, none, now }: { /** 上面正在看的那一边，按钮上标出来 */ now?: string; ask: string; spot: (c: string) => { tone: Tone; tag: string } | undefined; none?: string }) {
+export function AskFang({ ask, spot, none, now, mid }: { /** 房子正中的答案：给了，正中那一格也能点 */ mid?: { tone: Tone; tag: string; say: string }; /** 上面正在看的那一边，按钮上标出来 */ now?: string; ask: string; spot: (c: string) => { tone: Tone; tag: string } | undefined; none?: string }) {
   const [at, setAt] = useState('');
-  const r = at ? fangSay(at, spot, none) : undefined;
+  const r = at === '中' ? mid : at ? fangSay(at, spot, none) : undefined;
   return (
     <section className="dj-ask no-print">
       <h3 className="dj-h">{tidy(ask)}</h3>
       <p className="dj-scope">{tidy(['站在房子正中，', <CompassGo key="c" or="用手机指南针看" title="量它在哪一边" how="站在房子正中，面朝它。" say={(d) => `它在${fangOf(d).replace('正', '')}边`} pick="就是这一边" onPick={(d) => setAt(fangOf(d).replace('正', ''))}>用罗盘量</CompassGo>, '它在哪个方向，点一下：'])}</p>
-      <div className="alm-jia-eight" data-at={now === '中' ? '房子正中\n正在看' : '房子正中'} role="group" aria-label={ask}>
+      <div className="alm-jia-eight" data-at={mid ? undefined : '房子正中'} role="group" aria-label={ask}>
         {EIGHT.map((d) => <button key={d} type="button" className={d === now ? 'is-now' : undefined} aria-pressed={at === d} onClick={() => setAt(d)}>{d}{d === now && <small>正在看</small>}</button>)}
+        {mid && <button type="button" className={now === '中' ? 'mid is-now' : 'mid'} aria-pressed={at === '中'} onClick={() => setAt('中')}>房子正中{now === '中' && <small>正在看</small>}</button>}
       </div>
       {r && <p className="dj-ask-a" role="status"><Tag tone={r.tone}>{r.tag}</Tag><span>{tidy(r.say)}</span></p>}
     </section>

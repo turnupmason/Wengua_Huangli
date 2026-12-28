@@ -56,7 +56,7 @@ describe('丙 1、2：过了的事、日历里跟着的那条', () => {
   });
   it('考试、面试、入职：放进去之前写明第二天还会提醒记什么；第二天那条当天上午响', () => {
     const says = calSays([{ name: '面试', date: '2026-12-24', event: 'kaoshi' }]);
-    expect(says).toBe('12月25日（周五）还会提醒你记下面试结果哪天出。');
+    expect(says).toBe('定了12月24日，12月25日（周五）还会提醒你记下面试结果哪天出。');
     expect(calSays([{ name: '入职', date: '2027-01-04', event: 'shangren' }])).toContain('1月5日（周二）还会提醒你记下试用期到期、发工资的日子');
     expect(calSays([{ name: '请客', date: '2026-12-26', event: 'yanke' }])).toBe('');
     const t = icsCalendar([{ title: '面试', date: '2026-12-24' }, thenOf({ name: '面试', date: '2026-12-24', event: 'kaoshi' })!]);

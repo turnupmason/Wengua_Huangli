@@ -42,7 +42,7 @@
 .dj-copy button { min-height: 44px; padding: 0; text-align: left; border: 0; background: none; color: var(--mo-2); font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 @media print { .dj-copy, .dj-signs button { display: none; } }
 /* 搜索点进来的那一条：滚到阅读条下面（和一整段的一样）；表里的一行，「复制这一行」就在它下面，左右滑表时停在左边 */
-.app .dj-md :is(li, tr)[data-row] { scroll-margin-top: calc(var(--app-safe-top) + 120px); }
+.app .dj-md :is(li, tr)[data-row] { scroll-margin-top: calc(var(--app-safe-top) + 120px + var(--dj-r2, 0px)); }
 .dj-tail .dj-copy { position: sticky; left: 0; width: max-content; margin: 0; }
 .app .dj-md .dj-table .dj-tail td:first-child { position: static; max-width: none; padding-block: 0; box-shadow: none; }
 .app .dj-md .dj-table.is-short1 tr.dj-hit td:first-child { background: linear-gradient(var(--zhu-soft), var(--zhu-soft)), var(--card); } /* 行名那一格也标上，原来只标了右边几格 */
@@ -100,8 +100,17 @@ mark.is-to { padding-right: 0 !important; margin-right: 0 !important; border-sta
 /* 阅读条上的当前小节：只占一行，放不下收成「…」，全名在目录里（2026-12-27：折两行把条撑高、贴边）；里头不拆的词放开，不整块收掉 */
 .dj-reading > span .alm-nw { display: inline; }
 @media (max-width: 359px) { html[data-fs='3'] .dj-md .alm-nw { white-space: normal; } } /* 320 超大字：九个字不许拆就顶出屏幕（《素问》音释） */
-/* 320 宽超大字、左边又有「‹ 今日」时只剩两个字宽，写不下小节名：不写 */
-@media (max-width: 374px) { html[data-fs='3'] .dj-reading:has(> a, > .dj-rest) > span { display: none; } html[data-fs='3'] .dj-reading > :is(small, .dj-rest) { margin-inline-start: auto; } }
+/* 手机上节名至少留五六个字：「还有 N 节没展开」贴在条下另起一行。用绝对定位，不改条的高——到了页底才有它，条一长高页就不算到底，会来回跳 */
+@media (max-width: 480px) {
+  .dj-reading .dj-rest { position: absolute; inset: 100% 0 auto; background: var(--card); border-block-end: 1px solid var(--rule-2); }
+  .dj-reading > a { white-space: nowrap; }
+}
+@media (max-width: 359px) { .dj-reading { gap: 4px; } }
+/* 字大、屏窄、左边又有「‹ 今日」：节名自己占第二行 */
+@media (max-width: 399px) { html[data-fs='3'] .dj-doc:has(> .dj-reading > a) { --dj-r2: 38px; } }
+@media (max-width: 359px) { html:is([data-fs='1'], [data-fs='2']) .dj-doc:has(> .dj-reading > a) { --dj-r2: 38px; } }
+@media (max-width: 399px) { html[data-fs='3'] .dj-reading:has(> a) { flex-wrap: wrap; } html[data-fs='3'] .dj-reading:has(> a) > span { order: 1; flex: 0 0 100%; height: 38px; margin-top: -6px; } html[data-fs='3'] .dj-reading:has(> a) > .dj-menu { margin-inline-end: auto; } }
+@media (max-width: 359px) { html:is([data-fs='1'], [data-fs='2']) .dj-reading:has(> a) { flex-wrap: wrap; } html:is([data-fs='1'], [data-fs='2']) .dj-reading:has(> a) > span { order: 1; flex: 0 0 100%; height: 38px; margin-top: -4px; } html:is([data-fs='1'], [data-fs='2']) .dj-reading:has(> a) > .dj-menu { margin-inline-end: auto; } }
 /* 检索结果里的出处一行折了行，行距照列表 1.5 */
 .dj-hits a > small { line-height: 1.5; }
 .dj-hits a { position: relative; padding-inline-end: 24px; }

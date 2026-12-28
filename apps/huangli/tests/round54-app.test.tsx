@@ -58,4 +58,4 @@ describe('31：「回到刚才」底下有字就不出', () => {
   });
   it('不再垫一层渐隐', () => expect(css('ui/feel-more.css')).not.toMatch(/feel-box[^{]*\{[^}]*gradient/));
 });
-it('2：已定、又在比的那张灰卡，字不贴卡顶', () => expect(css('ui/pro.css')).toMatch(/\.pro-cands > li\.is-top:not\(\.on\) \{ padding-top: 0/));
+it('2：已定的灰卡，字不贴卡顶；接在推荐下面的那张定了也不另铺灰底', () => expect(css('ui/pro.css')).toMatch(/\.pro-cands > li\.on:not\(\.is-top\) \{ padding: 12px/));

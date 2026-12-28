@@ -541,9 +541,13 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 /* ===== 第十轮复测（P 组） ===== */
 /* z9-N2：丧事页不用绿牌、绿字、绿框，整页把「吉」色换成墨色 */
 .app .alm-page[data-sang] { --ji: var(--mo-2); --ji-bg: var(--zhu-soft); --on-ji: var(--card); --xiong: var(--mo); --xiong-bg: var(--zhu-soft); }
-/* 时辰盘和月历一样：好的盖墨底，凶的只印字，不出大红格（009-2 对 009-8） */
+/* 时辰盘和月历一样：大吉实心、凶只印字、大凶灰底，不出大红格（009-2 对 009-8） */
+.app .alm-page[data-sang] .zl-clock li[data-lv='大吉']:not(.is-off) { background: var(--ji); border-color: var(--ji); }
+.app .alm-page[data-sang] .zl-clock li[data-lv='大吉']:not(.is-off) > :is(b, span, em) { color: var(--on-ji); }
 .app .alm-page[data-sang] .zl-clock li:is([data-lv='凶'], [data-lv='大凶']) { background: none; border-color: var(--rule); }
 .app .alm-page[data-sang] .zl-clock li:is([data-lv='凶'], [data-lv='大凶']) :is(b, span, em) { color: var(--mo-2); background: none; padding: 0; }
+.app .alm-page[data-sang] .zl-clock li[data-lv='大凶']:not(.is-off) { background: var(--rule-2); border-color: transparent; }
+.app .alm-page[data-sang] .zl-clock li[data-lv='大凶']:not(.is-off) :is(b, span, em) { color: var(--mo); }
 /* 和今日页同一张日签：手机上大日子在左、星期干支在右，不再是另一副居中的样子（42） */
 @media (max-width: 680px) {
   .app .alm-side .leaf-ring { display: none; }
@@ -654,8 +658,6 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-list li button { grid-template-columns: auto minmax(0, 1fr); }
   html[data-fs] .app .alm-list li .seals { grid-row: 1; grid-column: 2; grid-auto-flow: column; justify-content: start; align-items: center; }
   .app .alm-list li .t { grid-column: 1 / span 2; } /* 写 span 2 不写 -1：超大字时只有一栏是明写的，等级章在自己撑出来的第二栏，-1 只到第一栏，章有两颗时说明只剩四个字宽 */
-  html:not([data-fs='3']) .app .alm-list li .is-up .d { grid-row: 1 / span 2; }
-  html:not([data-fs='3']) .app .alm-list li .is-up .t { grid-column: 2; }
 }
 @media (max-width: 370px) { html[data-fs='3'] .app .alm-list li:has(.is-best) .d { grid-auto-flow: row; gap: 0; } } /* 320 超大：「★ 本月最好」压在「周三」上，星期放到日子底下 */
 @media (min-width: 681px) { .app .alm-teaser .pick-next { display: inline-block; margin-right: 10px; } } /* p34-N4：两颗按钮并排 */
