@@ -12,12 +12,14 @@ import { Bad, Form, Hint, KeepNote, Live, ShareBar, Spend, ZHI_HOUR, friendLink,
 import { DateBox } from '../../DateBox';
 import { AskKind as WhichKind, CrisisHelp, HelpLine, Missing, PhoneLine, REAL, Spent } from '../../CrisisHelp';
 import { addAsk, askLater, askPrivate, askScore, markAsk, readAsks, sameAsk, waitsResult, writeAsks } from '../../../domain/asks';
-import { aboutWork, bodyAsk, commonAsk, happened, homeYet, injured, helpKind, isDream, isUnsure, type BodyAsk, type HelpKind } from '../../../domain/qiuzhu';
-import { howAsk, payoff } from '../../../domain/askPlain';
+import { aboutWork, bodyAsk as bodyAsk0, commonAsk, happened, homeYet, injured, helpKind, isDream, isUnsure, type BodyAsk, type HelpKind } from '../../../domain/qiuzhu';
+import { howAsk, payoff, resultWhen } from '../../../domain/askPlain';
 import { heldQ, keepShown, keptShown } from '../../../domain/held';
 import { late } from '../toolBase';
 
 late(() => KeepNote.preload());
+/** 只问报告、结果几时出来的是等消息，照常起课。 */
+const bodyAsk = (q: string) => (resultWhen(q) ? null : bodyAsk0(q));
 
 // 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
 const calc = late(() => import('../../../domain/xiaoliuren'));
@@ -45,7 +47,7 @@ const LUCK = /运[气势程]|顺不顺|[今这]一?[天会].{0,4}(?:怎么样|�
 
 const NOT_SO: Record<string, string> = { 大安: '多半不会', 留连: '说不准，先放一放', 速喜: '多半不会', 赤口: '要当心一点', 小吉: '多半不会', 空亡: '说不准，留点余地' };
 /** 大字和接着的一句：写了问什么的先答那件事，没写的说这一宫。 */
-function answerOf(gong: string, q: string): { head: string; say: string; kind: AskKind; plain?: boolean; topic?: string; /** 这一课没答他问的 */ loose?: true; /** 他问的那件事，放在头里 */ thing?: string } {
+export function answerOf(gong: string, q: string): { head: string; say: string; kind: AskKind; plain?: boolean; topic?: string; /** 这一课没答他问的 */ loose?: true; /** 他问的那件事，放在头里 */ thing?: string } {
   const r = READ[gong], kind = !q ? 'other' : calc.now!.everyday(q) ?? calc.now!.askKindOf(q);
   const a = q ? calc.now!.sayOf(gong, q, kind) : null;
   const thing = a && (!a.topic || a.topic === 'will') && /^(?:do|ok|love|work|money|bad)$/.test(kind) ? calc.now!.thingOf(q) : '';
@@ -60,7 +62,7 @@ function answerOf(gong: string, q: string): { head: string; say: string; kind: A
 }
 /** 猫狗绝育是约好的平常事，没说不舒服的照常起课，不当急病拦（301 句新测：答成「不吃不喝，今天就带去看」）。 */
 const SPAY = /^(?:我家?|家里)?的?(?:猫|狗|貓|兔子|宠物|寵物|毛孩子)[咪狗儿兒子]?(?:今天|明天|后天|後天|这周|下周|周末)?(?:去|要|做)*(?:绝育|絕育)(?:手术|手術)?(?:会不会|能不能|会|能|會)?(?:顺不顺利?|顺利|順利|没事|好不好)?[吗么呢嗎？?]*$/;
-const sosOf = (q: string) => (SPAY.test(q.replace(/\s+/g, '')) || (payoff(q) && helpKind(q) === 'money') /* 只问几时还清的，照问答回 */ ? null : helpKind(q));
+const sosOf = (q: string) => (SPAY.test(q.replace(/\s+/g, '')) || (payoff(q) && helpKind(q) === 'money') /* 只问几时还清的，照问答回 */ || (resultWhen(q) && helpKind(q) === 'doctor') ? null : helpKind(q));
 /** 两回填的是同一课（同一天同一个时辰）；没填好的不算。 */
 const sameHour = (x: { date: string; time: string }, y: typeof x) => x.date === y.date && x.time === y.time || [x, y].every((v) => okTime(v.time) && v.date >= '1901-01-01' && v.date <= '2099-12-31') && ((a, b) => a.zhi === b.zhi && a.day === b.day && a.month === b.month)(calc.now!.lunarOf(x.date, x.time), calc.now!.lunarOf(y.date, y.time));
 const when = (r: Xlr) => `农历${r.leap ? '闰' : ''}${calc.now!.MON_CN[r.month - 1]}月${calc.now!.dayCn(r.day)}，${r.zhi}时`;
@@ -141,7 +143,7 @@ export default function XiaoliurenTool() {
     if (pick) setForm(f);
     setAsked(!!pick && !f.as);
     // 第十一轮 r28-1：看病、受伤、不想活、被打这类事不起课；不记次数、不记进「我的占问」、没有分享
-    const cut = SPAY.test(by.replace(/\s+/g, '')) || homeYet(by), about = cut ? null : howAsk(by) ? 'how' : (calc.now?.bodyOf ?? bodyAsk)(by) /* 算法没到，先按字面认，不让求助的等 */, body = about === 'vet' ? null : about, sos = body ? null : (cut ? null : calc.now?.thing(by)) ?? sosOf(by) ?? (about === 'vet' ? 'vet' : null) ?? (cut || payoff(by) ? null : calc.now!.surely(by)), inDream = !body && !sos && !isUnsure(by) && isDream(by), ask = !body && !sos && !cut && !inDream && !!q && (isUnsure(by) || !(calc.now!.knows(by) || (LUCK.test(by) && !calc.now!.uneasy(by)))); // 认得是哪类事的照答，口气像求助的号码在最上头（D-0047 第 267 条起）
+    const cut = SPAY.test(by.replace(/\s+/g, '')) || homeYet(by) || !!calc.now?.waitsPaper(by), about = cut ? null : howAsk(by) ? 'how' : (calc.now?.bodyOf ?? bodyAsk)(by) /* 算法没到，先按字面认，不让求助的等 */, body = about === 'vet' ? null : about, sos = body ? null : (cut ? null : calc.now?.thing(by)) ?? sosOf(by) ?? (about === 'vet' ? 'vet' : null) ?? (cut || payoff(by) ? null : calc.now!.surely(by)), inDream = !body && !sos && !isUnsure(by) && isDream(by), ask = !body && !sos && !cut && !inDream && !!q && (isUnsure(by) || !(calc.now!.knows(by) || (LUCK.test(by) && !calc.now!.uneasy(by)))); // 认得是哪类事的照答，口气像求助的号码在最上头（D-0047 第 267 条起）
     setHelp(sos);
     setCare(body);
     setDream(inDream ? q : '');
