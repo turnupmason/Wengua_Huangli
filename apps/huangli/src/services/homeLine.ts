@@ -17,7 +17,7 @@ import { FAMILY_EVT, readFamily } from './family';
 import { giftBack, giftsOn } from './gifts';
 import { jiaDue, kidMarks, loadStore } from './jia';
 import { hasNativeBridge } from './platform';
-import { afterFirstView, inTurn, ownStuff } from './startup';
+import { afterFirstView, eager, inTurn } from './startup';
 import { anyKept } from './stays';
 import { addPicked, clearOldCal, comingDates, daysTo, dianOf, dropPicked, markCal, namePicked, oldCal, readKept, readPicked, type Coming, keepDates, type KeptDate } from './picked';
 import { ZUOQI_LABELS } from '../domain/zuoqiLabels';
@@ -501,7 +501,7 @@ export function useLine(today: string): LineItem[] {
     let live = true;
     const go = () => freshSoon(today, true).then((did) => { if (live && did) tick((x) => x + 1); }, () => {});
     // 什么都没存过的，这里只有应景的几天（除夕那行 nianFirst 已给）：算它要下两百多 KB，不和日签、时辰抢
-    const off = ownStuff() ? void go() : afterFirstView(() => inTurn(go));
+    const off = eager() /* 先摆着第一屏的也马上算：等它那一行对上才换得过去 */ ? void go() : afterFirstView(() => inTurn(go));
     return () => { live = false; off?.(); };
   }, [today, key, ok, n]); // eslint-disable-line react-hooks/exhaustive-deps
   return lineItems(today, ok ? saved!.items : nianFirst(today));
