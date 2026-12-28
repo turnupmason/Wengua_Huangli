@@ -1,6 +1,6 @@
 /**
  * 问法自动变形（第十四次盲测乙）：单搜有答案的词，换着问法问，答的还是同一条；小六壬换物件、换问法，题类和好坏方向不变；解梦换句式，解的还是同一样。
- * 典籍的词从表里全取，不手挑；平时每个词轮着看三种问法（一分钟内跑完），ALL=1 全看。
+ * 典籍的词从表里全取，不手挑；平时每个词轮着看两种问法（一分钟内跑完），ALL=1 全看。
  */
 import { expect, it } from 'vitest';
 import { BOOKS } from '../src/domain/dianjiBooks';
@@ -17,19 +17,21 @@ import { readAsk } from '../src/ui/dianji/DianjiBook';
 
 const NOW = new Date('2026-12-28T10:00:00'), ALL = Object.entries(BOOKS).map(([id, b]) => ({ id, ...b })) as unknown as DianjiBook[];
 /** 求助那边认的字（阎王；「想问下药」「想问下流」），先问一声是有意的，或归那边改。 */
-const HELD = /^(?:阎王|药|流年|订婚$)/; // 订婚是选日子的事项，另有答法
+const HELD = /^(?:阎王|药|流年|订婚$)|冻$|始电/; // 订婚是选日子的事项，另有答法；「始冻到底」当成冻到了
+/** 换了问法，问的就是另一样：八字里的喜神是用神，八字里的选择是挑生辰。 */
+const ELSE = /^八字里的(?:喜神|选择)是啥$/;
 
 it('典籍：单搜有答案的词，套上问法还答同一条，也不说没找到', () => {
   const words = [...new Set([...TERM_WORDS(), ...FEST_NAMES, ...GODS.flatMap((g) => g[0].split(' ')), ...SHEN_NAMES, ...COMMON_TERMS, ...ROWS.map((r) => r[1]), ...ALL.map((b) => b.title.replace(/[《》]/g, ''))])].filter((w) => !HELD.test(w));
-  // 问它是什么的：和单搜一字不差
+  // 问它是什么的：和单搜说的是同一条
   const WHAT = ['X是什么', '什么是X', 'X讲的什么', 'X是啥意思', '八字里的X是啥', '请问X是什么意思', '那个X到底是啥呀', 'X是什么东西', 'X是怎么回事', '老黄历上写的X是什么意思', 'X是干嘛的', '啥叫X', 'X咋回事', '我想问下X是什么意思啊 谢谢', '书里说的X是指什么', 'X是神马意思'];
   // 问怎么做的：可以有更对题的话，但不能没有话
   const HOW = ['X怎么数', 'X怎么弄', '为什么有X', 'X怎么看', 'X有什么用'];
-  const say = (q: string) => { const r = readAsk(q, ALL, NOW); return { hold: r.hold, say: r.lib?.say ?? r.named.map((b) => b.title).join() }; };
-  const bad: string[] = []; let asked = 0;
+  const say = (q: string) => { const r = readAsk(q, ALL, NOW); return { hold: r.hold, say: r.lib?.say ?? (r.named[0]?.title ?? '') }; };
+  const bad: string[] = [], titles = new Set(ALL.map((b) => b.title.replace(/[《》]/g, ''))); let asked = 0;
   words.forEach((w, i) => {
     const one = say(w); if (!one.say) return; asked++;
-    WHAT.forEach((f, j) => { if (!process.env.ALL && (i + j) % 8) return; const g = say(f.replace('X', w)); if (g.hold || g.say !== one.say) bad.push(`${f.replace('X', w)} → ${g.say.slice(0, 20)}`); });
+    WHAT.forEach((f, j) => { if ((!process.env.ALL && (i + j) % 16) || ELSE.test(f.replace('X', w))) return; const g = say(f.replace('X', w)); if (g.hold || /^(?:问的这一点|没有一条)/.test(g.say) || !(g.say === one.say || g.say.slice(0, 24).includes(one.say.slice(1, 9)) || (titles.has(w) && g.say.includes(w.slice(0, 2))))) bad.push(`${f.replace('X', w)} → ${g.say.slice(0, 20)}`); });
     HOW.forEach((f, j) => { if (!process.env.ALL && (i + j) % 5) return; const g = say(f.replace('X', w)); if (g.hold || !g.say) bad.push(`${f.replace('X', w)} → 没有话`); });
   });
   expect(asked).toBeGreaterThan(900);

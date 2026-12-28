@@ -362,16 +362,16 @@ export function longIn(raw: string, now: Date, src: Src): BookAns | null {
   return null;
 }
 // 整句只是在问一个词：前后的问法一层层剥掉，剩那个词，单搜它答什么、这样问就答什么（第十四次盲测乙：先认词，再说没找到）
-const LEAD = /^(?:(?:你好|哎|诶|嗯|请问|求问|麻烦|顺便)+|(?:我|就)?(?:就)?想(?:请)?(?:问|知道|了解|查)(?:一?[下声])?|(?:问|说|讲|查|解释|介绍)一?下|(?:古时候?|古代|以前)的?|(?:老?[黄皇]历|日历|通书|通胜|(?:古|老)?书|典籍|(?:生辰)?八字|四柱|命理|命盘|算命|批命|风水|农村|老家)(?:上|里|中)面?(?:常?(?:写|印|说|讲|提)(?:到|着)?)?的?|(?:老一?辈人?|老人家?|老话|人家|别人|大家|网上|奶奶|爷爷|[爸妈]妈?|长辈)们?(?:常|老|总|都)?(?:说|讲|提)的?|(?:那个|这个|所谓的?|到底|究竟)|(?:什么|啥子?)(?:是|叫做?)|(?:啥|何)(?:谓|为))/;
+const LEAD = /^(?:(?:你好|哎|诶|嗯|请问|求问|麻烦|顺便)+|(?:我|就)?(?:就)?想(?:请)?(?:问|知道|了解|查)(?:一?[下声])?|(?:问|说|讲|查|解释|介绍)一?下|(?:古时候?|古代|以前)的?|(?:老?[黄皇]历|日历|通书|通胜|(?:古|老)?书|典籍|(?:生辰)?八字|四柱|命理|命盘|算命|批命|风水|农村|老家)(?:上|里|中)面?(?:常?(?:写|印|说|讲|提)(?:到|着)?)?的?|(?:老一?辈人?|老人家?|老话|人家|别人|大家|网上|奶奶|爷爷|[爸妈]妈?|长辈)们?(?:常|老|总|都)?(?:说|讲|提)的?|(?:那个|这个|所谓的?|到底|究竟)|(?:什么|啥子?)(?:是|叫做(?!七)|叫)|(?:啥|何)(?:谓|为))/;
 const MEAN = /(?:到底|究竟|又|都|主要)*(?:在八字里|在命理里)?(?:(?:是|算|指)?(?:在)?(?:说|讲|指|算|写)?(?:的)?(?:是|指)?(?:的)?(?:个|一?种)?(?:什么|啥子?|干什么|干啥|干嘛|做什么|做啥)(?:意思|含义|东西|玩意儿?|说法|概念|内容|书|来头|用的|的)?|(?:是)?(?:怎么|咋)(?:个)?(?:一?回事|数法?|意思|说|讲|理解|解释)|(?:解释|介绍|讲解?)一?下)$/;
 const POLITE = /(?:[啊呀哦呐哈呢吗嘛吧了]|谢谢|多谢|感谢|求解答?|在线等|急|不懂|没听懂|搞不懂)+$/;
-/** 「八字里的食神是啥」→ 食神。what：问的就是它是什么；不是整句都剥得干净的给空 */
+/** 「八字里的食神是啥」→ 食神。what：问的就是它是什么；只剥得掉「吗、谢谢」的、剩下半句话的（「要带」「要注意」）给空 */
 export function bareWord(raw: string): { w: string; what: boolean } | null {
-  let s = toJian(raw).replace(/[神甚][马麽么]/g, '什么').replace(/(?:生辰)?八字(?:上|里)的?喜神/, '用神').replace(/[《》「」“”"'？?。！!，,、：:；;…~～·•\s]/g, ''), what = false;
+  let s = toJian(raw).replace(/[神甚][马麽么]/g, '什么').replace(/(?:生辰)?八字(?:上|里)的?喜神/, '用神').replace(/[《》「」“”"'？?。！!，,、：:；;…~～·•\s]/g, ''), what = false, polite = '';
   const s0 = s, cut = (re: RegExp, on = false) => { const t = s.replace(re, ''); if (t === s || !t) return false; s = t; what ||= on; return true; };
-  for (let n = 0; n < 6 && (cut(POLITE) || cut(MEAN, true) || cut(LEAD, /^(?:什么|啥|何)/.test(s))); n++);
+  for (let n = 0; n < 6 && ((cut(POLITE) && (n || (polite = s), true)) || cut(MEAN, true) || cut(LEAD, /^(?:什么|啥|何)/.test(s))); n++);
   if (!what) cut(/(?:是|要|该)?(?:怎么|咋|如何)[^么咋]{0,3}$|^(?:为什么|为啥)(?:会|要)?有?|有(?:什么|啥)[^么啥]{0,2}$/);
-  return s !== s0 && s.length < 13 ? { w: s, what } : null;
+  return s !== s0 && s !== polite && s.length < 13 && !/注意$|(?:[^总]要|该|得)[带做买吃穿备送放说讲写摆戴用]?$/.test(s) ? { w: s, what } : null;
 }
 /** 「今天黄历上写个执是什么意思」：单写一个字的，就是那个日 */
 const oneDay = (s: string) => s.replace(/([建除满平定执破危成收开闭])(?:这个)?字(?=是|什么|怎么|有|$)/, '$1日').replace(/^(?:今天|今日|这天)?(?:[黄皇]历|日历|通书)上?(?:面)?(?:写|印|标)(?:着|个|的|了)*([建除满平定执破危成收开闭])日?(?=是|什么|怎么|$)/, '$1日');
@@ -380,7 +380,7 @@ export function termIn(raw: string, now: Date, half: Half): BookAns | null {
   const s = oneDay(normAsk(clean(raw), now)), shy = unsureAway(raw) || maybeMeet(raw), c = shy || s.length > 20 || /[梦他她]/.test(s) ? null : closest(s, half);
   if (c) return { ...c, say: fillEve(c.say, now), go: [TODAY] };
   if (s.length < 5 || /[梦他她]/.test(s) || (shy && /[我你]|死|哭|走了|活/.test(s.replace(/我们|我家/g, '')))) return null;
-  const folk = (x: string) => FOLK_TERMS.some(([y]) => y.split(' ').includes(x)), near = /[我你]|钱|孩子|兄弟/.test(s); // 单搜有答案的词都算认得；说到自己、身边人的，只认专门写过的那几个
+  const folk = (x: string) => FOLK_TERMS.some(([y]) => y.split(' ').includes(x)), near = /[我你]|钱|孩子|兄弟|必要|[等撑熬活]到|花[^，]{0,2}[开谢]|能|可以/.test(s); // 单搜有答案的词都算认得；说到自己、身边人的，只认专门写过的那几个
   const at = (x: string) => termAnswer(x, now) ?? (EVENT_NAMES().has(x) || (near && !folk(x)) ? null : libAnswer(x, now));
   const w = [...subs(s)].sort((a, b) => b.length - a.length || Number(/^[子丑寅卯辰巳午未申酉戌亥]/.test(b)) - Number(/^[子丑寅卯辰巳午未申酉戌亥]/.test(a))).find((x) => x.length > 1 && !SOFT.test(x) && at(x)), t = w && at(w);
   return w && t && w !== s ? { say: (/时$/.test(w) && /几点|钟点/.test(s)) || folk(w) ? t.say : `问的这一点没有现成的答案，先说${/^「/.test(t.say) || t.say.startsWith(w) ? '这个词' : `「${w}」`}：${t.say}`, go: t.go, w } : null;

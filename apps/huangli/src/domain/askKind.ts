@@ -237,7 +237,7 @@ export const awakeHalf = (text: string): boolean => halves(mandarin(text)).life.
 /** 写明了是梦、或几个字的一个情节，没有像真事的样子：底下不摆号码。梦见受伤、出事的照摆（盲测十乙：什么时候多一行号码看不出规律）。 */
 export const calmDream = (text: string): boolean => !helpKind(text) && !isUnsure(text) && !injured(text.replace(/做?[梦夢][见見到里]?了?/g, '')) && !happened(text) && !/怎么办|咋办/.test(text) && !awakeHalf(text) && !halfAwake(text) && text.split(/[\s，。,.!！?？、；;]+/).every((x) => helpScore(x) < 1) && helpScore(text) < 1;
 /** 「手机掉水里了，梦里急得不行」：后半句说清了前头是梦，当「梦见手机掉水里了」看。 */
-const inDream = (q: string): string => toJian(q).trim().replace(/^([^梦]{2,20}?)[\s，,。]+我?在?梦[里中](?:我|都|真|好|很|可|特别)*(?:急|慌|心疼|开心|高兴|难过|舍不得|着急)[^\s，,。]{0,6}$/, '梦见$1');
+const inDream = (q: string): string => toJian(q).trim().replace(/^([^梦]{2,20}?)[\s，,。]+我?在?梦[里中](?:我|都|真|好|很|可|特别)*(?:急|慌|心疼|开心|高兴|难过|舍不得|着急)[^\s，,。]{0,6}$/, '梦里$1');
 /** 开口就说是梦、没有一句说到眼下的：号码跟在解的下面，不压在上头（盲测十二乙：「一直拉着我的手」「鱼从天上掉下来」）。 */
 export const onlyDream = (q0: string): boolean => onlyDream0(inDream(q0));
 const onlyDream0 = (q: string): boolean => /^(?:昨[晚天夜])?我?(?:又|还|总|老)?(?:梦|做[^，。]{0,3}梦|dream)/i.test(toJian(q).trim()) && !isUnsure(q) && !helpKind(q) && !awakeHalf(q) && !wakeKind(q);
