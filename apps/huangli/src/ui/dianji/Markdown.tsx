@@ -14,7 +14,7 @@ import { POSITION, headShow, keepReadAt, readAt, readingPosition } from './djRea
 export { headShow, readAt, readingPosition };
 import { dimBar } from '../AccountFrame';
 import { Say } from '../Say';
-import { SQ_OPEN, nearSq, sqMarks, sqPad, sqPiece, squeeze, tidy, tidyBook, tuck } from '../tidy';
+import { SQ_OPEN, nearSq, sqMarks, sqPad, sqPiece, squeeze, tidy, tidyBook, tidyBookWords, tuck } from '../tidy';
 
 type Block =
   | { t: 'h'; level: number; text: string; line: number; /** 不是书里的标题：长篇没有小节，autoCut 加的 */ auto?: boolean }
@@ -168,7 +168,7 @@ function numRuns(t: string, k: number, before: string | undefined, next: string)
 function headLine(text: string): ReactNode[] {
   const t = text.replace(/·/g, '\u2060·'); // 间隔号不落到下一行行首；复制时去掉（main.tsx）
   const m = sqMarks(t);
-  const xs = cutAfter(t, '：、，；。）」〕').flatMap((s) => s.split(/(?=（)/)).flatMap((s) => (s.length > 9 ? cutAfter(s, '》') : [s])).reduce<string[]>((a, x) => {
+  const xs = cutAfter(t, /《[^》]*·/.test(t) ? '：、，；。）」〕' : '：、，；。）」〕·').flatMap((s) => s.split(/(?=（)/)).flatMap((s) => (s.length > 9 ? cutAfter(s, '》') : [s])).reduce<string[]>((a, x) => {
     const p = a[a.length - 1] ?? '';
     if (p && (/^[一二三四五六七八九十]+、$/.test(p) /* 序号不单占一行 */ || (x.length === 1 ? nearSq(x) : x[0] === '（' && x.length < 5))) a[a.length - 1] += x; else a.push(x);
     return a;
@@ -176,7 +176,7 @@ function headLine(text: string): ReactNode[] {
   let at = 0;
   return tuck(xs.flatMap((s, k) => {
     const pad = sqPad(m, at), prev = pad ? '（' : at > 0 ? t[at - 1] : undefined, next = t[at + s.length] ?? '';
-    const x = s.length < 9 || /^《[^》]+》$/.test(s) ? sqPiece(s, at, m, true) : tidyBook(numRuns(s, k, prev, next), prev ?? false, next);
+    const x = s.length < 9 || /^《[^》]+》$/.test(s) ? sqPiece(s, at, m, true) : tidyBookWords(numRuns(s, k, prev, next), prev ?? false, next);
     at += s.length;
     return [pad, s.length < 13 ? <span key={k} className="alm-nw">{x}</span> : <Fragment key={k}>{x}</Fragment>];
   }));
@@ -912,10 +912,12 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
     setGoto(i);
   };
   // 到了页底还没展开的：接着展开已读完的那一节后面的一节（整节摊开）；后面都开了，再回头补前面跳过的
-  const nextSec = todo.find((o) => o > Math.max(-1, ...secs.filter((x) => !todo.includes(x)))) ?? todo[0];
+  // 数的是一眼看得见的：标题还收着的节。打开了、里头小节还收着的不算在内（《玉匣记》开着「居家与器用」，条上仍写还有 22 节）；整节都开过了，才轮到里头收着的
+  const closed = todo.filter((o) => !open.has(o)), pool = closed.length ? closed : todo;
+  const nextSec = pool.find((o) => o > Math.max(-1, ...secs.filter((x) => !pool.includes(x)))) ?? pool[0];
   const shut = fold ? [] : inner.filter((i) => i < limit && !open.has(i));
   const showMore = (i: number, all: number[]) => { setOpen((o) => new Set([...o, i, ...all])); setGoto(i); };
-  const rest = todo.length ? { say: `还有 ${todo.length} 节没展开`, go: () => { const all = inner.filter((i) => fold!.owner[i] === nextSec); showMore(open.has(nextSec) ? all.find((i) => !open.has(i))! : nextSec, all); } }
+  const rest = todo.length ? { say: closed.length ? `还有 ${closed.length} 节没展开` : `节里还有 ${inner.filter((i) => !open.has(i)).length} 处没展开`, go: () => { const all = inner.filter((i) => fold!.owner[i] === nextSec); showMore(open.has(nextSec) ? all.find((i) => !open.has(i))! : nextSec, all); } }
     : !fold && blocks.length > limit ? { say: `还有 ${blocks.length - limit} 段没显示`, go: () => { setLimit(limit + PAGE_BLOCKS); setGoto(limit); } }
       : shut.length ? { say: `还有 ${shut.length} 张表没展开`, go: () => showMore(shut[0], []) } : null;
   const ref = useRef<HTMLDivElement>(null);

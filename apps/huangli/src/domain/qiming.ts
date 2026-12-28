@@ -401,7 +401,7 @@ export function yongziHints(xing: string, ming: string, gender: string, lib: ZiL
   const all = [...xing, ...ming];
   // 字都没有的，只说这一条，别的提示（单名重名多）不凑
   const none = [...new Set(all)].filter((c) => !lib.get(c));
-  if (none.length) return [`字库没有「${none.join('、')}」${none.length > 1 ? '这几个字' : '这个字'}，算不了笔画；太生僻，建议换`, ...none.filter((c) => yitizi.has(c) && !xing.includes(c)).map((c) => `「${c}」列为异体字，登记前请向当地办理机构核实`)];
+  if (none.length) return [`「${none.join('、')}」${none.length > 1 ? '这几个字' : '这个字'}的笔画查不到；太生僻，建议换`, ...none.filter((c) => yitizi.has(c) && !xing.includes(c)).map((c) => `「${c}」列为异体字，登记前请向当地办理机构核实`)];
   for (const ch of new Set(all)) { // 第八轮 U10（k1）：姓和名里同一个字出现两次，提示只说一次
     const e = lib.get(ch)!;
     if (lib.isFan(ch)) out.push(`「${ch}」是繁体字，对应的规范简化字「${e.z}」`);

@@ -8,6 +8,7 @@
  * AI 录入整理；创始人 2026-12-06 授权默认审定。
  */
 import { Solar } from 'lunar-javascript';
+import { CALENDAR_ONLY } from './flags';
 import { SHAN_RING, menXiang } from './almanacShared';
 import { feiGong, zhenLuMaGui } from './benmingFei';
 import { mainZhi, wenchang } from './wenchang';
@@ -53,6 +54,8 @@ export const SRC = {
   move: { book: XJ, juan: '卷三十三', text: '「本命飞遁真禄真贵真马……以太岁入中宫，遁到山向中宫，造葬安床入宅俱大吉。」' },
   ok: { book: XJ, juan: '卷三十三', text: '「方之可修者，有三种：一曰空利方……择吉月、吉日以修之，亦自平稳。二曰修吉神方……」' },
 } satisfies Record<string, Src>;
+/** App 首版不收梦书，点不开的不引。 */
+const BED2 = CALENDAR_ONLY ? [] : [SRC.bed2];
 /** 「动工避开」依据哪一条：落在这一边的神 → 卷次、原话。次序照卷三十三「修方神煞」说的轻重，页面只取最重的两条。 */
 const DIG: [string, string, string][] = [
   ['岁破', '卷三', '「岁破者，太岁所冲之辰也。其地不可兴造……」'],
@@ -168,10 +171,10 @@ export function wojia(home: Home, ym: Ym): Wojia {
     if (ying && gongOf(ying.chuang.zuo) === g)
       says.push({ key: 'hun', short: '婚床头靠这边', say: `婚床的床头靠${fangOf(ying.chuang.zuo)}，床尾朝${fangOf(ying.chuang.xiang)}。`, why: '婚床按新娘的属相定，只管新婚那张床。', src: [{ book: '《诹吉便览》', juan: '安床坐帐方', text: `「${ying.group}女：${ying.chuang.rooms}，坐${ying.chuang.zuo}向${ying.chuang.xiang}。」` }] });
     if (bed && dir === bed)
-      says.push({ key: 'bed', short: '睡觉头朝这边', say: `${spring ? '春天、夏天' : '秋天、冬天'}睡觉，头朝${dir}。`, why: `到${spring ? '立秋' : '立春'}（${md(starts(spring ? y : y + 1)[spring ? 6 : 0])}）换成朝${spring ? '西' : '东'}。床不好挪的，不用跟着来回搬。`, src: [SRC.bed, SRC.bed2, SRC.bed3] });
+      says.push({ key: 'bed', short: '睡觉头朝这边', say: `${spring ? '春天、夏天' : '秋天、冬天'}睡觉，头朝${dir}。`, why: `到${spring ? '立秋' : '立春'}（${md(starts(spring ? y : y + 1)[spring ? 6 : 0])}）换成朝${spring ? '西' : '东'}。床不好挪的，不用跟着来回搬。`, src: [SRC.bed, ...BED2, SRC.bed3] });
     // 婚床另有一套（有的属相床头正好靠北），办婚事的不说这句
     if (bed && dir === '北')
-      says.push({ key: 'head', no: true, short: '头别朝这边', say: '睡觉头别朝北，床也别贴着北墙。挪不开的照旧睡，不用硬挪。', why: '《梦林玄解》说得松一些：冬天头可以朝北。', src: [SRC.bed, SRC.bed2] });
+      says.push({ key: 'head', no: true, short: '头别朝这边', say: '睡觉头别朝北，床也别贴着北墙。挪不开的照旧睡，不用硬挪。', why: `${CALENDAR_ONLY ? '也有老书' : '《梦林玄解》'}说得松一些：冬天头可以朝北。`, src: [SRC.bed, ...BED2] });
     if (dir === altar)
       says.push({ key: 'altar', short: '上香挂画选这边', say: `过年过节拜祖先、上香，桌子摆在屋里${here}这一边；想挂画、刷墙，也先从这边来。`, why: `书上叫「奏书」，是这一年的贵神。${altarTo}年立春换到${full(altarOf(altarTo))}。家里有固定供位的，不用挪。`, src: [SRC.altar] });
     if (dir === sit)

@@ -1,7 +1,7 @@
 /** 推算「做七排期」。 */
 import { useState, type ReactNode, useRef } from 'react';
 import { Say } from '../../Say';
-import { tidy, toldAs } from '../../tidy';
+import { tidy, tidyWords, toldAs } from '../../tidy';
 import { shareCard, copyWords } from '../toolShareLazy';
 import { shareBase } from '../../../domain/shareBase';
 import { SettingsLink } from '../../NoNotify';
@@ -83,13 +83,13 @@ export function ZuoqiTool() {
               const list = next?.label === '忌日' ? [...res.slice(0, 9), next, ...res.slice(9)] : res;
               // 设计复审 g5-26：不在今年的日子带年份；在今年的不带，320 宽超大字一行放得下
               const passed = !!next && res[0].date < today; // 第十一轮 r19-6：头七过了的，大字写下一次是哪天
-              const day = (x: { date: string }) => (x.date.slice(0, 4) === today.slice(0, 4) ? md : cnDate)(x.date);
+              const on = (d: string) => (d.slice(0, 4) === today.slice(0, 4) ? md : cnDate)(d), day = (x: { date: string }) => on(x.date);
               const pick = (x: ZuoqiDay) => `#/pick?e=jisi&m=${x.date.slice(0, 7)}&d=${x.date}&zq=${encodeURIComponent(x.label)}`;
               return (
                 <>
                   {/* 2026-12-16 第二轮：一句话是头七、七七哪天；百日、周年在要点里；七次做七一张表 */}
                   <Answer
-                    head={ji ? `${ji.date === today ? '今天是忌日' : '下一个忌日'}：${day(ji)} ${week(ji.date)}` : passed ? `${next.date === today ? '今天是' : next.label === '忌日' ? '下一个' : '下一次是'}${next.label}：${day(next)} ${week(next.date)}` : `头七：${day(qi[0])} ${week(qi[0].date)}，七七：${day(qi[6])} ${week(qi[6].date)}`}
+                    head={ji ? `${ji.date === today ? '今天是忌日' : '下一个忌日'}：${day(ji)} ${week(ji.date)}` : passed ? `${next.date === today ? '今天是' : next.label === '忌日' ? '下一个' : '下一次是'}${next.label}：${day(next)} ${week(next.date)}` : [qi[0], qi[6]].map((x, i) => <span key={x.label} className="dj-ph">{tidyWords(`${x.label}：${(i ? md : on)(x.date)} ${week(x.date)}${i ? '' : '，'}`)}</span>) /* 「七七：」和它的日期一块折行，不把日期单掉下来；接着头七说，不再带年份（下面的表里有） */}
                     say={ji ? `忌日按农历过世那天算，每年一次。${ji.note?.split('；')[1] ? `${ji.note.split('；')[1]}。` : ''}头七到三周年都已过，日期列在下面。` : `${passed && next.date !== today ? '可以提前约好家人。' : ''}${qi[6].date >= today ? '过世当天算第一天，每七天一次' : next?.label === '百日' ? '过世当天算第一天，数到第一百天' : '忌日按农历过世那天算，每年一次'}；日子是定的，不必另挑。` /* 过世是哪天，上面收起的那一行写着 */}
                     rows={list.slice(7).map((x) => [x.label, <><a className={x.date < today ? 'dj-inline is-past' : 'dj-inline'} href={pick(x)}>{cnDate(x.date)}</a> <span className="alm-nw">{week(x.date)}</span><small><span className="alm-nw">{lunar(x.date)}</span>{((rest) => (rest ? tidy(`，${rest}`) : null))([x.note?.replace(/^按农历过世那天算；?/, '') /* 2026-12-17：下面「各地的不同算法」已说按农历，只留取月底那半句；周年、三周年各说各的 */, x.date < today && '已过'].filter(Boolean).join('，'))}</small></>] as [string, ReactNode])}
                   />

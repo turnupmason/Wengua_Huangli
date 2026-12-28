@@ -187,7 +187,7 @@ describe('推算二十项里的书名：页脚、出处行、折叠标题、正�
   const names = (s: string) => [...s.matchAll(/《[^》\n[\]^|*]{1,30}》/g)].map((m) => m[0]); // 正则字面量里的「《[^…」不算书名
   const read = (f: string) => readFileSync(f, 'utf8');
   const view = read('src/ui/dianji/toolList.ts'); // 推算的单子 2026-12-25 挪到这里
-  const foot = Object.fromEntries([...view.matchAll(/\{ id: '([a-z]+)', group: '[a-z]+', label: '[^']+', text: '[^']+', books: \[([^\]]+)\] \}/g)].map((m) => [m[1], names(m[2])]));
+  const foot = Object.fromEntries([...view.matchAll(/\{ id: '([a-z]+)', group: '[a-z]+', label: '[^']+', text: '[^']+', books: \[(.+?)\] \}/g)].map((m) => [m[1], names(m[2])]));
 
   it('登记的简称是书名里连着的一段、三个字以上（典籍里按书名搜得到）', () => {
     for (const [id, s] of Object.entries(BOOK_SHORT)) { expect(inner(BOOKS[id].title.replace(/》.*$/, '》')), id).toContain(inner(s)); expect(inner(s).length, s).toBeGreaterThanOrEqual(3); }
@@ -209,7 +209,7 @@ describe('推算二十项里的书名：页脚、出处行、折叠标题、正�
   it('正文里点了名的书，要么在这一项的页脚书目里，要么正文当场写明转引自哪本（「《×》引《×》」）', () => {
     const REGP = (JSON.parse(readFileSync('tests/fixtures/cite-registry.json', 'utf8')) as { pian: Record<string, string> }).pian;
     const idOf = (n: string) => REG[inner(n)] ?? REGP[inner(n)]; // 篇名算它那本书
-    const footRaw = Object.fromEntries([...view.matchAll(/\{ id: '([a-z]+)', group: '[a-z]+', label: '[^']+', text: '[^']+', books: \[([^\]]+)\] \}/g)].map((m) => [m[1], m[2]]));
+    const footRaw = Object.fromEntries([...view.matchAll(/\{ id: '([a-z]+)', group: '[a-z]+', label: '[^']+', text: '[^']+', books: \[(.+?)\] \}/g)].map((m) => [m[1], m[2]]));
     // 2026-12-25 起一样一个文件；名字对不上的三样列在这里，说法另放的（dayWords、zuoxiangWords……）按开头认，一起查
     const STEM: Record<string, string> = { jiemeng: 'dream', riqi: 'day', nianjing: 'year' };
     // 各项自己的数据和说法（几项共用的 plain、say、hourSay 不在内；bookDay 是论日、论年合用的，另核）

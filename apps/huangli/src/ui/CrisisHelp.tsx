@@ -115,7 +115,7 @@ export const Spent = ({ soft }: { /** 不像求助的：电话只留一行 */ so
 /** 等人、等信的结果底下：真联系不上的，不等一课（mang5a）。 */
 export const Missing = () => <div className="no-print" style={{ display: 'grid', gap: 10, margin: '12px 0' }}><p style={{ margin: 0 }}>{tidy('人联系不上、担心出事的，先报警。')}</p><Phones /></div>;
 /** 认词总会漏：能随手写字、会回结论的四处，底下常年留这一行，写什么都在，不让人觉得是被判断出来的（r28i 第二轮）。 */
-/** bare：没找到的那屏，只留「找人帮忙」四个字。 */
+/** bare：没找到的那屏，多是平常话，不说「心里撑不住」；也不只摆「找人帮忙」四个字，要看得出是求助。 */
 /** loud：写的认不出、又不像平常话，电话直接摆出一行，不用点开（r28j-2）。没找到、还在等结果的不算。 */
 /** from：趁他不在才搬家的，那行写给不方便让他知道的人，点开是有人伤害我那张卡。 */
 export function HelpLine({ loud, from, bare }: { loud?: boolean; from?: string; bare?: boolean }) {
@@ -123,7 +123,7 @@ export function HelpLine({ loud, from, bare }: { loud?: boolean; from?: string; 
   return (
     <div className="no-print" style={{ margin: '12px 0' }}>
       <button type="button" aria-expanded={on} onClick={() => setOn(!on)} style={{ minHeight: 44, padding: 0, border: 0, background: 'none', color: 'var(--mo-2)', font: '400 var(--fs-sm)/1.6 var(--sn)', textAlign: 'left', cursor: 'pointer' }}>
-        {from ? <span className="alm-nw">不方便让{from}知道的，</span> : !bare && <><span className="alm-nw">心里撑不住，</span><span className="alm-nw">或者正有危险：</span></>}<span className="alm-nw" style={{ textDecoration: 'underline', textUnderlineOffset: 4 }}>{from ? '先看这里' : '找人帮忙'}</span><span aria-hidden="true"> {on ? '⌃' : '›'}</span>
+        {from ? <span className="alm-nw">不方便让{from}知道的，</span> : bare ? <span className="alm-nw">遇到急事、难事：</span> : <><span className="alm-nw">心里撑不住，</span><span className="alm-nw">或者正有危险：</span></>}<span className="alm-nw" style={{ textDecoration: 'underline', textUnderlineOffset: 4 }}>{from ? '先看这里' : '找人帮忙'}</span><span aria-hidden="true"> {on ? '⌃' : '›'}</span>
       </button>
       {on ? <CrisisHelp kind={from ? 'harm' : 'all'} /> : loud && <PhoneLine />}
     </div>
