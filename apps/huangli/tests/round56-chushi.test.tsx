@@ -35,9 +35,9 @@ describe('解梦：出了事的先问', () => {
   it('「梦见」的和要紧不要紧的物件，照旧直接解', () => {
     for (const q of [...data.own.dreamPlain, '梦见着火', '梦见车祸，我没受伤']) { const c = dream(q); expect(phones(c), q).toEqual([]); cleanup(); }
   }, 120000);
-  it.each([['阿公跌落山坑', '孩子掉井里了'], ['細路仔跌咗落池', '隔壁着火了']])('「%s」「%s」：照解，点「只是梦」看老书，不解成别的字', async (...qs) => {
+  it.each([['阿公跌落山坑', '孩子掉井里了'], ['細路仔跌咗落池', '隔壁着火了']])('「%s」「%s」：照解，号码和答话一起出，不用先点「只是梦」（解梦第三批），不解成别的字', async (...qs) => {
     for (const q of qs) {
-      const c = dream(q); await waitFor(() => expect(flat(c), q).toMatch(/要是真的在发生：.*只是梦，看老书怎么说/), { timeout: 60000 }); fireEvent.click(btn(c, '只是梦'));
+      const c = dream(q); await waitFor(() => expect(flat(c), q).toMatch(/要是真的在发生：.*醒来是什么感觉？/), { timeout: 60000 }); expect(flat(c), q).not.toContain('只是梦，看老书');
       await waitFor(() => expect(c.querySelector('.dj-ans'), q).toBeTruthy(), { timeout: 60000 }); expect(flat(c)).not.toContain('梦见路'); cleanup();
     }
   }, 120000);

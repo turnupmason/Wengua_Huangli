@@ -90,7 +90,7 @@ describe('I-28、第五轮 I-16：解梦复制文字与页面同一份', () => {
   // 第十轮 F3（p21-10）：分享先给结论和白话，不再逐部书各抄一句；仍须和页面答案卡同一份
   it('火车：复制的是页面答案卡那几句，不带折起的弗洛伊德', async () => {
     await dream('梦见坐火车赶不上车');
-    for (const s of ['.dj-ans-head', '.dj-ans-say']) {
+    for (const s of ['.dj-dream-book summary', '.dj-dream-book > p:not(.dj-ans-head)'] /* 照书一样一样说（解梦第三批） */) {
       const el = document.querySelector(s);
       expect(el, s).toBeTruthy();
       expect(copied.replace(/\s/g, '')).toContain(el!.textContent!.replace(/\s/g, ''));
