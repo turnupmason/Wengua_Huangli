@@ -57,7 +57,7 @@ describe('最常问的话', () => {
   });
   it('短梦第一下就解，说险情的上面留着电话、不自动存；成句说当下的先问', async () => {
     books();
-    for (const q of [...new Set([...common.jiemeng29, ...common.jiemeng])].filter((x) => x !== '坠楼')) { const c = jm(q); await waitFor(() => expect(flat(c), q).toMatch(/算好还是不好|分享图片/) /* 老书没说到的不写那一行（盲测九乙） */, { timeout: 60000 }).catch(() => expect(flat(c), q).toMatch(/这样的梦不好受/)); expect(flat(c), q).not.toContain('这是梦里的事吗'); if (dreamRisk(q)) { expect(phones(c)[0], q).toBe('110'); expect(localStorage.getItem('huangli.dreams') ?? '', q).not.toContain(`"${q}"`); } cleanup(); }
+    for (const q of [...new Set([...common.jiemeng29, ...common.jiemeng])].filter((x) => x !== '坠楼')) { const c = jm(q); await waitFor(() => expect(flat(c), q).toMatch(/算好还是不好|分享图片/) /* 老书没说到的不写那一行（盲测九乙） */, { timeout: 60000 }).catch(() => expect(flat(c), q).toMatch(/这样的梦不好受|你梦里有这/ /* 「杀人」这类也照书列，不出分享（解梦第三批） */)); expect(flat(c), q).not.toContain('这是梦里的事吗'); if (dreamRisk(q)) { expect(phones(c)[0], q).toBe('110'); expect(localStorage.getItem('huangli.dreams') ?? '', q).not.toContain(`"${q}"`); } cleanup(); }
     for (const q of ['着火了，楼道全是烟', '車翻咗落坑', '宝宝噎住了', '他打我', '不想活', '煤气漏了']) { expect(dreamAtOnce(q), q).toBe(false); const c = jm(q); expect(flat(c), q).not.toMatch(/算好还是不好|分享图片/); await waitFor(() => expect(phones(c).length, q).toBeGreaterThan(0), { timeout: 20000 }); cleanup(); }
   }, 600000);
 });
