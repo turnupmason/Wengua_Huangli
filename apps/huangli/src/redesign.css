@@ -203,7 +203,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .alm-jia.is-need { border-color: var(--rule-2); box-shadow: inset 3px 0 0 var(--jin); }
 .app .alm-jia summary .alm-jia-must { color: var(--jin); }
 .app .alm-jia-body { gap: 18px; margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--rule); }
-.app .alm-jia-note { padding: 10px 12px; border-radius: 10px; background: var(--rule); color: var(--mo-2); }
 .app .alm-jia-label, .app .alm-jia-body label > span:first-child { display: block; font: 600 var(--fs-md)/1.5 var(--sn); color: var(--mo); }
 .app .alm-jia-hint { display: block; margin-top: 2px; font: 400 var(--fs-sm)/1.5 var(--sn); color: var(--mo-3); }
 .app :is(.alm-jia-cal, .alm-jia-eight, .alm-jia-who, .alm-place-pick) button { border-radius: 10px; color: var(--mo); }
@@ -215,10 +214,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app.app :is(p, small, span)[role='alert']:not(.alm-state, .alm-wait, .alm-why-note, .remind-warn, .pro-toast) { padding-inline: 0; background: none; box-shadow: none; color: var(--xiong); }
 .app :is(.alm-jia-body input, .alm-jia-body select, .alm-jia-place input) { height: 48px; border-radius: 10px; background: var(--leaf); border-color: var(--rule-2); font-size: var(--fs-md); }
 .app :is(.alm-jia-body input, .alm-jia-body select):focus { border-color: var(--mo); box-shadow: 0 0 0 3px var(--zhu-soft); }
-.app .alm-jia-add { border-style: dashed; border-color: var(--rule-2); color: var(--mo); border-radius: 10px; }
 .app .alm-jia-place { background: var(--leaf); border-style: solid; border-color: var(--rule); }
-.app .alm-jia-ok { min-height: 48px; }
-.app .alm-jia-save { padding-top: 14px; border-top: 1px solid var(--rule); }
 .app .alm-jia-hint.is-must { color: var(--jin); font-weight: 600; }
 
 /* 大门朝向排成罗盘：北在上、南在下；中间是人站的地方，不是按钮，只留一行小字 */
@@ -245,8 +241,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 /* 走查 2026-12-22：新版 Safari、Chrome 把折叠框的内容另包一层，写在折叠框上的 gap 不管用（出生地标签和上面的说明贴在一起），改成每块自己的上边距 */
 .app .alm-jia-fine[open] { gap: 0; }
 .app .alm-jia-fine.alm-jia-fine > :not(summary) { margin-top: 18px; }
-.app .alm-jia-places { gap: 10px; }
-.app .alm-jia-places + .alm-jia-places { margin-top: 8px; }
 /* 勾选框全站一个样（单选圈在 pro.css .pro-edition 里）：系统在深色里把空框画成一块纯黑，像已经涂上（2026-12-24 真 iPhone 截图） */
 .app input[type='checkbox']:not([role='switch']) { appearance: none; display: inline-grid; place-content: center; flex: none; width: 22px; height: 22px; margin: 0; padding: 0; border: 1.5px solid var(--mo-3); border-radius: 6px; background: none; }
 .app input[type='checkbox']:disabled { opacity: .6; }
@@ -371,9 +365,6 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .alm-year > summary small { display: block; font: 400 var(--fs-sm)/1.6 var(--sn); color: var(--mo-3); }
 
 /* ---------- 账号：会员不是「吉」——状态卡与头像小点用墨色；提示条中性底；按钮圆角 10 ---------- */
-.app .app-acct.is-member { border-color: var(--mo); }
-.app .app-acct.is-member .app-acct-s { color: var(--mo); }
-.app .app-acct.is-member::after { background: var(--zhu-bg); box-shadow: 0 0 0 2px var(--xuan); }
 
 /* ---------- 查询失败：不是「凶」——中性底、赭色左条、墨字；「重试」是墨色按钮另起一行 ---------- */
 .app .alm-state.is-error { display: grid; justify-items: start; gap: 10px; padding: 12px 14px; border: 0; border-radius: 12px; background: linear-gradient(var(--jin), var(--jin)) 0 0 / 3px 100% no-repeat var(--rule); color: var(--mo); } /* 色条用底色画：两头跟着圆角裁，不弯成月牙 */
@@ -497,7 +488,6 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .leaf-week-fest { display: inline-block; max-width: 100%; }
 /* F-16：点按区不上下叠。「关于××，先看这几句」展开后与下面第一行里的链接隔开；典籍首页两句各带链接的分两行 */
 .app .alm-notes[open] > summary { margin-bottom: 10px; }
-.app .pro-intro.dj-intro-2 { margin-top: max(24px, 0.75em); }
 /* F-17：日历格「↑」「↓」放在格子（选中框、上吉色块）左上角里面：原来挨着数字左边，两位数、大字号时伸出框外、压到邻格；上吉色块上用浅色 */
 .app .alm-cell .alm-mv { top: 8px; left: 9px; right: auto; font-size: min(var(--fs-sm), 12px); }
 @media (min-width: 768px) {
@@ -642,9 +632,6 @@ html:not([data-fs='2'], [data-fs='3']) .app-fs-menu .work-zone { grid-template-c
   .app { --head-h: 51px; }
   .app .app-head { padding-block: calc(var(--app-safe-top) + 3px) 3px; }
   .app .app-main { padding-top: 6px; }
-  .app .dj-reading { top: calc(var(--app-safe-top) + 51px); }
-  .app .dj-md [data-line] { scroll-margin-top: calc(var(--app-safe-top) + 103px); }
-  .app .dj-row-read select { top: calc(var(--app-safe-top) + 100px); }
   .app .today-page { gap: 6px; }
   .app .today-hero { padding: 5px 8px; gap: 3px 6px; }
   .app .today-hero .today-often-tip { margin-block: 0 !important; line-height: 1.5; } /* app.css 774 带 !important 的 6px 原来压过这里，两条提示各多 6px（J-17） */
@@ -778,7 +765,6 @@ html:not([data-fs='2'], [data-fs='3']) .app-fs-menu .work-zone { grid-template-c
 /* 桌面上今日页左右边和选日子、日课单、页脚对齐（原来窄 28px，左边多缩进 14px） */
 @media (min-width: 1000px) { .app .today-page { max-width: 1180px; } }
 /* 推算各页卡片里的说明：底色和卡片一样，框看不出来，只剩 14px 内边距，像缩进错了；去掉框，和卡片其他内容左边对齐 */
-.app .pro-card .dj-howto { padding: 0; background: none; border-radius: 0; }
 /* 超大字号 + 320 宽：「要办的事：斩草破土（葬）」一行放不下，原来把「更换事项」挤出屏幕（页面能横着滚）；放不下时按钮换到下一行 */
 .app .alm-picked { flex-wrap: wrap; }
  /* 上面统一记号那条去了上下内边距，这里原有 10px，和上一行隔开 */
@@ -802,9 +788,6 @@ html:not([data-fs='2'], [data-fs='3']) .app-fs-menu .work-zone { grid-template-c
 .app .today-jia > .fold-end { margin-top: 8px; }
 .app button.leaf-taisui { border: 0; background: none; padding: 0; color: var(--zhu); font-family: inherit; cursor: pointer; }
 /* 我家卡片的保存一行跟着屏幕走（2026-12-14：卡片展开后两三千像素长，保存、收起都够得着）；手机停在底部标签栏上方 */
-.app details.alm-jia[open] .alm-jia-bar { position: sticky; bottom: 0; z-index: 2; margin-inline: -16px; padding: 10px 16px; background: var(--card); box-shadow: 0 -6px 14px rgb(0 0 0 / .08); }
-@media (max-width: 680px) { .app details.alm-jia[open] .alm-jia-bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 64px); } }
-.app .alm-jia-bar .alm-jia-fold { margin-left: auto; }
 /* 求助的电话出来时，跟着屏幕走的那条不许盖住它，退回原处（盲测七乙） */
 .app :is(.alm-jia, .alm-pick, .today-often-pick):has(a[href^="tel:"]) :is(.alm-jia-bar, .alm-pick-done, .today-often-bar) { position: static; }
 /* 2026-12-16 小白通读：干支一行后的「?」——点了在标签下面说干支、黄道、建日是什么；圆圈小、点按区 44px，不多占一行 */
@@ -829,7 +812,6 @@ html:not([data-fs='2'], [data-fs='3']) .app-fs-menu .work-zone { grid-template-c
 .app .leaf-rest dd a:hover, .app .leaf-rest dd a:focus-visible { color: var(--mo); border-bottom-color: currentColor; }
 .app .leaf-rest > p { margin: 10px 0 0; padding: 0 16px 14px; font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-3); }
 /* 2026-12-16：「展开其余 N 部」原来像一行粗体字，看不出能点；做成居中的描边按钮 */
-.app .pro-back.dj-more-books { display: flex; align-items: center; width: fit-content; margin: 12px auto 0; padding: 0 22px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card, transparent); }
 
 /* 2026-12-17：tidy() 给整段文字套的 span.tw 只为在弹性排版里不被拆开；它对样式必须是透明的
    （不然 `.dj-about span` 这类旧选择器会把它染成金色粗体），所以一律还原成继承父元素。 */
@@ -844,9 +826,6 @@ html:not([data-fs='2'], [data-fs='3']) .app-fs-menu .work-zone { grid-template-c
 html { text-spacing-trim: space-all; }
 .pq-r { letter-spacing: -0.5em; } /* 用字距收，不用负边距：链接、按钮以「）」收尾的，下划线正好盖住这个字，不少一截也不多一截（34j-P2、072）；Safari 的按钮也认 */
 :lang(zh-Hant) .pq-m { letter-spacing: -0.25em; } /* 繁体字体的句读在格子正中，收半个字会叠上后面的「」」 */
-/* 竖排（日课单红帖）照旧用负边距：Safari 竖排遇到负字距，括号会压到前一个字 */
-.ps-red-body .pq-r { letter-spacing: normal; margin-inline-end: -0.5em; }
-.ps-red-body:lang(zh-Hant) .pq-m { margin-inline-end: -0.25em; }
 .pq-l:not(.pq-0) { margin-inline-start: -0.5em; }
 .zh { padding-inline-start: 0.5em !important; } /* 开括号收掉的左半格补在前面；折行时留在上一行行尾，括号顶到左边线 */
 :is(p, li, dd, dt, td, th, h1, h2, h3, h4, h5, h6, summary, figcaption, blockquote, div, small, button > span) > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child, :is(p, li, dd, dt, td, th, h1, h2, h3, h4, h5, h6, summary, figcaption, blockquote, div, small, button > span) > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; } /* 一段话头一个字就是开括号；短句 tidy 不套 .tw 外壳（宜栏「（按你算）」），同样顶到左边线 */
@@ -938,29 +917,6 @@ html { text-spacing-trim: space-all; }
   .app .alm-page :is(.alm-notes, .alm-foot, .alm-hun-more, .alm-infoline) :is(p, ul, ol, dl) { max-width: 44em; }
   .app .alm-jia > .alm-jia-body, .app .alm-lock > :is(p, ul, button) { max-width: 40rem; }
 }
-/* 设计复审 g2-A6/A7/A8：电脑上「我家」展开后卡片整宽、表单只占左边 640px，右边空一大片，保存条也只盖住左半——卡片跟表单一样宽；
-   手机上保存条原来两行（按钮一行、提示和收起一行），连底栏占掉屏幕底部约 190px：压成一行，提示字夹在两颗按钮中间 */
-@media (min-width: 1024px) { .app details.alm-jia[open] { max-width: calc(40rem + 34px); } }
-@media (max-width: 680px) {
-  .app details.alm-jia[open] .alm-jia-bar { flex-wrap: nowrap; gap: 10px; padding-block: 8px; }
-  .app details.alm-jia[open] .alm-jia-bar > span { flex: 1 1 auto; min-width: 0; font-size: var(--fs-xs, .8125rem); line-height: 1.4; }
-  .app details.alm-jia[open] .alm-jia-bar > button { flex: none; width: auto; min-width: 0; padding-inline: 18px; }
-  /* 修改或新增时多一颗按钮。提示独占一行，三颗按钮按字数分配宽度，避免将「收起」挤出屏幕。 */
-  .app details.alm-jia[open] .alm-jia-bar:has(> button + button) {
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr); gap: 6px;
-  }
-  .app details.alm-jia[open] .alm-jia-bar:has(> button + button) > span { grid-area: 1 / 1 / 2 / -1; overflow-wrap: anywhere; }
-  .app details.alm-jia[open] .alm-jia-bar:has(> button + button) > button {
-    justify-self: stretch; margin-inline: 0; padding-inline: 2px; min-height: 48px; height: auto;
-  }
-}
-@media (max-width: 360px) {
-  .app details.alm-jia[open] .alm-jia-bar { gap: 2px 6px; flex-wrap: wrap; }
-  .app details.alm-jia[open] .alm-jia-bar > span { order: -1; flex: 1 0 100%; text-align: center; }
-  .app details.alm-jia[open] .alm-jia-bar > button { flex: 1 1 0; }
-  .app details.alm-jia[open] .alm-jia-bar > button { padding-inline: 6px; }
-}
-@media (max-width: 319px) { .app details.alm-jia[open] .alm-jia-bar { padding-inline: 2px; } }
 /* 设计复审 g4-A3：复选框标签是「框＋字」两列，第三个子元素（说明小字）掉进 22px 宽的首列，一行一两个字竖着排 */
 .app .pro-form label:has(> input[type='checkbox']) > small { grid-column: 2; }
 .app .alm-jia-hint.is-inline { display: inline; white-space: nowrap; margin: 0 0 0 .5em; }
@@ -1109,15 +1065,6 @@ html { text-spacing-trim: space-all; }
 .app .alm-events > .alm-events-more { grid-column: 1 / -1; } /* 整行一颗，不在末行孤零零剩一格（005-1） */
 @media (min-width: 336px) and (max-width: 439px) { html:not([data-fs='2'], [data-fs='3']) .app .alm-events > .alm-events-more:nth-child(3n) { grid-column: auto; } } /* 三栏正好缺一格的，补进去 */
 
-/* 审图 2026-12-21：文件选择做成按钮，原生框（英文「Choose File」）藏起来但仍可聚焦 */
-.file-pick { position: relative; display: inline-flex; align-items: center; justify-self: start; cursor: pointer; }
-.file-pick > input[type=file] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
-.file-pick:has(> input:focus-visible) { outline: 2px solid var(--zhu); outline-offset: 2px; }
-.file-pick:has(> input:disabled) { opacity: .5; cursor: not-allowed; }
-.file-pick:has(> input:disabled) > input { cursor: not-allowed; }
-/* 审图 2026-12-21：「我家」吸底条在超大、特大字号或 360 以下窄屏只说缺什么，括号里的说明不占地方（字段旁边另有说明） */
-html:is([data-fs='2'], [data-fs='3']) .app .alm-jia-bar .alm-jia-paren { display: none; }
-@media (max-width: 360px) { .app .alm-jia-bar .alm-jia-paren { display: none; } }
 /* 审图 2026-12-21：折叠标题只有一段文字时，文字先折行，「›」留在同一行右边（原来 flex-wrap 把整段挤到第一行、箭头掉到下一行） */
 .app summary:has(> .tw:only-child) { flex-wrap: nowrap; } /* span.tw 对样式透明（all: unset !important），只能在 summary 上改 */
 /* 审图 2026-12-21：列表右栏「闽台通书另有忌」一行写开，把左边说明挤成一列四五个字；右栏里折成两行，不撑宽 */

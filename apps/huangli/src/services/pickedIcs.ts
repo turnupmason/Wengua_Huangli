@@ -1,7 +1,7 @@
 /** 提醒页「定好的日子」导出：每一天带上那件事的好时辰（第十一轮 r02-4：原来只有日期，会员算出来的时辰没带走）。没开通、断网的照旧只有日子。 */
 import { cutAfter } from '../domain/cutAfter';
 import { chosenZone, EVENT_LIST, nowClock } from '../domain/almanacShared';
-import { goAnyway, shareBase, ZANG_EV } from '../domain/calendarShare';
+import { fixedDay, goAnyway, shareBase, ZANG_EV } from '../domain/calendarShare';
 import { isSang } from '../domain/plain';
 import { calAm, calTimes, calUrl } from '../domain/calTimes';
 import { clockSet, hourPlan } from '../domain/decisive';
@@ -74,6 +74,6 @@ export const pickedIcs = (picks: Pick<Coming, 'name' | 'date' | 'event' | 'hash'
     return calAm({ ...day, ...(say && !m ? { note: [say, day.note].filter(Boolean).join('。') } : {}) /* 没有好钟点的也写一句（r36d-1） */, ...(m ? { hours: m[1], ...(+m[2] >= 5 && !chosenZone() ? { at: [+m[2], +m[3]] as [number, number] } : {}) } : {}) }, event, name);
   }
   const { ban, win } = hourPlan(event, b.judged?.cautions, b.hours, couple);
-  const t = calTimes(date, b.hours, ban, win);
+  const t = calTimes(date, b.hours, ban, win, event, !!fixedDay(b.judged?.cautions ?? []));
   return calAm({ ...day, ...t, note: [t.note, day.note].filter(Boolean).join('。') || undefined }, event, name);
 }));

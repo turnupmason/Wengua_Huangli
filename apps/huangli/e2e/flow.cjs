@@ -201,6 +201,7 @@ async function freeFlow(page, name) {
     s = await selectedState(page);
     assert(s.list === '31' && s.cell === '2027-12-31', `${name}: 点第二个候选 31 日，月历与详情同步`);
     const more = page.locator('.alm-more', { has: page.locator('.alm-rows') }).first(); // 收着的不止这一处
+    await page.waitForTimeout(400); // 同一处连点两下的不算（Feel.tsx）
     await more.locator('summary').first().click();
     await more.locator('.alm-rows dt').first().waitFor();
     assert((await page.$$eval('.alm-rows dt', (e) => e.map((x) => x.textContent))).includes('建除'), `${name}: 展开后看到建除等细节`);

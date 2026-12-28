@@ -188,6 +188,10 @@ describe('出行看日子：和选日子同一句，往前也找，空标题补�
     return r;
   };
   const head = (r: ReturnType<typeof render>) => r.container.querySelector('.dj-ans-head')!.textContent!;
+  it('八个方向的「不宜」和安灶、修房的「不宜」一个样子：红底', async () => {
+    const bad = [...(await go('2026-12-24')).container.querySelectorAll('[role=cell] .dj-t2')].filter((x) => x.textContent === '不宜');
+    expect(bad.length).toBeGreaterThan(0); for (const b of bad) expect(b.className).toContain('is-xiong');
+  });
   /** 结论卡里提到的日子（出发那天除外）都不早于今天。 */
   const noPast = (r: ReturnType<typeof render>, dep: string, today: string) => {
     const ds = [...r.container.querySelector('.dj-ans')!.textContent!.matchAll(/(\d+)月(\d+)日/g)].map((m) => `${Number(m[1]) >= 6 ? 2026 : 2027}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`).filter((d) => d !== dep);

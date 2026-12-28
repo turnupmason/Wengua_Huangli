@@ -4,7 +4,6 @@ import { Say } from '../../Say';
 import { tidy, toldAs } from '../../tidy';
 import { shareCard, copyWords } from '../toolShareLazy';
 import { shareBase } from '../../../domain/shareBase';
-import { ZhDate } from '../../JiaParts';
 import { SettingsLink } from '../../NoNotify';
 import type { ZuoqiDay } from '../../../domain/zuoqi';
 import { readFamily } from '../../../services/family';
@@ -12,7 +11,7 @@ import { lazyRetry } from '../../shell';
 import { Answer,  More,    Todo } from '../answer';
 import { nowParts,    Spend, useSaved, useDraft, useReplay,   Form,  useReveal, Live, useBad, Bad, RANGE_SAY, useRun } from '../toolKit';
 import { cnDate, inRange, late, loadLunar } from '../toolBase';
-import { DateBox } from '../../DateBox';
+import { BirthInput } from '../../BirthInput';
 import './Zuoqi.css';
 
 // 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
@@ -64,7 +63,7 @@ export function ZuoqiTool() {
   return (
     <div className="dj-tool">
       <Form title="过世的日子" runLabel="排日期" onRun={run} stale={!!ran && ran !== date} showTitle sum={!!res && !!ran && `${who ? `${who}，` : ''}${cnDate(ran)}过世，${lunar(ran)}` /* 折行只在逗号后：「外公，」不单占一行 */}>
-        <Bad at={at('date')}><label>公历日期<DateBox type="date" required value={date} min="1901-01-01" max={nowParts().date} onChange={(e) => { setDate(e.target.value); setShared(''); }} />{ran !== date && <ZhDate value={date} /> /* 第八轮二 pick#15：排好后结果第一句已写「过世当天（2026年12月8日，农历…）」，不再「即 …」一行 */}</label></Bad>
+        <Bad at={at('date')}><BirthInput label="哪天过世" note="只记得农历的，点「农历」填。" value={date} max={nowParts().date} onChange={(v) => { setDate(v); setShared(''); }} /></Bad>
         <Say max={8} value={who0} onValue={(v) => { setWho(v); setShared(''); }}>{(box, help) => <><label>称呼（选填）<input {...box} type="text" placeholder="如：奶奶、外公" /></label>{help}</>}</Say>
       </Form>
       <Live say={Array.isArray(res) ? '头七到七七、百日、周年和三周年的日期已排出' : ''} />

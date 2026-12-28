@@ -1,3 +1,14 @@
+/* 只有日课单用的，从首屏样式挪来（2026-12-27）：放在最前，盖过谁和原来一样 */
+/* iPhone、iPad 打印不认 @page 的页边，纸上只留 174×248mm，字还大一成（写着一张 A4 的单子印成两张）。
+   页面排得比纸宽，它会整页等比缩小，就靠这个缩到放得下；不用 zoom，字和 max() 不跟着缩（12-26 印出来看过）。
+   美国信纸矮 18mm，再多缩一点。iPhone 打印时的媒体条件看的是屏幕、认不出纸，所以照手机所在的时区猜（ProView 的 is-letter）；猜错了也还是一张 */
+@supports (-webkit-touch-callout: none) {
+  @media print { html:has(.print-sheet) { min-width: 196mm; } html:has(.ps-red) { min-width: 225mm; } .print-sheet.ps-red { margin-inline: auto; } }
+  @media print { html:has(.is-letter .print-sheet) { min-width: 217mm; } html:has(.is-letter .ps-red) { min-width: 237mm; } }
+}
+/* 竖排（日课单红帖）照旧用负边距：Safari 竖排遇到负字距，括号会压到前一个字 */
+.ps-red-body .pq-r { letter-spacing: normal; margin-inline-end: -0.5em; }
+.ps-red-body:lang(zh-Hant) .pq-m { margin-inline-end: -0.25em; }
 /* 只有日课单用的几条，从首屏样式里挪来 */
 /* 原在 src/ui/pick.css */
 .app .pro-after .pro-later { margin-top: 0; }

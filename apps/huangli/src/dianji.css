@@ -1,3 +1,14 @@
+/* 只有典籍、推算用的，从首屏样式挪来（2026-12-27）：放在最前，盖过谁和原来一样 */
+.app .dj-explain > h2.dj-h { margin-bottom: 10px; }
+.dj-table.is-short1 td:first-child { white-space: nowrap; }
+.app .pro-intro.dj-intro-2 { margin-top: max(24px, 0.75em); }
+.app .pro-card .dj-howto { padding: 0; background: none; border-radius: 0; }
+.app .pro-back.dj-more-books { display: flex; align-items: center; width: fit-content; margin: 12px auto 0; padding: 0 22px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card, transparent); }
+@media (max-width: 680px) and (max-height: 770px) {
+  .app .dj-reading { top: calc(var(--app-safe-top) + 51px); }
+  .app .dj-md [data-line] { scroll-margin-top: calc(var(--app-safe-top) + 103px); }
+  .app .dj-row-read select { top: calc(var(--app-safe-top) + 100px); }
+}
 .app .dj-tool-head > details > summary { list-style: none; display: flex; align-items: center; gap: 8px; }
 /* 检索没找到：改搜的词另起一行，圆角 10 与其他按钮一致 */
 .app div.dj-hint > span:has(a) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -228,6 +239,8 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-reading { grid-column: 1 / -1; position: sticky; top: calc(61px + var(--app-safe-top)); z-index: 5; display: flex; align-items: center; gap: 6px; background: var(--card); border-block: 1px solid var(--rule-2); font: var(--fs-sm)/1.4 var(--sn); }
 .dj-reading span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mo-2); }
 .dj-reading button, .dj-reading a { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0 2px; border: 0; background: none; font: inherit; font-weight: 600; color: var(--mo); text-decoration: none; cursor: pointer; }
+.dj-reading .dj-rest { padding: 0 4px; color: var(--jin); }
+.dj-reading .dj-menu { white-space: nowrap; }
 .dj-reading small, .dj-continue small { color: var(--jin); font: var(--fs-sm) var(--sn); white-space: nowrap; }
 .dj-continue { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 10px; border-block: 1px solid var(--rule-2); padding: 8px 0; text-decoration: none; color: var(--mo); font: var(--fs-sm)/1.5 var(--sn); }
 .dj-continue span { flex: 1; min-width: 0; overflow-wrap: anywhere; }

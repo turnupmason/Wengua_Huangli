@@ -43,7 +43,7 @@ import { bookNos, bookRows, bookTally } from '../domain/booksSay';
 import { isOldTip } from '../domain/share';
 import { comingDates, keepDates, readKept, type Coming } from '../services/picked';
 import { fieldHelp } from '../domain/fieldHelp';
-import { Say } from './Say';
+import { Say, heardIn } from './Say';
 import { turnOn } from '../services/remind';
 import { PrintButton } from './PrintButton';
 import { hasNativeBridge } from '../services/platform';
@@ -800,6 +800,7 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
     keepSheet(next);
     setOpenIds([]); setLastPick(null); setStep(''); setInfoOpen(false);
     requestAnimationFrame(() => goTo('pro-versions'));
+    void heardIn([c0.client, c0.office, c0.master, c0.addr, ...Object.values(c0.choices).flatMap((x) => [x?.note, x?.hour, ...(x?.reasons ?? []).filter((t) => fieldHelp(t)) /* 理由多半是 App 写的，只看说得明白的 */])], '你写的那句没有印在单子上。');
   };
   // 从「我家」带入（第三轮 u5：店铺与店主生日）：每一套都列出、写明套名（第四轮 G-29）；婚嫁带两人的生肖与生年（G-04）；
   // 入宅两个人都带：丈夫是宅主、妻子是女主人，以妻子为主的勾上「以女主人为主」（G-27）。在外地出生的先换成北京时间（O-04②）。

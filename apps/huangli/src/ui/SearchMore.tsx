@@ -9,6 +9,8 @@ import { explainPengzu, explainWangxiang } from '../domain/leafExplain';
 import { starPlain } from '../domain/plain';
 import { md } from '../domain/searchDays';
 import { fetchLeaf, fetchZiliao } from '../services/api';
+import { hoursFor } from '../services/hours';
+import { useJia } from '../services/jia';
 import { CalendarButton } from './AddToCalendar';
 import { useRemote } from './common';
 import { tidy } from './tidy';
@@ -29,9 +31,10 @@ const LEAF: Record<string, (f: AlmanacLeafData, w: string) => string> = {
 };
 /** 不用挑日子的事，他说了哪天、哪几天：答那天顺不顺；问几点的给好时辰。宜忌照那天的撕页，不另判。 */
 function DaysSay({ days, say = '', hour, cut }: { days: string[]; say?: string; hour?: true; cut?: true }) {
-  const k = `asked:${days.join()}:${hour ?? ''}`, r = useRemote(k, async () => {
+  const [jia] = useJia(), k = `asked:${days.join()}:${hour ? JSON.stringify(jia) : ''}`, r = useRemote(k, async () => {
     const xs = (await Promise.all(days.map((d) => fetchLeaf(d)))).map((f, i) => ({ d: days[i], bad: bigBad(f.ji), good: /黄道|可用/.test(f.huangHei) && !bigBad(f.ji) })), { day, h } = nowClock();
-    const g = hour && days.length === 1 ? goodHours((await fetchZiliao(days[0])).hours, undefined, days[0] === day ? h : undefined).good.map((x) => zhiRange(x.zhi)) : [];
+    const hs = hour && days.length === 1 ? (await fetchZiliao(days[0])).hours : []; // 冲家里人的钟点不荐，和今日那一行同一份
+    const g = hs.length ? goodHours(hs, new Set(hoursFor(hs, jia).off.map((o) => o.zhi)), days[0] === day ? h : undefined).good.map((x) => zhiRange(x.zhi)) : [];
     const list = (ys: typeof xs) => ys.map((x) => `${Number(x.d.slice(5, 7))}月${Number(x.d.slice(8))}日（周${'日一二三四五六'[new Date(`${x.d}T12:00:00Z`).getUTCDay()]}）`).join('、'), good = xs.filter((x) => x.good), bad = xs.filter((x) => x.bad);
     if (xs.length === 1) return `${say}是${md(days[0])}：${xs[0].bad ? '老黄历说这天大事不宜，这种小事照办；想图个顺，前后错开一天。' : xs[0].good ? '是黄道日，顺，照办就好。' : '平平常常，照办就好。'}${hour ? (g.length ? `钟点挑 ${g.join('、')}。` : '好钟点已经过了，照你方便。') : ''}`;
     return `${say}${cut ? '，先看头两周' : ''}：${good.length ? `想图个顺，挑${list(good.slice(0, 4))}` : '没有特别顺的，哪天都平常'}${bad.length && bad.length < xs.length ? `；${list(bad.slice(0, 4))}老黄历说大事不宜，能错开就错开` : ''}。`;

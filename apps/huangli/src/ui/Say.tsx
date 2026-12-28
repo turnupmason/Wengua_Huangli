@@ -61,6 +61,11 @@ function useCardStays(text: string, box: { current: HTMLElement | null }, note?:
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return said;
 }
+/** 日课单点了「定稿」就换到「已定稿」那屏，格子底下的号码跟着没了（盲测十二甲第 9 节）：定稿时把手写的几句再看一遍，说得明白的摆整张卡，口气像的留一行。 */
+export async function heardIn(texts: (string | undefined)[], note?: string): Promise<void> {
+  const ts = texts.filter((t): t is string => !!t?.trim()), hit = ts.map(fieldHelp).find(Boolean) ?? ((await loadScore()) ? ts.map(tone).find((k) => k === 'ask') : undefined);
+  if (hit) window.dispatchEvent(new CustomEvent(CARD_LEFT, { detail: { kind: hit, note: hit === 'ask' ? undefined : note } }));
+}
 /** 记事、起名的格里写成一句问话、又没认出来的（「从这边下去还是从那边下去快」）：不弹卡，照存，底下那行把电话摆出来。 */
 const ASKS = /还是|要不要|([会能行好是])不\1|多少|才[能会不来]|[吗嘛]|怎么|先.+再/;
 export function Say({ value, onValue, max = 300, plain = '', keep, skip, note, line, row, children }: {

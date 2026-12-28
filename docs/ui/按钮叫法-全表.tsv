@@ -1,5 +1,5 @@
 字	哪种	几处	在哪
-，　改	summary	1	PickView.tsx:2460
+，　改	summary	1	PickView.tsx:2464
 ，，看这天	button	1	OwnDays.tsx:149
 ，看这天	button	1	OwnDays.tsx:149
 … … 件	summary	1	AlmanacLeaf.tsx:118
@@ -17,7 +17,7 @@
 …………。……。要留意：…。	button	1	common.tsx:665
 …………。…要留意：…。	button	1	common.tsx:665
 …………。要留意：…。	button	1	common.tsx:665
-…………这天…：…。建议换一天。	button	1	ProView.tsx:1361
+…………这天…：…。建议换一天。	button	1	ProView.tsx:1362
 ………离今天最近、能用的一天（…按日子先后排；等级是「…」）。…	button	1	common.tsx:665
 ………离今天最近、能用的一天（…按日子先后排；等级是「…」）。……。	button	1	common.tsx:665
 ………离今天最近、能用的一天（…按日子先后排；等级是「…」）。……。要留意：…。	button	1	common.tsx:665
@@ -25,35 +25,35 @@
 ………要留意：…。	button	1	common.tsx:665
 ……比按月付省 …	button	1	AccountSheet.tsx:144
 ……比按月付省 ……	button	1	AccountSheet.tsx:144
-……已过……	button	1	ProView.tsx:1361
-……已过………	button	1	ProView.tsx:1361
-……已过……这天…：…。建议换一天。	button	1	ProView.tsx:1361
-……已过照礼办…	button	1	ProView.tsx:1361
-……已过照礼办……	button	1	ProView.tsx:1361
-……已过照礼办…这天…：…。建议换一天。	button	1	ProView.tsx:1361
-……照礼办…	button	1	ProView.tsx:1361
-……照礼办……	button	1	ProView.tsx:1361
-……照礼办…这天…：…。建议换一天。	button	1	ProView.tsx:1361
+……已过……	button	1	ProView.tsx:1362
+……已过………	button	1	ProView.tsx:1362
+……已过……这天…：…。建议换一天。	button	1	ProView.tsx:1362
+……已过照礼办…	button	1	ProView.tsx:1362
+……已过照礼办……	button	1	ProView.tsx:1362
+……已过照礼办…这天…：…。建议换一天。	button	1	ProView.tsx:1362
+……照礼办…	button	1	ProView.tsx:1362
+……照礼办……	button	1	ProView.tsx:1362
+……照礼办…这天…：…。建议换一天。	button	1	ProView.tsx:1362
 ……钟点过了	button	1	TodayView.tsx:263
-…（已勾上）	button	1	ShendanTool.tsx:137
+…（已勾上）	button	1	ShendanTool.tsx:139
 …按需勾选：	button	1	ProHome.tsx:391
-…百日是…年…月…日（按预产期…月…日算，出生当天算第 1 天，这是第天）	button	1	PickView.tsx:3474
-…百日是…年…月…日（按预产期…月…日算，出生当天算第 1 天，这是第天），这天办百日宴：…，…	button	1	PickView.tsx:3474
-…百日是…年…月…日（按预产期…月…日算，出生当天算第 1 天，这是第天），这天办满月酒：…，…	button	1	PickView.tsx:3474
-…百日是…年…月…日（按预产期…月…日算，出生当天算第 1 天，这是第天），这天不适合摆酒，家里自己过照常	button	1	PickView.tsx:3474
-…百日是…年…月…日（按预产期…月…日算，出生当天算第 1 天，这是第天），这天不适合摆酒，家里自己过照常，可以改到下面的日子	button	1	PickView.tsx:3474
-…百日是…年…月…日（按预产期…月…日算，出生当天算第 1 天，这是第天），这天不适合剃胎头	button	1	PickView.tsx:3474
-…百日是…年…月…日（按预产期…月…日算，出生当天算第 1 天，这是第天），这天不适合剃胎头，可以改到下面的日子	button	1	PickView.tsx:3474
-…百日是…年…月…日（按预产期…月…日算，出生当天算第 1 天，这是第天），这天剃胎头：…，…	button	1	PickView.tsx:3474
+…百日是…年…月…日（按预产期…月…日算，出生当天算第 1 天，这是第天）	button	1	PickView.tsx:3478
+…百日是…年…月…日（按预产期…月…日算，出生当天算第 1 天，这是第天），这天办百日宴：…，…	button	1	PickView.tsx:3478
+…百日是…年…月…日（按预产期…月…日算，出生当天算第 1 天，这是第天），这天办满月酒：…，…	button	1	PickView.tsx:3478
+…百日是…年…月…日（按预产期…月…日算，出生当天算第 1 天，这是第天），这天不适合摆酒，家里自己过照常	button	1	PickView.tsx:3478
+…百日是…年…月…日（按预产期…月…日算，出生当天算第 1 天，这是第天），这天不适合摆酒，家里自己过照常，可以改到下面的日子	button	1	PickView.tsx:3478
+…百日是…年…月…日（按预产期…月…日算，出生当天算第 1 天，这是第天），这天不适合剃胎头	button	1	PickView.tsx:3478
+…百日是…年…月…日（按预产期…月…日算，出生当天算第 1 天，这是第天），这天不适合剃胎头，可以改到下面的日子	button	1	PickView.tsx:3478
+…百日是…年…月…日（按预产期…月…日算，出生当天算第 1 天，这是第天），这天剃胎头：…，…	button	1	PickView.tsx:3478
 …半年内没有	button	1	TodayView.tsx:258
 …不登录也能用；开过会员的，登录一下就接上。	button	1	MineView.tsx:109
 …冲你	button	1	TodayView.tsx:255
-…待定	button	1	ProView.tsx:1325
+…待定	button	1	ProView.tsx:1326
 …的出生时刻、出生地（选填；在海外出生或立春那天出生的才用得上）	summary	1	JiaCard.tsx:195
 …的生日	button	1	SuyaoTool.tsx:171
 …的生日、合适见的日子，到时说一声	button	1	SaveTa.tsx:34
 …定…	button	1	TodayView.tsx:251
-…都不算好，挨个比	button	1	PickView.tsx:2004
+…都不算好，挨个比	button	1	PickView.tsx:2007
 …和…	button	1	TaLine.tsx:126
 …和……	button	1	TaLine.tsx:126
 …和…网络断了，连上再看	button	1	TaLine.tsx:126
@@ -62,7 +62,7 @@
 …就是…	button	1	TodayView.tsx:251
 …看别天	button	1	TodayView.tsx:258
 …看明天	button	1	TodayView.tsx:480
-…看哪些讲究…	summary	1	ProView.tsx:2148
+…看哪些讲究…	summary	1	ProView.tsx:2149
 …看日子	button	1	TodayView.tsx:263
 …考过了	button	1	TodayView.tsx:251
 …另挑	button	1	TodayView.tsx:263
@@ -72,16 +72,16 @@
 …日子怎样	button	1	AlmanacLeaf.tsx:614
 …天	button	1	FamilyDays.tsx:131
 …网络断了，连上再看	button	1	TaLine.tsx:126
-…未百日	button	1	PickView.tsx:2160
-…未百日…	button	1	PickView.tsx:2160
-…未百日节令	button	1	PickView.tsx:2160
-…未百日没吉时	button	1	PickView.tsx:2160
+…未百日	button	1	PickView.tsx:2164
+…未百日…	button	1	PickView.tsx:2164
+…未百日节令	button	1	PickView.tsx:2164
+…未百日没吉时	button	1	PickView.tsx:2164
 …也在这边	button	1	TaLine.tsx:129
-…以外能用的还有 … 个…	summary	1	ProView.tsx:3283
+…以外能用的还有 … 个…	summary	1	ProView.tsx:3284
 …有的地方有讲究	summary	1	PickSum.tsx:6
 …月…日 周…	button	2	ForMe.tsx:211 ForMe.tsx:222
-…月就要走的，看…月哪天好些	button	1	PickView.tsx:2566
-…在清早或夜里	summary	1	ProView.tsx:3292
+…月就要走的，看…月哪天好些	button	1	PickView.tsx:2570
+…在清早或夜里	summary	1	ProView.tsx:3293
 …暂不可用	button	1	AccountSheet.tsx:144
 …暂不可用…	button	1	AccountSheet.tsx:144
 …照常考	button	1	TodayView.tsx:263
@@ -93,17 +93,17 @@
 …走，照定好的走	button	1	PickedDays.tsx:215
 …最该避开的一天	summary	1	common.tsx:693
 …最近的好日子是…）	button	1	TodayView.tsx:1228
-…最早要到…：这一项改从…起看	button	1	ProView.tsx:2224
-‹ 返回	button	3	App.tsx:536 ProView.tsx:2809 ProView.tsx:3079
+…最早要到…：这一项改从…起看	button	1	ProView.tsx:2225
+‹ 返回	button	3	App.tsx:536 ProView.tsx:2810 ProView.tsx:3080
 ‹ 回到 … 个名字	button	1	QimingTool.tsx:593
 ‹ 回到名单	button	1	QimingTool.tsx:593
 ‹ 会员有什么	button	1	AccountSheet.tsx:91
-‹全部委托	button	1	ProView.tsx:1074
-‹我的单子	button	1	ProView.tsx:1074
-《剋择讲义》…山：时宪度、透地、三元、开禧、七政、剋择	summary	1	ProView.tsx:3159
-《剋择讲义》…山总局	summary	1	ProView.tsx:3150
-《永吉通书》…：山论与避忌	summary	1	ProView.tsx:3142
-《永吉通书》造命名课	summary	1	ProView.tsx:3146
+‹全部委托	button	1	ProView.tsx:1075
+‹我的单子	button	1	ProView.tsx:1075
+《剋择讲义》…山：时宪度、透地、三元、开禧、七政、剋择	summary	1	ProView.tsx:3160
+《剋择讲义》…山总局	summary	1	ProView.tsx:3151
+《永吉通书》…：山论与避忌	summary	1	ProView.tsx:3143
+《永吉通书》造命名课	summary	1	ProView.tsx:3147
 /周………年………	button	1	YearResults.tsx:39
 /周……年………	button	1	YearResults.tsx:39
 ↑回到刚才	button	1	Feel.tsx:158
@@ -114,56 +114,56 @@
 ＋ 加一个孩子	button	1	JiaCard.tsx:695
 ＋ 加一位长辈	button	1	JiaCard.tsx:745
 ＋ 再加一套	button	2	JiaCard.tsx:234 JiaCard.tsx:779
-1 资料可以不填	button	1	ProView.tsx:1081
-1 资料去补填	button	1	ProView.tsx:1081
-1 资料已齐	button	1	ProView.tsx:1081
-2 排期先选要办的事	button	1	ProView.tsx:1082
-2 排期已定 …/…	button	1	ProView.tsx:1082
-3 定稿与打印待核对	button	1	ProView.tsx:1083
-3 定稿与打印待排期	button	1	ProView.tsx:1083
-3 定稿与打印待重试	button	1	ProView.tsx:1083
-3 定稿与打印第 … 版	button	1	ProView.tsx:1083
-3 定稿与打印可定稿	button	1	ProView.tsx:1083
-3 定稿与打印缺 … 项	button	1	ProView.tsx:1083
-3 定稿与打印确认中	button	1	ProView.tsx:1083
-3 定稿与打印需会员	button	1	ProView.tsx:1083
-3 定稿与打印正在核对	button	1	ProView.tsx:1083
-按…算，最早要到……	button	1	PickView.tsx:2814
-按生肖、生年具体看什么	summary	1	ProView.tsx:1277
+1 资料可以不填	button	1	ProView.tsx:1082
+1 资料去补填	button	1	ProView.tsx:1082
+1 资料已齐	button	1	ProView.tsx:1082
+2 排期先选要办的事	button	1	ProView.tsx:1083
+2 排期已定 …/…	button	1	ProView.tsx:1083
+3 定稿与打印待核对	button	1	ProView.tsx:1084
+3 定稿与打印待排期	button	1	ProView.tsx:1084
+3 定稿与打印待重试	button	1	ProView.tsx:1084
+3 定稿与打印第 … 版	button	1	ProView.tsx:1084
+3 定稿与打印可定稿	button	1	ProView.tsx:1084
+3 定稿与打印缺 … 项	button	1	ProView.tsx:1084
+3 定稿与打印确认中	button	1	ProView.tsx:1084
+3 定稿与打印需会员	button	1	ProView.tsx:1084
+3 定稿与打印正在核对	button	1	ProView.tsx:1084
+按…算，最早要到……	button	1	PickView.tsx:2818
+按生肖、生年具体看什么	summary	1	ProView.tsx:1278
 按属…看的，填了生日更准	button	1	AlmanacLeaf.tsx:896
-按双方生肖怎么挑	summary	1	PickView.tsx:2477
-按准备结婚看，列出宜婚的日子	button	1	HehunTool.tsx:484
+按双方生肖怎么挑	summary	1	PickView.tsx:2481
+按准备结婚看，列出宜婚的日子	button	1	HehunTool.tsx:486
 把…月存成图片	button	1	ShunView.tsx:93
 把…这天记成纪念日	button	1	NextThing.tsx:478
 把勾好的 … 样发给 TA	button	1	NextThing.tsx:121
-把后面几天也排好	button	1	PickView.tsx:2092
+把后面几天也排好	button	1	PickView.tsx:2096
 把这个月存成图片	button	1	ShunView.tsx:93
 保存	button	5	SaveTa.tsx:42 WojiaTool.tsx:215 JiaCard.tsx:751 MineView.tsx:270 RenoLine.tsx:49
 保存，我是…方	button	1	SaveTa.tsx:42
 本命年	button	1	AlmanacLeaf.tsx:894
-比较	button	1	ProView.tsx:2051
+比较	button	1	ProView.tsx:2052
 编辑	button	1	TodayView.tsx:276
 别的大事也多半不宜	button	1	AlmanacLeaf.tsx:189
 别的日历：复制地址	summary	1	RemindView.tsx:264
-别的时辰怎么样	summary	1	ProView.tsx:3298
+别的时辰怎么样	summary	1	ProView.tsx:3299
 别的书还说	summary	1	HourViews.tsx:126
 补上两个人的生日	button	1	NextThing.tsx:832
 补上生日，接着每周看	button	1	CalTa.tsx:72
-不按过世的人看	button	1	PickView.tsx:2588
+不按过世的人看	button	1	PickView.tsx:2592
 不办婚礼，别再提	button	1	NextThing.tsx:249
-不比了	button	1	ProView.tsx:2305
+不比了	button	1	ProView.tsx:2306
 不带二维码	button	1	SharePreview.tsx:124
 不方便让…知道的，先看这里	button	1	CrisisHelp.tsx:120
 不方便让…知道的，找人帮忙	button	1	CrisisHelp.tsx:120
 不改了	button	1	RemindView.tsx:155
-不换	button	1	ProView.tsx:1164
-不换了	button	3	OwnDays.tsx:145 PickView.tsx:1957 ProView.tsx:2191
-不急，按最好的排	button	2	PickView.tsx:2968 PickView.tsx:2968
+不换	button	1	ProView.tsx:1165
+不换了	button	3	OwnDays.tsx:145 PickView.tsx:1960 ProView.tsx:2192
+不急，按最好的排	button	2	PickView.tsx:2972 PickView.tsx:2972
 不加了	button	1	JiaCard.tsx:753
-不另挑了，照礼办	button	1	PickView.tsx:2542
+不另挑了，照礼办	button	1	PickView.tsx:2546
 不跑车了	button	1	DriveAsk.tsx:77
 不去了	button	1	NextThing.tsx:802
-不删	button	3	JiaCard.tsx:789 ProHome.tsx:180 ProView.tsx:1458
+不删	button	3	JiaCard.tsx:789 ProHome.tsx:180 ProView.tsx:1459
 不是	button	2	DriveAsk.tsx:61 Nexts.tsx:176
 不是，得赶回来	button	1	Nexts.tsx:90
 不要这天了	button	1	NextThing.tsx:802
@@ -179,38 +179,38 @@
 不知道生日，只填出生年	summary	1	BenmingTool.tsx:172
 不准	button	3	XiaoliurenTool.tsx:262 MineView.tsx:341 TodayExtras.tsx:193
 查别的事	button	1	TodayView.tsx:278
-查看整页	button	2	ProView.tsx:2826 ProView.tsx:3081
+查看整页	button	2	ProView.tsx:2827 ProView.tsx:3082
 常跑车的，选每周哪几天出车	button	1	DriveAsk.tsx:64
 常问的冲了怎么办、几部书听谁的	summary	1	TodayView.tsx:1307
 抄走这一条	button	1	JieView.tsx:51
-撤回	button	7	AbroadYear.tsx:58 AbroadYear.tsx:76 FamilyDays.tsx:69 Feel.tsx:157 ProHome.tsx:339 ProView.tsx:2107 TaLine.tsx:130
-撤回（回到…）	button	1	ProView.tsx:2107
+撤回	button	7	AbroadYear.tsx:58 AbroadYear.tsx:76 FamilyDays.tsx:69 Feel.tsx:157 ProHome.tsx:339 ProView.tsx:2108 TaLine.tsx:130
+撤回（回到…）	button	1	ProView.tsx:2108
 出处（5 部）	summary	1	DayDetail.tsx:975
 出了	button	1	NextThing.tsx:767
 初一十五、节气、拜的神也要	summary	1	RemindView.tsx:255
-从签约排起	button	1	ProView.tsx:1045
+从签约排起	button	1	ProView.tsx:1046
 从这台设备清掉	button	1	KeepPanel.tsx:208
-存成图片	button	3	GuonianView.tsx:88 ProView.tsx:2812 SharePreview.tsx:126
+存成图片	button	3	GuonianView.tsx:88 ProView.tsx:2813 SharePreview.tsx:126
 存进我的「家里的日子」	button	1	FamilyDays.tsx:192
 存一份	button	3	KeepPanel.tsx:69 KeepPanel.tsx:122 KeepPanel.tsx:212
 存一份，换手机不丢	button	1	KeepLine.tsx:58
-打开单子	button	1	ProView.tsx:1089
+打开单子	button	1	ProView.tsx:1090
 打开手机设置	button	1	NoNotify.tsx:11
 打了	button	1	NextThing.tsx:651
-大利月、闽台通书的大忌	summary	1	PickView.tsx:2483
-大利月、闽台通书的大忌怎么看	summary	1	ProView.tsx:2268
+大利月、闽台通书的大忌	summary	1	PickView.tsx:2487
+大利月、闽台通书的大忌怎么看	summary	1	ProView.tsx:2269
 大门朝…	button	1	WojiaTool.tsx:64
 大门朝…照常住	button	1	WojiaTool.tsx:64
-带入「我家」	button	1	ProView.tsx:1320
-带入「选日子」里填的坟背靠的方向（坐…山）	button	1	ProView.tsx:1170
-带入「选日子」里填的过世的人生日（）	button	1	ProView.tsx:1258
+带入「我家」	button	1	ProView.tsx:1321
+带入「选日子」里填的坟背靠的方向（坐…山）	button	1	ProView.tsx:1171
+带入「选日子」里填的过世的人生日（）	button	1	ProView.tsx:1259
 带上二维码	button	1	SharePreview.tsx:124
-单子上印的理由、说明，想改点这里	summary	1	ProView.tsx:2346
+单子上印的理由、说明，想改点这里	summary	1	ProView.tsx:2347
 导出全部…	button	1	ProHome.tsx:122
 导出我家资料	button	1	JiaCard.tsx:74
 导出这一份	button	1	ProHome.tsx:184
-导出这一份（存到本机）	button	1	ProView.tsx:1448
-到「我家」填生日	button	1	PickView.tsx:2456
+导出这一份（存到本机）	button	1	ProView.tsx:1449
+到「我家」填生日	button	1	PickView.tsx:2460
 到时说一声	button	1	Nexts.tsx:108
 到时提醒我	button	1	ProView.tsx:403
 登录	button	2	AccountSheet.tsx:421 MineView.tsx:109
@@ -219,19 +219,19 @@
 登录会员已经开通。登录一下，换手机也能用。	button	1	MineView.tsx:109
 第 8–30 天、家里每个人（会员）	button	1	ForMe.tsx:236
 点错了，还没出	button	1	NextThing.tsx:763
-点这里换	button	1	PickView.tsx:2704
+点这里换	button	1	PickView.tsx:2708
 点这里换掉	button	1	NextThing.tsx:579
-定…	button	1	ProView.tsx:2431
-定稿	button	1	ProView.tsx:1417
-定稿要会员	button	1	ProView.tsx:2343
-定为此日	button	2	ProView.tsx:2052 ProView.tsx:2231
+定…	button	1	ProView.tsx:2432
+定稿	button	1	ProView.tsx:1418
+定稿要会员	button	1	ProView.tsx:2344
+定为此日	button	2	ProView.tsx:2053 ProView.tsx:2232
 都不是，替别人填	button	1	JiaCard.tsx:655
-都看	button	1	PickView.tsx:2236
+都看	button	1	PickView.tsx:2240
 对，不跑了	button	1	DriveAsk.tsx:78
 发给 TA	button	1	NextThing.tsx:121
 发给…	button	1	CalTa.tsx:68
-发给家人	button	5	FamilyDays.tsx:177 FamilyDays.tsx:261 GuonianView.tsx:88 ProView.tsx:2810 YearRound.tsx:50
-发给客人	button	1	ProView.tsx:2810
+发给家人	button	5	FamilyDays.tsx:177 FamilyDays.tsx:261 GuonianView.tsx:88 ProView.tsx:2811 YearRound.tsx:50
+发给客人	button	1	ProView.tsx:2811
 发给一起管店、管厂的人	button	1	YearRound.tsx:50
 发给一起过年的人	button	1	AbroadYear.tsx:77
 发今天的	button	1	TodayView.tsx:1365
@@ -240,16 +240,16 @@
 返回列表	button	1	ProHome.tsx:185
 房子大门朝向、店铺、新家	summary	1	JiaCard.tsx:714
 房子大门朝向、店铺（这件事用不上，以后再填也行）	summary	1	JiaCard.tsx:714
-放大阅读	button	1	ProView.tsx:2826
+放大阅读	button	1	ProView.tsx:2827
 放进来	button	1	KeepPanel.tsx:86
 放弃修改	button	1	JiaCard.tsx:755
 放一张到桌面，每天自己换页	a	1	Tear.tsx:23
 分享	button	1	SharePreview.tsx:126
-分享图片	button	8	toolKit.tsx:405 DreamTool.tsx:468 HehunTool.tsx:495 QimingTool.tsx:506 QimingTool.tsx:726 WojiaTool.tsx:268 ZuoqiTool.tsx:120 ShareButtons.tsx:163
+分享图片	button	8	toolKit.tsx:405 DreamTool.tsx:468 HehunTool.tsx:497 QimingTool.tsx:506 QimingTool.tsx:726 WojiaTool.tsx:268 ZuoqiTool.tsx:119 ShareButtons.tsx:163
 分享这天	button	1	DayDetail.tsx:279
 复制	button	1	RemindView.tsx:266
 复制链接	button	2	FamilyDays.tsx:177 ShareButtons.tsx:165
-复制文字	button	8	toolKit.tsx:406 DreamTool.tsx:469 HehunTool.tsx:496 QimingTool.tsx:507 QimingTool.tsx:727 WojiaTool.tsx:269 ZuoqiTool.tsx:121 ShareButtons.tsx:164
+复制文字	button	8	toolKit.tsx:406 DreamTool.tsx:469 HehunTool.tsx:498 QimingTool.tsx:507 QimingTool.tsx:727 WojiaTool.tsx:269 ZuoqiTool.tsx:120 ShareButtons.tsx:164
 复制这段话	button	1	FankuiView.tsx:59
 复制这一…，带出处	button	1	Markdown.tsx:648
 复制这一段，带出处	button	1	Markdown.tsx:649
@@ -258,40 +258,40 @@
 改按北京时间	button	1	JiaCard.tsx:240
 改办事地时区	button	1	TodayView.tsx:770
 改称呼现在叫「…」	button	1	MineView.tsx:207
-改成替客户出单	button	1	ProView.tsx:1101
-改成自己家用	button	1	ProView.tsx:1101
+改成替客户出单	button	1	ProView.tsx:1102
+改成自己家用	button	1	ProView.tsx:1102
 改大门朝向	button	1	WojiaTool.tsx:205
-改动后定稿第 … 版	button	1	ProView.tsx:1417
+改动后定稿第 … 版	button	1	ProView.tsx:1418
 改过公历	button	1	FamilyDays.tsx:245
 改过农历	button	1	FamilyDays.tsx:245
 改回当地钟点	button	1	common.tsx:607
 改回你这边的钟点	button	1	common.tsx:593
-改看…	button	1	PickView.tsx:2838
+改看…	button	1	PickView.tsx:2842
 改名字	button	1	PickedDays.tsx:160
 改圈的日子	button	1	MyDays.tsx:55
 改日子	button	3	MineView.tsx:232 MineView.tsx:268 RenoLine.tsx:44
-改生肖、怎么挑、大利月、寡年、家里长辈	summary	1	PickView.tsx:2465
-改生肖、怎么挑、大利月、家里长辈	summary	1	PickView.tsx:2465
-改生肖、怎么挑、送亲、大利月、寡年、家里长辈	summary	1	PickView.tsx:2465
-改生肖、怎么挑、送亲、大利月、家里长辈	summary	1	PickView.tsx:2465
+改生肖、怎么挑、大利月、寡年、家里长辈	summary	1	PickView.tsx:2469
+改生肖、怎么挑、大利月、家里长辈	summary	1	PickView.tsx:2469
+改生肖、怎么挑、送亲、大利月、寡年、家里长辈	summary	1	PickView.tsx:2469
+改生肖、怎么挑、送亲、大利月、家里长辈	summary	1	PickView.tsx:2469
 改天打	button	1	NextThing.tsx:651
 改我家	button	1	AlmanacLeaf.tsx:897
 改一改再问	button	1	CrisisHelp.tsx:103
-改一下	button	1	ProView.tsx:1337
-改资料	button	1	ProView.tsx:1095
+改一下	button	1	ProView.tsx:1338
+改资料	button	1	ProView.tsx:1096
 刚才没连上，点这里重试	button	1	MineView.tsx:384
-给过世的人做七、拜祭？知道过世的人的生日	summary	1	PickView.tsx:2576
+给过世的人做七、拜祭？知道过世的人的生日	summary	1	PickView.tsx:2580
 跟…说一声	button	1	TaLine.tsx:132
 更多：称呼、…出生时刻、…长辈生日（都是选填）	summary	1	JiaCard.tsx:698
 更多资料（孩子称呼、家人、房子等）	button	1	JiaCard.tsx:760
 更换办事地时区	summary	1	HourViews.tsx:79
-更换事项	button	2	PickView.tsx:2185 PickView.tsx:2701
-更细：24 个方向	summary	2	XiufangTool.tsx:259 ProView.tsx:1220
+更换事项	button	2	PickView.tsx:2189 PickView.tsx:2705
+更细：24 个方向	summary	2	XiufangTool.tsx:259 ProView.tsx:1221
 更细：24 个方向，或用指南针度数	summary	1	JiaParts.tsx:59
 公历	button	1	BirthInput.tsx:97
 关闭	button	1	SharePreview.tsx:128
 关掉	button	1	NextThing.tsx:270
-关于「…」，先看这几句	summary	1	PickView.tsx:2327
+关于「…」，先看这几句	summary	1	PickView.tsx:2331
 管理订阅	button	1	AccountSheet.tsx:618
 过…	button	1	FamilyDays.tsx:129
 过节前说一声	button	1	Nexts.tsx:130
@@ -308,43 +308,43 @@
 还跑	button	1	DriveAsk.tsx:78
 还清的 … 笔	button	1	MineView.tsx:218
 还要出门？看下一趟哪天好走	button	1	Nexts.tsx:63
-还有 … 条	summary	1	ProView.tsx:2423
-还有 … 条旧俗讲究	summary	1	ProView.tsx:2005
+还有 … 条	summary	1	ProView.tsx:2424
+还有 … 条旧俗讲究	summary	1	ProView.tsx:2006
 还有提醒	button	1	AlmanacLeaf.tsx:894
 还有提醒本命年	button	1	AlmanacLeaf.tsx:894
 还有提醒太岁	button	1	AlmanacLeaf.tsx:894
 孩子	button	1	GuanshaTool.tsx:152
 好	button	4	NextThing.tsx:292 NextThing.tsx:310 TodayExtras.tsx:153 TodayExtras.tsx:166
-合婚提示：哪些年份、月份对新人或家里人不利	summary	1	PickView.tsx:2506
+合婚提示：哪些年份、月份对新人或家里人不利	summary	1	PickView.tsx:2510
 合伙人：…	summary	1	Partners.tsx:18
-合伙人也避开	button	2	PickView.tsx:2966 PickView.tsx:2966
+合伙人也避开	button	2	PickView.tsx:2970 PickView.tsx:2970
 合起来看	button	1	DreamTool.tsx:453
 合在一起	button	1	KeepPanel.tsx:212
 和…哪天结的婚？记一下，周年提前告诉你	button	1	Nexts.tsx:181
 和…哪天在一起的？记一下，…周年提前告诉你	button	1	Nexts.tsx:181
-核对单	button	1	ProView.tsx:1435
-换成「我家」的	button	1	ProView.tsx:1163
-换成简体看	button	2	JieView.tsx:52 Markdown.tsx:1014
-换成列表	button	1	PickView.tsx:2116
-换到……	button	1	PickView.tsx:2925
+核对单	button	1	ProView.tsx:1436
+换成「我家」的	button	1	ProView.tsx:1164
+换成简体看	button	2	JieView.tsx:52 Markdown.tsx:1022
+换成列表	button	1	PickView.tsx:2120
+换到……	button	1	PickView.tsx:2929
 换短版	button	1	SharePreview.tsx:127
 换个号码	button	1	AccountSheet.tsx:427
 换个邮箱	button	1	AccountSheet.tsx:427
-换回月历	button	1	PickView.tsx:2116
+换回月历	button	1	PickView.tsx:2120
 换类别	button	1	DreamTool.tsx:522
 换人	button	1	TaLine.tsx:123
 换手机：导出、导入「我家」	summary	1	JiaCard.tsx:70
-换一天	button	8	Dropped.tsx:31 MineView.tsx:98 OwnDays.tsx:135 PickedDays.tsx:160 PickView.tsx:2550 ProView.tsx:2046 ProView.tsx:2178 RemindView.tsx:76
+换一天	button	8	Dropped.tsx:31 MineView.tsx:98 OwnDays.tsx:135 PickedDays.tsx:160 PickView.tsx:2554 ProView.tsx:2047 ProView.tsx:2179 RemindView.tsx:76
 换长图	button	1	SharePreview.tsx:127
 恢复购买	button	1	AccountSheet.tsx:616
 回…今天	button	1	TodayView.tsx:788
-回到本月	button	1	PickView.tsx:2789
-回到分享的那天	button	1	PickView.tsx:2687
-回到委托的月份	button	1	ProView.tsx:2253
+回到本月	button	1	PickView.tsx:2793
+回到分享的那天	button	1	PickView.tsx:2691
+回到委托的月份	button	1	ProView.tsx:2254
 回到这个月	button	1	WojiaTool.tsx:202
-回到整份单子的月份	button	1	ProView.tsx:2253
+回到整份单子的月份	button	1	ProView.tsx:2254
 回今天	button	2	TodayView.tsx:787 TodayView.tsx:788
-会员多看什么：每天的理由、十二个时辰、全年日子	summary	1	PickView.tsx:2359
+会员多看什么：每天的理由、十二个时辰、全年日子	summary	1	PickView.tsx:2363
 会员还有另外 … 样	summary	1	AccountSheet.tsx:135
 会员有什么	summary	1	AccountSheet.tsx:599
 获取验证码	button	1	AccountSheet.tsx:421
@@ -357,22 +357,22 @@
 记下	button	15	CalTa.tsx:80 DoneSheet.tsx:41 FamilyDays.tsx:139 FromNote.tsx:47 GiftsView.tsx:49 MineView.tsx:208 Nexts.tsx:183 NextThing.tsx:388 NextThing.tsx:429 NextThing.tsx:530 NextThing.tsx:620 NextThing.tsx:688 NextThing.tsx:790 PickedDays.tsx:126 ShunCard.tsx:45
 记下，提前 30 天说一声	button	1	YearRound.tsx:48
 记下哪天…	button	1	common.tsx:345
-继续显示（还有…段）	button	1	Markdown.tsx:1058
-加到日历	button	1	ZuoqiTool.tsx:122
+继续显示（还有…段）	button	1	Markdown.tsx:1066
+加到日历	button	1	ZuoqiTool.tsx:121
 加上	button	1	Partners.tsx:27
 加一个人看今天合不合适见 TA	button	1	TaLine.tsx:117
 家里人一起看：订到 Google 日历、苹果日历	summary	1	RemindView.tsx:201
 家里有孕妇，每天看	button	1	TodayExtras.tsx:97
-家里长辈的情况（选填）	summary	2	HehunTool.tsx:338 PickView.tsx:2496
+家里长辈的情况（选填）	summary	2	HehunTool.tsx:340 PickView.tsx:2500
 检索	button	1	dianjiBits.tsx:54
 简体	button	1	App.tsx:319
 叫…	button	1	NextThing.tsx:224
-结论依据哪几部古书	summary	1	PickView.tsx:3093
+结论依据哪几部古书	summary	1	PickView.tsx:3097
 解梦	button	1	DreamTool.tsx:501
 今年不回家过年，另有一张单子	button	1	GuonianView.tsx:97
 今年回家过，不用这张	button	1	AbroadYear.tsx:79
 今年回去过，不用这张	button	1	AbroadYear.tsx:79
-今天	button	1	PickView.tsx:2752
+今天	button	1	PickView.tsx:2756
 旧俗讲究说了什么（不影响等级）	summary	1	SnapMore.tsx:8
 就 …，说…	button	1	RemindView.tsx:155
 就按大门朝…看	button	1	WojiaTool.tsx:191
@@ -380,33 +380,33 @@
 就定……	button	1	Nexts.tsx:76
 就定…回	button	1	Nexts.tsx:94
 就定这两天	button	1	MineView.tsx:249
-就定这天	button	4	MineView.tsx:249 NextThing.tsx:165 OwnDays.tsx:141 PickView.tsx:2380
+就定这天	button	4	MineView.tsx:249 NextThing.tsx:165 OwnDays.tsx:141 PickView.tsx:2384
 就是这天生的	button	1	NextThing.tsx:722
 就挑…	button	1	AlmanacLeaf.tsx:64
 就在房子正中	button	1	XiufangTool.tsx:255
-就这天	button	1	ProView.tsx:2191
+就这天	button	1	ProView.tsx:2192
 开门、安灶、动工方位大门、灶台、修房动工，看方位和日子	summary	1	DianjiView.tsx:254
 开门、安灶、动工方位大门、灶台、修房动工，看方位和日子每样免费 1 次	summary	1	DianjiView.tsx:254
-开通会员	button	2	AccountSheet.tsx:644 PickView.tsx:2097
-看 1–…日（已过）	button	1	PickView.tsx:2875
-看…	button	8	ForMe.tsx:123 PickView.tsx:2245 PickView.tsx:2263 PickView.tsx:2277 PickView.tsx:2308 PickView.tsx:2308 PickView.tsx:3062 TaLine.tsx:108
+开通会员	button	2	AccountSheet.tsx:644 PickView.tsx:2101
+看 1–…日（已过）	button	1	PickView.tsx:2879
+看…	button	8	ForMe.tsx:123 PickView.tsx:2249 PickView.tsx:2267 PickView.tsx:2281 PickView.tsx:2312 PickView.tsx:2312 PickView.tsx:3066 TaLine.tsx:108
 看…的	button	1	ForMe.tsx:96
 看…的…	summary	1	BookEntries.tsx:16
-看…的日子	button	2	common.tsx:345 PickView.tsx:2704
-看…的通用宜忌	button	1	PickView.tsx:2926
+看…的日子	button	2	common.tsx:345 PickView.tsx:2708
+看…的通用宜忌	button	1	PickView.tsx:2930
 看…对你	button	1	ForMe.tsx:150
-看…年2月	button	1	PickView.tsx:2612
-看…月	button	1	PickView.tsx:3062
+看…年2月	button	1	PickView.tsx:2616
+看…月	button	1	PickView.tsx:3066
 看不常办的… 项	button	1	AlmanacLeaf.tsx:189
-看繁体原文	button	2	JieView.tsx:52 Markdown.tsx:1014
+看繁体原文	button	2	JieView.tsx:52 Markdown.tsx:1022
 看方位怎么来的	button	1	Compass.tsx:182
-看候选	button	2	PickView.tsx:2825 PickView.tsx:3108
-看婚礼前的	button	1	PickView.tsx:2555
-看今天	button	2	PickView.tsx:3068 TodayView.tsx:995
-看理由和留意	summary	1	ProView.tsx:2043
-看理由和留意（另…条）	summary	1	ProView.tsx:2043
+看候选	button	2	PickView.tsx:2829 PickView.tsx:3112
+看婚礼前的	button	1	PickView.tsx:2559
+看今天	button	2	PickView.tsx:3072 TodayView.tsx:995
+看理由和留意	summary	1	ProView.tsx:2044
+看理由和留意（另…条）	summary	1	ProView.tsx:2044
 看另一半的	button	1	ForMe.tsx:96
-看那以前的	button	1	PickView.tsx:2560
+看那以前的	button	1	PickView.tsx:2564
 看全	button	1	DreamTool.tsx:64
 看全部	button	1	AlmanacLeaf.tsx:832
 看全部 … 个	button	2	DreamTool.tsx:507 FamilyDays.tsx:259
@@ -415,40 +415,40 @@
 看全部…件	button	1	common.tsx:375
 看全部…行	button	1	Markdown.tsx:608
 看全部事项	button	1	common.tsx:312
-看全年	button	1	PickView.tsx:2826
-看全年…	button	1	PickView.tsx:2817
+看全年	button	1	PickView.tsx:2830
+看全年…	button	1	PickView.tsx:2821
 看全文和原文	summary	1	MenglinPart.tsx:32
-看剩下的…天	button	1	ProView.tsx:2122
+看剩下的…天	button	1	ProView.tsx:2123
 看时辰盘	button	1	TodayView.tsx:999
 看书上列了哪些	button	1	AlmanacLeaf.tsx:189
-看说明	button	1	PickView.tsx:2688
-看下个月	button	8	AlsoEvents.tsx:71 PickView.tsx:2245 PickView.tsx:2263 PickView.tsx:2277 PickView.tsx:2308 PickView.tsx:2805 PickView.tsx:2816 PickView.tsx:3116
+看说明	button	1	PickView.tsx:2692
+看下个月	button	8	AlsoEvents.tsx:71 PickView.tsx:2249 PickView.tsx:2267 PickView.tsx:2281 PickView.tsx:2312 PickView.tsx:2809 PickView.tsx:2820 PickView.tsx:3120
 看下个月的图	button	1	WojiaTool.tsx:239
 看依据	summary	4	DayDetail.tsx:548 HourViews.tsx:113 TodayView.tsx:907 TodayView.tsx:1028
 看原文	summary	2	MenglinPart.tsx:32 MenglinPart.tsx:120
-看月	button	1	PickView.tsx:2795
-看这天	button	2	PickView.tsx:2916 PickView.tsx:2926
+看月	button	1	PickView.tsx:2799
+看这天	button	2	PickView.tsx:2920 PickView.tsx:2930
 看这天的黄历	button	1	ForMe.tsx:228
 看这一年	button	1	MineView.tsx:368
-看这一天的黄历 ↓	button	1	PickView.tsx:2686
+看这一天的黄历 ↓	button	1	PickView.tsx:2690
 看周六	button	1	TodayView.tsx:786
 看周日	button	1	TodayView.tsx:786
-客户日课表	button	1	ProView.tsx:1434
+客户日课表	button	1	ProView.tsx:1435
 两个人	button	1	ForMe.tsx:203
 另外 … 天也看	button	1	MyDays.tsx:89
 另外三件会员能看	button	1	ForMe.tsx:107
 另一些说法（旧传说、学派或宗教的看法）	summary	1	DreamTool.tsx:222
-另有 … 个不凶的在清早或夜里，平常不用	summary	1	ProView.tsx:3292
-另有 … 条闽台通书的说法	summary	1	ProView.tsx:2426
+另有 … 个不凶的在清早或夜里，平常不用	summary	1	ProView.tsx:3293
+另有 … 条闽台通书的说法	summary	1	ProView.tsx:2427
 留在账号里	button	1	KeepPanel.tsx:222
 留着	button	1	MineView.tsx:98
 留着，下次接着用	button	1	KeepPanel.tsx:281
-没按生日算，填上再挑一次	button	1	PickView.tsx:2035
+没按生日算，填上再挑一次	button	1	PickView.tsx:2038
 没弹出来，再点一次	button	1	PrintButton.tsx:29
 没勾过	button	1	NextThing.tsx:121
 没过	button	2	DoneSheet.tsx:49 NextThing.tsx:898
 没有	button	1	TaLine.tsx:142
-每部书怎么说	button	1	PickView.tsx:2068
+每部书怎么说	button	1	PickView.tsx:2072
 每部书怎么说	summary	1	DayDetail.tsx:654
 每部书怎么说、	summary	1	DayDetail.tsx:654
 每部书怎么说…	summary	1	DayDetail.tsx:654
@@ -458,14 +458,14 @@
 每月换的那天说一声	button	1	WojiaTool.tsx:122
 每周日晚上提醒我看下周	button	1	WeekView.tsx:57
 免费试 … 天	button	1	AccountSheet.tsx:644
-目录	button	1	Markdown.tsx:820
+目录	button	1	Markdown.tsx:821
 目录	summary	1	DianjiBook.tsx:183
 拿到这台设备	button	1	KeepPanel.tsx:212
 哪些免费、怎么付款	summary	1	AccountSheet.tsx:601
 哪些免费、怎么扣款、怎么退款	summary	1	AccountSheet.tsx:172
-男方	button	2	HehunTool.tsx:317 HehunTool.tsx:319
-能早搬的，看近的	button	1	PickView.tsx:2558
-能早办的，看近的	button	1	PickView.tsx:2562
+男方	button	2	HehunTool.tsx:319 HehunTool.tsx:321
+能早搬的，看近的	button	1	PickView.tsx:2562
+能早办的，看近的	button	1	PickView.tsx:2566
 你记下的事	button	1	PickedDays.tsx:215
 你记下的事…	button	1	PickedDays.tsx:215
 你记下的事……	button	1	PickedDays.tsx:215
@@ -474,28 +474,28 @@
 廿三	button	1	ZaoPick.tsx:11
 廿四	button	1	ZaoPick.tsx:11
 农历	button	1	BirthInput.tsx:98
-女方	button	2	HehunTool.tsx:317 HehunTool.tsx:319
+女方	button	2	HehunTool.tsx:319 HehunTool.tsx:321
 其余 … 件事，…	summary	1	AlmanacLeaf.tsx:111
 签过了，只定装修	button	1	MineView.tsx:249
-切到「…」	button	1	PickView.tsx:2695
+切到「…」	button	1	PickView.tsx:2699
 清掉，别人也用这台	button	1	KeepPanel.tsx:282
 清空	button	1	common.tsx:328
 清空对方	button	1	SuyaoTool.tsx:171
 请稍候…	button	1	AccountSheet.tsx:421
 取消	button	9	AccountSheet.tsx:637 CalTa.tsx:80 FamilyDays.tsx:139 KeepPanel.tsx:223 NextThing.tsx:620 NextThing.tsx:688 ProHome.tsx:148 ProHome.tsx:379 TaLine.tsx:108
-取消比较	button	1	ProView.tsx:2051
+取消比较	button	1	ProView.tsx:2052
 取消定日	button	2	OwnDays.tsx:135 PickedDays.tsx:160
-取消筛选	button	2	PickView.tsx:2770 PickView.tsx:3110
+取消筛选	button	2	PickView.tsx:2774 PickView.tsx:3114
 取消续费、退款和收据	summary	1	AccountSheet.tsx:260
 去掉	button	12	QimingTool.tsx:718 FamilyDays.tsx:246 FamilyDays.tsx:246 FamilyDays.tsx:258 MineView.tsx:98 MineView.tsx:143 MineView.tsx:219 MineView.tsx:268 MineView.tsx:317 MyDays.tsx:84 Partners.tsx:20 RemindView.tsx:76
 去掉…	button	1	TaLine.tsx:109
 去掉「…」，看…个名字	button	1	QimingTool.tsx:574
 去掉这天	button	1	ShunView.tsx:56
 去定	button	1	NextThing.tsx:802
-去看	button	1	PickView.tsx:2550
+去看	button	1	PickView.tsx:2554
 去了	button	1	TaLine.tsx:142
-去填	button	1	PickView.tsx:1734
-去填宝宝生日	button	1	ProView.tsx:1331
+去填	button	1	PickView.tsx:1737
+去填宝宝生日	button	1	ProView.tsx:1332
 去选生肖	button	1	AlmanacLeaf.tsx:608
 去允许	button	1	RemindView.tsx:149
 圈好了	button	1	MyDays.tsx:55
@@ -503,54 +503,54 @@
 全部 … 张	button	1	ProHome.tsx:363
 全部抄走	button	1	JieView.tsx:51
 全部去掉	button	1	MyDays.tsx:92
-全部收起	button	1	Markdown.tsx:1022
-全部展开	button	1	Markdown.tsx:1022
-全年可办…的日子……	summary	1	PickView.tsx:3308
-全年可领证的工作日……	summary	1	PickView.tsx:3308
+全部收起	button	1	Markdown.tsx:1030
+全部展开	button	1	Markdown.tsx:1030
+全年可办…的日子……	summary	1	PickView.tsx:3312
+全年可领证的工作日……	summary	1	PickView.tsx:3312
 全选	button	1	FamilyDays.tsx:170
 确定	button	1	JiaParts.tsx:68
 确定清掉，找不回来	button	1	KeepPanel.tsx:207
-确定删掉	button	3	JiaCard.tsx:788 ProHome.tsx:179 ProView.tsx:1457
+确定删掉	button	3	JiaCard.tsx:788 ProHome.tsx:179 ProView.tsx:1458
 确认导入…份	button	1	ProHome.tsx:147
 确认导入…份（含覆盖 … 份）	button	1	ProHome.tsx:147
 确认删除	button	1	AccountSheet.tsx:636
-日课单	button	1	ProView.tsx:1434
-日历标假日：…	summary	1	PickView.tsx:2939
+日课单	button	1	ProView.tsx:1435
+日历标假日：…	summary	1	PickView.tsx:2943
 日历里约的那位，这台…上没存着了。再记一下，接着看你们俩	button	1	TaLine.tsx:68
-日周	button	2	PickView.tsx:2051 PickView.tsx:2262
-日周 …	button	1	PickView.tsx:2051
+日周	button	2	PickView.tsx:2055 PickView.tsx:2266
+日周 …	button	1	PickView.tsx:2055
 丧事 … 件	button	1	AlmanacLeaf.tsx:172
 删除账号	button	1	AccountSheet.tsx:630
 删掉	button	5	CallNote.tsx:17 DreamTool.tsx:502 XiaoliurenTool.tsx:263 GiftsView.tsx:60 KeepPanel.tsx:221
 删掉…	button	1	ProHome.tsx:186
 删掉我家资料	button	1	JiaCard.tsx:792
 删掉账号里的那份	button	1	KeepPanel.tsx:229
-删掉这份委托	button	1	ProView.tsx:1461
+删掉这份委托	button	1	ProView.tsx:1462
 删掉这个孩子	button	1	JiaCard.tsx:692
 删掉这一处	button	1	JiaCard.tsx:540
 删掉这一套	button	1	JiaCard.tsx:792
 删掉这一位	button	1	JiaCard.tsx:741
-删掉这张单子	button	1	ProView.tsx:1461
+删掉这张单子	button	1	ProView.tsx:1462
 删好了	button	1	NextThing.tsx:547
 上个月	button	1	YueView.tsx:55
 身体、看病	button	1	CrisisHelp.tsx:102
-师傅核对单	button	1	ProView.tsx:1435
+师傅核对单	button	1	ProView.tsx:1436
 时辰	button	1	AlmanacLeaf.tsx:471
 是	button	2	DriveAsk.tsx:61 Nexts.tsx:176
 是，办完再回	button	1	Nexts.tsx:90
-是……？点这里用「我家」的生肖	button	1	PickView.tsx:2446
-是……？点这里用「我家」的生肖：男方属…	button	1	PickView.tsx:2446
-是……？点这里用「我家」的生肖：男方属……女方属…	button	1	PickView.tsx:2446
-是……？点这里用「我家」的生肖…女方属…	button	1	PickView.tsx:2446
+是……？点这里用「我家」的生肖	button	1	PickView.tsx:2450
+是……？点这里用「我家」的生肖：男方属…	button	1	PickView.tsx:2450
+是……？点这里用「我家」的生肖：男方属……女方属…	button	1	PickView.tsx:2450
+是……？点这里用「我家」的生肖…女方属…	button	1	PickView.tsx:2450
 是梦里的，接着解	button	1	DreamTool.tsx:426
 是我的，存到我的账号	button	1	KeepPanel.tsx:212
 收藏	button	2	QimingTool.tsx:399 QimingTool.tsx:505
 收到的	button	1	GiftsView.tsx:43
-收起	button	24	AlmanacLeaf.tsx:189 AlmanacLeaf.tsx:514 AlmanacLeaf.tsx:517 AlmanacLeaf.tsx:614 AlmanacLeaf.tsx:832 AlmanacLeaf.tsx:894 CrisisHelp.tsx:50 CrisisHelp.tsx:51 Markdown.tsx:830 DreamTool.tsx:64 DreamTool.tsx:507 DreamTool.tsx:523 WojiaTool.tsx:99 FamilyDays.tsx:177 ForMe.tsx:99 ForMe.tsx:145 GiftsView.tsx:59 JiaCard.tsx:756 MineView.tsx:148 PickView.tsx:2688 PickView.tsx:2701 ProView.tsx:2055 TaLine.tsx:129 YearRound.tsx:46
-收起，还看「…」	button	1	PickView.tsx:2721
-收起，只列…天	button	1	ProView.tsx:2123
+收起	button	24	AlmanacLeaf.tsx:189 AlmanacLeaf.tsx:514 AlmanacLeaf.tsx:517 AlmanacLeaf.tsx:614 AlmanacLeaf.tsx:832 AlmanacLeaf.tsx:894 CrisisHelp.tsx:50 CrisisHelp.tsx:51 Markdown.tsx:831 DreamTool.tsx:64 DreamTool.tsx:507 DreamTool.tsx:523 WojiaTool.tsx:99 FamilyDays.tsx:177 ForMe.tsx:99 ForMe.tsx:145 GiftsView.tsx:59 JiaCard.tsx:756 MineView.tsx:148 PickView.tsx:2692 PickView.tsx:2705 ProView.tsx:2056 TaLine.tsx:129 YearRound.tsx:46
+收起，还看「…」	button	1	PickView.tsx:2725
+收起，只列…天	button	1	ProView.tsx:2124
 收起「…」	button	1	DreamTool.tsx:526
-收起比较	button	2	ProView.tsx:2441 ProView.tsx:2456
+收起比较	button	2	ProView.tsx:2442 ProView.tsx:2457
 收起时辰说明	button	1	DayDetail.tsx:552
 收起文字	button	1	ShareButtons.tsx:171
 收起逐行读	button	1	Markdown.tsx:586
@@ -563,17 +563,17 @@
 送出的	button	1	GiftsView.tsx:43
 提前做好了	button	1	AbroadYear.tsx:64
 替客户出单	button	1	ProHome.tsx:378
-填宝宝的生日	button	1	PickView.tsx:2408
+填宝宝的生日	button	1	PickView.tsx:2412
 填上生日	button	1	AlmanacLeaf.tsx:698
 填生日，看…对你怎样	button	2	AlmanacLeaf.tsx:866 AlmanacLeaf.tsx:896
-填我家	button	1	PickView.tsx:2725
-填一下	button	1	PickView.tsx:2536
+填我家	button	1	PickView.tsx:2729
+填一下	button	1	PickView.tsx:2540
 填预产期	button	1	TodayExtras.tsx:104
 通过 Apple 登录	button	1	AccountSheet.tsx:373
 通过 Google 登录	button	1	AccountSheet.tsx:378
 通用宜忌（不论办什么事）	summary	1	AlmanacLeaf.tsx:677
 退出登录	button	1	AccountSheet.tsx:619
-退一步：最近…（）↓	button	1	PickView.tsx:3113
+退一步：最近…（）↓	button	1	PickView.tsx:3117
 拖了一周	button	1	RenoLine.tsx:52
 完成	button	3	App.tsx:340 TodayView.tsx:276 TodayView.tsx:325
 网络断了，连上再看	button	1	TaLine.tsx:126
@@ -619,18 +619,18 @@
 先不清	button	1	KeepPanel.tsx:207
 先不填	button	1	TodayExtras.tsx:104
 先不退出	button	1	KeepPanel.tsx:283
-先从最近几天里挑，或看吉日表怎么说	summary	1	ProView.tsx:2233
+先从最近几天里挑，或看吉日表怎么说	summary	1	ProView.tsx:2234
 先放着，到时问我	button	1	PickedDays.tsx:148
-先后不要紧的，都看	button	1	PickView.tsx:2561
+先后不要紧的，都看	button	1	PickView.tsx:2565
 先看一张样单	button	1	ProHome.tsx:325
 先看这里	button	1	CrisisHelp.tsx:120
 显示	button	1	AccountSheet.tsx:411
 现在出了	button	1	NextThing.tsx:762
 现在就记	button	1	NextThing.tsx:355
 现在住的房子、另外的地方（选填）	summary	1	JiaCard.tsx:714
-相同点（…）	summary	1	ProView.tsx:2444
-想换一天，或看吉日表怎么说	summary	1	ProView.tsx:2233
-想另挑一天，看吉日表怎么排	button	1	PickView.tsx:2542
+相同点（…）	summary	1	ProView.tsx:2445
+想换一天，或看吉日表怎么说	summary	1	ProView.tsx:2234
+想另挑一天，看吉日表怎么排	button	1	PickView.tsx:2546
 想问别的事	button	1	XiaoliurenTool.tsx:199
 写上考哪门	button	1	PickedDays.tsx:153
 写上是哪家	button	1	PickedDays.tsx:153
@@ -638,18 +638,18 @@
 写上是哪所学校	button	1	PickedDays.tsx:153
 心里撑不住，或者正有危险：先看这里	button	1	CrisisHelp.tsx:120
 心里撑不住，或者正有危险：找人帮忙	button	1	CrisisHelp.tsx:120
-新店挑…	button	1	PickView.tsx:2928
-修改…	button	1	ProView.tsx:1408
-选填：	summary	1	ProView.tsx:1209
+新店挑…	button	1	PickView.tsx:2932
+修改…	button	1	ProView.tsx:1409
+选填：	summary	1	ProView.tsx:1210
 选填：哪天做的梦、当时的情形	summary	1	DreamTool.tsx:414
 要	button	1	DriveAsk.tsx:83
-要办剃头、拜神这些仪式的，好时辰	summary	1	ProView.tsx:3276
+要办剃头、拜神这些仪式的，好时辰	summary	1	ProView.tsx:3277
 一件件看	button	1	ForMe.tsx:99
 宜忌	button	1	AlmanacLeaf.tsx:470
-已定…	button	1	ProView.tsx:2431
-已定此日	button	3	ProView.tsx:2047 ProView.tsx:2052 ProView.tsx:2231
-已定稿（第 … 版）	button	1	ProView.tsx:1417
-已定这天	button	1	PickView.tsx:2927
+已定…	button	1	ProView.tsx:2432
+已定此日	button	3	ProView.tsx:2048 ProView.tsx:2053 ProView.tsx:2232
+已定稿（第 … 版）	button	1	ProView.tsx:1418
+已定这天	button	1	PickView.tsx:2931
 已核对无有效订阅，返回套餐	button	1	AccountSheet.tsx:587
 已经出了	button	1	NextThing.tsx:899
 已收藏	button	2	QimingTool.tsx:399 QimingTool.tsx:505
@@ -663,20 +663,20 @@
 用 Google 日历，怎么让它响	summary	1	RemindView.tsx:270
 用…的生日	button	1	QimingTool.tsx:774
 用…的生日（含…）	button	1	QimingTool.tsx:774
-用…里新郎新娘的生肖	button	1	PickView.tsx:2446
-用…里新郎新娘的生肖：男方属…	button	1	PickView.tsx:2446
-用…里新郎新娘的生肖：男方属……女方属…	button	1	PickView.tsx:2446
-用…里新郎新娘的生肖…女方属…	button	1	PickView.tsx:2446
-用回建议的理由	button	1	ProView.tsx:2140
+用…里新郎新娘的生肖	button	1	PickView.tsx:2450
+用…里新郎新娘的生肖：男方属…	button	1	PickView.tsx:2450
+用…里新郎新娘的生肖：男方属……女方属…	button	1	PickView.tsx:2450
+用…里新郎新娘的生肖…女方属…	button	1	PickView.tsx:2450
+用回建议的理由	button	1	ProView.tsx:2141
 用密码登录	button	1	AccountSheet.tsx:436
-用我家的生日	button	1	HehunTool.tsx:317
+用我家的生日	button	1	HehunTool.tsx:319
 用邮箱寄出	button	1	FankuiView.tsx:59
 邮箱登录	button	1	AccountSheet.tsx:386
 邮箱验证码登录	button	1	AccountSheet.tsx:435
 有合伙人？填出生年，看哪天冲到他	summary	1	Partners.tsx:18
-有几样没印在单子上，…问起时心里有数	summary	1	ProView.tsx:2829
+有几样没印在单子上，…问起时心里有数	summary	1	ProView.tsx:2830
 有没有怀上	button	1	CrisisHelp.tsx:101
-有人说这一年是「寡年」，能结婚吗	summary	2	PickView.tsx:2490 ProView.tsx:2276
+有人说这一年是「寡年」，能结婚吗	summary	2	PickView.tsx:2494 ProView.tsx:2277
 又要办了	button	1	NextThing.tsx:248
 约了下回，记一下	button	1	TodayView.tsx:1140
 再存一份，换手机不丢	button	1	KeepLine.tsx:58
@@ -690,8 +690,8 @@
 再看几对（还有…对）	button	1	QimingTool.tsx:436
 再看几对（还有对）	button	1	QimingTool.tsx:436
 再试一次	button	3	KeepPanel.tsx:251 shell.tsx:165 YueView.tsx:46
-再挑一天	button	2	OwnDays.tsx:138 PickView.tsx:2553
-再往后看 … 个月	button	1	ProView.tsx:2238
+再挑一天	button	2	OwnDays.tsx:138 PickView.tsx:2557
+再往后看 … 个月	button	1	ProView.tsx:2239
 再细一点（选填）：大门朝…，屋前还是屋后	summary	1	XiufangTool.tsx:268
 再细一点（选填）：大门朝向，屋前还是屋后	summary	1	XiufangTool.tsx:268
 在国内（北京时间）	button	1	JiaCard.tsx:772
@@ -700,12 +700,12 @@
 在我这边（当地钟点）	button	1	JiaCard.tsx:773
 在一起了	button	1	Nexts.tsx:166
 怎么存的、谁能看	summary	1	KeepPanel.tsx:232
-怎么挑、大利月、寡年、家里长辈	summary	1	PickView.tsx:2465
-怎么挑、大利月、家里长辈	summary	1	PickView.tsx:2465
-怎么挑、送亲、大利月、寡年、家里长辈	summary	1	PickView.tsx:2465
-怎么挑、送亲、大利月、家里长辈	summary	1	PickView.tsx:2465
+怎么挑、大利月、寡年、家里长辈	summary	1	PickView.tsx:2469
+怎么挑、大利月、家里长辈	summary	1	PickView.tsx:2469
+怎么挑、送亲、大利月、寡年、家里长辈	summary	1	PickView.tsx:2469
+怎么挑、送亲、大利月、家里长辈	summary	1	PickView.tsx:2469
 怎么用	summary	1	ToolPage.tsx:60
-展开 … 节	button	1	Markdown.tsx:1022
+展开 … 节	button	1	Markdown.tsx:1030
 展开其余 …  … 部	button	1	DianjiView.tsx:84
 找人帮忙	button	1	CrisisHelp.tsx:120
 照开业那天倒着排一套	button	1	MineView.tsx:243
@@ -714,68 +714,68 @@
 这件事改按当地钟点	button	1	common.tsx:607
 这句不印	button	1	Say.tsx:36
 这天…，…拜土地公，看几点好	button	1	TodayExtras.tsx:69
-这天办另外几件	summary	1	ProView.tsx:2430
-这天书上怎么说	summary	1	PickView.tsx:1959
+这天办另外几件	summary	1	ProView.tsx:2431
+这天书上怎么说	summary	1	PickView.tsx:1962
 这些日子是怎么比出来的	summary	1	common.tsx:700
 这一套没有填孩子的生日	button	1	QimingTool.tsx:774
-这一套没有填生日	button	1	HehunTool.tsx:317
+这一套没有填生日	button	1	HehunTool.tsx:319
 这一天通用的宜忌（不论办什么事）	summary	1	AlmanacLeaf.tsx:675
-这一项改从…起看	button	1	ProView.tsx:2249
-这一项往后看 … 个月	button	1	ProView.tsx:2238
-这一项往前看，从…起	button	1	ProView.tsx:2223
+这一项改从…起看	button	1	ProView.tsx:2250
+这一项往后看 … 个月	button	1	ProView.tsx:2239
+这一项往前看，从…起	button	1	ProView.tsx:2224
 这一周怎么安排	a	1	WeekGo.tsx:16
 整段圈上	button	1	MyDays.tsx:61
-整份从…起重排	button	1	ProView.tsx:2225
-整份改看 6 个月	button	1	ProView.tsx:2240
-整年有 … 条提醒：…	summary	1	ProView.tsx:2246
+整份从…起重排	button	1	ProView.tsx:2226
+整份改看 6 个月	button	1	ProView.tsx:2241
+整年有 … 条提醒：…	summary	1	ProView.tsx:2247
 正在查价…	button	1	AccountSheet.tsx:644
 正在存…	button	2	KeepPanel.tsx:212 KeepPanel.tsx:251
 正在取…	button	1	toolKit.tsx:226
 正在删…	button	1	KeepPanel.tsx:221
 正在生成…	button	2	ShareButtons.tsx:160 ShareButtons.tsx:163
 正在算	button	1	TaLine.tsx:126
-正在展开…	button	1	Markdown.tsx:1022
+正在展开…	button	1	Markdown.tsx:1030
 正在重试…	button	1	MineView.tsx:384
 正在准备…	button	1	PrintButton.tsx:29
-知道过世的人的生日？	summary	1	PickView.tsx:2576
-知道了	button	6	KeepLine.tsx:48 KeepLine.tsx:119 NextThing.tsx:645 PickedDays.tsx:172 ProHome.tsx:251 ProView.tsx:2303
-知道墓碑背靠的方向、过世的人的生日？	summary	1	PickView.tsx:2576
-只按生肖粗看，填上两人生日再定	button	1	PickView.tsx:2036
-只办开张	button	1	ProView.tsx:1044
+知道过世的人的生日？	summary	1	PickView.tsx:2580
+知道了	button	6	KeepLine.tsx:48 KeepLine.tsx:119 NextThing.tsx:645 PickedDays.tsx:172 ProHome.tsx:251 ProView.tsx:2304
+知道墓碑背靠的方向、过世的人的生日？	summary	1	PickView.tsx:2580
+只按生肖粗看，填上两人生日再定	button	1	PickView.tsx:2039
+只办开张	button	1	ProView.tsx:1045
 只记着，不提醒	button	1	SaveTa.tsx:42
-只看…	button	4	PickView.tsx:2965 PickView.tsx:2965 PickView.tsx:3310 PickView.tsx:3310
-只看黄历	button	1	PickView.tsx:2719
+只看…	button	4	PickView.tsx:2969 PickView.tsx:2969 PickView.tsx:3314 PickView.tsx:3314
+只看黄历	button	1	PickView.tsx:2723
 只看前 … 天	button	1	MyDays.tsx:89
 只看有原文的	button	1	DianjiView.tsx:167
-只是去领证	button	2	PickView.tsx:2453 PickView.tsx:2453
+只是去领证	button	2	PickView.tsx:2457 PickView.tsx:2457
 只知道公历	button	1	FamilyDays.tsx:129
 钟点按…上的时间，在海外的点这里换	summary	1	HourViews.tsx:79
-重试	button	35	AccountSheet.tsx:571 AlmanacLeaf.tsx:524 AlmanacLeaf.tsx:724 AlsoEvents.tsx:67 App.tsx:106 CalendarBasis.tsx:31 CalendarBasis.tsx:40 dianjiBits.tsx:31 dianjiBits.tsx:38 toolKit.tsx:252 ToolPage.tsx:33 ToolPage.tsx:113 ChuxingTool.tsx:225 SuyaoTool.tsx:276 WenchangTool.tsx:194 GuonianView.tsx:114 MineView.tsx:244 MyDays.tsx:67 PickView.tsx:1019 PickView.tsx:1849 PickView.tsx:2204 PickView.tsx:2224 PickView.tsx:2244 PickView.tsx:2276 PickView.tsx:2298 PickView.tsx:2317 PickView.tsx:2660 PickView.tsx:3314 ProView.tsx:344 ProView.tsx:1312 shell.tsx:184 ShunView.tsx:69 TodayView.tsx:998 WeekView.tsx:33 YueView.tsx:36
+重试	button	35	AccountSheet.tsx:571 AlmanacLeaf.tsx:524 AlmanacLeaf.tsx:724 AlsoEvents.tsx:67 App.tsx:106 CalendarBasis.tsx:31 CalendarBasis.tsx:40 dianjiBits.tsx:31 dianjiBits.tsx:38 toolKit.tsx:252 ToolPage.tsx:33 ToolPage.tsx:113 ChuxingTool.tsx:225 SuyaoTool.tsx:276 WenchangTool.tsx:194 GuonianView.tsx:114 MineView.tsx:244 MyDays.tsx:67 PickView.tsx:1019 PickView.tsx:1852 PickView.tsx:2208 PickView.tsx:2228 PickView.tsx:2248 PickView.tsx:2280 PickView.tsx:2302 PickView.tsx:2321 PickView.tsx:2664 PickView.tsx:3318 ProView.tsx:344 ProView.tsx:1313 shell.tsx:184 ShunView.tsx:69 TodayView.tsx:998 WeekView.tsx:33 YueView.tsx:36
 重试搜索	button	1	common.tsx:331
 重新查价	button	2	AccountSheet.tsx:593 AccountSheet.tsx:643
-重新核对	button	1	HehunTool.tsx:453
+重新核对	button	1	HehunTool.tsx:455
 重新获取	button	1	AccountSheet.tsx:426
 重新获取（… 秒）	button	1	AccountSheet.tsx:426
-周…农历…，…日…	button	1	PickView.tsx:2974
-周…农历…，…日……	button	1	PickView.tsx:2974
-周…农历…，…日……闽台通书另有忌	button	1	PickView.tsx:2974
-周…农历…，…日…闽台通书另有忌	button	1	PickView.tsx:2974
-周…农历…，…日筛选内最好…	button	1	PickView.tsx:2974
-周…农历…，…日筛选内最好…闽台通书另有忌	button	1	PickView.tsx:2974
-周…农历…，…日优先考虑…	button	1	PickView.tsx:2974
-周…农历…，…日优先考虑…闽台通书另有忌	button	1	PickView.tsx:2974
-周…农历…，…日最吉…	button	1	PickView.tsx:2974
-周…农历…，…日最吉…闽台通书另有忌	button	1	PickView.tsx:2974
-周…实际：…（不算这几条时…）农历…，…日…	button	1	PickView.tsx:3031
+周…农历…，…日…	button	1	PickView.tsx:2978
+周…农历…，…日……	button	1	PickView.tsx:2978
+周…农历…，…日……闽台通书另有忌	button	1	PickView.tsx:2978
+周…农历…，…日…闽台通书另有忌	button	1	PickView.tsx:2978
+周…农历…，…日筛选内最好…	button	1	PickView.tsx:2978
+周…农历…，…日筛选内最好…闽台通书另有忌	button	1	PickView.tsx:2978
+周…农历…，…日优先考虑…	button	1	PickView.tsx:2978
+周…农历…，…日优先考虑…闽台通书另有忌	button	1	PickView.tsx:2978
+周…农历…，…日最吉…	button	1	PickView.tsx:2978
+周…农历…，…日最吉…闽台通书另有忌	button	1	PickView.tsx:2978
+周…实际：…（不算这几条时…）农历…，…日…	button	1	PickView.tsx:3035
 逐行读	button	1	Markdown.tsx:586
 住家大门朝向（开业、签约用不上，以后再填也行）	summary	1	JiaCard.tsx:714
 专门的术数与天文书、，共 部	summary	1	DianjiView.tsx:190
 装修到哪了	button	1	MineView.tsx:148
 准	button	3	XiaoliurenTool.tsx:261 MineView.tsx:341 TodayExtras.tsx:193
 自己家用	button	1	ProHome.tsx:377
-自己挑哪天递材料、立案的，点这里	button	1	PickView.tsx:2405
-最近…月日	button	1	PickView.tsx:3116
-最近…月日（…）	button	1	PickView.tsx:3116
-最近的好日子：……	button	1	PickView.tsx:2814
-最近可用的一天：……	button	1	PickView.tsx:2814
+自己挑哪天递材料、立案的，点这里	button	1	PickView.tsx:2409
+最近…月日	button	1	PickView.tsx:3120
+最近…月日（…）	button	1	PickView.tsx:3120
+最近的好日子：……	button	1	PickView.tsx:2818
+最近可用的一天：……	button	1	PickView.tsx:2818
 做好了	button	2	AbroadYear.tsx:51 AbroadYear.tsx:64

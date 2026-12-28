@@ -95,7 +95,7 @@ describe('今日「填生日，看冲不冲你」（F-07、F-08）', () => {
     const t = src('src/ui/TodayView.tsx');
     expect(t).toContain("land(() => openJia(undefined, 'instant'))");
     expect(t).not.toMatch(/scrollTo\?\.\(\{ top: Math\.max/);
-    expect(src('src/redesign.css')).toMatch(/\.alm-jia\[open\] \.alm-jia-bar \{ position: sticky;/);
+    expect(src('src/ui/review-jia.css')).toMatch(/\.alm-jia\[open\] \.alm-jia-bar \{ position: sticky;/);
     expect(t).toMatch(/<JiaCard lite onSaved=\{savedJia\} \/>/);
     expect(t).toMatch(/if \(!el\) window\.dispatchEvent\(new CustomEvent\('huangli:said', \{ detail: '存好了' \}\)\);[^\n]*\n\s*window\.scrollTo\(/); // 只填朝向存的也回到最上面、说一声
   });
