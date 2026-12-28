@@ -1,4 +1,4 @@
-import { follow } from './fanti';
+import { follow } from './lang';
 import { inChat } from '../services/platform';
 
 /** 能分享文件就调系统分享（shared；取消给空），否则下载 PNG（saved，要提示一声，第四轮 E-25）。 */

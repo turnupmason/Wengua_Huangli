@@ -7,7 +7,7 @@ import { readFamily } from '../../../services/family';
 import { Say } from '../../Say';
 import { tidy, tidyUser } from '../../tidy';
 import { ZhDate } from '../../JiaParts';
-import { follow } from '../../../domain/fanti';
+import { follow } from '../../../domain/lang';
 import type { findShen, DayInfo, LunarDay } from '../../../domain/shendan';
 import { Answer, More, TagTable, Todo } from '../answer';
 import { Bad, Form, Hint, Live, ShareBar, Spend, linkDay, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, useRun } from '../toolKit';

@@ -1,3 +1,4 @@
+import { ZANG_EV } from './calendarShare';
 /**
  * 一件事往后哪天好，只算这一处（D-0042 第八节，L02-D）：最近的一天，加它后面七天里更好的一天。
  * 常看、最近的好日子、「往后几天」、「这一周」、过年安排、选日子都从这里取，几页说同一天。
@@ -48,6 +49,8 @@ export function yearEnd(e: string, d: string): boolean {
 }
 /** 除夕到初三不当「最好」「最近」推（N18-G），和首页同一条；选日子的预告、会员的排行用它让开。 */
 export const springSkip = (e: string, from: string, n: number) => Array.from({ length: n }, (_, i) => new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)).filter((d) => yearEnd(e, d));
+/** 什么资料都没有的人，选日子不推的那几天（全的在 services/ahead.ts skipDays，没资料时两处一样，tests/first-load.test.tsx）。 */
+export const skipPlain = (e: string, from: string, off: (d: string) => boolean): string[] | undefined => (e === 'zhuangxiu' ? Array.from({ length: 62 }, (_, i) => new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)).filter(off) : ZANG_EV.has(e) ? undefined : springSkip(e, from, 400));
 /** 这天是不是除夕：推到它就写明（N18-G）。 */
 export const isEve = (d: string) => nextSpring(d) === new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10);
 /** 同一个月写「23日」，别的月写「1月23日」。 */

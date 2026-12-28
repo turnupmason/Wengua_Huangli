@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { icsCalendar, icsText, type IcsDay } from '../domain/ics';
 import { dayOf } from '../domain/familyDays';
-import { follow } from '../domain/fanti';
+import { follow } from '../domain/lang';
 import { tidy, tidyUser } from './tidy';
 import { calSays, hushDay, thenOf } from '../services/nextAsk';
 import { TO_BROWSER, hasNativeBridge, inChat } from '../services/platform';

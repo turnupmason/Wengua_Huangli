@@ -2,7 +2,7 @@
  * 推算工具（合婚、解梦、起名）的分享：竖版图片（1080 宽 PNG，高随内容，版式同「把这一天告诉家人」）与复制文字。
  * 第三轮试用 n1 y1 n2：推算结果要能做成图发给家人。只画已算出的结果，不另加判断，不出内部用语。
  */
-import { follow } from '../../domain/fanti';
+import { follow } from '../../domain/lang';
 import { cardLine } from './cardLine';
 import { haptic } from '../../services/haptic';
 import { dateLabel } from '../../domain/calendarShare';

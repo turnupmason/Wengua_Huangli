@@ -52,6 +52,13 @@ export function fastEntryTransfer() {
   const url = document.querySelector<HTMLScriptElement>('script[type="module"][src]')?.src;
   if (!url || typeof performance.getEntriesByName !== 'function') return false;
   const entry = performance.getEntriesByName(url, 'resource')[0] as PerformanceResourceTiming | undefined;
-  return !!entry && entry.transferSize >= 65536 && entry.duration > 0 && entry.duration < 1000 &&
+  return !!entry && entry.transferSize >= 40960 && entry.duration > 0 && entry.duration < 640 /* 入口从 131 KB 瘦到不到 60 KB（2026-12-27），要的网速没变：每秒 64 KB */ &&
     performance.now() - entry.responseEnd < 5000;
 }
+
+/** 这台设备上存过东西没有（取回来的黄历、上回看的哪件事、字号、字形、哪一页打开不算）：存过的，画之前要先把后到的几块备齐。 */
+export const ownStuff = () => { try { return Object.keys(localStorage).some((k) => /^huangli\.(?!(?:days|ziliao|month|event|often|leafz|digest|hour|soon|talk|last)\.v|(?:zt|fs|start|ent\.last|shun\.from)$)|^wengua\.auth/.test(k)); } catch { return false; } };
+const lates = new Set<() => Promise<unknown>>();
+/** 存过东西的，画第一眼以前要备齐的一块；没存过的画完再取。 */
+export const whenOwn = (load: () => Promise<unknown>) => { lates.add(load); };
+export const readyOwn = () => Promise.all([...lates].map((f) => f().catch(() => {})));

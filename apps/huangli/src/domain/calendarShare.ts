@@ -3,7 +3,7 @@ export { hunDownSay } from './hunSay';
 import { nianSay, overseas, chosenZone, cityName, isGood, showLabel, type AlmanacJudgedData, type Couple, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
 import { BRAND_URL, shareBase } from './shareBase';
 import { byCourt } from './errand';
-import { follow } from './fanti';
+import { follow } from './lang';
 import { CHONG, dayGz } from './ganzhi';
 import { LEAF_EVENT, goodYi, laoJi, MONTH_OFF, yearSlow, yiTop } from './plain';
 import { say, sayLite, whoSay, type WhoWords } from './say';

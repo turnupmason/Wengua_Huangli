@@ -2,6 +2,7 @@
  * 手机提醒怎么排（D-0038 第四节）：全在本机，不经服务器；默认全关。这里只排时刻与文字，发送在 services/remind.ts。
  * 一个早上最多一条（D-0042 第八节）：同一个早上的并成一条，晚上也一样；定好的日子当天，用那一条代替每天一句。
  */
+import { eveningAt } from './hourLabels';
 import type { Memo } from './after';
 import { aheadOf, callHome } from './callHome';
 import { avoidLeft, leftOf, ringAt, saidAvoid } from './drive';
@@ -96,7 +97,7 @@ export interface PickedDay { /** 上回记的那句（钓鱼：在哪、几斤�
 /** 几点以后响的算晚上，说的是明天（D-0042 第六条）。 */
 /** 和 TA 合适见的日子怎么说：加 TA 的那页、提醒页同一句（35h-3）；真的不超三回见 domain/duo.ts duoNotes。 */
 export const TA_RING = '合适的前一晚说一声，一周最多三回。';
-export const eveningAt = (t = '') => t >= '18:00';
+export { eveningAt };
 const BAI = '香烛果品今晚先备好。';
 /** 初一十五、做牙，一样一句的各备三种，一周一换。 */
 const MOON_EVE = [['要拜神、上香、吃斋的，今晚先备好。', '香、水果今晚摆出来，明早不慌。', '吃斋的，明天的菜今晚想好。'], ['香、水果看一眼还够不够；吃斋的，明天的菜今晚想好。', '要上香的，香和水果今晚先备好。', '明天要拜神、吃斋的，今晚先买好菜。']];

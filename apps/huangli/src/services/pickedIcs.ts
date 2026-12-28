@@ -11,7 +11,7 @@ import { memoOf } from '../domain/after';
 import { occurrences, plus, zuoqiAhead } from '../domain/familyDays';
 import { guonian } from '../domain/guonian';
 import { aheadOf, prepOf } from '../domain/nextThing';
-import { nianOf } from '../domain/talk';
+import { nianOf } from '../domain/nian';
 import { ZUOQI_LABELS } from '../domain/zuoqiLabels';
 import { fetchBasis } from './api';
 import { loadStore, type Jia } from './jia';

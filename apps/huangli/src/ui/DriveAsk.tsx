@@ -4,7 +4,7 @@ import { nowClock } from '../domain/almanacShared';
 import { cutAfter } from '../domain/cutAfter';
 import { clockOf, ringAt } from '../domain/drive';
 import { mdOf, weekOf } from '../domain/familyDays';
-import { eveningAt } from '../domain/remind';
+import { eveningAt } from '../domain/hourLabels';
 import { askDrive, driveDays, goAt, putDrive, useDrive } from '../services/drive';
 import { putAsk, readAsk } from '../services/homeLine';
 import { comingDates } from '../services/picked';

@@ -15,9 +15,8 @@ import { useRemote, WEEK } from './common';
 import { DateBox } from './DateBox';
 import { ShareButtons } from './ShareButtons';
 import { endR, tidy } from './tidy';
-import './my-days.css';
+import { MINE_MAX } from './pickedBits';
 
-export const MINE_MAX = 60;
 /** 前几名才写钟点（每天要另取时辰），其余收起来只列等级。 */
 const TOP6 = 6;
 type Hour = (b: AlmanacBasisAnswer) => { t: string; say: string };

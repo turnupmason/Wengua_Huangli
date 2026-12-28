@@ -12,7 +12,7 @@ import { CompassGo, canCompass } from '../../CompassGo';
 import { shanOf } from '../../../domain/compass';
 import { expecting, useJia, usePlace } from '../../../services/jia';
 import { dayGz } from '../../../domain/ganzhi';
-import { follow } from '../../../domain/fanti';
+import { follow } from '../../../domain/lang';
 import { CHUYOU, GONG, GONG_DIR, GRADE_SAY, SH24, chuyouOf, dirOf, gongShans, gradeOf, xiufang, zhiFa, type Grade, type Item, type Where, type Xiufang } from '../../../domain/xiufang';
 import { Answer, AskFang, More, OpenMore, PlanGrid, Tag, Todo, type Tone } from '../answer';
 import { Bad, ShanPick, lastShan, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, Hint, ShareBar, useRun } from '../toolKit';

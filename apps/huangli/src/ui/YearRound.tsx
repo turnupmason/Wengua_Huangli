@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { shareBase } from '../domain/shareBase';
 import { gap, mdOf, weekOf, yearsIn } from '../domain/familyDays';
-import { follow } from '../domain/fanti';
+import { follow } from '../domain/lang';
 import { useFamily } from '../services/family';
 import { useOpen } from '../services/homeLine';
 import { keepDates, readKept } from '../services/picked';

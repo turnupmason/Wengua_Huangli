@@ -3,7 +3,9 @@
  * 显示给用户的文字一律经 dianjiClean.ts 清理（创始人 2026-12-06：内部语句不上 App）。
  */
 import type { EntitlementState } from '../services/entitlement';
-import { CALENDAR_ONLY, HIDDEN_BOOKS } from './flags';
+import { BOOK_NAMES, bookIdOf, goBook } from './bookIds';
+import { CALENDAR_ONLY } from './flags';
+export { bookIdOf };
 
 export type DianjiFeature = 'index' | 'summary' | 'fulltext' | 'search' | 'tools';
 /**
@@ -188,15 +190,6 @@ export const ORIGINAL_BOOKS: Record<string, string> = {
 /** 只有白话的书，进门头一眼就说明白（p26-1）；用的哪个本子写在下面「版本」。 */
 export const WHITE_ONLY = '这里只收白话讲解和要点，不收全书原文。';
 
-/** 书的通称 → 典籍里那一本（第十轮 p26-6：选日子「每部书怎么说」的书名要能点进典籍）；没收的给 null。 */
-const BOOK_NAMES = ([
-  [/玉匣/, 'B018'], [/协纪/, 'B007'], [/诹吉/, 'B066'], [/鳌头/, 'B013'], [/臞仙|肘后/, 'B079'], [/董公/, 'B015'],
-  [/历学会通|^《?选择》?$/, 'B085'], [/造命宗镜|^《?宗镜/, 'B089'] /* 《选择宗镜》是《协纪》所录的另一本 */, [/永吉|崇正辟谬/, 'B078'], [/选择求真/, 'B014'], [/象吉/, 'B011'], [/永宁/, 'B012'],
-  [/[剋克]择讲义/, 'B050'], [/星历考原/, 'B008'], [/千金歌/, 'B068'], [/宿曜/, 'B056'], [/禽星易见/, 'B043'], [/地母/, 'B064'], [/千金方|千金要方/, 'B052'],
-  // 推算各项的出处行（书名点开就是那本）
-  [/梦林玄解/, 'B102'], [/周公解梦/, 'B097'], [/解梦大全/, 'B086'], [/八字合婚/, 'B080'], [/铅弹子/, 'B091'], [/罗经解定/, 'B090'], [/地理正宗/, 'B049'], [/四民月令/, 'B020'], [/素问/, 'B051'], [/天文训/, 'B026'], [/开元占经/, 'B031'],
-  [/道门定制/, 'B055'], [/中华择吉/, 'B081'], [/择吉通书/, 'B084'], [/五行起名详解/, 'B092'], [/姓名判断术批判/, 'B093'], [/宝宝起名实用宝典/, 'B094'], [/易经与起名/, 'B095'], [/起名指南/, 'B096'],
-] as [RegExp, string][]).filter(([, id]) => !HIDDEN_BOOKS.includes(id));
 /**
  * 每部书讲这件事的那一节（白话讲解里的标题原文；tests/round10b-D.test.ts 核对都在）。第十轮 p26-6：书名点进去直接到讲它的地方。
  * 逐日的书（《协纪》《诹吉》《臞仙》《选择》）各事都在同一节；《董公》按月。
@@ -245,8 +238,6 @@ const JIANGYI_IN: [string, string][] = [
   ['第八期：安葬全章', 'anzang pochou gaizang fuzang'],
   ['第九期：寿木、生坟与六壬演禽', 'shoumu shengji'],
 ];
-/** 单搜一部书的俗称、简称（董公选日、协纪、鳌头通书），是哪一部；不是书名的给空。 */
-export const bookIdOf = (q: string): string => (/^[^《》\s]{2,9}$/.test(q) && !/[吗呢？?]|怎么|什么|在哪/.test(q) && BOOK_NAMES.find(([re]) => re.test(q))?.[1]) || '';
 /** ev、monthZhi 给了就落到讲这件事（《董公》讲这个月）的那一节，没给到封面。 */
 export const bookHref = (name: string, ev?: string, monthZhi?: string): string | null => {
   const id = BOOK_NAMES.find(([re]) => re.test(name))?.[1];
@@ -257,7 +248,6 @@ export const bookHref = (name: string, ev?: string, monthZhi?: string): string |
   const s = id === 'B018' ? ev && (at?.[0] ?? '十三、用事吉日总表') : id === 'B013' ? ev && (at?.[1] ?? '十二月逐日宜忌') : id === 'B015' ? m >= 0 && `${DONG_MONTH[m]}：${DONG_JIE[m]}）` : id === 'B050' ? JIANGYI_IN.find(([, evs]) => has(evs))?.[0] : ev && SAID_IN[id];
   return goBook(id, s || '');
 };
-const goBook = (id: string, s: string, h = '') => `#/dianji/book?b=${id}${s ? `&d=${encodeURIComponent(`dianji/${id}.md`)}&s=${encodeURIComponent(s)}${h && `&h=${encodeURIComponent(h)}`}` : ''}`;
 /** 「为什么」「出处」里引到书的那一句，落到书里讲它的那一节：[书, 那一句里有这几个字, 节名]（r26h；标题都在，tests/round40-1 核对）。 */
 export const SAY_IN: [string, RegExp, string][] = [
   ['B007', /四离|四绝|月忌|河图/, '上朔、反支、四离四绝、月忌'],

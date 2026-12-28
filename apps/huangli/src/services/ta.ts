@@ -1,6 +1,6 @@
 /** 「今天和 TA」记着的那个人：称呼、生日，只存本机，不发给服务器。 */
 import { useEffect, useState } from 'react';
-import { fieldHelp } from '../domain/fieldHelp';
+import { fieldHelp } from '../domain/helpGate';
 import { readFamily } from './family';
 import { jiaNames, meBirth, type Jia } from './jia';
 

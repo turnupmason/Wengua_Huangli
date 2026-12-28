@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import type { DayKind, FamilyDay } from '../domain/familyDays';
-import { fieldHelp } from '../domain/fieldHelp';
+import { fieldHelp } from '../domain/helpGate';
 import { shareBase } from '../domain/shareBase';
 import { gzOfYear, loadStore, yearGz } from './jia';
 

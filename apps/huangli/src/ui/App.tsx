@@ -9,7 +9,8 @@
  */
 import { Component, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { nowClock, showLabel, EVENT_LIST, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, type EventId } from '../domain/almanacShared';
-import { initialLang, setLang } from '../domain/fanti';
+import { loadHelp } from '../domain/helpGate';
+import { initialLang, loadFan, setLang } from '../domain/lang';
 import { displayName, useAccount } from '../services/accounts';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { hasNativeBridge } from '../services/platform';
@@ -25,27 +26,27 @@ import { SharePreview } from './ShareButtons';
 import { lazyRetry, Opening, retryAll, ZoneSelect } from './shell';
 import type { PickRoute } from './PickView';
 import { PickLeaf } from './PickLeaf';
-import { afterFirstView, backgroundDelay, pageDrawn } from '../services/startup';
+import { afterFirstView, backgroundDelay, ownStuff, pageDrawn, readyOwn, whenOwn } from '../services/startup';
 import { useNow } from '../services/now';
 import { tidy } from './tidy';
 import { useStay } from './stay';
 
 const AccountContent = lazyRetry(() => import('./AccountSheet').then((m) => m.AccountContent), '账号');
 const PickView = lazyRetry(async () => {
-  const whole = async (m: typeof import('./PickView')) => (await m.ready(), m.PickView);
+  const whole = async (m: typeof import('./pickPage')) => (await m.ready(), m.PickView);
   try {
-    return await whole(await import('./PickView'));
+    return await whole(await import('./pickPage'));
   } catch (error) {
     // 分包被截断时，同一 URL 的 import 可能一直返回第一次的解析错误。
     // 只为当前选日页补取一次，不刷新、不改地址，离线或已切页仍走常规恢复。
-    const boot = globalThis as { __huangliRetryPick?: () => Promise<typeof import('./PickView')> };
+    const boot = globalThis as { __huangliRetryPick?: () => Promise<typeof import('./pickPage')> };
     const retry = boot.__huangliRetryPick;
     if (!retry || navigator.onLine === false || location.hash.split('?')[0] !== '#/pick') throw error;
     delete boot.__huangliRetryPick;
     return whole(await retry());
   }
 }, '选日子');
-const TodayView = lazyRetry(() => import('./TodayView').then((m) => m.TodayView), '今日黄历');
+const TodayView = lazyRetry(() => import('./todayPage').then((m) => m.TodayView), '今日黄历');
 
 // 直达页的分包已由 HTML 并行下载。给它一次解析机会，避免先挂上临时提示再绘制日历。
 // 网络卡住时仍显示加载提示并支持断网重试，顶栏、登录、切页不依赖这个请求。
@@ -56,7 +57,15 @@ function thisMonth() {
   const m = /^#\/today\?d=(\d{4}-\d\d-\d\d)&.*&every=1$/.exec(location.hash), day = nowClock().day;
   if (m && m[1] < day) history.replaceState(history.state, '', location.hash.replace(m[1], monthly(m[1], new Date(Date.parse(day) - 7 * 864e5).toISOString().slice(0, 10))));
 }
+// 求助的认词：画完就在后台取；手指先碰到打字框的，马上取
+whenOwn(loadHelp);
+if (typeof document !== 'undefined') {
+  const fetchHelp = () => void loadHelp().catch(() => {});
+  document.addEventListener('focusin', (e) => { if ((e.target as Element | null)?.matches?.('input, textarea')) fetchHelp(); });
+  afterFirstView(fetchHelp);
+}
 export async function prepareFirstPage() {
+  if (initialLang() === 'fan') await Promise.race([loadFan(), new Promise((done) => setTimeout(done, 2000))]); // 繁体的先把字表取好，不先简后繁
   thisMonth();
   if (joinAsked()) void AccountContent.preload();
   const path = location.hash.split('?')[0];
@@ -66,12 +75,13 @@ export async function prepareFirstPage() {
   // 只等页面模块。即使日签挂起，日期按钮和重试仍能按时接管。
   if (view === PickView && !location.search && navigator.onLine !== false) {
     const q = new URLSearchParams(location.hash.split('?')[1]);
-    if (!q.get('e') || q.get('e') === 'all' || q.get('d')) void PickLeaf.preload();
+    if (q.get('d') || (window.innerWidth > 680 && (!q.get('e') || q.get('e') === 'all'))) void PickLeaf.preload(); // 手机上日签在月历底下，格子画出来再取
   }
-  const loading = view.preload();
+  const own = ownStuff();
+  const loading = view.preload().then(() => (own ? readyOwn() : undefined)); // 存过东西的：后到的几块也备齐，一次画全
   let timer: number | undefined;
   try {
-    await Promise.race([loading, new Promise<void>(done => { timer = window.setTimeout(done, 140); })]);
+    await Promise.race([loading, new Promise<void>(done => { timer = window.setTimeout(done, own ? 2000 : 140); })]);
   } finally {
     window.clearTimeout(timer);
   }

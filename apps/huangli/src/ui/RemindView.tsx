@@ -5,7 +5,7 @@
 import { Fragment, Suspense, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { nowClock, ymd } from '../domain/almanacShared';
 import type { DigestDay } from '../domain/digest';
-import { currentLang } from '../domain/fanti';
+import { currentLang } from '../domain/lang';
 import { anyOn, eveningAt, TA_RING, type LunarDay, type RemindSet } from '../domain/remind';
 import { apiBase, tzName } from '../services/api';
 import { meBirth, useJia, yearGz, type Jia } from '../services/jia';

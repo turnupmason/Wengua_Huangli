@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { currentLang } from '../domain/fanti';
+import { currentLang } from '../domain/lang';
 import { shareHref } from '../domain/shareLink';
 import { shareBase, previewShareText } from '../domain/calendarShare';
 import { LockLine, useLeaf, useNetOnce, type useYiTier } from './common';

@@ -3,7 +3,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { abroadText, eveCall, spanSay, type AbroadItem } from '../domain/abroadYear';
 import { shareBase } from '../domain/calendarShare';
 import { gap, mdOf, weekOf } from '../domain/familyDays';
-import { follow } from '../domain/fanti';
+import { follow } from '../domain/lang';
 import { abroadPut, type Abroad } from '../services/abroad';
 import { loadSoon } from '../services/homeLine';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';

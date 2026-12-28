@@ -43,3 +43,5 @@ export const DEFAULT_WINDOW = '辰巳午未申酉戌';
 export const hourWindow = (ev?: string, shop = false) => (shop && ev === 'banjia' ? WINDOW[1][0] : WINDOW.find(([, ids]) => ids.includes(ev ?? ''))?.[0] ?? DEFAULT_WINDOW);
 /** 某个时辰的钟点「9–11 点」（子时「23–1 点」）。 */
 export const zhiRange = (zhi: string) => ((i) => `${(2 * i + 23) % 24}–${2 * i + 1} 点`)('子丑寅卯辰巳午未申酉戌亥'.indexOf(zhi));
+/** 傍晚 6 点以后的钟点：说的是明天。 */
+export const eveningAt = (t = '') => t >= '18:00';

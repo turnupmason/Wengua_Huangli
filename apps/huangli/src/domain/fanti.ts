@@ -6,8 +6,8 @@
  * 字表：fantiData.ts（起名字库生成，见 scripts/build-fanti.ts）；这里补台湾、香港通行字形，和黄历里一简对多繁的字、词。
  */
 import { FAN, JIAN } from './fantiData';
-
-export type Lang = 'jian' | 'fan';
+import { currentLang, plugFan } from './lang';
+export { currentLang, follow, initialLang, setLang, type Lang } from './lang';
 
 // 字库的首选繁体是 OpenCC 标准字形（爲、啓、衆），换成台湾、香港通行的写法
 const SHAPE: Record<string, string> = { 爲: '為', 啓: '啟', 僞: '偽', 竈: '灶', 衆: '眾', 裏: '裡', 綫: '線', 鉢: '缽', 醖: '醞', 録: '錄', 凈: '淨', 勛: '勳', 彞: '彝', 鑒: '鑑', 謚: '諡', 閑: '閒' };
@@ -230,21 +230,7 @@ export function toJian(s: string): string {
 /** 简体 → 繁体：先按词，再逐字；不在表里的字（含已是繁体的字、标点、字母）原样。港澳、台湾按浏览器语言用各自的说法。 */
 export const toFan = toFanFor(regionOf(typeof navigator !== 'undefined' ? navigator.language : ''), { e8: new Date().getTimezoneOffset() === -480 }); // e8：手机在东八区（台湾本地）才注「台灣同一時間」
 
-// ---------------------------------------------------------------- 当前设置
-
-const KEY = 'huangli.zt';
-/** 用户选过就按选的；没选过看浏览器语言：zh-HK、zh-TW、zh-MO、zh-Hant 默认繁体。 */
-export function initialLang(nav: { language?: string } | undefined = typeof navigator === 'undefined' ? undefined : navigator): Lang {
-  try {
-    const v = localStorage.getItem(KEY);
-    if (v === 'jian' || v === 'fan') return v;
-  } catch {
-    /* 私密窗口：按浏览器语言 */
-  }
-  return /^zh-(hk|tw|mo|hant)\b/i.test(nav?.language ?? '') ? 'fan' : 'jian';
-}
-
-let cur: Lang = 'jian';
+// ---------------------------------------------------------------- 用户自己填的字
 
 /**
  * 第六轮 K-02：用户自己填的称呼、人名、店名不转（「阿杰」不显示成「阿傑」）。
@@ -323,9 +309,6 @@ function keepIn(all: string, at: number, s: string, conv: (x: string) => string,
   }
   return out + (i < s.length || !i ? conv(s.slice(i)) : '');
 }
-/** 分享文字、分享图等不经过页面的文字：跟随当前设置。 */
-export const follow = (s: string) => (cur === 'fan' ? keepOwn(s) : s);
-
 // ---------------------------------------------------------------- 页面转换
 
 /**
@@ -343,7 +326,7 @@ function apply(node: Node, key: string, now: string, put: (v: string) => void, c
   const rec = m?.get(key);
   // 页面上还是我们上次写的字，原字就是记下的那个；否则是 React 新写的
   const orig = rec && rec[1] === now ? rec[0] : now;
-  const want = cur === 'fan' ? conv(orig) : orig;
+  const want = currentLang() === 'fan' ? conv(orig) : orig;
   if (want !== now) put(want);
   if (want !== orig) {
     if (!m) memo.set(node, (m = new Map()));
@@ -408,20 +391,10 @@ const onMutate = (list: MutationRecord[]) => {
   }
 };
 
-export const currentLang = () => cur;
-/** 设定并立刻作用到整页（save=false：开机按默认，不写进本机记录）。 */
-export function setLang(l: Lang, save = true) {
-  cur = l;
-  if (save) {
-    try {
-      localStorage.setItem(KEY, l);
-    } catch {
-      /* 私密窗口：只在本页生效 */
-    }
-  }
-  window.dispatchEvent(new Event('huangli:lang')); // 小组件、提醒的字形跟着换（remind.ts）
+/** 照当前设置转整页。 */
+function page() {
+  const l = currentLang();
   const root = document.documentElement;
-  root.lang = l === 'fan' ? 'zh-Hant' : 'zh-Hans';
   // 首次以简体打开时，React 写出的就是原字，不必扫描整个页面。
   if (l === 'jian' && !obs) return;
   obs?.disconnect();
@@ -432,3 +405,4 @@ export function setLang(l: Lang, save = true) {
     obs.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
   } else obs = null;
 }
+plugFan({ page, say: (s) => keepOwn(s) });
