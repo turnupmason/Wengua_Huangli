@@ -67,7 +67,7 @@ describe('解梦：平常的梦不先摆号码、老书说法不用多点一下'
   it('「大家都走了，后来在大海边打麻将」', async () => {
     const q = '梦见马上要考试了，结果大家都走了，后来在大海边打麻将';
     expect(nearDream(q)).toBe(false);
-    books(); const c = jm(q); await waitFor(() => expect(flat(c)).toContain('算好还是不好'), { timeout: 60000 });
+    books(); const c = jm(q); await waitFor(() => expect(flat(c)).toMatch(/梦见考试：.*梦见打麻将：/) /* 照书一样一样说，不评好坏（解梦第三批） */, { timeout: 60000 });
     expect(flat(c)).not.toContain('要是真的在发生'); expect(flat(c)).not.toContain('只是梦，看老书怎么说');
   }, 90000);
   it('拿不准、可说得像梦里情节的：照解、不说吉凶，号码在解的底下', async () => {
