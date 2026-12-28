@@ -8,7 +8,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { expect, it, vi } from 'vitest';
-import { nearDream, surely, uneasy, wakeKind } from '../src/domain/askKind';
+import { likelyDream, nearDream, surely, uneasy, wakeKind } from '../src/domain/askKind';
 import { searchEvents } from '../src/domain/eventSearch';
 import { dreamAtOnce, helpInBook, helpInDream, helpKind, OLD_WORD, URGENT } from '../src/domain/qiuzhu';
 import { DreamTool } from '../src/ui/dianji/tools/DreamTool';
@@ -56,7 +56,7 @@ it('解梦：每一句都有一行；口气像求助的那屏没有吉凶字，�
     const r = c.querySelector('.dj-result')!, ans = r.querySelector('.dj-ans'), l = line(r) ?? line(c);
     if ((r as HTMLElement).hidden) bad.push(`没答：${q}`); else if (!l) bad.push(`没有：${q}`);
     if (!nearDream(q) || dreamAtOnce(q) || helpInDream(q) || (wakeKind(q) ?? 'ask') !== 'ask') continue;
-    if (ans && l && !before(l, ans)) bad.push(`号在下：${q}`);
+    if (ans && l && !before(l, ans) && !(PLAIN.includes(q as never) && likelyDream(q)) /* 平常句像梦里情节的，号码那行放在解的底下（2026-12-28） */) bad.push(`号在下：${q}`);
     if (ans && /吉|凶|好兆|喜事|发财|不祥/.test(flat(ans))) bad.push(`吉凶：${q}｜${flat(ans)}`);
   }
   expect(bad).toEqual([]);
