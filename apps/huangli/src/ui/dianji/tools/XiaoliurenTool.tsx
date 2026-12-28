@@ -50,9 +50,9 @@ const NOT_SO: Record<string, string> = { 大安: '多半不会', 留连: '说不
 export function answerOf(gong: string, q: string): { head: string; say: string; kind: AskKind; plain?: boolean; topic?: string; /** 这一课没答他问的 */ loose?: true; /** 他问的那件事，放在头里 */ thing?: string } {
   const r = READ[gong], kind = !q ? 'other' : calc.now!.everyday(q) ?? calc.now!.askKindOf(q);
   const a = q ? calc.now!.sayOf(gong, q, kind) : null;
-  const thing = a && (!a.topic || a.topic === 'will') && /^(?:do|ok|love|work|money|bad)$/.test(kind) ? calc.now!.thingOf(q) : '';
+  const thing = a?.topic === 'when' ? calc.now!.whenOf(q) : a && ((!a.topic && /^(?:do|ok|love|work|money|bad)$/.test(kind)) || /^(?:will|can|fear|any)$/.test(a.topic ?? '')) ? calc.now!.thingOf(q, /^(?:will|fear)$/.test(a.topic ?? '')) : '';
   // 怕它来的事：答会不会来，不说「缩水，偏安稳」
-  if (a && kind === 'bad') return { ...a, kind, ...(thing && !a.topic && /会/.test(q) ? { head: NOT_SO[gong] ?? a.head, thing } : {}) };
+  if (a && kind === 'bad') return { ...a, kind, ...(thing && a.topic ? { thing } : thing && /会/.test(q) ? { head: NOT_SO[gong] ?? a.head, thing } : {}) };
   if (a) return { ...a, say: kind === 'find' && !a.topic ? FOUND[gong] ?? '方向是书上写的，先从那边找起。' : a.say, kind, thing };
   // 归不到哪一类的用这一宫的总断语，不硬套（第十一轮复走）。写了字却没认出来的，只说快慢顺逆，不说「有人来报喜」「好消息近在眼前」：认不出的话里可能有人在说难受（r28h-1）
   const gist = `这一课是${gong}，书上拿它说${GIST[gong]}。`;
