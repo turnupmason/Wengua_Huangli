@@ -16,7 +16,7 @@ export const carry = (was: string, z: string): string => {
   const wk = new RegExp(`^(下下|下)个?(?=${WK})`).exec(was)?.[0] ?? '', mon = /^(?:(?:农历|阴历|旧历)的?)?(?:(?:这个?|本|下下个?|下个?)月|闰?(?:\d{1,2}|正|冬|腊|元|[一二三四五六七八九十]{1,2})月)/.exec(was)?.[0] ?? '';
   return new RegExp(`^${WK}[一二三四五六日天末]`).test(z) ? wk : !/月/.test(z) && /^[\d一二三四五六七八九十]+[日号]|^初|^廿/.test(z) ? mon : '';
 };
-const NOT = /不(?!是|管|知|错|过)|没(?:空|时间|法|办法)|来不及/;
+const NOT = /不(?!是|管|知|错|过|还)|没(?:空|时间|法|办法)|来不及/;
 const met = (a: string[], b: string[]): boolean => { const s = new Set(a); return b.some((d) => s.has(d)); };
 /** 「26号搬，27号摆酒」：两件事各有各的日子，拆成两半；不是这样说的给 null */
 export function halves(q0: string, today: string): [string, string] | null {
@@ -33,7 +33,7 @@ export function settle(q0: string, today: string): string {
   return out;
 }
 function settle0(q0: string, today: string): string {
-  q0 = q0.replace(/收(?:完)?麦子?(?:之|以)?前|麦收(?:之|以)?前/, '芒种前'); // 麦子芒种前后收
+  q0 = q0.replace(/收(?:完)?麦子?(?:之|以)?前|麦收(?:之|以)?前/, '芒种前').replace(/成不成(?=$|[，,。？?！!\s])/, '行不行').replace(/大后年/, `${Number(today.slice(0, 4)) + 3}年`).replace(/^(?:大师|老师|师傅)(?=(?:您|你|帮|请问|麻烦))(?:您|你)?(?:给|帮)?(?:看看?|瞧瞧?)?/, ''); // 麦子芒种前后收
   if (q0.length > 60 || !scan(pauses(q0)).length) return q0;
   // 客套、口头禅
   let q = q0.trim().replace(/^(?:那个|那啥|嗯+|呃|额|诶|哎|哈喽|你好[呀啊]?|您好|大师|老师|师傅)(?=[，,。…!！\s])[，,。…!！\s]*/, '').replace(/^(?:我|就)?(?:想|要)?(?:请问|咨询|问)(?:一下|下|一问|个事)?(?:[哦啊哈呀呗]|您|你|大师|老师)*[，,：:\s]+/, '').replace(/^(?:我|就)?想?(?:请问|问)(?:一下|下)(?=下个?[月周星礼]|\S{2})/, '').replace(/[，,。！!\s]*(?:谢谢|谢了|多谢|感谢|拜托)(?:啦|了|您|你|大师|老师|哈|哦)*[。！!~～\s]*$/, '').replace(/(日子|可以|好|行)哈$/, '$1');
@@ -45,6 +45,9 @@ function settle0(q0: string, today: string): string {
     else if (a.length && R.length < 7 && !/[吗么呢我你他她？?]/.test(R)) q = `${a.map((p) => p.t).join('')}${R}`; // 改的是事（「周六剪头，哦不对，染发」）
     else if (b.length && own(R, b).length > 1) q = R;
   }
+  // 「老公说下周搬，这周行吗」：别人说的那天是由头，问的是后头那天
+  const by = /^([^，]*(?:说|想|定|讲|本来|原来|原本)[^，]*)，([^，]*?)(?:行不行|行吗|行不|可以吗|可不可以|成不成|成吗|好不好|好吗|呢|怎么样|能不能|来得及吗)$/.exec(pauses(q).replace(/[？?！!。]+$/, ''));
+  if (by && !/还是|或|不/.test(by[1]!)) { const a = scan(by[1]!), b = scan(by[2]!); if (a.length && b.length && !own(by[2]!, b) && !met(winDays(a.map((p) => p.t).join(''), today) ?? [], winDays(b.map((p) => p.t).join(''), today) ?? [])) q = `${cutOut(by[1]!, a.slice(0, 1))}，${by[2]!}`; }
   // 「这个月不搬了，下个月搬」：前头那天不算了。前头那天在后头那段里的（「初一不办，过年哪天办」），是要避开，不在这里动
   const m = /^([^，]+)，(.+)$/.exec(pauses(q).replace(/^([^，]*?不[^，]{1,8}?)(?:真的)?(?:吗|吧|啊)[，？?]*那(?:么|就)?(?=\S)/, '$1，'));
   if (m && NOT.test(m[1]!) && !/^(?:.*(?:呢|除外))$/.test(m[2]!) && !NOT.test(m[2]!.split('，')[0]!)) {
