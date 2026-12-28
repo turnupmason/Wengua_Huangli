@@ -62,7 +62,7 @@ export function abroadYear(today: string, o: AbroadOpt = {}): AbroadYear {
       : { key: '回不回', title: '今年回不回家，先定下来', short: '回不回家，定下来', how: '回去的，机票这周就看；不回的，先跟家里说一声，往下一周做一件。', go: [`#/pick?e=chuxing&m=${[plus(eve, -10), today].sort()[1].slice(0, 7)}&n=${encodeURIComponent('回国过年')}`, '挑出门的日子'] },
     !solo && o.back ? { key: '寄件', ...(today >= o.back ? { auto: true as const } : {}) /* 人都走了 */, title: '带回去的东西，先买好', short: '买好带回去的', how: `${mdOf(o.back)}就回去了，不用寄。给家里人带什么，列一张；吃的、液体能不能带上飞机，先查一下。` } : !solo && { key: '寄件', title: '给家里的快递，赶在年前到', short: '寄东西回家', how: '去寄的地方问两句：最迟哪天寄，年前能到？哪些东西不能寄？问清了，这周就打包。' },
     !solo && { key: '请假', title: '除夕、初一，先空出来', short: '除夕、初一空出来', how: leave(eve, spring, o.region ?? '') },
-    solo ? { key: '年夜饭', title: '年夜饭吃什么，先想好', short: '想好年夜饭吃什么', how: '想下馆子的，先问附近哪家年三十开门；自己做的，挑几样爱吃的，一两个菜也行。' }
+    solo ? { key: '年夜饭', title: '年夜饭吃什么，先想好', short: '想好年夜饭吃什么', how: '想下馆子的，先问附近哪家除夕开门；自己做的，挑几样爱吃的，一两个菜也行。' }
       : { key: '年夜饭', title: '年夜饭和谁吃，先约好', short: '约好年夜饭', how: '约上同学、同事、邻居，一人带一个菜；想下馆子的早点订位；一个人过，就做几样自己爱吃的。' },
     { key: '年货', title: `给${mourn || o.gone ? '家里' : '爸妈'}买年货，送到家`, short: `给${mourn || o.gone ? '家里' : '爸妈'}买年货`, how: `${solo ? '网上下单，地址填家里' : '在国内的网店下单，地址填家里，不用自己寄'}。快递年前哪天停，各家不一样，早点买。` },
     solo ? { key: '超市', title: '过年几天吃的，先买好', short: '备几天的菜', how: `除夕到初三，店和外卖可能开得少，菜、水果、饺子、汤圆先备几天的。${mourn ? '' : '春联、福字也带一副。'}` }
