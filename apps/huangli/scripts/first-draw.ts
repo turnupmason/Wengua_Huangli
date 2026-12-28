@@ -48,6 +48,8 @@ const { apiBase } = await import('../src/services/api');
 const { RULESET_TAG } = await import('../src/domain/almanacShared');
 const { createElement } = await import('react');
 const { createRoot } = await import('react-dom/client');
+// 晚到的分包先一个个装齐：互相引用的两份同时在装时，vite-node 会把装了一半的交出去，画到一半报错（2026-12-28 出门那页）。浏览器里没有这回事
+for (const load of Object.values(import.meta.glob('../src/ui/*.{ts,tsx}'))) await load();
 const { App } = await import('../src/ui/App');
 /** 只留第一屏要的：今日页到日卡为止，选日子到月历下面那行为止；页脚不要。选好的年月写进标签里，存成字才留得住。 */
 function cut(page: HTMLElement) {
