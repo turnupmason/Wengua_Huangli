@@ -44,7 +44,7 @@ export function deathAsk(q: string, today: string): { say: string; days: string[
   if (!xs.length || !new RegExp(`${DEAD.source}`).test(s) || /宝宝|孩子满|满月/.test(s)) return null;
   const at = s.search(new RegExp(`(?:${DEAD.source})`)), death = pastDay(s.slice(0, at + 1), today) || (GONE.test(s) ? '' : pastDay(s.slice(at).replace(/头七|[一二三四五六七]七|百日|一?百天|[一三]周年/g, ''), today));
   if (!death) return null;
-  const out = xs.map((w) => ({ w, d: w === '忌日' ? nextJi(death, today) : deathDay(death, w) })).filter((x) => x.d), short = (d: string) => `${d.slice(0, 4) === today.slice(0, 4) ? '' : `${d.slice(0, 4)}年`}${md(d)}`;
+  const out = xs.map((w) => ({ w, d: w === '忌日' ? nextJi(death, today) : deathDay(death, w) })).filter((x) => x.d), yr = (d: string) => Number(d.slice(0, 4)) - Number(today.slice(0, 4)), short = (d: string) => `${{ '0': '', '1': '明年', '-1': '去年' }[yr(d)] ?? `${d.slice(0, 4)}年`}${md(d)}`;
   if (!out.length) return null;
   const seven = out.some((x) => /七|百/.test(x.w)), ji = out.find((x) => x.w === '周年' && x.d < today);
   return {

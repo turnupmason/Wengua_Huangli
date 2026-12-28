@@ -48,7 +48,7 @@ describe('头七、百日、周年：从过世那天数，直接报', () => {
     ['姥姥12月25号走的 头七哪天', '2026-12-31'], ['人是12月10号走的 七七是哪天', '2027-01-27'], ['爷爷昨天走了 头七是几号', '2027-01-01'], ['外婆上周三过世 百日哪天', '2027-03-25'], ['奶奶冬月初二走的 五七什么时候', '2027-01-13'], ['叔叔11月20号没的 尾七几号', '2027-01-07'],
     ['妈妈去年1月10号走的 周年是哪天', '2026-01-29'], ['我爸去年农历三月初八去世的 周年哪天', '2026-04-24'],
   ])('%s', (q, d) => { expect(deathAsk(q, T)?.days).toEqual([d]); expect(read(q, T).span).toBeNull(); });
-  it('搜出来的就是那天，不说没找到', () => { const q = '我妈昨天走的 头七是哪天', r = searchEvents(q); expect(r.hits).toEqual([]); expect(r.none).toMatch(/^头七是(?:\d+年)?\d+月\d+日/); expect(homely(q, r)).toBe(true); });
+  it('搜出来的就是那天，不说没找到', () => { const q = '我妈昨天走的 头七是哪天', r = searchEvents(q); expect(r.hits).toEqual([]); expect(r.none).toMatch(/^头七是(?:明年)?\d+月\d+日/); expect(homely(q, r)).toBe(true); });
   it('没说哪天过世、说的是活人的，不答', () => { for (const q of ['头七哪天', '我爸走了 二七三七哪天', '宝宝12月1号生 百日哪天', '3月8号走 行吗']) expect(deathAsk(q, T), q).toBeNull(); });
   it('和做七排期逐日一样', () => { for (let i = 0; i < 1500; i += 3) { const d = new Date(Date.UTC(2023, 0, 22) + i * 864e5).toISOString().slice(0, 10); for (const z of zuoqi(d)) expect(deathDay(d, z.label), `${d} ${z.label}`).toBe(z.date); } });
 });
