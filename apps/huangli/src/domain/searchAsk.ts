@@ -5,7 +5,7 @@
 import { CALENDAR_ONLY } from './flags';
 import { nianLocal, type EventId } from './almanacShared';
 import { kaigongSay } from './nearBest';
-import { iso, lunarSay, md, nextDays, nextLunarDay, ymdSay } from './searchDays';
+import { eveSay, iso, lunarSay, md, nextDays, nextLunarDay, ymdSay } from './searchDays';
 import { doc, type Go } from './searchTerms';
 
 export { nextLunarDay } from './searchDays';
@@ -38,10 +38,10 @@ const FEST: [RegExp, string, number, number, string][] = [
   [/中元|鬼节|七月半/, '中元节', 7, 15, '祭祖'],
 ];
 /** 过年前后照老规矩做的事：先说做这样要不要挑，再写公历哪天（r17h-2：人在国外，不知道腊月二十四是哪天）。日子同 season.ts、过年安排。 */
-const CHORE: [RegExp, (at: (m: number, d: number) => string, q: string) => string, EventId?][] = [
+const CHORE: [RegExp, (at: (m: number, d: number) => string, q: string, now: Date) => string, EventId?][] = [
   [/扔掉?旧?(?:衣服|东西|家具|沙发|床垫)/, () => '收拾、扔旧东西随时可以做，不用挑日子。'],
   [/大扫除|扫尘|掸尘|除尘|扫年|扫房子?|打扫|搞卫生|做卫生/, (at) => `打扫随时可以做，不用挑日子。年前扫尘，旧俗在小年，是${at(12, 23)}或${at(12, 24).replace(/^\d+年/, '')}。`],
-  [/春联|对联|福字|窗花|年画|门神|挥春|灯笼/, (at) => `除夕贴，是${at(12, 30)}；早一两天贴也行，不用另挑。`],
+  [/春联|对联|福字|窗花|年画|门神|挥春|灯笼/, (_a, _q, now) => `除夕贴，是${eveSay(now).say}；早一两天贴也行，不用另挑。`],
   [/小年(?!轻)|[谢送辞拜]灶|灶王爷/, (at) => `小年送灶君：北方在腊月廿三，是${at(12, 23)}；南方多在廿四，是${at(12, 24)}。照家里的老规矩办，不用另挑。`, 'jizao'],
   [/送穷|送五穷/, (at) => `送穷各地日子不一样，多在正月初五（破五），是${at(1, 5)}。照家里的老规矩办，不用另挑。`],
   [/破五/, (at) => `破五是正月初五，${at(1, 5)}：北方吃饺子，南方多在这天迎财神。照这天办，不用另挑。`],
@@ -200,7 +200,7 @@ export function askSearch(q: string, now: Date): Asked | null {
   const y = away(q, now) ?? nian(q, now);
   if (y) return y;
   const c = /搬|婚|嫁|娶|开[业张店]|装修|满月|入宅|入伙|乔迁/.test(q) ? undefined : CHORE.find(([re]) => re.test(q));
-  if (c) { const at = (m: number, d: number) => ((x) => (x ? ymdSay(x) : '那一天'))(nextLunarDay(now, m, d)); return { say: c[1](at, q), go: [GUONIAN], ...(c[2] ? { hits: [{ id: c[2] }] } : {}) }; }
+  if (c) { const at = (m: number, d: number) => ((x) => (x ? ymdSay(x) : '那一天'))(nextLunarDay(now, m, d)); return { say: c[1](at, q, now), go: [GUONIAN], ...(c[2] ? { hits: [{ id: c[2] }] } : {}) }; }
   const hit = ASK.find(([re]) => re.test(q));
   if (hit) return hit[1](q, now);
   const f = FEST.find(([re]) => re.test(q));
