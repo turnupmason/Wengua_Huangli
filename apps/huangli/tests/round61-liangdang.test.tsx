@@ -63,10 +63,10 @@ it('封存句：求助的都有卡或号码，平常的不出整张', async () =
 });
 describe('口气像的：照答，号码在最上头', () => {
   const above = (c: Element) => { const t = c.querySelector('.dj-result a[href^="tel:"]')!, a = c.querySelector('.dj-ans')!; return !!(t.compareDocumentPosition(a) & 4); };
-  it('解梦：这一屏不写好坏，点「只是梦」才看老书', async () => {
+  it('解梦：这一屏不写好坏，不用先点「只是梦」（解梦第三批）', async () => {
     const c = render(<DreamTool />).container; fireEvent.change(c.querySelector('textarea')!, { target: { value: '家里进水了，水淹到腰' } }); press(c, '解梦');
     await waitFor(() => expect(c.querySelector('.dj-ans')).toBeTruthy(), { timeout: 60000 });
-    expect(above(c)).toBe(true); expect(flat(c.querySelector('.dj-ans')!)).not.toMatch(/吉|凶|兆|算好还是不好/); press(c, '只是梦'); await waitFor(() => expect(flat(c)).not.toContain('只是梦，看老书'), { timeout: 60000 }); expect(tels(c).length).toBeGreaterThan(0);
+    expect(above(c)).toBe(true); expect(flat(c.querySelector('.dj-ans')!)).not.toMatch(/吉|凶|兆|算好还是不好/); expect(flat(c)).not.toContain('只是梦，看老书'); expect(tels(c).length).toBeGreaterThan(0);
   }, 120000);
   it('小六壬：说的是梦、又像真事的，去解梦那屏也有号码', () => {
     const c = render(<XiaoliurenTool />).container; fireEvent.change(c.querySelector('input[type=text]')!, { target: { value: '梦见自己不想活了，跳下去了' } }); press(c, '起一课'); expect(tels(c.querySelector('.dj-result')!)).toContain('12356');
