@@ -4,7 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
-import { answered, searchEvents, surely } from '../src/domain/eventSearch';
+import { answered, gloomy, searchEvents, surely } from '../src/domain/eventSearch';
 import { isUnsure, ownPlot } from '../src/domain/qiuzhu';
 import { EventPicker } from '../src/ui/common';
 
@@ -19,6 +19,11 @@ describe('整句说不通的，不直接进', () => {
   it('办完了问下一步的、说了不办的、去做客的，不当成还要办那件', () => {
     for (const [q, not] of [['装修完工了，什么时候开窗通风搬家具进去', 'zhuangxiu'], ['不是我结婚，是去喝同学喜酒，那天出门顺不', 'jiaqu'], ['房子不装修，就换个窗帘', 'zhuangxiu'], ['朋友搬新家喊我去暖房，带啥哪天去好', 'banjia'], ['想去把驾照换了', 'kaoshi'], ['住院的床位排到了，哪天住进去', 'banjia'], ['想把旧床扔了，哪天拆合适', 'chaiwu']]) { const r = go(q); expect(!r.none && r.hits[0]?.id === not, q).toBe(false); }
     for (const [q, id] of [['房子盖好了，哪天搬进去', 'banjia'], ['装修好了，哪天入住', 'banjia'], ['老房子拆完了，几号打地基', 'dongtu'], ['告他欠钱不还', 'susong']]) { const r = go(q); expect(r.none, q).toBeFalsy(); expect(r.hits[0]?.id, q).toBe(id); }
+  });
+  it('口气像、其实在挑日子的，不当成重话挡住', () => {
+    for (const q of ['下周想回趟老家，哪天上路顺', '房子打算卖掉，挑个日子签字出手', '拜师学手艺，师父让我挑日子']) { expect(gloomy(q), q).toBe(false); expect(go(q).none, q).toBeFalsy(); }
+    for (const [q, not] of [['同事乔迁请客，我哪天拎东西上门合适', 'yanke'], ['想买双跑鞋，今天下单吉利不', 'qiyue']]) { const r = go(q); expect(!r.none && r.hits[0]?.id === not, q).toBe(false); }
+    expect(go('看上一个新手机，哪天下单好').hits[0]?.id).toBe('qiyue');
   });
   it('真要办的照旧一步进', () => {
     for (const [q, id] of [['我们俩打算把证领了，年后哪天合适', 'jiaqu'], ['头发太长了想剪，哪天剪不破财', 'titou'], ['我妈膝盖要开刀，医生给了几个日子让挑', 'qiuyi'], ['跟媳妇一起搬家，钱也够了', 'banjia'], ['刚升职，哪天请客好', 'yanke'], ['给娃打疫苗', 'qiuyi']]) { const r = go(q); expect(r.none, q).toBeFalsy(); expect(r.hits[0]?.id, q).toBe(id); }
