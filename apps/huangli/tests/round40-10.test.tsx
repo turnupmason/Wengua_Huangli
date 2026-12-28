@@ -164,10 +164,10 @@ describe('3、4 取消定日以后接一句（N32、N32-22）', () => {
       expect(p.face.join('\n'), String(member)).not.toMatch(/2月20日/);
     }
   }, 90000);
-  it('丧事只说「另挑一天」，不问「不办了」；没有对得上的下一步，收个尾就好', async () => {
+  it('丧事只说「换一天」，不问「不办了」；没有对得上的下一步，收个尾就好', async () => {
     T();
     const p = await see('#/pick?e=anzang&m=2027-02&d=2027-02-20', { jia: one({ birth: '1994-05-20' }), ls: picked('anzang', '2027-02-20', { s: '1' }), tag: '丧事', act: then() });
-    expect(p.txt).toMatch(/另挑一天/);
+    expect(p.txt).toMatch(/换一天/);
     expect(p.txt).not.toMatch(/不办了/);
     const q = await see('#/pick?e=banjia&m=2027-02&d=2027-02-20', { jia: one({ birth: '1994-05-20' }), ls: picked('banjia', '2027-02-20'), tag: '不搬了', act: then(/^不办了$/) });
     expect(q.txt).toContain('好，收起来了。');

@@ -191,8 +191,9 @@
 从签约排起	button	1	ProView.tsx:1046
 从这台设备清掉	button	1	KeepPanel.tsx:208
 存成图片	button	3	GuonianView.tsx:88 ProView.tsx:2813 SharePreview.tsx:126
+存到账号	button	1	KeepPanel.tsx:212
 存进我的「家里的日子」	button	1	FamilyDays.tsx:192
-存一份	button	3	KeepPanel.tsx:69 KeepPanel.tsx:122 KeepPanel.tsx:212
+存一份	button	2	KeepPanel.tsx:69 KeepPanel.tsx:122
 存一份，换手机不丢	button	1	KeepLine.tsx:58
 打开单子	button	1	ProView.tsx:1090
 打开手机设置	button	1	NoNotify.tsx:11

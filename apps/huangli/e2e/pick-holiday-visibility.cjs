@@ -55,6 +55,7 @@ async function check(engine) {
       await page.setViewportSize({ width, height: 800 });
       await visible(initialRegion);
       for (const index of [0, 1, 3, 7]) {
+        await page.waitForTimeout(400); // 同一处连点两下的不算（Feel.tsx）
         await buttons.nth(index).click();
         await visible(index);
         assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('huangli.holiday'))), REGIONS[index]);

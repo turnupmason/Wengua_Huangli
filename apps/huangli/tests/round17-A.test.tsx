@@ -74,7 +74,7 @@ describe('过年和假期', () => {
   });
   it('考试还没填哪天，不拿今天去放日历、去定（N29-13）', async () => {
     const t = await face('#/pick?e=kaoshi&huan=1', { tag: '没填哪天' });
-    expect(t).not.toMatch(/会放进去|加到日历/);
+    expect(t).not.toMatch(/会放进去|^加到日历/m /* 说明里那句「填上就替你倒数，加到日历」不算 */);
   });
 });
 describe('查和记', () => {

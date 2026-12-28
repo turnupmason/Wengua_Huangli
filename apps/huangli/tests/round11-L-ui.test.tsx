@@ -33,7 +33,7 @@ beforeEach(() => {
   set('huangli.dreams', [{ q: '梦见下雨', date: '2026-12-21', head: 'x' }]);
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
-const turnOn = async () => { fireEvent.click(await screen.findByRole('switch', { name: '存到账号' })); fireEvent.click(await screen.findByRole('button', { name: '存一份' })); await screen.findByText(whole(/^上次存：/)); };
+const turnOn = async () => { fireEvent.click(await screen.findByRole('switch', { name: '存到账号' })); fireEvent.click(await screen.findByRole('button', { name: '存到账号' })); await screen.findByText(whole(/^上次存：/)); };
 
 describe('存到账号的开关', () => {
   it('没登录：看不到开关，也不去问服务器；存成文件照样能用', async () => {
@@ -60,7 +60,7 @@ describe('存到账号的开关', () => {
     const ask = await screen.findByRole('group', { name: '打开存到账号' });
     expect(within(ask).getAllByRole('checkbox').map((x) => (x as HTMLInputElement).checked)).toEqual([true, false]);
     expect(ask.textContent).toMatch(/我家的资料/); expect(ask.textContent).not.toMatch(/我的梦 1/);
-    fireEvent.click(within(ask).getByRole('button', { name: '存一份' }));
+    fireEvent.click(within(ask).getByRole('button', { name: '存到账号' }));
     await screen.findByText(whole(/^上次存：今天 \d\d:\d\d$/));
     expect([...cloud.box('dev-user').data.keys()].sort()).toEqual(['home', 'seen', 'uid']);
     expect(stays('home', '生日')).toBe('生日存在这台设备上，你的账号里也有一份');
