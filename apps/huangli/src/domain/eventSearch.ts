@@ -760,7 +760,7 @@ function sound(r: EventSearch, said: string, now: Date): EventSearch {
   const q = plainTalk(said).toLowerCase(), raw = toJian(said).toLowerCase(), id = r.hits[0]?.id;
   const g = guess(said, dayIso(now)), fits = (e: string) => !!g && g.over(e) > (e === g.id && heard(said, now).some((h) => h.hit.id === e && !h.soft && !h.faint) ? 0 : SURE); // 最像的就是它、又认得他说的那个词的，放宽
   if (!id && /没单列，照平常事看|还没有单独的一条/.test(r.none ?? '') && raw.length > 3 && g && g.id !== 'none' && fits(g.id) && g.lead > SURE && solid(g.id as EventId, q) && !HIDDEN_EVENTS.includes(g.id as EventId) && !tensed(q)) return { ...r, hits: [{ id: g.id as EventId, label: labelOf(g.id as EventId) }], maybe: true }; // 没敢直接进的，也留那一行
-  if (!id || r.none || r.meet || raw.length < 4 || events().has(raw) || events().has(q) || /[a-z]{3}/.test(q) || !!r.more?.some((x) => x.label.includes(raw))) return r;
+  if (!id || r.none || r.link /* 另给了去处的，是专门答的 */ || r.meet || raw.length < 4 || events().has(raw) || events().has(q) || /[a-z]{3}/.test(q) || !!r.more?.some((x) => x.label.includes(raw))) return r;
   // 口气平平、只是认不出动作的，也照那天答
   const plainly = (most: number) => { const day = plainDay(said); if (VAGUE.test(day.none!) && !tensed(q) && helpScore(q) < most && !/其实/.test(q) && (!/[了过]$/.test(q) || /[要该得][^，]*了$/.test(q))) day.none = `「${toJian(said.trim())}」老书没单列，照平常事看。`; return day; };
   const said0 = lit((r.w ?? '').replace(/^.*[不没](?=..)/, ''));
@@ -771,7 +771,7 @@ function sound(r: EventSearch, said: string, now: Date): EventSearch {
   if (!g || (!guest && !past && fits(id) && g.over(g.id) - g.over(id) < SURE)) return r;
   if (TENDER.test(q) && !VISIT.test(q) && SAD.test(id) && g.over(id) > -5) return r; // 看病、手术、白事：不叫他多点一下
   // 他拿「哪天」「想」指着的就是这件，前头说的是缘由（「刚升职，哪天请客」）
-  if (heard(said, now).some((h) => { const w = lit(h.w); return h.hit.id === id && h.w.length < 5 && new RegExp(`(?:哪[天日]|想|要)${w}(?:$|[，。\\s]|好|合适|行)|${w}(?:哪[天日]|几号)(?:$|[，。\\s]|好|合适|行)`).test(q); })) return r;
+  if (heard(said, now).some((h) => { const w = lit(h.w); return h.hit.id === id && h.w.length < 5 && new RegExp(`(?:哪[天日]|想|要|能|可以)${w}(?:$|[，。\\s]|好|合适|行|[吗么不吧])|${w}(?:哪[天日]|几号)(?:$|[，。\\s]|好|合适|行)`).test(q); })) return r;
   const like = g.id as EventId, two = like !== id && fits(like) && !HIDDEN_EVENTS.includes(like), day = plainly(g.id === 'none' && g.lead > 4 || guest || past ? 0 : -0.8);
   return { ...day, none: day.none!.replace('老书没单列，照平常事看', two && fits(id) ? '像是下面两件里的一件，点一件看得更准。先照平常事看' : '先照平常事看'), hits: [r.hits[0], ...(two ? [{ id: like, label: labelOf(like) }] : [])], maybe: true };
 }
@@ -783,7 +783,7 @@ function weigh(r: EventSearch, said: string, now: Date): EventSearch {
   const q = toJian(said).toLowerCase();
   if (q.length < 4 || r.meet || (!r.none && r.link) || !!r.more?.some((x) => x.label.includes(q)) /* 另给了去处的（过世→做七、推算的名字）照旧 */ || (r.none && !VAGUE.test(r.none) && !/放哪边好|坏了就修/.test(r.none)) || events().has(q) || /[a-z]{3}/.test(plainTalk(q)) || /了[吗吧]?$/.test(q) || (r.none && uneasy(q)) || (!picking(q) && /[吗嘛么呢没不]$|会不会|能不能|是不是|肯不肯|怎么|咋|多少|多久|几天能|有没有|还是|就是|到底/.test(q))) return r; // 问成不成、说已经怎样了的，不是在挑日子
   const g = guess(said, dayIso(now)), id = g?.id as EventId;
-  if (g?.id === 'none' && g.lead >= 4 && !r.none && !heard(said, now).some((h) => !h.soft)) return trifle(said); // 「去理财」「刷信用卡」
+  if (g?.id === 'none' && g.lead >= 4 && !r.none && !tensed(q) && !heard(said, now).some((h) => !h.soft)) return trifle(said); // 「去理财」「刷信用卡」
   if (!g || g.id === 'none' || r.hits[0]?.id === (r.none ? '' : id) || (id === 'yanke' && /^(?:manyue|bairi)$/.test(r.hits[0]?.id ?? '')) /* 满月、百日请客，是满月酒、百日宴 */ || HIDDEN_EVENTS.includes(id) || !solid(id, plainTalk(q))) return r;
   if (!r.none && g.w && (/^办?手续$/.test(g.w) || ['前', '之前', '以前'].some((x) => `${q.replace(/，/g, ' ')} `.includes(`${g.w}${x} `)))) return r; // 「第一次开火 入住前」：入住说的是时候
   const hs = heard(said, now), top = hs[0];
