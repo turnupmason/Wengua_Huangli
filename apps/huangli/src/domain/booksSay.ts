@@ -7,7 +7,7 @@ import { bookVote, mingSay, plainYxj, sameShu, softJi } from './plain';
 
 /** 判语里和「哪部书怎么说」有关的那几样；免费预告只给最好那一天（server/almanac.ts teaserFromDays），不带「我家」和新人的话。 */
 export type BookJudged = Pick<AlmanacJudgedData, 'level' | 'ji' | 'reasons' | 'cautions'> & { zonghe?: { yes: string[]; no: string[]; why: string[]; slot?: string } };
-export interface BestBooks { judged: BookJudged; duizhao: AlmanacDuizhao; listQuote?: { section: string; quote: string } }
+export interface BestBooks { judged: BookJudged; duizhao: AlmanacDuizhao; listQuote?: { section: string; quote: string }; /** 按填的生日、朝向（新人）另有不利 */ own?: true }
 export interface BookRow { name: string; says: 'yes' | 'no' | 'mute' | 'same'; what: string }
 
 /** 「受死」字面吓人（N20-7）：选日子页上只说是凶日，连着别的神煞一起列的就不列它；原名在典籍里。 */
@@ -85,6 +85,12 @@ export function bookTally(rows: BookRow[]): string {
   // 第十一轮 r34-6：没有说忌的，先说这一句，不报一串数
   if (!rows.some((r) => r.says === 'no') && !same?.what) return ((y) => (y ? `${y} 部书说可以，没有一部说不好；其余没提到这件事` : '几部书都没提到这件事'))(rows.filter((r) => r.says === 'yes').length);
   return `${rows.length} 部书里，${counts(rows)}${same ? `；另 1 部${same.name}照《协纪》编，${same.what ? `这天却${same.what}` : '说法一样'}` : ''}`;
+}
+/** 说到的书都说可以、等级却只到「平」的，差在哪：选日子和日课单同一句；有书说忌的给空（上面那句已说了是哪部）。 */
+export function flatWhy(b: BestBooks | undefined, ev: EventId, lbl: string, zang: boolean, shan: boolean): string {
+  const rows = b ? bookRows(b.duizhao, b.judged, ev, lbl) : [];
+  if (!rows.some((r) => r.says === 'yes') || rows.some((r) => r.says === 'no')) return '';
+  return b!.own ? `按${zang ? '坟的坐向、生日' : shan ? '填的生日、朝向' : '填的生日'}算差一些` : '另有小不利';
 }
 /** 说忌的是哪几部、说了什么；没有说忌的给空。求子、和睦那几样外面不写，点开那部书再看（r12h-3：新婚铺床最怕看见）。 */
 export const bookNos = (rows: BookRow[]): string => {

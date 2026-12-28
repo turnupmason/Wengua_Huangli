@@ -106,12 +106,12 @@ it('「女 1997年11月2日」「合适」「过年安排」「还差 16 样」�
   expect(nw('两个人一起勾，TA 点开就合到一起：勾好 1 样，还差 15 样，最急的是婚庆先约好。')).toMatch(/还差15样.*最急的是/);
 });
 
-it('首页「填生日」底下一行小字指去拿回来：什么都没存的才有，点「不用了」、记过东西就没有（r12c-2）', async () => {
+it('首页「填生日」底下一行小字指去拿回来：什么都没存的才有，点「收起这句」、记过东西就没有（r12c-2）', async () => {
   vi.setSystemTime(new Date('2027-01-12T10:00'));
   vi.stubGlobal('fetch', async (u: string) => { const url = new URL(u, 'http://x'), a = await handleAlmanacRequest({ method: 'GET', path: url.pathname, params: url.searchParams, authorization: null, json: async () => null }, { supabaseUrl: '', supabaseAnonKey: '', member: async () => false }); return new Response(JSON.stringify(a.body), { status: a.status }); });
   const home = async () => { cleanup(); const c = render(<TodayView date="2027-01-12" onDate={() => {}} onPick={() => {}} free />).container; await waitFor(() => expect(flat(c.textContent)).toMatch(/填生日，看今天对你怎样/), { timeout: 15000 }); return flat(c.textContent); };
-  expect(await home()).toMatch(/填生日，看今天对你怎样›办事挑日子，八部古书合着看以前定过的›不用了/); expect(document.querySelector('.leaf-back a')!.getAttribute('href')).toBe('#/cunfen');
-  fireEvent.click(btn(/^不用了$/)!); expect(document.querySelector('.leaf-back')).toBeNull(); expect(await home()).not.toContain('以前定过的');
+  expect(await home()).toMatch(/填生日，看今天对你怎样›办事挑日子，八部古书合着看以前定过的›收起这句/); expect(document.querySelector('.leaf-back a')!.getAttribute('href')).toBe('#/cunfen');
+  fireEvent.click(btn(/^收起这句$/)!); expect(document.querySelector('.leaf-back')).toBeNull(); expect(await home()).not.toContain('以前定过的');
   localStorage.clear(); fixDay('titou', '2027-01-20', '理发'); expect(await home()).not.toContain('以前定过的');
   cleanup(); await new Promise((r) => setTimeout(r, 300)); vi.unstubAllGlobals();
 }, 60_000);
@@ -162,12 +162,12 @@ it('首页展开的：这一段都勾完，接着给下一段；勾过的写谁�
   brief(); expect(heads()).toEqual(['提前三个月']);
 });
 
-it('拿回一件以后，首页留一句「还有别的定过的」，七天或点「不用了」就收（r12l-3）', async () => {
+it('拿回一件以后，首页留一句「还有别的定过的」，七天或点「收起这句」就收（r12l-3）', async () => {
   vi.stubGlobal('fetch', async (u: string) => { const url = new URL(u, 'http://x'), a = await handleAlmanacRequest({ method: 'GET', path: url.pathname, params: url.searchParams, authorization: null, json: async () => null }, { supabaseUrl: '', supabaseAnonKey: '', member: async () => false }); return new Response(JSON.stringify(a.body), { status: a.status }); });
   const home = async (d: string) => { cleanup(); vi.setSystemTime(new Date(`${d}T10:00`)); const c = render(<TodayView date={d} onDate={() => {}} onPick={() => {}} free />).container; await waitFor(() => expect(flat(c.textContent)).toMatch(/填生日，看今天对你怎样/), { timeout: 15000 }); return flat(c.textContent); };
   vi.setSystemTime(new Date('2027-01-21T10:00')); moreBack(); fixDay('jiaqu', D, '婚礼');
-  expect(await home('2027-01-21')).toContain('还有别的定过的，点日历里那条就回来不用了'); expect(await home('2027-01-28')).not.toContain('还有别的定过的'); await home('2027-01-22');
-  fireEvent.click(btn(/^不用了$/)!); expect(await home('2027-01-22')).not.toContain('还有别的定过的');
+  expect(await home('2027-01-21')).toContain('还有别的定过的，点日历里那条就回来收起这句'); expect(await home('2027-01-28')).not.toContain('还有别的定过的'); await home('2027-01-22');
+  fireEvent.click(btn(/^收起这句$/)!); expect(await home('2027-01-22')).not.toContain('还有别的定过的');
   // 本来就有东西的，不写
   localStorage.clear(); fixDay('titou', '2027-02-20', '理发'); moreBack(); fixDay('jiaqu', D, '婚礼'); expect(await home('2027-01-22')).not.toContain('还有别的定过的');
   cleanup(); await new Promise((r) => setTimeout(r, 300)); vi.unstubAllGlobals();

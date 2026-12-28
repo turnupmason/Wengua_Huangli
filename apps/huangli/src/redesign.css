@@ -399,6 +399,7 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .alm-basis .alm-duizhao > details > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: center; column-gap: 10px; }
 .app .alm-basis .alm-duizhao > details > summary small { grid-column: 1; grid-row: 2; display: block; font-weight: 400; color: var(--mo-3); }
 .app .alm-basis .alm-duizhao > details > summary::after { grid-column: 2; grid-row: 1 / span 2; }
+.app .alm-basis .alm-duizhao > details > summary { row-gap: 0; } /* 底下没有小字时，「›」和那句话一样高 */
 /* 链接和后面的「」。」连在一起，行首不出现收尾标点 */
 /* 一小段整块换行，比一行还长才在段内折。不能只写 nowrap：真 iPhone 上几个 nowrap 的 span 挨着，中间没有断点，整句冲出屏幕（「这一周」那句凶日；本机的 WebKit 会断，看不出来） */
 .app .nobr { display: inline-block; max-width: 100%; white-space: normal; vertical-align: top; }
@@ -584,7 +585,9 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 .work-zone { display: grid; gap: 6px; min-width: 0; color: var(--mo-2); font: 600 var(--fs-sm)/1.5 var(--sn); }
 /* Aa 面板里和「字号」「字形」两个小标题同色、同缩进（字往里 2px，下拉框宽度不动） */
 .app .app-fs-menu .work-zone { align-items: center; text-indent: 2px; color: var(--mo-3); }
-html:not([data-fs='2'], [data-fs='3']) .app-fs-menu .work-zone { grid-template-columns: auto 1fr; } /* 名字和框摆一行：393×690、375 宽不用滚 */
+@media (min-width: 360px) { .app-fs-menu .work-zone { grid-template-columns: auto 1fr; } } /* 名字和框摆一行，和上面几项一样名字都在左边：393×690、375 宽不用滚 */
+@supports (grid-template-columns: subgrid) { html:not([data-fs='2'], [data-fs='3']) .app .app-fs-menu .work-zone { grid-template-columns: subgrid; } } /* 框的左边和上面几排对齐 */
+@media (max-width: 359px) { html:is([data-fs='2'], [data-fs='3']) .app .app-fs-menu > :is(.is-two, .is-two + span) { grid-column: 1 / -1; } } /* 小屏大字摆不下一行：名字一律放上面 */
 .app-fs-menu .work-zone > span { grid-column: 1 / -1; }
 .app .app-fs-menu .work-zone select { text-indent: 0; }
 .app .app-fs-menu .zone-cn { padding: 0 2px; text-indent: 0; font-weight: 400; }
