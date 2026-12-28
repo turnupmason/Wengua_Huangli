@@ -99,7 +99,7 @@ const TaishenNote = late(() => import('./pickLate').then((m) => m.TaishenNoteBod
 const YearResults = lazyRetry(() => import('./YearResults').then(m => m.YearResults), '全年列表');
 const ElseFold = lazyRetry(() => import('./leafPage').then((m) => m.ElseFold), '能挑哪天');
 const OwnDays = lazyRetry(() => import('./OwnDays').then((m) => m.OwnDays), '挑哪天');
-const YearImage = lazyRetry(() => import('./YearImage').then((m) => m.YearImage), '全年一览');
+const YearImage = late(() => import('./YearImage').then((m) => m.YearImage), <p aria-hidden="true" style={{ minHeight: 48 }} />);
 const QiDay = lazyRetry(() => import('./OwnDays').then((m) => m.QiDay), '这一天');
 /** 这个人用得着的几块（我家、定好的那张卡）先取齐再画，免得一块块冒出来把月历往下推；最多等 60 毫秒。
  * 进来看的这件事已经定了日子的，这一页画的就是那张卡：卡里的内容没到就先不画（后到的几块到齐以后，最多再等 2 秒）。原来 60 毫秒一到就画，机器慢时卡先短后长，把下面整屏推走（量到 0.6）。 */
@@ -117,7 +117,7 @@ export const monthSaid = (ds: AlmanacJudgedData[]): string[] => {
 };
 /** 书上每个月都有话要先说的那些事（服务器给，tests/round35.test.tsx 逐月核对）。 */
 export const BOOK_SAID = new Set('zhuangxiu dongtu caiyi shangliang xiuzao anzao anmen anzang chuling qiusi fenjia famu pingji jiama dingsang shuzhu kaigou xietu caihua ranbu zaochuan gemi niulan zhujuan baochu pochou shoumu shengji chuchong jisi chuhuo chaiwu muyu gaizang yangzi jiebai susong kezhang zuolan rulian chubin libei anling fuzang xiufang caishouyi'.split(' '));
-const GuonianGo = lazyRetry(() => import('./WeekGo').then((m) => m.GuonianGo), '过年安排', <p aria-hidden="true" style={{ minHeight: 48 }} />);
+const GuonianGo = late(() => import('./WeekGo').then((m) => m.GuonianGo), <p aria-hidden="true" style={{ minHeight: 48 }} />);
 const TaishenDays = lazyRetry(() => import('./TaishenDays').then((m) => m.default), '胎神表');
 export type Judged = AlmanacJudgedData;
 
@@ -762,9 +762,6 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 头一个荐的逢杨公忌这类、下个月头几天就有一样好的：荐那天（和首页同一处）；说了钟点的不补，那几天的钟点还没查
   const addDodge = async (t: Teaser): Promise<Teaser> => event === 'all' || !rowCard(event) || month !== todayStr.slice(0, 7) || awayDay || hours ? t : { ...t, dodge: (await dodged(start ? cutBefore(t, start) : t, cardOpts, { e: event, couple, zhu }, (d) => (!off || off.ok(d)) && (!span || inSpan(span, d)))).dodge };
   const teaser = useRemote<Teaser>(teaserKey, async () => { const t = await askTeaser('now'); return needYear(t) ? t : addDodge(t); });
-  // 月历到了，选了事项的还要等「哪天最好」那张卡：别的小块不和它抢网
-  const seen1 = (monthData.dataKey === monthKey || !!monthData.error) && (event === 'all' || !!teaser.data || !!teaser.error || (!teaserKey && entitlement !== 'checking'));
-  useEffect(() => { if (seen1) firstViewReady(); }, [seen1]);
   // 第十一轮 p35-11：这个月先说；一天都没有时再去问往后 12 个月（原来一起算，手机上要等 5 到 11 秒）
   const teaserGot = teaser.dataKey === teaserKey ? teaser.data : null;
   const teaserNow = useMemo(() => (teaserGot && start ? cutBefore(teaserGot, start) : teaserGot), [teaserGot, start]);
@@ -777,6 +774,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const needYear = (t: Teaser) => (!t.top || lackWk(t) || lackOff(t)) && !t.year;
   const yearAsk = teaserKey && teaserNow && needYear(teaserNow) ? `year:${teaserKey}` : null;
   const teaserYear = useRemote<Teaser>(yearAsk, async () => { const y = await askTeaser('year'); return teaserNow ? { ...y, dodge: (await addDodge({ ...teaserNow, year: y.year })).dodge } : y; });
+  // 月历到了，选了事项的还要等「哪天最好」那张卡说完、画出来：别的小块不和它抢网、抢机器
+  const seen1 = (monthData.dataKey === monthKey || !!monthData.error) && (event === 'all' || ((!!teaser.data || !!teaser.error || (!teaserKey && entitlement !== 'checking')) && (!yearAsk || !!teaserYear.data || !!teaserYear.error)));
+  useEffect(() => { if (!seen1) return; const id = requestAnimationFrame(() => setTimeout(firstViewReady)); return () => cancelAnimationFrame(id); }, [seen1]);
   const yearGot = yearAsk && teaserYear.dataKey === yearAsk ? teaserYear.data?.year : undefined;
   const teaserData = useMemo(() => (teaserNow && yearGot ? ((t) => (start ? cutBefore(t, start) : t))({ ...teaserNow, year: yearGot, dodge: teaserYear.data?.dodge }) : teaserNow), [teaserNow, yearGot, start]);
   // 这天在不在他说的时间里：会员那份名单、默认停在哪天，和卡上同一个认法。那一段里一天能办的都没有（out）就放开，卡上写明不在里头

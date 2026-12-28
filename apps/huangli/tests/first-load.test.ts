@@ -7,13 +7,13 @@ import { build, type Rollup } from 'vite';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { splitDecls } from '../scripts/splitDecls';
 
-// 名字：[要的几块（源文件）, 压缩后最多几 KB, 最多几个文件]。2026-12-27 实量：281/10、256/7、291/10、308/14、390/22
+// 名字：[要的几块（源文件）, 压缩后最多几 KB, 最多几个文件]。2026-12-28 实量：283/11、259/7、293/10、310/12、316/14
 const CAPS: Record<string, [string[], number, number]> = {
   今日: [['ui/todayPage.ts'], 288, 11],
   选日子: [['ui/pickPage.ts'], 264, 9],
-  选日子某件事: [['ui/pickPage.ts', 'ui/pickRulesReal.ts'], 298, 12],
-  典籍: [['ui/dianji/ToolPage.tsx', 'ui/dianji/DianjiView.tsx'], 316, 16],
-  解梦: [['ui/dianji/ToolPage.tsx', 'ui/dianji/tools/DreamTool.tsx'], 400, 24],
+  选日子某件事: [['ui/pickPage.ts', 'ui/pickRulesReal.ts'], 300, 12],
+  典籍: [['ui/dianji/ToolPage.tsx', 'ui/dianji/DianjiView.tsx'], 316, 14],
+  解梦: [['ui/dianji/ToolPage.tsx', 'ui/dianji/tools/DreamTool.tsx'], 324, 16],
 };
 /** 今日、选日子的第一眼绝不能带的：农历库、求助认词。 */
 const NEVER = /lunar-javascript|\/domain\/(?:qiuzhu|fieldHelp)\.ts/;
