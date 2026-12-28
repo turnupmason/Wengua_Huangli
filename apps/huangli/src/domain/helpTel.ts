@@ -2,7 +2,7 @@
 import { US_TZ } from './products';
 
 /** 是哪一样，各是什么意思见 qiuzhu.ts。 */
-export type HelpKind = /** 噎着、卡着喉咙 */ 'choke' | /** 孩子、老人被人打、饿着、关着 */ 'abuse' | /** 割伤了自己、在流血 */ 'bleed' | /** 人在水里 */ 'water' | /** 着火 */ 'fire' | 'lost' | 'job' | 'wound' | 'life' | 'hurt' | 'assault' | 'bully' | 'scam' | 'poison' | 'vet' | 'harm' | 'photo' | 'park' | 'ill' | 'doctor' | 'debt' | 'money' | 'meet' | /** 煤气、炭火 */ 'gas' | /** 火、水、电梯、山上困住 */ 'trap';
+export type HelpKind = /** 噎着、卡着喉咙 */ 'choke' | /** 孩子、老人被人打、饿着、关着 */ 'abuse' | /** 割伤了自己、在流血 */ 'bleed' | /** 人在水里 */ 'water' | /** 着火 */ 'fire' | 'lost' | 'job' | 'wound' | 'life' | 'hurt' | 'assault' | 'bully' | 'scam' | 'poison' | 'vet' | 'harm' | 'photo' | 'park' | 'ill' | 'doctor' | 'debt' | 'money' | 'meet' | /** 煤气、炭火 */ 'gas' | /** 触电 */ 'shock' | /** 吸毒、断不掉 */ 'drug' | /** 正有危险、分不清是哪类：总卡 */ 'danger' | /** 火、水、电梯、山上困住 */ 'trap';
 export interface CrisisText { head: string; near: string; danger: string; /** 被打、被侵害的另有专线 */ tel: { label: string; tel: string }[] }
 export type Tel = CrisisText['tel'][number];
 export type HelpRegion = 'cn' | 'us' | 'ca' | 'on' | 'uk' | 'au' | 'hk' | 'tw' | 'sg' | 'eu' | 'jp' | 'mo' | 'my' | 'th' | 'vn' | 'kh' | 'mm' | 'id' | 'ph' | 'kr' | 'ae' | 'nz' | 'za';

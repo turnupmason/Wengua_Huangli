@@ -24,6 +24,8 @@ final class WidgetCheck: XCTestCase {
     }
     /// 桌面上没有哪一行截成「…」。
     func whole(_ name: String) {
+        let banner = home.descendants(matching: .any)["NotificationShortLookView"].firstMatch
+        if name != "20-锁屏", banner.exists { _ = banner.waitForNonExistence(timeout: 20) } // 用着手机时系统的横幅只给两行，锁屏上才是全的（2026-12-27 看过图）；桌面等它收走，全不全在锁屏那张查
         guard let image = XCUIScreen.main.screenshot().image.cgImage else { return }
         XCTAssertEqual(Self.cut(image).filter { !$0.contains("Apple") && $0.range(of: "分[钟鐘]前|小[时時]前|[刚剛]", options: .regularExpression) == nil } /* 系统自己那条通知（「Apple 智能已就绪…」），不是我们的字；它叠在上面时，底下那条压成一行、和「3分钟前」连着，点开是全的（12-26 看过图） */, [], "\(name)：有字没写完")
     }
@@ -238,6 +240,7 @@ final class WidgetCheck: XCTestCase {
         XCUIDevice.shared.perform(lock) // 再按一下亮屏，停在锁屏
         sleep(3)
         note("20-锁屏")
+        whole("20-锁屏")
         home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 2.5)
         sleep(4)
         note("21-锁屏-长按")

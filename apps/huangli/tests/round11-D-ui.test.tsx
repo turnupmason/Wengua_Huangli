@@ -142,7 +142,7 @@ describe('小六壬先看问法（复走退回 r21-7）', () => {
   const daan = ['01:00', '03:00', '05:00', '07:00', '09:00', '11:00'].find((t) => { const l = lunarOf('2026-12-22', t); return xiaoliuren(l.month, l.day, l.zhi).gong.name === '大安'; })!;
   it('「要不要回他消息」得大安：答能不能做，不答人还没出门；有一条能照做的', () => {
     const { ans, todo } = ask('要不要回他消息', daan);
-    expect(ans).toContain('大安：偏稳，不用赶');
+    expect(ans).toContain('大安：回他消息，可以，不用赶');
     expect(ans).not.toMatch(/出门|动静/);
     expect(todo).toEqual([expect.stringContaining('拿不准的先问问人')] /* 套话只在钱、官司、身体上写（mang7c） */);
   });

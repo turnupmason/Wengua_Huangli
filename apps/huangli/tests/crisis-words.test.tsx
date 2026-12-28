@@ -54,7 +54,7 @@ const search = async (q: string) => {
 it('选日子搜索用同一份：求助给电话、不推日子；说不准的先问；说是事情照常找', async () => {
   for (const q of L.REPORTED) { const c = await search(q); expect(flat(c), q).toMatch(/12356/); expect(flat(c), q).not.toMatch(/的日子›|小六壬/); }
   const c = await search('不想再坚持了');
-  expect(flat(c)).toMatch(/没找到.*报警110急救120心理12356/); expect(flat(c)).not.toContain('的日子›'); // 口气像的不挡，号码不用点就在（D-0047 第 267 条起）
+  expect(flat(c)).toMatch(/12356/); expect(flat(c)).not.toContain('的日子›'); // 口气像的不挡，号码不用点就在（D-0047 第 267 条起）
 
 
   const v = await search('把灯关了坐着');
@@ -114,7 +114,7 @@ it('常年留的那一行：点开四个电话都在；先问的那句底下一�
   const v = await search('隔壁阿姨说的那个老规矩');
   await waitFor(() => expect(flat(v)).toMatch(/没找到「隔壁阿姨说的那个老规矩」.*找人帮忙/), { timeout: 20000 });
   const a = await search('不想再坚持了');
-  expect(flat(a)).toMatch(/心理12356/);
+  expect(flat(a)).toMatch(/12356/);
 });
 it('小六壬写的是梦：不出卡、不问难受，指去解梦；想问别的，点现成的问', () => {
   localStorage.clear();

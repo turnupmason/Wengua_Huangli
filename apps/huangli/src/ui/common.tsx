@@ -274,7 +274,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
   useEffect(() => { if (!search || collapsed || !navigator.onLine) return; const t = setTimeout(() => void loadSearch().then(setDictionary, () => {}), 1500); return () => clearTimeout(t); }, [search, collapsed]);
   // 收起时保留搜索词和当前分组，不创建隐藏的按钮，也不把迟到的加载状态读给用户。
   // 第十一轮 r28-3：轻生一类的话只给求助办法，不等词典、不给任何事项和占问
-  const kind0 = searching ? dictionary?.surely(q) ?? helpKind(q) : null, kind = kind0 === 'debt' ? helpInBook(q) /* 只写一个词的照常搜 */ : kind0;
+  const kind0 = searching ? dictionary?.surely(q) ?? helpKind(q) : null, kind = kind0 === 'debt' && !(q.trim().length > 5 && dictionary?.pressing(q)) ? helpInBook(q) /* 只写一个词的照常搜 */ : kind0;
   const [things, setThings] = useState(''), [still, setStill] = useState('');
   const crisis = things !== q && !!kind && !['doctor', 'vet', 'money'].includes(kind); // 急症先叫去医院，和小六壬同一段（r28i-3）；约好的检查、借钱照常搜得到对应的事
   const found = searching && dictionary ? dictionary.searchEvents(q) : null;
