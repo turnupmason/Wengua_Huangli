@@ -248,11 +248,11 @@
 放弃修改	button	1	JiaCard.tsx:754
 放一张到桌面，每天自己换页	a	1	Tear.tsx:23
 分享	button	1	SharePreview.tsx:126
-分享图片	button	8	toolKit.tsx:405 DreamTool.tsx:474 HehunTool.tsx:499 QimingTool.tsx:507 QimingTool.tsx:727 WojiaTool.tsx:268 ZuoqiTool.tsx:119 ShareButtons.tsx:165
+分享图片	button	8	toolKit.tsx:405 DreamTool.tsx:507 HehunTool.tsx:499 QimingTool.tsx:507 QimingTool.tsx:727 WojiaTool.tsx:268 ZuoqiTool.tsx:119 ShareButtons.tsx:165
 分享这天	button	1	DayDetail.tsx:279
 复制	button	1	RemindView.tsx:266
 复制链接	button	2	FamilyDays.tsx:177 ShareButtons.tsx:167
-复制文字	button	8	toolKit.tsx:406 DreamTool.tsx:475 HehunTool.tsx:500 QimingTool.tsx:508 QimingTool.tsx:728 WojiaTool.tsx:269 ZuoqiTool.tsx:120 ShareButtons.tsx:166
+复制文字	button	8	toolKit.tsx:406 DreamTool.tsx:508 HehunTool.tsx:500 QimingTool.tsx:508 QimingTool.tsx:728 WojiaTool.tsx:269 ZuoqiTool.tsx:120 ShareButtons.tsx:166
 复制这段话	button	1	FankuiView.tsx:59
 复制这一…，带出处	button	1	Markdown.tsx:648
 复制这一段，带出处	button	1	Markdown.tsx:649
@@ -321,7 +321,7 @@
 合婚提示：哪些年份、月份对新人或家里人不利	summary	1	PickView.tsx:2518
 合伙人：…	summary	1	Partners.tsx:18
 合伙人也避开	button	2	PickView.tsx:2978 PickView.tsx:2978
-合起来看	button	1	DreamTool.tsx:459
+合起来看	button	1	DreamTool.tsx:492
 合在一起	button	1	KeepPanel.tsx:212
 和…哪天结的婚？记一下，周年提前告诉你	button	1	Nexts.tsx:181
 和…哪天在一起的？记一下，…周年提前告诉你	button	1	Nexts.tsx:181
@@ -334,7 +334,7 @@
 换个号码	button	1	AccountSheet.tsx:427
 换个邮箱	button	1	AccountSheet.tsx:427
 换回月历	button	1	PickView.tsx:2128
-换类别	button	1	DreamTool.tsx:528
+换类别	button	1	DreamTool.tsx:561
 换人	button	1	TaLine.tsx:123
 换手机：导出、导入「我家」	summary	1	JiaCard.tsx:70
 换一天	button	8	Dropped.tsx:31 MineView.tsx:98 OwnDays.tsx:139 PickedDays.tsx:143 PickView.tsx:2562 ProView.tsx:2051 ProView.tsx:2183 RemindView.tsx:76
@@ -356,7 +356,7 @@
 记得农历	button	1	FamilyDays.tsx:129
 记回来	button	1	NextThing.tsx:871
 记回来，每年都有	button	1	NextThing.tsx:871
-记进「我的梦」	button	1	DreamTool.tsx:454
+记进「我的梦」	button	1	DreamTool.tsx:487
 记下	button	15	CalTa.tsx:80 DoneSheet.tsx:41 FamilyDays.tsx:139 FromNote.tsx:47 GiftsView.tsx:49 MineView.tsx:208 Nexts.tsx:183 NextThing.tsx:388 NextThing.tsx:429 NextThing.tsx:530 NextThing.tsx:620 NextThing.tsx:688 NextThing.tsx:790 PickedDays.tsx:109 ShunCard.tsx:45
 记下，提前 30 天说一声	button	1	YearRound.tsx:48
 记下哪天…	button	1	common.tsx:355
@@ -371,7 +371,7 @@
 简体	button	1	App.tsx:322
 叫…	button	1	NextThing.tsx:224
 结论依据哪几部古书	summary	1	PickView.tsx:3105
-解梦	button	1	DreamTool.tsx:507
+解梦	button	1	DreamTool.tsx:540
 今年不回家过年，另有一张单子	button	1	GuonianView.tsx:97
 今年回家过，不用这张	button	1	AbroadYear.tsx:79
 今年回去过，不用这张	button	1	AbroadYear.tsx:79
@@ -409,9 +409,9 @@
 看理由和留意（另…条）	summary	1	ProView.tsx:2048
 看另一半的	button	1	ForMe.tsx:96
 看那以前的	button	1	PickView.tsx:2572
-看全	button	1	DreamTool.tsx:63
+看全	button	1	DreamTool.tsx:64
 看全部	button	1	AlmanacLeaf.tsx:834
-看全部 … 个	button	2	DreamTool.tsx:513 FamilyDays.tsx:259
+看全部 … 个	button	2	DreamTool.tsx:546 FamilyDays.tsx:259
 看全部 … 件	button	2	MineView.tsx:325 YearRound.tsx:46
 看全部… 项	button	1	AlmanacLeaf.tsx:191
 看全部…件	button	1	common.tsx:385
@@ -439,7 +439,7 @@
 两个人	button	1	ForMe.tsx:203
 另外 … 天也看	button	1	MyDays.tsx:88
 另外三件会员能看	button	1	ForMe.tsx:107
-另一些说法（旧传说、学派或宗教的看法）	summary	1	DreamTool.tsx:224
+另一些说法（旧传说、学派或宗教的看法）	summary	1	DreamTool.tsx:227
 另有 … 个不凶的在清早或夜里，平常不用	summary	1	ProView.tsx:3298
 另有 … 条闽台通书的说法	summary	1	ProView.tsx:2431
 留在账号里	button	1	KeepPanel.tsx:222
@@ -523,7 +523,7 @@
 日周 …	button	1	PickView.tsx:2063
 丧事 … 件	button	1	AlmanacLeaf.tsx:174
 删除账号	button	1	AccountSheet.tsx:630
-删掉	button	5	CallNote.tsx:17 DreamTool.tsx:508 XiaoliurenTool.tsx:273 GiftsView.tsx:60 KeepPanel.tsx:221
+删掉	button	5	CallNote.tsx:17 DreamTool.tsx:541 XiaoliurenTool.tsx:273 GiftsView.tsx:60 KeepPanel.tsx:221
 删掉…	button	1	ProHome.tsx:186
 删掉我家资料	button	1	JiaCard.tsx:791
 删掉账号里的那份	button	1	KeepPanel.tsx:229
@@ -544,14 +544,14 @@
 是……？点这里用「我家」的生肖：男方属…	button	1	PickView.tsx:2458
 是……？点这里用「我家」的生肖：男方属……女方属…	button	1	PickView.tsx:2458
 是……？点这里用「我家」的生肖…女方属…	button	1	PickView.tsx:2458
-是梦里的，接着解	button	1	DreamTool.tsx:431
+是梦里的，接着解	button	1	DreamTool.tsx:454
 是我的，存到我的账号	button	1	KeepPanel.tsx:212
 收藏	button	2	QimingTool.tsx:400 QimingTool.tsx:506
 收到的	button	1	GiftsView.tsx:43
-收起	button	25	AlmanacLeaf.tsx:191 AlmanacLeaf.tsx:516 AlmanacLeaf.tsx:519 AlmanacLeaf.tsx:616 AlmanacLeaf.tsx:834 AlmanacLeaf.tsx:896 CrisisHelp.tsx:58 CrisisHelp.tsx:59 Markdown.tsx:831 DreamTool.tsx:63 DreamTool.tsx:513 DreamTool.tsx:529 WojiaTool.tsx:99 FamilyDays.tsx:177 ForMe.tsx:99 ForMe.tsx:145 GiftsView.tsx:59 JiaCard.tsx:755 MineView.tsx:148 PickView.tsx:2700 PickView.tsx:2713 ProView.tsx:2060 ShareButtons.tsx:173 TaLine.tsx:129 YearRound.tsx:46
+收起	button	25	AlmanacLeaf.tsx:191 AlmanacLeaf.tsx:516 AlmanacLeaf.tsx:519 AlmanacLeaf.tsx:616 AlmanacLeaf.tsx:834 AlmanacLeaf.tsx:896 CrisisHelp.tsx:58 CrisisHelp.tsx:59 Markdown.tsx:831 DreamTool.tsx:64 DreamTool.tsx:546 DreamTool.tsx:562 WojiaTool.tsx:99 FamilyDays.tsx:177 ForMe.tsx:99 ForMe.tsx:145 GiftsView.tsx:59 JiaCard.tsx:755 MineView.tsx:148 PickView.tsx:2700 PickView.tsx:2713 ProView.tsx:2060 ShareButtons.tsx:173 TaLine.tsx:129 YearRound.tsx:46
 收起，还看「…」	button	1	PickView.tsx:2733
 收起，只列…天	button	1	ProView.tsx:2128
-收起「…」	button	1	DreamTool.tsx:532
+收起「…」	button	1	DreamTool.tsx:565
 收起比较	button	2	ProView.tsx:2446 ProView.tsx:2461
 收起时辰说明	button	1	DayDetail.tsx:552
 收起这句	button	2	AlmanacLeaf.tsx:852 AlmanacLeaf.tsx:853
@@ -560,7 +560,7 @@
 手机日历	button	1	AddToCalendar.tsx:130
 书里的老办法（咒语、画符、药方，… 篇）	summary	1	MenglinPart.tsx:152
 刷新重试	button	1	shell.tsx:165
-说的是梦里的事，接着解	button	1	DreamTool.tsx:430
+说的是梦里的事，接着解	button	1	DreamTool.tsx:453
 说明与出处：…	summary	1	ToolPage.tsx:51
 送出的	button	1	GiftsView.tsx:43
 提前做好了	button	1	AbroadYear.tsx:64
@@ -616,7 +616,7 @@
 下周怎么安排	a	1	WeekGo.tsx:16
 先不存	button	1	KeepPanel.tsx:213
 先不放	button	1	KeepPanel.tsx:87
-先不解，只记着	button	2	DreamTool.tsx:391 DreamTool.tsx:416
+先不解，只记着	button	2	DreamTool.tsx:412 DreamTool.tsx:439
 先不排	button	1	MineView.tsx:250
 先不清	button	1	KeepPanel.tsx:207
 先不填	button	1	TodayExtras.tsx:105
@@ -644,7 +644,7 @@
 新店挑…	button	1	PickView.tsx:2940
 修改…	button	1	ProView.tsx:1411
 选填：	summary	1	ProView.tsx:1210
-选填：哪天做的梦、当时的情形	summary	1	DreamTool.tsx:418
+选填：哪天做的梦、当时的情形	summary	1	DreamTool.tsx:441
 要	button	1	DriveAsk.tsx:83
 要办剃头、拜神这些仪式的，好时辰	summary	1	ProView.tsx:3282
 要是问「…」，点这里	button	1	common.tsx:355
@@ -690,7 +690,7 @@
 再放放	button	1	NextThing.tsx:802
 再加一次	button	8	CallCal.tsx:16 CallCal.tsx:24 CallWeek.tsx:50 FamilyDays.tsx:266 GuonianView.tsx:89 NextThing.tsx:579 NextThing.tsx:755 TaLine.tsx:136
 再加一件事几件事想同一天办的，挑几件都合适的日子。	button	1	AlsoEvents.tsx:54
-再看	button	1	DreamTool.tsx:506
+再看	button	1	DreamTool.tsx:539
 再看…个（还有…个）	button	1	QimingTool.tsx:416
 再看和另一个人合不合（选填）	summary	1	SuyaoTool.tsx:190
 再看几对（还有…对）	button	1	QimingTool.tsx:437
