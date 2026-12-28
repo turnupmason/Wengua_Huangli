@@ -83,6 +83,8 @@ const NEAR: [RegExp, string[]][] = [[/学|课|教室|班级|高中|初中|作业
 const LUCKY = /吉|凶|兆|彩头|[好喜]事|喜气|发财|[财好]运|福气|灾|祸|不祥|老书|顺[利当]/;
 const helpAt = (t: string) => judge.now?.dreamSos(t) ?? null;
 
+/** 梦里被追、躲起来，没有打人、抓人、绑人的：常见的梦，照解。 */
+const CHASED = (q: string): boolean => /追/.test(q) && !/[打掐踹扇揍绑砍杀摸抓他她骂死]|强|[前老][男女公婆]|爸|妈|我家|关[在着起]/.test(q);
 export function DreamTool() {
   // 第十轮 p21-7：从选日子搜「梦见蛇」过来的（#/tuisuan/jiemeng?q=…），把搜的字带进框里
   const [jia] = useJia();
@@ -283,7 +285,7 @@ export function DreamTool() {
   /** 梦见不想活、跳楼一类：只说安慰的话和求助电话，不列老书、不出分享（r28-1）。 */
   const quiet = !!themes0[0] && isCrisis(themes0[0].hit);
   /** 梦里挨打、被关、有声音叫人去死：只给中性的一句和求助那行，不算好坏、不分享、不记（r28j-3）；书里的原文照列。 */
-  const dark0 = ran && !english && !quiet ? darkDream(ran) : null, dark = dark0 === 'life' && gone ? null /* 过世的亲人叫跟着走，另有一段说法 */ : dark0;
+  const dark0 = ran && !english && !quiet ? darkDream(ran) : null, chased = !!ran && CHASED(ran), dark = (dark0 === 'life' && gone) || (dark0 === 'harm' && chased) ? null /* 过世的亲人叫跟着走，另有一段说法；被追、躲起来是常见的梦，照解 */ : dark0;
   /** 像险情的，电话在标题上面。 */
   const phoneUp = !!ran && !quiet && asked !== ran && !near && look !== 'friend' && !mid && (!!dark || risky || judge.now!.halfAwake(ran) || (!known && !judge.now!.softDream(ran) && !judge.now!.onlyDream(ran)));
   // 第十轮 p21-10：图上最大的字是结论，梦本身放小字；说得重的旧说不带
@@ -432,7 +434,8 @@ export function DreamTool() {
         {/* 两本书都没对上的不算用过（第五轮 D-11） */}
         {ran && asked === ran && <PhoneLine lead={soft === ran ? '难受、有危险，现在就打' : REAL} only={soft === ran ? undefined : /./ /* 缓一缓那屏要有心理热线 */} />}
         {soft === ran && ran && <>
-          <Answer head="这样的梦不好受，先缓一缓" say="梦多和白天的经历、心情有关，不是预告，也不是你做错了什么。" rows={[]} />
+          {/* 只是口气重、梦里没有伤人伤己的：点了「接着解」就真的有解（第十四次盲测乙）；不翻老书 */}
+          {((l) => (l.length && (chased || !darkDream(ran)) && !l.some((x) => isCrisis(x.hit)) ? <Answer head={`梦见${l[0].word}：${l[0].t.head}`} say={`${hrs.now!.themeSay(l)}梦多和白天的经历、心情有关，不是预告。`} rows={[]} /> : <Answer head="这样的梦不好受，先缓一缓" say="梦多和白天的经历、心情有关，不是预告，也不是你做错了什么。" rows={[]} />))(hrs.now?.dreamThemes(dreamText(ran)) ?? [])}
           <Todo items={['要是白天也有这样的事，找一个信得过的人说，也可以打心理热线；有人伤害你，报警。', '常做这样的梦、睡不好，去问问医生。']} />
         </>}
         {ready && worth && !quiet && !dark && !look && !risky && <Spend input={ran} />}
