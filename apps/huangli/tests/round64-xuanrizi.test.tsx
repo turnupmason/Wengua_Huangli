@@ -31,8 +31,9 @@ it('流产手术：不出卡、不荐日子，一行小字号码', async () => {
   expect(text).toContain('哪天做听医生的'); expect(hits).toHaveLength(0); expect(tel).toBeTruthy(); expect(text).not.toContain('这种事不用看日子');
 });
 it('提前给自己备寿坟：照答，号码在答案上面', async () => {
-  const { c, tel, hits } = await open('提前给自己选块墓地');
-  expect(hits.length).toBeGreaterThan(0); expect(tel!.compareDocumentPosition(hits[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy(); expect(c.querySelectorAll('[aria-label="急事打的电话"]')).toHaveLength(1);
+  const { c, tel } = await open('提前给自己选块墓地');
+  const hits = await waitFor(() => { const h = [...c.querySelectorAll('.alm-hit button')]; expect(h.length).toBeGreaterThan(0); return h; }, { timeout: 20000 }); // 号码先出、列表后到，机器忙时差一拍
+  expect(tel!.compareDocumentPosition(hits[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy(); expect(c.querySelectorAll('[aria-label="急事打的电话"]')).toHaveLength(1);
 });
 it('「我 want to open 奶茶店」不摆号码', async () => { const { tel, hits } = await open('我 want to open 奶茶店'); expect(tel).toBeNull(); expect(hits).toHaveLength(1); });
 it('说得隐的：不荐日子，号码在上', async () => {
