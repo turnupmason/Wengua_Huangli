@@ -10,6 +10,7 @@ import { splitDecls } from '../scripts/splitDecls';
 // 名字：[要的几块（源文件）, 压缩后最多几 KB, 最多几个文件]。2026-12-28 实量：283/11、259/7、293/10、310/12、316/14
 const CAPS: Record<string, [string[], number, number]> = {
   今日: [['ui/todayPage.ts'], 288, 11],
+  今日那句话: [['ui/todayPage.ts', 'ui/LeadSay.tsx'], 372, 17],
   选日子: [['ui/pickPage.ts'], 264, 9],
   选日子某件事: [['ui/pickPage.ts', 'ui/pickRulesReal.ts'], 300, 12],
   典籍: [['ui/dianji/ToolPage.tsx', 'ui/dianji/DianjiView.tsx'], 316, 14],

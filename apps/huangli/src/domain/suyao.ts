@@ -5,7 +5,7 @@
  * 各表很小，照书抄在下面（行号见注）；tests/suyao.test.ts 逐格对照 JSON。AI 录入整理；创始人 2026-12-06 授权默认审定。
  * 七曜陵犯、六害宿要知道当时五星在哪一宿（经云问司天者），不做。闰月：经文未说，按所闰的本月算（与「古书论日」同一口径）。
  */
-import { Solar } from 'lunar-javascript';
+import { dayCn, lunarOf as lite, MON_CN, termOn } from './lunarLite';
 
 /** 二十七宿（除牛），角起（B056.md:43）。 */
 export const XIU27 = '角亢氐房心尾箕斗女虚危室壁奎娄胃昴毕觜参井鬼柳星张翼轸';
@@ -33,14 +33,11 @@ export function posOf(ben: string, x: string): Pos {
 /** 本命宿起的三九二十七位。 */
 export const sanjiu = (ben: string): Pos[] => Array.from({ length: 27 }, (_, k) => posOf(ben, at(XIU27.indexOf(ben) + k)));
 
-/** 公历日 → 农历月日与宿（闰月按本月）。 */
+const XIU28 = '角亢氐房心尾箕斗牛女虚危室壁奎娄胃昴毕觜参井鬼柳星张翼轸';
+/** 公历日 → 农历月日与宿（闰月按本月）。照表算（lunarLite.ts），今日那句话、「今天对你」不用等历法库；tests/suyao.test.ts 逐日核对。jie 只认分、至、四立、清明。 */
 export function lunarOf(date: string) {
-  const [y, mo, d] = date.split('-').map(Number);
-  const l = Solar.fromYmd(y, mo, d).getLunar();
-  const m0 = l.getMonth() as number;
-  const m = Math.abs(m0);
-  const day = l.getDay() as number;
-  return { m, d: day, leap: m0 < 0, text: `${l.getMonthInChinese()}月${l.getDayInChinese()}`, xiu: xiuOf(m, day), week: Solar.fromYmd(y, mo, d).getWeek() as number, xiu28: l.getXiu() as string, jie: l.getJieQi() as string };
+  const l = lite(date), m = Math.abs(l.m), n = Date.parse(`${date}T00:00:00Z`) / 864e5;
+  return { m, d: l.d, leap: l.m < 0, text: `${l.m < 0 ? '闰' : ''}${MON_CN[m - 1]}月${dayCn(l.d)}`, xiu: xiuOf(m, l.d), week: (((n + 4) % 7) + 7) % 7, xiu28: XIU28[(((n + 7) % 28) + 28) % 28], jie: termOn(date) };
 }
 
 /**

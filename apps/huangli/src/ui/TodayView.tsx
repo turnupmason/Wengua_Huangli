@@ -50,7 +50,7 @@ import type { Aim } from './Compass';
 import { canCompass, CompassGo } from './CompassGo';
 import { ShareButtons } from './ShareButtons';
 import { nextOf } from '../domain/shareDelivery';
-import { afterFirstView, firstViewReady, fastEntryTransfer } from '../services/startup';
+import { afterFirstView, firstViewReady, fastEntryTransfer, ownStuff } from '../services/startup';
 import { holidayDefault } from '../services/holidayRegion';
 import { useNow } from '../services/now';
 import { goodHours, holdBiz, hourGone, hourLead, jieAfterSpan, leftSay, nightHours, nightMore, pickWhy, runs, spanSay, todayHoursPick, zhisIn, type GoodHours } from '../domain/goodHours';
@@ -655,7 +655,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   const yiTier = useYiTier(date, onPick);
   // 先显示当前日期。节假日推算、前后翻页和离线预取不和当前日签、时辰争带宽。
   const ready = leafNow?.date === date && !!z;
-  useEffect(() => { if (ready) firstViewReady(); }, [ready]);
+  useEffect(() => { if (!ready) return; const id = requestAnimationFrame(() => setTimeout(firstViewReady)); return () => cancelAnimationFrame(id); }, [ready]); // 画出来以后
   // 读完当日日签才准备选日历。切页、断网、省流量和后台标签都不抢下载。
   useEffect(() => {
     if (!ready || !preparePick) return;
@@ -706,11 +706,13 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
     const t = setTimeout(() => { document.title = `${date === today ? '今日' : cnDay(date, date.slice(0, 4) === today.slice(0, 4))[0]}黄历 - 问卦•黄历`; });
     return () => clearTimeout(t);
   }, [date, today]);
-  const fm = ForMeChunk.useChunk(), Fm = fm.Component, Fa = ForMeAheadChunk.useChunk().Component, Ta = TaChunk.useChunk().Component, Shun = ShunChunk.useChunk().Component, Wrote = WroteChunk.useChunk().Component, Go = GoChunk.useChunk().Component, Nian = NianChunk.useChunk().Component, Ls = LeadChunk.useChunk().Component, Call = CallChunk.useChunk().Component;
-  // 第一句要等他这 8 天的四格：和撕页同时去取，不等撕页到了才问（同一次请求，LeadSay、ForMe 接着用）
-  const mine8 = meBirth(jia) ? (date === today || date === addDays(today, 1) ? today : date) : '';
   const [later, setLater] = useState(false);
   useEffect(() => afterFirstView(() => setLater(true)), []);
+  // 这几块在日签下面，填过生日、傍晚以后才上头一屏：头回来的人等日签画出来再取，不和它抢网、抢机器
+  const [mineAny] = useState(ownStuff), near = later || mineAny;
+  const fm = ForMeChunk.useChunk(near), Fm = fm.Component, Fa = ForMeAheadChunk.useChunk(near).Component, Ta = TaChunk.useChunk(near).Component, Shun = ShunChunk.useChunk(near || clock.h >= 17).Component, Wrote = WroteChunk.useChunk(near).Component, Go = GoChunk.useChunk(near).Component, Nian = NianChunk.useChunk(near).Component, Ls = LeadChunk.useChunk().Component, Call = CallChunk.useChunk(near).Component;
+  // 第一句要等他这 8 天的四格：和撕页同时去取，不等撕页到了才问（同一次请求，LeadSay、ForMe 接着用）
+  const mine8 = meBirth(jia) ? (date === today || date === addDays(today, 1) ? today : date) : '';
   // 看完今天，顺手把后面 16 天也备好：明早点开、往后翻，第一句都不用等
   useEffect(() => { for (const d of mine8 ? [mine8, ...(later && date === today ? [addDays(today, 1), addDays(today, 9)] : [])] : []) void import('../services/forMe').then((m) => m.forMeTiers(d, 8, jia)).catch(() => {}); }, [mine8, jia, later, today]); // eslint-disable-line react-hooks/exhaustive-deps
   const [talk, setTalk] = useState<Talk>(), LsBad = LeadChunk.useChunk().error;

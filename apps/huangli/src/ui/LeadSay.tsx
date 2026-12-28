@@ -8,7 +8,6 @@ import type { Talk } from '../domain/talk';
 import { dueOn, type Home } from '../domain/homeSay';
 import { avoidLeft } from '../domain/drive';
 import { homeNow, mineDay, tipEvent } from '../services/digest';
-import { forMeDays } from '../services/forMe';
 import { farDay, soonOk, withFar, withSoon } from '../services/homeLine';
 import { meBirth, useJia, zhuFor, type Jia } from '../services/jia';
 import { useDrive } from '../services/drive';
@@ -18,7 +17,7 @@ import { useOften, useRemote } from './common';
 /** birth 这位从 from 起 n 天的四格；「今天对你」（ForMe.tsx）用同一份，只取一次。 */
 export const useDays = (birth: string | undefined, from: string, n: number, jia: Jia) => {
   const key = birth && birth <= from ? `forme:${birth}:${from}:${n}:${JSON.stringify(jia)}` : null;
-  const r = useRemote(key, () => forMeDays(birth!, from, n, jia).then((days) => ({ key, days })));
+  const r = useRemote(key, () => import('../services/forMe') /* 带着农历库，没填生日的用不到 */.then((m) => m.forMeDays(birth!, from, n, jia)).then((days) => ({ key, days })));
   return { days: r.data?.key === key ? r.data?.days : undefined, failed: !!key && !!r.error };
 };
 
