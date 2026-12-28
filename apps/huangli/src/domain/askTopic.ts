@@ -4,7 +4,7 @@
  * none：一课看不出的（男女、天气、数目、涨跌、别人心里的事），标题直说，不配吉凶。body：身体上的事，不说凶、不说反话。
  */
 import { gist, mandarin } from './askKind';
-import { shapeOf } from './askShape';
+import { asksAt, leanSure, shapeOf } from './askShape';
 import { bodyAsk, homeYet } from './qiuzhu';
 import { resultWhen } from './askPlain';
 type Say = [string, string];
@@ -60,7 +60,7 @@ export const TOPICS: Topic[] = [
   { id: 'catch', ask: true, re: /爆不?爆?护|^(?!.*(?:要不要|该不该|适合|适不适|合适)).*(?:夜?钓|摸鱼|赶海|[捕打]鱼|撒网|下网|这[一]?网|打猎|(?:[采捡]|挖|摘)[^，。]{0,4}(?:蘑菇|菌|笋|野菜|茶|果|药|草)|收成)[^。]*(?:有没有|有[^，。]{0,4}[吗么嘛不]$|[得能][^，。]{0,3}[到着上]|多不多|多吗|好不好|怎么样|咋样|如何|大鱼|空手|空军|收获)/,
     rows: ['偏稳，多少有点收获', '来得慢，要耐着性子', '偏顺，收获来得快', '偏少，别和人争位子', '偏顺，收获不错', '容易空手，当出去走走'].map((h) => [h, '先看一眼天气；水边、山上慢点走，不认得的蘑菇、野菜别吃。']) },
   { id: 'sales', ask: true, re: /^(?!.*(?:房子?[^，。]{0,4}[卖出]|[这那]辆?车|电动车|二手|店面|铺子?[^，。]{0,4}[转卖]|沙发|家具|旧|要不要|该不该|适合|适不适|排队|开(?:个|一?家))).*(?:今[天晚早]|明[天早晚]|后天|周[末六日]|这[两几]天|下午|晚上|中午|店里|直播|早上|(?:出|摆|夜宵)摊|开张|开业|跑(?:滴滴|车|单|外卖)|送外卖)[^。]*(?:生意|客人|顾客|开张|出单|单子?多|单子?$|多少单|[卖跑][^，。]{0,3}多少|卖得?[^，。]{0,3}(?:好|完|动|掉|出去)|好不?好?卖|有(?:没有)?人[来买看]|赚(?:多|到|得))/,
-    rows: ['平平稳稳，有进账', '来得慢，耐着点', '偏顺，开张快', '一般，留心和客人起口角', '偏顺，客人和气', '偏淡，别多备货'].map((h) => [h, '具体多少，一课看不出；备多少货，照前几天卖的来，再看看天气。']) },
+    rows: ['平平稳稳，有进账', '来得慢，耐着点', '偏顺，开张快', '一般，留心和客人起口角', '偏顺，客人和气', '偏淡，别多备货'].map((h) => [h, '具体多少，一课看不出；货照平常的量备，再看看天气。']) },
   { id: 'sleep', ask: true, re: /早点?睡(?:觉)?(?:行不行|好不好|可以|吧|吗|$)/, none: ['早点睡总不会错', '手机放远一点，灯关了，躺下就好。'] },
   { id: 'drowsy', ask: true, re: /(?:没睡|熬夜|熬了|通宵|困|喝(?:了|过)?[^，。]{0,3}酒)[^。]*(?:开车|上高速|骑车)/, none: ['没睡好、喝了酒，都别开车', '睡够了、酒醒了再开；急着走的，叫代驾或者坐车。'] },
   { id: 'lottery', ask: true, re: /彩票|中奖|刮刮乐|双色球|大乐透/, none: ['一课看不出中不中', ''] },
@@ -80,11 +80,11 @@ export const TOPICS: Topic[] = [
   { id: 'crush', re: /早恋|(?:孩子|儿子|女儿|闺女)[^，。]*谈(?:了)?(?:恋爱|朋友)/, none: ['有没有这回事，一课看不出', '先别翻手机、别当面逼问；挑个轻松的时候，听孩子自己说。'] },
   { id: 'queue', re: /(?:医院|银行|政务|大厅|门诊|窗口)[^，。]*(?:排队|人多|久不久)|排队[^，。]*(?:久|多|长)/, rows: ['人不多，照常去', '要等，早点去', '人不多，很快就好', '人多，早点去', '人不多，还有人指路', '说不准，早点去'].map((h) => [h, '能在手机上先挂号、取号的，先弄好；证件带齐。']) },
   { id: 'utility', ask: true, re: /^(?!.*(?:停车|来电话|来电显示)).*(?:[停断](?:了)?(?:水|电|网|气|暖|燃气)|(?:水|电|网络?|宽带|暖气|燃气)[^，。]{0,3}(?:停|断)了?)[^。]*(?:几[点时]|多久|时候|来|恢复|通|好|修|有)/, rows: ['还没动静，先照没有的过', '要拖一阵，先备好水和灯', '快了，很快就恢复', '可能来了又断，先别急着用', '快了，多半按时恢复', '一时没个准，打电话问'].map((h) => [h, '物业、水电公司、宽带公司的通知上写着预计的钟点；报一下自家地址，问得最准。']) },
-  { id: 'mend', ask: true, re: /^(?!.*师傅[^，。]{0,6}(?:来|到|上门)).*(?:漏[水雨]|渗水|漏得|水管|下水道|马桶|厕所|水龙头|电梯|空调|热水器|冰箱|洗衣机|油烟机|燃气灶|暖气|路灯|门锁|锁芯|墙皮|屋顶)[^。]{0,14}(?:修|通|弄)[^，。]{0,4}(?:好|了|上|完|通|[吗么不]$)/, rows: ['偏稳，修得好', '要多等几天', '偏顺，很快修好', '可能修不全，先问价钱', '偏顺，找对人就修得好', '难说，先问值不值得修'].map((h) => [h, '先拍照留底，漏水的关水阀、跳闸的关电源；再和物业、师傅说定哪天来、多少钱。']) },
+  { id: 'mend', ask: true, re: /^(?!.*师傅[^，。]{0,6}(?:来|到|上门)).*(?:漏[水雨]|渗水|漏得|水管|下水道|马桶|厕所|水龙头|电梯|空调|热水器|冰箱|洗衣机|油烟机|燃气灶|暖气|路灯|门锁|锁芯|墙皮|屋顶)[^。]{0,14}(?:修|通|弄)[^，。]{0,4}(?:好|了|上|完|通|[吗么不]$)/, rows: ['偏稳，修得好', '要多等几天', '偏顺，很快修好', '可能修不全，先问价钱', '偏顺，找对人就修得好', '难说，先问值不值得修'].map((h) => [h, '先拍照留底，再和物业、师傅说定哪天来、多少钱。']) },
   { id: 'jobwhen', re: /(?:找|有|上)[^，。]{0,3}(?:工作|班上)[^。]*(?:几月|几个月|哪个?月|什么时候|啥时候|多久)|(?:几月|哪个?月|什么时候|啥时候|多久)[^。]{0,6}(?:找到|有)[^，。]{0,4}工作/, rows: ['不急，稳着投', '还早，多投几家', '快了，近来有消息', '可能有波折，别只等一家', '快了，有人帮得上', '眼下还没碰上合适的'].map((h) => [h, '哪个月说不准。每天定好投几份，请熟人帮着留意；面过的，过三五天问一句。']) },
   { id: 'crop', re: /(?:瓜|菜|苗|树|花|庄稼|豆子?|果子?|稻子?|麦子?|玉米|秧|多肉|绿萝|盆栽)[^。死枯蔫烂救掉]{0,8}(?:长得?(?:好|大|活|起来)|活|结果|开花|发芽|收成)/, rows: ['长得稳，照常浇水', '慢一些，多等几天', '长得快，看着就好', '要当心虫子和缺水', '长得好，按时照看就行', '眼下看不出，过几天再看'].map((h) => [h, '太阳、水、虫子这三样最要紧，隔一天去看一眼。']) },
   { id: 'persuade', re: /(?:说|劝|找|谈|投诉|反映|沟通)[^。]{0,8}(?:有用[吗么没不]|有没有用|管用[吗么不]|管不管用)/, rows: ['多半有用，好好说', '一回说不通，多说两回', '多半有用，很快见效', '容易说着说着吵起来，先找人带话', '多半有用，和气些说得通', '眼下不一定有用，先换个法子'].map((h) => [h, '挑对方不忙的时候说，只说这一件事；说不通的，找物业或两边都熟的人。']) },
-  { id: 'fix', find: true, re: /(?:手机|电脑|相机|耳机|硬盘|u盘|屏幕|车(?!钥匙)|文件|照片|数据)[^。]{0,10}有救|(?:硬盘|u盘|文件|照片|数据|聊天记录)[^。]{0,10}找[得不]?回|修(?:得|不)?[^，。]{0,2}好|修好|能修|救得?回来/, rows: ['偏稳，修得好', '要多等几天', '偏顺，很快修好', '可能修不全，先问价钱', '偏顺，找对人就修得好', '难说，先问值不值得修'].map((h) => [h, '里头有照片、资料的，修之前先问师傅能不能留住。']) },
+  { id: 'fix', find: true, re: /(?:手机|电脑|相机|耳机|硬盘|u盘|屏幕|车(?!钥匙)|文件|照片|数据)[^。]{0,10}有救|(?:硬盘|u盘|文件|照片|数据|聊天记录)[^。]{0,10}找[得不]?回|修(?:得|不)?[^，。]{0,2}好|修好|能修|救得?回来/, rows: ['偏稳，修得好', '要多等几天', '偏顺，很快修好', '可能修不全，先问价钱', '偏顺，找对人就修得好', '难说，先问值不值得修'].map((h) => [h, '修之前先问清多少钱、几天能好；手机、电脑里有资料的，先问能不能留住。']) },
   { id: 'foe', re: /背后[^，。]{0,3}(?:搞|整|阴|坑|黑)我|使绊子|穿小鞋/, none: ['有没有人使绊子，一课看不出', '要紧的事留文字、留记录。话少说两句，手上的活做扎实，别人就难下手。'] },
   { id: 'mind', re: /^(?!.*(?:和好|复合|原谅|当朋友|做朋友|和解)).*(?:生我的?气|(?:还在|还|是不是|有没有)[^，。]{0,3}生[^，。]{0,3}气)|坏话|背后[^，。]{0,3}说我|有意见|针对我|讨厌我|排挤|孤立我|看不起我|(?:他|她|对方)[^，。]{0,4}在想什么/, none: ['别人心里怎么想，一课看不出', '在意的话，找个没旁人的时候问一句；没凭没据的，先别往心里去。'] },
 
@@ -208,7 +208,7 @@ export const TOPICS: Topic[] = [
   { id: 'parcel', find: true, re: /快递|包裹|(?:^|[^点叫订])外卖|到货|发货|顺丰|物流/, rows: [
     ['还没到，得再等等', '看一眼物流，先忙自己的。'], ['还早，要多等些时候', '过了说好的日子，就问客服。'], ['快了，很快就到', '电话留意着。'],
     ['可能有点波折', '看看地址、电话写对没有。'], ['快了，就在眼前', '要出门的话，先托人帮着收。'], ['一时没个准', '查一下单号，一直没动的就问客服。']] },
-  { id: 'grab', re: /摇号|摇[上中]|中签|抽签|抽[上中]|盲盒|ssr|出金|隐藏款|抢票|[抢买]得?[到上]|抢不抢/i, rows: ['偏稳，有机会', '说不准，可能要多试几次', '偏顺，手快就有机会', '偏不顺，别太指望', '偏顺，有人帮着更有机会', '眼下难，别太指望'].map((h) => [h, '时间记好，到点就去；另备一个法子。']) },
+  { id: 'grab', re: /摇号|摇[上中]|中签|抽签|抽[上中]|盲盒|ssr|出金|隐藏款|抢票|[抢买]得?[到上]|抢不抢/i, rows: ['偏稳，有机会', '说不准，可能要多试几次', '偏顺，很快有眉目', '偏不顺，别太指望', '偏顺，有人帮着更有机会', '眼下难，别太指望'].map((h) => [h, '要抢、要报名的，把钟点记好；没成的话，另备一个法子。']) },
   /* 只问顺不顺、没说是哪一类的 */
   { id: 'smooth', re: /顺不顺|顺利?[吗么]/, rows: ['平稳，照常就好', '会拖一拖，慢慢来', '偏顺，来得快', '偏不顺，少争两句', '偏顺，和和气气', '偏不顺，先缓一缓'].map((h) => [h, '要紧的先办，不急的放一放。']) },
   /* 问「会不会」、别的都没认出来的：答多半会不会，不答「能成」（「老师会不会点名」） */
@@ -246,6 +246,13 @@ const FORMS: Topic[] = [
 const HOUR: Topic = { id: 'pick-hour', re: /几点/, ...say('几点合适，一课答不了', '照平常的钟点来，再留一刻钟的余地。') };
 /** 这几样本来就在答「会不会、看不看得出」，问法不去盖它。 */
 const KEEP = /^(?:luck|fired|quarrel|heart|again|match|roommate|mind|late|worth|queue|fix|suit|court|arrive|overtime|lostbox|lostpet|called|smooth|debt|pay|permit|kid|laid|quit|sell|utility|mend|crop|persuade|jobwhen)$/;
+/** 撞上的那几个字以外，还剩多少没对上的字。 */
+const FILL = /今[天晚年]|明[天早晚年]|后天|昨[天晚]|这[次回期个周月]?|[下上][次回期个周月]|周[末一二三四五六日]|[月年]底|晚上|早上|现在|到底|究竟|我们?的?|咱们?|[他她]们?|那个?|会不会|能不能|该不会|不会|要不要|该不该|有没有|是不是|(?:什么|啥)时候|几[时号天]|多久|怎么|[的了还吗么嘛没不呢吧啊会能想再又就都也有要在到和跟对给把被，？?！!。]/g;
+const aside = (t: string, re: RegExp): number => ('source' in re ? t.replace(re.exec(t)?.[0] ?? '', '').replace(FILL, '').length : 0);
+/** 撞上的都在「会不会、能不能」前面：「面试会不会问我空窗」问的不是面试顺不顺。 */
+const before = (t: string, re: RegExp): boolean => { const at = asksAt(t), m = at && 'source' in re ? re.exec(t) : null; return !!m && m.index + m[0].length < at && t.slice(at).replace(FILL, '').length > 4; };
+/** 天气只是个背景：「台风天树会倒吗」「染雾蓝还是栗棕」「大雾封高速，几点能放行」。 */
+const WEATHER = /雨|雪|晴|雷|雾(?![蓝灰紫])|冷|热|温|停|霜|雹|风|太阳|天气/, offWeather = (t: string): boolean => (/雾[蓝灰紫]/.test(t) && !WEATHER.test(t)) || /砸|淹|压[垮塌]|吹[倒跑坏翻]|刮[倒跑坏翻]/.test(t.slice(asksAt(t))) || (/[风雨雪雷热冷]天/.test(t.slice(0, asksAt(t))) && !WEATHER.test(t.slice(asksAt(t)))) || (/，/.test(t) && !WEATHER.test(t.split('，').pop()!) && /[几多]/.test(t));
 const topic0 = (q: string, kind: string): Topic | undefined => {
   if (!q) return undefined;
   const t = mandarin(gist(q)).replace(/^(?:咋整|咋办|怎么办)[，。\s]+/, '').replace(/([\u4e00-\u9fff]{3})\s+(?=[\u4e00-\u9fff]{3})/g, '$1，').replace(/\s+/g, ''); if (YEARS.test(t) && /[哪几吗呢么嘛啥怎]|多[大少久]|([\u4e00-\u9fff])不\1|是不是|有没有/.test(t) /* 「写给十年后的女儿」不是在问哪一年 */) return { id: 'year', re: YEARS, none: [/哪一?年|几岁|多少岁|年纪|岁数|几年|时候/.test(t) ? '哪一年，小六壬看不了' : '隔着几年的事，小六壬看不了', `它照眼下这个时辰起课，只看近处的事。${yearTodo(t)}`] }; if (/几点(?:出发|走|出门|动身|去)/.test(t)) return HOUR; if (/(?:缘分|桃花|正缘|对象|贵人)[^，。]{0,3}(?:在|往)?哪个?(?:方向|边|方)/.test(t)) return FORMS.find((x) => x.id === 'pick'); if (/亏不亏|划[得不]来/.test(t) && !/丢|找/.test(t)) return TOPICS.find((x) => x.id === 'worth'); if (/丢三落四/.test(t) && /为|咋|怎么/.test(t)) return FORMS.find((x) => x.id === 'pick-why'); if (kind === 'day') return /几点/.test(t) ? HOUR : TOPICS.find((x) => /^(?:utility|mend|crop|jobwhen)$/.test(x.id) && x.re.test(t)); // 「漏水什么时候能修好」不是在挑日子
@@ -258,19 +265,30 @@ const topic0 = (q: string, kind: string): Topic | undefined => {
 /** 认不出是哪一样东西的，照问法答：每宫一句，不反问、不答偏（askShape.ts）。看不出他盼不盼的（either、when），只说快慢，不说好坏。 */
 const SHAPED: Record<string, Topic> = Object.fromEntries((([
   ['either', ['眼下没什么变动，来得慢', '要拖一阵，一时见不到分晓', '来得快，很快就见分晓', '中间有波折，问清楚再说', '慢慢就清楚，有人能说上话', '还没影，一时看不出'], '会、不会都先想一步：会了怎么办，不会怎么办。'],
-  ['when', ['不急，照说好的日子等', '要拖些时候，别干等', '快了，近来就有动静', '中间可能有波折，先问一声', '快了，多半按时', '一时没个准，先照没有的安排'], '哪一天，一课看不出；要紧的，直接问管这件事的人。'],
+  ['when', ['不急，慢慢来，还要等一等', '要拖些时候，别干等', '快了，近来就有动静', '要晚些，中间有波折', '快了，不用久等', '一时没个准，先照没有的安排'], '哪一天，一课看不出；后面的事先留些余地，别卡着日子。'],
   ['any', ['多半有，不用急', '一时没有，晚些再看', '多半有，来得快', '有也不多，先问一声', '多半有，开口问问', '多半没有，先别白等'], '有没有，直接问一声、看一眼最快。'],
-  ['how', ['照原来的来，先别大动', '先放一放，想清楚再定', '挑来得快的那样，先办起来', '先别争，说清楚再动手', '找人商量着来，更省心', '先等等，弄明白了再动'], '拿不准的，问一个办过的人。'],
+  ['how', ['照原来的来，先别大动', '先放一放，想清楚再定', '可以动，挑简便的先来', '先别急着定，问清楚再说', '找人商量着来，更省心', '先等等，弄明白了再动'], '拿不准的，问一个办过的人。'],
 ] as [string, string[], string][]).map(([id, heads, todo]) => [id, { id: id === 'either' ? 'will' : id /* 都是问会不会 */, re: /$^/, rows: heads.map((h): Say => [h, todo]) }])));
+export const WHEN_SAY = SHAPED.when.rows!, HOW_SAY = SHAPED.how.rows!;
 const FACTS: Topic = { id: 'pick-fact', re: /$^/, none: ['是不是这样，一课看不出', '去看一眼，或者直接问一句，比猜快。'] }, WHERE: Topic = { id: 'pick-fact', re: /$^/, none: ['在哪儿，一课看不出', '直接问管这件事的人，比猜快。'] }, CAN: Topic = { id: 'can', re: /$^/ } /* 就用 ok 那几句 */;
+/** 丢了东西、话里又说了在哪：照他说的地方答，不说「在家里」。 */
+const AT = /(?:还在|在不在|是不是在|会不会在|[落忘丢掉]在了?)(?!吗|不|没|哪|了)[^，。吗么嘛不没哪]{2,8}|[落忘丢掉]了?[^，。哪]{0,6}[店里上中内馆站厅室坛园场院楼校口边旁铺吧堂司道](?=了|[，能还]|$)/;
+const HERE: Topic = { id: 'find-at', re: /$^/, rows: [
+  ['没走远，多半还在原处', '先去你说的那个地方看一眼、问一声；没有，再往别处找。'], ['要多找一阵，先去那儿问', '去一趟，问问管事的；一时没有，留个电话。'], ['多半找得到，趁早去问', '现在就去你说的那个地方，见人就问一声。'],
+  ['赶紧去，晚了难找回', '现在就去你说的那个地方，好好问，别急。'], ['多半有人收着，开口问问', '问问那儿的人，可能有人替你收起来了。'], ['一时找不着，先别急', '去那儿登个记、留个电话，再想想后来还去过哪。'],
+] };
 const named = (id: string): Topic => [...TOPICS, ...FORMS].find((x) => x.id === id && !!x.rows)!;
 /** 坏事来不来，这几类自己的话说得更准。 */
 const OWN_FEAR = /^(?:fired|sorry|apart|kid|took|catch|laid|court|spay|report|doc|utility|crop|roommate|along|mind|last|worth)$/;
+/** 只说了会不会、做不做，没说是哪类事。 */
+const VAGUE = /^(?:will|fear|now|step|number|pick-many)$/;
 /** 只认得大概的几类：问法说得更清楚的，照问法答。 */
 const LOOSE = /^(?:will|fear|now|step|number|pick-many|accept|report|open|again|quit|buy|breakup|sales|pick)$/;
 export const topicOf = (q: string, kind: string): Topic | undefined => {
-  const old = topic0(q, kind), t = mandarin(gist(q)).replace(/\s+/g, '，'), s = q ? shapeOf(t) : null;
+  const hit = topic0(q, kind), t = mandarin(gist(q)).replace(/\s+/g, '，'), s = q ? shapeOf(t) : null, old = s && hit && !hit.body && ((hit.rows && (aside(t, hit.re) > 6 || (/^(?:will|can)$/.test(s.form) && before(t, hit.re)))) || /成真/.test(t) || (hit.id === 'pick-how' && s.want === 'no') || (hit.id === 'weather' && offWeather(t)) || (hit.id === 'again' && (s.form === 'fact' || (s.form === 'will' && !/和好|复合|找|联系|回|想|理|重|再/.test(t))))) ? undefined : hit; // 一长句只碰上几个字的、碰上的不是他问的那半截的，不算那一类
+  if (/拿[^，。]{1,6}开刀/.test(t)) return undefined; // 说的是整治人，不是手术
   if (/在哪(?:儿|里|个地方)?(?:办|开|集合|见面|演|拍|上课|考|领|取|排队|报名)/.test(t)) return WHERE; // 问地点，不是东西丢在哪
+  if (kind === 'find' && (!old || LOOSE.test(old.id)) && AT.test(t) && s?.form !== 'when') return HERE;
   if (kind === 'day' && s?.form === 'when' && /适合|合适$|(?:^|[^搭修做弄装建盖填配拆改补])好$/.test(t)) return old; // 挑哪天的，带去选日子
   if (!s || old?.body || (!old && bodyAsk(gist(q)))) return old;
   if (old?.id === 'weather' && s.form === 'can' && /撑|扛|顶[得不]|挡|受得/.test(t)) return CAN; // 问的是瓦、棚扛不扛得住，不是天气
@@ -278,26 +296,48 @@ export const topicOf = (q: string, kind: string): Topic | undefined => {
   if (old?.id === 'heart' && /爱不爱(?!我)|喜不喜欢(?:吃|喝|看|穿|玩|用|这)/.test(t)) return named('nice');
   if (old?.id === 'back' && s.form === 'will' && /(?:注意|想|看|猜|料|见|买|收|听|认)到/.test(t)) return named('will');
   // 字面碰上了那一类，问的却是另一样：代收快递、稿费几号到、公司去哪儿玩、钥匙丢了配一把
-  if (kind === 'find' && !old && s.form !== 'when' && !/丢|掉|落|忘|找|不见|哪|在|放/.test(t)) return s.form === 'will' ? named(s.want === 'no' ? 'fear' : 'will') : s.form === 'can' ? CAN : s.form === 'nice' ? named('nice') : s.form === 'any' ? SHAPED.any : FACTS; // 说到手机、眼镜，没说丢
+  if (kind === 'find' && !old && s.form !== 'when' && !LOST.test(t)) return s.form === 'will' ? named(s.want === 'no' ? 'fear' : 'will') : s.form === 'can' ? CAN : s.form === 'nice' ? named('nice') : s.form === 'any' ? SHAPED.any : FACTS; // 说到手机、眼镜，没说丢
   if (/^(?:utility|parcel|arrive|back|reply|pay|permit|took)$/.test(old?.id ?? '') && s.form === 'nice') return named('nice');
-  if (old?.id === 'parcel' && s.form === 'can' && /找/.test(t)) return CAN;
+  if (old?.id === 'parcel' && s.form === 'can' && (/找/.test(t) || !/到|送|收|来|拿|取/.test(t))) return CAN;
   if (old?.id === 'sales' && s.form === 'will' && /来[吗么嘛没不]?$/.test(t)) return named('will');
   if (/寄丢了?没$/.test(t)) return FACTS;
   if (old?.id === 'parcel' && s.form === 'will' && /[帮替代]/.test(t)) return named('will');
+  if (old?.id === 'score' && !/考|分|成绩|卷|榜|科|级|录取|过期/.test(t)) return s.form === 'when' || s.form === 'fact' ? SHAPED.when : CAN; // 「失业金审核过了没」不是考试
   if (old?.id === 'submit' && s.form === 'when' && /费/.test(t)) return SHAPED.when;
   if (old?.id === 'pick-job' && /旅|玩|吃|团建|聚/.test(t)) return SHAPED.how;
   if (kind === 'find' && s.form === 'can' && /配|好补|补办|重办/.test(t)) return CAN;
   if ((old?.id === 'sales' && /卖完/.test(t)) || (old?.id === 'score' && /过期/.test(t))) return FACTS;
   if (old?.id === 'exam' && s.form === 'how' && /志愿|城市|学校|专业/.test(t)) return SHAPED.how;
+  // 问几号、多久的，头一句先说快慢：那一类的话里没说快慢的，用说快慢的那几句
+  if (s.form === 'how' && /还是/.test(t) && old?.rows) return TOPICS.find((x) => x.id === 'pick'); // 「旧手机卖掉还是留着」问的是选哪样，不是好不好卖
+  if (s.form === 'when' && (!old?.none || /^fake-/.test(old.id) /* 「几号打钱」不是问真假 */) && (old || kind !== 'find')) return old?.rows && !VAGUE.test(old.id) ? timed(old) : SHAPED.when;
   if (old && !LOOSE.test(old.id) && !(s.form === 'can' && ((old.id === 'exam' && /[抢占订约]/.test(t)) || (old.id === 'back' && /缓过|活过|救/.test(t))))) return old;
   const to = s.form === 'when' ? (/^(?:number|pick-many|fear|step|now)$/.test(old?.id ?? '') || (!old && !(COMING.test(t) && kind === 'wait') && !(kind === 'find' && /找/.test(t))) ? SHAPED.when : old)
     : s.form === 'will' ? (s.want === 'yes' ? ((kind === 'wait' && !/^(?:now|step)$/.test(old?.id ?? '')) || /^(?:buy|open|quit|sales|again)$/.test(old?.id ?? '') || (kind === 'find' && !SEEK.test(t)) ? old : named('will')) : !old || old.id === 'will' || (old.id === 'again' && /回头客/.test(t)) ? SHAPED.either : old)
-    : s.form === 'can' ? (/^(?:love|exam|win)$/.test(kind) || (kind === 'find' && !SEEK.test(t)) || /发财|[赚挣]/.test(t) || /^(?:again|sales|breakup)$/.test(old?.id ?? '') || old?.id === 'accept' || (old?.id === 'buy' && !/买[^，。]{0,2}[到着]/.test(t)) ? old : CAN)
+    : s.form === 'can' ? ((/^(?:love|exam|win)$/.test(kind) && t.replace(FILL, '').length < 9 && (kind !== 'win' || /[赛赢输牌局球]|名次|冠|夺|上分/.test(t))) || (kind === 'find' && !SEEK.test(t)) || /(?:能|会|得|可以)[^，。说唱念]{0,4}发财|[赚挣]/.test(t) || /^(?:again|sales|breakup)$/.test(old?.id ?? '') || (old?.id === 'accept' && !/接得?到|揽/.test(t)) || (old?.id === 'buy' && !/买[^，。]{0,2}[到着]/.test(t)) ? old : CAN)
     : s.form === 'any' ? (!old || /^(?:accept|now|step|open)$/.test(old.id) ? SHAPED.any : old)
     : s.form === 'nice' ? (old && !LOOSE.test(old.id) ? old : /运[气势]|手气/.test(t) || kind === 'win' ? undefined : /手艺|味道|服务|质量|菜|心情|得好不好/.test(t) || !WEIGH.test(t) || !/^(?:do|trip|work|love|money)$/.test(kind) || (kind === 'money' && !/财|钱(?![吗么不])|赚|生意|收入/.test(t)) ? (old && !(/^(?:now|step|will|fear|number)$/.test(old.id) || (old.id === 'open' && /手艺|味道|服务|质量|菜/.test(t))) && !/手艺|味道|服务|质量|菜/.test(t) ? old : named('nice')) : old?.id === 'will' ? named('step') : old)
     : s.form === 'do' ? (/^(?:breakup|pick)$/.test(old?.id ?? '') && !/分手|离婚|分开/.test(t) || (!old && kind !== 'do') ? named('step') : old)
-    : s.form === 'how' ? old ?? (kind === 'find' ? old : SHAPED.how) : old ?? (kind === 'find' ? old : FACTS);
+    : s.form === 'how' ? old ?? (kind === 'find' ? old : /还是/.test(t) ? TOPICS.find((x) => x.id === 'pick') : SHAPED.how) : old ?? (kind === 'find' ? old : FACTS);
   return to;
+};
+/** 说了东西丢了、在找。 */
+const LOST = /丢(?!人|脸)|落(?!户|地|实|榜|选|款|下来|空)|忘|找|不见|没了|掉(?!价|色|队|级|线|皮|毛)|哪|在|放/;
+/** 问几时的：没说快慢的那几宫换上说快慢的头一句，做法照旧。 */
+const timed = (x: Topic): Topic => ({ ...x, rows: x.rows!.map((r, i): Say => (TIMED.test(r[0]) && !/偏|能成|不成/.test(r[0]) ? r : [SHAPED.when.rows![i]![0], r[1]])).map((r): Say => (x.id === 'permit' ? [r[0], WHEN_SAY[0]![1]] : r)) /* 证交上去了在等，不说「面谈时怎么答」 */ });
+/** 头一句说了快慢的。 */
+const TIMED = /快|慢|早|晚|等|拖|(?:^|[^别])急|没动|动静|动身|还没|按时|好的日子|不太久|时候/;
+/** 题类、问法、盼怕三样都认得准，才说得具体；有一样靠猜的，先给这一宫的大意，再问盼的是什么（XiaoliurenTool）。 */
+export const sureOf = (q: string, kind: string, t = topicOf(q, kind)): boolean => {
+  const m = mandarin(gist(q)).replace(/\s+/g, '，'), s = shapeOf(m), own = !!t && (!LOOSE.test(t.id) || /^(?:again|sales|report)$/.test(t.id)) && !/^(?:can|any|when|how|nice)$/.test(t.id);
+  if (t?.none || t?.body || t === HERE) return true;
+  if (!t && kind === 'find') return LOST.test(m);
+  if (!s) return t ? !/^(?:will|fear)$/.test(t.id) : /^(?:exam|win|love|trip|day)$/.test(kind);
+  if (/^(?:when|how|do|fact)$/.test(s.form)) return true;
+  if (!t && kind === 'wait' && !COMING.test(m)) return false;
+  if (own && (OWN_FEAR.test(t.id) || /^(?:queue|overtime|late)$/.test(t.id) /* 答的话里自己说清了是哪头 */ || s.want === 'no')) return true;
+  if (!s.want && !own) return false;
+  return leanSure(m, s.want ?? 'yes', own || /^(?:can|nice)$/.test(s.form));
 };
 /** 问的是一件事办不办、顺不顺，不是一样东西好不好。 */
 const WEIGH = /好不好(?!吃|喝|看|玩|用)|行不行|怎么样|咋样|如何|合适|适合|合不合|值|可以|顺|平安|安全|划算|好[吗么嘛]$/;

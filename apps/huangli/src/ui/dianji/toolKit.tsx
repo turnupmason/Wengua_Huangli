@@ -81,7 +81,7 @@ const cameBack = () => !!routeId() && history.state?.ran === routeId() && seen.h
 export function Spend({ input, free }: { input: unknown; free?: boolean }) {
   const t = useContext(TrialCtx);
   useEffect(() => {
-    if (t && !t.spent && !free) t.spend(input);
+    if (t && !free && (!t.spent || (input as { want?: string } | null)?.want /* 用完了再点「你盼的是？」，回来看还是点的那样；不另算一次 */)) t.spend(input);
     const id = routeId();
     if (!id) return;
     if (!free) noteRecent(id);
