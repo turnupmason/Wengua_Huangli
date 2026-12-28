@@ -4,8 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
-import { surely } from '../src/domain/askKind';
-import { answered, searchEvents } from '../src/domain/eventSearch';
+import { answered, searchEvents, surely } from '../src/domain/eventSearch';
 import { isUnsure, ownPlot } from '../src/domain/qiuzhu';
 import { EventPicker } from '../src/ui/common';
 
@@ -17,6 +16,10 @@ describe('整句说不通的，不直接进', () => {
     const r = go(q); expect(r.none).toMatch(/照平常事看/); expect(r.maybe).toBe(true); expect(r.hits.length).toBeGreaterThan(0); expect(r.extra?.days?.length).toBeGreaterThan(0); expect(answered(q, r)).toBe(true);
   });
   it('正相反的，连那一行也不给：关店不是开业', () => { for (const q of ['想把店关了 哪天收摊清货', '约了保洁上门', '冰箱卖给收废品的']) { const r = go(q); expect(r.none, q).toBeTruthy(); expect(r.hits, q).toEqual([]); } });
+  it('办完了问下一步的、说了不办的、去做客的，不当成还要办那件', () => {
+    for (const [q, not] of [['装修完工了，什么时候开窗通风搬家具进去', 'zhuangxiu'], ['不是我结婚，是去喝同学喜酒，那天出门顺不', 'jiaqu'], ['房子不装修，就换个窗帘', 'zhuangxiu'], ['朋友搬新家喊我去暖房，带啥哪天去好', 'banjia'], ['想去把驾照换了', 'kaoshi'], ['住院的床位排到了，哪天住进去', 'banjia'], ['想把旧床扔了，哪天拆合适', 'chaiwu']]) { const r = go(q); expect(!r.none && r.hits[0]?.id === not, q).toBe(false); }
+    for (const [q, id] of [['房子盖好了，哪天搬进去', 'banjia'], ['装修好了，哪天入住', 'banjia'], ['老房子拆完了，几号打地基', 'dongtu'], ['告他欠钱不还', 'susong']]) { const r = go(q); expect(r.none, q).toBeFalsy(); expect(r.hits[0]?.id, q).toBe(id); }
+  });
   it('真要办的照旧一步进', () => {
     for (const [q, id] of [['我们俩打算把证领了，年后哪天合适', 'jiaqu'], ['头发太长了想剪，哪天剪不破财', 'titou'], ['我妈膝盖要开刀，医生给了几个日子让挑', 'qiuyi'], ['跟媳妇一起搬家，钱也够了', 'banjia'], ['刚升职，哪天请客好', 'yanke'], ['给娃打疫苗', 'qiuyi']]) { const r = go(q); expect(r.none, q).toBeFalsy(); expect(r.hits[0]?.id, q).toBe(id); }
   });
@@ -45,6 +48,6 @@ it('几天里挑一天的都答；几句原来「没找到」的有着落', () =
 });
 
 it('平常话不弹求助卡，真的照弹', () => {
-  for (const q of ['我们俩打算把证领了，年后哪天合适', '我想把攒的钱拿去开个联名账户，哪天办', '家里想装个摄像头盯着狗']) expect(surely(q), q).toBeNull();
-  for (const q of ['他在我房间装摄像头盯着我', '他把我证件领了不还我 不让我走']) expect(surely(q), q).toBeTruthy();
+  for (const q of ['我们俩打算把证领了，年后哪天合适', '我想把攒的钱拿去开个联名账户，哪天办', '家里想装个摄像头盯着狗', '家里下水道堵老火了，想找人通', '家里蟑螂多得很，想打一次药', '想砍掉门口那棵挡光的老树', '过年的腊肉香肠想动手做了', '我们上个月已经领证了，现在补办酒席挑个日子', '想挑个日子跟老板说不干了']) expect(surely(q), q).toBeNull();
+  for (const q of ['他在我房间装摄像头盯着我', '他把我证件领了不还我 不让我走', '我家蟑螂药喝了想吐', '他说要砍我', '想吃老鼠药', '哪天告诉大家我不来了', '人在东京 好想消失 几号回国都没差']) expect(surely(q), q).toBeTruthy();
 });
