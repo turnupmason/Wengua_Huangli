@@ -35,6 +35,15 @@ export function afterFirstView(task: () => void) {
   return () => { live = false; };
 }
 
+const now = new Set<Promise<unknown>>();
+let line: Promise<unknown> = Promise.resolve();
+/** 这一块正等着看：排队的先让它。 */
+export function hurry(p: Promise<unknown>) { now.add(p); const end = () => { now.delete(p); }; p.then(end, end); }
+/** 画完再取的几块排队，一块取完再取下一块。原来一起要，二十多块在 3G 上占十几秒，这时点「选日子」得排在它们后头（2026-12-28）。 */
+export function inTurn(load: () => Promise<unknown>) {
+  line = line.then(async () => { await new Promise((r) => setTimeout(r, 60)); /* 刚点了别的页的，等它先开口 */ while (now.size) await Promise.allSettled([...now]); await load(); }).catch(() => {});
+}
+
 /** 只调度非当前页的后台预取。节省流量时不下载，慢网把带宽先留给正在看的页面和切页。 */
 export function backgroundDelay(normal: number): number | null {
   if (typeof navigator === 'undefined') return normal;

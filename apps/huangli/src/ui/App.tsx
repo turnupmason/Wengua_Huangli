@@ -26,7 +26,7 @@ import { SharePreview } from './ShareButtons';
 import { lazyRetry, Opening, retryAll, ZoneSelect } from './shell';
 import type { PickRoute } from './PickView';
 import { PickLeaf } from './PickLeaf';
-import { afterFirstView, backgroundDelay, ownStuff, pageDrawn, readyOwn, whenOwn } from '../services/startup';
+import { afterFirstView, backgroundDelay, inTurn, ownStuff, pageDrawn, readyOwn, whenOwn } from '../services/startup';
 import { useNow } from '../services/now';
 import { tidy } from './tidy';
 import { useStay } from './stay';
@@ -62,7 +62,7 @@ whenOwn(loadHelp);
 if (typeof document !== 'undefined') {
   const fetchHelp = () => void loadHelp().catch(() => {});
   document.addEventListener('focusin', (e) => { if ((e.target as Element | null)?.matches?.('input, textarea')) fetchHelp(); });
-  afterFirstView(fetchHelp);
+  afterFirstView(() => inTurn(loadHelp));
 }
 export async function prepareFirstPage() {
   if (initialLang() === 'fan') await Promise.race([loadFan(), new Promise((done) => setTimeout(done, 2000))]); // 繁体的先把字表取好，不先简后繁
@@ -399,9 +399,9 @@ export function App() {
       const delay = backgroundDelay(1500);
       if (delay !== null) t = window.setTimeout(() => {
         if (document.hidden || navigator.onLine === false) return;
-        void DianjiView.preload();
+        inTurn(DianjiView.preload);
         // 第六轮 M-16 回头修：断网时才去取这一小块就取不到，翻到没看过的月份没有农历；先备好（1.3 KB，农历库今日、选日子都已在用）
-        import('../domain/offlineMonth').catch(() => {});
+        inTurn(() => import('../domain/offlineMonth'));
       }, delay);
     });
     // 用户已切页时重新计时，避免典籍和农历推算脚本在月历首帧执行。
@@ -529,7 +529,7 @@ export function App() {
   useEffect(pageDrawn, []); // 今日、选日子以外的页：这一页的分包要是早就到了，后台的可以开始下了
   // 点了以后的回应：撤回、回到刚才、再点一下回顶（Feel.tsx）
   const [More, setMore] = useState<ComponentType | null>(null);
-  useEffect(() => afterFirstView(() => void import('./Feel').then((m) => setMore(() => m.Feel), () => {})), []);
+  useEffect(() => afterFirstView(() => inTurn(() => import('./Feel').then((m) => setMore(() => m.Feel)))), []);
   /** 求助卡跟着格子收起、跳走了的，接着摆在页面最上头（Say.tsx） */
   const [left, setLeft] = useState<(Left & { at: number }) | null>(null);
   useEffect(() => { const on = (e: Event) => setLeft((was) => { const x = (e as CustomEvent<Left>).detail; return was && x.kind === 'ask' ? was : { ...x, at: e.timeStamp }; }) /* 整张卡没收起的，不拿一行换掉 */; window.addEventListener('huangli:cardleft', on); return () => window.removeEventListener('huangli:cardleft', on); }, []);

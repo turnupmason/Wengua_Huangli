@@ -4,7 +4,7 @@
  */
 import { use, useEffect, useSyncExternalStore } from 'react';
 import { skipPlain } from '../domain/nearBest';
-import { afterFirstView, ownStuff, whenOwn } from '../services/startup';
+import { afterFirstView, inTurn, ownStuff, whenOwn } from '../services/startup';
 import type * as O from './pickOwnReal';
 import type * as R from './pickRulesReal';
 
@@ -125,7 +125,7 @@ export const needOwn = () => !onOwn && (ownStuff() || /[?&](?!(?:e|m|d)=)/.test(
 /** need：这一页已经选了事项，没到就先等着（外层 Suspense 顶上）。 */
 export function useRules(need: boolean, member: boolean) {
   const have = useSyncExternalStore((f) => { tell.add(f); return () => tell.delete(f); }, () => Number(on) + Number(onOwn), () => Number(on) + Number(onOwn));
-  useEffect(() => (on && onOwn ? undefined : afterFirstView(() => { void Promise.all([loadRules(), loadOwn()]).catch(() => {}); })), []);
+  useEffect(() => (on && onOwn ? undefined : afterFirstView(() => inTurn(() => Promise.all([loadRules(), loadOwn()])))), []);
   if (need && have < 2) {
     if (!on) use(loadRules());
     if (!onOwn && (member || needOwn())) use(loadOwn());

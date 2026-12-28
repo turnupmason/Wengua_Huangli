@@ -552,6 +552,8 @@ const swAssets: Plugin = {
  * 外壳自己要的归入口；几个入口都要的各并一块；只一处要的跟着那一页。没列到的照 Rollup 自己分。
  */
 const ROOTS: [string, string][] = [['m', '/index.html'], ['t', '/src/ui/todayPage.ts'], ['p', '/src/ui/pickPage.ts'], ['l', '/src/ui/leafPage.tsx'], ['r', '/src/ui/pickRulesReal.ts'], ['d', '/src/ui/DayDetail.tsx'], ['s', '/src/ui/LeadSay.tsx'], ['g', '/src/ui/dianji/DianjiView.tsx'], ['j', '/src/ui/dianji/ToolPage.tsx'], ['j', '/src/ui/dianji/tools/DreamTool.tsx']];
+/** 求助的认词和那张卡（一百多 KB）单独一块：和它凑在一起的小函数，别的小块要用时不必拖上它。 */
+const HELP = /\/(?:domain\/(?:qiuzhu|fieldHelp|ownName|helpText)\.ts|ui\/(?:CrisisHelp|Say)\.tsx)/;
 let where: Map<string, string> | undefined, others: Set<string>;
 function chunksOf(id: string, { getModuleInfo, getModuleIds }: { getModuleInfo: (id: string) => { importedIds: readonly string[]; dynamicImporters: readonly string[] } | null; getModuleIds: () => IterableIterator<string> }): string | undefined {
   if (/\/node_modules\/(?:react|react-dom|scheduler)\//.test(id)) return 'react';
@@ -570,7 +572,10 @@ function chunksOf(id: string, { getModuleInfo, getModuleIds }: { getModuleInfo: 
   const k = where.get(id);
   if (!k || k.length < 2 && !'ms'.includes(k) && !(others.has(id) && 'tprd'.includes(k))) return undefined;
   if (k === 'tl' && !others.has(id)) return 'AlmanacLeaf'; // 只有日签自己用的跟着日签走，别人要的那几样不把整张日签拖下来
-  return k.startsWith('m') ? 'index' : `first-${fold(k)}`;
+  if (k.startsWith('m')) return 'index';
+  const to = `first-${fold(k)}`;
+  if (to === 'first-dgj' && HELP.test(id)) return 'help';
+  return to === 'first-gj' && /\/domain\/(?:dianji|bookIds)\.ts/.test(id) ? 'first-gj-data' /* 日签上一个书名链接只要这几样，不拖典籍的页面和样式 */ : to;
 }
 /** 差不多总是一起要的并成一块，少排几次队。只往大里并（谁引谁的先后不会绕圈）：今日、选日子都要的，日签、详情一起算；典籍和推算一起算；选日子要的，选了事项的那块不另分。 */
 function fold(k: string): string {

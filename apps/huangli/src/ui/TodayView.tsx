@@ -710,7 +710,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   useEffect(() => afterFirstView(() => setLater(true)), []);
   // 这几块在日签下面，填过生日、傍晚以后才上头一屏：头回来的人等日签画出来再取，不和它抢网、抢机器
   const [mineAny] = useState(ownStuff), near = later || mineAny;
-  const fm = ForMeChunk.useChunk(near), Fm = fm.Component, Fa = ForMeAheadChunk.useChunk(near).Component, Ta = TaChunk.useChunk(near).Component, Shun = ShunChunk.useChunk(near || clock.h >= 17).Component, Wrote = WroteChunk.useChunk(near).Component, Go = GoChunk.useChunk(near).Component, Nian = NianChunk.useChunk(near).Component, Ls = LeadChunk.useChunk().Component, Call = CallChunk.useChunk(near).Component;
+  const fm = ForMeChunk.useChunk(near, !mineAny), Fm = fm.Component, Fa = ForMeAheadChunk.useChunk(near, !mineAny).Component, Ta = TaChunk.useChunk(near, !mineAny).Component, Shun = ShunChunk.useChunk(near || clock.h >= 17, !mineAny && clock.h < 17).Component, Wrote = WroteChunk.useChunk(near, !mineAny).Component, Go = GoChunk.useChunk(near, !mineAny).Component, Nian = NianChunk.useChunk(near, !mineAny).Component, Ls = LeadChunk.useChunk().Component, Call = CallChunk.useChunk(near, !mineAny).Component;
   // 第一句要等他这 8 天的四格：和撕页同时去取，不等撕页到了才问（同一次请求，LeadSay、ForMe 接着用）
   const mine8 = meBirth(jia) ? (date === today || date === addDays(today, 1) ? today : date) : '';
   // 看完今天，顺手把后面 16 天也备好：明早点开、往后翻，第一句都不用等

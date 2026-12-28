@@ -14,7 +14,7 @@ const CAPS: Record<string, [string[], number, number]> = {
   选日子: [['ui/pickPage.ts'], 264, 9],
   选日子某件事: [['ui/pickPage.ts', 'ui/pickRulesReal.ts'], 300, 12],
   典籍: [['ui/dianji/ToolPage.tsx', 'ui/dianji/DianjiView.tsx'], 316, 14],
-  解梦: [['ui/dianji/ToolPage.tsx', 'ui/dianji/tools/DreamTool.tsx'], 324, 16],
+  解梦: [['ui/dianji/ToolPage.tsx', 'ui/dianji/tools/DreamTool.tsx'], 326, 19],
 };
 /** 今日、选日子的第一眼绝不能带的：农历库、求助认词。 */
 const NEVER = /lunar-javascript|\/domain\/(?:qiuzhu|fieldHelp)\.ts/;
