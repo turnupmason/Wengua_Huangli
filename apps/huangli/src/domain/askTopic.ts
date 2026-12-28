@@ -206,7 +206,7 @@ const FORMS: Topic[] = [
 ];
 const HOUR: Topic = { id: 'pick-hour', re: /几点/, ...say('几点合适，一课答不了', '照平常的钟点来，再留一刻钟的余地。') };
 /** 这几样本来就在答「会不会、看不看得出」，问法不去盖它。 */
-const KEEP = /^(?:luck|fired|quarrel|heart|again|match|roommate|mind|late|worth|queue|fix|suit|court|arrive|overtime|lostbox|lostpet|called|smooth|debt|pay|permit)$/;
+const KEEP = /^(?:luck|fired|quarrel|heart|again|match|roommate|mind|late|worth|queue|fix|suit|court|arrive|overtime|lostbox|lostpet|called|smooth|debt|pay|permit|kid)$/;
 export const topicOf = (q: string, kind: string): Topic | undefined => {
   if (!q) return undefined;
   const t = mandarin(q).replace(/\s+/g, ''); if (kind === 'day') return /几点/.test(t) ? HOUR : undefined;
