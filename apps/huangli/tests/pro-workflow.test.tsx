@@ -1,6 +1,7 @@
 import { fireEvent, render, waitFor, within } from '@testing-library/react';
 import * as api from '../src/services/api';
 import { proTime, siZhu, deleteCommission, exportText, finalize, forPrint, peopleOf, importText, loadCommissions, newCommission, retainedNotes, previewImport, saveCommission } from '../src/domain/pro';
+import { CARD_LEFT } from '../src/ui/CrisisHelp';
 import { ProView, timeOrderWarnings } from '../src/ui/ProView';
 
 afterEach(() => {
@@ -37,7 +38,7 @@ describe('日课单填写与核对', () => {
     const basis = vi.spyOn(api, 'fetchBasis').mockResolvedValue({ rows: [], judged: day });
     try {
       const c = { ...newCommission('baobao', '2027-02'), office: '甲堂', master: '甲', zhuBirth: '2027-02-10',
-        items: ['bairi'], choices: { bairi: { date: day.date, reasons: ['原理由'] } } };
+        items: ['bairi'], choices: { bairi: { date: day.date, reasons: ['原理由'], note: '办完这件事我就去死' } } };
       saveCommission(c);
       const view = render(<ProView query={`c=${c.id}`} entitlement="member" onRetryEntitlement={() => {}} />);
       const box = view.container.querySelector<HTMLElement>('#pro-review')!, review = within(box);
@@ -45,8 +46,12 @@ describe('日课单填写与核对', () => {
       await waitFor(() => expect(box.textContent).toMatch(/这天和宝宝（属羊）相害/));
       expect(box.textContent).toMatch(/预产期.*出生后/);
       expect(review.queryByRole('checkbox')).toBeNull();
+      const left = vi.fn(); window.addEventListener(CARD_LEFT, left);
       fireEvent.click(review.getByRole('button', { name: '定稿' }));
       expect(loadCommissions()[0].finals[0].items[0].clientReasons).toEqual(['原理由']);
+      // 换到「已定稿」那屏，求助的电话接着在（盲测十二甲第 9 节）；那句不印
+      await waitFor(() => expect(left).toHaveBeenCalledOnce()); window.removeEventListener(CARD_LEFT, left);
+      expect((left.mock.calls[0][0] as CustomEvent).detail.kind).toBe('life'); expect(JSON.stringify(loadCommissions()[0].finals)).not.toContain('去死');
     } finally {
       events.mockRestore();
       basis.mockRestore();
