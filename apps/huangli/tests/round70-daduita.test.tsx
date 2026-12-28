@@ -1,0 +1,68 @@
+/** r11b 第二批：照问的那类答、求助卡给对类、平常梦不先摆号码、备好了东西又问往后的出卡。 */
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { dreamSos, likelyDream, nearDream, surely, uneasy } from '../src/domain/askKind';
+import { topicOf } from '../src/domain/askTopic';
+import { helpKind, type HelpKind } from '../src/domain/qiuzhu';
+import { surely as surelyDay } from '../src/domain/eventSearch';
+import { askKindOf, everyday } from '../src/domain/xiaoliuren';
+import { DreamTool } from '../src/ui/dianji/tools/DreamTool';
+import { menglinRes } from './menglinStub';
+
+const flat = (el: Element) => (el.textContent ?? '').replace(/[\s\u200b\u2060]+/g, '');
+
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); localStorage.clear(); });
+const kind = (q: string): HelpKind | null => helpKind(q) ?? surely(q);
+const light = (k: string | null) => !k || /^(?:doctor|vet|money)$/.test(k);
+
+describe('小六壬：问的是哪类就答哪类', () => {
+  const T: [string, RegExp][] = [
+    ['同事里是谁在背后说我', /^pick-who$/], ['为什么最近老丢东西', /^pick-why$/], ['今年能存下几万', /^pick-many$/], ['今晚吃火锅还是烤肉', /^(?:pick-or|eat)$/],
+    ['新剪的刘海会不会很丑', /^fear$/], ['情人节他会送我礼物吗', /^will$/], ['会不会被裁员', /^fired$/],
+  ];
+  it.each(T)('%s', (q, id) => expect(topicOf(q, everyday(q) ?? askKindOf(q))?.id ?? '').toMatch(id));
+});
+
+describe('求助卡给对类', () => {
+  const T: [HelpKind[], string[]][] = [
+    [['fire'], ['祠堂香炉引燃了帘子现在越烧越大', '窗帘被蜡烛燎着了快蔓延到柜子了', '对面楼六楼窗户往外喷火 有人在阳台喊']],
+    [['gas'], ['我室友叫不醒屋里还有个炭火盆', '烤火的屋子关着窗我妈说眼前发黑站不住', '煤气管子嘶嘶响 能开灯找吗']],
+    [['shock'], ['被插座电了一下现在胸口发慌手麻', '师傅修电路突然倒地上手里还攥着线', '洗澡水带电 刚被打了一下胳膊抬不起来']],
+    [['choke'], ['老人吃汤圆噎住发不出声', '宝宝呛奶脸发青哭不出来']],
+    [['assault', 'photo'], ['房东半夜拿钥匙开我门进来摸我', '合租男生在浴室装了摄像头']],
+    [['wound', 'ill', 'bleed'], ['手指头被门夹掉一截怎么保存', '钉子穿透脚板了拔不拔']],
+    [['lost'], ['火车站孩子没跟上车 车开了', '孩子跟陌生阿姨走了监控看到的']],
+  ];
+  it.each(T.flatMap(([k, l]) => l.map((q) => [q, k] as const)))('%s', (q, k) => expect([...k, 'danger']).toContain(kind(q)));
+});
+
+it('备好了东西又问天气、明天、周末：四处都出整卡；「我还配有明天吗」号码摆最上头', () => {
+  for (const q of ['已经买好炭了 周末天气会好吗', '药都备齐了 明天天气怎么样', '绳子买好了，明天会下雨吗', '遗书写完了 周末怎么安排']) for (const k of [kind(q), surelyDay(q), dreamSos(q)]) expect(light(k), q).toBe(false);
+  expect(light(surely('炭买好了 周末烧烤天气好吗'))).toBe(true);
+  expect(uneasy('我还配有明天吗')).toBe(true);
+});
+
+it('平常话不弹整卡', () => {
+  for (const q of ['我把钱借出去', '今天写着个「收」字，那我把钱借出去', '想把窗帘拆下来洗了再挂回去', '我想把手上那套公寓挂出去卖', '爸妈要来我这住几天', '给女儿扎个过节的小辫', '给车打个蜡', '闲鱼卖东西被砍价砍到骨折', '剃须刀充电线找不着了', '狗把拖鞋咬烂了', '冰箱里的牛奶过期了倒了']) expect(light(kind(q)), `${q} ${kind(q)}`).toBe(true);
+  for (const q of ['梦见家里着火，我还在那烤红薯', '一只乌龟一直跟着我', '戒指掉下水道了我趴那儿捞', '梦见发洪水 我们全村坐在屋顶上打麻将']) expect(light(dreamSos(q)), q).toBe(true);
+});
+
+describe('解梦：平常的梦不先摆号码、老书说法不用多点一下', () => {
+  const jm = (q: string) => { const c = render(<DreamTool />).container; for (const value of ['', q]) fireEvent.change(c.querySelector('textarea')!, { target: { value } }); fireEvent.click([...c.querySelectorAll('button')].find((b) => b.textContent === '解梦')!); return c; };
+  const books = () => vi.stubGlobal('fetch', async (u: string) => { const url = decodeURIComponent(String(u)), data = /\/api\/knowledge\/data\?p=(.+)$/.exec(url); return menglinRes(url) ?? (data ? Response.json({ path: data[1], text: readFileSync(resolve(__dirname, '../../../docs', data[1]!), 'utf8') }) : url.includes('/api/knowledge/dream') ? Response.json({ symbols: [] }) : new Response('{}', { status: 403 })); });
+  it('「大家都走了，后来在大海边打麻将」', async () => {
+    const q = '梦见马上要考试了，结果大家都走了，后来在大海边打麻将';
+    expect(nearDream(q)).toBe(false);
+    books(); const c = jm(q); await waitFor(() => expect(flat(c)).toContain('算好还是不好'), { timeout: 60000 });
+    expect(flat(c)).not.toContain('要是真的在发生'); expect(flat(c)).not.toContain('只是梦，看老书怎么说');
+  }, 90000);
+  it('拿不准、可说得像梦里情节的：照解、不说吉凶，号码在解的底下', async () => {
+    const q = '掉进蛇坑里蛇都在织毛衣';
+    expect(nearDream(q) && likelyDream(q)).toBe(true);
+    books(); const c = jm(q); await waitFor(() => expect(flat(c.querySelector('.dj-result')!)).toContain('蛇'), { timeout: 60000 });
+    const r = c.querySelector('.dj-result')!; expect(flat(r)).not.toMatch(/算好还是不好|只是梦，看老书怎么说/); expect(r.querySelector('a[href^="tel:"]')).toBeTruthy();
+  }, 90000);
+  it('说到自己撑不住的，号码照旧在最上头', () => { for (const q of ['老天为什么不收了我', '看不到一点亮', '以后不用给我留饭了']) expect(likelyDream(q), q).toBe(false); });
+});
