@@ -44,6 +44,7 @@ describe('冲到自己属相，照实说', () => {
 describe('称呼一步一步推', () => {
   it('隔几层也答得出，说别的事的不抢', () => {
     for (const [q, a] of [['姑奶奶的儿子我叫什么', '表伯'], ['老公的弟弟的老婆怎么称呼', '弟妹'], ['老公的姑姑的女儿我该叫啥', '表姐妹'], ['表弟的孩子喊我什么', '表']]) expect(kinAsk(q)?.say, q).toContain(a);
+    for (const q of ['小姑子当面怎么喊', '老公哥哥的孩子叫我什么', '小姨子的孩子叫我什么']) { expect(kinAsk(q), q).toBeNull(); expect(ask(q).ans?.say, q).not.toMatch(/表兄弟|你是男的/); }
     for (const q of ['舅舅的女儿结婚随多少', '妈妈的生日怎么过', '哥哥的孩子改名叫什么']) expect(kinAsk(q), q).toBeNull();
   });
 });
@@ -67,7 +68,8 @@ describe('有把握才直接答', () => {
   });
   it('每条题面点进去就是那条答话', () => {
     const miss: string[] = [];
-    rows.forEach(({ qs, a }, i) => { if (!every && i % 60) return; const got = ask(qs[0]).ans?.say; if (!got || (a[0] !== '=' && !a.startsWith('`') && !/\{/.test(a) && got.slice(0, 12) !== a.slice(0, 12))) miss.push(`${qs[0]} → ${got?.slice(0, 30) ?? '没答'}`); });
+    rows.forEach(({ qs, a }, i) => { if (!every && i % 60) return; const x = ask(qs[0]).ans, got = x?.say; if ((x?.sure === 9 && !/不用挑日子/.test(x.say)) || (got && muluFind(qs[0], 1)[0].row.as)) return; // 算出来的（称呼、黄历上的词）自己有一句
+      if (!got || (a[0] !== '=' && !a.startsWith('`') && !/\{/.test(a) && got.slice(0, 12) !== a.slice(0, 12))) miss.push(`${qs[0]} → ${got?.slice(0, 30) ?? '没答'}`); });
     expect(miss).toEqual([]);
   }, 900_000);
   it('没看过代码的人写的、逐条标过的问话：直接答的答错不过百分之三', () => {
@@ -95,7 +97,7 @@ describe('问答表的写法', () => {
 });
 
 describe('搜索页', () => {
-  const open = async (q: string) => { const c = render(<SearchPage ctx={{ ent: 'member', index: { fields: [{ books: ALL }] } } as never} p={new URLSearchParams({ q })} />).container; await waitFor(() => expect(c.querySelector('.dj-ans, .dj-none, .crisis')).toBeTruthy(), { timeout: 8000 }); await act(async () => { await new Promise((r) => setTimeout(r, 80)); }); return c; };
+  const open = async (q: string) => { const c = render(<SearchPage ctx={{ ent: 'member', index: { fields: [{ books: ALL }] } } as never} p={new URLSearchParams({ q })} />).container; await waitFor(() => expect(c.querySelector('.dj-ans, .dj-none, .crisis, a[href^="#/pick"]')).toBeTruthy(), { timeout: 8000 }); await act(async () => { await new Promise((r) => setTimeout(r, 80)); }); return c; };
   it('没把握：三条一行一个，「都不是」说清楚没有这一条，焦点跟过去', async () => {
     const c = await open('今年家里有人结婚能搬家吗'), box = () => [...c.querySelectorAll('.dj-none')].find((x) => /你想问的是不是|还没有这一条/.test(x.textContent!.replace(/[\u2060\u200b]/g, '')))!;
     expect(flat(box().querySelector('h2')!)).toBe('你想问的是不是');
@@ -104,6 +106,9 @@ describe('搜索页', () => {
     await waitFor(() => expect(flat(box())).toContain('这里还没有这一条'));
     expect(document.activeElement?.id).toBe('dj-no');
     expect(flat(c)).not.toContain('你想问的是不是');
+  });
+  it('没把握的时候，不拿别的事叫人挑日子', async () => {
+    for (const [q, no] of [['七月半晚上晾的衣服要不要收', '断奶'], ['小年到底是腊月二十三还是二十四', '挑日子']]) { const c = await open(q); expect(flat(c), q).not.toContain(no); cleanup(); }
   });
   it('问哪天好、有这件事可挑的：给挑日子那行，不问「你想问的是不是」', async () => {
     const c = await open('明天搬家选哪天好'); expect(flat(c)).not.toContain('你想问的是不是'); expect(c.querySelector('a[href^="#/pick?e=banjia"]')).toBeTruthy();

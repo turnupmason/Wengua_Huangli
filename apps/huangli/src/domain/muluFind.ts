@@ -135,15 +135,15 @@ export function judge(raw: string, base: Said | null, ask: (q: string) => Said |
   if (base?.sure === 9) return { ans: base, near: [] };
   const known = base && muluFind(raw, 1)[0]; if (known && known.n > 1.5 && known.row.as) return { ans: base, near: [] }; // 目录里原原本本有这一句，原来那条路逐句核过
   const c = cands(raw, base, now, goOf); for (const x of c) x.p = 1 / (1 + Math.exp(-x.f.reduce((s, v, i) => s + v * (WEIGHT[i] ?? 0), 0)));
-  c.sort((a, b) => b.p - a.p);
+  c.sort((a, b) => b.f[5] - a.f[5] || b.p - a.p); // 一字不差问到题面的排头
   const near: string[] = []; let word: string | undefined;
   for (const x of c) {
     if (near.length === 3) break;
     if (x.f[14]) continue; // 问不供了的，不给怎么供
     if (x.row) { if (!near.some((q) => twin(q, x.row!.q))) near.push(x.row.q); }
-    else if (x.p > 0.2 && x.say.w.length > 1 && x.say.w.length < 9 && x.say.w !== raw) near.push(word = x.say.w);
+    else if (x.p > 0.2 && raw.includes(x.say.w) && x.say.w.length > 1 && x.say.w.length < 9 && x.say.w !== raw) near.push(word = x.say.w);
   }
-  const best = c[0], sure = best && !best.off && (best.p > SURE || best.f[5]);
+  const best = c[0], sure = best && (best.f[5] || (!best.off && best.p > SURE));
   return { ans: sure ? (best.row?.as && best.say !== base ? ask(best.row.as) : best.say) ?? undefined : undefined, near, word, p: best?.p };
 }
 /** 问多久的和问几个的，不是一问 */

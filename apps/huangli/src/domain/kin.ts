@@ -103,6 +103,8 @@ export function kinAsk(s: string): { say: string; w: string } | null {
   if (!/叫|喊|称呼|什么人|啥人|关系|辈/.test(s) || /改名|起名|名字|叫醒|叫魂|结婚|随|送|包多少|属|梦|去世|过世/.test(s)) return null;
   const m = CHAIN.exec(s.replace(/生的(?=娃|孩子|宝宝|儿子|女儿)/, '的')); if (!m) return null;
   const head = NAME[m[1]], steps = m[2].match(new RegExp(RELS, 'g'))!, said = m[1] + steps.map((x) => `的${x}`).join(''), back = /(?:管|叫|喊|称呼)我|我.{0,3}(?:是|算)(?:他|她|TA)/.test(s);
+  if (NAME[m[1] + steps[0]]) return null; // 「小姑子」不是小姑的儿子
+  if (back && /^(?:老[公婆]|公公|婆婆|岳[父母]|[大小][伯叔姑舅姨]子|大嫂|儿媳妇|女婿)$/.test(head)) return null; // 隔着婚姻的，他叫我什么要看我是谁的那一半，总目录里单写着
   const go = (a: string, from: number) => steps.slice(from).reduce<string | null>((x, r) => x && walk(x, REL[r]), a);
   let me = go(head, 0), with_ = '';
   if (steps.length === 1 && !back && /^(?:伯伯|叔叔|嫂子|弟妹)/.test(me ?? '')) return null; // 总目录里单写着的

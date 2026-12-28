@@ -330,10 +330,10 @@ export function baseAns(raw: string, all: DianjiBook[], now: Date, r = readAsk(r
   const n = r.ask ? [] : searchNotes(r.q), c = !r.ask && !n.length && !r.lib ? commonAsk(r.q, now, true) : null;
   const x = r.ask ?? (n.length ? { say: n.join(''), go: [], w: r.q } : r.lib ? { ...r.lib, w: r.q } : c ? { say: c.say, go: c.go ? [c.go] : [], w: r.q } : null);
   if (!x || VAGUE.test(x.say)) return null;
-  const b = bareWord(raw); return b?.what && x.say.slice(0, 24).includes(b.w) ? { ...x, sure: 9 } : x;
+  const b = bareWord(raw); return b?.what && x.say.slice(0, 24).includes(b.w) && !/收进来的古书没写/.test(x.say) ? { ...x, sure: 9 } : x;
 }
 /** 问哪天办、那天合不合适的：指去挑日子就是答案 */
-const PICK_DAY = /哪[一几]?[天日]|(?:选|挑|换|看)(?:个|什么|哪个)?.{0,2}日子|什么日子|(?:[今明后]天|[这下]?周[一二三四五六日末]|下个?月).{0,10}(?:适合|适不适|合适|宜|能不能|能.{1,6}吗|吉|忌)/;
+const PICK_DAY = /哪[一几]?[天日]|几[月号](?!份?过)|(?:什么|啥)时候.{0,8}(?:好|合适|适合|吉利)|(?:选|挑|换|看)(?:个|什么|哪个)?.{0,2}日子|什么日子|(?:[今明后]天|[这下]?周[一二三四五六日末]|下个?月|[\d一二三四五六七八九十腊正]+月份?).{0,10}(?:适合|适不适|合适|宜|能不能|能.{1,6}吗|吉|忌)/;
 const fitsPick = (q: string, pick: { id: string; label: string }) => things(toJian(q)).some((w) => alike(w, pick.label + EVENT_PLAIN[pick.id as EventId]));
 export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const raw = qOf(p);
@@ -430,13 +430,14 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   // 同一本书的几篇并成一张卡（2026-12-25 视觉总监 31）：次序照头一处，篇名写在各篇头一条上面
   const books = new Map<string, NonNullable<ReturnType<typeof groups.get>>>();
   for (const g of groups.values()) books.set(g[0].book, [...(books.get(g[0].book) ?? []), ...g]);
-  const hints = hold ? [] : searchHints(q);
+  const hints = hold || maybe.length ? [] : searchHints(q);
   // 外行问的（闰月、冲属相、寡年），和选日子答同一句；书名说它是部什么书
   const own = ask || judged || waiting ? [] : searchNotes(q), told: { say: string; go: { href: string; label: string }[] }[] = sos || asked ? [] /* 求助的话：不叫人挑日子、不指去解梦 */ : hold ? (lib ? [lib] : [])
     : own.length ? own.map((say) => ({ say, go: [] })) : lib ? [gzOf(q) ? { ...lib, go: lib.go.filter((g) => g.href !== '#/today') } /* 干支：下面给的是那一天，不指去今天 */ : lib] : judged || waiting ? [] : ((c) => (c && !(isAsk(q) && gap(toJian(q), c.say, c.re)) ? [{ say: c.say, go: c.go ? [c.go] : [] }] : []))(commonAsk(q, new Date(), true));
   if (!told.length && !hold && !asked && named.length === 1) told.push({ say: `${named[0].title}：${cutAfter(named[0].about, '。')[0]}`, go: [] });
   const abroad = hold ? null : away(q, new Date()); // 在国外过年、一个人过年的，指到那张单子（N34）
-  const pick = ff === 'minsu' || abroad || hold || asked || ask ? null : pickOf(q); // 梦见考试的，不叫人挑考试的日子
+  const vague = waiting || (judged && !(days && fitsPick(q, days))); // 整句问的、不是问哪天好的，不拿一件事叫人去挑日子
+  const pick = ff === 'minsu' || abroad || hold || asked || ask || vague ? null : pickOf(q); // 梦见考试的，不叫人挑考试的日子
   const fits = pick && fitsPick(q, pick); // 问的那样东西和那件事对得上，才指去挑日子
   /** 整句问的、真没有的那一屏：老实说一句，给最多三条相近的问句。问哪天好的不算，挑日子就是答案 */
   const lost = ready?.total === 0 && isAsk(q) && !hold && !asked && !told.length && !maybe.length && !nope && !waiting && !named.length && !abroad && !gzOf(q) && !dreamy && !(fits && /哪[一几]?[天日]|日子|几号|什么时候/.test(q));
