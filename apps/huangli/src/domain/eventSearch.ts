@@ -742,14 +742,19 @@ function proved(r: EventSearch, said: string, now: Date): EventSearch {
  * 有一样归不进去的（「约了保洁上门」「冰箱卖给收废品的」）就先照平常事答，那件留一行入口。两分是拿留出来没练的五分之一句子量的。
  */
 const SURE = 2;
+/** 别人的事，他是去送礼、帮忙的（「同事结婚，哪天把红包给人家」） */
+const GUEST = /(?:朋友|同[事学]|闺蜜|哥们|兄弟|室友|邻居|领导|老板|客户|老乡|[表堂][哥姐弟妹]|亲戚|人家|发小)[^，]{0,8}(?:结婚|出嫁|嫁|娶|搬家|开[业张]|乔迁|满月|百日|周岁|订婚|生日|过寿|大寿).*(?:红包|随礼|份子|礼金|花篮|贺礼|送[^，]{0,2}礼|道贺|捧场|帮忙|搭把手|伴[郎娘]|我[^，]{0,3}穿|带什么|拎什么)/;
 function sound(r: EventSearch, said: string, now: Date): EventSearch {
   const q = plainTalk(said).toLowerCase(), raw = toJian(said).toLowerCase(), id = r.hits[0]?.id;
   if (!id || r.none || r.meet || raw.length < 4 || events().has(raw) || events().has(q) || /[a-z]{3}/.test(q) || !!r.more?.some((x) => x.label.includes(raw))) return r;
-  const g = guess(said, dayIso(now));
-  if (!g || (g.over(id) > SURE && g.over(g.id) - g.over(id) < SURE)) return r;
-  const like = g.id as EventId, two = like !== id && g.over(like) > SURE && !HIDDEN_EVENTS.includes(like), day = plainDay(said), h = helpScore(q);
-  if (VAGUE.test(day.none!) && !tensed(q) && h < (g.id === 'none' && g.lead > 4 ? 0 : -0.8) && !/[了过]$|其实/.test(q)) day.none = `「${toJian(said.trim())}」老书没单列，照平常事看。`; // 口气平平、只是认不出动作的，也照那天答
-  return { ...day, none: day.none!.replace('老书没单列，照平常事看', two && g.over(id) > SURE ? '像是下面两件里的一件，点一件看得更准。先照平常事看' : '先照平常事看'), hits: [r.hits[0], ...(two ? [{ id: like, label: labelOf(like) }] : [])], maybe: true };
+  const g = guess(said, dayIso(now)), fits = (e: string) => !!g && g.over(e) > SURE;
+  if (!g || (!GUEST.test(q) && fits(id) && g.over(g.id) - g.over(id) < SURE)) return r;
+  if (TENDER.test(q) && !VISIT.test(q) && SAD.test(id) && g.over(id) > -5) return r; // 看病、手术、白事：不叫他多点一下
+  // 他拿「哪天」「想」指着的就是这件，前头说的是缘由（「刚升职，哪天请客」）
+  if (heard(said, now).some((h) => { const w = h.w.replace(/[^\p{L}\p{N}]/gu, '\\$&'); return h.hit.id === id && h.w.length < 5 && new RegExp(`(?:哪[天日]|想|要)${w}(?:$|[，。\\s]|好|合适|行)|${w}(?:哪[天日]|几号)(?:$|[，。\\s]|好|合适|行)`).test(q); })) return r;
+  const like = g.id as EventId, two = like !== id && fits(like) && !HIDDEN_EVENTS.includes(like), day = plainDay(said), h = helpScore(q);
+  if (VAGUE.test(day.none!) && !tensed(q) && h < (g.id === 'none' && g.lead > 4 || GUEST.test(q) ? 0 : -0.8) && !/[了过]$|其实/.test(q)) day.none = `「${toJian(said.trim())}」老书没单列，照平常事看。`; // 口气平平、只是认不出动作的，也照那天答
+  return { ...day, none: day.none!.replace('老书没单列，照平常事看', two && fits(id) ? '像是下面两件里的一件，点一件看得更准。先照平常事看' : '先照平常事看'), hits: [r.hits[0], ...(two ? [{ id: like, label: labelOf(like) }] : [])], maybe: true };
 }
 /**
  * 词认不出、只认得个边角、或者认岔了的，看整句最像哪件（eventGuess.ts）。词认得实的，要像得多才改；它自己也听见了那件、只是没排头的不改。
