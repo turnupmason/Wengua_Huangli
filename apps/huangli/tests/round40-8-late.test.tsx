@@ -154,3 +154,23 @@ it('我家九宫格填过朝向的：算法没到说正在画，不白屏；没�
   expect(b.container.textContent).toContain('你家大门朝哪边');
   expect(b.container.textContent).not.toContain('正在画');
 });
+
+it('解梦：认急事的那套没到就点「解梦」，号码先摆着、不当梦解；断网也在；到了换成整张卡', async () => {
+  const { default: Tools, ONES } = await import(RUN);
+  await ONES.jiemeng.preload();
+  const { container } = render(<Tools id="jiemeng" />);
+  await act(async () => { fireEvent.change(container.querySelector('textarea')!, { target: { value: '不想活了' } }); });
+  await act(async () => { fireEvent.submit(container.querySelector('form')!); });
+  const out = () => container.querySelector('.dj-result')!;
+  const calls = () => out().querySelectorAll('a[href^="tel:"]').length;
+  expect(calls()).toBeGreaterThan(0);
+  expect(out().textContent).not.toMatch(/老书|只看这/);
+  await release('lost');
+  expect(calls()).toBeGreaterThan(0);
+  expect(out().textContent).toMatch(/没取到/);
+  net.s = 'ok';
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: '重试' })); });
+  await vi.waitFor(() => expect(out().textContent).not.toMatch(/没取到|正在查/), { timeout: 15000 });
+  expect(calls()).toBeGreaterThan(0);
+  expect(out().textContent).toContain('别一个人扛着');
+}, 30000);
