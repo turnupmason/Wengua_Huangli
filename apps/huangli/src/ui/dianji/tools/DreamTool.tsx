@@ -28,7 +28,7 @@ import { DateBox } from '../../DateBox';
 import { CrisisHelp, HelpLine, Other, PhoneLine, REAL, Spent } from '../../CrisisHelp';
 import { qOf } from '../../../domain/held';
 import { land } from '../../stay';
-import { aboutWork, darkDream, dreamAtOnce, dreamRisk, isCrisis, isDream as saysDream, isSentence } from '../../../domain/qiuzhu';
+import { aboutWork, darkDream, dreamAtOnce, dreamRisk, holding, isCrisis, isDream as saysDream, isSentence } from '../../../domain/qiuzhu';
 
 // 对梦的白话表也是出结果才用：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
 const hrs = late(() => import('../../../domain/dreamPlain'));
@@ -167,7 +167,7 @@ export function DreamTool() {
   const once = !!ran && dreamAtOnce(ran), first = !!ran && isDream !== ran && work !== ran;
   const sos = ran && !once && first ? helpAt(ran) : null;
   /** 写的是在问一件事（「明天能不能搬家」），不是梦。 */
-  const frame = (first && !once && !sos && look !== 'mine' && !saysDream(ran) && /[？?吗呢嘛]|哪|几[点号]|什么时候|怎么|多少|([\u4e00-\u9fff])[不没]\1/.test(ran) && judge.now!.askFrame(ran)) || (!!ran && work === ran);
+  const frame = (first && !once && !sos && look !== 'mine' && !saysDream(ran) && (holding(ran) /* 「我撑得过这个冬天吗」不解成梦见冬天 */ || /[？?吗呢嘛]|哪|几[点号]|什么时候|怎么|多少|([\u4e00-\u9fff])[不没]\1/.test(ran) && judge.now!.askFrame(ran))) || (!!ran && work === ran);
   const near0 = first && !once && !sos && !frame && look !== 'mine' && judge.now!.nearDream(ran), /* 拿不准、可说得像梦里的情节：照解，不说吉凶，求助那行在解的底下 */ mid = near0 && judge.now!.likelyDream(ran), near = near0 && !mid, risky = near0 || asked === ran || (once && dreamRisk(ran!));
   const english = !!ran && (notChinese(ran) || !!sos || frame || soft === ran /* 不用取书，网断了也马上有话 */);
   // 第十轮 p08-6：一个梦里有几样（照镜子、剪头发），列成小按钮，点哪个只看哪个
@@ -367,7 +367,7 @@ export function DreamTool() {
     if (failed) setLoadVersion((v) => v + 1); // 先前没取到，再点「解梦」就是重试
   };
   /** 说了是梦：补上「梦见」再解，记下来、回来看都不再问一遍。 */
-  const asDream = () => { const t = saysDream(ran!) ? ran! : `梦见${ran}`, k = helpAt(ran!); if (k || near) setAsked(t); if (k && !/^(?:trap|water|fire|gas|ill|bleed|poison|lost|vet|doctor|money)$/.test(k)) setSoft(t); setIsDream(t); setLinked(undefined); setText(t); show(t, look); };
+  const asDream = () => { const t = saysDream(ran!) ? ran! : `梦见${ran}`, k = helpAt(ran!); if (k || near) setAsked(t); if (k && !/^(?:trap|water|fire|gas|ill|bleed|poison|lost|vet|doctor|money)$/.test(k) && !judge.now!.soft(ran!, k) /* 凭口气弹的，照常解 */) setSoft(t); setIsDream(t); setLinked(undefined); setText(t); show(t, look); };
   /** 不是梦的，指到别处；原话不带过去。 */
   const elsewhere = <><a href="#/pick">想问哪天办，去选日子<span className="go" aria-hidden="true"> ›</span></a><a href="#/tuisuan/xiaoliuren">想问顺不顺，去小六壬<span className="go" aria-hidden="true"> ›</span></a></>;
   /** 只记着，不解（r21）：不算次数。空的、不是中文的、求助的话照「解梦」那条路说。 */
@@ -425,7 +425,7 @@ export function DreamTool() {
         {look === 'friend' && ready && found && <p className="alm-state" role="note">{/* 放在结果框里：自动滚到结果时这句在最上面，不被顶栏盖住（r38h-3） */ tidy('原话写得更细，这里只按这几个字看，说法会差一点。想解自己的梦，点上面的「改」。')}</p>}
         {waiting && <><Fetching what="解梦资料" busy={judged !== 'net'} net={judged === 'net'} retry={() => { setJudged(null); setAttempt((n) => n + 1); }} /><HelpLine loud /></>}
         {!english && !waiting && <Fetching what="解梦资料" busy={loading} net={failed} retry={() => setLoadVersion((v) => v + 1)} />}
-        {sos && <><CrisisHelp kind={sos} onGo={sos === 'life' && aboutWork(ran!) && (() => setWork(ran!))} />{sos !== 'life' && <p><button type="button" className="dj-inline" onClick={asDream}>{withGo('说的是梦里的事，接着解')}</button></p>}{saysDream(ran!) && keepBtn}<Spend free input={ran} /></>}
+        {sos && <><CrisisHelp kind={sos} onGo={sos === 'life' && aboutWork(ran!) && (() => setWork(ran!))} />{(sos !== 'life' || judge.now!.soft(ran!, sos)) && <p><button type="button" className="dj-inline" onClick={asDream}>{withGo('说的是梦里的事，接着解')}</button></p>}{saysDream(ran!) && keepBtn}<Spend free input={ran} /></>}
         {frame && <>{judge.now!.uneasy(ran!) && <PhoneLine lead={REAL} only={/./} />}<Spend free input={ran} /><div className="go-rows"><p>{tidy('这里只解梦。')}</p>{work !== ran && <button type="button" onClick={asDream}>是梦里的，接着解<span className="go" aria-hidden="true"> ›</span></button>}{elsewhere}</div></>}
         {near && <PhoneLine lead={REAL} only={/./} /> /* 不等取书 */}
         {english && !sos && !frame && soft !== ran && <p className="alm-state is-error" role="alert">{tidy("目前只支持中文。请用中文写下梦里的人、物和地方，比如「梦见一条蛇」。")}</p>}

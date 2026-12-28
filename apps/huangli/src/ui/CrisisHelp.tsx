@@ -9,8 +9,8 @@ import { tidy, tidyUser } from './tidy';
 /** 电话做成大按钮，一眼能按到（第三十三批：原来是几行带下划线的字）。样式写在这里：哪一页都用得到，又不进首屏样式。 */
 const btn = (main: boolean, wide = main): CSSProperties => ({ display: 'flex', flexWrap: 'wrap', columnGap: '0.35em', flex: wide ? '1 1 100%' : '1 1 40%', boxSizing: 'border-box', alignItems: 'center', justifyContent: 'center', minHeight: 48, padding: '4px 12px', border: '1px solid var(--zhu-bg)', borderRadius: 10, background: main ? 'var(--zhu-bg)' : 'none', color: main ? 'var(--on-zhu)' : 'var(--mo)', font: '600 var(--fs-md)/1.4 var(--sn)', textAlign: 'center', textDecoration: 'none' });
 
-/** 一个逗号前后各自不拆：窄屏、超大字不把「，」折到行首。 */
-const whole = (s: string) => s.split('，').map((x, i, a) => <span key={x} className="alm-nw">{i < a.length - 1 ? `${x}，` : x}</span>);
+/** 一个逗号前后各自不拆：窄屏、超大字不把「，」折到行首；一行实在放不下的才折，不把卡撑出格子。 */
+const whole = (s: string) => s.split('，').map((x, i, a) => <span key={x} style={{ display: 'inline-block' }}>{i < a.length - 1 ? `${x}，` : x}</span>);
 /** 名字加号码半行放不下的（「心理援助热线 12356」、带区号的）自己占一行，不断成两截（r28j-9）。 */
 const Call = ({ x, main, three }: { x: { label: string; tel: string }; main: boolean; /** 三个短的排一行，超大字自己折 */ three?: boolean }) => <a href={`tel:${x.tel.replace(/-/g, '')}`} style={{ ...btn(main, x.label.length + x.tel.length * 0.55 > 6), ...(three && x.label.length + x.tel.length * 0.55 <= 6 ? { flex: '1 1 max(28%, 5.5em)' } : {}) }}><span className="alm-nw">{x.label}</span>{' '}<span className="alm-nw">{x.tel}</span></a>;
 
@@ -28,7 +28,7 @@ export function CrisisHelp({ kind: kind0 = 'life', lead = '', head, last, onGo, 
   const t = crisisText(here(), kind), tel = t.tel.length > 0 && <p style={{ scrollMargin: ROOM, display: 'flex', flexWrap: 'wrap', gap: 10, margin: 0 }}>{t.tel.map((x, i) => <Call key={x.tel} x={x} main={(kind === 'danger' || !i) && !last && kind !== 'money'} />)}</p>;
   return (
     <div className="alm-found" role="alert" style={{ display: 'grid' /* 选日子页收起搜索时 .alm-found 整个藏掉，格子底下的电话跟着没了（盲测七乙） */, scrollMargin: ROOM, gap: 10, margin: '12px 0', padding: 16, border: '1px solid var(--rule-2)', borderRadius: 16, background: 'var(--card)' }}>
-      <p style={{ margin: 0, font: '600 var(--fs-xl)/1.5 var(--hd)' }}>{whole(head ?? t.head)}</p>
+      <p style={{ scrollMargin: ROOM, margin: 0, font: '600 var(--fs-xl)/1.5 var(--hd)', textWrap: 'balance' }}>{whole(head ?? t.head)}</p>
       {!last && tel /* 电话紧跟着头一句：超大字也不用往下翻 */}
       <p style={{ margin: 0 }}>{tidy(lead + t.near)}</p>
       {t.danger && <p style={{ margin: 0 }}>{tidy(t.danger)}</p>}

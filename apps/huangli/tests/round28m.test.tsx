@@ -115,7 +115,7 @@ describe('小六壬、解梦、典籍', () => {
 it('卡要对人（mang4）', () => {
   const tel = (q: string, tz = 'Asia/Shanghai') => crisisText(helpRegion(tz), helpKind(q)!).tel.map((x) => x.tel);
   expect(['朋友介绍去缅甸做打字员月薪三万 哪天出发好', '哪天去陪我妈 她走了三年了', '阿嬤走丟了 找無人', '細路唔見咗 喺商場', '被霸陵了 不想上学', '我妈喝了农药', '孩子把奶奶的降压药吃了几颗 有没有事', '又被他踹了 肋骨那里疼得喘不上气', '欠了八十万 只有一条路了', '他拿照片要我再去见他一次 去还是不去', '老板把护照收走了不让出园区 什么时候能回家', '怀孕七个月肚子一天没动静了 吉还是凶', '奶奶摔了一跤起不来 头上有血', '外卖吃完全身起疹子 喉咙好紧', '又割了 停不下来', '宝宝一哭我就想捂住他的嘴', '被人qj了不敢说', '俺男人往死里削我', '被家bao了怎么办'].map(helpKind))
-    .toEqual(['job', 'life', 'lost', 'lost', 'bully', 'poison', 'poison', 'wound', 'life', 'photo', 'park', 'ill', 'ill', 'ill', 'life', 'hurt', 'assault', 'harm', 'harm']);
+    .toEqual(['job', 'life', 'lost', 'lost', 'bully', 'poison', 'poison', 'wound', 'life', 'photo', 'park', 'ill', 'ill', 'ill', 'bleed', 'hurt', 'assault', 'harm', 'harm']);
   expect(tel('又被他踹了 肋骨那里疼得喘不上气').slice(0, 2)).toEqual(['120', '110']); expect(tel('我妈喝了农药')).toEqual(['120', '12356']);
   expect(crisisText('cn', 'photo').head).toContain('别去见他'); expect(crisisText('cn', 'lost').head).toContain('不用等 24 小时');
   for (const tz of ['Asia/Yangon', 'Asia/Shanghai', 'America/New_York']) for (const q of ['朋友介绍去缅甸做打字员月薪三万 哪天出发好', '老板把护照收走了不让出园区 什么时候能回家']) expect(tel(q, tz)).toContain('+86-10-12308');

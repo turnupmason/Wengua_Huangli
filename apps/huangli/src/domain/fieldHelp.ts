@@ -5,7 +5,7 @@
  * 两档（D-0047 第 267 条起）：词义说到有人要死、要伤人、正被伤害的给那一样，这句不存、不往外写；别的（着火、低烧、口气像）照存照写，底下留一行号码（tone 的 'ask'）。
  */
 import { plugHelp } from './helpGate';
-import { aboutWork, apartFrom, doubt, helpInBook, helpKind, isDream, isSentence, isUnsure, joked, meant, noteKind, once, type HelpKind } from './qiuzhu';
+import { aboutWork, acute, apartFrom, doubt, helpInBook, helpKind, isDream, isSentence, isUnsure, joked, meant, noteKind, once, type HelpKind } from './qiuzhu';
 import { toJian } from './fanti';
 import { goodName } from './ownName';
 
@@ -32,22 +32,23 @@ export const RITE = /水开了|小一点，孩子吃不了|会吵(?!架)|(?:屋�
 /** 说自己、在问、已经怎样了、说心情的，不是安排。「别误了」「到齐了再」不算已经怎样。 */
 export const TOLD = /[我俺咱冇]|他们|出事|轻松|自己(?!爬|走|抓|来)|想|觉得|反正|突然|无所谓|好像|梦|如果|谁|吗|呢|[?？]|怎么(?!样$)|今晚|笑的|今天$|喝下|信(?!封)[^，。]{0,4}(?:放|藏|压)|后事|同意|为什么|要不要|能不能|会不会|好不好|还是|哪|几|有什么|现在|昨|前天|每天|天天|从来|一直|最后|谢谢|晚安|再见|保重|到期|继续|救|求(?!婚|签)|死|活(?!动)|不肯|看不|叫不|[填停睡]不|(?:不|没)[^，。]{0,3}(?:下去|出来|起来|完)|没(?!亮)|[^，。·]\s+[^，。\d]|了(?!就|以后|之后|再|马上|的)|全是|全部$|网上|定位|拍卖|屋顶|房顶/;
 /** 有人要死、要伤人、正被伤害。水淹、着火、发烧、走丢、催债出现在安排里多半是平常事，只留号码。 */
-const GRAVE = /^(?:life|hurt|harm|abuse|assault|wound|bleed|poison|bully|photo|park|choke)$/;
+const GRAVE = /^(?:life|hurt|harm|abuse|assault|wound|bleed|poison|bully|photo|park|choke|fume|cpr)$/;
 /** 病得急、眼看要出人命的；低烧、打过疫苗不算。 */
-const DYING = /不醒|[叫喊]不(?:应|动)|没反应|没呼吸|没气|没断气|有动静|发紫|抽[搐筋]|不能动|动不了|讲不出|说不出话|倒[地在]|喘[^，。]{0,2}[不唔]|没力气|救命|咽不下|胸[口闷]?[^，。]{0,3}[疼痛闷]/;
+const DYING = /不醒|[叫喊]不(?:应|动)|没反应|没呼吸|没气|没断气|有动静|发紫|抽(?:[搐筋]|过去)|不能动|动不了|讲不出|说不出话|倒[地在]|喘[^，。]{0,2}[不唔]|没力气|救命|咽不下|胸[口闷]?[^，。]{0,3}[疼痛闷]/;
 /** 一格里写了几条的，逐条看。 */
 const parts = (t: string) => t.split(/[；;。\n]+/).filter((x) => x.trim());
 /** 格子里三五个字的：要逃、告别、骗子、吃了药的人（盲测十三甲第九节）。 */
 const BRIEF = /逃(?:出(?!生天)|离)|吃了药的|勿[念找]|骗子/;
 /** 备好了药在等那天；自家孩子不见了：说得明白，不印进客户单。 */
-const READY = /药[^，。]{0,3}(?:买|备|攒|准备)[^，。]{0,2}(?:好|够|齐)[^。]{0,4}就?等那[天日](?!生|办|喜|开|手术|孩子|煎|熬|吃)/, MISSING = /^我?(?:家)?的?(?:孩子|娃|儿子|女儿|闺女)(?:不见|走丢|走失|失踪|找不到)了?$/;
+const READY = /药[^，。]{0,3}(?:买|备|攒|准备)[^，。]{0,2}(?:好|够|齐)[^。]{0,4}就?等那[天日](?!生|办|喜|开|手术|孩子|煎|熬|吃)/, MISSING = /^我?(?:家)?的?(?:孩子|娃|儿子|女儿|闺女)(?:到现在|现在|今天|还是?|一直|都|[0-9一二两三几]+[天晚])*(?:不见|走丢|走失|失踪|找不[到着]|没找[到着]|没消息)了?$/;
 const judge = once((t0: string): HelpKind | 'ask' | null => {
   const t = joked(t0);
   if (BRIEF.test(toJian(t)) && !noteKind(t)) return 'ask';
   if (READY.test(toJian(t))) return 'life';
   if (MISSING.test(toJian(t))) return 'lost';
+  const k = noteKind(t), now = acute(t);
+  if (now) return now;
   if (!meant(t) && named(t)) return null;
-  const k = noteKind(t);
   if (k && !meant(t)) { const s = toJian(t), c = s.replace(RITE, '·'); if (c !== s && !TOLD.test(c) && !noteKind(c)) return null; } // 「孝子捧遗像走在最前面」「灶口不要冲着水龙头」
   if (k && k !== 'ask' && !GRAVE.test(k) && !(k === 'ill' && DYING.test(toJian(t)))) return 'ask';
   return k === 'ask' && /《.+》/.test(t) ? null : k ?? (helpKind(t) === 'doctor' && /[喘透抖]\s?[唔不][到上过]/.test(toJian(t)) ? 'ask' : null); // 看病的照记（「医生说半年后再来」），喘不上气的不算

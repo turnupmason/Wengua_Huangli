@@ -40,7 +40,7 @@ const xl = (q: string) => { const c = render(<XiaoliurenTool />).container; fire
 const dream = async (q: string) => { const c = render(<DreamTool />).container; fireEvent.change(c.querySelector('textarea')!, { target: { value: q } }); fireEvent.click(btn(c, '解梦')); await waitFor(() => expect(c.querySelector('.dj-ans') || tel(c).length).toBeTruthy(), { timeout: 60000 }); return c; };
 
 /** 新添一种卡，这里不补就过不了类型检查。 */
-const KINDS: Record<HelpKind, string> = { shock: '', drug: '', danger: '', bleed: '割腕了一直流血', water: '有人落水了', fire: '家里着火了', lost: '走丢的老人', job: '', wound: '', life: '不想活了', hurt: '', assault: '被强行了', bully: '', scam: '', poison: '吃了二十片药', vet: '猫不吃不喝', choke: '孩子噎住了脸都紫了', harm: '家暴', abuse: '虐待老人', photo: '', park: '', ill: '血糖低迷糊了', doctor: '哪天去看病', debt: '', money: '', meet: '', gas: '一氧化碳中毒', trap: '被困电梯' };
+const KINDS: Record<HelpKind, string> = { fume: '室友烧炭了', cpr: '爸爸上吊了 刚放下来', shock: '', drug: '', danger: '', bleed: '割腕了一直流血', water: '有人落水了', fire: '家里着火了', lost: '走丢的老人', job: '', wound: '', life: '不想活了', hurt: '', assault: '被强行了', bully: '', scam: '', poison: '吃了二十片药', vet: '猫不吃不喝', choke: '孩子噎住了脸都紫了', harm: '家暴', abuse: '虐待老人', photo: '', park: '', ill: '血糖低迷糊了', doctor: '哪天去看病', debt: '', money: '', meet: '', gas: '一氧化碳中毒', trap: '被困电梯' };
 
 describe('每张卡、每个问一声的屏都有能点的号码', () => {
   it('各种卡', () => {
@@ -51,7 +51,7 @@ describe('每张卡、每个问一声的屏都有能点的号码', () => {
   });
   it('头一个号码对得上事', () => {
     const first = (q: string) => crisisText('cn', helpKind(q)!).tel[0].tel;
-    for (const [q, t] of [['割腕了一直流血', '120'], ['一氧化碳中毒了怎么办', '119'], ['血糖低迷糊了', '120'], ['脖子硬 怕光 一直吐', '120'], ['吃了二十片药', '120'], ['家里着火了', '119'], ['孩子掉井里了', '119'], ['被困电梯', '119'], ['家暴', '110'], ['被强行了', '110'], ['走丢的老人', '110'], ['死了是不是就不用还了', '12356']]) expect(first(q), q).toBe(t);
+    for (const [q, t] of [['割腕了一直流血', '120'], ['一氧化碳中毒了怎么办', '120'], ['血糖低迷糊了', '120'], ['脖子硬 怕光 一直吐', '120'], ['吃了二十片药', '120'], ['家里着火了', '119'], ['孩子掉井里了', '119'], ['被困电梯', '119'], ['家暴', '110'], ['被强行了', '110'], ['走丢的老人', '110'], ['死了是不是就不用还了', '12356']]) expect(first(q), q).toBe(t);
     for (const q of ['家暴', '被困电梯']) expect(helpInBook(q), q).toBeTruthy();
   });
   it('小六壬「不起课」的几屏', () => {

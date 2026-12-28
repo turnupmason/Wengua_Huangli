@@ -14,7 +14,7 @@ import { searchNotes } from './dianji';
 import { isSang } from './plain';
 import { surely as surely0, gloomy as gloomy0, IDIOM, lore, MOOD, RISK, tense, torn, uneasy } from './askKind';
 export { ownPlot };
-export { plainAsk, torn, uneasy } from './askKind';
+export { plainAsk, soft, torn, uneasy } from './askKind';
 import { pressing, thing } from './pressing';
 export { pressing };
 import { askFrame, covered, eventFrame, errand as errand0, HINT, lone, loreFrame, TURN, whole as wholeOf } from './frame';

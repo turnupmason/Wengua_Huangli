@@ -135,13 +135,13 @@ export default function XiaoliurenTool() {
   const box0 = useRef<HTMLInputElement>(null);
   const box = useReveal(help ?? care ?? (which || dream || (friend ? null : res)));
   /** pick：点的是现成的哪一句。一点求助的样子都没有的，答案和「我的占问」里仍写自己的原话；别的换成点的那句，原话不留。 */
-  const run = useRun([calc], (pick?: string) => {
+  const run = useRun([calc], (pick?: string, /** 点了「没有危险」：照平常的答，号码留在上头 */ safe?: boolean) => {
     setFriend(null);
     const f = !pick ? form : calc.now!.plainAsk(form.q ?? '') ? { ...form, as: pick } : { ...form, q: pick, as: undefined }, q = f.q?.trim() ?? '', by = f.as ?? q;
     if (pick) setForm(f);
-    setAsked(!!pick && !f.as);
+    setAsked((!!pick && !f.as) || !!safe);
     // 第十一轮 r28-1：看病、受伤、不想活、被打这类事不起课；不记次数、不记进「我的占问」、没有分享
-    const cut = SPAY.test(by.replace(/\s+/g, '')) || homeYet(by), about = cut ? null : howAsk(by) ? 'how' : (calc.now?.bodyOf ?? bodyAsk)(by) /* 算法没到，先按字面认，不让求助的等 */, body = about === 'vet' ? null : about, sos = body ? null : (cut ? null : calc.now?.thing(by)) ?? sosOf(by) ?? (about === 'vet' ? 'vet' : null) ?? (cut || payoff(by) ? null : calc.now!.surely(by)), inDream = !body && !sos && !isUnsure(by) && isDream(by), ask = !body && !sos && !cut && !inDream && !!q && (isUnsure(by) || !(calc.now!.knows(by) || (LUCK.test(by) && !calc.now!.uneasy(by)))); // 认得是哪类事的照答，口气像求助的号码在最上头（D-0047 第 267 条起）
+    const cut = SPAY.test(by.replace(/\s+/g, '')) || homeYet(by), about = cut ? null : howAsk(by) ? 'how' : (calc.now?.bodyOf ?? bodyAsk)(by) /* 算法没到，先按字面认，不让求助的等 */, body = about === 'vet' ? null : about, sos = body || safe ? null : (cut ? null : calc.now?.thing(by)) ?? sosOf(by) ?? (about === 'vet' ? 'vet' : null) ?? (cut || payoff(by) ? null : calc.now!.surely(by)), inDream = !body && !sos && !isUnsure(by) && isDream(by), ask = !body && !sos && !cut && !inDream && !!q && (isUnsure(by) || !(calc.now!.knows(by) || (LUCK.test(by) && !calc.now!.uneasy(by)))); // 认得是哪类事的照答，口气像求助的号码在最上头（D-0047 第 267 条起）
     setHelp(sos);
     setCare(body);
     setDream(inDream ? q : '');
@@ -196,9 +196,9 @@ export default function XiaoliurenTool() {
       {stale && <p className="dj-lead" role="status">{tidy('上一次的结果收起来了，再点「起一课」看新的。')}</p>}
       <Live say={g && !stale ? `落在${g.name}` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result" hidden={stale}>
-        {help && <CrisisHelp kind={help} {...(help === 'meet' && CAN_MEET.test(ran?.q ?? '') && { head: '可以见，挑白天、人多的地方。', last: true })} lead={help === 'ill' || help === 'harm' ? '这种事别等一课。' : ''} onGo={aboutWork(ran?.q ?? '') && (() => { setHelp(null); setWhich(true); })} />}
+        {help && <CrisisHelp kind={help} {...(help === 'meet' && CAN_MEET.test(ran?.q ?? '') && { head: '可以见，挑白天、人多的地方。', last: true })} lead={help === 'ill' || help === 'harm' ? '这种事别等一课。' : ''} onGo={aboutWork(ran?.q ?? '') ? () => { setHelp(null); setWhich(true); } : !!calc.now?.soft(ran?.q ?? '', help) && (() => run(undefined, true))} go={aboutWork(ran?.q ?? '') ? undefined : '没有危险，接着问'} />}
         {care && <Care who={care} q={ran?.q} tel={!calc.now?.plainAsk(ran?.q ?? '') && !commonAsk(ran?.q ?? '') /* 原话有一点求助样子的，从先问那屏点过来，电话跟着 */} />}
-        {which && <WhichKind key={ran?.q} q={ran?.q?.trim() ?? ''} near={!calc.now || calc.now.tense(ran?.q ?? '')} ready={calc.now?.readyFor(ran?.q ?? '') ?? []} onPick={(x) => (hurtBy(ran?.q ?? '') ? (setWhich(false), setCare('kin')) /* 问的是人伤着了能不能好：点了平常的也不起课（D-0047 第 241 条） */ : run(x))} onBody={(x) => { setWhich(false); setCare(x); }} onEdit={() => { setWhich(false); box0.current?.focus(); }} />}
+        {which && <WhichKind key={ran?.q} q={ran?.q?.trim() ?? ''} near={asked || !calc.now || calc.now.tense(ran?.q ?? '')} ready={calc.now?.readyFor(ran?.q ?? '') ?? []} onPick={(x) => (hurtBy(ran?.q ?? '') ? (setWhich(false), setCare('kin')) /* 问的是人伤着了能不能好：点了平常的也不起课（D-0047 第 241 条） */ : run(x))} onBody={(x) => { setWhich(false); setCare(x); }} onEdit={() => { setWhich(false); box0.current?.focus(); }} />}
         {dream && <div className="go-rows">
           {calc.now?.uneasy(dream) ? <PhoneLine lead={REAL} only={/./} /> : <HelpLine />}
           <p>{tidy('写的是做的梦，到解梦里查，老书一样一样有说法。')}</p>
@@ -223,7 +223,7 @@ export default function XiaoliurenTool() {
                 ]}
               />
               {!friend && a.loose && a.kind !== 'day' && <div className="dj-chips no-print" style={{ marginTop: 0 }} role="group" aria-label="最像哪一样"><span>最像哪一样</span>{calc.now!.readyFor(q).slice(0, 4).map((x) => <button key={x} type="button" onClick={() => run(x)}>{x}</button>)}</div>}
-              {(friend ? form.q?.trim() : q && !up) && <div style={{ margin: '-16px 0' }}><HelpLine loud={a.topic === 'home' || (!friend && !calc.now!.whole(q))} /></div>}{/* 紧跟在答案卡下面，不夹在表单和答案中间 */}
+              {(friend ? form.q?.trim() : q && !up) && <div style={{ margin: '-16px 0' }}><HelpLine loud={a.topic === 'home' || (!friend && !calc.now!.whole(q) && !commonAsk(q))} /></div>}{/* 紧跟在答案卡下面，不夹在表单和答案中间 */}
               <Todo items={[a.kind === 'other' && !a.topic && !a.loose ? r.todo : a.kind === 'day' ? <>想挑哪一天，<a className="dj-inline" href="#/pick">去选日子</a></> : '', ...calc.now!.askTodo(g.name, by, a.kind), q && a.kind === 'money' && !a.topic && /往/.test(r.cai) ? <small>{tidy(['说的是往哪边去找；坐哪边、朝哪边，看', <a key="c" className="dj-inline" href="#/today">今日的财神方位</a>])}</small> : '']} />
               {(ran.as ?? q) === '有没有回信' && <Missing />}
               {!friend && q && !unpicked /* 没答的不问准不准 */ && <ResultDay key={`${q}${ran.date}${ran.time}`} q={q} today={phoneNow().date} onSet={(d) => { const x = readAsks().find((y) => y.q === q && y.date === ran.date && y.time === ran.time); if (x) setAsks(askLater(x, d)); }} />}

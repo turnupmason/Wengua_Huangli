@@ -17,7 +17,7 @@ import { askFrame, easy, HINT, TURN, whole } from './frame';
 import { bodyAsk, commonAsk, doubt, happened, helpKind, injured, isDream, isUnsure, maybeMeet, type BodyAsk } from './qiuzhu';
 import { helpScore } from './qiuzhuScore';
 import { plainOne } from './askPlain';
-export { askKindOf, everyday, leaning, plainAsk, surely, uneasy, type AskKind } from './askKind';
+export { askKindOf, everyday, leaning, plainAsk, soft, surely, uneasy, type AskKind } from './askKind';
 export { whole } from './frame';
 import { TOPICS, outcome, topicOf as sayTopic } from './askTopic';
 /** 套得上「谁 + 什么事 + 成不成」这种句式，才拿原话去配这一课（frame.ts，mang5b）；现成的那几句是我们自己写的。 */

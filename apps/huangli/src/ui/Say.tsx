@@ -4,13 +4,13 @@
  */
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { fieldHelp, loadScore, okay, okayed, settled, tone } from '../domain/fieldHelp';
-import type { HelpKind } from '../domain/qiuzhu';
+import { commonAsk, type HelpKind } from '../domain/qiuzhu';
 import { CARD_LEFT, CrisisHelp, HelpLine, Other, PhoneLine, Phones } from './CrisisHelp';
 import { tidy, tidyUser, withGo } from './tidy';
 
 export interface Box { value: string; maxLength: number; onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void; onFocus: () => void; onBlur: () => void }
 /** 电话一出来就看得全，不用往下翻：先让整张卡露出来，再保证电话那几颗在屏上（卡比屏高的）；都是能不挪就不挪，正在打字的格子不离开屏幕。 */
-const seen = (el: HTMLElement | null) => { const tel = el?.querySelector('a[href^="tel:"]')?.parentElement; [tel?.parentElement, tel].forEach((x) => x?.scrollIntoView?.({ block: 'nearest' })); };
+const seen = (el: HTMLElement | null) => { const a = el?.querySelector('a[href^="tel:"]'), tel = a?.closest('[role="group"]') ?? a?.parentElement /* 一行的，边距在整行上，底栏不压着 */; [tel?.parentElement, tel, a?.closest('[role="alert"]')?.firstElementChild /* 卡比屏高的，头一句也露着 */].forEach((x) => x?.scrollIntoView?.({ block: 'nearest' })); };
 /** 以前写下的（那时照存），再打开还在格子里。 */
 export const OLD = '这句是以前写下的，只存在这台设备上，别处不翻出来。清空就去掉。';
 /** 像不像求助：明确的给哪一样，口气像的给 'ask'。要看口气、表还没到的先当平常；取不到表的留一行号码。 */
@@ -53,7 +53,7 @@ function useCardStays(text: string, box: { current: HTMLElement | null }, note?:
     const form = () => box.current?.closest('form, section, [role="dialog"]');
     const on = (e: Event) => {
       const b = (e.target as Element | null)?.closest?.('button'), el = box.current; at.current = !!b && !!el?.isConnected && (form() ?? document.body).contains(b);
-      if (at.current && said.current) setTimeout(() => { if (el?.isConnected && said.current) seen((form() ?? document).querySelector<HTMLElement>('[role="alert"] a[href^="tel:"]')?.closest<HTMLElement>('[role="alert"]') ?? null); }, 60); // 没存成、还在原处的，那张卡滚回眼前
+      if (at.current && said.current) [60, 500].forEach((ms) => setTimeout(() => { if (el?.isConnected && said.current) seen([form(), form()?.parentElement].map((x) => x?.querySelector<HTMLElement>('[role="alert"], [role="group"]:has(a[href^="tel:"])')).find(Boolean) ?? null); }, ms)); // 没存成、还在原处的，那张卡滚回眼前
     };
     const shut = (e: Event) => { const d = e.target as HTMLDetailsElement; if (!d.open && box.current && d.contains(box.current)) pass(); }; // 「我家」存完是折起来，格子还在里面
     document.addEventListener('click', on, true); document.addEventListener('toggle', shut, true);
@@ -78,8 +78,8 @@ export function Say({ value, onValue, max = 300, plain = '', keep, skip, note, l
   const Help = row ? SayRow : SayHelp, k0 = useTone(text, skip), near = k0 === 'ask' && text.trim().length > 3, k = k0 === 'ask' ? null : k0;
   useEffect(() => { if (near) seen(soft.current); }, [near]);
   const told = note ?? (plain ? `这句不存，也不发出去，那里写「${plain}」。平常的话，换个说法就能写。` : NOT_KEPT), said = useCardStays(text, box, told);
-  return <>{children({ value: text, maxLength: 300, onChange: (e) => { box.current = e.target; said.current = skip?.(e.target.value) ? '' : e.target.value; put(e.target.value); }, onFocus: () => { void loadScore(); }, onBlur: () => { if (!k) setTyped(null); setTimeout(() => seen(soft.current), 60); /* 「记下了」那行插在上面，把号码顶下去的 */ } }, <>
-    {k ? <Help k={k as HelpKind} onPlain={() => { okay(text); okay(text.slice(0, max)); put(text); seen1((n) => n + 1); }} note={told} /> : text.trim().length > 3 && !skip?.(text) && (near ? <div ref={soft}><HelpLine loud /></div> : (ASKS.test(text) && !settled(text)) || okayed(text) /* 点错了也看得见号码 */ ? <HelpLine loud /> : line && <HelpLine />)}
+  return <>{children({ value: text, maxLength: 300, onChange: (e) => { box.current = e.target; said.current = skip?.(e.target.value) ? '' : e.target.value; put(e.target.value); }, onFocus: () => { void loadScore(); }, onBlur: () => { if (!k) setTyped(null); [60, 500].forEach((ms) => setTimeout(() => seen(soft.current), ms)); /* 「记下了」那行插在上面、键盘收走，把号码顶到底栏后面的 */ } }, <>
+    {k ? <div ref={soft} style={{ display: 'contents' }}><Help k={k as HelpKind} onPlain={() => { okay(text); okay(text.slice(0, max)); put(text); seen1((n) => n + 1); }} note={told} /></div> : text.trim().length > 3 && !skip?.(text) && (near ? <div ref={soft}><HelpLine loud /></div> : (ASKS.test(text) && !settled(text) && !commonAsk(text)) || okayed(text) /* 点错了也看得见号码 */ ? <HelpLine loud /> : line && <HelpLine />)}
     {!k && max < 300 && text.length >= max && <small className="alm-jia-small" role="note">{tidy(`最多 ${max} 个字${text.length > max ? '，后面的不记' : ''}`)}</small>}
   </>)}</>;
 }
