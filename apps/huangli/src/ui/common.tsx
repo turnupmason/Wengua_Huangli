@@ -333,7 +333,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
         <div className="alm-found" role={radio ? 'radiogroup' : undefined} aria-label={`搜「${q.trim()}」找到的事`}>
           {plot && <HelpLine loud />}
           {/* fix16 E-02、E-03k：下面另列的链接也算进去；给了相近几件的不说「没有找到」 */}
-          <p className="sr" role="status">{tidy(!found.hits.length ? (found.link ? `可以看「${found.link.label.replace(/^看/, '')}」` : found.none ?? '没有找到') : `${found.none ? `有 ${found.hits.length} 件相近的` : `找到 ${found.hits.length} 件`}${found.link ? `，另有「${found.link.label}」` : ''}`)}</p>
+          <p className="sr" role="status">{tidy(!found.hits.length ? (found.link ? `可以看「${found.link.label.replace(/^看/, '')}」` : found.none ?? '没有找到') : `${found.none ? `${found.maybe ? '照平常事答，另' : ''}有 ${found.hits.length} 件相近的` : `找到 ${found.hits.length} 件`}${found.link ? `，另有「${found.link.label}」` : ''}`)}</p>
           {/* 没找到时先说一句，下面再给字面最接近的几件（第四轮 Q-14） */}
           {found.none && <p className="alm-why-note">{tidy(found.none)}</p>}
           {found.extra && <Suspense fallback={null}><SearchMore {...found.extra} /></Suspense>}
@@ -343,7 +343,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
           <p className="alm-hit">
             {found.hits.map((h) => (
               <button key={h.id} type="button" role={radio ? 'radio' : undefined} aria-checked={radio ? h.id === value : undefined} aria-pressed={marked ? isOn(h.id) : undefined} className={`${isOn(h.id) ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => choose(h.id)}>
-                {found.hits.length === 1 && !marked ? <>{withGo(byCourt(h.id, h.said) ? `记下哪天${h.said}` : `看${hitName(h)}的日子`)}</> /* 第十一轮 r01-10：只有一个框时写清点了去哪 */ : hitName(h)}
+                {found.maybe ? `要是问「${hitName(h)}」，点这里 ›` : found.hits.length === 1 && !marked ? <>{withGo(byCourt(h.id, h.said) ? `记下哪天${h.said}` : `看${hitName(h)}的日子`)}</> /* 第十一轮 r01-10：只有一个框时写清点了去哪 */ : hitName(h)}
               </button>
             ))}
           </p>
