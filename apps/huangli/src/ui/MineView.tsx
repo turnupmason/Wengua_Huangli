@@ -396,7 +396,7 @@ function Month({ m, today }: { m: YearMonth; today: string }) {
         <li key={r.date + r.title + i} className={r.sang ? 'is-sang' : r.kind === 'fest' ? 'is-fest' : undefined}>
           <a href={`#/today?d=${r.date}`}>{tidy(rowDate(r.date))}</a>
           <span><b>{tidyUser(r.title)}</b>{r.lunar && <small>{tidy(`农历${r.lunar}`)}</small>}
-            {[...r.says, r.hour].filter(Boolean).map((s) => <small key={s}>{tidyUser(s!)}</small>)}</span>
+            {[...r.says, r.hour].filter(Boolean).map((s) => <small key={s}>{s!.split(/(?=（)/).map((x, k) => <Fragment key={k}>{k ? <Zw /> : null}{k && x.length < 13 ? <Nw>{x}</Nw> : tidyUser(x)}</Fragment>) /* 「巳时（9–11 点，上午）」整块不拆，窄栏里「钟点挑」后面就空出半行：放不下时在括号前折 */}</small>)}</span>
         </li>
       ))}</ul>
     </section>

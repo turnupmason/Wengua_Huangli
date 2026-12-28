@@ -4,7 +4,7 @@
  */
 import { spanSay } from '../domain/goodHours';
 import { sameDays } from './AlsoEvents';
-import { NwFit, Tidy, cutNw, endR, setPageWho, squeeze, tidy, tidyUser, tidyUserWords, tidyWords, withGo } from './tidy';
+import { Bits, NwFit, Tidy, cutNw, endR, setPageWho, squeeze, tidy, tidyUser, tidyUserWords, tidyWords, withGo } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
 import { Children,  Fragment, Suspense, isValidElement, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { guiyueDay, shuBackOf, tipSay, workOffset, chosenZone, setZoneOverride, zoneOfWhere, validZone, cityName, MAX_DAY, SHAN_RING, TIERS, URGENT_SANG, chongWang, sanniangSay, sujiDay, sujiNames, noHourDay, bjLocal, overseas, TIME_BASIS, ZODIAC, menXiang, ymd, isGood, tierOf, tuiYiBu, coupleKey, zhuKey, type AlmanacBasisAnswer, type Zhu, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId, type ZiliaoHour } from '../domain/almanacShared';
@@ -17,7 +17,7 @@ import { shiftMonth } from '../domain/selection';
 import { dayGz as dayGzOf, isYang } from '../domain/ganzhi';
 import { banquetLine, dateLabel, hunSaid, hoursLine } from '../domain/share';
 import { hunDownSay, yearSlow } from '../domain/calendarShare';
-import { errText as netText, fetchBasis, fetchEvent, fetchShan, fetchTeaser,  whereCn } from '../services/api';
+import { errText as netText, fetchBasis, fetchEvent, fetchShan, fetchTeaser, type Teaser, type TeaserDay, whereCn } from '../services/api';
 import { badTime, normTime, bjOf, familyGz, gzOfYear, partnerLabel, matesOf, jiaNames, loadStore, newHomeOf, useJia, wifeLead, zhuFor, type Jia } from '../services/jia';
 import { saveFile } from './JiaCard';
 import { BirthInput, BirthPlace } from './BirthInput';
@@ -39,7 +39,7 @@ import type { HolidayRegion } from '../domain/holidays';
 import { holidayDefault as holRegion } from '../services/holidayRegion';
 import { workAlt, workSay } from '../domain/altDay';
 import { keepShan, noteBirth } from './dianji/toolKit';
-import { bookNos, bookRows, bookTally } from '../domain/booksSay';
+import { bookNos, bookRows, bookTally, flatWhy } from '../domain/booksSay';
 import { isOldTip } from '../domain/share';
 import { comingDates, keepDates, readKept, type Coming } from '../services/picked';
 import { fieldHelp } from '../domain/fieldHelp';
@@ -1327,6 +1327,8 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
           <b>{tidy(shortLabel(it.label))}</b>
           <span>{dateOf(it.id) ? <>{whole(dateLabel(dateOf(it.id)!))} {reversed(it)}</> : '待定'}</span>
         </button>)}
+        {/* 日子改来改去，这几行不跟着跳；日子和次序对不上时说一声是按什么列的 */}
+        {((ds) => ds.some((d, k) => k > 0 && d < ds[k - 1]))(activeItems.flatMap((it) => dateOf(it.id) ?? [])) && <p className="pro-why">{tidy('这里按装修的步骤列，不按日子先后。')}</p>}
       </nav>}
       {/* 第九轮 J9（x10-T3）：没填宝宝生日，排期区就说先填，不等走到定稿才卡住 */}
       {needsBirth && activeItems.length > 0 && <section className="pro-card"><h3>{tidy('排日子')}</h3><p className="pro-warn" role="note">{tidy('填了宝宝生日，才排得出日子。')}</p><button type="button" className="pro-later" onClick={() => goTo('pro-baby')}>去填宝宝生日</button></section>}
@@ -1371,7 +1373,7 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
           <>
             {toFix.length > 0 && <ul className="pro-problems">{toFix.map((p) => {
               const id = jumpOf(p);
-              return <li key={p}><button type="button" onClick={() => goTo(id)}>{p}</button></li>;
+              return <li key={p}><button type="button" onClick={() => goTo(id)}><span>{tidyWords(p)}</span></button></li>;
             })}</ul>}
             {/* 第四轮 G-41：定稿键灰着时说清怎么办 */}
             {/* 第五轮 G-20：免费版看不到候选、自定日期 */}
@@ -1476,16 +1478,18 @@ function xphOf(c: Commission, itemId: string, rule: string | null | undefined, d
 /**
  * 免费版每件事给一天（第十轮 p17-2，D-0038 复测后补定）：就是「选日子」免费预告的那一天（同一个 fetchTeaser），写等级和一句为什么，可点去看完整依据；其余候选、定日、打印仍是会员的。
  */
-type FreeBest = NonNullable<Awaited<ReturnType<typeof fetchTeaser>>['best']>;
+type FreeBest = TeaserDay;
+/** 选日子头一行那天：每部书怎么说只跟着它给（原来拿 best，和头一行不是同一天时只有等级、没有理由）。 */
+export const freeBest = (t: Pick<Teaser, 'lead' | 'best'>): FreeBest | undefined => (t.lead && t.lead.date !== t.best?.date ? t.lead : t.best);
 interface FreeDays { data: Awaited<ReturnType<typeof freePlan<FreeBest>>> | null; error: unknown; loading: boolean; retry: () => void }
 /** 几件事一起算（第十一轮 r16-9：各看各的，安床会排到入宅前面去）。 */
 function useFreeDays(on: boolean, c: Commission, items: KeItemDef[], months: string[], couple: Couple | null, zhuOf: (it: KeItemDef) => Zhu | undefined): FreeDays {
   const today = ymd(new Date(Date.now() + (new Date().getHours() >= 20 ? 864e5 : 0))); // 晚上八点以后从明天算起，同选日子
   const preg = (it: KeItemDef, m: string) => pregnantOn(!!c.pregnant, `${m}-01`, c.due) && ['anchuang', 'anzao', 'banjia'].includes(it.ruleEvent!);
   const key = on ? `pro-free:${c.type}:${today}:${months.join()}:${coupleKey(couple)}:${c.pregnant ? c.due ?? 1 : ''}:${c.gongqi ?? ''}:${c.zhuBirth ?? ''}:${items.map((it) => `${it.id}=${c.choices[it.id]?.date ?? ''}=${zhuKey(zhuOf(it))}`).join()}` : null;
-  return useRemote(key, () => freePlan<FreeBest>(c, today, items, months, async (it, m, from) => it.ruleEvent === 'jiaqu' && !couple ? null /* 没选生肖，嫁娶问不了；别把过大礼、安床一起带倒 */ : (await fetchTeaser(m, it.ruleEvent!, from, couple ?? undefined, zhuOf(it), preg(it, m), preg(it, m) ? c.due : undefined, 'now')).best));
+  return useRemote(key, () => freePlan<FreeBest>(c, today, items, months, async (it, m, from) => it.ruleEvent === 'jiaqu' && !couple ? null /* 没选生肖，嫁娶问不了；别把过大礼、安床一起带倒 */ : freeBest(await fetchTeaser(m, it.ruleEvent!, from, couple ?? undefined, zhuOf(it), preg(it, m), preg(it, m) ? c.due : undefined, 'now'))));
 }
-function FreeDay({ it, c, couple, months, today, r }: { it: KeItemDef; c: Commission; couple: Couple | null; months: string[]; today: string; r: FreeDays }) {
+function FreeDay({ it, c, couple, shan, months, today, r }: { it: KeItemDef; c: Commission; couple: Couple | null; shan: boolean; months: string[]; today: string; r: FreeDays }) {
   const ev = it.ruleEvent!;
   const li = chengfuSpan(c, it.id, today);
   const lbl = it.label.replace(/（.*?）/g, '');
@@ -1496,11 +1500,11 @@ function FreeDay({ it, c, couple, months, today, r }: { it: KeItemDef; c: Commis
   const { day: d, after } = r.data[it.id] ?? {};
   if (after) return <p className="pro-free"><small>{tidy(c.items.every((id) => id === it.id || c.choices[id]?.date) /* 别的都定了，不再叫人「先把那件定下来」 */ ? `这件要排在${after}，单看它最好的那天，次序会反，这里不列。次序对得上的日子，会员都能看到。` : `这件要排在${after}，单挑它一件，好日子次序会反。先把那件定下来，再接着排它。`)}</small></p>;
   if (!d) return months.length ? <p className="pro-free"><small>{tidy(`${months.length === 1 ? '这个月' : `这 ${months.length} 个月`}没有适合「${lbl}」的日子。`)}<a href={go(shiftMonth(months[months.length - 1], 1))}>往后看哪个月有 ›</a></small></p> : null;
-  const rows = d.books ? bookRows(d.books.duizhao, d.books.judged, ev, lbl) : [];
+  const rows = d.books ? bookRows(d.books.duizhao, d.books.judged, ev, lbl) : [], flat = d.tier === '平' ? flatWhy(d.books, ev, lbl, ev === 'anzang', shan) : '';
   return (
     <div className="pro-free">
       <p><small>{tidy(`单看「${lbl}」，${URGENT_SANG.has(ev) ? '最近可以优先考虑' : `${Number(d.date.slice(5, 7))}月里${d.tier === '平' ? '相对好的' : '最好的'}一天`}`)}</small><b>{tidy(dateLabel(d.date))}</b> <em className={`seal ${d.tier === '上吉' ? 'is-top' : ''}`} data-lv={d.tier}>{d.tier}</em></p>
-      {rows.length > 0 && <small>{cutAfter(`${bookTally(rows)}。${bookNos(rows) ? `${bookNos(rows)}。` : ''}`, '；。').map((x) => <span key={x}>{tidy(x)}</span>)}</small>}
+      {rows.length > 0 && <small>{cutAfter(`${bookTally(rows)}。${bookNos(rows) ? `${bookNos(rows)}。` : ''}${flat && `${flat}，所以是「平」。`}`, '；。').map((x) => <span key={x}>{tidy(x)}</span>)}</small>}
       {d.late && <small>{tidy(`这天${bjLocal(d.late, d.date)}。`)}</small>}
       <a className="pro-later" href={go(d.date.slice(0, 7), d.date)}>{tidy('看这天的完整依据 ›')}</a>
     </div>
@@ -1893,7 +1897,7 @@ function ItemPanel({ freeDays, it, c, hourWho, follow: fo, bound, cap, retryPick
   // 入宅那天不宜安床（今日页、选日子会说），安床另排在哪天；每个候选都一样的，在这一项顶上说一次
   const anNote = (d: Judged) => { const ac = it.id === 'banjia' && others.find((o) => o.it.id === 'anchuang')?.days?.find((x) => x.date === d.date), on = dateOf('anchuang'); return ac && !isGood(ac) && on !== d.date ? `这天不宜安床${on ? `，安床另排在${md(on)}` : '，安床另挑一天'}` : ''; };
   const anAll = !settled && good.length > 1 && good.every((d) => anNote(d)) ? anNote(good[0]).replace('这天', '这几天都') : '';
-  /** kind：peek 只看不能定；set 已经定好、收起候选的那一天；top 接在最上面那张推荐卡下面（日期、等级、要留意的上面已写，不再说）。 */
+  /** kind：peek 只看不能定；set 已经定好、收起候选的那一天；top 接在最上面那张推荐卡下面（日期、等级、要留意的上面已写，不再说；定了它也还是这一张，只有按钮变成「已定此日」）。 */
   const dayCard = (d0: Judged, acts = true, fold = false, kind: '' | 'peek' | 'set' | 'top' = '') => {
     const top = kind === 'top';
     const d = bareHours(d0);
@@ -2020,7 +2024,7 @@ function ItemPanel({ freeDays, it, c, hourWho, follow: fo, bound, cap, retryPick
     return (
       <li key={d.date} id={acts ? `cand-${it.id}-${d.date}` : undefined} className={`${choice.date === d.date ? 'on' : ''}${kind && ` is-${kind}`}`.trim()}>
         <span className="pro-d">
-          <span className={top && choice.date !== d.date ? 'sr' : 'pro-dh'}>
+          <span className={top ? 'sr' : 'pro-dh'}>
             <em className={`seal ${tierOf(d) === '上吉' ? 'is-top' : ''}`} data-lv={tierOf(d)}>{tierOf(d)}</em> <b>{tidy(dateLabel(d.date))}</b>
             {acts && (/* 第十轮 z9-N8、p19-N4：按远近排的，原来另给等级第一的那天盖「最好」，同一列两个章；只标最上面那张同一天 */ bestDates.has(d.date) && !((guiyueDay(d.cautions) || !!d.zonghe?.jump?.length || /正月初三|清明/.test(sujiNames(d.cautions).join())) /* 赤狗、清明也不盖「最吉」（N40-5、N40-19） */ && /^最[吉好]$/.test(bestSeal)) /* 第八轮 R8（n2、w10、x8）：鬼月的不标「最好」，卡头只用一个叫法 */ && (clash.length ? <em className="seal is-best is-flat">先后反了</em> : <em className={`seal is-best${tierOf(d) === '平' ? ' is-flat' : ''}`}>{topSeal}</em>))}
           </span>
@@ -2171,7 +2175,7 @@ function ItemPanel({ freeDays, it, c, hourWho, follow: fo, bound, cap, retryPick
       ) : !member ? (
         // fix16 C2-05：免费版勾了用事，这一项不留白
         <>
-          {free && <FreeDay it={it} c={c} couple={couple} months={months} today={today} r={freeDays!} />}
+          {free && <FreeDay it={it} c={c} couple={couple} shan={!!zhu?.shan} months={months} today={today} r={freeDays!} />}
           {free ? first && <p className="pro-why">{tidy(`免费版每件先给一天；其余候选、定日子、打印要会员，在这页最下面开通。`)}</p> : <p className="pro-why">{tidy([lockWhen, '，这里列这一项的候选日子、可以定日。'])}</p>}
         </>
       ) : settled ? (
@@ -2876,7 +2880,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
           <h1><span className="alm-nw">{title}</span>{kind === 'master' && <><wbr /><span className="alm-nw">（核对单）</span></>}</h1>
           {/* 第三十三批 4：「致某某」自己一行，后面一块一块排，折行只在块与块之间（原来「新郎属狗（戊戌年／生）」折在括号里） */}
           {meta && <p className="ps-meta ps-parts">{metas.map((x, k) => <Fragment key={x}>{k ? (/^致 /.test(metas[k - 1]) ? ' ' : '　') : ''}<span className={/^致 /.test(x) ? 'ps-to' : undefined}>{/^致 /.test(x) ? tidyUserWords(x) : tidyUser(x)}</span></Fragment>)}</p>}
-          {sequence && <p className="ps-meta">{tidy(sequence)}</p>}
+          {sequence && <p className="ps-meta"><Bits>{sequence}</Bits></p>}
           {fenjinLine}
         </header>
         <table className="ps-table">
@@ -2884,7 +2888,8 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
           <thead>
             {/* 表头在每一页重复：哪张单、给谁的、委托号与版次都在这一行，第二页单独拿着也认得出（馆号在抬头，署名在末尾，各印一次）。 */}
             {kind === 'master' && <tr className="ps-running">
-              <td colSpan={5}>{tidyUserWords([`${title}（核对单）`, metas.find((x) => /^致 /.test(x)), running].filter(Boolean).join('　'))}</td>
+              {/* 单子名、致谁只给打印时的续页看：屏幕上紧挨着抬头，再说一遍像多出来的 */}
+              <td colSpan={5}><span className="ps-again">{tidyUserWords([`${title}（核对单）`, metas.find((x) => /^致 /.test(x))].filter(Boolean).join('　'))}{'　'}</span>{running.split('　').map((x, k) => <Fragment key={x}>{k > 0 && '　'}<span className="alm-nw">{x}</span></Fragment>)}</td>
             </tr>}
             <tr>
               <th>用事</th>
@@ -3018,7 +3023,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
                   {/* 四柱、冲煞（第三轮 u2、m2、n3）：时辰没定只写到日，叫「年月日」（第四轮 G-14） */}
                   {/* 每一柱整体不拆行（手机预览半栏窄，曾断成「壬／寅日」） */}
                   {/* 设计复审 g3：交节那天月柱后的「几时几分交某节以后为某月」原来夹在干支中间，把一行干支撑成两截；另起一行小字 */}
-                  {l2 && kind === 'client' ? lunarRows(it).map(([k, x]) => <p key={k + x} className={k ? 'ps-row' : undefined}>{k && <span className="ps-k">{k}{k !== '冲' && <i>：</i>}</span>}{k === '四柱' || k === '干支' ? x.split(' ').map((y, n) => <Fragment key={n}>{n ? ' ' : ''}<span className="ps-nw">{y}</span></Fragment>) : k === '冲' ? cutAfter(x, '，').map((y) => <span key={y} className="ps-part">{tidy(y)}</span>) : tidy(x)}</p>) : <>{(([pz, jn]) => <>
+                  {l2 && kind === 'client' ? lunarRows(it).map(([k, x]) => <p key={k + x} className={k ? 'ps-row' : undefined}>{k && <span className="ps-k">{k}{k !== '冲' && <i>：</i>}</span>}{k === '四柱' || k === '干支' ? x.split(' ').map((y, n) => <Fragment key={n}>{n ? ' ' : ''}<span className="ps-nw">{y}</span></Fragment>) : k === '冲' ? cutAfter(x, '，').map((y) => <span key={y} className={`ps-part${y.length < 6 ? ' alm-nw' : ''}` /* 「煞北」两个字不拆 */}>{tidy(y)}</span>) : tidy(x)}</p>) : <>{(([pz, jn]) => <>
                     <p>{tidy(pz.split(' ').map((x, k) => <span key={k}>{k ? ' ' : ''}<span className="ps-nw">{x}</span></span>))}</p>
                     {jn && <p className="ps-sub">{tidy(jn)}</p>}
                   </>)(zhuOf(it))}

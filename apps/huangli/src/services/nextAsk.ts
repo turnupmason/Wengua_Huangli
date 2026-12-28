@@ -35,5 +35,5 @@ export function calSays(picks: { name: string; date: string; event?: EventId }[]
   const lead = picks.length < 2 || (listed && !then.length) ? '' : listed && picks.length > 3 /* 上面列着好几天的，不再抄一遍 */ ? `上面这 ${picks.length} 天都放进去。` : `会放进去 ${picks.length} 天：${picks.map((p) => `${mdOf(p.date)}（${weekOf(p.date)}）${p.name}`).join('；')}。`;
   // 第二天那条直说提醒他记什么，不抄日历里的标题（「哪天付款、哪天交房、合同到哪天？记一下」像没写完的句子）
   const hid = picks.some((p) => (box ? isLockWord : offLock)(p.name, p.event)) ? '标题不写是什么事，点开才看得到。' : '';
-  return lead + then.map(({ t, xs, kao }) => `${mdOf(t.date)}（${weekOf(t.date)}）还会提醒你记下${kao ? `${xs.length > 1 ? '考试成绩' : xs[0].what.replace('出', '')}哪天出` : `${whatSay(xs)}的日子`}。`).join('') + hid;
+  return lead + then.map(({ t, xs, kao }) => `${lead ? '' : `定了${mdOf(plus(t.date, -1))}，`}${mdOf(t.date)}（${weekOf(t.date)}）还会提醒你记下${kao ? `${xs.length > 1 ? '考试成绩' : xs[0].what.replace('出', '')}哪天出` : `${whatSay(xs)}的日子`}。`).join('') + hid;
 }

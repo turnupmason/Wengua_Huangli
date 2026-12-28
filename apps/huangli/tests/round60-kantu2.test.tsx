@@ -41,7 +41,7 @@ describe('到期提醒', () => {
 it('能试的，每张付费卡都提「先免费试 7 天」，丧事的也提（按钮照旧写开通会员）；试过的都不提（F中14）', () => {
   const card = (title: string) => { cleanup(); return flat(render(<><AlmanacLock title={title} text="一样；两样" /><LockLine say="要会员。" about={title} /></>).container.textContent); };
   for (const t of ['为搬家选日子', '定稿、打印丧葬的日课单']) for (app of [true, false]) {
-    noteTrial(true); expect(card(t).split('要会员。')).toEqual([expect.stringMatching(/先免费试7天，第8天才扣款/), expect.stringMatching(/免费试7天/)]);
+    noteTrial(true); expect(card(t).split('要会员。')).toEqual([expect.stringMatching(/先免费试7天，第8天起扣款并自动续费/), expect.stringMatching(/免费试7天/)]);
     noteTrial(false); expect(card(t)).not.toMatch(/免费试/);
   }
   noteTrial(true); expect(trialTail('搬家', false)).toBe(''); expect(trialTail('安葬', false)).toBe(trialSay(false));

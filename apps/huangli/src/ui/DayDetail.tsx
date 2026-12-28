@@ -538,7 +538,7 @@ export function DayDetail({ booksUp, own, unset, goName, hourAlt, topSaid, shang
           }
         }}>
           {banquet && <p className="alm-why-note">{tidy(`${noonSay(data.hours)}${ev === 'manyue' || ev === 'bairi' ? babyDayHours(data.hours, ban, win) : ''}。`)}</p>}
-          <MaybeFold on={banquet}><HourClock hours={data.hours} off={hourOff} caption={<>{`办「${eventLabel(ev)}」挑哪个时辰`}<button type="button" className="alm-hwhy" ref={hourToggle} aria-controls={hourExplanationId} aria-expanded={hWhy} onClick={() => setHWhy((v) => !v)}>每个时辰为什么<span className="go" aria-hidden="true">›</span></button>{/* 复审 g2-25：原「时辰 点开看每个时辰为什么吉、为什么凶」一整条折叠行，收成标题右边的开关 */}<small>{tidy('一个时辰两小时。')}</small></>} /></MaybeFold>
+          <MaybeFold on={banquet}><HourClock hours={data.hours} off={hourOff} caption={<>{`办「${eventLabel(ev)}」挑哪个时辰`}<button type="button" className="alm-hwhy" ref={hourToggle} aria-controls={hourExplanationId} aria-expanded={hWhy} onClick={() => setHWhy((v) => !v)}>每个时辰为什么<span className="go" aria-hidden="true">›</span></button>{/* 复审 g2-25：原「时辰 点开看每个时辰为什么吉、为什么凶」一整条折叠行，收成标题右边的开关 */}<small>{tidy(`一个时辰两小时。${['吉', '次吉'].every((v) => data.hours!.some((h) => h.verdict === v)) ? '好的依次是大吉、吉、次吉。' : ''}`)}</small></>} /></MaybeFold>
           {/* 收起时用 hidden 而不是不渲染：和原来折叠里一样，逐时说明一直在页面上（查找、读屏展开即得） */}
           {(
             <div className="zl-body alm-hwhy-body" id={hourExplanationId} hidden={!hWhy}>

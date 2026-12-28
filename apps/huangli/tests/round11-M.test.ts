@@ -72,7 +72,7 @@ describe('家里的日子：每年是公历哪天', () => {
       if (weekOf(e.date) === '周日') expect(e.say).toMatch(/周六那天冲寿星/);
     }
     expect(weekendBefore('2026-12-23', TODAY, '', ok)).toBeUndefined(); // 上周末已经过了
-    expect(weekendBefore('2027-01-27', TODAY, '', ok)).toEqual({ date: '2027-01-23', say: '想周末提前过，可以选1月23日（周六）' });
+    expect(weekendBefore('2027-01-27', TODAY, '', ok)).toEqual({ date: '2027-01-23', say: '想周末提前过，选1月23日（周六）' });
   });
 });
 const md = lunarMd;

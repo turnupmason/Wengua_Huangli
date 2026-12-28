@@ -1104,7 +1104,8 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
   // D-0038 第 2 条：最好的一天把每部书怎么说都给出来（免费只这一天有；「我家」、新人的升降、几点办都不带）
   const books = (d: AlmanacJudgedData) => {
     const er = YXJ_EVENTS.find((e) => e.id === ruleOf(event));
-    return { books: { judged: bookOnly(d), duizhao: duizhaoOf(d.date, ruleOf(event)), ...(er?.listQuote && !NO_YXJ.has(event) ? { listQuote: { section: er.section, quote: listQuoteOf(er.listQuote, event) } } : {}) } };
+    const xz = d.zonghe?.xz;
+    return { books: { judged: bookOnly(d), duizhao: duizhaoOf(d.date, ruleOf(event)), ...(xz?.veto.length || xz?.minor.length ? { own: true as const } : {}), ...(er?.listQuote && !NO_YXJ.has(event) ? { listQuote: { section: er.section, quote: listQuoteOf(er.listQuote, event) } } : {}) } };
   };
   /** 点了名的那一天要一起说的几样。 */
   const more = (d: AlmanacJudgedData): DayMore => {

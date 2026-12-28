@@ -92,7 +92,7 @@ describe('免费走到定稿', () => {
   it('丧事那张钮上不写「免费试」；能试的在价钱底下小字说清楚（iPhone 看图 F14）', async () => {
     const p = await open(base('sangshi', ['chubin'], { death: '2026-12-23' }), '丧事免费', false);
     expect(flat(p.el.querySelector('.alm-lock button'))).toBe('开通会员，定稿打印');
-    expect(flat(p.el.querySelector('.alm-lock-price'))).toMatch(/先免费试 7 天，第 8 天才扣款/);
+    expect(flat(p.el.querySelector('.alm-lock-price'))).toMatch(/先免费试 7 天，第 8 天起扣款并自动续费/);
   });
 });
 

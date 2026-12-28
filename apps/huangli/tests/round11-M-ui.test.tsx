@@ -27,7 +27,7 @@ describe('家里的日子', () => {
     fireEvent.change(screen.getByLabelText('农历初几'), { target: { value: '20' } });
     fireEvent.click(btn('记下'));
     expect(text()).toMatch(/奶奶的农历生日.*记好了，1月27日（周三）。/); // 话写在刚记的那一行（N37g-2）
-    await waitFor(() => expect(text()).toMatch(/想周末提前过，可以选1月23日（周六）/));
+    await waitFor(() => expect(text()).toMatch(/想周末提前过，选1月23日（周六）/));
     fireEvent.click(btn('＋ 记一个日子'));
     fireEvent.click(btn('忌日'));
     fireEvent.change(screen.getByLabelText('谁的'), { target: { value: '爸爸' } });
