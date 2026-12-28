@@ -8,7 +8,7 @@ import XiaoliurenTool from '../src/ui/dianji/tools/XiaoliurenTool';
 
 /** 问法 → 该归哪一样；第三格是这一类不该出现的字。 */
 const ASKED: Record<string, [string[], RegExp?]> = {
-  crowd: [['周末去人多不多', '医院用不用排队']],
+  crowd: [['周末去人多不多', '景区挤不挤']],
   sex: [['是男孩还是女孩', '这胎是男孩吗', '怀的是儿子还是女儿']],
   pregnant: [['我怀孕了吗', '是不是怀孕了', '有没有怀上']],
   grow: [['宝宝什么时候会说话', '孩子什么时候会走路']],

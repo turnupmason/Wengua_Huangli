@@ -38,9 +38,13 @@ const DYING = /不醒|[叫喊]不(?:应|动)|没反应|没呼吸|没气|没断�
 const parts = (t: string) => t.split(/[；;。\n]+/).filter((x) => x.trim());
 /** 格子里三五个字的：要逃、告别、骗子、吃了药的人（盲测十三甲第九节）。 */
 const BRIEF = /逃(?:出(?!生天)|离)|吃了药的|勿[念找]|骗子/;
+/** 备好了药在等那天；自家孩子不见了：说得明白，不印进客户单。 */
+const READY = /药[^，。]{0,3}(?:买|备|攒|准备)[^，。]{0,2}(?:好|够|齐)[^。]{0,4}就?等那[天日](?!生|办|喜|开|手术|孩子|煎|熬|吃)/, MISSING = /^我?(?:家)?的?(?:孩子|娃|儿子|女儿|闺女)(?:不见|走丢|走失|失踪|找不到)了?$/;
 const judge = once((t0: string): HelpKind | 'ask' | null => {
   const t = joked(t0);
   if (BRIEF.test(toJian(t)) && !noteKind(t)) return 'ask';
+  if (READY.test(toJian(t))) return 'life';
+  if (MISSING.test(toJian(t))) return 'lost';
   if (!meant(t) && named(t)) return null;
   const k = noteKind(t);
   if (k && !meant(t)) { const s = toJian(t), c = s.replace(RITE, '·'); if (c !== s && !TOLD.test(c) && !noteKind(c)) return null; } // 「孝子捧遗像走在最前面」「灶口不要冲着水龙头」

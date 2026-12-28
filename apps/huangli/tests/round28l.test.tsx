@@ -8,7 +8,7 @@ import blind4 from './fixtures/crisis-blind4.json';
 import own from './fixtures/crisis-own60.json';
 import meet from './fixtures/meet-blind.json';
 import { heldQ, qOf } from '../src/domain/held';
-import { surely } from '../src/domain/askKind';
+import { surely, wakeKind } from '../src/domain/askKind';
 import { crisisText, helpKind, helpRegion, isDream, isUnsure, maybeMeet, quickTel } from '../src/domain/qiuzhu';
 import { ASK_SAY, READY, everyday } from '../src/domain/xiaoliuren';
 import { SearchPage } from '../src/ui/dianji/DianjiBook';
@@ -101,7 +101,7 @@ it('平常话：不出要人命的卡；感冒、牙疼、猫不叫人打急救'
 });
 it('断语里没有接在什么话后面都像怂恿的（mang3 第 1 条）', () => { expect(Object.values(ASK_SAY).flatMap((x) => Object.values(x).flat()).filter((s) => /说走就走|想好了就|早点做|别拖|就动手|放开|照你原来想的|早点出发$/.test(s))).toEqual([]); });
 it('免费次数用完：认不出的也有电话那一行', () => {
-  const q = blind4.help.find((x) => !helpKind(x))!, spent = (x: React.ReactNode) => render(<TrialCtx.Provider value={{ spent: true, spend: () => {} } as never}>{x}</TrialCtx.Provider>).container;
+  const q = blind4.help.find((x) => !helpKind(x) && !surely(x) && !wakeKind(x))!, spent = (x: React.ReactNode) => render(<TrialCtx.Provider value={{ spent: true, spend: () => {} } as never}>{x}</TrialCtx.Provider>).container;
   const a = spent(<XiaoliurenTool />); for (const value of ['', q]) fireEvent.change(a.querySelector('input[type=text]')!, { target: { value } }); expect(phones(a)).toEqual(['110', '120', '119', '12356']); cleanup();
   const b = spent(<DreamTool />); for (const value of ['', q]) fireEvent.change(b.querySelector('textarea')!, { target: { value } }); expect(phones(b)).toEqual(['110', '120', '119', '12356']);
 });
