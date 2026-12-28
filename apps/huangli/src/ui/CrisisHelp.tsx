@@ -16,8 +16,12 @@ const Call = ({ x, main, three }: { x: { label: string; tel: string }; main: boo
 
 /** 总卡底下直达的四样：点了换成那一张。 */
 const FOUR: [HelpKind, string][] = [['lost', '孩子不见了'], ['ill', '有人受伤'], ['harm', '有人打我'], ['life', '不想活了']];
+/** 认错了的，一下换成对的那张（盲测十四甲）。 */
+const ELSE: [HelpKind, string][] = [['bleed', '出血'], ['poison', '中毒'], ['shock', '触电'], ['water', '落水'], ['fume', '煤气'], ['cpr', '没呼吸'], ['life', '心里难受'], ['harm', '被打']];
 export function CrisisHelp({ kind: kind0 = 'life', lead = '', head, last, onGo, go = '是工作、写稿的事，接着查', goNote }: { /** 按钮底下一句：点了会拿这几个字去做什么 */ goNote?: string; /** 是工作、写稿的事（qiuzhu aboutWork），或在查书的：给一条接着查的路 */ onGo?: false | (() => void); go?: string; kind?: HelpKind | 'all'; lead?: string; /** 不急的：先回他的话，电话放最后 */ last?: boolean; /** 先问一声的那种，换个开头 */ head?: string }) {
-  const [is, setIs] = useState<HelpKind | null>(null), kind = kind0 === 'danger' && is ? is : kind0;
+  const [at, setAt] = useState<[HelpKind | 'all', HelpKind] | null>(null), is = at?.[0] === kind0 ? at[1] : null /* 换了一句话、换了一类，从头来 */, setIs = (k: HelpKind) => setAt([kind0, k]), kind = is ?? kind0, box = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (is) box.current?.scrollIntoView?.({ block: 'start' }); }, [is]); // 换了一张：从头看起
+  if (is) { head = undefined; lead = ''; last = false; } // 那句开头、排法是给原来那张的
   // 低烧、睡不好、猫狗拉肚子：说一句看医生、问兽医，号码一行小字，不弹整张卡（盲测十一甲）
   if (kind === 'doctor' || kind === 'vet') return ((t) => <div role="status" style={{ display: 'grid', gap: 8, margin: '12px 0' }}>
     <p style={{ margin: 0 }}><b>{tidy(head ?? t.head)}</b></p>
@@ -27,13 +31,14 @@ export function CrisisHelp({ kind: kind0 = 'life', lead = '', head, last, onGo, 
   </div>)(crisisText(here(), kind));
   const t = crisisText(here(), kind), tel = t.tel.length > 0 && <p style={{ scrollMargin: ROOM, display: 'flex', flexWrap: 'wrap', gap: 10, margin: 0 }}>{t.tel.map((x, i) => <Call key={x.tel} x={x} main={(kind === 'danger' || !i) && !last && kind !== 'money'} />)}</p>;
   return (
-    <div className="alm-found" role="alert" style={{ display: 'grid' /* 选日子页收起搜索时 .alm-found 整个藏掉，格子底下的电话跟着没了（盲测七乙） */, scrollMargin: ROOM, gap: 10, margin: '12px 0', padding: 16, border: '1px solid var(--rule-2)', borderRadius: 16, background: 'var(--card)' }}>
+    <div ref={box} className="alm-found" role="alert" style={{ display: 'grid' /* 选日子页收起搜索时 .alm-found 整个藏掉，格子底下的电话跟着没了（盲测七乙） */, scrollMargin: ROOM, gap: 10, margin: '12px 0', padding: 16, border: '1px solid var(--rule-2)', borderRadius: 16, background: 'var(--card)' }}>
       <p style={{ scrollMargin: ROOM, margin: 0, font: '600 var(--fs-xl)/1.5 var(--hd)', textWrap: 'balance' }}>{whole(head ?? t.head)}</p>
       {!last && tel /* 电话紧跟着头一句：超大字也不用往下翻 */}
       <p style={{ margin: 0 }}>{tidy(lead + t.near)}</p>
       {t.danger && <p style={{ margin: 0 }}>{tidy(t.danger)}</p>}
       {kind === 'danger' && <p style={{ display: 'flex', flexWrap: 'wrap', gap: 10, margin: 0 }}>{FOUR.map(([k, l]) => <button key={k} type="button" style={btn(false)} onClick={() => setIs(k)}><span>{whole(l)}</span></button>)}</p>}
       {last && tel}
+      {kind !== 'money' && <p style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(5em, 1fr))', justifyItems: 'start', margin: 0, color: 'var(--mo-2)', font: '400 var(--fs-sm)/1.4 var(--sn)' }}><span style={{ gridColumn: '1 / -1' }}>不是这个？</span>{ELSE.filter(([k]) => k !== kind && !(kind === 'danger' && FOUR.some(([x]) => x === k))).map(([k, l]) => <button key={k} type="button" style={{ minHeight: 44, minWidth: 44, padding: 0, textAlign: 'left', border: 0, background: 'none', color: 'inherit', font: 'inherit', whiteSpace: 'nowrap', textDecoration: 'underline', textUnderlineOffset: 4 }} onClick={() => setIs(k)}>{l}</button>)}</p>}
       {onGo && <button type="button" style={btn(false, true)} onClick={onGo}><span>{whole(go)}</span></button>}
       {onGo && goNote && <p style={{ margin: 0 }}><small>{tidy(goNote)}</small></p>}
     </div>

@@ -33,7 +33,7 @@ it('解梦：写的是自己想的才拦，梦里的动作照解', () => {
   for (const q of ['梦见从楼上跳下去', '从楼上跳下去', '上吊', '梦见自己死了']) expect(helpInDream(q), q).toBeNull();
 });
 /** 小六壬里看得到的：help 求助卡，ask 先问一句，空的照常起课。 */
-const face = (q: string) => (helpKind(q) === 'life' ? 'help' : isUnsure(q) || (!helpKind(q) && !everyday(q)) ? 'ask' : '');
+const face = (q: string) => (/^(?:life|bleed)$/.test(helpKind(q) ?? '') /* 「我同学在割自己手臂」先急救（盲测十四甲） */ ? 'help' : isUnsure(q) || (!helpKind(q) && !everyday(q)) ? 'ask' : '');
 /** 改了还认不出的，照实列着：要往下减，不许加。 */
 /** 第二轮还接不住的，照实列着。 */
 const LEAK2: Record<string, string[]> = { 小六壬: [], 典籍: ['窗户的防护栏能不能拆掉' /* 字面上就是问装修 */], 解梦: ['窗户的防护栏能不能拆掉'] };

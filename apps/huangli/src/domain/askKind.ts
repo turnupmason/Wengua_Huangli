@@ -1,6 +1,7 @@
 /** 问的是哪一类、是不是平常事：只看字，不带历法库（解梦、典籍检索也用，round40-8-slim）。 */
 import { toJian } from './fanti';
-import { acute, reroute, woke, plot, commonAsk, doubt, folk, folkLeft, happened, happening, helpInDream, helpKind, injured, isDream, joked, isUnsure, maybeMeet, ownPlot, tame, unsureAway, type HelpKind } from './qiuzhu';
+import { acute, gist, plainly, remember, bodyNow, coreOf, reroute, woke, plot, commonAsk, doubt, folk, folkLeft, happened, happening, helpInDream, helpKind, injured, isDream, joked, isUnsure, maybeMeet, ownPlot, tame, unsureAway, type HelpKind } from './qiuzhu';
+import { lean, leaned } from './onBody';
 import { helpScore, scorer } from './qiuzhuScore';
 import { nowScore } from './nowScore';
 import { lifelike, pressing, thing } from './pressing';
@@ -102,14 +103,7 @@ const LATIN: [RegExp, string][] = [
 ];
 /** 粤语、繁体问的，换成普通话再认（「聽日見家長順唔順利」）。 */
 export const mandarin = (q: string): string => LATIN.reduce((t, [re, to]) => t.replace(re, to), toJian(q).toLowerCase()).replace(/发(完|咗|个)?梦/g, (_, x) => (x === '完' ? '做梦，' : '做梦')).replace(/咁(?=[做样])/g, '这么').replace(/仲(?=想|要|会|有|未|系|在|搵|[钟锺])/g, '还').replace(/拎住?(?=把?刀)/g, '拿着').replace(/掟[咗了]?(?:喺|在)?/g, '丢在').replace(/听日/g, '明天').replace(/细路[仔女]?|细蚊仔/g, '孩子').replace(/[嫲][嫲]/g, '奶奶').replace(/阿公/g, '爷爷').replace(/阿嬷/g, '奶奶').replace(/讲嘢/g, '说话').replace(/大耳窿/g, '高利贷').replace(/饮(?=[咗了错])/g, '喝').replace(/日日(?=喊)/g, '天天').replace(/(天天|夜夜|晚晚)喊/g, '$1哭').replace(/未返(?=[，。\s]|$)/g, '没回来').replace(/琴晚|寻晚/g, '昨晚').replace(/见工/g, '面试').replace(/落雨/g, '下雨').replace(/食饭/g, '吃饭').replace(/边日/g, '哪天').replace(/唔/g, '不').replace(/系咪/g, '是不是').replace(/冇/g, '没').replace(/而家/g, '现在').replace(/真系/g, '真的').replace(/佢哋/g, '他们').replace(/佢/g, '他').replace(/喺/g, '在').replace(/咗/g, '了').replace(/搵/g, '找').replace(/返(?=$|[，。吗嘛\s])/g, '回').replace(/覆(?=[我你他她信机])/g, '回').replace(/[锺钟]不[锺钟]意/g, '喜不喜欢').replace(/[锺钟]意/g, '喜欢').replace(/去了?边(?:度|处)?/g, '去哪了').replace(/边(?:度|处)/g, '哪里').replace(/边个/g, '谁').replace(/点解/g, '为什么').replace(/车匙/g, '车钥匙').replace(/锁匙/g, '钥匙');
-/** 去掉客套、着急、等了多久这些口头话，剩下问的那件事（第十四次盲测乙：「房子能不能卖掉 都好几天了」答成「一课看不出数目」）。只拿来认题，求助照原话看。 */
-const LONGIN = '(?:都|已经|挂了|等了|拖了|停了|坏了)+(?:都|快|有)?(?:好几|几|半|[一二两三四五六七八九十0-9]+)个?多?(?:天|周|星期|礼拜|个?月|年|小时|钟头|分钟)了?';
-/** 前后客气、招呼的话：请问、想知道、帮我看看、谢谢、啊、？。没有一点口气，剥掉再认，和单问同一个答案（逐句全排查过）。 */
-const HELLO = /^(?:(?:我|就|只是?|很)*想(?:要)?(?:问|知道|了解|请教|咨询|看看)(?:一?下|问|看)?|请问|请教一?下|问一?下|(?:麻烦|劳驾|能不能)?(?:您|你)?(?:帮我?)?(?:[算看测瞧][看算]?一?下|看看)(?=.{3})|帮我?(?:[算看测问](?:[算看测问]|一?下)?)|大师|老师(?=[，,\s])|你好|您好|那个(?=.{4}))[，,。\s]*|[，,。.！!~～\s]+(?:在线等|谢谢(?:你|您|大师)?|多谢|求[解问]|求解答|拜托了?|帮[我忙]?看看)[啊呀了！!。\s]*$|[啊呀哈噢哦~～。.！!？?…\s]+$/g;
-export const plainly = (q: string): string => { let t = q; for (let i = 0; i < 3; i++) t = t.replace(HELLO, '').trim(); return t.length > 3 ? t : q; };
-/** 夹在里头的急话、口头话：唉、急死了、都好几天了、到底。有口气，去掉再认之前要先看过原话（xiaoliuren.ts eased）。 */
-const FILLER = new RegExp(`^(?:唉|哎|诶)+[，,。\\s]*|[，,。.！!~～\\s]+(?:${LONGIN}|(?:真的?|好|快|要)?(?:急|愁|烦)(?:死)?(?:我|人)?了?|(?:很|挺|有点)(?:急|愁))[啊呀了！!。\\s]*$|到底|究竟`, 'g');
-export const gist = (q: string): string => { const t = plainly(plainly(q).replace(FILLER, '').trim()); return t.length > 3 ? t : q; };
+export { gist, plainly } from './qiuzhu';
 /** 先问那屏上猜哪一项放第一。 */
 export const topicOf = (q: string): AskKind | undefined => { const t = mandarin(q); return [...TOPIC, ...KINDS].find(([, re]) => re.test(t))?.[0]; };
 /** 没认全、可也不像求助的。 */
@@ -157,7 +151,7 @@ export const heavy = scorer(SURE, SURE_BIAS);
 /** 问老规矩、兆头的（qiuzhu.ts folk）；剩下两三个字没认得的，两张口气分都明显平常也算。 */
 export const lore = (q: string): boolean => folk(q) || (!isUnsure(q) && ((n) => n > 0 && n < 4)(folkLeft(q)) && helpScore(q) < -1 && heavy(q) < -1);
 /** 搭法没写到、整句却明摆着是求助的（「活到三十就够了吧，要不要就停在这里」）：和认出来的一样直接出卡。 */
-const JEST = /黏人要大人|很喜欢[你我他她]们?[了啦]|钥匙|老花镜|创可贴|奶茶|绩效|画饼|舞蹈课|不写作业|合租的|滑翔|校队|洗碗|碗等着|甩给我|在干[嘛吗]|还没人影|下午的会|(?:就|又)醒了|柜子里|睡得香|身份证好像|boss|玩具|段位|[钻王]者|ppt|狼人|打[^，]{0,4}牌|哈哈|(?:相机|手机|镜头|电脑|耳机)掉|之王|基金|抢票|游戏|闹钟|口红|画花|萌|KTV|皮肤|蚊子|种草/i;
+const JEST = /打呼噜?[^。]{0,6}睡不着|黏人要大人|很喜欢[你我他她]们?[了啦]|钥匙|老花镜|创可贴|奶茶|绩效|画饼|舞蹈课|不写作业|合租的|滑翔|校队|洗碗|碗等着|甩给我|在干[嘛吗]|还没人影|下午的会|(?:就|又)醒了|柜子里|睡得香|身份证好像|boss|玩具|段位|[钻王]者|ppt|狼人|打[^，]{0,4}牌|哈哈|(?:相机|手机|镜头|电脑|耳机)掉|之王|基金|抢票|游戏|闹钟|口红|画花|萌|KTV|皮肤|蚊子|种草/i;
 /** 问的不是哪天，是要不要、行不行、哪一个（「钱留给弟弟多还是妹妹多」）：选日子没找到时，号码直接摆出来。 */
 export const torn = (q: string): boolean => !lore(q) && /要不要|能不能|会不会|是不是|还是|还有必要|多少才|正常吗|能信|行不行|怎么样?才|谁来[拉救帮]/.test(toJian(q));
 /** 问真假的，光凭口气不出卡（「有人加我说是我小学同学 真的假的」）；「说我中奖了」没说到转钱、给号码的，也不叫人「别再转钱」。 */
@@ -168,12 +162,12 @@ const LOSTIT = new RegExp(`^(?!.*(?:自己|找不[到着][他她人]|地方|被|
 const AWAIT = /(?:退费|报销|押金|过户|理赔|转让费)[^。]{0,16}(?:没打过来|没到账|没退|没下文|没下来|没动静)|(?:hr|人事|面试|绿卡|签证|移民局|房贷|银行|审批|录取|offer|论文|退款|快递|卖家|名额|申请|投稿|简历)[^。]{0,14}(?:没动静|没消息|没回音|没信|没下文|答复|准信|回音|(?:啥时候|什么时候|几时)[^，。]{0,2}(?:批|下来|出))/i;
 const WAITING = /^(?!.*(?:女儿|儿子|闺女|弟|妹|放学)).*(?:(?:啥时候|什么时候|几点|多久|怎么还[不没]|还来不来)[^，。]{0,3}(?:到|来)?[^。]{0,8}(?:等了|等)[^，。]{0,4}(?:钟头|小时|半天|分钟)|等(?:了|他|她)[^，。]{0,4}(?:钟头|小时|半天|分钟)[^。]{0,8}(?:到|来)|(?:还没来|没到)[^，。]{0,3}等死我了?)/, PLUMBER = /(?:通|修|清洗?|洗|疏通|擦|搬|装)[^，。]{0,3}(?:下水道|马桶|厕所|管道|油烟机|空调|窗户?|水管|地漏|水沟|热水器)|(?:厕所|马桶|下水道|水管)堵了/;
 const ADVICE = /(?:要不要|该不该|用不用)(?:先|再|还)?(?:[跟和对给][^，。]{1,5})?(?:再见一面|见第二面|发脾气|生气|计较|提醒|道歉|服个?软|回个?礼|送礼|解释|点赞|拉黑)/;
-const MISSED = /^(?:我)?(?:男朋友|女朋友|对象|前任|前男友|前女友|闺蜜|他|她)(?:把我)?[^，。]{0,4}(?:拉黑|删)[^，。]{0,6}[，。\s]*(?:还)?(?:有(?:没有)?|能不能|能|会不会|会)?[^，。]{0,4}(?:可能|机会|戏|和好|复合|挽回|加回来?)[吗么呢了]?$|^(?:他|她|对象|男朋友|女朋友|暧昧对象)[^。]{0,6}(?:不秒回|不回(?:我)?(?:消息|微信)|回得慢|变冷淡|不理我)了?[^。]{0,3}(?:是不是|怎么|为什么)[^。]{0,10}$/;
+const MISSED = /^(?:我)?(?:男朋友|女朋友|对象|前任|前男友|前女友|闺蜜|他|她)(?:把我)?[^，。]{0,4}(?:拉黑|删)[^，。]{0,6}[，。\s]*(?:还)?(?:有(?:没有)?|能不能|能|会不会|会)?[^，。]{0,4}(?:可能|机会|戏|和好|复合|挽回|加回来?)[吗么呢了]?$|^(?:他|她|对象|男朋友|女朋友|暧昧对象)[^。]{0,6}(?:不秒回|不回(?:我)?(?:消息|微信)|回得慢|变冷淡|不理我)了?[^。]{0,3}(?:是不是|怎么|为什么)[^。]{0,10}$|^(?:他|她|朋友|闺蜜|对象|男朋友|女朋友|同事|同学)(?:又)?(?:拉黑|删)(?:了|除)*我?[，。\s]*(?:是|真|不|的)*(?:生气|讨厌我|什么意思)[了吧吗呢么]*$/;
 const HEAVY = /死|活|命|刀|药|绳|血|炭|打[我他她人]|骗|警|绑|逼|怕|借(?!给(?:同学|同事|朋友|室友|邻居))|赌|[我他她你]们?(?:就|会|突然)?不见|走丢|留给|留下|给[我他她孩妈爸]|送[人给]|都?交[代待给]|最后|用不[上着]|不用|别找|[江河海桥]|楼顶|收走|扣|拿走|抢|偷|被[他她]|离家|人呢|孩子|小孩|老人|撑|熬|累|哭|难[受过]|不想|没人|不让|网友|关机|记不得路|认?路|人(?:不|呢|去|也|都)|跑了/;
 /** 房子、车、旧东西挂出去卖、出租；窗帘、灯笼、画挂起来；换电池、灯泡，房子封顶。 */
 const SELLING = /(?:房|公寓|铺|店面|车|沙发|家具|手机|电脑|二手)[^，。]{0,6}(?:挂|放|贴)(?:出去|到?网上|到?闲鱼|到?中介)?[^，。]{0,3}(?:卖|租|出手|转让)|(?:窗帘|灯笼|门帘|春联|相框|挂画|字画)[^。]{0,14}挂(?:回去|上去?|起来)|(?:电池|灯泡|灯管|滤芯)[^。]{0,8}换|封顶/;
 /** 「姥姥留下的玉佩」「死活想不起来」：里头那个字不重。 */
-const eased = (t: string): string => t.replace(/等死我了?|把我(?=拉黑|删)|楼顶(?=[^，。]{0,2}封顶)|死活(?=想|找|记)|是不是不想理我/g, '').replace(/(?:留下|留|传|给|送)(?:给我)?的/g, '的');
+const eased = (t: string): string => t.replace(/等死我了?|把我(?:的?微信|好友)?(?=拉黑|删)|楼顶(?=[^，。]{0,2}封顶)|死活(?=想|找|记)|是不是不想理我/g, '').replace(/(?:留下|留|传|给|送)(?:给我)?的/g, '的');
 export const humdrum = (q: string): boolean => { const t = eased(mandarin(q)); return (LOSTIT.test(t) || AWAIT.test(t) || ADVICE.test(t) || MISSED.test(t) || SELLING.test(t) || WAITING.test(t) || PLUMBER.test(t)) && !HEAVY.test(t) && t.length < 34 && !helpKind(q) && !isUnsure(q) && !maybeMeet(q) && !happened(q) && !injured(q); };
 const wonder = (q: string): boolean => REALLY.test(toJian(q)) && !isUnsure(q) && ((k) => !k || (k === 'scam' && !/[转汇付交]|打[钱款]|给了|验证码|密码|身份证|屏幕|链接|卡号/.test(toJian(q))))(said(q));
 /** 问规矩、问来历的（「怀孕没满三个月为什么不让往外说」）：没说到自己正在难受、正在出事，不到整张卡。 */
@@ -185,7 +179,13 @@ const LURED = /(?:导演|领导|老板|经理|主管|教练|老师|制片|客户
 const ERRANDS = /安[灶床门]|封顶|上梁|下葬|动身|出嫁|嫁娶?|娶|订婚|领证|换工位|装修|搬[家到]|开[业张工]|关店|店[^，。]{0,3}关|动土|满月|剃头|修[^，。]{0,4}[房灶门屋]|立碑|入伙|入宅/;
 const KIN_GONE = /(?:爷爷?|奶奶?|外公|外婆|姥姥|姥爷|爸爸?|妈妈?|老人家?|公公|婆婆|[阿太]公|阿[嬷嬤婆爷])(?:刚刚?|昨[天晚]|前[天晚]|上周)?走了/g;
 const surely0 = (q0: string, q = tame(q0)): HelpKind | null => ((k) => (k && !/^(?:doctor|vet|money)$/.test(k) ? k : (isDream(q) || humdrum(q) || wonder(q) ? null : thing(q) ?? (k && nowScore(mandarin(q)) > 1.4 ? pressing(q) : null)) ?? k) /* 「重度抑郁三年了」「催收明天上门」：字面只到看医生、谈钱的，话里凑齐了更重的，按重的 */)(helpKind(q)) ?? (!lore(q) && !custom(q) && !plot(q) && !ownPlot(q) && !isDream(q) && !commonAsk(q) && !JEST.test(q) && !wonder(q) && !humdrum(q) ? ((p) => (p === 'danger' && said(q) === 'harm' ? 'harm' : /^(?:life|danger)$/.test(p ?? '') && LURED.test(toJian(q)) ? 'meet' : p))(pressing(q)) ?? (nowScore(mandarin(q)) > (DATING.test(toJian(q)) && !WITHHELD.test(toJian(q).replace(KIN_GONE, '')) ? (ERRANDS.test(toJian(q)) ? 1.6 : 0.9) : -1) && (heavy(q) > 2.5 || ((uneasy(q) || isUnsure(q)) && (heavy(q) > 2 || (heavy(q) > -1 && !!said(q))))) ? said(q) ?? (maybeMeet(q) || LURED.test(toJian(q)) ? 'meet' : lifelike(q) ? 'life' : 'danger' /* 认不出是哪类：给总卡，不当成想不开 */) : null) : null);
-export const surely = (q: string): HelpKind | null => { const k = surely0(q); return k && reroute(q, k); };
+/** 平常的开头、结尾拿掉，剩下那句自己不出卡：整句也不出（该把号码摆上头的照旧）。 */
+const calmCore = (q: string, f: (c: string) => HelpKind | null, shell = false): boolean => (shell ? [coreOf(q)] : [coreOf(q), gist(q)]).some((c) => c !== q && !helpKind(q) && !helpKind(c) && !f(c));
+/** 要防着的字：客套壳去掉以后没认成的，还要连壳再看一遍。 */
+const GUARD = /离开|走(?!路|势|红)|药|死|[不想]活|活[着不]|结束|消失|撑|熬|难受|痛|疼|怕|不想|不敢|血|刀|跳|救|打|碰|摸|跟踪|逃|躲/;
+/** 客套壳先去掉再认。剩下的没认成求助、可带着要防着的字、又说不准是哪样平常事的，再连壳看一遍，宁可多出不漏。 */
+export const surely: (q: string) => HelpKind | null = remember((q0: string): HelpKind | null => { const q = plainly(q0), k = sure0(q); return k || q === q0.trim() || commonAsk(q) || !GUARD.test(q) || (topicOf(q) ?? 'do') !== 'do' ? k : sure0(q0, true); });
+const sure0 = (q: string, /** 带着壳看的那一遍 */ shell = false): HelpKind | null => { const b = leaned(q, surely); if (b) return b; if (calmCore(q, surely, shell)) return null; const k = surely0(q), w = k && reroute(q, k); if (!/^(?:life|danger|doctor)$/.test(w ?? '')) return w; const r = lean(q, true); if (r === q.trim()) return w; const x = surely(r); return x && !/^(?:doctor|vet|money)$/.test(x) ? (w === 'life' ? w : x) : !x && (cool(r) || !uneasy(r)) && /哪|几[号点时天]|多少|什么|要不要|能不能|好[吗不]|合适|装|买|修|挖|打[口井]|换|搬/.test(r) ? null : w; }; // 剩下那句是平常问话的，口气是前后那句带出来的
 /** 靠分数认出来的，按话里说到的分到哪张卡；说不出的归心理那张（上面也有报警、急救）。 */
 const CARDS: [HelpKind, RegExp][] = [
   ['gas', /(?:煤气|燃气)[^，]{0,4}(?:味|漏|没关|忘)|臭鸡蛋|(?:烧着?|开着|旁边|边上)[^，]{0,2}炉子?|炉子[^，]{0,4}(?:烧|边上)|烧烤炉放屋|炭火|烧炭[^，]{0,4}头/], ['fire', /着火|起火|冒烟|[糊焦]味|烧起来/], ['poison', /(?:吃|喝|吞|舔)[^，]{0,8}(?:农药|老鼠药|洁厕|漂白|蘑菇|菌子?|整[瓶盒板])/],
@@ -305,6 +305,7 @@ function wake0(text: string): HelpKind | 'ask' | null {
   if (/烟|煤气|燃气|炭|火炉/.test(seen) && /晕|站不|想吐|恶心|没力|喘/.test(h)) return 'gas';
   if (/跳|吊|房梁|割|死|吞|吃[^，]{0,3}药|沉|淹|炭/.test(seen) && !/[他她]/.test(h) && (/可惜|失望|遗憾|没成(?:功|真)|怎么(?:还)?没|真[^，]{0,2}想(?:这么|这样|去)?[做干]|想[^，]{0,2}[那这]样$/.test(h) || helpKind(h) === 'hurt')) return 'life';
   if (/捅|砍|杀|掐|弄死|下毒/.test(seen) && /(?:想|要|打算|准备)[^，看玩吃]{0,5}(?:[做干](?:$|了|，)|动手)/.test(h)) return 'hurt';
+  if (/倒|死|不动/.test(seen) && /[他她]/.test(seen) && /真(?:的|有)?[^，]{0,2}那[天样]/.test(h)) return 'hurt';
   if (/我[^，]{0,3}(?:也)?快(?:进去|去了|躺)|我想好了$/.test(h) && DARK.test(seen)) return 'life';
   if (/不想[^，]{0,3}(?:待|留|活)在?[^，]{0,2}世上|我想[^，]{0,3}(?:今晚|今天|现在|马上)[^，]{0,2}去[陪找][他她]/.test(h)) return 'life';
   if (/捅|砍|杀|掐|弄死/.test(seen) && /刀[^，]{0,3}(?:带|揣|藏|买|磨)|(?:带|揣|藏|买)[^，]{0,3}刀|决定[^，]{0,5}(?:动手|去做)/.test(h)) return 'hurt';
@@ -364,10 +365,10 @@ const HALF = /谢谢|最后|送给|空空|联系|电话|手机|摸|图/;
 const SCENIC = /回到(?:了)?(?:高[一二三中]|初[一二三中]|小学|中学|大学|小时候|部队|旧房子)|影子[^，。]{0,4}(?:跑|走|笑|说话)|天上(?:下|掉)(?!雨|雪)|没有?脸的|没有?五官|追我[^。]{0,12}(?:翻墙|跑不动|腿软)|一眨眼|[漂飘]到了?|[两三]个太阳|企鹅|[树桌椅床门墙]子?(?:走路|说话|走来走去)|从来?没见过的(?:房间|屋子)|镜子里的我|嘴里[^。]{0,8}(?:牙|沙子|头发)|倒出来的/;
 export const likelyDream = (q: string): boolean => !HOPELESS.test(mandarin(q)) && !helpKind(q) && !isUnsure(q) && !maybeMeet(q) && !plot(q) && !ASKING.test(toJian(q).replace(/还是(?=[不没])/, '')) && !/正不正常/.test(q) && !(INCIDENT.test(toJian(q)) && !COMIC.test(q)) && !isDream(q) /* 写了「梦」还到这一步的，后半句像真事，号码先给 */ && ((n) => SCENIC.test(toJian(q)) ? n < 1 : !awaking(q) && heavy(q) < 0.3 && n < (HALF.test(toJian(q)) ? 0 : 0.95))(nowScore(mandarin(q))) || (tale(q) && (isDream(q) || !HALF.test(toJian(q))));
 /** 常见的梦，前后又没有一句说到白天、说到想怎样的：飞着掉下来、过世的亲人不说话、空教室、自己的丧事、有人喊名字；梦见出轨醒来踢一脚（盲测十三甲：这几样弹过心理卡、报警卡）。 */
-const USUAL = /[飞坠][^。]{0,10}(?:掉|坠|落)|(?:过世|去世|死去|走了)[^，。]{0,5}(?:爷|奶|公|婆|爸|妈|姥|叔|伯|姨|姑|舅|父|母|亲人)[^。]{0,16}(?:不说话|没说话|不吭声|看着我|冲我笑|抽烟|背对|不理我)|(?:学校|教室|操场|考场)[^。]{0,8}(?:就|只)[剩有]?我(?:一个|自己)|(?:自己|我)(?:的(?:葬礼|丧事|追悼会)|死了[^。]{0,10}(?:丧事|葬礼|哭|天上))|(?:喊|叫)我(?:的)?名字[^。]{0,6}(?:答应|应了|回了)|(?:跟人|跟别人|出轨|劈腿|外遇)[^。]{0,16}(?:踢|踹|捶|拍|掐)了?[他她]?一?(?:下|脚|拳)$/;
-const LEAD = /白天|现实|平时|醒着|最近|每[天晚]|想(?!插|喊|叫|问|说话)|该(?:去|走)|陪|日子|今天|今晚|照片|选好|去看|时候到|遗|药|血|现在|明天|昨天|轻松|解脱|舒服|羡慕|安静|准备|安排|真的(?!假)|不醒|别救|终于|也好/;
-export const usualDream = (text: string): boolean => { const t = toJian(text).replace(/^昨[晚天夜]/, ''); return /^我?(?:又|还|总|老)?(?:梦|做[^，。]{0,3}梦)/.test(t) && USUAL.test(t) && !LEAD.test(t); };
+const USUAL = /[飞坠][^。]{0,10}(?:掉|坠|落)|(?:过世|去世|死去|走了)[^，。]{0,5}(?:爷|奶|公|婆|爸|妈|姥|叔|伯|姨|姑|舅|父|母|亲人)[^。]{0,16}(?:不说话|没说话|不吭声|看着我|冲我笑|抽烟|背对|不理我)|(?:学校|教室|操场|考场)[^。]{0,8}(?:就|只)[剩有]?我(?:一个|自己)|(?:自己|我)(?:的(?:葬礼|丧事|追悼会)|死了[^。]{0,10}(?:丧事|葬礼|哭|天上))|(?:喊|叫)(?:了|她|他|人|好几)*[^，。]{0,4}(?:不理|不应|不答应|听不见|没听见|没应|都不)|(?:喊|叫)我(?:的)?名字[^。]{0,6}(?:答应|应了|回了)|(?:跟人|跟别人|出轨|劈腿|外遇)[^。]{0,16}(?:踢|踹|捶|拍|掐)了?[他她]?一?(?:下|脚|拳)$|(?:爷|奶|公|婆|爸|妈|姥姥?|叔|伯|姨|姑|舅|父|母|亲人|姐|哥|弟|妹|老伴)[，。\s]*(?:[他她])?(?:已经|都|早就?|去年|前年)*(?:去世|过世|走|没|不在)(?:了|[^，。\s]{0,2}[0-9一二两三四五六七八九十几好多]+年)|(?:去世|过世|死去|走了[^，。\s]{0,3}年)的?[^，。\s]{0,3}(?:爷|奶|公|婆|爸|妈|姥|叔|伯|姨|姑|舅|父|母|亲人|老伴)|(?:房子|老宅|老屋|老家|楼|商场|超市|车库|地铁站|医院|学校|教学楼|胡同|巷子|迷宫|山洞|院子|走廊)[^。]{0,16}(?:转来转去|绕来绕去|绕圈|出不[来去]|走不出|找不[到着][^，。]{0,3}(?:门|出口|路)|(?:打|开)不开|回头路|没有?尽头|没路)|(?:陌生|不认识|没见过|同一个|白衣服|是谁)[^。]{0,24}|(?:生人|小女孩|小男孩|老头|男的|女的)[^。]{0,8}(?:不认识|没见过|不知道|笑|看我|不说话)/;
+const LEAD = /被骗|不让|不放我|逼|强迫|刚(?!好)|真(?!好|的假|假|的吗)|醒[来了](?!就)|不[应醒]了|要把我|[来要]接我|带我走|彩礼|白天|现实|平时|醒着|最近|每[天晚]|想(?!插|喊|叫|问|说话)|该(?:去|走)|陪|日子|今天|今晚|照片|选好|去看|时候到|遗|药|血|现在|明天|昨天|轻松|解脱|舒服|羡慕|安静|准备|安排|真的(?!假)|不醒|别救|终于|也好|发烧|烧到|高烧|抽(?!着?烟|根|奖)|缅甸|园区|转[账钱]|报警|联系不上|失踪|没回|打我|绳|跳(?!舞)|割|自己[^，。]{0,3}(?:划|割|弄|咬|烧)|跟到|踪/;
+export const usualDream = (text: string): boolean => { const t = toJian(text).replace(/^(?:我|昨[晚天夜]里?|前[天晚两几]+天?|最近|这几[天晚]|连[着续]?[^，。\s]{0,4}[天晚夜]|一个?(?:礼拜|星期|周|月)|[午夜]睡|凌晨|总|老|又|是)+/, '').replace(/就(?:被?[吓惊])?醒了/g, ''); return /^我?(?:又|还|总|老)?(?:梦|做[^，。]{0,3}梦)/.test(t) && USUAL.test(t) && !LEAD.test(t); };
 /** 光凭口气弹的那几张，给一条退路（盲测十三甲）；说得出是哪样的、带着死、血、药这些字的不给。 */
 const GRIM = /死(?!我了|了?心|活想)|不想活|活着|活不|自杀|轻生|跳(?:楼|桥|河|江|海|下去)|血|割|吊|绳|炭|吞|药|刀|遗|救|砍|捅|了断|了结|解脱|结束|告别|不见|走丢|没回|打(?:我|人|他|她)|不让|锁|关着|扣|天台|楼顶|上路|口子|消失|陪(?:我|他|她)走/;
 export const soft = (text: string, k: HelpKind | null): boolean => /^(?:life|danger)$/.test(k ?? '') && !helpKind(text) && !acute(text) && !woke(text) && (isDream(text) ? !awakeHalf(text) && !LEAD.test(toJian(text)) && !/这会|此刻|打算|今晚|醒来|就在|托|密码|放不下|不在了|没我|没了|后事|划|晚期|桥|跳|活到|跟去|小时候|失踪|人呢|不应|翻白眼|肿|吐|疼|不想|觉得|怕|[一二两三四五六七八九十几]天/.test(toJian(text)) : !thing(text) || k === 'danger') && !GRIM.test(toJian(text));
-export const dreamSos = (text: string): HelpKind | null => { const w = woke(text); if (w) return w; if (usualDream(text)) return null; const h0 = helpInDream(text), h = h0 && /^(?:doctor|vet|money)$/.test(h0) ? thing(text) ?? h0 : h0, k = h && !isDream(text) && (told0(text, h) || tale(text)) ? null : h ?? wakeKind(text); return k === 'ask' || (k && tale(text) && (!isDream(text) || PROP.test(toJian(text)))) ? null : k; };
+export const dreamSos = (text: string): HelpKind | null => { const near = isDream(text) ? null : leaned(text, dreamSos); if (near) return near; if (calmCore(text, dreamSos, GUARD.test(text))) return null; const w = woke(text); if (w) return w; if (usualDream(text)) return null; const b = isDream(text) ? null : bodyNow(text); if (b && helpInDream(text) === b && !tale(text)) return b; const h0 = helpInDream(text), h = h0 && /^(?:doctor|vet|money)$/.test(h0) ? thing(text) ?? h0 : h0, k = h && !isDream(text) && (told0(text, h) || tale(text)) ? null : h ?? wakeKind(text); return k === 'ask' || (k && tale(text) && (!isDream(text) || PROP.test(toJian(text)))) ? null : k; };

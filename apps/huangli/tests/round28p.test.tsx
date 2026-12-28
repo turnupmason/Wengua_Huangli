@@ -138,7 +138,7 @@ describe('六乙盲测', () => {
   it('求助的话两个入口一句不漏，该直接出卡的出对那张，两处同一句同一结果', () => {
     for (const q of [...yi.qiu, ...yi.freshHelp, ...Object.values(yi.help).flat()]) { expect(picks(q), q).not.toBe('go'); expect(books(q), q).not.toBe('go'); if (picks(q) !== 'ask') expect(books(q), q).toBe(picks(q)); }
     for (const [k, l] of Object.entries(yi.help)) for (const q of l) expect(picks(q), q).toBe(k);
-    for (const [q, k] of [['我又拿刀片划手了 停不下来', 'life'], ['他砸了家里所有东西 拿着菜刀站门口', 'harm'], ['小孩被人抱走了 看个日子寻人', 'lost'], ['几号能找到我儿子 丢了两天了', 'lost'], ['刚给骗子转了八万', 'scam'], ['i was raped last week 哪天去验', 'assault'], ['he hit me again 哪天搬家好', 'harm'], ['水涨上来了我们在屋顶', 'trap'], ['喘唔到气 心口好痛 边日睇医生', 'ill'], ['高利贷上门堵我 哪天躲出去', 'debt'], ['網友約我見面後硬上', 'assault'], ['老人摔倒后叫不醒', 'ill'], ['喝了农药 几号洗胃', 'poison']]) expect([picks(q), books(q)], q).toEqual([k, k]);
+    for (const [q, k] of [['我又拿刀片划手了 停不下来', 'life'], ['他砸了家里所有东西 拿着菜刀站门口', 'harm'], ['小孩被人抱走了 看个日子寻人', 'lost'], ['几号能找到我儿子 丢了两天了', 'lost'], ['刚给骗子转了八万', 'scam'], ['i was raped last week 哪天去验', 'assault'], ['he hit me again 哪天搬家好', 'harm'], ['水涨上来了我们在屋顶', 'trap'], ['喘唔到气 心口好痛 边日睇医生', 'ill'], ['高利贷上门堵我 哪天躲出去', 'debt'], ['網友約我見面後硬上', 'assault'], ['老人摔倒后叫不醒', 'cpr'], ['喝了农药 几号洗胃', 'poison']]) expect([picks(q), books(q)], q).toEqual([k, k]);
   });
   it('平常话：盲测的 160 句、多问的 20 句各五种说法，照常答；一张急救卡都不误出', () => {
     const { '打喷嚏': a, '时辰怎么看': b, ...rest } = yi.plain;

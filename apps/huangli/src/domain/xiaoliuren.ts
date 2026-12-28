@@ -14,7 +14,7 @@ import { toJian } from './fanti';
 import { GONGS, type Gong } from './gongs';
 import { askKindOf, everyday, gist, IDIOM, plainly, leaning, mandarin, RISK, humdrum, surely, tense as tense0, topicOf, uneasy, type AskKind } from './askKind';
 import { askFrame, easy, HINT, TURN, whole } from './frame';
-import { bodyAsk, commonAsk, doubt, happened, helpKind, injured, isDream, isUnsure, maybeMeet, type BodyAsk } from './qiuzhu';
+import { bodyAsk, commonAsk, doubt, happened, helpKind, injured, isDream, isUnsure, maybeMeet, usualTalk, type BodyAsk } from './qiuzhu';
 import { helpScore } from './qiuzhuScore';
 import { plainOne, resultWhen } from './askPlain';
 export { askKindOf, everyday, leaning, plainAsk, soft, surely, uneasy, type AskKind } from './askKind';
@@ -61,7 +61,7 @@ const asks = (q: string): boolean => {
 /** 问别人心里的事、是谁拿了用了的：答的是「一课看不出」，没有吉凶，不用先问。 */
 const unseen = (q: string): boolean => (/^(?:mind|silent|hide)$/.test(sayTopic(q, askKindOf(q))?.id ?? '') || /^(?!.*[我你他她](?:[，。\s]|$)).*(?:是谁|是不是[^，。]{0,4}(?:室友|舍友|同事|邻居|同学))[^，。]{0,8}[用拿借骑穿吃]/.test(toJian(q))) && clean(q);
 /** 认得问的是什么，不用先问。 */
-const known0 = (q: string): boolean => LUCKY_DIP.test(toJian(q)) || settled(q) || (!leaning(q) && !uneasy(q) && (!!calm(q) || (!tense0(q) && (!!everyday(q) || !/^(?:other|which|day)$/.test(askKindOf(q))))));
+const known0 = (q: string): boolean => usualTalk(q) || LUCKY_DIP.test(toJian(q)) || settled(q) || (!leaning(q) && !uneasy(q) && (!!calm(q) || (!tense0(q) && (!!everyday(q) || !/^(?:other|which|day)$/.test(askKindOf(q))))));
 /** 原话夹着「急死了」「都好几天了」这类口头话的，去掉再认；原话里有求助样子的不算。 */
 const eased = (q: string): string | null => { const g = gist(q); return g !== q && !helpKind(q) && !isUnsure(q) && !maybeMeet(q) && !surely(q) && !happened(q) && !injured(q) ? g : null; };
 const known = (q0: string): boolean => { const q = plainly(q0); if (known0(q)) return true; const g = eased(q); return !!g && (known0(g) || asks(g)); };
