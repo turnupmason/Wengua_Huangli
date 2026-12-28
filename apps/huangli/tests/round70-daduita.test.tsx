@@ -20,7 +20,7 @@ const light = (k: string | null) => !k || /^(?:doctor|vet|money)$/.test(k);
 describe('小六壬：问的是哪类就答哪类', () => {
   const T: [string, RegExp][] = [
     ['我的快递是谁拿走的', /^pick-who$/], ['电脑为什么这么卡', /^pick-why$/], ['今年能存下几万', /^(?:pick-many|number)$/], ['今晚吃火锅还是烤肉', /^pick/],
-    ['新剪的刘海会不会很丑', /^fear$/], ['情人节他会送我礼物吗', /^will$/], ['会不会被裁员', /^fired$/], ['二胎是男是女', /^pick-sex$/], ['几点出发不堵车', /^pick-hour$/], ['为啥最近老是丢三落四', /^pick-why$/],
+    ['新剪的刘海会不会很丑', /^fear$/], ['情人节他会送我礼物吗', /^will$/], ['会不会被裁员', /^fired$/], ['二胎是男是女', /^sex$/], ['几点出发不堵车', /^pick-hour$/], ['为啥最近老是丢三落四', /^pick-why$/],
   ];
   it.each(T)('%s', (q, id) => expect(topicOf(q, everyday(q) ?? askKindOf(q))?.id ?? '').toMatch(id));
 });
