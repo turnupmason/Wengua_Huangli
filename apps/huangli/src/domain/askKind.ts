@@ -43,8 +43,8 @@ const KINDS: [AskKind, RegExp][] = [
   ['work', /工作|辞职|跳槽|offer|升职|转正|加薪|老板|领导|同事|客户|项目|合作|上线|发布|发版|release|方案|汇报|实习|官司|起诉|仲裁/i],
   ['money', /钱|财|生意|买卖|卖得|卖掉|涨价|奖金|工资|投资|中奖|彩票|房价|订单|成交/],
 ];
-export function askKindOf(q: string): AskKind {
-  const t = mandarin(gist(q)).replace(/\s+|(?:[起下醒看]|[本原将未])来/g, '');
+export function askKindOf(q0: string): AskKind {
+  const q = gist(q0), t = mandarin(q).replace(/\s+|(?:[起下醒看]|[本原将未])来/g, '');
   if (/^(?:测|算|看|问)*(?:一下|一卦)?我?的?(?:今[天年晚]|明[天年]|最近|这周|这个月)?的?(?:运势|运气|运程|运道)/.test(t)) return 'other'; // 问的是今天的运气，说这一宫的大意
   if (WORRY.test(t) && commonAsk(q)) return 'bad';
   if (/裁员|优化|岗位还在/.test(t) && /躲|留|还在/.test(t)) return 'ok';
@@ -104,8 +104,12 @@ const LATIN: [RegExp, string][] = [
 export const mandarin = (q: string): string => LATIN.reduce((t, [re, to]) => t.replace(re, to), toJian(q).toLowerCase()).replace(/发(完|咗|个)?梦/g, (_, x) => (x === '完' ? '做梦，' : '做梦')).replace(/咁(?=[做样])/g, '这么').replace(/仲(?=想|要|会|有|未|系|在|搵|[钟锺])/g, '还').replace(/拎住?(?=把?刀)/g, '拿着').replace(/掟[咗了]?(?:喺|在)?/g, '丢在').replace(/听日/g, '明天').replace(/细路[仔女]?|细蚊仔/g, '孩子').replace(/[嫲][嫲]/g, '奶奶').replace(/阿公/g, '爷爷').replace(/阿嬷/g, '奶奶').replace(/讲嘢/g, '说话').replace(/大耳窿/g, '高利贷').replace(/饮(?=[咗了错])/g, '喝').replace(/日日(?=喊)/g, '天天').replace(/(天天|夜夜|晚晚)喊/g, '$1哭').replace(/未返(?=[，。\s]|$)/g, '没回来').replace(/琴晚|寻晚/g, '昨晚').replace(/见工/g, '面试').replace(/落雨/g, '下雨').replace(/食饭/g, '吃饭').replace(/边日/g, '哪天').replace(/唔/g, '不').replace(/系咪/g, '是不是').replace(/冇/g, '没').replace(/而家/g, '现在').replace(/真系/g, '真的').replace(/佢哋/g, '他们').replace(/佢/g, '他').replace(/喺/g, '在').replace(/咗/g, '了').replace(/搵/g, '找').replace(/返(?=$|[，。吗嘛\s])/g, '回').replace(/覆(?=[我你他她信机])/g, '回').replace(/[锺钟]不[锺钟]意/g, '喜不喜欢').replace(/[锺钟]意/g, '喜欢').replace(/去了?边(?:度|处)?/g, '去哪了').replace(/边(?:度|处)/g, '哪里').replace(/边个/g, '谁').replace(/点解/g, '为什么').replace(/车匙/g, '车钥匙').replace(/锁匙/g, '钥匙');
 /** 去掉客套、着急、等了多久这些口头话，剩下问的那件事（第十四次盲测乙：「房子能不能卖掉 都好几天了」答成「一课看不出数目」）。只拿来认题，求助照原话看。 */
 const LONGIN = '(?:都|已经|挂了|等了|拖了|停了|坏了)+(?:都|快|有)?(?:好几|几|半|[一二两三四五六七八九十0-9]+)个?多?(?:天|周|星期|礼拜|个?月|年|小时|钟头|分钟)了?';
-const FILLER = new RegExp(`^(?:(?:我|就)?想问(?:一?下|问)?|请问|问一?下|帮我?[算看测](?:一?下)?|大师|老师(?=[，,\\s])|你好|那个(?=.{4}))[，,。\\s]*|[，,。.！!~～\\s]+(?:${LONGIN}|(?:真的?|好|快|要)?(?:急|愁|烦)(?:死)?(?:我|人)?了?|(?:很|挺|有点)(?:急|愁)|在线等|谢谢(?:你|大师)?|求[解问]|拜托|帮[我忙]?看看)[啊呀了！!。\\s]*$|到底|究竟`, 'g');
-export const gist = (q: string): string => { const t = q.replace(FILLER, '').replace(FILLER, '').trim(); return t.length > 3 ? t : q; };
+/** 前后客气、招呼的话：请问、想知道、帮我看看、谢谢、啊、？。没有一点口气，剥掉再认，和单问同一个答案（逐句全排查过）。 */
+const HELLO = /^(?:(?:我|就|只是?|很)*想(?:要)?(?:问|知道|了解|请教|咨询|看看)(?:一?下|问|看)?|请问|请教一?下|问一?下|(?:麻烦|劳驾|能不能)?(?:您|你)?(?:帮我?)?(?:[算看测瞧][看算]?一?下|看看)(?=.{3})|帮我?(?:[算看测问](?:[算看测问]|一?下)?)|大师|老师(?=[，,\s])|你好|您好|那个(?=.{4}))[，,。\s]*|[，,。.！!~～\s]+(?:在线等|谢谢(?:你|您|大师)?|多谢|求[解问]|求解答|拜托了?|帮[我忙]?看看)[啊呀了！!。\s]*$|[啊呀哈噢哦~～。.！!？?…\s]+$/g;
+export const plainly = (q: string): string => { let t = q; for (let i = 0; i < 3; i++) t = t.replace(HELLO, '').trim(); return t.length > 3 ? t : q; };
+/** 夹在里头的急话、口头话：唉、急死了、都好几天了、到底。有口气，去掉再认之前要先看过原话（xiaoliuren.ts eased）。 */
+const FILLER = new RegExp(`^(?:唉|哎|诶)+[，,。\\s]*|[，,。.！!~～\\s]+(?:${LONGIN}|(?:真的?|好|快|要)?(?:急|愁|烦)(?:死)?(?:我|人)?了?|(?:很|挺|有点)(?:急|愁))[啊呀了！!。\\s]*$|到底|究竟`, 'g');
+export const gist = (q: string): string => { const t = plainly(plainly(q).replace(FILLER, '').trim()); return t.length > 3 ? t : q; };
 /** 先问那屏上猜哪一项放第一。 */
 export const topicOf = (q: string): AskKind | undefined => { const t = mandarin(q); return [...TOPIC, ...KINDS].find(([, re]) => re.test(t))?.[0]; };
 /** 没认全、可也不像求助的。 */
@@ -332,7 +336,8 @@ const OFTEN = /^(?:我的|这笔)?贷款(?:能不能|能|会不会|会)批(?:下
 export const plainAsk = (q: string): boolean => { if (thing(q) || (!lore(q) && pressing(q))) return false; const t = toJian(q), s = helpScore(q); return lore(q) || OFTEN.test(mandarin(q).replace(/[\s?？]+/g, '')) || (cool(q) && nowScore(mandarin(q)) <= 1 && !MOOD.test(t) && s < -0.5 && (s < -2 || !doubt(q)) && !RISK.test(t.replace(IDIOM, '　')) && !/转[钱账]|汇款|护照|证件|配合|调查|要我|让我|叫我|把我|给我(?!涨|加薪|升|回|发(?:奖|工资|消息))|结束|直接走|必要|配有|小时候/.test(t)); };
 /** 很短的：「能成吗」「行不行」「他来吗」「今天运气如何」。 */
 const TINY = /^(?:日|这|今|明|后|昨|天|晚|早|上|下|午|周|月|年|最|近|他|她|它|事|件|能|会|可|以|要|有|没|不|成|行|好|顺|中|过|来|去|买|卖|到|准|稳|快|慢|吗|嘛|呢|么|吧|了|啊|的|否|是|戏|怎|样|咋|如|何|运|气|势|财|利|还|再|用|该|就|很|多|少|高|低|涨|跌|升|降|早|晚|太|得|看|做|办|说|谈|等|发|定|选)+$/;
-export function everyday(q: string): AskKind | null {
+export function everyday(q0: string): AskKind | null {
+  const q = surely(q0) ? q0 : gist(q0); // 原话像求助的，不剥口头话
   const t = toJian(q).toLowerCase().replace(/[\s?？!！。~～]+/g, '');
   if (!t) return null;
   const score = helpScore(q), low = score < -0.9; // 分够低的直接算平常；中间的要认得出在问什么、又没有重字眼

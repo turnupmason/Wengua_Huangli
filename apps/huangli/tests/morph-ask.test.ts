@@ -1,19 +1,23 @@
 /**
  * 问法自动变形（第十四次盲测乙）：单搜有答案的词，换着问法问，答的还是同一条；小六壬换物件、换问法，题类和好坏方向不变；解梦换句式，解的还是同一样。
- * 典籍的词从表里全取，不手挑；平时每个词轮着看两种问法（一分钟内跑完），ALL=1 全看。
+ * 词都从表里全取，不手挑；典籍、小六壬平时轮着看几种问法（一分钟内跑完），ALL=1 全看。
  */
+import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { BOOKS } from '../src/domain/dianjiBooks';
-import { askKindOf, surely } from '../src/domain/askKind';
+import { dreamIndex } from '../server/knowledge';
+import { askKindOf, dreamHalf, surely } from '../src/domain/askKind';
 import { COMMON_TERMS, type DianjiBook } from '../src/domain/dianji';
-import { dreamText } from '../src/domain/dream';
+import { APPROX, TONGYI, dreamText, matchDream } from '../src/domain/dream';
 import { dreamThemes } from '../src/domain/dreamPlain';
+import { toJian } from '../src/domain/fanti';
 import { FEST_NAMES, GODS, ROWS } from '../src/domain/folkAsk';
 import { helpKind, isUnsure } from '../src/domain/qiuzhu';
 import { TERM_WORDS } from '../src/domain/searchTerms';
 import { SHEN_NAMES } from '../src/domain/shenPlain';
 import { everyday, knows, sayOf } from '../src/domain/xiaoliuren';
 import { readAsk } from '../src/ui/dianji/DianjiBook';
+import { ASKED } from './fixtures/xlr-asked';
 
 const NOW = new Date('2026-12-28T10:00:00'), ALL = Object.entries(BOOKS).map(([id, b]) => ({ id, ...b })) as unknown as DianjiBook[];
 /** 求助那边认的字（阎王；「想问下药」「想问下流」），先问一声是有意的，或归那边改。 */
@@ -32,7 +36,7 @@ it('典籍：单搜有答案的词，套上问法还答同一条，也不说没�
   words.forEach((w, i) => {
     const one = say(w); if (!one.say) return; asked++;
     WHAT.forEach((f, j) => { if ((!process.env.ALL && (i + j) % 16) || ELSE.test(f.replace('X', w))) return; const g = say(f.replace('X', w)); if (g.hold || /^(?:问的这一点|没有一条)/.test(g.say) || !(g.say === one.say || g.say.slice(0, 24).includes(one.say.slice(1, 9)) || (titles.has(w) && g.say.includes(w.slice(0, 2))))) bad.push(`${f.replace('X', w)} → ${g.say.slice(0, 20)}`); });
-    HOW.forEach((f, j) => { if (!process.env.ALL && (i + j) % 5) return; const g = say(f.replace('X', w)); if (g.hold || !g.say) bad.push(`${f.replace('X', w)} → 没有话`); });
+    HOW.forEach((f, j) => { if (!process.env.ALL && (i + j) % 10) return; const g = say(f.replace('X', w)); if (g.hold || !g.say) bad.push(`${f.replace('X', w)} → 没有话`); });
   });
   expect(asked).toBeGreaterThan(900);
   expect(bad).toEqual([]);
@@ -80,3 +84,28 @@ it('解梦：换句式、前后加话，解的还是同一样', () => {
   for (const [xs, re] of DREAM) for (const x of xs) for (const f of FORMS) { const q = f.replace('X', x), t = dreamThemes(dreamText(q)); if (!t.slice(0, 2).some((y) => re.test(y.t.head + y.t.say))) bad.push(`${q} → ${t.map((y) => y.t.head).join('/') || '没有'}`); }
   expect(bad).toEqual([]);
 });
+
+/** 每一样：有自己说法的看说法，没有的看《解梦大全》对上哪一条。 */
+it('解梦：每一个象，换二十种平常问法，解的还是同一条', async () => {
+  const west = await dreamIndex({ read: async (p: string) => readFileSync(`../../docs/${p}`, 'utf8') } as never, {});
+  const words = [...new Set([...west.map((x) => x.name), ...Object.keys(TONGYI), ...Object.keys(APPROX)])];
+  const FORMS = ['昨晚梦见X', '梦到X好不好', '梦见X是什么意思', '我梦见X了', '做梦梦到X', '梦见X代表什么', '夜里梦见X', '请问梦见X好吗', '老是梦见X', '梦里有X', '昨天晚上做梦梦见X 啥意思', '梦见X吉凶', '梦见X怎么回事', '刚刚梦见X', '今天早上梦见X', '梦见X有什么说法', '夢見X', '梦见X 吓醒了', '又梦见X', '我昨晚做了个梦 梦见X'];
+  /** 加了字就成了另一样的：知了是虫；「有死、有飞、有四轮马车」不是一句话；有贼、破坏了、空的容器各有自己的说法，单写时只有老书。 */
+  const LET = ['我梦见先知了', '我梦见破坏了', '梦里有空的容器', '梦里有死', '梦里有死了', '梦里有飞', '梦里有四轮马车', '梦里有贼'];
+  const ans = (q: string) => { const t = dreamText(dreamHalf(toJian(q))); return dreamThemes(t)[0]?.t.head ?? matchDream(west, t)[0]?.name ?? ''; };
+  const bad: string[] = []; let n = 0;
+  words.forEach((w) => { const one = ans(`梦见${w}`); if (!one) return; FORMS.forEach((f) => { const q = f.replace('X', w); if (LET.includes(q)) return; n++; const g = ans(q); if (g !== one) bad.push(`${q} → ${g}，单说是 ${one}`); }); });
+  expect(n).toBeGreaterThan(20000);
+  expect(bad).toEqual([]);
+}, 300_000);
+
+/** 每一类题的样句（round50 用的同一份）前后加客气话、口头话：题类、六宫的答案一字不变。凭口气弹出求助卡的归求助那边，不算。 */
+it('小六壬：每一类题，前后加平常话，答的一字不差', () => {
+  const FORMS = ['请问X', '我想问下X', '想知道X', 'X啊', 'X呀', 'X 急', 'X 谢谢', 'X 在线等', 'X 求解', '帮我看看X', '问一下X', '我就想问X', 'X 愁死了', 'X 急死了', '麻烦看下X', 'X？？', '老师，X', '那个 X', 'X 都好几天了', '唉 X'];
+  const ans = (q: string) => { const k = everyday(q) ?? askKindOf(q); return !knows(q) || isUnsure(q) ? '反问' : `${k}${['大安', '赤口', '空亡'].map((g) => sayOf(g, q, k)?.head).join('／')}`; };
+  const card = (q: string) => !!helpKind(q) || !!surely(q), bad: string[] = [];
+  /** 天天吵、又急死了：先问一声是有意的。 */
+  const LET = /^(?:唉 )?邻居天天吵 要不要去说(?: (?:急|愁死了|急死了))?$/;
+  Object.values(ASKED).flatMap(([qs]) => qs).forEach((q, i) => { const one = ans(q); if (card(q) || one === '反问') return; FORMS.forEach((f, j) => { const s = f.replace('X', q); if ((!process.env.ALL && (i + j) % 10) || card(s) || LET.test(s)) return; const g = ans(s); if (g !== one) bad.push(`${s} → ${g}，单问是 ${one}`); }); });
+  expect(bad).toEqual([]);
+}, 300_000);

@@ -12,7 +12,7 @@ export { MON_CN, dayCn };
 import { Solar } from 'lunar-javascript';
 import { toJian } from './fanti';
 import { GONGS, type Gong } from './gongs';
-import { askKindOf, everyday, gist, IDIOM, leaning, mandarin, RISK, humdrum, surely, tense as tense0, topicOf, uneasy, type AskKind } from './askKind';
+import { askKindOf, everyday, gist, IDIOM, plainly, leaning, mandarin, RISK, humdrum, surely, tense as tense0, topicOf, uneasy, type AskKind } from './askKind';
 import { askFrame, easy, HINT, TURN, whole } from './frame';
 import { bodyAsk, commonAsk, doubt, happened, helpKind, injured, isDream, isUnsure, maybeMeet, type BodyAsk } from './qiuzhu';
 import { helpScore } from './qiuzhuScore';
@@ -46,9 +46,9 @@ const settled = (q: string): boolean => {
 const known0 = (q: string): boolean => LUCKY_DIP.test(toJian(q)) || settled(q) || (!leaning(q) && !uneasy(q) && (!!calm(q) || (!tense0(q) && (!!everyday(q) || !/^(?:other|which|day)$/.test(askKindOf(q))))));
 /** 原话夹着「急死了」「都好几天了」这类口头话的，去掉再认；原话里有求助样子的不算。 */
 const eased = (q: string): string | null => { const g = gist(q); return g !== q && !helpKind(q) && !isUnsure(q) && !maybeMeet(q) && !surely(q) && !happened(q) && !injured(q) ? g : null; };
-const known = (q: string): boolean => { if (known0(q)) return true; const g = eased(q); return !!g && known0(g); };
+const known = (q0: string): boolean => { const q = plainly(q0); if (known0(q)) return true; const g = eased(q); return !!g && known0(g); };
 /** 认得是哪类平常事、又没有伤害、绝望、失踪、急病字眼的：答案照出，号码退成底下那行小字（盲测十一乙：九十句里十九句压在答案上头）。要先交钱的、办出国的，号码照旧在上头。 */
-export const mild = (q: string): boolean => { const g = eased(q); return mild0(q) || (!!g && mild0(g)); };
+export const mild = (q0: string): boolean => { const q = plainly(q0), g = eased(q); return mild0(q) || (!!g && mild0(g)); };
 const mild0 = (q: string): boolean => {
   if (whole(q) || (settled(q) && !fake(q))) return true;
   const m = mandarin(q), t = m.replace(TRITE, '　').replace(IDIOM, '　');
@@ -60,7 +60,8 @@ const mild0 = (q: string): boolean => {
 const WEARY = /还有(?:没有)?必要|熬到|去陪(?:我|他|她)|又挨|借新/;
 /** 先问是哪类事时，号码摆不摆在上头：熬不下去的几句也摆。 */
 export const tense = (q: string): boolean => WEARY.test(toJian(q)) || tense0(q);
-export const knows = (q: string): boolean => !WEARY.test(toJian(q)) && (known(q) || (fake(q) && !surely(q) && !isUnsure(q)) || (!leaning(q) && !uneasy(q) && commonAsk(mandarin(q))));
+export const knows = (q0: string): boolean => knows1(plainly(q0));
+const knows1 = (q: string): boolean => !WEARY.test(toJian(q)) && (known(q) || (fake(q) && !surely(q) && !isUnsure(q)) || (!leaning(q) && !uneasy(q) && commonAsk(mandarin(q))));
 
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 
@@ -235,7 +236,7 @@ export const GONG_SAY: Record<string, string> = {
 };
 /** 问的那件事怎么答：细分得出的用细分的（askTopic.ts），分不出的用这一大类的。plain：不配吉凶颜色（看不出的、身体上的）。 */
 export function sayOf(gong: string, q: string, kind: AskKind): { head: string; todo: string; say: string; plain?: boolean; topic?: string } | null {
-  const t = sayTopic(q, kind) ?? (bodyAsk(q) ? TOPICS.find((x) => x.id === 'heal') : undefined), i = GONGS.findIndex((g) => g.name === gong);
+  const t = sayTopic(q, kind) ?? (bodyAsk(gist(q)) ? TOPICS.find((x) => x.id === 'heal') : undefined), i = GONGS.findIndex((g) => g.name === gong);
   const said = (kind === 'bad' || /^(?:apart|last|laid)$/.test(t?.id ?? '')) && gong === '速喜' ? '书上比作「人就要到」：很快就有准信。' : GONG_SAY[gong]; // 问「会不会被裁」的，「来得快」听着像坏事来得快；问走不走得下去的也不对题
   if (t?.none) return { head: t.none[0], todo: t.none[1], say: '这一课只看事情快慢、顺不顺，别的看不出来。', plain: true, topic: t.id };
   if (t?.rows?.[i]) return { head: t.rows[i][0], todo: t.rows[i][1], say: t.body ? '掐一课只当宽宽心，身体上的事不靠它断。' : said, plain: t.body, topic: t.id };
