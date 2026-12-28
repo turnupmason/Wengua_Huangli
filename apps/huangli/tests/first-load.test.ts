@@ -13,8 +13,9 @@ const CAPS: Record<string, [string[], number, number]> = {
   今日那句话: [['ui/todayPage.ts', 'ui/LeadSay.tsx'], 372, 17],
   选日子: [['ui/pickPage.ts'], 264, 9],
   选日子某件事: [['ui/pickPage.ts', 'ui/pickRulesReal.ts'], 300, 12],
-  典籍: [['ui/dianji/ToolPage.tsx', 'ui/dianji/DianjiView.tsx'], 316, 14],
-  解梦: [['ui/dianji/ToolPage.tsx', 'ui/dianji/tools/DreamTool.tsx'], 326, 19],
+  // 典籍、解梦的搜索框带着求助认词，词还在加，上限留得宽些（线上那版这两页是 436 KB）
+  典籍: [['ui/dianji/ToolPage.tsx', 'ui/dianji/DianjiView.tsx'], 340, 14],
+  解梦: [['ui/dianji/ToolPage.tsx', 'ui/dianji/tools/DreamTool.tsx'], 340, 19],
 };
 /** 今日、选日子的第一眼绝不能带的：农历库、求助认词。 */
 const NEVER = /lunar-javascript|\/domain\/(?:qiuzhu|fieldHelp)\.ts/;
