@@ -78,13 +78,14 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .leaf-back .is-wide { displ
 .app .app-fs-menu { box-shadow: 0 18px 40px -16px rgba(31, 28, 23, 0.45), 0 0 0 100vmax rgba(31, 28, 23, 0.3); transform-origin: 80% 0; animation: panel-in 0.18s cubic-bezier(0.2, 0.8, 0.3, 1); }
 .app .app-aa[aria-expanded='true'] { color: var(--mo); font-weight: 600; background: var(--zhu-soft); }
 @keyframes panel-in { from { opacity: 0; scale: 0.96; } }
+.app:has(.app-fs-menu) .app-tabbar { z-index: 19; } /* 比顶栏低一层：设置打开时底栏跟整页一起暗，不像还能点 */
 @media (prefers-reduced-motion: reduce) { .app .app-fs-menu { animation: none; } }
 
 /* 首屏四样要在底栏以上（e2e/today-fold.cjs）：重复的、空着的都收掉 */
 @media (max-width: 680px) {
   .app .today-page .leaf-week { min-height: 1.4em; }
   .app .today-page .leaf-week .leaf-wk { display: none; } /* 正上面那排已写周几 */
-  .app .today-nav + .today-night { margin: -15px 0 -2px; line-height: 1.15; font-size: var(--fs-xs); pointer-events: none; } /* 收进日期那行底下的空里，不另占高（D-0047 第 95 条）；压着换日按钮底边的那几像素照样点得到 */
+  .app .today-nav + .today-night { margin: -11px 0 1px; line-height: 1.15; font-size: var(--fs-xs); pointer-events: none; } /* 收进日期那行底下的空里，少占高（D-0047 第 95 条），上下各留一点，不贴着日期和下面的卡；压着换日按钮底边的那几像素照样点得到 */
   .app .today-nav:has(+ .today-night) { translate: 0 -7px; margin-bottom: -5px; } /* 多出来的那一道间距（5px）也收掉：下面的卡和白天在同一个高度 */
   .app .today-page .leaf-yiji > div > i + div { margin-top: 0; }
   .app .today-page .leaf-body { padding-bottom: 1px; }

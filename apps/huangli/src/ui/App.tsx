@@ -308,7 +308,7 @@ function Display() {
       </button>
       {open && (
         <div className="app-fs-menu">
-          <p>字号</p>
+          <p className="is-two">字号</p>
           <span role="group" aria-label="字号" className="app-seg-row">
             {FS.map((t, k) => (
               <button key={t} type="button" aria-pressed={k === i} onClick={() => setI(k)}>{t}</button>

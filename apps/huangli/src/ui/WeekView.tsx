@@ -24,7 +24,7 @@ export function WeekView() {
   const next = weekFrom(today) !== today;
   const w = r.data;
   const things = !!w?.things.length && <section className="home-days is-card">
-    <h2>常办的事挑哪天</h2>
+    <h2 className="shun-head">常办的事挑哪天{w.things.some((t) => t.days.length === 3) && <small>{tidy('每件最多列三天')}</small> /* 下面「每天」里第四天也写着宜，不说就像漏了 */}</h2>
     <ul className="home-rows">{w.things.map((t) => <Thing key={t.event} t={t} />)}</ul>
   </section>;
   return (

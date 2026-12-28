@@ -12,6 +12,8 @@ import { tidy } from './tidy';
 
 /** 窗里的内容和样式点了分享才取；画图的同时就去取，不多等一趟。 */
 const loadBox = () => import('./SharePreview');
+/** 整段选好；iPhone 上只读的框 select() 选不中。 */
+const pickAll = (t: HTMLTextAreaElement | null) => { t?.focus({ preventScroll: true }); t?.setSelectionRange(0, t.value.length); };
 /** 全站一个分享图预览层（App 里挂一次）。这里只管开、关和浏览器「返回」。 */
 export function SharePreview() {
   const [shot, setShot] = useState<{ file: File; Box: Awaited<ReturnType<typeof loadBox>>['default'] } | null>(null);
@@ -163,12 +165,12 @@ export function ShareButtons({ image, text, link, disabled, quick }: { quick?: s
       {image && <button type="button" onClick={onImage} disabled={disabled || busy} aria-busy={busy}>{busy ? '正在生成…' : '分享图片'}</button>}
       <button type="button" className={image ? 'is-plain' : ''} onClick={() => copy(text, '已复制，粘贴到聊天里就能发出去')} disabled={disabled}>复制文字</button>
       {link && <button type="button" className="is-plain" onClick={() => copy(link, '链接已复制，对方点开就是这一天')}>复制链接</button>}
-      <p role="status" className={notice || manual ? '' : 'sr'}>{tidy(manual ? '没能复制，请点下方文字全选后手动复制。' : notice?.text)}</p>
+      <p role="status" className={notice || manual ? '' : 'sr'}>{tidy(manual ? '没能复制。下面的字已经选好，长按它，点「拷贝」。' : notice?.text)}</p>
       {manual && !disabled && (
         <div className="share-manual">
           <textarea readOnly rows={4} aria-label="手动复制内容" value={manual}
-            onFocus={e => e.currentTarget.select()} onClick={e => e.currentTarget.select()} />
-          <button type="button" className="is-plain" onClick={() => setManual('')}>收起文字</button>
+            ref={pickAll} onFocus={e => pickAll(e.currentTarget)} onClick={e => pickAll(e.currentTarget)} />
+          <button type="button" className="is-plain" onClick={() => setManual('')}>收起</button>
         </div>
       )}
     </div>

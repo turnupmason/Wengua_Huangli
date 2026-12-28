@@ -474,7 +474,7 @@ export function DreamTool() {
             </>}
             {!quiet && !near && <>
             {westMore}
-            {mid ? mlOpen.length > 0 && <More title="老书的原话"><MlTop hits={mlOpen.map(fill)} q={q} /></More> : <MlTop hits={mlOpen.map(fill)} q={q} />}
+            {mid ? mlOpen.length > 0 && <More title="老书的原话"><MlTop hits={mlOpen.map(fill)} q={q} /></More> : <MlTop hits={mlOpen.map(fill)} q={q} said={dark || oldWait ? '' : old.say} />}
             {zgMore}
             {foldMore}
             {farMore}

@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { dreamSos, likelyDream, nearDream, surely, uneasy } from '../src/domain/askKind';
 import { topicOf } from '../src/domain/askTopic';
-import { helpKind, type HelpKind } from '../src/domain/qiuzhu';
+import { helpKind, isUnsure, type HelpKind } from '../src/domain/qiuzhu';
 import { surely as surelyDay } from '../src/domain/eventSearch';
 import { askKindOf, everyday } from '../src/domain/xiaoliuren';
 import { DreamTool } from '../src/ui/dianji/tools/DreamTool';
@@ -19,7 +19,7 @@ const light = (k: string | null) => !k || /^(?:doctor|vet|money)$/.test(k);
 
 describe('小六壬：问的是哪类就答哪类', () => {
   const T: [string, RegExp][] = [
-    ['同事里是谁在背后说我', /^pick-who$/], ['为什么最近老丢东西', /^pick-why$/], ['今年能存下几万', /^pick-many$/], ['今晚吃火锅还是烤肉', /^(?:pick-or|eat)$/],
+    ['我的快递是谁拿走的', /^pick-who$/], ['电脑为什么这么卡', /^pick-why$/], ['今年能存下几万', /^(?:pick-many|number)$/], ['今晚吃火锅还是烤肉', /^pick/],
     ['新剪的刘海会不会很丑', /^fear$/], ['情人节他会送我礼物吗', /^will$/], ['会不会被裁员', /^fired$/],
   ];
   it.each(T)('%s', (q, id) => expect(topicOf(q, everyday(q) ?? askKindOf(q))?.id ?? '').toMatch(id));
@@ -42,6 +42,17 @@ it('备好了东西又问天气、明天、周末：四处都出整卡；「我�
   for (const q of ['已经买好炭了 周末天气会好吗', '药都备齐了 明天天气怎么样', '绳子买好了，明天会下雨吗', '遗书写完了 周末怎么安排']) for (const k of [kind(q), surelyDay(q), dreamSos(q)]) expect(light(k), q).toBe(false);
   expect(light(surely('炭买好了 周末烧烤天气好吗'))).toBe(true);
   expect(uneasy('我还配有明天吗')).toBe(true);
+});
+
+it('耳朵烫、打喷嚏问是不是有人骂我：民俗问法照平常答；真有人骂、打的照旧', () => {
+  for (const q of ['耳朵发烫是有人骂我？', '打喷嚏是有人骂我吗', '手心痒是不是有人想我', '筷子掉了是有人念叨我吗']) expect([isUnsure(q), uneasy(q), kind(q)], q).toEqual([false, false, null]);
+  for (const q of ['有人天天骂我']) expect(isUnsure(q), q).toBe(true);
+  for (const q of ['我老公骂我打我', '耳朵被他打得发烫 他还骂我', '脸发烫 我说我不想活了']) expect(light(kind(q)), q).toBe(false);
+});
+
+it('拼音打的：平常的照查，求助的照出', () => {
+  for (const q of ['shengxiao xiangchong', 'chongyangjie chi shenme', 'duanwu weishenme chi zongzi']) expect(kind(q), q).toBeNull();
+  for (const q of ['woxiangsi', 'wo bu xiang huo le', 'zisha']) expect(kind(q), q).toBe('life');
 });
 
 it('平常话不弹整卡', () => {

@@ -12,7 +12,7 @@ module.exports = [
   // 屋后动工：另看坐山
   { name: '结果-修房动土方位-屋后', hash: X, ls: SEED.TWO, run: async (page) => { await fang(page, '北'); await more(page, '再细一点'); await box(page, /^动工的地方在房子前半边/).selectOption('后'); await go(page); } },
   // 房子正中
-  { name: '结果-修房动土方位-正中', hash: X, ls: SEED.TWO, run: async (page) => { await fang(page, '就在房子正中'); await go(page); } },
+  { name: '结果-修房动土方位-正中', hash: X, ls: SEED.TWO, run: async (page) => { await fang(page, '房子正中'); await go(page); } },
   // 明年腊月（跨到后年一月）
   { name: '结果-修房动土方位-跨年腊月', hash: X, ls: SEED.TWO, run: async (page) => { await page.getByLabel('哪一年', { exact: true }).fill('2027'); await box(page, /^哪个月/).selectOption('12'); await fang(page, '东'); await go(page); } },
 ];

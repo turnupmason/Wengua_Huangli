@@ -288,8 +288,11 @@ export function ZuoxiangTool() {
         const fam = fams[0];
         // 第九轮 T6（k13-T4）：说清是年、月还是当天这一层（「今年有一点不合」和月表「这天相合」不打架）
         const layer = (x: string) => (/今年|太岁|五黄|年克|阴府/.test(x) ? yy('今年') : /月建/.test(x) ? '这个月' : '这天');
+        /** 年里的说「整年」：和「这天相合」是两回事，大字、逐项、下面的日子单子同一个说法 */
+        const span1 = (x: string) => layer(x).replace(/^(?:今年|\d+年)$/, '$&整年');
+        const dayFine = !!xz?.minor.length && !isXiong /* D-0040：凶日不接「这天本身相合」 */ && layer(xz.minor[0]) !== '这天' && xz.good.some((x) => layer(x) === '这天');
         const nTxt = (n: number, unit: string) => isXiong && n === 1 ? '不合' : `有${n > 1 ? `${['', '一', '两', '三', '四', '五'][n] ?? n}` : '一'}${unit}不合`;
-        const famSay = xz?.veto.length ? `${layer(xz.veto[0])}${nTxt(xz.veto.length, '条')}` : xz?.minor.length ? `${layer(xz.minor[0])}${nTxt(xz.minor.length, isXiong ? '处' : '点')}${!isXiong /* D-0040：凶日不接「这天本身相合」 */ && layer(xz.minor[0]) !== '这天' && xz.good.some((x) => layer(x) === '这天') ? '，这天本身相合' : ''}` : xz?.good.length ? (mind.length ? '有合有冲，不碍事' : '相合') : hasBirth ? '没有冲克' : '没填生日';
+        const famSay = xz?.veto.length ? `${layer(xz.veto[0])}${nTxt(xz.veto.length, '条')}` : xz?.minor.length ? `${span1(xz.minor[0])}${nTxt(xz.minor.length, isXiong ? '处' : '点')}${dayFine ? '，这天本身相合' : ''}` : xz?.good.length ? (mind.length ? '有合有冲，不碍事' : '相合') : hasBirth ? '没有冲克' : '没填生日';
         // 只有和你家小有不合时才要「本来是几等」（tierTrace 要完整的 zonghe）
         const tr0 = xz?.minor.length ? tierTrace(j, { single: solo, owners: ow }) : undefined;
         const base = tr0?.exact ? tr0.base : undefined;
@@ -300,7 +303,7 @@ export function ZuoxiangTool() {
         const vetoSay = xz?.veto.length && /^相/.test(vetoShort) ? noJuan(plainXz(xz.veto[0], solo, false, ow)).split(/[，；。]/)[0] : vetoShort;
         const oldSay = tr0?.steps.some((x) => /^另有 \d+ 条旧书讲究/.test(x)) ? '，又有几条旧讲究说这天不太好' : '';
         // 定成凶的那一条可能不在「和我家合不合」里（讲义的本命三杀）：照选日子同一句（r17-N2）
-        const why = yy((isXiong && leadReason(j, { single: solo, owners: ow }).replace(/。$/, '')) || (xz?.veto.length ? (lv === '大凶' ? `几部古书合看，这一天本身就是大凶；另外${vetoSay.replace(/^有一条/, '还有一条')}` : `${vetoSay}，所以只算凶`) : xz?.minor.length && base && base !== lv && isXiong ? `因为和${with0}不合${oldSay}` : xz?.minor.length && base && base !== lv ? `和${with0}有${xz.minor.length > 1 ? '几' : '一'}点不合${oldSay}，所以${TIERS.indexOf(lv as ZongTier) > TIERS.indexOf(base as ZongTier) ? '差一些' : '更好'}` /* 第八轮二 pro#2（P3-2，k13）：不写「所以算「平」」（say.ts 把它当升等改成「所以更好」，说反了）；第八轮 T1.5：不说「本来是平……降成凶」；P3（k13）：旧书讲究那一步分开说，不全算到「和你家」 */ : xiongH(base || lv) ? `几部古书合看，这一天本身就不好${xz?.minor.length ? `，和${with0}也不合` : ''}` : ''));
+        const why = yy((isXiong && leadReason(j, { single: solo, owners: ow }).replace(/。$/, '')) || (xz?.veto.length ? (lv === '大凶' ? `几部古书合看，这一天本身就是大凶；另外${vetoSay.replace(/^有一条/, '还有一条')}` : `${vetoSay}，所以只算凶`) : xz?.minor.length && base && base !== lv && isXiong ? `因为和${with0}不合${oldSay}` : xz?.minor.length && base && base !== lv ? `${layer(xz.minor[0]) === '这天' ? '' : span1(xz.minor[0])}和${with0}有${xz.minor.length > 1 ? '几' : '一'}点不合${dayFine ? '（这天本身相合）' : ''}${oldSay}，所以${TIERS.indexOf(lv as ZongTier) > TIERS.indexOf(base as ZongTier) ? '差一些' : '更好'}` /* 第八轮二 pro#2（P3-2，k13）：不写「所以算「平」」（say.ts 把它当升等改成「所以更好」，说反了）；第八轮 T1.5：不说「本来是平……降成凶」；P3（k13）：旧书讲究那一步分开说，不全算到「和你家」 */ : xiongH(base || lv) ? `几部古书合看，这一天本身就不好${xz?.minor.length ? `，和${with0}也不合` : ''}` : ''));
         const evNote = ran.event === 'kaiye' ? '开业的好坏不看朝向，店门朝向只用来挑时辰。' : ran.event === 'zhuangxiu' ? '要破土、打地基的选「破土动工」。' : '';
         const monOf = dayCn(ran.date).replace(/月.*/, '月');
         const nearA = (d: string, bare = false) => <a className="dj-inline" href={`#/pick?e=${ran.event}&m=${d.slice(0, 7)}&d=${d}`}>{(bare ? md(d).replace(/^\d+年/, '') : md(d)).replace(/[（）]/g, (x) => (x === '（' ? ' ' : '')) /* 链接里不带括号：下划线不拖到括号外的空和后面的标点底下 */}</a>;
