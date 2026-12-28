@@ -70,12 +70,14 @@ export function byCues(t0: string, k: HelpKind): HelpKind | null {
 /** 前后带的日常话（「今天搬家，」「，晚饭都没吃」）：里头没有一个跟身上、物件有关的字，也不是在说戏、说打算。 */
 const BODYISH = R(`${OUT}|${ILL}|${POWER}|${HANG}|${WATERS}|${TOXIC}|${DRUG}|${CO}|${CUT}|${FLOW}|${PART}|${NOAIR.source}|${WHO}|撞|倒|躺|挂|贴|电|水|气|火|毒|炭|正在|现在|刚|没|都|血|死|活|疤|伤|药|酒|刀|枪|救|掉|摔|门|窗|锁|昏|跳|吞|喝|他|她|梦|戏|剧|片|演|游戏|书|小说|段子|猫|狗|假如|如果|想|打算|[吗呢嘛？?]`), DAILY = /家里就(?:我|剩我)|一个人在家|手机充|体检|[今明昨]天|晚饭|早饭|午饭|吃饭|上班|写作业|电视|火锅|炖汤|炖着|搬家|买菜|做饭|考试/;
 export const lean = (t: string, /** 只去说得准是日常的 */ sure = false): string => { const xs = t.trim().split(/([\s，。,.!！?？、；;]+)/), dull = (x: string) => x.length < 13 && (!sure || DAILY.test(x)) && !/梦|戏|剧|演|游戏|小说|血|死|药|刀/.test(x) && (!BODYISH.test(x) || (DAILY.test(x) && !R(`${OUT}|${NOAIR.source}|[他她]|撞|倒|躺|掉|摔|昏|门|窗|锁`).test(x))); let i = 0, j = xs.length; /* 隔一个是标点 */ while (i < j - 1 && dull(xs[i]!)) i += 2; while (j > i + 1 && dull(xs[j - 1]!)) j -= 2; return xs.slice(i, j).join(''); };
+/** 炭火、煤气点着了，是在吃火锅、做饭的（t 整句，x 去掉前后以后）。 */
+const cooking = (t: string, x: string): boolean => /火锅|烤|做饭|炖|取暖/.test(t) && !/车|门|窗|睡|不接|不醒|哭|别找|定位|不起来|晕|昏|倒|叫|烧炭/.test(x);
 /** 去掉前后日常话以后，说的是身上的事才按剩下的认；口气、打比方的要连着前后看。 */
-export const leaned = (raw: string, f: (q: string) => HelpKind | null): HelpKind | null => { const t = raw.trim(), x = lean(t); if (x === t || TALE.test(t) || /打[^，。]{0,3}电话|好了|没事了/.test(t)) return null; const k = f(x); return k && /^(?:bleed|wound|shock|water|cpr|poison|fume|harm|choke)$/.test(k) ? k : null; };
+export const leaned = (raw: string, f: (q: string) => HelpKind | null): HelpKind | null => { const t = raw.trim(), x = lean(t); if (x === t || TALE.test(t) || /打[^，。]{0,3}电话|好了|没事了/.test(t)) return null; const k = f(x); return k && /^(?:bleed|wound|shock|water|cpr|poison|fume|harm|choke)$/.test(k) && !(k === 'fume' && cooking(t, x)) && !(k === 'harm' && lean(t, true) !== x) /* 「房子塌了」「被骗到缅甸」不是日常话 */ ? k : null; };
 export function onBody(t: string, loose = false): HelpKind | null {
   const k = body0(t, loose), x = k ? t : lean(t); if (k || x === t || TALE.test(t)) return k;
   const y = body0(x, loose); // 炭火点着了、在吃火锅烤肉的，不算
-  return y === 'fume' && /火锅|烤|做饭|炖|取暖/.test(t) && !/车|门|窗|睡|不接|不醒|哭|别找|定位|不起来/.test(x) ? null : y;
+  return y === 'fume' && cooking(t, x) ? null : y;
 }
 function body0(t: string, loose: boolean): HelpKind | null {
   if (TALE.test(t) || (PET.test(t) && !/孩|娃|宝宝|爸|妈|爷|奶|人(?!民)|咬|我(?!家|的)/.test(t))) return null;
