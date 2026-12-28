@@ -33,7 +33,7 @@ exports.NATIVE = (st0) => {
     AppleSignIn: { authorize: () => (st.apple === 'ok' ? { identityToken: 'x.y.z' } : fail(st.apple === 'cancel' ? '已取消登录。' : 'The operation couldn’t be completed.', st.apple === 'cancel' ? 'canceled' : undefined)) },
     WechatSignIn: { available: () => ({ available: st.wechat }), authorize: () => fail('已取消登录。', 'canceled') },
     WidgetData: { set: () => ({}) }, Haptic: { play: () => ({}) },
-    CalendarAdd: { add: () => (st.cal === 'old' ? fail('unavailable') : { saved: st.cal === 'ok' }), addMany: () => (st.cal === 'denied' ? fail('没有日历权限。', 'denied') : st.cal === 'old' ? fail('没能加进日历，请再试一次。') : {}) },
+    CalendarAdd: { add: () => (st.cal === 'old' ? fail('unavailable') : { saved: st.cal === 'ok' }), addMany: () => (st.cal === 'denied' ? fail('没有日历权限。', 'denied') : st.cal === 'old' ? fail('没能加到日历，请再试一次。') : {}) },
   };
   window.CapacitorCustomPlatform = { name: 'ios' };
   window.__native = { st, log };

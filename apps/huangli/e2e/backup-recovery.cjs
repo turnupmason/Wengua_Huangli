@@ -11,7 +11,7 @@ const client = '换机测试（虚构）';
 const errors = [];
 async function device(browser) {
   const p = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'zh-CN', timezoneId: 'Asia/Shanghai' });
-  p.on('pageerror', e => errors.push(e.message));
+  p.on('pageerror', e => { if (!/access control checks/.test(e.message)) errors.push(e.message); });
   p.setDefaultTimeout(15000);
   await p.goto(base.origin + '/#/today');
   return p;

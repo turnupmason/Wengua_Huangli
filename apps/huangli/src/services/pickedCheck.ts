@@ -90,15 +90,18 @@ export async function badPicks(list: Pick<Coming, 'event' | 'date' | 'name'>[]):
 }
 /** 定好的日子里现在算凶的，各说一句（「事项|日期」→ 那一句）。首页、我的、提醒、这一周、一年、手机日历、古书论日都从这里取。 */
 export async function badLines(list: Coming[] = comingDates(nowClock().day)): Promise<Map<string, string>> {
-  const xs = list.filter(canBad), out = new Map<string, string>();
-  if (!xs.length) return out;
-  const cs = await pickChanges(xs).catch((): PickChange[] => []), all = infos(), j = jiaNow();
+  const xs = list.filter(canBad);
+  return xs.length ? linesOf(xs, await pickChanges(xs).catch((): PickChange[] => [])) : new Map();
+}
+/** 没重算过的，照定的时候记下的等级。 */
+function linesOf(xs: Coming[], cs: PickChange[]): Map<string, string> {
+  const out = new Map<string, string>(), all = infos(), j = jiaNow();
   for (const x of xs) { const t = cs.find((c) => c.event === x.event && c.date === x.date)?.to ?? all[`${x.event}|${x.date}`]?.t; if (t?.includes('凶')) out.set(`${x.event}|${x.date}`, badSay(t, j.single && !j.kids?.length)); }
   return out;
 }
 /** 页面用的同一份。 */
 export function useBadPicks(): Map<string, string> {
-  const [m, set] = useState(() => new Map<string, string>());
+  const [m, set] = useState(() => linesOf(comingDates(nowClock().day).filter(canBad), [])); // 先照定的时候记下的写，重算完才不多出一行把下面推开
   const n = useTick(EVT, 'huangli:jia');
   useEffect(() => {
     let live = true;

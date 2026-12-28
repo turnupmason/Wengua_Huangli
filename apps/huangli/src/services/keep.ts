@@ -446,7 +446,7 @@ export function takeBack(f: KeepFile): { ok: boolean; notes: string[] } {
     if (r?.memoryOnly) { ok = false; notes.push('「我家」没能存进这台设备'); }
     else if (r) {
       if (r.added) notes.push(`「我家」添了 ${r.added} 套`);
-      if (r.over) notes.push(`有 ${r.over} 套没放进来（最多 ${MAX_SETS} 套，先删去不用的再拿一次）`);
+      if (r.over) notes.push(`有 ${r.over} 套没放进来（最多 ${MAX_SETS} 套，先删掉不用的再拿一次）`);
       if (r.invalidDates) notes.push(`${r.invalidDates} 个生日看不懂，请核对后补填`);
     }
   }

@@ -83,7 +83,7 @@ export function turnLine(today: string): string {
   const bed = x.w.bed && x.w.bed !== x.was.bed, sit = x.w.sit !== x.was.sit;
   return [bed ? `头换成朝${x.w.bed}睡` : '', sit ? `坐着${bed ? '' : '换成'}朝${x.w.sit}` : ''].filter(Boolean).join('、');
 }
-/** 网页放进手机日历：往后一年十二次换月。full：不是会员的只写下个月变什么，再往后的到那天点开看。 */
+/** 网页加到日历：往后一年十二次换月。full：不是会员的只写下个月变什么，再往后的到那天点开看。 */
 export function wojiaDays(home: Home, today: string, full: boolean): IcsDay[] {
   const m0 = jieMonthOf(today), url = `${shareBase()}#/tuisuan/wojia`;
   return Array.from({ length: 12 }, (_, i) => {

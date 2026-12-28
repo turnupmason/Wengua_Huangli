@@ -16,8 +16,6 @@
 /* 原在 src/almanac.css */
 .alm-kicker { margin: 0; font: var(--fs-sm) var(--sn); letter-spacing: 0.08em; color: var(--jin); }
 /* 原在 src/app.css */
-.seal-inline { display: inline-block; padding: 0 8px; border: 1px solid var(--ji); border-radius: 4px; color: var(--ji); font: 600 var(--fs-sm) var(--hd); }
-.seal-inline.is-top { background: var(--ji); color: var(--on-ji); }
 /* 原在 src/redesign.css */
 .app .pro-form .pro-door { display: grid; gap: 6px; }
 .app .pro-form .pro-door > span:first-child { font-weight: 600; }
@@ -38,7 +36,6 @@
 /* ios17-12：日课单首页两张卡一个样：圆点在左、标题和小字在右，顶端对齐（手机上原来折行排，右卡标题长，圆点单独占一行） */
 .app .pro-edition .pro-check { display: grid !important; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: start; }
 .app .pro-edition .pro-check > span { display: block; min-width: 0; }
-.app .pro-edition .pro-check > input { margin-top: 0.2em; }
 /* 补做2（v15-T1）：核对单「·」分组的小标题 */
 .ps-grp { margin-top: 1.5mm !important; }
 /* 核对单一条一条的：折下来的字对齐在记号后面，不和下一条的记号混在一起 */
@@ -81,8 +78,7 @@
 }
 @media (min-width: 681px) { .pro-list ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 960px) { .pro-list ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.pro-check { display: flex !important; align-items: center; gap: 8px; min-height: 44px; font: var(--fs-md)/1.4 var(--sn); color: var(--mo); }
-.pro-check input { width: 22px; height: 22px; }
+.pro-check { display: flex !important; align-items: start; gap: 10px; min-height: 44px; font: var(--fs-md)/1.4 var(--sn); color: var(--mo); }
 .pro-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.4em), 1fr)); gap: 0 12px; margin: 12px 0 0; padding: 0; border: 0; font-size: var(--fs-md); } /* 勾选的几件两列对齐；原来跟着字数排，第二列上下错开 */
 .pro-items legend { padding: 0 0 6px; font: 600 var(--fs-md) var(--sn); color: var(--mo); }
 .pro-items > :is(.pro-acts, .pro-why, .is-long) { grid-column: 1 / -1; }
@@ -326,7 +322,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .ps-fenjin span + span { margin-left: 6mm; }
 .ps-sign { display: flex; justify-content: space-between; align-items: flex-start; gap: 6mm; }
 .ps-seal { flex: none; margin-inline-end: 1px; display: inline-flex; align-items: center; justify-content: center; width: 22mm; height: 22mm; border: 1px dashed #8a2c22; color: #b98a84; font: 9pt 'Noto Sans SC', sans-serif; }
-.print-tools .ps-style { display: inline-flex; align-items: center; gap: 10px; margin-right: 8px; min-height: 44px; font: var(--fs-md) var(--sn); color: var(--mo); }
+.print-tools .ps-style { display: inline-flex; gap: 10px; margin-right: 8px; min-height: 44px; padding-block: calc((44px - 1lh) / 2); font: var(--fs-md) var(--sn); color: var(--mo); }
 
 /* 竖排红单（第三轮 G-32）：从右往左；红底要「背景图形」才印得出，印红纸的可不勾 */
 /* 第四轮 G-01：竖排块固定在 A4 纸框里（宽高都定死，从右往左排，不再撑出纸外）；字号随 --red-k 缩（ProView 量过放得下为止）；打印时整页无边距、红底铺满 */
@@ -396,7 +392,6 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 @media print { .print-sheet.ps-red + .print-sheet.ps-red { break-before: page; } }
 /* 第六轮 G-74：「已核对」紧挨定稿键、做大 */
 .pro-sure { margin: 8px 0; padding: 8px 12px; border: 2px solid var(--zhu, #93372d); border-radius: 12px; font-weight: 600; }
-.pro-sure input { width: 24px; height: 24px; }
 /* 第六轮 G-65：宽屏委托页放宽，候选两栏 */
 @media (min-width: 1100px) {
   .pro-page { max-width: 1180px; }
@@ -414,7 +409,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .pro-edition .pro-check { align-items: flex-start; }
 .pro-edition b { font-weight: 600; }
 /* 单选圈自己画：iOS 深色下原生圈是实心黑，看着像已选 */
-.pro-edition input { -webkit-appearance: none; appearance: none; margin: 1px 0 0; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--mo-3); background: transparent; }
+.pro-edition input { -webkit-appearance: none; appearance: none; font: inherit; margin: calc((1lh - 22px) / 2) 0 0; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--mo-3); background: transparent; }
 .pro-edition input:checked { border-color: var(--mo); background: radial-gradient(circle, var(--mo) 0 5px, transparent 5.5px); }
 .pro-edition input:focus-visible { outline: 2px solid var(--mo); outline-offset: 2px; }
 .pro-edition small { display: block; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
@@ -559,7 +554,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .print-sheet.ps-red footer.is-bare { border-right: 0; padding: 0; }
 /* 设计复审 g3：工具条固定两行——两个按钮各半宽；勾选项靠左、「放大阅读」靠右；底下「返回」和顶上一样是文字链接 */
 @media (max-width: 600px) {
-  .print-tools > .ps-style { flex: 0 1 auto; justify-content: flex-start; padding: 0; }
+  .print-tools > .ps-style { flex: 0 1 auto; justify-content: flex-start; padding-inline: 0; }
   .print-tools > button.ps-zoom { flex: 0 0 auto; margin-inline-start: auto; }
 }
 .app .pro-print-end .is-go { flex: 1 0 100%; order: -1; min-height: 48px; border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); font-weight: 600; }
@@ -585,8 +580,8 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .app .pro-page .pro-steps button[aria-current] { background: var(--zhu-soft); box-shadow: inset 0 -2px var(--mo); }
 .app .pro-page .pro-steps button:not([aria-current]), .app .pro-page .pro-steps button:not([aria-current]) small { color: var(--mo-3); font-weight: 400; }
 /* 设计复审 g3-29：勾选框下面的说明小字 */
-.app .pro-page .pro-form .pro-check:has(> small) { flex-wrap: wrap; row-gap: 0; }
-.app .pro-page .pro-form .pro-check > small { flex: 1 0 100%; padding-left: 32px; color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.5; } /* 32px＝勾选框 22 + 间距 10，和标签字对齐 */
+.app .pro-page .pro-form .pro-check:has(> small) { display: grid !important; grid-template-columns: 22px minmax(0, 1fr); row-gap: 0; }
+.app .pro-page .pro-form .pro-check > small { grid-column: 2; color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.5; } /* 和标签字对齐；字再大也不掉到勾选框下面 */
 
 /* 第十轮（F5） */
 /* p17-12：步骤条和顶栏之间不留缝透出正文（顶栏高度随屏高、字号变，往上补一条底色） */

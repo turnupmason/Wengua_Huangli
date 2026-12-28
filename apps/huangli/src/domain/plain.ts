@@ -100,7 +100,7 @@ export function starPlain(star: string): { name: string; text: string; good: boo
 
 // 宜栏与总评的先后（第二轮试用 n2、n5）：填了「我家」后宜的项数变多、丧葬排到前头。判定不改，只改挑哪几项说、怎么排。
 /** 总评优先挑的常用事（按这个次序）。 */
-// 理发、洗浴这类日常小事也排前头（第四轮 H-10：理发剃头在第 40 多项，要「展开全部」）
+// 理发、洗浴这类日常小事也排前头（第四轮 H-10：理发剃头在第 40 多项，要「看全部」）
 // 第五轮 H-01：认亲结拜（会亲友）、考试、学手艺也算常见
 const COMMON: EventId[] = ['jiaqu', 'banjia', 'kaiye', 'chuxing', 'titou', 'jisi', 'yanke', 'qiyue', 'dinghun', 'anchuang', 'dongtu', 'qifu', 'maifang', 'shoucai', 'ruxue', 'kaoshi', 'caiyi', 'qiuyi', 'muyu', 'jiebai', 'xueyi'];
 const isFarm = (label: string) => HIDDEN_EVENTS.includes(LABEL_ID.get(label)!) || ['农事', '畜牧'].includes(groupOf(label) ?? '');

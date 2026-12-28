@@ -49,7 +49,7 @@ describe('X-1 顺手记一个', () => {
     expect(nextLunar(12, 20, TODAY).date).toBe('2027-01-27');
     expect(text()).toMatch(/记好了。妈妈的农历生日，明年是公历1月27日（周三）。/);
     expect(readFamily()).toMatchObject([{ kind: 'birth', name: '妈妈', m: 12, d: 20 }]);
-    expect(has(/放进手机日历，往后5年/)).toBe(true);
+    expect(has(/加到日历，往后5年/)).toBe(true);
     cleanup();
     localStorage.removeItem('huangli.family.v1');
     render(Q({ name: '开业' }));

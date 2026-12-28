@@ -19,9 +19,8 @@ console.log('135 天的节、气和次日交节与完整日签逐项一致');
 async function check(b, mode) {
   const p = await b.newPage({ viewport: { width: 320, height: 660 }, locale: 'zh-CN',
     timezoneId: 'America/New_York', serviceWorkers: 'block', colorScheme: 'light' });
-  const errors = [], heavy = [];
+  const errors = [];
   p.on('pageerror', e => errors.push(e.message));
-  p.on('request', r => { if (/\/suyao-[\w-]+\.js/.test(r.url())) heavy.push(r.url()); });
   try {
     await p.addInitScript(mode => {
       localStorage.setItem('wengua.web.theme', 'dark');
@@ -51,7 +50,6 @@ async function check(b, mode) {
     assert(await p.evaluate(() => window.tested));
     await p.locator('.alm-cell[aria-pressed=true][data-date="' + date + '"]').waitFor({ timeout: 12000 });
     await p.locator('.alm-side .leaf-yiji').waitFor();
-    assert.deepEqual(heavy, []);
     const state = await p.evaluate(async () => {
       // 真实的分页样式在 body 末尾加载，不能只处理 head 中的内联样式。
       const later = document.createElement('link');

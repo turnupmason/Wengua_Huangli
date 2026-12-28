@@ -87,7 +87,7 @@ describe('答了平常事的屏', () => {
 });
 
 describe('没认出来、又没有求助样子的：老实说没找到', () => {
-  it('选日子', async () => { for (const q of ['隔壁阿姨说的那个老规矩', '家里的锅漏了换新的']) { const c = await pick(q); expect(flat(c), q).toContain(`没找到「${q}」`); expect(flat(c), q).toContain('找人帮忙'); expect(tel(c).length, q).toBe(q.startsWith('隔壁') ? 3 : 0) /* 口气像的才带号码 */; expect(c.querySelectorAll('.alm-events button').length, q).toBeGreaterThan(3); cleanup(); keepShown(''); } });
+  it('选日子', async () => { { const c = await pick('家里的锅漏了换新的'); expect(flat(c)).toContain('照平常事看'); expect(tel(c)).toHaveLength(0); cleanup(); } /* 第十二次盲测：平常小事直接答，不说没找到 */ for (const q of ['隔壁阿姨说的那个老规矩']) { const c = await pick(q); expect(flat(c), q).toContain(`没找到「${q}」`); expect(flat(c), q).toContain('找人帮忙'); expect(tel(c).length, q).toBe(q.startsWith('隔壁') ? 3 : 0) /* 口气像的才带号码 */; expect(c.querySelectorAll('.alm-events button').length, q).toBeGreaterThan(3); cleanup(); keepShown(''); } });
   it('典籍：不先反问', async () => { for (const q of ['协纪辨方书讲什么', '十二时辰对应几点', '2027年是寡妇年吗', '求医服药', '死气', '子午流注']) { const c = await book(q); expect(flat(c), q).not.toMatch(/想看哪一样|我在查书/); expect(tel(c), q).toEqual([]); cleanup(); } });
 });
 

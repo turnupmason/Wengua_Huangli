@@ -284,7 +284,7 @@ final class TapWalk: XCTestCase {
             app.activate(); sleep(3); shot("08-日历-3-回来")
         }
         open("#/wode", Self.family)
-        if tap("08-日历-我的", "放进手机日历", .button, then: 6) {
+        if tap("08-日历-我的", "加到日历", .button, then: 6) {
             shot("08-日历-4-我的"); note("08-日历-我的-树", app.debugDescription)
             if let x = sys(["允许", "添加全部", "添加", "好", "OK"]) { x.tap(); sleep(4); shot("08-日历-5-我的-点了"); if let y = sys(["添加", "全部添加", "完成", "关闭"], 3) { y.tap(); sleep(3) } }
             app.activate(); sleep(3); shot("08-日历-6-我的-回来")

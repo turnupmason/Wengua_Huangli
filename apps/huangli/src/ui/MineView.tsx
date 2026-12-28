@@ -95,7 +95,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
   const yr = yearsIn([...picks, ...held, ...shops.flatMap((s) => s.memos), ...followRows(today).filter((x) => !x.reno)].map((x) => x.date), today);
   const rest = `${n + follows > 3 || follows ? `看全部 ${n + follows} 件` : '去掉哪一件'}`;
   const [sure, setSure] = useState(''); // 每月都记的，去掉前问一声（N38f-2）
-  const acts = (x: Coming) => <span className="mine-acts">{x.event && (x.date > today /* 还没到的先给「换一天」；提前办完的，点进那天有「已经办完了」（D-0047 第 158 条） */ ? <button type="button" aria-label={`${x.name}${dayOf(x.date, today)}，换一天`} onClick={() => { location.hash = `#/pick?e=${x.event}&m=${x.date.slice(0, 7)}&huan=${x.date}`; }}>换一天</button> : <button type="button" aria-label={`${x.name}${dayOf(x.date, today)}已经${finWord(x.name)}`} onClick={() => setFin(x)}>{finWord(x.name)}</button>)}{!x.event && !x.sang && memoDone(x.name) && daysTo(x.date, today) <= Math.min(30, memoOf(x)?.at[0] ?? 0) && <button type="button" aria-label={`${x.name}${dayOf(x.date, today)}${memoDone(x.name)}`} onClick={() => setAnswer(x, 'seen')}>{memoDone(x.name)}</button>}{!x.event && !x.sang && !hasNativeBridge() && outOf(x, today) !== '出了' && <CalendarButton label={calIn(x) ? '已放进，再放一次' /* r04f-10；每月都记的放过一回就算（N01g-2） */ : '放进手机日历'} name={x.name} days={() => [memoIcs(x)]} />}{sure === x.key ? <><button type="button" aria-label={`去掉每月的${x.name}`} onClick={() => { setSure(''); x.drop(); }}>以后每月都不记了</button><button type="button" onClick={() => setSure('')}>留着</button></> : all && <button type="button" className="is-drop" aria-label={dropLabel(x.name, x.date, today)} onClick={x.every ? () => setSure(x.key) : x.drop}>去掉</button>}</span>;
+  const acts = (x: Coming) => <span className="mine-acts">{x.event && (x.date > today /* 还没到的先给「换一天」；提前办完的，点进那天有「已经办完了」（D-0047 第 158 条） */ ? <button type="button" aria-label={`${x.name}${dayOf(x.date, today)}，换一天`} onClick={() => { location.hash = `#/pick?e=${x.event}&m=${x.date.slice(0, 7)}&huan=${x.date}`; }}>换一天</button> : <button type="button" aria-label={`${x.name}${dayOf(x.date, today)}已经${finWord(x.name)}`} onClick={() => setFin(x)}>{finWord(x.name)}</button>)}{!x.event && !x.sang && memoDone(x.name) && daysTo(x.date, today) <= Math.min(30, memoOf(x)?.at[0] ?? 0) && <button type="button" aria-label={`${x.name}${dayOf(x.date, today)}${memoDone(x.name)}`} onClick={() => setAnswer(x, 'seen')}>{memoDone(x.name)}</button>}{!x.event && !x.sang && !hasNativeBridge() && outOf(x, today) !== '出了' && <CalendarButton label={calIn(x) ? '已加到日历，再加一次' /* r04f-10；每月都记的放过一回就算（N01g-2） */ : '加到日历'} name={x.name} days={() => [memoIcs(x)]} />}{sure === x.key ? <><button type="button" aria-label={`去掉每月的${x.name}`} onClick={() => { setSure(''); x.drop(); }}>以后每月都不记了</button><button type="button" onClick={() => setSure('')}>留着</button></> : all && <button type="button" className="is-drop" aria-label={dropLabel(x.name, x.date, today)} onClick={x.every ? () => setSure(x.key) : x.drop}>去掉</button>}</span>;
   const [jia] = useJia(), bad = useBadPicks();
   const asks = CALENDAR_ONLY ? [] : readAsks(); // App 首版没有小六壬、解梦
   const dreams = CALENDAR_ONLY ? [] : readDreams();
@@ -145,7 +145,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
           ))}</ul>
         ) : fin || debts.length || renoNow(today) || followRows(today).length ? null : <p className="remind-note">{tidy('还没有。挑到合适的一天，点「就定这天」，这里替你倒数。')}<a href="#/pick">{withGo('去选日子')}</a></p>}
         {(all || !n) && <Follows today={today} not={inShop} yr={yr} />}
-        {n > 0 && !one && <div className="home-acts"><button type="button" aria-expanded={all} onClick={() => setAll(!all)}>{all ? '收起' : rest}</button>{!all && renoNow(today) && <button type="button" className="is-more" onClick={() => setAll(true)}>{withGo('装修到哪了')}</button>}</div>}
+        {n > 0 && !one && <div className="home-acts"><button type="button" className="is-more" aria-expanded={all} onClick={() => setAll(!all)}>{all ? '收起' : withGo(rest)}</button>{!all && renoNow(today) && <button type="button" className="is-more" onClick={() => setAll(true)}>{withGo('装修到哪了')}</button>}</div>}
         {!shops.length && !picks.length && !held.length && !fin && iosSafari() && !hasMine() && <LostLine />}
       </section>
 
@@ -181,7 +181,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
           {ready && home}
           <CallRow today={today} />
           {jia.shan && <Line href="#/tuisuan/wojia" name="我家九宫格" say="书桌、床头、动工各在哪一边，每个月换" />}
-          <Line href="#/tixing" name={hasNativeBridge() ? '提醒与小组件' : '日历提醒'} say={hasNativeBridge() ? '到日子说一声，桌面上看得到倒数' : '放进手机日历，到日子说一声'} />
+          <Line href="#/tixing" name={hasNativeBridge() ? '提醒与小组件' : '日历提醒'} say={hasNativeBridge() ? '到日子说一声，桌面上看得到倒数' : '加到日历，到日子说一声'} />
           <Line href="#/cunfen" name="存一份资料" cls={keepSay() === CLEARED ? 'is-clears' : undefined /* 上面那几张卡说过的，这行小字收起 */} say={(keepSay() === CLEARED && iosSafari() ? `${CLEARED}，加到主屏幕就不会` : keepSay()) || (hasNativeBridge() ? '换手机以前，先存一份' : '换手机、换浏览器以前，先存一份')} />
           <Line href="#/fankui" name="哪里不好，告诉我们" say="结论不对、看不懂、想要什么，写一句就行" />
         </ul>
@@ -267,7 +267,7 @@ function FollowRow({ x, today, yr, name }: { x: ReturnType<typeof followRows>[nu
     <a href={`#/today?d=${x.date}`} aria-label={name && x.name}><b>{tidyUser(name ?? x.name)}</b><small><Nw>{`${yr(x.date)}${rowDate(x.date)}，`}</Nw>{tidy(leftDays(x.date, today))}</small><small>{tidyUser(x.note)}</small></a>
     <span className="mine-acts"><button type="button" aria-expanded={!!on} aria-label={`改${x.name}的日子`} onClick={() => setOn(on ? undefined : x.date)}>改日子</button><button type="button" className="is-drop" aria-label={dropLabel(x.name, x.date, today)} onClick={() => putFollow(x.key, 'x')}>去掉</button></span>
     {on !== undefined && <div className="home-form"><label><span>{tidyUser(`${x.name}是哪天`)}</span><DateBox type="date" min={today} value={on} onChange={(e) => setOn(e.target.value)} /></label>
-      <div className="home-acts"><button type="button" className="is-main" disabled={!/^\d{4}-\d{2}-\d{2}$/.test(on) || on < today} onClick={() => { if (putFollow(x.key, on)) setOn(undefined); }}>改好了</button></div></div>}
+      <div className="home-acts"><button type="button" className="is-main" disabled={!/^\d{4}-\d{2}-\d{2}$/.test(on) || on < today} onClick={() => { if (putFollow(x.key, on)) setOn(undefined); }}>保存</button></div></div>}
   </li>;
 }
 
@@ -365,7 +365,7 @@ function YearCard({ today, state, retry }: { today: string; state: EntitlementSt
     <section className="remind-card mine-year">
       <h2>我们家的一年</h2>
       <p className="remind-note">{tidy(`从今天到${monthName(yearEnd(today).slice(0, 7), today)}，家里的日子、过节、定好的事排在一张上，一共 ${months.reduce((n, m) => n + m.rows.length, 0)} 件。`)}</p>
-      <div className="home-acts"><button type="button" onClick={() => setOn(true)}>看这一年</button></div>
+      <div className="home-acts"><button type="button" className="is-more" onClick={() => setOn(true)}>{withGo('看这一年')}</button></div>
     </section>
   );
   return (

@@ -46,7 +46,7 @@ export function RenoLine({ x, today }: { x: { name: string; date: string }; toda
           {left === s.name && said[0] !== s.name && <div className="home-acts"><button type="button" className="is-quiet" onClick={() => tell(s, renoStop(x), '好，不再提。要挑的时候，去「选日子」。')}>不用挑了</button></div>}
           {at === s.key && s.key ? <div className="home-form">
             <label><span>{tidy(`${s.name}是哪天`)}</span><DateBox type="date" min={today} value={on} onChange={(e) => setOn(e.target.value)} /></label>
-            <div className="home-acts"><button type="button" className="is-main" disabled={!/^\d{4}-\d{2}-\d{2}$/.test(on) || on < today} onClick={() => tell(s, renoMove(s, on), '改好了，后面几步跟着挪。')}>改好了</button><button type="button" onClick={() => putFollow(s.key!, 'x')}>不用提醒这步</button></div>
+            <div className="home-acts"><button type="button" className="is-main" disabled={!/^\d{4}-\d{2}-\d{2}$/.test(on) || on < today} onClick={() => tell(s, renoMove(s, on), '改好了，后面几步跟着挪。')}>保存</button><button type="button" onClick={() => putFollow(s.key!, 'x')}>不用提醒这步</button></div>
           </div> : s === now && daysTo(s.date, today) <= 3 && <div className="home-acts">
             <button type="button" onClick={() => tell(s, renoDone(s, today), '')}>{s.act}</button>
             <button type="button" onClick={() => tell(s, renoLater(s, today), ((d) => `好，${daysTo(d, today) > 14 ? '过年停工不算，' : ''}挪到${dayOf(d, today)}，后面几步跟着挪。`)(readFollow()[s.key!] ?? today))}>拖了一周</button>

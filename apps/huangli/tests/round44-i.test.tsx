@@ -26,7 +26,7 @@ describe('几门考试，先顾最近一门（L01i-1）', () => {
       expect(t, `${d} ${h} 点`).toContain(`${x}考试`);
     }
   }, 300_000);
-  it('每天一句放进日历的，早上那条、晚上那条也是', async () => {
+  it('每天一句加到日历的，早上那条、晚上那条也是', async () => {
     keep(THREE);
     for (const eve of [false, true]) for (const x of await dailyIcs(eve)) {
       const day = eve ? new Date(Date.parse(`${x.date}T00:00:00Z`) + 864e5).toISOString().slice(0, 10) : x.date; // 晚上响的说明天

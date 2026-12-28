@@ -15,7 +15,7 @@ if (!['localhost', '127.0.0.1'].includes(base.hostname)) throw Error('仅供本�
       let modules = 0;
       p.on('pageerror', e => errors.push(e.message));
       p.on('request', r => {
-        if (r.url().includes('/DayDetail-')) modules++;
+        if (/\/DayDetail-[^/]*\.js/.test(r.url())) modules++;
         if (r.method() === 'POST' && r.postData()?.includes('"kind":"basis"')) dates.push(r.postDataJSON().date);
       });
       await p.route('**/api/entitlement*', async route => { await pending; await route.continue().catch(() => {}); });
@@ -26,7 +26,7 @@ if (!['localhost', '127.0.0.1'].includes(base.hostname)) throw Error('仅供本�
         await p.locator(selector + '[aria-pressed=true]').waitFor();
       };
       await select('2027-01-15');
-      await p.locator('.alm-basis .today-share button:enabled').first().waitFor();
+      await p.locator('.alm-share-card .today-share button:enabled').first().waitFor();
       assert.equal(modules, 0);
       assert.deepEqual(dates, []);
       release();

@@ -131,14 +131,14 @@ describe('E-11、u2：全站分享图先出预览；下载不说「已保存」'
     expect(await showPreview(new File(['x'], 'a.png', { type: 'image/png' }))).toBe('shown');
     expect(await screen.findByRole('dialog', { name: '分享图片预览' })).toBeTruthy();
   });
-  it('点「保存图片」：交给浏览器下载，不说「已保存」；下载出错说「没能保存」，预览留着', async () => {
+  it('点「存成图片」：交给浏览器下载，不说「已保存」；下载出错说「没能保存」，预览留着', async () => {
     render(<SharePreview />);
     showPreview(new File(['x'], 'a.png', { type: 'image/png' }));
-    fireEvent.click(await screen.findByRole('button', { name: '保存图片' }));
+    fireEvent.click(await screen.findByRole('button', { name: '存成图片' }));
     await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/图片已存到「下载」里/));
     expect(document.body.textContent).not.toContain('已保存');
     vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => { throw new Error('blocked'); }, revokeObjectURL: () => {} }));
-    fireEvent.click(screen.getByRole('button', { name: '保存图片' }));
+    fireEvent.click(screen.getByRole('button', { name: '存成图片' }));
     await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/没能保存/));
     expect(screen.getByRole('dialog')).toBeTruthy();
   });

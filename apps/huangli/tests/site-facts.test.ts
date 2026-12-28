@@ -95,8 +95,8 @@ describe('「日子定了，替你记着」每句对的是 App 哪里', () => {
     expect(src('src/ui/MineView.tsx')).toContain('挑到合适的一天，点「就定这天」，这里替你倒数。');
     const family = src('src/ui/FamilyDays.tsx');
     expect(family).toContain('记多少个都免费');
-    expect(family).toContain('一次放进手机日历，往后 5 年');
-    expect(body).toContain('一次放进手机日历，往后 5 年');
+    expect(family).toContain('一次加到日历，往后 5 年');
+    expect(body).toContain('一次加到日历，往后 5 年');
     expect(family).toMatch(/链接里有称呼、日期和属相[^']*没有出生年份/);
     const remind = src('src/ui/RemindView.tsx');
     expect(remind).toContain("['moon', '初一、十五', '前一晚提醒']");

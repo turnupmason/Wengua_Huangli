@@ -74,14 +74,14 @@ describe('B 区小项', () => {
     putStore([1, 2, 3, 4, 5].map((i) => ({ name: `第${i}套`, single: true, birth: '2000-08-15', elders: i === 1 ? [1950, 1951, 1952, 1953].map((y) => ({ name: '长辈', year: y })) : undefined })));
     render(<SetSwitch onAdd={() => undefined} />);
     // 第七轮 x8（fix14 K16）：点了「再加一套」才说上限
-    expect(screen.queryByText(whole('最多 5 套；要加新的，先删去一套。'))).toBeNull();
+    expect(screen.queryByText(whole('最多 5 套；要加新的，先删掉一套。'))).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '＋ 再加一套' }));
-    expect(screen.getByText(whole('最多 5 套；要加新的，先删去一套。'))).toBeTruthy();
+    expect(screen.getByText(whole('最多 5 套；要加新的，先删掉一套。'))).toBeTruthy();
   });
   it('B-04：长辈满 4 位', () => {
     putStore([{ name: '我', single: true, birth: '2000-08-15', elders: [1950, 1951, 1952, 1953].map((y) => ({ name: '长辈', year: y })) }]);
     render(<JiaCard />);
-    expect(screen.getByText(whole(/最多 4 位长辈；要加别人，先删去一位/))).toBeTruthy();
+    expect(screen.getByText(whole(/最多 4 位长辈；要加别人，先删掉一位/))).toBeTruthy();
   });
   it('B-10、B-28：孩子日期示例不用 1968；男的性别说明', () => {
     putStore([{ name: '我', single: true, sex: '男', nanName: '冠宇', birth: '2000-08-15', kids: [{ name: '宝宝', birth: '' }] }]);

@@ -1,6 +1,6 @@
 /**
  * 第三十一批甲组第三轮（D-0047 第 92 条）：头一年有白事的家，过年那些天各处的话。
- * 腊月廿三到正月十五逐天，五处出口（今日页、提醒、小组件、过年安排页、放进手机日历的）都不叫人贴春联、派红包、拜年、放鞭炮，说的是同一个意思；
+ * 腊月廿三到正月十五逐天，五处出口（今日页、提醒、小组件、过年安排页、加到日历的）都不叫人贴春联、派红包、拜年、放鞭炮，说的是同一个意思；
  * 没有白事的家照旧。「有没有白事」只在 services/family.ts mournYear 一处算（忌日记了哪天走的，或排过做七）。
  * 订到手机日历的那份在服务器上出、不带家里的事，改不成（提醒页写明），不在这五处里。
  */
@@ -47,7 +47,7 @@ async function outlets(tag: string, ls: Record<string, unknown>): Promise<Out> {
   const old = URL.createObjectURL;
   URL.createObjectURL = (b) => { blob = b as Blob; return 'blob:x'; };
   URL.revokeObjectURL ??= () => {};
-  o.过年安排 = (await see('#/guonian', { jia: JIA, member: true, ls, tag, act: async (c) => { await tap(/^一次放进手机日历/)(c); for (let i = 0; i < 100 && !blob; i++) await tick(10); } })).lines.map(Z);
+  o.过年安排 = (await see('#/guonian', { jia: JIA, member: true, ls, tag, act: async (c) => { await tap(/^一次加到日历/)(c); for (let i = 0; i < 100 && !blob; i++) await tick(10); } })).lines.map(Z);
   URL.createObjectURL = old;
   if (blob) o.日历.push(...(await new Promise<string>((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.readAsText(blob!); })).replace(/\r?\n /g, '').split(/\r?\n/).filter((s) => /^(SUMMARY|DESCRIPTION)/.test(s)).map((s) => `过年安排那份 ${s}`));
   for (const now of ['2027-01-29T10:00', '2027-02-05T10:00']) {

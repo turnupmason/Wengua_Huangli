@@ -227,7 +227,7 @@ const TrialSteps = ({ days, calendar }: { days: number; calendar?: boolean }) =>
     <ol>{trialSteps(days, isNative()).map((x) => <li key={x}>{stepLine(x)}</li>)}</ol>
     {calendar
       ? <CalendarButton label="怕忘：把试用到期加到日历" says={`会在${DUE_SAY}提醒，还来得及取消。`} name="问卦黄历-试用到期" days={() => [dueDay(after(days))]} />
-      : <p>{tidy(`怕忘的，开通时可以把「试用到期」加到手机日历，会在${DUE_SAY}提醒。`)}</p>}
+      : <p>{tidy(`怕忘的，开通时可以把「试用到期」加到日历，会在${DUE_SAY}提醒。`)}</p>}
   </div>
 );
 // ---------------------------------------------------------------- 登录

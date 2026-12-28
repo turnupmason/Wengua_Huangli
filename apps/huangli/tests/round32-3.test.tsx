@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** 第二十九批「提醒、日历」（2026-12-24）：前一晚一定有一条、每天一句放进日历、从日历和提醒点进来、锁屏写不写名字、各关各的。编号见 docs/feedback 三十天验收。 */
+/** 第二十九批「提醒、日历」（2026-12-24）：前一晚一定有一条、每天一句加到日历、从日历和提醒点进来、锁屏写不写名字、各关各的。编号见 docs/feedback 三十天验收。 */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { feedAnswer } from '../server/ical';
@@ -66,7 +66,7 @@ describe('前一晚一定有一条，写上要备什么', () => {
     const pm = on(await plan('2027-01-11T08:20', LS, { ...BASE, daily: '21:00' }), '2027-01-12T2');
     expect(pm).toHaveLength(1);
     expect((pm[0].title + pm[0].body).match(/验水电/g), pm[0].title + pm[0].body).toHaveLength(1);
-    // 放进手机日历的那份也是这一句，早上响说今天、前一晚响说明天
+    // 加到日历的那份也是这一句，早上响说今天、前一晚响说明天
     put(LS); const { dailyIcs } = await import('../src/services/pickedIcs');
     for (const [eve, day] of [[false, '今天'], [true, '明天']] as const) expect((await dailyIcs(eve)).map((x) => x.title).filter((x) => /验水电/.test(x))).toEqual([`按估的日子，${day}该验水电了，封墙前把管线拍下来`]);
     const mine = { ...LS, 'huangli.follow.v1': { '水电验收|2026-12-29': '2027-01-16' } };
@@ -165,7 +165,7 @@ describe('和 TA（N17g-13、N23g-5、N11g-10）', () => {
   });
 });
 
-describe('每天一句放进手机日历（N06g、N11g、N34g、L06g）', () => {
+describe('每天一句加到日历（N06g、N11g、N34g、L06g）', () => {
   it('前一晚响的说明天，早上响的说今天；最后一条叫人再放；接着放的从后一天起', async () => {
     at('2026-12-24T11:05'); put({ ...ME, 'huangli.picked.v1': { banjia: ['2027-01-02'] } });
     const { dailyIcs } = await import('../src/services/pickedIcs');

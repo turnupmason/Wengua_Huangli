@@ -20,7 +20,7 @@ for (const mode of ['slow','save','late','partial','low','fast','unknown','dated
     setTimeout(fn,ms){tasks.set(ms,fn);return ms},clearTimeout(id){tasks.delete(id)} };
   if (mode === 'late' || mode === 'partial') env.performance = { now: () => mode === 'late' ? 2600 : 900 };
   runInNewContext(script,env);
-  const count = name => files.filter(f=>f.includes('/'+name+'-')).length;
+  const count = name => files.filter(f=>f.includes('/'+name+'-')&&f.endsWith('.js')).length;
   assert.equal(count('PickView'),mode==='today'?0:1,mode);
   if (mode==='today') assert.equal(count('TodayView'),1);
   const immediate = ['fast','unknown','dated','today','late'].includes(mode);

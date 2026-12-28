@@ -1,4 +1,4 @@
-/** 人在国外、给家里长辈打电话：选每周几打，一次放进手机日历，每周到点响（08i-2）。黄历 App 里由提醒响（services/homePlan.ts）。 */
+/** 人在国外、给家里长辈打电话：选每周几打，一次加到日历，每周到点响（08i-2）。黄历 App 里由提醒响（services/homePlan.ts）。 */
 import { useState } from 'react';
 import { talkAt } from '../domain/callHome';
 import { mdOf, plus, weekOf } from '../domain/familyDays';
@@ -25,7 +25,7 @@ export function weekCall(ta: Ta, wd: number, today: string, hour = -1): IcsDay |
   return { title: `给${ta.name}打电话`, date, weekly: true, ...(skip.length ? { skip } : {}), mark: `历|每周打电话|${ta.name}|${wd}`, at: [Math.ceil(t.at), Math.ceil(t.at) + 1], every: '晚上' /* 到点就响，不提前 */, uid: `call-week-${wd}`, note: `${t.say}。`, url: `${shareBase()}#/today?ta=1&n=${encodeURIComponent(ta.name)}&from=cal` };
 }
 const mds = (ds: string[]) => ds.map(mdOf).join('、');
-/** 放进手机日历那条，和现在定的回家日子对不对得上：more 还会响的，less 放的时候跳过、现在又不回家了的。放过一回，记下那回跳过哪几天。 */
+/** 加到日历那条，和现在定的回家日子对不对得上：more 还会响的，less 放的时候跳过、现在又不回家了的。放过一回，记下那回跳过哪几天。 */
 const skipKey = (ta: Ta) => `历跳|${ta.name}|${ta.wd}`;
 function calGap(ta: Ta, today: string): { more: string[]; less: string[] } {
   if (ta.wd === undefined || !readAsk()[`历|每周打电话|${ta.name}|${ta.wd}`]) return { more: [], less: [] };
@@ -46,9 +46,9 @@ export function CallWeek({ ta, today, hour }: { ta: Ta; today: string; hour?: nu
       <label><b>每周几打？</b><select value={ta.wd ?? ''} onChange={(e) => { setErr(!putTa({ ...ta, wd: e.target.value === '' ? undefined : Number(e.target.value) })); setAgain(false); }}><option value="">不定</option>{WD.map((w, i) => <option key={w} value={(i + 1) % 7}>每{w}</option>)}</select></label>
       {err && <p role="alert">{tidy(NO_SAVE)}</p>}
       {day && <><p>{tidyUser(`下回 ${mdOf(day.date)}（${weekOf(day.date)}），${day.note}${skip.length ? `在家那${['', '', '两', '三', '四', '五'][skip.length] ?? '几'}周（${mds(skip)}）不响。` : ''}别的日子这里不提。`)}</p>
-        {!hasNativeBridge() && more.length + less.length > 0 && <p role="status">{tidyUser(`${more.length ? `早先放进日历的那条，${mds(more)}还会响，再放一次就不响了` : `早先放进日历的那条，${mds(less)}不响，再放一次就补上`}。日历里要是有两条，删掉早先那条。`)}</p>}
-        {hasNativeBridge() ? <div className="home-acts"><RemindMe kind="call" day={readRemind().call ?? day.date} how="每周到点说一声" /></div> : had ? <p>{tidy('已放进手机日历，每周响一回。')}<button type="button" className="dj-inline" onClick={() => setAgain(true)}>再放一次</button></p>
-          : <div className="home-acts"><CalendarButton key={ta.wd} label="放进手机日历，每周响" name={day.title} days={() => [day]} done={() => putAsk(skipKey(ta), skip.join())} /></div>}</>}
+        {!hasNativeBridge() && more.length + less.length > 0 && <p role="status">{tidyUser(`${more.length ? `早先加到日历的那条，${mds(more)}还会响，再加一次就不响了` : `早先加到日历的那条，${mds(less)}不响，再加一次就补上`}。日历里要是有两条，删掉早先那条。`)}</p>}
+        {hasNativeBridge() ? <div className="home-acts"><RemindMe kind="call" day={readRemind().call ?? day.date} how="每周到点说一声" /></div> : had ? <p>{tidy('已加到日历，每周响一回。')}<button type="button" className="dj-inline" onClick={() => setAgain(true)}>再加一次</button></p>
+          : <div className="home-acts"><CalendarButton key={ta.wd} label="加到日历，每周响" name={day.title} days={() => [day]} done={() => putAsk(skipKey(ta), skip.join())} /></div>}</>}
     </div>
   );
 }

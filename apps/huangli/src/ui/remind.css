@@ -28,8 +28,7 @@ html:not([data-fs='2'], [data-fs='3']) .remind-chips.is-3 { display: grid; grid-
 .remind-chips.is-3 button { padding-inline: 4px; }
 @media (max-width: 360px) { html[data-fs='3'] .remind-lines .alm-nw { white-space: normal; } } /* 「2027年2月10日（周三）：」比一行长，撑出卡片 */
 .remind-feeds { display: grid; }
-.remind-feeds label { display: flex; align-items: center; gap: 12px; min-height: 48px; padding-block: 7px; box-sizing: border-box; font: var(--fs-md) / 1.5 var(--sn); color: var(--mo); cursor: pointer; }
-.remind-feeds input { flex: none; width: 22px; height: 22px; margin: 0; }
+.remind-feeds label { display: flex; gap: 10px; padding-block: 11px; font: var(--fs-md) / 1.5 var(--sn); color: var(--mo); cursor: pointer; }
 .remind-feeds label + label { border-top: 1px solid var(--rule); }
 .remind-feeds small { display: block; font-size: var(--fs-sm); color: var(--mo-3); }
 .remind-turn { display: grid; gap: 8px; }

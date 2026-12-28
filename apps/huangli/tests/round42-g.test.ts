@@ -13,7 +13,7 @@ afterEach(() => { localStorage.clear(); vi.useRealTimers(); vi.unstubAllEnvs(); 
 
 describe('搜一件事', () => {
   it('哪一类都不是的，不硬给出行、签约', () => {
-    for (const q of ['天花板', '放下屠刀']) { const r = searchEvents(q, NOW); expect(r.hits, q).toEqual([]); expect(r.none, q).toMatch(/还没有单独的一条，不用挑日子/); expect(r.link?.href, q).toBe('#/today'); }
+    for (const q of ['天花板', '放下屠刀']) { const r = searchEvents(q, NOW); expect(r.hits, q).toEqual([]); expect(r.none, q).toMatch(/还没有单独的一条/); expect(r.link?.href, q).toBe('#/today'); }
   });
   it('两个人的事、家里的摆法，各有各的话', () => {
     for (const q of ['删微信', '删他微信', '拉黑', '忘掉他', '放下']) { const r = searchEvents(q, NOW); expect(r.hits, q).toEqual([]); expect(r.none, q).toContain('找信得过的人说说话'); }

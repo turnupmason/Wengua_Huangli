@@ -26,7 +26,7 @@ export interface Abroad { y: AbroadYear; /** 眼下是第几件 */ at: number; d
 /** 年前定好的那趟回家，哪天走。 */
 const backOn = (spring: string) => comingDates('').find((x) => x.event === 'chuxing' && HOMING.test(x.name) && x.date < spring && x.date > plus(spring, -60) && answerOf(x) !== 'moved')?.date;
 const optOf = (spring: string, solo: boolean, hair?: string) => ({ hair, back: backOn(spring), solo, mourn: mournYear(spring), gone: readFamily().some((x) => x.kind === 'ji' && /[爸妈父母]/.test(x.name)), zao: readRemind().zao, region: holidayDefault() });
-/** 还没做的几件，跟着过年安排放进手机日历（services/guonian.ts）。 */
+/** 还没做的几件，跟着过年安排加到日历（services/guonian.ts）。 */
 export const abroadCalOf = (today: string, solo = false, hair?: string) => { const { spring } = guonian(today), x = abroad(today, solo); return x ? abroadCal(today, optOf(spring, x.solo, hair), x.done) : []; };
 /** 小年那件里的头发哪天剪：定好的先用；不然小年起（过了小年的从今天起）头一个合适的，和首页「理发改天」、「往后几天」同一处算。刚剪过、年前不用再剪的给空字；取不到、没有合适的给 undefined。 */
 export async function abroadHair(today: string, avoid?: string[]): Promise<string | undefined> {

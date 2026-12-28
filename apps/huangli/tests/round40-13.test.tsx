@@ -24,7 +24,7 @@ process.env.TZ = 'Asia/Shanghai';
 
 const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 
-/** 放进日历那一下：下载的文件名和原文（折行接回去）。 */
+/** 加到日历那一下：下载的文件名和原文（折行接回去）。 */
 const saved: { name: string; text: string }[] = [];
 const take = () => {
   saved.length = 0;
@@ -166,7 +166,7 @@ describe('第 7 条：从日历哪条进过年安排，那件就在最前', () =
       expect(first.startsWith(`明天是${s.name}${Number(s.date.slice(5, 7))}月${Number(s.date.slice(8))}日`), `${s.key}：${first}`).toBe(true); // 名字只写一遍
       expect(first, s.key).toContain(s.what.slice(0, 6));
       expect(rest.join('').includes(`${s.name}${Number(s.date.slice(5, 7))}月${Number(s.date.slice(8))}日`), s.key).toBe(false);
-      expect(document.body.textContent, s.key).not.toContain('一次放进手机日历');
+      expect(document.body.textContent, s.key).not.toContain('一次加到日历');
       cleanup();
     }
     vi.stubGlobal('fetch', real);
@@ -222,7 +222,7 @@ describe('p05：日历那条写着的字，点开原样看得到', () => {
     let p = await visit('#/today', '2026-12-26T10:00', TA);
     take();
     await p.tap(/^今天.*学长/); // 约 TA 平常只占一行，点开才有放日历那颗（第三十三批第 1 组）
-    await p.tap(/周末哪天见，放进手机日历/);
+    await p.tap(/周末哪天见，加到日历/);
     const text = (await file()).text, urls = [...text.matchAll(/\nURL:(\S+)/g)].map((m) => m[1]);
     expect(urls.length).toBeGreaterThan(3);
     for (const u of urls) { expect(decodeURIComponent(u)).not.toMatch(/2007|2006|06-20|10-05|丁亥|丙戌/); expect(decodeURIComponent(u)).toMatch(/ta=1&n=学长&zi=[\w-]+&sx=亥&from=cal$/); }
@@ -257,7 +257,7 @@ describe('p05：日历那条写着的字，点开原样看得到', () => {
 
 describe('32h-2：生日、忌日、周年记回「家里的日子」；随礼只在摆酒的事后面问', () => {
   beforeAll(setup);
-  it('放进日历的每一条都认得回原来那一天', async () => {
+  it('加到日历的每一条都认得回原来那一天', async () => {
     const { familyIcs } = await import('../src/services/homePlan');
     const all: Omit<FamilyDay, 'id'>[] = [{ kind: 'birth', name: '妈妈', m: 12, d: 12 }, { kind: 'birth', name: '小林', m: 3, d: 8, solar: true }, { kind: 'ji', name: '外公', m: 7, d: 3 }, { kind: 'wed', name: '', m: 10, d: 1, from: '2015-10-01' }, { kind: 'cert', name: '', m: 5, d: 20, from: '2026-05-20' }, { kind: 'other', name: '在一起', m: 12, d: 25, from: '2016-12-25' }, { kind: 'other', name: '车险到期', m: 6, d: 9 }];
     at('2027-01-02T10:00');
@@ -414,7 +414,7 @@ describe('r34：放假收工一张卡；一年到头两组', () => {
     await p.tap(/^开店开厂$/);
     await p.sees(/放假收工还没定，去挑/);
     expect(localStorage.getItem('huangli.round.v1')).toBe('shop');
-    take(); await p.tap(/这一年的都放进手机日历/);
+    take(); await p.tap(/这一年的都加到日历/);
     const f = await file();
     const u = /URL:(\S*d=2027-09-15\S*)/.exec(f.text)![1];
     const q = await visit(hashOf(u), '2027-08-25T10:05');
@@ -422,10 +422,10 @@ describe('r34：放假收工一张卡；一年到头两组', () => {
   }, 60_000);
 });
 
-it('过年安排：一打开就点「放进手机日历」，钟点还没取到的等一等，文件里照样写拜土地公挑几点', async () => {
+it('过年安排：一打开就点「加到日历」，钟点还没取到的等一等，文件里照样写拜土地公挑几点', async () => {
   setup();
   const p = await visit('#/guonian', '2027-01-12T09:00');
-  take(); await p.tap(/^一次放进手机日历$/);
+  take(); await p.tap(/^一次加到日历$/);
   expect((await file()).text).toMatch(/拜土地公挑 \d+–\d+/);
 }, 60_000);
 

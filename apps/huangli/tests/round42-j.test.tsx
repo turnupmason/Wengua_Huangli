@@ -52,7 +52,7 @@ describe('每月一条的日子，点开还是那几天（r24j-1）', () => {
   });
 });
 
-describe('放过「每月一条」的，再定一件时请他再放一次（r24j-2）', () => {
+describe('放过「每月一条」的，再定一件时请他再加一次（r24j-2）', () => {
   const PICK = { 'huangli.picked.v1': { qiyue: ['2027-02-05'] }, 'huangli.jia.v2': ME }, C = (picks: string[], to = '2027-12') => ({ 'huangli.yuecal.v1': { z: '丑', who: '你', to, picks } });
   const card = async (ls: object, d = '2027-02-05', tag = '') => { const p = await see(`#/pick?e=qiyue&m=${d.slice(0, 7)}&d=${d}`, { member: true, tag: `again${tag}`, ls: { ...PICK, ...ls }, act: settle } as never); return Z(p.face.join('')); };
   it('没放过的不说；放过、还没带上的说；带上了、放到的月份不够的不说', async () => {

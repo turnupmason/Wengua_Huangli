@@ -1,4 +1,4 @@
-/** 放进手机日历的每一条，网址后面带上点回来用得着的：日历里写着的那句、属相、按生日算出来的等级（服务器签过名）。为什么带、哪些不带，见 domain/calLink.ts 开头。 */
+/** 加到日历的每一条，网址后面带上点回来用得着的：日历里写着的那句、属相、按生日算出来的等级（服务器签过名）。为什么带、哪些不带，见 domain/calLink.ts 开头。 */
 import { EVENT_LIST, nowClock, RULESET, workOffset, type Couple, type EventId, type Zhu } from '../domain/almanacShared';
 import { goAnyway, ZANG_EV } from '../domain/calendarShare';
 import { calCarry, pack } from '../domain/calLink';

@@ -87,8 +87,8 @@ it('G1：不用挑日子的词，点进去不说「没有接客人的好日子�
   for (const q of ['交房租', '接机', '跑单']) expect(searchEvents(q).hits.some((h) => h.said), q).toBe(false);
   for (const q of ['见客户', '办签证', '辞职']) expect(searchEvents(q).hits.some((h) => h.said), q).toBe(q !== '见客户');
 });
-it('G3：网页写放进手机日历才会响', async () => {
-  expect(await face('#/pick?e=kaoshi')).toMatch(/填上就替你倒数，放进手机日历，前一晚会响。/);
+it('G3：网页写加到日历才会响', async () => {
+  expect(await face('#/pick?e=kaoshi')).toMatch(/填上就替你倒数，加到日历，前一晚会响。/);
 });
 it('D1：成绩日的日历链接带着叫法；资料没了点进来先说这件事，点一下记回来；旧叫法也认', async () => {
   expect(decodeURIComponent(memoIcs({ name: '考试出成绩', date: D0 }).url!)).toMatch(/#\/today\?d=2026-12-23&from=cal&n=考试出成绩$/);

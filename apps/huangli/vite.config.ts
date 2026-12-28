@@ -182,8 +182,10 @@ function dayHint(mode: string): Plugin {
               if (params.get('d')) files = files.concat('__DETAIL_MODULES__');
             }
             function preload(file) {
-              // 只保存本次构建已确定的选日入口。失败时换一次模块 URL，绕过浏览器记住的解析失败。
-              if (file.indexOf('/PickView-') !== -1) window.__huangliRetryPick = function () {
+              // 这一页自己的样式也一起要，不等脚本跑起来才去取
+              var css = /css$/.test(file);
+              // 只保存本次构建已确定的选日入口（脚本，不是同名的样式）。失败时换一次模块 URL，绕过浏览器记住的解析失败。
+              if (!css && file.indexOf('/PickView-') !== -1) window.__huangliRetryPick = function () {
                 return import(file + '?retry=1').then(function (mod) {
                   // Rollup 合并小分包后，页面可能位于模块命名空间中，不依赖压缩后的导出名。
                   return mod.PickView ? mod : Object.values(mod).find(function (entry) {
@@ -192,8 +194,6 @@ function dayHint(mode: string): Plugin {
                 }).catch(window.__pickMiss);
               };
               var link = document.createElement('link');
-              // 这一页自己的样式也一起要，不等脚本跑起来才去取
-              var css = /css$/.test(file);
               link.rel = css ? 'preload' : 'modulepreload';
               if (css) link.as = 'style';
               link.crossOrigin = 'anonymous';

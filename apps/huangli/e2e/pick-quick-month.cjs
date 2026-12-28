@@ -92,7 +92,7 @@ async function test(b, width, fan) {
       const hint = p.locator('.alm-calnote .alm-nw').filter({ hasText: '看宜忌' });
       assert.equal(await hint.count(), 1);
       assert.equal(await hint.evaluate(el => el.getClientRects().length), 1);
-      if (width === 375) assert((await p.locator('.pick-layout-m button').boundingBox()).height >= 44);
+      for (const el of await p.locator('.pick-layout-m button:visible').all()) assert((await el.boundingBox()).height >= 44);
     }
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
     assert.deepEqual(errors, []);

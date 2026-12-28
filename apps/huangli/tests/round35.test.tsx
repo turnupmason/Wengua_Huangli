@@ -121,9 +121,9 @@ it('上次是会员的，点进一样推算直接摆出来，不先挡一下；�
   expect(tool()).not.toMatch(/正在确认会员/);
 });
 
-it('定好那张卡：先放进手机日历，再是「不写是什么事」，灰底的 Safari 提示在后', async () => {
+it('定好那张卡：先加到日历，再是「不写是什么事」，灰底的 Safari 提示在后', async () => {
   const x = await see('#/pick?e=banjia', { member: true, ls: { ...JIA, 'huangli.ent.last': 'member', 'huangli.picked.v1': { banjia: ['2027-03-06'] } }, tag: '卡片顺序' });
-  const at = ['放进手机日历，到时提醒', '手机日历里不写是什么事', '现在就能办的'].map((t) => x.txt.indexOf(t));
+  const at = ['加到日历，到时提醒', '手机日历里不写是什么事', '现在就能办的'].map((t) => x.txt.indexOf(t));
   expect(at.every((i) => i > 0)).toBe(true);
   expect([...at].sort((a, b) => a - b)).toEqual(at);
 }, 60_000);

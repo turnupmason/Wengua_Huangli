@@ -34,7 +34,7 @@ export function sendWords(words: string): Promise<string> {
 }
 /**
  * 全站的分享图都先出预览（第六轮回归 E-11：合婚、解梦、起名、日课单图点了直接下载）：画好后交给页面上的预览层（ShareButtons.tsx SharePreview），
- * 在预览里再点「分享」或「保存图片」。页面上没有预览层时（单测）照旧直接分享或下载。
+ * 在预览里再点「分享」或「存成图片」。页面上没有预览层时（单测）照旧直接分享或下载。
  */
 export const PREVIEW_EVENT = 'huangli:share-image';
 /** 第十轮 p38-6：这张图另有 3:4 短版的（长图 → 短版）。第十一轮 r38-3：预览先出短版，要长的点「换长图」。 */

@@ -18,9 +18,9 @@ const split = html.indexOf('<meta name="viewport"');
 assert(split > 0 && split < 512 && html.indexOf(main) < split);
 const root = base.pathname;
 const pick = './assets/' + /"(PickView-[\w-]+\.js)"/.exec(html)[1];
-// 第十一轮多了三个分包（倒数、和 TA、日历文件），清单长 140 字节，仍在头一个数据包里
+// 清单在首段 16 KiB 以内（vite.config.ts pageHint）
 const pageSplit = html.indexOf('</script>', html.indexOf(pick.slice(9))) + '</script>'.length;
-assert(pageSplit > split && pageSplit < 2800 && pageSplit < html.indexOf('__huangliInitialMonths'));
+assert(pageSplit > split && pageSplit < 16 * 1024 && pageSplit < html.indexOf('__huangliInitialMonths'));
 async function run(engine, hints, withPage = false) {
   const cut = withPage ? pageSplit : split;
   let release, firstRequest;
@@ -58,7 +58,7 @@ async function run(engine, hints, withPage = false) {
         timer = setTimeout(() => reject(Error('首段 HTML 未触发 ' + (withPage ? pick : main))), 6000);
       })]);
     } finally { clearTimeout(timer); release(); }
-    await p.locator('.alm-basis .today-share button:enabled').first().waitFor();
+    await p.locator('.alm-share-card .today-share button:enabled').first().waitFor();
     for (const [url, n] of counts) assert.equal(n, 1, url);
     assert.deepEqual(errors, []);
     console.log(engine.name(), hints ? '有 Link' : '无 Link', withPage ? '月历数据到达前启动选日脚本' : '首段启动，主脚本、React、选日与样式各一次');

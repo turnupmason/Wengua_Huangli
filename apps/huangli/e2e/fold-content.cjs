@@ -117,7 +117,7 @@ const words = new Map(); // 套话 → 出现的页面
   if (on('tool')) for (let i = 0; i < DAYS; i++) await visit(`/today?d=${add(today, i * 5)}`, '.leaf');
   if (!PART || pn) for (const e of events.filter((_, k) => !pn || k % pn === pi - 1)) for (let i = 0; i < DAYS; i++) {
     const d = add(today, i * 7 + 1);
-    await visit(`/pick?e=${e}&m=${d.slice(0, 7)}&d=${d}${e === 'jiaqu' ? '&b=卯&g=辰' : ''}`, '.alm-verdict, .alm-day, .leaf-sum'); /* 免费版是撕页 .leaf-sum */ // 婚嫁先要选好两人生肖才给结论
+    await visit(`/pick?e=${e}&m=${d.slice(0, 7)}&d=${d}${e === 'jiaqu' ? '&b=卯&g=辰' : ''}`, e === 'kaoshi' ? '.pick-fixed-books, .pick-fixed, .alm-grid' /* 考试照常去，不给吉凶 */ : '.alm-verdict, .alm-day, .leaf-sum'); /* 免费版是撕页 .leaf-sum */ // 婚嫁先要选好两人生肖才给结论
   }
   if (on('tool')) await visit('/pro', 'main');
   await visit('/dianji', 'main');

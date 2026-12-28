@@ -369,7 +369,7 @@ export function SaveBirth({ me, pair, couple }: { me?: Someone; pair?: [Someone,
   const put = (j: Jia) => { save(j); setState('saved'); };
   if (state === 'saved') return <p className="dj-save no-print" role="status">{tidy([`已存进「我家」，${stays('home')}。去`, <a key="a" className="dj-inline" href="#/today">今日</a>, '看冲不冲。'])}</p>;
   if (state === 'no' || jia.birth || jia.nvBirth || !(me?.birth || pair)) return null;
-  const opts: [string, () => Jia][] = me ? [['存下', () => putBirth(jia, me)]]
+  const opts: [string, () => Jia][] = me ? [['保存', () => putBirth(jia, me)]]
     : couple ? [['存两人的', () => ({ ...jia, single: undefined, engaged: couple === '准备结婚' || undefined, birth: pair![0].birth, time: pair![0].time || undefined, tz: pair![0].tz || undefined, nvBirth: pair![1].birth, nvTime: pair![1].time || undefined, nvTz: pair![1].tz || undefined })]]
     : [['我是男方', () => putBirth(jia, { ...pair![0], sex: '男' })], ['我是女方', () => putBirth(jia, { ...pair![1], sex: '女' })]];
   return (
@@ -413,8 +413,8 @@ export function ShareBar({ tool, big, lines, path, note }: { tool: string; big: 
  * 表单里不好懂的词：标签下面一行白话（创始人 2026-12-16「人不知道这都啥意思」）。
  * 写在 label 里的：读屏原来把整段提示当这一栏的名字念。提示不算进名字（aria-hidden），改挂成这一栏的说明（aria-describedby 引用的照样读得到）；做法同 Bad。
  */
-export function Hint({ children }: { children: string }) {
-  return <small {...useLabelNote()} className="alm-jia-small">{tidy(children)}</small>;
+export function Hint({ children, tail }: { children: string; tail?: ReactNode }) {
+  return <small {...useLabelNote()} className="alm-jia-small">{tidy(children)}{tail}</small>;
 }
 export const JIAN_HINT = '一圈分二十四个朝向，每个占 15 度。大门没有正对这个朝向、往旁边一个朝向偏出去 3 度以上，古书叫「兼」。这要用罗盘细量，手机常差几度，定不了；没细量过的选第一项。';
 const SHAN_KEY = 'huangli.lastShan';
