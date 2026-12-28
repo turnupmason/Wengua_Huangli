@@ -895,7 +895,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .pro-page .alm-pagehead h2.is-long { 
 @media screen and (max-width: 600px) {
   html[data-fs='2'] .pro-print.print-wrap .print-sheet:not(.ps-red) { font-size: 13pt; }
   html[data-fs='3'] .pro-print.print-wrap .print-sheet:not(.ps-red) { font-size: 15pt; }
-  html:is([data-fs='2'], [data-fs='3']) .pro-print.print-wrap .print-sheet:not(.ps-red) :is(.ps-meta, .ps-small, .ps-table tr.ps-running td) { font-size: .86em; }
+  html:is([data-fs='2'], [data-fs='3']) .pro-print.print-wrap .print-sheet:not(.ps-red) :is(.ps-meta, .ps-small, .ps-date, .ps-table tr.ps-running td) { font-size: .86em; }
+  html:is([data-fs='2'], [data-fs='3']) .pro-print.print-wrap .print-sheet:not(.ps-red) .ps-by { font-size: 1.075em; } /* 和「致某某」一个字号（1.25 × .86），不多出一号 */
   html:is([data-fs='2'], [data-fs='3']) .pro-print.print-wrap .print-sheet:not(.ps-red) .ps-table tbody td::before { font-size: .86em; }
 }
 /* 第三轮 4：只比整页多出一点的横排单（ProView 在看不见的框里照打印样式量过、收紧后会少一页才挂 ps-tight，见 printFit.ts）：
