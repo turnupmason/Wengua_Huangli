@@ -18,6 +18,9 @@ import './redesign.css';
 import './ui/feel.css';
 // 选日与今日都用到这个按钮。分包单独带样式会让 Vite 等额外一次 CSS 往返才显示月历。
 import './ui/AddToCalendar.css';
+import { keepTyped } from './ui/keepTyped';
+
+keepTyped(); // 要排在所有监听器前头
 
 // 首屏常用字已在 app.css。完整字库的 unicode-range 样式表较大，不阻塞第一屏。
 if (!document.documentElement.hasAttribute('data-local-fonts')) afterFirstView(() => {
