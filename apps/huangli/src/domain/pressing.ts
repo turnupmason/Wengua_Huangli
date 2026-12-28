@@ -78,7 +78,7 @@ export const pressing = once((raw): HelpKind | null => {
   const k = thing(q); if (k || !q) return k;
   const p = parts(q);
   const over = nowScore(mandarin(q)) - (p.odd || PET.test(p.m) ? 2.2 : p.dream ? (p.t ? 0.3 : 1.2) : 0);
-  if (commonAsk(q) || over <= LINE || (over < SURE && !uneasy(q) && !doubt(q))) return null;
+  if (commonAsk(q) || /扫墓|收惊/.test(p.m) && over < 3 || over <= LINE || (over < SURE && !uneasy(q) && !doubt(q))) return null;
   const like = LEAN.filter(([, re]) => re.test(p.t || p.m)).map(([x]) => x);
   return like.length === 1 || like[0] === 'life' ? like[0]! : maybeMeet(q) ? 'meet' : 'danger';
 });

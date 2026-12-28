@@ -924,7 +924,7 @@ function firstOf(text: string, k: HelpKind | null): HelpKind | null {
 export function helpKind(text0: string | undefined): HelpKind | null {
   const text = text0 && tame(text0);
   if (text && (BURIAL.test(text) || ELECTIVE.test(text) || folk(text))) return null;
-  const one = text && urgent(text), said = text && !commonAsk(text) ? stated(text) : null; if (one) return one === 'ill' && said === 'choke' ? said : one;
+  const one = text && urgent(text), said = text && !commonAsk(text) ? stated(text) : null; if (one) return one === 'ill' && said === 'choke' ? said : one === 'ill' && firstOf(text, one) === 'shock' ? 'shock' : one;
   if (said === 'none') return null;
   const k0 = helpKind0(text), hard = text && text.trim() ? firstOf(text, said ?? k0) : null;
   if (hard) return hard;
