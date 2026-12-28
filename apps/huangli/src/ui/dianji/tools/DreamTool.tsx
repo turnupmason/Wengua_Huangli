@@ -292,23 +292,36 @@ export function DreamTool() {
   const quiet = !!themes0[0] && isCrisis(themes0[0].hit);
   /** 梦里挨打、被关、有声音叫人去死：只给中性的一句和求助那行，不算好坏、不分享、不记（r28j-3）；书里的原文照列。 */
   const dark0 = ran && !english && !quiet ? darkDream(ran) : null, chased = !!ran && CHASED(ran), dark = (dark0 === 'life' && gone) || (dark0 === 'harm' && chased) ? null /* 过世的亲人叫跟着走，另有一段说法；被追、躲起来是常见的梦，照解 */ : dark0;
-  /** 吓人、受伤的梦：先叫人缓一缓，也说一句他那个梦（弹过求助卡点「接着解」的也走这里）；寻死、被侵犯的不解。 */
-  const hardSay = `${ran && themesAll.length && darkDream(ran) !== 'life' && !themesAll.some((x) => isCrisis(x.hit)) && !/奸|强[暴上]|侵|猥|非礼|性/.test(ran) ? `你梦见的「${themesAll[0].word}」：${hrs.now!.themeSay(themesAll.slice(0, 1))}` : ''}梦多和白天的经历、心情有关，不是预告，也不是你做错了什么。`;
+  /** 吓人、受伤的梦（弹过求助卡点「接着解」的也是）照书列那几样（mayList）；寻死、被侵犯的不列，列不出的也只叫人缓一缓。 */
+  const hardSay = '梦多和白天的经历、心情有关，不是预告，也不是你做错了什么。', soothed = !!ran && soft === ran, mayList = !!ran && darkDream(ran) !== 'life' && !themesAll.some((x) => isCrisis(x.hit)) && !/奸|强[暴上]|侵|猥|非礼|性/.test(ran);
   /** 像险情的，电话在标题上面。 */
   const phoneUp = !!ran && !sos0 && !quiet && asked !== ran && !near && look !== 'friend' && !mid && (!!dark || risky || judge.now!.halfAwake(ran) || (!known && !judge.now!.softDream(ran) && !judge.now!.onlyDream(ran)));
   /** 整句每一段都认得、不像真事的，才替他说整句；其余照书一样一样说（dreamBook.ts），再问一句醒来是什么感觉。只打了「嗯嗯啊」的不算梦。 */
-  const book = ready && !quiet && !dark && (near || !hrs.now!.dreamSure(ran!, whole, themes0.slice(0, 2))) && (found || /[\u4e00-\u9fff]{2}/.test(whole.replace(/梦[见到]|[嗯啊哦呃额哈呀嘛吧哎唉]/g, ''))) ? hrs.now!.bookSay(whole, themes0, ran!) : null, ask = !!book && look !== 'friend';
+  const book = ((b0) => { const b = b0 && dark ? { all: b0.all.filter((x) => x.row.kind !== 'P'), list: b0.list.filter((x) => x.row.kind !== 'P') } /* 梦里挨了他打，不说「梦见我爸：依靠」 */ : b0; return b && !b.list.length && (dark || soothed) ? null : b; })((ready || (soothed && hrs.now)) && !quiet && (dark || soothed ? mayList : near || !hrs.now!.dreamSure(ran!, whole, themes0.slice(0, 2))) && (found || /[\u4e00-\u9fff]{2}/.test(whole.replace(/梦[见到]|[嗯啊哦呃额哈呀嘛吧哎唉]/g, ''))) ? hrs.now!.bookSay(whole, themesAll, ran!) : null), ask = !!book && look !== 'friend';
   const feel = ask ? (felt?.q === ran ? felt.f : (mine.find((x) => x.q === ran && x.feel)?.feel as FeelId | undefined) || hrs.now!.feelSaid(ran!)) : '';
   const ans = ask && feel ? hrs.now!.feelSay(feel, whole) : null;
   /** 点开一样看原文：《解梦大全》那一条，《周公解梦》正好说它的几句（像真事的、过世的亲人不摆）。 */
   const bookOpen = ({ row, label }: BookItem) => {
     const d = list.find((x) => x.name === row.key), it = label.replace(/^没有/, '');
-    const zs = near0 || !Array.isArray(zg) ? [] : [...new Set([...(row.key[0] === '@' ? zg.filter((e) => e.ju.includes(row.key.slice(1))) : []), ...matchZhougong(zg, `梦见${it}`).filter((e) => !LOOSE.has(e) && (LEFT.get(e) ?? 9) <= 1)])].filter((e) => !heavy(e) && !(gone && e.jx === '凶')).slice(0, 3);
+    const zs = near0 || dark || soothed || !Array.isArray(zg) ? [] : [...new Set([...(row.key[0] === '@' ? zg.filter((e) => e.ju.includes(row.key.slice(1))) : []), ...matchZhougong(zg, `梦见${it}`).filter((e) => !LOOSE.has(e) && (LEFT.get(e) ?? 9) <= 1)])].filter((e) => !heavy(e) && !(gone && e.jx === '凶')).slice(0, 3);
     return d || zs.length ? <ul className="dj-cards">{d && card(d)}{zs.map(zgLi)}</ul> : null;
   };
   const bookRows = (l: BookItem[]) => l.map((x) => ((body) => { const line = <span><b>{tidyUserWords(`梦见${x.label}：`)}</b>{tidyUserWords(x.say)}</span>; return body ? <details key={x.label} className="dj-more2 dj-print-open"><summary>{line}</summary><div className="dj-more2-body">{body}</div></details> : <p key={x.label}>{line}</p>; })(bookOpen(x)));
   const bookRest = book ? book.all.filter((x, i, a) => !book.list.some((y) => y.label === x.label || y.row.key === x.row.key) && a.findIndex((y) => y.label === x.label) === i) : [];
   const bookLines = book?.list.map((x) => `梦见${x.label}：${x.say}。`) ?? [];
+  /** 头一屏：照书列的几样，再问醒来的感觉；求助卡后面「接着解」也用它。 */
+  const bookView = book && <>
+    <section className={`dj-ans dj-dream-book${book.list.length ? '' : ' dj-nohit'}`}>
+      <p className="dj-ans-head">{tidy(hrs.now!.bookHead(book.list.length))}</p>
+      {book.list.length ? bookRows(book.list) : <p className="dj-basis">{tidy('上面那句还在，直接改就行；也可以在下面按类别找。')}</p>}
+    </section>
+    {ask && <section className="dj-feel">
+      <h3 id="dj-feel-h">醒来是什么感觉？</h3>
+      <div role="group" aria-labelledby="dj-feel-h">{FEELS.map(([k, w]) => <button key={k} type="button" aria-pressed={feel === k} onClick={() => setFeel(k)}>{w}</button>)}</div>
+      <div role="status">{ans && <><p><b>{tidyUserWords(`${ans.head}。`)}</b>{tidyUserWords(ans.say)}</p><p>{tidyUserWords(`可以这样做：${ans.todo}`)}</p></>}</div>
+    </section>}
+    {!!book.list.length && <p className="dj-basis">{tidy(`意思取自《解梦大全》《周公解梦》${book.list.some(bookOpen) ? '，点开一样就看原文' : ''}。`)}</p>}
+  </>;
   const headAll = book ? (book.list.length ? `梦里有${book.list.map((x) => x.label).join('、')}` : hrs.now!.bookHead(0)) : headAll0;
   // 第十轮 p21-10：图上最大的字是结论，梦本身放小字；说得重的旧说不带
   /** 复制文字里的链接：带上「掉牙」这样几个字，朋友打开先看到这一条，再写自己的（r38-2）；不带原话。 */
@@ -439,7 +452,7 @@ export function DreamTool() {
   return (
     <div className="dj-tool">
       {/* 第十轮 p01-6 p08-8 p21-5 p38-10 p14-12：先写梦，按「解梦」就能看；情形、日子收成一行选填 */}
-      <Form title="你梦见了什么" sum={ready && ran && `${look === 'friend' ? '朋友分享给你的梦：' : ''}${ran.length > 40 ? `${ran.slice(0, 39)}…` : ran}`} showTitle runLabel="解梦" onRun={() => (setKept(''), go())} busy={(loading && !!ran && !english) || (waiting && judged !== 'net')} stale={staleDream} write={<><Bad at={at('text')}><label className="pro-wide"><span className="sr">梦的内容</span><textarea rows={3} value={text} maxLength={200} onChange={(e) => (setLinked(undefined), setText(e.target.value))} placeholder="梦见……" /><span className="dj-charcount">{text.length} / 200</span></label></Bad>{locked && text.trim() !== ran && (helpAt(text) && !dreamAtOnce(text) ? <CrisisHelp kind={helpAt(text)!} /> : text.trim().length > 3 && (!judge.now || judge.now.nearDream(text)) && <Spent />) /* 次数用完了照样接得住；认不出的也摆电话（r28j-4、mang3） */}</>} note={!locked && <><button type="button" className="dj-inline" onClick={() => keepOnly()}>{withGo('先不解，只记着')}</button><span role="status">{kept && tidyUser(kept)}</span></>}>
+      <Form title="你梦见了什么" sum={ready && ran && !(book && !book.list.length) /* 没看懂的，输入框开着好直接改 */ && `${look === 'friend' ? '朋友分享给你的梦：' : ''}${ran.length > 40 ? `${ran.slice(0, 39)}…` : ran}`} showTitle runLabel="解梦" onRun={() => (setKept(''), go())} busy={(loading && !!ran && !english) || (waiting && judged !== 'net')} stale={staleDream} write={<><Bad at={at('text')}><label className="pro-wide"><span className="sr">梦的内容</span><textarea rows={3} value={text} maxLength={200} onChange={(e) => (setLinked(undefined), setText(e.target.value))} placeholder="梦见……" /><span className="dj-charcount">{text.length} / 200</span></label></Bad>{locked && text.trim() !== ran && (helpAt(text) && !dreamAtOnce(text) ? <CrisisHelp kind={helpAt(text)!} /> : text.trim().length > 3 && (!judge.now || judge.now.nearDream(text)) && <Spent />) /* 次数用完了照样接得住；认不出的也摆电话（r28j-4、mang3） */}</>} note={!locked && <><button type="button" className="dj-inline" onClick={() => keepOnly()}>{withGo('先不解，只记着')}</button><span role="status">{kept && tidyUser(kept)}</span></>}>
         <details className="dj-about pro-wide dj-dream-more">
           <summary>选填：哪天做的梦、当时的情形</summary>
           <label>做梦那天（公历）<DateBox type="date" value={dreamDate} min="1901-01-01" max="2099-12-31" onChange={(e) => setDreamDate(e.target.value)} /><ZhDate value={dreamDate} /></label>
@@ -460,8 +473,7 @@ export function DreamTool() {
         {/* 两本书都没对上的不算用过（第五轮 D-11） */}
         {ran && asked === ran && <PhoneLine lead={soft === ran ? '难受、有危险，现在就打' : REAL} only={soft === ran ? undefined : /./ /* 缓一缓那屏要有心理热线 */} />}
         {soft === ran && ran && <>
-          {/* 只是口气重、梦里没有伤人伤己的：点了「接着解」就真的有解（第十四次盲测乙）；不翻老书 */}
-          {((l) => (l.length && (chased || !darkDream(ran)) && !l.some((x) => isCrisis(x.hit)) ? <Answer head={`梦见${l[0].word}：${l[0].t.head}`} say={`${hrs.now!.themeSay(l)}梦多和白天的经历、心情有关，不是预告。`} rows={[]} /> : <Answer head="这样的梦不好受，先缓一缓" say={hardSay} rows={[]} />))(themesAll.slice(0, 2))}
+          {bookView ?? <Answer head="这样的梦不好受，先缓一缓" say={hardSay} rows={[]} />}
           <Todo items={['要是白天也有这样的事，找一个信得过的人说，也可以打心理热线；有人伤害你，报警。', '常做这样的梦、睡不好，去问问医生。']} />
         </>}
         {ready && worth && !quiet && !dark && !look && !risky && <Spend input={ran} />}
@@ -469,18 +481,7 @@ export function DreamTool() {
           <>
             {/* 第十轮 F3：先白话、再说老书算好算不好；凶的不标红，过世的亲人不说「彩头」 */}
             {phoneUp && <PhoneLine only={risky ? /./ : undefined} /> /* 拿不准的，电话在标题上面；每样都认得的只有卡片底下那行小字 */}
-            {book ? (
-              <section className="dj-ans dj-dream-book">
-                <p className="dj-ans-head">{tidy(hrs.now!.bookHead(book.list.length))}</p>
-                {book.list.length ? bookRows(book.list) : <p className="dj-basis">{tidy('写清楚「谁、在哪儿、在做什么」再试，或者在下面按类别找。')}</p>}
-              </section>
-            ) : <Answer tone={old.tone === '吉' && !gone && !oldWait && !dark && !near0 ? 'ji' : undefined} head={dark ? '这样的梦不好受，先缓一缓' : near0 && LUCKY.test(head) ? '这个梦：多和心里的事有关' : head} say={dark ? hardSay : near0 ? cutAfter(say, '。').filter((x) => !LUCKY.test(x)).join('') : say} rows={oldRows} />}
-            {ask && <section className="dj-feel">
-              <h3 id="dj-feel-h">醒来是什么感觉？</h3>
-              <div role="group" aria-labelledby="dj-feel-h">{FEELS.map(([k, w]) => <button key={k} type="button" aria-pressed={feel === k} onClick={() => setFeel(k)}>{w}</button>)}</div>
-              <div role="status">{ans && <><p><b>{tidyUserWords(`${ans.head}。`)}</b>{tidyUserWords(ans.say)}</p><p>{tidyUserWords(`可以这样做：${ans.todo}`)}</p></>}</div>
-            </section>}
-            {!!book?.list.length && <p className="dj-basis">{tidy('意思取自《解梦大全》《周公解梦》，点开一样就看原文。')}</p>}
+            {bookView ?? <Answer tone={old.tone === '吉' && !gone && !oldWait && !dark && !near0 ? 'ji' : undefined} head={dark ? '这样的梦不好受，先缓一缓' : near0 && LUCKY.test(head) ? '这个梦：多和心里的事有关' : head} say={dark ? hardSay : near0 ? cutAfter(say, '。').filter((x) => !LUCKY.test(x)).join('') : say} rows={oldRows} />}
             {sick && SICK}
             {!quiet && !near && !sick && !sos && asked !== ran && look !== 'friend' && !phoneUp && <div style={{ margin: '-16px 0' }}><HelpLine loud={mid || !known && !judge.now!.softDream(ran!) /* 有没认全的字、可是平常梦：只留那行小字 */} /></div> /* 自己打的字，这一屏一定有一行（D-0047） */}
             {near1 && !found && !book?.list.length && !quiet && !dark && <div className="dj-chips no-print" style={{ marginTop: 0 }} role="group" aria-label="点一个最像的，先看它"><span>{tidy('点一个最像的，先看它')}</span>{near1[1].map((w) => <button key={w} type="button" onClick={() => { setText(`梦见${w}`); setPick(''); setShared(''); show(`梦见${w}`, null); }}>{w}</button>)}</div>}
