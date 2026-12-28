@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /** 第十一轮 T 组，首页收尾：忌栏和一句话同一份、办事地只管一件事、一天只问一句、左右滑换天、「去填」停在表单。资料虚构。 */
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { answerOften, handleAlmanacRequest, leafAnswer } from '../server/almanac';
 import { digestOf } from '../server/digest';
 import { chosenZone, EVENT_LIST, eventWhere, setEventWhere, showLabel, type EventId } from '../src/domain/almanacShared';
@@ -20,6 +20,7 @@ import { TodayView } from '../src/ui/TodayView';
 const TODAY = '2026-12-22';
 const add = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 let often: { items: unknown[] }[] = [];
+beforeAll(() => import('../src/services/homePlan').then(() => {})); // 几块同时头一回取它，vitest 会交出没装齐的（它们互相引用；真浏览器不会）
 beforeEach(() => {
   localStorage.clear(); often = [];
   location.hash = '#/today';
