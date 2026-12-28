@@ -241,6 +241,13 @@ export const BOOKS_N = `${'零一二三四五六七八九十'[RATING_BOOKS.lengt
 /** 能查的日期范围（历法库与逐日核对范围；越界的地址回到今天，翻页按钮在边界停住）。 */
 export const MIN_DAY = '1901-02-19';
 export const MAX_DAY = '2099-12-31';
+/** 合法且在范围内的日期（2026-02-30、2026-13、2100-01 之类回到今天，AI 用户 u5）。 */
+export const isDay = (s: string | null | undefined): s is string => {
+  if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s) || s < MIN_DAY || s > MAX_DAY) return false;
+  const [y, m, d] = s.split('-').map(Number);
+  const t = new Date(y, m - 1, d);
+  return t.getMonth() === m - 1 && t.getDate() === d;
+};
 export const MIN_MONTH = MIN_DAY.slice(0, 7);
 export const MAX_MONTH = MAX_DAY.slice(0, 7);
 

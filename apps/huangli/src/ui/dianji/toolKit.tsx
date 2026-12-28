@@ -10,7 +10,7 @@ import { onDesk } from '../../services/deviceZone';
 import { stays } from '../../services/stays';
 import { lazyRetry, retryAll, useNetOnce } from '../shell';
 import { land } from '../stay';
-import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone, cityName } from '../../domain/almanacShared';
+import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone, cityName, isDay } from '../../domain/almanacShared';
 import { Direction, useLabelNote } from '../JiaParts';
 import { normTime, putBirth, useJia, type Jia, type Someone } from '../../services/jia';
 import { shareCard, copyWords } from './toolShareLazy';
@@ -137,7 +137,7 @@ export function useDraft<T>(id: string, initial: T, scope = '', link?: T extends
 /** 今日页点过来带着的那一天（#/tuisuan/suyao?d=2026-12-28）；没有就是空。 */
 export const linkDay = () => {
   const d = new URLSearchParams(location.hash.split('?')[1] ?? '').get('d') ?? '';
-  return /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= '1901-01-01' && d <= '2099-12-31' ? d : '';
+  return isDay(d) && d >= '1901-01-01' && d <= '2099-12-31' ? d : '';
 };
 /** 有上次试用的输入：进页面就按它算一次（run 用第一次渲染时的输入，也就是 saved）。linked：今日页带日子过来的，也直接出结果（第十轮复测 p01-N3、p08-N1、p22-N3）。 */
 export function useReplay(run: () => void, linked = false) {
