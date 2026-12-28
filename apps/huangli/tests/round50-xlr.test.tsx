@@ -8,6 +8,7 @@ import XiaoliurenTool from '../src/ui/dianji/tools/XiaoliurenTool';
 
 /** 问法 → 该归哪一样；第三格是这一类不该出现的字。 */
 const ASKED: Record<string, [string[], RegExp?]> = {
+  crowd: [['周末去人多不多', '景区挤不挤']],
   sex: [['是男孩还是女孩', '这胎是男孩吗', '怀的是儿子还是女儿']],
   pregnant: [['我怀孕了吗', '是不是怀孕了', '有没有怀上']],
   grow: [['宝宝什么时候会说话', '孩子什么时候会走路']],
@@ -48,7 +49,7 @@ const ASKED: Record<string, [string[], RegExp?]> = {
   silent: [['他为什么不回我消息', '他怎么不理我']], parcel: [['快递什么时候到', '我的快递到哪了']], grab: [['演唱会门票能抢到吗', '能摇上号吗']], smooth: [['今天顺不顺', '这次搬家顺不顺利']],
 due: [['孩子什么时候生', '会不会提前生']], team: [['今晚哪队会赢', '决赛谁会赢']], stolen: [['电动车是不是被偷了']], defend: [['毕业答辩能过吗', '论文答辩能顺利通过吗'], /卷子|难的留/], paper: [['论文查重能过吗', '论文什么时候能写完']], lend: [['我爸会借钱给我吗', '朋友会借钱给我吗']], consent: [['我爸会答应我出国吗', '我妈会同意我们结婚吗']],
   accept: [['这个活要不要接', '这个单子能接吗']], class: [['要不要报驾校', '要不要报个瑜伽班']], date: [['今晚约会顺利吗']], sorry: [['他会跟我道歉吗', '她肯先低头吗']], lostpet: [['猫跑了还能找回来吗']], lostbox: [['快递丢了能找回来吗']], overtime: [['今天要加班到几点', '几点能下班']], arrive: [['孩子几点到家']],
-  'fake-job': [['这个出国劳务靠谱吗']], 'fake-call': [['客服打来的电话是真的吗']], 'fake-word': [['男朋友说在加班是真的吗']], 'fake-blind': [['相亲那个男的靠谱吗', '相亲对象靠谱吗']], 'fake-date': [['网恋对象是真人吗', '交友软件上的人是本人吗']], 'fake-buy': [['闲鱼上的相机是不是骗子', '这双aj是正品吗']], 'fake-rent': [['网上看的房子是不是假房源']], 'fake-money': [['这个理财项目靠谱吗']], 'fake-firm': [['合伙人信得过吗', '这家医美正规吗', '搬家公司靠谱吗']], 'fake-any': [['那个机会是不是坑']],
+  'fake-job': [['这个出国劳务靠谱吗']], 'fake-call': [['客服打来的电话是真的吗']], 'fake-word': [['男朋友说在加班是真的吗']], 'fake-blind': [['相亲那个男的靠谱吗', '相亲对象靠谱吗']], 'fake-date': [['网恋对象是真人吗', '交友软件上的人是本人吗']], 'fake-fate': [['算命的说我三十岁有劫 准吗']], 'fake-kin': [['有人加我说是我小学同学 真的假的']], 'fake-heard': [['听说公司要搬去外地 是真的不']], will: [['老师会不会点名', '这次会不会改时间']], 'fake-buy': [['闲鱼上的相机是不是骗子', '这双aj是正品吗']], 'fake-rent': [['网上看的房子是不是假房源']], 'fake-money': [['这个理财项目靠谱吗']], 'fake-firm': [['合伙人信得过吗', '这家医美正规吗', '搬家公司靠谱吗']], 'fake-any': [['那个机会是不是坑']],
   foe: [['同事是不是在背后搞我']], admit: [['孩子小升初能进重点吗', '孩子中考能考上重点高中吗']], noise: [['邻居天天吵 要不要去说']], tell: [['该不该跟爸妈坦白裸辞', '要不要告诉爸妈我离职了']], earn: [['开网店挣不挣钱', '摆地摊生意好不好']], bonus: [['年终奖发不发']], worth: [['这个价钱买房亏不亏']], reply: [['客户会回邮件吗']],
 };
 const all = (q: string, k = everyday(q) ?? askKindOf(q)) => GONGS.map((g) => { const a = sayOf(g.name, q, k)!; return { g: g.name, ...a, todo: askTodo(g.name, q, k).join(''), own: a.todo }; });
@@ -72,7 +73,7 @@ it('类 × 宫：不吓人、不讽刺、不串题，标题和下面不打架', 
 });
 it('看不出的（男女、天气、数目、涨跌、对方有没有别人）：六宫都直说看不出，也不拿吉凶的颜色', () => {
   for (const id of ['sex', 'pregnant', 'grow', 'weather', 'lottery', 'stock', 'invest', 'number', 'breakup', 'cheat', 'crush', 'mind']) for (const q of ASKED[id][0]) for (const a of all(q)) {
-    expect(a.head, q).toMatch(/一课(?:看不出|定不了)/); expect(a.plain, q).toBe(true); expect(a.todo.length, q).toBeGreaterThan(8); expect(a.todo, q).not.toMatch(/偏顺|偏不顺/);
+    expect(a.head, q).toMatch(/一课(?:看不出|定不了)|掐指算不出来/); expect(a.plain, q).toBe(true); expect(a.todo.length, q).toBeGreaterThan(8); expect(a.todo, q).not.toMatch(/偏顺|偏不顺/);
   }
 });
 it('身体上的事：六宫没有一句吓人的，都说听医生的', () => {
@@ -95,5 +96,5 @@ it('页面上：猫绝育照常答，猫不吃不喝照旧叫人去看；问有�
   const a = ask('猫咪绝育手术顺利吗'); expect(a).toMatch(/起课时辰/); expect(a).toMatch(/头套/); expect(a).not.toMatch(/不吃不喝/); cleanup();
   for (const q of ['猫绝育完不吃不喝', '狗绝育伤口出血了']) { expect(ask(q), q).not.toMatch(/起课时辰/); cleanup(); }
   expect(ask('我和他有没有结果')).not.toMatch(/哪天出结果/); cleanup();
-  const s = ask('老公是不是外面有人了'); expect(s).toMatch(/一课看不出/); expect(s).not.toMatch(/报喜|女性亲友带来/);
+  const s = ask('老公是不是外面有人了'); expect(s).toMatch(/真假掐指算不出来/); expect(s).not.toMatch(/报喜|女性亲友带来/);
 });

@@ -24,5 +24,5 @@ module.exports = [
   // 不是今年的日子起的课：分享图上那句带公历年月日
   { name: '结果-共用壳-跨年分享图预览', hash: '#/tuisuan/xiaoliuren', run: async (page, { settle }) => { const box = page.locator('form.pro-form input[placeholder*="2027年3月5日"], form.pro-form input[type=date]').first(); await box.fill('2027-01-05'); await box.blur(); await page.getByRole('button', { name: '起一课' }).click(); await settle(page); await page.getByRole('button', { name: '分享图片' }).click(); } },
   { name: '结果-共用壳-展开怎么用', hash: '#/tuisuan/xiaoliuren', run: async (page) => { await page.locator('.dj-tintro-more > summary').click(); } },
-  { name: '结果-共用壳-推算首页点进再回来', hash: '#/tuisuan', ls: SEED.TWO, run: async (page, { settle }) => { await page.getByRole('link', { name: /文昌位与考试/ }).click(); await settle(page); await page.getByRole('link', { name: '‹ 回推算，看别的' }).click(); } },
+  { name: '结果-共用壳-推算首页点进再回来', hash: '#/tuisuan', ls: SEED.TWO, run: async (page, { settle }) => { await page.getByRole('link', { name: /文昌位与考试/ }).click(); await settle(page); await page.getByText(/^‹ (回推算，看别的|返回)$/).click(); } },
 ];

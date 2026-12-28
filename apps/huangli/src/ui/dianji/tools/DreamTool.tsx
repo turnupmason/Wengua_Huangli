@@ -27,11 +27,11 @@ import { backTo } from '../FoldEnd';
 import { DateBox } from '../../DateBox';
 import { CrisisHelp, HelpLine, Other, PhoneLine, REAL, Spent } from '../../CrisisHelp';
 import { askFrame, wholeDream } from '../../../domain/frame';
-import { dreamHalf, halfAwake, nearDream, softDream, wakeKind } from '../../../domain/askKind';
+import { dreamHalf, dreamSos, halfAwake, nearDream, onlyDream, softDream } from '../../../domain/askKind';
 import { uneasy } from '../../../domain/askKind';
 import { qOf } from '../../../domain/held';
 import { land } from '../../stay';
-import { type HelpKind, aboutWork, darkDream, dreamAtOnce, dreamRisk, helpInDream, isCrisis, isDream as saysDream, isSentence } from '../../../domain/qiuzhu';
+import { aboutWork, darkDream, dreamAtOnce, dreamRisk, isCrisis, isDream as saysDream, isSentence } from '../../../domain/qiuzhu';
 
 // 对梦的白话表也是出结果才用：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
 const hrs = late(() => import('../../../domain/dreamPlain'));
@@ -82,7 +82,7 @@ const NEAR: [RegExp, string[]][] = [[/学|课|教室|班级|高中|初中|作业
 /** 眼下像是哪一类求助：没写「梦」字的看整句，写了的还要看说现实的那半（六甲盲测）。 */
 /** 说好说坏的字眼：像真事的那一屏不出现。 */
 const LUCKY = /吉|凶|兆|彩头|[好喜]事|喜气|发财|[财好]运|福气|灾|祸|不祥|老书|顺[利当]/;
-const helpAt = (x: string): HelpKind | null => { const k = helpInDream(x) ?? wakeKind(x); return k === 'ask' ? null : k; };
+const helpAt = dreamSos;
 
 export function DreamTool() {
   // 第十轮 p21-7：从选日子搜「梦见蛇」过来的（#/tuisuan/jiemeng?q=…），把搜的字带进框里
@@ -284,7 +284,7 @@ export function DreamTool() {
   /** 梦里挨打、被关、有声音叫人去死：只给中性的一句和求助那行，不算好坏、不分享、不记（r28j-3）；书里的原文照列。 */
   const dark0 = ran && !english && !quiet ? darkDream(ran) : null, dark = dark0 === 'life' && gone ? null /* 过世的亲人叫跟着走，另有一段说法 */ : dark0;
   /** 像险情的，电话在标题上面。 */
-  const phoneUp = !!ran && !quiet && asked !== ran && !near && look !== 'friend' && (!!dark || risky || halfAwake(ran) || (!known && !softDream(ran)));
+  const phoneUp = !!ran && !quiet && asked !== ran && !near && look !== 'friend' && (!!dark || risky || halfAwake(ran) || (!known && !softDream(ran) && !onlyDream(ran)));
   // 第十轮 p21-10：图上最大的字是结论，梦本身放小字；说得重的旧说不带
   /** 复制文字里的链接：带上「掉牙」这样几个字，朋友打开先看到这一条，再写自己的（r38-2）；不带原话。 */
   const shareUrl = () => { const w = hrs.now!.themeTitle(seen); return `${shareBase()}#/tuisuan/jiemeng${w && hrs.now!.dreamThemes(`梦见${w}`)[0]?.t === seen[0].t ? `?from=1&q=${encodeURIComponent(w)}` : ''}`; };
