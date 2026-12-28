@@ -12,7 +12,7 @@ import { caiFang } from './ganzhi';
 import { nextSpring } from './nearBest';
 import { searchNotes } from './dianji';
 import { isSang } from './plain';
-import { surely as surely0, gloomy as gloomy0, IDIOM, lore, MOOD, RISK, tense, torn, uneasy } from './askKind';
+import { surely as surely0, gloomy as gloomy0, IDIOM, lore, MOOD, plainly, RISK, tense, torn, uneasy } from './askKind';
 export { ownPlot };
 export { plainAsk, soft, torn, uneasy } from './askKind';
 import { pressing, thing } from './pressing';
@@ -1086,7 +1086,7 @@ const isEvent = (w: string): boolean => events().has(w);
  */
 const WHENS = /哪[天日几]|什么时候|几号|啥时候|日子|适合|合适/;
 const FILL = /[，。、？?！!\s的了吗呢吧啊呀我想要去来个一下把给在和跟到就也还]|好不好|行不行|可以|能不能|宝宝|孩子|小孩|女儿|儿子|老人|爸|妈|爷爷|奶奶|家里|公司/g;
-export const hears = (q: string): boolean => hears0(q) || (plainer(q) !== q && hears0(plainer(q)));
+export const hears = (q: string): boolean => hears0(q) || (plainer(q) !== q && hears0(plainer(q))) || (plainly(q) !== q.trim() && hears(plainly(q)));
 function hears0(q0: string): boolean {
   const plain = plainTalk(q0), today = nowClock().day, { evs, idle } = hear(q0), ws = [...evs.map((h) => h.w), ...idle, ...(/(?:办理?|领)离婚(?:手续|登记|证)?/.exec(plain) ?? [])], kind = helpKind(plain);
   if (kind === 'doctor' && ending(q0)) return true;
