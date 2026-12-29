@@ -31,7 +31,7 @@ export async function signInWithGoogleNative(): Promise<void> {
   const once = createClient(CLOUD.supabaseUrl, CLOUD.supabaseAnonKey, { auth: { flowType: 'pkce', persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'huangli.google' } });
   const asked = await once.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${apiBase()}/api/auth/back`, skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } } });
   if (asked.error) throw asked.error;
-  const back = new URLSearchParams((await WebSignIn.open({ url: `${apiBase()}/api/auth/google${new URL(asked.data.url).search}` })).url.split('?')[1]), code = back.get('code');
+  const back = new URL((await WebSignIn.open({ url: `${apiBase()}/api/auth/google${new URL(asked.data.url).search}` })).url).searchParams /* 末尾可能带「#」，不能自己切 */, code = back.get('code');
   if (!code) throw Object.assign(new Error(back.get('error') ?? 'sign-in-failed'), back.get('error') === 'access_denied' ? { code: 'canceled' } : {});
   const got = await once.auth.exchangeCodeForSession(code);
   if (got.error) throw got.error;

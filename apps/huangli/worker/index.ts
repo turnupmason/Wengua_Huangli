@@ -178,7 +178,9 @@ export default {
     // 登完：Supabase 只肯回到 wengualabs.com，从这里转回 App 开着的小窗。code 要配上 App 自己留着的那半把钥匙才有用（PKCE）
     if (url.pathname === '/api/auth/back') {
       const q = new URLSearchParams(['code', 'error', 'error_code'].flatMap((k) => (url.searchParams.has(k) ? [[k, url.searchParams.get(k)!]] : [])));
-      return new Response(null, { status: 302, headers: { Location: `huangli://login?${q}`, 'Cache-Control': 'no-store' } });
+      if (!q.has('code')) console.warn('google-back', q.get('error'), q.get('error_code')); // 只记没成的原因，不记 code
+      // 末尾留一个 &：Google 跳回来的网址常带「#」，浏览器会一路带着，构建 6 按「?」切开取，会粘在 code 上，换不到会话（2026-12-29 真机）
+      return new Response(null, { status: 302, headers: { Location: `huangli://login?${q}&`, 'Cache-Control': 'no-store' } });
     }
     if (url.pathname === '/api/auth/wechat') {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });

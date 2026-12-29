@@ -137,7 +137,10 @@ describe('Worker', () => {
     const go = await worker.fetch(new Request('https://x/api/auth/google?provider=evil&code_challenge=abc&redirect_to=https%3A%2F%2Fwengualabs.com%2Fb'), { ...env, SUPABASE_URL: 'https://s.example' });
     expect(go.status).toBe(302); expect(go.headers.get('Location')).toBe('https://s.example/auth/v1/authorize?provider=google&code_challenge=abc&redirect_to=https%3A%2F%2Fwengualabs.com%2Fb');
     const r = await worker.fetch(new Request('https://x/api/auth/back?code=a%26b&evil=1&error=access_denied'), env);
-    expect(r.status).toBe(302); expect(r.headers.get('Location')).toBe('huangli://login?code=a%26b&error=access_denied'); expect(r.headers.get('Cache-Control')).toBe('no-store');
+    expect(r.status).toBe(302); expect(r.headers.get('Location')).toBe('huangli://login?code=a%26b&error=access_denied&'); expect(r.headers.get('Cache-Control')).toBe('no-store');
+    // Google 跳回来常带「#」，浏览器一路带着；构建 6 按「?」切开取，也不能粘上
+    const ok = await worker.fetch(new Request('https://x/api/auth/back?code=UUID'), env);
+    expect(new URLSearchParams(`${ok.headers.get('Location')}#`.split('?')[1]).get('code')).toBe('UUID');
   });
   it('refuses forged tokens when accounts are configured', async () => {
     const res = await worker.fetch(new Request('https://x/api/almanac', { method: 'POST', headers: { Authorization: 'Bearer a.b.c' }, body: '{}' }), { ...env, SUPABASE_URL: 'https://example.invalid', SUPABASE_ANON_KEY: 'k' });
