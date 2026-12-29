@@ -98,7 +98,7 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .guonian .home-rows li:has(> button[aria-expanded]) { grid-template-columns: 1fr auto; align-items: start; } /* 人情账：「细看」「收起」留在名字右边，不单掉一行、摊开了也不滑到中间 */
 .guonian .home-rows li small:has(> button) { display: flex; align-items: center; justify-content: space-between; gap: 12px; } /* 一笔一行：字在左，「删掉」靠右，窄屏不单掉一行 */
 .guonian .home-rows li small > button { flex: none; }
-.app .guonian .home-rows :is(li, small) > button { min-height: 34px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; color: var(--mo-2); text-align: center; text-decoration: none; position: relative; }
+.app .guonian .home-rows :is(li, small) > button:not(.home-open) { min-height: 34px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; color: var(--mo-2); text-align: center; text-decoration: none; position: relative; }
 .app .guonian .home-rows :is(li, small) > button::after { content: ''; position: absolute; inset: -5px -4px; } /* 手指点得准：看着 34 高，点得到 44 */
 .gift-list { display: grid; row-gap: 10px; grid-column: 1 / -1; }
 .app .guonian .home-form > .home-acts:not(:has(> :nth-child(3), > .is-main)) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; } /* 人情账那张表：两样选一样一人一半，「记下」占满一行，和别的表单一样 */

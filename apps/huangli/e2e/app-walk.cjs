@@ -50,6 +50,7 @@ if (require.main === module) (async () => {
     const { page, ctx, errs } = await open(b, BASE, st, { width: W, height: H, fs: process.env.FS, dark: !!process.env.DARK });
     if (process.env.FREE || process.env.SAFE) { await ctx.addCookies([...(process.env.FREE ? [{ name: 'au', value: 'free', url: BASE }] : []), ...(process.env.SAFE ? [{ name: 'safe', value: process.env.SAFE, url: BASE }] : [])]); await page.reload(); await page.waitForTimeout(600); for (let i = 0; i < 12; i++) { await page.clock.runFor(400); await page.waitForTimeout(150); } }
     const bad = await page.evaluate(look, exports.ARGS).catch((e) => ['量不了 ' + String(e).slice(0, 80)]);
+    if (!process.env.NOAPI && await page.evaluate(() => /连不上|没连上网|正在确认会员资格/.test(document.body.innerText.replace(/[\u200b\u2060]/g, '')))) bad.push('接口没回，这一屏等于没看，重跑'); // 机器太忙时本机接口会超时
     if (errs.length) bad.push('脚本报错 ' + errs.join('｜').slice(0, 200));
     fs.writeFileSync(`${OUT}/${st.name}-${tag}.txt`, await page.evaluate(() => document.body.innerText));
     if (process.env.SHOT !== '0') { await page.evaluate(chrome, exports.ARGS); await page.screenshot({ path: `${OUT}/${st.name}-${tag}.png` }); await page.evaluate(() => document.getElementById('au-chrome').remove()); await page.screenshot({ path: `${OUT}/${st.name}-${tag}-全.png`, fullPage: true }); }

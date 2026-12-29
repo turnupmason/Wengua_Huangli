@@ -290,7 +290,7 @@ html[data-fs='3'] .alm-rank-head i { display: table; margin: 0 0 4px; } /* 超�
 .leaf-foot dt { color: var(--mo-3); }
 .leaf-foot dd { margin: 0; color: var(--mo); }
 .leaf-foot dd small { display: block; margin-top: 2px; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
-.leaf-more { align-self: center; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid currentColor; background: none; color: inherit; font: var(--fs-md) var(--sn); opacity: 0.85; cursor: pointer; }
+.leaf-more { align-self: center; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid currentColor; background: none; color: inherit; font: var(--fs-md) / 1.4 var(--sn); opacity: 0.85; cursor: pointer; }
 
 /* 依据 */
 .alm-basis { padding: 16px 16px 8px; border-radius: 16px; background: var(--card); border: 1px solid var(--rule); }
