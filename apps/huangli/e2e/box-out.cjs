@@ -5,7 +5,7 @@
 exports.measure = () => {
   const out = [], seen = new Set(), walk = document.createTreeWalker(document.querySelector('.app') ?? document.body, NodeFilter.SHOW_TEXT);
   for (let n; (n = walk.nextNode());) {
-    const e = n.parentElement; if (!n.data.replace(/[\s\u200b\u2060]/g, '') || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    const e = n.parentElement; if (!n.data.replace(/[\s\u200b\u2060]/g, '') || e.closest('.nm-dot') || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
     if (e.closest('thead, .sr') && [...(function* (x) { for (; x; x = x.parentElement) yield x; })(e)].some((x) => { const c = getComputedStyle(x), q = x.getBoundingClientRect(); return c.clipPath !== 'none' || q.width < 3 || q.height < 3; })) continue; // 只给读屏念的
     const r = document.createRange(); r.selectNodeContents(n);
     const rs = [...r.getClientRects()].filter((x) => x.width > 1 && x.height > 4); if (!rs.length) continue; const right = Math.max(...rs.map((x) => x.right)); // 只量右边：行首开括号有意往左收半格

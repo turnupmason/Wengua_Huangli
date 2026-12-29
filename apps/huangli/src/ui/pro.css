@@ -589,7 +589,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .app .pro-page .pro-steps { box-shadow: 0 -14px 0 var(--xuan), 0 1px 0 var(--rule-2); }
 @media screen and (max-width: 680px) and (min-height: 550px) and (max-height: 770px) { .pro-steps { top: calc(var(--app-safe-top) + 50px); } } /* 矮屏顶栏只有 51px */
 .app .pro-page h3 + .pro-why { margin-bottom: 10px; }
-.app .pro-page .pro-items > .pro-why { flex: 1 0 100%; max-width: none; margin: 0; } /* p18-12：说明自成一行，不和勾选框挤在一排 */
+.app .pro-page .pro-items > .pro-why { flex: 1 0 100%; max-width: none; margin: 0 0 8px; } /* p18-12：说明自成一行，不和勾选框挤在一排 */
 @media (min-width: 681px) { /* p18-12：生日、时刻两个框底边对齐；人的资料后面的格子另起一行 */
   .app .pro-page .pro-form > .pro-pair > :nth-child(-n+2) { align-self: end; }
   .app .pro-page .pro-form > .pro-pair + label:not(.pro-check) { grid-column-start: 1; }
