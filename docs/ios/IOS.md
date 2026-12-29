@@ -12,7 +12,7 @@
 | 跨域 | `apps/huangli/wrangler.jsonc` `ALLOWED_ORIGINS` 加 `capacitor://localhost` | **合进主线、Worker 重新部署后才生效**；官网 Worker 转发 `/huangli/api/*` 时要把 `Origin` 与 CORS 响应头原样转过去（在 Wengua_Meihua 仓库，由官网会话核对） |
 | App 内购 | `src/services/store.ts` 的 `nativeStore` | iOS 壳里自动换用：RevenueCat iOS SDK，只看 Offering `huangli`，只卖 `huangli.member.monthly`／`yearly`，权益 `huangli_member`；App User ID = Supabase 用户 id（与网页同一顾客）；有「恢复购买」与管理订阅入口。**App 里绝不走网页付款**（`VITE_REVENUECAT_WEB_KEY` 不在 `.env.app`） |
 | 通过 Apple 登录 | `src/services/native.ts` `signInWithAppleNative` | 原生弹窗拿 identity token（带 SHA-256 nonce），交 Supabase `signInWithIdToken` |
-| Google 登录 | `AccountSheet.tsx` | iOS 壳里**不显示**（网页跳转回不到 App）。邮箱验证码、内部号密码照常可用 |
+| Google 登录 | `AccountSheet.tsx` | 系统登录小窗（`AppleSignIn.swift` `WebSignInPlugin`），经 `/api/auth/google` 出、`/api/auth/back` 回；Supabase 的 `https://wengualabs.com/**` 已放行，不用另加（2026-12-29）。邮箱验证码、内部号密码照常可用 |
 | 「官网」链接 | `App.tsx` `ON_SITE` | 壳里不显示（壳的地址也叫 localhost，先认 http(s)） |
 | 梅花易数 | — | App 页面不提梅花易数（D-0005）；会员说明沿用网页版现行文案（已删梅花易数字样） |
 
@@ -32,7 +32,7 @@
 2. 不需要加新的 Redirect URL（原生登录不跳转）。
 
 ### 2.3 App Store Connect — R7、R9
-**2026-12-29 已填好**：第 1、2 条，第 3 条六项（草稿，未点 Publish），第 4 条。
+**2026-12-29 已填好**：第 1、2 条，第 3 条六项（已发布），第 4 条。
 1. 我的 App → ＋ → 新建 App：平台 iOS；名称 **问卦•黄历**；主要语言 简体中文；套装 ID 选 `com.wengualabs.huangli`；SKU `huangli-ios`；用户访问权限 完全访问。
 2. App 内购买项目 → 订阅 → 新建订阅群组 `问卦•黄历会员`，内建两项（D-0007）：
 
@@ -89,7 +89,7 @@ Xcode 里：
 |---|---|---|---|
 | T1 | 打开 App | 首屏今日黄历 | 无「官网」链接；底部五个频道 |
 | T2 | 接口 | 今日、选日子出数据 | 走 wengualabs.com，无跨域报错（线上 Worker 要带着 `ALLOWED_ORIGINS`） |
-| T3 | 通过 Apple 登录 | 账号页点「通过 Apple 登录」 | 原生弹窗，登录后显示账号；不显示 Google |
+| T3 | 通过 Apple 登录 | 账号页点「通过 Apple 登录」 | 原生弹窗，登录后显示账号。点「通过 Google 登录」也走一遍：提示写 wengualabs.com，选完账号自己回到 App |
 | T4 | 邮箱验证码登录 | 填邮箱收码 | 登录成功 |
 | T5 | 关 App 再开 | 杀进程重开 | 仍是登录状态 |
 | T6 | 开通（沙盒账号） | 开通页点包年 | App Store 付款弹窗，显示 1 周免费；买完会员生效（选日子出候选） |
@@ -132,7 +132,7 @@ Xcode 里：
 
 **上架前在 Apple 后台要做的（创始人）**：
 1. Certificates, Identifiers & Profiles › Identifiers › App Groups：新建 `group.com.wengualabs.huangli`。
-2. `com.wengualabs.huangli` 勾上 App Groups 并选这一组；新建 App ID `com.wengualabs.huangli.widget`，同样勾上。Xcode 里登录团队账号、保持自动签名时，这两步它会代做。
+2. `com.wengualabs.huangli` 勾上 App Groups 并选这一组；新建 App ID `com.wengualabs.huangli.widget`，同样勾上。**2026-12-29 两步都做好了**：小组件的标识是命令行打包时自动建的，组要在网页上手动建、再到两个标识里各勾一次（命令行不会代做，缺了就报描述文件与 application-groups 对不上）。
 3. App 与小组件的版本号（`MARKETING_VERSION`、`CURRENT_PROJECT_VERSION`）要一起改，不一致传不上去。
 
 不需要推送证书（没有服务器推送）。隐私问卷不变：提醒和小组件都不把资料传出手机（登录后自己打开「存到账号」的另算，见 2.3 第 3 条）。

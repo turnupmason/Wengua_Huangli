@@ -43,6 +43,8 @@ class MainViewController: CAPBridgeViewController {
 
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(AppleSignInPlugin())
+        bridge?.registerPluginInstance(WebSignInPlugin())
+        bridge?.registerPluginInstance(LookPlugin())
         bridge?.registerPluginInstance(WechatSignInPlugin())
         bridge?.registerPluginInstance(CalendarPlugin())
         bridge?.registerPluginInstance(WidgetDataPlugin())
@@ -191,6 +193,58 @@ public class AppleSignInPlugin: CAPPlugin, CAPBridgedPlugin, ASAuthorizationCont
         let canceled = (error as? ASAuthorizationError)?.code == .canceled
         pending?.reject(canceled ? "已取消登录。" : error.localizedDescription, canceled ? "canceled" : nil)
         pending = nil
+    }
+}
+
+/// 通过 Google 登录：开系统自带的登录小窗（和 Safari 共用登录状态），登完跳回 huangli://login，把那条网址交给前端（src/services/native.ts）。
+class WebSignInPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenticationPresentationContextProviding {
+    let identifier = "WebSignInPlugin"
+    let jsName = "WebSignIn"
+    let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise)]
+    private var session: ASWebAuthenticationSession?
+
+    @objc func open(_ call: CAPPluginCall) {
+        guard let url = call.getString("url").flatMap({ URL(string: $0) }), url.scheme == "https" else { return call.reject("登录地址不对。") }
+        DispatchQueue.main.async {
+            guard self.session == nil else { return call.reject("正在登录，请先完成这次登录。") }
+            let session = ASWebAuthenticationSession(url: url, callbackURLScheme: "huangli") { [weak self] back, error in
+                DispatchQueue.main.async { self?.session = nil }
+                if let back { return call.resolve(["url": back.absoluteString]) }
+                let canceled = (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin
+                call.reject(canceled ? "已取消登录。" : "登录未完成，请再试一次。", canceled ? "canceled" : nil)
+            }
+            session.presentationContextProvider = self
+            self.session = session
+            session.start()
+        }
+    }
+
+    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        return bridge?.webView?.window ?? ASPresentationAnchor()
+    }
+}
+
+/// 设置里的深浅色（自动、浅色、深色）：换整个窗口的，状态栏、键盘、日期框、网页一起变。记在本机，下次打开前就换好（SceneDelegate）。
+class LookPlugin: CAPPlugin, CAPBridgedPlugin {
+    let identifier = "LookPlugin"
+    let jsName = "Look"
+    let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "set", returnType: CAPPluginReturnPromise)]
+    private static let key = "huangli.look"
+
+    static func apply(to window: UIWindow?) {
+        switch UserDefaults.standard.string(forKey: key) {
+        case "light": window?.overrideUserInterfaceStyle = .light
+        case "dark": window?.overrideUserInterfaceStyle = .dark
+        default: window?.overrideUserInterfaceStyle = .unspecified
+        }
+    }
+
+    @objc func set(_ call: CAPPluginCall) {
+        UserDefaults.standard.set(call.getString("look") ?? "", forKey: Self.key)
+        DispatchQueue.main.async {
+            Self.apply(to: self.bridge?.webView?.window)
+            call.resolve()
+        }
     }
 }
 

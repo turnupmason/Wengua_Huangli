@@ -12,3 +12,4 @@
 .app .tear-go { display: flex; align-items: center; gap: 14px; width: fit-content; max-width: 100%; min-height: 44px; color: var(--mo); font: var(--fs-md) / 1.6 var(--sn); text-decoration: none; }
 .app .tear-go > span:last-child { min-width: 0; text-decoration: underline; text-underline-offset: 4px; }
 @media (min-width: 900px) { .pick-fixed .next-thing > .tear-go { flex-basis: 100%; } }
+.app .today-own > .tear-go { margin: 10px 0 12px; }

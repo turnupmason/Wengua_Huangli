@@ -16,6 +16,7 @@ import { chongFamily, fanTaisui, taisuiLight, tkdc, type Jia } from '../src/serv
 import { jjShort } from '../src/ui/common';
 import { TodayView, weekendOf } from '../src/ui/TodayView';
 import type { ZiliaoHour } from '../src/domain/almanacShared';
+import '../src/services/homePlan'; // 先整个载好：它和 api 等互相引用，今日页几块并发去取时 vitest 会给出半份（callHead is not a function）；浏览器不会
 
 const NOW = '2026-12-09';
 let member = true;

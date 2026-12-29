@@ -26,7 +26,7 @@
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>把分享用的图片存进相册。只添加，不读取你的照片。</string>
 	<key>CFBundleName</key>
-	<string>$(PRODUCT_NAME)</string>
+	<string>问卦•黄历</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

@@ -20,7 +20,7 @@ import { appPage } from '../server/sharePage';
 import { typeset } from '../server/typeset';
 import { wechatLogin } from '../server/wechat';
 import { Keep, handleKeep, type KeepEnv } from '../server/keep';
-import { RULESET_TAG, type AlmanacLeafData } from '../src/domain/almanacShared';
+import { RULESET_TAG, type AlmanacCellData, type AlmanacLeafData } from '../src/domain/almanacShared';
 
 /** Durable Object 的类要从 Worker 入口导出（wrangler.jsonc 的 migrations）。 */
 export { Keep };
@@ -80,11 +80,20 @@ const kbPre = (env: Env): Prebuilt => {
   };
 };
 
-/** 构建时算好的撕页（scripts/build-daily.ts 写进 kb/leaves.json）；没有、过期或规则版本不同就现算。 */
+/** 构建时算好的撕页、月历（scripts/build-daily.ts 写进 kb/leaves.json、kb/months.json）；没有、过期或规则版本不同就现算。 */
+const builtOf = <T>(env: Env, name: string) => kbGet(env, name).then((r) => r.json() as Promise<{ rules: string; days: Record<string, T> }>).then((x) => (x.rules === RULESET_TAG ? x.days : {})).catch(() => ({}) as Record<string, T>);
 let leaves: Promise<Record<string, AlmanacLeafData>> | undefined;
+let months: Promise<Record<string, AlmanacCellData[]>> | undefined;
 async function builtLeaves(env: Env): Promise<LeafFor> {
-  const days = await (leaves ??= kbGet(env, 'leaves.json').then((r) => r.json() as Promise<{ rules: string; days: Record<string, AlmanacLeafData> }>).then((x) => (x.rules === RULESET_TAG ? x.days : {})).catch(() => ({}) as Record<string, AlmanacLeafData>));
+  const days = await (leaves ??= builtOf<AlmanacLeafData>(env, 'leaves.json'));
   return (d) => days[d] ?? leafAnswer(d);
+}
+/** 谁问都一样的三样公开资料：一天、一个月、今日古籍资料。月历线上现算要 5 到 13 秒（App 走的就是这条，2026-12-29 量的），先取构建时算好的，没有的算一次存边缘缓存。 */
+const OPEN = /^\/api\/almanac\/(?:day|month|ziliao)$/;
+async function builtAnswer(env: Env, url: URL): Promise<unknown> {
+  const m = url.searchParams.get('m'), d = url.searchParams.get('d');
+  if (url.pathname.endsWith('/month') && m) { const cells = (await (months ??= builtOf<AlmanacCellData[]>(env, 'months.json')))[m]; return cells && { cells }; }
+  if (url.pathname.endsWith('/day') && d && !url.searchParams.has('tzn')) return (await (leaves ??= builtOf<AlmanacLeafData>(env, 'leaves.json')))[d];
 }
 
 const corsOf = (origin: string | null, env: Env): Record<string, string> => {
@@ -141,10 +150,15 @@ export default {
       // 头一回来、没填资料的人问的都一样（「往后哪天最好」现算要 1 到 4 秒）：算一次存边缘缓存，换版、过了世界时零点就重算。带生日生肖的不存
       const asked = request.method === 'POST' && COMMON.test(url.pathname) ? await request.text() : null;
       const cache = (globalThis as unknown as { caches?: { default: Cache } }).caches?.default;
-      const key = cache && env.VERSION?.id && asked !== null && isCommonAsk(url.pathname, asked)
-        ? new Request(`${url.origin}${url.pathname}?v=${env.VERSION.id}&at=${new Date().toISOString().slice(0, 10)}&ask=${encodeURIComponent(asked)}`) : null;
+      const open = request.method === 'GET' && OPEN.test(url.pathname);
+      const saved = { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': open ? 'public, max-age=86400' : 'no-store' };
+      const built = open ? await builtAnswer(env, url) : undefined;
+      if (built) return new Response(JSON.stringify(built), { headers: saved });
+      const common = open ? ['d', 'm', 'tz', 'tzn'].map((k) => url.searchParams.get(k) ?? '').join('|') : asked !== null && isCommonAsk(url.pathname, asked) ? asked : null;
+      const key = cache && env.VERSION?.id && common !== null
+        ? new Request(`${url.origin}${url.pathname}?v=${env.VERSION.id}&at=${new Date().toISOString().slice(0, 10)}&ask=${encodeURIComponent(common)}`) : null;
       const hit = key && await cache!.match(key).catch(() => undefined);
-      if (hit) return new Response(hit.body, { headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+      if (hit) return new Response(hit.body, { headers: saved });
       const answer = await handleAlmanacRequest(
         { method: request.method, path: url.pathname, params: url.searchParams, authorization: request.headers.get('Authorization'), json: () => (asked === null ? request.json() : Promise.resolve(asked).then(JSON.parse)) },
         { supabaseUrl: env.SUPABASE_URL, supabaseAnonKey: env.SUPABASE_ANON_KEY, revenueCatKey: env.REVENUECAT_SECRET_KEY, revenueCatSandbox: env.REVENUECAT_ALLOW_SANDBOX === '1', shareKey: env.SHARE_SIGNING_KEY },
@@ -156,6 +170,16 @@ export default {
       });
     }
     if (url.pathname === '/api/keep') return handleKeep(request, env, cors);
+    // App 里用 Google 登录（ios AppleSignIn.swift WebSignInPlugin）：从这里出去，系统那张提示写的才是 wengualabs.com，不是一串 supabase 的字母
+    if (url.pathname === '/api/auth/google' && env.SUPABASE_URL) {
+      url.searchParams.set('provider', 'google');
+      return new Response(null, { status: 302, headers: { Location: `${env.SUPABASE_URL}/auth/v1/authorize?${url.searchParams}`, 'Cache-Control': 'no-store' } });
+    }
+    // 登完：Supabase 只肯回到 wengualabs.com，从这里转回 App 开着的小窗。code 要配上 App 自己留着的那半把钥匙才有用（PKCE）
+    if (url.pathname === '/api/auth/back') {
+      const q = new URLSearchParams(['code', 'error', 'error_code'].flatMap((k) => (url.searchParams.has(k) ? [[k, url.searchParams.get(k)!]] : [])));
+      return new Response(null, { status: 302, headers: { Location: `huangli://login?${q}`, 'Cache-Control': 'no-store' } });
+    }
     if (url.pathname === '/api/auth/wechat') {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
       if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: cors });
