@@ -21,6 +21,7 @@ const run = async (conf?: string) => {
 beforeEach(() => {
   localStorage.clear(); delete g.__first; delete document.documentElement.dataset.first;
   Object.defineProperty(window, 'innerWidth', { value: 402, configurable: true });
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
   vi.stubGlobal('scrollTo', () => {}); window.scrollTo = () => {};
   history.replaceState(null, '', '#/today');
   document.body.innerHTML = '<div id="root"><div class="boot"><div class="boot-main"><p role="status">正在加载黄历…</p></div></div></div><link data-boot-css>';
@@ -42,6 +43,8 @@ describe('先摆的第一屏', () => {
     localStorage.clear(); history.replaceState(null, '', '#/pick?e=niulan'); expect(await run()).toBeNull();
     history.replaceState(null, '', '#/today'); expect(await run('first-x,Asia/Nowhere')).toBeNull();
     expect(await run('__FIRST__')).toBeNull();
+    vi.stubGlobal('matchMedia', () => ({ matches: false })); expect(await run()).toBeNull(); // 电脑缩窄的窗口：没有「罗盘」，字对不上要白等 8 秒
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
     Object.defineProperty(window, 'innerWidth', { value: 1200, configurable: true }); expect(await run()).toBeNull();
   });
   it('繁体的手机只摆那个时区画的繁体，简体的不摆繁体那份', async () => {

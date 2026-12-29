@@ -4,7 +4,7 @@
 .app { -webkit-tap-highlight-color: transparent; --press: color-mix(in srgb, var(--mo) 9%, transparent); }
 @supports not (color: color-mix(in srgb, red, red)) { .app { --press: rgb(128 118 104 / .18); } } /* iOS 16.2 以前不认 color-mix，按下去也要有反应 */
 .app :where(button, a, summary, select, input, label) { touch-action: manipulation; } /* 连着点「›」不会把页面放大 */
-.app :where(button, summary, .app-tabbar a, .app-tabs a) { -webkit-user-select: none; user-select: none; }
+.app :where(button, summary, .app-head, .app-tabbar) { -webkit-user-select: none; user-select: none; } /* 页头、底栏整条：长按「设置」时 iPhone 会就近选中旁边的产品名，弹出「拷贝、查询」（2026-12-29） */
 .app :where(button, a, summary, label, select) { transition: opacity .3s ease-out, scale .3s cubic-bezier(.2, 1.4, .4, 1); }
 .app :is(button:enabled, a[href], summary, select, label:has(input:enabled)):active:not(:has(:is(button, a[href], select):active)) { opacity: .5; scale: .97; box-shadow: inset 0 0 0 100vmax var(--press); transition-duration: .04s; } /* 整行都有一层底色：字少的宽行只淡几个字看不出来 */
 .app :is(summary, .app-main a[href]:has(> div, > p)):active { scale: .985; }
