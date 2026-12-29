@@ -145,7 +145,7 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
   });
   it('选日 FAQ 区分本机完整资料、查询条件和主动分享，不保证相合一定升等', () => {
     const faq = body.slice(body.indexOf('id="faq"'));
-    expect(faq).toContain('完整资料保存在当前设备');
+    expect(faq).toContain('完整资料默认只在当前设备');
     expect(faq).toContain('时区标识或与世界标准时间的时差');
     expect(faq).toContain('勾选「家有孕妇」时，免费选日预告也会发送这个选项');
     expect(faq).toContain('家人称呼、生肖或生年干支');

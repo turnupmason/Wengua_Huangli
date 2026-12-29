@@ -1,5 +1,7 @@
 # 隐私政策改稿：存到账号（D-0041）
 
+> **2026-12-29 已上线**（创始人同意；官网 [PR #26](https://github.com/turnupmason/Wengua_Meihua/pull/26)，合并提交 f30a2491）。上线稿比下面多：设备上另有人情账、每天顺不顺、「今天和 TA」；加「提醒、手机日历、罗盘和反馈」一节。以官网 `site/public/privacy.html` 为准；它和 `apps/mobile/public/legal/privacy.html` 必须一字不差，改要两份一起改。下面是当时的草稿，留作记录。
+
 给官网仓库 `turnupmason/Wengua_Meihua` 的 `site/public/privacy.html` 用，中英文各一份，照原页的段落顺序。**这里只是草稿，没有推到官网仓库；推上去要创始人点头。**
 
 - 次序：这份先上线 → 再把黄历 Worker 的 `KEEP_ON` 改成 `"1"`（docs/RELEASE.md R12）。没上线之前服务器不接、页面不显示开关。
