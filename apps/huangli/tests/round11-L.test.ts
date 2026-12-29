@@ -1,7 +1,7 @@
 /** 第十一轮 L 组：存一份／拿回来（src/services/keep.ts）。全是假资料。 */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { JIA_FIELDS, JIA_LISTS, idOf, partOf } from '../src/domain/keepList';
 import { KINDS, STORE_KEYS, clearMine, describe as say, exportAll, hasMine, kindOfKey, readKeepFile, readLocalItems, takeBack, writeLocalItems } from '../src/services/keep';
 import { exportJia, loadStore, putStore, type Jia } from '../src/services/jia';
@@ -30,6 +30,7 @@ function fill() {
   set('wengua.auth.v1', { access_token: 'x' });
 }
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); });
+afterEach(() => { vi.useRealTimers(); });
 
 describe('存储键都归了类', () => {
   it('src 里出现的每个 huangli.* 存储键都在 STORE_KEYS 里（新加的键要归类，见 services/keep.ts）', () => {
@@ -103,6 +104,7 @@ describe('一个文件带走，另一台拿回来', () => {
     expect(get('huangli.wang')).toBe('2020-02-03');
   });
   it('不是我们的、改坏的文件：认不出就说认不出；里面夹带的不收', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 11, 22, 4) }); // 例子里的日子别等真钟走过去
     for (const bad of ['', '{', '[]', 'null', '{"kind":"pro"}', '{"kind":"keep"}', '{"kind":"keep","items":[1],"more":3,"jia":"x"}']) expect(readKeepFile(bad)).toBeNull();
     const f = readKeepFile(JSON.stringify({ kind: 'keep', at: '<b>', items: { [idOf('picked', 'banjia', '2027-01-03')]: {}, [idOf('dreams', '2026-12-22', 'x')]: { q: 1e999, html: '<img>' }, [idOf('asks', 'x')]: {} }, more: { 'huangli.pro.v1': { a: 1 }, 'huangli.wang': 'soon', 'wengua.auth.v1': 'x' } }))!;
     expect([f.at, f.lines]).toEqual(['', ['定好的日子 1 个']]);
