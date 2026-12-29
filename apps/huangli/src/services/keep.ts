@@ -33,6 +33,7 @@ export const STORE_KEYS: Record<string, 'mine' | 'near' | 'device' | 'pro' | 'ca
   'huangli.remind.v1': 'mine', 'huangli.qiming.fav.v1': 'mine', 'huangli.asks': 'mine', 'huangli.dreams': 'mine',
   'huangli.wang': 'mine', 'huangli.fen': 'mine', 'huangli.zuoqi': 'mine', 'huangli.couple': 'mine', 'huangli.hunGz': 'mine',
   'huangli.often': 'mine', 'huangli.restDays': 'mine', 'huangli.place': 'mine', 'huangli.after.v1': 'mine', 'huangli.prep.v1': 'mine', 'huangli.hold.v1': 'near', 'huangli.shun.v1': 'mine', 'huangli.ta.v1': 'mine', 'huangli.drive.v1': 'mine', 'huangli.follow.v1': 'mine', 'huangli.gifts.v1': 'mine', 'huangli.hush.v1': 'mine', 'huangli.abroad.v1': 'mine',
+  'huangli.google': 'cache' /* Google 登录那一次用的（native.ts），只在内存里，不落本机 */,
   // 日课单定稿时顺手记的倒数，跟着日课单那份文件走
   'huangli.kept.v1': 'near', 'huangli.callnote.v1': 'near', 'huangli.donenote.v1': 'near' /* 办过的事每回写的那句：只存这台设备（D-0047 第 132 条） */,
   // 定好、办完以后顺手问的那一句（四周后剪发、哪天出成绩）问过了没有
