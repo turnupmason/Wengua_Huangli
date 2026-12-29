@@ -87,6 +87,7 @@ it('典籍部数、有原文的部数、推算项数照程序', async () => {
   const hid = /\? \[([^\]]+)\]/.exec(/HIDDEN_BOOKS.*/.exec(read('apps/huangli/src/domain/flags.ts'))![0])![1].match(/B\d+/g)!, app = books.filter((b) => !hid.includes(b.id));
   expect(hid.length).toBe(4);
   expect(field('简体中文')[4].text).toContain(`收了 ${app.length} 部书`);
+  expect([...read('docs/ios/APP_STORE.md').matchAll(/(\d+) books(?: in the library|\))/g)].map((m) => +m[1])).toEqual([app.length, app.length]); // 英文描述、给审核员的说明
   expect(COPY.flatMap((c) => c.t)).toContain(`${app.length} 部书讲给你听`);
   expect(posts).toContain(`${books.length} 部典籍里 ${orig} 部有原文`);
   // iPhone 首版比网页少三项（小六壬、眼跳耳鸣占、解梦），文案写「十几样」；多到二十项要改字
