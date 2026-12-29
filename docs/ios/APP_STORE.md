@@ -383,8 +383,7 @@ Tap 我的 (top right) > 我的账号. Two auto-renewable subscriptions in one g
 
 ACCOUNT
 Free features need no account. Membership belongs to the account, so one subscription also works on the web version and on another device; that is why the app asks the user to sign in before buying. Sign in with Apple, Google or email. An account can be deleted inside the app, from 我的账号.
-Demo account: 由创始人填
-Demo password: 由创始人填
+The demo account in the sign-in fields already has membership. To use it: 我的 > 登录 > 已设过密码的账号，用密码登录.
 
 WHY THE INTERFACE IS CHINESE ONLY
 The source books are in classical Chinese and the terms have no settled English names. The intended users read Chinese. Both Simplified and Traditional are included (设置 > 字形).
@@ -397,7 +396,7 @@ Contact: support@wengualabs.com
 
 ## 配图
 
-十张，6.9 寸 1320×2868（iPhone 17 Pro Max），简体、繁体各一套。成品在 `docs/ios/store/`，`缩略.jpg` 是缩到 200 像素宽的样子。苹果每种尺寸最多收十张，收 JPG、PNG，不收透明的。
+十张，6.9 寸 1320×2868（iPhone 17 Pro Max），简体、繁体各一套。成品在 `docs/ios/store/`；App Store Connect 2026-12-29 起必填的是 6.1／6.3 寸（1206×2622），`docs/ios/store/6.3/` 是缩好的那一套，两种语言各十张已传（重拍后要重缩），`缩略.jpg` 是缩到 200 像素宽的样子。苹果每种尺寸最多收十张，收 JPG、PNG，不收透明的。
 
 | 张 | 标题 | 画面 | 会员 |
 |---|---|---|---|
