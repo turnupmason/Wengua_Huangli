@@ -22,7 +22,7 @@
 ```bash
 cd apps/huangli
 npm install                                   # Node ≥ 20.11（本环境 Node 22.23 / npm 10.9）
-npm test                                      # vitest：608 passed, 1 skipped（基线生成器默认跳过；2026-12-07）
+npm test                                      # vitest：一万多条，约十来分钟（基线生成器默认跳过；最近一次的数见 HANDOFF 最上面一节）
 npm run build                                 # tsc --noEmit + vite build + scripts/build-kb.ts → dist/（含典籍资料 dist/kb/）
 HUANGLI_DEV_ENTITLEMENT=member npx vite --host 127.0.0.1 --port 5180   # 开发服务器，含 /api
 # 浏览器打开 http://127.0.0.1:5180/#/today → 点「搬家入宅」→ 底部「看候选」→ 点候选 → 下个月

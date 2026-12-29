@@ -1104,12 +1104,11 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
         <div className="pro-form">
           {/* 第八轮 F18：丧事日课附做七的日子（按过世的日子推，不择日）；第十轮 z9-N10：办丧事先填这一格 */}
           {c.type === 'sangshi' && (
-            <label>
-              <span>{hint('过世的日子（选填，成服、做七按它排）')}</span>
-              <DateBox type="date" aria-label="过世的日子" max={MAX_DAY} value={c.death ?? ''} onChange={(e) => set({ death: e.target.value || undefined })} />
-              <ZhDate value={c.death} />
+            <div className="pro-pair">
+              {/* 过世的日子多半只记得农历：和生日同一个输入，公历、农历可切 */}
+              <BirthInput label="过世的日子（选填，成服、做七按它排）" value={c.death} example="2026-12-05" max={ymd(new Date())} onChange={(v) => set({ death: v || undefined })} />
               {c.death && <small role="status">{tidy(['做七（过世当天算第一天）：', ...zuoqi(c.death).slice(0, 7).map((x, k) => <span key={k} className="alm-nw">{`${x.label} ${md(x.date)}${k < 6 ? '、' : ''}`}</span>)])}</small>}
-            </label>
+            </div>
           )}
           {!home && officeFields}
           {needs.has('couple') && (

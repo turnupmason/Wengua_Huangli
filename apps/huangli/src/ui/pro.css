@@ -898,7 +898,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .pro-page .alm-pagehead h2.is-long { 
   html[data-fs='3'] .pro-print.print-wrap .print-sheet:not(.ps-red) { font-size: 15pt; }
   html:is([data-fs='2'], [data-fs='3']) .pro-print.print-wrap .print-sheet:not(.ps-red) :is(.ps-meta, .ps-small, .ps-date, .ps-table tr.ps-running td) { font-size: .86em; }
   html:is([data-fs='2'], [data-fs='3']) .pro-print.print-wrap .ps-client .ps-part { display: inline; } /* 一行十来个字：「煞北，」不单占一行 */
-  html:is([data-fs='2'], [data-fs='3']) .pro-print.print-wrap .ps-client td[data-k='简要理由'] .alm-nw { white-space: normal; } /* 「《玉匣记》「纳婿定亲吉日」列了这天」照字折，不拆成三行短的 */
+  html:is([data-fs='2'], [data-fs='3']) .pro-print.print-wrap .ps-client td[data-k='简要理由'] .alm-nw:not(:last-child) { white-space: normal; } /* 「《玉匣记》「纳婿定亲吉日」列了这天」照字折，不拆成三行短的；句尾那块不拆，末行不剩一个字 */
   html:is([data-fs='2'], [data-fs='3']) .pro-print.print-wrap .print-sheet:not(.ps-red) .ps-by { font-size: 1.075em; } /* 和「致某某」一个字号（1.25 × .86），不多出一号 */
   html:is([data-fs='2'], [data-fs='3']) .pro-print.print-wrap .print-sheet:not(.ps-red) .ps-table tbody td::before { font-size: .86em; }
 }

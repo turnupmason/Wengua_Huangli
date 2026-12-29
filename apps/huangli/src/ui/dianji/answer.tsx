@@ -8,7 +8,7 @@
  * 出处只写在页底一处（DianjiView 的 ToolFoot），没出结果、出了结果都是同一行。
  * 不要在结果里堆术语段落；术语只在 More 里出现，并且当场说白话。
  */
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useState, type CSSProperties, type ReactNode } from 'react';
 import { bookHref } from '../../domain/dianji';
 import { Bits, sayPage, sqMarks, sqPad, sqPiece, tidy, tidyWords, tuck, Zw } from '../tidy';
 import { CompassGo } from '../CompassGo';
@@ -103,7 +103,7 @@ export function bookLinks(s: string): ReactNode {
     const p = at;
     at += x.length;
     if (!x) return [];
-    if (i % 2 === 0) return i < all.length - 1 ? [sqPiece(x, p, sm)] : x.length < 6 ? [<Zw key="z" />, <span key="end" className="alm-nw">{sqPiece(x, p, sm, true)}</span>] /* 「所录）。」不剩一个字 */ : [tidy(x, 6, true)];
+    if (i % 2 === 0) return i < all.length - 1 ? [<Fragment key={`t${p}`}>{sqPiece(x, p, sm)}</Fragment>] : x.length < 6 ? [<Zw key="z" />, <span key="end" className="alm-nw">{sqPiece(x, p, sm, true)}</span>] /* 「所录）。」不剩一个字 */ : [<Fragment key={`t${p}`}>{tidy(x, 6, true)}</Fragment>];
     const a = x.indexOf('《'), b = x.indexOf('》'), href = bookHref(x.slice(a, b + 1)), cut = (from: number, to?: number) => sqPiece(x.slice(from, to), p + from, sm, true);
     // 线只画在书名底下：连着几本时一本是一本，折到行首的「《」顶到左边线，线不伸出去
     return [sqPad(sm, p) ?? (p > 0 && <Zw key={`w${p}`} />), <span key={p} className="alm-nw">{href ? <>{cut(0, a)}<a href={href}>{cut(a, a + 1)}<u>{x.slice(a + 1, b)}</u>{cut(b, b + 1)}</a>{cut(b + 1)}</> : cut(0)}</span>];
