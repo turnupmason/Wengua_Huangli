@@ -79,7 +79,7 @@ npx cap open ios
 Xcode 里：
 1. TARGETS → App、HuangliWidget 两个都要 → Signing & Capabilities：Team 选 MQCLK7GGD2。Bundle Identifier（`com.wengualabs.huangli`、`….widget`）和 Sign in with Apple、App Groups、Associated Domains 工程里都已写好；只补 **In-App Purchase**。
 2. 名字、最低版本（App iOS 15、小组件 iOS 16）已写好；版本号两个 target 都是 `1.0`、Build `1`，每次上传 Build 加一，两个一起改。
-3. `ITSAppUsesNonExemptEncryption`（只用 HTTPS，填 NO）还没写进 Info.plist：不写的话每次上传都要在网页上答一遍出口合规，写不写由创始人定（D-0047 第 82 条）。
+3. `ITSAppUsesNonExemptEncryption` 已写成 NO（只用 HTTPS 和系统自带的加密；创始人 2026-12-29 同意）：以后每次上传不用再在网页上答出口合规。以后加了自己的加密，先回来改这一条。
 4. 隐私清单 PrivacyInfo.xcprivacy：Capacitor 与 RevenueCat 自带。App 和小组件自己的 Swift 没用到要申报的接口（UserDefaults、文件时间、开机时间、磁盘空间、键盘列表；2026-12-24 查过），不用另写；以后加了这几类，当场补一份。微信 SDK 是静态库，它自己那份不一定会进安装包，所以 App 自己带一份 `App/PrivacyInfo.xcprivacy`，申报偏好存储（CA92.1）、不追踪（2026-12-29）。
 5. Product → Archive → Distribute → App Store Connect，上传后在 TestFlight 装到手机。
 
