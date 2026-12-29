@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path');
 const E2E = path.join(__dirname, '..'), read = (f) => fs.readFileSync(path.join(E2E, f), 'utf8');
 const bundle = () => {
   const files = fs.readdirSync(path.join(E2E, 'results')).filter((f) => f.endsWith('.cjs'));
-  const defs = [...['screens.cjs', 'result-audit.cjs', 'line-start.cjs', 'word-split.cjs', 'typo-audit.cjs', 'tap-center.cjs'].map((f) => [f, f]), ...files.map((f) => [f, 'results/' + f])]
+  const defs = [...['screens.cjs', 'result-audit.cjs', 'line-start.cjs', 'word-split.cjs', 'typo-audit.cjs', 'tap-center.cjs', 'box-out.cjs'].map((f) => [f, f]), ...files.map((f) => [f, 'results/' + f])]
     .map(([k, f]) => `${JSON.stringify(k)}: function (module, exports, require, process, __dirname) {\n${read(f)}\n}`).join(',\n');
   return `(() => { const FILES = ${JSON.stringify(files)}, TIDY = ${JSON.stringify(fs.readFileSync(path.join(E2E, '../src/ui/tidy.tsx'), 'utf8'))}, DEFS = {\n${defs}\n};\n${fs.readFileSync(path.join(__dirname, 'page.js'), 'utf8')}\n})();`;
 };
