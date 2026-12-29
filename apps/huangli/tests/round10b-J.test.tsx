@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /** 第十轮复测，今日页与提醒（J 组）。资料全是虚构的。 */
 import { readFileSync } from 'node:fs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { PickedDays } from '../src/ui/PickedDays';
 import { keepFromUrl } from '../src/ui/AddToCalendar';
@@ -12,11 +12,12 @@ import { homeAll } from '../src/services/homePlan';
 import { calendarOf } from '../server/ical';
 
 beforeEach(() => localStorage.clear());
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.useRealTimers(); });
 const css = (f: string) => readFileSync(`src/${f}`, 'utf8');
 
 describe('定下的日子：选日子、加到日历、日课单、做七同一份', () => {
   it('p37-N2：加到日历就记下；已另定了别的日子的不替人改', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 11, 22, 4) }); // 例子里的日子别等真钟走过去
     expect(keepFromUrl('https://x/#/pick?e=banjia&m=2027-01&d=2027-01-14')).toMatch(/倒数/);
     expect(readPicked()).toEqual({ banjia: ['2027-01-14'] });
     expect(keepFromUrl('https://x/#/pick?e=banjia&m=2027-01&d=2027-01-14')).toBe('');

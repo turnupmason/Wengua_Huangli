@@ -19,7 +19,7 @@ vi.mock('../src/services/digest', () => ({ digest: async () => [], myDigest: asy
 vi.mock('../src/services/platform', async (o) => ({ ...(await o<object>()), hasNativeBridge: () => app }));
 vi.mock('@capacitor/local-notifications', () => ({ LocalNotifications: { checkPermissions: async () => ({ display: perm }), requestPermissions: async () => ({ display: perm }), getPending: async () => ({ notifications: [] }), cancel: async () => {}, schedule: async () => {} } }));
 beforeEach(() => { day = TODAY; app = true; perm = 'granted'; hour = 20; localStorage.clear(); sessionStorage.clear(); location.hash = '#/today'; vi.stubGlobal('fetch', vi.fn(async () => new Response('{"hours":{}}'))); });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 const bare = (s: string) => s.replace(/[\s\u2060\u200b]/g, '');
 const text = () => bare(document.body.textContent!);
 const find = (n: string | RegExp) => screen.queryAllByRole('button').find((b) => { const t = bare(b.textContent!); return typeof n === 'string' ? t === bare(n) : n.test(t); });
@@ -86,6 +86,7 @@ describe('要不要提醒，就地问一次', () => {
     expect(JSON.parse(localStorage.getItem('huangli.askremind.v1')!).birth).toBe('off');
   });
   it('N03-4、N03-9：定下理发时问一次过四周说不说；会响几次照剩下的天数写', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 28, 10) }); // 会响几次看真钟点；离 12-30 不到七天、还没到前一晚
     saveRemind({ picked: true });
     addPicked('titou', '2026-12-30');
     const at = (<NextThing name="理发" date="2026-12-30" today={TODAY} event="titou" />);

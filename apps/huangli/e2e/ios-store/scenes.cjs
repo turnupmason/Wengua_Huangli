@@ -47,12 +47,12 @@ function boot({ now, ls, hash, act, free, done }) {
     find: (re) => typeof re === 'string' ? document.querySelector(re) : [...document.querySelectorAll('main *, body *')].filter((e) => re.test(text(e)) && e.checkVisibility()).pop(),
     still: async () => { for (let i = 0, last = '', same = 0; i < 150 && same < 5; i++) { const t = document.body.innerText + scrollY, busy = document.querySelector('[aria-busy=true]') || /正在.{1,14}…/.test(t) || document.fonts.status !== 'loaded'; same = !busy && t === last && t.length > 60 ? same + 1 : 0; last = t; await wait(300); } },
     // 找到文字那一格，滚到离屏幕顶上 top 点的地方
-    to: async (re, top) => { const e = h.find(re); if (!e) throw new Error('没找到 ' + re); window.scrollTo({ top: Math.max(0, e.getBoundingClientRect().top + scrollY - top), behavior: 'instant' }); await h.still(); },
+    to: async (re, top) => { const e = h.find(re); if (!e) throw new Error('没找到 ' + re); window.scrollTo({ top: Math.max(0, e.getBoundingClientRect().top + scrollY - top), behavior: 'instant' }); await h.still(); h.at = scrollY; },
     tap: async (re) => { const e = h.find(re); if (!e) throw new Error('没找到 ' + re); (e.closest('button,a,summary,label') ?? e).click(); await h.still(); },
   };
   const say = (t) => net(done, { method: 'POST', body: t }).catch(() => {});
   addEventListener('load', async () => {
-    try { await wait(800); await h.still(); if (act) await act(h); document.activeElement?.blur?.(); await wait(1600); const bad = /.{0,12}([连連]不上|[没沒][连連]上|[没沒][读讀取]到|重[试試]$|再[试試]一次).{0,8}/m.exec(document.body.innerText); if (bad) throw new Error('屏上有报错：' + bad[0]); await say('好了\n' + document.body.innerText); }
+    try { await wait(800); await h.still(); if (act) await act(h); document.activeElement?.blur?.(); await wait(1600); if (h.at !== undefined && Math.abs(scrollY - h.at) > 5) throw new Error(`滑到 ${Math.round(h.at)} 又回到 ${Math.round(scrollY)}`); /* 云端 Mac 慢时滑动会被弹回顶上，拍成别的屏 */ const bad = /.{0,12}([连連]不上|[没沒][连連]上|[没沒][读讀取]到|重[试試]$|再[试試]一次).{0,8}/m.exec(document.body.innerText); if (bad) throw new Error('屏上有报错：' + bad[0]); await say('好了\n' + document.body.innerText); }
     catch (e) { await say('没拍成：' + e.message + '\n' + document.body.innerText); }
   });
 }

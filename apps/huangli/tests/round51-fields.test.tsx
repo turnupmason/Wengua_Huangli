@@ -24,7 +24,7 @@ const tels = () => document.querySelectorAll('a[href^="tel:"]').length;
 
 beforeAll(async () => { await loadScore(); });
 beforeEach(() => { localStorage.clear(); Element.prototype.scrollIntoView = vi.fn(); });
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe('认词：平常名字不误拦，求助的整句判', () => {
   it('三百多个真名、小名、外号、馆号、公司名，一个不拦', () => {
@@ -218,6 +218,7 @@ describe('几处屏上', () => {
     expect(list.querySelectorAll('a[href^="tel:"]').length).toBeGreaterThan(0);
   });
   it('改名字：求助的话照样能按「记下」，写明还叫什么，电话不收', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 11, 22, 4) }); // 例子里的日子别等真钟走过去
     const { fixDay } = await import('../src/services/homeLine'), { PickThis } = await import('../src/ui/PickedDays'), { readPicked, calledAs } = await import('../src/services/picked');
     fixDay('banjia', '2027-01-23');
     await act(async () => { render(<PickThis event="banjia" date="2027-01-23" label="搬家" />); });

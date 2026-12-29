@@ -91,6 +91,7 @@ describe('家里的情况', () => {
     expect(eventState('titou', '2027-02-20').nurse).toBeUndefined();
   });
   it('点了「办完了」的不再叫人别忘了去（L03-D）', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 11, 22, 4) }); // 例子里的日子别等真钟走过去
     picked({ titou: ['2027-01-21'] });
     expect(homeNow('2027-01-21').days.map((x) => x.name)).toEqual(['理发']);
     localStorage.setItem('huangli.after.v1', '{"理发|2027-01-21":"seen"}');
