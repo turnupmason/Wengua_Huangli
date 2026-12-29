@@ -84,7 +84,7 @@ async function draw(hash: string, date: string, h: number) {
   app.render(createElement(App));
   let last = '', same = 0, out = '';
   // 等到连着几次一样、第一屏里没有「正在……」
-  for (let i = 0; i < 300 && !out; i++) {
+  for (let i = 0; i < 1000 && !out; i++) {
     await wait(5);
     const text = box.textContent!;
     same = text === last ? same + 1 : 0; last = text;
