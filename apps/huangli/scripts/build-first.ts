@@ -21,7 +21,7 @@ if (!html.includes('__FIRST__')) throw Error('官网入口缺少第一屏的位�
 rmSync(tmp, { recursive: true, force: true });
 mkdirSync(tmp, { recursive: true });
 const one = (zone: string, max: number) => new Promise<boolean>((done) => {
-  const p = spawn(process.execPath, ['node_modules/vite-node/vite-node.mjs', '--mode', 'site', 'scripts/first-draw.ts', zone, String(DAYS), String(max), tmp], { stdio: 'inherit', timeout: (max + 1) * 60_000 /* 卡住了也不拖住发布 */, env: { ...process.env, TZ: zone, NODE_ENV: 'production' } });
+  const p = spawn(process.execPath, ['--max-old-space-size=1200' /* 不限的话一个吃到 1.4 GB，四个一起在 Cloudflare 上被停掉几个（2026-12-29 只剩三个时区）；限住 0.7 GB，一样快 */, 'node_modules/vite-node/vite-node.mjs', '--mode', 'site', 'scripts/first-draw.ts', zone, String(DAYS), String(max), tmp], { stdio: 'inherit', timeout: (max + 1) * 60_000 /* 卡住了也不拖住发布 */, env: { ...process.env, TZ: zone, NODE_ENV: 'production' } });
   p.on('exit', (code) => done(code === 0));
 });
 const ok: boolean[] = [], queue = ZONES.keys();
