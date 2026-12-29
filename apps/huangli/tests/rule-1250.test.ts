@@ -71,7 +71,7 @@ describe('第 4、5 点：退一步（等级不放宽，只另列）', () => {
 describe('第 6 点：交节当天能用的时辰只剩交节后一两个时，卡上直说', () => {
   it('动土 2027-01-05（22:10 交小寒，房子坐午）：整天等级仍按交节后；写明这天没有能用的时辰', () => {
     const d = day(eventMonth('2027-01', 'dongtu', undefined, { gz: '庚午', shan: '午' }), '2027-01-05');
-    expect(d.cautions.find((c) => /^这天没有能用的时辰/.test(c))).toMatch(/^这天没有能用的时辰：北京时间22时10分才交小寒，交节以前按上个月算这天/); // 第五轮 O-09：并成一句
+    expect(d.cautions.find((c) => /^这天没有能用的时辰/.test(c))).toMatch(/^这天没有能用的时辰：北京时间 22:10 才交小寒，交节以前的时辰按上个月算，/); // 第九轮 X5（u5-B1）：说的是交节前那几个时辰 // 第五轮 O-09：并成一句
     expect(d.cautions.filter((c) => c.includes('交小寒'))).toHaveLength(1);
   });
 });
@@ -147,7 +147,7 @@ describe('第 13 点：「动土装修」拆成「室内装修」（只看日子
     for (const d of eventMonth('2027-03', 'zhuangxiu', undefined, zhu).days) expect(d.zonghe!.xz?.veto.concat(d.zonghe!.xz?.minor ?? []).filter((x) => x.includes('房子')) ?? [], d.date).toEqual([]);
   });
   it('搜索：装修、刷墙到室内装修；破土、打地基到破土动工；旧名「动土装修」两件都给', () => {
-    expect(searchEvents('刷墙').hits.map((h) => h.id)).toEqual(['zhuangxiu']);
+    expect(searchEvents('刷墙').hits.map((h) => h.id)).toEqual(['nibi', 'zhuangxiu']);
     expect(searchEvents('破土').hits.map((h) => h.id)).toEqual(['dongtu', 'pochou']);
     expect(searchEvents('破土').hits[0].note).toContain('墓地开挖');
     expect(searchEvents('墓地破土').hits.map((h) => h.id)).toEqual(['pochou']);

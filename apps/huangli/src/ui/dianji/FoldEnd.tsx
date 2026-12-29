@@ -11,7 +11,7 @@ export function FoldEnd({ label = '收起' }: { label?: string }) {
     <p className="dj-fold-end no-print">
       <button
         type="button"
-        className="pro-back"
+        className="fold-end" // 走查 2026-12-20：和选日子、今日页底部的「收起」同一种胶囊（原来典籍是纯文字）
         onClick={(e) => {
           const d = e.currentTarget.closest('details');
           if (!d) return;

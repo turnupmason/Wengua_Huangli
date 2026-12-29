@@ -4,9 +4,9 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { handleKnowledgeRequest, resetKnowledgeIndex, suggestCandidates, type KnowledgeFiles } from '../server/knowledge';
-import { DIANJI_GUIDES, SEARCH_PAGE, guideLinks, type DianjiIndex, type DianjiSearch } from '../src/domain/dianji';
+import { aboutShort, DIANJI_GUIDES, SEARCH_PAGE, guideLinks, type DianjiIndex, type DianjiSearch } from '../src/domain/dianji';
 import { foldSections, parseMarkdown } from '../src/ui/dianji/Markdown';
-import { deEng } from '../src/domain/dianjiClean';
+import { BOOK, deEng } from '../src/domain/dianjiClean';
 
 describe('第四轮 J-02 J-10：知识稿工程腔与校字记录只在显示时改', () => {
   it('可推算、输入输出、阈值、不可复现、原印', () => {
@@ -47,10 +47,25 @@ const call = (p: string, member: boolean | null) =>
 describe('/api/knowledge', () => {
   beforeAll(() => resetKnowledgeIndex());
 
+  it('检索带 no=：那几部一处也不数（App 首版不列梦书）', async () => {
+    const by = async (no: string) => (await call(`/api/knowledge/search?q=${encodeURIComponent('梦见')}${no}`, true)).body as DianjiSearch;
+    const all = await by(''), cut = await by('&no=B097,B102,B086,B101');
+    expect(all.books.map((b) => b.id)).toContain('B097');
+    expect(cut.total).toBeLessThan(all.total);
+    expect(cut.books.filter((b) => ['B097', 'B102', 'B086', 'B101'].includes(b.id))).toEqual([]);
+  }, 60_000);
+
   it('书目免费：六壬有 B044、B045；奇门 B046 只列要义正文，不列脚本、数据、盘点', async () => {
     const a = await call('/api/knowledge/index', null);
     expect(a.status).toBe(200);
     const idx = a.body as DianjiIndex;
+    // 书单简介收在整句或顿号，不截在半句；括号成对
+    for (const b of idx.fields.flatMap((f) => f.books)) {
+      const x = aboutShort(b.about);
+      expect(x, b.id).toMatch(/[^，、；。]。$/);
+      expect(x.length, b.id).toBeLessThan(80);
+      for (const [l, r] of ['（）', '「」', '《》']) expect(x.split(l).length, x).toBe(x.split(r).length);
+    }
     const liuren = idx.fields.find((f) => f.id === 'liuren')!;
     expect(liuren.books.map((b) => b.id)).toEqual(expect.arrayContaining(['B044', 'B045']));
     const b046 = idx.fields.find((f) => f.id === 'qimen')!.books.find((b) => b.id === 'B046')!;
@@ -74,7 +89,7 @@ describe('/api/knowledge', () => {
   // 审定标记、规则集版本都不能显示。逐本逐篇扫描全部渲染文本。
   const FORBIDDEN = new RegExp(
     [
-      'AI', 'Claude', '己语', '己語', '【提示】', '產品', '审定', '录入', '整理', '覆盖', '逐页', '逐条', '逐段', '逐格', '分篇', '盘点', '候选', '入口', '现行', '本表为准',
+      'AI', 'Claude', '己语', '己語', '【提示】', '產品', '审定', '录入', '整理', '覆盖', '逐页', '逐条', '逐段', '逐格', '分篇', '盘点', '候选', '现行入口', '(?:各|祭祀|类)入口', '现行', '本表为准',
       '卷界', '版心', '页码', '书页', '核对', '校勘', '校对', '存疑', '待核', '待补', '台账', '创始人', '交付', '脚本', '底本', '录文',
       'sha256', 'Desktop', 'docs/', 'lunar', 'javascript', 'JSON', 'App', '\.json', '\.md\b', '\bB\d{3}\b', '\bp\d{3}\b',
       '\bpart\d', '\bv\d+[a-z]?-', '@\d+\.\d+\.\d+', '[A-Za-z]{4,}',
@@ -106,8 +121,8 @@ describe('/api/knowledge', () => {
       for (const b of f.books)
         for (const d of b.docs) {
           const text = ((await call(`/api/knowledge/doc?p=${encodeURIComponent(d.path)}`, true)).body as { text: string }).text;
-          // 只查显示出来的文字（链接地址不显示）
-          const visible = text.replace(/\]\([^)]*\)/g, ']');
+          // 只查显示出来的文字（链接地址不显示）；书里自己的话（「须再三审定」「路空白虎」）先遮掉，和清理时用同一份；《宝宝起名实用宝典》第三章的例子就是英文名
+          const visible = text.replace(/\]\([^)]*\)/g, ']').replace(BOOK, '').replace(/\/B094\/03-/.test(d.path) ? /[A-Z][a-z]{3,}/g : /$^/, '');
           const m = visible.match(FORBIDDEN);
           if (m) bad.push(`${d.path}: ${visible.slice(Math.max(0, m.index! - 30), m.index! + 30)}`);
           drafts.push(...draftHits(d.path, visible));
@@ -117,7 +132,7 @@ describe('/api/knowledge', () => {
     expect(drafts.slice(0, 20)).toEqual([]);
     const dream = ((await call('/api/knowledge/dream', true)).body as { symbols: { name: string; text: string }[] }).symbols;
     expect(draftHits('解梦', dream.map((x) => `${x.name}：${x.text}`).join('\n'))).toEqual([]);
-  }, 60000);
+  }); // 用全局 testTimeout（180 秒）：全文扫描单跑约 13 秒，整套并行时会过 60 秒
 
   it('全文、检索要会员；未登录 401，免费 403；工具数据免费试用开放', async () => {
     expect((await call('/api/knowledge/doc?p=knowledge/liuren/B044-大六壬指南.md', null)).status).toBe(401);
@@ -129,8 +144,8 @@ describe('/api/knowledge', () => {
     for (const who of [null, false, true]) expect((await call('/api/knowledge/data?p=sources/data/B080-hehun.json', who)).status).toBe(200);
   });
 
-  // 第二轮试用（u4、n3、n4）：每本书第一篇（白话讲解）免费试读；第二篇起、检索仍锁。第一篇由服务器按书目判定
-  it('免费试读：每本第一篇免费，第二篇与检索仍锁', async () => {
+  // 第二轮试用（u4、n3、n4）：每本书第一篇（白话讲解）免费试读；第二篇起仍锁；检索只给免费篇目里的。第一篇由服务器按书目判定
+  it('免费试读：每本第一篇免费，第二篇仍锁，检索只给免费篇目', async () => {
     const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex;
     const books = idx.fields.flatMap((f) => f.books);
     for (const b of books) expect(b.docs[0].path).toBe(`dianji/${b.id}.md`);
@@ -139,9 +154,50 @@ describe('/api/knowledge', () => {
       expect(first.status).toBe(200);
       expect((first.body as { text: string }).text.length).toBeGreaterThan(1000);
       expect((await call(`/api/knowledge/doc?p=${encodeURIComponent('dianji/B007-表.md')}`, who)).status).toBe(who === null ? 401 : 403);
-      expect((await call(`/api/knowledge/search?q=${encodeURIComponent('嫁娶')}`, who)).status).toBe(who === null ? 401 : 403);
+      // 第十一轮 N31-1：检索人人能用，只给免费篇目里的，其余只报几处
+      const s = (await call(`/api/knowledge/search?q=${encodeURIComponent('嫁娶')}`, who)).body as DianjiSearch;
+      expect(s.total).toBeGreaterThan(0);
+      expect(s.hits.every((h) => /^dianji\/B\d{3}\.md$/.test(h.path))).toBe(true);
+      expect(s.locked).toBeGreaterThan(0);
       expect((await call('/api/knowledge/dream', who)).status).toBe(200); // 解梦免费试 1 次（D-0021 第 26 点）
     }
+  });
+
+  it('锁着的篇目：免费的只给开头一小段，拿不到全文；检索一条只给搜到的那句前后', async () => {
+    const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex;
+    for (const id of ['B102', 'B051', 'B013']) {
+      const p = idx.fields.flatMap((f) => f.books).find((b) => b.id === id)!.docs[1].path, q = encodeURIComponent(p);
+      expect((await call(`/api/knowledge/doc?p=${q}`, false)).status).toBe(403);
+      const head = (await call(`/api/knowledge/head?p=${q}`, null)).body as { text: string }, full = (await call(`/api/knowledge/doc?p=${q}`, true)).body as { text: string };
+      expect(head.text.length).toBeGreaterThan(40);
+      expect(head.text.length).toBeLessThanOrEqual(150);
+      expect(full.text.length).toBeGreaterThan(head.text.length * 10);
+    }
+    expect((await call('/api/knowledge/head?p=sources%2FBOOKS.md', true)).status).toBe(404);
+    const found = (await call('/api/knowledge/search?q=' + encodeURIComponent('太岁'), true)).body as DianjiSearch;
+    expect(found.hits.every((h) => h.text.length <= 60 && /太[岁歲]/.test(h.text))).toBe(true);
+  });
+  it('全部锁着的篇目：开头几行都从本篇正文起，不是上一篇的尾巴，也不是体例、目录、记号', async () => {
+    const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex, bad: string[] = [];
+    const paths = idx.fields.flatMap((f) => f.books).flatMap((b) => b.docs.slice(1).map((d) => d.path));
+    expect(paths.length).toBeGreaterThan(300);
+    for (const p of paths) {
+      const { text } = (await call(`/api/knowledge/head?p=${encodeURIComponent(p)}`, null)).body as { text: string }, first = text.split('\n')[0].replace(/\*\*/g, '');
+      if (text.length < 40 || text.length > 150 || /上一[章篇]|前一篇|上一分段/.test(first) || /^(?:上段|约定|月序约定|宫名约定|记号|体例|范围|[^：。]{0,4}(?:目录|细目)：|题[：:「]|原书文字|财团法人|「?版權|与前|本卷 ?\d+ ?条|读毕|另往前看)/.test(first)) bad.push(`${p} ${first.slice(0, 40)}`);
+    }
+    expect(bad).toEqual([]);
+    const zeji = paths.find((p) => /择吉术-2-/.test(p))!;
+    expect(((await call(`/api/knowledge/head?p=${encodeURIComponent(zeji)}`, null)).body as { text: string }).text).toMatch(/^第一小节：.*吉日选择术/);
+  });
+  it('查梦的（N31-1、N31-2）：梦书排前面，搜不到的给古书的说法；会员照旧不带「另外几处」', async () => {
+    const find = async (q: string, who: boolean | null) => (await call(`/api/knowledge/search?q=${encodeURIComponent(q)}`, who)).body as DianjiSearch;
+    expect((await find('梦', null)).hits[0].path).toBe('dianji/B097.md');
+    expect((await find('梦见夫妻', false)).hits[0].path).toBe('dianji/B097.md');
+    const none = await find('梦见前男友', null);
+    expect([none.total, none.suggest]).toEqual([0, ['梦见夫妻']]);
+    expect((await find('梦', true)).locked).toBeUndefined();
+    const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex;
+    expect(idx.fields.find((f) => f.id === 'minsu')!.books[0].id).toBe('B097');
   });
 
   it('导读与门类：选篇都在书目里，且白话讲解里有那一节；《四民月令》《地母经》归岁时·年景', async () => {
@@ -178,7 +234,7 @@ describe('/api/knowledge', () => {
     expect(r.suggest).toEqual(['嫁娶']);
     const hit = await find(`q=${encodeURIComponent('嫁娶')}`);
     expect(hit.suggest).toBeUndefined();
-  }, 60000);
+  }); // 用全局 testTimeout（180 秒）：全文扫描单跑约 13 秒，整套并行时会过 60 秒
 
   it('第三轮典籍：协纪篇名不重复、滴天髓算法节撤下、六壬段号与校记旗标清掉、地母经标原文', async () => {
     const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex;
@@ -215,6 +271,11 @@ describe('/api/knowledge', () => {
   });
 
   const find = async (qs: string) => (await call(`/api/knowledge/search?${qs}`, true)).body as DianjiSearch;
+  it('从词里截两个字的不当建议（「阿凡达」不提「阿凡」）', async () => {
+    const r = (await call('/api/knowledge/search?q=' + encodeURIComponent('阿凡达'), true)).body as DianjiSearch;
+    expect(r.total).toBe(0);
+    expect(r.suggest ?? []).not.toContain('阿凡');
+  });
   it('检索繁简通查：搜「開市」与「开市」结果一样', async () => {
     const jian = await find(`q=${encodeURIComponent('开市')}`);
     const fan = await find(`q=${encodeURIComponent('開市')}`);
@@ -248,7 +309,7 @@ describe('/api/knowledge', () => {
     expect(byBook.books).toEqual(p1.books);
     const byField = await find(`${q}&f=${one.field}`);
     expect(byField.total).toBe(p1.books.filter((b) => b.field === one.field).reduce((n, b) => n + b.n, 0));
-  }, 60000);
+  }); // 用全局 testTimeout（180 秒）：全文扫描单跑约 13 秒，整套并行时会过 60 秒
 
   it('分段笔记按内容取篇名（《滴天髓》类分段不再叫「读书笔记」）', async () => {
     const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex;

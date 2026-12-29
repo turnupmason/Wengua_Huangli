@@ -130,12 +130,12 @@ describe('3 黄道吉时、贵人登天门、逐时神煞', () => {
     const d = '2027-02-24'; // 甲戌日，雨水后
     expect(dayFacts(d).gan).toBe('甲');
     expect(row(d, 'tianmen', '协纪表')).toBe('白天：卯　夜里：酉');
-    expect(row(d, 'tianmen', '按推法')).toBe('阳贵：卯时　阴贵：酉时');
+    expect(row(d, 'tianmen', '按推法')).toBe('白天（阳贵）：卯时　夜里（阴贵）：酉时');
     expect(sec(d, 'tianmen').now).toMatch(/卯|酉/);
     // 贵登天门的时辰又犯五不遇、冲月建（2026-12-07 乙日巳时，交节前属亥月），不再说「最好」；冲月建优先算凶（D-0021 第 3 点）
     // 第八轮 F20：交节前按上个月算的照写，只说不推荐
     expect(sec('2026-12-07', 'tianmen').now).toBe('丑时贵人登天门，算大吉，交节前按上个月算，不推荐；巳时贵人虽登天门，但又犯别的忌，只算凶，交节后也不推荐。');
-    expect(sec('2027-01-05', 'tianmen').now).toBe('巳时贵人登天门，算大吉，交节前按上个月算，不推荐；亥时贵人登天门，算大吉，仅 22:10 至 23:00 可用。');
+    expect(sec('2027-01-05', 'tianmen').now).toBe('巳时贵人登天门，算大吉，交节前按上个月算，不推荐；亥时同样算大吉，仅 22:10 至 23:00 可用。');
     // 五不遇的巳时同是贵登天门，但又冲月建（D-0021 第 3 点算凶）：说「避开」，与时辰盘一致
     expect(sec('2026-12-07', 'wubuyu').now).toBe('避开巳时。');
     // 说「避开」的五不遇时辰，时辰盘上一定是凶或大凶
@@ -272,7 +272,7 @@ describe('选了要办的事：按这件事重算时辰（诸书合看＋《选�
   const v = (e: Parameters<typeof eventHours>[1]) => Object.fromEntries(eventHours(D, e).hours.map((h) => [h.zhi, h.verdict]));
   it('出行：截路空亡、旬中空亡都算凶；青龙、天德、明堂时利出行', () => {
     const h = eventHours(D, 'chuxing').hours;
-    expect(h[0].bad).toContain('旬中空亡（本事所忌，《选择》择时断例）');
+    expect(h[0].bad.some((x) => x.startsWith('旬中空亡（本事所忌，《选择》择时断例'))).toBe(true); // 走查 2026-12-20：《宗镜》并进同一条
     expect(h[0].verdict).toBe('次吉'); // 1.26.0（D-0022 第 16 点）：出行逢旬空，旬空优先，贵登天门不再定大吉，按诸书合看
     expect(h[0].notes.some((x) => x.includes('旬空优先'))).toBe(true);
     expect(h[0].jiBy).toContain('《选择》');

@@ -18,7 +18,7 @@ describe('按事限定推荐时段（第 16、19 点）', () => {
     expect(windowText(hourWindow('jiaqu'))).toBe('5–21 点');
     for (const e of ['kaiye', 'kaoshi', 'anmen', 'qifu']) expect(windowText(hourWindow(e))).toBe('7–19 点');
     expect(windowText(hourWindow('qiyue'))).toBe('9–19 点'); // 第七轮 C-13（x2）：签约按上班时间推荐
-    expect(windowText(hourWindow('titou'))).toBe('7–21 点'); // 1.27.0（D-0023 第 24 点）理发放到 21 点
+    expect(windowText(hourWindow('titou'))).toBe('9–21 点'); // D-0042（r02-5、L03-6）：只推店里开门的钟点；能不能用仍按 7–21 点看（usableWindow），等级不变
     // 1.26.0（D-0022 第 19 点）：出行 5–21 点，理发维持 7–19 点；第 12 点：出殡下葬、破土先挑上午 5–11 点
     expect(windowText(hourWindow('chuxing'))).toBe('5–21 点');
     expect(windowText(hourWindow('anzang'))).toBe('5–11 点');
@@ -42,9 +42,9 @@ describe('按事限定推荐时段（第 16、19 点）', () => {
 
 describe('交节前的时辰（第 6 点）', () => {
   it('标「交节前，按上月」，不进推荐', () => {
-    const pre = h('辰', '大吉', ['交节注意：辰时在北京时间10时53分交大雪之前，仍属上个月（亥月）']);
-    const part = h('巳', '大吉', ['交节注意：巳时有一部分在北京时间10时53分交大雪之前，仍属上个月（亥月）']);
-    expect(hourLabel(pre)).toBe('辰时（辰点，交节前，按上月）');
+    const pre = h('辰', '大吉', ['交节注意：辰时在北京时间 10:53 交大雪之前，仍属上个月（亥月）']);
+    const part = h('巳', '大吉', ['交节注意：巳时有一部分在北京时间 10:53 交大雪之前，仍属上个月（亥月）']);
+    expect(hourLabel(pre)).toBe('辰时（辰点，早上，交节前，按上月）'); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词
     expect(jieTag(part)).toBe('跨交节，前段按上月');
     expect(bestHours([pre, part, h('午', '吉')]).hours.map((x) => x.zhi)).toEqual(['午']);
   });

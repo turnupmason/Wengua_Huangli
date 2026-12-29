@@ -187,7 +187,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
     /和/.test(qx) ? 2 : /宁/.test(qx) ? 1 : 0,
     hh === '黄道' ? 1 : 0,
     xiu?.luck === '吉' ? 1 : 0,
-    level === '上吉' ? 1 : 0,
+    level === '上吉' && opt.ui !== 'zhuangxiu' ? 1 : 0, // 第九轮 X1：室内装修不借动土篇，最后一键也不看它
   ];
   const why = [
     `说宜：${yes.join('、') || '无'}；说忌：${no.join('、') || '无'}`,

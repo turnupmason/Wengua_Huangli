@@ -29,6 +29,21 @@ const days = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)
 const cn = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 
 /** 五运六气年（大寒到下一个大寒前一天）与立春。 */
+/** 《淮南子·天文训》十二岁年景的白话（推算 C10）。 */
+const HUAINAN_PLAIN: Record<string, string> = {
+  寅: '上半年多雨、下半年干旱，稻子多病，蚕茧收成差，豆、麦丰收',
+  卯: '年景平和，稻、豆、麦、蚕都丰收',
+  辰: '上半年干旱、下半年多雨，小有饥荒，蚕事不顺，麦子能熟',
+  巳: '有小的战事，蚕茧小有收成，麦子丰收，豆子多病',
+  午: '大旱，蚕茧有收成，稻子多病，豆、麦丰收，谷子不结实',
+  未: '有小的战事，蚕茧有收成，稻子丰收，豆、麦不结实',
+  申: '年景平和，常下小雨，蚕茧有收成，豆、麦丰收',
+  酉: '有大的战事，百姓多病，蚕茧收成差，豆、麦不结实，谷子生虫',
+  戌: '小有饥荒，有战事，蚕茧收成差，麦子不结实，豆子丰收',
+  亥: '有大的战事，大饥荒，蚕事尚可，豆、麦不结实，谷子生虫',
+  子: '多起大雾、发大水，蚕、稻、豆、麦都丰收',
+  丑: '有小的战事，上半年多雨，蚕不出，稻子多病，豆子不结实，麦子丰收',
+};
 export function yearSpans(y: number) {
   const t = Solar.fromYmd(y, 6, 1).getLunar().getJieQiTable();
   return { daHan: ymd(t['大寒']), nextDaHan: ymd(dayOf(t['DA_HAN']).next(-1)), lichun: ymd(t['立春']) };
@@ -90,7 +105,7 @@ export function chunNiu(y: number): ChunNiu {
     zhengdan,
     plain,
     same: [
-      ['怎么推', `看${gz}年的年干支、纳音，和立春那天（${cn(lichun)}，${dgz}日，${hz}时交节）的日干支、纳音、时辰；今年正月初一是${cn(zhengdan)}`],
+      ['根据', `${gz}年的年干支、纳音，和立春那天（${cn(lichun)}，${dgz}日，${hz}时交节）的日干支、纳音、时辰；这一年正月初一是${cn(zhengdan)}`],
       ['芒神模样', `${age}（看年支${gz[1]}）`],
       ['芒神站前后', `立春${gap === 0 ? '正在正月初一' : `比正月初一${gap < 0 ? '早' : '晚'} ${Math.abs(gap)} 天`}，${pos}`],
       ['芒神衣、腰带', `${COLOR[KE_BY[zx]]}衣、${COLOR[SHENG[zx]]}腰带（看立春日支${dz}）`],
@@ -155,7 +170,7 @@ export function yearMore(y: number, tables: BookTables): BookEntry[] {
       { label: '几龙治水', text: `从正月初一（算第一天）往后数，第一个辰日在${chu(ss.long)}，就是${NUM[ss.long - 1]}龙治水` },
       { label: '几日得辛', text: `第一个辛日在${chu(ss.xin)}，就是${NUM[ss.xin - 1]}日得辛；《臞仙肘后神枢》说得辛是祈谷、祭上帝的日子` },
       { label: '几牛耕地', text: `第一个丑日在${chu(ss.niu)}，就是${NUM[ss.niu - 1]}牛耕地` },
-      { label: '出处', text: '《协纪辨方书》《臞仙肘后神枢》《鳌头通书》《择吉通书》推法相同；几牛耕地见于《臞仙》《鳌头》' },
+      { label: '出处', text: '《协纪辨方书》《臞仙肘后神枢》《鳌头通书》《择吉通书》推法相同；几牛耕地见于《臞仙肘后神枢》《鳌头通书》' },
     ],
   });
 
@@ -173,7 +188,7 @@ export function yearMore(y: number, tables: BookTables): BookEntry[] {
         { label: '五运', text: `${fix(zy.wuyun_book, zy.wuyun_hedin)}运` },
         { label: '六气', text: fix(zy.liuqi_book, zy.liuqi_hedin) },
         { label: '这一年的气候', text: zy.yun },
-        { label: '说明', text: '五运六气与《素问》同一推法' },
+        { label: '说明', text: '五运六气与《黄帝内经·素问》同一推法' },
       ],
     });
   }
@@ -185,9 +200,11 @@ export function yearMore(y: number, tables: BookTables): BookEntry[] {
     out.push({
       book: '《淮南子·天文训》',
       title: `${name}之岁`,
-      plain: `太阴在${zhi}的年份叫「${name}」。书里说这一年${toJian(hn.年景).replace(/^岁/, '')}，民食${hn.民食 === '三斗' ? '三斗（《开元占经》引作「三升」）' : hn.民食}。`,
+      // 推算 C10：白话译出来，不照抄原文
+      plain: `太阴在${zhi}的年份叫「${name}」。书里说这一年${HUAINAN_PLAIN[zhi] ?? toJian(hn.年景).replace(/^岁/, '')}；书上记「民食${hn.民食 === '三斗' ? '三斗」（《开元占经》引作「三升」）' : `${hn.民食}」`}，说的是年成的丰歉。`,
       lines: [
-        { label: '原文', text: toJian(hn.年景src) },
+        // 推算 A3：数据录到了下一句开头的地支（「……民食二升，午」），页面截到「民食几升」为止，原字不改
+        { label: '原文', text: `${toJian(hn.年景src).replace(/，[子丑寅卯辰巳午未申酉戌亥]$/, '')}。` },
         { label: '岁星所在', text: `${toJian(hn.岁星舍.join('、'))}，${toJian(hn.晨出)}与太阴同在早晨出现于东方` },
         ...(HUAINAN_ALT[zhi] ? [{ label: '异文', text: `这本书作${HUAINAN_ALT[zhi]}` }] : []),
         { label: '说明', text: '太阴是古人假想的、与岁星反向运行的天体，按年支定所在' },
@@ -200,8 +217,8 @@ export function yearMore(y: number, tables: BookTables): BookEntry[] {
     out.push({
       book: '《开元占经》',
       title: `京房论太岁在${zhi}之年`,
-      plain: `唐代《开元占经》引汉代京房，按太岁所在说一年的旱涝、蚕麦收成${jf['人民食（升）'] ? `，这一年「人民食${NUM[jf['人民食（升）'] - 1]}升」` : ''}。原话在下面，只是旧说。`,
-      lines: [{ label: '占辞', text: `古人的占辞，不必当真：${toJian(jf['所占（原文）'])}`, fold: true }],
+      plain: `唐代《开元占经》引汉代京房，按太岁所在说一年的旱涝、蚕麦收成${jf['人民食（升）'] ? `，这一年「人民食${NUM[jf['人民食（升）'] - 1]}升」` : ''}。`, // 推算 C4：参考类的话只在出处行说一次
+      lines: [{ label: '京房原话', text: toJian(jf['所占（原文）']) }], // 已经收在「看《开元占经》的占辞」里，不再套一层、不重复「占辞」
     });
   }
   return out;

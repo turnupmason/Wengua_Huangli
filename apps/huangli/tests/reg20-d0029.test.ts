@@ -2,6 +2,7 @@
  * 第二十轮回归（docs/feedback/2026-12-15-第二十轮回归问题.md，2 高 8 中 12 低）与 D-0029 提醒折叠。
  * 页面上的改前改后另用开发服务器走过一遍；这里锁住各条的判别与说法。
  */
+import { pickSource } from './pickSource';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -53,7 +54,7 @@ describe('H1 做寿材上马杀日在前端统一封顶凶', () => {
     expect((await sign('e=shengji&d=2026-12-18&v=上吉&sm=1')).status).toBe((await sign('e=shengji&d=2026-12-18&v=上吉')).status);
   });
   it('页面接线：等级、排序、本月最好、全年列表、最近好日子都从修过的那份来', () => {
-    const p = src('src/ui/PickView.tsx');
+    const p = pickSource;
     expect(p).toMatch(/const eventData = \{ \.\.\.eventRaw, data: evFixed \}/);
     expect(p).toMatch(/smFix\(yearNear\.data\.days\)/);
     expect(p).toMatch(/fix\(r\.data\.days\)\.filter\(\(d\) => isGood\(d\)/);
@@ -107,7 +108,7 @@ describe('M1、L6 《剋择讲义》那句：首句等处一句白话，出处�
     expect(d.zonghe!.why.some((w) => w.includes('天火日（俗忌不用，《永吉通书》《鳌头通书》也这么说）'))).toBe(true);
   });
   it('今日页：看不见的日月食不说，看得见的说对办事的影响', () => {
-    const c = src('src/ui/common.tsx');
+    const c = src('src/ui/common.tsx') + '\n' + src('src/ui/AlmanacLeaf.tsx');
     expect(c).toMatch(/!\/看不见）\$\/\.test\(f\.eclipse\)/);
     expect(c).toMatch(/不宜办大事/);
   });
@@ -130,10 +131,10 @@ describe('M2、M4、L10 做寿材、烧灵屋的口吻', () => {
     expect(eventMonth('2027-02', 'anling').days.some((d) => d.cautions.some((c) => c.startsWith('安灵（安神主')))).toBe(true);
   });
   it('配合小标题：做寿材按本人；烧灵屋不说「安葬降一等」', () => {
-    const p = src('src/ui/PickView.tsx');
+    const p = pickSource;
     expect(p).toMatch(/做寿材、修生基是给在世的人办的，按\$\{jiaWord\}本人的生年看/);
     // 第八轮 R11-1（z9）：只有安葬、出殡降等（server/xiangzhu.ts WANG_DOWN），烧灵屋、入殓等写「只提醒、不降等」，仍不说「安葬降一等」
-    expect(p).toMatch(/只冲生肖的\$\{ev === 'anzang' \|\| ev === 'chubin' \? `\$\{eventLabel\(ev\)\.replace\(\/（\.\*\$\/, ''\)\}降一等` : '只提醒、不降等'\}/);
+    expect(p).toMatch(/只冲生肖的\$\{ev === 'anzang' \|\| ev === 'chubin' \? `\$\{eventLabel\(ev\)\.replace\(\/（\.\*\$\/, ''\)\}降一等` : '当天留意即可'/);  // 第九轮 X11（z9-A1）：原「只提醒、不降等」
   });
 });
 
@@ -180,13 +181,13 @@ describe('L1、L3、L4 重复的说法只说一次', () => {
 });
 
 describe('L2、L5、L7–L9、L11、L12 说法', () => {
-  const p = src('src/ui/PickView.tsx');
-  it('L2 最近的好日子逢俗忌（鬼月）时改挑不逢的', () => expect(p).toMatch(/const ngAlt = ngRec && sujiDay\(ngRec\.cautions\)/));
+  const p = pickSource;
+  it('L2 最近的好日子逢俗忌（鬼月）时改挑不逢的', () => expect(p).toMatch(/const ngAlt = .*ngRec \? \(sujiSkip\(ngRec\.cautions\) \? nearGood/));
   it('L5 两套都是黑道时依据只说一次', () => expect(p).toMatch(/c === '黑道日' && !!j\.zonghe\?\.why\.some\(\(w\) => \/\^黑道，\/\.test\(w\)\)/));
   it('L7 L8 L9', () => {
-    const c = src('src/ui/common.tsx');
-    expect(c).toMatch(/\{'\\u00a0· '\}<span className="alm-nw">农历/);
-    expect(c).toMatch(/tidy\('金符九星、日家紫白、旺相（老说法，点开看）'\)/);
+    const c = src('src/ui/common.tsx') + '\n' + src('src/ui/AlmanacLeaf.tsx');
+    expect(c).toMatch(/\{lun && '，'\}<\/span>\{lun && <span className="alm-nw">农历/); // 走查 2026-12-20：「·」改逗号；2026-12-23 逗号跟着「周几」走，不单独落行
+    expect(c).toMatch(/tidy\('金符九星、日家紫白、旺相（老说法）'\)/);
     expect(src('src/ui/TodayView.tsx')).toMatch(/你的设备按\$\{/);
   });
   it('L11 修房子一方', () => expect(EVENT_LIST.find((e) => e.id === 'xiufang')!.label).toBe('修房子一方'));
@@ -211,11 +212,11 @@ describe('D-0029 只提醒类折叠', () => {
   });
   it('送亲的人整年一样：页顶说一次', () => {
     expect(new Set(all.flat().filter(yearWide)).size).toBeLessThanOrEqual(2);
-    expect(src('src/ui/PickView.tsx')).toMatch(/const songqin = /);
+    expect(pickSource).toMatch(/const songqin = /);
   });
   it('分享：只提醒的不带，末尾说还有几条旧俗讲究', () => {
-    expect(shortHeed(['甲'], 3, 2)).toBe('甲；另有 2 条旧俗讲究，打开链接能看到');
-    expect(shortHeed([], 3, 1)).toBe('另有 1 条旧俗讲究，打开链接能看到');
+    expect(shortHeed(['甲'], 3, 2)).toBe('甲；另有 2 条旧俗讲究，不影响等级');
+    expect(shortHeed([], 3, 1)).toBe('另有 1 条旧俗讲究，不影响等级');
     expect(shortHeed(['甲', '乙', '丙', '丁'], 3, 2)).toMatch(/另有 3 条小提醒和旧俗讲究/);
     expect(shortHeed(['甲'], 3)).toBe('甲');
   });

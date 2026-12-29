@@ -40,6 +40,8 @@ const CLOSE = /^(完成|关闭|關閉|收起|取消|×|✕|返回|好|知道了|
         const RISKY = /删|清空|退出|付|订阅|恢复购买|导入|重置/;
         const xs = [...document.querySelectorAll('button')].filter((b) => b.getClientRects().length && !b.closest('[hidden]') && !b.disabled
           && (b.getAttribute('aria-expanded') === 'false' || b.hasAttribute('aria-haspopup') || OPENER.test((b.textContent || '').trim()))
+          // “我家”可能是当前选中的资料套名。它保持选中状态，不是打开面板的开关。
+          && !b.matches('.alm-jia-sets > button[aria-pressed="true"]')
           && !RISKY.test((b.getAttribute('aria-label') || '') + (b.textContent || '')));
         xs.forEach((b, i) => b.setAttribute('data-ia', String(i)));
         return xs.length;
@@ -56,6 +58,8 @@ const CLOSE = /^(完成|关闭|關閉|收起|取消|×|✕|返回|好|知道了|
         await el.scrollIntoViewIfNeeded().catch(() => {});
         await el.click({ timeout: 5000 }).catch((e) => say(w, pg, `「${label}」点不到：${e.message.split('\n')[0]}`));
         await page.waitForTimeout(500);
+        // 分享图等字体和绘制完成才弹窗。先等当前按钮结束忙碌，再检查弹窗并按 Esc。
+        await page.waitForFunction(s => document.querySelector(s)?.getAttribute('aria-busy') !== 'true', sel, { timeout: 15000 });
         const after = await page.evaluate((s) => {
           const b = document.querySelector(s);
           const dlg = [...document.querySelectorAll('[role="dialog"]:not([hidden]), dialog[open]')].filter((d) => d.getClientRects().length);
@@ -75,18 +79,35 @@ const CLOSE = /^(完成|关闭|關閉|收起|取消|×|✕|返回|好|知道了|
           let region = dlg || (ctrl && document.getElementById(ctrl)) || null;
           if (!region && b) { let k = 0; for (let a = b; a && a !== document.body; a = a.parentElement, k++) if (a.getBoundingClientRect().height - (hs[k] ?? 0) > 120) { region = a; break; } }
           if (!region) return 'small'; // 展开的东西不高，原按钮就在旁边
-          if (!dlg) { const r = region.getBoundingClientRect(); if (r.height < innerHeight * 0.8) return 'small'; const bar = [...document.querySelectorAll('.app-tabbar')].find((x) => x.getClientRects().length); window.scrollBy(0, r.bottom - innerHeight + 10 + (bar ? bar.getBoundingClientRect().height : 0)); }
+          if (!dlg) {
+            const r = region.getBoundingClientRect();
+            const panel = region.closest('.alm-side');
+            if (panel && panel !== region && panel.scrollHeight > panel.clientHeight && /auto|scroll/.test(getComputedStyle(panel).overflowY)) {
+              // 桌面日签在独立的滚动栏内，翻动外层页面无法到达宜忌列表末尾。
+              const end = panel.getBoundingClientRect().top + panel.clientTop + panel.clientHeight;
+              panel.scrollBy({ top: r.bottom - end + 10, behavior: 'instant' });
+              if (panel.getBoundingClientRect().bottom > innerHeight) panel.scrollIntoView({ block: 'end', behavior: 'instant' });
+            } else {
+              if (r.height < innerHeight * 0.8) return 'small';
+              const bar = [...document.querySelectorAll('.app-tabbar')].find((x) => x.getClientRects().length);
+              window.scrollBy(0, r.bottom - innerHeight + 10 + (bar ? bar.getBoundingClientRect().height : 0));
+            }
+          }
           const inView = (e) => { const r = e.getBoundingClientRect(); if (!r.width || r.bottom <= 0 || r.top >= innerHeight) return false; const hit = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(r.height / 2, 20)); return !!hit && (hit === e || e.contains(hit)); };
           if (b && b.isConnected && inView(b)) return 'toggle';
           const scope = dlg || document;
           const closer = [...scope.querySelectorAll('button, a[role="button"]')].find((x) => CLOSE_RE.test((x.getAttribute('aria-label') || x.textContent || '').trim()) && inView(x));
           return closer ? 'closer:' + (closer.getAttribute('aria-label') || closer.textContent).trim() : '';
         }, [sel, CLOSE.source, before.hs]);
-        await page.keyboard.press('Escape');
+        if (reach === 'toggle' && await el.evaluate(b => b.classList.contains('leaf-more'))) {
+          // 宜忌按钮展开后移到列表末尾。实际点按复核，避免只靠 DOM 模拟点击而漏掉遮挡。
+          await el.click({ timeout: 3000 });
+          await page.waitForFunction(s => document.querySelector(s)?.getAttribute('aria-expanded') === 'false', sel, { timeout: 3000 });
+        } else await page.keyboard.press('Escape');
         await page.waitForTimeout(400);
-        const esc = await page.evaluate(([s, n0]) => { const b = document.querySelector(s); const d = [...document.querySelectorAll('[role="dialog"]:not([hidden]), dialog[open]')].filter((x) => x.getClientRects().length).length; return (b ? b.getAttribute('aria-expanded') !== 'true' : true) && d <= n0; }, [sel, before.dialogs]);
-        if (!reach && !esc) say(w, pg, `「${label}」打开后翻到底，屏幕上找不到收起的按钮，Esc 也收不了`);
-        if (!esc) {
+        const closed = await page.evaluate(([s, n0]) => { const b = document.querySelector(s); const d = [...document.querySelectorAll('[role="dialog"]:not([hidden]), dialog[open]')].filter((x) => x.getClientRects().length).length; return (b ? b.getAttribute('aria-expanded') !== 'true' : true) && d <= n0; }, [sel, before.dialogs]);
+        if (!reach && !closed) say(w, pg, `「${label}」打开后翻到底，屏幕上找不到收起的按钮，Esc 也收不了`);
+        if (!closed) {
           // 用找到的办法收
           await page.evaluate(([s, re]) => {
             const CLOSE_RE = new RegExp(re);
@@ -102,8 +123,22 @@ const CLOSE = /^(完成|关闭|關閉|收起|取消|×|✕|返回|好|知道了|
         await page.evaluate(() => scrollTo(0, 0));
       }
       // <details>：打开后不空
-      const emptyDetails = await page.evaluate(() => [...document.querySelectorAll('details')].filter((d) => d.getClientRects().length && !d.closest('[hidden]')).map((d) => { d.open = true; const body = [...d.children].filter((c) => c.tagName !== 'SUMMARY'); return body.some((c) => c.textContent.trim() || c.querySelector('img,svg,canvas,button,input')) ? '' : (d.querySelector('summary')?.textContent || '').trim().slice(0, 20); }).filter(Boolean));
-      for (const s of emptyDetails) say(w, pg, `折叠段「${s}」打开是空的`);
+      // 「我家」等表单首次展开才挂载。实际点标题，等浏览器派发 toggle 后再查内容。
+      for (const summary of await page.$$('details > summary:visible')) {
+        if (!await summary.isVisible()) continue;
+        const label = (await summary.textContent() || '').trim().slice(0, 20);
+        const wasOpen = await summary.evaluate(el => el.parentElement.open);
+        await page.waitForTimeout(600); // 上一段刚收起，页面还在往回挪，停稳了再点
+        if (!wasOpen) await summary.click({ timeout: 5000 });
+        const ok = await page.waitForFunction(el => {
+          const d = el.parentElement;
+          return d?.open && [...d.children].some(c =>
+            c.tagName !== 'SUMMARY' && c.getClientRects().length &&
+            (c.textContent.trim() || c.matches('img,svg,canvas,button,input') || c.querySelector('img,svg,canvas,button,input')));
+        }, summary, { timeout: 2000 }).catch(() => false);
+        if (!ok) say(w, pg, `折叠段「${label}」未打开或内容为空`);
+        if (!wasOpen && await summary.isVisible() && await summary.evaluate(el => el.parentElement.open)) await summary.click({ timeout: 5000 });
+      }
       for (const e of errs) say(w, pg, `脚本报错：${e.slice(0, 120)}`);
       console.error(`… ${w} ${pg} ${n} 个可展开`);
       await page.close();

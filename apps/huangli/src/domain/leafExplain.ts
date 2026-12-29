@@ -34,13 +34,13 @@ export function explainChongSha(chong: string, chongGanzhi: string, sha: string,
   const animal = ANIMAL.includes(chong) ? chong : ANIMAL[ZHI.indexOf(chong)] ?? chong;
   const zhi = ZHI[ANIMAL.indexOf(animal)];
   const zheng = dayGz ? Array.from({ length: 60 }, (_, i) => GAN[i % 10] + ZHI[i % 12]).filter((g) => g[1] === zhi && ganKe(dayGz[0], g[0])) : [chongGanzhi];
-  const yrs = (gz: string) => (year ? gzBirthYears(gz, year) : []).filter((x) => x.age <= 90 /* 2026-12-17：冲煞一段压短，不列九十岁以上的生年 */).map((x) => `${x.year} 年出生、今年虚岁 ${x.age}`).join('，或 ');
-  const born = zheng.map((g) => `${g}${yrs(g) ? `（公历 ${yrs(g)}）` : ''}`).join('、');
+  const yrs = (gz: string) => (year ? gzBirthYears(gz, year) : []).filter((x) => x.age <= 90 /* 2026-12-17：冲煞一段压短，不列九十岁以上的生年 */).map((x) => `${x.year}年出生、今年虚岁 ${x.age}`).join('，或 ');
   const fold = year ? '；立春前出生的算上一年' : '';
   const sha2 = `不吉的方位（凶煞）在${sha}方，这天不宜朝${sha}方动土、搬迁、出行（指动工、出门的方向，不是大门朝向）。`;
   return dayGz
-    ? `这天和属${animal}的人相冲。其中${born}年生的，天干相克、地支相冲，是正冲；其余属${animal}的只是属相相冲，不是正冲，当天留意即可。${year ? '生日在立春前的，按上一年的属相算。' : ''}${sha2}`
-    : `这天和属${animal}的人相冲，生于「${chongGanzhi}」年的人尤其如此${yrs(chongGanzhi) ? `（公历 ${yrs(chongGanzhi)}${fold}）` : ''}，属${animal}的人这天办大事宜谨慎；${sha2}`;
+    ? (() => { const ys = year ? zheng.flatMap((g) => gzBirthYears(g, year)).filter((x) => x.age <= 90).map((x) => x.year).sort((a, b) => a - b) : []; /* 第十轮 p03-10：先说是谁（哪几年出生的），再说为什么 */
+        return `${ys.length ? `${ys.join('、')}年出生` : `${zheng.join('、')}年生`}、属${animal}的，这天多留意；其他属${animal}的影响小，照常就好。为什么：${zheng.join('、')}年生的，出生年正好跟这天顶着，叫正冲；其余属${animal}的只是属相相冲，不是正冲。${year ? '生日在立春前的，按上一年的属相算。' : ''}${sha2}`; })()
+    : `这天和属${animal}的人相冲，生于「${chongGanzhi}」年的人尤其如此${yrs(chongGanzhi) ? `（公历${yrs(chongGanzhi)}${fold}）` : ''}，属${animal}的人这天办大事宜谨慎；${sha2}`;
 }
 const WX: Record<string, string> = { 甲: '木', 乙: '木', 丙: '火', 丁: '火', 戊: '土', 己: '土', 庚: '金', 辛: '金', 壬: '水', 癸: '水' };
 const KE: Record<string, string> = { 木: '土', 土: '水', 水: '火', 火: '金', 金: '木' };
@@ -56,6 +56,8 @@ const PENGZU_ZHI: Record<string, string> = {
   子: '不宜占卜问事', 丑: '不宜戴冠、上任（不是说这天不能出门）', 寅: '不宜祭祀', 卯: '不宜打井', 辰: '不宜哭泣', 巳: '不宜远行',
   午: '不宜修盖屋顶', 未: '有服药的旧忌讳，仅作民俗参考，服药请遵医嘱', 申: '不宜安床', 酉: '不宜请客喝酒', 戌: '不宜吃狗肉', 亥: '不宜嫁娶',
 };
+/** 单一个字的那条：甲 → 甲日… */
+export const pengzuOne = (x: string) => PENGZU_GAN[x] ?? PENGZU_ZHI[x];
 export function explainPengzu(dayGz: string): string {
   const g = PENGZU_GAN[dayGz[0]];
   const z = PENGZU_ZHI[dayGz[1]];
@@ -76,7 +78,7 @@ export function explainZibai(zibai: string): string {
   const star = zibai.match(/[一二三四五六七八九][白黑碧绿黄赤紫]/)?.[0] ?? '';
   const good = ['一白', '六白', '八白', '九紫'].includes(star);
   const bad = ['二黑', '三碧', '五黄', '七赤'].includes(star);
-  return `九颗星轮流值日，这天轮到「${star}」。按日家紫白的说法，一白、六白、八白、九紫为吉，四绿为平，二黑、三碧、五黄、七赤为凶。这天${good ? '值吉星' : bad ? '值凶星，大事少办' : '值平星'}。`;
+  return `九颗星轮流值日，这天轮到「${star}」。按日家紫白的说法，一白、六白、八白、九紫为吉，二黑、三碧、五黄、七赤为凶，四绿没说好坏。${good ? '这天值吉星' : bad ? '这天值凶星，大事少办' : '这颗星书上没说好坏'}。`;
 }
 
 /** 旺相：日干五行在当月的强弱（旺、相、休、囚、死）。 */

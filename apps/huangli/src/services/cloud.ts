@@ -28,18 +28,29 @@ export const accountsReady = () => !!(CLOUD.supabaseUrl && CLOUD.supabaseAnonKey
 /** 网页能付款：Stripe，经 RevenueCat Web Billing。 */
 export const webStoreReady = () => !!CLOUD.revenueCatWebKey && accountsReady();
 
+export const SESSION_KEY = 'wengua.auth.v1';
 let client: Promise<SupabaseClient> | null = null;
+let firstUse: (() => void) | undefined;
+// 访客首次主动使用账号功能时，在调用方取得客户端之前接好登录监听。
+export function onFirstAccountUse(start: () => void) {
+  if (client) start();
+  else firstUse = start;
+}
 /** Supabase 客户端，第一次用时才加载（没配键值的预览从不加载它）。 */
 export function supabase(): Promise<SupabaseClient> {
   if (!accountsReady()) return Promise.reject(new Error('accounts-not-configured'));
   client ??= import('@supabase/supabase-js').then(({ createClient }) =>
     createClient(CLOUD.supabaseUrl, CLOUD.supabaseAnonKey, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'wengua.auth.v1' },
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: SESSION_KEY },
     }),
   ).catch((error) => {
     // 首次加载分包时断网，不能把失败的 Promise 留给重连后的所有请求。
     client = null;
     throw error;
   });
+  // 先清回调，订阅本身调用 supabase() 时只复用同一个 Promise。
+  const notify = firstUse;
+  firstUse = undefined;
+  notify?.();
   return client;
 }

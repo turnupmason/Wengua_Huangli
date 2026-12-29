@@ -1,0 +1,1276 @@
+[
+ {
+  "id": "v02p054-1",
+  "title": "入日宮見聖真",
+  "deng": "大吉",
+  "prev": {
+   "id": "v02p053-4",
+   "title": "山啣日",
+   "deng": "大凶"
+  },
+  "next": {
+   "id": "v02p054-2",
+   "title": "神女授日",
+   "deng": "吉"
+  },
+  "pages": [
+   "v02p054"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v02/p054.png"
+  ]
+ },
+ {
+  "id": "v02p060-4",
+  "title": "乘龍逐日",
+  "deng": "大吉",
+  "prev": {
+   "id": "v02p060-3",
+   "title": "日宮折花",
+   "deng": "吉"
+  },
+  "next": {
+   "id": "v02p061-1",
+   "title": "驅牛挽日",
+   "deng": "吉"
+  },
+  "pages": [
+   "v02p060",
+   "v02p061"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v02/p060.png"
+  ]
+ },
+ {
+  "id": "v02p063-4",
+  "title": "登天奔入月",
+  "deng": "吉",
+  "prev": {
+   "id": "v02p063-3",
+   "title": "月墜落",
+   "deng": "凶"
+  },
+  "next": {
+   "id": "v02p064-1",
+   "title": "燒香拜月",
+   "deng": ""
+  },
+  "pages": [
+   "v02p063"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v02/p063.png"
+  ]
+ },
+ {
+  "id": "v02p079-1",
+  "title": "星墮卧內",
+  "deng": "吉",
+  "prev": {
+   "id": "v02p078-5",
+   "title": "三星照戶",
+   "deng": "大吉"
+  },
+  "next": {
+   "id": "v02p079-2",
+   "title": "大人星",
+   "deng": ""
+  },
+  "pages": [
+   "v02p079"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v02/p079.png"
+  ]
+ },
+ {
+  "id": "v03p033-5",
+  "title": "雨溼街道行脫履",
+  "deng": "吉",
+  "prev": {
+   "id": "v03p033-4",
+   "title": "雨溼衣",
+   "deng": "凶"
+  },
+  "next": {
+   "id": "v03p034-1",
+   "title": "大雨破墻屋",
+   "deng": "凶"
+  },
+  "pages": [
+   "v03p033",
+   "v03p034"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v03/p033.png"
+  ]
+ },
+ {
+  "id": "v03p051-4",
+  "title": "擔雪送人",
+  "deng": "吉",
+  "prev": {
+   "id": "v03p051-3",
+   "title": "庭中積雪",
+   "deng": "凶"
+  },
+  "next": {
+   "id": "v03p051-5",
+   "title": "煮雪",
+   "deng": "凶"
+  },
+  "pages": [
+   "v03p051"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v03/p051.png"
+  ]
+ },
+ {
+  "id": "v03p055-1",
+  "title": "雪成蛾",
+  "deng": "吉",
+  "prev": {
+   "id": "v03p054-5",
+   "title": "雪凍驢不行",
+   "deng": ""
+  },
+  "next": {
+   "id": "v03p055-2",
+   "title": "蟹噴泡作雪",
+   "deng": "吉"
+  },
+  "pages": [
+   "v03p055"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v03/p055.png"
+  ]
+ },
+ {
+  "id": "v04p066-2",
+  "title": "竹橋",
+  "deng": "凶",
+  "prev": {
+   "id": "v04p066-1",
+   "title": "登橋折花",
+   "deng": "否凶"
+  },
+  "next": {
+   "id": "v04p066-3",
+   "title": "驅羊上橋",
+   "deng": "吉"
+  },
+  "pages": [
+   "v04p066"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v04/p066.png"
+  ]
+ },
+ {
+  "id": "v05p020-2",
+  "title": "太宗",
+  "deng": "貞吉，否凶",
+  "prev": {
+   "id": "v05p020-1",
+   "title": "唐高祖",
+   "deng": "吉"
+  },
+  "next": {
+   "id": "v05p020-3",
+   "title": "中宗",
+   "deng": "凶"
+  },
+  "pages": [
+   "v05p020"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v05/p020.png"
+  ]
+ },
+ {
+  "id": "v05p066-4",
+  "title": "龐統",
+  "deng": "吉",
+  "prev": {
+   "id": "v05p066-3",
+   "title": "左慈",
+   "deng": ""
+  },
+  "next": {
+   "id": "v05p067-1",
+   "title": "周瑜",
+   "deng": "貞吉否凶"
+  },
+  "pages": [
+   "v05p066",
+   "v05p067"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v05/p066.png"
+  ]
+ },
+ {
+  "id": "v05p070-3",
+  "title": "山濤",
+  "deng": "吉",
+  "prev": {
+   "id": "v05p070-2",
+   "title": "劉伶",
+   "deng": "貞吉否凶"
+  },
+  "next": {
+   "id": "v05p070-4",
+   "title": "嵇紹",
+   "deng": ""
+  },
+  "pages": [
+   "v05p070"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v05/p070.png"
+  ]
+ },
+ {
+  "id": "v05p080-1",
+  "title": "駱賓王",
+  "deng": "凶",
+  "prev": {
+   "id": "v05p079-4",
+   "title": "王勃",
+   "deng": "貞吉否凶"
+  },
+  "next": {
+   "id": "v05p080-2",
+   "title": "張柬之",
+   "deng": "吉"
+  },
+  "pages": [
+   "v05p080"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v05/p080.png"
+  ]
+ },
+ {
+  "id": "v05p084-2",
+  "title": "魚朝恩",
+  "deng": "吉",
+  "prev": {
+   "id": "v05p084-1",
+   "title": "許遠",
+   "deng": "吉"
+  },
+  "next": {
+   "id": "v05p084-3",
+   "title": "元載",
+   "deng": "貞吉否凶"
+  },
+  "pages": [
+   "v05p084"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v05/p084.png"
+  ]
+ },
+ {
+  "id": "v06p018-2",
+  "title": "紅線",
+  "deng": "貞吉否凶",
+  "prev": {
+   "id": "v06p018-1",
+   "title": "薛濤",
+   "deng": "大吉"
+  },
+  "next": {
+   "id": "v06p018-3",
+   "title": "宋若莘若昭若憲若華若倫",
+   "deng": "吉"
+  },
+  "pages": [
+   "v06p018"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v06/p018.png"
+  ]
+ },
+ {
+  "id": "v06p028-2",
+  "title": "鄭康婢",
+  "deng": "凶",
+  "prev": {
+   "id": "v06p028-1",
+   "title": "樊素",
+   "deng": "否凶"
+  },
+  "next": {
+   "id": "v06p028-3",
+   "title": "秦若蘭",
+   "deng": "貞吉"
+  },
+  "pages": [
+   "v06p028"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v06/p028.png"
+  ]
+ },
+ {
+  "id": "v06p029-2",
+  "title": "紅綃",
+  "deng": "吉",
+  "prev": {
+   "id": "v06p029-1",
+   "title": "輕雲",
+   "deng": "貞吉"
+  },
+  "next": {
+   "id": "v06p029-3",
+   "title": "李慧娘",
+   "deng": "否凶"
+  },
+  "pages": [
+   "v06p029"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v06/p029.png"
+  ]
+ },
+ {
+  "id": "v06p051-1",
+  "title": "彌勒佛",
+  "deng": "貞吉 否凶",
+  "prev": {
+   "id": "v06p050-2",
+   "title": "釋迦佛",
+   "deng": "大吉"
+  },
+  "next": {
+   "id": "v06p051-2",
+   "title": "如來",
+   "deng": "吉"
+  },
+  "pages": [
+   "v06p051"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v06/p051.png"
+  ]
+ },
+ {
+  "id": "v06p059-4",
+  "title": "尹喜",
+  "deng": "吉",
+  "prev": {
+   "id": "v06p059-3",
+   "title": "鐵枴先生",
+   "deng": "吉"
+  },
+  "next": {
+   "id": "v06p060-1",
+   "title": "鬼谷子",
+   "deng": "〔吉?〕"
+  },
+  "pages": [
+   "v06p059",
+   "v06p060"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v06/p059.png"
+  ]
+ },
+ {
+  "id": "v08p019-1",
+  "title": "看見頭頂",
+  "deng": "吉",
+  "prev": {
+   "id": "v08p018-4",
+   "title": "頭頸香馥",
+   "deng": "大吉"
+  },
+  "next": {
+   "id": "v08p019-2",
+   "title": "頭長大",
+   "deng": "貞吉，否凶"
+  },
+  "pages": [
+   "v08p019"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v08/p019.png"
+  ]
+ },
+ {
+  "id": "v08p029-4",
+  "title": "露頂出門",
+  "deng": "凶",
+  "prev": {
+   "id": "v08p029-3",
+   "title": "頂尖",
+   "deng": "吉"
+  },
+  "next": {
+   "id": "v08p030-1",
+   "title": "頂顱光大",
+   "deng": "吉"
+  },
+  "pages": [
+   "v08p029",
+   "v08p030"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v08/p029.png"
+  ]
+ },
+ {
+  "id": "v08p042-4",
+  "title": "面忽長",
+  "deng": "吉",
+  "prev": {
+   "id": "v08p042-3",
+   "title": "掩面",
+   "deng": "凶"
+  },
+  "next": {
+   "id": "v08p042-5",
+   "title": "面敷粉",
+   "deng": ""
+  },
+  "pages": [
+   "v08p042"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v08/p042.png"
+  ]
+ },
+ {
+  "id": "v08p050-5",
+  "title": "換眼",
+  "deng": "吉",
+  "prev": {
+   "id": "v08p050-4",
+   "title": "出眼眵",
+   "deng": "吉"
+  },
+  "next": {
+   "id": "v08p051-1",
+   "title": "瞳睛兩重",
+   "deng": "大吉"
+  },
+  "pages": [
+   "v08p050",
+   "v08p051"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v08/p050.png"
+  ]
+ },
+ {
+  "id": "v08p052-2",
+  "title": "耳聾",
+  "deng": "貞吉，否凶",
+  "prev": {
+   "id": "v08p052-1",
+   "title": "洗耳",
+   "deng": "大吉"
+  },
+  "next": {
+   "id": "v08p052-3",
+   "title": "修耳",
+   "deng": "吉"
+  },
+  "pages": [
+   "v08p052"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v08/p052.png"
+  ]
+ },
+ {
+  "id": "v08p059-3",
+  "title": "鼻無兩孔",
+  "deng": "吉",
+  "prev": {
+   "id": "v08p059-2",
+   "title": "鼻內生牙",
+   "deng": "大吉"
+  },
+  "next": {
+   "id": "v08p059-4",
+   "title": "鼻口相聯",
+   "deng": "吉"
+  },
+  "pages": [
+   "v08p059"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v08/p059.png"
+  ]
+ },
+ {
+  "id": "v09p016-2",
+  "title": "口變小",
+  "deng": "貞吉　否凶",
+  "prev": {
+   "id": "v09p016-1",
+   "title": "口生準上",
+   "deng": "吉"
+  },
+  "next": {
+   "id": "v09p016-3",
+   "title": "淨口舌",
+   "deng": ""
+  },
+  "pages": [
+   "v09p016"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v09/p016.png"
+  ]
+ },
+ {
+  "id": "v09p021-2",
+  "title": "蜂集口齒",
+  "deng": "凶",
+  "prev": {
+   "id": "v09p021-1",
+   "title": "燕飛入口",
+   "deng": "大吉"
+  },
+  "next": {
+   "id": "v09p021-3",
+   "title": "被打嘴",
+   "deng": "吉"
+  },
+  "pages": [
+   "v09p021"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v09/p021.png"
+  ]
+ },
+ {
+  "id": "v09p032-2",
+  "title": "鬚髮相結如織纏",
+  "deng": "吉",
+  "prev": {
+   "id": "v09p032-1",
+   "title": "人理已鬚纏髻",
+   "deng": ""
+  },
+  "next": {
+   "id": "v09p032-3",
+   "title": "以鬚結舌",
+   "deng": "吉"
+  },
+  "pages": [
+   "v09p032"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v09/p032.png"
+  ]
+ },
+ {
+  "id": "v09p047-2",
+  "title": "盥手濯足",
+  "deng": "大吉",
+  "prev": {
+   "id": "v09p047-1",
+   "title": "刀去手足",
+   "deng": "大吉"
+  },
+  "next": {
+   "id": "v09p047-3",
+   "title": "洗隻手隻足",
+   "deng": "吉"
+  },
+  "pages": [
+   "v09p047"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v09/p047.png"
+  ]
+ },
+ {
+  "id": "v09p048-3",
+  "title": "手長至足",
+  "deng": "大吉",
+  "prev": {
+   "id": "v09p048-2",
+   "title": "手上生疔毒",
+   "deng": "吉"
+  },
+  "next": {
+   "id": "v09p048-4",
+   "title": "掌中草不脫",
+   "deng": "大吉"
+  },
+  "pages": [
+   "v09p048"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v09/p048.png"
+  ]
+ },
+ {
+  "id": "v09p055-3",
+  "title": "增一足",
+  "deng": "大吉",
+  "prev": {
+   "id": "v09p055-2",
+   "title": "足趾添長",
+   "deng": ""
+  },
+  "next": {
+   "id": "v09p055-4",
+   "title": "足污泥",
+   "deng": "大凶"
+  },
+  "pages": [
+   "v09p055"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v09/p055.png"
+  ]
+ },
+ {
+  "id": "v10p006-2",
+  "title": "加增肩骨",
+  "deng": "吉",
+  "prev": {
+   "id": "v10p006-1",
+   "title": "脇肋高聳",
+   "deng": ""
+  },
+  "next": {
+   "id": "v10p006-3",
+   "title": "肋骨細短",
+   "deng": "凶"
+  },
+  "pages": [
+   "v10p006"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v10/p006.png"
+  ]
+ },
+ {
+  "id": "v10p037-5",
+  "title": "腸結陰物",
+  "deng": "凶",
+  "prev": {
+   "id": "v10p037-4",
+   "title": "掛腸在兵器",
+   "deng": "貞吉，否凶"
+  },
+  "next": {
+   "id": "v10p038-1",
+   "title": "烏形喙巴腸",
+   "deng": ""
+  },
+  "pages": [
+   "v10p037",
+   "v10p038"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v10/p037.png"
+  ]
+ },
+ {
+  "id": "v10p040-1",
+  "title": "胃脘開豁",
+  "deng": "吉",
+  "prev": {
+   "id": "v10p039-5",
+   "title": "洗滌腸胃",
+   "deng": "吉"
+  },
+  "next": {
+   "id": "v10p040-2",
+   "title": "肺上生花",
+   "deng": "吉"
+  },
+  "pages": [
+   "v10p040"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v10/p040.png"
+  ]
+ },
+ {
+  "id": "v12p053-3",
+  "title": "黑頭刀尚方劍金斧大鉞",
+  "deng": "貞吉 否凶",
+  "prev": {
+   "id": "v12p053-2",
+   "title": "帶箱",
+   "deng": ""
+  },
+  "next": {
+   "id": "v12p053-4",
+   "title": "虎頭牌",
+   "deng": ""
+  },
+  "pages": [
+   "v12p053"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v12/p053.png"
+  ]
+ },
+ {
+  "id": "v12p079-1",
+  "title": "龍蓆",
+  "deng": "大吉",
+  "prev": {
+   "id": "v12p078-3",
+   "title": "越蓆",
+   "deng": ""
+  },
+  "next": {
+   "id": "v12p079-2",
+   "title": "藤蓆竹蓆蒲蓆艸蓆",
+   "deng": ""
+  },
+  "pages": [
+   "v12p079"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v12/p079.png"
+  ]
+ },
+ {
+  "id": "v13p048-3",
+  "title": "結子",
+  "deng": "吉",
+  "prev": {
+   "id": "v13p048-2",
+   "title": "壓鬢勝子",
+   "deng": ""
+  },
+  "next": {
+   "id": "v13p049-1",
+   "title": "包頭",
+   "deng": "吉"
+  },
+  "pages": [
+   "v13p048",
+   "v13p049"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v13/p048.png"
+  ]
+ },
+ {
+  "id": "v13p061-2",
+  "title": "造棺木",
+  "deng": "貞吉　否凶",
+  "prev": {
+   "id": "v13p061-1",
+   "title": "舁棺至堂",
+   "deng": "吉"
+  },
+  "next": {
+   "id": "v13p061-3",
+   "title": "數棺並列",
+   "deng": "吉"
+  },
+  "pages": [
+   "v13p061"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v13/p061.png"
+  ]
+ },
+ {
+  "id": "v14p064-1",
+  "title": "關帝廟",
+  "deng": "大吉",
+  "prev": {
+   "id": "v14p063-2",
+   "title": "觀音堂",
+   "deng": "貞吉"
+  },
+  "next": {
+   "id": "v14p064-2",
+   "title": "賢聖廟",
+   "deng": "大吉"
+  },
+  "pages": [
+   "v14p064"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v14/p064.png"
+  ]
+ },
+ {
+  "id": "v15p012-4",
+  "title": "戴斑竹冠",
+  "deng": "吉",
+  "prev": {
+   "id": "v15p012-3",
+   "title": "帽墜地",
+   "deng": "貞吉　否凶"
+  },
+  "next": {
+   "id": "v15p012-5",
+   "title": "戴涼帽",
+   "deng": "貞吉"
+  },
+  "pages": [
+   "v15p012"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v15/p012.png"
+  ]
+ },
+ {
+  "id": "v15p013-2",
+  "title": "戴孝頭巾",
+  "deng": "吉",
+  "prev": {
+   "id": "v15p013-1",
+   "title": "帽被人搶去",
+   "deng": "凶"
+  },
+  "next": {
+   "id": "v15p013-3",
+   "title": "戴破帽",
+   "deng": ""
+  },
+  "pages": [
+   "v15p013"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v15/p013.png"
+  ]
+ },
+ {
+  "id": "v15p054-3",
+  "title": "芙蓉帳",
+  "deng": "吉",
+  "prev": {
+   "id": "v15p054-2",
+   "title": "坐虎皮帳",
+   "deng": "大吉"
+  },
+  "next": {
+   "id": "v15p054-4",
+   "title": "紅錦帳",
+   "deng": ""
+  },
+  "pages": [
+   "v15p054"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v15/p054.png"
+  ]
+ },
+ {
+  "id": "v16p007-2",
+  "title": "酒",
+  "deng": "貞吉　否凶",
+  "prev": {
+   "id": "v16p007-1",
+   "title": "清茶淡飯",
+   "deng": "大吉"
+  },
+  "next": {
+   "id": "v16p008-1",
+   "title": "飲三白酒",
+   "deng": "凶"
+  },
+  "pages": [
+   "v16p007",
+   "v16p008"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v16/p007.png"
+  ]
+ },
+ {
+  "id": "v16p011-3",
+  "title": "一杯羹",
+  "deng": "吉",
+  "prev": {
+   "id": "v16p011-2",
+   "title": "以酒和羹而飲之",
+   "deng": "吉"
+  },
+  "next": {
+   "id": "v16p012-1",
+   "title": "菜羹",
+   "deng": "吉"
+  },
+  "pages": [
+   "v16p011",
+   "v16p012"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v16/p011.png"
+  ]
+ },
+ {
+  "id": "v16p039-1",
+  "title": "石榴",
+  "deng": "吉",
+  "prev": {
+   "id": "v16p038-3",
+   "title": "壽李",
+   "deng": ""
+  },
+  "next": {
+   "id": "v16p039-2",
+   "title": "紫菱",
+   "deng": "吉"
+  },
+  "pages": [
+   "v16p039"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v16/p039.png"
+  ]
+ },
+ {
+  "id": "v16p039-4",
+  "title": "龍眼",
+  "deng": "大吉",
+  "prev": {
+   "id": "v16p039-3",
+   "title": "雪藕",
+   "deng": "吉"
+  },
+  "next": {
+   "id": "v16p040-1",
+   "title": "銀杏",
+   "deng": "吉"
+  },
+  "pages": [
+   "v16p039",
+   "v16p040"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v16/p039.png"
+  ]
+ },
+ {
+  "id": "v17p021-2",
+  "title": "剔牙松",
+  "deng": "吉",
+  "prev": {
+   "id": "v17p021-1",
+   "title": "槤",
+   "deng": "貞吉　否凶"
+  },
+  "next": {
+   "id": "v17p021-3",
+   "title": "松響",
+   "deng": "貞吉　否凶"
+  },
+  "pages": [
+   "v17p021"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v17/p021.png"
+  ]
+ },
+ {
+  "id": "v17p026-2",
+  "title": "銀杏",
+  "deng": "吉",
+  "prev": {
+   "id": "v17p026-1",
+   "title": "核桃",
+   "deng": ""
+  },
+  "next": {
+   "id": "v17p026-3",
+   "title": "柿",
+   "deng": "吉"
+  },
+  "pages": [
+   "v17p026"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v17/p026.png"
+  ]
+ },
+ {
+  "id": "v17p029-2",
+  "title": "嶺上梅",
+  "deng": "貞吉　否凶",
+  "prev": {
+   "id": "v17p029-1",
+   "title": "葡萄",
+   "deng": "吉"
+  },
+  "next": {
+   "id": "v17p029-3",
+   "title": "墻外桃",
+   "deng": "否凶"
+  },
+  "pages": [
+   "v17p029"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v17/p029.png"
+  ]
+ },
+ {
+  "id": "v17p030-1",
+  "title": "紫荊",
+  "deng": "貞吉　否凶",
+  "prev": {
+   "id": "v17p029-4",
+   "title": "蟠桃",
+   "deng": "大吉"
+  },
+  "next": {
+   "id": "v17p030-2",
+   "title": "玉蘭",
+   "deng": "吉"
+  },
+  "pages": [
+   "v17p030"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v17/p030.png"
+  ]
+ },
+ {
+  "id": "v17p052-3",
+  "title": "荒草",
+  "deng": "凶",
+  "prev": {
+   "id": "v17p052-2",
+   "title": "龍鬚草",
+   "deng": "大吉"
+  },
+  "next": {
+   "id": "v17p052-4",
+   "title": "吉祥草",
+   "deng": "大吉"
+  },
+  "pages": [
+   "v17p052"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v17/p052.png"
+  ]
+ },
+ {
+  "id": "v17p058-2",
+  "title": "〔採?〕荷",
+  "deng": "凶",
+  "prev": {
+   "id": "v17p058-1",
+   "title": "蓮荷",
+   "deng": "大吉"
+  },
+  "next": {
+   "id": "v17p058-3",
+   "title": "卷荷",
+   "deng": "吉"
+  },
+  "pages": [
+   "v17p058"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v17/p058.png"
+  ]
+ },
+ {
+  "id": "v17p064-2",
+  "title": "薪積如山",
+  "deng": "吉",
+  "prev": {
+   "id": "v17p064-1",
+   "title": "薪積火上",
+   "deng": ""
+  },
+  "next": {
+   "id": "v18p002-1",
+   "title": "麒麟降自天",
+   "deng": "吉"
+  },
+  "pages": [
+   "v17p064"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v17/p064.png"
+  ]
+ },
+ {
+  "id": "v18p003-2",
+  "title": "鳳鳴高岡",
+  "deng": "大吉",
+  "prev": {
+   "id": "v18p003-1",
+   "title": "麟入室中",
+   "deng": ""
+  },
+  "next": {
+   "id": "v18p003-3",
+   "title": "鳳凰飛下齋前",
+   "deng": ""
+  },
+  "pages": [
+   "v18p003"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v18/p003.png"
+  ]
+ },
+ {
+  "id": "v18p018-2",
+  "title": "虎變作人",
+  "deng": "大吉",
+  "prev": {
+   "id": "v18p018-1",
+   "title": "人化爲虎",
+   "deng": ""
+  },
+  "next": {
+   "id": "v18p019-1",
+   "title": "兩虎爭鬭",
+   "deng": "貞吉，否凶"
+  },
+  "pages": [
+   "v18p018",
+   "v18p019"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v18/p018.png"
+  ]
+ },
+ {
+  "id": "v19p038-3",
+  "title": "蝦蟇",
+  "deng": "吉",
+  "prev": {
+   "id": "v19p038-2",
+   "title": "蝦",
+   "deng": "凶"
+  },
+  "next": {
+   "id": "v19p038-4",
+   "title": "蛙鬪",
+   "deng": "貞吉"
+  },
+  "pages": [
+   "v19p038"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v19/p038.png"
+  ]
+ },
+ {
+  "id": "v19p052-1",
+  "title": "蠶忽化爲蛾",
+  "deng": "吉",
+  "prev": {
+   "id": "v19p051-4",
+   "title": "養蠶",
+   "deng": "大吉"
+  },
+  "next": {
+   "id": "v19p052-2",
+   "title": "蠶蛾飛入繭中",
+   "deng": "凶"
+  },
+  "pages": [
+   "v19p052"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v19/p052.png"
+  ]
+ },
+ {
+  "id": "v20p005-3",
+  "title": "金帶",
+  "deng": "吉",
+  "prev": {
+   "id": "v20p005-2",
+   "title": "金牌懸掛",
+   "deng": "凶"
+  },
+  "next": {
+   "id": "v20p006-1",
+   "title": "金鼎",
+   "deng": "吉"
+  },
+  "pages": [
+   "v20p005",
+   "v20p006"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v20/p005.png"
+  ]
+ },
+ {
+  "id": "v20p046-3",
+  "title": "飲玉漿",
+  "deng": "吉",
+  "prev": {
+   "id": "v20p046-2",
+   "title": "赤虹化玉",
+   "deng": "大吉"
+  },
+  "next": {
+   "id": "v20p047-1",
+   "title": "玉在石中",
+   "deng": "貞吉"
+  },
+  "pages": [
+   "v20p046",
+   "v20p047"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v20/p046.png"
+  ]
+ },
+ {
+  "id": "v21p007-3",
+  "title": "得所未見書",
+  "deng": "大吉",
+  "prev": {
+   "id": "v21p007-2",
+   "title": "理殘書",
+   "deng": "吉"
+  },
+  "next": {
+   "id": "v21p007-4",
+   "title": "神授文書",
+   "deng": ""
+  },
+  "pages": [
+   "v21p007"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v21/p007.png"
+  ]
+ },
+ {
+  "id": "v21p009-4",
+  "title": "篋書縱橫",
+  "deng": "吉",
+  "prev": {
+   "id": "v21p009-3",
+   "title": "積書盈箱",
+   "deng": ""
+  },
+  "next": {
+   "id": "v21p010-1",
+   "title": "書作枕",
+   "deng": "大吉"
+  },
+  "pages": [
+   "v21p009"
+  ],
+  "images": [
+   "/private/tmp/claude-501/s/600457357220/scratchpad/B102/v21/p009.png"
+  ]
+ }
+]

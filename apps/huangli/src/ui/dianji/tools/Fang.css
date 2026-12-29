@@ -4,3 +4,5 @@
 .fz-key li > :first-child { flex: none; box-sizing: border-box; min-width: calc(4em + 18px); text-align: center; }
 .fz-key.k3 li > :first-child { min-width: calc(3em + 18px); }
 .fz-key.k2 li > :first-child { min-width: calc(2em + 18px); }
+/* 推算 B12：「可以动」和「吉方」同为绿色，「可以动」改成描边，一眼分得出 */
+.dj-t2.is-ji.xf-kong { background: transparent; border: 1px solid var(--ji); padding-block: 0; }

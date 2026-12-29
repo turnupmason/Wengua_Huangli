@@ -9,7 +9,7 @@ import { type AlmanacJudgedData } from '../src/domain/almanacShared';
 import { bestCaution, bestWhy, rankMonth } from '../src/domain/rank';
 import { plainLine } from '../src/domain/plain';
 import { hourWhy } from '../src/domain/hourSay';
-import { BUYI_HOME, doorSay, downCause, finalizeProblems, newCommission, orderWarnings, suDup, xzGoodTail, type Commission } from '../src/domain/pro';
+import { BUYI_HOME, candBound, doorSay, downCause, finalizeProblems, newCommission, orderWarnings, suDup, xzGoodTail, type Commission } from '../src/domain/pro';
 
 const at = (m: Record<string, string>) => (id: string) => m[id];
 const src = (f: string) => readFileSync(resolve(__dirname, '../src', f), 'utf8');
@@ -19,7 +19,7 @@ describe('C2-32、C2-33（回退优先）', () => {
   it('C2-32：定的日子和前一件同一天，卡头说「同一天」，不说「你自己定的，早于」', () => {
     const s = src('ui/ProView.tsx');
     expect(s).not.toContain('你自己定的，早于');
-    expect(s).toContain("d.date === bound!.date ? `和${bound!.label}同一天` : `早于${bound!.label}`");
+    expect(s).toContain("`${choice.date === bound!.date ? '和' : '早于'}${bound!.label}${choice.date === bound!.date ? '同一天' : ''}`");
   });
   it('C2-33：定稿前核对「自己定的凶日」点名整年的讲究，veto、minor 合看（阴府太岁在 minor 里，同候选卡）', () => {
     const s = src('ui/ProView.tsx');
@@ -53,14 +53,14 @@ describe('C2-01、C2-21：定稿前核对', () => {
   });
   it('C2-21：冲家里人、合伙人按日子合成一条', () => {
     const s = src('ui/ProView.tsx');
-    expect(s).toContain("`${g.labels.join('、')}定在${md(d)}（${g.gz}日），这天冲${g.who.join('、')}（留意即可）`"); // 第八轮 K13-2
+    expect(s).toContain("`${g.labels.join('、')}定在${md(d)}（${g.gz}日），这天冲${g.who.map(shuOf).join('、')}，留意即可`"); // 第十轮 v12-T6：同一换法收成 shuOf； 第八轮 K13-2；第九轮 J5：不两个括号连着
     expect(s).not.toContain('chongFamilyOf(c, j.ganzhi).map((w) => `${at}，这天冲${w}（只作提醒）`)');
   });
 });
 
 describe('C2-04、C2-06、C2-07、C2-35：说法与无障碍', () => {
   it('C2-04：家用版不用择日师口气', () => expect(BUYI_HOME).toBe('这天另有不宜，商量后仍定这天'));
-  it('C2-06：家用版「单子写给谁」带原来的叫法', () => expect(src('ui/ProView.tsx')).toContain('单子写给谁（即「客户称呼」，选填）'));
+  it('C2-06：家用版写「写给谁」（第十轮 p11-14、p30-9：不再带「客户称呼」这类行话）', () => expect(src('ui/ProView.tsx')).toContain('写给谁（选填）'));
   it('C2-07：「这天 7–21 点没有好时辰」数字前空一格', () => expect(src('ui/ProView.tsx')).toContain('`这天 ${windowText(win)}没有好时辰`'));
   it('C2-35：用事勾选框、各下拉有 aria-label', () => {
     const s = src('ui/ProView.tsx');
@@ -92,7 +92,7 @@ describe('C2-10：相合不升等写清原因', () => {
 describe('C2-11：时辰「调和」说清克在哪', () => {
   it('日干克出生年、五行克坐向分开说', () => {
     const h = (g: string) => hourWhy({ zhi: '辰', range: '07-09', verdict: '吉', huang: true, dao: '青龙', good: [g], bad: [], notes: [] } as never);
-    expect(h('你家：通关：日干癸克本命丙，甲时属木，化克为生')).toContain('能调和这天天干克你家出生年的不利');
+    expect(h('你家：通关：日干癸克本命丙，甲时属木，化克为生')).toContain('能调和这天天干克我家出生年的不利');
     expect(h('你家：通关：日柱吊到子山（坎宫水）的是土，辰时吊到的是金，化克为生')).toContain('能调和这天五行克坐向的不利');
   });
 });
@@ -103,8 +103,8 @@ describe('C2-13：安床上吉都在胎神月', () => {
     const days = [mk('2027-02-26', '上吉', '正月廿一'), mk('2027-01-01', '次吉', '冬月廿三')];
     const r = rankMonth(days, true, { of: (d) => (d.date === '2027-02-26' ? 0 : 1), loss: '这个月胎神在床（家有孕妇，安床排后）', notTop: true });
     expect(r.best[0].date).toBe('2027-01-01');
-    expect(r.skipped).toBe('「上吉」的日子都碰上这个月胎神在床（家有孕妇，不当最吉）');
-    expect(src('ui/common.tsx')).toContain("rank.skipped ? `：${rank.skipped}，这天在「次吉」里排第一`");
+    expect(r.skipped).toBe('2月26日虽是「上吉」，但碰上胎神在床（家有孕妇），所以不排第一'); // 第十轮 z7-T3：说成一句人话 // 第九轮 X9（z7-T3）：一句一层；D-0037 Q1、Q2 起只有一天的写日子
+    expect(src('ui/common.tsx')).toContain('rank.skipped ? `最合适的一天。${rank.skipped}`'); // 回归 rg2 y2-T2：不再冒号连冒号；第十轮 z7-T3 改短
   });
 });
 
@@ -114,9 +114,10 @@ describe('C2-15：安门卡降等说一次、说全', () => {
   const d = eventMonth('2027-02', 'anmen', undefined, { gz: '甲戌', nv: '丙子', shan: '乾' }).days.find((x) => x.date === '2027-02-05')!;
   it('卡头不只说「升了一等」，羊刃那一步照说（整年那半句另在页顶）', () => {
     const w = bestWhy(d, { jiaWord: '宅主' });
-    // 第八轮 R13-2（k14）：有升有降的，每一步写明「升一等：」「降一等：」，不挤在一句里
-    expect(w).toMatch(/升一等：/);
-    expect(w).toMatch(/降一等：[^；]*「羊刃」日/);
+    // 第十轮 z7-N1：卡头只写一句结论（好在什么、碰上什么），不列「升一等：」「降一等：」，一步步怎么来的在详情
+    expect(w).toMatch(/好在/);
+    expect(w).toMatch(/抵得过「羊刃」/);
+    expect(w).not.toMatch(/[升降]一等：/);
     expect(w).not.toContain('（小有不利），所以降了一等');
     expect(bestCaution(d, { said: w })).not.toContain('羊刃');
   });
@@ -127,7 +128,7 @@ describe('C2-15：安门卡降等说一次、说全', () => {
 
 describe('C2-18：债木日只提醒（ZHENGLI R28，已定不改），白话写明等级不变', () => {
   it('不再只剩「均忌安门」', () => {
-    expect(plainLine('安门周堂值「债木」：《剋择讲义》《永吉通书》（债不星日）均忌安门；专项按《玉匣记》门光星，只作提醒')).toBe('安门的「周堂」这天落在「债木」：《剋择讲义》《永吉通书》（债不星日）忌安门；安门周堂里只有「争讼」降等，「债木」照旧只提醒，等级不变'); // 第十二轮回归 j2-2
+    expect(plainLine('安门周堂值「债木」：《剋择讲义》《永吉通书》（债不星日）均忌安门；专项按《玉匣记》门光星，只作提醒')).toBe('安门的「周堂」这天落在凶位「债木」：《剋择讲义》《永吉通书》（债不星日）忌安门；安门周堂里只有「争讼」降等，「债木」照旧只提醒，等级不变'); // 第十二轮回归 j2-2
   });
 });
 
@@ -163,7 +164,7 @@ describe('C2-31、C2-34：自定日的认法', () => {
     expect(s).toContain("const inRange = (d: Pick<Judged, 'date'>) => afterBound(d.date, bound) && beforeCap(d.date, cap);");
     expect(s).toContain('custom: !good0.some((d) => d.date === v && inRange(d))');
     expect(s).toContain('if (choice.custom ? inGood && inRange({ date: choice.date }) : !inGood)');
-    expect(s).toContain("(d.date === choice.date && !choice.custom)");
+    expect(s).toContain('const inBound = (d: Pick<Judged, \'date\'>) => inRange(d) &&'); // 深色清单 14：不在前后之间的那天不进列表、不进推荐卡，单写一句「你自己定的」
   });
   it('C2-34：资料改了以后候选里没有原定的日子，定稿区说清', () => {
     const c: Commission = { ...newCommission('zhuangxiu', '2026-12'), office: '某某堂', master: '某师傅', items: ['banjia'], choices: { banjia: { date: '2027-03-21', custom: true, fell: true } } };
@@ -175,19 +176,23 @@ describe('其余几条（源码）', () => {
   const s = src('ui/ProView.tsx');
   it('C2-02：重印旧版按那一版的「以谁为主」称呼', () => expect(s).toContain('const cpl = { ...c, couple: v.couple ?? c.couple, nvLead: v.nvLead };'));
   // 2026-12-14 交互自查：免费「开通会员后」、确认中「确认会员资格后」、查不到「查到会员资格后」（lockWhen）
-  it('C2-05：免费版勾了用事不留白', () => (expect(s).toContain('lockWhen, "，这里列这一项的候选日子、可以定日。"'), expect(s).toContain("entitlement === 'free' ? '开通会员后'")));
+  it('C2-05：免费版勾了用事不留白', () => (expect(s).toContain("[lockWhen, '，这里列这一项的候选日子"), expect(s).toContain("entitlement === 'free' ? '开通会员后'")));
   it('C2-09：核对单「已查」写合伙人', () => expect(s).toContain('的生肖：没有冲`)((c.family ?? []).filter((p) => p.rel === \'合伙人\''));
   it('C2-12：整年的提醒按年份先后', () => expect(s).toContain('const yearNotes = [...noteDays.keys()].sort((a, b) => firstDay(a).localeCompare(firstDay(b)));'));
   it('C2-14：自定改候选，意见不跟过来', () => expect(s).toContain('...(choice.custom && choice.date !== d.date ? { note: undefined, buyi: undefined } : {})'));
   it('C2-16：只有「平」时同选日子说法', () => {
     expect(s).not.toContain('都只是「平」（古书说法不一），最好再往后看。');
-    expect(s).toContain("'最近能用的一天（只是「平」'");
+    expect(s).toContain("(tierOf(top0) === '平' || guiyueDay(top0.cautions)) ? '最近能用的一天'"); // 第三十三批：等级章就在日期旁边，不再括号里说一遍
   });
   it('C2-17：两日比较也列刑破害', () => expect(s).toContain("...(hx.xph.length ? [['·', xphLine(hx.xph)] as [Mark, string]] : [])"));
   it('C2-22：「只有……以后能用」和「时段里没有能用的时辰」不说两遍', () => expect(s).toContain('!(lateOf(it) && /^(这件事的时段里|交节当天)没有能用的时辰/.test(l))'));
   it('C2-23、C2-24：开业开店只带店铺', () => expect(s).toContain('.filter(([p]) => !isShop(c.type) || p.shop)'));
-  it('C2-25：「当天起」同页首', () => expect(s).toContain('bound!.strict ? `排在「${shortLabel(bound!.label)}」之后` : `从「${shortLabel(bound!.label)}」当天起`'));
-  it('C2-27：开店日课拜神入伙、开张也提醒装修要几个月', () => expect(s).toContain("'；装修要几个月的，拜神入伙、开张往后挑'"));
+  it('C2-25：「当天起」同页首', () => expect(s).toContain("bound!.strict ? `排在「${shortLabel(bound!.label)}」之后` : bound!.date < today ? '从今天起' : (/前 \\d+ 天（[^）]*）$/.test(bound!.label) ? `从「${shortLabel(bound!.label).replace(/前 (\\d+) 天$/, '」前 $1 天起')}` /* 第九轮回归 z6-B4：安床可在入宅前几天 */ : `从「${/是丁日/.test(bound!.label) ? '满月前一天' : shortLabel(bound!.label)}」当天起`")); // 第九轮 J5
+  // 第三十三批：装修多久在上面资料里填（没填按约一个月），这里直接说从哪天排起，不再每张卡提醒「装修要几个月的，往后挑」
+  it('C2-27：开店日课拜神入伙、开张从装修完工以后排，写明是哪天', () => {
+    expect(candBound({ ...newCommission('kaidian', '2027-01'), items: ['dongtu', 'banjia', 'kaiye'], gongqi: 60 } as Commission, 'banjia', (id) => (id === 'dongtu' ? '2027-01-08' : undefined))?.label).toBe('装修完工（开工后约 2 个月，3月9日）');
+    expect(s).toContain("起排。`))(fo?.after ?? bound!.label)");
+  });
   // 第八轮 K6-3（n4-B2）：「最近的」就是下面那张卡，写明它的等级
-  it('C2-28：单看这件事最好的、晚了几天', () => expect(s).toContain('"」之后，最近能用的是", md(nearDay!.date), "（", tierOf(nearDay!), "），晚了 ", lateBy, " 天。"'));
+  it('C2-28：单看这件事最好的、晚了几天', () => expect(s).toContain('dated ? "」之后，最近能用的是" : "」之后，排第一的是", md(nearDay!.date), "（", tierOf(nearDay!), "），晚了 ", lateBy, " 天。"'));
 });

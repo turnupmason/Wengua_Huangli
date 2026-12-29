@@ -22,10 +22,10 @@ async function exercise(engine) {
     };
     await pick('e=banjia&m=2027-01&d=2027-02-30', '2027-01-12');
     assert.match(await p.locator('.today-note').first().innerText(), /2027-02-30.*2027-01/);
-    assert(!calls.some(u => u.includes('/TodayView-')));
+    assert(!calls.some(u => /\/TodayView-[\w-]+\.js/.test(u)));
     assert.equal(await p.locator('.alm-jia-body').count(), 0);
     const summary = p.locator('details.alm-jia > summary');
-    const name = p.locator('input[aria-label="给这一套起个名字"]');
+    const name = p.locator('input[aria-label="这份资料叫什么"]') /* 复审 g2-67 */;
     await summary.click();
     await name.fill('测试草稿');
     await summary.click();
@@ -58,14 +58,14 @@ async function exercise(engine) {
     // 4G 首屏顺序与自动预载由 pick-warm 单独检查。
     const q = await b.newPage(opts);
     await q.addInitScript(() => Object.defineProperty(navigator, 'connection', {
-      configurable: true, value: { effectiveType: '2g', saveData: false },
+      configurable: true, value: { effectiveType: '2g', downlink: 0.08, saveData: false },
     }));
     q.on('pageerror', e => errors.push(e.message));
     const seen = [];
     q.on('request', req => seen.push(new URL(req.url()).pathname));
     await q.goto(base + '#/today?d=2027-01-05');
     await q.locator('.leaf-yiji').waitFor();
-    assert(!seen.some(u => u.includes('/PickView-')));
+    assert(!seen.some(u => /\/PickView-[\w-]+\.js/.test(u)));
     const tab = q.locator('a[href="#/pick"]:visible').last();
     let release;
     const hold = new Promise(resolve => { release = resolve; });
@@ -81,8 +81,10 @@ async function exercise(engine) {
       release();
     }
     await q.locator('.alm-cell[aria-current="date"]').waitFor();
-    assert.equal(seen.filter(u => u.includes('/PickView-')).length, 1);
-    assert.equal(seen.filter(u => /\/assets\/month-.*json$|\/api\/almanac\/month$/.test(u)).length, 1);
+    assert.equal(seen.filter(u => /\/PickView-[\w-]+\.js/.test(u)).length, 1);
+    const inline = await q.locator('.alm-cell[aria-current="date"]').evaluate(cell =>
+      !!window.__huangliInitialMonths?.[cell.dataset.date.slice(0, 7)]);
+    assert.equal(seen.filter(u => /\/assets\/month-.*json$|\/api\/almanac\/month$/.test(u)).length, Number(!inline));
     await q.goBack();
     await q.locator('.leaf-yiji').waitFor();
     assert(q.url().includes('2027-01-05'));

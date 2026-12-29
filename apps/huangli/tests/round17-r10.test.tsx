@@ -1,6 +1,7 @@
 /**
  * 第十轮独立回归（regress10，2026-12-12）后的修复。资料全部虚构。
  */
+import { pickSource } from './pickSource';
 import { describe, expect, it } from 'vitest';
 import { yankeFestSay } from '../src/domain/almanacShared';
 import { taishenHeed } from '../src/domain/taishen';
@@ -21,7 +22,7 @@ describe('B3-28：免费版宴客开席逢节日也说照常办（和会员同�
 describe('安灶胎神月：最吉卡不直接叫人改期', () => {
   it('月胎神在灶（含这天也在灶）：介意的才改，等级不变', () => {
     // 1.28.0（D-0024 第 13 点）：安灶胎神月同安床排后，说法同安床
-    expect(taishenHeed('冬月初七', '甲午', 'anzao')).toBe('这个月胎神在灶，安灶可提前或延后');
+    expect(taishenHeed('冬月初七', '甲午', 'anzao')).toBe('这个月胎神在灶、这天不在，安灶可提前或延后');
   });
 });
 
@@ -40,31 +41,32 @@ describe('g5：日课单与选日子同一说法', () => {
   it('选日子安葬牛宿不说两遍（suDup 选日子也用）', () => {
     expect(suDup('值日的牛宿，老说法不吉', { ji: ['值日星宿忌（今日牛宿）'] })).toBe(true);
     expect(suDup('值日星宿（牛宿）的老说法不吉，只作参考', { ji: [] })).toBe(false);
-    expect(src('ui/PickView.tsx').match(/suDup\(/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(pickSource.match(/suDup\(/g)?.length).toBeGreaterThanOrEqual(2);
   });
   it('C2-22：核对单「只有……以后能用」并成一行；自定凶日说出原因', () => {
     const pro = src('ui/ProView.tsx');
-    expect(pro).toMatch(/heed\.filter\(\(x\) => !\(lateOf\(it\) && x\.startsWith\(lateOf\(it\)\)\)\)/);
-    expect(pro).toMatch(/plainBooks\(j\.zonghe, tierOf\(j\)\)\}）：/);
+    expect(pro).toMatch(/heed\.filter\(\(x\) => !\(lateOf\(it\) && x\.startsWith\(lateOf\(it\)\)\)/);
+    expect(pro).toMatch(/plainBooks\(j\.zonghe, tierOf\(j\)\)\}），/);
   });
 });
 
 describe('g2：为孩子办的事，详情「和宝宝的配合」、满月前的日子也不说爸妈「不主事」', () => {
   it('源码：配合块用 chongSayEv；满月前详情带 chongEv', () => {
-    const pick = src('ui/PickView.tsx');
+    const pick = pickSource;
     expect(pick).toMatch(/chongSayEv\(famHit,/);
     expect(pick).toMatch(/chongEv=\{selEarly && event !== 'all' \? event : undefined\}/);
   });
 });
 
-import { dreamSummary, matchZhougong, type ZhougongEntry } from '../src/domain/dream';
+import { matchZhougong, type ZhougongEntry } from '../src/domain/dream';
+import { oldSay } from './oldSay';
 describe('g6：解梦', () => {
   const zg: ZhougongEntry[] = JSON.parse(readFileSync(resolve(__dirname, '../../../docs/sources/data/B097-zhougong.json'), 'utf8')).entries;
   it('开车上高速抛锚不配车行、四路通吉句，不说好兆头', () => {
     const q = '梦见开车上高速公路，车子抛锚了';
     const ju = matchZhougong(zg, q).map((e) => e.ju).join('|');
     expect(ju).not.toMatch(/车|四路通/);
-    expect(dreamSummary(matchZhougong(zg, q), [], q)).not.toMatch(/好兆头/);
+    expect(oldSay(q).tone).not.toBe('吉');
     expect(matchZhougong(zg, '梦见开车').length).toBeGreaterThan(0);
   });
   it('奶茶洒了一地不配地裂、地动', () => {
@@ -74,7 +76,7 @@ describe('g6：解梦', () => {
 
 describe('g6：免费开通卡', () => {
   it('不看房子的事不提房子朝向（源码）', () => {
-    expect(src('ui/PickView.tsx')).toMatch(/jia\.noHouse \|\| !needsHouse\(event\)/);
+    expect(pickSource).toMatch(/jia\.noHouse \|\| !needsHouse\(event\)/);
   });
 });
 
@@ -99,7 +101,7 @@ describe('第十一轮回归 h1', () => {
   });
   it('分享逐条：不升等那步不写「降一等」；准备结婚一人办的事称呼按本人（源码）', () => {
     expect(src('domain/share.ts')).toContain('if (/不升等$/.test(s)) continue;'); // 第八轮 T1：分享不再逐级报等级，相合不升等那步直接跳过（原断言旧写法 move || '，降一等'）
-    expect(src('ui/PickView.tsx')).toMatch(/jia\.engaged && ENGAGED_SELF\.has\(event\)/);
+    expect(pickSource).toMatch(/jia\.engaged && ENGAGED_SELF\.has\(event\)/);
   });
 });
 
@@ -111,7 +113,7 @@ describe('第十一轮回归 h2', () => {
     expect(chongFamilyOf({ family: fam, type: 'ruzhai' } as never, '丙子')[0]).toBe('家里的老公（属马）');
   });
   it('只有本命年时折叠按钮不说「太岁」；白底图文件名不叫红单（源码）', () => {
-    expect(src('ui/common.tsx')).toMatch(/cho\.length \|\| lightBy\.length \? '太岁' : '本命年'/);
+    expect(src('ui/AlmanacLeaf.tsx')).toMatch(/val\.length && !lightBy\.length \? '本命年' : '太岁'/) // 第九轮 iOS 终版：前一句已说冲太岁的说「别的太岁」;
     expect(src('ui/ProView.tsx')).toMatch(/mourn \|\| noBg \? '竖排单' : '红单'/);
   });
 });

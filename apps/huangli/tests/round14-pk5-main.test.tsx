@@ -2,6 +2,7 @@
  * fix14 pk5 主会话自己改的几条（第七轮）：K3 安葬「破土」一票如实说、K4 只在清早夜里能用的日子、K9 免费预告与合婚说法、
  * K11 为谁办与未出生的孩子、K15 百日、K16 多套我家收成下拉。都不改等级。
  */
+import { pickSource } from './pickSource';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -15,6 +16,7 @@ import { FOR_WHO, KID_EVENTS, kidsFor, readWhoOf, shiftDay } from '../src/servic
 import type { Jia } from '../src/services/jia';
 import { SetSwitch } from '../src/ui/JiaCard';
 import type { AlmanacZonghe } from '../src/domain/almanacShared';
+import { toolsSrc } from './toolsSrc';
 
 const json = (f: string) => JSON.parse(readFileSync(resolve(__dirname, '../../../docs/sources/data', f), 'utf8'));
 const tables: HehunTables = { hehun: json('B080-hehun.json'), peihun: json('B080-peihun.json'), nv60: json('B050-60nv.json') };
@@ -47,19 +49,19 @@ describe('K4 时段里没有能用时辰的「平」', () => {
     expect(b).not.toMatch(/照常可以办/); // fix16 B3-02：能办的日子也不说
   });
   it('选日子：日历上标平、不列进候选的日子，手机上也说一句（不用手机上隐藏的 alm-calnote-ping）', () => {
-    const s = src('src/ui/PickView.tsx');
+    const s = pickSource;
     expect(s).toMatch(/className="alm-calnote-nohour"/);
     expect(src('src/app.css')).not.toMatch(/alm-calnote-nohour/);
   });
   it('宜栏标的「不太合适」和下面「按某处另算」一样，不再把从哪件事进来的那件列进去', () => {
-    expect(src('src/ui/common.tsx')).toMatch(/mineLess\([^)]*\)\)(, fineYi)?\)\.filter\(\(x\) => !jt \|\| x !== eventLabel\(event\)\)/); // 合并 jt4 J9：mineLess 多一个 fineYi 参数
+    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/mineLess\([^)]*\)\)(, fineYi)?\)\.filter\(\(x\) => !jt \|\| x !== eventLabel\(event\)\)/); // 合并 jt4 J9：mineLess 多一个 fineYi 参数
   });
 });
 
 describe('K9 免费预告、合婚', () => {
   it('免费预告不说「七部古书」', () => {
-    expect(src('src/ui/PickView.tsx')).not.toMatch(/七部古书合看/);
-    expect(src('src/ui/dianji/Tools.tsx')).not.toMatch(/七部古书合看/);
+    expect(pickSource).not.toMatch(/七部古书合看/);
+    expect(toolsSrc()).not.toMatch(/七部古书合看/);
   });
   it('手填两人生日（没说已婚）也不写「中下」这类等级字眼', () => {
     const r = hehun({ y: 1993, m: 3, d: 2 }, { y: 1995, m: 6, d: 18 }, tables, 2026, '2026-12-11');
@@ -95,7 +97,7 @@ describe('K15 百日', () => {
   it('满月酒日历上的百日和日课单同一天（出生第 100 天）', () => {
     expect(shiftDay('2026-11-14', 99)).toBe(babyDays({ zhuBirth: '2026-11-14', zhuTime: '', zhuTz: '' } as never)!.bairi);
     expect(shiftDay('2026-11-14', 99)).toBe('2027-02-21');
-    expect(src('src/ui/PickView.tsx')).toMatch(/c\.date === bairi \? '百日'/);
+    expect(pickSource).toMatch(/c\.date === bairi \? '百日'/);
   });
 });
 

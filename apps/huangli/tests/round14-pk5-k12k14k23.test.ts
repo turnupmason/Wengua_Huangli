@@ -2,6 +2,8 @@
  * fix14 pk5：K12（头七、冬至这类日子定了的祭拜不说「另挑」；做七分享图素色）、K14（满月酒、宴客分享带开席一行；搬家等分享带好时辰）、
  * K23（分享图印章只按等级，提醒放正文）。只改说法，不改等级。
  */
+import { folkElse, folkGo } from '../src/domain/calendarShare';
+import { pickSource } from './pickSource';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -18,6 +20,7 @@ import { sealOf, shareImageContent } from '../src/domain/shareImage';
 import { ZUOQI_LABELS, zuoqi, zuoqiCaution } from '../src/domain/zuoqi';
 import { jielingOf } from '../src/ui/common';
 import { cardInk } from '../src/ui/dianji/toolShare';
+import { toolsSrc } from './toolsSrc';
 
 const TODAY = '2026-12-11';
 const src = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
@@ -56,9 +59,9 @@ const K13: Jia = { name: '张哥家', nanName: '张哥', nvName: '张嫂', birth
 
 describe('K12 头七、冬至：日子定了的祭拜，照常办，不说「另挑」', () => {
   it('做七排期点进来的每一次都带上叫法；只认这几个名字', () => {
-    expect(src('src/ui/dianji/Tools.tsx')).toContain('&zq=${encodeURIComponent(x.label)}');
+    expect(toolsSrc()).toContain('&zq=${encodeURIComponent(x.label)}');
     expect(zuoqi('2026-12-08').map((x) => x.label).every((l) => ZUOQI_LABELS.includes(l))).toBe(true);
-    expect(src('src/ui/PickView.tsx')).toMatch(/ZUOQI_LABELS\.includes\(z\) && initial\.date && initial\.event === 'jisi'/);
+    expect(pickSource).toMatch(/\[\.\.\.ZUOQI_LABELS, '忌日'\]\.includes\(z\) && initial\.date && initial\.event === 'jisi'/);
   });
   it('撕页、详情、分享认同一句（头七与冬至、清明同一口径）', () => {
     const c = zuoqiCaution('头七');
@@ -67,14 +70,15 @@ describe('K12 头七、冬至：日子定了的祭拜，照常办，不说「另
     expect(fixedDay([c])).toBe('这天是头七');
     expect(c).not.toMatch(/另挑日子[^，；]*$/);
     // 详情不再另写一遍（只在撕页第一句说）
-    expect(src('src/ui/PickView.tsx')).not.toContain('alm-why-note alm-jieling');
-    expect(src('src/ui/common.tsx')).toContain('<b className="leaf-jieling">{tidy(jd?.cautions.find((x) => x.startsWith(`这天是${jl}：`))');
+    expect(pickSource).not.toContain('alm-why-note alm-jieling');
+    // 撕页那两行：先照习俗祭拜，等级放后（原来找源码里的字样，写法一改就红）
+    expect([folkGo('jisi', '头七'), folkElse('jisi', '凶')]).toEqual(['照习俗祭拜就好', '想另外择日的看这里：这天凶']);
   });
   for (const [name, jia] of [['x9 我们家', X9], ['不填', NONE], ['一个人', ONE], ['以妻子为主', WIFE]] as const) {
     it(`头七 2026-12-14（${name}）：分享第一句照常办，图上印「照常办」，不说另挑、不盖「不宜」，帮着挑时辰`, () => {
       const o = build('jisi', '2026-12-14', jia, '头七');
       const t = shareText(o);
-      expect(t.split('\n')[0]).toMatch(/—— 这天是头七，照常办（另外择日办的：(上吉|次吉|平|凶|大凶)）$/);
+      expect(t.split('\n')[0]).toMatch(/日，这天是头七，照常办（另外择日办的：(上吉|次吉|平|凶|大凶)）$/);
       expect(t).not.toContain('另挑日子');
       expect(t.split('照常办').length - 1).toBe(1); // 同一句只说一次
       expect(dayShareLines(o).hours).toBeTruthy();
@@ -96,12 +100,12 @@ describe('K12 头七、冬至：日子定了的祭拜，照常办，不说「另
   it('普通日子（不从做七进来、不是节令）照旧按等级', () => {
     const o = build('jisi', '2026-12-14', X9);
     expect(fixedDay(o.judged.cautions)).toBe('');
-    expect(shareText(o).split('\n')[0]).toMatch(/—— (凶（不宜）|平（可考虑）|大凶（很不宜）|上吉（很好，可以办）|次吉（可以办）)$/);
+    expect(shareText(o).split('\n')[0]).toMatch(/日，(凶（不宜）|平（可考虑）|大凶（很不宜）|上吉（可以办，很好）|次吉（可以办）)$/);
   });
   it('做七分享图素色：灰墨框字、白底，不用红', () => {
     expect(cardInk({ sang: true })).toEqual({ ink: '#4a4a46', bg: '#fafaf8' });
     expect(cardInk({}).ink).toBe('#1d2c28'); // 合婚、解梦、起名：墨色，和今日、选日子分享图一致（2026-12-17 改版）；白事仍是灰
-    expect(src('src/ui/dianji/Tools.tsx')).toContain("file: '做七排期', sang: true");
+    expect(toolsSrc()).toContain("file: '做七排期', sang: true");
   });
 });
 
@@ -117,7 +121,7 @@ describe('K14 分享带时辰：满月酒、宴客带开席一行，和详情页
     });
   }
   it('PickView 分享不再把满月酒、宴客的时辰去掉', () => {
-    expect(src('src/ui/PickView.tsx')).toContain('coupleLine, hours: data?.hours, win,');
+    expect(pickSource).toContain('coupleLine, hours: cert ? undefined : data?.hours, win,') /* 第十轮复测 p13-2：只是去领证的不带时辰 */;
   });
   for (const [name, jia] of [['k13 张哥家', K13], ['不填', NONE], ['一个人', ONE]] as const) {
     it(`搬家 2027-01 好日子的分享都带好时辰（${name}）`, () => {
@@ -136,9 +140,9 @@ describe('K23 分享图印章只按等级', () => {
       const { seal, img } = imgText(o);
       const late = lateHead(o.judged.cautions);
       const t = tierOf(o.judged);
-      if (t === '上吉' || t === '次吉') expect(seal).toEqual({ text: '好日子', color: '#276a3f', sub: `等级：${t}` });
+      if (t === '上吉' || t === '次吉') expect(seal).toEqual({ text: '好日子', color: '#276a3f', sub: t === '上吉' ? '可以办，很好（上吉）' : '可以办（次吉）', hollow: t === '次吉' }); // 第十一轮 r38-6：先说白话
       expect(seal.text).not.toBe('留意');
-      if (late && isGood(o.judged)) expect(img.lines.join('\n')).toMatch(/3时40分|只有[^；\n]+能用/); // fix16 B3-23：凌晨交节、时段整段在交节以后的，正文说时段里能用的是哪几个
+      if (late && isGood(o.judged)) expect(img.lines.join('\n')).toMatch(/3:40|只有[^；\n]+能用/); // fix16 B3-23：凌晨交节、时段整段在交节以后的，正文说时段里能用的是哪几个
     });
   }
   it('全事项：上吉、次吉一律印「好日子」（丧事「可以办」），交节提醒都在正文；不再有「留意」章', () => {
@@ -152,6 +156,7 @@ describe('K23 分享图印章只按等级', () => {
           const img = shareImageContent({ date: d.date, eventLabel: id, judged: d, ev: id });
           const seal = sealOf(img.tier, img.flatDown, img.late, img);
           expect(['好日子', '可以办', '照常办']).toContain(seal.text);
+          if (/^(kaoshi|qiuyi|shangren)$/.test(id)) { expect(img.lines[0]).toBe('照定好的时间去'); continue; } // 第三十三批第 11 组：钟点是别人定的，不说几点能用（D-0042）
           expect(img.lines.join('\n')).toMatch(/以后能用|交节|没有能用的时辰|只有[^；\n]+能用/);
           lateN++;
         }
@@ -179,13 +184,13 @@ describe('K12 补（k23）：清明、冬至扫墓——节令当天照常办，
     }
   }
   it('日历格、图例、撕页、详情的颜色：节令当天不用凶色', () => {
-    const pv = src('src/ui/PickView.tsx');
+    const pv = pickSource;
     expect(pv).toContain('const jie = !!lv && !ok && !past && !!c.judged && !!fixedDay(c.judged.cautions);');
     expect(pv).toContain(`jie ? <em className="seal" data-lv="平" aria-hidden="true">节令</em> : <em className="seal-x"`);
     expect(pv).toContain("ok ? 'lv-yi' : jie ? '' :");
-    expect(pv).toContain('按节令照习俗当天办（点开看另外择日的等级）');
-    expect(pv).toContain("isGood(j) ? 'is-yi' : jieLing ? '' : 'is-ji'");
-    expect(src('src/ui/common.tsx')).toContain("good ? 'is-yi' : jl ? '' : 'is-ji'");
+    expect(pv).toContain('按节令照习俗当天办');
+    expect(pv).toContain("isGood(j) ? 'is-yi' : jieLing || go ? '' : 'is-ji'"); // 第十一轮 D-0039：考试等照常去的也不用红底
+    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/good \? 'is-yi' : jl \|\| goAnyway\(event[^)]*\) \? '' : 'is-ji'/);
   });
 });
 

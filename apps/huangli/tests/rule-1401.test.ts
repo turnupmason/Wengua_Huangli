@@ -11,7 +11,7 @@ import b1 from './fixtures/baseline-yuxiaji-compat-1.40.1.json';
 const day = (z: Zhu | undefined, d: string) => eventMonth(d.slice(0, 7), 'anchuang', undefined, z).days.find((x) => x.date === d)!;
 const liu = (z: Zhu, d: string) => shichenOf(d, 'anchuang', z).hours.some((h) => [...h.bad, ...h.notes].some((x) => /女命|剋择讲义》六十女|埋儿杀/.test(x)));
 
-it('规则集 1.40.1', () => expect(RULESET.version).toBe('1.40.1'));
+it('规则集 1.40.1 起（1.41.0 D-0037 Q5 天嗣另记）', () => expect(RULESET.version >= '1.40.1').toBe(true));
 
 describe('正例：单身女性安床时辰不看六十女，原来因此没有能用时辰的日子回到合看等级', () => {
   it('己丑女 2027-08-16：平 → 上吉；时辰不再说女命', () => {

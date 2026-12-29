@@ -17,11 +17,14 @@ on:
       devices:
         description: 机型（逗号分隔）
         default: iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max
+      os:
+        description: 用哪批 Mac（macos-latest 排不上时换 macos-15、macos-26）
+        default: macos-latest
 
 jobs:
   ios:
-    runs-on: macos-latest
-    timeout-minutes: 210
+    runs-on: ${{ github.event.inputs.os || 'macos-latest' }}
+    timeout-minutes: 250
     env:
       SITE: ${{ github.event.inputs.site || 'http://127.0.0.1:5198/,http://127.0.0.1:5271/' }}
       IOS_DEVICES: ${{ github.event.inputs.devices || 'iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max' }}
@@ -89,7 +92,12 @@ jobs:
             sleep 15
             xcrun simctl io "$udid" screenshot "$base-启动15秒.png"
             sleep 30
-            xcrun simctl io "$udid" screenshot "$base-复看.png"
+            # 苹果机器偶尔吐一张空图（0×0），认不出今日页就隔十秒重拍，最多四次
+            for try in 1 2 3 4; do
+              xcrun simctl io "$udid" screenshot "$base-复看.png"
+              if "$RUNNER_TEMP/check-today" "$base-复看.png" >/dev/null 2>&1; then break; fi
+              sleep 10
+            done
             for shot in "$base-启动15秒.png" "$base-复看.png"; do
               if "$RUNNER_TEMP/check-today" "$shot" | tee -a "$OUT/App截图.log"; then
                 cp "$shot" "$base-今日.png"
@@ -123,7 +131,7 @@ jobs:
       - name: 逐页截图＋首屏四样（真 Safari，iOS 模拟器）
         continue-on-error: true
         # 第 20 次前两台已耗时 75 分钟。保留三台完整核验。
-        timeout-minutes: 145
+        timeout-minutes: 185
         run: PRODUCT_ONLY=1 FOLD=1 FOLD_LOG="$OUT/首屏-真Safari.txt" bash e2e/ios-sim-shots.sh "${SITE%%,*}" "$OUT/逐页-Safari" http://127.0.0.1:5280/ 2>&1 | tee "$OUT/逐页-Safari.log"
       - name: 首屏四样结果
         if: always()
@@ -149,7 +157,7 @@ jobs:
             model="${name// /_}"
             test -s "$OUT/App/$model-启动15秒.png"
             "$RUNNER_TEMP/check-today" "$OUT/App/$model-今日.png" "$OUT/App/$model-复看.png"
-            test "$(find "$OUT/逐页-Safari/$model" -name '*.png' | wc -l)" -eq 48
+            test "$(find "$OUT/逐页-Safari/$model" -name '*.png' | wc -l)" -eq 80
           done
           # 外部站点不含开发服务器的测量回传。
           if [[ "$SITE" == http://127.0.0.1:5198/* ]]; then

@@ -52,20 +52,19 @@ describe('B-01、B-02 改坏复测：生日栏按身份与称呼取名，不叫�
 
 describe('B-03：今日页「填生日」先只要生日', () => {
   beforeEach(() => localStorage.clear());
-  it('lite：生日、性别在外面，身份、出生地、房子朝向、孩子收在「更多」里', () => {
+  it('先填生日；身份、家有孕妇在第一层，出生地、性别、房子朝向收在「更多」里（第十一轮 r09-9、r40-6）', () => {
     render(<JiaCard lite />);
-    const more = screen.getByText(/^更多：已婚或准备结婚/).closest('details')!;
+    const more = [...document.querySelectorAll('summary')].find((s) => s.textContent?.startsWith('更多：'))!.closest('details')!;
     expect(more.open).toBe(false);
-    expect(within(more).getByRole('button', { name: '已婚' })).toBeTruthy();
+    const first = document.querySelector('input[name="birth"]')!;
+    for (const el of [screen.getByRole('button', { name: '已婚' }), screen.getByRole('checkbox', { name: /^家有孕妇/ })]) {
+      expect(more.contains(el)).toBe(false);
+      expect(first.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
     expect(within(more).getByText(/你的出生地/)).toBeTruthy();
     expect(within(more).getByText(/房子大门朝哪个方向/)).toBeTruthy();
     expect(more.contains(document.querySelector('input[name="birth"]'))).toBe(false);
-    expect(more.contains(screen.getByRole('group', { name: '性别' }))).toBe(false);
-  });
-  it('已有资料（「改我家」打开）给整张表', () => {
-    putStore([{ name: '我', single: true, birth: '2000-08-15' }]);
-    render(<JiaCard lite />);
-    expect(screen.queryByText(/^更多：已婚或准备结婚/)).toBeNull();
+    expect(more.contains(screen.getByRole('group', { name: '性别' }))).toBe(true);
   });
 });
 
@@ -75,22 +74,21 @@ describe('B 区小项', () => {
     putStore([1, 2, 3, 4, 5].map((i) => ({ name: `第${i}套`, single: true, birth: '2000-08-15', elders: i === 1 ? [1950, 1951, 1952, 1953].map((y) => ({ name: '长辈', year: y })) : undefined })));
     render(<SetSwitch onAdd={() => undefined} />);
     // 第七轮 x8（fix14 K16）：点了「再加一套」才说上限
-    expect(screen.queryByText(whole('最多 5 套；要加新的，先删去一套。'))).toBeNull();
+    expect(screen.queryByText(whole('最多 5 套；要加新的，先删掉一套。'))).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '＋ 再加一套' }));
-    expect(screen.getByText(whole('最多 5 套；要加新的，先删去一套。'))).toBeTruthy();
+    expect(screen.getByText(whole('最多 5 套；要加新的，先删掉一套。'))).toBeTruthy();
   });
   it('B-04：长辈满 4 位', () => {
     putStore([{ name: '我', single: true, birth: '2000-08-15', elders: [1950, 1951, 1952, 1953].map((y) => ({ name: '长辈', year: y })) }]);
     render(<JiaCard />);
-    expect(screen.getByText(whole(/最多 4 位长辈；要加别人，先删去一位/))).toBeTruthy();
+    expect(screen.getByText(whole(/最多 4 位长辈；要加别人，先删掉一位/))).toBeTruthy();
   });
-  it('B-07、B-10、B-28：孕妇说明指到孩子一栏；孩子日期示例不用 1968；男的性别说明', () => {
+  it('B-10、B-28：孩子日期示例不用 1968；男的性别说明', () => {
     putStore([{ name: '我', single: true, sex: '男', nanName: '冠宇', birth: '2000-08-15', kids: [{ name: '宝宝', birth: '' }] }]);
     render(<JiaCard />);
-    expect(document.body.textContent).toContain('预产期填在上面「孩子」里，填了会自动勾上');
     const kid = screen.getByLabelText('宝宝的生日') as HTMLInputElement;
     expect(kid.placeholder).not.toContain('1968');
-    expect(document.body.textContent).toContain('家里没有女主人的按冠宇算');
+    expect(document.body.textContent).toContain('性别选填，挑安床、安灶的日子才用'); // 第十轮 p01-11
   });
   it('B-21：什么都没存时点「已婚」不说「已保存」', () => {
     render(<JiaCard />);

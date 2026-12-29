@@ -51,6 +51,35 @@ describe('页面转换', () => {
   });
   const tick = () => new Promise((r) => setTimeout(r, 0));
 
+  it('简体首屏不遍历节点；繁体转换一次读取称呼，动态日期读屏说明可还原', async () => {
+    const key = 'huangli.jia.v2';
+    const original = localStorage.getItem(key);
+    localStorage.setItem(key, JSON.stringify({ sets: [{ name: '张晓' }] }));
+    document.body.innerHTML = '<button aria-description="张晓 已过">选日子</button>'.repeat(42);
+    const walk = vi.spyOn(document, 'createTreeWalker');
+    const read = vi.spyOn(Storage.prototype, 'getItem');
+    try {
+      setLang('jian', false);
+      expect(walk).not.toHaveBeenCalled();
+      setLang('fan', false);
+      const button = document.querySelector('button')!;
+      expect(button.getAttribute('aria-description')).toBe('张晓 已過');
+      expect(button.textContent).toBe('選日子');
+      expect(read.mock.calls.filter(([k]) => k === key)).toHaveLength(1);
+      button.setAttribute('aria-description', '张晓 还没满月');
+      await tick();
+      expect(button.getAttribute('aria-description')).toBe('张晓 還沒滿月');
+      setLang('jian', false);
+      expect(button.getAttribute('aria-description')).toBe('张晓 还没满月');
+      expect(button.textContent).toBe('选日子');
+    } finally {
+      walk.mockRestore();
+      read.mockRestore();
+      if (original === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, original);
+    }
+  });
+
   it('界面、引文、原文块都转；标了 data-nofan 的块与输入框不转；换回简体复原', async () => {
     document.body.innerHTML = `
       <button title="点一下换">选日子</button>

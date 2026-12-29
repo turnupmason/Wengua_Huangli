@@ -4,7 +4,9 @@ import { resolve } from 'node:path';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ShareButtons } from '../src/ui/ShareButtons';
 import Tools, { westKeep } from '../src/ui/dianji/Tools';
-import { LOOSE, dreamSummary, matchZhougong, type DreamSymbol, type ZhougongEntry } from '../src/domain/dream';
+import { LOOSE, matchZhougong, type DreamSymbol, type ZhougongEntry } from '../src/domain/dream';
+import { oldSay } from './oldSay';
+import { menglinRes } from './menglinStub';
 
 const DOCS = resolve(__dirname, '../../../docs');
 const doc = (p: string) => readFileSync(resolve(DOCS, p), 'utf8');
@@ -18,13 +20,13 @@ describe('I-07：只沾到一个字的句子不算「最贴近」、不进总评
     if (he) expect(LOOSE.has(he)).toBe(true);
     const close = es.filter((e) => !LOOSE.has(e)).length;
     // 第八轮 P4（x6-T1）：撞墙、撞到的车不再配书里车的句子，可能一句都不列（原断言只认「没有贴近的句子」）
-    expect(dreamSummary(es, [], q)).toMatch(close ? `对上 ${close} 句` : /没有(贴近|直接对上)的句子/);
+    if (!close) expect(oldSay(q).tone).toBe(''); // 没有贴近的句子就不判好坏
   });
   it('飞起来：不配「蚤飞不茧」（蚕飞）当贴近的句子，总评不说好兆头', () => {
     const q = '梦见自己飞起来';
     const es = matchZhougong(zg, q);
     expect(es.filter((e) => !LOOSE.has(e)).map((e) => e.ju)).not.toContain('蚤飞不茧主小吉');
-    expect(dreamSummary(es, [], q)).not.toContain('好兆头');
+    expect(oldSay(q).tone).not.toBe('吉');
   });
 });
 
@@ -42,6 +44,8 @@ describe('I-28、第五轮 I-16：解梦复制文字与页面同一份', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t: string) => void (copied = t) }, configurable: true });
     vi.stubGlobal('fetch', vi.fn(async (u: string) => {
       const url = decodeURIComponent(String(u));
+      const ml = menglinRes(url);
+      if (ml) return ml;
       if (url.includes('/api/knowledge/dream')) return new Response(JSON.stringify({ symbols: SYMBOLS }), { status: 200, headers: { 'content-type': 'application/json' } });
       const m = /\/api\/knowledge\/data\?p=(.+)$/.exec(url);
       if (m) return new Response(JSON.stringify({ path: m[1], text: doc(m[1]) }), { status: 200, headers: { 'content-type': 'application/json' } });
@@ -83,9 +87,15 @@ describe('I-28、第五轮 I-16：解梦复制文字与页面同一份', () => {
     await screen.findByText(/没能复制/);
     expect(share).not.toHaveBeenCalled();
   });
-  it('火车：复制的西方一句是页面上显示的那段，不带折起的弗洛伊德', async () => {
+  // 第十轮 F3（p21-10）：分享先给结论和白话，不再逐部书各抄一句；仍须和页面答案卡同一份
+  it('火车：复制的是页面答案卡那几句，不带折起的弗洛伊德', async () => {
     await dream('梦见坐火车赶不上车');
-    expect(copied).toContain(`西方解梦：梦见火车，${westKeep(SYMBOLS[0]).replace(/[。；].*$/, '')}`);
+    for (const s of ['.dj-dream-book summary', '.dj-dream-book > p:not(.dj-ans-head)'] /* 照书一样一样说（解梦第三批） */) {
+      const el = document.querySelector(s);
+      expect(el, s).toBeTruthy();
+      expect(copied.replace(/\s/g, '')).toContain(el!.textContent!.replace(/\s/g, ''));
+    }
+    expect(westKeep(SYMBOLS[0])).not.toMatch(/弗洛伊德/);
     expect(copied).not.toMatch(/弗洛伊德|生殖器|性交/);
     // 页面正文同一句只出现一次（折起的另列）
     expect(document.body.textContent!.split('表示你正在走的人生道路').length - 1).toBe(1);
@@ -93,8 +103,7 @@ describe('I-28、第五轮 I-16：解梦复制文字与页面同一份', () => {
   it('前任：复制的不是「漂亮情人顿悟」，是页面那句白话', async () => {
     await dream('梦见前任');
     expect(copied).not.toContain('顿悟');
-    expect(copied).toContain('梦见旧情人，多半和你最近的感情状态');
-    expect(copied).toContain('梦里的前任');
+    expect(copied).toContain('梦见前任：多半是那段日子还没放下');
     expect(copied).not.toContain('梦里的情人');
   });
 });
@@ -119,7 +128,7 @@ describe('I-23 与合婚切套（回归新发现）', () => {
   it('I-23：用「我家」准备结婚两人的生日合婚，数选日子里的天数时带两人的生年（和选日子同一口径）', async () => {
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [w1] }));
     render(<Tools id="hehun" />);
-    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    fireEvent.click(screen.getByRole('button', { name: '看结果' }));
     await screen.findByText(/几种老合婚法里/, undefined, { timeout: 8000 });
     await waitFor(() => expect(bodies.some((b) => b.includes('/api/almanac') && b.includes('"brideGz":"辛巳"') && b.includes('"groomGz":"庚午"'))).toBe(true));
   });

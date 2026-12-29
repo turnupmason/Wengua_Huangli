@@ -3,7 +3,7 @@
  */
 import { eventMonth } from '../server/almanac';
 import { isGood, type AlmanacJudgedData } from '../src/domain/almanacShared';
-import { chongLine, clientReasons, cnDate, exportText, finalize, finalizeProblems, importText, loadCommissions, newCommission, orderWarnings, saveCommission, type Commission } from '../src/domain/pro';
+import { chongLine, clientReasons, cnDate, exportText, finalize, finalizeProblems, importText, listSay, loadCommissions, newCommission, orderWarnings, saveCommission, type Commission } from '../src/domain/pro';
 
 const base = (): Commission => ({ ...newCommission('ruzhai', '2026-12'), office: '某某堂', master: '某师傅', items: ['banjia'] });
 
@@ -30,8 +30,8 @@ describe('G-06 冲煞加岁数', () => {
     // 2027-02-04 甲寅日冲戊申，丁未年：1968 年生，虚岁 60
     // 第五轮 G-69、G-74：不说「回避」；再大一轮到 100 岁也列
     // 第八轮 K13-4、R12（k18-T8、x19-T2、w2-T5）：和今日页同一套——两个正冲干支都列，九十岁以上不列
-    expect(chongLine('2027-02-04')).toBe('冲猴（戊申、庚申正冲）煞北，属猴 48、60 岁者当天宜谨慎');
-    expect(chongLine('2027-03-06')).toMatch(/^冲\S（\S\S、\S\S正冲）煞[东南西北]，属\S \d+(、\d+)* 岁者当天宜谨慎$/);
+    expect(chongLine('2027-02-04')).toBe('冲猴（戊申、庚申正冲），煞北，属猴 48、60 岁者当天宜谨慎');
+    expect(chongLine('2027-03-06')).toMatch(/^冲\S（\S\S、\S\S正冲），煞[东南西北]，属\S \d+(、\d+)* 岁者当天宜谨慎$/);
   });
   it('红单日期写汉字', () => {
     expect(cnDate('2027-03-15')).toBe('二〇二七年三月十五日');
@@ -52,14 +52,14 @@ describe('G-09 客户单理由', () => {
   it('名字带「煞」的吉神去掉，其余照列；都没有时说几部古书说可以', () => {
     const z = (why: string[], yes: string[] = []) => ({ level: '次吉', reasons: [], zonghe: { tier: '次吉', key: [], yes, no: [], dengdi: null, why: ['说宜：无', ...why] } }) as unknown as AlmanacJudgedData;
     expect(clientReasons(z(['大吉神：天德、月煞', '黑道，角木蛟（吉）']))).toEqual(['这天有天德吉神', '值日的角宿古书说吉利']);
-    expect(clientReasons(z([], ['玉匣记', '鳌头通书']))).toEqual(['古书里有 2 部说这天可以']);
+    expect(clientReasons(z([], ['玉匣记', '鳌头通书']))).toEqual(['说到的 2 部古书都说可以']); // 第十一轮 r20-3：和排期页同一句（plainVotes）
   });
   it('师傅删改的存进快照（去空、最多两条）；没改用建议', () => {
     const good = eventMonth('2026-12', 'banjia').days.find(isGood)!;
     const edited = finalize({ ...base(), choices: { banjia: { date: good.date, reasons: [' 宅主喜欢这天（示例） ', ''] } } }, () => good).finals[0];
     expect(edited.items[0].clientReasons).toEqual(['宅主喜欢这天（示例）']);
     const dflt = finalize({ ...base(), choices: { banjia: { date: good.date } } }, () => good).finals[0];
-    expect(dflt.items[0].clientReasons).toEqual(clientReasons(good));
+    expect(dflt.items[0].clientReasons).toEqual(clientReasons(good).map(listSay));
   });
 });
 

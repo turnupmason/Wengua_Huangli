@@ -22,7 +22,9 @@ it('介绍页典籍部数与书目一致', async () => {
   const n = (fields: string[]) => all.filter((b) => fields.includes(b.field)).length;
   const CN = '零一二三四五六七八九';
   const cn = (x: number) => (x >= 20 ? CN[Math.floor(x / 10)] : '') + (x >= 10 ? '十' : '') + (x % 10 ? CN[x % 10] : '');
-  expect(html).toContain(`<h4>${cn(all.length)}部典籍</h4>`);
+  expect(html).toContain(`<span class="nw">${cn(all.length)}部典籍，</span>`); // 2026-12-24 典籍单独成一节，标题里写
+  expect(html).toContain(`App 的「典籍」里收了${cn(all.length)}部`);
+  expect(html).toContain(`${all.length} 部典籍可读`);
   expect(html).toContain(`择日通书 ${n(['zeri'])} 部`);
   expect(html).toContain(`天文历算 ${n(['tianwen'])} 部`);
   expect(html).toContain(`六壬、奇门 ${n(['liuren', 'qimen'])} 部`);

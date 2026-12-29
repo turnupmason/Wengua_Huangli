@@ -46,7 +46,7 @@ describe('1. F10（n3-B3）：合伙人正冲同级排后，排后的理由点�
         return new Response(JSON.stringify(res.body), { status: res.status });
       });
       const r = render(<PickView initial={{ event: 'kaiye', month: '2027-01', date: null, bride: '', groom: '' }} entitlement="member" onRetryEntitlement={() => {}} onRoute={() => {}} />);
-      await waitFor(() => expect(r.container.querySelector('.alm-rank-behind')?.textContent).toContain('正冲合伙人老陈（属虎）'), { timeout: 20000 });
+      await waitFor(() => expect([...r.container.querySelectorAll('.alm-rank-behind')].map((x) => x.textContent).join()).toContain('正冲合伙人老陈（属虎）'), { timeout: 20000 });
       expect(r.container.querySelector('.alm-rank .is-best button b')?.textContent).not.toContain('1月29日');
     }, 40000);
   });
@@ -61,9 +61,10 @@ describe('2. F19（z15-B1）：日课单推荐时辰和选日子同一个判法 
     expect(oldHurt).toBe(false);
     expect(noRec(you)).toBe(true);
   });
-  it('日课单 HourPick 用 noRec（源码）：不再自带只认刑、害的正则', () => {
+  it('日课单的时辰只在 proHours 分，那里用 noRec（源码）：不再自带只认刑、害的正则', () => {
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
-    expect(pro).toContain('const bad0 = noRec;');
+    expect(pro).toContain('hourKinds(data?.hours ?? [], data?.judged?.cautions, event)');
+    expect(readFileSync(resolve('src/domain/proHours.ts'), 'utf8')).toContain('=> noRec(h) ||'); // 第九轮 J8（z15-B2）：婚嫁日课纳采、安床另把刑破害新人的不推荐
     expect(pro).not.toMatch(/时与新\[郎娘\]\(\?:的生肖\)\?相\[刑害\]/);
   });
 });
@@ -73,8 +74,8 @@ describe('3. T4.3（z3-T1）：竖造一条理由不再连说四次升降', () =
     const d = days('2027-06', 'xiuzao', undefined, { gz: '庚午', shan: '巽' }).find((x) => x.date === '2027-06-03')!;
     const s = bestWhy(d);
     expect(s).toMatch(/^「平」：/);
-    expect(s).toContain('几部书合看本是「上吉」；好的：');
-    expect(s.match(/不好的：/g)).toHaveLength(1);
+    expect(s).toMatch(/虽然和我家很合/); // 第十轮 z7-N1：好的、不好的合成一句结论
+    expect(s).not.toMatch(/好的：/);
     expect(s).not.toMatch(/所以[升降]了一等|^.*[升降]一等：/);
     expect(s).not.toContain('最后是');
   });
@@ -99,7 +100,7 @@ describe('4. R8（n2、w10、x8）：鬼月的日子不叫「最吉」「本月�
   it('不是鬼月的照旧', () => {
     const rank = rankMonth(days('2027-09', 'banjia'));
     const r = render(<RankCard rank={rank} label="搬家入宅" scope="本月" onPick={() => {}} />);
-    expect(r.container.querySelector('.is-best .alm-rank-head i')!.textContent).toMatch(/^(最吉|本月最好|相对好一点)$/);
+    expect(r.container.querySelector('.is-best .alm-rank-head i')!.textContent).toMatch(/^(最吉|本月最好|相对好一点)：$/); // 第九轮 J5：冒号并进标签
   });
 });
 

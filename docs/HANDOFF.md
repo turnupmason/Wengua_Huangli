@@ -1,5 +1,287 @@
 # 交接（HANDOFF）
 
+## 2026-12-28 · 随口问的话收尾，经 PR #64 合主线（分支 claude/r11-he，上一提交 7d65ce01；规则集不变 1.41.1，判定、免费范围、价格都不变）
+
+- **创始人定**（D-0048）：随口说的句子认到这里为止，认不出就说「换种说法试试」；AI 先不接，等收益好了由创始人再提。以后随平常的更新慢慢补，不再一轮轮写新句子盲测。
+- **这几天做了什么**（细的见 CHANGELOG 2026-12-27、12-28 各节）：
+  - 选日子：日期、改口、两件事一起说、换说法都认得；没有的日子（4月31号）直说没有。
+  - 解梦：整句都认得才给整句的解法，其余「你梦里有这几样」照书说，再问醒来的感觉。
+  - 小六壬：拿不准先说这一宫的意思，再问「你盼的是？」。
+  - 典籍：对得上才直接答，拿不准列三条「你想问的是不是」。问答表 `src/domain/mulu*.ts` 是白话，没有书证，用到才下（约 705 KB，不进首屏、不在后台预存）。
+  - 求助：按身上正在发生什么定是哪张卡，整卡底下有「不是这个？」可以换。`tests/round71-butui.test.ts` 守着旧句子不退步，`ALL=1` 全跑。
+- **改这几块的规矩**：求助的词一加，先跑 `ALL=1 npx vitest run tests/round71-butui.test.ts`。解梦首屏离上限只剩不到 1 KB（359.87／360），再加词先挪东西到后取的块。Node 比 Safari 宽松：`Date.parse('2026-04-31')` 在 Safari 是坏日子，判日子用 `almanacShared.ts` 的 `isDay`。
+- **结果**：整套测试在 7d65ce01 上 10,609 过、0 没过，提醒组合 9 过。打包后的网页版第一屏纽约、上海两个时区都一样；页面检查（点按不挪位 1,056 下、返回、弹层、点字正中、断词）都过。iPhone 模拟器：标准和三套 App 拍的是 5292bb9e，免费、大屏、超大拍的是 b5df8071，都看过；深色网页版没拍到（云端没有空的苹果机器）。手指点 App 全过；网页版「我家」顶栏、小组件「点提醒打开 App」两项是检查脚本认错，已改，重跑结果看 Actions。真 iPhone 没测。
+
+## 2026-12-25 · 31 人重走 30 天、十八个组逐屏挑到满分（分支 claude/r11-he，上一提交 e7451304；规则集不变 1.41.1，判定不变；**未合主线、未上线**）
+
+- **做了什么**：用的人看到什么变了，见 CHANGELOG 最上面一节；给界面账户的（按屏、按文件）见 `docs/ui/R11-jiemian-qingdan.md` 第七节；每屏改前改后在 `docs/ui/r11-清单/`；替创始人定的在 `docs/decisions/0047-tuisuan-dianji-dingduo.md` 第 115–263 条，都可逆。
+- **结果**（合主线前填，没跑出来不许写数字）：
+  - 整套测试（版本 28a3fa65，2026-12-26）：502 个文件、8,402 条全过；提醒的全部组合（remind-combos）另跑，9 条全过。
+  - 改完以后 30 天重走：没到 8 分的都补走到 8 分，31 位每一位都过线；后面几遍的分数见 `docs/feedback/2026-12-26-30天重走/总表.md`。改之前那一次（版本 482a1cc0）31 位都走完了，过 8 分线的 9 位、没过的 22 位，见 `docs/feedback/2026-12-24-30天重走/问题总表.md`；这回怎么走见 `docs/feedback/30天走查工具/第十二批.md`。
+  - iPhone 模拟器逐屏（`ios-walk.yml`）：见上面 2026-12-28 那一节。
+- **公共规矩**（写新页面照这个，详细的在上面那份清单第七节）：
+  - 圆角四档 4、10、12、16，圆的 999（D-0046 第七节）。
+  - 带箭头的链接用 `withGo('…')`；字一律过 `tidy()`，书里的原文用 `tidyBook()`，用户填的用 `tidyUser()`。
+  - 弹层开关用 `ui/layer.ts` 的 `pushLayer`、`popLayer`，别自己写浏览器历史。
+  - 年份用 `domain/familyDays.ts` 的 `yearOf`、`dayOf`；定好的事叫什么用 `services/picked.ts` 的 `calledAs`；几点好、大事要不要另挑，取 `domain/goodHours.ts`、`domain/talk.ts` 现成的，页面不自己写。
+  - 会过零点的地方用 `services/now.ts` 的 `useNow`；劝人热闹的话先问 `services/family.ts` 的 `mournYear`。
+  - 罗盘、繁体宋体、分享图的样子都是用到才下载，别引进首屏。入口样式上限 204,800 字节，开工时量到 195,621。
+  - 首屏脚本（分支 claude/f33-28）：各入口上限在 `tests/first-load.test.ts`，红了先看它写的「谁引进来的」。第一眼用不到的走 `late()`／`afterFirstView`；选日子要用的规则函数经 `ui/pickRules.ts` 晚到，新加的要在那里登记；第一眼要农历的用 `domain/lunarLite.ts`，不引 lunar-javascript。画完在后台取的走 `services/startup.ts` 的 `inTurn`（一块一块排队，点了别的页先让它），别直接 `import()`。
+  - 先摆的第一屏（`scripts/first-draw.ts` 画，`services/first.ts` 换）：页面第一眼要问的接口，画的时候也要答得出，不然画的少一块、换的时候要等 8 秒兜底；第一眼看得见的样式放 `feel.css` 这类第一屏就取的文件。改完用 `e2e/first-screen.cjs` 逐页比，另抽查 `AT='America/New_York -05:00'`。
+  - 小组件里用自带宋体的字一律走 `Serif.say(…)`（`ios/App/HuangliWidget/Almanac.swift`），不然中文手机上会截成「…」。
+- **检查脚本怎么跑**：都在 `apps/huangli/e2e/`，先在 `apps/huangli` 起会员开发服务器（`HUANGLI_DEV_ENTITLEMENT=member npx vite --host 127.0.0.1 --port 5180`），再 `node e2e/<脚本> http://127.0.0.1:5180`。有问题的列出来，多数同时退出码 1。脚本自己会几页一起开（`JOBS=` 改），**两个脚本不要同时跑**。2026-12-24 夜里起新加的：
+
+  | 脚本 | 查什么 |
+  |---|---|
+  | `after-pick.cjs` | 定好以后那张卡：行距、方框对没对中、点一下自己挪没挪 |
+  | `edges.cjs <地址> <方式>` | 极端情况逐屏：`net` 断网和坏答复、`store` 存满存坏、`rich` 名字很长事很多、`leak` 塞脚本和露隐私、`a11y` 标题层级和没名字的按钮、`wechat` 微信里 |
+  | `fast-tap.cjs` | 手快连点：翻月、翻日子、日历上点两格、弹层里连点，对不对得上 |
+  | `field-edge.cjs` | 输入框四条边画没画全、伸没伸出屏幕 |
+  | `go-line.cjs` | 「›」底下有没有下划线 |
+  | `link-left.cjs` | 链接折到行首，和左边线对没对齐 |
+  | `layer-back.cjs` | 弹层开了再关，停没停在原处 |
+  | `pick-stay.cjs` | 选日子页的按钮点前点后挪没挪 |
+  | `pill-clear.cjs` | 「回到刚才」「撤回」压没压住字和按钮 |
+  | `style-census.cjs` | 按钮、卡片、标签各有几种样子，只在一两屏出现的列出来 |
+  | `tap-center.cjs` | 点字的正中，点到的是不是它自己 |
+  | `css-order.cjs` | 逛过别的页再回来，这一页有没有变样（后下的样式串门） |
+  | `today-lines.cjs` | 今日页一天一天换着看排版 |
+  | `word-split.cjs` | 词从中间折开（`CHECK=1` 时大字有拆词就算没过） |
+
+  旧的几样加长了：`load-shift.cjs` 加「先滑下去再等」（`ONLY=scroll`）；`back-restore.cjs` 每页走两遍；`tap-center.cjs`、`go-line.cjs`、`field-edge.cjs`、`word-split.cjs`、`style-census.cjs` 和原来的 `line-start.cjs`、`press-audit.cjs` 一样，加 `RESULTS=1` 就连推算结果页一起查。
+- **苹果机器上的检查**（GitHub 的 Mac，真 iOS 模拟器）：`ios-walk.yml` 逐屏走，推到 `ios-walk/**` 分支八套全走，手动运行可以只走几套几屏，一次最多排三套；`ios-widget.yml` 看小组件和提醒；`ios-store.yml` 拍商店配图。本机先试走得通走不通用 `e2e/safari/local.cjs`。
+- **合并时别丢东西**（这轮合并很多，核出来真丢过 4 处，都补了、都有测试）：
+  1. 两边都加了的，两边都留；说法冲突的，照 D-0047 里那一条，没有就问。
+  2. 每次合完，把两边各自新加的行拿出来，看合好的文件里还在不在；不在的一条一条判，是有意改掉的，还是丢了。没报冲突的文件也要看。
+  3. 真丢的补回来，同时留一条测试。
+  4. 旧测试红了，先看页面是不是丢了东西，再决定改不改断言；改了断言写明为什么。
+  5. 介绍页 `site/huangli/index.html` 两边都改过的，合完重做繁体字表：`MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts`。换行符照原样，不然整份文件都算冲突。
+- **还没核，要真 iPhone**（怎么走写在 `docs/ios/SIM-CHECK.md` 第四、五节，罗盘、Safari 打印也在里面）：罗盘和手机自带的指南针对着看准不准；内购用沙盒账号走一遍（出价格、开通、恢复购买、管理订阅）；通知在锁屏上怎么显示；小组件过零点换不换页；从手机日历点回来；Safari 自己的打印。真的读屏软件、真微信也没试。
+- **还没做的**：商店配图要按最后的代码重拍（`node ../../docs/ios/store-shots.cjs shoot`，在 `apps/huangli` 下跑）；网很慢时第一次打开仍慢。
+- **留给创始人的**：
+  - 商店文案、配图点头（`docs/ios/APP_STORE.md`），审核用的账号密码自己填。
+  - `.env.app` 的 `VITE_REVENUECAT_IOS_KEY` 还空着；锁不锁竖屏；`ITSAppUsesNonExemptEncryption` 写不写。
+  - 官网仓库三处小毛病点不点头（`docs/site/INTEGRATION.md`「官网三处小毛病」），介绍页什么时候接。
+  - 定在「大凶」那天再分享，图上只写「已定」和时辰，要不要加一句；在微信里记的资料要不要做成能带到浏览器去。
+  - 典籍里《周公解梦》等书名，苹果审核时算不算露出没上架的推算。
+
+## 2026-12-24 · 逐屏做到满分：排版根因、推算 20 项、典籍、日课单、官网、iPhone 版（分支 claude/r11-fix，上一提交 cb19807f；规则集不变 1.41.1；**未合主线、未上线**）
+
+- 做了什么：见 CHANGELOG 最上面两节（2026-12-24、2026-12-24 晚）；替创始人定的事在 `docs/decisions/0047-tuisuan-dianji-dingduo.md`（第 54–88 条，都可逆）；给界面账户的清单在 `docs/ui/R11-jiemian-qingdan.md` 末尾。
+- **排版的公共规矩**（新写页面照此，别各写各的）：
+  - 文字一律过 `tidy()`／`tidyUser()`；带箭头的链接用 `withGo('…')`，别写成 `{tidy('…')}<span className="go"> ›</span>`（箭头会单独折到下一行）。2026-12-25 剩下的旧写法都换了，再写旧写法 `tests/round40-15-ting.test.tsx` 会红；只有七处例外（`.go-rows`、`.fm-daily`、首页财神那行，箭头钉在行的最右边，不会掉行），名单写在那条测试里。
+  - 排版用的小 span（`.pq-l`、`.pq-r`、`.zw`、只带 `alm-nw` 的块）一律跟父元素：`redesign.css` 有防漏规则。新样式别再写「这一块里所有的 span」。
+  - 「占满一行」写 `grid-column: 1 / span N`，不写 `1 / -1`（旁边有隐式列时只到显式列为止）。
+  - 分享图折行只走 `domain/shareImage.ts` 的 `wrapRows`（按词、不多占行）；靠左的行用 `hang()` 让行首括号顶格。
+- **检查脚本**（都在 `apps/huangli/e2e/`，本机 WebKit，只算预筛）：`typo-audit.cjs`（`CHECK=1`，字号、行距、按钮高等规矩）、`line-start.cjs`（行首括号、箭头落单、时辰名拆行；`RESULTS=1` 连推算结果页和日课单）、`span-leak.cjs`、`press-audit.cjs`、`result-audit.cjs`（结果页，2026-12-25 有 225 个）、`back-restore.cjs`、`contrast.cjs`、`load-shift.cjs`、`link-gap.cjs`、`today-fold.cjs`（`APP=1`、`HL_FIRSTDAY=1`）。App 构建在本机仿原生壳走：`app-serve.cjs`、`app-walk.cjs`、`app-flows.cjs`。**这些脚本一次只跑一个**，同时跑会超时成假失败。
+- **App 内购**：原来整条线卡死（见 CHANGELOG），已修，只在仿真和单元测试验过。**上架前必须用沙盒账号走：出价格 → 开通 → 恢复购买 → 管理订阅。**清单在 `docs/ios/SIM-CHECK.md` 第五节。
+- 留给创始人的（没动）：`.env.app` 的 `VITE_REVENUECAT_IOS_KEY` 空着；锁不锁竖屏、`ITSAppUsesNonExemptEncryption`；典籍里《周公解梦》等书名在审核时算不算露出没上架的推算；官网介绍页接入原仓库（`docs/site/INTEGRATION.md`，hero 四张和公司首页共用、要一起带）。
+- 首版带不带 iPad 已定：只上 iPhone（D-0047 第 170 条，工程文件里已改）。
+- 没核：真机内购、通知、小组件、存图、分享。30 天验收当天 21:50 已走完 31 位；iPhone 模拟器的小组件检查、逐屏走后来都接上了，现状看上一节。
+
+## 2026-12-23 · 第十四轮甲组：同一个问题只有一个答案（分支 claude/r14-t，上一提交 f5a42c05，已合入 claude/r11-fix b721b21e（乙、丙两组）；规则集不变 1.41.1）
+
+- 做了什么：见 CHANGELOG 同名一节；口径见 `docs/decisions/0044-meitian-yiju.md` 末尾「追加」。
+- **改「今天怎么样」只动这几处**：钟点 `src/domain/goodHours.ts`；那句话 `src/domain/talk.ts`（页面经 `src/ui/LeadSay.tsx`，提醒、小组件经 `src/services/remind.ts`）；说别的日子用 `src/domain/digest.ts` 的 `onDay`。别在页面里另拼一句。
+- **「对你」一律用 `meBirth`**（拿手机的本人）；`leadBirth` 是大事的主事人，只给择日用。
+- 验证：`tests/round14-one-answer.test.tsx`（约 5 分钟，十一种人各走 60 天）、`tests/round14-M4.test.ts`、`tests/round14-P4.test.tsx`、one-voice 四个文件。`round13-T-same` 的内容并进 `round14-one-answer`，旧文件已删。
+- 没核：真机小组件与提醒（只在本机 WebKit 里看过假的通知和小组件数据）。
+
+## 2026-12-22 · 第十轮 46 人重测的修正，加小组件、手机提醒、倒数（分支 claude/round11，上一提交 a0a905a0，含主线 572dbd78；规则集不变 1.41.1）
+
+- 做了什么：见 CHANGELOG 最上面一节「第十轮 46 人重测」；267 条逐条结论与打分在 `docs/feedback/2026-12-21-第十轮-汇总.md` 第九节；替创始人定的事在 `docs/decisions/0038-round10-daiding.md`；给界面账户的清单在 `docs/ui/R11-jiemian-qingdan.md`。
+- 验证：vitest 293 files / 4536 passed、1 skipped；build:site、build:app；e2e flow×2、share、pro、pro-templates、pick-cell-fit、red-long-addr、round9-jia、round9-dianji、today-fold、no-code-leak；主线的加载检查 sw-pick-timeout、pick-react-stage、pick-start-parallel、pick-quick-month、pick-handoff、startup、topic-month、pick-copy-parity（在本机正式包上跑）。
+- **全量单元测试要一次跑完**：`npx vitest run --maxWorkers=20 --minWorkers=8`，约 3 分多钟。拆成四份同时跑会抢处理器，首屏挂载超时是假失败。
+- **历法缓存** `src/domain/lunarCache.ts`：lunar-javascript 只记一个农历年，1 月、跨年的月份来回重算（一个月 4 秒多）；现在记 16 年，0.6 秒。新增用 `Solar`／`Lunar` 的文件要引它。
+- **入口样式上限** `e2e/startup.cjs` 从 192 改为 200 KiB（线上旧版已 195）；这次清掉约 40 条没人用的样式。再加样式先看能不能删。
+- **小组件与提醒**：推到 `ios-widget/r11` 就跑「iOS 小组件与提醒检查」。**提交 App Store 前创始人要做**：苹果开发者后台给 App 和小组件两个标识都开 App Groups（见 `docs/ios/IOS.md`）。
+- 没核到：微信、iMessage 里的分享卡片（要真机）；锁屏小组件；真机上的提醒到点弹出。
+- 没做：p11-2 要改规则（D-0024 第 26 条已裁决，不动）。
+
+## 2026-12-22（续二十二）· 官网与 iOS 再逐页看一遍（分支 claude/visual-audit，上一提交 620643cf；未合并、未上线；规则集不变）
+
+- 改了什么见 CHANGELOG「续二十二」。测试与检查结果见本提交说明。
+- `<details>` 上写 `display: grid; gap` 在新版 Safari、Chrome 不起作用（内容另包了一层 `::details-content`），行距要写在子元素的外边距上。
+- 自动检查在平板、电脑宽度报典籍书页「文字相叠」是误报：那是可滚动的目录框里看不见的部分。
+- **待创始人**：①合并上线；②同续二十一（免费版露不露「几部说宜、几部说忌」、发帖、商店上传）。
+
+## 2026-12-22（续二十一）· 新用户走查，已上线（PR #57，合并提交 7cdd58ba，含第十轮 f1fe1134；规则集不变）
+
+- **已上线并核对**：介绍页、今日、选日子（就定这天→今日页倒数）、推算、解梦、日课单、典籍在正式网站上都打开看过，无报错；推算卡片圆角正常。测试 4296 过、1 跳过；iPhone 17 模拟器里做七「加到日历」一次加 10 天，日期与前一晚 8 点提醒都对。
+- 改了什么见 CHANGELOG「续二十一」。只改文字、展示、分享，没有动判定。
+- 留给创始人定：①免费版要不要露出「几部说宜、几部说忌」当理由；②发帖稿 `docs/site/LAUNCH_POSTS.md` 由谁、何时发。（起名字补在前，第十轮已改。）
+- 看版面要看正式包：开发环境和正式包的样式先后曾经不同，光看 5180 看不出来。`npx vite build --mode app` 后用静态服务打开比。
+- App 一次加多天（`CalendarPlugin.addMany`）要系统日历的写入权限（Info.plist 两条说明）；下次提交 App Store 时，隐私问卷不用改（只写进用户自己的日历，不收集、不上传）。
+- 没做：App Store、TestFlight 上传；真机与 VoiceOver 没核。
+- iOS 编译：桌面 App 内置的编译工具会卡在 macOS「访问文稿文件夹」授权上，用终端 `xcodebuild … -derivedDataPath <目录>` 即可。
+
+## 2026-12-22（续二十）· 上线后逐页检查（分支 claude/visual-audit，上一提交 7b750d7f；规则集不变）
+
+- 续十九已合进主线并上线（合并提交 7b750d7f）。本轮改了什么见 CHANGELOG「续二十」。
+- 中文段落别用 `text-wrap: balance / pretty`（Safari 会把字挤窄）；防孤字交给 `src/ui/tidy.tsx`。折叠箭头带左内边距时要配 `transform-origin`，不然转 90° 会偏。
+- **待创始人**：同续十九（商店文案与上传、发帖、真机与 VoiceOver）。
+
+## 2026-12-22 · 第十轮收尾（claude/round10，含主线 f6200f74；规则集不变）
+
+- **已合进主线并上线**：[PR #58](https://github.com/turnupmason/Wengua_Huangli/pull/58)，合并提交 a24c6b7b；iPhone 17、17 Pro、17 Pro Max 模拟器都通过（各 36 项、80 张图，跑在 c9fd6936）。线上看过介绍页、今日、选日子、推算、日课单，无报错。之后介绍页预告改为只问当月（`teaser?scope=month`），点一件事更快出日子。
+- 改了什么见 CHANGELOG「第十轮」。问题清单、打分、待创始人定的事都在 `docs/feedback/2026-12-21-第十轮-汇总.md`；给界面账户的说明在 `docs/ui/R10-jiemian-qingdan.md`。
+- **日历**：`src/ui/AddToCalendar.tsx` 的 `deliverIcs`（选日子、做七、满月、初一十五共用）。App 内走 `CalendarPlugin`（`ios/App/App/AppleSignIn.swift`，EKEventEditViewController，不要日历权限）；iPhone Safari 走系统添加框；其余浏览器分享或下载。
+- **介绍页重拍**：`docs/site/site-shots.cjs`、`docs/site/og-shot.cjs`（介绍页的图全在 `site-shots.cjs`；`docs/ios/store-shots.cjs` 只管 App Store 商店图）。改字后仍要重做繁体表与字体。
+- **公司首页新版已上线**（创始人 2026-12-22 同意）：原仓库 [PR #25](https://github.com/turnupmason/Wengua_Meihua/pull/25)，合并提交 b44e0e17b；`/company` 跳到 `/about`。原仓库的 `validate` 检查在此之前就不过（梅花断语 hex-001 的审读记录过期），与官网无关，没有动。
+- 仍未做：桌面小组件、每日提醒、访问统计、2027 按月专题页。TestFlight 仍不传。
+
+## 2026-12-22（续十九）· 版面自动检查、介绍页首屏重做、App Store 文案与配图（分支 claude/visual-audit，上一提交 8048f66f；规则集不变）
+
+- 改了什么见 CHANGELOG「续十九」。
+- **版面检查**：`LINT=1 SHARD=1/12 node e2e/ui-shots.cjs <开发服务器> <输出目录> <设定>`，不出图，只写问题清单；12 份并行约一两分钟一种设定。
+- **介绍页**合进主线即上线。改了首屏文字要依次跑：`MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts`、`python3 scripts/build-intro-fonts.py <Wengua_Meihua 的 apps/mobile/public/fonts>`（删掉旧的两个 woff2）。首屏「你要办什么事」走 `/huangli/app/api/almanac/teaser`，逐月问，最多四个月。
+- 介绍页和商店配图里的日子（2027 年 4 月搬家、2026-12-24 今日）写死了；规则改了，介绍页用 `docs/site/site-shots.cjs`、商店图用 `docs/ios/store-shots.cjs shoot` 重拍，`tests/site-examples.test.ts`、`tests/round40-18.test.ts` 会提醒。
+- **待创始人**：App Store 文案定稿与上传；发帖稿由本人发。TestFlight 仍先不传；真机与 VoiceOver 未复查。
+
+## 2026-12-21 · 第九轮收尾（claude/r9-close，基于主线 3bb51e9a；规则集 1.41.0 → 1.41.1，只改名字）
+- 创始人 2026-12-21：「应试赴考／考试面试」交 Claude 定，第十轮先不做，先把第九轮的问题都解决。
+- 统一叫「考试面试」（1.41.1；基线换名后与 1.41.0 逐字相同；老叫法仍搜得到；`tests/r9-close.test.ts`）。
+- 今日页大字号：手机特大字号常看满 5 件也挪到撕页后；超大字号提醒按钮去「还有」与「改我家 ›」并行；冲煞小链接点按区不再叠好时辰。WebKit 预筛常规四档 × 45 屏、重资料特大 24/24 全过，超大 22/24（「姐姐家」12/22 差 21px，记在 CHANGELOG）。
+- 核过不改：长馆址竖排红单（新回归 `e2e/red-long-addr.cjs`）、解梦头条、交节时刻与时段写法、界面清单 3–8 项。
+- 验证：vitest 261 files / 4163 passed、1 skipped；build；e2e flow×2、pro、pro-templates、share、no-code-leak×2、round9-jia、round9-dianji、red-long-addr、today-fold（超大）全过。iOS 模拟器检查见交接回复。
+- 合入主线 6d2d7c00 后：**手机今日页点开「要办什么事？」整页横滚约 578px**（线上同样复现；设计复审把分类排成一行横滑后，今日主列是单列 grid 未限宽，被横滑行撑到 952px）——`.today-main, .today-side` 加 `grid-template-columns: minmax(0, 1fr)`；`e2e/round9-jia.cjs` 版式检查原就会查出，现 0 溢出。
+- 官网介绍页 `site/huangli/index.html`「考试、面试」一行原写「都按「应试赴考」看」，改「升学、考证、求职都能看」，繁体字表重做（`MAKE_SITE_FANTI=1`）。
+- 测试跟主线现行说法：`e2e/flow.cjs` 免费月历允许顶上预告说出的那一天盖章（设计复审 cbffe03b 起）；`e2e/round9-jia.cjs` 五处期望（「建议填」同行、「改我家›」、时辰格两行、时辰禁忌合句）；`e2e/today-fold.cjs` O-04 认「12月22日，冬至」。
+- iOS 真 Safari（b12b2ff5）：常看满 5 件＋夫妻孕妇（couple5）12/22，「宜」第一行掉到底栏下 8–13px——主线设计复审 cbffe03b 把冲煞小字逐条另起一行、「改我家 ›」也独占一行，比原来高 66px。最后一条小字改行内、「改我家 ›」接在它句末（前面零高块状 ::before 断行，仍每条另起一行），省一行约 20px（本机 WebKit 669→649，底栏 653）。
+- iOS 逐页「日课单-家用版」：17 Pro 两次停在日课单首页（慢启动静态首屏点了没反应）——`src/devFold.ts`（只在开发服务器）没进表单就隔 2 秒再点，最多 30 秒。
+
+## 2026-12-21（续十八）· 全站逐屏截图审图后的修正（同分支 claude/visual-audit，上一提交 c74beb4f；规则集不变）
+
+- 创始人 2026-12-21「合并上线，再逐张查，全部弄完。UI设计必须都满分」。改了什么见 CHANGELOG「续十八」。
+- **逐屏截图**：`node e2e/ui-shots.cjs <开发服务器> <输出目录> <设定>`，设定 w375 | dark375 | big320 | fan375 | ipad768 | desk1280；`SHOT_ONLY=<页名正则>` 只截一部分；免费页用「端口 +1」的免费开发服务器。每页最多 40 屏（解梦停在第 40 屏是上限，不是截断）。
+- **WebKit 断行根因**：`word-break: keep-all` 下中文标点后没有断行点，整句不可断，`overflow-wrap: anywhere` 就随处硬拆（行首「，」、怪拆词）。`tidy()` 现在在「，、。；：！？）」』》」后插 `<wbr>`；新写长句仍走 `tidy()` 就行。`span.tw` 对样式透明（`all: unset !important`），要改排版只能改它的父元素（例：折叠标题 `summary:has(> .tw:only-child)`）。
+- 服务器「只有…能用：…这段时间里能用的只有…」那句前后说两遍时辰，**没改**：日课单客户单靠句尾「能用的只有(.+)$」取时辰，要改得两边一起改。
+- 审图清单里没改的低优先级项（叫法细节、典籍表格样式、九宫格宽度等）留在本次会话草稿，未入库；宽屏选日子右栏是可单独滚动的固定栏，不是被裁。
+- 仍未做：TestFlight 上传（创始人 12-21 说先不传）；真机与 VoiceOver 未复查。
+
+## 2026-12-21（续十七）· 设计复审余下 6 条按创始人裁决改完；Chrome 标点叠字；线上会员逐页复查（同分支 claude/visual-audit，上一提交 585038f9；规则集不变）
+
+- 创始人 2026-12-21 裁决 g1-9、g1-51、g2-48、g2-61、g4-35（推翻前几轮对应决定），g1-49 更正为已改；台账「部分改」清零。详见 CHANGELOG「续十七」、docs/review/design-2026-12-20/ledger-main.md。
+- **家人叫法**：页面一律「我家」/「家里人」。服务器给 App 的逐时项内部标记仍是「你家：」（已上架 App 按它认，`server/shichen.ts`），客户端匹配也照旧认「你家：」，只在 `common.tsx` 的 markText 显示时换成「我家：」。新写说明别再写「你家」。
+- **标点挤压分内核**：`.pq-r`/`.pq-l` 只在 `@supports not (text-spacing-trim: normal)`（WebKit）生效，`.pq-x`（收尾接开括号）一律生效——Chrome 只自己挤同向的一对。改这块要两个内核都量（Playwright webkit + chromium，看两字左缘距是否 0.5em）。
+- **线上会员页复查法**：创始人在内置浏览器里自己登录内部号（不由 Claude 输密码），检查脚本贴进页面跑（页面 CSP 不让从本机加载），进度存 sessionStorage 防整页刷新丢结果。结果：144 页，空折叠 0、报错 0、撑宽 0。出远门一页 30 秒没等到结论是会员确认慢，单独复看正常。
+- 行首开括号半格：按 clreq 属允许排法，不改（理由见 CHANGELOG）。
+- 仍未做：TestFlight 上传（创始人 12-21 说先不传）。
+
+## 2026-12-21（续十六）· iOS 壳内逐页逐折叠复查、标点挤压、知识稿标点复核（同分支 claude/visual-audit，上一提交 36e40f33；规则集不变）
+
+- 创始人 2026-12-21「iOS 每页每个折叠也逐个点开查一遍，不完美的地方全部弄完」。改了什么见 CHANGELOG「续十六」。
+- iOS 检查法：`e2e/ios-audit.cjs` 文件头写了四步（检查用构建 + 注入脚本的本地服务器 + 临时改 cap 生成的 capacitor.config.json 指过去 + 模拟器启动；跑完 `npm run ios:sync` 恢复）。推算工具、典籍各本的地址在 `e2e/ios-audit-routes.json`，入口变了要重收。
+- 相邻全角标点：iOS 的 WebKit 不认 `halt`／`chws`／`text-spacing-trim`，改用 `tidy()`／`squeeze()` 包 `.pq-r`／`.pq-l` 负边距。不走 `tidy` 的新文字要自己套 `squeeze()`，否则又会空一字。行首开括号（一行以「（」「「」起头）左边的半格空白没处理：浏览器不告诉哪里折行，只能等 `text-spacing-trim` 普及。
+- 知识稿「——」替换已分五组逐行复核（约 840 行改动），子代理报的拿不准处已逐条看过并处理。
+- 仍待创始人定：设计复审台账部分改的 6 条（g1-9、g1-49、g1-51、g2-48、g2-61、g4-35，卡在前几轮裁决）；会员页截图仍缺测试账号。
+
+## 2026-12-21（续十五）· 全站折叠复查与套话清理（同分支 claude/visual-audit，上一提交 50caccf3；规则集不变）
+
+- 创始人 2026-12-21「所有折叠都点开查一遍，修完合并上线」。扫法：`e2e/fold-content.cjs` 四种组合（Chromium 1280 会员简体；WebKit 390 会员填「我家」；WebKit 390 免费繁体；Chromium 390 繁体填「我家」），80 件事 × 每月若干天、今日、推算 20 个工具（填好提交后再查）、日课单定稿、典籍全部书页；另跑 zeri-scan（专题页 118 页 0 处）、orphan-audit site（线上介绍页段尾孤字 10 处，已加不拆行）。
+- 改了什么见 CHANGELOG「续十五」。典籍「——」是批量规则改的（脚本草稿在会话草稿区，未入库：只是一次性文字改写，不是复刻流程），知识稿只抽查。
+- iOS：重建后在 iPhone 17 模拟器看了今日、选日子、推算、日课单、典籍五个标签首屏。
+- 已知未解：全角标点相邻（「（过大礼）、安床」）中间空一字宽；WebKit 里 `chws`、`halt`、`text-spacing-trim` 对系统字体回退的苹方都不起作用，Chromium 的 `halt` 会把所有标点减半，没改。
+- 没做到：iOS 没逐页逐折叠对照（折叠检查在 WebKit 网页上做）；主线需要真 Worker 的 e2e（pick-wait 等）本地跑不了；会员页截图仍缺假账号。
+
+## 2026-12-20（续十四）· 空折叠修复，合入主线第二十二～二十八轮（同分支 claude/visual-audit，上一提交 547a65f9；规则集不变）
+
+- 创始人报「其他依据（原话、神煞）」点开是空的：已修（DayDetail 先算要列的，一条没有就不画）。新增 `e2e/fold-content.cjs` 逐个点开全站折叠查空，用法见文件头；本轮 80 件事 × 6 天、今日、推算 20 个工具、日课单、典籍首页 0 处空。
+- 已把 origin/claude/huangli-bootstrap（第二十二～二十八轮）合进本分支；冲突取舍见 CHANGELOG「续十四」。复审台账 g3-51（客户单「原项目顺序」）改为不改（按第九轮 J5）。
+- 解梦：主线 `mlPlain`（只返回文字，读入时 mlClean 整份清）与复审的同名函数冲突，复审那个改名 `mlPlainCut`；资料读入时已清过，原文行「白话里从略」小注不再出现。
+- 2026-12-21 创始人同意合并 PR #47；合并前又合入主线第二十九、三十轮与第九轮 iOS 终版（撕页挪到 `src/ui/AlmanacLeaf.tsx`，改撕页去那里改）。
+
+## 2026-12-20（续十三）· 设计复审逐条销账（同分支 claude/visual-audit，上一提交 76bb38a0；规则集不变）
+
+- 280 条逐条有结论，以 `docs/review/design-2026-12-20/ledger-main.md`（g1 与主会话那几条）和 ledger-g2～g5 各行为准；部分 6 条、不改 13 条的理由都在表里。
+- 剩下：部分改的 6 条（g1-9「我们家」叫法、g1-49「日／子」行尾、g1-51 依据卡开通按钮、g2-48 空月默认选日、g2-61 按钮全名、g4-35 隐私句）都卡在前几轮裁决或测试上，要改须创始人另定；会员页截图（要假账号）。PR #47 未合并。
+
+## 2026-12-20（续十二）· 官网复审（同分支 claude/visual-audit，上一提交 4ab412f7；规则集不变）
+
+- 黄历介绍页 `site/huangli/` 已改（见 CHANGELOG「续十二」）；线上 /huangli 比本分支旧，合并部署后才一致。
+- 首页（原仓库）只查不改：带链接的行行距不齐、手机页脚过长、首页与 /huangli 页头页脚两套，见 `docs/review/design-2026-12-20/site.md` 第二节，等创始人决定在原仓库改。
+- 复审剩下：会员页截图（要假账号）。PR #47 未合并。
+
+## 2026-12-20（续十一）· 横排日课单（同分支 claude/visual-audit，上一提交 b5881f0a；规则集不变）
+
+- 复审 g3 第 85、87、90、92、93 条（见 CHANGELOG「续十一」）；另修打印时表格右框线被裁。93 实量已居中，不改。
+
+## 2026-12-20（续十）· 竖排红单（同分支 claude/visual-audit，上一提交 e7ca553c；规则集不变）
+
+- 复审 g3 第 20、21、88、89、91 条：堂号字号、盖章字、家用版无落款的空栏、打印工具条、底部返回、客户单次序说明（见 CHANGELOG「续十」）。
+
+## 2026-12-20（续九）· 结论卡左栏（同分支 claude/visual-audit，上一提交 2fcf659c；规则集不变）
+
+- 复审 g5 第 20 条、g4 第 17 条：左栏宽度前几轮已统一（7.5em、手机上下排），本轮逐工具量过只剩合婚一处折行，已改；合婚「要留意」改琥珀色（见 CHANGELOG「续九」）。
+
+## 2026-12-20（续八）· 方位图与用语（同分支 claude/visual-audit，上一提交 9c7ba162；规则集不变）
+
+- 复审 g5 共性 13、14 条与 g4 门水色条：五处方位图同一写法、宿曜／安灶／修房成对用词、出行忌讳凶色小字（见 CHANGELOG「续八」）。
+- 没做：动工月份的「好」不改（见 CHANGELOG）；门水等正文里「北、东」这类方位写法不改（只统一了图）。
+
+## 2026-12-20（续七）· 不适用表单项（同分支 claude/visual-audit，上一提交 58b24411；规则集不变）
+
+- 复审 g5「不适用的字段仍显示」：神诞名字框、本命出生年、动工兼向改为按条件显示（见 CHANGELOG「续七」）；门水兼向、农历年月日、日课单生肖→生年这类先后两步的照旧灰着。
+- 上一提交 58b24411 的 tests/round3-hecha 留了多余导入，tsc 不过，本提交已修。
+- 复审剩下的大项：工具方位图与吉凶用语统一、竖排红单版式、会员页截图（要假账号）、官网（原仓库）。PR #47 未合并。
+
+## 2026-12-20（续六）· 日期框改中文（同分支 claude/visual-audit，上一提交 57cbb644；规则集不变）
+
+- 复审 g2、g3、g4「原生日期月份控件英文」：`DateBox` 盖中文，36 处换完（见 CHANGELOG「续六」）。英文环境（Playwright locale en-US）核对过没点进去时显示中文、点进去露原生；iOS 模拟器显示「2026年12月20日」，点开是中文日历。
+- 已知：电脑浏览器点进去编辑时露出的仍是浏览器自己的格式（英文系统是英文），点完即恢复中文；要完全中文得自绘年月日下拉，暂不做。
+- 复审剩下的大项：工具方位图与吉凶用语统一、不适用的表单项仍显示、竖排红单版式、会员页截图（要假账号）、官网（原仓库）。PR #47 未合并。
+
+## 2026-12-20（续五）· 文字链接统一（同分支 claude/visual-audit，上一提交 02a360ec；规则集不变）
+
+- 复审 g1「链接四种样子」：正文链接统一一种，日期推荐保留绿色加下划线（见 CHANGELOG「续五」）。全站逐页按计算样式归类核对过（今日、选日子、日课单、典籍、推算 20 个工具算完后）。
+- 复审剩下的大项：原生日期月份控件英文、工具方位图与吉凶用语统一、不适用的表单项仍显示、竖排红单版式、会员页截图（要假账号）、官网（原仓库）。PR #47 未合并。
+
+## 2026-12-20（续四）· 选日子去重（同分支 claude/visual-audit，上一提交 50b23721；规则集不变）
+
+- 做了复审 g2-A2：日历上方那句只说天数；单一候选月不另列列表卡；详情结论卡标题不重复撕页那句（见 CHANGELOG「续四」）。页头「本月最好…」与「最吉」卡保留（一个在第一屏、一个带理由）。
+- 验证：tsc 通过；vitest 全量见本提交说明；e2e flow 36 条、pro 125 条全过；iOS 模拟器构建通过（模拟器未登录，会员页靠网页截图核对）。
+- 复审里剩下的大项：四种链接样式、原生日期月份控件英文、工具方位图与吉凶用语统一、不适用的表单项仍显示、竖排红单版式、会员页截图（要假账号）、官网（原仓库）。PR #47 未合并。
+
+## 2026-12-20（续三）· 设计复审 B 级第二批（同分支 claude/visual-audit，上一提交 cbffe03b；规则集不变）
+
+- 照 `docs/review/design-2026-12-20/` 改了 B 级六十来条（见 CHANGELOG「续三」）。还没做的大项：选日子同一候选日一屏说四五遍（要重排信息结构，先请创始人看方向）；链接四种样子统一；原生日期、月份控件在英文系统显示英文；工具页各自的方位图与吉凶用词统一；表单不适用字段仍显示；打印竖排单落款与家用版空列。
+- 会员页仍没截到（要假账号）。PR #47 未合并。
+
+## 2026-12-20（续二）· 设计复审（同分支 claude/visual-audit，上一提交 c544ae65；规则集不变）
+
+- 全站 35 页 × 四种情况截图 236 张，五份独立设计审查 280 条，报告在 `docs/review/design-2026-12-20/`（g1 今日与选日子入口、g2 选日子各状态、g3 日课单与账号、g4 典籍与前半推算、g5 后半推算）。
+- A 级 17 条全改；跨页 B 级先改十几条（见 CHANGELOG 同日「续二」）。其余 B、C 级照报告逐条做；最大的一条是选日子同一候选日一屏说四五遍，要重排信息结构，先请创始人看方向。
+- 会员页（#/account 登录后）这次没截到（开发服务器的会员模式不登录），下一轮用假账号补截。官网问题清单仍在 `docs/site/OFFICIAL_SITE_AUDIT_2026-12-20.md`，要在原仓库改。
+- PR #47 未合并；合并要创始人明说。
+
+## 2026-12-20（续）· 版式重整（同分支 claude/visual-audit；规则集不变）
+- 创始人看了电脑版选日子页说「很乱」，按设计逐块重排：选日子页头、月历工具条、右栏自滚、时辰块次序；今日两栏平衡；日课单卡片对齐；典籍书单与按钮。明细见 CHANGELOG 同日（续）条。
+- `topic-previews` 4 条已修（测试环境问题，见 CHANGELOG）。
+- 还没逐屏重看的：推算 20 个工具的内页、日课单委托内页与打印、我家表单展开态、登录与会员页；官网仍只查不改。
+
+## 2026-12-20 · 全面走查（claude/visual-audit，基于主线 810002dc；规则集不变）
+- 网页（390 浅深、1280）、iOS 模拟器、介绍页、推算 20 个工具逐屏走查并修完，明细见 CHANGELOG 同日条。验证：tsc 通过；vitest 只剩 `topic-previews` 4 条（主线同样失败）；截断、孤字、推算全量三个审计 0 处。
+- 官网首页等七页（Wengua_Meihua）只查不改：`docs/site/OFFICIAL_SITE_AUDIT_2026-12-20.md`，由创始人定何时在原仓库改。
+- 不改的判断项：日期时间不加空格（「22时10分」）为全站写法；载入中一律「……」；日课单仍叫「委托」；今日页桌面两栏高低不齐（B1）、日课单桌面版本卡与类型网格不对齐（B14）留待后续版式调整。
+- 待办：`topic-previews` 4 条在主线也失败（serveTopic 不调用 assets.fetch），需单独查；未传 TestFlight。
+## 2026-12-21 · 第九轮 iOS 终版合入主线（PR #49，claude/r9-ios-polish，合并提交 1b7f5d1f；规则集仍 1.41.0）
+- 按 e51dfb95 三机型真 Safari 截图修的 20 多项（首屏「忌」被底栏挡、动土句子被按钮切开、修房下拉截断、「你家好时辰」与等级、断行标点等），清单见 `docs/ui/R9-jiemian-qingdan.md` 第三节。
+- 期间主线第二十七～三十轮两次合进来（分享拆 todayShare.ts、日签拆 AlmanacLeaf.tsx），验证：tsc；vitest 4160 通过；build；e2e flow×2、pro、pro-templates、share、no-code-leak×2、round9-jia、round9-dianji 全过；部署检查通过。
+- iOS 检查脚本：家用版日课单页等回传放长，预热页没回传不计；ca1096df 那次 108 项首屏测量全 ✓、各 80 张；合并后 ce58075b 再跑一次（运行 50764271561）：108 ✓、各 80 张，预热没回传按新规只记一句；iPhone 17 与 Pro Max 的「今日-交节」（2027-01-05）页两次都显示「黄历暂时连不上」未回传，Pro 同页正常，同一套代码 ca1096df 三台都过、本机该日接口半秒内返回，判为云端模拟器网络偶发，未改代码。
+- 待创始人定：「应试赴考／考试面试」叫法。
+
+## 2026-12-20 · 第九轮试用、修复、两遍独立回归（集成分支 claude/r9-fix，基于主线 8822ed98，已合入主线 810002dc；规则集 1.41.0）
+- 91 位虚构试用（76 老＋15 新），898 条→70 组；修 1–7、D-0037（创始人选定 12 题，Q5 升规则集 1.41.0：女方满 50 周岁不看偏冲天嗣）、补做 2、三路独立回归、回归后三组修复。逐项见 `docs/feedback/2026-12-19-第九轮-汇总.md`、`docs/feedback/2026-12-20-第九轮-修复与回归.md`、`docs/decisions/0037-round9-daiding.md`。
+- 验证（16307f18）：tsc；vitest 4078 通过；e2e flow／pro／no-code-leak 两套、pro-templates、share、round9-jia、round9-dianji、主线 pick-* 10 项、offline-recovery 全过；1.41.0 基线重做无变化。第二遍独立回归与 iOS 模拟器结果见交接回复与修复与回归记录第三节。
+- 给界面账户：`docs/ui/R9-jiemian-qingdan.md`（本轮改了什么＋界面清单；iPhone 17 超大字号首屏要改结构，解梦 menglin.ts 头条取法改了请看）。
+- 待创始人定：今日凶神栏补「受死」、出行签约加「为谁办」、求医按性别、应试赴考／考试面试改名、交节时刻与时段词写法统一。
+
+## 2026-12-19 · 《梦林玄解》（B102）收书与解梦接入（claude/menglin-xuanjie，已合入当时的主线；PR 待创始人看，不合并）
+- 31 册 2495 页逐页录文、8821 条机读、5746 条白话全部完成；甘德图 3075 格按做梦那天显示。详细见 CHANGELOG 同日条与 `docs/sources/books/B102.md`。
+- 要人看的：`docs/sources/books/B102/bh/v*-疑.md`（白话拿不准的条目，典故人物多凭常识写，没逐条查史书）；`books/B102/抽查50.md`（随机 50 条对图结果）。
+- 浏览器已走查（创始人在 launch.json 加了 `menglin` 配置，端口 5251），修了排序、去世亲人、甘德图对格、复制文字次序等，见 CHANGELOG。
+- 没做：`topic-previews` 4 条在 Node 26 本机失败，主线同样失败，需在 Node 22 上复跑确认。
+- 改了解梦页结构；另一会话 `claude/jiemeng-shuo` 在改《解梦大全》数据，合并时两边都保留。
 ## 2026-12-19 · 黄历第十三轮（dev/huangli-pick-13-20261219，基于 fbbd141，规则集仍为 1.40.1）
 - npm run build:site、Vitest 全量 3734 通过，跳过 1 个基线生成测试。新增 public-month 正文损坏、错月、短周和 400 处理。望日间距由 scripts/build-startup-calendar.ts 生成，1901–2100 年 2474 个望日与原算法逐个核对。
 - 选日窗口挂起月份请求时，公历按钮与日历同时出现，1.2 秒后才考虑补算本机农历。e2e/pick-network.cjs、pick-boundaries、pick-warm 传本地官网构建 /huangli/app/ 地址。e2e/offline-recovery.cjs 传本地开发服务器地址，涵盖无响应、200 后正文挂起、截断、503 和 404。
@@ -131,6 +413,7 @@
 - 同名重收的「X（第二条）」在 dreamIndex 里并进第一条；象征数 929→926（「梳子」补回、三条并掉）。
 - 本机是 Node 26：它自带的 `localStorage` 盖住 jsdom 的，用到 `localStorage.clear()` 的 57 个测试文件在主线上同样失败（545 条）。跑测试加 `NODE_OPTIONS=--no-experimental-webstorage` 就全绿（本分支 3266 passed、1 skipped）；Node 22 不受影响。
 - 逐批看过原书的页与拿不准的处理见 `docs/sources/scripts/B086-解梦大全/shuo-notes.md`；基座「逼人就范」、无信仰、网三条原书译文就怪，照原书留。
+- 2026-12-28 合主线（da4d38ac）：主线把整理稿的「｜」换成普通标点后，dreamIndex 与 shuo.py 的条目正则认不出「**广告**p205（…）：」、又把编者注「天空、天气、天鹅绒：」当成一个象征；两处正则同改（名里不许「、」，名后可紧跟页码），仍 926 条。
 
 ## 2026-12-17 · 分享图、分享落地页改版（claude/share-look，基于主线 753b51d）
 - PR #39 已合（753b51d）、官网 PR #24 已合，均已上线。

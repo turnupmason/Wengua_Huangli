@@ -10,7 +10,7 @@ import { bestHours, hourWhy, hourWindow } from '../src/domain/hourSay';
 import { downWhy, noDownFix, plainZonghe, tierWhy, xingPoHai } from '../src/domain/plain';
 import { RANK_RULE, bestCaution, bestWhy, rankMonth, worstWhy } from '../src/domain/rank';
 import { detailCautions, heedFromCodes, heedItems, shareText } from '../src/domain/share';
-import { HourList } from '../src/ui/common';
+import { HourList } from '../src/ui/HourViews';
 import { PickView, yxjNoWhy, type PickRoute } from '../src/ui/PickView';
 
 const MONTHS = new Map<string, AlmanacJudgedData[]>();
@@ -148,7 +148,7 @@ describe('新发现 3：「点开看怎么比出来的」和 1.27.0 一致', () 
     expect(t).toContain('除夕');
     expect(t).toContain('辰日');
     expect(t).toContain('胎神在床');
-    expect(t).toContain('不列进「可以考虑」');
+    expect(t).toContain('不列进「可考虑」'); // 走查 2026-12-20：和图例同叫「可考虑」
   });
 });
 
@@ -201,7 +201,7 @@ describe('页面（组件）：同一天各处同一说法', () => {
     if (jia) localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [jia] }));
     for (const [k, v] of Object.entries(ls)) localStorage.setItem(k, v);
     const r = render(<PickView entitlement="member" onRetryEntitlement={() => {}} initial={{ event: ev, month: d.slice(0, 7), date: d, bride: '', groom: '', ...route }} onRoute={() => {}} />);
-    await waitFor(() => expect(r.container.querySelector('.alm-verdict-sum')).not.toBeNull(), { timeout: 10000 });
+    await waitFor(() => expect(r.container.querySelector('.alm-verdict')).not.toBeNull(), { timeout: 10000 }); // 第三十三批：等级那行已经说了原因的，下面不再出 .alm-verdict-sum 重说一遍
     await waitFor(() => expect(r.container.querySelector('.zl-hours')).not.toBeNull(), { timeout: 10000 });
     r.container.querySelectorAll('details').forEach((x) => ((x as HTMLDetailsElement).open = true));
     return r;
@@ -251,7 +251,7 @@ describe('页面（组件）：同一天各处同一说法', () => {
   it('新发现：洗浴 12/13「每部书怎么说」第一栏不说「月忌…诸事不宜」', async () => {
     const r = await open('muyu', '2026-12-13', null);
     const t = r.container.textContent ?? '';
-    expect(t).not.toContain('这天是月忌日（每月初五、十四、二十三），古书说诸事不宜');
+    expect(t).not.toContain('这天是月忌日（每月初五、十四、廿三），古书说诸事不宜');
     expect(t).toContain('不在《鳌头通书》「洗头沐浴」的名单里');
     r.unmount();
   }, 60_000);

@@ -4,6 +4,7 @@
  * 说法：成服月破同说书名、平收说明不是歌诀、免费丧事预告说清排后原因、祭祀天狗游祸写明同说、坐向专忌上家用版日课单、
  * 分享不重复不改冒号、当天回避不带校勘话且只给出日课、金山冬至切段、债木一句、八部古书、周堂理由句、三娘煞进分享。
  */
+import { pickSource } from './pickSource';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { answerFree, answerMember, basisOf, eventMonth, teaserOf } from '../server/almanac';
@@ -99,12 +100,13 @@ describe('B 说法与显示（不改等级）', () => {
   });
   it('7 免费丧事预告：最近能用前更早的日子说清为什么排后（换资料：出殡 2027-01）', () => {
     // 1.34.0（D-0031）：2026-12-18 叠了说忌的旧书讲究掉出可用，2026-12 没有排后的日子了；换 2027-01（1/11 寅日排在 1/17 后）
+    // D-0037 Q4 C（x20-B2）：1/11 寅日是上吉，后面不逢俗忌的只有「平」（1/17）——俗忌只同级排后，1/11 照排第一
     const t = teaserOf('2027-01', 'anzang', undefined, '2026-12-13');
-    expect(t.best!.date).toBe('2027-01-17');
-    expect(t.best!.before).toEqual([{ date: '2027-01-11', why: '寅日（老口诀说这天不宜祭拜）' }]);
+    expect(t.best!.date).toBe('2027-01-11');
+    expect(t.best!.before).toBeUndefined();
     const c = teaserOf('2027-01', 'chubin');
     if (c.best?.before?.length) expect(c.best.before.every((b) => b.date < c.best!.date && b.why.length > 0)).toBe(true);
-    expect(src('src/ui/PickView.tsx')).toContain('teaserData.best.before?.length');
+    // 第三十三批：不再读源码找字样，改看页面：round40-2「原来读源码找字样的几条」
   });
   it('8 祭祀天狗、游祸写明《鳌头通书》同说', () => {
     expect(b5('jisi', '2027-01-05').veto).toEqual(['游祸（俗忌不用，《鳌头通书》也这么说）']);
@@ -114,7 +116,7 @@ describe('B 说法与显示（不改等级）', () => {
   it('9 坐向专忌印在家用版日课单（专业版客户单不印），候选卡、核对单照印', () => {
     const pv = src('src/ui/ProView.tsx');
     // 第八轮 F11（D-0035 A）：家用版照印，原词改一句白话、同一天几条合成一句（zxPlain）
-    expect(pv).toContain("{home && zxPlain(xz?.notes ?? [], grave ? '坟'");
+    expect(pv).toContain("const lore = home ? zxPlain(loreOf(it), placeOf(it), true) : '';");
   });
   it('10 分享：安葬三丧不连出两行；「《剋择讲义》：」冒号不改逗号', () => {
     const t = shareText(build('anzang', '2026-12-17'));
@@ -122,7 +124,7 @@ describe('B 说法与显示（不改等级）', () => {
     const c = shareText(build('chuling', '2026-12-22'));
     // D-0029：天贼日可制、只提醒，不进分享文字；冒号规则见 round6-fx
     expect(c).not.toContain('天贼日');
-    expect(c).toMatch(/另有 \d+ 条/);
+    expect(c).not.toMatch(/另有 \d+ 条/); // 第九轮回归（x20-T1）：丧事分享不再接「另有 N 条旧俗讲究」（原断言要有）
     expect(c).not.toContain('《剋择讲义》，');
   });
   it('11 当天回避不带校勘话；全部丧葬 b050 输出没有圈点、校勘字眼', () => {
@@ -158,17 +160,17 @@ describe('B 说法与显示（不改等级）', () => {
     const n = eventMonth('2026-12', 'xiuzao', undefined, { shan: '乾' }).days.find((x) => x.date === '2026-12-18')!.zonghe!.xz!.notes.find((x) => x.startsWith('年克山家'))!;
     expect(plainXz(n)).toContain('不是整年');
     expect(plainXz(n)).not.toContain('整年都在');
-    const pv = src('src/ui/PickView.tsx');
+    const pv = pickSource;
     expect(pv).toContain("(month.endsWith('-02') || month.endsWith('-12'))");
     expect(pv).toContain('从${boundary}当天起，不再按这一条降等');
     expect(pv).toContain('从${boundary}当天起降等，此前的日子不受影响');
     expect(pv).not.toContain('冬至为止');
   });
   it('14 安门债木一句照实情', () => {
-    expect(plainLine('安门周堂值「债木」：《剋择讲义》《永吉通书》（债不星日）均忌安门；专项按《玉匣记》门光星，只作提醒')).toBe('安门的「周堂」这天落在「债木」：《剋择讲义》《永吉通书》（债不星日）忌安门；安门周堂里只有「争讼」降等，「债木」照旧只提醒，等级不变');
+    expect(plainLine('安门周堂值「债木」：《剋择讲义》《永吉通书》（债不星日）均忌安门；专项按《玉匣记》门光星，只作提醒')).toBe('安门的「周堂」这天落在凶位「债木」：《剋择讲义》《永吉通书》（债不星日）忌安门；安门周堂里只有「争讼」降等，「债木」照旧只提醒，等级不变');
   });
   it('15 页脚、客户单依据、说明把《剋择讲义》算进去（八部）', () => {
-    expect(src('src/ui/PickView.tsx')).toContain('每件事再查《剋择讲义》的大忌、俗忌');
+    expect(pickSource).toContain(`《剋择讲义》</a>, '（查每件事的大忌、俗忌），共八部古书综合来看` /* 第十一轮：书名改成能点进典籍的链接，句子拆开写；八部与《剋择讲义》照查 */); // 第九轮 X11（v13-T5）
     expect(src('src/ui/ProView.tsx')).toContain('《历学会通》《剋择讲义》八部古书综合');
     expect(RANK_RULE[0]).toMatch(/^综合八部古书来看/);
     expect(src('src/domain/pro.ts')).not.toMatch(/七部古书合看；|七部古书合看（/);
@@ -215,7 +217,7 @@ describe('第十三轮回归 k 与创始人 2026-12-13 裁决', () => {
     expect(JSON.stringify(d.zonghe)).toContain('到冬至前一天');
   });
   it('2 坐亥横幅按冬至分两段（源码）；坟坐亥不再「不是整年都在；整年都在」', () => {
-    const pv = src('src/ui/PickView.tsx');
+    const pv = pickSource;
     expect(pv).toContain('（冬至前一天）为止');
     expect(pv).toContain('只影响上面标出的日期。其余各条全年适用');
   });

@@ -65,7 +65,7 @@ describe('K17 合婚八字对看：日干相冲、日支半合写出来，等级
 describe('K19 时刻框填了看不懂的字（k8：「9点」整页挂掉）', () => {
   it('okTime 只认 24 小时制时刻', () => {
     for (const t of ['09:30', '9:30', '23:59', '00:00', '12:00:00']) expect(okTime(t)).toBe(true);
-    for (const t of ['', '9点', '上午9:30', '24:00', '9', 'abc', undefined]) expect(okTime(t)).toBe(false);
+    for (const t of ['', '9点', '上午 9:30', '24:00', '9', 'abc', undefined]) expect(okTime(t)).toBe(false);
   });
   it('房子朝向配日子按「9点」排时辰不再报错，按没填时刻算', () => {
     expect(() => spanOf('2027-01-14', '9点')).not.toThrow();

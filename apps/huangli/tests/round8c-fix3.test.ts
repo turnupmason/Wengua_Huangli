@@ -2,6 +2,7 @@
  * 第八轮第三轮修复组 fix3：最后回归 finB（reg/finB.md）要修的七条——today#6、G1、H1–H5。
  * 等级、规则集不变（yuxiaji-compat@1.40.0）；只改说法与免费版取用的资料。
  */
+import { pickSource } from './pickSource';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -21,27 +22,29 @@ describe('today#6：通用月忌日理发、洗澡、看病不宜的，说出逢
   const sumOf = (d: string) => { const l = leafOf(d); return leafSummary(l.huangHei, l.yi, l.ji, '这天', l.tiers, [], { smallWhy: l.smallWhy }).text; };
   it('2027-01-21：看病逢《协纪》卷十忌求医的「天吏」', () => {
     expect(leafOf('2027-01-21').smallWhy).toEqual({ qiuyi: ['天吏'], kaoshi: ['《玉匣记》'] }); // D-0036 第 11 条：点不出凶日名的带上说忌的书（考试另算）
-    expect(sumOf('2027-01-21')).toContain('理发、洗澡照常；看病逢「天吏」凶日，老书说不宜（不是月忌）');
+    expect(sumOf('2027-01-21')).toContain('这天适合理发；上班、平常出门照常；大事最好另挑日子（逢月忌）；看病、考试照常去' /* 第十一轮 D-0039：看病改不了日子，不说不宜；逢什么在「求医」那页写 */ /* 第十轮复测 p28-1：先说适合什么 */);
   });
+  // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说，小事只剩理发、看病、考试：全不宜的那天一句说完，原因在括号里
   it('2027-01-12：理发、看病逢「灾煞」（《协纪》灾煞同劫煞，忌剃头、求医）', () => {
-    expect(sumOf('2027-01-12')).toContain('理发、看病逢「灾煞」凶日，老书说不宜（不是月忌）');
+    expect(sumOf('2027-01-12')).toContain('大事小事都别专门挑（逢月忌；另逢天瘟、灾煞）；真有病照常看医生'); // 回归 rg3 z8-B2：各件逢的凶日不同时分开说，不把别件的凶日安到这件头上；理发是《剋择讲义》天瘟日压到凶的，和选日子结论同一主因
   });
-  it('2026-12-13：洗澡逢臞仙的「河魁」，看病另逢「大时」', () => {
+  it('2026-12-13：看病逢「大时」「河魁」，照常去；洗澡不说', () => {
     expect(leafOf('2026-12-13').smallWhy).toEqual({ muyu: ['河魁'], qiuyi: ['大时', '河魁'], kaoshi: ['河魁'] }); // D-0036 第 11 条：考试也算
-    expect(sumOf('2026-12-13')).toContain('洗澡、看病逢「河魁」「大时」凶日，老书说不宜（不是月忌）');
+    expect(sumOf('2026-12-13')).toContain('理发这类小事月忌不管，照常；看病、考试照常去');
+    expect(sumOf('2026-12-13')).not.toContain('洗澡'); // 回归 rg3 z8-B2：各件逢的凶日不同时分开说，不把别件的凶日安到这件头上
   });
   it('2026-12-22 逢月破照旧点名月破（不改）', () => {
-    expect(sumOf('2026-12-22')).toContain('小事也都不宜（逢月破，不是月忌）');
+    expect(sumOf('2026-12-22')).toContain('上班、平常出门照常；大事小事都别专门挑（逢月忌、破日）'); // 第十轮 p25-10：月破统一叫破日； 第九轮 D3（z12-T4）：不再「（逢月破，不是月忌）」
   });
   it('四天的总评、分享都不再有「别的古书另说」', () => {
     for (const d of ['2027-01-21', '2027-01-12', '2026-12-13', '2026-12-22']) {
       expect(sumOf(d)).not.toMatch(/别的古书另说/);
       expect(todayShare(leafOf(d)).summary).not.toMatch(/别的古书另说/);
     }
-    expect(todayShare(leafOf('2027-01-21')).summary).toContain('看病逢「天吏」凶日');
+    expect(todayShare(leafOf('2027-01-21')).summary).toContain('看病、考试照常去');
   });
   it('书上没点名的退一步说「另有老书说这天不宜」，不说「别的古书另说」', () => {
-    expect(smallSay({ titou: '凶', muyu: '次吉', qiuyi: '次吉', kaoshi: '凶' }, { yueji: true })).toBe('洗澡、看病照常；理发另有老书说这天不宜（不是月忌）；考试也不宜，不急的改天');
+    expect(smallSay({ titou: '凶', muyu: '次吉', qiuyi: '次吉', kaoshi: '凶' }, { yueji: true })).toBe('看病照常；理发另有老书说这天不宜（不是月忌），不急的改天；考试照常去');
   });
   it('等级不变：只加说明（smallWhy 只在凶的几件上）', () => {
     const l = leafOf('2027-01-21');
@@ -63,14 +66,14 @@ describe('G1：做寿材的「寿命建破魁罡年」说白话', () => {
 describe('H1：免费八字合婚先列最近能办的月份（k11：男 1998 属虎、女 2000 属龙）', () => {
   const tables: HehunTables = { hehun: json('B080-hehun.json'), peihun: json('B080-peihun.json'), nv60: json('B050-60nv.json') };
   const r = hehun({ y: 1998, m: 5, d: 20 }, { y: 2000, m: 8, d: 16 }, tables, 2026, '2026-12-18');
-  it('书上大利月排到 2032，最近能办的在 2027', () => {
-    expect(r.plan.bestAt[0] >= '2030').toBe(true);
-    expect(r.plan.soonAt[0].startsWith('2027')).toBe(true);
+  // 第九轮 T5（k11-B2）：婚凶年只提醒后，书上大利月不再跳到 2032，2027 年就有（注明这年新人宜缓）
+  it('书上大利月不跳过婚凶年：2027 年就有', () => {
+    expect(r.plan.bestAt[0].startsWith('2027')).toBe(true);
+    expect(r.plan.best[0]).toContain('有老讲究说这年新人宜缓');
   });
-  it('分享（还没一天天核对时）先说最近能办的，再说大利月', () => {
+  it('分享（还没一天天核对时）先说大利月（2027 年起）', () => {
     const w = hehunWhen(r.plan);
-    expect(w[0]).toMatch(/^最近能办的月份（未一天天核对）：2027年/);
-    expect(w[1]).toMatch(/大利月/);
+    expect(w[0]).toMatch(/^按女方生肖的大利月：2027年/);
   });
   it('页面免费那张表也先列最近能办的（D-0036 第 15 条：核对过的月份；取不到时 p.soon）', () => {
     expect(src('src/ui/dianji/tools/HehunTool.tsx')).toMatch(/const bookRows = \[\.\.\.\(near !== undefined \? nearRow : p\.soon\.map/);
@@ -93,7 +96,7 @@ describe('H2：剃头丁日两句合一，不写卷数', () => {
 
 describe('H3：海外选的不是今天时，标题不挂「北京已是」', () => {
   it('只在选的是当地今天时说', () => {
-    expect(src('src/ui/PickView.tsx')).toMatch(/here !== bj && date === here \? `（北京已是/);
+    expect(pickSource).toMatch(/here !== bj && date === here \? `（北京已是/);
   });
 });
 
@@ -104,16 +107,16 @@ describe('H4：免费出行推算去掉冲本人的时辰（和今日页 hoursFo
     expect(hoursFor(hours, jia).hours.map((h) => h.zhi)).toEqual(['卯', '午']);
   });
   it('ChuxingTool 免费分支用 hoursFor', () => {
-    expect(src('src/ui/dianji/tools/ChuxingTool.tsx')).toMatch(/hoursLine\(hoursFor\(z\.hours, jia\)\.hours/);
+    expect(src('src/ui/dianji/tools/ChuxingTool.tsx')).toMatch(/hoursFor\(z\.hours, jia\)\.off/); // 十七轮 r07-N1：避开几点和今日页同一份（goodHours）；原推算 A3：免费分支照旧先 hoursFor 去掉冲本人的时辰，再交给 two（按方向去掉忌的时辰后 hoursLine）
   });
 });
 
 describe('H5：婚嫁、订婚免费预告说「和新人很合」', () => {
   it('预告理由句用 teaserWho（婚嫁、订婚＝新人）', () => {
-    const s = src('src/ui/PickView.tsx');
+    const s = pickSource;
     expect(s).toMatch(/const teaserWho = coupleEv \? '新人' : jiaWord;/);
-    expect(s).toMatch(/`；这天和\$\{teaserWho\}很合，所以更好`/);
-    expect(s).not.toMatch(/`；这天和\$\{jiaWord\}很合，所以更好`/);
+    expect(s).toMatch(/`这天和\$\{teaserWho\}很合，所以更好`/); // 第十一轮：几样一起说的用「；」连，句子里不再自带
+    expect(s).not.toMatch(/`；?这天和\$\{jiaWord\}很合，所以更好`/);
   });
 });
 
@@ -160,7 +163,7 @@ describe('A3（finA pick#6）：今日页正冲主事人不说「古书说最要
 
 describe('A4（finA pick#7）：「按我家」那一行的正冲写明是列出的那些事', () => {
   it('MineLine 原因改「这些事古书说最要避开」', () => {
-    expect(src('src/ui/common.tsx')).toMatch(/w\.replace\(\/，古书说最要避开\$\/, '，这些事古书说最要避开'\)/);
+    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/w\.replace\(\/，古书说最要避开\$\/, '，这些事古书说最要避开'\)/);
   });
 });
 
@@ -180,8 +183,8 @@ describe('A6（finA N1）：「贵人」补的白话幂等', () => {
 
 describe('A7（finA N2）：退一步可用的时辰，时辰盘下不再写「婚嫁不用」', () => {
   it('不推荐一行按 xphFallback 说「实在要用这天可退一步用」', () => {
-    const s = src('src/ui/PickView.tsx');
+    const s = pickSource;
     expect(s).not.toMatch(/婚嫁不用/);
-    expect(s).toMatch(/这天好时辰都犯这条，实在要用这天可退一步用\$\{xf\.h\.zhi\}时/);
+    expect(s).toMatch(/这天好时辰都和新人\$\{xf\.all \|\| xf\.kinds \|\| '不合'\}，实在要用这天，可退一步用\$\{xf\.h\.zhi\}时/); // 第九轮 X5
   });
 });

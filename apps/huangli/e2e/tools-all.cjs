@@ -18,15 +18,18 @@ const LEAK = /(?<!US)\$|undefined|NaN|\bnull\b|\[object|[{}]/;
   for (const id of ids) {
     await page.goto(BASE.replace(/\/$/, '') + '/#/tuisuan/' + id);
     const run = page.locator('form.pro-form button[type=submit]').first();
-    try { await run.waitFor({ timeout: 20000 }); } catch { bad.push(`${id}：没有运行按钮`); continue; }
+    await page.locator('form.pro-form button[type=submit], .dj-face').first().waitFor({ timeout: 20000 }).catch(() => {});
+    for (const side of await page.locator('.dj-face').getByRole('button', { name: '东', exact: true }).all()) await side.click(); // 大门、动工的那一方：点一下就算选了
+    const direct = !(await run.count()) && await page.locator('.dj-result').first().waitFor({ timeout: 20000 }).then(() => true, () => false); // 九宫格：点了方位就出，没有运行按钮
+    if (!direct) try { await run.waitFor({ timeout: 20000 }); } catch { bad.push(`${id}：没有运行按钮`); continue; }
     if (!(await page.locator('.dj-tintro').count())) bad.push(`${id}：页顶没有介绍卡`);
-    for (const sel of await page.locator('form.pro-form select').all()) {
+    for (const sel of await page.locator('form.pro-form select:visible:enabled').all()) {
       const v = await sel.inputValue();
       if (v === '') { const n = await sel.locator('option').count(); if (n > 1) await sel.selectOption({ index: 1 }); }
     }
-    for (const inp of await page.locator('form.pro-form :is(input[type=text], input:not([type]):not([inputmode=numeric])), form.pro-form textarea').all()) if (!(await inp.isDisabled()) && !(await inp.inputValue())) await inp.fill((await inp.evaluate((e) => e.tagName)) === 'TEXTAREA' ? '梦见下雨' : '张');
-    for (const inp of await page.locator('form.pro-form input[type=date]').all()) if (!(await inp.inputValue())) await inp.fill('2015-05-01');
-    await run.click();
+    for (const inp of await page.locator('form.pro-form :is(input[type=text], input:not([type]), textarea):visible:not([inputmode=numeric]):not([inputmode=decimal])').all()) if (!(await inp.isDisabled()) && !(await inp.inputValue())) await inp.fill((await inp.evaluate((e) => e.tagName)) === 'TEXTAREA' ? '梦见下雨' : '张');
+    for (const inp of await page.locator('form.pro-form input[type=date]:visible:enabled').all()) if (!(await inp.inputValue())) await inp.fill('2015-05-01');
+    if (!direct) await run.click();
     // 首次加载字库、按月筛日可能超过 2.5 秒。等结果或明确的表单错误，避免把仍在计算当成空结果。
     try {
       await page.waitForFunction(() => {

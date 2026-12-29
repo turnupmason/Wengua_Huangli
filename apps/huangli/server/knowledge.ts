@@ -2,19 +2,22 @@
  * /api/knowledge：「典籍」频道的内容接口。知识库（docs/knowledge/）按需读取，不打进首屏包。
  *   GET /api/knowledge/index           书目：领域 → 书 → 篇（含摘要与目录）——免费
  *   GET /api/knowledge/doc?p=…          一篇全文（Markdown）——会员；每本书的第一篇免费试读（isTrialDoc）
- *   GET /api/knowledge/search?q=…       全文检索（行级，多个词须同在一行）——会员
+ *   GET /api/knowledge/search?q=…       全文检索（行级，多个词须同在一行）——会员；不是会员的只给免费篇目里的，另报其余篇目里有几处
  *   GET /api/knowledge/data?p=…         工具用的机读数据（docs/sources/data/）——会员；界面不直接列出
+ *   GET /api/knowledge/menglin?n=…      解梦用的《梦林玄解》，拆成小份（menglinPack.ts）
  * 发出去的文字一律先经 src/domain/dianjiClean.ts 清理（创始人 2026-12-06：内部语句不上 App）。
  * 免费与会员的分界见 src/domain/dianji.ts 的 DIANJI_ACCESS。路径只认书目里列出的文件（防越级读取）。
  */
 import type { Answer } from './almanac';
 import { memberOf, type AccountEnv } from './almanac';
 import { verifiedUser } from './auth';
-import { FIELDS, SEARCH_HINTS, SEARCH_NOTES, SEARCH_PAGE, dianjiAllowed, isTrialDoc, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../src/domain/dianji';
+import { FIELDS, SEARCH_HINTS, SEARCH_NOTES, SEARCH_PAGE, dianjiAllowed, isTrialDoc, withoutBooks, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../src/domain/dianji';
 import { HIDDEN_DOC, cleanDoc, cleanText, cleanTitle, cnOrdinal, h1Title, noteTitle } from '../src/domain/dianjiClean';
 import { BOOKS } from '../src/domain/dianjiBooks';
 import type { DreamSymbol } from '../src/domain/dream';
+import type { MenglinData } from '../src/domain/menglin';
 import { ALIASES } from './duizhao';
+import { MENGLIN_PART, packMenglin } from './menglinPack';
 
 /** 读文件的方式由运行环境给（开发服务器读磁盘；Worker 读静态资源）。路径相对 docs/，用「/」。 */
 export interface KnowledgeFiles {
@@ -62,6 +65,8 @@ export interface Prebuilt {
   /** 只读这一篇（kb/doc/<路径>.json）；/doc 用它，不读整本书（第三轮 M-09）。 */
   doc(p: string): Promise<string>;
   dreams(): Promise<DreamSymbol[]>;
+  /** 《梦林玄解》拆小的一份（kb/menglin/<n>.json）。 */
+  menglin(n: string): Promise<unknown>;
 }
 type Built2 = Built & { bookOf?: Record<string, string> };
 export const builtToJson = (b: Built): BuiltJson => ({
@@ -109,6 +114,7 @@ export async function buildIndex(files: KnowledgeFiles): Promise<Built> {
       const raw = await files.read(p);
       const text = cleanDoc(raw, titles, p);
       if (p === main || text.replace(/\s+/g, '').length > 400) kept.push({ p, text, raw });
+      cleaned.set(p, Promise.resolve(text)); // 建书目时已清过一遍，全文与检索接着用，不再清第二遍
     }
     const lines = kept[0].text.split('\n');
     // 文件名看不出篇名的分段笔记：取该篇第一个像样的章节名，再取一级标题括注里的章节名；都取不到才叫「第 N 部分」
@@ -186,13 +192,19 @@ export function termPattern(term: string, v: Map<string, string>): RegExp {
  * 行级检索（在清理后的文字上）：所有词（空格分开）同在一行即命中；附最近的标题。繁简互查。
  * 每次只回一页（SEARCH_PAGE 处，从 offset 起）；book／field 只筛结果，books 总按全部命中计数（给筛选框）。
  */
+/** 检索结果一条的字数：手机上三行上下。 */
+const HIT_CHARS = 52;
+/** 一小节的正文不过这么多行的，算一段话：命中几句也只列一条。长的（逐条释义这类）一句一条。 */
+const SHORT_SECTION = 12;
 export async function search(
   read: DocReader,
   built0: Built,
   q: string,
-  opt: { offset?: number; book?: string; field?: string; variants?: Map<string, string> } = {},
+  opt: { offset?: number; book?: string; field?: string; variants?: Map<string, string>; /** 不是会员：只给每部头一篇（免费）里的，其余只数个数 */ free?: boolean } = {},
 ): Promise<Omit<DianjiSearch, 'q'>> {
-  const terms = q.split(/\s+/).filter(Boolean).slice(0, 5);
+  // 查梦的（N31-1）：「梦见前男友」按「前男友」找，梦书排在前面
+  const dream = /^梦/.test(q);
+  const terms = q.split(/\s+/).map((t) => t.replace(/^梦[见到](?=.)/, '')).filter(Boolean).slice(0, 5);
   const offset = Math.max(0, Math.floor(opt.offset ?? 0)) || 0;
   const out: Omit<DianjiSearch, 'q'> = { total: 0, offset, hits: [], books: [], forms: [] };
   if (!terms.length) return out;
@@ -201,38 +213,63 @@ export async function search(
   // 诅咒、厌胜一类的段落：搜的不是这类词就不列（第五轮 J-14 k23：搜「七七」搜出「使对方病、疯或死」）
   const DARK = /诅咒|咒[人死]|针扎|厌胜|魇|使对方/;
   const wantDark = DARK.test(q);
-  // 先收齐命中再排：白话正文在前，表格一行在后，诅咒、厌胜一类的段落最后（第四轮 J-16 y1、J-07 k23）；同类按书目次序
+  // 第九轮 T8（w5-T3）：搜「满月」「百日」多半是问宝宝，讲小孩的句子排在讲月相的前面
+  const baby = /满月|滿月|百日|弥月|彌月/.test(q);
+  const BABY = /小儿|小兒|婴|嬰|胎|宝宝|寶寶|孩|剃|酒|弥月|彌月|生子|产|產|出生/;
+  // 先收齐命中再排：篇名、小节名里就有这个词的在前（搜「水」先给讲水火的那一节，不先给「刀落水中」，r21h-3）；
+  // 其次白话正文在前，表格一行在后，诅咒、厌胜一类的段落最后（第四轮 J-16 y1、J-07 k23）；同类按书目次序
   const all: { hit: (typeof out.hits)[number]; rank: number }[] = [];
   for (const f of built0.index.fields)
     for (const b of f.books) {
       let n = 0;
+      const same = terms.length === 1 && (terms[0].length > 2 || b.title.length === terms[0].length + 2) && res[0].test(b.title); // 第十轮 p26-N2：搜的就是这本书的名字，这本排第一
       const shown = (!opt.book || opt.book === b.id) && (!opt.field || opt.field === f.id);
       for (const d of b.docs) {
         const doc = await read(d.path);
         if (!res[0].test(doc)) continue;
+        const paid = !!opt.free && d !== b.docs[0];
         let heading = '';
-        doc.split('\n').forEach((line, i) => {
-          if (/^#{1,6}\s/.test(line)) heading = plain(line.replace(/^#+\s*/, ''));
+        // 小节从哪一行起、正文有几行：标题和它下面的话是一条，不拆成两三条
+        let head = 0, took = -1;
+        const rows = doc.split('\n'), prose = new Map<number, number>();
+        rows.forEach((l, i, _, h = /^#{1,6}\s/.test(l)) => { if (h) head = i; else if (l.trim() && !/^\s*[|`]/.test(l)) prose.set(head, (prose.get(head) ?? 0) + 1); });
+        head = 0;
+        const kept = new Map<number, (typeof all)[number] & { title?: boolean }>();
+        const flat = (l: string) => plain(l.replace(/\||<br\s*\/?>/g, ' ').replace(/^\s*([-*+>#]+|\d+[.)])\s*/, '').replace(/\s+/g, ' '));
+        rows.forEach((line, i, all0) => {
+          const isHead = /^#{1,6}\s/.test(line), table = line.trim().startsWith('|');
+          if (isHead) { heading = plain(line.replace(/^#+\s*/, '')); head = i; }
           if (!res.every((r) => r.test(line))) return;
           if (!wantDark && DARK.test(line)) return;
-          n++;
-          if (!shown) return;
-          out.total++;
+          if (i === took) return; // 上面「入宅总论：」那一条已经带上了
+          const old = table ? undefined : kept.get(head);
+          if (old && !old.title && (prose.get(head) ?? 0) <= SHORT_SECTION) return;
+          let text = flat(line);
+          if (/^.{1,36}[：:]$/.test(text)) { const at = all0.findIndex((l, k) => k > i && !!l.trim()), next = all0[at] ?? ''; if (!/^\s*[#|`]/.test(next)) { text += flat(next); took = at; } } // 「入宅总论：」这样只起个头的，带上下面头一条
+          if (!old?.title) {
+            if (paid) out.locked = (out.locked ?? 0) + 1;
+            else { n++; if (shown) out.total++; }
+          }
+          if (paid || !shown) { if (!table) kept.set(head, { title: isHead } as never); return; }
           for (const r of res) if (forms.size < 20) forms.add(line.match(r)![0]);
-          const text = plain(line.replace(/\|/g, ' ').replace(/^\s*([-*+>#]+|\d+[.)])\s*/, '').replace(/\s+/g, ' '));
-          const at = Math.max(0, text.search(res[0]) - 50);
-          const table = line.trim().startsWith('|');
-          all.push({
-            rank: DARK.test(line) ? 2 : table ? 1 : 0,
-            hit: { path: d.path, title: d.title, book: b.title, line: i + 1, heading, text: (at ? '…' : '') + text.slice(at, at + 160) + (text.length > at + 160 ? '…' : ''), ...(table ? { table } : {}) },
-          });
+          // 只给搜到的那句前后两三行（2026-12-25 视觉总监 31）：从这一句的开头起，句子太长的从前面十六个字起
+          const word = Math.max(0, text.search(res[0])), from = Math.max(0, word - 30), stop = text.slice(from, word).search(/[。；！？][^。；！？]*$/);
+          const at = stop >= 0 ? from + stop + 1 : word <= 30 ? 0 : word - 16;
+          const one: (typeof all)[number] & { title?: boolean } = {
+            rank: (DARK.test(line) ? 2 : table ? 1 : 0) - (res.some((r) => r.test(heading) || r.test(d.title)) ? 2 : 0) - (baby && BABY.test(line) ? 0.5 : 0) - (same ? 10 : 0) - (dream && f.id === 'minsu' ? 5 : 0),
+            hit: { path: d.path, title: d.title, book: b.title, line: i + 1, heading, text: (at ? '…' + text.slice(at, at + HIT_CHARS).replace(/^[，、；：。！？）」』\s]+/, '') /* 第九轮 iOS 终版：截断处开头不留「…；」「…、」 */ : text.slice(0, HIT_CHARS)) + (text.length > at + HIT_CHARS ? '…' : ''), ...(table ? { table } : {}) },
+            title: isHead,
+          };
+          // 先命中小节名的，换成下面那句话（小节名仍在那句话上头）
+          if (old?.title) Object.assign(old, one, { rank: Math.min(old.rank, one.rank) });
+          else { all.push(one); if (!table) kept.set(head, one); }
         });
       }
       if (n) out.books.push({ id: b.id, title: b.title, field: f.id, n });
     }
   out.hits = all.sort((a, b) => a.rank - b.rank).slice(offset, offset + SEARCH_PAGE).map((x) => x.hit);
   out.forms = [...forms];
-  if (!out.total && !opt.book && !opt.field) out.suggest = await suggestFor(read, built0, terms, opt.variants ?? new Map());
+  if (!out.total && !opt.book) out.suggest = await suggestFor(read, built0, terms, opt.variants ?? new Map(), opt.free, dream ? 'minsu' : opt.field).then((x) => (/^梦[见到]./.test(q) ? x.map((c) => `梦见${c}`) : x));
   return out;
 }
 
@@ -258,17 +295,27 @@ export function suggestCandidates(terms: string[]): string[] {
   const same = (x: string) => [...x.replace(/\s+/g, '')].sort().join('');
   return [...new Set(out)].filter((x) => x && (same(x) !== same(terms.join('')) || x.split(' ').length > terms.length));
 }
-/** 只留真有结果的候选（每篇读一次，最多 4 个）。 */
-async function suggestFor(read: DocReader, built0: Built, terms: string[], v: Map<string, string>): Promise<string[]> {
+const KNOWN = new Set([...Object.values(SEARCH_HINTS), ...Object.values(ALIASES)].flat());
+/** 只留真有结果的候选（每篇读一次，最多 4 个）；限了门类的只在那一门里找。 */
+async function suggestFor(read: DocReader, built0: Built, terms: string[], v: Map<string, string>, free?: boolean, field?: string): Promise<string[]> {
   const cands = suggestCandidates(terms).slice(0, 12).map((c) => ({ c, res: c.split(' ').map((t) => termPattern(t, v)) }));
   const ok = new Set<string>();
-  for (const f of built0.index.fields)
+  // 从一个词里截出来的两个字（「阿凡达」截成「阿凡」）：三部书以上都写着、或小标题里就有，才像个词；不然不提
+  const whole = terms.length === 1 ? terms[0] : '', bit = (c: string) => c.length === 2 && whole.length > 2 && whole.includes(c) && !KNOWN.has(c), seen = new Map<string, Set<string>>();
+  for (const f of built0.index.fields.filter((x) => !field || x.id === field))
     for (const b of f.books)
-      for (const d of b.docs) {
+      for (const d of free ? b.docs.slice(0, 1) : b.docs) {
         const left = cands.filter((x) => !ok.has(x.c));
         if (!left.length) break;
         const doc = await read(d.path);
-        for (const x of left) if (x.res[0].test(doc) && doc.split('\n').some((l) => x.res.every((r) => r.test(l)))) ok.add(x.c);
+        for (const x of left) {
+          if (!x.res[0].test(doc)) continue;
+          const at = doc.split('\n').filter((l) => x.res.every((r) => r.test(l)));
+          if (!at.length) continue;
+          const books = seen.get(x.c) ?? new Set<string>();
+          seen.set(x.c, books.add(b.id));
+          if (!bit(x.c) || books.size > 2 || at.some((l) => /^#/.test(l))) ok.add(x.c);
+        }
       }
   return cands.map((x) => x.c).filter((c) => ok.has(c)).slice(0, 4);
 }
@@ -278,6 +325,9 @@ const DREAM_DOC = 'knowledge/minsu/B086-解梦大全.md';
 /** 逐条改成白话整句的释义（2026-12-18，docs/sources/scripts/B086-解梦大全/shuo.py 合并、自检）；有这一条就用它。 */
 export const DREAM_SHUO = 'sources/data/B086-shuo.json';
 let dreams: Promise<DreamSymbol[]> | null = null;
+let menglin: ReturnType<typeof menglinParts> | null = null;
+/** 《梦林玄解》拆小的各份（构建时、开发服务器用）。 */
+export const menglinParts = async (files: KnowledgeFiles) => packMenglin(JSON.parse(await files.read('sources/data/B102-menglin-jiemeng.json')) as MenglinData);
 /** 从《解梦大全》整理稿第八节（按主题的索引）与第九节（逐条释义）建象征表；释义用 B086-shuo.json 的白话整句，没有的才用整理稿速记经 cleanText 清理。 */
 export async function dreamIndex(files: KnowledgeFiles, titles: Record<string, string>): Promise<DreamSymbol[]> {
   const shuo: Record<string, string> = JSON.parse(await files.read(DREAM_SHUO)).shuo;
@@ -294,7 +344,8 @@ export async function dreamIndex(files: KnowledgeFiles, titles: Record<string, s
   const seen = new Set<string>();
   const start = lines.findIndex((l) => /^## 九、/.test(l));
   for (const l of lines.slice(start)) {
-    const m = l.match(/^- (?:\*\*)?([^*｜：]{1,24}?)(?:\*\*)?(?:｜[^：]*)?：(.+)$/);
+    // 名里有「、」的是几条合说的编者注，不是一个象征；「**广告**p205（…）：」页码紧跟名后
+    const m = l.match(/^- (?:\*\*)?([^*｜：、]{1,24}?)(?:\*\*)?(?:｜[^：]*|p\d[^：]*)?：(.+)$/);
     if (!m) continue;
     // 同名重收的「逃跑（第二条）」并进第一条，卡片标题不带整理稿编号
     const name = m[1].replace(/^(梦见|梦到|梦中)/, '').replace(/（第.条）$/, '').trim();
@@ -323,6 +374,31 @@ async function memberOfToken(authorization: string | null, env: AccountEnv): Pro
   return (await memberOf(user.sub, env, authorization!)).member;
 }
 
+/**
+ * 要会员的篇目先给人看开头几行（2026-12-25 视觉总监 免费 5）：只截这一小段，整篇不发到没开会员的手机上。标题、表格、说明不算。
+ * 从本篇正文开始（免费 25）：分篇时开头接着上一篇的那一节（BEFORE）跳到下一个标题；体例、目录、记号这些整理说明（NOTE）不摆在最前头。整篇都是表的，取表里的字。
+ */
+const HEAD_CHARS = 150;
+const BEFORE = /^(?:上一[章篇]|上段|上承|右上是前面|正文果无)|前一篇|上一分段/;
+const NOTE = /^(?:记号|(?:月序|宫名)?约定|宫度记法|说明|注意|体例|范围|读法|术语|每节|每年：|条目共|共补|目录|[卷章]节?[^：。]{0,6}(?:目次|细目|目录|篇目表?|首题|标题|首）)|[^：。]{0,4}(?:目录|目次|细目)：|题[：:「]|卷端题|卷首标题|题下小注|卷次|署「|牌记|书名页|三栏|上栏横题|原书每|原书文字|原文（|财团法人|「?版權所有|本节以上|注：|与前|两本同印|本卷 ?\d+ ?条|本卷首|小节[题序]|读毕|另往前看|「六壬大全|（?与《|书前没有|卷[^，。]{1,6}(?:止于|开头)|宫名)|抄作|^原文：$|之「.」为「|错字|刻误/;
+export function docHead(text: string): string {
+  const take = (from: string[], skip: boolean) => {
+    let out = '', over = false;
+    for (const raw of from) {
+      if (/^\s*#/.test(raw)) { over = false; continue; }
+      const l = raw.replace(/^\s*(?:[-*+>]|\d+[.)])\s+/, '').replace(/<br\s*\/?>/g, ' '), t = l.replace(/\*\*/g, '').trim();
+      if (skip && !out && (over ||= BEFORE.test(t))) continue;
+      if (skip && !out && NOTE.test(t)) continue;
+      out += (out && '\n') + l;
+      if (out.length >= HEAD_CHARS) break;
+    }
+    return out.slice(0, HEAD_CHARS);
+  };
+  const all = text.split('\n').filter((l) => l.trim() && !/^\s*(?:```|---|\d+[.)]?\s*$)/.test(l)), lines = all.filter((l) => !/^\s*\|/.test(l)), at = lines.findIndex((l) => /^#+\s*正文\s*$/.test(l));
+  const rows = () => all.filter((l, i) => /^\s*\|/.test(l) && !/^\s*\|[\s|:-]+$/.test(l) && !/^\s*\|[\s|:-]+$/.test(all[i + 1] ?? '')).map((l) => l.split('|').map((c) => c.trim()).filter(Boolean).join('，'));
+  return [take(lines.slice(at + 1), true), take(lines, true), take(rows(), false), take(lines, false)].find((x) => x.length >= 60) ?? take(lines, false);
+}
+
 export async function handleKnowledgeRequest(
   req: { method: string; path: string; params: URLSearchParams; authorization: string | null },
   env: AccountEnv & { files: KnowledgeFiles; pre?: Prebuilt; member?: (authorization: string | null) => Promise<boolean> },
@@ -335,15 +411,16 @@ export async function handleKnowledgeRequest(
     const pre = env.pre;
     const read: DocReader = pre ? (p) => pre.cleaned(p, b.bookOf?.[p] ?? '') : (p) => cleanedDoc(env.files, b, p);
     const what = req.path.replace(/^\/api\/knowledge\/?/, '');
-    const need: Record<string, DianjiFeature> = { index: 'index', doc: 'fulltext', search: 'search', data: 'tools', dream: 'tools' };
+    const need: Record<string, DianjiFeature> = { index: 'index', head: 'index', doc: 'fulltext', search: 'search', data: 'tools', dream: 'tools', menglin: 'tools' };
     if (!need[what]) return { status: 404, body: { error: 'not-found' } };
     // 免费试读：每本书的第一篇按服务器自己的书目判定。
     // 推算每项免费试 1 次（D-0021 第 26 点）：工具用的数据与解梦索引对所有人开放，次数只在用户本机记。
     // shortcut: 免费试用只在本机计次（domain/dianji.ts toolTried），直接调接口或清浏览器数据就能再用；要严格限次得按账号在服务器计次
-    const trial = (what === 'doc' && isTrialDoc(b.index, req.params.get('p') ?? '')) || what === 'data' || what === 'dream';
+    const trial = (what === 'doc' && isTrialDoc(b.index, req.params.get('p') ?? '')) || what === 'data' || what === 'dream' || what === 'menglin';
+    let member = false;
     if (!trial && !dianjiAllowed(need[what], false)) {
-      const member = env.member ? await env.member(req.authorization) : await memberOfToken(req.authorization, env);
-      if (!member) return { status: req.authorization || env.member ? 403 : 401, body: { error: req.authorization || env.member ? 'member' : 'sign-in' } };
+      member = env.member ? await env.member(req.authorization) : await memberOfToken(req.authorization, env);
+      if (!member && what !== 'search') return { status: req.authorization || env.member ? 403 : 401, body: { error: req.authorization || env.member ? 'member' : 'sign-in' } };
     }
     if (what === 'index') return { status: 200, body: b.index };
     if (what === 'search') {
@@ -353,16 +430,24 @@ export async function handleKnowledgeRequest(
         variants = null;
         return new Map<string, string>();
       });
-      const opt = { offset: Number(req.params.get('o')) || 0, book: req.params.get('b') || undefined, field: req.params.get('f') || undefined, variants: await variants };
-      return { status: 200, body: { q, ...(await search(read, b, q, opt)) } };
+      const opt = { offset: Number(req.params.get('o')) || 0, book: req.params.get('b') || undefined, field: req.params.get('f') || undefined, variants: await variants, free: !member };
+      // no：这一版 App 不列的几部（flags.ts HIDDEN_BOOKS），一处也不数
+      return { status: 200, body: { q, ...(await search(read, { ...b, index: withoutBooks(b.index, (req.params.get('no') ?? '').split(',').filter(Boolean)) }, q, opt)) } };
     }
     if (what === 'dream') {
       dreams ??= pre ? pre.dreams() : dreamIndex(env.files, b.titles);
       dreams.catch(() => (dreams = null));
       return { status: 200, body: { symbols: await dreams } };
     }
+    if (what === 'menglin') {
+      const n = req.params.get('n') ?? '';
+      if (!MENGLIN_PART.test(n)) return { status: 404, body: { error: 'not-found' } };
+      const part = pre ? await pre.menglin(n) : (await (menglin ??= menglinParts(env.files)))[n];
+      return part ? { status: 200, body: part } : { status: 404, body: { error: 'not-found' } };
+    }
     const p = req.params.get('p') ?? '';
     if (what === 'doc' && b.docs.has(p)) return { status: 200, body: { path: p, text: await (pre ? pre.doc(p) : read(p)) } };
+    if (what === 'head' && b.docs.has(p)) return { status: 200, body: { path: p, text: docHead(await read(p)) } };
     if (what === 'data' && b.data.has(p)) return { status: 200, body: { path: p, text: await env.files.read(p) } };
     return { status: 404, body: { error: 'not-found' } };
   } catch (e) {
@@ -375,6 +460,7 @@ export async function handleKnowledgeRequest(
 export const resetKnowledgeIndex = () => {
   built = null;
   dreams = null;
+  menglin = null;
   variants = null;
   cleaned.clear();
 };

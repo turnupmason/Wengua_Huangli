@@ -176,12 +176,14 @@ async function rcNative() {
   if (who === null) await Purchases.configure({ apiKey: IOS_KEY, appUserID: u.id });
   else if (who !== u.id) await Purchases.logIn({ appUserID: u.id });
   who = u.id;
-  return Purchases;
+  // 不能把 Purchases 本身从 async 里交出去：Capacitor 的插件对象什么属性都答应，Promise 会当它是 thenable 去调 Purchases.then()，
+  // 原生没有这个方法，外面那个 await 永远等不到（查价、购买、恢复、管理订阅全卡住）。包一层再交。
+  return { rc: Purchases };
 }
 
 /** 只看黄历的 Offering（梅花易数的 current 绝不能在这里卖）。 */
 async function nativePackages(): Promise<Map<string, PurchasesPackage>> {
-  const all = (await (await rcNative()).getOfferings()).all;
+  const all = (await (await rcNative()).rc.getOfferings()).all;
   const own = Object.entries(all).find(([id]) => id.toLowerCase() === HUANGLI_OFFERING.toLowerCase())?.[1];
   const out = new Map<string, PurchasesPackage>();
   for (const p of own?.availablePackages ?? []) {
@@ -200,14 +202,14 @@ export const nativeStore: PurchaseProvider = {
     try {
       const pkg = (await nativePackages()).get(product);
       if (!pkg) return { ok: false, error: 'product-not-found' };
-      await (await rcNative()).purchasePackage({ aPackage: pkg });
+      await (await rcNative()).rc.purchasePackage({ aPackage: pkg });
       return { ok: true };
     } catch (e) {
       return (e as { userCancelled?: boolean | null })?.userCancelled ? { ok: false, cancelled: true } : { ok: false, error: (e as Error)?.message ?? 'purchase-failed' };
     }
   },
   async restore() {
-    const { customerInfo } = await (await rcNative()).restorePurchases();
+    const { customerInfo } = await (await rcNative()).rc.restorePurchases();
     return huangliActive(customerInfo.entitlements.active).length > 0;
   },
   async offers() {
@@ -222,9 +224,10 @@ export const nativeStore: PurchaseProvider = {
     return out;
   },
   async manage() {
-    const { customerInfo } = await (await rcNative()).getCustomerInfo();
+    const { customerInfo } = await (await rcNative()).rc.getCustomerInfo();
     if (!customerInfo.managementURL) throw new Error('no-management-url');
-    window.open(customerInfo.managementURL, '_blank');
+    // 等过原生那一趟，已经不算「手指点的」：WKWebView 默认不让这时候 window.open（悄悄没反应）。直接换地址，壳把站外地址交给系统打开（Capacitor WebViewDelegationHandler）
+    window.location.assign(customerInfo.managementURL);
   },
 };
 

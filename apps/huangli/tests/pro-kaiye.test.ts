@@ -71,7 +71,7 @@ describe('分享图内容', () => {
       expect(all).not.toMatch(/灾|丧|血光|受死|黑道|宿古书说不吉|老说法不吉/);
       // 玉匣记判不宜时，不再同时说它「名单里」有这天
       if (d.level === '忌') expect(all).not.toContain('名单里');
-      expect(all).toContain('好时辰：巳时（09–11）');
+      expect(all).toContain('好时辰：巳时（09–11，上午）'); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词
     }
     const bad = days.find((d) => !isGood(d))!;
     expect(shareImageContent({ date: bad.date, eventLabel: '搬家入宅', judged: bad, hours }).lines.join('')).not.toContain('好时辰');

@@ -1,9 +1,10 @@
 /** 第七轮试用中途先修（fix14，core4 算法与资料错）：C2–C13。C1（海外时区等级按北京）见 tests/round6-gz.test.ts。都不改等级。 */
 import { readFileSync } from 'node:fs';
+import { setImmediate as yieldToRunner } from 'node:timers/promises';
 import { resolve } from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { answerFree, answerMember, basisOf, eventMonth, handleAlmanacRequest, leafAnswer, leafOf, oftenOf, teaserOf, tzFnOf } from '../server/almanac';
-import { isGood, noHourDay, tierOf, tzDiffSay, URGENT_SANG, type AlmanacEventAnswer, type AlmanacJudgedData } from '../src/domain/almanacShared';
+import { canUse, compareZonghe, isGood, noHourDay, tierOf, tzDiffSay, URGENT_SANG, type AlmanacEventAnswer, type AlmanacJudgedData } from '../src/domain/almanacShared';
 import { fetchTeaser, zhuWire } from '../src/services/api';
 import { pickDefaults } from '../src/services/pickArgs';
 import { baziOf, hehun, type HehunTables } from '../src/domain/hehun';
@@ -67,10 +68,10 @@ describe('C3（x14、x5）：正冲写这个人自己的生年干支', () => {
     expect(zg).toMatchObject({ gz: '壬戌', zheng: true });
     expect(f.chongGanzhi).not.toBe('壬戌');
     expect(partnerSay([zg], '狗', '这天')).toBe('这天正冲合伙人张哥（壬戌年生，属狗）：要一起出面的，可以另挑日子。'); /* 第八轮 T3.3（组 E）＋R5-2：不说「不影响日子的等级」 */
-    expect(src('src/ui/common.tsx')).not.toMatch(/正冲` : ''\}：办大事宜谨慎/);
+    expect(src('src/ui/common.tsx') + '\n' + src('src/ui/AlmanacLeaf.tsx')).not.toMatch(/正冲` : ''\}：办大事宜谨慎/);
   });
   it('页面那两句不再用当天冲的干支当这个人的生年', () => {
-    const c = src('src/ui/common.tsx');
+    const c = src('src/ui/common.tsx') + '\n' + src('src/ui/AlmanacLeaf.tsx');
     expect(c).not.toMatch(/是\$\{f\.chongGanzhi\}年生的/);
   });
 });
@@ -116,25 +117,25 @@ describe('C5（x12）：推算的输入先校验，再算、再记免费次数',
   });
   it('古书论年：2027.5、2.027e3 拦下，不记次数', () => {
     render(<Tools id="nianjing" trial />);
-    const input = document.querySelector('input[type="number"]')!;
+    const input = document.querySelector('input[inputmode="numeric"]')!;
     for (const v of ['2027.5', '2.027e3']) {
       fireEvent.change(input, { target: { value: v } });
-      fireEvent.click(screen.getByRole('button', { name: '测算' }));
-      // fix16 E-12：非整数说「请输入整数年份」，整页只说一次
+      fireEvent.click(screen.getByRole('button', { name: '看结果' }));
+      // 第三十三批：年份框只收数字（小数点、e 打不进去），几项同一句错话；整页只说一次
       // 2026-12-14：错话移到年份框下、经 tidy() 防段尾单字（拆成几段文字），按整句数
-      expect([...document.querySelectorAll('[role=alert]')].filter((e) => /请输入整数年份/.test(e.textContent!)).length).toBe(1);
-      expect(document.body.textContent!.match(/请输入/g)!.length).toBe(1);
+      expect([...document.querySelectorAll('[role=alert]')].filter((e) => /年份请填 1901 到 2099/.test(e.textContent!)).length).toBe(1);
+      expect(document.body.textContent!.match(/年份请填/g)!.length).toBe(1);
       expect(toolSaved('nianjing')).toBeUndefined();
     }
     fireEvent.change(input, { target: { value: '1800' } });
-    fireEvent.click(screen.getByRole('button', { name: '测算' }));
-    expect([...document.querySelectorAll('[role=alert]')].filter((e) => /请输入 1901 到 2099 之间的年份/.test(e.textContent!)).length).toBe(1);
+    fireEvent.click(screen.getByRole('button', { name: '看结果' }));
+    expect([...document.querySelectorAll('[role=alert]')].filter((e) => /年份请填 1901 到 2099/.test(e.textContent!)).length).toBe(1);
   });
   it('做七排期：过世的日子晚于今天拦下，不记次数', () => {
-    render(<Tools id="zuoqi" trial runLabel="排日期" />);
+    render(<Tools id="zuoqi" trial />);
     fireEvent.change(document.querySelector('input[type="date"]')!, { target: { value: '2099-01-01' } });
     fireEvent.click(screen.getByRole('button', { name: '排日期' }));
-    expect(screen.getAllByText(/过世的日子不能晚于今天/).length).toBeGreaterThan(0);
+    expect(document.body.textContent).toMatch(/过世的日子不能晚于今天/); // 第九轮 iOS 终版：「日子」整词不拆，包了不断行的 span，按整段文字找
     expect(toolSaved('zuoqi')).toBeUndefined();
     expect(document.body.textContent).not.toMatch(/头七 2099/);
   });
@@ -200,10 +201,10 @@ describe('C12（x5）：家有孕妇，选日子安床、搬家跟日课单同�
   it('一句话：月胎神、日胎神（癸巳占房床）、安灶说灶、搬家说床先不动', () => {
     expect(taishenMonthWarn('腊月初七', 'anchuang')).not.toBe('');
     expect(taishenHeed('腊月初七', '癸巳', 'anchuang')).toBe('这个月胎神在床，这天胎神也正在床，安床可提前或延后');
-    expect(taishenHeed('腊月初八', '甲午', 'anchuang')).toBe('这个月胎神在床，安床可提前或延后');
+    expect(taishenHeed('腊月初八', '甲午', 'anchuang')).toBe('这个月胎神在床、这天不在，安床可提前或延后');
     expect(taishenHeed('二月初八', '癸巳', 'anchuang')).toBe('这天胎神正在床，介意的安床另挑一天（老说法，只提醒，等级不变）');
-    expect(taishenHeed('腊月初七', '甲午', 'banjia')).toBe('这个月胎神在床：搬家时床先不动，安床可提前或延后');
-    expect(taishenHeed('冬月初七', '甲午', 'anzao')).toBe('这个月胎神在灶，安灶可提前或延后'); // 1.28.0（D-0024 第 13 点）安灶胎神月同安床排后
+    expect(taishenHeed('腊月初七', '甲午', 'banjia')).toBe('这个月胎神在床、这天不在：搬家时床先不动，安床可提前或延后');
+    expect(taishenHeed('冬月初七', '甲午', 'anzao')).toBe('这个月胎神在灶、这天不在，安灶可提前或延后'); // 1.28.0（D-0024 第 13 点）安灶胎神月同安床排后
     expect(taishenHeed('二月初八', '甲午', 'chuxing')).toBe('');
     expect(taishenWarn('腊月初七', '癸巳', 'anchuang')).toContain('这天胎神也正在床');
   });
@@ -229,7 +230,7 @@ describe('C12（x5）：家有孕妇，选日子安床、搬家跟日课单同�
       if (alt) expect(taishenMonthWarn(r.best[0].lunarLabel, 'anchuang')).toBe('');
       else expect(tierOf(r.best[0])).not.toBe('平');
       // 等级更高的胎神日，说明里写「不当最吉」
-      if (alt && good.some((d) => !prefer.of(d) && tierOf(d) !== tierOf(r.best[0]))) expect(r.behind.some((x) => /不当最吉/.test(x.why))).toBe(true);
+      if (alt && good.some((d) => !prefer.of(d) && tierOf(d) !== tierOf(r.best[0]))) expect(r.behind.some((x) => /不当最吉|就先选别的/.test(x.why))).toBe(true); // D-0037 Q2：说「有别的日子时不当第一张」
       // 不带 notTop（安葬《永吉》同级排前那种）照旧按等级取第一
       const rank = (t: string) => ['上吉', '次吉', '平'].indexOf(t);
       expect(rank(tierOf(rankMonth(good, false, { ...prefer, notTop: undefined }).best[0]))).toBe(Math.min(...good.map((d) => rank(tierOf(d)))));
@@ -279,16 +280,16 @@ describe('C14（k1）：免费预告与会员同一套资料、同一等级与�
           const from = TODAY; // 选日子页免费预告的 from 是今天（满月等另算）
           const t = await fetchTeaser(month, ev, from, a.couple, a.zhu);
           const m = (answerMember(JSON.parse(JSON.stringify({ kind: 'event', month, event: ev, ...(a.couple ? { couple: a.couple } : {}), ...(zhuWire(a.zhu) ? { zhu: zhuWire(a.zhu) } : {}) }))).body as AlmanacEventAnswer).days;
-          const good = m.filter((d) => d.date >= from && isGood(d) && !noHourDay(d));
+          const good = m.filter((d) => d.date >= from && isGood(d) && canUse(ev, d));
           const c = cnt(good);
           if (t.top !== c.top || t.flat !== c.flat) off.push(`${ev} ${month} 天数 免费 ${t.top}+${t.flat} 会员 ${c.top}+${c.flat}`);
           if (t.best) {
             const best = good.find((d) => d.date === t.best!.date);
-            const topTier = good.map(tierOf).sort((x, y) => ['上吉', '次吉', '平'].indexOf(x) - ['上吉', '次吉', '平'].indexOf(y))[0];
+            const topTier = tierOf([...good].sort(compareZonghe)[0]); // D-0037 Q1：喜事逢初一、赤狗这类跨档排后，最好的一天按同一排法
             if (!best || tierOf(best) !== t.best.tier || (!URGENT_SANG.has(ev) && t.best.tier !== topTier)) off.push(`${ev} ${month} 最好 免费 ${t.best.date} ${t.best.tier} 会员 ${best ? tierOf(best) : '无'}/${topTier}`);
           }
           if (t.year) {
-            const y = (answerMember(JSON.parse(JSON.stringify({ kind: 'year', month, event: ev, ...(a.couple ? { couple: a.couple } : {}), ...(zhuWire(a.zhu) ? { zhu: zhuWire(a.zhu) } : {}) }))).body as { days: AlmanacJudgedData[] }).days.filter((d) => d.date >= from && !noHourDay(d));
+            const y = (answerMember(JSON.parse(JSON.stringify({ kind: 'year', month, event: ev, ...(a.couple ? { couple: a.couple } : {}), ...(zhuWire(a.zhu) ? { zhu: zhuWire(a.zhu) } : {}) }))).body as { days: AlmanacJudgedData[] }).days.filter((d) => d.date >= from && canUse(ev, d));
             const yc = cnt(y);
             if (t.year.top !== yc.top || t.year.flat !== yc.flat) off.push(`${ev} ${month} 全年 免费 ${t.year.top}+${t.year.flat} 会员 ${yc.top}+${yc.flat}`);
           }
@@ -329,11 +330,11 @@ describe('C1（x18、x16，O-06 不变）：海外等级按当地钟点；宜忌
   });
   it('洛杉矶 1/5 开业：详情、常看、分享同一句；改按北京就没有', () => {
     const la = basisOf('2027-01-05', 'kaiye', undefined, undefined, -960).judged!;
-    const say = '按你所在地的钟点，这天 7–11 点有能用的时辰，所以是「上吉」；在国内办（按北京时间）只算「平」';
+    const say = '这是按你所在地的钟点算的（7–11 点有能用的时辰）；在国内办（按北京时间）只算「平」';
     expect(tzDiffSay(tierOf(la), la.tzDiff)).toBe(say);
     const often = oftenOf('2027-01-05', 1, [{ e: 'kaiye' }], tzFnOf(ZONES.洛杉矶)!).days[0].tiers[0];
     expect(tzDiffSay(often.tier, often.tzDiff)).toBe(say);
-    expect(shareText({ date: la.date, judged: la, eventLabel: '开业开张', ev: 'kaiye' })).toContain('按分享人所在地的钟点，这天 7–11 点有能用的时辰');
+    expect(shareText({ date: la.date, judged: la, eventLabel: '开业开张', ev: 'kaiye' })).toContain('这是按分享人所在地的钟点算的（7–11 点有能用的时辰）');
     expect(basisOf('2027-01-05', 'kaiye').judged!.tzDiff).toBeUndefined();
     // 东京反过来：当地 23:10 才交节
     const tk = eventMonth('2027-01', 'kaiye', undefined, undefined, tzFnOf(ZONES.东京)!).days.find((x) => x.date === '2027-01-05')!;
@@ -350,3 +351,6 @@ describe('C1（x18、x16，O-06 不变）：海外等级按当地钟点；宜忌
     expect(leafOf('2027-01-05').yi).toEqual([]);
   });
 });
+
+// 连续计算整组月份可能超过一分钟，逐例让出事件循环，避免进度消息超时。
+afterEach(async () => { await yieldToRunner(); });

@@ -20,13 +20,13 @@ const body = site.slice(site.indexOf('<body>'));
 describe('会员试用改成一次（D-0023）：App、官网同一句', () => {
   it('订阅先免费试用 7 天、每个账号一次；不再有「新账号送 3 天」', () => {
     expect(HUANGLI_PRODUCTS.every((p) => p.trialDays === 7)).toBe(true);
-    expect(TRIAL_NOTE).toBe('符合条件的账号可先免费试用 7 天，每个账号限一次。试用资格与首次扣款日以付款确认页为准。');
+    expect(TRIAL_NOTE).toBe('符合条件的账号可先免费试用 7 天，每个账号限一次。要先填付款方式，第 8 天起扣款，在那之前取消不收钱。试用资格与首次扣款日以付款确认页为准。');
     expect(body).toContain(TRIAL_NOTE.replace(/。$/, ''));
     for (const s of [PRICE_LINE, priceLine('CN'), body]) expect(s).not.toMatch(/新账号|3 天免费|送 3 天|前 3 天/);
   });
   it('D-16：开通弹窗与锁卡用同一个价格半句', () => {
-    expect(priceLine('CN')).toBe(`会员 ${priceText('CN')}。${TRIAL_NOTE}`);
-    expect(priceText('CN')).toBe('29.99 美元 / 年（约合人民币 ¥201，折合每月约 2.50 美元），或 5.99 美元 / 月（约 ¥40），按美元扣款');
+    expect(priceLine('CN')).toBe(`会员 ${priceText('CN')}。${TRIAL_NOTE}`); // 第十轮复测 p04：手续费那句去掉
+    expect(priceText('CN')).toBe('29.99 美元 / 年（约合人民币 ¥201，折合每月约 2.50 美元），或 5.99 美元 / 月（约合人民币 ¥40），按美元扣款');
   });
   it('D-21：官网价格段写退款规则见使用条款', () => {
     expect(body).toMatch(/退款规则见<a [^>]*href="\/terms#almanac"[^>]*>使用条款<\/a>/);
@@ -54,7 +54,7 @@ describe('免费另给「最近的周末好日子」一天（第 31 点，D-09�
         const earlier = eventMonth(m, e).days.filter((x) => x.date < t.weekend!.date && x.date >= `${m}-01` && [0, 6].includes(new Date(`${x.date}T00:00:00Z`).getUTCDay()) && (t.top > 0 ? ['上吉', '次吉'] : ['上吉', '次吉', '平']).includes(tierOf(x)));
         expect(earlier.filter((x) => x.date !== t.best?.date && !x.cautions.some((c) => /^(只有\S+以后能用|这天没有能用的时辰)：/.test(c)))).toEqual([]);
       }
-    expect(seen).toBeGreaterThan(5);
+    expect(seen).toBeGreaterThan(4); // 第九轮 X11（v3-B2）：调休上班的周末不算，少了一处
   });
 });
 
@@ -106,16 +106,16 @@ describe('第六轮 M-16：断网时本机画的农历、节气与服务器一�
 });
 
 describe('第六轮 M-07：断网时同一页只说一次', () => {
-  function Block({ rank, name }: { rank: number; name: string }) {
-    return <p>{useNetOnce(new Error('offline'), rank) ? `网络断了，${name}暂时打不开` : `${name}：连上网后自动显示。`}</p>;
+  function Block({ rank, name, msg = 'offline' }: { rank: number; name: string; msg?: string }) {
+    return <p>{useNetOnce(new Error(msg), rank) ? `网络断了，${name}暂时打不开` : `${name}：连上网后自动显示。`}</p>;
   }
-  it('日历先说，黄历、时辰不再各说一遍；联网时的出错各说各的', () => {
+  it('日历先说，黄历、时辰不再各说一遍；联网时日期不对这类出错各说各的', () => {
     const on = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     const { unmount } = render(<><Block rank={3} name="黄历" /><Block rank={0} name="日历" /><Block rank={4} name="时辰" /></>);
     expect(screen.getAllByText(/网络断了/).map((e) => e.textContent)).toEqual(['网络断了，日历暂时打不开']);
     unmount();
     on.mockReturnValue(true);
-    render(<><Block rank={3} name="黄历" /><Block rank={0} name="日历" /></>);
+    render(<><Block rank={3} name="黄历" msg="almanac 400" /><Block rank={0} name="日历" msg="almanac 400" /></>);
     expect(screen.getAllByText(/网络断了/)).toHaveLength(2);
     on.mockRestore();
   });
@@ -151,42 +151,33 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
     expect(faq).toContain('家人称呼、生肖或生年干支');
     expect(faq).toContain('二维码和链接只带日期和时差');
     expect(faq).toContain('婚嫁等事项可能带双方生肖、父母是否健在的选项');
-    expect(faq.match(/相合的日子可能升一等/g)).toHaveLength(2);
+    expect(faq.match(/相合的日子可能升一等/g)).toHaveLength(1); // 第十轮 p35-N2：重复的一条问答删了
     expect(faq).not.toMatch(/相合的日子再?升一等/);
   });
-  it('N-05 三张大卡维持今日吉凶、结婚、搬家；装修放第二排第一格', () => {
-    const scenes = [...body.matchAll(/<article class="scene">[\s\S]*?<h3><a href="([^"]+)">([^<]+) ›<\/a>/g)];
-    expect(scenes.map(m => m.slice(1))).toEqual([
-      ['/huangli/app/', '今日吉凶'], ['/huangli/app/#/pick?e=jiaqu', '结婚'], ['/huangli/app/#/pick?e=banjia', '搬家'],
-    ]);
-    expect(body.slice(body.indexOf('<ul class="more">')).trimStart()).toMatch(/^<ul class="more">\s*<li><a href="[^"]+e=zhuangxiu"><b>室内装修/);
-  });
+  // 第十轮 p33-N2、p35-N2：三张场景大卡和首屏按钮重复，删了（原 N-05、N-06）；常办的事都在首屏按钮里
   it('场景与计费周期分流，进入工具时不丢失用户选择', () => {
-    for (const [id, label] of [['qiyue', '签约交易'], ['chuxing', '出行远行'], ['kaoshi', '考试、面试'], ['titou', '理发剃头'], ['qifu', '祈福还愿'], ['shangliang', '上梁']]) {
-      expect(body).toMatch(new RegExp('e=' + id + '">(<b>)?' + label));
+    for (const [id, label] of [['qiyue', '签约'], ['chuxing', '出行'], ['kaoshi', '面试'], ['titou', '理发'], ['qifu', '祈福还愿'], ['shangliang', '上梁']]) {
+      expect(body.replace(/<wbr>/g, '')).toMatch(new RegExp('e=' + id + '"[^>]*>(<b>)?' + label)); // 四个字的格子里有 <wbr>（窄屏、大字时折成两行各两个字），比名字时不算
     }
     for (const [period, label] of [['month', '月付'], ['year', '年付']]) {
-      expect(body).toContain(`href="/huangli/app/#/pick?join=1&amp;plan=${period}">选${label}</a>`);
+      expect(body, label).toContain(`data-try href="/huangli/app/#/pick?join=1&amp;plan=${period}">免费试 7 天</a>`); // 第十一轮 r32-3、D-0039：按钮改「免费试 7 天」
     }
   });
   it('N-04、N-07、N-08、N-09、N-10、N-11、N-12、N-13 各处说法', () => {
     expect(body).toMatch(/胎神在哪一处、哪个方位；在「我家」勾上家有孕妇/);
     expect(body).toContain('看这天对你家房子和家里人好不好'); // 2026-12-16 小白通读改写 // 句尾四字不拆行（2026-12-14）
-    expect(body).toMatch(/本命年、犯不犯太岁/);
+    expect(body).toMatch(/今年犯不犯太岁/);
     expect(body).toContain('href="/huangli/app/#/tuisuan/zuoqi"');
     expect(body).toContain('竖排红单；有安葬的为白底');
     expect(body).toContain('发微信、WhatsApp');
     expect(body).not.toMatch(/冲到另一位(家人的)?降一等/);
     expect(body).toMatch(/冲到其他家人（[^）]+）只提醒、不降等/g);
     expect(body).toContain('<a class="ml" href="#method">方法与依据 ›</a>');
-    expect(site).toMatch(/\.more-h small a\.ml \{[^}]*min-height: 44px/);
-  });
-  it('N-06 平板起三张卡并排（720 起是网格）', () => {
-    const mq = site.slice(site.indexOf('@media (min-width: 720px)'), site.indexOf('@media (min-width: 1024px)'));
-    expect(mq).toMatch(/\.scenes \{ display: grid; grid-template-columns: repeat\(3/);
+    expect(site).toMatch(/\na\.ml \{[^}]*min-height: 44px/);
   });
   // 第七轮 x2（fix14 K8）：最好的那天就是周末、或本月没有周末好日子时不另给，介绍页照实写
-  it('第 31 点：免费写「本月最好的一天；本月另有周末好日子的，也给最近的一个」', () => {
-    expect(body).toContain('看本月最好的一天；本月另有周末好日子的，也给最近的一个');
+  // D-0038 第 2 条：最好那天的「每部书怎么说」也免费
+  it('第 31 点：免费写「本月最好的一天，那天每部书怎么说；本月另有周末好日子的，也给最近的一个」', () => {
+    expect(body).toContain('看本月最好的一天，那天每部书怎么说，也完整给你看；本月另有周末好日子的，也给最近的一个');
   });
 });

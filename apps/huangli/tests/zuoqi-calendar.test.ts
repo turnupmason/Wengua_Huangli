@@ -1,13 +1,14 @@
 import { expect, it } from 'vitest';
 import { zuoqi, zuoqiCalendar } from '../src/domain/zuoqi';
 
-it('做七日历逐日使用已排出的公历日期，不上传，不加提醒，周年不按公历重复', () => {
+it('做七日历逐日使用已排出的公历日期，不上传，前一晚提醒（第十轮 p19-13，原不加提醒），周年不按公历重复', () => {
   const days = zuoqi('2024-12-30');
   const text = zuoqiCalendar(days, new Date('2026-07-01T01:02:03Z'));
   const rows = text.split('BEGIN:VEVENT\r\n').slice(1);
   expect(rows).toHaveLength(10);
   expect(text).toContain('DTSTAMP:20260701T010203Z');
-  expect(text).not.toMatch(/RRULE|VALARM|2024-12-30/);
+  expect(text).not.toMatch(/RRULE|2024-12-30/);
+  expect(text.match(/TRIGGER:-PT4H/g)).toHaveLength(10);
   for (const [i, item] of days.entries()) {
     expect(rows[i]).toContain('DTSTART;VALUE=DATE:' + item.date.replace(/-/g, ''));
     expect(rows[i]).toContain('SUMMARY:' + item.label + '\r\n');

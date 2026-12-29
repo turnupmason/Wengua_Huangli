@@ -1,6 +1,7 @@
 /**
  * fix16 B3（第七轮修复后回归 r1–r6）：选日子各事项细项、时辰与详情。都只改说法，不改等级。
  */
+import { pickSource } from './pickSource';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -28,7 +29,7 @@ describe('B3-02 排序参考不接「照常可以办」', () => {
 
 describe('B3-03 理发 12/27 一个人：小标题与「另有几处小不利」', () => {
   it('只按一个人算的不说「和家里人相冲」；第一行数的是「✕ 不利」里真列出的（不数排序参考、不碍事的黑道日）', () => {
-    const s = src('src/ui/PickView.tsx');
+    const s = pickSource;
     expect(s).toMatch(/这件事主要避开和\$\{zhu\?\.gz && \(!zhu\.nv \|\| zhu\.one\)/); // D-0036 第 3 条：一个人按「我家」单身认，不再 gz 等于 nv
     expect(s).toMatch(/bad: isGood\(j\) \? \(plain\?\.bad \?\? \[\]\)\.filter\(\(r\) => !r\.startsWith\('排序参考'\) && !\/\^这天是黑道日\/\.test\(r\)\)\.length/);
   });
@@ -61,7 +62,7 @@ describe('B3-08 同值白虎两天一个说法', () => {
 
 describe('B3-09 时段外只说一遍', () => {
   it('「能用的只在时段外」已列的，不再折「时段外还有」', () => {
-    const s = src('src/ui/PickView.tsx');
+    const s = pickSource;
     expect(s).toMatch(/night\.length > 0 && !\(!best\.length && !u\.calm\.length && !u\.after\.length && u\.out\.length\) && <NightGood/);
     expect(s).toMatch(/night\.length > 0 && !outSaid && <NightGood/);
   });
@@ -78,12 +79,12 @@ describe('B3-11 归忌说法', () => {
   });
   it('复制文字（升降一句）说回程另挑', () => {
     const d = eventMonth('2026-12', 'chuxing', undefined, { gz: '戊寅' }).days.find((x) => x.date === '2026-12-18')!;
-    expect(tierLine(d)).toMatch(/逢归忌（[^）]+），所以差一些；回老家、回程的另挑日子/); // 第八轮 T1：不报「降成「X」」（原断言「逢归忌（……），降成「X」；回老家……」）
+    expect(tierLine(d)).toMatch(/逢归忌（[^）]+），出发可以，回老家、回程的另挑日子/); // 第九轮 S1（x10-B2）：只因归忌降等的说「出发可以」 // 第八轮 T1：不报「降成「X」」（原断言「逢归忌（……），降成「X」；回老家……」）
   });
   it('免费预告、免费那一天同一句', () => {
     expect(wgFreeLine(['归忌'], 'chuxing')).toBe('这天逢归忌（古书说忌远行回家），所以差一些；回老家、回程的另挑日子');
     expect(wgFreeLine(['归忌'], 'banjia')).toBe('这天逢归忌（古书说忌搬家），所以差一些');
-    expect(src('src/ui/common.tsx')).toMatch(/!jd && !!freeWg\?\.length && `\$\{wgFreeLine\(freeWg, event\)\}。`/);
+    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/!jd && !go && !freeWhy && !!freeWg\?\.length && `\$\{\/凶\/\.test\(tier\) \? wgFreeLine\(freeWg, event\)\.replace\('，所以差一些', '，也是原因之一'\)[^:]*: wgFreeLine\(freeWg, event\)\}。`/); // 第九轮二遍回归 N-E：凶的不说「差一些」
   });
 });
 
@@ -117,22 +118,22 @@ describe('B3-15、B3-23 交节当天北京时间只说一次；凌晨交节不�
     const d = eventMonth('2027-01', 'banjia').days.find((x) => x.date === '2027-01-05');
     const c = d?.cautions.find((x) => x.startsWith('只有北京时间')) ?? '';
     if (c) {
-      expect(c).toMatch(/^只有北京时间22时10分以后能用：那时才交小寒/);
-      expect(c.match(/北京时间22时10分/g)).toHaveLength(1);
+      expect(c).toMatch(/^只有北京时间 22:10 以后能用：那时才交小寒/);
+      expect(c.match(/北京时间 22:10/g)).toHaveLength(1);
     }
   });
-  it('凌晨 3:40 交惊蛰、时段 7–19 点：说时段里能用的是哪几个，不说「只有北京时间3时40分以后能用」', () => {
+  it('凌晨 3:40 交惊蛰、时段 7–19 点：说时段里能用的是哪几个，不说「只有北京时间 3:40 以后能用」', () => {
     const d = eventMonth('2027-03', 'zhuangxiu', undefined, { gz: '丙子', shan: '癸' }).days.find((x) => x.date === '2027-03-06')!;
     const c = d.cautions.filter((x) => /^只有/.test(x));
-    expect(c.join('')).not.toMatch(/只有北京时间3时40分以后能用/);
-    expect(c[0]).toMatch(/^只有[^：]+能用：北京时间3时40分交惊蛰/);
+    expect(c.join('')).not.toMatch(/只有北京时间 3:40 以后能用/);
+    expect(c[0]).toMatch(/^只有[^：]+能用：这件事一般在 7–19 点办，别的时辰都不合适$/); // 第十轮复测 p29-6：凌晨交节不当理由
   });
 });
 
 describe('B3-17 节令当天结论不用红', () => {
   it('事项章已去掉（U-15），第一句节令当天不配 is-ji，等级字只在吉、凶时上色', () => {
-    expect(src('src/ui/common.tsx')).not.toMatch(/className={`leaf-verdict/);
-    expect(src('src/ui/common.tsx')).toMatch(/leaf-sum \$\{jt === '平' \? 'is-flat' : good \? 'is-yi' : jl \? '' : 'is-ji'\}/);
+    expect(src('src/ui/common.tsx') + '\n' + src('src/ui/AlmanacLeaf.tsx')).not.toMatch(/className={`leaf-verdict/);
+    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/leaf-sum \$\{jt === '平' \? 'is-flat' : good \? 'is-yi' : jl \|\| goAnyway\(event, '', goName\) \? '' : 'is-ji'\}/);
     expect(src('src/redesign.css')).toMatch(/\.leaf-sum\.is-ji \.leaf-tier \{ color: var\(--xiong\); \}/);
   });
 });
@@ -178,7 +179,7 @@ describe('B3-28 元旦宴客', () => {
 });
 
 describe('B3-10、B3-14、B3-16、B3-18、B3-19、B3-22、B3-24、B3-26 页面说法', () => {
-  const s = src('src/ui/PickView.tsx');
+  const s = pickSource;
   it('列表：几条合起来降一等的都写出来', () => expect(s).toMatch(/合起来降了一等/));
   it('安床、安灶页三煞不说「只搬进去」', () => expect(s).toMatch(/ev === 'anchuang' \? '只安床、不动工就不受影响'/));
   it('今日「现在」按北京时间的设定走', () => expect(src('src/ui/TodayView.tsx')).toMatch(/const clock = nowClock\(\);/));
@@ -187,7 +188,8 @@ describe('B3-10、B3-14、B3-16、B3-18、B3-19、B3-22、B3-24、B3-26 页面�
     expect(s).not.toContain('降一等也能办');
   });
   it('全年列表标题和正文同一说法、同一条数', () => expect(s).toMatch(/如果不算「\{reliefWhy\.short\}」\{reliefN > 1/));
-  it('「我家」已填的不说「填了我家」', () => expect(s).toMatch(/!zhu && \(!zhuOf\(jia\) \?/));
+  // 走查 2026-12-20：没填我家的也不在当天详情里说（页头「我家」一行已请人填），已填的更不说
+  it('「我家」已填的不说「填了我家」', () => { expect(s).not.toMatch(/填了「我家」，还会配合/); expect(s).toMatch(/!zhu && zhuOf\(jia\) && FOR_WHO\.has\(ev\)/); });
   it('考试：对方定的照常去，只说一次', () => {
     expect(s).toMatch(/考试、面试的日子和钟点多是对方定的，照常去/);
     expect(s).not.toMatch(/按时到场要紧|出门时间能自己定的/); // 通读 C47：页头一句说清，不说三遍

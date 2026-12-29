@@ -5,13 +5,13 @@ const assert = require('node:assert/strict');
 const { readFile } = require('node:fs/promises');
 const base = new URL(process.argv[2]);
 if (!['localhost', '127.0.0.1'].includes(base.hostname)) throw Error('仅供本地测试');
-const family = { cur: 1, sets: [{ name: '甲家', birth: '1992-02-29' }, { name: '乙家', birth: '1988-03-09' }] };
+const family = { cur: 1, sets: [{ name: '甲家', birth: '1992-02-29' }, { name: '乙家', birth: '1988-03-09', nvBirth: '1990-04-11', self: '女' }] };
 const seed = { 'huangli.jia.v2': family, 'huangli.wang': '1940-02-29', 'huangli.fen': '午' };
 const client = '换机测试（虚构）';
 const errors = [];
 async function device(browser) {
   const p = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'zh-CN', timezoneId: 'Asia/Shanghai' });
-  p.on('pageerror', e => errors.push(e.message));
+  p.on('pageerror', e => { if (!/access control checks/.test(e.message)) errors.push(e.message); });
   p.setDefaultTimeout(15000);
   await p.goto(base.origin + '/#/today');
   return p;
@@ -39,13 +39,13 @@ async function transfer(sender, receiver) {
   const home = await download(p, '导出我家资料');
   assert.equal(JSON.parse(home.buffer).cur, 1);
   await p.goto(base.origin + '/#/pro');
-  await p.getByText('新建婚嫁日课').first().click();
+  await p.getByText('新建：婚嫁日课').first().click();
   const ask = p.getByRole('button', { name: '替客户出单' });
-  if (await ask.count()) await ask.first().click();
-  await p.locator('.pro-form label', { hasText: '客户称呼' }).locator('input:not([type=checkbox])').first().fill(client);
+  if (await ask.count()) await ask.first().click(); await p.locator('.pro-more').evaluate((d) => { d.open = true; }).catch(() => {}); // 第十一轮 r30-5：选填的默认收起
+  await p.locator('.pro-form label', { hasText: /写给谁|客户称呼/ }).locator('input:not([type=checkbox])').first().fill(client);
   await p.waitForFunction(c => localStorage.getItem('huangli.pro.v1')?.includes(c), client);
   await p.locator('button.pro-back').first().click();
-  const pro = await download(p, '导出全部委托');
+  const pro = await download(p, /^导出全部/);
   await p.close();
   const q = await device(receiver);
   const panel = await backupPanel(q);

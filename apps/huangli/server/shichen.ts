@@ -20,6 +20,7 @@
  *   shortcut: 二遁八门方位没列，要另收《诹吉便览》二遁 720 格（B066-erdun，约 300KB）；需要时再复制数据。
  * 数据都是 docs/sources/data/ 的副本（tests/today-extra.test.ts、tests/shichen.test.ts 校验逐字节一致）。
  */
+import { clockGap } from '../src/domain/hourSay';
 import { Solar } from 'lunar-javascript';
 import XIEJI from './data/B007-p269-305.json';
 import AOTOU7 from './data/B013-v7-shijia.json';
@@ -289,7 +290,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
   // 第五轮 O-03：当地的时辰换成同一时刻再和交节比；当地这天开始前已交节的，这天没有交节前的时辰（日子仍按北京日期算）
   const jm = jie0 ? jie0.min + tzShift : 0;
   // 第二次回归 O-02：海外的「交节注意」先写当地几点（时辰是当地钟点；「巳时后段（9:10 以后）」从这里取），北京时间放括号里
-  const jie = !jie0 || !tzShift ? jie0 : jm < -60 ? null : { ...jie0, min: Math.min(jm, 1500), clock: jm >= 0 && jm < 1440 ? `当地${Math.floor(jm / 60)}时${String(jm % 60).padStart(2, '0')}分（${jie0.clock}）` : jie0.clock };
+  const jie = !jie0 || !tzShift ? jie0 : jm < -60 ? null : { ...jie0, min: Math.min(jm, 1500), clock: jm >= 0 && jm < 1440 ? `当地 ${Math.floor(jm / 60)}:${String(jm % 60).padStart(2, '0')}（${jie0.clock}）` : jm >= 1440 ? `当地次日 ${Math.floor(jm / 60) - 24}:${String(jm % 60).padStart(2, '0')}（${jie0.clock}）` /* 悉尼：北京 22:10 是当地第二天 1:10（N33-1） */ : jie0.clock };
   const oldMonth = jie ? ZHI[(ZHI.indexOf(f.monthZhi) + 11) % 12] : '';
   // 第六轮 D-0023 第 14 点（O-01）：海外（北京以西）当地这一天里已过了北京明天的交节时刻：那以后的时辰按下个月看（时冲月建、立春冲太岁按新的）；
   // 日子（宜忌、建除）仍按北京日期
@@ -350,7 +351,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     if (h === hai) bad.push('时害（与日支相害；协纪：破、刑、害则凶）');
     if (wubuyuXj.includes(h)) bad.push('五不遇（时干克日干），诸事不宜');
     if (xishen.endsWith(h)) good.push(`喜神时（协纪），喜神在${GUA_FANG[xishen[0]]}`);
-    if (h === yangGuiZhi || h === yinGuiZhi) good.push(`天乙贵人（协纪：${h === yangGuiZhi ? '阳贵' : '阴贵'}），宜求人办事、见贵人`);
+    if (h === yangGuiZhi || h === yinGuiZhi) good.push(`天乙贵人（协纪：${h === yangGuiZhi ? '白天的阳贵' : '夜里的阴贵'}），宜求人办事、见贵人`);
     if (h === lu) good.push('八禄（本日天干的禄位；协纪定为吉时）');
     const xjGood = good.length - (tianmen ? 1 : 0);
     const xjBad = bad.length;
@@ -415,7 +416,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     const suiHit = postN ? (chong(h, nextSui) ? nextSui : '') : post && chong(h, suiZhi) ? suiZhi : pre && chong(h, oldSui) ? oldSui : '';
     if (postN) notes.push(`交节后：${h}时${(2 * i - 1) * 60 < ln ? '有一部分' : ''}在当地这天 ${Math.floor(ln / 60)}:${String(ln % 60).padStart(2, '0')}（北京时间次日）交${jn!.name}以后，按下个月（${nextMonth}月）`);
     const chongSui = !!suiHit;
-    if (pre) notes.push(`交节注意：${h}时${post ? '有一部分' : ''}在${jie!.clock}交${jie!.name}之前，仍属上个月（${oldMonth}月）`);
+    if (pre) notes.push(`交节注意：${h}时${post ? '有一部分' : ''}在${clockGap(jie!.clock)}交${jie!.name}之前，仍属上个月（${oldMonth}月）`);
     if (chongYue) zb.push('冲月建');
     if (chongSui && big) zb.push('冲太岁');
     // 破、冲月建、大事冲太岁：宗镜作大凶
@@ -425,8 +426,8 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     if (chongYue) bad.push(`时冲月建（${h}时冲${yueZhi}月${yueZhi === monthZhi ? '' : '，交节前仍属这个月'}）：《宗镜》说大凶、决不可用，最多算凶`);
     if (chongSui) {
       const t = `时冲太岁（${h}时冲${suiHit}年${suiHit === suiZhi ? '' : '，立春前仍属上一年'}）`;
-      if (big) bad.push(`${t}：办大事不用（《宗镜》《协纪》《求真》）`);
-      else if (event) notes.push(`${t}：本事不算大事，可不论（《协纪》《求真》）；《造命宗镜集》说时冲太岁一概不用`);
+      if (big) bad.push(`${t}：办大事不用（《宗镜》《协纪》《选择求真》）`);
+      else if (event) notes.push(`${t}：本事不算大事，可不论（《协纪》《选择求真》）；《造命宗镜集》说时冲太岁一概不用`);
       else notes.push(`大事注意：${t}，婚嫁、动土修造、安葬、入宅、开业、上任等大事不用，小事可不论`);
     }
 
@@ -524,21 +525,21 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
           capXz = true;
           bad.push(`你家：${h}时冲${who}的生肖（${SHU(z)}）`);
         }
-        if (event === 'jiaqu' && LIUHAI[z] === h) {
-          downXz = true;
+        if (LIUHAI[z] === h) {
+          if (event === 'jiaqu') downXz = true;
           bad.push(`你家：${h}时与${who}的生肖相害（${SHU(z)}）：婚嫁不推荐`);
         }
         // 1.40.0（D-0035 F19 B，R-YXJ-2D0-007）：婚嫁时辰刑、破、害新人任一方的不进推荐（等级、能不能用都不变；刑、破原只提醒）——src/domain/hourSay.ts noRec
-        const xp = event === 'jiaqu' && z !== h && (XING[z] === h || XING[h] === z) ? '相刑' : event === 'jiaqu' && PO[z] === h ? '相破' : '';
+        const xp = z !== h && (XING[z] === h || XING[h] === z) ? '相刑' : PO[z] === h ? '相破' : ''; // 订婚、过大礼同一套（r11d-1：选日子叫人挑，日课单说别用）
         if (xp) bad.push(`你家：${h}时与${who}的生肖${xp}（${SHU(z)}）：婚嫁不推荐`);
       }
     for (const [who, z] of marks) {
-      if (event === 'jiaqu' && who.startsWith('新')) continue; // 婚嫁新人的刑破害已在上面算进「不进推荐」
+      if ((event === 'jiaqu' || (event === 'dinghun' && couple?.[who === '新娘' ? 'bride' : 'groom'])) && who.startsWith('新')) continue; // 婚嫁新人的刑破害已在上面算进「不进推荐」
       const k = z !== h && (XING[z] === h || XING[h] === z) ? '相刑' : PO[z] === h ? '相破' : LIUHAI[z] === h ? '相害' : '';
       if (k) notes.push(`刑破害注意：${h}时与${who}${k}（只提醒，不改等级）`);
     }
     // 交节前按上个月这天不宜（O-01）
-    if (pre && oldBad) bad.push(`交节前：${jie!.clock}才交${jie!.name}，这之前按上个月算这天${oldDay!.tier === '大凶' ? '很不宜' : '不宜'}${((m) => (m.length ? `（${m.slice(0, 2).join('、')}）` : ''))(oldDay!.more.filter((x, i, a) => !a.some((y, j) => j !== i && y.includes(`（${x}）`))) /* 「月破（破日）」已含「破日」，不再并列 */)}`);
+    if (pre && oldBad) bad.push(`交节前：${clockGap(jie!.clock)}才交${jie!.name}，这之前按上个月算这天${oldDay!.tier === '大凶' ? '很不宜' : '不宜'}${((m) => (m.length ? `（${m.slice(0, 2).join('、')}）` : ''))(oldDay!.more.filter((x, i, a) => !a.some((y, j) => j !== i && y.includes(`（${x}）`))) /* 「月破（破日）」已含「破日」，不再并列 */)}`);
     // 1.29.0（D-0025 第 9 点，R-YXJ-1S0-009）：按事另忌的时辰判凶（日子等级不变）：动土破土忌庚时（地兵）、上梁入殓忌丙时（天兵）、开业忌壬癸时（截路）、谢土忌天狗下食时；
     // 第 12 点：安葬填了过世的人与坟的坐向，天罡四杀时判凶
     const b5 = event ? b050Hour(ui ?? event, gan, zhi, i) ?? tiangangHour(event, zhu, h) ?? zaoZangHour(event, zhu, f, i, ui) : null; // 1.32.0（D-0028 Q06、Q34）
@@ -560,7 +561,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     if (tianmen && gouchen && !kongHit) notes.push(`两说：贵人登天门，《协纪》说神藏煞没；但盖房、下葬最忌勾陈时（《选择》说犯之绝嗣），勾陈优先，按诸书合看算${verdict}`);
     if (tianmen && kongHit) notes.push(`两说：贵人登天门，《协纪》说神藏煞没；但这件事逢旬中空亡（本事所忌）${hardHits ? `，又犯${hardHits}` : ''}，旬空优先，按诸书合看算${verdict}`);
     if (tm && jiBy.length && !hard) {
-      const why = [pre && oldBad && '交节前仍属上个月，按上个月这天不宜', capXz && '和你家相冲', downXz && '和新人生肖相害'].filter(Boolean).join('、');
+      const why = [pre && oldBad && '交节前仍属上个月，按上个月这天不宜', capXz && '和我家相冲', downXz && '和新人生肖相害'].filter(Boolean).join('、');
       notes.push(`两说：${jiBy.join('')}说忌；但贵人登天门，《协纪》说神藏煞没、凶神都躲开，${verdict === '大吉' ? '所以仍定大吉' : `本定大吉；但${why || '再按你家的配合'}，最后算${verdict}`}`);
     }
     // 第五轮 F-103：《臞仙》黄道逢天罡、河魁只是不表态（不算说忌），别家说宜的仍可到吉、大吉；凶神列在不利里，写明为什么还是吉
@@ -573,6 +574,9 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     // 多出协纪的吉凶神，注明哪家说的
     for (const [k, bs] of extraGood) good.push(`${DESC[k]}（${bs.join('')}）`);
     if (aoSmall.length) good.push(`吉星${aoSmall.join('、')}（《鳌头》）`);
+    // 走查 2026-12-20：本事所忌的旬空上面已列（《选择》），《宗镜》并进同一条，不再列两条
+    const kongAt = bad.findIndex((x) => x.startsWith('旬中空亡（本事所忌'));
+    if (kongAt >= 0 && extraBad.has('旬中空亡')) { bad[kongAt] = '旬中空亡（本事所忌，《选择》择时断例；《宗镜》作次凶）'; extraBad.delete('旬中空亡'); }
     for (const [k, bs] of extraBad) bad.push(`${DESC[k]}（${bs.join('')}）`);
 
     // 参考：别家之说，不算进去（H8）
@@ -625,7 +629,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
         ['黑道（凶）', hours.filter((x) => !x.huang).map((x) => `${x.zhi}（${x.dao.slice(0, 2)}）`).join('　')],
         ['怎么合看', '每个时辰看《协纪》《臞仙》《鳌头》《宗镜》四家各说宜还是忌：三家以上说宜、没有说忌的为大吉；有说宜、没有说忌的为吉；说宜多于说忌的为次吉；都不说的为平；三家以上说忌、没有说宜的为大凶；其余为凶。贵人登天门本为大吉，遇其他忌项看最终等级；时辰冲月建最多算凶（贵人登天门也一样）；时辰与当天相冲（时破）最多算凶，犯五不遇的再降一等，时支与日支相刑计入《协纪》的判断；司命黄道只管白天，入夜按黑道算。'],
         // 1.32.0（D-0028 Q80）：子时归属两说
-        ['子时算哪一天', '这里按晚上十一点起算第二天的子时（「早子时」，诸家通行）；也有书把十一点到零点算当天的「夜子时」，两说不同，办事卡在这一个钟头的请师傅定'],
+        ['子时算哪一天', '这里照民间通行的算法，晚上十一点一过就算第二天的子时；《鳌头通书》《象吉通书》《臞仙肘后神枢》《选择求真》把子时分成两半，十一点到零点叫「夜子时」，仍算当天，零点以后才算第二天。办事卡在这一个钟头的，请师傅定'],
         ...(sidaShi ? [['四大吉时（参考）', `${list(sidaShi)}四时（每个落在两个时辰之交，如甲在寅卯之间），又叫四煞没时；只作参考`] as [string, string]] : []),
       ],
       src: '黄黑道：《协纪辨方书》卷七「黄道黑道」（p269–272）、《臞仙肘后神枢》日家黄黑道时；诸书合看：《协纪辨方书》卷七、卷三十四用时法，《选择》（古今图书集成）卷三「天运星煞直时傍图」、卷四「择时断例」，《鳌头通书》卷七「时用集宜」，《造命宗镜集》用时法，《选择求真》；四大吉时：《协纪辨方书》卷七（p281）',
@@ -640,12 +644,12 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
         const verdict = (z: string) => hours.find((x) => x.zhi === z)!.verdict;
         const best = tm.filter((z) => verdict(z) === '大吉');
         const rest = tm.filter((z) => !best.includes(z));
-        const good = best.some((z) => limit(z)) ? best.map((z) => `${z}时贵人登天门，算大吉${limit(z)}`) : best.length ? [`${shiShort(best)}贵人登天门，算大吉`] : [];
+        const good = best.some((z) => limit(z)) ? best.map((z, k) => (k ? `${z}时同样算大吉${limit(z)}` : `${z}时贵人登天门，算大吉${limit(z)}`)) /* 走查 2026-12-20：两个时辰不再各说一遍「贵人登天门，算大吉」 */ : best.length ? [`${shiShort(best)}贵人登天门，算大吉`] : [];
         return [...good, ...rest.map((z) => `${z}时贵人虽登天门，但又犯别的忌，只算${verdict(z)}${limit(z)}`)].join('；') + '。';
       })(),
       rows: [
         [`协纪表（${jiang}）`, `白天：${dan || '不取'}　夜里：${xi || '不取'}`],
-        ['按推法（月将加时）', `阳贵：${yangGui}时　阴贵：${yinGui}时`],
+        ['按推法（月将加时）', `白天（阳贵）：${yangGui}时　夜里（阴贵）：${yinGui}时` /* 走查 2026-12-20 C11：和贵神一行同样先说白天、夜里 */],
       ],
       src: '《协纪辨方书》卷七「贵登天门时」图与总表（p283–288）；推法同《选择求真》卷二、《永吉通书》卷四',
       note: `月将每过一个中气换一次。${TIANMEN_DOUBT[jiang + gan] ?? ''}《诹吉便览》从严，说贵人登天门也要避开别的凶神；这里遇别的忌也照降等。`,
@@ -688,9 +692,9 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
           ? '，再参照《选择》卷四讲这件事的时辰宜忌：截路空亡只忌走陆路，旬中空亡只忌上任、嫁娶、出行、修造入宅、开光，孤辰寡宿只忌婚嫁'
           : '',
         big ? '。这是大事，冲太岁的时辰不用' : '',
-        xz ? `。冲家里人生肖${zz?.shan ? '或房子朝向' : ''}的时辰不用；和你家相合、逢禄逢贵人的时辰更好` : '',
+        xz ? `。冲家里人生肖${zz?.shan ? '或房子朝向' : ''}的时辰不用；和我家相合、逢禄逢贵人的时辰更好` : '',
         event === 'jiaqu' && couple ? `。冲${couple.bride && couple.groom ? '新郎或新娘' : couple.groom ? '新郎（不知道新娘的生肖，只按新郎看）' : '新娘（不知道新郎的生肖，只按新娘看）'}生肖的时辰不用，和新人生肖相刑、相破、相害的不推荐` : '',
-        jie ? `。这天${jie.clock}交${jie.name}，交节前的时辰还算上个月` : '',
+        jie ? `。这天${clockGap(jie.clock)}交${jie.name}，交节前的时辰还算上个月` : '',
         '。一个时辰好坏不代表一整天。',
       ].join('');
   return { hours, sections, note, ...(xz ? { xz } : {}) };

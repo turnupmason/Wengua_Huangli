@@ -28,7 +28,7 @@ describe('pro.ts 说法与先后（K、T4、F）', () => {
   it('K13-4、R12：冲煞一句和今日页同一套——两个正冲干支、不列九十岁以上', () => {
     // 2027-01-17 丙申日：正冲庚寅、壬寅
     const s = chongLine('2027-01-17');
-    expect(s).toMatch(/^冲虎（庚寅、壬寅正冲）煞南，属虎 [\d、]+ 岁者当天宜谨慎$/);
+    expect(s).toMatch(/^冲虎（庚寅、壬寅正冲），煞南，属虎 [\d、]+ 岁者当天宜谨慎$/);
     expect(s.match(/\d+/g)!.map(Number).every((a) => a <= 90)).toBe(true);
   });
   it('K14-5：四柱只有相刑不说「不可互冲」，只有相冲不说贵人解', () => {
@@ -36,7 +36,7 @@ describe('pro.ts 说法与先后（K、T4、F）', () => {
     expect(all.length).toBeGreaterThan(0);
     for (const x of all) {
       expect(/相冲/.test(x)).toBe(/不可互冲/.test(x));
-      expect(/相刑/.test(x)).toBe(/贵人、六合来解/.test(x));
+      expect(/[月日时]\S相刑/.test(x)).toBe(/贵人、六合来解/.test(x)); // 巳申写「合中带刑」的不算（N39-11）
       expect(x).not.toMatch(/只提醒/);
     }
   });
@@ -105,7 +105,7 @@ describe('pro.ts 说法与先后（K、T4、F）', () => {
     expect(sinkSame(xs, (x) => x.t, (x) => x.n === 'a' || x.n === 'c').map((x) => x.n).join('')).toBe('badc');
   });
   it('K14-7、K14-8：核对单「最多算平」和「只有几点以后能用」、同一宿不吉只留一条', () => {
-    const out = dedupeLines([['✕', '只有北京时间22时10分以后能用：交节以前按上个月'], ['·', '这件事的时段里没有能用的时辰，最多算「平」'], ['·', '值日的虚宿，老说法不吉'], ['·', '虚宿值日，安葬古书说忌']]);
+    const out = dedupeLines([['✕', '只有北京时间 22:10 以后能用：交节以前按上个月'], ['·', '这件事的时段里没有能用的时辰，最多算「平」'], ['·', '值日的虚宿，老说法不吉'], ['·', '虚宿值日，安葬古书说忌']]);
     expect(out.length).toBe(2);
   });
   it('F28：分金选填，没填不印；只收有坐山的那几处', () => {
@@ -155,8 +155,9 @@ describe('显示层（ProView、plain、fanti、taishen）', () => {
   });
   it('F11：家用版坐向专忌原词合成一句白话（同一天两条只说一次）', () => {
     const s = zxPlain(['坐向专忌（《剋择讲义》子山）：星曜杀日，书说日犯大忌', '坐向专忌（《剋择讲义》子山）：曜杀日，书说日犯大忌', '坐向专忌（《剋择讲义》子山）：刺穴杀（过世的人纳音金），书说取分金相生、吉多可用'], '坟');
-    expect(s).toBe('坟的朝向这天另有 2 条老讲究，下葬时分金对好就能用，请懂行的人看一下');
-    expect(s).not.toMatch(/杀|剋择/);
+    // 第九轮 J6（v6-B1、x14-T3）：写明是哪几条（老通书的说法），不只说「另有 2 条」
+    expect(s).toBe('坟的朝向这天另有几条老讲究：星曜杀、刺穴杀（老通书的说法），下葬时分金对好就能用，只是提醒、不影响等级；在意的可以另挑一天，或再请懂行的人看');
+    expect(s).not.toMatch(/剋择/);
   });
   it('T4.5：满日黑道一句说完，不说「正取」', () => {
     expect(heiBoth('满')).toBe('按通用说法是黑道日，「满」日在建除里也叫「黑道」，但这件事正宜满日，不碍事');
@@ -166,8 +167,8 @@ describe('显示层（ProView、plain、fanti、taishen）', () => {
       expect(taishenWarn(m, '甲子', 'anchuang') + taishenWarn(m, '甲子', 'anzao')).not.toMatch(/只作提醒/);
   });
   it('K3-3：繁体台湾，括号里的「北京时间」不再套「（台灣同一時間）」', () => {
-    expect(toFanFor('tw')('当地6时10分（北京时间22时10分）交小寒')).toBe('當地6時10分（北京時間22時10分）交小寒');
-    expect(toFanFor('tw')('北京时间22时10分交小寒')).toBe('北京時間（台灣同一時間）22時10分交小寒');
+    expect(toFanFor('tw')('当地 6:10（北京时间 22:10）交小寒')).toBe('當地 6:10（北京時間 22:10）交小寒');
+    expect(toFanFor('tw')('北京时间 22:10 交小寒')).toBe('北京時間（台灣同一時間）22:10 交小寒');
   });
 });
 
@@ -231,11 +232,11 @@ describe('页面', () => {
     const c = { ...newCommission('ruzhai', '2027-01'), home: true };
     saveCommission(c);
     const v = render(<ProView query={`c=${c.id}&print=client&v=2`} entitlement="free" onRetryEntitlement={() => {}} />);
-    expect(v.getByText(/没有第 2 版定稿/)).toBeTruthy();
+    expect(v.container.textContent).toMatch(/没有第 2 版定稿/);
   });
   it('新建时未选用途，焦点移到提示，取消后回到原按钮且不误建委托', () => {
     const v = render(<ProView query="" entitlement="free" onRetryEntitlement={() => {}} />);
-    const trigger = v.getByText('新建入宅日课').closest('button')!;
+    const trigger = [...v.container.querySelectorAll('button')].find((b) => b.textContent!.startsWith('新建：入宅日课'))!;
     fireEvent.click(trigger);
     expect(document.activeElement).toBe(v.getByRole('alert'));
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
@@ -250,10 +251,10 @@ describe('页面', () => {
   it('F26（D-0035 A）：首页先问自己家用还是替客户出单，没选就点新建会就地问；家用版新建自动带入「我家」', async () => {
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我们家', birth: '1984-11-02', nvBirth: '1986-03-20', places: [{ name: '新房', shan: '子', newHome: true }] }] }));
     const v = render(<ProView query="" entitlement="free" onRetryEntitlement={() => {}} />);
-    expect(v.container.textContent).toContain('先选：这张单子是自己家用，还是替客户出单？');
-    fireEvent.click(v.getByText('新建入宅日课'));
+    expect(v.container.textContent).toContain('先选这张单子给谁用'); // 第三十三批 4-01：两张卡上就写着「自己家用」「替客户出单」，句子里不再念一遍
+    fireEvent.click([...v.container.querySelectorAll('button')].find((b) => b.textContent!.startsWith('新建：入宅日课'))!);
     const ask = v.getByRole('alert');
-    expect(ask.textContent).toContain('新建入宅日课：这张单子是自己家用，还是替客户出单？');
+    expect(ask.textContent).toContain('新建「入宅日课」：这张单子是自己家用，还是替客户出单？');
     expect(loadCommissions()).toEqual([]);
     fireEvent.click(within(ask).getByRole('button', { name: '自己家用' }));
     await waitFor(() => expect(loadCommissions()[0]?.home).toBe(true));
@@ -281,7 +282,7 @@ describe('页面', () => {
     saveCommission(c);
     const v = render(<ProView query={`c=${c.id}`} entitlement="member" onRetryEntitlement={() => {}} />);
     const hs = [...v.container.querySelectorAll('.pro-card h3')].map((h) => h.textContent);
-    expect(hs.slice(1, 4)).toEqual(['二、嫁娶（迎亲）', '三、纳采（过大礼）', '四、安床']);
+    expect(hs.slice(1, 4)).toEqual(['嫁娶（迎亲）', '纳采（过大礼）', '安床'] /* 第三十三批：去掉「二、三、」编号，先后看步骤条 */);
     expect(v.container.textContent).not.toMatch(/建议先定/);
   });
   it('F33 后半（D-0035 A）：竖造挑不出次吉以上时，退一步给到「平」的几天（同安葬口径，实际等级照写）', async () => {

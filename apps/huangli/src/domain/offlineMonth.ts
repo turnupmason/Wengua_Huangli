@@ -6,6 +6,9 @@ import { Solar } from 'lunar-javascript';
 import type { AlmanacCellData } from './almanacShared';
 import { calendarDates } from './calendarDates';
 
+/** 断网时今日页也写得出农历：「冬月十六」。 */
+export const localLunar = (date: string) => ((l) => `${l.getMonthInChinese()}月${l.getDayInChinese()}`)(Solar.fromYmd(...(date.split('-').map(Number) as [number, number, number])).getLunar());
+
 export function localMonthCells(month: string): AlmanacCellData[] {
   return calendarDates(month).map(({ date }) => {
     const [y, m, day] = date.split('-').map(Number);

@@ -103,7 +103,7 @@ describe('页面：K21 签约选了店铺，说法照实；K13 列表小标', ()
   const ONE = { name: '我', single: true, sex: '男', nanName: '阿凯', birth: '1998-03-15', noHouse: true, places: [{ name: '奶茶店', shan: '酉', shop: true }] };
   for (const [name, jia, shop] of [['x18 准备结婚＋公司', X18, '公司'], ['一个人＋奶茶店', ONE, '奶茶店']] as const)
     it(`签约 2026-12 选「${shop}」：${name}`, async () => {
-      const r = await open('qiyue', '2026-12', jia, { place: shop });
+      const r = await open('qiyue', '2026-12', jia, { place: shop, who: 'self' }); // 第九轮 RF5：签约改为「为谁办」，选本人
       const t = r.container.textContent ?? '';
       expect(t).not.toContain('日子好坏只看人）');
       expect(t).toContain('选了店铺，这件事的时段里没有能用时辰的日子最多算「平」');

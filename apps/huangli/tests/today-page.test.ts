@@ -4,7 +4,7 @@
 import { todayZiliao } from '../server/today-extra';
 import { leafOf } from '../server/almanac';
 import { leafSummary, leafTags, starPlain, yiOrder, yiTop } from '../src/domain/plain';
-import { hourSay, isDayHour, jieTag } from '../src/domain/hourSay';
+import { farHour, hourSay, isDayHour, jieTag } from '../src/domain/hourSay';
 import { todayHoursLine, todayShare, todayShareText } from '../src/domain/share';
 import { zhiAt } from '../src/ui/TodayView';
 
@@ -13,15 +13,15 @@ const hour = (d: string, zhi: string) => todayZiliao(d).hours.find((h) => h.zhi 
 
 describe('撕页总评 leafSummary', () => {
   it('诸事不宜：讲清只指大事，小事挑好时辰；今天、这天分开说', () => {
-    expect(leafSummary('黑道', [], ['诸事不宜'], '今天').text).toBe('总的来说：今天老说法诸事不宜，大事别办；小事、日常出门照常。') // 第六轮 H-22、H-01：短一点，月忌同一句;
-    expect(leafSummary('黑道', [], ['诸事不宜']).text).toMatch(/^总的来说：这天老说法诸事不宜/);
+    expect(leafSummary('黑道', [], ['诸事不宜'], '今天').text).toBe('总的来说：今天上班、平常出门照常；大事别专门挑。' /* 第十轮复测 p28-1 */) // 第十轮 p01-7、p02-3：先说能照做的，不说「诸事不宜」；第六轮 H-22、H-01：短一点，月忌同一句;
+    expect(leafSummary('黑道', [], ['诸事不宜']).text).toMatch(/^总的来说：这天上班、平常出门照常；大事别专门挑/);
   });
   it('丧葬不进总评，常用事在前（n2：填「我家」后总评成了「宜安床、安葬、合寿木开生坟」）', () => {
     const s = leafSummary('黄道', ['安床', '安葬', '合寿木开生坟', '裁衣做衣', '宴客开席', '买猪'], []).text;
-    expect(s).toBe('总的来说：吉利的一天，宜宴客开席、安床、裁衣做衣等。');
+    expect(s).toBe('总的来说：吉利的一天，宜宴客开席等。'); // D-0042：举的几件和「每天一句」同一份，裁衣这类不举
     expect(s).not.toMatch(/安葬|寿木/);
     // 只剩丧葬类时照说
-    expect(leafSummary('黄道', ['安葬', '修坟改葬'], []).text).toBe('总的来说：吉利的一天，宜安葬、修坟改葬。');
+    expect(leafSummary('黄道', ['安葬', '修坟改葬'], []).text).toBe('总的来说：这天上班、平常出门照常；没有特别宜办的大事；家里有丧事的，安葬、修坟改葬可以办。');
   });
   it('宜栏按常用程度排：常用事在前，丧葬靠后，农事、畜牧最后（第三轮 H-03、H-04）', () => {
     expect(yiOrder(['买猪', '安床', '教马驹', '安葬', '栽种', '裁衣做衣'])).toEqual(['安床', '裁衣做衣', '安葬', '买猪', '教马驹', '栽种']);
@@ -36,12 +36,12 @@ describe('撕页总评 leafSummary', () => {
 
 describe('撕页标签与九星', () => {
   it('只留黄黑道与建除两个标签', () => {
-    expect(leafTags({ huangHei: '黑道', jianchu: '平' }).map((t) => t.text)).toEqual(['黑道日 · 不太吉利', '平日 · 平平常常']);
+    expect(leafTags({ huangHei: '黑道', jianchu: '平' }).map((t) => t.text)).toEqual(['黑道日：不太吉利', '平日：平治道路'] /* 复审：标签不用「 · 」 */); // 第九轮 D3（v3-B4）：「平平常常」配一排凶像结论
   });
   it('诸事不宜、破日那天黄道标签不写「吉利」、不标绿（第三轮 A-02）', () => {
-    expect(leafTags({ huangHei: '黄道', jianchu: '成', ji: ['诸事不宜'] })[0]).toEqual({ text: '诸事不宜（虽是黄道日）', good: null });
-    expect(leafTags({ huangHei: '黄道', jianchu: '破', ji: [] })[0]).toEqual({ text: '黄道日，但逢破日', good: null });
-    expect(leafTags({ huangHei: '黄道', jianchu: '成', ji: [] })[0]).toEqual({ text: '黄道日 · 吉利', good: true });
+    expect(leafTags({ huangHei: '黄道', jianchu: '成', ji: ['诸事不宜'] })[0]).toEqual({ text: '大事都不宜', good: null } /* 第十一轮 r04-8、r36-8 */);
+    expect(leafTags({ huangHei: '黄道', jianchu: '破', ji: [] })).toEqual([{ text: '逢破日：大事不宜', good: false }]); // 第三十三批：原来「逢破日」「破日：大事不宜」两枚挨着说同一件事
+    expect(leafTags({ huangHei: '黄道', jianchu: '成', ji: [] })[0]).toEqual({ text: '黄道日：吉利', good: true });
   });
   it('九星写成「立早（凶星）」配白话；煞贡说清是吉星', () => {
     expect(starPlain('立早')).toEqual({ name: '立早（凶星）', text: '古书说修造、嫁娶、开店、上任碰上它，一年内家人离散、做事不顺', good: false });
@@ -52,21 +52,21 @@ describe('撕页标签与九星', () => {
 
 describe('时辰一句结论 hourSay', () => {
   it('2026-12-07：先一句「几点好不好」，再说原因；黄道判凶、黑道判大吉都点明原因（第三轮 C-16）', () => {
-    expect(hourSay(hour('2026-12-07', '午'))).toBe('中午 11 点到 1 点不宜，避开：虽是黄道，但和这个月相冲、碰上凶神。');
-    expect(hourSay(hour('2026-12-07', '酉'))).toBe('傍晚 5–7 点不宜，避开：虽是黄道，但和这天相冲。');
-    expect(hourSay(hour('2026-12-07', '丑'))).toBe('交节前按上个月算很好：虽是黑道，但有贵人当值，凶神都躲开；只是嫁娶、上任、修造的避开。'); // 第八轮 F20：交节前照写按上个月的好坏
+    expect(hourSay(hour('2026-12-07', '午'))).toBe('中午 11–13 点不宜，避开：虽是黄道，但和这个月相冲、碰上凶神。');
+    expect(hourSay(hour('2026-12-07', '酉'))).toBe('傍晚 17–19 点不宜，避开：虽是黄道，但和这天相冲。');
+    expect(hourSay(hour('2026-12-07', '丑'))).toBe('交节前按上个月算很好：虽是黑道，但有贵人当值，凶神都躲开；只是坐车、开车出远门和嫁娶、上任、修造的都避开。' /* 第十一轮 r08-1：和「出门避」同一份名单 */); // 第八轮 F20：交节前照写按上个月的好坏
     // 1.23.0（O-01）：这天 10:53 交大雪，巳时（9–11 点）有一部分在交节前，仍属亥月，巳冲亥；D-0021 第 3 点：时冲月建优先，贵人登天门也算凶
     expect(hourSay(hour('2026-12-07', '巳'))).toBe('交节前不用；10:53 至 11:00 不宜，避开：虽有贵人当值，但和这天相克、和这个月相冲。');
     // 冲太岁只忌大事：不再「大吉……大事不用」（n3）
-    expect(hourSay(hour('2026-12-16', '子'))).toBe('半夜 11 点到 1 点办小事很好：黄道，又有贵人当值；和今年太岁相冲，婚嫁、搬家等大事不用。');
+    expect(hourSay(hour('2026-12-16', '子'))).toBe('半夜 23–1 点办小事很好：黄道，又有贵人当值；和今年太岁相冲，婚嫁、搬家等大事不用。');
     // 相犯只说一次，「介意的可避开」紧跟着它（u4）
     expect(hourSay(hour('2026-12-08', '辰'))).toBe('早上 7–9 点还行：有贵人当值，本来很好，但和这天相克、稍有相犯，所以差一点，介意的可避开；只是坐车、开车出远门的避开。');
   });
   it('交节后段按办事地钟点写到时辰结束，跨午夜也不把凶时说成可用', () => {
     const ny = todayZiliao('2027-01-05', -780).hours.find((h) => h.zhi === '巳')!;
     expect(hourSay(ny)).toContain('9:10 至 11:00');
-    expect(hourSay(hour('2031-05-06', '子'))).toContain('0:35 至 01:00 不宜，避开');
-    expect(hourSay(hour('2031-08-08', '子'))).toContain('0:43 至 01:00 别用');
+    expect(hourSay(hour('2031-05-06', '子'))).toContain('0:35 至 1:00 不宜，避开');
+    expect(hourSay(hour('2031-08-08', '子'))).toContain('0:43 至 1:00 别用');
   });
   it('六十日逐时：一句话、不出书名和术语，原因不重复等级，且与等级同向', () => {
     for (let i = 0; i < 60; i++) {
@@ -95,7 +95,7 @@ describe('今日分享', () => {
     expect(t.date).toBe('2026年12月8日');
     expect(t.lunar).toBe(`农历${leaf.lunarLabel} · ${leaf.ganzhi}日`);
     // 1.21.0 青龙起例：12-08 丙辰为天牢黑道；D-0022 第 34 点（H-39）黑道日不用「不太吉利」；第七轮 k9：页面总评已是「不算吉日，但宜……」的，分享照页面同一句
-    expect(t.summary).toMatch(/^不算吉日，但宜[^；]+；别的大事另挑日子。$/);
+    expect(t.summary).toMatch(/^宜[^；]+；上班、出门照常，别的大事另挑日子。$/ /* 第十轮复测 p03-5 */);
     expect(t.summary).toBe(leafSummary(leaf.huangHei, leaf.yi, leaf.ji, '这天', leaf.tiers).text.replace(/^总的来说：/, ''));
     expect(t.yi.length).toBeLessThanOrEqual(6);
     expect(t.yi.join()).not.toMatch(/安葬|寿木/);
@@ -113,7 +113,9 @@ describe('今日分享', () => {
       const hours = todayZiliao(addDays('2026-12-01', i)).hours;
       // 第八轮 D2（x6、k14、w9）：白天先按等级挑（大吉→吉→次吉），白天一个都没有才推夜里
       const ok = hours.filter((h) => !jieTag(h)); // 交节前的不推荐（D-0021 第 6 点）
-      const lv = (v: string, d: boolean) => ok.filter((h) => h.verdict === v && (!d || isDayHour(h.zhi))).map((h) => h.zhi);
+      // D-0045：同一等里先给没标「长途避」的，全标了的照样推；白天有好的，不拿夜里的顶
+      const some = ok.some((h) => /吉/.test(h.verdict) && isDayHour(h.zhi));
+      const lv = (v: string, d: boolean) => ((xs) => { const near = xs.filter((h) => !farHour(h)); return (near.length ? near : xs).map((h) => h.zhi); })(ok.filter((h) => h.verdict === v && (d || some ? isDayHour(h.zhi) : true)));
       const want = [lv('大吉', true), lv('吉', true), lv('次吉', true), lv('大吉', false), lv('吉', false), lv('次吉', false)].find((x) => x.length) ?? [];
       const got = [...(todayHoursLine(hours) ?? '').matchAll(/(\S)时（/g)].map((m) => m[1]);
       expect(got).toEqual(want);
@@ -128,7 +130,7 @@ describe('今日分享', () => {
     const d = '2026-12-07';
     const t = todayShare(leafOf(d), todayZiliao(d).hours);
     expect(t.yi).toEqual([]);
-    expect(t.summary).toMatch(/^这天(虽是黄道日，但)?(逢\S+，)?老说法诸事不宜，大事别办；(小事、日常出门照常|(\S+照常；)?\S+这天也不宜(，不急的改天|；真有病照常看医生)|小事也都不宜；真有病照常看医生)。$/); // 第六轮回归 A-03：小事也忌的日子不说「照常」
+    expect(t.summary).toBe('这天上班、平常出门照常；大事小事都别专门挑。'); // 第十一轮：开头和今日页首屏同一句 // 第十轮 p01-7：小事也忌的只说「上班、平常出门」照常；p33-11：分享没点名看病的不接「真有病照常看医生」；第六轮回归 A-03：小事也忌的日子不说「照常」
   });
 });
 

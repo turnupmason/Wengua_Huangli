@@ -25,12 +25,14 @@ async function ctxOf(engine, dev, w, tz = 'Asia/Shanghai') {
   });
   const page = await ctx.newPage();
   const errors = [];
-  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('pageerror', (e) => { if (!/due to access control checks/.test(String(e))) errors.push(String(e)); }); // WebKit 换页时把没取完的请求记成这句
   return { browser, page, errors };
 }
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
 const body = (page) => page.evaluate(() => document.body.innerText);
 const btn = (page, name) => page.getByRole('button', { name, exact: true }).last();
+// 复审 g1-45 以后「复制链接」单独成卡、出来得早：结论出来后页面会自动滚到那一天（fix15 T10），等滚动停了再点，免得点在移动中的按钮上
+const settle = (page) => page.waitForFunction(() => new Promise((r) => { let y = scrollY, n = 0; const t = setInterval(() => { if (scrollY === y) { if (++n > 4) { clearInterval(t); r(true); } } else { y = scrollY; n = 0; } }, 100); }));
 
 (async () => {
   for (const [engine, dev, w] of [['webkit', 'iPhone 17', 0], ['webkit', 'iPhone 16e', 0], ['webkit', 'iPhone 17 Pro Max', 0], ['chromium', null, 390], ['chromium', null, 1280]]) {
@@ -39,18 +41,18 @@ const btn = (page, name) => page.getByRole('button', { name, exact: true }).last
     const a = await ctxOf(engine, dev, w);
     await a.page.goto(M + '/#/pick?e=chuxing&m=2026-12&d=2026-12-18');
     await a.page.waitForSelector('.alm-verdict');
-    await btn(a.page, '复制链接').click();
+    await settle(a.page); await btn(a.page, '复制链接').click();
     await a.page.waitForFunction(() => window.__clip.length > 0);
     const link = await a.page.evaluate(() => window.__clip.at(-1));
     const q = new URLSearchParams(link.split('?')[1]);
-    assert(q.get('h') === 'gj' && link.length < 260, `${tag}: 链接只带「要留意」短码（h=${q.get('h')}，长 ${link.length}）`);
+    assert(/^gj(\.|$)/.test(q.get('h')) && link.length < 260, `${tag}: 链接只带「要留意」短码（h=${q.get('h')}，长 ${link.length}）`);
     await btn(a.page, '分享图片').click();
     await a.page.waitForSelector('.share-preview img');
-    assert(await a.page.isVisible('text=手机上也可以长按图片'), `${tag}: 分享图先出预览（E-11）`);
+    assert(await a.page.isVisible('text=手机上长按图片也能存'), `${tag}: 分享图先出预览（E-11）`);
     assert(!(await overflow(a.page)), `${tag}: 预览不横向溢出`);
     if (shots) await a.page.screenshot({ path: `${shots}/share-preview-${tag}.png` });
     await btn(a.page, '关闭').click();
-    await a.page.getByLabel('图上加一行字（选填）').fill('小美美甲 · 开业大吉 · 电话 000-0000 1234');
+    await a.page.getByLabel('图上加一行字（选填）').fill('小美美甲 · 开业大吉 · 欢迎新老顾客光临 · 地址某某路某号 · 电话 000-0000 1234'); // 第九轮 S6：图上放两行（40 字），超过才提示
     assert(/超出 \d+ 个字/.test(await body(a.page)), `${tag}: 加一行字超长有提示，不悄悄截（E-34）`);
     assert((await a.page.getByLabel('图上加一行字（选填）').inputValue()).endsWith('1234'), `${tag}: 粘贴的字不被截掉`);
     await a.page.getByLabel('图上加一行字（选填）').fill('');
@@ -64,7 +66,7 @@ const btn = (page, name) => page.getByRole('button', { name, exact: true }).last
     await b.page.waitForSelector('text=要留意：这天是忌远行回家的日子（归忌）');
     const t = await body(b.page);
     // 空白浏览器没填「我家」，不能宣称分享人提供过家人的出生年（第八轮 S1）。
-    assert(!q.has('j') && (t.match(/这是分享的人那边算好的结论；为什么是这一天，看分享给你的那段文字/g) ?? []).length === 1 && !/按自己家里的情况|分享人是按他家|这是分享人那边算好的结果/.test(t), `${tag}: 落地页说明只一句（E-07、E-12、E-14）`);
+    assert(!q.has('j') && (t.match(/这是分享的人那边算好的结论/g) ?? []).length === 1 && !/按自己家里的情况|分享人是按他家|这是分享人那边算好的结果/.test(t), `${tag}: 落地页说明只一句（E-07、E-12、E-14）`);
     await b.page.reload();
     await b.page.waitForSelector('text=要留意：这天是忌远行回家的日子（归忌）');
     assert((await b.page.evaluate(() => location.hash)).includes('s='), `${tag}: 刷新后分享卡还在、地址不改（E-21）`);
@@ -88,15 +90,16 @@ const btn = (page, name) => page.getByRole('button', { name, exact: true }).last
       await route.fulfill({ status: 503, body: 'unavailable' });
     });
     await b.page.goto(F + '/#/pick?e=chuxing&m=2026-12&d=2026-12-24');
-    const copy = b.page.locator('.alm-basis').getByRole('button', { name: '复制文字', exact: true });
+    const copy = b.page.locator('.alm-share-card').getByRole('button', { name: '复制文字', exact: true }) /* 复审 g1-45 */;
     await b.page.waitForSelector('text=正在读取这天的宜忌');
     assert(await copy.isDisabled(), `${tag}: 通用宜忌尚未就绪时禁止复制`);
     release();
-    const retry = b.page.locator('.alm-basis').getByRole('button', { name: '重试' });
+    const retry = b.page.getByRole('button', { name: '重试' }).first(); // 一页只给一处重试，不在分享卡里（D-0046）
     await retry.waitFor();
     assert(await copy.isDisabled(), `${tag}: 日签错误时可重试，不复制空正文`);
     await b.page.unroute(dayURL);
     await retry.click();
+    await b.page.waitForSelector('.alm-side .leaf-yiji', { state: 'attached' }); await settle(b.page);
     await copy.click();
     await b.page.waitForFunction(() => window.__clip.some(t => typeof t === 'string' && t.includes('这天通用的宜忌')));
     assert(await b.page.evaluate(() => window.__clip.some(t => typeof t === 'string' && t.includes('12月24日') && t.includes('这天通用的宜忌'))), `${tag}: 重试后日期与宜忌一并复制`);
@@ -118,7 +121,7 @@ const btn = (page, name) => page.getByRole('button', { name, exact: true }).last
     }, new URL(M).origin);
     await c.page.goto(M + '/#/pick?e=anzang&m=2026-12&d=2026-12-12');
     await c.page.waitForSelector('.alm-verdict');
-    await btn(c.page, '复制链接').click();
+    await settle(c.page); await btn(c.page, '复制链接').click();
     await c.page.waitForFunction(() => window.__clip.length > 0);
     const al = (await c.page.evaluate(() => window.__clip.at(-1))).replace(M, F);
     assert(new URLSearchParams(al.split('?')[1]).get('fz') === '1', `${tag}: 选了坐山，分享标记与资料一致`);
@@ -141,13 +144,12 @@ const btn = (page, name) => page.getByRole('button', { name, exact: true }).last
     const e = await ctxOf('chromium', null, 390);
     await e.page.addInitScript((j) => localStorage.setItem('huangli.jia.v2', j), JSON.stringify({ cur: 0, sets: [{ name: '我们家', engaged: true, birth: '1994-08-12', nvBirth: '1996-03-15' }] }));
     await e.page.goto(M + '/#/tuisuan/hehun');
-    await btn(e.page, '用我家的生日').click();
-    await e.page.locator('button[type=submit]').first().click();
-    // 第六轮回归 E-11：合婚页也先出预览，点「保存图片」才下载；u2：下载后不说「已保存」
+    await e.page.locator('button[type=submit]').first().click(); // 「我家」填过两人生日的，打开就已经填好
+    // 第六轮回归 E-11：合婚页也先出预览，点「存成图片」才下载；u2：下载后不说「已保存」
     await btn(e.page, '分享图片').click();
     await e.page.waitForSelector('.share-preview img');
     assert(true, '合婚页分享图片先出预览（E-11）');
-    const [dl] = await Promise.all([e.page.waitForEvent('download'), btn(e.page, '保存图片').click()]);
+    const [dl] = await Promise.all([e.page.waitForEvent('download'), btn(e.page, '存成图片').click()]);
     await e.page.waitForSelector('text=图片已存到「下载」里');
     assert(!(await e.page.isVisible('text=图片已保存')), '下载后不说「已保存」（u2）');
     const png = require('fs').readFileSync(await dl.path());
@@ -176,7 +178,7 @@ for picture in [img, compressed]:
       return t;
     };
     const a = await copied([{ name: '我们俩', engaged: true, birth: '1998-05-20', nvBirth: '2000-08-16', nanName: '阿哲', nvName: '小雨', lead: '丈夫', noHouse: true }], '/#/pick?e=dinghun&m=2027-02&d=2027-02-08');
-    assert(/男方属虎，女方属龙/.test(a) && !/我们俩|阿哲|小雨/.test(a), '订婚分享不带「我家」套名（E-10）');
+    assert(/新郎属虎，新娘属龙/.test(a) && !/我们俩|阿哲|小雨/.test(a), '订婚分享不带「我家」套名（E-10）');
     const b = await copied([{ name: '我们家', birth: '1988-05-20', nvBirth: '1990-08-12', nanName: '张磊', nvName: '小芳', lead: '丈夫', shan: '子' }], '/#/pick?e=anzang&m=2026-12&d=2026-12-12', { 'huangli.wang': '1955-02-10', 'huangli.fen': '子' });
     assert(!/房子朝向|和我家的配合|填了过世的人的生日|家里的情况/.test(b), '安葬分享不说房子朝向、「和我家的配合」、操作说明（新发现 1、2）');
     const c = await copied([{ name: '我', single: true, sex: '男', birth: '1994-03-01', noHouse: true }], '/#/pick?e=chuxing&m=2026-12&d=2026-12-18');

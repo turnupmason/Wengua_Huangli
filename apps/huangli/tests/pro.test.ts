@@ -66,7 +66,7 @@ describe('婚嫁日课（虚构委托：某某堂 / 某师傅）', () => {
     expect(new Set(v.items.map((i) => i.date)).size).toBe(3);
     expect(v.items[0]).toMatchObject({ dateSource: '规则候选', note: '师傅补充：女方家另择吉时（示例）' });
     expect(v.items[0].judged!.reasons[0]).toContain('纳婿定亲吉日');
-    expect(v.items[2]).toMatchObject({ hour: '巳时', hourSource: '师傅自填', dateSource: '规则候选' });
+    expect(v.items[2]).toMatchObject({ hour: '巳时（9–11 点，上午）', hourSource: '师傅自填', dateSource: '规则候选' });
     expect(v.items[1].hourSource).toBe('未选');
     expect(v.items[2].judged!.level).not.toBe('忌');
     // 规则升级后：快照不变，重印注明
@@ -107,7 +107,7 @@ describe('第二轮试用：时辰来源、先后次序、推荐时辰排序', (
     expect(orderWarnings('marriage', at({ nacai: '2027-01-02', anchuang: '2027-01-20', jiaqu: '2027-01-23' }))).toEqual([]);
     expect(orderWarnings('marriage', at({ jiaqu: '2027-01-23' }))).toEqual([]);
     expect(orderWarnings('ruzhai', at({ banjia: '2026-12-18', anchuang: '2026-12-18' }))).toEqual([]);
-    expect(orderWarnings('ruzhai', at({ banjia: '2026-12-18', anchuang: '2026-12-08' }))[0].text).toContain('一般入宅当天或之后安床');
+    expect(orderWarnings('ruzhai', at({ banjia: '2026-12-18', anchuang: '2026-12-08' }))[0].text).toContain('安床和入宅同一天就行，也可以前几天先安好');
     expect(orderWarnings('kaiye', at({ kaiye: '2027-03-05', anmen: '2027-03-05' }))[0].text).toContain('安门（装店门）和开业开张定在同一天（3月5日）');
   });
 
@@ -120,7 +120,7 @@ describe('第二轮试用：时辰来源、先后次序、推荐时辰排序', (
     // 和选日子分享的「好时辰」同一挑法：白天的大吉、吉排最前，卯时大吉也排在白天的吉后面（第三轮 C-04）
     const hs2 = [{ zhi: '卯', verdict: '大吉' as const, range: '5–7 点' }, { zhi: '辰', verdict: '次吉' as const, range: '7–9 点' }, { zhi: '申', verdict: '吉' as const, range: '15–17 点' }];
     expect(sortHours(hs2).map((h) => h.zhi)).toEqual(['申', '辰', '卯']); // 第四轮：7–21 点的都在清早卯时前
-    expect(hoursLine(hs2)).toBe('好时辰：申时（15–17 点）');
+    expect(hoursLine(hs2)).toBe('好时辰：申时（15–17 点，下午）'); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词
     expect(hourSpan('子', '23–1 点')).toEqual({ span: '23 点到次日 1 点', night: true });
     expect(hourSpan('丑', '1–3 点')).toEqual({ span: '1–3 点', night: true });
     expect(hourSpan('巳', '9–11 点')).toEqual({ span: '9–11 点', night: false });

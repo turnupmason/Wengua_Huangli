@@ -54,13 +54,17 @@ describe('第 30 点：免费试用', () => {
     expect(b.month.days.length).toBeLessThanOrEqual(5);
     expect((await call('/api/almanac/trial', { kind: 'zuoxiang', date: '2027-01-14', event: 'jiaqu' })).status).toBe(400);
   });
-  it('解梦每天免费 1 次：今天用过算用过，记的不是今天就还能用', () => {
+  it('解梦每天免费 3 个（D-0039）：同一个再看不算，三个用完才算用过，记的不是今天就还能用', () => {
     localStorage.clear();
-    markToolTried('jiemeng', '梦见蛇');
+    for (const q of ['梦见蛇', '梦见蛇', '梦见鱼']) markToolTried('jiemeng', q);
+    expect(toolTried('jiemeng')).toBe(false);
+    markToolTried('jiemeng', '掉牙');
     expect(toolTried('jiemeng')).toBe(true);
     localStorage.setItem('huangli.toolTrial', JSON.stringify({ jiemeng: '2000-01-01' }));
     expect(toolTried('jiemeng')).toBe(false);
     markToolTried('zuoxiang');
+    expect(toolTried('zuoxiang')).toBe(false); // D-0038 第 3 条：当天随便改
+    localStorage.setItem('huangli.toolTrial', JSON.stringify({ zuoxiang: '2000-01-01' }));
     expect(toolTried('zuoxiang')).toBe(true);
   });
 });
@@ -101,8 +105,8 @@ describe('第 33 点：分享链接签名', () => {
 
 describe('第 34 点：黑道日分享先说宜什么', () => {
   it('有宜说宜，没有宜说平常的事；忌出行时不说出门', () => {
-    expect(blackDay('2000-01-01', ['祭祀拜神', '宴客开席'])).toBe('这天宜祭祀拜神、宴客开席；别的大事最好另挑日子。');
-    expect(blackDay('2000-01-01', [], true)).toBe('这天宜平常干活、买卖；出远门、搬家、结婚、开业这类大事最好另挑日子。');
+    expect(blackDay(['祭祀拜神', '宴客开席'])).toBe('这天宜祭祀拜神、宴客开席；别的大事最好另挑日子。');
+    expect(blackDay([], true)).toBe('这天宜平常干活、买卖；出远门和大事最好另挑日子。');
   });
 });
 

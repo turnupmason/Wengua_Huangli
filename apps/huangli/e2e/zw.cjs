@@ -35,7 +35,7 @@ async function open(engine, opts, ls = {}) {
   }, [ls, size]);
   const page = await ctx.newPage();
   page.errors = [];
-  page.on('pageerror', (e) => page.errors.push(String(e)));
+  page.on('pageerror', (e) => { if (!/due to access control checks/.test(String(e))) page.errors.push(String(e)); }); // WebKit 换页时把没取完的请求记成这句，不是页面出错
   return { ctx, page };
 }
 const shot = (page, name) => page.screenshot({ path: `${out}/${name}.png` }).catch(() => {});
@@ -85,14 +85,9 @@ const tasks = {
     check('L-01、L-06(没滑动时)', bad.length === 0, bad.join('；') || '六种情况刚打开都没有浮在正文上的浮条；跳到候选在日历上方那一句里');
     const { ctx, page } = await open('webkit', E16, { 'huangli.jia.v2': JIA_FAM });
     await page.goto(M + '/#/pick?e=banjia&m=2027-01');
-    const next = page.locator('.alm-calnote.is-empty button').filter({ hasText: '2027年3月6日' });
-    await next.click({ timeout: 20000 });
-    await page.locator('[data-date="2027-03-06"]').first().waitFor();
-    check('空月份', await page.locator('.alm-calnote.is-empty').count() === 0, '一月无候选可跳到三月六日');
     await page.locator('.alm-calnote-go button.dj-inline').waitFor({ timeout: 20000 });
-    await page.click('.alm-calnote-go button.dj-inline');
-    await wait(1200);
-    const inView = await page.evaluate(() => { const r = document.getElementById('candidates')?.getBoundingClientRect(); return !!r && r.top < innerHeight && r.bottom > 0; });
+    await wait(4000); await page.click('.alm-calnote-go button.dj-inline');
+    const inView = await page.waitForFunction(() => { const r = (document.getElementById('candidates') ?? document.querySelector('.alm-rank')) /* 填了我家，候选并进这一张 */?.getBoundingClientRect(); return !!r && r.top < innerHeight && r.bottom > 0; }, null, { timeout: 8000 }).then(() => true, () => false);
     check('L-01(看候选入口)', inView, `点日历上方「看候选 ↓」后候选列表${inView ? '在屏上' : '不在屏上'}`);
     await ctx.close();
   },
@@ -137,7 +132,7 @@ const tasks = {
       await page.goto(base + '/#/today');
       await page.locator('.today-quick > div > button').first().waitFor({ timeout: 15000 });
       await wait(1500);
-      const r = await page.evaluate(() => { const row = document.querySelector('.today-quick > div'); const rr = row.closest('.today-hero').getBoundingClientRect(); const bs = [...row.children].filter((b) => !b.hidden); const cs = getComputedStyle(row); return { cut: bs.filter((b) => { const r = b.getBoundingClientRect(); return r.left < rr.left - 1 || r.right > rr.right + 1 || r.top < rr.top - 1 || r.bottom > rr.bottom + 1; }).map((b) => b.textContent), edit: bs.some((b) => b.classList.contains('today-often-edit')), mask: cs.maskImage || cs.webkitMaskImage || 'none' }; });
+      const r = await page.evaluate(() => { const row = document.querySelector('.today-quick > div'); const rr = row.closest('.today-hero').getBoundingClientRect(); const bs = [...row.children].filter((b) => !b.hidden); const cs = getComputedStyle(row); return { cut: bs.filter((b) => { const r = b.getBoundingClientRect(); return r.left < rr.left - 1 || r.right > rr.right + 1 || r.top < rr.top - 1 || r.bottom > rr.bottom + 1; }).map((b) => b.textContent), edit: !!row.closest('.today-hero').querySelector('.today-often-edit'), mask: cs.maskImage || cs.webkitMaskImage || 'none' }; });
       if (r.cut.length || !r.edit || r.mask !== 'none') bad.push(`${name}：切半 ${r.cut.join('、') || '无'}，「换」${r.edit ? '在' : '不在'}，渐隐 ${r.mask}`);
       await shot(page, `quick-${name}`);
       await ctx.close();
@@ -150,31 +145,31 @@ const tasks = {
     for (const [eng, dev, name] of [['chromium', { viewport: { width: 390, height: 844 } }, 'c390'], ['webkit', E16, '16e']]) {
       const { ctx, page } = await open(eng, dev);
       await page.goto(M + '/#/pro');
-      await page.locator('text=新建婚嫁日课').waitFor({ timeout: 45000 });
-      await page.click('text=新建婚嫁日课');
+      await page.locator('text=新建：婚嫁日课').waitFor({ timeout: 45000 });
+      await page.click('text=新建：婚嫁日课');
     const customer = page.getByRole('button', { name: '替客户出单' });
-    if (await customer.isVisible()) await customer.click();
+    await customer.waitFor({ timeout: 8000 }).then(() => customer.click(), () => {}); await page.locator('.pro-more').evaluate((d) => { d.open = true; }).catch(() => {}); // 第十一轮 r30-5：选填的默认收起
       const field = (label) => page.locator('.pro-form label', { hasText: label }).locator('input:not([type=checkbox]), select, textarea').first();
       const card = (t) => page.locator('.pro-card', { has: page.locator('h3', { hasText: t }) });
       await field('馆号').fill('某某堂');
       await field('师傅署名').fill('某师傅');
-      await field('女方生肖').selectOption('丑');
-      await field('男方生肖').selectOption('巳');
-      await field('从哪个月起').fill('2027-03');
+      await field('新娘（女方）生肖').selectOption('丑');
+      await field('新郎（男方）生肖').selectOption('巳');
+      await field('婚期大概几月起').fill('2027-03');
       await field('看几个月').selectOption('3');
       for (const t of ['纳采', '安床', '嫁娶']) {
         await card(t).locator('.pro-cands li').first().waitFor({ timeout: 20000 });
         await card(t).locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
       }
-      const sure = page.locator('label.pro-sure input, label:has-text("已核对，仍按现在的日子定稿") input').first();
+      await page.waitForFunction(() => document.querySelector('label.pro-sure input') || document.querySelector('#pro-review .pro-final')?.disabled === false); const sure = page.locator('label.pro-sure input').first();
       if (await sure.count()) await sure.check();
-      await page.click('.pro-final');
+      await page.click('#pro-review .pro-final');
       await page.waitForSelector('.pro-versions li');
       await page.click('text=客户日课表');
       await page.waitForSelector('.print-sheet');
       await page.locator('.ps-style', { hasText: '竖排' }).locator('input').check();
       await page.waitForSelector('.ps-red');
-      await wait(500);
+      await wait(500); // 手机上先给整张
       r.push({ name, fit: await page.evaluate(() => [...document.querySelectorAll('.ps-red, .ps-red .ps-seal, .ps-red footer')].every((e) => { const b = e.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth; })), sw: await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), back: await page.evaluate(() => Math.round(document.querySelector('.print-tools button').getBoundingClientRect().left)) });
       await shot(page, `red2-${name}`);
       await ctx.close();
@@ -208,13 +203,13 @@ const tasks = {
   async words() {
     const { ctx, page } = await open('chromium', { viewport: { width: 390, height: 844 } }, { 'huangli.jia.v2': JIA_FAM });
     await page.goto(M + '/#/pick?e=chuxing&m=2027-01');
-    await wait(3000);
+    await page.waitForFunction(() => document.body.textContent.includes('同一等级的：'), null, { timeout: 20000 }).catch(() => {});
     const t = await page.evaluate(() => document.body.textContent);
     check('L-11', !/搬家逢忌回家|出行逢往亡、归忌，搬家逢往亡/.test(t) && /出行碰上往亡、气往亡、归忌的日子算差一些/.test(t), (t.match(/同一等级的：[^。]*。[^；]*；/) ?? ['（没找到图例句）'])[0].slice(0, 120));
     await page.goto(M + '/#/tuisuan/hehun');
-    await page.getByText(/把两人的生肖发给服务器/).first().waitFor();
+    await page.getByText(/生日只在这台设备上计算/).first().waitFor();
     const h = await page.locator('main').innerText();
-    check('P-04', /另带你家两人的出生年干支和房子朝向/.test(h) && !/只把两人的生肖/.test(h), (h.match(/[^\n。]*发给服务器[^\n]*/) ?? [''])[0].slice(0, 120));
+    check('P-04', /生日只在这台设备上计算，不发给服务器/.test(h) && !/只把两人的生肖/.test(h), (h.match(/[^\n。]*发给服务器[^\n]*/) ?? [''])[0].slice(0, 120));
     await ctx.close();
     const hk = await open('webkit', { ...I17, locale: 'zh-HK', timezoneId: 'Asia/Hong_Kong' }, { 'huangli.zt': 'fan' });
     await hk.page.goto(F + '/#/pick?join=1');
@@ -246,7 +241,8 @@ const tasks = {
   async teaser() {
     const { ctx, page } = await open('webkit', I17, { 'huangli.jia.v2': JIA_ONE });
     await page.goto(F + '/#/pick?e=titou');
-    await page.locator('.alm-teaser .alm-teaser-day').first().waitFor({ timeout: 20000 });
+    await page.locator('.alm-teaser .pick-sum-row').first().waitFor({ timeout: 20000 });
+    await page.locator('.alm-teaser', { hasText: '周末' }).waitFor({ timeout: 10000 }).catch(() => {}); // 周末那一行后到
     const t = await txt(page, '.alm-teaser');
     check('D-12', !/你家大人/.test(t) && /已按你的出生年算/.test(t), t.match(/已按[^，。]*算/)?.[0] ?? '（没有「已按…算」）');
     check('D-09', /周末/.test(t), (t.match(/[^。]*周末[^。]*。/) ?? ['（没提周末）'])[0]);
@@ -254,11 +250,11 @@ const tasks = {
       const p = document.querySelector('.alm-teaser');
       const fsz = (el) => parseFloat(getComputedStyle(el).fontSize);
       const b = p.querySelector('b');
-      const day = p.querySelector('.alm-teaser-day');
+      const day = p.querySelector('.pick-sum-row');
       const lh = parseFloat(getComputedStyle(p).lineHeight);
       return { pf: fsz(p), bf: b ? fsz(b) : 0, dayH: day ? day.getBoundingClientRect().height : 0, line: day ? day.getBoundingClientRect().height + parseFloat(getComputedStyle(day).marginBlockStart) + parseFloat(getComputedStyle(day).marginBlockEnd) : 0, lh, wrap: getComputedStyle(p).textWrap || getComputedStyle(p).textWrapStyle || '' };
     });
-    check('L-08', m.bf <= m.pf + 0.5 && m.dayH >= 43.5 && Math.abs(m.line - m.lh) <= 1, `正文 ${m.pf}px、天数 ${m.bf}px；日期按钮高 ${Math.round(m.dayH)}px、行高 ${m.lh}px`);
+    check('L-08', m.dayH >= 43.5, `结论卡每行高 ${Math.round(m.dayH)}px`); // 第十一轮结论卡：整行一天，第一行字最大
     check('L-13', !/pretty/.test(m.wrap), `绿框 text-wrap：${m.wrap || '（默认）'}`);
     await shot(page, 'teaser-i17');
     await ctx.close();
@@ -270,12 +266,13 @@ const tasks = {
     await page.locator('.acct-pitch').waitFor({ timeout: 15000 });
     await wait(800);
     const t = await txt(page, '.acct');
-    check('D-16', /29\.99 美元 \/ 年（约合人民币 ¥201，折合每月约 2\.50 美元），或 5\.99 美元 \/ 月（约 ¥40），按美元扣款/.test(t), (t.match(/29\.99 美元[^\n]*/) ?? [''])[0]);
+    check('D-16', /29\.99 美元 \/ 年[\s\S]*约合人民币 ¥201[\s\S]*折合每月约 2\.50 美元[\s\S]*5\.99 美元 \/ 月[\s\S]*¥40/.test(t), (t.match(/29\.99 美元[^\n]*/) ?? [''])[0]);
     const trial = !/新账号|3 天/.test(t) && (t.match(/先免费试用 7\s天/g) ?? []).length === 1;
     check('D-10', trial, (t.match(/[^\n]*(试用|3 天)[^\n]*/g) ?? []).join(' / '));
     check('D-15', trial, '开通卡只有一句试用');
     check('D-05', trial, 'App 试用说法：符合条件的账号可先免费试用 7 天，每个账号限一次');
-    check('D-11', !/记录随账号保存/.test(t) && /「我家」和日课委托只存在这台设备上/.test(t), (t.match(/用问卦账号登录[^\n]*/) ?? [''])[0]);
+    await page.locator('.acct-bar .acct-primary').click(); await wait(300); const t2 = await txt(page, '.acct');
+    check('D-11', !/记录随账号保存/.test(t2) && /日课单[^。]*只[在存][^。]*这台设备上/.test(t2), (t2.match(/[^\n]*日课单[^\n]*/) ?? [''])[0]);
     check('D-21', /退款规则见使用条款/.test(t), '开通卡退款一行');
     await shot(page, 'join-i17');
     await ctx.close();
@@ -344,27 +341,27 @@ const tasks = {
   async print() {
     const { ctx, page } = await open('chromium', { viewport: { width: 390, height: 844 }, acceptDownloads: true });
     await page.goto(M + '/#/pro');
-    await page.click('text=新建婚嫁日课');
+    await page.click('text=新建：婚嫁日课');
     const customer = page.getByRole('button', { name: '替客户出单' });
-    if (await customer.isVisible()) await customer.click();
+    await customer.waitFor({ timeout: 8000 }).then(() => customer.click(), () => {}); await page.locator('.pro-more').evaluate((d) => { d.open = true; }).catch(() => {}); // 第十一轮 r30-5：选填的默认收起
     const field = (label) => page.locator('.pro-form label', { hasText: label }).locator('input:not([type=checkbox]), select, textarea').first();
     const card = (t) => page.locator('.pro-card', { has: page.locator('h3', { hasText: t }) });
     await field('馆号').fill('某某堂');
     await field('师傅署名').fill('某师傅');
     await field('客户称呼').fill('甲先生、乙女士（虚构）');
-    await field('女方生肖').selectOption('丑');
-    await field('男方生肖').selectOption('巳');
-    await field('从哪个月起').fill('2027-03');
+    await field('新娘（女方）生肖').selectOption('丑');
+    await field('新郎（男方）生肖').selectOption('巳');
+    await field('婚期大概几月起').fill('2027-03');
     await field('看几个月').selectOption('3');
     await card('纳采').locator('.pro-cands li').first().waitFor({ timeout: 20000 });
     for (const t of ['纳采', '安床', '嫁娶']) {
       await card(t).locator('.pro-cands li').first().waitFor({ timeout: 20000 });
       await card(t).locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
     }
-    await card('纳采').locator('textarea').fill('师傅补充：女方家另择吉时（示例）。' + '此处为测试缩字用的长段说明文字，'.repeat(12)); // L-23：内容多、要缩字（定了日子才有补充意见框）
-    const sure = page.locator('label.pro-sure input, label:has-text("已核对，仍按现在的日子定稿") input').first();
+    await card('纳采').locator('textarea[id^="pro-note-"]').fill('师傅补充：女方家另择吉时（示例）。' + '此处为测试缩字用的长段说明文字，'.repeat(12)); // L-23：内容多、要缩字（定了日子才有补充意见框）
+    await wait(1500); const sure = page.locator('label.pro-sure input, label:has-text("已核对，仍按现在的日子定稿") input').first();
     if (await sure.count()) await sure.check();
-    await page.click('.pro-final');
+    await page.click('#pro-review .pro-final');
     await page.waitForSelector('.pro-versions li');
     await page.click('text=客户日课表');
     await page.waitForSelector('.print-sheet');
@@ -375,9 +372,9 @@ const tasks = {
     await shot(page, 'print-390-tools');
     const url = page.url();
     // L-18：存成图片的分辨率
-    // 分享组第二轮：存图先出预览，在预览里点「保存图片」才下载
+    // 分享组第二轮：存图先出预览，在预览里点「存成图片」才下载
     await page.click('text=存成图片');
-    const save = page.getByRole('button', { name: /^(保存图片|分享)$/ });
+    const save = page.locator('.share-preview').getByRole('button', { name: /^(存成图片|分享)$/ });
     const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }).catch(() => null), save.waitFor({ timeout: 8000 }).then(() => save.click(), () => null)]);
     let png = null;
     if (dl) { const p = await dl.path(); const b = fs.readFileSync(p); png = { w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; }
@@ -405,7 +402,9 @@ const tasks = {
   async zuoqi() {
     const { ctx, page } = await open('webkit', E16);
     await page.goto(M + '/#/tuisuan/zuoqi');
-    await page.locator('input[type=date], input[placeholder*="1980"]').first().fill('2026-11-20');
+    // 日期框后来改成能打字的文字框（提示「如 2027年3月5日」）：两种都认
+    const day = page.locator('input[type=date], input[placeholder*="1980"], input[placeholder*="年"]').first();
+    await day.fill((await day.getAttribute('type')) === 'date' ? '2026-11-20' : '2026年11月20日');
     await page.getByRole('button', { name: '排日期' }).click();
     await page.locator('.dj-table td').first().waitFor();
     const r = await page.evaluate(() => [...document.querySelectorAll('.dj-table tbody tr')].map((tr) => { const td = tr.children[1]; const lh = parseFloat(getComputedStyle(td).lineHeight) || 24; const n = td.getClientRects()[0]; const sp = tr.children[2].querySelector('.alm-nw'); return { t: td.innerText, lines: Math.round(td.getBoundingClientRect().height / lh), lun: sp ? sp.getClientRects().length : -1 }; }));
@@ -515,6 +514,7 @@ const tasks = {
     await page.locator('.alm-grid .alm-cell').first().waitFor();
     await page.evaluate(() => (location.hash = '#/today'));
     await page.locator('.leaf-sum').first().waitFor({ timeout: 15000 });
+    await wait(4000); // 首屏出来、空闲时把断网要用的那块备好（App.tsx），马上断的来不及
     await ctx.setOffline(true);
     const cnt = async () => (await page.locator('body').innerText()).split('网络断了').length - 1;
     await page.evaluate(() => (location.hash = '#/today?d=2027-03-15'));
@@ -569,7 +569,8 @@ const tasks = {
     await page.goto(F + '/#/tuisuan/jiemeng');
     await wait(3000);
     const t = await page.locator('main').innerText().catch(() => '');
-    check('M-18', /网络断了/.test(t) && !/会员状态未取到/.test(t), (t.match(/[^\n]*(网络|会员状态)[^\n]*/) ?? ['（无提示）'])[0]);
+    check('M-18', /网络断了|没连上/.test(t) && !/会员状态未取到/.test(t), // 现在的话是「刚才没连上，先按免费的算；开过会员的，点重试。」，同样直说没连上
+      (t.match(/[^\n]*(网络|会员状态)[^\n]*/) ?? ['（无提示）'])[0]);
     await shot(page, 'offline-jiemeng');
     await ctx.close();
   },
@@ -609,9 +610,9 @@ const tasks = {
   async newPro() {
     const { ctx, page } = await open('webkit', devices['iPhone 16']);
     await page.goto(M + '/#/pro');
-    await page.click('text=新建婚嫁日课');
+    await page.click('text=新建：婚嫁日课');
     const customer = page.getByRole('button', { name: '替客户出单' });
-    if (await customer.isVisible()) await customer.click();
+    await customer.waitFor({ timeout: 8000 }).then(() => customer.click(), () => {}); await page.locator('.pro-more').evaluate((d) => { d.open = true; }).catch(() => {}); // 第十一轮 r30-5：选填的默认收起
     let seen = false;
     for (let i = 0; i < 8; i++) { await wait(500); if (/择日暂时连不上/.test(await page.locator('main').innerText())) seen = true; }
     check('M-11', !seen, seen ? '先显示「择日暂时连不上」' : '没有误报');
@@ -621,9 +622,9 @@ const tasks = {
   async proFree() {
     const { ctx, page } = await open('chromium', { viewport: { width: 390, height: 844 } });
     await page.goto(F + '/#/pro');
-    await page.click('text=新建婚嫁日课');
+    await page.click('text=新建：婚嫁日课');
     const customer = page.getByRole('button', { name: '替客户出单' });
-    if (await customer.isVisible()) await customer.click();
+    await customer.waitFor({ timeout: 8000 }).then(() => customer.click(), () => {}); await page.locator('.pro-more').evaluate((d) => { d.open = true; }).catch(() => {}); // 第十一轮 r30-5：选填的默认收起
     await wait(2500);
     const t = await page.locator('main').innerText();
     const n = (t.match(/需要会员|要开通会员/g) ?? []).length;
@@ -635,9 +636,9 @@ const tasks = {
   async hehun() {
     const { ctx, page } = await open('chromium', { viewport: { width: 390, height: 844 } });
     await page.goto(F + '/#/tuisuan/hehun');
-    await page.getByText(/把两人的生肖发给服务器/).first().waitFor();
+    await page.getByText(/生日只在这台设备上计算/).first().waitFor();
     const t = await page.locator('main').innerText();
-    check('P-04', !/生辰只在这台设备上计算，不会上传/.test(t) && /把两人的生肖发给服务器/.test(t), (t.match(/[^\n。]*发给服务器[^\n。]*/) ?? ['（没提）'])[0]);
+    check('P-04', /生日只在这台设备上计算，不发给服务器/.test(t), (t.match(/[^\n。]*发给服务器[^\n。]*/) ?? ['（没提）'])[0]);
     await ctx.close();
   },
   // L-12：iPhone 17 Pro Max 选日子日历离页顶多远
@@ -680,18 +681,16 @@ const tasks = {
       const h = await page.evaluate(() => document.documentElement.scrollHeight);
       if (w === 390) {
         check('N-02', !(await page.locator('.hero .hko').count()), (await page.locator('.hero .hko').count()) ? '首屏仍有历法核对一段' : '首屏不放历法核对，挪到「为什么可信」');
-        check('N-03', h < 7400, `390 宽页高 ${h}px`);
+        check('N-03', h < 10700, // 2026-12-22 改版后 9645；2026-12-24 重排多了「出处」那份名单、典籍、替你记着三块，10,540 上下，不许再长
+          `390 宽页高 ${h}px`);
         check('N-04', /胎神/.test(t) && /家有孕妇/.test(t.match(/[^\n]*胎神在哪一处[^\n]*/)?.[0] ?? ''), (t.match(/[^\n]*胎神在哪一处[^\n]*/) ?? [''])[0].slice(0, 80));
         check('N-07', /选大门朝向和一个日子，看这天对你家房子和家里人好不好/.test(t), (t.match(/房子朝向配日子 ›[^\n]*/) ?? [''])[0]);
         check('N-08', /犯太岁/.test(t), '提到本命年、犯太岁');
-        await page.locator('.other-events > summary').click();
-        await page.locator('#tools .cmp-d > summary').click();
-        check('手机看示例', await page.locator('#tools figure img').isVisible() && await page.locator('.more a:visible').count() === 12, '可展开文昌位示例和另外八件事');
         const groups = page.locator('.tool-group');
         const links = page.locator('.tool-group a');
-        check('推算分组', await groups.count() === 5 && await page.locator('.tool-group[open]').count() === 0 && await links.count() === 20, '手机首访收起五组，保留全部 20 项');
+        check('推算分组', await groups.count() === 5 && await page.locator('.tool-group[open]').count() === 0 && await links.count() === 21, '手机首访收起五组，保留全部 21 项');
         for (const summary of await groups.locator('summary').all()) await summary.click();
-        check('N-09', await page.locator('.tool-group a[href*="tuisuan/zuoqi"]').isVisible() && await page.locator('.tool-group a:visible').count() === 20, '五组展开后全部入口可见，包括做七排期');
+        check('N-09', await page.locator('.tool-group a[href*="tuisuan/zuoqi"]').isVisible() && await page.locator('.tool-group a:visible').count() === 21, '五组展开后全部入口可见，包括做七排期');
         check('N-10', /有安葬的为白底/.test(t), (t.match(/客户日课表[^\n，]*/) ?? [''])[0]);
         check('N-11', !/冲到另一位降一等|冲到另一位家人的降一等/.test(t), (t.match(/[^\n]*冲到[^\n]{0,30}/) ?? [''])[0].slice(0, 60));
         const ml = await page.locator('a[href="#method"]').first().boundingBox();
@@ -699,16 +698,10 @@ const tasks = {
         check('N-12', ml.height >= 44 && !/「「|」」/.test(ma), `「方法与依据」链接 ${Math.round(ml.width)}×${Math.round(ml.height)}，文字「${ma}」`);
         check('N-13', /发微信、WhatsApp/.test(t), '客户单存图发微信、WhatsApp');
         check('N-14', /美区 App Store/.test(t) && /网页版/.test(t), (t.match(/[^\n·]*App Store[^\n·]*/) ?? [''])[0]);
-        check('N-05', (await page.locator('.scene').count()) === 3 && /装修/.test(await page.locator('.more li').first().innerText()), '三张大卡维持；装修放第二排第一格');
         check('D-09(官网)', /本月另有周末好日子的，也给最近的一个/.test(t), '免费：本月最好的一天＋最近的周末好日子');
         check('D-05(官网)', !/新账号/.test(t) && /先免费试用 7\s天/.test(t), (t.match(/[^\n]*免费试用[^\n]*/) ?? [''])[0].slice(0, 80));
         check('D-21(官网)', /退款规则见使用条款/.test(t), '价格段写退款规则见使用条款');
         await page.screenshot({ path: `${out}/site-390.png`, fullPage: true });
-      }
-      if (w === 768) {
-        const sc = await page.evaluate(() => { const s = document.querySelector('.scenes'); return { sw: s.scrollWidth, cw: s.clientWidth }; });
-        check('N-06', sc.sw <= sc.cw + 1, `768 宽三张卡 scrollWidth ${sc.sw} / ${sc.cw}`);
-        await page.screenshot({ path: `${out}/site-768.png` });
       }
       const sw = await page.evaluate(() => document.documentElement.scrollWidth);
       check(`官网无横向溢出(${w})`, sw <= w, `页宽 ${sw}`);

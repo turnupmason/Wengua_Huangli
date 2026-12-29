@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import type { EntitlementAnswer } from '../domain/almanacShared';
 import type { HuangliProductId } from '../domain/products';
+import { isNative } from './native';
 import { purchaseProvider as store } from './store';
 
 // 商店受理和黄历服务器确认权益是两件事。这里只记界面状态，绝不用它授予访问权限。
@@ -82,7 +83,7 @@ export function useCheckout(id: string, member: boolean, refresh: Refresh) {
       update(id, {
         pending: previous?.pending,
         error: answer?.status === 'free' || store.isTest
-          ? '没有找到可恢复的购买。请确认当前账号与购买时一致。'
+          ? `没有找到可恢复的购买。请换回开通时用的${isNative() ? '苹果账户和' : ''}问卦账号再试。`
           : '暂时无法核对会员状态，请稍后再试。',
       });
     } catch {

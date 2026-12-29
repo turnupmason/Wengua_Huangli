@@ -21,7 +21,7 @@ HEAD = {
             '整理稿太简处看原书页面转述补全；全为转述。合并与自检 docs/sources/scripts/B086-解梦大全/shuo.py；'
             'apps/huangli/server/knowledge.ts dreamIndex 读取。',
 }
-LINE = re.compile(r'^- (?:\*\*)?([^*｜：]{1,24}?)(?:\*\*)?(?:｜[^：]*)?：(.+)$')
+LINE = re.compile(r'^- (?:\*\*)?([^*｜：、]{1,24}?)(?:\*\*)?(?:｜[^：]*|p\d[^：]*)?：(.+)$')
 SKIP = re.compile(r'^[pP]\d|^\d|封底|封面|扉页|版权|目录|书脊|勒口|插页|附录')
 
 

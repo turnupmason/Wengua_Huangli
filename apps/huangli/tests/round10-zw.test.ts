@@ -48,7 +48,7 @@ describe('新发现：繁体里「7 天后」的「后」照「後」转，女�
 });
 
 describe('L-11：选日子图例那一句，术语先说白话', () => {
-  const s = RANK_RULE.find((x) => x.startsWith('同一等级的'))!;
+  const s = RANK_RULE.find((x) => x.startsWith('同一等级'))!;
   it('往亡、归忌都先有白话；不再说「搬家逢忌回家的日子」', () => {
     expect(s).not.toMatch(/搬家逢忌回家|出行逢往亡、归忌，搬家逢往亡/);
     expect(s).toContain('忌出远门、忌搬家的日子（往亡、气往亡）');
@@ -57,23 +57,24 @@ describe('L-11：选日子图例那一句，术语先说白话', () => {
   });
 });
 
-describe('P-04：合婚说明照实写发了什么', () => {
+describe('P-04：合婚说明照实写发了什么（那句话在 stays.ts onlyHere，测试在 f33-28-tuisuan）', () => {
   it('写明生肖，用了我家生日时另带出生年干支与房子朝向', () => {
     const src = readFileSync(resolve('src/ui/dianji/tools/HehunTool.tsx'), 'utf8');
     expect(src).not.toContain('只把两人的生肖发给服务器');
-    expect(src).toContain('把两人的生肖发给服务器，点了「用我家的生日」的，另带你家两人的出生年干支和房子朝向');
+    expect(src).toContain('onlyHere('); // 复审 g4-35（创始人 2026-12-21）：缩成一句，只说生日不上传（仍照实）
   });
 });
 
 describe('第七轮 R1（原第五轮 L-21）：竖排红单手机预览按屏宽整张缩放，不设下限、不靠容器横滑', () => {
-  it('app.css、pro.css 都没有 0.6 倍下限与 rtl 横滑；pro.css 用 --ps-zoom 缩放', () => {
+  it('app.css、pro.css 都没有 0.6 倍下限与 rtl 横滑；pro.css 按 --ps-zoom 整张缩放，不用 zoom（新 iPhone Safari 里 calc 字号不跟着缩）', () => {
     const css = readFileSync(resolve('src/app.css'), 'utf8');
     const pro = readFileSync(resolve('src/ui/pro.css'), 'utf8');
     for (const c of [css, pro]) {
       expect(c).not.toMatch(/zoom: max\(var\(--ps-zoom/);
       expect(c).not.toMatch(/:has\(\.ps-red\) \{ overflow-x: auto; direction: rtl/);
     }
-    expect(pro).toMatch(/\.pro-print\.print-wrap \.print-sheet\.ps-red \{ width: 210mm; height: 297mm;[^}]*zoom: var\(--ps-zoom, 1\)/);
+    expect(pro).toMatch(/\.pro-print\.print-wrap \.print-sheet\.ps-red \{ width: 210mm; height: 297mm;[^}]*transform: scale\(var\(--ps-zoom, 1\)\)/);
+    expect(pro).not.toMatch(/[ ;{]zoom:/);
   });
 });
 

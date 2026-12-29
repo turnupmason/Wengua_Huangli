@@ -57,7 +57,7 @@ function levelSay(v: string): string {
 /** 《宿曜经》七类宿性的白话。 */
 const GROUP_SAY: Record<string, string> = {
   和善: '性情温和，适合办喜庆、和善的事',
-  毒害: '性情凶狠，只适合办严厉的事、对付敌人',
+  毒害: '只适合办强硬的事，平常的事放一放',
   猛恶: '性情猛烈，适合办刚猛的事',
   '轻（行宿）': '轻快，适合出行、办快事',
   '刚柔（平等）': '不刚不柔，适合农事等平常事',
@@ -74,9 +74,9 @@ const CAIYI_SAY: Record<string, string> = {
 const CAIYI_BAD = /病|盗|坏|毒|厄|灾|火|丧|夺|丢|减少|老鼠/;
 /** 人神所在里不好懂的部位名。 */
 const PART_SAY: Record<string, string> = {
-  尻: '尾骨、屁股一带', 胸乳: '胸口', 鼻柱: '鼻梁', 股内: '大腿内侧', 外踝: '脚踝外侧', 内踝: '脚踝内侧', 足腕: '脚腕', 口舌咽悬雍: '口舌、咽喉',
+  尻: '尾骨、臀部', 胸乳: '胸口', 鼻柱: '鼻梁', 股内: '大腿内侧', 外踝: '脚踝外侧', 内踝: '脚踝内侧', 足腕: '脚腕', 口舌咽悬雍: '口舌、咽喉',
   发际: '额头的发际', 胃脘: '胃部', 遍身: '全身', 气冲: '小腹下方、大腿根一带', 腹内: '肚子里', 足趺: '脚背', 伏兔: '大腿前侧',
-  肝俞: '背上肝俞穴一带', 手阳明两胁: '两肋', 足阳明: '腿上足阳明经一线', 阴: '阴部', 膝胫颞颥: '膝盖、小腿和太阳穴', 关元下至足心: '小腹到脚心',
+  肝俞: '背上肝俞穴一带', 手阳明两胁: '手臂上手阳明经一线和两肋', 足阳明: '腿上足阳明经一线', 膝胫颞颥: '膝盖、小腿和太阳穴', 关元下至足心: '小腹到脚心',
 };
 const join = (a: string[] | null | undefined) => (a ?? []).map(s).join('、');
 const line = (label: string, text: string | undefined | null): BookLine[] => (text ? [{ label, text }] : []);
@@ -103,14 +103,23 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
     const verdict = day.verdict === '分干支' ? '按日干支分别论断' : day.verdict;
     const level = g?.level ?? verdict;
     const general = g && day.verdict !== '分干支' && verdict !== '—' ? `总断为「${verdict}」，` : '';
-    const summary = level === '—' ? `${general}${gz}日的细判${levelSay(level)}` : `董公说这天${levelSay(level)}`;
     const yi = join(day.yi);
     const ji = join(day.ji);
+    // 宜忌说的是整个建除日，细判说的是这一天的干支；两边好坏相反时分开说，不连成「这天不好，宜起造」
+    const isBad = (v: string) => /不好|谨慎/.test(levelSay(v)), dayName = `「${day.jianchu}」日`;
+    const own = !!day.ganzhi[gz] && level !== '—', bad1 = isBad(level), say1 = levelSay(level);
+    const yiji = [yi && `${isBad(verdict) ? '只' : '本来'}宜${yi}`, ji && `忌${ji}`].filter(Boolean).join('，') || `书上总说${verdict}`;
+    // 第五轮 I-53：细判里「终属不利，宜慎」这类保留意见不能丢
+    const why = g?.why && /不利|宜慎|慎用|之疑/.test(g.why) ? `，${bad1 ? '书里还说' : '不过书里又说'}「${g.why}」，要谨慎` : '';
+    const head = level === '—' ? `${general}${gz}日的细判${say1}` : `董公说这天${say1}`;
+    const plain = own && bad1 && (yi || /很好|还可以/.test(levelSay(verdict))) ? `${dayName}${yiji}；但${gz}这一天书上单独说${level}${say1 === '要谨慎' ? '，要谨慎' : /用$/.test(level) ? '' : '，不用'}${why}。`
+      : own && !bad1 && isBad(verdict) ? `${dayName}书上总说${verdict}${ji ? `，忌${ji}` : ''}；但${gz}这一天书上单独说${level}，${say1}${why}。`
+        : bad1 && yi ? `${head}${why}${ji ? `，忌${ji}` : ''}，只宜${yi}。`
+          : `${head}${why}${yi ? `，宜${yi}` : ''}${ji ? `，忌${ji}` : ''}。`;
     out.push({
       book: '《董公选择日要览》',
       title: `${MON[mon - 1]}月「${day.jianchu}」日：${level === '—' ? '未标吉凶' : level}`,
-      // 第五轮 I-53：细判里「终属不利，宜慎」这类保留意见不能丢
-      plain: `${summary}${g?.why && /不利|宜慎|慎用|之疑/.test(g.why) ? `，${/不好|谨慎/.test(levelSay(level)) ? '书里还说' : '不过书里又说'}「${g.why}」，要谨慎` : ''}${yi ? `，宜${yi}` : ''}${ji ? `，忌${ji}` : ''}。`,
+      plain,
       lines: [
         { label: '月份', text: `${monName}，节气${mo.jieqi}` },
         { label: '建除', text: day.jianchu },
@@ -175,7 +184,7 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
         ...line('裁衣', info.caiyi_song && s(info.caiyi_song)),
         {
           label: '说明',
-          text: `这是佛经里的二十七宿（不用牛宿），按农历月日推，与黄历的二十八宿值日是两套，结果一般不同。${(lunar.getMonth() as number) < 0 ? '这天在闰月，按本月推。' : ''}`,
+          text: `这是佛经里的二十七宿（不用牛宿），按农历月日推，与黄历的二十八宿值日是两套，常常不一样。${(lunar.getMonth() as number) < 0 ? '这天在闰月，按本月推。' : ''}`,
         },
       ],
     });
@@ -199,12 +208,12 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
       plain: `${anjin || fuduan ? '' : `这天值日的是「${q.name}」。`}${anjin ? '逢「暗金」，书里说诸事忌，尤忌上任、从军。' : ''}${fuduan ? `${zhi}日逢${xiu}宿为「伏断」，书里说是大忌，诸事不宜。` : ''}${anjin || fuduan ? '' : '按这本书，这天没有暗金、伏断这两种大忌。'}`,
       lines: [
         { label: '值日禽', text: `${q.name}（${q.yao}曜）` },
-        { label: '七元', text: `第${CN[yuan.yuan - 1]}元第${back + 1}日，当令将星${jiang}宿` },
+        { label: '七元', text: `第${CN[yuan.yuan - 1]}元第 ${back + 1} 日，当令将星${jiang}宿` },
         { label: '昼夜', text: q.day_night_seg3 },
         ...line('禽类', q.kind),
         ...line('四时旺衰', q.wangshuai),
         // 只留与吉凶、宜忌有关的句子；「聋，以鼻闻」「鸡有五德」这类禽兽习性与择日无关（第二轮 n2、第三轮 P-02）
-        ...line('喜忌', (q.xing ?? '').split('；').filter((x: string) => /[宜忌喜恶畏吉凶]/.test(x)).join('；')),
+        ...line('喜忌', (q.xing ?? '').split('；').filter((x: string) => /[宜忌喜恶畏吉凶]/.test(x)).join('；').replace(/(天寒雨雪|微风暖日)(?=[喜怕])/, '$1，')),
         ...line('暗金', anjin ? '四金宿值日为暗金，诸事忌，尤忌拜官、从军' : ''),
         ...line('伏断', fuduan ? `${zhi}日逢${xiu}宿为伏断，极凶，只宜出兵截路把隘` : ''),
       ],
@@ -221,11 +230,11 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
     const jj = rs.jianchu.table.find((x: { jianchu: string }) => s(x.jianchu) === jc);
     const season = ['冬', '冬', '春', '春', '春', '夏', '夏', '夏', '秋', '秋', '秋', '冬'][zi(monthZhi)];
     const alt = (v: string | null) => (v ? `（另说：${s(v)}）` : '');
-    const part = s(zr.part);
+    const part = s(zr.part) === '阴' ? '下身' : s(zr.part); // 标题、白话用平常说法；原书的字在下面「逐日人神」那行
     out.push({
       book: '《备急千金要方》',
       title: `人神在${part}`,
-      plain: `古人认为人身上有「人神」，每天在不同的部位，所在之处不宜针灸。这天在${part}${PART_SAY[part] ? `（${PART_SAY[part]}）` : ''}。这只是旧时针灸的讲究，和办事吉凶无关。`,
+      plain: `古人认为人身上有「人神」，每天在不同的部位，所在之处不宜针灸。这天在${part}${PART_SAY[part] ? `（${PART_SAY[part]}）` : ''}。这只是旧时针灸的讲究，不作医疗建议，也不管办事的吉凶。`,
       lines: [
         { label: '逐日人神', text: `农历${lunar.getDayInChinese()}，在${s(zr.part)}${zr.variant ? `（${s(zr.variant)}）` : ''}` },
         { label: '日干人神', text: `${gan}日在${s(rs.shigan.table[gan])}` },
@@ -252,7 +261,7 @@ export function bookYear(y: number, tables: BookTables): BookEntry[] {
   const dm = tables['B064-dimujing.json']?.years.find((x: { gz: string }) => x.gz === gz);
   if (dm) {
     out.push({
-      book: '《太岁地母经》',
+      book: '《地母经》',
       title: `${gz}年地母经`,
       plain: DIMU_BAIHUA[gz] ?? '',
       // 与「今日」页一样转简体（第三轮试用 y1：这里繁体、今日页简体，不一致）
@@ -269,10 +278,11 @@ export function bookYear(y: number, tables: BookTables): BookEntry[] {
   if (yq) {
     const dy = yq.dayun;
     out.push({
-      book: '《素问》',
+      book: '《黄帝内经·素问》',
       title: `${gz}年五运六气：${s(dy.wuxing)}运${s(dy.taiguo_buji)}`,
       // 一句话总结，与「今日」页同一说法（第三轮试用 u1 n1 y3）
-      plain: `这一年${WUYUN[s(dy.wuxing)]}气${s(dy.taiguo_buji) === '太过' ? '偏重' : '偏弱'}；上半年偏${LIUQI[s(yq.sitian)]}，下半年偏${LIUQI[s(yq.zaiquan)]}。`,
+      // 推算 C10：「这一年寒气偏重；上半年偏热」看着打架——写明各按哪一样推的
+      plain: `按岁运，这一年总体${WUYUN[s(dy.wuxing)]}气${s(dy.taiguo_buji) === '太过' ? '偏重' : '偏弱'}；按司天、在泉，上半年偏${LIUQI[s(yq.sitian)]}，下半年偏${LIUQI[s(yq.zaiquan)]}。`,
       lines: [
         { label: '岁运', text: `${s(dy.wuxing)}运${s(dy.taiguo_buji)}（${s(dy.yin)}，${s(dy.ji)}）` },
         ...line('平气', yq.pingqi_tongzheng.length ? `与${join(yq.pingqi_tongzheng)}相同` : ''),
@@ -286,7 +296,7 @@ export function bookYear(y: number, tables: BookTables): BookEntry[] {
           label: s(k.step),
           text: `客气${s(k.keqi)}，主气${s(k.zhuqi)}${k.note ? `；${s(k.note)}` : ''}`,
         })),
-        { label: '说明', text: '古人以年干支推一年的气候与易发病候，只作传统文化资料，不作医疗建议。六步从大寒起算（注家通说）。' },
+        { label: '说明', text: '古人以年干支推一年的气候与易发病候，只作传统文化资料，不作医疗建议。六步从大寒起算，历来注家都这样说。' },
       ],
     });
   }

@@ -10,7 +10,7 @@ const upstream = new URL(process.argv[2]);
 if (!['localhost', '127.0.0.1'].includes(upstream.hostname)) throw Error('仅供本地测试');
 const dir = path.resolve(__dirname, '../dist');
 const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
-let unavailable = false;
+let unavailable = false, stallEntry = false;
 const server = createServer(async (req, res) => {
   const u = new URL(req.url, upstream);
   if (u.origin !== upstream.origin) return res.writeHead(400).end();
@@ -25,6 +25,7 @@ const server = createServer(async (req, res) => {
     return req.pipe(proxy);
   }
   const local = u.pathname.replace(/^\/huangli\/app\//, '/');
+  if (local === '/' && !u.search && stallEntry) return;
   if (local === '/' && u.search === '?wait') return; // TCP 连接未断但服务器一直不回正文
   if (local === '/' && ['?partial', '?cut'].includes(u.search)) {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': 4096 });
@@ -47,7 +48,8 @@ const server = createServer(async (req, res) => {
   const base = 'http://127.0.0.1:' + server.address().port + '/huangli/app';
   const browser = await chromium.launch();
   try {
-    const page = await browser.newPage({ timezoneId: 'Asia/Shanghai', locale: 'zh-CN', viewport: { width: 320, height: 844 } });
+    const context = await browser.newContext({ timezoneId: 'Asia/Shanghai', locale: 'zh-CN', viewport: { width: 320, height: 844 } });
+    const page = await context.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(base + '/#/today?d=2026-12-24');
@@ -61,6 +63,19 @@ const server = createServer(async (req, res) => {
     unavailable = false;
     console.log('入口 503 时可读缓存日签');
 
+    stallEntry = true;
+    const returning = await page.context().newPage();
+    try {
+      const response = await returning.goto(base + '/#/pick', { waitUntil: 'commit', timeout: 7000 });
+      assert(response.fromServiceWorker() && response.ok());
+      await returning.locator('.alm-grid .alm-cell:enabled').first().waitFor();
+      const elapsed = await returning.evaluate(() => performance.getEntriesByType('navigation')[0].responseStart);
+      assert(elapsed < 1400, '普通回访不应继续等到原来的 1.5 秒超时，实测 ' + elapsed);
+      console.log('已缓存的选日历回访，入口无响应，首字节', Math.round(elapsed), 'ms');
+    } finally {
+      stallEntry = false;
+      await returning.close();
+    }
     const t = Date.now();
     const recovered = await page.goto(base + '/?wait#/today?d=2026-12-24', { timeout: 12000 });
     assert.equal(recovered.status(), 200);

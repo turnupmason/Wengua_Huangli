@@ -74,7 +74,7 @@ describe('起名：字库', () => {
 describe('起名：读音与用字（《起名指南》书中例子）', () => {
   const has = (h: string[], s: string) => h.some((x) => x.includes(s));
   it('声调、声母、末字', () => {
-    expect(has(yinyunHints('张湘江', ['zhang1', 'xiang1', 'jiang1'], 1, yy), '更拗口')).toBe(true);
+    expect(has(yinyunHints('张湘江', ['zhang1', 'xiang1', 'jiang1'], 1, yy), '韵母又相近')).toBe(true); // 推算 C2：不再说「更拗口」
     expect(yinyunHints('杨天丽', ['yang2', 'tian1', 'li4'], 1, yy).some((x) => x.includes('声调'))).toBe(false);
     expect(has(yinyunHints('东方晶', ['dong1', 'fang1', 'jing1'], 2, yy), '复姓')).toBe(true);
     expect(has(yinyunHints('东方闻樱', ['dong1', 'fang1', 'wen2', 'ying1'], 2, yy), '声调')).toBe(false);
@@ -86,11 +86,13 @@ describe('起名：读音与用字（《起名指南》书中例子）', () => {
   });
   it('用字：表外字、繁体、异体、单名、叠名、小字头、常见名', () => {
     expect(has(yongziHints('李', '莉莉', '', lib, yitizi, nannv), '叠字')).toBe(true);
+    expect(has(yongziHints('林', '狗蛋', '', lib, yitizi, nannv), '像玩笑或小名')).toBe(true); // 第十轮 p23-5
+    expect(has(yongziHints('林', '子涵', '', lib, yitizi, nannv), '用得很多')).toBe(true);
     expect(has(yongziHints('李', '小娟', '', lib, yitizi, nannv), '「小」字开头')).toBe(true);
     expect(has(yongziHints('王', '建国', '', lib, yitizi, nannv), '重名的人会很多')).toBe(true);
-    expect(has(yongziHints('张', '偉', '', lib, yitizi, nannv), '本字库对应的规范简化字「伟」')).toBe(true);
+    expect(has(yongziHints('张', '偉', '', lib, yitizi, nannv), '对应的规范简化字「伟」')).toBe(true);
     expect(has(yongziHints('王', '明', '', lib, yitizi, nannv), '单名')).toBe(true);
-    expect(yongziHints('王', '𠮷', '', lib, yitizi, nannv).join()).toContain('未在本字库中查到');
+    expect(yongziHints('王', '𠮷', '', lib, yitizi, nannv).join()).toContain('「𠮷」这个字的笔画查不到');
     const yi = [...yitizi].find((c) => !lib.get(c));
     if (yi) expect(has(yongziHints('王', `${yi}明`, '', lib, yitizi, nannv), '异体')).toBe(true);
   });
@@ -130,8 +132,19 @@ describe('起名：自动配字', () => {
       for (const c of p.ming) cnt.set(c, (cnt.get(c) ?? 0) + 1);
     }
     expect(Math.max(...cnt.values())).toBeLessThanOrEqual(2);
-    const fills = r.map((p) => p.fill.length);
+    const fills = r.filter((p) => !p.ming.includes('凡')) /* 第十一轮 r40-11：「凡：平凡」排最后 */.map((p) => ['金', '水'].filter((q) => p.wx.includes(q)).length * 10 + p.fill.length); // 第十轮 p23-3：靠字补的先排，同样多的再看连笔画格一共补几样
     expect(fills).toEqual([...fills].sort((a, b) => b - a));
+  });
+  it('第十轮 p23-3 p23-10：过多的那样五行排在后面；想要的字每个名里都有', () => {
+    const zhang = lib.get('张')!;
+    const go = (pick: { duo?: string[]; want?: string }) => peizi('张', [strokesOf(zhang, zhang.fan)], [num(zhang.py![0])], pool, 2, t81, [], yy, undefined, 30, false, pick);
+    const n = (r: ReturnType<typeof go>, x: string) => r.filter((p) => p.wx.includes(x)).length;
+    const duo = go({})[0].wx[0];
+    expect(n(go({ duo: [duo] }), duo)).toBeLessThan(n(go({}), duo));
+    const c = go({})[3].ming[0];
+    const w = go({ want: c });
+    expect(w.length).toBeGreaterThan(2);
+    expect(w.every((p) => p.ming.includes(c))).toBe(true);
   });
 });
 
@@ -155,7 +168,7 @@ describe('起名：配字字表与字义', () => {
 
 describe('「我家」配合的白话', () => {
   it('不出事主、本命、天克地冲', () => {
-    expect(plainXz('事主庚午命与日柱甲子天克地冲')).toBe('这天和丈夫的出生年正面相冲（天干相克、地支相冲），古书说最要避开');
+    expect(plainXz('事主庚午命与日柱甲子天克地冲')).toBe('这天和丈夫的出生年正面相冲，古书说最要避开');
     expect(plainXz('事主庚午命与日柱甲子天克地冲', true)).toContain('这天和你的出生年');
     expect(plainXz('日支子冲女主人本命午')).toBe('这天和妻子的生肖（属马）相冲');
     expect(plainXz('房子坐向（子山）今年逢岁破（午年冲子）')).toBe('房子坐的那一方（大门背后）今年逢岁破（背后正冲着今年的太岁）');

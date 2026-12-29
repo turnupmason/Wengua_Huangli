@@ -3,9 +3,10 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { monthCells } from '../server/almanac';
+import { calCells } from '../server/almanac';
 import { RULESET_TAG } from '../src/domain/almanacShared';
 import { zeriPage, topicEvents, zeriSitemap, type TopicPreview } from '../server/zeri';
+import { gengxinPage } from '../server/gengxin';
 import { validTopic } from '../worker/topics';
 
 const manifest = /window\.__huangliMonthFiles = (\{[^;]+\});/.exec(readFileSync('dist/index.html', 'utf8'));
@@ -15,7 +16,7 @@ assert.equal(Object.keys(months).length, 13);
 for (const [month, file] of Object.entries(months)) {
   assert.match(file, /^\.\/assets\/month-\d{4}-\d{2}-[a-f0-9]{8}\.json$/);
   const monthData = JSON.parse(readFileSync(join('dist', file), 'utf8'));
-  assert.deepEqual(monthData, { month, rules: RULESET_TAG, cells: monthCells(month) });
+  assert.deepEqual(monthData, { month, rules: RULESET_TAG, cells: calCells(month) });
 }
 console.log('13 个月的月历格与原接口判定一致');
 
@@ -39,7 +40,7 @@ if (out) mkdirSync(out, { recursive: true });
 const now = new Date(first.date + 'T12:00:00+08:00');
 const metrics = [];
 for (const [, path] of zeriSitemap().matchAll(/<loc>https:\/\/wengualabs.com\/huangli(\/zeri\/[^<]*)<\/loc>/g)) {
-  const id = path.split('/').pop() || 'index';
+  const id = path.slice('/zeri/'.length).replace(/\//g, '_') || 'index';
   for (const hant of [false, true]) {
     const file = id + (hant ? '-tw' : '') + '.html';
     const t = performance.now();
@@ -54,5 +55,6 @@ for (const [, path] of zeriSitemap().matchAll(/<loc>https:\/\/wengualabs.com\/hu
     if (out) writeFileSync(join(out, file), result.html);
   }
 }
+if (out) writeFileSync(join(out, 'gengxin.html'), gengxinPage(false)); // 标题字体也要有它的字
 if (out) writeFileSync(join(out, 'stats.json'), JSON.stringify(metrics));
 console.log(first.date, files.length, '天 ×', topicEvents.length, '项，简繁实时与预计算 HTML 一致', metrics.length, '页');

@@ -10,7 +10,7 @@ const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 describe('眼跳耳鸣占', () => {
   it('十二种征兆都有白话名（火逸、衣留书上未释，2026-12-16 按民间通行说法补上）', () => {
     expect(SIGNS.every((x) => x.plain)).toBe(true);
-    expect(signLabel('火逸')).toBe('灶火、灯火忽然往外窜');
+    expect(signLabel('火逸')).toBe('灶火、灯火往外窜');
     expect(signLabel('衣留')).toBe('衣服被东西勾住');
   });
   it('十二种征兆各十二句，共 144 格', () => {
@@ -55,7 +55,7 @@ describe('眼跳耳鸣占', () => {
 describe('眼跳耳鸣占：页面上的白话与好坏', () => {
   it('书上的词换成白话，不留「主」字头', () => {
     expect(plainOf('主有词讼口舌是非。')).toBe('会有口舌是非');
-    expect(plainOf('主饮食')).toBe('吃请');
+    expect(plainOf('主饮食')).toBe('饭局'); // 第十轮 p39-8：「吃请」现在没人说
     expect(plainOf('主有贵人即至，大吉。')).toBe('会有贵人即来，大吉');
     for (const s of SIGNS) for (const z of ZHI) {
       const r = zhanyan(s.key, z);
@@ -65,7 +65,7 @@ describe('眼跳耳鸣占：页面上的白话与好坏', () => {
   it('重话说得平和：偏凶的说「留心……」，不留官司、大凶这类字眼', () => {
     expect(calmOf('主官事。')).toBe('留心口舌是非');
     expect(calmOf('主有凶祸之事，不利。')).toBe('留心不顺的事');
-    expect(calmOf('主有贵人即至，大吉。')).toBe('会有贵人即来，大吉');
+    expect(calmOf('主有贵人即至，大吉。')).toBe('贵人马上就到，大吉');
     for (const s of SIGNS) for (const z of ZHI) {
       const r = zhanyan(s.key, z);
       for (const t of r.lr ? r.lr.map((x) => x[1]) : [r.yxj]) expect(calmOf(t)).not.toMatch(/官司|大凶|凶事|祸|外心|的事的事|留心有/);

@@ -4,7 +4,8 @@ import PEIHUN from '../../../docs/sources/data/B080-peihun.json';
 import { eventMonth, leafOf, monthCells } from '../server/almanac';
 import { shichenOf, wubuyu } from '../server/shichen';
 import { xiangzhuOf } from '../server/xiangzhu';
-import { coupleChecks, dayFacts, dayHuangHei, hunXiongYears, judge, marriageYear, yxjHuangHei, type DayFacts } from '../server/yuxiaji';
+import { coupleChecks, dayFacts, dayHuangHei, judge, marriageYear, yxjHuangHei, type DayFacts } from '../server/yuxiaji';
+import { hunXiongYears } from '../src/domain/calendarShare';
 import { zongheOf } from '../server/zonghe';
 import { hourSay } from '../src/domain/hourSay';
 import { plainXz, plainZonghe } from '../src/domain/plain';
@@ -49,7 +50,7 @@ describe('第 2 条 杨公忌日降一等', () => {
     const r = z('2026-12-01', 'qifu');
     expect(r.tier).toBe('次吉');
     expect(r.why).toContain('杨公忌日，降一等（《协纪辨方书》卷三十六辨其为伪，《诹吉便览》也说不经）');
-    expect(plainZonghe(r).bad).toContain('这天逢杨公忌（老说法里每年十三个左右的凶日；《玉匣记》说诸事不宜，《协纪辨方书》《诹吉便览》认为不可靠），按老规矩降一等'); // 第五轮 F-09：一句说完
+    expect(plainZonghe(r).bad).toContain('这天逢杨公忌（老说法里一年十三天的凶日；《玉匣记》说诸事不宜，《协纪辨方书》《诹吉便览》认为不可靠），按老规矩降一等'); // 第五轮 F-09：一句说完
   });
   it('平降为凶，凶不再往下降；非杨公忌日不加这一句', () => {
     expect(z('2026-12-29', 'qiyue').tier).toBe('凶');
@@ -66,7 +67,7 @@ describe('第 3 条 命重类夫妻都看', () => {
     const r = xiangzhuOf('2027-04-17', 'banjia', dayFacts('2027-04-17'), zhu);
     expect(r.veto.join()).not.toContain('女主人');
     expect(r.notes).toContain('只提醒：日支寅冲女主人本命申（庚申命与日柱丙寅天克地冲）');
-    expect(plainXz(r.notes.find((x) => x.startsWith('只提醒：日支'))!)).toBe('这天和妻子的出生年正面相冲（天干相克、地支相冲），当天留意即可') /* 第八轮 R5：不说「X不主事」（原断言「：妻子不主事，留意即可」） */;
+    expect(plainXz(r.notes.find((x) => x.startsWith('只提醒：日支'))!)).toBe('这天和妻子的出生年正面相冲，当天留意即可') /* 第八轮 R5：不说「X不主事」（原断言「：妻子不主事，留意即可」） */;
   });
   it('只冲妻子生肖（戊寅日，戊不克庚）：只提醒，写明冲妻子', () => {
     const d = dayOf('戊寅');

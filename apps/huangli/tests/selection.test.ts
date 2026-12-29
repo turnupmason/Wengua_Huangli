@@ -32,10 +32,11 @@ describe('跨月详情错位（月历、列表、详情、分享指向同一天�
     expect(selectionForMonth('2027-01', { marking: true, candidates: jan, today: '2026-12-06' })).toBe(jan[0]);
     expect(jan[0]).toBe('2027-01-13');
   });
-  it('无候选时清空，不留旧日', () => {
-    expect(selectionForMonth('2027-03', { marking: true, candidates: [], today: '2026-12-06' })).toBeNull();
+  it('无候选时选这个月第一天（含今天选今天），不留旧日（复审 g2-48，创始人 2026-12-21）', () => {
+    expect(selectionForMonth('2027-03', { marking: true, candidates: [], today: '2026-12-06' })).toBe('2027-03-01');
+    expect(selectionForMonth('2026-12', { marking: true, candidates: [], today: '2026-12-06' })).toBe('2026-12-06');
     // 候选数组里混入别月日期也不取
-    expect(selectionForMonth('2027-03', { marking: true, candidates: ['2027-04-02'], today: '2026-12-06' })).toBeNull();
+    expect(selectionForMonth('2027-03', { marking: true, candidates: ['2027-04-02'], today: '2026-12-06' })).toBe('2027-03-01');
   });
   it('只看黄历：含今天的月选今天，否则选一日', () => {
     expect(selectionForMonth('2026-12', { marking: false, candidates: [], today: '2026-12-06' })).toBe('2026-12-06');

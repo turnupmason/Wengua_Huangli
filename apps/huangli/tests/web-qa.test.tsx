@@ -91,13 +91,12 @@ it('会员查询中打开指定日期，不显示开通会员', async () => {
   expect(view.container.textContent).not.toContain('开通会员');
 });
 
-it('搬家、出行、开业、婚嫁的官网示例与当前规则一致，家用版不承诺印日等级', () => {
+it('搬家、开业、理发的官网示例与当前规则一致，家用版不承诺印日等级', () => {
   const html = readFileSync(resolve(__dirname, '../../../site/huangli/index.html'), 'utf8');
-  const tiers = almanac.oftenOf('2027-01-23', 1, [{ e: 'banjia' }, { e: 'chuxing' }, { e: 'kaiye' }]).days[0].tiers;
-  ['搬家入宅', '出行远行', '开业开张'].forEach((name, i) => expect(html).toContain(`<b>${tiers[i].tier}</b>${name}`));
-  expect(html).toContain(`没填生日和朝向，只按日子看，是${tiers[0].tier}。`);
-  const wed = almanac.oftenOf('2027-10-17', 1, [{ e: 'jiaqu', couple: { bride: '巳', groom: '辰' } }]).days[0].tiers[0];
-  expect(html).toContain(`所以算一般（${wed.tier}）`);
+  const tiers = almanac.oftenOf('2027-04-17', 1, [{ e: 'banjia' }, { e: 'kaiye' }, { e: 'titou' }]).days[0].tiers;
+  // 第三十三批：等级写在「五等里定哪一等」那一排上
+  ['move', 'open-shop', 'haircut'].forEach((id, i) => expect(html.split(`<div class="verdict" id="${id}"`)[1].split('class="ml"')[0]).toContain(`<li aria-current="true">${tiers[i].tier}</li>`));
+  // 第十轮 p35-N2：婚嫁那张示例卡删了
   expect(html).toContain('客户单和家用版都不印日等级');
 });
 

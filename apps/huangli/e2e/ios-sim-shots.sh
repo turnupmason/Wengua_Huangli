@@ -11,6 +11,7 @@ SITE="${3:-https://wengualabs.com}"; SITE="${SITE%/}/"
 IFS=',' read -r -a DEVS <<< "${SIM_DEVICES:-iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max}"
 # 要看的页面（不填「我家」的状态；填了我家的最挤情况由 Playwright 在 Mac 上跑 today-fold.cjs 核）
 PAGES=(
+  # 第九轮 U6：四张「今日-」在本机开发服务器上由 devFold 翻到宜忌、时辰再截（首屏已由下面「首屏-none-某天」截过，原来两张一模一样）
   "app:#/today?d=2026-12-13|今日-月忌"
   "app:#/today?d=2026-12-22|今日-冬至月破"
   "app:#/today?d=2027-01-05|今日-交节"
@@ -25,15 +26,50 @@ PAGES=(
   "site:huangli/|黄历介绍页"
 )
 # 黄历仓只含产品介绍；官网需明确提供同版预览地址。
+# 其余各页（推算 20 项、选日子各类事、典籍书页与检索、家用版日课单）：只截图供人看，不量首屏（第八轮后「每一页都要在模拟器看过」）。
+PAGES+=(
+  "more:#/tuisuan/qiming|推算-qiming"
+  "more:#/tuisuan/hehun|推算-hehun"
+  "more:#/tuisuan/jiemeng|推算-jiemeng"
+  "more:#/tuisuan/riqi|推算-riqi"
+  "more:#/tuisuan/zuoxiang|推算-zuoxiang"
+  "more:#/tuisuan/nianjing|推算-nianjing"
+  "more:#/tuisuan/menshui|推算-menshui"
+  "more:#/tuisuan/zuoqi|推算-zuoqi"
+  "more:#/tuisuan/xiaoliuren|推算-xiaoliuren"
+  "more:#/tuisuan/zhanyan|推算-zhanyan"
+  "more:#/tuisuan/shendan|推算-shendan"
+  "more:#/tuisuan/chuxing|推算-chuxing"
+  "more:#/tuisuan/yingqin|推算-yingqin"
+  "more:#/tuisuan/wenchang|推算-wenchang"
+  "more:#/tuisuan/suyao|推算-suyao"
+  "more:#/tuisuan/guansha|推算-guansha"
+  "more:#/tuisuan/anzao|推算-anzao"
+  "more:#/tuisuan/xiufang|推算-xiufang"
+  "more:#/tuisuan/donggong|推算-donggong"
+  "more:#/tuisuan/benming|推算-benming"
+  "more:#/pick?e=kaiye&m=2027-01|选日子-开业"
+  "more:#/pick?e=anchuang&m=2027-01|选日子-安床"
+  "more:#/pick?e=titai&m=2027-01|选日子-剃胎头"
+  "more:#/pick?e=manyue&m=2027-01|选日子-满月酒"
+  "more:#/pick?e=zhuangxiu&m=2027-01|选日子-装修"
+  "more:#/pick?e=kaoshi&m=2027-01|选日子-考试"
+  "more:#/pick?e=dongtu&m=2027-01|选日子-动土"
+  "more:#/pick?e=chubin&m=2027-01|选日子-出殡"
+  "more:#/pick?e=jiaqu&m=2027-03&d=2027-03-14|选日子-婚嫁详情"
+  "more:#/dianji/book?b=B007|典籍-一本书"
+  "more:#/dianji/search?q=%E5%BC%80%E5%B8%82|典籍-检索"
+  "app:#/pro?mode=family|日课单-家用版"
+)
 if [ "${PRODUCT_ONLY:-0}" != 1 ]; then PAGES+=("site:|公司首页"); fi
 FOLD_DAYS=(2026-12-13 2026-12-22 2026-12-31 2027-01-05 2027-02-04 2027-02-06)
 mkdir -p "$OUT"; : > "$OUT/missing.txt"
 # 等到本次目标日期回传。只在没有回传时重试，越界结果照常保留。
 open_measured() {
-  local url="$1" report="$2" key="$3" attempt op i
+  local url="$1" report="$2" key="$3" secs="${4:-55}" attempt op i
   for attempt in 1 2; do
     xcrun simctl openurl "$udid" "$url" & op=$!
-    for i in $(seq 55); do
+    for i in $(seq "$secs"); do
       sleep 1
       if grep -Fq "$key" "$report" 2>/dev/null; then
         kill "$op" 2>/dev/null
@@ -48,7 +84,8 @@ open_measured() {
       xcrun simctl terminate "$udid" com.apple.mobilesafari 2>/dev/null || true
     fi
   done
-  echo "$key" >> "$OUT/未回传.txt"
+  # 预热（第 5 个参数 warm）只为让后面正式各页不抓到起始页：刚开机的第一台模拟器 openurl 常超时，记一句不算漏传；正式各页漏传照算
+  if [ "${5:-}" = warm ]; then echo "预热 $key 未回传（不计）"; else echo "$key" >> "$OUT/未回传.txt"; fi
 }
 for name in "${DEVS[@]}"; do
   udid=$(xcrun simctl list devices available | grep -E "^ +${name} \(" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
@@ -60,7 +97,13 @@ for name in "${DEVS[@]}"; do
   if [ -z "$udid" ]; then echo "$name" >> "$OUT/missing.txt"; echo "没有机型：$name"; continue; fi
   echo "== $name ($udid)"
   xcrun simctl shutdown "$udid" 2>/dev/null
-  xcrun simctl boot "$udid" 2>/dev/null; xcrun simctl bootstatus "$udid" -b >/dev/null
+  # 云端开机偶尔卡死（2026-12-22 一趟干等了 185 分钟）：每次最多等 6 分钟，卡住就关掉重开，三次都不行才放弃这台
+  for try in 1 2 3; do
+    xcrun simctl boot "$udid" 2>/dev/null
+    perl -e 'alarm 360; exec @ARGV' xcrun simctl bootstatus "$udid" -b >/dev/null && break
+    echo "$name 第 $try 次开机没成"; xcrun simctl shutdown "$udid" 2>/dev/null; sleep 5
+    [ "$try" = 3 ] && echo "$name 开机卡住" >> "$OUT/missing.txt"
+  done
   dir="$OUT/$(echo "$name" | tr ' ' '_')"; mkdir -p "$dir"
   # 先开一次 Safari（第一次会停在起始页），之后每页用 openurl 打开；launch 带的网址 Safari 不认（2026-12-11 云端第二版全是起始页）
   xcrun simctl launch "$udid" com.apple.mobilesafari >/dev/null 2>&1; sleep 8
@@ -71,13 +114,13 @@ for name in "${DEVS[@]}"; do
     # 首次打开后 Safari 可能仍显示新功能提示，正式截图前再完整走一次跨页加载。
     if [[ "$APP" == http://127.0.0.1:5198/* ]]; then
       key="screen_warm${name// /}_dianji"
-      open_measured "${APP}?fold=$key#/dianji" "$FOLD_LOG.ready" "$key"
+      open_measured "${APP}?fold=$key#/dianji" "$FOLD_LOG.ready" "$key" 55 warm
       sleep 6
     fi
   fi
   for item in "${PAGES[@]}"; do
     path="${item%%|*}"; label="${item##*|}"
-    case "$path" in app:*) url="$APP${path#app:}";; site:*) url="$SITE${path#site:}";; esac
+    case "$path" in app:*) url="$APP${path#app:}";; more:*) url="$APP${path#more:}";; site:*) url="$SITE${path#site:}";; esac
     if [[ "$APP" == http://127.0.0.1:5198/* && -n "${FOLD_LOG:-}" && "$path" == 'app:#/today?d='* ]]; then
       key="page_${name// /}_${path##*=}"
       open_measured "${APP}?fold=$key${path#app:}" "$FOLD_LOG.ready" "$key"
@@ -85,9 +128,12 @@ for name in "${DEVS[@]}"; do
       view="${path#app:#/}"
       case "$view" in
         pick*) event="${view#*e=}"; view="pick_${event%%&*}" ;;
+        # 第九轮 U6：家用版日课单由 src/devFold.ts 在页面里走到客户单再报到（不再只截「选家用还是专业版」的入口页）
+        'pro?mode=family') view="profamily" ;;
       esac
       key="screen_${name// /}_$view"
-      open_measured "${APP}?fold=$key${path#app:}" "$FOLD_LOG.ready" "$key"
+      # 家用版日课单要在页面里新建、定日、定稿再开客户单，慢的模拟器上 55 秒不够（两次 iOS 检查各有一台超时）
+      open_measured "${APP}?fold=$key${path#app:}" "$FOLD_LOG.ready" "$key" "$([ "$view" = profamily ] && echo 150 || echo 55)"
     else
       xcrun simctl openurl "$udid" "$url" & op=$!; sleep 12; kill "$op" 2>/dev/null
       sleep 8

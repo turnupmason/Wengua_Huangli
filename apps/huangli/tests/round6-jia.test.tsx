@@ -22,8 +22,8 @@ describe('婚嫁生肖框（B-01、B-02、B-33）', () => {
   it('以新娘为主：名字仍对男方、女方，不对调', () => {
     putSets([ajie]);
     render(<PickView entitlement="checking" onRetryEntitlement={() => {}} initial={route({})} onRoute={() => {}} />);
-    expect(screen.getByText('阿杰（男方）生肖')).toBeTruthy();
-    expect(screen.getByText('小唐（女方）生肖')).toBeTruthy();
+    expect(screen.getByText('阿杰的生肖')).toBeTruthy();
+    expect(screen.getByText('小唐的生肖')).toBeTruthy();
     expect((screen.getByLabelText('男方生肖') as HTMLSelectElement).value).toBe('午');
     expect((screen.getByLabelText('女方生肖') as HTMLSelectElement).value).toBe('巳');
   });
@@ -45,7 +45,7 @@ describe('链接带的另一处房子（E-25、E-13）', () => {
     putSets([{ name: '爸妈家', single: true, birth: '1960-01-01', shan: '卯' }, { name: '我们家', single: true, birth: '1990-06-15', places: [{ name: '新房', shan: '子' }] }]);
     render(<PickView entitlement="checking" onRetryEntitlement={() => {}} initial={route({ event: 'dongtu', month: '2027-01', date: '2027-01-05', place: '新房' })} onRoute={() => {}} />);
     expect(screen.getByText(/链接是按分享人那边一处房子的大门朝向挑的/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: '切到「我们家」' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '切到「我家」' })).toBeTruthy();
   });
   it('没填「我家」的人：说是通用结论，不说「你的我家」', () => {
     render(<PickView entitlement="checking" onRetryEntitlement={() => {}} initial={route({ event: 'banjia', month: '2027-01', date: '2027-01-23', place: '新租的房' })} onRoute={() => {}} />);
@@ -70,10 +70,10 @@ describe('为谁办（E-32、B-40）', () => {
 });
 
 describe('D51 孩子生日与会员权益', () => {
-  it('免费选剃胎头，先填宝宝生日即可保存，权益区不把出生年计算当成会员专属', () => {
+  it('免费选剃胎头，先填宝宝生日即可保存，权益区不把出生年计算当成会员专属', async () => {
     const { container } = render(<PickView entitlement="free" onRetryEntitlement={() => {}} initial={route({ event: 'titai' })} onRoute={() => {}} />);
-    fireEvent.click(screen.getByText(/点这里加孩子的生日/));
-    const birth = screen.getByLabelText('宝宝的生日');
+    fireEvent.click(screen.getByText((_, el) => el?.className === 'alm-jia-must' && /点这里加孩子的生日/.test(el.textContent ?? '')));
+    const birth = await screen.findByLabelText('宝宝的生日');
     expect(container.querySelector('.alm-jia input')).toBe(birth);
     expect(screen.getByText((_, el) => el?.tagName === 'P' && /大人的生日可以不填/.test(el.textContent ?? '')) /* 句尾不拆行的 span 把这句分成两段 */.compareDocumentPosition(birth) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const benefits = container.querySelector('.pick-benefits')!;
@@ -85,12 +85,12 @@ describe('D51 孩子生日与会员权益', () => {
     expect(benefits.textContent).not.toContain('本月首选和简评免费'); // 尚未返回首选
     expect(benefits.textContent).not.toMatch(/填好生日后|按你|全年候选/);
   });
-  it('会员选满月酒，填预产期后展开更多资料，保留原家庭和新孩子', () => {
+  it('会员选满月酒，填预产期后展开更多资料，保留原家庭和新孩子', async () => {
     putSets([ajie]);
     const { container } = render(<PickView entitlement="member" onRetryEntitlement={() => {}} initial={route({ event: 'manyue' })} onRoute={() => {}} />);
-    fireEvent.click(screen.getByText(/点这里加孩子的生日/));
+    fireEvent.click(await screen.findByText((_, el) => el?.className === 'alm-jia-must' && /点这里加孩子的生日/.test(el.textContent ?? '')));
     const birth = `${new Date().getFullYear() + 1}-01-15`;
-    fireEvent.change(screen.getByLabelText('宝宝的生日'), { target: { value: birth } });
+    fireEvent.change(await screen.findByLabelText('宝宝的生日'), { target: { value: birth } });
     fireEvent.click(screen.getByText(/更多资料（孩子称呼/));
     fireEvent.change(screen.getByLabelText('孩子的称呼（可不填）'), { target: { value: '小满' } });
     fireEvent.click(container.querySelector('.alm-jia-ok')!);
@@ -110,11 +110,11 @@ describe('「我家」表单（B-23、B-25、B-26、B-42）', () => {
     fireEvent.click(screen.getByRole('button', { name: '＋ 加一个孩子' }));
     expect(save().disabled).toBe(false);
   });
-  it('1901 年以前的生日不能存', () => {
+  it('1901年以前的生日不能存', () => {
     render(<JiaCard />);
     fireEvent.change(document.querySelector('input[name="birth"]')!, { target: { value: '1850-01-01' } });
     expect(save().disabled).toBe(true);
-    expect(screen.getByText(/生日早于 1901 年/)).toBeTruthy();
+    expect(screen.getByText(/生日早于1901年/)).toBeTruthy();
   });
   it('准备结婚两人都填了，不用选以谁为主', () => {
     render(<JiaCard />);
@@ -141,7 +141,7 @@ describe('分享的说法（E-02、E-03、E-09、E-12、E-15、E-20、E-31）', 
   it('按谁算用这一套的名字', () => {
     expect(shareFam({ single: true })).toBe('我');
     expect(shareFam({ single: true, nanName: '王姐' })).toBe('王姐');
-    expect(shareFam({ name: '我们家' })).toBe('我家');
+    expect(shareFam({ name: '我家' })).toBe('我家');
     expect(shareFam({ name: '张哥家' })).toBe('张哥家');
   });
   it('冲煞：点名冲到谁；家里都核过、小事不再叫人请择日师', () => {
@@ -169,11 +169,11 @@ describe('分享的说法（E-02、E-03、E-09、E-12、E-15、E-20、E-31）', 
     expect(why.join('；')).not.toMatch(/出生年的「贵人」/);
   });
   it('今日分享：神煞名和事项分开说', () => {
-    const t = todayShare({ date: '2026-12-22', lunarLabel: '冬月初三', ganzhi: '甲子', huangHei: '黑道', yi: [], ji: ['月破（破日）', '祈福还愿'] }, undefined, undefined, false, undefined, { jiesu: '做冬。', jiaojie: '北京时间5时50分交冬至' });
+    const t = todayShare({ date: '2026-12-22', lunarLabel: '冬月初三', ganzhi: '甲子', huangHei: '黑道', yi: [], ji: ['月破（破日）', '祈福还愿'] }, undefined, undefined, false, undefined, { jiesu: '做冬。', jiaojie: '北京时间 5:50 交冬至' });
     // 第六轮 E-03：先说大结论，书上单列的事放后面
-    expect(jiBody(t)).toBe('大事都不宜（逢月破）；另忌祈福还愿');
+    expect(jiBody(t)).toBe('大事另挑日子（逢破日）；另忌祈福还愿'); // 第 33 批第 11 组：没有宜的事那天，图和字一律写这一句（原来总评没提「上班照常」的那几天漏了）
     expect(t.jiesu).toBe('做冬');
-    expect(t.jieTime).toBe('北京时间5时50分交冬至');
+    expect(t.jieTime).toBe('北京时间 5:50 交冬至');
   });
 });
 
@@ -186,5 +186,16 @@ describe('换套（B-02）', () => {
     fireEvent.click(screen.getByRole('button', { name: '女儿婚事' }));
     expect((screen.getByLabelText('男方生肖') as HTMLSelectElement).value).toBe('午');
     expect((screen.getByLabelText('女方生肖') as HTMLSelectElement).value).toBe('巳');
+  });
+});
+
+describe('第九轮 D7 × 选日首屏折叠栏', () => {
+  it('还没存过「我家」、整页重载前填到一半的草稿：重载后表单开着、草稿接回', async () => {
+    sessionStorage.setItem('huangli.jia.draft', JSON.stringify({ cur: 0, adding: false, who: 'single', draft: { single: true, birth: '1990-05-05' } }));
+    try {
+      const { container } = render(<PickView entitlement="free" onRetryEntitlement={() => {}} initial={route({ event: 'banjia', month: '2099-01' })} onRoute={() => {}} />);
+      await waitFor(() => expect([...container.querySelectorAll<HTMLInputElement>('.alm-jia-body input')].some((i) => i.value === '1990-05-05')).toBe(true));
+      expect(container.querySelector<HTMLDetailsElement>('details.alm-jia')?.open).toBe(true);
+    } finally { sessionStorage.clear(); }
   });
 });

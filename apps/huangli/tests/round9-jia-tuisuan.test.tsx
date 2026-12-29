@@ -1,14 +1,15 @@
 /** 第六轮（D-0023）我家组·推算：I 区、M-02、第 17 点。只改显示、说法与请求，不改等级。 */
 import { readFileSync } from 'node:fs';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { resolve } from 'node:path';
-import Tools, { trialNote, zxZhu } from '../src/ui/dianji/Tools';
-import { LOOSE, ZG_HEAVY, dreamSummary, matchDream, matchZhougong, zgRead, type DreamSymbol, type ZhougongEntry } from '../src/domain/dream';
+import Tools, { zxZhu } from '../src/ui/dianji/Tools';
+import { LOOSE, ZG_HEAVY, matchDream, matchZhougong, zgRead, type DreamSymbol, type ZhougongEntry } from '../src/domain/dream';
+import { oldSay } from './oldSay';
 import { hehun, type HehunTables } from '../src/domain/hehun';
 import { zuoqi } from '../src/domain/zuoqi';
 import { nameVerdict } from '../src/domain/qiming';
 import { BOOK_DAY_TABLES, bookDay } from '../src/domain/bookDay';
-import { toolTried } from '../src/domain/dianji';
+import { toolLeft, toolTried, trialNote } from '../src/domain/dianji';
 
 const DOCS = resolve(__dirname, '../../../docs');
 const doc = (p: string) => readFileSync(resolve(DOCS, p), 'utf8');
@@ -40,18 +41,12 @@ describe('解梦（I-04、I-07、I-08、I-09、I-27、I-28）', () => {
   it('I-27：最贴近的一句是凶、其余多吉时，总评先说最贴近那句，不只说「大体是好兆头」', () => {
     // 第八轮 P4：「手机掉进水里」掉的是手机，「自跌水中不出」（自己跌进水里出不来）意思对不上，不再当最贴近的一句；换成意思对得上的梦
     const q = '梦见自己跌进水里出不来';
-    const s = dreamSummary(matchZhougong(zg, q), [], q);
-    expect(s).toContain('最贴近的一句「自跌水中不出凶」是凶兆');
-    expect(dreamSummary(matchZhougong(zg, '梦见手机掉进水里'), [], '梦见手机掉进水里')).not.toContain('好兆头');
-    expect(s).not.toContain('大体是好兆头');
+    expect(['凶', '两说']).toContain(oldSay(q).tone);
+    expect(oldSay('梦见手机掉进水里').tone).not.toBe('吉');
   });
   it('I-07：只沾到一样东西、说的是别的情景（追猫配猫捕鼠）不说「好兆头」；只对上一部分的说出对上了哪样', () => {
     const q = '梦见追一只猫';
-    const s = dreamSummary(matchZhougong(zg, q), [], q);
-    expect(s).toContain('没有贴近的句子');
-    expect(s).not.toContain('好兆头');
-    const q2 = '梦见自己开车在雪山公路上，车子差点滑下山';
-    expect(dreamSummary(matchZhougong(zg, q2), [], q2)).toContain('只对上梦里的「雪」');
+    expect(oldSay(q).tone).toBe('');
     // 「开新车撞墙」：鹤驾车只沾到车，排在贴近的后面
     const r = ju('梦见自己开新车撞到了墙，车没事');
     const es = matchZhougong(zg, '梦见自己开新车撞到了墙，车没事');
@@ -129,13 +124,13 @@ describe('做七、论日、起名、坐向', () => {
     expect(zxZhu({ single: true, nanName: '苏苏', sex: '女', birth: '2000-08-15' }, '子', '2000-08-15', 'anchuang').who).toEqual(['苏苏', '苏苏']);
     expect(zxZhu({ birth: '1990-01-01', nvBirth: '1992-01-01' }, '子', '1990-01-01').who).toEqual(['丈夫', '妻子']);
   });
-  it('I-05：试用说明只一句，用过后换成「已经用过了」，不再写「可以免费用 1 次」', () => {
-    expect(trialNote('zuoqi', false, false, '排日期')).toContain('免费可以排 2 次'); // 第八轮 S12：做七排期本来就能排 2 次，开头照实说（原断言「可以免费用 1 次」）
-    expect(trialNote('qiming', false, false, '测算')).toContain('可以免费用 1 次');
-    const used = trialNote('zuoqi', true, true, '排日期');
-    expect(used).toContain('已经用过了');
-    expect(used).not.toContain('可以免费用');
-    expect(trialNote('jiemeng', true, true, '解梦')).toContain('明天可以再解一次');
+  it('I-05：试用说明只一句，用完后换掉（D-0038 第 1、3 条的说法）', () => {
+    localStorage.clear();
+    expect(trialNote('qiming', false)).toMatch(/^免费 1 次，当天随便改/);
+    const used = trialNote('nianjing', true, true);
+    expect(used).toContain('已用完');
+    expect(used).not.toContain('随便改');
+    expect(trialNote('jiemeng', true, true)).toContain('明天再来');
   });
 });
 
@@ -158,7 +153,7 @@ describe('免费试用页面（M-02、I-02、I-05、I-18）', () => {
   const fillHehun = () => {
     fireEvent.change(screen.getByLabelText('男方出生日期'), { target: { value: '1998-09-02' } });
     fireEvent.change(screen.getByLabelText('女方出生日期'), { target: { value: '2000-05-18' } });
-    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    fireEvent.click(screen.getByRole('button', { name: '看结果' }));
   };
   it('M-02、I-12：免费合婚测一次，不去取会员的选日子接口（不再一片 403）；会员照取', async () => {
     const { unmount } = render(<Tools id="hehun" trial spent={false} />);
@@ -170,17 +165,23 @@ describe('免费试用页面（M-02、I-02、I-05、I-18）', () => {
     unmount();
     render(<Tools id="hehun" />);
     fillHehun();
+    fireEvent.click(await screen.findByRole('button', { name: /准备结婚/ })); // 没说过的不替他勾（N17-10）
     await screen.findByText(/几种老合婚法里/, undefined, { timeout: 8000 });
     await waitFor(() => expect(calls.some((c) => c.includes('/api/almanac'))).toBe(true));
   });
-  it('I-02、I-05：用过免费试用后输入框锁住，「已经用过了」整页只说一次', async () => {
-    render(<Tools id="hehun" trial spent={false} runLabel="测算" />);
+  it('I-02、I-05：合婚算出后当天不锁（D-0038 第 3 条）；每天一次的算完就锁，那一句整页只说一次', async () => {
+    render(<Tools id="hehun" trial spent={false} />);
     fillHehun();
     await screen.findByText(/几种老合婚法里/, undefined, { timeout: 8000 });
-    await waitFor(() => expect(toolTried('hehun')).toBe(true));
-    expect(screen.getByLabelText('男方出生日期').matches(':disabled')).toBe(true);
-    expect(document.body.textContent!.split('已经用过了').length - 1).toBe(1);
-    expect(document.body.textContent).not.toContain('可以免费用 1 次');
+    await waitFor(() => expect(toolLeft('hehun')).toBe(1));
+    expect(screen.getByLabelText('男方出生日期').matches(':disabled')).toBe(false);
+    expect(document.body.textContent!.split('今天随便改').length - 1).toBe(1);
+    cleanup();
+    render(<Tools id="xiaoliuren" trial />);
+    fireEvent.click(screen.getByRole('button', { name: '起一课' }));
+    await waitFor(() => expect(toolTried('xiaoliuren')).toBe(true));
+    expect(screen.getByRole('button', { name: '免费试 7 天，继续起一课' /* 第十一轮 r32-3 */ })).toBeTruthy();
+    expect(document.body.textContent!.split('今天免费的一次用过了').length - 1).toBe(1);
   });
   it('I-18（第 17 点）：做七排期有复制文字、分享图片，复制的文字带农历；I-38：每一次能点到选日子祭祀', async () => {
     render(<Tools id="zuoqi" />);
@@ -188,7 +189,7 @@ describe('免费试用页面（M-02、I-02、I-05、I-18）', () => {
     fireEvent.click(screen.getByRole('button', { name: '排日期' }));
     expect(await screen.findByRole('button', { name: '复制文字' })).toBeTruthy();
     expect(screen.getByRole('button', { name: '分享图片' })).toBeTruthy();
-    expect(screen.getByText(/过世当天（2026年12月8日，农历十月/)).toBeTruthy();
+    expect(document.querySelector('.dj-sum')!.textContent).toMatch(/2026年12月8日过世，农历十月三十/); // 填的收成一行
     expect(document.querySelector(`a[href="#/pick?e=jisi&m=2026-12&d=2026-12-14&zq=${encodeURIComponent('头七')}"]`)).toBeTruthy();
     const copied: string[] = [];
     Object.assign(navigator, { clipboard: { writeText: async (t: string) => void copied.push(t) } });
@@ -254,6 +255,6 @@ describe('坐向免费试用换了一套（I-30、I-31、I-13）', () => {
     expect(ev.value).toBe('');
     fireEvent.click(screen.getByRole('button', { name: '二店' }));
     expect((screen.getByLabelText(/要办的事/) as HTMLSelectElement).value).toBe('kaiye');
-    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    fireEvent.click(screen.getByRole('button', { name: '看结果' }));
   });
 });

@@ -4,7 +4,8 @@ import { todayZiliao } from '../server/today-extra';
 import { banquetLine, shareClock, shareText, todayShareText } from '../src/domain/share';
 import { shareImageContent, todayImageContent } from '../src/domain/shareImage';
 import { setWhereCn, setZone, tzOf, tzName } from '../src/services/api';
-import { jieHoursSay, nowClock, pastRecommendations } from '../src/ui/TodayView';
+import { nowClock, pastRecommendations } from '../src/ui/TodayView';
+import { jieClock } from '../src/domain/hourSay';
 
 describe('从纽约替北京家人查时辰', () => {
   afterEach(() => {
@@ -45,8 +46,8 @@ describe('从纽约替北京家人查时辰', () => {
 
   it('小寒在纽约上午交节，时辰说明取当地钟点', () => {
     const hours = todayZiliao('2027-01-05', -780).hours;
-    expect(jieHoursSay(hours)).toContain('9:10 交小寒');
-    expect(jieHoursSay(hours)).not.toContain('22:10');
+    expect(hours.map((h) => jieClock(h)?.at).find(Boolean)).toBe('9:10'); // 首屏那句不再写钟点（第三十三批 H4），说明里的钟点从这里来
+    expect(hours.some((h) => /22:10 交/.test((h.notes ?? []).join('').replace(/（[^）]*）/g, '')))).toBe(false);
   });
 });
 
@@ -85,7 +86,7 @@ it('原生容器分享可访问的网页，网页保留原路径，通用宜忌�
   expect(utcLabel(-210)).toBe('比北京晚 11 小时 30 分'); // 不写 UTC（2026-12-16）
   expect(utcLabel(480)).toBe('和北京同一时间');
   expect(utcLabel(540)).toBe('比北京早 1 小时');
-  expect(shareText({ date: '2026-12-12', eventLabel: '搬家入宅' })).toContain('搬家入宅 · 2026年12月12日');
+  expect(shareText({ date: '2026-12-12', eventLabel: '搬家入宅' })).toContain('搬家入宅，2026年12月12日');
 });
 
 it('分享时差签入链接，老链接仍可核验', async () => {
@@ -103,7 +104,7 @@ it('分享时差签入链接，老链接仍可核验', async () => {
 
 it('游客已看到的周末预告保留等级，平不写好日子', () => {
   const text = shareText({ date: '2026-12-20', eventLabel: '破土动工', previewTier: '平' });
-  expect(text).toContain('破土动工 · 2026年12月20日（周日） —— 平');
+  expect(text).toContain('破土动工，2026年12月20日（周日）：平');
   expect(text).not.toMatch(/未作专项判断|好日子/);
 });
 

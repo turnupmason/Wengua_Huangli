@@ -1,2 +1,77 @@
 /* 起名：结果里的按钮（看这个名字、收藏、分享）每格至少 7.5 个字宽，放不下两格就一格一行（320 宽、超大字号时不再折成三行、两个按钮不一样高） */
 .app .qm-tool .dj-result .dj-share, .app .qm-fav .dj-share { grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr)); }
+/* 推算 B7：「第一字可选：」一栏，字标签另一栏自己折行，第二行和第一个标签对齐 */
+.qm-eg2 { display: flex; align-items: baseline; gap: 4px; margin: 8px 0 0; }
+.qm-eg2 > b { flex: none; font-weight: 400; }
+.qm-eg2 > div { flex: 1; min-width: 0; }
+/* 第十轮 p15-6：名单小标 */
+.app .qm-pz .qm-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+/* 第十轮 p23-1：回名单 */
+.app .qm-back { margin: 0; }
+.app .qm-back > button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn); }
+/* 第十轮 p23-2：收藏的名字一个一张卡 */
+.app .qm-cards { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+.app .qm-cards > li { display: grid; align-content: start; gap: 8px; padding: 14px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--leaf); }
+.app .qm-cards p, .app .qm-cards dl { margin: 0; }
+.app .qm-cards dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font: var(--fs-md)/1.6 var(--sn); }
+.app .qm-cards dt { color: var(--mo-2); }
+.app .qm-cards dd { margin: 0; color: var(--mo); }
+.app .qm-cards .qm-cmp-del { justify-self: start; min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo-2); font: var(--fs-md) var(--sn); }
+/* 第十一轮 r23-7：收藏后「去比较」接在那张卡里，不再浮着压住名字 */
+.app .qm-pz .qm-go { margin: 0; }
+.app .qm-pz .qm-go > button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--zhu); font: 600 var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 3px; }
+.app .qm-pz .qm-pair { gap: 8px; }
+.app .qm-pz .qm-pair > div { display: grid; gap: 2px; }
+.app .qm-pz .qm-pair > div + div { padding-top: 8px; border-top: 1px solid var(--rule-2); }
+/* r23-8：男孩、女孩分两栏 */
+.app .qm-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+@media (max-width: 680px) { .app .qm-two .qm-cards > li { padding: 10px; } .app .qm-two .qm-cards dl { grid-template-columns: 1fr; gap: 2px; } .app .qm-two .qm-pz-name { flex-wrap: wrap; } }
+.app .qm-fav { scroll-margin-top: calc(var(--app-safe-top) + 64px); }
+
+/* 第十轮复测 y3-N4：名单一张卡两三行，按钮收在名字那行右边（点按仍有 44px 高） */
+.app .qm-pz li { padding: 6px 8px 10px 12px; gap: 2px; }
+.app .qm-pz li.qm-pair { padding-right: 12px; } /* 两个名字中间那条线，左右和字对齐 */
+.app .qm-pz .qm-pair .qm-acts { margin-right: -8px; }
+.app .qm-pz p { margin: 0; } /* 名单放在折叠里时，折叠正文的段距不进来，和直接列出来的一样高 */
+.app .qm-pz .qm-pz-name { align-items: center; flex-wrap: wrap; row-gap: 0; }
+.app .qm-pz .qm-pz-name > * { white-space: nowrap; }
+/* 拼音长的（zhāng quán yuān）自己折成两行，「细看 收藏」不掉到下一行 */
+html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name { display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: auto; }
+html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > span:not(.qm-rank, .qm-acts) { white-space: normal; line-height: 1.3; }
+/* 360 以下：拼音放到名字底下一行，不挤成一个字一行 */
+@media (max-width: 360px) { html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name { grid-template-columns: auto 1fr auto; } html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > b { grid-area: 1 / 2; } html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > span:not(.qm-rank, .qm-acts) { grid-area: 2 / 2 / auto / span 2; padding-bottom: 4px; } html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > .qm-acts { grid-area: 1 / 3; } }
+/* 特大、超大字：第几、名字、两颗按钮一行，拼音在名字下面一行（原来「细看 收藏」自己占一行）；360 以下按钮和拼音一行 */
+@media (max-width: 680px) {
+  html:is([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+  html:is([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > b { grid-area: 1 / 2; }
+  html:is([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > .qm-acts { grid-area: 1 / 3; }
+  html:is([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > span:not(.qm-rank, .qm-acts) { grid-area: 2 / 2 / auto / span 2; white-space: normal; line-height: 1.3; }
+}
+@media (max-width: 360px) {
+  html:is([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > .qm-acts { grid-area: 2 / 3; }
+  html:is([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > span:not(.qm-rank, .qm-acts) { grid-area: 2 / 1 / auto / span 2; }
+}
+.app .qm-pz .qm-pz-name > .qm-acts { display: flex; margin-left: auto; }
+.app .qm-pz .qm-acts > button { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn); white-space: nowrap; }
+.app .qm-pz .qm-acts > button[aria-pressed='true'] { background: var(--zhu-soft); font-weight: 600; }
+.app .qm-pz .qm-yi .qm-tags { margin-top: 6px; } /* 标签都另起一行：原来有的跟在字义后面、有的折下去 */
+/* f30-1：320 宽「lǐ（姓）」折成两行时行距照规矩 */
+.app .qm-zis .qm-py { line-height: 1.3; }
+/* 特大、超大字时一格跟着字号变宽（320 宽三格并排，「五行属水」折成「五行属／水」）；标准、大字号仍是 88px */
+@media (max-width: 680px) { .app .qm-zis { grid-template-columns: repeat(auto-fit, minmax(max(88px, 4.7rem), 1fr)); } }
+@media (max-width: 680px) {
+  /* 超大字（和 320 宽）：一字一行横着排，三格并排时字义挤成一竖条；没有字义的（赵龘）也一样，不另成一个样子 */
+  html[data-fs='3'] .app .qm-zis { grid-template-columns: minmax(0, 1fr); }
+  html[data-fs='3'] .app .qm-zis li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; text-align: left; }
+  html[data-fs='3'] .app .qm-zis .qm-yi { flex: 1 1 100%; }
+}
+@media (max-width: 330px) {
+  .app .qm-zis { grid-template-columns: minmax(0, 1fr); }
+  .app .qm-zis li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; text-align: left; }
+  .app .qm-zis .qm-yi { flex: 1 1 100%; }
+}
+/* 只有一个名字、前面没有「第 1」的：不给排名留空格，和下面的字义对齐 */
+@media (max-width: 480px) {
+  html:is([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > b:first-child { grid-area: 1 / 1 / auto / span 2; }
+  html:is([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > b:first-child ~ span:not(.qm-rank, .qm-acts) { grid-column: 1 / span 2; }
+}
