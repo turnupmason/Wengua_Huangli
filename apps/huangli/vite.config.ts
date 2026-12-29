@@ -592,7 +592,8 @@ function fold(k: string): string {
 export default defineConfig(({ mode }) => ({
   base: './',
   plugins: [splitDecls(here), calendarTables(mode), lunarSlim, react(), checkStyles, almanacApi(mode), jsonlText, dayHint(mode), bootStyles, swAssets, ...(process.env.HUANGLI_WALK_OUT ? [createRequire(import.meta.url)('./e2e/safari/walk.cjs').plugin(process.env.HUANGLI_WALK_OUT) as Plugin] : [])],
-  server: { port: 5180 },
+  // vite-node 跑构建脚本时不盯文件：它自己传的 watch: null 会被这里的 server 合并掉，几个一起开就超过 Linux 的上限、刚启动就停（2026-12-29）
+  server: { port: 5180, watch: process.argv[1]?.includes('vite-node') ? null : undefined },
   preview: { port: 5181 },
   // react、react-dom 首屏就要用，不能按需加载；单独成块只为发新版时不必重下（第三轮 M-08）
   build: { target: 'es2020',
