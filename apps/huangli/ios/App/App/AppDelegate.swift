@@ -55,6 +55,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     /// 点小组件把 App 从头打开：设了「打开先看：整月」的也先进今日页，和小组件上写的是同一天。
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        LookPlugin.apply(to: window)
         if let url = connectionOptions.urlContexts.first(where: { $0.url.scheme == "huangli" })?.url {
             (window?.rootViewController as? MainViewController)?.fromWidget = Almanac.page(url)
         }

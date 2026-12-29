@@ -2,6 +2,8 @@
 
 import worker from '../worker/index';
 import { resetKnowledgeIndex } from '../server/knowledge';
+import { calCells, leafAnswer } from '../server/almanac';
+import { RULESET_TAG } from '../src/domain/almanacShared';
 
 const env = { ASSETS: { fetch: async () => new Response('page') }, SUPABASE_URL: '', SUPABASE_ANON_KEY: '', ALLOWED_ORIGINS: 'https://wengualabs.com' };
 
@@ -116,6 +118,27 @@ describe('Worker', () => {
       await ask('often', { d: today, n: 1, items: [{ e: 'banjia', zhu: { gz: '丙子' } }] }); expect(box.size).toBe(3);
     } finally { vi.unstubAllGlobals(); }
   }, 60000);
+  it('一天、一个月：先给构建时算好的；没有的算一次存着，回答和现算的一样（2026-12-29，App 的月历线上现算要 10 秒）', async () => {
+    const box = new Map<string, Response>(), puts: Promise<unknown>[] = [], ctx = { waitUntil: (p: Promise<unknown>) => { puts.push(p); } };
+    vi.stubGlobal('caches', { default: { match: async (r: Request) => box.get(r.url)?.clone(), put: async (r: Request, x: Response) => { box.set(r.url, x); } } });
+    vi.resetModules();
+    try {
+      const fresh = (await import('../worker/index')).default, cells = [{ date: '2027-02-01' }];
+      const own = { ...env, VERSION: { id: 'v1' }, ASSETS: { fetch: async (u: Request | string) => (String(u).endsWith('/kb/months.json') ? new Response(JSON.stringify({ rules: RULESET_TAG, days: { '2027-02': cells } })) : new Response('', { status: 404 })) } };
+      const ask = async (q: string) => { const r = await fresh.fetch(new Request(`https://x/api/almanac/${q}`), own, ctx); await Promise.all(puts); return { status: r.status, cc: r.headers.get('Cache-Control'), body: await r.json() }; };
+      expect(await ask('month?m=2027-02&rules=x')).toEqual({ status: 200, cc: 'public, max-age=86400', body: { cells } }); expect(box.size).toBe(0);
+      const live = await ask('month?m=2027-03'); expect(live).toEqual({ status: 200, cc: 'public, max-age=86400', body: { cells: calCells('2027-03') } }); expect(box.size).toBe(1);
+      box.set([...box.keys()][0], new Response('{"cells":"存着的"}')); expect((await ask('month?m=2027-03&rules=别的写法')).body).toEqual({ cells: '存着的' });
+      expect((await ask('month?m=bad')).status).toBe(400); expect((await ask('day?d=2027-02-30')).status).toBe(400); expect(box.size).toBe(1);
+      expect((await ask('day?d=2027-02-06')).body).toEqual(JSON.parse(JSON.stringify(leafAnswer('2027-02-06'))));
+    } finally { vi.unstubAllGlobals(); vi.resetModules(); }
+  }, 60000);
+  it('App 里 Google 登录回来的中转：只带登录要的几样，转回 huangli://login', async () => {
+    const go = await worker.fetch(new Request('https://x/api/auth/google?provider=evil&code_challenge=abc&redirect_to=https%3A%2F%2Fwengualabs.com%2Fb'), { ...env, SUPABASE_URL: 'https://s.example' });
+    expect(go.status).toBe(302); expect(go.headers.get('Location')).toBe('https://s.example/auth/v1/authorize?provider=google&code_challenge=abc&redirect_to=https%3A%2F%2Fwengualabs.com%2Fb');
+    const r = await worker.fetch(new Request('https://x/api/auth/back?code=a%26b&evil=1&error=access_denied'), env);
+    expect(r.status).toBe(302); expect(r.headers.get('Location')).toBe('huangli://login?code=a%26b&error=access_denied'); expect(r.headers.get('Cache-Control')).toBe('no-store');
+  });
   it('refuses forged tokens when accounts are configured', async () => {
     const res = await worker.fetch(new Request('https://x/api/almanac', { method: 'POST', headers: { Authorization: 'Bearer a.b.c' }, body: '{}' }), { ...env, SUPABASE_URL: 'https://example.invalid', SUPABASE_ANON_KEY: 'k' });
     expect(res.status).toBe(401);

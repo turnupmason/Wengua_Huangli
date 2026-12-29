@@ -1,5 +1,13 @@
 # 更新记录（问卦•黄历）
 
+## 2026-12-29 · 创始人试 TestFlight 后：App 加载、Google 登录、深浅色、小组件（规则集、判定、价格都不变）
+
+- App 加载慢查到根子：月历接口线上每次现算要 4–13 秒、单日 1–4 秒，App 走的正是这两条（网页用构建时算好的文件，不慢）。现在服务器先给构建时算好的（`kb/leaves.json`、新加的 `kb/months.json`，往后两年），没有的算一次存边缘缓存（`worker/index.ts` `builtAnswer`）。已装的旧版 App 也跟着快。
+- App 里有「通过 Google 登录」了：开系统自带的登录小窗（`AppleSignIn.swift` `WebSignInPlugin`），经 `/api/auth/google` 出去、`/api/auth/back` 转回来，不用动 Supabase 后台。
+- App 的「设置」里放出「深浅色」（自动、浅色、深色）：换的是整个窗口，状态栏、键盘一起变，下次打开前就换好（`LookPlugin`）。
+- 今日页「我的事」末尾放一张桌面小组件的小样，点了直接到怎么放；点过就不再出。
+- 系统提示里的 App 名字原来写「App」，改成「问卦•黄历」（`CFBundleName`）。
+
 ## 2026-12-29 · 上 TestFlight 前最后一遍（规则集、判定、价格都不变）
 
 - iPhone 里能开会员了：填上黄历自己的苹果内购公开 key（`.env.app`）。
