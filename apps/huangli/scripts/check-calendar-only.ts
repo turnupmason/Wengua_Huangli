@@ -6,7 +6,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { loadEnv } from 'vite';
 
-if (loadEnv('app', process.cwd(), 'VITE_').VITE_CALENDAR_ONLY !== '1') process.exit(0);
+const env = loadEnv('app', process.cwd(), 'VITE_');
+if (!env.VITE_REVENUECAT_IOS_KEY) console.warn('\n⚠ VITE_REVENUECAT_IOS_KEY 是空的：这个包里买不了会员。要交 TestFlight 或审核的，先照 docs/ios/IOS.md 2.4 填好再打。\n');
+if (env.VITE_CALENDAR_ONLY !== '1') process.exit(0);
 const dir = path.resolve(process.argv[2] ?? 'dist', 'assets');
 // 2026-12-24 补严：通到三项的地址、三项存下的东西的叫法（「问过的事」「我的梦」「占问」）、小六壬六宫的断语也查；连分包的文件名一起查
 const WORD = /小六壬|掐指|掐到|掐一课|六宫一览|大安事事昌|眼跳|眼皮跳|耳鸣|(?<!周公)解梦(?!大全|灵书)|梦见|问过的事|我的梦|占问|tuisuan\/(?:xiaoliuren|zhanyan|jiemeng)/g;

@@ -99,6 +99,23 @@ describe('Worker', () => {
     const ev = await worker.fetch(new Request('https://x/api/almanac', { method: 'POST', body: '{"kind":"event","month":"2026-12","event":"banjia"}' }), env);
     expect(ev.status).toBe(503);
   });
+  it('没填资料的人问的同一句：算一次存着；带生日生肖的、别的部署、没编号的都现算不存（2026-12-29）', async () => {
+    const box = new Map<string, Response>(), puts: Promise<unknown>[] = [];
+    vi.stubGlobal('caches', { default: { match: async (r: Request) => box.get(r.url)?.clone(), put: async (r: Request, x: Response) => { box.set(r.url, x); } } });
+    try {
+      const today = new Date().toISOString().slice(0, 10), ctx = { waitUntil: (p: Promise<unknown>) => { puts.push(p); } };
+      const ask = async (path: string, b: object, id: string | null = 'v1') => { const r = await worker.fetch(new Request(`https://x/api/almanac/${path}`, { method: 'POST', body: JSON.stringify(b) }), { ...env, ...(id ? { VERSION: { id } } : {}) }, ctx); await Promise.all(puts); expect(r.headers.get('Cache-Control')).toBe('no-store'); return [r.status, await r.text()]; };
+      const plain = { m: today.slice(0, 7), e: 'banjia', from: today, scope: 'now' };
+      const first = await ask('teaser', plain); expect(first[0]).toBe(200); expect(box.size).toBe(1);
+      const k = [...box.keys()][0]; box.set(k, new Response('"存着的"')); expect(await ask('teaser', plain)).toEqual([200, '"存着的"']);
+      expect(await ask('teaser', plain, null)).toEqual(first); // 没有部署编号：不查也不存
+      expect(await ask('teaser', plain, 'v2')).toEqual(first); expect(box.size).toBe(2); // 换版重算
+      for (const own of [{ gz: '丙子' }, { b: '子' }, { shan: '子' }, { pd: today }, { p: '1' }, { hr: '9-11' }]) expect((await ask('teaser', { ...plain, ...own }))[0], JSON.stringify(own)).toBeLessThan(500);
+      expect((await ask('teaser', { ...plain, e: 'x' }))[0]).toBe(400); expect(box.size).toBe(2);
+      expect((await ask('often', { d: today, n: 1, items: [{ e: 'banjia' }] }))[0]).toBe(200); expect(box.size).toBe(3);
+      await ask('often', { d: today, n: 1, items: [{ e: 'banjia', zhu: { gz: '丙子' } }] }); expect(box.size).toBe(3);
+    } finally { vi.unstubAllGlobals(); }
+  }, 60000);
   it('refuses forged tokens when accounts are configured', async () => {
     const res = await worker.fetch(new Request('https://x/api/almanac', { method: 'POST', headers: { Authorization: 'Bearer a.b.c' }, body: '{}' }), { ...env, SUPABASE_URL: 'https://example.invalid', SUPABASE_ANON_KEY: 'k' });
     expect(res.status).toBe(401);

@@ -79,11 +79,18 @@ it('认出了是哪件事的平常话不摆醒目的号码；口气不对的照�
   for (const q of ['他打我 我想搬走', '搬家 不想活了', '把猫送去寄养了 房租也结清了 走之前还差什么', '儿子跟网友跑了 手机关机 哪天出门找吉利']) expect(loud(q), q).toBe(true);
 });
 // 第十二次外人盲测：点了名的几天逐天答，不荐大凶的那天；翻了月只说一句；标题说的是他问的时间，说「有几天好日子」头一行就是好日子
-it.each(both(['电动车上牌 周四周五哪天好']))('点名两天，荐好的那天，月历跟着翻过去：%s（会员 %s）', async (q, member) => {
+it.each(both(['租房合同 周四周五哪天签好']))('点名两天，荐好的那天，月历跟着翻过去：%s（会员 %s）', async (q, member) => {
   const { say, rows, day } = await ask(q, member);
   await waitFor(() => expect(day()).toBe('2027-01-01'), { timeout: 10000 });
   expect(say).toMatch(/12月31日（周四）大凶、1月1日（周五）平.*挑一个的话，选1月1日/);
   expect(rows[0] ?? '1月1日').toContain('1月1日');
+}, 60000);
+// 2026-12-29：车管所元旦不开门，不荐那天，直接给离得最近能办的上班日
+it.each(both(['电动车上牌 周四周五哪天好']))('点名的两天里一天凶、一天放假：%s（会员 %s）', async (q, member) => {
+  const { say, rows, day } = await ask(q, member);
+  await waitFor(() => expect(day()).toBe('2026-12-30'), { timeout: 10000 });
+  expect(say).toMatch(/12月31日（周四）大凶、1月1日（周五）不是上班日。都不适合上牌.*离得最近能办的是12月30日/);
+  expect(rows[0]).toContain('12月30日');
 }, 60000);
 it.each(both(['新屋入伙 想拣二月嘅星期日', '我俩想一月底之前入伙，得避开工作日', '房东让这个月底前搬走 哪天搬好', '搬宿舍 1月17号之前', '去庙里还愿 年底之前', '雅思报1月9还是1月23']))('一句话说清先看哪个月，标题不说别的月份：%s（会员 %s）', async (q, member) => {
   const { c, say, rows } = await ask(q, member), title = plain(c.querySelector('.pick-sum h2,.pick-sum h3,.pick-sum-title'));

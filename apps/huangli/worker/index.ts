@@ -44,6 +44,8 @@ interface Env {
   KEEP?: KeepEnv['KEEP'];
   /** '1' 才接收、页面才显示开关。隐私政策上线后再改（docs/RELEASE.md R12）。 */
   KEEP_ON?: string;
+  /** 这次部署的编号（wrangler version_metadata）：公共答案的缓存按它分，换版就不拿旧的。 */
+  VERSION?: { id: string };
   /** 密钥：Supabase service_role（给微信登录的人建账号、发一次性登录凭据；存到账号每周查一次这个人是不是已经注销）。 */
   SUPABASE_SERVICE_ROLE_KEY?: string;
 }
@@ -92,6 +94,18 @@ const corsOf = (origin: string | null, env: Env): Record<string, string> => {
     : {};
 };
 
+const COMMON = /^\/api\/almanac\/(?:teaser|often)$/;
+const only = (x: unknown, keys: string[]) => typeof x === 'object' && x !== null && Object.keys(x).every((k) => keys.includes(k));
+/** 谁问都一样的：只有事项、日子、钟点、时区、哪里的假日；有一样别的（生年干支、生肖、坐山、预产期……）就不算。 */
+export function isCommonAsk(path: string, raw: string): boolean {
+  if (raw.length > 1200) return false;
+  let b: Record<string, unknown>;
+  try { b = JSON.parse(raw); } catch { return false; }
+  return path.endsWith('/teaser')
+    ? only(b, ['m', 'e', 'from', 'scope', 'skip', 'h', 'tzn', 'wd', 'wo'])
+    : only(b, ['d', 'n', 'tzn', 'items', 'h', 'why']) && Array.isArray(b.items) && b.items.every((i) => only(i, ['e']));
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx?: { waitUntil(task: Promise<unknown>): void }): Promise<Response> {
     const url = new URL(request.url);
@@ -124,10 +138,18 @@ export default {
     }
     if (url.pathname === '/api/almanac' || url.pathname.startsWith('/api/almanac/') || url.pathname === '/api/entitlement') {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+      // 头一回来、没填资料的人问的都一样（「往后哪天最好」现算要 1 到 4 秒）：算一次存边缘缓存，换版、过了世界时零点就重算。带生日生肖的不存
+      const asked = request.method === 'POST' && COMMON.test(url.pathname) ? await request.text() : null;
+      const cache = (globalThis as unknown as { caches?: { default: Cache } }).caches?.default;
+      const key = cache && env.VERSION?.id && asked !== null && isCommonAsk(url.pathname, asked)
+        ? new Request(`${url.origin}${url.pathname}?v=${env.VERSION.id}&at=${new Date().toISOString().slice(0, 10)}&ask=${encodeURIComponent(asked)}`) : null;
+      const hit = key && await cache!.match(key).catch(() => undefined);
+      if (hit) return new Response(hit.body, { headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
       const answer = await handleAlmanacRequest(
-        { method: request.method, path: url.pathname, params: url.searchParams, authorization: request.headers.get('Authorization'), json: () => request.json() },
+        { method: request.method, path: url.pathname, params: url.searchParams, authorization: request.headers.get('Authorization'), json: () => (asked === null ? request.json() : Promise.resolve(asked).then(JSON.parse)) },
         { supabaseUrl: env.SUPABASE_URL, supabaseAnonKey: env.SUPABASE_ANON_KEY, revenueCatKey: env.REVENUECAT_SECRET_KEY, revenueCatSandbox: env.REVENUECAT_ALLOW_SANDBOX === '1', shareKey: env.SHARE_SIGNING_KEY },
       );
+      if (key && answer.status === 200) ctx?.waitUntil(cache!.put(key, new Response(JSON.stringify(answer.body), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=43200' } })).catch(() => {}));
       return new Response(JSON.stringify(answer.body), {
         status: answer.status,
         headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': answer.cache ? 'public, max-age=86400' : 'no-store' },

@@ -56,7 +56,7 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
     const s = JSON.stringify([couple, zhu?.gz, zhu?.nv, zhu?.shan, zhu?.wang, zhu?.fen]);
     // 填了生日以后，前面冒出一样好、更好的一天，照实告诉他（p13-L1：定了 5月24日，存完生日 3月4日也行，没人说）
     if (was?.t && was.s && was.s !== s && !(was.v && was.v < today) && EARLIER.has(event) && daysTo(date, today) > 30) {
-      const y = (await fetchTeaser(today.slice(0, 7), event, today, couple, zhu, false, undefined, 'year', name === '领证' ? holidayDefault() || 'x' : undefined /* 春节放假的上班日也不算（p13c-1） */, undefined, springSkip('', today, 184)).catch(() => null))?.year, near = y?.lead ?? y?.near; // 和翻到那个月时卡上头一行同一天（r12d-2）
+      const y = (await fetchTeaser(today.slice(0, 7), event, today, couple, zhu, false, undefined, 'year', /领证|过户|上牌/.test(name) ? holidayDefault() || 'x' : undefined /* 春节放假的上班日也不算（p13c-1） */, undefined, springSkip('', today, 184)).catch(() => null))?.year, near = y?.lead ?? y?.near; // 和翻到那个月时卡上头一行同一天（r12d-2）
       if (near && daysTo(date, near.date) > 30 /* 早一个月以上才值得说；同一个月里的，点「换一天」就荐 */ && TIER.indexOf(near.tier) <= TIER.indexOf(to)) return void out.push({ event, date, name, from: was.t, to, worse: false, why: '', say: `${TIER.indexOf(to) > TIER.indexOf(was.t) ? `${name} ${md(date)}从${was.t}变成${to}，照用也行。` : '' /* 降了先说降了（r12-2） */}按${alone ? '你的' : '家里人的'}出生年算，${md(near.date)}也是${near.tier}，比定的${md(date)}早 ${daysTo(date, near.date)} 天。不想换的，照原来的办。`, hash: `#/pick?e=${event}&m=${near.date.slice(0, 7)}&d=${near.date}&look=1`, swap: '' });
     }
     if (!was?.t || was.t === to || HELD.has(event) /* 复查前一晚不弹「从平变成大凶，换一天」：同一屏正说听医院的、照常去 */) return void (seen[`${event}|${date}`] = { t: to, s, ...(jia.name ? { j: jia.name } : {}) });
@@ -123,13 +123,20 @@ export function keepChange({ event, date }: PickChange) {
   try { localStorage.setItem(INFO, JSON.stringify({ ...all, [k]: { ...(n ? { n } : {}), ...(j ? { j } : {}), ...(c ? { c } : {}), ...(h !== undefined ? { h } : {}), ...(o ? { o } : {}), ...(g ? { g } : {}) } })); } catch { return; }
   window.dispatchEvent(new Event(EVT));
 }
+/** 上回算好的，资料没变就先摆上：不等重算完才冒出来，把下面顶下去一百多像素。 */
+const SHOWN = 'huangli.change.v1';
+const shownKey = () => JSON.stringify([nowClock().day, readPicked(), loadStore(), infos()], (k, v) => (k === 'v' ? undefined : v));
+const shown = (): PickChange[] => { try { const [k, xs] = JSON.parse(localStorage.getItem(SHOWN) ?? '[]'); return k === shownKey() && Array.isArray(xs) ? xs : []; } catch { return []; } };
 /** 页面用：定了日子、改了「我家」、换了时区都自己重算。 */
 export function usePickChanges(): PickChange[] {
-  const [xs, set] = useState<PickChange[]>([]);
+  const [xs, set] = useState(shown);
   const n = useTick(EVT, 'huangli:jia');
   useEffect(() => {
     let live = true;
-    pickChanges().then((v) => { if (live) set(v); }, () => {});
+    pickChanges().then((v) => {
+      try { if (v.length) localStorage.setItem(SHOWN, JSON.stringify([shownKey(), v])); else localStorage.removeItem(SHOWN); } catch { /* 存不下，下回照旧等 */ }
+      if (live) set(v);
+    }, () => {});
     return () => { live = false; };
   }, [n]);
   return xs;
