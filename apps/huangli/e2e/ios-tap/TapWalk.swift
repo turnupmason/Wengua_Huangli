@@ -227,7 +227,7 @@ final class TapWalk: XCTestCase {
     func test05Join() {
         open("#/pick?e=banjia&m=2027-04", Self.me, free: true)
         guard tap("05-开通", "免费试 7 天", .button, then: 6) else { return }
-        guard find("年度会员", 45) != nil else { return fail("05-开通", "价钱没出来") } // 开发版现打包，头一回要十几秒
+        guard find("年度会员", .any, 45) != nil else { return fail("05-开通", "价钱没出来") } // 开发版现打包，头一回要十几秒
         shot("05-开通-1-打开")
         app.swipeUp(velocity: .slow); sleep(2); shot("05-开通-2-往下")
         for i in 3...5 { app.swipeUp(velocity: .default); sleep(2); shot("05-开通-\(i)-再往下") }
