@@ -176,6 +176,8 @@
 
 ### 官网三处小毛病（第三十三批，2026-12-25 只读看了线上和 `origin/main@b44e0e17b`；等创始人点头，由谁在原仓库改另定）
 
+> 2026-12-29 核过线上：1、2、3 都已改好（点是 0.26 字，首页图已换）；「顺手一处」的标题在 [Wengua_Meihua PR #29](https://github.com/turnupmason/Wengua_Meihua/pull/29)，等创始人点头。
+
 | 哪里 | 现在怎样 | 改哪个文件、改成什么 |
 |---|---|---|
 | 1. 首页导航、页脚、两张产品卡的「问卦•黄历」「问卦•梅花易数」，中间的点看着像「·」 | 字没写错，都是「•」；是垫在宋体前面的小字体把点画小了：直径 0.14 字，黄历 App 顶栏、介绍页是 0.26 字 | `site/make-dot-font.py` 第 8 行的「字宽 460、左移 270」换成本仓库 `docs/site/make-dot-font.py` 的「直径 260、字宽 500」那几行，重做 `apps/mobile/public/fonts/wengua-dot-heading.woff2`、`wengua-dot-body.woff2`；或直接拿本仓库 `site/huangli/dot-*.woff2` 盖掉这两个文件（同一个字、同样授权）。网页文字、样式都不用动。换文件不换名，浏览器会用旧的：引用它的 `@font-face` 地址后加 `?v=2`，在 `apps/mobile/src/site.css` 351、352 行，`site/public/` 的 `support.html`、`terms.html`、`privacy.html`（各 26 行）、`404.html`（16 行），`apps/mobile/public/legal/privacy.html`（26 行）。同 [R11-shouye-jianyi.md](R11-shouye-jianyi.md) 第 8 条 |
