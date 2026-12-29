@@ -10,6 +10,7 @@ afterEach(() => { cleanup(); localStorage.clear(); vi.useRealTimers(); });
 const page = async (q: string) => {
   const { el } = await see(`#/dianji/search?q=${encodeURIComponent(q)}`, { tag: 'changwen' });
   await vi.waitFor(() => expect(el.querySelector('#dj-total')).toBeTruthy());
+  await vi.waitFor(() => { const h = el.querySelector('.dj-hint'); expect(h && h.compareDocumentPosition(el.querySelector('#dj-total')!) & 4).toBeTruthy(); }, { timeout: 20_000 }); // 整句问的那块按需下载，机器忙时比「共几处」晚到
   return { text: (el.textContent ?? '').replace(/[\u2060\u200b]/g, '').replace(/\u00a0/g, ' '), hrefs: [...el.querySelectorAll('.dj-hint a')].map((a) => a.getAttribute('href')), first: !!(el.querySelector('.dj-hint')!.compareDocumentPosition(el.querySelector('#dj-total')!) & 4) };
 };
 it.each([
