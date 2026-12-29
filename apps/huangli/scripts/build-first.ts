@@ -4,7 +4,7 @@
  * 在 build-daily.ts 之后跑（要它写好的日签）。画不出来不拦发布：没有这份，页面照旧从「正在加载」开始。
  */
 import { spawn } from 'node:child_process';
-import { availableParallelism } from 'node:os';
+import { availableParallelism, freemem, totalmem } from 'node:os';
 import { FIRST_ZONES } from './first-pages';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -20,12 +20,17 @@ const html = readFileSync('dist/index.html', 'utf8');
 if (!html.includes('__FIRST__')) throw Error('官网入口缺少第一屏的位置');
 rmSync(tmp, { recursive: true, force: true });
 mkdirSync(tmp, { recursive: true });
+const log = [`${availableParallelism()} 核，内存 ${Math.round(totalmem() / 1e6)} MB、空 ${Math.round(freemem() / 1e6)} MB，node ${process.version}`];
 const one = (zone: string, max: number) => new Promise<boolean>((done) => {
-  const p = spawn(process.execPath, ['--max-old-space-size=1200' /* 不限的话一个吃到 1.4 GB，四个一起在 Cloudflare 上被停掉几个（2026-12-29 只剩三个时区）；限住 0.7 GB，一样快 */, 'node_modules/vite-node/vite-node.mjs', '--mode', 'site', 'scripts/first-draw.ts', zone, String(DAYS), String(max), tmp], { stdio: 'inherit', timeout: (max + 1) * 60_000 /* 卡住了也不拖住发布 */, env: { ...process.env, TZ: zone, NODE_ENV: 'production' } });
-  p.on('exit', (code) => done(code === 0));
+  const t = Date.now(); let said = '';
+  const p = spawn(process.execPath, ['--max-old-space-size=1200' /* 不限的话一个吃到 1.4 GB */, 'node_modules/vite-node/vite-node.mjs', '--mode', 'site', 'scripts/first-draw.ts', zone, String(DAYS), String(max), tmp], { stdio: ['ignore', 'inherit', 'pipe'], timeout: (max + 1) * 60_000 /* 卡住了也不拖住发布 */, env: { ...process.env, TZ: zone, NODE_ENV: 'production' } });
+  p.stderr.on('data', (x) => { process.stderr.write(x); said = (said + x).slice(-1500); });
+  p.on('close', (code, signal) => { log.push(`${zone} ${Math.round((Date.now() - t) / 1000)} 秒，退出 ${code ?? signal}，空 ${Math.round(freemem() / 1e6)} MB${code === 0 ? '' : `\n${said}`}`); done(code === 0); });
 });
 const ok: boolean[] = [], queue = ZONES.keys();
-await Promise.all(Array.from({ length: AT_ONCE }, async () => { for (const i of queue) ok[i] = await one(ZONES[i], minutes(i)); }));
+// 云端一次会有几个刚启动就停掉，每次不是同一批（2026-12-29）：一分半内停的马上重开，最多三次；原因记在 daily/first-log.txt，线上能直接看
+await Promise.all(Array.from({ length: AT_ONCE }, async () => { for (const i of queue) for (let k = 0; k < 3 && !ok[i]; k++) { const t = Date.now(); ok[i] = await one(ZONES[i], minutes(i)); if (Date.now() - t > 90_000) break; } }));
+writeFileSync('dist/daily/first-log.txt', log.join('\n').replaceAll(process.cwd(), '.'));
 const zones = ZONES.filter((_, i) => ok[i]);
 if (zones.length) {
   const hash = createHash('sha256');
