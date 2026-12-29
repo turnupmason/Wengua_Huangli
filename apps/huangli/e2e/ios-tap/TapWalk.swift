@@ -157,7 +157,7 @@ final class TapWalk: XCTestCase {
     func test02Jia() {
         open("#/today?jia=1")
         guard let birth = find("你的生日") else { return fail("02-生日", "没有格子") }
-        let top = head
+        sleep(2); let top = head // 刚开页还在滚，读早了基准不准（2026-12-29）
         let box = web.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '你的生日' AND NOT label CONTAINS '公历'")).allElementsBoundByIndex.last ?? birth
         bring(box); shot("02-生日-之前"); press(box); sleep(3)
         if !app.otherElements["PopoverDismissRegion"].exists && app.datePickers.count == 0 { shot("02-生日-第一下没弹"); press(box); sleep(3) } // 刚开的 App 偶尔吞掉头一下（12-26 五趟里一趟），第二下还不弹才算没过

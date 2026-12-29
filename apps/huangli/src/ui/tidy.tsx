@@ -369,7 +369,7 @@ let segmenter: Intl.Segmenter | undefined;
 /** 书里的标题：字不改，词也不从中间折。 */
 export const tidyBookWords = (text: ReactNode, mid: boolean | string = false, next = ''): ReactNode => { byWord = true; try { return tidyBook(text, mid, next); } finally { byWord = false; } };
 /** 长段正文照常折行：词、短书名不拆，引号、短句不整块往下掉（块多了右边一行长一行短）。 */
-export const prose = (s: string): ReactNode => { byWord = true; try { return squeeze(s.replace(/正[东西南北]|《[^》]{1,6}》/g, (x) => [...x].join('\u2060'))); } finally { byWord = false; } };
+export const prose = (s: string): ReactNode => { byWord = true; try { return squeeze(s.replace(/正[东西南北]|《[^》]{1,6}》|[子丑寅卯辰巳午未申酉戌亥甲乙丙丁庚辛壬癸乾坤艮巽]{3}三山|「飞宫」|「年的」/gu, (x) => [...x].join('\u2060'))); } finally { byWord = false; } };
 export const tidyWords = (text: ReactNode, min = 6): ReactNode => { byWord = true; try { return tidy(text, min); } finally { byWord = false; } };
 const HAN_W = /^\p{Script=Han}{2,4}$/u;
 const GLUE_END = /[也就还都再才又更很最不没别只先另]\p{Script=Han}?$/u;

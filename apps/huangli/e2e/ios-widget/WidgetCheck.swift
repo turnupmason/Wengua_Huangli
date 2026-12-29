@@ -89,7 +89,9 @@ final class WidgetCheck: XCTestCase {
             shot("4-通知中心")
             XCTAssertTrue(banner.waitForExistence(timeout: 15), "通知中心里没有这条提醒")
             // 慢机器上通知中心还在滑就点，第一下常落空（2026-12-24）：没打开就再点那一条的正中
-            for _ in 0..<4 where app.state != .runningForeground { banner.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(5) }
+            // 和苹果的通知叠着时，第一下只是摊开，再点可能滑出「打开」钮（2026-12-29 录像）：有就点它
+            let go = home.buttons.matching(NSPredicate(format: "label IN %@", ["Open", "打开"])).firstMatch
+            for _ in 0..<4 where app.state != .runningForeground { if go.exists && go.isHittable { go.tap() } else { banner.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }; sleep(5) }
         }
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), "点提醒没有打开 App")
         sleep(5)
