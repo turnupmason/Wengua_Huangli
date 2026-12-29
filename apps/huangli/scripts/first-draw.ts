@@ -96,18 +96,18 @@ async function draw(hash: string, date: string, h: number) {
   if (!out) throw Error(`${zone} ${date} ${h} 点 ${hash} 一直没画完`);
   return out;
 }
-let n = 0; const t0 = performance.now();
+let n = 0, missed = 0; // performance.now() 从进程启动算起：装程序的一两分钟也占时限，不然到点前被 build-first 整个停掉、画好的全丢（2026-12-29 线上只剩美国三个时区）
 const start = new Real(); // 从构建这天的前一天起：别的时区可能还是昨天
 // 先各画一遍不要：分包头一次才下，那一遍可能少半句
-for (const hash of Object.keys(FIRST_PAGES)) await draw(hash, [start.getFullYear(), String(start.getMonth() + 1).padStart(2, '0'), String(start.getDate()).padStart(2, '0')].join('-'), 12);
+for (const hash of Object.keys(FIRST_PAGES)) await draw(hash, [start.getFullYear(), String(start.getMonth() + 1).padStart(2, '0'), String(start.getDate()).padStart(2, '0')].join('-'), 12).catch(() => {});
 const upto: number[] = [], all = Object.entries(FIRST_PAGES);
 // 头 10 天每一页都先画齐（发版勤，用到的多半是这几天），再把今日、选日子、理发、搬家画满，时间有余才往后画按事的
 const main = all.slice(0, MAIN), rest = all.slice(MAIN), N = Number(days);
-for (const [pages, a, b] of [[main, -1, 9], [rest, -1, 9], [main, 9, N], [rest, 9, N]] as const) for (let i = a; i < b && performance.now() - t0 < Number(minutes) * 60_000; upto[+(pages === rest)] = ++i) {
+for (const [pages, a, b] of [[main, -1, 9], [rest, -1, 9], [main, 9, N], [rest, 9, N]] as const) for (let i = a; i < b && performance.now() < Number(minutes) * 60_000; upto[+(pages === rest)] = ++i) {
   const d = new Real(start.getFullYear(), start.getMonth(), start.getDate() + i, 12), date = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
   // 换时辰的钟点（夜里 0 点换日子），晚上 8 点（今天做不成了，「还有几天」从明天数起），加上北京换日子的那个钟点：那时起多写一句「（北京已是 X 日）」
   const HOURS = [...new Set([0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 20, 21, 23, new Real(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 16)).getHours()])].sort((a, b) => a - b);
-  for (const [hash, name] of pages) {
+  for (const [hash, name] of pages) try {
     const got: string[] = [], one = async (k: number) => (got[k] ??= (n++, await draw(hash, date, HOURS[k])));
     // 今日页每个时辰都画；选日子变得少，两头一样的中间不画
     const span = async (a: number, b: number): Promise<void> => {
@@ -117,7 +117,7 @@ for (const [pages, a, b] of [[main, -1, 9], [rest, -1, 9], [main, 9, N], [rest, 
     await span(0, HOURS.length - 1);
     const html = [...new Set(got)], at = Array.from({ length: 24 }, (_, h) => html.indexOf(got[HOURS.filter((x) => x <= h).length - 1]));
     writeFileSync(`${dir}/${zone.replace('/', '_')}-${date}-${name}.json`, JSON.stringify({ at, html }));
-  }
+  } catch (e) { missed++; console.log(`⚠ 跳过这一页：${e instanceof Error ? e.message : e}`); } // 少一页，那页照旧等脚本；不把整个时区扔掉
 }
-console.log(`${zone}：常看的画了 ${upto[0] + 1} 天、别的事 ${(upto[1] ?? -1) + 1} 天，画了 ${n} 遍，${Math.round((performance.now() - t0) / 1000)} 秒`);
+console.log(`${zone}：常看的画了 ${upto[0] + 1} 天、别的事 ${(upto[1] ?? -1) + 1} 天，画了 ${n} 遍，${Math.round(performance.now() / 1000)} 秒${missed ? `，⚠ 跳过 ${missed} 页` : ''}`);
 process.exit(0);
