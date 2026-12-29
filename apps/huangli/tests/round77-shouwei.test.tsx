@@ -59,3 +59,11 @@ it('书名连排的那一行，每一块都有自己的 key', () => {
   render(<>{bookLinks('出处：《玉匣记》《协纪辨方书》所录，见《鳌头通书》。')}</>);
   expect(say.mock.calls.filter((x) => String(x[0]).includes('unique "key"'))).toEqual([]);
 });
+
+it('一天的底子只算一次、谁也改不了：扫一整年不再重算一万多遍', async () => {
+  const { dayFacts } = await import('../server/yuxiaji');
+  const a = dayFacts('2027-04-17');
+  expect(dayFacts('2027-04-17')).toBe(a);
+  expect(Object.isFrozen(a)).toBe(true);
+  expect([a.ganzhi, a.monthZhi]).toEqual(['丙寅', '辰']);
+});
