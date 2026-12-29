@@ -14,7 +14,7 @@
 | R8 | Capacitor 壳：`npx cap add ios`，`appId` = R6，`appName` = 问卦•黄历；Keychain 与登录回调、推送、关联域名、恢复购买逐项核对 | Mac + Xcode | 已做（`apps/huangli/ios/`，2026-12-22 起；模拟器逐屏走过），真 iPhone 上的罗盘、通知、小组件、打印待创始人走 |
 | R9 | 黄历内购商品：`huangli.member.monthly` $5.99、`huangli.member.yearly` $29.99，先免费试用 7 天、每个账号一次（App Store 里设「推介促销优惠：免费，1 周」；D-0023 2026-12-09 由 3 天改；价格 D-0017）；RevenueCat 新建权益 `huangli_member`，只挂这两个商品，**不挂 `member`**；黄历单独的 Offering；黄历 Worker 设密钥 `REVENUECAT_SECRET_KEY` 查该权益（D-0009）。网页端代码已做：`src/services/store.ts`（只读 Offering `huangli`）、`server/almanac.ts` `membershipOf`（梅花易数会员或 `huangli_member`） | R7；RevenueCat 后台 | 网页已验证（2026-12-07 Stripe 沙盒测试卡：黄历月度开通，`huangli_member` 生效，梅花易数 `member` 未生效）；正式 Worker 不认沙盒购买（`REVENUECAT_ALLOW_SANDBOX` 不设）；3 天试用未设；App 内购创始人 2026-12-29 用真钱买过，可以买 |
 | R10 | 生产数据库迁移（如需黄历专用表） | 目前不需要 | — |
-| R11 | 黄历 Worker 设密钥 `SHARE_SIGNING_KEY`（随机长串，`npx wrangler secret put SHARE_SIGNING_KEY`）：选日子分享链接的签名（D-0022 第 33 点，`server/shareSign.ts`）。不设时分享链接不带签名，收件人打开只引导自己查、不显示等级；换密钥后旧链接核对不上 | R2 | 未执行 |
+| R11 | 黄历 Worker 设密钥 `SHARE_SIGNING_KEY`（随机长串，`npx wrangler secret put SHARE_SIGNING_KEY`）：选日子分享链接的签名（D-0022 第 33 点，`server/shareSign.ts`）。不设时分享链接不带签名，收件人打开只引导自己查、不显示等级；换密钥后旧链接核对不上 | R2 | **2026-12-09 已设**（只存在 Cloudflare） |
 | R12 | 放出「存到账号」（D-0041）：①隐私政策改好上线（**2026-12-29 已上线**，官网 PR #26）；②Cloudflare 后台给 `wengua-huangli` 设密钥 `SUPABASE_SERVICE_ROLE_KEY`（Supabase → Project Settings → API；微信登录也用它），**必须先设**：隐私政策写了在梅花易数那边注销的，黄历资料几天内自动删，不设要等一年；③`apps/huangli/wrangler.jsonc` 里去掉 `durable_objects`、`migrations` 两行的注释，同一次把 `KEEP_ON` 改成 `"1"`，合主线自动部署（建过以后后台退不回之前的版本，所以开之前不建，2026-12-22）；④真账号在两台设备上走一遍：存、合、删、注销。Durable Object 随部署自己建好，不用在后台建东西 | 创始人点头；R2 | **2026-12-29 放开**：①②③已做；④创始人 2026-12-29 用测试账号在两台设备上走过：「都可以」 |
 
 「存到账号」要留意的（R12）：
