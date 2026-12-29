@@ -83,9 +83,12 @@ const months: Record<string, string> = {};
 const initialMonths: Record<string, unknown> = {};
 const bootNames: Record<string, string> = {};
 const monthStart = new Date();
-for (let shift = -2; shift <= 10; shift++) {
+const allMonths: Record<string, unknown> = {}; // App 的月历从这里取（worker/index.ts builtAnswer），往后看两年
+for (let shift = -2; shift <= 24; shift++) {
   const month = new Date(Date.UTC(monthStart.getUTCFullYear(), monthStart.getUTCMonth() + shift, 1)).toISOString().slice(0, 7);
   const data = { rules: RULESET_TAG, month, cells: calCells(month) };
+  allMonths[month] = data.cells;
+  if (shift > 10) continue;
   if (shift === 0 || shift === 1) {
     // 入口只放紧凑的日期格，省去重复字段名。每格保留完整日期，仍能校验错位。
     initialMonths[month] = { ...data, cells: data.cells.map(c => [c.date, c.sub, c.subKind, c.huangdao, c.baishi, ...(c.soft ? [true] : [])]) };
@@ -100,6 +103,7 @@ for (let shift = -2; shift <= 10; shift++) {
   months[month] = './assets/' + name;
   writeFileSync('dist/assets/' + name, json);
 }
+writeFileSync('dist/kb/months.json', JSON.stringify({ rules: RULESET_TAG, days: allMonths }));
 const html = readFileSync('dist/index.html', 'utf8');
 const sw = readFileSync('dist/sw.js', 'utf8');
 // 入口 HTML 到达之前就可利用响应头开始下载主模块。相对地址兼容官网前缀和独立预览。

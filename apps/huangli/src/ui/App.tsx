@@ -249,6 +249,8 @@ function Display() {
     try { if (t) localStorage.setItem(THEME, t); else localStorage.removeItem(THEME); } catch { /* 存不了就跟随系统 */ }
     setTheme(readTheme());
     window.dispatchEvent(new Event('huangli:theme'));
+    // App 里由苹果那层换：状态栏、键盘、日期框一起变（AppleSignIn.swift LookPlugin）
+    void (window as { Capacitor?: { nativePromise?: (plugin: string, method: string, o: object) => Promise<unknown> } }).Capacitor?.nativePromise?.('Look', 'set', { look: t }).catch(() => {});
   };
   const [i, setI] = useState(() => Math.max(0, FS.indexOf(load('huangli.fs', FS[Number(document.documentElement.dataset.fs) || 0]) as (typeof FS)[number])));
   const [l, setL] = useState(initialLang);
@@ -322,14 +324,12 @@ function Display() {
             <button type="button" aria-pressed={l === 'jian'} onClick={() => { setSaved(true); setL('jian'); }}>简体</button>
             <button type="button" aria-pressed={l === 'fan'} onClick={() => { setSaved(true); setL('fan'); }}>繁體</button>
           </span>
-          {!hasNativeBridge() && <>
-            <p className="is-two">深浅色</p>
-            <span role="group" aria-label="深浅色" className="app-seg-row">
-              {([['', '自动'], ['light', '浅色'], ['dark', '深色']] as const).map(([k, t]) => (
-                <button key={t} type="button" aria-pressed={theme === k} onClick={() => pickTheme(k)}>{t}</button>
-              ))}
-            </span>
-          </>}
+          <p className="is-two">深浅色</p>
+          <span role="group" aria-label="深浅色" className="app-seg-row">
+            {([['', '自动'], ['light', '浅色'], ['dark', '深色']] as const).map(([k, t]) => (
+              <button key={t} type="button" aria-pressed={theme === k} onClick={() => pickTheme(k)}>{t}</button>
+            ))}
+          </span>
           <p className="is-two">打开先看</p>
           <span role="group" aria-label="打开先看" className="app-seg-row">
             {([['', '今日'], ['month', '整月']] as const).map(([k, t]) => <button key={t} type="button" aria-pressed={start === k} onClick={() => { save('huangli.start', k); setStart(k); }}>{t}</button>)}

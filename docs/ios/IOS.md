@@ -12,7 +12,7 @@
 | 跨域 | `apps/huangli/wrangler.jsonc` `ALLOWED_ORIGINS` 加 `capacitor://localhost` | **合进主线、Worker 重新部署后才生效**；官网 Worker 转发 `/huangli/api/*` 时要把 `Origin` 与 CORS 响应头原样转过去（在 Wengua_Meihua 仓库，由官网会话核对） |
 | App 内购 | `src/services/store.ts` 的 `nativeStore` | iOS 壳里自动换用：RevenueCat iOS SDK，只看 Offering `huangli`，只卖 `huangli.member.monthly`／`yearly`，权益 `huangli_member`；App User ID = Supabase 用户 id（与网页同一顾客）；有「恢复购买」与管理订阅入口。**App 里绝不走网页付款**（`VITE_REVENUECAT_WEB_KEY` 不在 `.env.app`） |
 | 通过 Apple 登录 | `src/services/native.ts` `signInWithAppleNative` | 原生弹窗拿 identity token（带 SHA-256 nonce），交 Supabase `signInWithIdToken` |
-| Google 登录 | `AccountSheet.tsx` | iOS 壳里**不显示**（网页跳转回不到 App）。邮箱验证码、内部号密码照常可用 |
+| Google 登录 | `AccountSheet.tsx` | 系统登录小窗（`AppleSignIn.swift` `WebSignInPlugin`），经 `/api/auth/google` 出、`/api/auth/back` 回；Supabase 的 `https://wengualabs.com/**` 已放行，不用另加（2026-12-29）。邮箱验证码、内部号密码照常可用 |
 | 「官网」链接 | `App.tsx` `ON_SITE` | 壳里不显示（壳的地址也叫 localhost，先认 http(s)） |
 | 梅花易数 | — | App 页面不提梅花易数（D-0005）；会员说明沿用网页版现行文案（已删梅花易数字样） |
 
@@ -89,7 +89,7 @@ Xcode 里：
 |---|---|---|---|
 | T1 | 打开 App | 首屏今日黄历 | 无「官网」链接；底部五个频道 |
 | T2 | 接口 | 今日、选日子出数据 | 走 wengualabs.com，无跨域报错（线上 Worker 要带着 `ALLOWED_ORIGINS`） |
-| T3 | 通过 Apple 登录 | 账号页点「通过 Apple 登录」 | 原生弹窗，登录后显示账号；不显示 Google |
+| T3 | 通过 Apple 登录 | 账号页点「通过 Apple 登录」 | 原生弹窗，登录后显示账号。点「通过 Google 登录」也走一遍：提示写 wengualabs.com，选完账号自己回到 App |
 | T4 | 邮箱验证码登录 | 填邮箱收码 | 登录成功 |
 | T5 | 关 App 再开 | 杀进程重开 | 仍是登录状态 |
 | T6 | 开通（沙盒账号） | 开通页点包年 | App Store 付款弹窗，显示 1 周免费；买完会员生效（选日子出候选） |

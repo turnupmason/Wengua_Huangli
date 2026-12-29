@@ -1,5 +1,12 @@
 # 交接（HANDOFF）
 
+## 2026-12-29 晚 · 创始人试 TestFlight 后的四件（分支 claude/visual-audit，上一提交 f085469e；规则集不变 1.41.1）
+
+- **改了什么**见 CHANGELOG 同日「创始人试 TestFlight 后」一节。月历、单日接口变快只要服务器上线就生效；Google 登录、深浅色、小组件小样要装新构建才有，而且 Google 登录要服务器先上线（`/api/auth/google`、`/api/auth/back`）。
+- **核过**：iPhone 17（iOS 27）模拟器里，手机浅色、App 选深色，状态栏跟着变，关掉重开一开始就是深色；小组件小样点进去落在「放到桌面和锁屏」；Google 登录小窗弹得出、Google 页打得开、点叉退出不报错。`npm run build:site` 过，月历 27 个月。
+- **没核**：Google 真登录走完一遍（不由 Claude 输账号）；上线后月历接口的快慢。
+- **后续**：Google 登录页上写的是「继续前往 yjrldt….supabase.co」，要显示「问卦」得在 Google 后台改品牌并过审，网页版也一样。
+
 ## 2026-12-29 · 上 TestFlight 前最后一遍（分支 claude/visual-audit，上一提交 95a2089c，已合主线 d19c66c9；规则集不变 1.41.1，判定、价格都不变）
 
 - **改了四处**（细的见 CHANGELOG）：忌栏那句在 iOS 27 上被卡片切掉；海外过年安排那几行误套小按钮；日课单说明贴着勾选框；加小组件的步骤认得 iOS 27 左上角的小刷子。

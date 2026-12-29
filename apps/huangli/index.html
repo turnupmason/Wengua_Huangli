@@ -110,7 +110,7 @@
     <script data-theme-switch>
       // 深浅色（第十轮 p32-7）：和官网同一个本机记录（wengua.web.theme），官网选了深色，打开这里也是深色；没选过跟随系统。
       // 全站深色样式都写在 prefers-color-scheme 里，这里只把这个条件改成恒真、恒假，样式不另写一份。
-      // 0.01px、0.02px 是认得回来的记号（深、浅）。iPhone App 的状态栏跟着系统走，不在这里改。
+      // 0.01px、0.02px 是认得回来的记号（深、浅）。iPhone App 里由苹果那层换整个窗口（AppleSignIn.swift LookPlugin），不在这里改。
       (function () {
         var Q = /\(prefers-color-scheme:\s*(dark|light)\)|\((?:min|max)-width:\s*0?\.0([12])px\)/g;
         var root = document.documentElement, mode = '';

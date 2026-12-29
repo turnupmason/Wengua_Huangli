@@ -81,6 +81,7 @@ const JiaCard = lazyRetry(() => import('./JiaCard').then((m) => m.JiaCard), '我
 const ForMeChunk = lazyRetry(() => import('./ForMe').then((m) => m.ForMe), '今天对你');
 const LeadChunk = lazyRetry(() => import('./LeadSay').then((m) => m.LeadSay), '明天怎么样');
 const TaChunk = lazyRetry(() => import('./TaLine').then((m) => m.TaLine), '今天和 TA');
+const TearChunk = lazyRetry(() => import('./Tear').then((m) => m.TearGo), '放到桌面');
 const GoChunk = lazyRetry(() => import('./WeekGo').then((m) => m.WeekGo), '这一周怎么安排');
 const NianChunk = lazyRetry(() => import('./WeekGo').then((m) => m.GuonianGo), '过年安排');
 const WroteChunk = lazyRetry(() => import('./ShunCard').then((m) => m.WroteThat), '那天写的');
@@ -710,7 +711,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   useEffect(() => afterFirstView(() => setLater(true)), []);
   // 这几块在日签下面，填过生日、傍晚以后才上头一屏：头回来的人等日签画出来再取，不和它抢网、抢机器
   const [mineAny] = useState(ownStuff), near = later || mineAny;
-  const fm = ForMeChunk.useChunk(near, !mineAny), Fm = fm.Component, Fa = ForMeAheadChunk.useChunk(near, !mineAny).Component, Ta = TaChunk.useChunk(near, !mineAny).Component, Shun = ShunChunk.useChunk(near || clock.h >= 17, !mineAny && clock.h < 17).Component, Wrote = WroteChunk.useChunk(near, !mineAny).Component, Go = GoChunk.useChunk(near, !mineAny).Component, Nian = NianChunk.useChunk(near, !mineAny).Component, Ls = LeadChunk.useChunk().Component, Call = CallChunk.useChunk(near, !mineAny).Component;
+  const fm = ForMeChunk.useChunk(near, !mineAny), Fm = fm.Component, Fa = ForMeAheadChunk.useChunk(near, !mineAny).Component, Ta = TaChunk.useChunk(near, !mineAny).Component, TearGo = TearChunk.useChunk(later && hasNativeBridge(), true).Component, Shun = ShunChunk.useChunk(near || clock.h >= 17, !mineAny && clock.h < 17).Component, Wrote = WroteChunk.useChunk(near, !mineAny).Component, Go = GoChunk.useChunk(near, !mineAny).Component, Nian = NianChunk.useChunk(near, !mineAny).Component, Ls = LeadChunk.useChunk().Component, Call = CallChunk.useChunk(near, !mineAny).Component;
   // 第一句要等他这 8 天的四格：和撕页同时去取，不等撕页到了才问（同一次请求，LeadSay、ForMe 接着用）
   const mine8 = meBirth(jia) ? (date === today || date === addDays(today, 1) ? today : date) : '';
   // 看完今天，顺手把后面 16 天也备好：明早点开、往后翻，第一句都不用等
@@ -838,6 +839,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
             {Ta && <Ta />}
             {(!born || !readFamily().length || overseas()) && <nav className="go-rows" aria-label="提醒">{((row) => (Call && overseas() ? <Call today={today}>{row}</Call> /* 在国外、记过家里人的，换成下次给谁打电话 */ : row))(!readFamily().length && <a href="#/wode"><b>家里的日子</b>{withGo('生日、忌日，到时说一声')}</a>)}{!born && <a href="#/tixing?to=day"><b>每天说一句</b>{withGo('早上说今天，晚上说明天')}</a> /* 没填生日的第 1 天也找得到（N09-4） */}</nav>}
             {Shun && !eve /* 夜里跟着上面明天那张 */ && <Shun />}
+            {TearGo && <TearGo />}
           </>}
         </section>
         {/* 第四轮 B-38：今日页也能切按哪一套「我家」看；D-0022 第 28 点（H-18）：免费版也能切（今日本来免费） */}
