@@ -1,0 +1,436 @@
+diff --git a/apps/mobile/public/fonts/wengua-dot-body.woff2 b/apps/mobile/public/fonts/wengua-dot-body.woff2
+index 723f910d350917eafa28e00dc75622f853657cca..cb7daffe37fffbc8588e0a5d4da6221b5981e59e 100644
+GIT binary patch
+literal 684
+zcmV;d0#p5WPew8T0RR9100OK45&!@I00pQ300K<_0RR9100000000000000000000
+z0000PfnFOR96|<QKT}jeR4M>85eNz_O93_lBm)Qw1^@&g1%hM;APff=Bp3!8hXeqg
+zg|U00#Kak{h=?sCCHM5l!`B-6{_X}*5$fnn6_I6BNH#U5LS-t^W@>>|K;8HPpFwMF
+z_RXW9zL;n|5eo@IrbJ?-MDKr_+QwaoxccvJ=W8EK1AUfIms*xc=ka#~c{i{DjrdCe
+z?Viwx2gq|{lhJD!6)EHPN+Gm64>&HPapUHT2MnJ`TpcTCTtUOiS;kZ_e1S0;3}0k?
+z6Dx8cDMkz$_pT9SMY~>2Z*m=S-UXsoF(`BHgvbW=|C+FcYZ+!wJ7t~9q*(UgH|De&
+z(v9@GD=1I{H0up^yvP|jBWL8y(oBUtD0wCAl_f254LjO6Y%UfcB?rxxJ=e$B8S5XX
+zX}gwkKSn_ClJ*P6<b=>H(2rn9>iQYkCxIj&db<;mkkKzK&@W>Q6h$yL@eli3D=Pwo
+zsMiG&C<wHp7eE0-`+-LvJb2%__%R-S`t@(+^mJwE^n7LM{CsKU{1kvdviy4Z?dy@Q
+zg>QwND_DQ^_$91YmsZ^H6?fu48YK{v`~TO;l^f!?g8%?huAGdoZXih71qc8Dw74WK
+zN(=VF9zw4dNIIRz`3@IAgTrFf2qQwfkHgWc;nN(>m|k;c%vv@zDdsHbwTowA33`o^
+z`FyrD)22l^QjCs*;#dsR#!$}$CP{#Cz~Z|joV7ZJ>xsZ-JPM2HVU(INW8Rb#v)0Kh
+zK2DQ|dd;Hie4T-z5mdQI5EJU8CDe=qrg-0<x+gFw_E>bhG*I8X^z75XlQPkbeEnY`
+SSFseO4+H>+T#>K@0002tC?Tl;
+
+literal 628
+zcmV-)0*n23Pew8T0RR9100MLX5dZ)H00h_o00J8T0szGT00000000000000000000
+z0000RARIylU_Vn-K~yRLG!Y02EJp!00we<n3kCoLAO(X22Otaw7bF-48^r_2t_SR3
+z9DYM2iV%(3ZNB9kg6^BOiQwxa3{O0K?e{x(-=dQ6#E=;xLlO%`w9!3&s8;F^2@8c1
+zNaEAYtbRY;3%iWRr-CIS`vJ(-T6AUMQzJ_JySqo$LP?;u+DiF@U@ekKORxV6YX>&K
+z7bxrmI>t{1MDc-}YDXl!7dVuFE?5*`)VJuV<mZF+H^dRnxycBG4r9{UH9Wl9RiIXv
+zCK??-xj{vSe*g&78nL0|n%Xn-O-yWGGKd_`)_@Ce$m2pgFWd&XxXOy8{oE{=VLX;i
+zWd>4fi<=nd``Boxb?$%UQZ!dfR7LRpOY|uTp<19Fp-XOOO$~{V1VnTE0}=|f%ZtS>
+z=mR+u^mPE$a46u%KUBl($q3Y=5s(2<zi{wk_qlfeHTK>fo@zU_^S1yHNG|UEv+Bxg
+zC0{(lZF`0%(<;+&wBs36N+8IkzbT#-%G8el0I7Jk@~aR?>IDestFbOGat&tTk)g{2
+znKarg7E>`7Sz*~DQK`e9C_=q2pm|kP8X)Llrc9VLZxnN<%wRT&96Slrr3!_*mW;!R
+zH-_{3juAL4<9f#2lh_my&JIV2+2Rmou1MqFCXVlp#23&wY|NA~6DCX>bzssml_Mm$
+zV2qhGcC*VY9D_u*Op=noDR8cC;s*oZ{m*F>s?aHkNE5N-f&UxS)6VI?=OaWjdikJu
+OPSVW{fxwO8c{|6>n+*&A
+
+diff --git a/apps/mobile/public/fonts/wengua-dot-heading.woff2 b/apps/mobile/public/fonts/wengua-dot-heading.woff2
+index ec6f72b49c1a0444c5246dd80996641c06f4bf18..cb7daffe37fffbc8588e0a5d4da6221b5981e59e 100644
+GIT binary patch
+literal 684
+zcmV;d0#p5WPew8T0RR9100OK45&!@I00pQ300K<_0RR9100000000000000000000
+z0000PfnFOR96|<QKT}jeR4M>85eNz_O93_lBm)Qw1^@&g1%hM;APff=Bp3!8hXeqg
+zg|U00#Kak{h=?sCCHM5l!`B-6{_X}*5$fnn6_I6BNH#U5LS-t^W@>>|K;8HPpFwMF
+z_RXW9zL;n|5eo@IrbJ?-MDKr_+QwaoxccvJ=W8EK1AUfIms*xc=ka#~c{i{DjrdCe
+z?Viwx2gq|{lhJD!6)EHPN+Gm64>&HPapUHT2MnJ`TpcTCTtUOiS;kZ_e1S0;3}0k?
+z6Dx8cDMkz$_pT9SMY~>2Z*m=S-UXsoF(`BHgvbW=|C+FcYZ+!wJ7t~9q*(UgH|De&
+z(v9@GD=1I{H0up^yvP|jBWL8y(oBUtD0wCAl_f254LjO6Y%UfcB?rxxJ=e$B8S5XX
+zX}gwkKSn_ClJ*P6<b=>H(2rn9>iQYkCxIj&db<;mkkKzK&@W>Q6h$yL@eli3D=Pwo
+zsMiG&C<wHp7eE0-`+-LvJb2%__%R-S`t@(+^mJwE^n7LM{CsKU{1kvdviy4Z?dy@Q
+zg>QwND_DQ^_$91YmsZ^H6?fu48YK{v`~TO;l^f!?g8%?huAGdoZXih71qc8Dw74WK
+zN(=VF9zw4dNIIRz`3@IAgTrFf2qQwfkHgWc;nN(>m|k;c%vv@zDdsHbwTowA33`o^
+z`FyrD)22l^QjCs*;#dsR#!$}$CP{#Cz~Z|joV7ZJ>xsZ-JPM2HVU(INW8Rb#v)0Kh
+zK2DQ|dd;Hie4T-z5mdQI5EJU8CDe=qrg-0<x+gFw_E>bhG*I8X^z75XlQPkbeEnY`
+SSFseO4+H>+T#>K@0002tC?Tl;
+
+literal 612
+zcmV-q0-ODJPew8T0RR9100LwH5dZ)H00ig&00IdB0szGT00000000000000000000
+z0000RARIylU_Vn-K~yRLG!Y02EJp!00we<n3kCoLAO(XI2Otaw7bF-48`T5IE(&a8
+zYVbu^gsE*<?8iaIFWY$dT0`I8-5|)Yj!Fuwh%BQ*Qf1*!sFET!q6+ZFw>J0Ze)>{&
+ztx&nB65xRB2O!~U_4JHhc8FXi&@p!Y*B1WYO}zm+O4k%haZI2n(Pc*sm9%#hVDDpu
+z0du-JhOjh2@$E?r@^DarP9re1a`p8CG72;RflezdrKYp|fyh>&dBo-v*N;-Vgiatz
+zKS{Z|Y<UGGe@$B@Nq3!r4dd9Y9bJ$j-PoEfj{__xN@X^iC*^wJy(!ej;{7j}kP<?>
+zz%YanvGYen7a=48F_?Y;5;BIxg#{BPfU*cCrW*LCzJ3)TL_;4)pdiqVUO)jv_l|q7
+z-FVe`_f6b<`}_S^fL*|DkK$WEAo+aD(|S*K`ahF%4L_=0!C#$Ku^_7Pi&hB)<@($Y
+za;;LuGz0)hxppxAR02u20097i4yVLL>A+TSoiOFcNqSvc=Wbo#wAk%wx0>*uh|nFa
+z{h(Z_ix?$DTT{zGO?TV6h!vKB#vzJCt_;&yg9bw#HAB`h44Q_Lx^Envz(d(GxQHVT
+zg(bE1n=-<wD7G&gn?qvI5p8u%O&v8yEfeB{jzQxaZsoO{&`=Z{f;>)$!)@F@XnrCi
+y{vJyNBG)?uG?MjaDpnk5HY1*W7EO=K1JMuto9iam@h~2yB|rdx$n|L-0ssI=OZoZ$
+
+diff --git a/apps/mobile/src/site.css b/apps/mobile/src/site.css
+index 2fe0d24..5dd62be 100644
+--- a/apps/mobile/src/site.css
++++ b/apps/mobile/src/site.css
+@@ -483,7 +483,7 @@
+ .ww .co-facts li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr); align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--gold-rule); font-size: 14.5px; line-height: 1.6; color: var(--ya-2); }
+ .ww .co-facts b { font: 400 20px/1.3 var(--song); color: var(--jin); font-variant-numeric: tabular-nums; }
+ .ww .co-ctas { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); gap: 10px; margin-top: auto; padding-top: 20px; }
+-.ww .co-ctas .btn { height: 48px; padding: 0 16px; border-radius: 8px; font: 500 16px var(--sans); white-space: nowrap; }
++.ww .co-ctas .btn { height: 48px; padding: 0 16px; border-radius: 8px; font: 400 16px var(--sans); white-space: nowrap; }
+ .ww .co-card:not(.is-live) .co-ctas { grid-template-columns: minmax(0, 1fr); }
+ .ww .co-later { position: relative; margin: 18px 0 0; font-size: 14px; color: rgba(243, 238, 228, .66); }
+ .ww .co-hero :is(a, button):focus-visible { outline: 2px solid var(--jin); outline-offset: 3px; }
+diff --git a/apps/mobile/src/ui/WebWelcome.tsx b/apps/mobile/src/ui/WebWelcome.tsx
+index f3fa78e..5d87a22 100644
+--- a/apps/mobile/src/ui/WebWelcome.tsx
++++ b/apps/mobile/src/ui/WebWelcome.tsx
+@@ -20,7 +20,7 @@ import { ymd } from '../domain/almanacShared';
+ import sample from '../data/webSample.json';
+ import { MEIHUA_OPEN } from '../domain/launch';
+ 
+-const TRIAL_NOTE = '符合条件的账号可先免费试用 7 天，每个账号限一次。试用资格与首次扣款日以付款确认页为准。';
++const TRIAL_NOTE = '符合条件的账号可先免费试用 7 天，每个账号限一次。要先填付款方式，第 8 天起扣款，在那之前取消不收钱。试用资格与首次扣款日以付款确认页为准。';
+ 
+ // 2026-12-07（创始人：wengualabs.com 是公司主页，不是梅花易数首页）：/ 是公司主页（home，两款产品并列），
+ // 梅花易数的介绍挪到 /meihua（welcome，App 里「了解问卦」仍打开它），/about 不变。
+@@ -680,11 +680,11 @@ function Products({ onStart, onMeihua }: { onStart: () => void; onMeihua: (e: Re
+           <li><b>8</b>部择日古书合看</li>
+           <li><b>免费</b>每日宜忌，不用登录，没有广告</li>
+         </ul>
++        <p className="co-price"><a href="/huangli/#price">会员价格 ›</a></p>
+         <div className="co-ctas">
+           <a className="btn gold" href="/huangli/app/">打开黄历</a>
+           <a className="btn line" href="/huangli">了解黄历</a>
+         </div>
+-        <p className="co-price"><a href="/huangli/#price">会员价格 ›</a></p>
+       </article>
+       <article className="co-card" aria-labelledby="co-mh">
+         <div className="co-card-head">
+@@ -810,7 +810,7 @@ function rememberSource(e: React.MouseEvent<HTMLDivElement>) {
+   window.history.replaceState({ ...window.history.state, wwReturn: returnPoint(e.currentTarget, link) }, '');
+ }
+ 
+-function CompanyHome({ onStart, onMeihua }: { onStart: () => void; onMeihua: (e: React.MouseEvent) => void }) {
++function CompanyHome({ dark, onStart, onMeihua }: { dark: boolean; onStart: () => void; onMeihua: (e: React.MouseEvent) => void }) {
+   return (
+     <>
+       <section className="sh-hero co-hero">
+@@ -819,19 +819,19 @@ function CompanyHome({ onStart, onMeihua }: { onStart: () => void; onMeihua: (e:
+             <h1><span className="nw">挑个好日子，</span><br /><span className="nw">也告诉你为什么好。</span></h1>
+             <p className="co-lead">搬家、领证、开业、面试……选一件事，八部择日古书一起看，说法不一也照实写。</p>
+             <div className="hm-ctas">
+-              <a className="btn gold" href="/huangli/app/">打开黄历</a>
++              <a className="btn gold" href="/huangli/app/#/pick">选个日子</a>
+               <a className="btn line" href="/huangli">了解黄历</a>
+             </div>
+             <ul className="hm-oath">
+-              <li>没有广告</li>
+-              <li>不用登录</li>
++              <li>没有广告，不用登录</li>
+               <li>免费查宜忌和吉时</li>
+-              <li>每一天都说清为什么</li>
++              <li>每月最好的一天，写明为什么</li>
++              <li>人在海外，按当地钟点</li>
+             </ul>
+           </div>
+           <a className="hm-phone" href="/huangli/app/" tabIndex={-1} aria-hidden="true">
+             {/* 图由黄历 Worker 提供；它还没更新时退回早就在线上的那张 */}
+-            <img src="/huangli/img/hero.webp" width={390} height={800} alt="" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/huangli/img/today.webp'; }} />
++            <img src={dark ? '/huangli/img/hero-dark.webp' : '/huangli/img/hero.webp'} width={390} height={800} alt="" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/huangli/img/today.webp'; }} />
+           </a>
+         </div>
+       </section>
+@@ -839,7 +839,7 @@ function CompanyHome({ onStart, onMeihua }: { onStart: () => void; onMeihua: (e:
+         <div className="wrap">
+           <h2 className="co-band-h">两款产品，都从古籍来</h2>
+           <Products onStart={onStart} onMeihua={onMeihua} />
+-          <p className="co-later">Wengua Labs 一部一部整理择日与易学古籍，<span className="nw">大六壬、奇门、紫微</span>等门类陆续推出。</p>
++          <p className="co-later">Wengua Labs 一部一部整理择日与易学古籍，<span className="nw">大六壬、奇门、紫微</span>等门类陆续推出。<a className="hm-more" href="/huangli/app/gengxin">更新记录与上架消息</a></p>
+         </div>
+       </section>
+       <section className="sh-sec hm-acct" id="account">
+@@ -849,9 +849,9 @@ function CompanyHome({ onStart, onMeihua }: { onStart: () => void; onMeihua: (e:
+             <p className="hm-acct-lead">梅花易数的问事录、笔记和收藏登录后随账号同步。黄历的「我家」、日课单和起名收藏只存在当前浏览器里，换设备前请先备份。</p>
+           </div>
+           <dl>
+-            <div><dt>登录</dt><dd>可用 Apple、Google 或邮箱<span className="nw">验证码登录。</span><a className="hm-more" href="/support#login">登录帮助</a></dd></div>
+-            <div><dt>会员</dt><dd>黄历会员月付 5.99 美元、年付 29.99 美元，只含黄历；梅花易数会员（含永久会员）也能用黄历会员功能。{TRIAL_NOTE}未取消会<span className="nw">自动续费。</span><a className="hm-more" href="/support#cancel">如何取消订阅</a></dd></div>
+-            <div><dt>隐私</dt><dd>不投放广告，不追踪，不出售任何数据；选日子只把推算要用的条件<span className="nw">发给服务器。</span><a className="hm-more" href="/privacy#almanac">黄历隐私说明</a></dd></div>
++            <div><dt>登录</dt><dd>可用 Apple、Google 或邮箱<span className="nw">验证码登录。</span>{' '}<a className="hm-more" href="/support#login">登录帮助</a></dd></div>
++            <div><dt>会员</dt><dd>黄历会员月付 5.99 美元、年付 29.99 美元，只含黄历；梅花易数会员（含永久会员）也能用黄历会员功能。<br />{TRIAL_NOTE}未取消会<span className="nw">自动续费。</span><br />扣款后，已开始的这一期一般不退剩余天数；重复扣、误扣，或因我们的原因用不了的，30 天内来信，核实后原路退。{' '}<a className="hm-more" href="/support#cancel">如何取消订阅</a></dd></div>
++            <div><dt>隐私</dt><dd>不投放广告，不追踪，不出售任何数据；选日子只把推算要用的条件<span className="nw">发给服务器。</span>{' '}<a className="hm-more" href="/privacy#almanac">黄历隐私说明</a></dd></div>
+           </dl>
+         </div>
+       </section>
+@@ -1352,7 +1352,7 @@ export function WebWelcome({ page, onStart, onLogin, signedIn = false, onNavigat
+   );
+ 
+   const content = page === 'home' ? (
+-    <CompanyHome onStart={onStart} onMeihua={go('welcome')} />
++    <CompanyHome dark={dark} onStart={onStart} onMeihua={go('welcome')} />
+   ) : page === 'welcome' ? (
+         <>
+           {/* 首屏（2026-12-03 用户：官网首页就是介绍我们公司，点「开始问卦」再去起卦）。 */}
+diff --git a/apps/mobile/src/web-welcome.css b/apps/mobile/src/web-welcome.css
+index ab844b4..f585e83 100644
+--- a/apps/mobile/src/web-welcome.css
++++ b/apps/mobile/src/web-welcome.css
+@@ -778,9 +778,9 @@
+ .ww .co-price a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: var(--jin); }
+ .ww .co-price a:hover { text-decoration: underline; text-underline-offset: 4px; }
+ /* 段末链接：点按区用上下内边距撑，不撑高那一行（p24-11） */
+-.ww:not(.is-app) .hm-acct dd .hm-more { display: inline; min-height: 0; padding: 11px 0; }
++.ww:not(.is-app) .hm-acct dd .hm-more { display: inline; min-height: 0; margin-left: 2px; padding: 11px 0; white-space: nowrap; }
+ @media (min-width: 900px) {
+-  .ww .hm-in { grid-template-columns: minmax(0, 1fr) 330px; gap: 64px; align-items: center; }
++  .ww .hm-in { grid-template-columns: minmax(0, 1fr) 330px; gap: 64px; align-items: start; }
+   .ww .hm-ctas { display: flex; margin-top: 30px; }
+   .ww .hm-ctas .btn { min-width: 10em; }
+   .ww .hm-oath { margin-top: 24px; font-size: 16px; }
+diff --git a/site/public/privacy.html b/site/public/privacy.html
+index 9d740b3..c3e81b7 100644
+--- a/site/public/privacy.html
++++ b/site/public/privacy.html
+@@ -200,9 +200,9 @@ matchMedia('(min-width: 1080px)').addEventListener('change', function () { menu.
+ <h1 id="site-content" tabindex="-1">隐私政策</h1>
+   <nav class="page-index" aria-label="本页目录"><a href="#almanac">黄历隐私</a><a href="#account">账号资料</a><a href="#casts">问事录同步</a><a href="#delete">删除账号</a><a href="#english" lang="en">English</a></nav>
+   <div class="doc-body">
+-<p class="date effective">最近更新　2026 年 12 月 12 日<span>生效日期　2026 年 12 月 3 日</span><a href="#history">更新记录</a></p>
++<p class="date effective">最近更新　〔上线那天〕<span>生效日期　2026 年 12 月 3 日</span><a href="#history">更新记录</a></p>
+ 
+-<p>「<span class="nw">问卦•梅花易数</span>」（下称“本应用”）由 Wengua Labs LLC 提供。本政策说明我们收集哪些信息、怎么用、存在哪里，以及你怎样删除它们。同一公司的「问卦•黄历」见<a href="#almanac">第六条</a>。</p>
++<p>我们是 Wengua Labs LLC，有两款产品，共用一个问卦账号：「问卦•黄历」和「<span class="nw">问卦•梅花易数</span>」。本政策说明我们收集哪些信息、怎么用、存在哪里，以及你怎样删除它们。只用黄历的，先看<a href="#almanac">第六条</a>；登录、购买、删除账号两款相同，见第二到第五条。第一条讲「<span class="nw">问卦•梅花易数</span>」（下称“本应用”）的起卦记录。</p>
+ 
+ <h2 id="casts" tabindex="-1">一、起卦记录</h2>
+ <p>为了给你断语、计算每日次数和会员权限，并让你登录后（包括换了手机）随时查看以前起过的卦，我们的服务器会把每次起卦记在你的账号下：所问问题在目录里的编号、你选的条件（如年份等选项）、本卦、动爻、月令、起卦日期和起卦方式。断语由服务器按这些信息从我们的断语库取出。</p>
+@@ -223,7 +223,7 @@ matchMedia('(min-width: 1080px)').addEventListener('change', function () { menu.
+ <h2>四、我们使用的服务</h2>
+ <ul>
+   <li>Supabase：账号、问事录、收藏与笔记、解锁次数的存储（服务器位于美国）。</li>
+-<li>Cloudflare：网站 wengualabs.com 与断语服务的托管；为传送网页和断语，会经手你的 IP 地址与请求，不另作他用。</li>
++<li>Cloudflare：网站 wengualabs.com、断语服务与黄历服务的托管；为传送网页和结果，会经手你的 IP 地址与请求，不另作他用。你在「问卦•黄历」里打开「存到账号」的，那份资料也存在 Cloudflare 上（见第六条）。</li>
+   <li>RevenueCat：App 内购买与订阅的核对，以及网页购买的结账页面。</li>
+   <li>Stripe：网页上银行卡付款的处理。</li>
+   <li>Apple、Google：你选择用它们登录时的身份验证。</li>
+@@ -234,17 +234,19 @@ matchMedia('(min-width: 1080px)').addEventListener('change', function () { menu.
+ <p>在应用「我的 → 设置 → 账号与安全」里点「删除账号」，即可删除账号以及服务器上与之相关的问事录、收藏、笔记、回访、购买与解锁记录。请先通过购买渠道<a href="https://wengualabs.com/terms#renew">取消订阅</a>。</p>
+ 
+ <h2 id="almanac" tabindex="-1">六、问卦•黄历</h2>
+-<p>「问卦•黄历」（网页版在 wengualabs.com/huangli/app/）同样由 Wengua Labs LLC 提供，与本应用共用同一个问卦账号：登录方式和登录时保存的信息与第二条相同，用到的服务与第四条相同（Cloudflare 同样托管黄历网页版和推算服务）。和本应用不同，黄历不在服务器上保存你的查询记录。</p>
++<p>「问卦•黄历」（网页版在 wengualabs.com/huangli/app/）同样由 Wengua Labs LLC 提供，与本应用共用同一个问卦账号：登录方式和登录时保存的信息与第二条相同，用到的服务与第四条相同（Cloudflare 同样托管黄历网页版和推算服务）。和本应用不同，黄历不在服务器上保存你的查询记录。只有你自己登录后打开「存到账号」，才会把下面写明的资料存一份到服务器；默认不打开。</p>
+ 
+ <h3>本机保存的完整资料</h3>
+-<p>下列资料的完整记录保存在当前设备的浏览器里（localStorage），不随账号同步，换设备或换浏览器不会带过去。查询时会按需要发送部分条件，主动分享的内容也可能包含家人资料，详见下文。</p>
++<p>下列资料的完整记录保存在当前设备的浏览器或 App 里，默认只在这台设备上，换设备或换浏览器不会自己带过去。你可以在「设置 → 存一份资料」里存成一个文件自己带走，也可以登录后打开「存到账号」。查询时会按需要发送部分条件，主动分享的内容也可能包含家人资料，详见下文。</p>
+ <ul>
+   <li>「我家」：家里人的生日、出生时刻、出生地时区和称呼，房子与其他处所（店铺、新房等）的名字和朝向，孩子的称呼、生日、性别，长辈的出生年，是否家有孕妇；办丧葬的事时填的过世的人的生日与坟的朝向。</li>
+   <li>「日课单」的委托资料：馆号、署名、委托人称呼、电话、地址，事主等人的生日，所定日期、时辰、意见与每一版定稿。「导出」生成的文件存在你自己选的位置。</li>
++  <li>定好的日子和你给它起的叫法、准备的事打的勾、办完怎么答的；家里的日子（家人的生日、忌日、纪念日）；提醒怎么设的，包括你选的神明；问过的事和当时的结果，解过的梦；人情账（谁送了多少、你回了多少）、每天顺不顺、「今天和 TA」里记的人。</li>
+   <li>起名收藏、分享图片上加的一行字、推算免费试用那一次填的内容。</li>
+   <li>为了断网时也能看：最近看过的日子、月历和选日子结果，以及上次查到的会员状态；简繁、字号等显示设置。</li>
+ </ul>
+-<p>退出登录或删除账号不会清掉这些资料（只有会员才能看的选日子结果，会员状态一变就从设备上清掉）。要删除，可在「我家」里点「清除我家资料」（存了几套的，逐套点「删去这一套」），在「日课单」里逐份删除委托，或在浏览器设置里清除 wengualabs.com 的网站数据。</p>
++<p>退出登录或删除账号不会清掉这些资料（只有会员才能看的选日子结果，会员状态一变就从设备上清掉）。要删除，可在「我家」里点「清除我家资料」（存了几套的，逐套点「删去这一套」），在「日课单」里逐份删除委托，或在浏览器设置里清除 wengualabs.com 的网站数据。用 App 的，删掉 App 就一起清掉。</p>
++<p>在 iPhone、iPad 的 Safari 里，如果一段时间没来过本站（苹果的规定是七天），Safari 可能会清掉网页存在设备上的资料。加到主屏幕的不受这条影响。</p>
+ 
+ <h3>发给服务器推算的内容</h3>
+ <p>查询宜忌、挑日子或时辰时，网页会把所查的日期或月份、要办的事发给服务器。为按当地钟点排时辰，还可能发送办事地的时区标识（例如 America/Los_Angeles）或与 UTC 的时差。没有指定办事地时，使用设备时区。</p>
+@@ -252,6 +254,24 @@ matchMedia('(min-width: 1080px)').addEventListener('change', function () { menu.
+ <p>这些查询不发送完整生日、出生时刻、称呼、自填的处所名、委托人的电话或地址。生年干支和朝向放在加密传送的请求正文里，不写进网址。服务器只用这些条件算出本次结果，算完不保存。</p>
+ <p>八字合婚、起名、解梦等推算在你的设备上算，只从服务器取公用的古书数据表，你填的姓名、生日不发出；只有八字合婚查婚期的好日子时，会把两人的生肖发给服务器，点了「用我家的生日」的，另带「我家」两人的出生年干支和房子朝向（和选日子同一套），服务器算完不保存。在「典籍」里检索时，检索词会发到服务器查找。</p>
+ 
++<h3>自己打开才有：存到账号</h3>
++<p>登录后，你可以在「存一份资料」里打开「存到账号」，把资料存一份到我们的服务器，换手机、换浏览器登录就能接着用。这个开关默认关着，要你自己打开，不收费。</p>
++<p>存的内容分两项，你可以分别勾选：</p>
++<ul>
++  <li>第一项：「我家」（家里人的生日、出生时刻、出生地时区和称呼，孩子和长辈，房子等处所的名字和朝向）、定好的日子（连同准备的事打的勾、办完怎么答的）、家里的日子、提醒怎么设的、起名收藏。</li>
++  <li>第二项：问过的事和我的梦。</li>
++</ul>
++<p>永远不存的：日课单和客户的资料（名字里带「客户」的那套「我家」也不存），过世的人的生日和坟的朝向，家里有没有孕妇，拜哪几位神，人情账和每天顺不顺，字号、深浅色这类设备设置，以及我们认得出来的涉及看病、受伤、轻生的提问。</p>
++<p>这份资料存在 Cloudflare 的机房，机房位置由 Cloudflare 安排，可能不在你所在的国家或地区。它按账号分开存放，传送和存放都加密，只用来还给你本人，不做分析，不用于广告，也不提供给第三方。为了能还给你，我们的服务器读得出这份资料，所以这不是只有你自己能解开的端到端加密。</p>
++<p>几台设备都打开的，资料会合在一起：同一项以后改的为准，删掉的在各台设备上一起删掉。为此，删掉的那一项会留一个不带内容的记号，但记号里仍有这一项的编号（例如日期、称呼），最多留约 180 天。</p>
++<p>随时可以关掉。关掉时会问你账号里的那份要不要一起删；选删除，马上就取不到了。Cloudflare 为防故障保留的历史备份最多再留 30 天，到期自动清除，这期间我们不会拿它来恢复你已经删掉的资料。注销账号会一起删除这份资料。连续一年没有任何设备来存取过，也会自动删除。</p>
++<p>打开了「存到账号」的，退出登录时会问你这台设备上的资料留着还是清掉。</p>
++
++<h3>提醒、手机日历、罗盘和反馈</h3>
++<p>iPhone App 里的提醒和桌面小组件，都在你的手机上排好，不经过我们的服务器。</p>
++<p>把提醒订到手机日历，用的是一个网址。你的日历服务（如苹果、Google）会定时来取，网址里只有你勾了哪几样提醒、选了哪几位神、几点响、简繁和所在时区，没有生日和称呼。把定好的日子放进手机日历的，那几条由你的日历保管；日历和家人共用的，家人看得到。</p>
++<p>用罗盘量朝向时，手机的方向读数只在手机上用，不上传。写反馈是从你自己的邮箱寄给我们，我们会收到你的邮箱地址和你写的内容，只用来回复和改进。</p>
++
+ <h3>分享</h3>
+ <p>分享图片和文字在当前设备生成，由你主动发出。提醒中可能写有家人称呼、生肖或生年干支，图片还可能带有你加的一行字。发送前请先核对内容。</p>
+ <p>「今日」的二维码和链接只带日期和办事地当日与 UTC 的时差。选日的二维码和链接还会带上所办事项、月份、等级、好时辰和提醒等结果。若家里情况影响等级，还可能带原来的等级。按具体事项，链接可能带双方生肖、父母是否健在的选项和为谁办事（为孩子办事时带孩子的生肖，不带出生年）。链接不含完整生日、家人称呼或自填的处所名。</p>
+@@ -261,24 +281,25 @@ matchMedia('(min-width: 1080px)').addEventListener('change', function () { menu.
+ <p>打开网页版时，服务器用你的登录凭证查询会员状态：这个账号的问卦会员记录、是否为赠送会员，以及 RevenueCat 里这个账号的黄历会员（符合条件的账号可免费试用 7 天，每个账号一次；黄历不按注册时间另送会员）。查询只读，不写入。登录后，账号页会读取你在问卦里设的名字和头像来显示。黄历会员在网页上用银行卡、Apple Pay 或 Google Pay 购买，由 Stripe 经 RevenueCat 处理，我们拿不到你的银行卡信息；订阅可在「我的账号」里点「管理订阅」更换付款方式或取消。</p>
+ 
+ <h3>删除账号</h3>
+-<p>在黄历的「我的账号」里点「删除账号」，与第五条相同：问卦账号及我们服务器上与之相关的记录一并删除，梅花易数与黄历同时生效。开着的订阅请先在「管理订阅」里取消。设备上的资料按上面的方法另行清除。</p>
++<p>在黄历右上角「我的」›「我的账号」里点「删除账号」，与第五条相同：问卦账号及我们服务器上与之相关的记录一并删除，存到账号的黄历资料也一起删，梅花易数与黄历同时生效。开着的订阅请先在「管理订阅」里取消。设备上的资料按上面的方法另行清除。</p>
++<p>如果你是在「问卦•梅花易数」里删除账号，存到账号的黄历资料会在随后几天内自动删除。</p>
+ <p>黄历同样不投放广告，不追踪你在其他应用或网站上的行为，也不出售任何个人信息。</p>
+ 
+ <h2>七、未成年人</h2>
+-<p>「<span class="nw">问卦•梅花易数</span>」与「问卦•黄历」都不面向 13 岁以下儿童，也不会有意收集他们的个人信息。家长在「问卦•黄历」的「我家」里填写孩子的名字、生日等，完整记录保存在家长自己的设备上。为孩子挑日子时，会把孩子的生年干支等推算条件发给服务器，不发送孩子的名字和完整生日。服务器算完不保存。主动分享前，请按第六条核对图片、文字和链接内容。如果你是家长或监护人，发现孩子向我们提供了个人信息，请来信，我们会删除。</p>
++<p>「<span class="nw">问卦•梅花易数</span>」与「问卦•黄历」都不面向 13 岁以下儿童，也不会有意收集他们的个人信息。家长在「问卦•黄历」的「我家」里填写孩子的名字、生日等，完整记录默认只保存在家长自己的设备上；家长自己打开「存到账号」的，也会存一份在家长的账号里，随时可以删除。为孩子挑日子时，会把孩子的生年干支等推算条件发给服务器，不发送孩子的名字和完整生日。服务器算完不保存。主动分享前，请按第六条核对图片、文字和链接内容。如果你是家长或监护人，发现孩子向我们提供了个人信息，请来信，我们会删除。</p>
+ 
+ <h2>八、变更与联系</h2>
+ <p>政策如有变更，会在本页更新并注明日期。有任何问题，请写信至 <a href="mailto:support@wengualabs.com">support@wengualabs.com</a>。</p>
+ 
+ <h2 id="history" tabindex="-1">更新记录</h2>
+-<p class="date">生效日期：2026 年 12 月 3 日；2026 年 12 月 9 日加「问卦•黄历」一节（第六条），同日更新登录方式、付款方式、黄历会员查询与分享链接的说明。2026 年 12 月 12 日补充未同步资料、黄历推算与分享内容、取消订阅的说明。</p>
++<p class="date">生效日期：2026 年 12 月 3 日；2026 年 12 月 9 日加「问卦•黄历」一节（第六条），同日更新登录方式、付款方式、黄历会员查询与分享链接的说明。2026 年 12 月 12 日补充未同步资料、黄历推算与分享内容、取消订阅的说明。〔上线那天〕加「存到账号」一节，补写设备上保存的几样资料，以及提醒、手机日历、罗盘和反馈。</p>
+ <a class="back-top" href="#top">回到顶部 ↑</a>
+ <hr>
+ 
+ <h1 id="english" tabindex="-1" lang="en">Wengua Privacy Policy</h1>
+ <div lang="en">
+-<p class="date effective">Last updated December 12, 2026<span>Effective December 3, 2026</span><a href="#history-en">Update history</a></p>
+-<p>Wengua (“the app”) is provided by Wengua Labs LLC. This policy explains what we collect, how we use it, where it is kept, and how you can delete it. For our other product, Wengua Almanac (问卦•黄历), see section 6.</p>
++<p class="date effective">Last updated [date]<span>Effective December 3, 2026</span><a href="#history-en">Update history</a></p>
++<p>Wengua Labs LLC (“we”) makes two products that share one Wengua account: Wengua Almanac (问卦•黄历) and Wengua · Plum Blossom I Ching (“the app”). This policy explains what we collect, how we use it, where it is kept, and how you can delete it. If you only use the Almanac, start with <a href="#almanac-en">section 6</a>. Signing in, purchases and deleting your account work the same for both (sections 2 to 5). Section 1 covers casts in the app.</p>
+ 
+ <h2>1. Your casts</h2>
+ <p>To give you a reading, apply the daily limits and your membership, and let you see your earlier casts whenever you sign in (also on a new phone), our server records each cast under your account: the catalog number of the question, the options you chose (such as a year), the primary hexagram, the moving line, the month, and the date and method of the cast. The server takes the reading from our library using these.</p>
+@@ -299,7 +320,7 @@ matchMedia('(min-width: 1080px)').addEventListener('change', function () { menu.
+ <h2>4. Services we use</h2>
+ <ul>
+   <li>Supabase: storage for accounts, records, saved readings and notes, and credits (servers in the United States).</li>
+-<li>Cloudflare: hosting for wengualabs.com and the reading service; it handles your IP address and requests only to deliver pages and readings.</li>
++<li>Cloudflare: hosting for wengualabs.com, the reading service and the Almanac service; it handles your IP address and requests only to deliver pages and results. If you turn on “存到账号” (Save to account) in Wengua Almanac, that copy is also stored on Cloudflare (see section 6).</li>
+   <li>RevenueCat: confirming in-app purchases and subscriptions, and the checkout page for web purchases.</li>
+   <li>Stripe: card payments made on the web.</li>
+   <li>Apple and Google: verifying your identity when you sign in with them.</li>
+@@ -309,18 +330,20 @@ matchMedia('(min-width: 1080px)').addEventListener('change', function () { menu.
+ <h2>5. Deleting your account</h2>
+ <p>Tap “Delete account” under Me → Settings → Account to delete your account and the records, saved readings, notes, follow-ups, purchase and credit records kept with it. First cancel any subscriptions through the original purchase channel.</p>
+ 
+-<h2>6. Wengua Almanac (问卦•黄历)</h2>
+-<p>Wengua Almanac (web version at wengualabs.com/huangli/app/) is also provided by Wengua Labs LLC and uses the same Wengua account: sign-in and what we keep when you sign in are as in section 2, and it uses the services in section 4 (Cloudflare also hosts the Almanac web version and its calculation service). Unlike the app, the Almanac does not keep your lookups on our server.</p>
++<h2 id="almanac-en" tabindex="-1">6. Wengua Almanac (问卦•黄历)</h2>
++<p>Wengua Almanac (web version at wengualabs.com/huangli/app/) is also provided by Wengua Labs LLC and uses the same Wengua account: sign-in and what we keep when you sign in are as in section 2, and it uses the services in section 4 (Cloudflare also hosts the Almanac web version and its calculation service). Unlike the app, the Almanac does not keep your lookups on our server. Only if you sign in and turn on “存到账号” (Save to account) yourself is a copy of the records described below kept on our server. It is off by default.</p>
+ 
+ <h3>Complete records stored on your device</h3>
+-<p>The complete records listed below stay in this browser (localStorage). They do not sync with your account or transfer to another device or browser. We explain below which details are sent for calculations and which may appear in content you choose to share.</p>
++<p>The complete records listed below are kept in this browser or app. By default they stay on this device only and do not move to another device or browser by themselves. You can save them to a file under 设置 → 存一份资料 (Settings → Save a copy), or sign in and turn on “存到账号” (Save to account). We explain below which details are sent for calculations and which may appear in content you choose to share.</p>
+ <ul>
+   <li>“My family”: family members’ birth dates, birth times, birthplace time zones and how you call them; names and facing directions of your home and other places (shop, new home and so on); children’s names, birth dates and sex; elders’ birth years; whether someone in the family is pregnant; for funeral matters, the deceased’s birth date and the grave’s facing direction.</li>
+   <li>Commissions in the practitioner section: office name, signature, client’s name, phone and address, birth dates of the people concerned, the chosen dates, hours, notes and every finalized version. A file you export is saved where you choose.</li>
++  <li>Dates you have settled on and the names you gave them, the preparations you ticked off and how you said it went; family dates (birthdays, memorial days, anniversaries); your reminder settings, including the deities you chose; questions you have asked with their results, and dreams you have looked up; your gift ledger (who gave what, and what you gave back), your daily good-or-bad notes, and the person you saved under “今天和 TA” (Today with someone).</li>
+   <li>Saved baby names, the extra line you add to a share image, and what you entered for each free trial of a tool.</li>
+   <li>So that pages work offline: recently viewed days, months and date-picking results, and your last known membership status; display settings such as simplified/traditional characters and text size.</li>
+ </ul>
+-<p>Signing out or deleting your account does not clear these (members-only date-picking results are cleared from the device when your membership status changes). To delete them, use “清除我家资料” (clear my family data) in 我家 (My family) — or “删去这一套” (delete this set) for each set if you keep several — delete commissions one by one, or clear site data for wengualabs.com in your browser settings.</p>
++<p>Signing out or deleting your account does not clear these (members-only date-picking results are cleared from the device when your membership status changes). To delete them, use “清除我家资料” (clear my family data) in 我家 (My family) — or “删去这一套” (delete this set) for each set if you keep several — delete commissions one by one, or clear site data for wengualabs.com in your browser settings. In the app, deleting the app removes them.</p>
++<p>In Safari on iPhone and iPad, if you have not visited this site for a while (Apple’s rule is seven days), Safari may delete what the site has stored on the device. Sites added to the Home Screen are not affected by this rule.</p>
+ 
+ <h3>What is sent to our server for calculation</h3>
+ <p>When you check daily activities or pick days and hours, the page sends our server the date or month and the task. To show local hours, it may also send the time-zone identifier for the location of the event (for example, America/Los_Angeles) or its offset from UTC. If you have not selected a location, the device’s time zone is used.</p>
+@@ -328,6 +351,24 @@ matchMedia('(min-width: 1080px)').addEventListener('change', function () { menu.
+ <p>These requests omit full birth dates, birth times, names, custom place labels, and clients’ phone numbers and addresses. Birth-year stem-branches and facing directions travel in the encrypted request body, outside the URL. The server uses these details only for the current calculation and discards them afterwards.</p>
+ <p>Tools such as marriage compatibility, baby naming and dream reading run on your device; they only download shared tables from the classical texts, and the names and birth dates you enter are not sent. The one exception: when marriage compatibility looks up good wedding days, both people’s zodiac animals are sent to our server, and if you used “用我家的生日” (use My family’s birth dates), also the two birth-year stem-branches and the home’s facing direction from My family (the same as when picking a day); the server keeps nothing. When you search the Classics, your search words are sent to our server to find matches.</p>
+ 
++<h3>Only if you turn it on: Save to account</h3>
++<p>When signed in, you can turn on “存到账号” (Save to account) under 存一份资料 (Save a copy) to keep a copy on our server, so that you can carry on from another phone or browser. It is off by default, you have to turn it on yourself, and it is free.</p>
++<p>There are two parts, which you choose separately:</p>
++<ul>
++  <li>Part one: My family (birth dates, birth times, birthplace time zones and how you call family members; children and elders; names and facing directions of your home and other places), dates you have settled on (with the preparations you ticked off and how you said it went), family dates, reminder settings and saved baby names.</li>
++  <li>Part two: questions you have asked, and your dreams.</li>
++</ul>
++<p>We never store the following there: practitioner commissions and client details (including any “My family” set with 客户, “client”, in its name); a deceased person’s birth date and the grave’s facing direction; whether someone in the family is pregnant; which deities you follow; your gift ledger and daily good-or-bad notes; device settings such as text size and colours; and questions we recognise as being about illness, injury or self-harm.</p>
++<p>This copy is kept in Cloudflare’s data centres. Cloudflare decides the location, which may be outside your country or region. It is stored separately for each account and is encrypted in transit and at rest. We use it only to return it to you. We do not analyse it, use it for advertising or provide it to third parties. Our server has to be able to read the copy in order to return it, so this is not end-to-end encryption that only you can unlock.</p>
++<p>If you turn it on for several devices, their records are combined: the latest change to an item wins, and an item you delete is deleted on every device. To make that work, a deleted item leaves a marker without its content for up to about 180 days; the marker still contains the item’s key (for example a date or a family name you use).</p>
++<p>You can turn it off at any time. We then ask whether to delete the copy in your account as well; if you choose to delete it, it can no longer be retrieved. Cloudflare’s disaster-recovery history is kept for up to 30 more days and then expires; we will not use it to bring back what you deleted. Deleting your account deletes this copy too. If no device has used the copy for a year, it is deleted automatically.</p>
++<p>If you have turned it on, we ask at sign-out whether to keep or clear the records on that device.</p>
++
++<h3>Reminders, phone calendar, compass and feedback</h3>
++<p>Reminders and Home Screen widgets in the iPhone app are prepared on your phone and do not go through our server.</p>
++<p>Subscribing to reminders in your phone’s calendar uses a web address. Your calendar service (such as Apple or Google) fetches it regularly. The address contains only which reminders and deities you chose, the alert time, simplified or traditional characters, and your time zone; it contains no birth dates or names. Dates you add to your calendar are kept by that calendar, and family members who share it can see them.</p>
++<p>When you use the compass to measure a facing direction, the readings stay on your phone. Feedback is sent from your own email account: we receive your email address and what you wrote, and use them only to reply and to improve the product.</p>
++
+ <h3>Sharing</h3>
+ <p>You choose whether to send images and text generated on your device. Reminders may include family members’ names or nicknames, zodiac animals or birth-year stem-branches. An image may also include a line you added. Review the content before sending it.</p>
+ <p>The Today QR code and link carry only the date and the event location’s UTC offset on that day. A date-picking QR code or link also carries the task, month and results such as the grade, good hours and reminders. It may include the original grade if family details affected it. Depending on the task, the link may include both people’s zodiac animals, whether their parents are living and whom the task is for (a child’s zodiac animal without the birth year). Links omit full birth dates, family names or nicknames and custom place labels.</p>
+@@ -337,16 +378,17 @@ matchMedia('(min-width: 1080px)').addEventListener('change', function () { menu.
+ <p>When you open the web version, our server uses your sign-in credential to check your membership: your Wengua membership record, whether you have a complimentary membership, and your Almanac membership in RevenueCat (eligible accounts get one 7-day free trial across monthly and yearly plans; the Almanac gives no free member days based on when an account was created). It only reads; it writes nothing. When you are signed in, the account page reads the name and picture you set in Wengua to show them. Almanac memberships are bought on the web by card, Apple Pay or Google Pay; Stripe processes payment through RevenueCat, and we never see your card details. You can change your payment method or cancel under “管理订阅” (manage subscription) in “我的账号” (My account).</p>
+ 
+ <h3>Deleting your account</h3>
+-<p>“删除账号” (delete account) in the Almanac’s “我的账号” (My account) works as in section 5: your Wengua account and the records kept with it on our server are deleted, for both Meihua and the Almanac. Cancel any running subscription under “管理订阅” first. Data on your device is cleared as described above.</p>
++<p>“删除账号” (delete account) in the Almanac under “我的” (Me) › “我的账号” (My account) works as in section 5: your Wengua account and the records kept with it on our server are deleted, including the Almanac copy saved to your account, for both Meihua and the Almanac. Cancel any running subscription under “管理订阅” first. Data on your device is cleared as described above.</p>
++<p>If you delete your account in Wengua Meihua instead, the Almanac copy is deleted automatically within the following days.</p>
+ <p>The Almanac likewise shows no ads, does not track you across other apps or websites, and does not sell personal information.</p>
+ 
+ <h2>7. Children</h2>
+-<p>Neither Wengua Meihua (<span class="nw">问卦•梅花易数</span>) nor Wengua Almanac (问卦•黄历) is directed to children under 13, and we do not knowingly collect their personal information. A child’s name, birth date and similar details that a parent enters under “My family” in Wengua Almanac are stored as a complete record on the parent’s device. When picking a day for the child, the page sends the child’s birth-year stem-branch and other relevant calculation details to our server. It omits the child’s name and full birth date. The server discards the details after calculation. Before sharing, please review images, text and links as described in section 6. If you are a parent or guardian and find that your child has given us personal information, write to us and we will delete it.</p>
++<p>Neither Wengua Meihua (<span class="nw">问卦•梅花易数</span>) nor Wengua Almanac (问卦•黄历) is directed to children under 13, and we do not knowingly collect their personal information. A child’s name, birth date and similar details that a parent enters under “My family” in Wengua Almanac are kept on the parent’s own device by default. If the parent turns on “存到账号” (Save to account), a copy is also kept in the parent’s account and can be deleted at any time. When picking a day for the child, the page sends the child’s birth-year stem-branch and other relevant calculation details to our server. It omits the child’s name and full birth date. The server discards the details after calculation. Before sharing, please review images, text and links as described in section 6. If you are a parent or guardian and find that your child has given us personal information, write to us and we will delete it.</p>
+ 
+ <h2>8. Changes and contact</h2>
+ <p>If this policy changes, we will update this page and its date. Questions: <a href="mailto:support@wengualabs.com">support@wengualabs.com</a>.</p>
+ <h2 id="history-en" tabindex="-1">Update history</h2>
+-<p class="date">Effective December 3, 2026; section 6 on Wengua Almanac (问卦•黄历) added December 9, 2026, and sign-in, payment, Almanac membership and share-link details updated the same day. Clarified unsynced records, Almanac calculations and sharing, and cancellation on December 12, 2026.</p>
++<p class="date">Effective December 3, 2026; section 6 on Wengua Almanac (问卦•黄历) added December 9, 2026, and sign-in, payment, Almanac membership and share-link details updated the same day. Clarified unsynced records, Almanac calculations and sharing, and cancellation on December 12, 2026. [date]: added “Save to account”, further records kept on the device, and reminders, phone calendar, compass and feedback.</p>
+ </div>
+   <a class="back-top" href="#top">回到顶部 · Back to top ↑</a>
+   </div>
+diff --git a/site/public/support.html b/site/public/support.html
+index f2bae63..864ab6c 100644
+--- a/site/public/support.html
++++ b/site/public/support.html
+@@ -215,7 +215,7 @@ matchMedia('(min-width: 1080px)').addEventListener('change', function () { menu.
+   <h3>要登录吗？</h3>
+   <p>不用。每天的宜忌在 <a href="https://wengualabs.com/huangli/app/">wengualabs.com/huangli/app/</a> 免费看，不用账号；用会员功能时再登录。本月首选日、另有合适周末时的最近备选日、填写日课资料和打印已定稿的单子也免费。查看每日依据、筛日和定稿需要会员。详见产品介绍页的<a href="https://wengualabs.com/huangli/#price">「价格」</a>一节。</p>
+   <h3>会员与免费试用</h3>
+-  <p>黄历会员有包月、包年两种，价格以购买页为准。符合条件的账号可先免费试用 7 天，每个账号限一次。试用资格与首次扣款日以付款确认页为准。试用期间取消不扣费。网页上买的，在「我的账号」里点<b>管理订阅</b>取消，或用付款后收到的邮件里的链接。已是<span class="nw">问卦•梅花易数</span>会员的，用同一账号登录，黄历的会员功能可以直接用。</p>
++  <p>黄历会员有包月、包年两种，价格以购买页为准。符合条件的账号可先免费试用 7 天，每个账号限一次。要先填付款方式，第 8 天起扣款，在那之前取消不收钱。试用资格与首次扣款日以付款确认页为准。网页上买的，在右上角「我的」›「我的账号」里点<b>管理订阅</b>取消，或用付款后收到的邮件里的链接。已是<span class="nw">问卦•梅花易数</span>会员的，用同一账号登录，黄历的会员功能可以直接用。</p>
+   <h3>「我家」的资料存在哪里？</h3>
+   <p>「我家」和日课单的完整记录、起名收藏等保存在当前设备的浏览器里，不随账号同步。选日时会向服务器发送部分推算条件。清除浏览器数据或换设备会丢失，请先导出「我家」和委托资料，另行记下收藏的名字。退出账号不会清掉这些资料。<a href="/privacy#almanac">查看清除方法</a></p>
+   <h2 id="purchase" tabindex="-1" lang="zh-CN">梅花易数与购买</h2>
+@@ -224,9 +224,9 @@ matchMedia('(min-width: 1080px)').addEventListener('change', function () { menu.
+     <p>用原来的账号（Apple、Google 或邮箱）登录，打开「会员」，点<b>恢复购买</b>。剩余的解锁次数跟着账号走，登录后自动回来。</p>
+     <h3 id="cancel" tabindex="-1">取消订阅</h3>
+     <p>在 iPhone 上买的：订阅由 Apple 管理，在 iPhone 上打开<b>设置 → 你的名字 → 订阅</b>，选「问卦」，点<b>取消订阅</b>。请在本期结束前 24 小时以上取消，以免自动续费。</p>
+-    <p>网页订阅黄历，打开「我的账号」。网页订阅梅花易数，打开「会员」。点<b>管理订阅</b>取消，或用付款后收到的邮件里的链接。已付的这一期结束前仍可使用。</p>
++    <p>网页订阅黄历，点右上角「我的」，再点最上面的账号。网页订阅梅花易数，打开「会员」。点<b>管理订阅</b>取消，或用付款后收到的邮件里的链接。已付的这一期结束前仍可使用。</p>
+     <h3 id="refund" tabindex="-1">申请退款</h3>
+-    <p>App Store 的退款由 Apple 处理，请到 <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a> 申请。网页上的购买，请写信到 <a href="mailto:support@wengualabs.com">support@wengualabs.com</a>。</p>
++    <p>App Store 的退款由 Apple 处理，请到 <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a> 申请。网页上的购买，请写信到 <a href="mailto:support@wengualabs.com">support@wengualabs.com</a>。扣款后，已开始的这一期一般不退剩余天数；重复扣、误扣，或因我们的原因用不了的，30 天内来信，核实后原路退。</p>
+ 
+     <h2 id="records" tabindex="-1">账号与问事记录</h2>
+     <h3>删除账号</h3>
+@@ -245,7 +245,7 @@ matchMedia('(min-width: 1080px)').addEventListener('change', function () { menu.
+   <p>Sign in with the same account (Apple, Google or email), then open Membership and tap <b>Restore purchases</b>. Readings left to open are kept with your account and come back when you sign in.</p>
+   <h3>Cancel a subscription</h3>
+   <p>Bought on iPhone: subscriptions are managed by Apple. On your iPhone, open <b>Settings → your name → Subscriptions</b>, choose Wengua and tap <b>Cancel Subscription</b>. Cancel at least 24 hours before the period ends to avoid renewal.</p>
+-  <p>For a web subscription, go to <b>My account</b> in Almanac or <b>Membership</b> in Plum Blossom, then tap <b>Manage subscription</b>, or use the link in the receipt email. You keep access until the end of the period you paid for.</p>
++  <p>For a web subscription, go to “我的” (Me) › <b>My account</b> in Almanac or <b>Membership</b> in Plum Blossom, then tap <b>Manage subscription</b>, or use the link in the receipt email. You keep access until the end of the period you paid for.</p>
+   <h3>Ask for a refund</h3>
+   <p>Apple handles refunds for App Store purchases. Request one at <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>. For a purchase made on the web, email <a href="mailto:support@wengualabs.com">support@wengualabs.com</a>.</p>
+ 
+@@ -259,7 +259,7 @@ matchMedia('(min-width: 1080px)').addEventListener('change', function () { menu.
+   <h3>Do I need to sign in?</h3>
+   <p>No. Each day’s dos and don’ts are free at <a href="https://wengualabs.com/huangli/app/">wengualabs.com/huangli/app/</a> without an account. Sign in when you use member features; which features are free and which need a membership is listed under <a href="https://wengualabs.com/huangli/#price">Pricing</a> on the product page.</p>
+   <h3>Membership and the free trial</h3>
+-  <p>Almanac membership is monthly or yearly. Eligible accounts get one 7-day free trial. Check the payment confirmation page for eligibility, price and the first charge date. Cancel during the trial and nothing is charged. On the web, cancel under <b>Manage subscription</b> in My account, or with the link in your receipt email. If you are already a Wengua · Plum Blossom member, sign in with the same account: Almanac member features are included.</p>
++  <p>Almanac membership is monthly or yearly. Eligible accounts get one 7-day free trial. Check the payment confirmation page for eligibility, price and the first charge date. Cancel during the trial and nothing is charged. On the web, cancel under <b>Manage subscription</b> in “我的” (Me) › My account, or with the link in your receipt email. If you are already a Wengua · Plum Blossom member, sign in with the same account: Almanac member features are included.</p>
+   <h3>Where is “My family” kept?</h3>
+   <p>Complete My family and commission records, along with saved names, stay in this browser and do not sync with your account. Date queries send selected details to the server. Clearing browser data or changing devices loses them, so export your family and commission data and keep a copy of any saved names first.</p>
+ 
+diff --git a/site/public/terms.html b/site/public/terms.html
+index 0df6448..6253273 100644
+--- a/site/public/terms.html
++++ b/site/public/terms.html
+@@ -226,7 +226,7 @@ matchMedia('(min-width: 1080px)').addEventListener('change', function () { menu.
+ <h2 id="renew" tabindex="-1">四、自动续费与取消</h2>
+ <ul>
+   <li><b>在 App 内购买</b>：付款从你的 Apple 账户扣除。订阅到期前 24 小时内自动续费，除非你在此之前关闭自动续费。可在 Apple 账户设置的「订阅」中管理或取消。</li>
+-  <li><b>在网页上购买</b>：用银行卡、Apple Pay 或 Google Pay 付款，由 Stripe 经 RevenueCat 处理。订阅到期自动续费，可随时在网页版的「管理订阅」里取消（<span class="nw">问卦•梅花易数</span>在「会员」页，问卦•黄历在「我的账号」里），或用付款后收到的邮件里的链接取消。</li>
++  <li><b>在网页上购买</b>：用银行卡、Apple Pay 或 Google Pay 付款，由 Stripe 经 RevenueCat 处理。订阅到期自动续费，可随时在网页版的「管理订阅」里取消（<span class="nw">问卦•梅花易数</span>在「会员」页，问卦•黄历在右上角「我的」›「我的账号」里），或用付款后收到的邮件里的链接取消。</li>
+ </ul>
+ <p>取消后，已付的这一期结束前仍可使用会员功能，到期后不再续费。价格如有调整，会依法律和 Apple 的规则事先告知；你不同意的，可在下次续费前取消。</p>
+ 
+@@ -312,7 +312,7 @@ matchMedia('(min-width: 1080px)').addEventListener('change', function () { menu.
+ <h2>4. Automatic renewal and cancellation</h2>
+ <ul>
+   <li><b>Bought in the app</b>: payment is charged to your Apple Account. A subscription renews automatically unless auto-renew is turned off at least 24 hours before the end of the current period. Manage or cancel it under Subscriptions in your Apple Account settings.</li>
+-  <li><b>Bought on the web</b>: payment by card, Apple Pay or Google Pay is processed by Stripe through RevenueCat. Subscriptions renew automatically; cancel any time under “Manage subscription” on the web (on the Membership page in Wengua · Plum Blossom, under My account in the Almanac), or with the link in your receipt email.</li>
++  <li><b>Bought on the web</b>: payment by card, Apple Pay or Google Pay is processed by Stripe through RevenueCat. Subscriptions renew automatically; cancel any time under “Manage subscription” on the web (on the Membership page in Wengua · Plum Blossom, under “我的” (Me) › My account in the Almanac), or with the link in your receipt email.</li>
+ </ul>
+ <p>After you cancel, you keep member features until the end of the period you paid for, and it does not renew. We will give notice of price changes as required by law and Apple’s rules; if you do not agree, cancel before the next renewal.</p>
+ 
