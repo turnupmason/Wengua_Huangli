@@ -32,6 +32,7 @@
 2. 不需要加新的 Redirect URL（原生登录不跳转）。
 
 ### 2.3 App Store Connect — R7、R9
+**2026-12-29 已填好**：第 1、2 条，第 3 条六项（草稿，未点 Publish），第 4 条。
 1. 我的 App → ＋ → 新建 App：平台 iOS；名称 **问卦•黄历**；主要语言 简体中文；套装 ID 选 `com.wengualabs.huangli`；SKU `huangli-ios`；用户访问权限 完全访问。
 2. App 内购买项目 → 订阅 → 新建订阅群组 `问卦•黄历会员`，内建两项（D-0007）：
 
@@ -58,6 +59,7 @@
 5. 年龄分级问卷：无暴力、赌博等，按实际勾选；类别建议「生活」。
 
 ### 2.4 RevenueCat（问卦项目）— R9
+**2026-12-29 第 1–5 条已做好**（应用 `app8e15ea9fc2`，key 在 `.env.app`）。
 1. Project settings → Apps → ＋ App Store：Bundle ID `com.wengualabs.huangli`；App Store Connect 的 **In-App Purchase Key**（.p8）或 App-Specific Shared Secret 按页面提示上传（创始人在 App Store Connect → 用户和访问 → 集成 生成）。
 2. Products → 从 App Store 导入 `huangli.member.monthly`、`huangli.member.yearly`。
 3. Entitlements → `huangli_member` → 挂上这两个 App Store 商品（**不要挂到 `member`**，D-0009）。
@@ -78,7 +80,7 @@ Xcode 里：
 1. TARGETS → App、HuangliWidget 两个都要 → Signing & Capabilities：Team 选 MQCLK7GGD2。Bundle Identifier（`com.wengualabs.huangli`、`….widget`）和 Sign in with Apple、App Groups、Associated Domains 工程里都已写好；只补 **In-App Purchase**。
 2. 名字、最低版本（App iOS 15、小组件 iOS 16）已写好；版本号两个 target 都是 `1.0`、Build `1`，每次上传 Build 加一，两个一起改。
 3. `ITSAppUsesNonExemptEncryption`（只用 HTTPS，填 NO）还没写进 Info.plist：不写的话每次上传都要在网页上答一遍出口合规，写不写由创始人定（D-0047 第 82 条）。
-4. 隐私清单 PrivacyInfo.xcprivacy：Capacitor 与 RevenueCat 自带。App 和小组件自己的 Swift 没用到要申报的接口（UserDefaults、文件时间、开机时间、磁盘空间、键盘列表；2026-12-24 查过），不用另写；以后加了这几类，当场补一份。微信 SDK 是静态库，它自己那份不一定会进安装包：Archive 出来以后在 Xcode Organizer 里右键「Generate Privacy Report」看一眼有没有它，没有又被苹果来信要的，在 App 里补一份 PrivacyInfo.xcprivacy。
+4. 隐私清单 PrivacyInfo.xcprivacy：Capacitor 与 RevenueCat 自带。App 和小组件自己的 Swift 没用到要申报的接口（UserDefaults、文件时间、开机时间、磁盘空间、键盘列表；2026-12-24 查过），不用另写；以后加了这几类，当场补一份。微信 SDK 是静态库，它自己那份不一定会进安装包，所以 App 自己带一份 `App/PrivacyInfo.xcprivacy`，申报偏好存储（CA92.1）、不追踪（2026-12-29）。
 5. Product → Archive → Distribute → App Store Connect，上传后在 TestFlight 装到手机。
 
 ## 4. 上架前真机逐项核对（未做，第 1 节代码均未在真机跑过）

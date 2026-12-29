@@ -1375,7 +1375,7 @@ export interface AccountEnv {
   supabaseUrl: string;
   supabaseAnonKey: string;
   revenueCatKey?: string;
-  /** 认不认 Stripe 沙盒（测试卡）买的 huangli_member：开发服务器认，正式 Worker 默认不认（REVENUECAT_ALLOW_SANDBOX=1 才认）。 */
+  /** 认不认 Stripe 沙盒（测试卡）买的 huangli_member：开发服务器认，正式 Worker 默认不认（REVENUECAT_ALLOW_SANDBOX=1 才认）。苹果沙盒（TestFlight、审核员）一直认。 */
   revenueCatSandbox?: boolean;
   fetcher?: typeof fetch;
 }
@@ -1413,12 +1413,13 @@ export async function huangliOf(sub: string, secretKey: string, fetcher: typeof 
   const r = await fetcher(`https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(sub)}`, { headers: { Authorization: `Bearer ${secretKey}`, Accept: 'application/json' } });
   if (!r.ok) throw new Error('revenuecat');
   const body = (await r.json()) as {
-    subscriber?: { entitlements?: Record<string, { expires_date?: string | null; product_identifier?: string; purchase_date?: string | null }>; subscriptions?: Record<string, { is_sandbox?: boolean }> };
+    subscriber?: { entitlements?: Record<string, { expires_date?: string | null; product_identifier?: string; purchase_date?: string | null }>; subscriptions?: Record<string, { is_sandbox?: boolean; store?: string }> };
   };
   // 权益名不分大小写（创始人 2026-12-15 后台建成 Huangli_Member，付了款仍是免费）；同名几个都看，取最好的。
   const all = Object.entries(body.subscriber?.entitlements ?? {}).filter(([k]) => k.toLowerCase() === 'huangli_member').map(([, e]) => {
-    // 测试卡买的（沙盒）不能在正式环境里变成会员。
-    if (!allowSandbox && e.product_identifier && body.subscriber?.subscriptions?.[e.product_identifier]?.is_sandbox) return NONE;
+    // 网页测试卡买的（沙盒）不能在正式环境里变成会员。苹果的沙盒要认：TestFlight 和审核员买的都是沙盒，不认就是「买了没开通」。
+    const bought = body.subscriber?.subscriptions?.[e.product_identifier ?? ''];
+    if (!allowSandbox && bought?.is_sandbox && bought.store !== 'app_store') return NONE;
     const until = e.expires_date ?? null;
     if (until && Date.parse(until) <= now) return NONE;
     if (!until) return { member: true, source: 'huangli', plan: 'permanent', until: null } as Membership;
