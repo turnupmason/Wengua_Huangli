@@ -26,6 +26,12 @@ describe('权益名不分大小写', () => {
     expect(await huangliOf('u', 'sk', rc(both), NOW)).toEqual({ member: true, source: 'huangli', plan: 'monthly', until: '2026-12-21T00:00:00Z' });
     expect((await huangliOf('u', 'sk', rc({ subscriber: { entitlements: { member: live } } }), NOW)).member).toBe(false);
   });
+  // TestFlight 和苹果审核员买的都是沙盒，不认就是「买了没开通」；网页测试卡照旧不认。
+  it('服务器：苹果沙盒买的算会员，Stripe 测试卡买的不算', async () => {
+    const buy = (store: string) => rc({ subscriber: { entitlements: { Huangli_Member: { expires_date: '2026-12-16T00:00:00Z', product_identifier: 'huangli.member.yearly', purchase_date: '2026-12-14T23:00:00Z' } }, subscriptions: { 'huangli.member.yearly': { is_sandbox: true, store } } } });
+    expect(await huangliOf('u', 'sk', buy('app_store'), NOW)).toMatchObject({ member: true, source: 'huangli', plan: 'yearly' });
+    expect((await huangliOf('u', 'sk', buy('stripe'), NOW)).member).toBe(false);
+  });
   it('网页：有效权益里认 Huangli_Member，不认梅花易数的 member', () => {
     expect(huangliActive({ Huangli_Member: 1, member: 2 })).toEqual([1]);
     expect(huangliActive({ member: 2 })).toEqual([]);

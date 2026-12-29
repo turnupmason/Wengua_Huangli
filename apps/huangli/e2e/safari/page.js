@@ -7,7 +7,7 @@
   const process = { env: { W: String(innerWidth), APP: NATIVE ? '1' : '' }, argv: [] }, mods = {};
   const SHIM = { playwright: {}, path: { join: (...a) => a[a.length - 1], resolve: (...a) => a[a.length - 1] }, fs: { readdirSync: () => FILES, readFileSync: () => TIDY, mkdirSync() {}, writeFileSync() {}, existsSync: () => false } };
   const req = (p) => { if (SHIM[p]) return SHIM[p]; const k = p.replace(/^.*\//, ''); if (!mods[k]) { mods[k] = { exports: {} }; DEFS[k](mods[k], mods[k].exports, req, process, 'e2e'); } return mods[k].exports; };
-  const { STATES } = req('screens.cjs'), { cases, settle: pwSettle, J } = req('result-audit.cjs'), LINE = req('line-start.cjs'), WORD = req('word-split.cjs'), TYPO = req('typo-audit.cjs'), TAP = req('tap-center.cjs');
+  const { STATES } = req('screens.cjs'), { cases, settle: pwSettle, J } = req('result-audit.cjs'), LINE = req('line-start.cjs'), WORD = req('word-split.cjs'), TYPO = req('typo-audit.cjs'), TAP = req('tap-center.cjs'), BOX = req('box-out.cjs');
   const all = [...STATES, ...cases.map((c) => ({ ...c, ls: J(c.ls), at: c.at ?? '2026-12-24T10:05' }))].filter((c) => !NATIVE || !/(tuisuan\/(xiaoliuren|zhanyan|jiemeng)|[?&]b=B(086|097|101|102))/.test(c.hash) && !/^结果-提醒-网页/.test(c.name) /* App 里提醒走系统通知，没有订阅地址、日历那几格 */).filter((c) => NATIVE || !/^结果-提醒-App/.test(c.name) /* 网页里没有 App 那几格开关 */).filter((c) => !q.get('only') || q.get('only').split(',').some((o) => c.name.includes(o))), cur = all[i];
   const send = async (url, body) => { for (let k = 0; ; k++) try { return await fetch(HOST + '/__walk' + url, { method: 'POST', body }); } catch (e) { if (k === 4) throw e; await sleep(500); } }; // Safari 偶尔一下子连不上（Load failed），再送几次，不丢这一屏
   if (!cur) { void send(`/out?set=${encodeURIComponent(set)}`, '完'); document.title = '完'; return; }
@@ -72,6 +72,7 @@
     const l = LINE.measure(LINE.TOKEN), KIND = { bad: '行首括号没顶格', tight: '括号贴住前一个字', split: '引号里、时辰名拆行', lone: '箭头落单', end: '开括号在行尾', cell: '一句话被弹性盒拆开', word: '不拆的词拆了', thin: '竖条', orphan: '末行一个字', loose: '标点没收半个字', right: '靠右的括号空半格' };
     for (const [k, t] of Object.entries(KIND)) if (l[k]?.length) why.push(`${t}：${l[k].slice(0, 6).join(' ／ ')}${l[k].length > 6 ? ` …共${l[k].length}` : ''}`);
     why.push(...WORD.measure(WORD.HERO).filter((x) => x.hero).map((x) => `显眼的大字拆词：${x.w} ${x.blk}`), ...TYPO.judge(TYPO.measure()), ...(await TAP.check(page)).map((x) => '点字的正中点错：' + x), ...errs.map((e) => '页面报错：' + e));
+    why.push(...BOX.measure().map((x) => '字伸出去：' + x));
     const wide = document.documentElement.scrollWidth - innerWidth; if (wide > 0) why.push(`整页横着能滑 ${wide}：${[...document.querySelectorAll('.app *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && e.checkVisibility() && Math.max(r.right, r.left + e.scrollWidth) > innerWidth + 1; }).slice(-3).map((e) => `${e.tagName.toLowerCase()}.${String(e.className?.baseVal ?? e.className).split(' ')[0]}「${norm(e.value ?? e.textContent).slice(0, 12)}」`).join('、')}`); // 点名是谁撑出去的
     const info = `${innerWidth}×${innerHeight} ${Intl.DateTimeFormat().resolvedOptions().timeZone} 行首括号${l.start}${l.odd ? ` 读偏${l.odd}` : ""}${stop}`;
     await send(`/out?set=${encodeURIComponent(set)}`, `${why.length ? '✗' : '✓'} ${i} ${cur.name}（${info}）${why.map((x) => '\n   ' + x).join('')}`);
