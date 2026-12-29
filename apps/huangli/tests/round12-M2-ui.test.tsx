@@ -18,8 +18,8 @@ vi.mock('../src/domain/almanacShared', async (o) => { const m = await o<typeof i
 vi.mock('../src/services/digest', () => ({ digest: async () => [], myDigest: async () => { throw new Error('断网'); }, homeNow: () => ({ days: [] }) }));
 vi.mock('../src/services/platform', async (o) => ({ ...(await o<object>()), hasNativeBridge: () => app }));
 vi.mock('@capacitor/local-notifications', () => ({ LocalNotifications: { checkPermissions: async () => ({ display: perm }), requestPermissions: async () => ({ display: perm }), getPending: async () => ({ notifications: [] }), cancel: async () => {}, schedule: async () => {} } }));
-beforeEach(() => { day = TODAY; app = true; perm = 'granted'; hour = 20; localStorage.clear(); sessionStorage.clear(); location.hash = '#/today'; vi.stubGlobal('fetch', vi.fn(async () => new Response('{"hours":{}}'))); });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(`${TODAY}T20:00:00`)); /* 前一晚过没过看的是真时钟，不钉住，到了 12-29 晚上就不过 */ day = TODAY; app = true; perm = 'granted'; hour = 20; localStorage.clear(); sessionStorage.clear(); location.hash = '#/today'; vi.stubGlobal('fetch', vi.fn(async () => new Response('{"hours":{}}'))); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 const bare = (s: string) => s.replace(/[\s\u2060\u200b]/g, '');
 const text = () => bare(document.body.textContent!);
 const find = (n: string | RegExp) => screen.queryAllByRole('button').find((b) => { const t = bare(b.textContent!); return typeof n === 'string' ? t === bare(n) : n.test(t); });
