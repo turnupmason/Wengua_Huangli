@@ -13,6 +13,7 @@
  * 只在服务器上用；页面只收到合看后的等级与白话理由。
  */
 import JILI from './data/B050-q89-jili.json';
+import { memo } from '../src/domain/memo';
 import Q46 from './data/B050-q46-liuqi.json';
 import Q7 from './data/B050-q7-jili.json';
 import XM from './data/B050-q89-xianming.json';
@@ -168,7 +169,7 @@ const FIX_CELL: Record<string, Record<number, string>> = {
 
 /** 表里名目合并：书中四离、四绝几页名目互换，日子相同，合成一条；真灭没、日月食各表写法不一。 */
 const norm = (n: string) => (/^四(离|绝)|^四绝离|^四离绝/.test(n) ? '四离四绝' : /^真灭没/.test(n) ? '真灭没' : /^(日月食|日食月食)/.test(n) ? '日月食' : /^(二至二分|二分二至|分至日)$/.test(n) ? '分至日' : n);
-const cellsOf = (v: string | string[] | undefined) => (v == null ? [] : (Array.isArray(v) ? v : [v]).flatMap((x) => x.split(/[\s/]+/)).filter((x) => x && !x.startsWith('○') && !x.startsWith('（')));
+const cellsOf = memo((v: string | string[] | undefined) => (v == null ? [] : (Array.isArray(v) ? v : [v]).flatMap((x) => x.split(/[\s/]+/)).filter((x) => x && !x.startsWith('○') && !x.startsWith('（'))));
 function cellHit(it: JItem, f: DayFacts, col: number, tbl: string): boolean {
   // 1.32.0（D-0028 Q87 选 B）：杨公忌是农历月日之忌（D-0019、各书一致），表里这一项按农历月取列——D-0025「农历日按节令月取」的例外
   const mi = /^杨公忌/.test(it.name) ? Math.abs(f.lunarMonth) - 1 : m0(f);

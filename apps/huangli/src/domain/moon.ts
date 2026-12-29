@@ -3,6 +3,7 @@
  * 口径见 server/astro.ts 文件头（规则集 1.30.0，D-0026 第 3 条；D-0028 Q49 望日按天文望）。
  */
 import { ShouXingUtil, Solar } from 'lunar-javascript';
+import { memo } from './memo';
 
 export const BEIJING = 'Asia/Shanghai';
 const FMT = new Map<string, Intl.DateTimeFormat>();
@@ -28,6 +29,7 @@ export function phaseMs(k: number, q: number): number {
   return (t + 2451545 - 2440587.5) * 864e5;
 }
 
+const atMs = memo((n: number) => phaseMs(Math.floor(n / 4), ((n % 4) + 4) % 4)); // 前后三个月相反复要，同一个只推算一次
 const PHASE = new Map<string, 1 | 2 | 3 | null>();
 /** 这天（办事地日期）是不是天文上弦（1）、望（2）、下弦（3）所在的那一天。 */
 export function phaseOn(date: string, zone = BEIJING): 1 | 2 | 3 | null {
@@ -38,7 +40,7 @@ export function phaseOn(date: string, zone = BEIJING): 1 | 2 | 3 | null {
   const jd = Solar.fromYmd(y, m, d).getJulianDay();
   const k0 = Math.floor((jd - 2451550.1) / 29.530588853);
   let out: 1 | 2 | 3 | null = null;
-  for (let k = k0 - 1; k <= k0 + 1 && !out; k++) for (const q of [1, 2, 3] as const) if (localDay(phaseMs(k, q), zone) === date) out = q;
+  for (let k = k0 - 1; k <= k0 + 1 && !out; k++) for (const q of [1, 2, 3] as const) if (localDay(atMs(k * 4 + q), zone) === date) out = q;
   if (PHASE.size > 50000) PHASE.clear();
   PHASE.set(key, out);
   return out;
