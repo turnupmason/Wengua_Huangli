@@ -1,0 +1,99 @@
+/**
+ * 「这一周」（D-0043 第四节）：往后 7 天每天一行、常办的几件挑哪天。等级、钟点、节俗、家里的日子全取现成那一处，这里只排。
+ */
+import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
+import { doneWord } from '../domain/after';
+import { gap, plus, weekOf } from '../domain/familyDays';
+import { yearEnd } from '../domain/nearBest';
+import { dayGood, leftSay } from '../domain/goodHours';
+import { bigOn, busyOn, homeNow, myDigest } from './digest';
+import { clockAt, goodDays, topDays } from './goodDays';
+import { nice } from '../domain/digest';
+import { homeAll, hourSay, myFests, tripLines } from './homePlan';
+import { driveDays } from './drive';
+import { myTalks } from './talk';
+import { eventState, openDates } from './homeLine';
+import { meBirth, type Jia } from './jia';
+import { forMeDays } from './forMe';
+import { onDay } from '../domain/digest';
+import { meetOf } from './meet';
+import { badHour, biz } from './picked';
+import { badLines } from './pickedCheck';
+import { readRemind } from './remindStore';
+import { pickDefaults } from './pickArgs';
+
+export interface WeekRow { date: string; /** 自己的、家里的、节日，要紧的在前 */ own: { name: string; hash: string; /** 那件事挑几点；出车那天几点走、几点歇。跟在名字后面 */ say?: string }[]; say: string; hour?: string; /** 平常办事这天要缓（goodHours.ts holdBiz） */ hold?: true }
+export interface WeekThing { event: EventId; /** 按生日挑的，点开看那天的「今天对你」 */ own?: true; name: string; /** 约人：哪几天先别约 */ slow?: string; days: { date: string; note: string }[]; /** 已经定了哪天、刚办过 */ state?: string }
+export interface Week { from: string; rows: WeekRow[]; things: WeekThing[]; /** 做七没完：先列每天，理发、约人不劝（N26f-3） */ sad?: true }
+
+/** 周日看的是下周：从明天起。 */
+export const weekFrom = (today: string) => (new Date(`${today}T00:00:00Z`).getUTCDay() === 0 ? plus(today, 1) : today);
+const FIRST: EventId[] = ['titou', 'yanke', 'chuxing', 'qiyue'];
+/** 小事在前，再加自己改过的常看，最多六件。 */
+export function weekEvents(): EventId[] {
+  let own: EventId[] = [];
+  try { const x: unknown = JSON.parse(localStorage.getItem('huangli.often') ?? '[]'); if (Array.isArray(x)) own = x.filter((e): e is EventId => EVENT_LIST.some((v) => v.id === e)); } catch { /* 坏了就按平常的 */ }
+  // 考试、看病的日子不是自己挑的（D-0042），不列
+  return [...new Set([...own, ...FIRST])].filter((e) => e !== 'kaoshi' && e !== 'qiuyi').slice(0, 6);
+}
+const BUSY = '那天另有定好的事';
+/** 「周一先忙自己的，周四先不约」；多半的日子都要缓的，说一句就够。 */
+const slowSay = (xs: { d: string; mine: boolean }[], today: string): string => (xs.length > 4 ? '这几天不急着约' : [true, false].map((m) => [xs.filter((x) => x.mine === m).map((x) => (x.d === today ? '今天' : weekOf(x.d))).join('、'), m ? '先忙自己的，别约人' /* 「周日先忙自己的」单看没头没脑 */ : '先不约']).filter(([d]) => d).map((v) => v.join('')).join('，'));
+const NAME: Partial<Record<EventId, string>> = { titou: '理发', yanke: '约人吃饭', chuxing: '出远门', qiyue: '签约' };
+
+/** 「宜请客吃饭、理发」：每件带上自己的钟点，和那件事自己那页同一处算；右边平常办事的那份就不出了，一天不给两套（002-4、118-1：同一天这里说 7–9 点，理发页说 13–15 点）。 */
+export async function yiClock(say: string, date: string): Promise<string> {
+  const [, names, rest = ''] = /^宜([^，；。]+)(.*)$/.exec(say) ?? [];
+  if (!names) return '';
+  const xs = await Promise.all(names.split('、').map(async (n) => { const e = EVENT_LIST.find((v) => nice([v.label])[0] === n)?.id; return { n, h: e && e !== 'yanke' /* 吃饭就是饭点，不报「7–9 点」 */ ? await clockAt(e, date) : '' }; }));
+  if (!xs.some((x) => x.h)) return '';
+  return xs.every((x) => x.h === xs[0].h) ? `宜${names}，挑 ${xs[0].h}${rest}` : `宜${xs.map((x) => `${x.n}${x.h && `（${x.h}）`}`).join('、')}${rest}`;
+}
+
+/** 自己定的、家里的、节日，要紧的在前；这一周的页面和周日晚上的提醒都从这里取。 */
+export const weekOwn = (from: string, jia: Jia): { date: string; name: string; what?: string; hash: string }[] => [
+  ...openDates(from).map((x) => ({ date: x.date, name: x.name, hash: x.hash })),
+  ...homeAll(from, jia).map((x) => ({ date: x.date, name: x.title, hash: `#/wode?d=${x.date}` })),
+  ...myFests(from).filter((x) => x.key !== 'weiya' || biz() || readRemind().ya).map((x) => ({ date: x.date, name: x.name, what: x.what.split('。')[0], hash: `#/today?d=${x.date}` })),
+];
+
+export async function weekOfDays(today: string, jia: Jia): Promise<Week> {
+  const from = weekFrom(today);
+  const sad = !!homeNow(today).sad?.(today);
+  const cars = driveDays(from, 7).filter((d) => !openDates(from).some((x) => x.event === 'chuxing' && x.date === d));
+  const events = weekEvents().filter((e) => !(e === 'chuxing' && cars.length) && !eventState(e, today).nurse && !(sad && (e === 'titou' || e === 'yanke'))); // 刚做完手术的，这一周不推理发（r10-A）
+  const items = events.map((e) => { const a = pickDefaults(e, jia, today); return { e, couple: a.couple, zhu: a.zhu }; });
+  const birth = meBirth(jia);
+  // 理发多看几天：下周有更好的一天也说（nearBest 往后看 7 天）
+  const now = nowClock(), to = plus(from, 7);
+  const own = openDates(from).filter((x) => x.event && x.date < to);
+  const [digest, often, hours, trips, me] = await Promise.all([myDigest(), goodDays(from, 14, items), Promise.all([badLines(own), Promise.all(own.map(hourSay))]).then(([bad, hs]) => own.map((x, i) => badHour(bad.get(`${x.event}|${x.date}`), hs[i])) /* 对他家算凶的先照实说，和「我的」同一句 */), tripLines(from, cars).then((xs) => xs.map((x) => ({ date: x.date, name: '出车', trip: x.say, hash: `#/pick?e=chuxing&m=${x.date.slice(0, 7)}&d=${x.date}` }))), birth && /^\d{4}-\d{2}-\d{2}$/.test(birth) ? forMeDays(birth, today, 8, jia).then(meetOf) : undefined]);
+  const mineDays: (ReturnType<typeof weekOwn>[number] & { trip?: string })[] = [...weekOwn(from, jia), ...trips], talks = await myTalks(digest.slice(0, 8)); // 每天那句和首页、提醒同一份
+  const rows = Array.from({ length: 7 }, (_, i): WeekRow => {
+    const date = plus(from, i), d = digest.find((x) => x.d === date), k = talks.find((x) => x.d === date), mine = mineDays.filter((x) => x.date === date);
+    // 前一天那句说的是第二天的事（「明天装修」），第二天那行自己写着：这里换成当天那件小事
+    const t = k?.own && mineDays.some((x) => x.date !== date && k.t.includes(x.name)) ? (sad || mine.length ? '' : d?.p.t ?? '') : onDay(k?.t ?? '', date === now.day ? '今天' : '这天');
+    // 当天有定好的事：写那件事的钟点，不再写平常办事的那一份，一天不出两套（N03-3）
+    const at = own.flatMap((x, k) => (x.date === date && hours[k] ? [{ hash: x.hash, say: hours[k] }] : []));
+    // 今天的好钟点过了没有，和今日页第一屏、提醒同一处算（L01-I、N09-新3）
+    const g = d && dayGood(d, date === now.day ? now.h : undefined), gone = at.length ? '' : g ? leftSay(g) : '';
+    return { date, own: mine.map(({ name, what, hash, trip }) => ((say) => ({ name, hash, ...(say ? { say } : {}) }))([what, trip ?? at.find((a) => a.hash === hash)?.say].filter(Boolean).join('，'))), say: gone || (mine.some((x) => x.what) /* 过节那行已经写了做什么 */ || /^(办事挑|定好了)/.test(t) || mine.some((x) => (x.name === t || `${x.name}的日子` === t)) /* 上面已写（r22d-3、r27d-6）；「装修」底下不再跟一行「装修的日子」 */ ? '' : t), /* 钟点右边、定的事上面已写 */ ...(g?.h && !at.length ? { hour: g.h, ...(k?.hold ? { hold: true as const } : {}) } : {}) };
+  });
+  await Promise.all(rows.map(async (r) => { const say = !r.own.length && await yiClock(r.say, r.date).catch(() => ''); if (say) { r.say = say; delete r.hour; delete r.hold; } else if (!r.own.length && !r.say && r.hour) r.say = '平常事照常'; /* 右边只有钟点的那行，补一句 */ }));
+  if (now.h >= 21 && rows[0].date === now.day && rows.length > 1) rows.shift(); // 晚上 9 点后不列快过完的今天（N10f-2）
+  const things = events.map((event): WeekThing => {
+    const st = eventState(event, today);
+    // 填了生日：约人和今日页「往后几天」同一处挑，两页不打架
+    const mine0 = event === 'yanke' ? me?.days.filter((d) => d >= from && d < to && !bigOn(today, d) && !(d === now.day && now.h >= 20) /* 晚上 8 点起不算今天，和别的几件一样（N10f-2） */) : undefined;
+    // 只列三天：最近的、首页说的更好那天一定在（N06g-5）
+    const up = mine0?.find((d) => d > today && me!.best.includes(d)), mine = mine0 && (mine0.length > 3 && up && !mine0.slice(0, 3).includes(up) ? [...mine0.slice(0, 2), up] : mine0.slice(0, 3));
+    const name = mine ? me!.name : NAME[event] ?? showLabel(EVENT_LIST.find((x) => x.id === event)!.label);
+    return {
+      event, name, ...(mine ? { own: true as const, slow: slowSay(me!.slow.filter((x) => x.d >= from && x.d < to && !(x.d === now.day && now.h >= 20)), now.day) } : {}),
+      days: mine ? mine.map((date) => ({ date, note: mine.length > 1 && !mine.every((d) => me!.best.includes(d)) && me!.best.includes(date) ? '更好' : '' })) : topDays((often[event] ?? []).filter((d) => !bigOn(today, d.date, event) && ((d.date < to && !yearEnd(event, d.date)) || d.top)), 3).map((x) => (busyOn(today, x.date) ? { ...x, note: BUSY } : x)) /* 定了别的事的那天照列，写一声（p04-新1、p05-新1：整天跳过，和选日子说两样） */,
+      // 定了请客，约人照说哪天合适：是两件事（N19-13、N21-2）
+      ...(event === 'yanke' ? {} : st.next && gap(st.next, today) >= 0 ? { state: `next:${st.next}` } : st.rest && st.last && event !== 'chuxing' ? { state: `last:${st.last}:${doneWord(st.name ?? name, event)}` } /* 染的说「刚染过」，和首页常看那格一样（r25f-3） */ : {}),
+    };
+  });
+  return { from, rows, things, ...(sad ? { sad: true as const } : {}) };
+}

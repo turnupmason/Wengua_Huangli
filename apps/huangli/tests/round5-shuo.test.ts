@@ -18,12 +18,12 @@ describe('A 区：说法不打架', () => {
     const six = z({ yes: ['玉匣记', '协纪辨方书', '鳌头通书', '臞仙（天和）', '董公', '历学会通'] });
     expect(plainBooks(six, '上吉')).toBe(ALL_SEVEN);
     expect(ALL_SEVEN).toContain('说到的 6 部'); // 第六轮 E-15：和分享同一句
-    expect(plainLead(six, '上吉', { bad: 1 })).toBe('很好，可以办，说到的 6 部古书都说可以；只是有几条小讲究不太好'); // 第六轮 A-15
+    expect(plainLead(six, '上吉', { bad: 1 })).toBe('可以办，很好，说到的 6 部古书都说可以；小讲究见下面'); // 第六轮 A-15
   });
   it('A-04、A-07：黑道日不接两个括号；月忌先说逢月忌，诸事不宜先说结论', () => {
     expect(leafTags({ huangHei: '黑道', jianchu: '定', yi: ['祭祀拜神'], ji: [] })[0].text).toBe('黑道日、定日：宜的几件照办'); // 第八轮 D9
-    expect(leafTags({ huangHei: '黄道', jianchu: '收', yi: [], ji: ['月忌日', '诸事不宜'] })[0].text).toBe('黄道日，但逢月忌');
-    expect(leafTags({ huangHei: '黄道', jianchu: '定', yi: [], ji: ['诸事不宜'] })[0].text).toBe('诸事不宜（虽是黄道日）');
+    expect(leafTags({ huangHei: '黄道', jianchu: '收', yi: [], ji: ['月忌日', '诸事不宜'] })[0].text).toBe('逢月忌' /* 第十一轮 r04-8、r36-8 */);
+    expect(leafTags({ huangHei: '黄道', jianchu: '定', yi: [], ji: ['诸事不宜'] })[0].text).toBe('大事都不宜');
   });
   it('A-09：忌出行远行的黑道日不说「出门照常」；A-34：黄道逢破日不说「吉利的一天」', () => {
     expect(leafSummary('黑道', [], ['出行远行']).text).toContain('出远门最好改天');
@@ -89,10 +89,10 @@ describe('C 区：推荐时辰', () => {
     expect(banquetLine([hour({ zhi: '午', verdict: '吉' })])).toBe(BANQUET_LINE);
   });
   // fix15 T8（D-0023 补记 C-15：推荐了又叫人避开属错误）：改说出远门挑哪个
-  it('C-02：今日好时辰里出远门要避开的紧跟着说（说挑哪个，不说避开推荐的）', () => {
+  it('C-02：今日好时辰里没有出远门要避开的（D-0042 第二节第 5 条：索性不推）', () => {
     const hs = [hour({ zhi: '巳', notes: ['出门注意：截路空亡（协纪、臞仙），忌走陆路、行军；坐船、修造、安葬不忌'] }), hour({ zhi: '申', range: '15–17点' })];
-    expect(todayHoursLine(hs)).toMatch(/（坐车、开车出远门的挑申时）$/);
-    expect(todayHoursLine(hs)).not.toMatch(/避开/);
+    expect(todayHoursLine(hs)).toMatch(/申时/);
+    expect(todayHoursLine(hs)).not.toMatch(/避开|巳时/);
   });
   it('C-33：签约默认不按店门，开业默认第一家店铺', () => {
     const shop: Jia = { birth: '1990-06-15', single: true, shan: '子', places: [{ name: '二店', shan: '酉', shop: true }] };

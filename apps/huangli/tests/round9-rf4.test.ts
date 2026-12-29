@@ -34,13 +34,13 @@ describe('N11、N-C：括号连括号、括号套括号合成一个括号，用�
   });
   it('出句处不再括号套括号：日课单退一步、选日子俗忌那句、婚嫁「这个月（节气月×月）」', () => {
     expect(pro).toContain("`；退一步：${lowName}之前能用的有");
-    expect(pick).toContain("</button>{sujiMid.length > 0 && `更早的${"); // 审图 2026-12-21：按钮单占一行，前面冒号引出，下一行不以「；」「。」开头
+    expect(pick).toContain("</button>{sujiMid.length > 0 && tidy(`更早的${"); // 审图 2026-12-21：按钮单占一行，前面冒号引出，下一行不以「；」「。」开头
     expect(detail).toContain(".replace(/^这个月（节气月\\S+?月）/, '这个月')");
     expect(detail).toContain("s.split(/[ （]/)[0]");
     expect(pro).toContain("oneParen(`（${pushedSay(pushed)}，有别的日子时不排第一；不讲究的可以直接用更早的）`)"); // 第十轮 p18-6
     expect(pro).toContain("oneParen(`${door}朝${menXiang(v.shan.shan).dir}（${shanText(v.shan)}）`)");
     expect(pick).toContain("ngMd(flatAlso).replace(/）$/, '，平）')"); // iOS 终版：括号里用逗号
-    expect(pick).toContain("每天的等级和理由开通会员看。"); // 「子时（23–1、丑时（1–3」这种拆坏的半截括号
+    expect(pick).toContain("点哪天都能看「"); // 「子时（23–1、丑时（1–3」这种拆坏的半截括号
   });
 });
 
@@ -56,11 +56,11 @@ describe('z6-B4：入宅后安床隔得久，定稿区说原因（鬼月）', ()
   const at = (d: Record<string, string>) => (id: string) => d[id];
   it('入宅后头几天进了农历七月：说到哪天为止都在鬼月', () => {
     const w = orderWarnings('zhuangxiu', at({ dongtu: '2027-03-09', anmen: '2027-06-16', anzao: '2027-06-24', banjia: '2027-07-31', anchuang: '2027-09-06' }), true, 60);
-    expect(w.find((x) => x.ids.includes('anchuang'))?.text).toBe('安床定在入宅（7月31日）之后 37 天（9月6日）：入宅后到8月31日都在农历七月（鬼月，民间多不办喜事），这些天的好日子排在后面，所以隔得久；一般入宅当天或之后几天安床，中间这些天睡哪里，家里先商量好。');
+    expect(w.find((x) => x.ids.includes('anchuang'))?.text).toBe('安床定在9月6日，入宅（7月31日）之后 37 天：入宅后到8月31日都在农历七月（鬼月，民间多不办喜事），这些天的好日子排在后面，所以隔得久；安床和入宅同一天就行，也可以前几天先安好；中间这些天睡哪里，家里先商量好。');
   });
   it('不是鬼月的照旧，不编原因', () => {
     const w = orderWarnings('zhuangxiu', at({ banjia: '2027-03-01', anchuang: '2027-04-01' }), true, 60);
-    expect(w.find((x) => x.ids.includes('anchuang'))?.text).toBe('安床定在入宅（3月1日）之后 31 天（4月1日）：一般入宅当天或之后几天安床，中间这些天睡哪里，家里先商量好。');
+    expect(w.find((x) => x.ids.includes('anchuang'))?.text).toBe('安床定在4月1日，入宅（3月1日）之后 31 天：安床和入宅同一天就行，也可以前几天先安好；中间这些天睡哪里，家里先商量好。');
   });
 });
 
@@ -135,11 +135,4 @@ describe('N-E：免费落地页已说「凶，不宜」的，往亡那句不说�
   });
 });
 
-describe('U1：iPhone 17 特大、常看五项、春节那天「宜」第一行回到底栏上方', () => {
-  it('特大、超大手机上撕页头几行收紧', () => {
-    const css = src('src/app.css');
-    expect(css).toContain("html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf-week { line-height: 1.2; }");
-    expect(css).toContain("html:is([data-fs='2'], [data-fs='3']) .app .today-page :is(.leaf-tags, .leaf-chong-top) { margin-top: 0; }");
-    expect(css).toContain("html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf-yiji .is-yi { padding-top: 0; }");
-  });
-});
+// U1（特大、常看五项、春节那天「宜」第一行在底栏上方）：原来只查样式里有没有那几行字；第三十三批起由 e2e/today-fold.cjs 真开页面量，标准、大字号各 120 个首屏。

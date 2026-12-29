@@ -7,6 +7,7 @@ const leaf = /\/AlmanacLeaf-[\w-]+\.js$/;
 const topic = base + '#/pick?e=banjia&m=2027-01';
 const day = d => '.alm-cell[data-date="2027-01-' + d + '"]';
 async function openYiJi(p) {
+  await p.waitForFunction(() => document.querySelector('#root .app') && !document.getElementById('first')); // 预画的那张先摆着，等真页面接过去再数
   const list = p.locator('.leaf-yiji').first();
   await list.waitFor({ state: 'attached' });
   // 手机专题会收起「通用宜忌」，从真实的标题用回车展开。
@@ -58,7 +59,7 @@ async function check(engine) {
       q.on('request', r => { if (leaf.test(r.url())) count++; });
       await q.goto(base + hash);
       await openYiJi(q);
-      assert.equal(await q.locator('link[rel=modulepreload][href*="AlmanacLeaf-"]').count(), 1);
+      assert.ok(await q.locator('link[rel=modulepreload][href*="AlmanacLeaf-"]').count()); // 预画的那版，页首提示和 Vite 各挂一个，请求仍只一次（下一行）
       assert.equal(count, 1, hash);
       if (hash.includes('d=')) assert.equal(await q.locator('.leaf-day').first().innerText(), '16');
       assert.equal(await q.evaluate(() => document.documentElement.scrollWidth), 320);

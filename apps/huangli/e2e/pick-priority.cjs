@@ -1,6 +1,10 @@
 // 正式站构建 + 本地 API。暂扣主脚本，直接核对请求顺序与预载失败提示。
 const { chromium, webkit } = require('playwright');
 const assert = require('node:assert/strict');
+const { readdirSync, readFileSync } = require('node:fs');
+const sdkFile = readdirSync('dist/assets').find(x => x.endsWith('.js') && readFileSync('dist/assets/' + x, 'utf8').includes('_recoverAndRefresh')); // 登录用的那一包
+assert(sdkFile);
+const sdk = { test: x => x.endsWith('/' + sdkFile) };
 const base = new URL(process.argv[2]);
 if (!['127.0.0.1', 'localhost'].includes(base.hostname)) throw Error('仅供本地测试');
 
@@ -27,14 +31,12 @@ async function check(b, dated) {
       await p.locator('link[rel=modulepreload]:not([data-page-hint])').first().evaluate(el => el.dispatchEvent(new Event('error')));
       assert.equal(await p.locator('.boot-main p[role=status] button').count(), 1);
     } else {
-      assert(!requests.some(x => x.includes('/DayDetail-')));
+      assert(!requests.some(x => /\/DayDetail-[\w-]+\.js/.test(x)));
     }
     release();
-    const card = dated ? '.alm-share-card' : '.alm-basis';
-    await p.locator('.alm-side ' + card + ' .today-share button:enabled').first().waitFor();
-    assert.equal(requests.filter(x => x.includes('/DayDetail-')).length, dated ? 1 : 0);
+    await p.locator('.alm-side .alm-share-card .today-share button:enabled').first().waitFor();
+    assert.equal(requests.filter(x => /\/DayDetail-[\w-]+\.js/.test(x)).length, dated ? 1 : 0);
     if (!dated) {
-      const sdk = /\/assets\/dist-[^/]+\.js$/;
       await p.waitForLoadState('load');
       // 访客权益由挂载后的 effect 请求，WebKit 的 load 有时会先到。
       if (!requests.some(path => path.endsWith('/entitlement'))) {

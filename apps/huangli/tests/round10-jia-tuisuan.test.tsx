@@ -6,6 +6,7 @@ import { ShareButtons } from '../src/ui/ShareButtons';
 import Tools, { westKeep } from '../src/ui/dianji/Tools';
 import { LOOSE, matchZhougong, type DreamSymbol, type ZhougongEntry } from '../src/domain/dream';
 import { oldSay } from './oldSay';
+import { menglinRes } from './menglinStub';
 
 const DOCS = resolve(__dirname, '../../../docs');
 const doc = (p: string) => readFileSync(resolve(DOCS, p), 'utf8');
@@ -43,6 +44,8 @@ describe('I-28、第五轮 I-16：解梦复制文字与页面同一份', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t: string) => void (copied = t) }, configurable: true });
     vi.stubGlobal('fetch', vi.fn(async (u: string) => {
       const url = decodeURIComponent(String(u));
+      const ml = menglinRes(url);
+      if (ml) return ml;
       if (url.includes('/api/knowledge/dream')) return new Response(JSON.stringify({ symbols: SYMBOLS }), { status: 200, headers: { 'content-type': 'application/json' } });
       const m = /\/api\/knowledge\/data\?p=(.+)$/.exec(url);
       if (m) return new Response(JSON.stringify({ path: m[1], text: doc(m[1]) }), { status: 200, headers: { 'content-type': 'application/json' } });
@@ -87,7 +90,7 @@ describe('I-28、第五轮 I-16：解梦复制文字与页面同一份', () => {
   // 第十轮 F3（p21-10）：分享先给结论和白话，不再逐部书各抄一句；仍须和页面答案卡同一份
   it('火车：复制的是页面答案卡那几句，不带折起的弗洛伊德', async () => {
     await dream('梦见坐火车赶不上车');
-    for (const s of ['.dj-ans-head', '.dj-ans-say']) {
+    for (const s of ['.dj-dream-book summary', '.dj-dream-book > p:not(.dj-ans-head)'] /* 照书一样一样说（解梦第三批） */) {
       const el = document.querySelector(s);
       expect(el, s).toBeTruthy();
       expect(copied.replace(/\s/g, '')).toContain(el!.textContent!.replace(/\s/g, ''));
@@ -125,7 +128,7 @@ describe('I-23 与合婚切套（回归新发现）', () => {
   it('I-23：用「我家」准备结婚两人的生日合婚，数选日子里的天数时带两人的生年（和选日子同一口径）', async () => {
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [w1] }));
     render(<Tools id="hehun" />);
-    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    fireEvent.click(screen.getByRole('button', { name: '看结果' }));
     await screen.findByText(/几种老合婚法里/, undefined, { timeout: 8000 });
     await waitFor(() => expect(bodies.some((b) => b.includes('/api/almanac') && b.includes('"brideGz":"辛巳"') && b.includes('"groomGz":"庚午"'))).toBe(true));
   });

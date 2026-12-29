@@ -145,7 +145,7 @@ describe('周公解梦：第三轮试用', () => {
     const [ji, xiong] = ['吉', '凶'].map((jx) => she.filter((e) => e.jx === jx).length);
     const s = oldSay('梦见一条蛇');
     expect(ji).toBeGreaterThan(xiong);
-    expect(s.good).toMatch(/多半算好|说好的多一点/);
+    expect(s.good).toMatch(/多半说是好兆头|说好的多一点/) // 第十轮复测 p21-N1：大字说「又怕又在意」，下面不写「多半算好」;
     const [, n, a, b] = /的 (\d+) 条里，(\d+) 条说好，(?:(\d+) 条说不好|没有说不好的)/.exec(s.say)!.map(Number);
     expect(a).toBeGreaterThan(b || 0);
     expect(n).toBeLessThanOrEqual(she.length);

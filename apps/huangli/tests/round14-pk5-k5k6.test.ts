@@ -54,7 +54,7 @@ describe('K5 解梦整词匹配', () => {
   });
   it('x10：「天花板漏水」不配喝水、水蛭；「水」也不再配水蛭', () => {
     expect(zg('梦见天花板漏水')).toEqual([]);
-    expect(oldSay('梦见天花板漏水').say).toBe('老书里没有说到这个情形。');
+    expect(oldSay('梦见天花板漏水').say).toBe('老书里没有正好说到这个情形的。');
     expect(zg('梦见在水里游')).not.toContain('水蛭主女人失财');
     expect(zg('梦见水蛭')).toContain('水蛭主女人失财');
   });

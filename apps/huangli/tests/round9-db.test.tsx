@@ -9,7 +9,8 @@ import { describe, expect, it } from 'vitest';
 import { pickSource } from './pickSource';
 import { basisOf, eventMonth, folkNotes } from '../server/almanac';
 import { dayFacts } from '../server/yuxiaji';
-import { KAOSHI_LEAD, folkFixedOf, tierOf } from '../src/domain/almanacShared';
+import { folkFixedOf, tierOf } from '../src/domain/almanacShared';
+import { elseSay, goAnyway } from '../src/domain/calendarShare';
 import { fixedDay, fixedOf, jieLingOf, personOf, shareText, tierLine } from '../src/domain/share';
 import { sealOf, shareImageContent } from '../src/domain/shareImage';
 import { mergeNotes, shaWait } from '../src/domain/pro';
@@ -17,6 +18,7 @@ import { smallSay } from '../src/domain/plain';
 import { aliasOf, chongFamily, famWho, jiaNames, realNames, setWho, type Jia } from '../src/services/jia';
 import { toFanFor } from '../src/domain/fanti';
 import { oftenDefault } from '../src/ui/TodayView';
+import { toolsSrc } from './toolsSrc';
 
 const src = (f: string) => readFileSync(resolve(__dirname, '../src', f), 'utf8');
 const dayOf = (month: string, ev: Parameters<typeof eventMonth>[1], date: string, zhu?: Parameters<typeof eventMonth>[3]) => eventMonth(month, ev, undefined, zhu).days.find((d) => d.date === date)!;
@@ -46,28 +48,29 @@ describe('D-0037 Q7 B：日子定死的事先说照常办，等级放后（等�
   it('清明扫墓：照习俗当天办，也说下面帮你挑时辰', () => {
     expect(folkNotes('saomu', dayFacts('2027-04-05')).join()).toMatch(/这天是清明：按节令扫墓、上坟的，照习俗当天办，不必另挑日子，下面帮你挑时辰；/);
   });
-  it('考试面试：分享第一行先说照常去考，等级放括号；不再说「这天不宜考试、面试」；印章写「照常办」', () => {
+  it('考试面试：分享第一行先说照常去考，等级放括号；不再说「这天不宜考试、面试」；印章写「照常去」', () => {
     const j = dayOf('2027-06', 'kaoshi', '2027-06-07'); // v1 高考第一天
     expect(tierOf(j)).toMatch(/凶/);
     expect(fixedOf('kaoshi', j)).toBe('考试、面试的日子是定的');
     expect(fixedOf('qiyue', j)).toBe('');
-    const t = shareText({ date: j.date, eventLabel: '考试面试', judged: j, ev: 'kaoshi' });
-    expect(t.split('\n')[0]).toMatch(new RegExp(`日，日子是定的，照常去考（能自己挑日子的：${tierOf(j)}）$`) /* 2026-12-21：不用「 —— 」拼 */);
+    const t = shareText({ date: j.date, eventLabel: '考试面试', judged: j, ev: 'kaoshi', own: true }); // 第三十三批第 11 组：别人定的只写「照定好的时间去」（D-0042），这一份是自己挑日子考的
+    expect(t.split('\n')[0]).toMatch(new RegExp(`日，考试、面试的日子是定的，照常去考（还能挑日子的：这天${tierOf(j)}）$`) /* 2026-12-21：不用「 —— 」拼 */);
     expect(t).not.toMatch(/这天不宜考试、面试/);
-    const img = shareImageContent({ date: j.date, eventLabel: '考试面试', judged: j, ev: 'kaoshi' });
+    const img = shareImageContent({ date: j.date, eventLabel: '考试面试', judged: j, ev: 'kaoshi', own: true });
     expect(img.fixed).toBe('考试、面试的日子是定的');
-    expect(sealOf(img.tier, false, '', { fixed: img.fixed }).text).toBe('照常办');
+    expect(sealOf(img.tier, false, '', { fixed: img.fixed }).text).toBe('照常去'); // 第三十三批第 11 组：和页面第一句同一个说法；白事、过节的照旧「照常办」
   });
   it('考试好日子照旧先说等级', () => {
     const good = eventMonth('2027-06', 'kaoshi').days.find((d) => /吉/.test(tierOf(d)))!;
     expect(fixedOf('kaoshi', good)).toBe('');
   });
   it('撕页、常看、详情、文昌位的接法：先说照常去考', () => {
-    expect(KAOSHI_LEAD).toBe('考试、面试的日子是定的，照常去考，下面帮你挑时辰');
+    expect(goAnyway('kaoshi')).toBe('考试、面试的日子是定的，照常去考'); // 第十一轮 D-0039：钟点由页面接在后面
     const common = src('ui/AlmanacLeaf.tsx');
-    expect(common).toMatch(/event === 'kaoshi' && !good \? \(/);
-    expect(common).toMatch(/能自己挑日子的，对「\{ev\}」来说：/);
-    expect(src('ui/TodayView.tsx')).toMatch(/考试的日子是定的，照常去考，点它挑时辰/) // 第九轮 iOS 终版：收成一行;
+    expect(common).toMatch(/const go = [^\n]*goAnyway\(event[^)]*\);/); // 平的考试、入职也只说照常去（N01-4）
+    expect(common).toMatch(/\) : go \? \(/);
+    expect(elseSay('凶', 'kaoshi')).toBe('还能挑日子的看这里：这天凶'); // 等级放后一行；原来找源码里的字样，写法一改就红
+    expect(src('ui/TodayView.tsx')).toMatch(/考试的日子是定的，照常去考\$\{member && [^}]*'，点它挑时辰'/ /* 第十轮复测 p01-N2：时辰会员才看得到，免费不说 */) // 第九轮 iOS 终版：收成一行;
     expect(pickSource).not.toMatch(/这天不宜考试、面试；考试、面试的时间多是对方定的/);
     const wc = src('ui/dianji/tools/WenchangTool.tsx');
     expect(wc).toContain('考试、面试的日子改不了，照常去就好');
@@ -94,9 +97,8 @@ describe('D-0037 Q8：分享里不利的点名是谁；日课单开店、丧事�
     expect(line).toMatch(/这天是爸爸出生年的空亡日/);
     expect(line).not.toMatch(/家里人出生年的空亡日/);
   });
-  it('今日分享「按谁的出生年不宜」用以谁为主的那位（同页面），不说「家里人」', () => {
+  it('「按谁的出生年不宜」用以谁为主的那位，不说「家里人」；分享照大家的算，不点名（D-0045 第十二节）', () => {
     expect(smallSay({ titou: '凶' }, { own: { ids: ['titou'], who: '阿凯' } })).toMatch(/^理发按阿凯的出生年不宜/);
-    expect(src('ui/TodayView.tsx')).toMatch(/leadOfJia\(jia\) \?\? '家里人' \/\* D-0037 Q8 a/);
   });
   it('日课单带入：开店、丧事的家里人按「我家」称呼，宅类照叫女主人', () => {
     expect(src('ui/ProView.tsx')).toMatch(/j\.single \|\| j\.engaged [^?]*\|\| isShop\(c\.type\) \|\| c\.type === 'sangshi' [^?]*\? name : name === nvn \? '女主人'/);
@@ -135,11 +137,12 @@ describe('D-0037 Q10 A：破土页指引修造起房', () => {
 describe('D-0037 Q12：常看按我家身份默认；「拿手机的是我」', () => {
   const T = '2026-12-20';
   it('① 没改过常看的：学生放考试，勾了店铺加开业；别的照旧', () => {
-    expect(oftenDefault({}, T)).toEqual(['chuxing', 'titou', 'qiyue', 'banjia']);
-    expect(oftenDefault({ single: true, birth: '2009-03-01' }, T)).toEqual(['chuxing', 'titou', 'kaoshi', 'banjia']); // 17 岁高三
-    expect(oftenDefault({ single: true, birth: '1990-03-01' }, T)).toEqual(['chuxing', 'titou', 'qiyue', 'banjia']);
+    expect(oftenDefault({}, T)).toEqual(['chuxing', 'titou', 'qiyue']);
+    expect(oftenDefault({ single: true, birth: '2009-03-01' }, T)).toEqual(['chuxing', 'titou', 'kaoshi']); // 17 岁高三
+    expect(oftenDefault({ single: true, birth: '1990-03-01' }, T)).toEqual(['chuxing', 'titou', 'qiyue']);
     expect(oftenDefault({ birth: '1980-01-01', kids: [{ name: '大宝', birth: '2010-05-01' }] }, T)).toContain('kaoshi');
-    expect(oftenDefault({ places: [{ name: '花店', shan: '子', shop: true }] }, T)).toEqual(['chuxing', 'titou', 'qiyue', 'banjia', 'kaiye']);
+    expect(oftenDefault({ places: [{ name: '花店', shan: '子', shop: true }] }, T)).toEqual(['chuxing', 'titou', 'qiyue', 'kaiye']);
+    localStorage.setItem('huangli.last.v1', 'banjia'); expect(oftenDefault({}, T)).toContain('banjia'); localStorage.removeItem('huangli.last.v1'); // 看过搬家的才放（N07-7）
   });
   it('① 改过（存了）的照存的', () => {
     expect(src('ui/TodayView.tsx')).toMatch(/const often = saved \?\? dflt;/);
@@ -151,7 +154,7 @@ describe('D-0037 Q12：常看按我家身份默认；「拿手机的是我」', 
     expect(jiaNames({ ...j, self: '男' })).toEqual(['你', '佳佳']);
     // 今日页冲不冲：点名「你」（1992 壬申年生属猴，这天冲猴）
     expect(chongFamily(j, '?申', T).map((h) => h.name)).toEqual(['你']);
-    expect(src('ui/ProView.tsx')).toMatch(/\.map\(\(x\) => \(\{ \.\.\.x, self: undefined \}\)\)/);
+    expect(src('ui/ProView.tsx')).toMatch(/\.map\(\(x\) => \(\{ \.\.\.x, self: undefined, yet: undefined \}\)\)/);
     expect(src('ui/JiaCard.tsx')).toContain('role="group" aria-label="拿手机的是我"');
   });
 });
@@ -203,7 +206,7 @@ describe('各组留下的几条（续）', () => {
     expect(src('ui/common.tsx')).toMatch(/const chose = !jia\.engaged \|\| !!jia\.lead;/);
   });
   it('w7-R2：房子朝向配日子一个人时写称呼', () => {
-    expect(src('ui/dianji/Tools.tsx')).toMatch(/const jw = jia\.single && !typedBirth\(jia, ran\.birth\) \? jiaNames\(jia\)\[0\] : solo \? '你' : '我家';/); // 第九轮回归（v14-B2）：手填别人的生日说「你」
-    expect(src('ui/dianji/Tools.tsx')).not.toMatch(/'和我家'/);
+    expect(toolsSrc()).toMatch(/const jw = jia\.single && !typedBirth\(jia, ran\.birth\) \? jiaNames\(jia\)\[0\] : solo \? '你' : '我家';/); // 第九轮回归（v14-B2）：手填别人的生日说「你」
+    expect(toolsSrc()).not.toMatch(/'和我家'/);
   });
 });

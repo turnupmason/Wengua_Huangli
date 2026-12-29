@@ -21,6 +21,9 @@ export function selectionForMonth(month: string, opts: { marking: boolean; candi
 export const keepsSelection = (selected: string | null, month: string) => !!selected && selected.startsWith(month);
 
 const pad = (n: number) => String(n).padStart(2, '0');
+/** 「2026-12-25」→「周五」。 */
+export const weekOf = (d: string) => `周${'日一二三四五六'[new Date(`${d}T00:00:00Z`).getUTCDay()]}`;
+
 /** 月份加减（跨年）。 */
 export function shiftMonth(month: string, delta: number): string {
   const [y, m] = month.split('-').map(Number);

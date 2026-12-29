@@ -201,7 +201,7 @@ describe('页面（组件）：同一天各处同一说法', () => {
     if (jia) localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [jia] }));
     for (const [k, v] of Object.entries(ls)) localStorage.setItem(k, v);
     const r = render(<PickView entitlement="member" onRetryEntitlement={() => {}} initial={{ event: ev, month: d.slice(0, 7), date: d, bride: '', groom: '', ...route }} onRoute={() => {}} />);
-    await waitFor(() => expect(r.container.querySelector('.alm-verdict-sum')).not.toBeNull(), { timeout: 10000 });
+    await waitFor(() => expect(r.container.querySelector('.alm-verdict')).not.toBeNull(), { timeout: 10000 }); // 第三十三批：等级那行已经说了原因的，下面不再出 .alm-verdict-sum 重说一遍
     await waitFor(() => expect(r.container.querySelector('.zl-hours')).not.toBeNull(), { timeout: 10000 });
     r.container.querySelectorAll('details').forEach((x) => ((x as HTMLDetailsElement).open = true));
     return r;

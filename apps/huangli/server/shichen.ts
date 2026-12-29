@@ -290,7 +290,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
   // 第五轮 O-03：当地的时辰换成同一时刻再和交节比；当地这天开始前已交节的，这天没有交节前的时辰（日子仍按北京日期算）
   const jm = jie0 ? jie0.min + tzShift : 0;
   // 第二次回归 O-02：海外的「交节注意」先写当地几点（时辰是当地钟点；「巳时后段（9:10 以后）」从这里取），北京时间放括号里
-  const jie = !jie0 || !tzShift ? jie0 : jm < -60 ? null : { ...jie0, min: Math.min(jm, 1500), clock: jm >= 0 && jm < 1440 ? `当地 ${Math.floor(jm / 60)}:${String(jm % 60).padStart(2, '0')}（${jie0.clock}）` : jie0.clock };
+  const jie = !jie0 || !tzShift ? jie0 : jm < -60 ? null : { ...jie0, min: Math.min(jm, 1500), clock: jm >= 0 && jm < 1440 ? `当地 ${Math.floor(jm / 60)}:${String(jm % 60).padStart(2, '0')}（${jie0.clock}）` : jm >= 1440 ? `当地次日 ${Math.floor(jm / 60) - 24}:${String(jm % 60).padStart(2, '0')}（${jie0.clock}）` /* 悉尼：北京 22:10 是当地第二天 1:10（N33-1） */ : jie0.clock };
   const oldMonth = jie ? ZHI[(ZHI.indexOf(f.monthZhi) + 11) % 12] : '';
   // 第六轮 D-0023 第 14 点（O-01）：海外（北京以西）当地这一天里已过了北京明天的交节时刻：那以后的时辰按下个月看（时冲月建、立春冲太岁按新的）；
   // 日子（宜忌、建除）仍按北京日期
@@ -525,16 +525,16 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
           capXz = true;
           bad.push(`你家：${h}时冲${who}的生肖（${SHU(z)}）`);
         }
-        if (event === 'jiaqu' && LIUHAI[z] === h) {
-          downXz = true;
+        if (LIUHAI[z] === h) {
+          if (event === 'jiaqu') downXz = true;
           bad.push(`你家：${h}时与${who}的生肖相害（${SHU(z)}）：婚嫁不推荐`);
         }
         // 1.40.0（D-0035 F19 B，R-YXJ-2D0-007）：婚嫁时辰刑、破、害新人任一方的不进推荐（等级、能不能用都不变；刑、破原只提醒）——src/domain/hourSay.ts noRec
-        const xp = event === 'jiaqu' && z !== h && (XING[z] === h || XING[h] === z) ? '相刑' : event === 'jiaqu' && PO[z] === h ? '相破' : '';
+        const xp = z !== h && (XING[z] === h || XING[h] === z) ? '相刑' : PO[z] === h ? '相破' : ''; // 订婚、过大礼同一套（r11d-1：选日子叫人挑，日课单说别用）
         if (xp) bad.push(`你家：${h}时与${who}的生肖${xp}（${SHU(z)}）：婚嫁不推荐`);
       }
     for (const [who, z] of marks) {
-      if (event === 'jiaqu' && who.startsWith('新')) continue; // 婚嫁新人的刑破害已在上面算进「不进推荐」
+      if ((event === 'jiaqu' || (event === 'dinghun' && couple?.[who === '新娘' ? 'bride' : 'groom'])) && who.startsWith('新')) continue; // 婚嫁新人的刑破害已在上面算进「不进推荐」
       const k = z !== h && (XING[z] === h || XING[h] === z) ? '相刑' : PO[z] === h ? '相破' : LIUHAI[z] === h ? '相害' : '';
       if (k) notes.push(`刑破害注意：${h}时与${who}${k}（只提醒，不改等级）`);
     }
@@ -629,7 +629,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
         ['黑道（凶）', hours.filter((x) => !x.huang).map((x) => `${x.zhi}（${x.dao.slice(0, 2)}）`).join('　')],
         ['怎么合看', '每个时辰看《协纪》《臞仙》《鳌头》《宗镜》四家各说宜还是忌：三家以上说宜、没有说忌的为大吉；有说宜、没有说忌的为吉；说宜多于说忌的为次吉；都不说的为平；三家以上说忌、没有说宜的为大凶；其余为凶。贵人登天门本为大吉，遇其他忌项看最终等级；时辰冲月建最多算凶（贵人登天门也一样）；时辰与当天相冲（时破）最多算凶，犯五不遇的再降一等，时支与日支相刑计入《协纪》的判断；司命黄道只管白天，入夜按黑道算。'],
         // 1.32.0（D-0028 Q80）：子时归属两说
-        ['子时算哪一天', '这里按晚上十一点起算第二天的子时（「早子时」，诸家通行）；也有书把十一点到零点算当天的「夜子时」，两说不同，办事卡在这一个钟头的请师傅定'],
+        ['子时算哪一天', '这里照民间通行的算法，晚上十一点一过就算第二天的子时；《鳌头通书》《象吉通书》《臞仙肘后神枢》《选择求真》把子时分成两半，十一点到零点叫「夜子时」，仍算当天，零点以后才算第二天。办事卡在这一个钟头的，请师傅定'],
         ...(sidaShi ? [['四大吉时（参考）', `${list(sidaShi)}四时（每个落在两个时辰之交，如甲在寅卯之间），又叫四煞没时；只作参考`] as [string, string]] : []),
       ],
       src: '黄黑道：《协纪辨方书》卷七「黄道黑道」（p269–272）、《臞仙肘后神枢》日家黄黑道时；诸书合看：《协纪辨方书》卷七、卷三十四用时法，《选择》（古今图书集成）卷三「天运星煞直时傍图」、卷四「择时断例」，《鳌头通书》卷七「时用集宜」，《造命宗镜集》用时法，《选择求真》；四大吉时：《协纪辨方书》卷七（p281）',

@@ -10,7 +10,9 @@
   // 占位 DOM 已在调用脚本之前。若等待已到期，直接交给用户操作，避免繁忙的
   // WebKit 先排入其他任务再处理零毫秒定时器。没有网络提示时仅在严重迟到时启用。
   var elapsed = typeof performance !== 'undefined' && performance.now ? performance.now() : 0;
-  if (elapsed >= (limited ? 220 : 1500)) show();
+  // 有画好的第一屏要摆的，等它；摆不成再出这张月历
+  if (globalThis.__first) globalThis.__first.ready.then(function (on) { if (!on) show(); });
+  else if (elapsed >= (limited ? 220 : 1500)) show();
   else setTimeout(show, limited ? 220 - elapsed : 550);
   function show() {
     var box = document.querySelector('#root .boot-lines');

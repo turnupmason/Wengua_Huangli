@@ -6,7 +6,7 @@ import { todayZiliao } from '../server/today-extra';
 import { dayFacts } from '../server/yuxiaji';
 import { leafOf } from '../server/almanac';
 import { type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu } from '../src/domain/almanacShared';
-import { heedFromCodes, shareText, todayHoursShare, todayShareText, type DayShareOpts } from '../src/domain/share';
+import { heedFromCodes, shareText, todayHoursLine, todayShareText, type DayShareOpts } from '../src/domain/share';
 import { leafSummary, smallSay } from '../src/domain/plain';
 import { matchMenglin, mlClean, mlOrder, mlPlain, type MenglinData } from '../src/domain/menglin';
 import { dreamText } from '../src/domain/dream';
@@ -23,16 +23,15 @@ const opts = (ev: EventId, d: string, couple?: Couple, zhu?: Zhu, x: Partial<Day
 describe('分享的好时辰和今日页首屏同一句（x17-B1、x6-R1）', () => {
   it('x17-B1：海外交节在白天、只有跨交节那个时辰后段能用——分享写「巳时（9:10–11 点，交节以后）」，不写「白天没有合适的」', () => {
     const hs = [h('巳', '大吉', ['交节注意：这个时辰有一部分在当地 9:10 交小寒之前'], '9–11 点'), h('亥', '大吉', [], '21–23 点'), h('午', '凶', [], '11–13 点')];
-    const t = todayHoursShare(hs);
+    const t = todayHoursLine(hs);
     expect(t).toBe('好时辰：巳时（9:10–11 点，上午，交节以后）'); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词
   });
-  it('x6-R1：12/19 早上 8 点，冲本人的未时去掉后——分享说「今晚还能用：亥时」，不先推已过的寅时', () => {
+  it('x6-R1：12/19 冲本人的未时去掉后，分享不写未时', () => {
     const hs = todayZiliao('2026-12-19').hours.filter((x) => x.zhi !== '未'); // hoursFor 去掉冲「我家」本人的（属牛冲未）
-    const t = todayHoursShare(hs, false, 8)!;
-    expect(t).toMatch(/^今晚还能用：亥时/);
-    expect(t).not.toMatch(/寅时|都已过|白天没有合适/);
     const leaf = { date: '2026-12-19', lunarLabel: '冬月十一', ganzhi: '丁卯', huangHei: '黄道', yi: [], ji: [] } as Parameters<typeof todayShareText>[0];
-    expect(todayShareText(leaf, hs, undefined, false, undefined, { clock: { day: '2026-12-19', h: 8 } })).toContain('今晚还能用：亥时');
+    const t = todayShareText(leaf, hs);
+    expect(todayHoursLine(hs)).toBeUndefined(); // D-0042（L02-9）：剩下好的都标「长途避」，不推荐
+    expect(t).not.toMatch(/好时辰|未时|还能用|已过/);
   });
 });
 
@@ -85,7 +84,7 @@ describe('宜栏不列宝宝的事：家里还没有孩子（k21-B1、z10-B2）'
 describe('分享的升降一句按最终结论说（k11-B3、k14-B1、k1-B2）', () => {
   it('k11-B3：婚嫁 2/26 不看家里是平、结论次吉——说相合的原因、「总的还是好一些」，不说「所以差一些」，天嗣仍不进分享', () => {
     const t = shareText(opts('jiaqu', '2027-02-26', { bride: '辰', groom: '寅', brideGz: '庚辰', groomGz: '戊寅' }, undefined, { jiaWord: '新人' }));
-    expect(t).toContain('和新人的生肖三合，但这个月对新娘的父母稍有不利，总的还是好一些；不看家里的情况时是「平」');
+    expect(t).toContain('和新人的生肖三合，但这个月不是新娘的大利月，总的还是好一些；不看家里的情况时是「平」'); // r14h-1（9ca441b2）：外面不写对谁不利，是哪一方在「每部书怎么说」里
     expect(t).not.toMatch(/所以差一些|天嗣|求子|生孩子/);
   });
   it('k14-B1：订婚 3/1 次吉→上吉，照实说升了', () => {
@@ -95,7 +94,7 @@ describe('分享的升降一句按最终结论说（k11-B3、k14-B1、k1-B2）',
     expect(t).not.toMatch(/天嗣|求子/);
   });
   it('k1-B2：落地页总的升了，「要留意」不说「所以差一些」', () => {
-    expect(heedFromCodes('f1', {}, '上吉', true)).toEqual(['这个月对公婆稍有不利']);
+    expect(heedFromCodes('f1', {}, '上吉', true)).toEqual(['这个月不是新娘的大利月']); // r14h-1：同上
     expect(heedFromCodes('f1', {}, '次吉')[0]).toMatch(/已降一等$/);
   });
 });
@@ -110,10 +109,10 @@ describe('今日页称呼与说法', () => {
     expect(spouseChong(me, { chong: '鸡', chongGanzhi: '辛酉', ganzhi: '丁卯' }, '2026-12-19')).toBe('冲你（属鸡）；你去办的');
   });
   it('y4-T2：避开一行清早以前和白天分开写，不出 12 小时一段', () => {
-    expect(clockSay(['丑', '寅', '卯', '辰', '巳', '午'])).toEqual(['丑寅卯时（1–7 点，凌晨到清早）', '辰巳午时（7–13 点，早上到中午）']); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词、时辰在前
+    expect(clockSay(['丑', '寅', '卯', '辰', '巳', '午'])).toEqual(['丑时、寅时、卯时（1–7 点，凌晨到清早）', '辰时、巳时、午时（7–13 点，早上到中午）']); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词、时辰在前
   });
   it('k22-R5：海外交节当天照常的小事说为什么', () => {
-    expect(smallSay({ titou: '平', muyu: '平', qiuyi: '凶', kaoshi: '平' } as never, { okTail: '（按当地钟点，交节以后的时辰能用）' })).toMatch(/^理发、洗澡、考试照常（按当地钟点，交节以后的时辰能用）/);
+    expect(smallSay({ titou: '平', muyu: '平', qiuyi: '凶', kaoshi: '平' } as never, { okTail: '（按当地钟点，交节以后的时辰能用）' })).toBe('小事、日常出门照常（按当地钟点，交节以后的时辰能用）；看病照常去'); // 第十一轮 D-0039：看病、考试日子改不了，不说「不宜」，写照常去
     expect(smallSay({ titou: '平', muyu: '平', qiuyi: '平', kaoshi: '平' } as never, { okTail: '（按当地钟点，交节以后的时辰能用）' })).toContain('照常（按当地钟点，交节以后的时辰能用）');
   });
   // 合进 r9-fix 时以 RF2 的做法为准（理发点名「天瘟」，看病「灾煞」，分开说）；原断言「《剋择讲义》说这天不宜理发」
@@ -123,13 +122,12 @@ describe('今日页称呼与说法', () => {
     expect(w.titou).toEqual(['天瘟']);
     expect(w.qiuyi).toContain('灾煞');
     const s = leafSummary(l.huangHei, l.yi, l.ji, '这天', l.tiers, [], { smallWhy: w }).text;
-    expect(s).toContain('理发逢「天瘟」、看病逢「灾煞」凶日，老书说不宜');
+    expect(s).toContain('另逢天瘟、灾煞'); // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说：小事全不宜，一句说完
     expect(s).not.toMatch(/理发、看病逢「灾煞」/);
   });
-  it('名字以「日」结尾的不接「凶日」，分开说时句尾「凶日」只管同类的前几组', () => {
-    const t = { titou: '凶', muyu: '平', qiuyi: '凶', kaoshi: '平' } as never;
-    expect(smallSay(t, { yang: true, smallWhy: { titou: ['天瘟'], qiuyi: ['平日'] } })).toContain('理发逢「天瘟」凶日、看病逢「平日」，老书说不宜');
-    expect(smallSay(t, { yang: true, smallWhy: { titou: ['收日'], qiuyi: ['平日'] } })).toContain('理发逢「收日」、看病逢「平日」，老书说不宜');
-    expect(smallSay(t, { yang: true, smallWhy: { qiuyi: ['平日'] } })).toContain('看病逢「平日」，老书说不宜');
+  it('名字以「日」结尾的不接「凶日」', () => {
+    const t = { titou: '凶', muyu: '凶', qiuyi: '平', kaoshi: '平' } as never; // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说，只剩理发一件会说不宜
+    expect(smallSay(t, { yang: true, smallWhy: { titou: ['天瘟'], muyu: ['平日'] } })).toContain('理发逢「天瘟」凶日，老书说不宜');
+    expect(smallSay(t, { yang: true, smallWhy: { titou: ['收日'], muyu: ['平日'] } })).toContain('理发逢「收日」，老书说不宜');
   });
 });

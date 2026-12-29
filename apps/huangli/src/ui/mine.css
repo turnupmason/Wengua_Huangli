@@ -1,0 +1,63 @@
+/* 「我的」（#/wode）。卡片用 remind.css，日子一行用 next.css。 */
+.app .mine-acct { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 60px; padding: 10px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); color: var(--mo); font: var(--fs-md) / 1.5 var(--sn); text-align: left; cursor: pointer; }
+.mine-acct > span:first-child { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.mine-acct small, .mine-page :is(.mine-list, .mine-year) small { color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.6; }
+.mine-list { display: grid; margin: 0; padding: 0; list-style: none; font: var(--fs-md) / 1.6 var(--sn); }
+.app .mine-list :is(a, .mine-open) { position: relative; display: grid; align-content: center; min-height: 58px; padding: 8px 24px 8px 0; box-sizing: border-box; text-decoration: none; overflow-wrap: anywhere; }
+.app .mine-list .go { position: absolute; right: 3px; top: 50%; translate: 0 -50%; color: var(--mo-3); font-weight: 400; }
+.app .mine-list small { font-weight: 400; }
+.app .mine-list .mine-open { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.mine-list li + li { border-top: 1px solid var(--rule); }
+.mine-ts { margin: 0; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
+.mine-months { display: grid; gap: 14px; }
+.mine-year h3 { margin: 0 0 2px; font: 600 var(--fs-md) / 1.5 var(--sn); color: var(--mo); }
+.mine-year ul { margin: 0; padding: 0; list-style: none; }
+.mine-year li { display: grid; grid-template-columns: 8.6em minmax(0, 1fr); gap: 5px 10px; padding: 4px 0; border-top: 1px solid var(--rule); font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
+.mine-year li { position: relative; }
+.mine-year li > a { display: flex; align-items: flex-start; min-height: 44px; box-sizing: border-box; padding-top: 6px; white-space: nowrap; font-weight: 400; text-decoration: none; }
+.mine-year li > a::after { content: ''; position: absolute; inset: 0; } /* 整行都能点 */
+.mine-year li > a:active { scale: none !important; }
+.mine-year li > span { display: grid; padding: 6px 0; overflow-wrap: anywhere; }
+.mine-year .home-acts { margin-top: 6px; }
+.mine-rest { display: grid; grid-template-columns: fit-content(45%) minmax(0, 1fr); gap: 6px 12px; margin: 0; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo-2); }
+.mine-rest dt { overflow-wrap: anywhere; color: var(--mo-3); } /* 名字长的折行，最多占四成半，右边的日子留得下（f33 8.06） */
+.mine-rest dd { display: flex; flex-wrap: wrap; margin: 0; overflow-wrap: anywhere; } /* 一件一块，「7日 正月初二」不拆两行 */
+.mine-rest dd.is-days { display: grid; }
+.mine-rest dd.is-days > span { display: grid; grid-template-columns: 2.6em minmax(0, 1fr); gap: 0 6px; }
+.mine-rest dd.is-days > span > span + span { display: flex; flex-wrap: wrap; }
+.mine-rest dd .alm-nw, .mine-year li > span .alm-nw { display: inline-block; max-width: 100%; white-space: normal; vertical-align: top; } /* 320 宽、超大字：「正月初八、元宵」不撑出屏幕（e2e/billing-flow.cjs） */
+@container (max-width: 18em) { .mine-year li { grid-template-columns: minmax(0, 1fr); gap: 0; } .mine-year li > a { min-height: 0; } .mine-year li > span { padding-top: 0; } } /* 字调大以后右边那栏只剩七八个字宽的也一样：按这一栏能放几个字算（402 宽超大字、特大字） */
+.mine-year ul { container-type: inline-size; font-size: var(--fs-md); }
+@media (max-width: 359px) { .mine-year li { grid-template-columns: minmax(0, 1fr); gap: 0; } .mine-year li > a { min-height: 0; } .mine-year li > span { padding-top: 0; } } /* 320 宽（放大显示的手机）右边那栏只剩十个字宽：日期在上、事情在下，不把「上午」拆成两行 */
+@media (max-width: 359px) { html:is([data-fs='2'], [data-fs='3']) .mine-rest { grid-template-columns: minmax(0, 1fr); gap: 0; } html:is([data-fs='2'], [data-fs='3']) .mine-rest dt { margin-top: 8px; } } /* 往后几个月也一样：月份在上、事情用整宽，不挤成一格几个字 */
+@media (max-width: 479px) { html[data-fs='3'] .mine-rest { grid-template-columns: minmax(0, 1fr); gap: 0; } html[data-fs='3'] .mine-rest dt { margin-top: 8px; } } /* 平常宽的手机开超大字也一样：四个「某某的生日」不挤成竖条 */
+@media print {
+  .mine-page > :not(.mine-year) { display: none; }
+  .app .remind-page.mine-page { max-width: none; padding: 0; }
+  .mine-year { border: 0; padding: 0; }
+  .mine-months { display: block; columns: 2; column-gap: 10mm; }
+  .mine-months > section { break-inside: avoid; margin-bottom: 4mm; }
+  .mine-year li > a { min-height: 0; color: #000; text-decoration: none; }
+  .mine-page .mine-year :is(li, small, p) { color: #000; }
+}
+.mine-month .mine-rest { color: var(--mo); }
+.mine-asks li { grid-template-columns: minmax(0, 1fr); }
+.remind-card > .mine-list:only-child { margin-block: -8px; } /* 每行自己有上下留白，卡片不再多留一道 */
+/* 同一家店的签约、装修、开业收成一块：店名一行，三步各一行（34i-1） */
+.home-rows > .mine-shop { display: block; padding: 12px 0; }
+.remind-page .home-rows .mine-shop > b { font: 600 var(--fs-lg) / 1.5 var(--hd); }
+.mine-shop > ul { margin: 0; padding: 0; list-style: none; }
+.home-rows .mine-shop li { padding: 2px 0; border-top: 0; }
+.app .remind-page .home-rows .mine-shop li > a { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 0 14px; min-height: 48px; }
+.home-rows .mine-shop li b { flex: none; font-weight: 400; }
+.app .mine-shop li > a > small { flex: 1 1 6.5em; } /* 字放大了、名字长的，日子掉到下一行，不伸出卡片 */
+.app .mine-shop li > a > small + small { flex-basis: 100%; }
+.home-rows .mine-shop li > a:only-child { grid-column: 1 / -1; }
+
+.remind-page .mine-plan p { margin: 0 0 6px; }
+.mine-plan .home-acts > a { align-self: center; }
+.home-rows .mine-go { color: var(--mo); font-weight: 600; }
+.mine-shop .mine-go { margin-left: auto; }
+.home-rows .mine-go u { text-underline-offset: 3px; }
+.app .mine-list .shun-note { margin: 0; padding-bottom: 14px; }
+.app .remind-page:has(:is(.keep-note, .keep-line)) .mine-list .is-clears small { display: none; } /* 一页只说一次「Safari 会清掉」 */

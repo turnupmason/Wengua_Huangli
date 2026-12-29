@@ -1,8 +1,9 @@
 // 官网专用，放在 build-kb 后。只保存公开预告，无个人资料、原始判定或会员详情。
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { publicTopicMonth } from '../server/almanac';
-import { beijingToday, nextMonth, topicEvents, type TopicPreview } from '../server/zeri';
-import { RULESET_TAG } from '../src/domain/almanacShared';
+import { answerOf, beijingToday, nextDay, nextMonth, topicEvents, type TopicPreview } from '../server/zeri';
+import { judged } from '../server/zeriMonth';
+import { RULESET_TAG, tierOf } from '../src/domain/almanacShared';
 
 const start = Date.now();
 const days = Array.from({ length: 135 }, (_, i) => ({
@@ -21,7 +22,8 @@ for (const id of topicEvents) {
     });
     const day = rows[0].day;
     if (!day) throw Error('缺少专题当日等级 ' + date + ' ' + id);
-    events[id] = { day, months: rows.map(r => r.preview) };
+    const months = rows.map(r => r.preview), at = nextDay(id, { day, months }) ? undefined : answerOf(id, date, months).date;
+    events[id] = { day, months, ...(at ? { ans: { date: at, tier: tierOf(judged(id, at)) } } : {}) };
   }
 }
 const dir = 'dist/kb/zeri';

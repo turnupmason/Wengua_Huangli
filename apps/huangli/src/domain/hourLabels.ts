@@ -25,10 +25,15 @@ const WINDOW: [string, string[]][] = [
   ['卯辰巳午未申酉戌', ['jiaqu', 'chuxing']],
   // 开业、签约、考试、安门、祈福（裁决点名），及同是白天外出办的上任入职、入学拜师、扫墓
   // 第五轮 F-80：室内装修，装修队晚上不开工；1.27.0（D-0023 第 24 点，C-17）：理发放到 7–21 点（下班理发常见）
-  ['辰巳午未申酉', ['kaiye', 'kaoshi', 'anmen', 'qifu', 'shangren', 'ruxue', 'saomu', 'zhuangxiu', 'titai']],
+  ['辰巳午未申酉', ['kaiye', 'kaoshi', 'anmen', 'shangren', 'ruxue', 'saomu', 'titai']],
+  // 「|」前面是白天，先说；后面是傍晚夜里，白天有能用的就不推它（N24-2、N23-5：小区晚上不让敲，庙五点关门）。哪几个能用不变，等级不动
+  ['辰巳午未申|酉', ['zhuangxiu', 'qifu']],
+  ['辰巳午未申|酉戌', ['banjia', 'qiusi', 'jisi']],
   // fix16 B3-07（m3）：剃胎头给婴儿剃，推荐 7–19 点（戌时夜里不推荐）；「能不能用」仍按 7–21 点看（usableWindow），等级不变
   // 第六、七轮 C-13（x2，问题清单「可直接改」）：签约按上班时间推荐 9–19 点（巳到酉）；「能不能用」仍按 7–19 点看（usableWindow），等级不变
   ['巳午未申酉', ['qiyue']],
+  // D-0042（r02-5、L03-6）：理发只推店里开门的钟点（原 7–21 点，早上 7 点店没开）；「能不能用」仍按 7–21 点看（usableWindow），等级不变
+  ['巳午未申酉戌', ['titou']],
   // 1.26.0（D-0022 第 12 点）：出殡下葬、破土先挑上午（北方「出殡下葬不过午」），午后能用的另列
   // 1.28.0：出殡（移柩）同安葬，先挑上午
   ['卯辰巳', ['anzang', 'pochou', 'chubin']],
@@ -36,3 +41,7 @@ const WINDOW: [string, string[]][] = [
 export const DEFAULT_WINDOW = '辰巳午未申酉戌';
 /** 这件事推荐哪几个时辰里挑。shop：在店铺、公司、厂房办（搬厂按白天办的事算，第 19 点）。 */
 export const hourWindow = (ev?: string, shop = false) => (shop && ev === 'banjia' ? WINDOW[1][0] : WINDOW.find(([, ids]) => ids.includes(ev ?? ''))?.[0] ?? DEFAULT_WINDOW);
+/** 某个时辰的钟点「9–11 点」（子时「23–1 点」）。 */
+export const zhiRange = (zhi: string) => ((i) => `${(2 * i + 23) % 24}–${2 * i + 1} 点`)('子丑寅卯辰巳午未申酉戌亥'.indexOf(zhi));
+/** 傍晚 6 点以后的钟点：说的是明天。 */
+export const eveningAt = (t = '') => t >= '18:00';

@@ -23,13 +23,13 @@ describe('A 区：同一处说法不打架', () => {
     expect(plainBooks(z(1, 1), '凶')).toBe('说可以和说不宜的书一样多，稳妥起见算不宜');
   });
   it('A-08：好日子下面还有不利时说一声；A-17：降等写出原因', () => {
-    expect(plainLead(z(5, 0), '上吉', { bad: 2 })).toBe('很好，可以办，说到的 5 部古书都说可以；只是有几条小讲究不太好'); // 第六轮 A-15：「都赞成」不紧跟「另有不利」
+    expect(plainLead(z(5, 0), '上吉', { bad: 2 })).toBe('可以办，很好，说到的 5 部古书都说可以；小讲究见下面'); // 第六轮 A-15：「都赞成」不紧跟「另有不利」
     expect(plainLead(z(3, 0), '凶', { why: '这天和大宝的生肖（属龙）相冲' })).toBe('不宜办，古书都说可以，但这天和大宝的生肖（属龙）相冲');
   });
   it('A-06：月忌、杨公忌和诸事不宜一套写法；黄道日而宜栏空不挂「吉利」', () => {
-    expect(leafSummary('黄道', [], ['月忌日', '出行远行']).text).toMatch(/^总的来说：这天大事别专门挑（逢月忌）；上班、平常出门照常；理发、洗澡、看病这类小事月忌不管，照常。$/ /* 第十轮 p01-7：先说能照做的，逢什么放括号 */) /* 第九轮 D3（ios17pm-2）：月忌只管大事，不再「老说法诸事不宜」 */ // 第六轮 H-22：月忌、诸事不宜同一句；第七轮 J1：月忌不管的几件分开说;
+    expect(leafSummary('黄道', [], ['月忌日', '出行远行']).text).toMatch(/^总的来说：这天上班、平常出门照常；大事别专门挑（逢月忌）；理发、看病这类小事月忌不管，照常。$/ /* 第十轮 p01-7：先说能照做的，逢什么放括号 */) /* 第九轮 D3（ios17pm-2）：月忌只管大事，不再「老说法诸事不宜」 */ // 第六轮 H-22：月忌、诸事不宜同一句；第七轮 J1：月忌不管的几件分开说;
     expect(leafSummary('黄道', [], ['杨公忌日']).good).toBe(false);
-    expect(leafTags({ huangHei: '黄道', jianchu: '收', yi: [], ji: ['月忌日'] })[0].text).toBe('黄道日，但逢月忌');
+    expect(leafTags({ huangHei: '黄道', jianchu: '收', yi: [], ji: ['月忌日'] })[0].text).toBe('逢月忌' /* 第十一轮 r04-8、r36-8 */);
     expect(leafTags({ huangHei: '黄道', jianchu: '建', yi: [], ji: ['开业开张'] })[0].text).toBe('黄道日');
   });
   it('A-23：建除标签不和宜忌打架（第四轮 H-08 合并后：只说日子的性子，不点具体的事）', () => {
@@ -64,19 +64,19 @@ describe('E 区：分享', () => {
   it('E-02、E-10、E-28：复制文字第一行带白话，写升等原因与冲煞', () => {
     const j = basisOf('2027-06-16', 'kaiye').judged!;
     const t = shareText({ date: '2027-06-16', eventLabel: '开业开张', judged: j, note: '某某甲店（虚构）' });
-    expect(t.split('\n')[0]).toMatch(/日，上吉（很好，可以办）$/);
+    expect(t.split('\n')[0]).toMatch(/日，上吉（可以办，很好）$/);
     expect(t).not.toContain('某某甲店（虚构）'); // 第九轮（z2-B1）：图上加的那行字不进复制文字
     expect(t).toMatch(/这天冲属猴、煞北/);
   });
   it('E-02：「平」是古书都说可以、因另有不利降下来的，印章下不写「古书说法不一」', () => {
-    expect(sealOf('平', true).sub).toBe('等级：平（古书都说可以，但另有不利）');
-    expect(sealOf('平').sub).toBe('等级：平（古书说法不一）');
+    expect(sealOf('平', true).sub).toBe('古书都说可以，但另有不利（平）');
+    expect(sealOf('平').sub).toBe('古书说法不一（平）');
   });
   it('E-15、E-33、E-34：今日分享宜栏空也写一句，带方位、节气名', () => {
     const leaf = { date: '2026-12-22', lunarLabel: '冬月初四', ganzhi: '甲寅', huangHei: '黄道', yi: [], ji: ['开市'], jianchu: '成', jieqi: '冬至', festival: '' } as never;
     const t = todayShareText(leaf, [], undefined, false, '喜神东北，财神正北，贵神白天西南、夜里东北。');
     expect(t).toMatch(/甲寅日，冬至/); // 续十六：文字分享农历行不用「 · 」
-    expect(t).toMatch(/宜：没有特别宜办的大事/);
+    expect(t).toMatch(/宜：上班、上学、平常出门/); // 第 33 批第 11 组：发出去的写平常能做的，不说「没有」
     expect(t).toMatch(/方位：喜神东北，财神正北。/);
   });
   it('E-16：分享链接带「为谁办」，打开时读回来；乱填的不收', () => {

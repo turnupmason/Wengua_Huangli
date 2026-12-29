@@ -1,0 +1,29 @@
+# 桌面小组件与手机提醒的真机流程检查（.github/workflows/ios-widget.yml，xcodegen 现生成工程，不进 App 工程）
+name: WidgetCheck
+options: { bundleIdPrefix: com.wengualabs.check }
+targets:
+  Host:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    # 画图用小组件真的代码和字（Host.swift）
+    sources:
+      - Host.swift
+      - ../../ios/App/HuangliWidget/Almanac.swift
+      - ../../ios/App/HuangliWidget/Tear.swift
+      - { path: days.json, buildPhase: resources }
+      - { path: ../../ios/App/HuangliWidget/serif-600.ttf, buildPhase: resources }
+      - { path: ../../ios/App/HuangliWidget/serif-900.ttf, buildPhase: resources }
+    info: { path: build/Host-Info.plist, properties: { UIAppFonts: [serif-600.ttf, serif-900.ttf], UILaunchScreen: {} } }
+    settings: { SWIFT_VERSION: "5.0" }
+  WidgetCheck:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [WidgetCheck.swift, AppCheck.swift, { path: cut.png, buildPhase: resources }]
+    dependencies: [{ target: Host }]
+    settings: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0" }
+schemes:
+  WidgetCheck:
+    build: { targets: { Host: all, WidgetCheck: [test] } }
+    test: { targets: [WidgetCheck] }

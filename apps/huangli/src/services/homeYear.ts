@@ -1,0 +1,83 @@
+/**
+ * 我们家的一年（D-0040 第六节，会员的年付理由）：从今天到明年这个月底，家里的日子、节令、定好的日子按月排在一张上，
+ * 每个日子配好哪天过、几点、冲到家里谁；谁犯太岁。全部在本机算，只有钟点问服务器（和每天一句同一处算）。带历法库，按需加载。
+ */
+import { Solar } from 'lunar-javascript';
+import '../domain/lunarCache';
+import { nowClock } from '../domain/almanacShared';
+import { gap, mdOf, occurrences, weekendBefore, weekOf, zuoqiAhead } from '../domain/familyDays';
+import { shenDays } from '../domain/lunarNext';
+import { seasonHour } from '../domain/season';
+import { zhiOf } from './family';
+import { chongSay, dayHours, familyAll, followRows, homeAll, hourSay, hourTaken, isZhousui, loadYan, myFests, sangHours, yanBad } from './homePlan';
+import { readRemind } from './remindStore';
+import { fanTaisui, taisuiLight, yearGz, type Jia } from './jia';
+import { openDates, outOf } from './homeLine';
+import { badHour } from './picked';
+import { badLines } from './pickedCheck';
+
+export interface YearRow { date: string; title: string; kind: 'home' | 'fest' | 'pick'; sang?: boolean; /** 拜的神：哪天是公开的，免费也写几号（N15f-2） */ god?: true; lunar?: string; /** 哪天过、习俗、冲谁，一句一条 */ says: string[]; /** 这天几点好（定好的日子、有事要挑钟点的节） */ hour?: string }
+export interface YearMonth { ym: string; rows: YearRow[] }
+
+/** 明年这个月的最后一天：年底打印出来，正好盖住下一整年。 */
+export const yearEnd = (today: string) => { const [y, m] = today.split('-').map(Number); return new Date(Date.UTC(y + 1, m, 0)).toISOString().slice(0, 10); };
+
+const FROM_DAY = '过世当天算第一天，';
+/** 按月排好，近的在前；没有日子的月份不列。hours：那天的好时辰「9–11 点」；picks：定好的日子要说的钟点。 */
+export function homeYear(today: string, j: Jia, hours: Record<string, string | undefined> = {}, picks: Record<string, string> = {}): YearMonth[] {
+  const end = yearEnd(today), bad = yanBad(); // 没查到宜不宜请客的先不写提前过（N05-2）
+  const kids = homeAll(today, j).filter((h) => h.kid);
+  const home = kids.map((h): YearRow => ({ date: h.date, title: h.title, kind: 'home', says: [h.kid!] })).concat(familyAll(today, j).flatMap((x) => [...zuoqiAhead(x, today), ...occurrences(x, today, 2)].map((o): YearRow => {
+    const early = x.kind === 'birth' && o.date > today ? weekendBefore(o.date, today, zhiOf(x), bad) : undefined;
+    return { date: o.date, title: o.title, kind: 'home', ...(x.kind === 'ji' ? { sang: true } : {}), ...(o.lunar ? { lunar: o.lunar } : {}), says: [o.note, early?.say, x.kind === 'god' && '香烛果品前一晚备好'].filter((s): s is string => !!s), ...(x.kind === 'ji' && hours[o.date] ? { hour: `上香、上坟挑 ${hours[o.date]}` } : {}) };
+  }).filter((r) => !isZhousui(kids, r))));
+  const taken = hourTaken(today);
+  const fest = myFests(today, true).map((s): YearRow => { const at = taken.has(s.date) ? '' : seasonHour(s, hours[s.date]); return { date: s.date, title: s.name, kind: 'fest', says: [s.what.replace(/。$/, '')], ...(at ? { hour: at } : {}) }; });
+  const pick = openDates(today).map((x): YearRow => ({ date: x.date, title: x.name, kind: 'pick', ...(x.sang ? { sang: true } : {}), says: [x.event ? chongSay(x.date, today, x.sang, false, x.event === 'chuxing') : ''].filter(Boolean), ...(picks[x.key] ? { hour: picks[x.key] } : {}) }));
+  // 勾过的神也排进来（N15-4）；拜天公那天节令里已经有了，不重说
+  const gods = shenDays(readRemind().gods ?? [], today).filter((g) => !(g.name === '玉皇上帝' && fest.some((f) => f.date === g.date))).map((g): YearRow => ({ date: g.date, title: g.what ?? `${g.name}神诞`, kind: 'home', god: true, lunar: g.lunar, says: ['香烛果品前一晚备好'] }));
+  // 迎财神就是正月初五：节令那一行已经写了，两行并成一行，要备的跟过去
+  const cai = [...home, ...gods].filter((g) => g.title === '迎财神' && fest.some((f) => f.date === g.date));
+  for (const f of fest) if (cai.some((g) => g.date === f.date)) f.says.push('香烛果品前一晚备好');
+  // 车险续保这类替他排好的（N02-13）
+  const follow = followRows(today).map((f): YearRow => ({ date: f.date, title: f.name, kind: 'pick', says: [f.note.replace(/。$/, '')] }));
+  // 「过世当天算第一天」一位老人只说一回（App 实拍 72）
+  const told = new Set<string>(), once = (r: YearRow): YearRow => { const k = r.title.replace(/([头二三四五六七]七|百日)$/, ''), on = r.says.some((s) => s.startsWith(FROM_DAY)); if (!on) return r; if (!told.has(k)) { told.add(k); return r; } return { ...r, says: r.says.map((s) => s.replace(FROM_DAY, '')) }; };
+  const by = new Map<string, YearRow[]>();
+  for (const r of [...pick, ...follow, ...home, ...gods, ...fest].filter((x) => x.date <= end && !cai.includes(x)).sort((a, b) => a.date.localeCompare(b.date))) by.set(r.date.slice(0, 7), [...(by.get(r.date.slice(0, 7)) ?? []), once(r)]);
+  return [...by].map(([ym, rows]) => ({ ym, rows }));
+}
+
+/** 这一年、下一年（立春起算）谁犯太岁，一年一句；都不犯的也说一句。家里没填生年的给空。 */
+export function taisuiSay(today: string, j: Jia): string[] {
+  const from = (y: number) => Solar.fromYmd(y, 6, 1).getLunar().getJieQiTable()['立春'].toYmd() as string;
+  const y0 = Number(today.slice(0, 4)) - (today < from(Number(today.slice(0, 4))) ? 1 : 0);
+  const out = [y0, y0 + 1].map((y) => {
+    const zhi = yearGz(`${y}-06-01`)![1];
+    const at = y === y0 ? today : from(y);
+    const all = [...fanTaisui(j, zhi, at).map((x) => x.kind === '值' ? `${y === y0 ? '今年' : ''}是${x.name}的本命年` : `${x.name}冲太岁`), ...taisuiLight(j, zhi, at).map((x) => `${x.name}和太岁轻微不合（${x.kind}）` /* 「刑、破太岁」两个字吓人（r01-30-7） */)];
+    return all.join('，');
+  });
+  // 两段都有的，后一段不再写一遍是哪天
+  return [out[0] && `${mdOf(from(y0 + 1))}立春以前：${out[0]}`, out[1] && `${out[0] ? '' : `${y0 + 1}年${mdOf(from(y0 + 1))}`}立春以后：${out[1]}`].filter(Boolean);
+}
+
+/** 节令、定好的日子要用的钟点。断网就不写钟点，日子照排。 */
+export async function yearHours(today: string, j: Jia): Promise<{ hours: Record<string, string | undefined>; picks: Record<string, string> }> {
+  const ji = familyAll(today, j).filter((x) => x.kind === 'ji').flatMap((x) => [...zuoqiAhead(x, today), ...occurrences(x, today)].map((o) => o.date));
+  await loadYan(familyAll(today, j), today);
+  const upTo = (xs: string[]) => xs.filter((d) => d <= yearEnd(today));
+  const [fest, sang] = await Promise.all([dayHours(upTo(myFests(today, true).filter((s) => s.hour).map((s) => s.date))), sangHours(upTo(ji))]);
+  const hours = { ...fest, ...sang };
+  const mine = openDates(today), bad = await badLines(mine);
+  // 对他家算凶的先照实说，再说挑几点（和「我的」同一句）
+  const own = await Promise.all(mine.map(async (x, i) => [x.key, badHour(bad.get(`${x.event}|${x.date}`), i < 10 ? await hourSay(x).catch(() => '') : '')] as const));
+  return { hours, picks: Object.fromEntries(own) };
+}
+
+/** 一行日期：「1月27日（周三）」，哪一页都这样写。 */
+export const rowDate = (d: string) => `${mdOf(d)}（${weekOf(d)}）`;
+export const monthName = (ym: string, today = nowClock().day) => `${ym.slice(0, 4) === today.slice(0, 4) ? '' : `${ym.slice(0, 4)}年`}${Number(ym.slice(5))}月`;
+export const leftDays = (d: string, today: string) => { const n = gap(d, today); return n < 0 ? '已经过了' : !n ? '就是今天' : n === 1 ? '明天' : `还有 ${n} 天`; };
+/** 结果当天答过「出了」的，「我的」、提醒里也写出了，不再写「就是今天」（32k-6）。 */
+export const dueSay = (x: { name: string; date: string }, today: string) => (outOf(x, today) === '出了' ? '已经出了' : leftDays(x.date, today));

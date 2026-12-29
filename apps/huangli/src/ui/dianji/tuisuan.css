@@ -1,29 +1,88 @@
 /* 推算首页（#/tuisuan）：第十轮 p22-8、p21-6——「常用」四项在最上，手机两列小卡，二十项两屏内看完 */
 .app .dj-tuisuan > .dj-head { margin-bottom: 8px; }
 .app .dj-tuisuan .dj-tools-h { margin: 0 0 2px; font: 600 var(--fs-lg)/1.5 var(--hd); } /* p08-4：组名和页标题同字体同字重 */
+.app .dj-recent { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 0 14px; margin: 0 0 6px; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
+.app .dj-recent > span { display: flex; flex-wrap: wrap; gap: 0 14px; } /* 折到第二行的和第一个对齐，不缩回「刚用过」底下 */
 .app .dj-tuisuan .dj-tools a .dj-ph { display: inline-block; }
-.app .dj-tuisuan .dj-tools .alm-member-tag { display: block; width: fit-content; margin: 4px 0 0; } /* 「已用，可改 1 次」另起一行时不缩进 */
+.app .dj-tuisuan .dj-tools small { color: var(--mo-2); }
+.app .dj-tuisuan .dj-tools .dj-free { margin-top: 4px; color: var(--mo-3); }
 @media (min-width: 681px) {
-  .app .dj-tuisuan .dj-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .app .dj-tuisuan .dj-tools[aria-labelledby='tg-top'] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .app .dj-tuisuan .dj-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); } /* 第十一轮 r22-10：各组同一列宽 */
 }
+/* 房子五项合成一张卡（第十轮 p22-8）：收着是一张卡，点开在下面列五张 */
+.app .dj-tools-fold { grid-column: 1 / -1; }
+.app .dj-tools-fold > summary { position: relative; display: grid; align-content: center; min-height: 64px; padding: 9px 40px 9px 12px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--leaf); color: var(--mo); cursor: pointer; list-style: none; }
+.app .dj-tools-fold > summary::-webkit-details-marker { display: none; }
+.app .dj-tools-fold > summary::after { content: '›'; position: absolute; right: 12px; top: 9px; line-height: 1.2; color: var(--mo-3); font-size: var(--fs-xl); transition: transform .15s; }
+.app .dj-tools-fold[open] > summary::after { transform: rotate(90deg); }
+.app .dj-tools-fold > .dj-tools { margin-top: 8px; }
 .app .dj-table .dj-ph { display: inline-block; max-width: 100%; } /* 窄屏只在「、」「，」后换行 */
 @media (max-width: 680px) {
   .app .dj-tuisuan .dj-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .app .dj-tuisuan .dj-tools a { align-content: start; gap: 0; min-height: 64px; padding: 9px 12px; border: 1px solid var(--rule-2); border-radius: 12px; }
-  .app .dj-tuisuan .dj-tools a::after { content: none; }
+  .app .dj-tuisuan .dj-tools a::after { right: 12px; top: 9px; transform: none; line-height: 1.2; } /* 和名字一行，不挤说明那行 */
+  .app .dj-tuisuan .dj-tools a > b { padding-right: 14px; }
   .app .dj-tuisuan .dj-tools b { font-size: var(--fs-md); line-height: 1.5; }
-  .app .dj-tuisuan .dj-tools small { line-height: 1.45; }
+  .app .dj-tuisuan .dj-tools small { line-height: 1.5; }
+  .app .dj-tuisuan .dj-tools > a:only-of-type { grid-column: 1 / -1; } /* 一组只有一项的占满一行，不空半边 */
   html:is([data-fs='2'], [data-fs='3']) .app .dj-tuisuan .dj-tools { grid-template-columns: minmax(0, 1fr); }
 }
 /* 工具页顶上（第十轮 p32-5）：一行说明，右边「怎么用」，点开在下面铺满 */
+.dj-tool > .dj-result:empty { position: absolute; } /* 还没结果时不占一道间距；不用 display:none，读屏要在这里报结果 */
 .app .dj-toolpage .dj-tintro { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 0; padding: 0; border: 0; background: none; }
 .app .dj-toolpage .dj-tintro-use { flex: 1 1 0; color: var(--mo-2); }
 .app .dj-toolpage .dj-tintro-more[open] { flex: 1 0 100%; padding-bottom: 8px; }
-.app .dj-toolpage .dj-tintro-more > p { margin: 0 0 10px; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo); }
+.app .dj-toolpage .dj-tintro-more > p { margin: 0 0 10px; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo); }
 .app .dj-tool-back { margin: 12px 0 0; }
-.app .dj-tool-back a { display: inline-block; min-height: 44px; line-height: 44px; font: 500 var(--fs-md)/44px var(--sn); color: var(--mo-2); text-decoration: none; }
+.app .dj-tool-back a { display: inline-block; min-height: 44px; line-height: 44px; font: 400 var(--fs-md)/44px var(--sn); color: var(--mo-2); text-decoration: none; }
+/* 解梦：《解梦大全》先露三行 */
+.app .dj-tool .dj-chips.dj-dream-parts { margin: 14px 0; }
+.app .dj-west { margin: 16px 0; }
+.app .dj-west > p { margin: 6px 0 0; }
+.app .dj-clamp3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+/* 解梦拿不准时问的那句：两三列排齐，字大了自己减列 */
+.app .dj-dream-book > :is(.dj-more2, p:not([class])) { margin: 0; border: 0; border-top: 1px solid var(--rule); }
+.app .dj-dream-book > .dj-ans-head + * { margin-top: 10px; }
+.app .dj-dream-book > .dj-more2 > summary { min-height: 44px; padding-block: 9px; font: 400 var(--fs-md)/1.6 var(--sn); }
+.app .dj-dream-book > p:not([class]) { padding: 9px 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo); }
+.app .dj-feel h3 { margin: 0 0 8px; font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
+.app .dj-feel > [role='group'] { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.9em, 1fr)); gap: 8px; font-size: min(var(--fs-md), 6vw); }
+.app .dj-feel button { min-height: 44px; padding: 6px 4px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: min(var(--fs-md), 6vw)/1.4 var(--sn); white-space: nowrap; cursor: pointer; }
+.app .dj-feel p { margin: 12px 0 0; max-width: 40em; font: var(--fs-lg)/1.8 var(--sn); color: var(--mo); }
+.app .dj-feel p + p { margin-top: 6px; font-size: var(--fs-md); }
+/* 小屏配超大字：头一段收短，感觉那几颗少滑一点就看见 */
+@media (max-width: 360px) {
+  html[data-fs='3'] .app .dj-dream-book { padding: 6px 12px 2px; }
+  html[data-fs='3'] .app .dj-dream-book > .dj-ans-head { font-size: var(--fs-lg); }
+  html[data-fs='3'] .app .dj-dream-book > .dj-ans-head + * { margin-top: 4px; }
+  html[data-fs='3'] .app .dj-dream-book > .dj-more2 > summary { gap: 4px; padding-block: 3px; line-height: 1.35; }
+  html[data-fs='3'] .app .dj-tool:has(.dj-dream-book) .dj-sum > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; padding-block: 0; overflow: hidden; }
+  html[data-fs='3'] .app .dj-feel { margin-top: -12px; }
+  html[data-fs='3'] .app .dj-feel h3 { margin-bottom: 4px; line-height: 1.35; }
+  html[data-fs='3'] .app .dj-tool:has(.dj-dream-book) .dj-sum .dj-ph { display: inline; }
+}
 /* 解梦：选填一行贴着输入框 */
 .app .dj-dream-more > label { margin-bottom: 12px; }
 /* 典籍检索翻页下的一行页码 */
-.app .dj-page-no { grid-column: 1 / -1; margin: 0; text-align: center; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
+.app .dj-page-no { margin: 0; text-align: center; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
+
+/* p36-7：结论下问一句要不要把生日存进「我家」 */
+.dj-save { margin-top: 14px; padding: 12px 16px; border: 1px solid var(--rule-2); border-radius: 12px; }
+.dj-save p, p.dj-save { font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
+.dj-save p { margin: 0; }
+.app .dj-save > button.dj-inline { display: block; min-height: 44px; margin: 0; padding: 0; white-space: normal; text-align: left; }
+.app .dj-save > button.dj-inline .alm-nw { display: inline; } /* 不断行的小段是 inline-block，下划线断成几截 */
+.app .dj-tool .dj-save .dj-share > button:last-child { border-color: transparent; background: none; color: var(--mo-2); } /* 「存下」和「不用」不一样重 */
+.app .dj-save > .pro-form { margin: 10px 0 2px; }
+/* f30-1：「可以这样用」里的行内按钮（合婚「按准备结婚看，列出宜婚的日子」）320 宽超大字号出屏 40px：放不下就折行 */
+.app .dj-todo li > button.dj-inline { white-space: normal; text-align: start; }
+/* 同一类：折叠里独占一段的链接（合婚「长辈实在介意的，看2028年5月9日」）320 宽超大字号把整页撑宽 50px */
+.app .dj-more2-body p > a.dj-inline:only-child { white-space: normal; }
+/* 合婚「家里长辈的情况（选填）」320 宽超大字折成两行，行距落回 normal：和别的折叠标题同一档 */
+.app .dj-tool .alm-elders > summary { line-height: 1.5; }
+/* 说明紧接着一张日子单时，和单子的顶线之间留空，不贴着 */
+.app .dj-plan > .dj-lead + div > .dj-tt { margin-top: 12px; }
+
+/* 第十一轮 r21-11：解梦的类别全露出来，不用横着滑 */
+.app .dj-tool .alm-groups { flex-wrap: wrap; overflow: visible; padding-right: 0; margin-right: 0; -webkit-mask-image: none; mask-image: none; }
+.dj-found { margin-top: 12px; }

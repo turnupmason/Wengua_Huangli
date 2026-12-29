@@ -36,7 +36,7 @@ it('App 里一次加几天：直接写进系统日历；没给权限的说去哪
   expect(await deliverIcs(two, '做七')).toContain('2 个日子都加到日历了');
   expect(addMany.mock.calls[0][0].days).toEqual([{ title: '搬家入宅（上吉）', date: '2027-04-17', notes: '' }, { title: '头七', date: '2027-04-24', notes: '' }]);
   addMany.mockRejectedValueOnce(Object.assign(new Error('x'), { code: 'denied' }));
-  expect(await deliverIcs(two, '做七')).toContain('没有日历权限');
+  expect(await deliverIcs(two, '做七')).toContain('手机没允许加日历');
   expect(share).not.toHaveBeenCalled();
   vi.doUnmock('@capacitor/core');
 });

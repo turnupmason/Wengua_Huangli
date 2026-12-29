@@ -4,13 +4,14 @@
  *   book/Bxxx.json  每本书清理后的讲解稿 { 路径: 文字 }（检索按书读）
  *   doc/<路径>.json  单篇清理稿（JSON 字符串）；打开一篇只读这一个，不读整本书（第三轮 M-09）
  *   dream.json      解梦象征表
+ *   menglin/…       解梦用的《梦林玄解》，拆成小份（server/menglinPack.ts）
  *   sources/data/…  机读数据原样复制
  * Worker 冷启动只读 built.json，不再解析 20MB 原稿、逐篇清理（2026-12-07 上线时冷启动超出内存／CPU，回 1101）。
  */
 import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildIndex, builtToJson, dreamIndex } from '../server/knowledge';
+import { buildIndex, builtToJson, dreamIndex, menglinParts } from '../server/knowledge';
 import { cleanDoc } from '../src/domain/dianjiClean';
 import { docsFiles, docsRoot } from './docsFiles';
 
@@ -33,6 +34,8 @@ for (const p of json.data) {
   await copyFile(path.join(docsRoot, p), path.join(out, p));
 }
 await writeFile(path.join(out, 'dream.json'), JSON.stringify(await dreamIndex(docsFiles, json.titles)));
+await mkdir(path.join(out, 'menglin'), { recursive: true });
+for (const [n, part] of Object.entries(await menglinParts(docsFiles))) await writeFile(path.join(out, 'menglin', `${n}.json`), JSON.stringify(part));
 await writeFile(path.join(out, 'built.json'), JSON.stringify(json));
 // 自检：每篇可读的书页都有清理稿
 const missing = json.docs.filter((p) => !(books[json.bookOf[p]] ?? {})[p]);

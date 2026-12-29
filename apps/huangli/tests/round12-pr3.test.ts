@@ -52,7 +52,9 @@ describe('s1 O-02：日课单海外按当地钟点，交节时刻与时辰同一
     expect(pro).toBe(pick);
     // 原断言：expect(pick).toContain('（当地 1月5日 6:10）')。第八轮 D3-3 起服务器已写「当地 6:10（北京时间 22:10）」，
     // 再注当地就成了括号套括号（第八轮二轮 pro#1，回归 K3-3）：括号里的北京时间不再注当地，当地钟点照样在句里
-    expect(pick).toContain('当地 6:10（北京时间 22:10）');
+    // 第十轮复测 p29-6：当地 6:10 就交了节，和白天（7–21 点）能不能用没关系，这句不再拿交节当理由（交节钟点撕页上另有一句）；原断言「当地 6:10（北京时间 22:10）」
+    expect(pick).toMatch(/^只有辰时（.+能用：这件事一般在/);
+    expect(pick).not.toContain('北京时间');
     expect(pick).not.toContain('（当地 1月5日 6:10）');
     expect(pick).toContain('辰时');
   });
@@ -66,7 +68,7 @@ describe('s1 O-02：日课单海外按当地钟点，交节时刻与时辰同一
   it('日课页面：留意、核对单、客户单都过 bjLocal；时辰栏有「改按北京时间」开关', () => {
     const s = src('ui/ProView.tsx');
     expect(s).toMatch(/setJieShift\(proShift\)/);
-    expect(s).toMatch(/map\(\(x\) => bjLocal\(tx\(x\), d\.date\)\)/);
+    expect(s).toMatch(/map\(\(x\) => bjLocal\(yearWord\(tx\(x\), d\.date\), d\.date\)\)/);
     expect(s).toMatch(/const jieClientL = /);
     expect(s).toMatch(/bjLocal\(jieText\(it\.date\), it\.date, zone\)/);
     // 第八轮 K3（x7-B1、x17-B4、z4-B6）：日课单的办事地记在委托里（带入哪一套跟哪一套），资料区给「时辰按哪里的钟点」选，不用全站开关
@@ -107,7 +109,7 @@ describe('s3 rB 新发现 5：「合伙人」不重复', () => {
 });
 
 describe('s3 新发现：核对单「已查」和同一格上面列的冲、刑对得上', () => {
-  const u2 = ['这天冲新郎（属龙）', '这天刑新娘的生肖（属牛），不宜', '2027 年（未年）太岁冲新娘的生肖（属牛），降一等'];
+  const u2 = ['这天冲新郎（属龙）', '这天刑新娘的生肖（属牛），不宜', '2027年（未年）太岁冲新娘的生肖（属牛），降一等'];
   it('婚嫁：上面冲新郎、刑新娘，就不再写「当天没有冲、刑」', () => {
     const h = dayHits(u2, ['新郎', '新娘']);
     expect(h).toEqual({ chong: ['新郎'], xing: ['新娘'] });

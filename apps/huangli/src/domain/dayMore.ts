@@ -95,7 +95,7 @@ export function houOf(y: number, m: number, d: number) {
   const n = diff(ymd(q.getSolar()), `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
   const k = Math.min(2, Math.floor(n / 5));
   const row = XIEJI_HOU.findIndex((r) => r[0] === name);
-  return { qi: name, k, idx: row * 3 + k, xieji: XIEJI_HOU[row][k + 1], plain: HOU_PLAIN[row * 3 + k], kaiyuan: KAIYUAN_HOU[row * 3 + k] as string | undefined };
+  return { qi: name, n, k, idx: row * 3 + k, xieji: XIEJI_HOU[row][k + 1], plain: HOU_PLAIN[row * 3 + k], kaiyuan: KAIYUAN_HOU[row * 3 + k] as string | undefined };
 }
 
 /** 社日两说：《臞仙》《鳌头》立春、立秋后第五戊；《协纪》春分、秋分前后最近的戊日（前后一样近时两个都列）。 */
@@ -136,6 +136,22 @@ export function meiDays(y: number) {
   return { shenshu: [ymd(nth(t['芒种'], '丙', 1)), ymd(nth(t['小暑'], '未', 1))], suijin: [ymd(nth(t['芒种'], '壬', 1)), ymd(nth(t['夏至'], '庚', 1))] };
 }
 
+/** 这一年的两个冬至和三伏；一年只算一回（逐日算要翻几次节气表，一天十几毫秒）。 */
+const SEASONS = new Map<number, { dz: string[]; f: ReturnType<typeof sanfu> }>();
+function seasonsOf(y: number) {
+  if (!SEASONS.has(y)) SEASONS.set(y, { dz: ['冬至', 'DONG_ZHI'].map((k) => ymd(table(y)[k])), f: sanfu(y) });
+  return SEASONS.get(y)!;
+}
+
+/** 今日页、每天那条提醒的时令一句（N36-B：不办事的人两周以后每天只是换句话）：n 是短的（数九、三伏第几天，或这一候的头一天），写在日期后面；say 说这几天的物候。 */
+export function wuhou(date: string): { n?: string; say: string } {
+  const [y, m, d] = date.split('-').map(Number), { dz, f } = seasonsOf(y), h = houOf(y, m, d);
+  const jiu = dz.map((x) => diff(x, date)).find((x) => x >= 0 && x < 81), fu = diff(f.mo, date) < 10 ? ([['末伏', f.mo], ['中伏', f.zhong], ['初伏', f.chu]] as const).find((x) => date >= x[1]) : undefined;
+  const n = jiu !== undefined ? `${NUM[Math.floor(jiu / 9)]}九第 ${(jiu % 9) + 1} 天` : fu && `${fu[0]}第 ${diff(fu[1], date) + 1} 天`;
+  const first = h.n === h.k * 5;
+  return { ...(n || first ? { n: n ?? h.plain } : {}), say: `${h.qi}${HOU_NTH[h.k]}「${h.xieji}」：${h.plain}。` };
+}
+
 /** 当天是哪些节令（白话一句一条）与出处。 */
 export function jielingOf(date: string): { name: string; text: string }[] {
   const y = Number(date.slice(0, 4));
@@ -145,12 +161,12 @@ export function jielingOf(date: string): { name: string; text: string }[] {
   const end = ymd(Solar.fromYmd(...(f.mo.split('-').map(Number) as [number, number, number])).next(9));
   if (date >= f.chu && date <= end) {
     const [name, from] = date < f.zhong ? ['初伏', f.chu] : date < f.mo ? ['中伏', f.zhong] : ['末伏', f.mo];
-    out.push({ name: '三伏', text: `这天是${name}第 ${diff(from, date) + 1} 天。《协纪辨方书》《臞仙肘后神枢》：夏至后第三个庚日入初伏，第四个庚日入中伏，立秋后第一个庚日入末伏；今年初伏 ${cn(f.chu)}、中伏 ${cn(f.zhong)}、末伏 ${cn(f.mo)} 起，中伏${diff(f.zhong, f.mo) === 20 ? '有二十天' : '十天'}。` });
+    out.push({ name: '三伏', text: `这天是${name}第 ${diff(from, date) + 1} 天。《协纪辨方书》《臞仙肘后神枢》：夏至后第三个庚日入初伏，第四个庚日入中伏，立秋后第一个庚日入末伏；今年初伏${cn(f.chu)}、中伏${cn(f.zhong)}、末伏${cn(f.mo)}起，中伏${diff(f.zhong, f.mo) === 20 ? '有二十天' : '十天'}。` });
   }
 
   for (const dz of [table(y)['冬至'], table(y)['DONG_ZHI']]) {
     const n = diff(ymd(day0(dz)), date);
-    if (n >= 0 && n < 81) out.push({ name: '数九', text: `这天是${NUM[Math.floor(n / 9)]}九第 ${(n % 9) + 1} 天。民间从冬至当天起每九天算一个「九」，数到九九八十一天，现代万年历都这样列（如《宝宝起名实用宝典》所附历表）。` });
+    if (n >= 0 && n < 81) out.push({ name: '数九', text: `这天是${NUM[Math.floor(n / 9)]}九第 ${(n % 9) + 1} 天。民间从冬至当天起每九天算一个「九」，数到九九八十一天，现代万年历都这样列。` });
   }
 
   const she = sheDays(y);
@@ -162,23 +178,23 @@ export function jielingOf(date: string): { name: string; text: string }[] {
       const lead = date === a && b.includes(date) ? `这天是${k}，两种算法都落在这天。` : date === a ? `按《臞仙肘后神枢》《鳌头通书》的算法，这天是${k}；按《协纪辨方书》的算法不是这天。` : `按《协纪辨方书》的算法，这天是${k}；按《臞仙肘后神枢》《鳌头通书》的算法不是这天。`;
       out.push({
         name: k,
-        text: `${lead}《臞仙》《鳌头》：立春、立秋后第五个戊日（交节在午后，当天不算），今年是 ${cn(a)}。《协纪》引《历例》：春分、秋分前后最近的戊日，今年是 ${both}。`,
+        text: `${lead}《臞仙肘后神枢》《鳌头通书》：立春、立秋后第五个戊日（交节在午后，当天不算），今年是${cn(a)}。《协纪辨方书》引《历例》：春分、秋分前后最近的戊日，今年是 ${both}。`,
       });
     }
   }
 
   for (const yy of [y - 1, y]) {
-    if (laRi(yy) === date) out.push({ name: '腊日', text: '这天是腊日。《臞仙肘后神枢》《鳌头通书》：冬至后第三个戌日为腊（冬至当天是戌日算第一个），第三个戌日还在十一月的，用第四个。古时腊日祭祖先、百神；和农历腊月初八的「腊八」不是一回事。' });
+    if (laRi(yy) === date) out.push({ name: '腊日', text: '这天是腊日。《臞仙肘后神枢》《鳌头通书》：冬至后第三个戌日为腊（冬至当天是戌日算第一个），第三个戌日还在十一月的，用第四个。古时腊日祭祖先、百神；和农历腊月初八的「腊八」不是一回事；《玉匣记》把王侯腊写在十二月初八。' });
   }
 
   const m = meiDays(y);
   const say: string[] = [];
-  if (date === m.shenshu[0]) say.push('按《神枢经》（芒种后逢丙日入霉，《臞仙》同）这天入梅');
+  if (date === m.shenshu[0]) say.push('按《神枢经》（芒种后逢丙日入霉，《臞仙肘后神枢》同）这天入梅');
   if (date === m.shenshu[1]) say.push('按《神枢经》（小暑后逢未日出霉）这天出梅');
   if (date === m.suijin[0]) say.push('按《碎金》（芒种后逢壬日入霉）这天入梅');
   if (date === m.suijin[1]) say.push('按《碎金》（夏至后逢庚日出霉）这天出梅');
   if (say.length)
-    out.push({ name: '入梅出梅', text: `${say.join('；')}。《协纪辨方书》两说都录、没有定论：《神枢经》今年 ${cn(m.shenshu[0])} 入梅、${cn(m.shenshu[1])} 出梅；《碎金》${cn(m.suijin[0])} 入梅、${cn(m.suijin[1])} 出梅。《鳌头通书》按语说芒种后逢丙一说较近实。入梅到出梅之间叫「霉天」。` });
+    out.push({ name: '入梅出梅', text: `${say.join('；')}。《协纪辨方书》两说都录、没有定论：《神枢经》今年${cn(m.shenshu[0])}入梅、${cn(m.shenshu[1])}出梅；《碎金》${cn(m.suijin[0])}入梅、${cn(m.suijin[1])}出梅。《鳌头通书》按语说芒种后逢丙一说较近实。入梅到出梅之间叫「霉天」。` });
 
   const [yy, mm, dd] = date.split('-').map(Number);
   const p = Solar.fromYmd(yy, mm, dd).getLunar().getDay() === 1 ? 0 : phaseOn(date);
@@ -200,7 +216,7 @@ export function dayMore(y: number, m: number, d: number, tables: BookTables): Bo
     plain: `这天是${h.qi}${HOU_NTH[h.k]}「${h.xieji}」：${h.plain}。古人用鸟兽草木的变化记时令${h.kaiyuan && h.kaiyuan !== h.xieji ? `；《开元占经》引的易候写作「${h.kaiyuan}」` : ''}。`,
     lines: [
       { label: '《协纪辨方书》', text: `${h.qi}${HOU_NAME[h.k]}「${h.xieji}」` },
-      ...(h.kaiyuan ? [{ label: '《开元占经》', text: `引易候：「${h.kaiyuan}」${h.kaiyuan === h.xieji ? '，与《协纪》同' : ''}` }] : []),
+      ...(h.kaiyuan ? [{ label: '《开元占经》', text: `引易候：「${h.kaiyuan}」${h.kaiyuan === h.xieji ? '，和《协纪辨方书》一样' : ''}` }] : []),
       { label: '怎么算', text: '从这个节气那天起，每五天换一候，第三候一直到下一个节气前一天。物候以古代黄河流域为准，各地早晚不同' },
     ],
   });
@@ -217,12 +233,22 @@ export function dayMore(y: number, m: number, d: number, tables: BookTables): Bo
   const yl = tables['B020-yueling.json'];
   if (yl) {
     const lm = Math.abs(Solar.fromYmd(y, m, d).getLunar().getMonth() as number);
-    const by = new Map<string, string[]>();
-    for (const x of yl.items as { yue_no: number; yuanwen: string; lei: string; zhu: boolean; tiaojian: string[] }[]) {
-      if (x.yue_no !== lm || x.zhu || SKIP.has(x.lei)) continue;
-      const when = x.tiaojian.map((c) => toJian(c.split(':')[1] ?? '')).filter((c) => c && !/\d/.test(c) && !toJian(x.yuanwen).includes(c)).join('、');
-      by.set(x.lei, [...(by.get(x.lei) ?? []), `${toJian(x.yuanwen)}${when ? `（${when}）` : ''}`]);
+    // 原书一句话录成了几条：同段里已包在别条里的不再列；和上一条连成一句的（jie）照原书的标点接回去；接在不列的医药条后面的半句也不列
+    type It = { duan: number; yue_no: number; yuanwen: string; lei: string; zhu: boolean; tiaojian: string[]; jie?: string; tuo?: boolean };
+    const its = (yl.items as It[]).filter((x) => x.yue_no === lm && !x.zhu);
+    const rows: { lei: string; text: string; when: string[]; last: It }[] = [];
+    let cut = false;
+    for (const [i, x] of its.entries()) {
+      const prev = its[i - 1];
+      cut = prev?.jie !== undefined && (prev.lei === '医药' || cut);
+      if (SKIP.has(x.lei) || cut || its.some((o) => o !== x && o.duan === x.duan && !SKIP.has(o.lei) && o.yuanwen.length > x.yuanwen.length && o.yuanwen.includes(x.yuanwen))) continue;
+      const when = x.tiaojian.map((c) => toJian(c.split(':')[1] ?? '')).filter((c) => c && !/\d/.test(c) && !toJian(x.yuanwen).includes(c));
+      const row = rows[rows.length - 1];
+      if (row && row.last === prev && prev.jie !== undefined && row.lei === x.lei) Object.assign(row, { text: `${row.text}${prev.jie}${toJian(x.yuanwen)}`, when: [...new Set([...row.when, ...when])], last: x });
+      else rows.push({ lei: x.lei, text: `${x.tuo ? '□' : ''}${toJian(x.yuanwen)}`.replace('□', '（原书缺字）') /* 辑本注「此有脱字」的，句首也注明 */, when, last: x });
     }
+    const by = new Map<string, string[]>();
+    for (const r of rows) by.set(r.lei, [...(by.get(r.lei) ?? []), `${r.text.replace(/。$/, '')}${r.when.length ? `（${r.when.join('、')}）` : ''}`]);
     const top = [...by.entries()].sort((a, b) => b[1].length - a[1].length).slice(0, 3).map(([k]) => k);
     if (by.size)
       out.push({

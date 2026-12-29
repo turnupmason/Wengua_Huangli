@@ -28,7 +28,7 @@ describe('导入文件里层看不懂', () => {
     expect(importText(plan)!.ok).toBe(true);
     const c = loadCommissions()[0];
     const view = render(<ProView query={`c=${c.id}`} entitlement="free" onRetryEntitlement={() => {}} />);
-    expect(view.getByRole('heading', { name: c.client })).toBeTruthy();
+    expect(view.container.querySelector('.alm-pagehead h2')!.textContent!.replace(/[\u200b\u2060]/g, '')).toBe(c.client); // 标题按标点折行，里头有看不见的折行点
   });
 
   it('正常导出的委托原样收，不报看不懂', () => {
@@ -44,7 +44,7 @@ describe('导入文件里层看不懂', () => {
     expect(dropped).toEqual(['第 2 版起的定稿']);
   });
 
-  it('本机已存的坏委托：不白屏，可返回、可删（可撤销）', () => {
+  it('本机已存的坏委托：不白屏，可返回、可删（可撤回）', () => {
     const c = { ...base(), couple: { bride: 5, groom: '' } } as unknown as Commission;
     localStorage.setItem('huangli.pro.v1', JSON.stringify([c]));
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -52,8 +52,8 @@ describe('导入文件里层看不懂', () => {
       const view = render(<ProView query={`c=${c.id}`} entitlement="member" onRetryEntitlement={() => {}} />);
       expect(view.getByRole('heading', { name: '这份委托打不开' })).toBeTruthy();
       expect(view.getByRole('button', { name: '返回列表' })).toBeTruthy();
-      fireEvent.click(view.getByRole('button', { name: '删除这份委托' }));
-      fireEvent.click(view.getByRole('button', { name: '确定删除' }));
+      fireEvent.click(view.getByRole('button', { name: '删掉这份委托' }));
+      fireEvent.click(view.getByRole('button', { name: '确定删掉' }));
       expect(loadCommissions()).toEqual([]);
     } finally {
       err.mockRestore();
@@ -77,6 +77,10 @@ describe('定日', () => {
       const card = async (d: string) => within((await view.findByText((_, el) => el?.id === `cand-banjia-${d}`)) as HTMLElement);
       fireEvent.click((await card('2027-01-23')).getByRole('button', { name: '定为此日' }));
       expect(loadCommissions()[0].choices.banjia.date).toBe('2027-01-23');
+      // 第三十三批：定了就只留定好的那天，别的候选点「换一天」再列出来
+      expect(view.container.querySelector('#cand-banjia-2027-01-25')).toBeNull();
+      fireEvent.click(panel.getByRole('button', { name: '换一天' }));
+      expect(panel.getByRole('button', { name: '不换了' })).toBeTruthy();
       fireEvent.click((await card('2027-01-25')).getByRole('button', { name: '定为此日' }));
       expect(loadCommissions()[0].choices.banjia).toMatchObject({ date: '2027-01-25', note: '某师傅的意见' });
       fireEvent.click(panel.getByRole('button', { name: '已定此日' }));

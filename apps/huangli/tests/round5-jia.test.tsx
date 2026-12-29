@@ -54,7 +54,7 @@ describe('「我家」表单（第 21、22 点）', () => {
   });
   it('要填时不再自动摊开，提示「填了更准」', () => {
     render(<JiaCard need="birth" />);
-    expect(screen.getByText(/还没按我家算，填上生日更准/)).toBeTruthy();
+    expect(document.querySelector('.alm-jia-must')!.textContent).toMatch(/还没按我家算，填上生日更准，点这里填/); // 整句过了 tidy，分成几小块
     expect((document.querySelector('details.alm-jia') as HTMLDetailsElement).open).toBe(false);
   });
   it('两人都是「建议填」；两人都填了要选以谁为主才能保存', () => {
@@ -87,25 +87,27 @@ describe('免费用户点某一天：只给一句冲不冲你家（第 24 点）
     await waitFor(() => expect(card.querySelector('.leaf-yiji')).not.toBeNull());
     expect(card.querySelector('.leaf-day')?.textContent).toBe('8');
   });
-  it('冲到长辈就点名，不给理由；不冲也说一声', async () => {
+  it('冲到长辈就点名；不冲也说一声', async () => {
     const leaf = leafOf('2026-12-08');
     const year = 1900 + [...Array(120).keys()].find((k) => gzOfYear(1900 + k)[1] === leaf.chongGanzhi[1] && 1900 + k > 1930)!;
     putJia({ single: true, birth: '1990-06-15', elders: [{ name: '爸爸', year }] });
     const { unmount } = render(<AlmanacLeaf date="2026-12-08" free />);
-    expect(await screen.findByText(new RegExp(`冲爸爸（属${leaf.chong}）`))).toBeTruthy();
+    expect(await screen.findByText(whole(new RegExp(`冲爸爸（属${leaf.chong}[，）]`)))).toBeTruthy(); // 第二十七批「冲煞轻重」起括号里带一句「碰上某日，相冲」，免费也写（D-0039）
     expect(screen.getByText(whole(/为什么、按你另算的宜忌和时辰，会员可看/))).toBeTruthy();
     unmount();
     putJia({ single: true, birth: '1990-06-15' });
     render(<AlmanacLeaf date="2026-12-08" free />);
-    expect(await screen.findByText(/不冲你。|冲你（属/)).toBeTruthy();
+    expect(await screen.findByText(whole(/不冲你。|冲你（属/))).toBeTruthy();
   });
 });
 
 describe('免费试用与满月日等级（第 26 点）', () => {
   beforeEach(() => localStorage.clear());
-  it('推算每项本机记 1 次', () => {
+  it('推算每项本机记 1 次，当天不锁、过了当天才算用完（D-0038 第 3 条）', () => {
     expect(toolTried('hehun')).toBe(false);
     markToolTried('hehun');
+    expect(toolTried('hehun')).toBe(false);
+    localStorage.setItem('huangli.toolTrial', JSON.stringify({ hehun: '2024-01-01' }));
     expect(toolTried('hehun')).toBe(true);
     expect(toolTried('jiemeng')).toBe(false);
   });

@@ -22,7 +22,7 @@ import { priceText, approxBoth } from '../src/domain/products';
 import { shareFam, type Jia } from '../src/services/jia';
 import { TOOLS } from '../src/ui/dianji/DianjiView';
 import { TOOL_COUNT } from '../src/ui/AccountSheet';
-import { trialNote } from '../src/ui/dianji/Tools';
+import { trialNote } from '../src/domain/dianji';
 import { chongSay, partnerSay } from '../src/ui/common';
 import { PickView, type PickRoute } from '../src/ui/PickView';
 import { whole } from './whole';
@@ -50,9 +50,9 @@ describe('S2、T1 分享升降一句：不逐级报等级，和落地页同一�
     const line = say(tierLine(day('titou', '2026-12-30', undefined, { gz: '辛巳' }), { jiaWord: '小美', single: true, owners: { 巳: '小美' } }));
     expect(line).toBe('和小美很合，所以更好；不看家里的情况时是「次吉」');
   });
-  it('T1.1 空亡日说人话：「这天是小美出生年的空亡日（古书说办事容易落空）」', () => {
+  it('T1.1 空亡日说人话：「这天是小美出生年的空亡日（老书算小不利）」', () => {
     const line = say(tierLine(day('chuxing', '2026-12-24', undefined, { gz: '辛巳' }), { jiaWord: '小美', single: true, owners: { 巳: '小美' } }));
-    expect(line).toContain('这天是小美出生年的空亡日（古书说办事容易落空）');
+    expect(line).toContain('这天是小美出生年的空亡日（老书算小不利）');
     expect(line).not.toContain('和小美的配合：');
   });
   it('T1.2 k22 出行 12/26：往亡只说一次「和我很合也抵不掉」，不说「降的那一等不被相合抵掉」', () => {
@@ -62,10 +62,11 @@ describe('S2、T1 分享升降一句：不逐级报等级，和落地页同一�
     expect(t).not.toMatch(/不被相合抵掉|不因此变好|降成「/);
     expect(t.match(/逢往亡/g)?.length).toBe(1);
   });
-  it('T1.3 x7 婚嫁 2027-10-17：「对新娘的父母」只说一次', () => {
+  it('T1.3 x7 婚嫁 2027-10-17：「不是新娘的大利月」只说一次，不写对谁不利（r14h-1）', () => {
     const c = { bride: '子', groom: '戌', brideGz: '丙子', groomGz: '甲戌' };
     const t = shareText(opts('jiaqu', '2027-10-17', c, undefined, { jiaWord: '新人' }));
-    expect(t.match(/新娘的父母/g)?.length).toBe(1);
+    expect(t.match(/大利月/g)?.length).toBe(1);
+    expect(t).not.toMatch(/父母/);
   });
   it('T1.4 k9 开业 12/18（工作室朝南）：分享好时辰只列时辰，不接「和店门朝向相害，不碍事」', () => {
     const t = shareText(opts('kaiye', '2026-12-18', undefined, { gz: '庚辰', shan: '子' }, { jiaWord: '我', single: true, fam: '我', shop: true }));
@@ -80,7 +81,7 @@ describe('S2、T1 分享升降一句：不逐级报等级，和落地页同一�
 });
 
 describe('S3 分享理由与详情说法一致', () => {
-  it('① 求医 12/31（2000 年生）：不写「月忌日……古书说诸事不宜」', () => {
+  it('① 求医 12/31（2000年生）：不写「月忌日……古书说诸事不宜」', () => {
     const t = shareText(opts('qiuyi', '2026-12-31', undefined, { gz: '庚辰' }, { jiaWord: '阿杰', single: true }));
     expect(t).not.toMatch(/月忌日|诸事不宜/);
   });
@@ -135,7 +136,7 @@ describe('S4、S5 今日分享、称呼', () => {
 });
 
 describe('S6、S7 条数、图上的说法、免费预告', () => {
-  it('S6① 签约 12/18（2000 年生）：分享「另有 N 条旧俗讲究」和详情折叠同一认法', () => {
+  it('S6① 签约 12/18（2000年生）：分享「另有 N 条旧俗讲究」和详情折叠同一认法', () => {
     const o = opts('qiyue', '2026-12-18', undefined, { gz: '庚辰' }, { jiaWord: '阿杰', single: true, fam: '阿杰' });
     const n = Number(/另有 (\d+) 条旧俗讲究/.exec(shareText(o))?.[1] ?? 0);
     const detail = detailCautions(o.judged, 'qiyue').map((c) => c.text).filter((t) => !/时辰不要选\S时，否则/.test(t)).filter(isOldTip).length;
@@ -147,8 +148,8 @@ describe('S6、S7 条数、图上的说法、免费预告', () => {
   });
   it('S7① 免费预告：不说「按分享方的条件」', () => {
     const t = shareText({ date: '2027-01-01', eventLabel: '出行远行', previewTier: '凶', judged: null });
-    expect(t).toContain('（免费预告，没按个人生肖算）');
-    expect(shareText({ date: '2027-01-01', eventLabel: '出行远行', previewTier: '凶', previewMine: true, judged: null })).toContain('（免费预告，按我家的情况）');
+    expect(t).toContain('（没按个人生肖算）');
+    expect(shareText({ date: '2027-01-01', eventLabel: '出行远行', previewTier: '凶', previewMine: true, judged: null })).toContain('（按我家的情况）');
     expect(t).not.toContain('按分享方的条件');
   });
   it('S7③ 免费预告「平」后面不接「所以更好」', () => {
@@ -159,17 +160,17 @@ describe('S6、S7 条数、图上的说法、免费预告', () => {
 describe('S8、S9、S10、S12 开通卡、登录卡、试用', () => {
   it('S8 开通卡推算项数跟推算页一致', () => {
     expect(TOOL_COUNT).toBe(TOOLS.length);
-    expect(src('ui/AccountSheet.tsx')).toContain('`推算 ${TOOL_COUNT} 项：');
+    expect(src('ui/AccountSheet.tsx')).toContain('`推算 ${TOOL_LOCKED} 项');
   });
   it('S9① 说清「我家」、日课委托在哪导出', () => {
-    expect(src('ui/AccountSheet.tsx')).toContain('「我家」卡片和「日课单」页底下各有一栏「换手机」') /* 复审：两处都叫「换手机」 */;
+    expect(src('ui/AccountSheet.tsx')).toContain('换设备前先存一份：「设置」里点「存一份资料」，日课单在「日课单」页底下存') /* D-0040 第三节：我家、定好的日子等合成一个文件，入口在「存一份资料」 */;
     expect(src('ui/JiaCard.tsx')).toContain('换手机：导出、导入「我家」');
-    expect(src('ui/ProView.tsx')).toContain('换手机：导出、导入{word}') /* 第十轮 p17-11：家用版叫「单子」，专业版叫「委托」 */;
+    expect(src('ui/ProHome.tsx')).toContain('换手机：导出、导入${word}') /* 第十轮 p17-11：家用版叫「单子」，专业版叫「委托」 */;
   });
   it('S9③ 加元月价写币名，不只剩「约 8」', () => {
     expect(priceText('CA')).toMatch(/或 5\.99 美元 \/ 月（约合加元 \d+）/);
     expect(approxBoth('CA')).toMatch(/^约合加元 \d+ \/ 年、加元 \d+ \/ 月$/);
-    expect(priceText('CN')).toBe('29.99 美元 / 年（约合人民币 ¥201，折合每月约 2.50 美元），或 5.99 美元 / 月（约 ¥40），按美元扣款'); // 带符号的照旧
+    expect(priceText('CN')).toBe('29.99 美元 / 年（约合人民币 ¥201，折合每月约 2.50 美元），或 5.99 美元 / 月（约合人民币 ¥40），按美元扣款'); // 年价、月价同一种写法
   });
   it('S10、F36：付款说明维持已定口径；网页登录卡不说微信登录（上线当天再改）', () => {
     expect(src('domain/products.ts')).toContain('暂时不能用微信支付、支付宝');
@@ -177,11 +178,10 @@ describe('S8、S9、S10、S12 开通卡、登录卡、试用', () => {
     expect(a).toMatch(/isNative.*wechatReady|wechatReady.*isNative|wechatReady\(\)/);
     expect(a).not.toMatch(/网页.{0,6}微信登录|即将支持微信/);
   });
-  it('S12 做七排期开头就说免费能排 2 次；解梦刚解完不说「已经用过了」', () => {
-    expect(trialNote('zuoqi', false, false, '排日期')).toContain('免费可以排 2 次');
-    expect(trialNote('zuoqi', false, false, '排日期')).not.toContain('1 次');
-    expect(trialNote('jiemeng', true, true, '解梦', true)).toBe('这是今天免费的 1 次，明天还能再解。开通会员可以随时解。');
-    expect(trialNote('jiemeng', true, true, '解梦')).toContain('已经用过了');
+  it('S12 做七排期开头就说能改；解梦用过说「明天再来」（D-0038 第 1、3 条改了说法）', () => {
+    localStorage.clear();
+    expect(trialNote('zuoqi', false)).toBe('每天免费，当天随便改。');
+    expect(trialNote('xiaoliuren', true, true)).toMatch(/^今天免费的一次用过了，明天再来。/);
   });
   it('S14① F38 免费填了我家：今日页也说一句「按你另算」（只列名）', () => {
     expect(src('ui/AlmanacLeaf.tsx')).toContain('第八轮 F38（创始人选 a）'); // 今日页组 D 同条已做，合并时用那一份
@@ -240,7 +240,7 @@ describe('T2、T3、T6、T7 显示层说法', () => {
     expect(say('（坐乾、亥、酉、丁的年克按冬至前后分开算）')).toBe('（坐乾、亥、酉、丁的，冬至起按下一年算）');
   });
   it('T7.7 考试页不提做寿材、修生基的讲究', () => {
-    expect(src('ui/AlmanacLeaf.tsx')).toContain("const offTopic = (x: string) => LIVING_LABELS.has(x) && !(skip && LIVING_LABELS.has(skip));"); // 第九轮 D5（z13-A4）：今日页（没选事）也不提
+    expect(src('ui/AlmanacLeaf.tsx')).toContain("const offTopic = (x: string) => offTopicOf(jia, x) && !isSkip(x) && !(skip && LIVING_LABELS.has(skip));"); // 第九轮 D5（z13-A4）：今日页（没选事）也不提
   });
   it('T10 「我家」那一对按名字叫（选日子），手选生肖仍叫新郎、新娘（第九轮 K1 起由 tidy 的 pageWho 统一换，女方、男方也换）', () => {
     const s = pickSource;
@@ -321,7 +321,7 @@ describe('S1 落地页说清是不是按分享人家里的情况算的', () => {
   });
   it('旧链接（不带 j）：「分享的人那边算好的结论」，不说「链接没有注明」', async () => {
     open(`#/pick?e=chuxing&m=2026-12&d=2026-12-18&v=%E6%AC%A1%E5%90%89&r=${RULESET.version}&s=abc`, { event: 'chuxing', date: '2026-12-18' });
-    expect(await screen.findByText(whole(/这是分享的人那边算好的结论；为什么是这一天，看分享给你的那段文字/))).toBeTruthy();
+    expect(await screen.findByText(whole(/这是分享的人那边算好的结论。/))).toBeTruthy();
   });
 });
 
@@ -350,9 +350,8 @@ describe('合并后别组转来的几条', () => {
 });
 
 describe('今日页两处（组 D 转来）', () => {
-  it('S4② 宜栏按我家加进的也注明调过；T11 胎神行「农历十一月」过 say', () => {
+  it('T11 胎神行「农历十一月」过 say', () => {
     const t = src('ui/TodayView.tsx');
-    expect(t).toContain('按我家加进宜的（通用不是吉、按我家是吉）也注明调过');
     expect(t).toContain('<dt>{tidy(sayLite(k))');
     expect(sayLite('农历十一月')).toBe('农历冬月');
   });
@@ -361,7 +360,7 @@ describe('今日页两处（组 D 转来）', () => {
 describe('F04 落地页：规则更新过（组件）', () => {
   it('会员打开 1.40.0 以前的链接，等级对不上：说规则更新过，这天怎么变的只在结论旁说一次', async () => {
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '爸妈家', birth: '1962-03-15', nvBirth: '1964-08-20', shan: '酉' }] }));
-    vi.stubGlobal('fetch', vi.fn((u: string) => (String(u).includes('/verify') ? Promise.resolve(new Response(JSON.stringify({ ok: true, ruleChanged: true, change: { at: '2026-12-19', from: '凶', to: '平', why: ['x'], say: '这天在 2026 年 12 月黄历更新后从「凶」改成「平」' } }), { headers: { 'content-type': 'application/json' } })) : new Promise(() => {}))));
+    vi.stubGlobal('fetch', vi.fn((u: string) => (String(u).includes('/verify') ? Promise.resolve(new Response(JSON.stringify({ ok: true, ruleChanged: true, change: { at: '2026-12-19', from: '凶', to: '平', why: ['x'], say: '这天在 2026年12月黄历更新后从「凶」改成「平」' } }), { headers: { 'content-type': 'application/json' } })) : new Promise(() => {}))));
     history.replaceState(null, '', '#/pick?e=banjia&m=2027-01&d=2027-01-15&v=%E5%87%B6&s=abc');
     render(<StrictMode><PickView entitlement="free" onRetryEntitlement={() => {}} initial={route({ event: 'banjia', month: '2027-01', date: '2027-01-15' })} onRoute={vi.fn()} /></StrictMode>);
     expect(await screen.findByText(whole(/这是分享的人那边算好的结论/))).toBeTruthy();

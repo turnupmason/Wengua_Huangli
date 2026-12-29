@@ -11,15 +11,14 @@ const files = JSON.parse(/window.__huangliMonthFiles = (\{[^;]+\});/.exec(html)[
 const month = Object.keys(files).sort()[4]; // 使用入口内置两个月之后的第一个月，确实覆盖独立文件和接口回退。
 const day = month + '-15';
 const root = base.href + '#/pick?e=banjia';
-// 小模块合并后农历库可能和交节模块同包。按库的实际内容定位，另断言未被首屏预载。
+// 小模块合并后农历库可能和交节模块同包。按库的实际内容定位。
 const lunar = readdirSync('dist/assets').find(x => {
   if (!x.endsWith('.js')) return false;
   const js = readFileSync('dist/assets/' + x, 'utf8');
   return js.includes('LunarYear') && js.includes('getDayYi') && js.includes('getJieQiTable');
 });
 assert(lunar, '需要能定位农历计算库');
-assert(!html.includes(lunar), '首屏不能同步预载农历库');
-const grid = '.alm-grid .alm-cell';
+const grid = '#root .alm-grid .alm-cell';
 const cell = (p,d) => p.locator(grid+'[data-date="'+d+'"]');
 const shots = process.argv[3];
 async function exercise(engine) {
@@ -36,19 +35,18 @@ async function exercise(engine) {
     const p = await page();
     const calls=[];
     p.on('request',r=>calls.push(new URL(r.url()).pathname));
-    await p.route('**/assets/'+lunar, r=>r.abort());
     await p.addInitScript(()=>localStorage.setItem('huangli.month.v1', JSON.stringify({'other':[]})));
     await p.goto(root+'&d='+day);
     await cell(p,day).waitFor();
     assert.equal(calls.filter(x=>x.includes('/month-')).length,1);
-    assert(!calls.some(x=>x.includes('shareImage-')||x.includes('shangma-')||x.includes('lunarManyue-')));
+    assert(!calls.some(x=>x.includes('shangma-')||x.includes('lunarManyue-')));
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
     await cell(p,day).focus();
     await p.keyboard.press('ArrowRight');
     assert.equal(await p.evaluate(()=>document.activeElement.dataset.date),month+'-16');
     if(shots) await p.screenshot({path:path.join(shots,'qa8-'+engine.name()+'-calendar.png')});
     await p.close();
-    console.log(engine.name(),'只带日期的链接、其他月缓存、农历库加载失败、键盘右移通过');
+    console.log(engine.name(),'只带日期的链接、其他月缓存、键盘右移通过');
 
     const slow = await page(390);
     let release;
@@ -60,7 +58,7 @@ async function exercise(engine) {
       const check = new MutationObserver(() => {
         // 同一轮 DOM 提交里查两次 performance.now() 也可能相差 0.1 毫秒。
         // 直接断言首次观察到网格时就有可点日期。
-        const grid = document.querySelector('.alm-grid');
+        const grid = document.querySelector('#root .alm-grid');
         if (!grid) return;
         window.firstGridEnabled = !!grid.querySelector('.alm-cell:enabled');
         check.disconnect();

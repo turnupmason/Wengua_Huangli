@@ -47,16 +47,16 @@ it('安葬：选了坐山又改回「不知道」，折叠还开着', () => {
   expect(fen.open).toBe(true);
 });
 
-it('刷新、返回时自动选中的日子写「当前」，链接带来的写「已选」；按日期列表查看记在历史记录上', async () => {
+it('按日期列表查看记在历史记录上，从链接进来不带着（页头「当前／已选」那行第三十三批收掉：结论卡和撕页各说过一遍）', async () => {
   history.replaceState({ pv: { e: 'banjia', d: '2026-12-17' } }, '', '#/pick?e=banjia&m=2026-12&d=2026-12-17');
   const a = setup('banjia', '2026-12-17');
-  await waitFor(() => expect(a.node('.pick-brief button')?.textContent).toMatch(/^当前 12月17日/), { timeout: 8000 });
+  await waitFor(() => expect(a.node('.pick-layout')).not.toBeNull(), { timeout: 8000 });
   fireEvent.click(a.node('.pick-layout')!);
   expect(history.state.pv.list).toBe(true);
   a.unmount();
   history.replaceState(null, '', '#/pick?e=banjia&m=2026-12&d=2026-12-17');
   const b = setup('banjia', '2026-12-17');
-  await waitFor(() => expect(b.node('.pick-brief button')?.textContent).toMatch(/^已选 12月17日/), { timeout: 8000 });
+  await waitFor(() => expect(b.node('.pick-layout')).not.toBeNull(), { timeout: 8000 });
   expect(b.node('.alm-grid.as-list')).toBeNull();
 }, 20000);
 

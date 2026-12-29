@@ -6,7 +6,7 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f5ec" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171f1d" />
     <title>问卦•黄历</title>
-    <meta name="description" content="今天宜什么、忌什么；搬家、结婚、开业哪天好、几点合适，每一天都说清为什么。" />
+    <meta name="description" content="今天宜什么、忌什么；搬家、结婚、开业哪天好、几点合适，每月最好的一天写明为什么。" />
     <!-- 链接发到微信、iMessage 等显示的封面（第十轮 p38-3、p33-8）：和介绍页同一张图；抓取程序不看 # 后面，封面不分哪一天 -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="问卦•黄历" />
@@ -21,10 +21,11 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="icon" href="./favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="问卦•黄历" />
     <script data-boot-settings>
       if (location.protocol === "capacitor:") document.documentElement.classList.add("native");
+      if (!location.hash && !location.search) try { if (localStorage.getItem('huangli.start') === 'month') history.replaceState(null, '', '#/pick?to=cal'); } catch { /* 存不了就照旧先看今日 */ }
       if (/^#\/pick(?:\?|$)/.test(location.hash)) document.documentElement.dataset.bootPick = '';
       // 首屏即确定本次访问的字体，翻月时不再替换字形。省流量或带宽很低时只使用本机中文字体。
       (function (net) {
@@ -33,6 +34,8 @@
       })(navigator.connection);
       // 字号在首屏画出来之前就定（App.tsx FontSize 同一个本机记录），免得骨架和页面先小后大
       try { document.documentElement.dataset.fs = String(Math.max(0, ['标准', '大', '特大', '超大'].indexOf(localStorage.getItem('huangli.fs') || '标准'))); } catch (e) {}
+      // App 里没自己选过字号的，跟手机「设置」里的字体大小走（默认正文 17，调大是 19、21、23，辅助功能里 28 起）；每次打开看一眼，不记
+      try { (function (d) { if (!d.classList.contains('native') || localStorage.getItem('huangli.fs')) return; d.style.font = '-apple-system-body'; var px = parseFloat(getComputedStyle(d).fontSize); d.style.font = ''; d.dataset.fs = px >= 28 ? '3' : px >= 21 ? '2' : px >= 19 ? '1' : '0'; })(document.documentElement); } catch (e) {}
       // 第九轮 U4（x15-B1）：简繁和 App 同一规则（src/domain/fanti.ts initialLang）：选过按选的，没选过 zh-HK／TW／MO／Hant 用繁体；启动兜底的几句跟着出繁体
       (function () { var zt = null; try { zt = localStorage.getItem('huangli.zt'); } catch (e) {}
         if (zt === 'fan' || (zt !== 'jian' && /^zh-(hk|tw|mo|hant)(-|$)/i.test(navigator.language || ''))) document.documentElement.dataset.zt = 'fan'; })();
@@ -44,8 +47,13 @@
       .boot { box-sizing: border-box; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); min-height: 100vh; color: #211f1a; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Segoe UI', 'Microsoft YaHei', sans-serif; }
       /* 主样式中的全局 border-box 不应在等待时改变顶栏和占位卡的高度。 */
       .boot *, .boot *::before, .boot *::after { box-sizing: border-box; }
-      .boot-head { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border-bottom: 1px solid rgba(31, 28, 23, 0.1); font: 600 1.0625rem 'Noto Serif SC', 'Songti SC', serif; letter-spacing: 0.08em; }
+      .boot-head { display: flex; align-items: center; gap: 8px; height: 51px; padding: 3px 16px; border-bottom: 1px solid rgba(31, 28, 23, 0.1); font: 600 min(18px, 1.0625rem) 'Noto Serif SC', 'Songti SC', serif; letter-spacing: 0.08em; }
       .boot-head img { border-radius: 7px; }
+      /* 名字、点、顶栏高和出来以后的一样（31i-6）：app.css .app-brand、redesign.css .nm-dot */
+      .boot-head b { display: inline-block; position: relative; width: .5em; letter-spacing: 0; -webkit-text-fill-color: transparent; }
+      .boot-head b::before { content: ''; position: absolute; left: 50%; top: 50%; width: .26em; height: .26em; margin: -.13em 0 0 -.13em; border-radius: 50%; background: currentColor; }
+      @media (max-width: 359px) { .boot-head { gap: 5px; font-size: .9375rem; letter-spacing: .02em; } .boot-head img { width: 24px; height: 24px; } }
+      @media (max-width: 680px) { html:is([data-fs='2'], [data-fs='3']) .boot-head { gap: 4px; padding-inline: 10px; font-size: .875rem; letter-spacing: 0; } html:is([data-fs='2'], [data-fs='3']) .boot-head img { width: 24px; height: 24px; } }
       .boot-main { max-width: 560px; margin: 0 auto; padding: 16px; }
       .boot-leaf { height: 300px; border-radius: 18px; border: 1px solid rgba(31, 28, 23, 0.1); background: #fffdf9; overflow: hidden; }
       .boot-leaf i { display: block; height: 8px; background: #1e302a; }
@@ -93,6 +101,9 @@
         .boot-leaf { background: #232e29; border-color: rgba(198, 177, 139, 0.14); }
         .boot-main p { color: rgba(236, 230, 214, 0.82); }
       }
+      /* 先摆的第一屏（scripts/first-hint.js）：真页面在底下画，看不见；等的时候点了，说一声 */
+      html[data-first] #root { position: absolute; top: 0; left: 0; right: 0; visibility: hidden; }
+      html[data-first='wait'] .boot-main p { visibility: visible; position: fixed; z-index: 60; left: 16px; right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); padding: 10px 16px; border-radius: 12px; background: #1e302a; color: #fffdf9; }
       html[data-theme='dark'] .app { color-scheme: dark; }
       html[data-theme='light'] .app { color-scheme: light; }
     </style>
@@ -153,7 +164,7 @@
   <body>
     <div id="root">
       <div class="boot">
-        <div class="boot-head"><img src="./icon.svg" alt="" width="28" height="28" />问卦•黄历</div>
+        <div class="boot-head"><img src="./icon.svg" alt="" width="28" height="28" /><span>问卦<b>•</b>黄历</span></div>
         <div class="boot-main">
           <div class="boot-leaf" aria-hidden="true"><i></i><div class="boot-lines"><span></span><span></span><span></span><span></span><span></span></div></div>
           <p role="status">正在加载黄历…</p>
@@ -165,7 +176,7 @@
       (function () {
         if (document.documentElement.dataset.zt === 'fan') {
           var brand = document.querySelector('#root .boot-head');
-          if (brand && brand.lastChild) brand.lastChild.textContent = '問卦•黃曆';
+          if (brand && brand.lastChild) brand.lastChild.innerHTML = '問卦<b>•</b>黃曆';
           var s0 = document.querySelector('#root .boot-main p[role=status]');
           if (s0) s0.textContent = '正在載入黃曆…';
         }
@@ -185,6 +196,7 @@
           // 先超时后断开时更新说明，保留重试按钮和键盘焦点。
           if (shown) { p.firstChild.nodeValue = message; return; }
           shown = true;
+          if (document.documentElement.dataset.first !== undefined) document.documentElement.dataset.first = 'wait';
           p.textContent = message;
           var b = document.createElement('button');
           b.type = 'button';

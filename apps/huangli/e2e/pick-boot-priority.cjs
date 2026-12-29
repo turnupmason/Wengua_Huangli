@@ -5,7 +5,7 @@ const { runInNewContext } = require('node:vm');
 const html = readFileSync('dist/index.html','utf8');
 const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m => m[1].includes('/PickView-'))[1];
 assert(!script.includes('__LEAF_MODULES__'));
-for (const mode of ['slow','save','late','partial','low','fast','unknown','dated','topic','deadline','offline','miss','leave','locked','today']) {
+for (const mode of ['slow','save','late','partial','low','fast','unknown','dated','topic','deadline','offline','miss','leave','locked','today','phone']) {
   const files = [], listeners = new Set(), tasks = new Map();
   const react = {
     addEventListener(type,cb) { if (type === 'load') listeners.add(cb); },
@@ -14,15 +14,16 @@ for (const mode of ['slow','save','late','partial','low','fast','unknown','dated
   const connection = mode === 'unknown' ? undefined : mode === 'fast' ? {downlink:10} :
     mode === 'low' ? {downlink:2, effectiveType:'4g'} : ['save','late','partial'].includes(mode) ? {saveData:true} : {effectiveType:'3g'};
   const location = {hash:mode === 'today' ? '#/today' : '#/pick' + (mode === 'dated' ? '?d=2027-01-12' : mode === 'topic' ? '?e=banjia' : '')};
-  const env = { URLSearchParams, location, navigator:{connection,onLine:true}, window:{},
+  const env = { URLSearchParams, location, innerWidth: mode === 'phone' ? 390 : 1280 /* 手机上没选事、没点日子，用不到当天那一页，不排 */, navigator:{connection,onLine:true}, window:{},
     document:{ head:{appendChild(el){files.push(el.href)}},querySelector(){return react},createElement(){return {dataset:{}}} },
     localStorage:{getItem(){if(mode==='locked')throw Error('storage disabled');return null}},
     setTimeout(fn,ms){tasks.set(ms,fn);return ms},clearTimeout(id){tasks.delete(id)} };
   if (mode === 'late' || mode === 'partial') env.performance = { now: () => mode === 'late' ? 2600 : 900 };
   runInNewContext(script,env);
-  const count = name => files.filter(f=>f.includes('/'+name+'-')).length;
+  const count = name => files.filter(f=>f.includes('/'+name+'-')&&f.endsWith('.js')).length;
   assert.equal(count('PickView'),mode==='today'?0:1,mode);
   if (mode==='today') assert.equal(count('TodayView'),1);
+  if (mode === 'phone') { assert.equal(count('AlmanacLeaf'), 0); assert.equal(tasks.size, 0); continue; }
   const immediate = ['fast','unknown','dated','today','late'].includes(mode);
   assert.equal(count('AlmanacLeaf'),immediate?1:0,mode);
   assert.equal(count('DayDetail'),mode==='dated'?1:0);

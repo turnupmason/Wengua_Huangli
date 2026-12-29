@@ -16,14 +16,15 @@
 | 「官网」链接 | `App.tsx` `ON_SITE` | 壳里不显示（壳的地址也叫 localhost，先认 http(s)） |
 | 梅花易数 | — | App 页面不提梅花易数（D-0005）；会员说明沿用网页版现行文案（已删梅花易数字样） |
 
-没做、要在 Mac 上做或另定的：iOS 工程本身（`npx cap add ios` 要 Node ≥ 22）；Keychain 存登录会话（现用 WKWebView 的 localStorage，iOS 清理存储时会掉登录；建议上架前换安全存储插件，需创始人定）；推送（目前没有推送功能，不开）；关联域名（不需要：登录不走网页跳转）。
+工程 2026-12-10 已生成、入库（下面「2026-12-10」一节）。没做、要另定的：Keychain 存登录会话（现用 WKWebView 的 localStorage，手机自己清理存储时可能掉登录；换不换由创始人定）；推送（没有服务器推送，不开；手机提醒走本机，不用推送证书）。
+关联域名已经写在 `App.entitlements`（`applinks:wengualabs.com`）：只给微信登录跳回来用，官网只认 `/huangli/wx/*` 这一段（D-0032），别的链接照旧在浏览器里开。
 
 ## 2. 创始人在后台要做的（按顺序）
 
 ### 2.1 Apple Developer（团队 MQCLK7GGD2）— R6
 1. Certificates, Identifiers & Profiles → Identifiers → ＋ → App IDs → App。
    - Description：`Wengua Huangli`；Bundle ID（Explicit）：`com.wengualabs.huangli`。
-   - Capabilities 勾：**Sign In with Apple**、**In-App Purchase**（默认就有）。
+   - Capabilities 勾：**Sign In with Apple**、**App Groups**（小组件，见下面「2026-12-22」一节）、**Associated Domains**（工程里已写 `applinks:wengualabs.com`，App ID 上不勾就签不了名）、**In-App Purchase**（默认就有）。
 2. Sign in with Apple 的 Services ID 不用新建（原生登录用 App ID 本身）。
 
 ### 2.2 Supabase（同一项目 `yjrldtbxorarrfkndzzt`）
@@ -45,7 +46,14 @@
    - **标识符 → 用户 ID**（Supabase 账号 id）：App 功能；关联身份；不追踪。
    - **购买项目 → 购买历史**（RevenueCat）：App 功能；关联身份；不追踪。
    - 「我家」的生日、坐向**只存在设备上，不上传**（CLAUDE.md 第七节），不算收集；出日课委托资料同样只在设备上。
-   - 不收集位置（坐向用户手填或用手机指南针读数后手填，不读定位）。
+   - **「存到账号」（D-0041）放出来以后再加这几项**，都选「用于 App 功能」「与用户身份关联」「不用于追踪」。没放出来之前不勾：
+     - **用户内容 → 其他用户内容**：问过的事、我的梦、定好的日子（连同打的勾、办完怎么答的）、家里的日子、起名收藏。
+     - **联系信息 → 姓名**：用户在「我家」里填的自己和家里人的称呼。
+     - **其他数据 → 其他数据类型**：生日、出生时刻、房子朝向（Apple 没有单独的「生日」一项）。
+     - 不勾「健康」「敏感信息」：家里有没有孕妇、拜哪几位神、过世的人的生日不进账号，看病、受伤、轻生这类提问本来就不记（`src/domain/keepList.ts` 的名单、`src/domain/qiuzhu.ts`）。以后往名单里加东西，先回来看这一条。
+     - 开关要在送审之前放出来，或在审核备注里写明；App 上架后才在服务器上打开新功能，容易被当成藏着的功能退回。
+     - 第 5.1.1(v) 条（App 里能删账号）：删账号会先删存到账号的资料。
+   - 不收集位置（坐向用户手填，或点开罗盘读一下：`ui/CompassGo.tsx` 只用方向传感器，照磁北，不读定位）。
 4. 隐私政策网址：`https://wengualabs.com/privacy`（与网页版同一份；上架前确认该页写到黄历）。
 5. 年龄分级问卷：无暴力、赌博等，按实际勾选；类别建议「生活」。
 
@@ -57,21 +65,20 @@
 5. API keys → 复制 App Store 应用的 **Public SDK key（`appl_…`）**，交给在 Mac 上打包的人，写进 `apps/huangli/.env.app` 的 `VITE_REVENUECAT_IOS_KEY=`（公开值，可以提交；也可只在本机填）。
 6. 网页版的 7 天试用：在 RevenueCat Web Billing（Stripe）给两个商品设 7 天试用，与 App Store 的推介优惠分开设。
 
-## 3. 在 Mac 上要做的（Node ≥ 22、Xcode、CocoaPods 或 SPM）
+## 3. 在 Mac 上要做的（Node ≥ 22、Xcode；插件走 Swift Package Manager，不用 CocoaPods）
 
 ```bash
 cd apps/huangli
 npm ci
-npx cap add ios            # 第一次：生成 ios/App（Xcode 工程）
-npm run ios:sync           # 每次改网页后：构建 dist/ 并拷进 ios
+npm run ios:sync           # 每次改网页后：构建 dist/ 并拷进 ios（工程已在仓库里，不要再 npx cap add ios）
 npx cap open ios
 ```
 
 Xcode 里：
-1. TARGETS → App → Signing & Capabilities：Team 选 MQCLK7GGD2；Bundle Identifier `com.wengualabs.huangli`；＋ Capability：**Sign in with Apple**、**In-App Purchase**。
-2. General：Display Name `问卦•黄历`；Version `1.0.0`；Build `1`；最低 iOS 版本按 Capacitor 8 默认。
-3. Info.plist：加 `ITSAppUsesNonExemptEncryption` = NO（只用 HTTPS）。
-4. 隐私清单 PrivacyInfo.xcprivacy：Capacitor 与 RevenueCat 已自带各自的清单；App 本身用到 UserDefaults/文件时间戳类 API 的话按 Xcode 提示补。
+1. TARGETS → App、HuangliWidget 两个都要 → Signing & Capabilities：Team 选 MQCLK7GGD2。Bundle Identifier（`com.wengualabs.huangli`、`….widget`）和 Sign in with Apple、App Groups、Associated Domains 工程里都已写好；只补 **In-App Purchase**。
+2. 名字、最低版本（App iOS 15、小组件 iOS 16）已写好；版本号两个 target 都是 `1.0`、Build `1`，每次上传 Build 加一，两个一起改。
+3. `ITSAppUsesNonExemptEncryption`（只用 HTTPS，填 NO）还没写进 Info.plist：不写的话每次上传都要在网页上答一遍出口合规，写不写由创始人定（D-0047 第 82 条）。
+4. 隐私清单 PrivacyInfo.xcprivacy：Capacitor 与 RevenueCat 自带。App 和小组件自己的 Swift 没用到要申报的接口（UserDefaults、文件时间、开机时间、磁盘空间、键盘列表；2026-12-24 查过），不用另写；以后加了这几类，当场补一份。微信 SDK 是静态库，它自己那份不一定会进安装包：Archive 出来以后在 Xcode Organizer 里右键「Generate Privacy Report」看一眼有没有它，没有又被苹果来信要的，在 App 里补一份 PrivacyInfo.xcprivacy。
 5. Product → Archive → Distribute → App Store Connect，上传后在 TestFlight 装到手机。
 
 ## 4. 上架前真机逐项核对（未做，第 1 节代码均未在真机跑过）
@@ -79,7 +86,7 @@ Xcode 里：
 | # | 项 | 怎么验 | 期望 |
 |---|---|---|---|
 | T1 | 打开 App | 首屏今日黄历 | 无「官网」链接；底部五个频道 |
-| T2 | 接口 | 今日、选日子出数据 | 走 wengualabs.com，无跨域报错（需 ALLOWED_ORIGINS 已部署） |
+| T2 | 接口 | 今日、选日子出数据 | 走 wengualabs.com，无跨域报错（线上 Worker 要带着 `ALLOWED_ORIGINS`） |
 | T3 | 通过 Apple 登录 | 账号页点「通过 Apple 登录」 | 原生弹窗，登录后显示账号；不显示 Google |
 | T4 | 邮箱验证码登录 | 填邮箱收码 | 登录成功 |
 | T5 | 关 App 再开 | 杀进程重开 | 仍是登录状态 |
@@ -104,3 +111,34 @@ Xcode 里：
 - 模拟器（iPhone 18 Pro，iOS 27）：编译通过；今日、选日子、登录页与网页版一致；登录页不显示 Google；点「通过 Apple 登录」已调到系统登录服务，因未签名返回 AKAuthenticationError -7026（缺权限），签名后再测。
 - 接口：App 页面来源是 `capacitor://localhost`，`wrangler.jsonc` 的 `ALLOWED_ORIGINS` 已含它，**合进主线、Worker 重新部署后才生效**；在那之前 App 里显示「黄历暂时连不上」。
 - 构建：`cd apps/huangli && npm run ios:sync`，再用 Xcode 打开 `ios/App/App.xcodeproj`，选团队 MQCLK7GGD2 签名。
+
+## 2026-12-24 · 手感和老机型（D-0046）
+
+- 最低支持 iOS 15。**页面代码里不能写「(?<=」「(?<!」的正则**：iOS 16.4 以前的 Safari 一读到就报错，整个文件打不开（2026-12-24 查出首页、选日子、推算等 30 处，改掉了；`tests/old-iphone.test.ts` 守着）。这里没有 iOS 15、16 的模拟器，只核了代码和打好的包，**没在老手机上打开过**。
+- 从左边缘划回上一页：`MainViewController` 里开 `allowsBackForwardNavigationGestures`，页面自己的左右滑让开边上 24 点。**要真机试一下**：云端模拟器判断不了——2026-12-24 用三种合成滑法（慢拖、快划、拖过去停一下）在 App、同一个壳里的朴素页、Safari 的两张朴素网页、Safari 网页版上各试一遍，连朴素网页都一次没回去，只有系统设置回得去（合成的手指对网页的边缘手势不灵）。对照实验已撤，记录在提交 8a869404。
+- 轻震：`src/services/haptic.ts`，用系统自带的，网页上不震。模拟器感觉不到，要真机。
+- 长按链接不弹网页预览（`allowsLinkPreview = false`）。
+
+## 2026-12-22 · 桌面小组件与手机提醒（D-0038 第四节）
+
+| 项 | 位置 | 说明 |
+|---|---|---|
+| 小组件 | `ios/App/HuangliWidget/`（target `HuangliWidget`，bundle `com.wengualabs.huangli.widget`，iOS 16 起） | 两款。「今日黄历」（kind `HuangliWidget`）：桌面小号、中号，锁屏长条、单行；样子同 App 的日签（宋体大字日子、宜绿忌红，深色一套；倒数用墨色）。「撕历」（kind `HuangliTear`，`Tear.swift`，2026-12-24）：小、中、大三号，长得像分享图的「撕页」：墨色抬头带装订孔、大号日子、竖排农历和星期、干支一行、宜忌各一行，大号底下有撕口；元旦、春节、元宵、端午、中秋、除夕抬头换红，家里那天有忌日的不换。都不联网，只读 App 写好的文件，零点自己换页。照片由 `e2e/ios-widget/WidgetCheck.swift` 在模拟器上拍，`e2e/ios-widget/Host.swift` 用同一份画面代码把四种机型大小、深浅、系统字放大一次画全（GitHub 的 `ios-widget`） |
+| 数据 | `ios/App/App/WidgetData.swift` → App Group `group.com.wengualabs.huangli` 里的 `almanac.json` | App 每次打开、回到前台、定了日子都会重写；往后 90 天约 27 KB（2026-12-26 起，原来 35 天），约一周取一次；第 36 天起照通用的宜忌，加上冲本人、忌日这些家里的事。小组件一次排 7 天，到期自己重读文件。用完了写日期、农历（从 App 给的每月初一往后数：系统自带的农历把 2027 年春节算成 2月7日，不能用）、定好的事还有几天 |
+| 提醒 | `src/domain/remind.ts` 排、`src/services/remind.ts` 发（`@capacitor/local-notifications`） | 全在本机；默认全关，打开第一个开关才问通知权限；最多排 60 条 |
+| 点开 | 小组件走 `huangli://today`；提醒带着要去的页。手机时区在日本的多写六曜，「撕历」上点它走 `huangli://liuyao`（D-0047 第 161 条）；有节日图的那天点日子走 `huangli://share`，打开就是那张图 | |
+
+**上架前在 Apple 后台要做的（创始人）**：
+1. Certificates, Identifiers & Profiles › Identifiers › App Groups：新建 `group.com.wengualabs.huangli`。
+2. `com.wengualabs.huangli` 勾上 App Groups 并选这一组；新建 App ID `com.wengualabs.huangli.widget`，同样勾上。Xcode 里登录团队账号、保持自动签名时，这两步它会代做。
+3. App 与小组件的版本号（`MARKETING_VERSION`、`CURRENT_PROJECT_VERSION`）要一起改，不一致传不上去。
+
+不需要推送证书（没有服务器推送）。隐私问卷不变：提醒和小组件都不把资料传出手机（登录后自己打开「存到账号」的另算，见 2.3 第 3 条）。
+
+自动检查：`.github/workflows/ios-widget.yml`（推到 `ios-widget/**` 分支）在 iPhone 17 模拟器里开提醒、等它弹出来、点开，再把两款小组件加到桌面，深色、透明、带色、锁屏各看一遍；手机换成简体、繁体再各看一遍，认图上的字，认出「…」就算没过；出包时核一遍只认 iPhone、繁体那份在包里；17 Pro、17 Pro Max、SE 各加一遍小组件。截图在 Artifacts「ios-widget」，`画/` 里是用同一份画面代码一次画全的各种大小。
+
+小组件的字：`serif-600.ttf` 只收小组件会写到的字。改了 `src/domain/leafDay.ts`、`digest.ts`、`remind.ts`、`homeSay.ts` 一类会写进小组件的话，跑 `python scripts/build-ui-fonts.py` 重出；漏了字，`tests/round40-6.test.ts` 会报。
+
+**自带宋体的字一律用 `Serif.say(...)` 写，不直接 `Text(...)`**：小组件由我们的扩展量宽、系统来画。手机是中文、日文的，系统画自带字体时会给标点后面、数字和字中间另加空，扩展量的时候没有，一行就截成「…」；写明按哪种语言排，两边才一样。2026-12-25 在模拟器上十几种写法并排拍过（run 51789653873）：换字体的标点表、字距、`fixedSize`、环境里换语言都没用。系统自己的字没这个毛病。`tests/round40-6.test.ts` 守着。
+
+**繁体**：手机是繁体的，图标下面的名字、权限框里的话、小组件库里的名字和介绍、没资料那句用 `zh-Hant.lproj` 里的（App 和小组件各一份）；小组件上的字由 App 按「设置」里的简繁写好（`widgetJson`），自己起的名字照原样。

@@ -10,16 +10,17 @@ import { jiaNames, setWho, withAlias } from '../src/services/jia';
 import type { AlmanacZonghe } from '../src/domain/almanacShared';
 
 describe('D1 交节日总评：同一串事不说两遍；按谁的出生年点名', () => {
-  it('理发、洗澡按出生年不宜的，不再进「白天没有能用的时辰」（x2-T2、ios17-18、y1-B1）', () => {
+  // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说
+  it('理发按出生年不宜的，不再进「白天没有能用的时辰」（x2-T2、ios17-18、y1-B1）', () => {
     const t = smallSay({ titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '平' }, { night: ['titou', 'muyu', 'kaoshi'], own: { ids: ['titou', 'muyu'], who: '阿凯' } });
-    expect(t).toContain('理发、洗澡按阿凯的出生年不宜');
-    expect(t).toContain('考试白天没有能用的时辰');
-    expect(t).not.toMatch(/理发、洗澡、考试白天/);
+    expect(t).toContain('理发按阿凯的出生年不宜');
+    expect(t).toContain('看病、考试照常去');
+    expect(t).not.toMatch(/理发、考试白天|洗澡/);
   });
   it('交节落在白天那半句：一件事说「它」，几件说「这几件」', () => {
     const tail = jieDayTail('北京时间 9:10 交小寒', '2027-01-05');
     expect(tail).toBe('（9 点多交节，交节以后的时辰对这几件也不合适）');
-    expect(smallSay({ titou: '平', muyu: '平', qiuyi: '平', kaoshi: '平' }, { night: ['kaoshi'], jieTail: tail })).toContain('考试白天没有能用的时辰（9 点多交节，交节以后的时辰对它也不合适）');
+    expect(smallSay({ titou: '平', muyu: '平', qiuyi: '平', kaoshi: '平' }, { night: ['titou'], jieTail: tail })).toContain('理发白天没有能用的时辰（9 点多交节，交节以后的时辰对它也不合适）');
   });
 });
 
@@ -41,18 +42,18 @@ describe('D2 冲人一句', () => {
 
 describe('D3 小事原因、月忌、交节', () => {
   it('非月忌的日子小事全不宜，说出是哪条（k10-T1、x12-T4：12/19 月刑、天罡）', () => {
-    expect(smallSay({ titou: '大凶', muyu: '凶', qiuyi: '大凶', kaoshi: '凶' }, { smallWhy: { titou: ['月刑', '天罡'], muyu: ['天罡'] } })).toBe('小事也都不宜（逢「月刑」「天罡」凶日）；真有病照常看医生');
+    expect(smallSay({ titou: '大凶', muyu: '凶', qiuyi: '大凶', kaoshi: '凶' }, { smallWhy: { titou: ['月刑', '天罡'], muyu: ['天罡'] } })).toBe('理发这类小事也不宜（逢「月刑」「天罡」凶日）；真有病照常看医生');
   });
   it('月忌：一句说完大事小事，原因放括号，不再「（…，不是月忌）」（x20-T2、z12-T4、ios17-3）', () => {
     const tiers = { titou: '凶', muyu: '大凶', qiuyi: '大凶', kaoshi: '大凶', banjia: '凶', kaiye: '凶', qiyue: '凶', chuxing: '凶' } as const;
     const s = leafSummary('黑道', [], ['月忌日', '诸事不宜'], '这天', tiers, [], { smallWhy: { qiuyi: ['月建', '往亡'] } }).text;
-    expect(s).toBe('总的来说：这天大事小事都别专门挑，上班、平常出门照常（逢月忌；另逢月建、往亡）；真有病照常看医生。');
+    expect(s).toBe('总的来说：这天上班、平常出门照常；大事小事都别专门挑（逢月忌；另逢月建、往亡）；真有病照常看医生。');
     expect(s).not.toContain('不是月忌');
     expect(s).not.toContain('诸事不宜');
   });
   it('月忌日理发照常时不说「老说法诸事不宜」（ios17pm-2）', () => {
     const s = leafSummary('黄道', [], ['月忌日', '诸事不宜'], '这天', { titou: '平', muyu: '凶', qiuyi: '大凶', kaoshi: '凶', banjia: '凶' }).text;
-    expect(s).toMatch(/^总的来说：这天大事别专门挑（逢月忌）；上班、平常出门照常；理发照常/);
+    expect(s).toMatch(/^总的来说：这天上班、平常出门照常；大事别专门挑（逢月忌）；理发这类小事月忌不管，照常/);
   });
   it('交节句不写「十二月」（同屏农历写冬月），写节气和月建（k10-T2、x12-T2）', () => {
     expect(jjShort('北京时间 22:10 交小寒：交节以后才按节气算十二月，交节以前的时辰仍属十一月')).toBe('22:10 交小寒：宜忌按小寒以后（丑月）看；22:10 以前的时辰仍按上个月（子月）算，不推荐');
@@ -101,6 +102,6 @@ describe('D7 我家', () => {
   });
   it('「妻子（妈妈）的出生地」不拆成两截（v5-T3）；「（选填）」照样拆成提示', () => {
     expect(hint('妻子（妈妈）的出生地')).toBe('妻子（妈妈）的出生地');
-    expect(renderToStaticMarkup(<>{hint('妻子（妈妈）的出生时刻（选填）')}</>)).toContain('alm-jia-hint');
+    expect(renderToStaticMarkup(<>{hint('妻子（妈妈）的出生时刻（选填）')}</>)).toBe('妻子（妈妈）的出生时刻（选填）'); // 2026-12-26：选填全站一种写法，不拆成小字
   });
 });

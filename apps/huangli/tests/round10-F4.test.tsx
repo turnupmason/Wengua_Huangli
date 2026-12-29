@@ -10,7 +10,7 @@ import { lastShan } from '../src/ui/dianji/toolKit';
 import { zaoDay } from '../src/ui/dianji/tools/AnzaoTool';
 import { nextOk } from '../src/ui/dianji/tools/XiufangTool';
 import { okDays } from '../src/ui/dianji/tools/WenchangTool';
-import { addAsk, readAsks } from '../src/ui/dianji/tools/XiaoliurenTool';
+import { addAsk, readAsks } from '../src/domain/asks';
 
 const leaf: Record<string, unknown> = {
   '2027-03-01': { ji: ['诸事不宜'], tiers: { kaoshi: '上吉', ruxue: '上吉' } },
@@ -83,23 +83,19 @@ it('p25-2 我的占问：同一问不重记，最多 50 条；存坏了当没有
   localStorage.setItem('huangli.asks', '{');
   expect(readAsks()).toEqual([]);
 });
-it('p09-9 本命没选性别：先提醒一次，不出结果、不算用掉；再点一次照算', async () => {
+it('p09-9 本命没选性别：直接出不看性别的部分（第十轮复测 p06-N5、p22-N4：不再弹红字先拦一次）', async () => {
   render(<Tools id="benming" trial />);
   fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: '1995-06-12' } });
-  fireEvent.click(screen.getByRole('button', { name: '看本命' }));
-  await screen.findByText(/还没选性别/);
-  expect(document.querySelector('.dj-ans')).toBeNull();
-  expect(screen.queryByText('开通会员继续测算')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: '看本命' }));
   await waitFor(() => expect(document.querySelector('.dj-ans')).toBeTruthy(), { timeout: 10000 });
 }, 15000);
 it('p23-1 p23-5 p15-2 起名：没选男女先提醒；点进一个名字，返回还在名单', async () => {
   render(<Tools id="qiming" />);
   fireEvent.change(screen.getByLabelText('姓'), { target: { value: '林' } });
-  fireEvent.click(screen.getByRole('button', { name: '测算' }));
+  fireEvent.click(screen.getByRole('button', { name: '看结果' }));
   await screen.findByText(/先选男孩还是女孩/);
   fireEvent.change(screen.getByLabelText(/男孩还是女孩/), { target: { value: '女' } });
-  fireEvent.click(screen.getByRole('button', { name: '测算' }));
+  fireEvent.click(screen.getByRole('button', { name: '看结果' }));
   const see = await screen.findAllByRole('button', { name: '看这个名字' }, { timeout: 15000 });
   const ming = see[2].closest('li')!.dataset.ming!;
   fireEvent.click(see[2]);

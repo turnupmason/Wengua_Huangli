@@ -97,7 +97,13 @@ for name in "${DEVS[@]}"; do
   if [ -z "$udid" ]; then echo "$name" >> "$OUT/missing.txt"; echo "没有机型：$name"; continue; fi
   echo "== $name ($udid)"
   xcrun simctl shutdown "$udid" 2>/dev/null
-  xcrun simctl boot "$udid" 2>/dev/null; xcrun simctl bootstatus "$udid" -b >/dev/null
+  # 云端开机偶尔卡死（2026-12-22 一趟干等了 185 分钟）：每次最多等 6 分钟，卡住就关掉重开，三次都不行才放弃这台
+  for try in 1 2 3; do
+    xcrun simctl boot "$udid" 2>/dev/null
+    perl -e 'alarm 360; exec @ARGV' xcrun simctl bootstatus "$udid" -b >/dev/null && break
+    echo "$name 第 $try 次开机没成"; xcrun simctl shutdown "$udid" 2>/dev/null; sleep 5
+    [ "$try" = 3 ] && echo "$name 开机卡住" >> "$OUT/missing.txt"
+  done
   dir="$OUT/$(echo "$name" | tr ' ' '_')"; mkdir -p "$dir"
   # 先开一次 Safari（第一次会停在起始页），之后每页用 openurl 打开；launch 带的网址 Safari 不认（2026-12-11 云端第二版全是起始页）
   xcrun simctl launch "$udid" com.apple.mobilesafari >/dev/null 2>&1; sleep 8

@@ -33,6 +33,8 @@ const savedState = (): 'free' | 'member' | null => {
 };
 // 仅供查询期间估算占位高度，不能据此解锁内容或跳过服务器校验。
 export const wasMember = () => savedState() === 'member';
+/** 版面照会员的排：确认了的，或正在核对、上次是会员的。会员内容仍由服务器核过才给。 */
+export const looksMember = (s: EntitlementState) => s === 'member' || (s === 'checking' && wasMember());
 
 const saveState = (s: 'free' | 'member') => {
   try {
@@ -84,11 +86,15 @@ export function useEntitlement(): { state: EntitlementState; signedIn: boolean; 
   useEffect(() => {
     refresh();
     const again = () => document.visibilityState === 'visible' && refresh();
+    // 点了页面上的「重试」（common.tsx retryAll），会员状态也一起再问：原来正文好了，页脚还写着没取到
+    const failed = () => last.current === 'error' && refresh();
     window.addEventListener('online', refresh);
+    window.addEventListener('huangli:again', failed);
     document.addEventListener('visibilitychange', again);
     window.addEventListener('huangli:auth-changed', refresh);
     return () => {
       window.removeEventListener('online', refresh);
+      window.removeEventListener('huangli:again', failed);
       document.removeEventListener('visibilitychange', again);
       window.removeEventListener('huangli:auth-changed', refresh);
     };

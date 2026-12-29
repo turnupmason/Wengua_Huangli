@@ -74,6 +74,9 @@ for (const [i, { date, json }] of rows.entries()) {
   // 月历只需要公开撕页。与完整日签共用内容指纹，避免为宜忌下载多个地区的时辰和常看。
   writeFileSync(dir + '/leaf-' + date + '.json', JSON.stringify({ rules: RULESET_TAG, leaf: leaves[i] }));
 }
+// 小组件、提醒、日历订阅的往后 35 天从这里取撕页（worker/index.ts builtLeaves），不在请求里逐日现算
+mkdirSync('dist/kb', { recursive: true });
+writeFileSync('dist/kb/leaves.json', JSON.stringify({ rules: RULESET_TAG, days: Object.fromEntries(leaves.map((leaf) => [leaf.date, leaf])) }));
 // 月历格与免费月历接口完全相同，不包含所选事项、个人资料或会员等级。
 const months: Record<string, string> = {};
 // 将本月和下月的公开日期格随官网入口交付。月末跨时区或翻到下月都不必另等网络。
@@ -85,7 +88,7 @@ for (let shift = -2; shift <= 10; shift++) {
   const data = { rules: RULESET_TAG, month, cells: calCells(month) };
   if (shift === 0 || shift === 1) {
     // 入口只放紧凑的日期格，省去重复字段名。每格保留完整日期，仍能校验错位。
-    initialMonths[month] = { ...data, cells: data.cells.map(c => [c.date, c.sub, c.subKind, c.huangdao, c.baishi]) };
+    initialMonths[month] = { ...data, cells: data.cells.map(c => [c.date, c.sub, c.subKind, c.huangdao, c.baishi, ...(c.soft ? [true] : [])]) };
     for (const { sub } of data.cells) {
       const name = toFan(sub);
       if (name !== sub) bootNames[sub] = name;
@@ -109,11 +112,11 @@ const preload = [react, main, style].map(file =>
   '<' + file + '>; rel=preload; as=' + (file === style ? 'style' : 'script') + '; crossorigin=anonymous' +
     (file === style ? '' : '; fetchpriority=high')).join(', ');
 // 只有在选日链接上明确停留才准备首屏。直接复用本次构建的入口清单，不能猜测旧文件名。
-const pick = /"(\.\/assets\/PickView-[\w-]+\.js)"/.exec(html)?.[1];
+const pick = /"(PickView-[\w-]+\.js)"/.exec(html)?.[1]; // 入口清单只写文件名
 if (!pick) throw Error('官网入口缺少选日模块');
-const leaf = /"(\.\/assets\/AlmanacLeaf-[\w-]+\.js)"/.exec(html)?.[1];
+const leaf = /"(AlmanacLeaf-[\w-]+\.js)"/.exec(html)?.[1];
 if (!leaf) throw Error('官网入口缺少日签模块');
-const assets = [react, main, style, pick, leaf].map(file => '/huangli/app/' + file.slice(2));
+const assets = [react, main, style, './assets/' + pick, './assets/' + leaf].map(file => '/huangli/app/' + file.slice(2));
 // 介绍页仅在版本完全匹配时才能提示已安装的离线外壳。日签和月份变化也使提示失效。
 const baseBuild = /const BUILD = '([a-f0-9]+)'/.exec(sw)?.[1];
 if (!baseBuild) throw Error('官网入口缺少离线版本号');

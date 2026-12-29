@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { calCells } from '../server/almanac';
 import { RULESET_TAG } from '../src/domain/almanacShared';
 import { zeriPage, topicEvents, zeriSitemap, type TopicPreview } from '../server/zeri';
+import { gengxinPage } from '../server/gengxin';
 import { validTopic } from '../worker/topics';
 
 const manifest = /window\.__huangliMonthFiles = (\{[^;]+\});/.exec(readFileSync('dist/index.html', 'utf8'));
@@ -39,7 +40,7 @@ if (out) mkdirSync(out, { recursive: true });
 const now = new Date(first.date + 'T12:00:00+08:00');
 const metrics = [];
 for (const [, path] of zeriSitemap().matchAll(/<loc>https:\/\/wengualabs.com\/huangli(\/zeri\/[^<]*)<\/loc>/g)) {
-  const id = path.split('/').pop() || 'index';
+  const id = path.slice('/zeri/'.length).replace(/\//g, '_') || 'index';
   for (const hant of [false, true]) {
     const file = id + (hant ? '-tw' : '') + '.html';
     const t = performance.now();
@@ -54,5 +55,6 @@ for (const [, path] of zeriSitemap().matchAll(/<loc>https:\/\/wengualabs.com\/hu
     if (out) writeFileSync(join(out, file), result.html);
   }
 }
+if (out) writeFileSync(join(out, 'gengxin.html'), gengxinPage(false)); // 标题字体也要有它的字
 if (out) writeFileSync(join(out, 'stats.json'), JSON.stringify(metrics));
 console.log(first.date, files.length, '天 ×', topicEvents.length, '项，简繁实时与预计算 HTML 一致', metrics.length, '页');

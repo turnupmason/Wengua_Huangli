@@ -22,14 +22,14 @@ it('联网时单个分包请求失败，点重试先重取分包并保留日期'
   try {
     let calls = 0;
     const Page = lazyRetry(async () => {
-      if (++calls === 1) throw new Error('connection reset');
+      if (++calls <= 2) throw new Error('connection reset'); // 头一回自己再取一次
       return ({ date }: { date: string }) => <p>日期 {date}</p>;
     });
     render(<Suspense fallback={<p>正在打开…</p>}><Page date="2027-01-05" /></Suspense>);
     const retry = await screen.findByRole('button', { name: '重试' });
     await act(async () => { retry.click(); });
     expect(await screen.findByText('日期 2027-01-05')).toBeTruthy();
-    expect(calls).toBe(2);
+    expect(calls).toBe(3);
   } finally {
     spy.mockRestore();
   }
@@ -67,4 +67,18 @@ it('预取失败不影响首次进入，关闭页面后迟到的错误不刷新�
   render(<Page />);
   expect(await screen.findByText('已重新打开')).toBeTruthy();
   expect(calls).toBe(3);
+});
+
+it('连着等两块（日课单、再到单子）：从头一块算起，一共等过五秒就给重试，不从头再数', async () => {
+  vi.useFakeTimers();
+  try {
+    let first!: () => void;
+    const Inner = lazyRetry(() => new Promise<() => null>(() => {}), '单子'); // 连接挂住，一直不回
+    const Outer = lazyRetry(() => new Promise<typeof Inner>((ok) => { first = () => ok(Inner); }), '日课单');
+    render(<Outer />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(4000); first(); });
+    expect(screen.getByRole('status').textContent).toBe('正在打开单子…');
+    await act(async () => { await vi.advanceTimersByTimeAsync(1100); });
+    expect(screen.getByRole('button', { name: '刷新重试' })).toBeTruthy();
+  } finally { vi.useRealTimers(); }
 });

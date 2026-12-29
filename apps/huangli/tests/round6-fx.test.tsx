@@ -7,9 +7,9 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { basisOf, eventMonth } from '../server/almanac';
 import { signShare, verifyShare, DEV_SHARE_KEY } from '../server/shareSign';
-import { tierOf, yearWide, type AlmanacJudgedData, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
+import { isGood, tierWord, tierOf, yearWide, type AlmanacJudgedData, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
 import { ALL_SEVEN, plainVotes, tierTrace } from '../src/domain/plain';
-import { HEED_CODE, ZANG_EV, fixedDay, heedPlain, isOldTip, zangTerm, chongLine, dayShareLines, detailCautions, heedFromCodes, heedItems, onlyHeed, hourHeed, jiBody, saidInTier, shareText, tierLine, todayShare, type DayShareOpts, noDownSay, noTianSi } from '../src/domain/share';
+import { HEED_CODE, HUN_TERM, YEAR_SLOW, sayYear, ZANG_EV, fixedDay, goAnyway, heedPlain, isOldTip, zangTerm, chongLine, dayShareLines, detailCautions, heedFromCodes, heedItems, onlyHeed, hourHeed, jiBody, saidInTier, shareText, tierLine, todayShare, type DayShareOpts, noDownSay, noTianSi } from '../src/domain/share';
 import { say, sayLite } from '../src/domain/say';
 import { NOTE_MAX, sealOf, shareImageContent } from '../src/domain/shareImage';
 import { PickView, type PickRoute } from '../src/ui/PickView';
@@ -48,16 +48,17 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
       const at = `${ev} ${d}`;
       // 等级：文字第一行、图上印章、详情（judged）同一等
       // D-0037 Q7 B：正月初四到初八开业开张这类日子定了的，第一行先说照常办，等级放括号「（另外择日办的：X）」
-      expect(text.split('\n')[0], at).toContain(fixedDay(j.cautions) ? `照常办（另外择日办的：${tierOf(j)}）` : `日，${tierOf(j)}（`);
+      // 第十一轮 D-0039（r06-2）：出行不宜的日子第一行只说照常去
+      expect(text.split('\n')[0], at).toContain(goAnyway(ev) && !isGood(j) && !fixedDay(j.cautions) ? `还能挑日子的：这天${tierOf(j)}` : fixedDay(j.cautions) ? `照常办（另外择日办的：${tierOf(j)}）` : tierWord(tierOf(j), ev) !== tierOf(j) ? '日，不宜，改天就行' /* 第十一轮 r02-5：小事不写「凶」 */ : `日，${tierOf(j)}（`);
       expect(img.tier, at).toBe(tierOf(j));
       // 图上的每一行，文字里都有（同一份）
       for (const l of img.lines) expect(text, at).toContain(l);
       // 升降原因：详情「为什么」里每一次升、降，分享里都有，最后一等对得上
       const items = heedItems(j, s.why, { ev, shan: o.shan, owners: o.owners, single: true, grave: o.grave, couple: c });
       const steps = tierTrace(j, { jiaWord: o.jiaWord, owners: o.owners, single: true }).steps.filter((x) => !/不再往上升/.test(x));
-      const line = noDownSay(tierLine(j, { jiaWord: o.jiaWord, owners: o.owners, single: true, grave: o.grave })); // 2026-12-17：分享不说「不再往下降」
+      const line = sayYear(noDownSay(tierLine(j, { jiaWord: o.jiaWord, owners: o.owners, single: true, grave: o.grave })), d); // 第十轮 p11-10：分享写明哪一年，不写「今年」 // 2026-12-17：分享不说「不再往下降」
       if (steps.some((x) => STEP_UP.test(x) || STEP_DOWN.test(x))) {
-        expect(text, at).toContain(onlyHeed(line, items)); // 第十轮 p12-6：「要留意」已说的名目，升降一句不再说
+        expect(text.replace('（老讲究，不讲究的照常办）' /* 凶的那天另接的半句（r14h-1） */, ''), at).toContain(onlyHeed(line, items)); // 第十轮 p12-6：「要留意」已说的名目，升降一句不再说
         // 第八轮 T1：不再逐级报等级（原断言「最后一条写到这天的等级」「升了几次写几次」）；升过的说「更好」，降过的说「差一些」或「好坏相抵」
         expect(line, at).not.toMatch(/(?:降成|升成|升回|最多只算|已是|最后是)「/);
         if (steps.some((x) => STEP_UP.test(x))) expect(line, at).toMatch(/更好|好坏相抵|好一些|所以不宜|出发可以/); // 第九轮 S1：收尾按最终结论说
@@ -66,7 +67,11 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
       // fix15 T13（m5）：「要留意」多于三条时分享只留三条，其余写「另有 N 条小提醒，打开链接能看到」（链接短码照带，落地页照写）
       const kept = items.map((i) => i.text).filter(Boolean);
       const cut = kept.length > 3 && /另有 \d+ 条小提醒/.test(text); // D-0029：带只提醒条数时说「小提醒和旧俗讲究」；第八轮 S6：旧俗讲究只数详情折叠那几条，总数不再等于 kept.length - 3（原断言按它算）
-      for (const x of detailCautions(j, ev, o.shan)) {
+      for (const x0 of detailCautions(j, ev, o.shan)) {
+        const x = { ...x0, text: sayYear(x0.text, d) };
+        // 第十轮 p11-N1：婚凶年、太岁冲新人合成一句缓的；羊刃、三杀这类名目并进「另有 N 条」
+        if (ev === 'jiaqu' && YEAR_SLOW.test(x.text)) { expect(text, at).toMatch(/\d{4}年有老讲究说新人宜缓/); continue; }
+        if (ev === 'jiaqu' && HUN_TERM.test(x.text)) { expect(text, at).toMatch(/另有 \d+ 条/); continue; }
         // 第二次回归 s4 新发现 4：「日冲属×」并进冲煞一句（chongRule），同一个冲只说一次
         if (/^日冲属(.)：过世的人/.test(x.raw)) { const a = x.raw[3]; expect(s.chong, at).toContain(`这天冲属${a}、`); expect(s.chong, at).toContain(`属${a}的孝子当天留意即可`); expect(text.split(`冲属${a}`).length - 1, at).toBe(1); continue; }
         const want = items.find((i) => i.code && HEED_CODE[i.code] && i.text === HEED_CODE[i.code] && (x.raw.match(/^归忌日/) ? ['gj', 'gb', 'gb0'].includes(i.code) : true)); // 1.27.0：搬家逢归忌另有短码 gb（忌搬家、已降一等）；第二次回归 F 新 2：已是凶降不下去的是 gb0
@@ -78,7 +83,7 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
       expect(s.heedCodes.length, at).toBeLessThan(40);
       // 「有 N 部古书说不宜」：分享文字上面已写「只有《X》说不宜」时不再说第二遍（第五轮 E-31），落地页照写
       // 第三次回归 t2 新发现 2：归忌、往亡已在升降一句说了的，分享文字不再说第二遍，落地页（没有升降那一句）照短码说
-      for (const h of heedFromCodes(s.heedCodes, c)) { const k = /归忌|气往亡|往亡/.exec(h)?.[0]; if (/部古书(都)?说不宜/.test(h)) expect(text, at).toMatch(/说不宜/); else if (/^这天是(月破|亥)日/.test(h)) expect(text, at).toContain(h.slice(3, 5)); /* 第九轮 S2（v4-T3）：凶日落地页带月破、亥日，文字里升降一句已说 */ else expect(text.includes(h) || text.includes(h.replace(/（属.）/, '').replace(/，已降一等$/, '')) /* fix16 B2-06a：新人降等的码，落地页另带属相与「已降一等」 */ || (!!k && s.why.join('').includes(k)) || cut || (/没有能用的时辰/.test(h) && /没有好时辰/.test(text)) /* 第九轮 S3（w7-R6） */ || isOldTip(h) /* 第八轮 S3⑤：闽台通书的说法收进「另有 N 条旧俗讲究」，落地页照短码写 */ || (/^这天交节，只有北京时间/.test(h) && /交节以前的时辰仍属上个月/.test(text)) /* 第八轮 S3②：凶日交节一句和详情同一句，落地页照短码写 */, `${at} ${h}`).toBe(true); }
+      for (const h0 of heedFromCodes(s.heedCodes, c)) { const h = h0.replace(/^这一年有老讲究/, `${/(\d{4})年有老讲究/.exec(text)?.[1]}年有老讲究`); const k = /归忌|气往亡|往亡/.exec(h)?.[0]; if (/^另有 \d+ 条/.test(h)) continue; /* 第十一轮 r12-6：没有短码的几句落地页算进条数，条数可能比文字多 */ if (/部古书(都)?说不宜/.test(h)) expect(text, at).toMatch(/说不宜/); else if (/^这天是(月破|亥)日/.test(h)) expect(text, at).toContain(h.slice(3, 5)); /* 第九轮 S2（v4-T3）：凶日落地页带月破、亥日，文字里升降一句已说 */ else expect(text.includes(h) || text.includes(h.replace(/（属.）/, '').replace(/，已降一等$/, '')) /* fix16 B2-06a：新人降等的码，落地页另带属相与「已降一等」 */ || (!!k && s.why.join('').includes(k)) || cut || (/没有能用的时辰/.test(h) && /没有好时辰/.test(text)) /* 第九轮 S3（w7-R6） */ || isOldTip(h) /* 第八轮 S3⑤：闽台通书的说法收进「另有 N 条旧俗讲究」，落地页照短码写 */ || (/^这天交节，只有北京时间/.test(h) && /交节以前的时辰仍属上个月/.test(text)) /* 第八轮 S3②：凶日交节一句和详情同一句，落地页照短码写 */, `${at} ${h}`).toBe(true); }
       expect(text, at).not.toMatch(/\$|undefined|NaN|\[object|[{}]/);
       expect(text, at).not.toContain('不再往下降'); // 2026-12-17 创始人「去掉」
       expect(text, at).not.toMatch(/；；|：；|；\n/); // 第六轮回归：空的一条不留下多余的分号
@@ -91,7 +96,7 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
 describe('分享文字（E 区）', () => {
   it('E-03 今日诸事不宜：先说大结论，书上单列的放后面，不套括号', () => {
     const t = todayShare({ date: '2026-12-22', lunarLabel: '冬月十四', ganzhi: '庚午', huangHei: '黄道', yi: [], ji: ['诸事不宜', '月忌日', '月破（破日）', '祈福还愿'] });
-    expect(jiBody(t)).toBe('大事都不宜（逢月忌日、破日）；另忌祈福还愿');
+    expect(jiBody(t)).toBe('大事另挑日子（逢月忌日、破日）；另忌祈福还愿'); // 第三十一批乙：没有宜办的大事那天，图上写「大事另挑日子」，复制的字同一句（原「大事都不宜」）
   });
   it('E-06 升降一句：先几部书合看，再升、再降，最后给结论；「已是上吉不再升」不写', () => {
     const j = day('dongtu', '2027-03-06', undefined, { gz: '壬戌', nv: '甲子', shan: '子', who: ['张哥', '张嫂'] });
@@ -105,9 +110,9 @@ describe('分享文字（E 区）', () => {
     expect(t).toContain('这天是新人的羊刃日'); // 第八轮 T1：说成一句人话（原断言「和新人的配合：羊刃日」）
     expect(t).not.toMatch(/小林|我们俩|（己卯）/);
   });
-  it('E-37 「对新娘自己不利」说成「稍有不利」', () => {
+  it('E-37 「对新娘自己不利」说成「不是新娘的大利月」', () => {
     const j = { level: '吉', ganzhi: '甲子', lunarLabel: '四月初一', reasons: [], ji: [], cautions: [], zonghe: { tier: '次吉', yes: ['a', 'b', 'c'], no: [], why: ['综合', '这个月（节气月四月）对新娘自己不利，降一等'], key: [] } } as unknown as AlmanacJudgedData;
-    expect(tierLine(j, { jiaWord: '新人' })).toBe('这个月对新娘稍有不利，所以差一些'); // 第八轮 T1（原断言「几部古书合看本是「上吉」；……降成「次吉」」）
+    expect(tierLine(j, { jiaWord: '新人' })).toBe('这个月不是新娘的大利月，所以差一些'); // r14h-1（9ca441b2）：外面不写对谁不利（原断言「这个月对新娘稍有不利」）； 第八轮 T1（原断言「几部古书合看本是「上吉」；……降成「次吉」」）
   });
   it('P-05 家里人的出生年细节不写：「爸爸出生年的禄日」→「和我家很合」', () => {
     const j = { level: '吉', ganzhi: '甲申', lunarLabel: '初一', reasons: [], ji: [], cautions: [], zonghe: { tier: '上吉', yes: ['a', 'b'], no: [], why: ['综合'], key: [], xz: { veto: [], minor: [], good: ['本命丙禄在巳日'], notes: ['月建寅冲本命申'] } } } as unknown as AlmanacJudgedData;
@@ -126,7 +131,7 @@ describe('分享文字（E 区）', () => {
   it('E-05 链接只带短码，落地页照码写回同一句', () => {
     const o = opts('chuxing', '2026-12-18', undefined, { gz: '甲戌' });
     const s = dayShareLines(o);
-    expect(s.heedCodes).toBe('gj');
+    expect(s.heedCodes).toMatch(/^gj(\.o\d)?$/); // 第十一轮 r12-6：「另有 N 条」也带短码
     expect(heedFromCodes('gj.cg.mt.J2210.J.n1.xbp', { bride: '卯' })).toEqual([HEED_CODE.gj, HEED_CODE.cg, say(HEED_CODE.mt), '这天交节，只有北京时间 22:10 以后能用', '这天交节，前后都没有能用的时辰', '有 1 部古书说不宜（说可以的更多）', '和新娘（属兔）相破（只提醒）']);
     expect(heedFromCodes('zz.x')).toEqual([]);
   });
@@ -143,9 +148,10 @@ describe('分享文字（E 区）', () => {
   it('E-24 和新人相刑破害（只提醒）进分享，也进链接短码', () => {
     const o = opts('dinghun', '2027-02-08', { bride: '卯', groom: '辰' }, undefined, { xph: ['和新娘（属兔）相破'] });
     const s = dayShareLines(o);
-    expect(s.heed).not.toContain('相破'); // D-0029：只提醒的不进分享文字，末尾说条数；链接短码照带，落地页照写
+    expect(s.heed).not.toContain('相破'); // D-0029：只提醒的不进分享文字，末尾说条数；第十一轮 r12-6：落地页和文字同几条，短码也只带条数（原断言带 xbp）
     expect(s.heed).toMatch(/另有 \d+ 条旧俗讲究/);
-    expect(s.heedCodes.split('.')).toContain('xbp');
+    expect(s.heedCodes.split('.')).not.toContain('xbp');
+    expect(heedFromCodes(s.heedCodes).at(-1)).toBe(/另有 \d+ 条旧俗讲究/.exec(s.heed)![0]);
     // fix15 T25（w8，主会话）：家里人的点名是谁（称呼、属相；不写生年），和冲煞一句「冲到爸爸（属马）」一样
     expect(heedItems(o.judged, [], { xph: ['和爸爸（属马）相刑'] }).map((x) => x.text)).toContain('和爸爸（属马）相刑（只提醒）');
   });
@@ -178,12 +184,12 @@ describe('分享文字（E 区）', () => {
 
 describe('分享图（E 区）', () => {
   it('E-25 丧事素色，不盖红章「好日子」', () => {
-    expect(sealOf('上吉', false, '', { sang: true })).toEqual({ text: '可以办', color: '#4a4a46', sub: '等级：上吉' });
+    expect(sealOf('上吉', false, '', { sang: true })).toEqual({ text: '可以办', color: '#4a4a46', sub: '等级：上吉', hollow: false });
     expect(sealOf('上吉').text).toBe('好日子');
     expect(shareImageContent({ ...opts('anzang', '2026-12-12'), grave: true }).sang).toBe(true);
   });
   it('E-30 交节当天前后都没有能用的时辰：印章下直说', () => {
-    expect(sealOf('平', true, '', { noHour: '这天交节，前后都没有能用的时辰' }).sub).toBe('等级：平（古书说可以，但这天交节，前后都没有能用的时辰）');
+    expect(sealOf('平', true, '', { noHour: '这天交节，前后都没有能用的时辰' }).sub).toBe('古书说可以，但这天交节，前后都没有能用的时辰（平）');
   });
   it('E-34 加一行字最多 NOTE_MAX 个字（第九轮 S6：40 字两行），图上不超', () => {
     const x = shareImageContent({ ...opts('kaiye', '2026-12-18'), note: '小美美甲 · 开业大吉 · 欢迎新老顾客光临 · 地址某某路某号 · 电话 000-0000 1234' });
@@ -243,13 +249,13 @@ describe('落地页（E 区）', () => {
   });
   it('E-13、E-07、E-14：说明只一句，婚嫁写双方生肖；不再写「分享人是按他家」「几点办」', async () => {
     open('#/pick?e=jiaqu&m=2027-05&d=2027-05-24&b=%E4%B8%91&g=%E4%BA%A5&v=%E6%AC%A1%E5%90%89&h=mt&s=abc', { event: 'jiaqu', month: '2027-05', date: '2027-05-24', bride: '丑', groom: '亥' });
-    expect(await screen.findByText(whole(/这是分享的人按新郎属猪、新娘属牛算的（不看房子朝向）；为什么是这一天，看分享给你的那段文字/))).toBeTruthy();
+    expect(await screen.findByText(whole(/这是分享的人按新郎属猪、新娘属牛算的（不看房子朝向）。/))).toBeTruthy();
     expect(screen.getByText(whole(`要留意：${sayLite(HEED_CODE.mt)}`))).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/分享人是按他家|为什么、几点办|这是分享人那边算好的结果/);
   });
   it('E-13 丧事写过世的人和坟的坐山；E-35 坐山、生日收成一行，不推会员', async () => {
     open('#/pick?e=anzang&m=2026-12&d=2026-12-12&v=%E5%B9%B3&fz=1&s=abc', { event: 'anzang', date: '2026-12-12' });
-    expect(await screen.findByText(/这是分享的人按过世的人（或主祭的人）的出生年和坟背靠的方向（坐山）算的/)).toBeTruthy();
+    expect(await screen.findByText(whole(/这是分享的人按过世的人（或主祭的人）的出生年和坟背靠的方向（坐山）算的/))).toBeTruthy();
     expect(screen.getByRole('button', { name: '填一下' })).toBeTruthy();
     expect(screen.queryByText(/想按你自己家再看一遍/)).toBeNull();
   });
@@ -259,7 +265,7 @@ describe('落地页（E 区）', () => {
     expect(document.body.textContent).not.toMatch(/按链接里孩子的出生年算，和会员看到的一样/);
   });
   it('E-20：同生肖两个孩子，链接带同生肖序号（甲午、丙午都属马）', () => {
-    localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ single: true, birth: '1990-06-15', kids: [{ name: '大宝', birth: '2026-11-20' }, { name: '小宝', birth: '2026-11-20' }] }] })); // 第八轮 D15（k11）：剃胎头只列一岁以内的孩子，同生肖两个换成双胞胎
+    localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ single: true, birth: '1990-06-15', kids: [{ name: '大宝', birth: '2026-11-20' }, { name: '小宝', birth: '2026-11-21' }] }] })); // 第八轮 D15（k11）：剃胎头只列一岁以内的孩子；同一天生的双胞胎合成一个来办（D-0045），这里差一天
     const onRoute = open('#/pick?e=titai&m=2027-02&w=%E5%8D%882', { event: 'titai', month: '2027-02', date: null, who: '午2' }, 'checking');
     expect(screen.getByRole('button', { name: '小宝' }).getAttribute('aria-pressed')).toBe('true');
     expect(onRoute.mock.calls.at(-1)?.[0].who).toBe('午2');
@@ -285,7 +291,7 @@ describe('分享图预览（E-11）', () => {
     render(<><ShareButtons image={async () => file} text={() => 'x'} /><SharePreview /></>);
     fireEvent.click(screen.getByRole('button', { name: '分享图片' }));
     expect(await screen.findByRole('dialog', { name: '分享图片预览' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: '保存图片' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '存成图片' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '关闭' }));
     expect(screen.queryByRole('dialog')).toBeNull();
   });

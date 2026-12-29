@@ -68,9 +68,9 @@ async function parallel(browser) {
     await p.goto(base.href + '#/pick', { waitUntil: 'commit' });
     // 若把日签 import 串在 PickView.then 后面，这里会一直等不到。
     await p.waitForFunction(() => window.leafReady, null, { timeout: 15000 });
-    assert.equal(await p.locator('.alm-grid').count(), 0);
+    assert.equal(await p.locator('#root .alm-grid').count(), 0);
     release();
-    await p.locator('.alm-grid .alm-cell[aria-pressed=true]').first().waitFor();
+    await p.locator('#root .alm-grid .alm-cell[aria-pressed=true]').first().waitFor();
     await p.locator('.alm-side .leaf-yiji').first().waitFor({ state: 'attached' });
     assert.equal(files, 1);
     assert.deepEqual(errors, []);

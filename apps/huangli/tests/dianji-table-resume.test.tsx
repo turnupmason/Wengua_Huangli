@@ -59,7 +59,7 @@ describe('大字典籍宽表', () => {
     fireEvent.click(screen.getByRole('button', { name: '逐行读' }));
     await waitFor(() => expect(readingPosition()?.readRow).toBe(0));
     fireEvent.scroll(window);
-    await waitFor(() => expect(readingPosition()).toEqual({ path: props.path, line: 3, percent: 38 }));
+    await waitFor(() => expect(readingPosition()).toEqual({ path: props.path, line: 3, percent: 62 /* 一段里按眼前走到哪算（readPct），不再只按这段的头一行 */ }));
   });
 
   it('旧进度行号失效时仍可正常阅读，不展开不存在的行', () => {
@@ -92,9 +92,9 @@ describe('大字典籍宽表', () => {
     vi.spyOn(last, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 170, 100, 45));
     vi.spyOn(table().parentElement!, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, -550, 320, 1200));
     fireEvent.scroll(window);
-    await waitFor(() => expect(readingPosition()).toMatchObject({ line: 7, readRow: 1, readCol: 10 }));
+    await waitFor(() => expect(readingPosition()).toMatchObject({ line: 8, readRow: 1, readCol: 10 }));
     view.unmount();
-    render(<Markdown {...props} line={7} />);
+    render(<Markdown {...props} line={8} />);
     const target = document.querySelector('.dj-row-read dt:last-of-type');
     expect(target?.textContent).toBe('癸');
     expect(target?.nextElementSibling?.textContent).toBe('卯');
@@ -107,9 +107,9 @@ describe('大字典籍宽表', () => {
     expect(screen.queryByText('左右滑动')).toBeNull();
     expect(screen.queryAllByRole('button', { name: /翻表/ })).toHaveLength(0);
     fireEvent.change(screen.getByLabelText('选择表格行'), { target: { value: '1' } });
-    await waitFor(() => expect(readingPosition()).toMatchObject({ line: 7, readRow: 1 }));
+    await waitFor(() => expect(readingPosition()).toMatchObject({ line: 8, readRow: 1 }));
     view.unmount();
-    const again = render(<Markdown {...props} line={7} />);
+    const again = render(<Markdown {...props} line={8} />);
     expect(screen.getByLabelText<HTMLSelectElement>('选择表格行').value).toBe('1');
     expect(screen.queryAllByRole('button', { name: /翻表/ })).toHaveLength(0);
     expect(document.querySelector('.dj-row-read dd:last-child')?.textContent).toBe('卯');

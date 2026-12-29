@@ -10,17 +10,17 @@ it('认得两可的话；平常问事不拦', () => {
   for (const q of ['面试能过吗', '他会回我消息吗', '钥匙丢哪了']) expect(isUnsure(q), q).toBe(false);
   expect(helpKind('不想活了')).toBe('life');
 });
-it('先问再起课，没答的不记', () => {
+it('不想过了：直接给电话，不起课、不记', () => {
   localStorage.clear();
   const c = render(<XiaoliurenTool />).container;
   fireEvent.change(c.querySelector('input[type=text]')!, { target: { value: '不想过了' } });
   const press = (re: RegExp) => fireEvent.click([...c.querySelectorAll('button')].find((b) => re.test(b.textContent!))!);
   press(/^起一课$/);
   const flat = () => c.querySelector('.dj-result')!.textContent!.replace(/\s|\u2060/g, '');
-  expect(flat()).toMatch(/是事情太多，还是人很难受？/);
+  expect(flat()).toMatch(/别一个人扛着/);
   expect(flat()).toMatch(/12356/);
   expect(flat()).not.toMatch(/报喜|大安|速喜|小吉|空亡|赤口|留连/);
   expect(localStorage.getItem('huangli.asks')).toBeNull();
-  press(/说的是事情/);
-  expect(flat()).toMatch(/大安|速喜|小吉|空亡|赤口|留连/);
+
+
 });

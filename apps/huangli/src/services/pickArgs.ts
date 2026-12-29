@@ -4,6 +4,7 @@
  * 只算「发给服务器的新人与我家」（couple、zhu）以及选日子页要显示的几样中间结果；不另判吉凶。
  */
 import { type Couple, type EventId, type Zhu } from '../domain/almanacShared';
+import { comingDates } from './picked';
 import { defaultKid, jiaNames, placeFrom, readPlace, shopHour, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from './jia';
 
 /** 为谁办（1.23.0 B-05）：宝宝的五件事默认按孩子；入学、应试、理发、求医可选自己或某个孩子。 */
@@ -16,6 +17,8 @@ export const LIVING_EV = new Set<EventId | 'all'>(['shoumu', 'shengji']);
 export const KID_FIRST = new Set<EventId | 'all'>(['ruxue', 'kaoshi']);
 /** 上学、考试、学手艺：「为谁办」不列不满三岁的孩子（第五轮 B-40：列出 10 天大的婴儿）。 */
 export const SCHOOL = new Set<EventId | 'all'>(['ruxue', 'kaoshi', 'xueyi']);
+/** 多要对方上班才办得了的事：另给一个上班日。 */
+export const WORK_FIRST = new Set<EventId | 'all'>(['kaoshi', 'qiyue', 'maifang', 'shangren', 'shangshu', 'susong', 'yangzi', 'shoufeng']);
 /** 新人生肖只用在婚嫁、订婚（第五轮 B-02、E-26：带进搬家的请求、考试的复制文字）。 */
 export const COUPLE_EVENTS = new Set<EventId | 'all'>(['jiaqu', 'dinghun']);
 /** 丧葬（与 server/xiangzhu.ts ZANG 同）：可填坟的坐山、过世的人的生日（第四轮 B-25、B-26）。 */
@@ -38,6 +41,35 @@ export function readLocal<T>(k: string): T | null {
     return null;
   }
 }
+/** 本机记的几样，样子不对的当没填过：存坏了的一项不能把整页带倒。 */
+const readText = (k: string, ok: RegExp): string => { const x = readLocal<unknown>(k); return typeof x === 'string' && ok.test(x) ? x : ''; };
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+/** 坟背靠的方向；过世的人的生日。 */
+export const readFen = () => readText('huangli.fen', /^[壬子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥]$/);
+export const readWang = () => readText('huangli.wang', DAY);
+/** 圈出来能办的日子。 */
+export const readRest = (): string[] => { const x = readLocal<unknown>('huangli.restDays'); return Array.isArray(x) ? x.filter((d) => typeof d === 'string' && DAY.test(d)) : []; };
+/** 两位新人的生肖。 */
+export const readCouple = () => { const x = readLocal<Record<string, unknown>>('huangli.couple'), z = (v: unknown) => (typeof v === 'string' && v.length === 1 && ZHI12.includes(v) ? v : ''); return { bride: z(x?.bride), groom: z(x?.groom), noWengGu: x?.noWengGu === true, noFumu: x?.noFumu === true }; };
+
+/** 说的是领结婚证，不是办婚礼（「领结婚证」原来进了婚嫁，301 句新测第 9 条）。 */
+export const CERT = /[领領]个?(?:结婚|結婚)?[证證]|[领領]红本|[领領]紅本|扯[证證]|打(?:结婚证|結婚證)|登记|登記|注册|註冊/;
+/**
+ * 从搜索进来的那个叫法（第十一轮 r09-8、r14-8）：搜「买车」选了签约交易，页面、倒数、日历、分享图都写「买车」；搜「领证」的直接按领证看。
+ * 只存这台设备；从菜单里另选的清掉。word 由 EventHit.said 给，q 是打的原话。
+ */
+export function keepSaid(e: EventId | 'all', q = '', word0 = ''): { said: string; cert: boolean } {
+  const word = word0 || (e !== 'kaoshi' ? '' : /面试|見工|见工|面試/.test(q) ? '面试' : q ? '' : lastExam());
+  const cert = e === 'jiaqu' && CERT.test(q);
+  try {
+    if (word) localStorage.setItem('huangli.said', JSON.stringify({ e, w: word })); else localStorage.removeItem('huangli.said');
+    if (e === 'jiaqu') { if (cert) localStorage.setItem('huangli.lingzheng', 'true'); else localStorage.removeItem('huangli.lingzheng'); }
+  } catch { /* 存不了：只是少一个叫法 */ }
+  return { said: word, cert };
+}
+/** 上一场定的是面试，下一场没说的也按面试（r30-新2）。 */
+export const lastExam = () => (/面试/.test(comingDates('').filter((x) => x.event === 'kaoshi').at(-1)?.name ?? '') ? '面试' : '');
+export const saidOf = (e: EventId | 'all') => ((x) => (x?.e === e && typeof x.w === 'string' ? [...x.w].slice(0, 8).join('') : ''))(readLocal<{ e: string; w: string }>('huangli.said'));
 
 /** 八字合婚最近一次算的两人出生年干支（只有干支，不存生日）。 */
 export const HUN_GZ_KEY = 'huangli.hunGz';
@@ -52,7 +84,7 @@ export const kidsFor = (jia: Jia, event: EventId | 'all', today: string) => (LIV
   && (!BABY_EV.has(event) || k.birth >= shiftDay(today, -365)));
 const BABY_EV = new Set<EventId | 'all'>(['manyue', 'bairi', 'titai']);
 /** 网址、本机记的「为谁办」（孩子生年干支或生肖带序号；self；丈夫、妻子）→ 下标（-1 主事人，-2 另一位，≥0 孩子）。 */
-export function tokenIdxOf(t: string | null | undefined, jia: Jia, kids: { birth: string }[]): number | null {
+export function tokenIdxOf(t: string | null | undefined, jia: Jia, kids: { birth: string; time?: string }[]): number | null {
   if (!t) return null;
   if (t === 'self') return -1;
   if (t === '丈夫' || t === '妻子') return jia.single ? -1 : (t === '妻子') === wifeLead(jia) ? -1 : -2;
@@ -60,12 +92,12 @@ export function tokenIdxOf(t: string | null | undefined, jia: Jia, kids: { birth
   const zo = ZHI12.includes(t[0]);
   const [g, n] = zo ? [t[0], Number(t.slice(1)) || 1] : [t.slice(0, 2), Number(t.slice(2)) || 1];
   let c = 0;
-  const i = kids.findIndex((k) => (zo ? yearGz(k.birth)?.[1] : yearGz(k.birth)) === g && ++c === n);
+  const i = kids.findIndex((k) => (zo ? yearGz(k.birth, k.time)?.[1] : yearGz(k.birth, k.time)) === g && ++c === n);
   return i >= 0 ? i : null;
 }
 /** 本机记的「为谁办」（第五轮 B-03：这件事没选过，就用上次在别的事里选的）。 */
 /** 第七轮 x19（fix14 K11）：别的事里选的孩子不带过来（看病选了宝宝，理发不该按宝宝算）；带过来的只有大人。 */
-export const readWhoOf = (jia: Jia, ev: EventId | 'all') => readLocal<string>(`huangli.who:${jia.name ?? ''}:${ev}`) ?? (FOR_WHO.has(ev) ? ((t) => (t === 'self' || t === '丈夫' || t === '妻子' ? t : null))(readLocal<string>(`huangli.who:${jia.name ?? ''}:*`)) : null);
+export const readWhoOf = (jia: Jia, ev: EventId | 'all') => readText(`huangli.who:${jia.name ?? ''}:${ev}`, /./) || (FOR_WHO.has(ev) ? ((t) => (t === 'self' || t === '丈夫' || t === '妻子' ? t : null))(readText(`huangli.who:${jia.name ?? ''}:*`, /./)) : null);
 
 export interface PickInput {
   event: EventId | 'all';
@@ -122,7 +154,7 @@ export function pickArgs(i: PickInput) {
   const oneSelf = whoAsk && FOR_WHO.has(event) && !linkGz && !otherGz && (whoSel === null || (whoSel >= 0 && !(kids[whoSel]?.birth <= today)));
   const whoIdx = !whoAsk ? -1 : unpicked ? -3 : oneSelf ? -1 : whoSel === null || whoSel >= kids.length || whoSel < -2 || (whoSel < 0 && KID_EVENTS.has(event)) || (whoSel === -2 && !otherGz) ? kidDefault : whoSel;
   const kid = whoIdx >= 0 ? kids[whoIdx] : undefined;
-  const kidGz = kid ? yearGz(kid.birth) : linkGz;
+  const kidGz = kid ? yearGz(kid.birth, kid.time) : linkGz;
   // 丧葬（第四轮 B-25、B-26）：坟的坐山、过世的人的生日；只发干支与坐山
   const zang = ZANG_EVENTS.has(event) && !LIVING_EV.has(event);
   const wangEv = WANG_EVENTS.has(event) && !LIVING_EV.has(event);
@@ -151,23 +183,29 @@ export function pickDefaults(event: EventId, jia: Jia, today: string) {
   return pickDefaultsFor(jia, today)(event);
 }
 
+/** 上回这件事选了替谁看的：首页那一格写上名字（37c-2）；自己的、没选过的给空。 */
+export function forName(event: EventId, jia: Jia, today: string): string {
+  if (!readWhoOf(jia, event)) return '';
+  const { kid, whoIdx, adultNames } = pickDefaults(event, jia, today);
+  return kid ? kid.name || '孩子' : whoIdx === -2 ? adultNames[1] : '';
+}
 /** 一组宜忌同时判十多件事。只在这一次计算内共用本机设置，下次渲染重新读取，避免沿用旧的一家人。 */
 export function pickDefaultsFor(jia: Jia, today: string) {
-  const saved = readLocal<{ bride: string; groom: string; noWengGu?: boolean; noFumu?: boolean }>('huangli.couple');
+  const saved = readCouple();
   const engaged = engagedOf(jia);
   const places = readPlace();
-  const fen = readLocal<string>('huangli.fen') ?? '';
-  const wangBirth = readLocal<string>('huangli.wang') ?? '';
+  const fen = readFen();
+  const wangBirth = readWang();
   return (event: EventId) => {
     const place = placeFrom(places, jia, event);
     return pickArgs({
       event,
       jia,
       today,
-      bride: engaged ? engaged.bride : saved?.bride || '',
-      groom: engaged ? engaged.groom : saved?.groom || '',
-      noWengGu: !!(saved?.noWengGu || (jia.engaged && jia.noWengGu)),
-      noFumu: !!(saved?.noFumu || (jia.engaged && jia.noFumu)),
+      bride: engaged ? engaged.bride : saved.bride,
+      groom: engaged ? engaged.groom : saved.groom,
+      noWengGu: !!(saved.noWengGu || (jia.engaged && jia.noWengGu)),
+      noFumu: !!(saved.noFumu || (jia.engaged && jia.noFumu)),
       placeShan: jia.places?.find((p) => p.name === place)?.shan,
       whoSel: tokenIdxOf(readWhoOf(jia, event), jia, kidsFor(jia, event, today)),
       fen,

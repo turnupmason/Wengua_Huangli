@@ -7,6 +7,7 @@
  "w_p": 181,
  "status": "AI 录入整理；创始人 2026-12-06 授权默认审定",
  "note": "月为夏历月（建寅）；原文为繁体逐字照交付本；条件类型：日名、节日、节气、日序（农历日）、干支、物候、区间、时机、时辰",
+ "jie_note": "items 里的 jie＝本条与下一条正文在原书连成一句时中间的标点（可为空）；没有这个字段的，到本条为止是一句",
  "lei": [
   "祭祀",
   "家礼",
@@ -54,7 +55,8 @@
    "zhu": false,
    "tiaojian": [
     "节日:正日"
-   ]
+   ],
+   "jie": "，"
   },
   {
    "id": "B020-003",
@@ -139,7 +141,7 @@
    "duan": 8,
    "yue": "正月",
    "yue_no": 1,
-   "yuanwen": "無小無大，以次列坐于",
+   "yuanwen": "乃家室尊卑，無小無大，以次列坐于先祖之前",
    "lei": "家礼",
    "zhu": false,
    "tiaojian": [
@@ -352,7 +354,8 @@
    "zhu": false,
    "tiaojian": [
     "日名:上亥"
-   ]
+   ],
+   "jie": "，"
   },
   {
    "id": "B020-030",
@@ -399,7 +402,8 @@
    "zhu": false,
    "tiaojian": [
     "时机:農事未起"
-   ]
+   ],
+   "jie": ""
   },
   {
    "id": "B020-034",
@@ -433,7 +437,8 @@
    "zhu": false,
    "tiaojian": [
     "物候:研凍釋"
-   ]
+   ],
+   "jie": ""
   },
   {
    "id": "B020-037",
@@ -487,7 +492,8 @@
    "zhu": false,
    "tiaojian": [
     "区间:朔至晦"
-   ]
+   ],
+   "jie": "，"
   },
   {
    "id": "B020-042",
@@ -545,7 +551,8 @@
    "zhu": false,
    "tiaojian": [
     "节气:雨水中"
-   ]
+   ],
+   "jie": "，"
   },
   {
    "id": "B020-047",
@@ -587,7 +594,8 @@
    "zhu": false,
    "tiaojian": [
     "节气:雨水中"
-   ]
+   ],
+   "jie": "，"
   },
   {
    "id": "B020-051",
@@ -641,7 +649,8 @@
    "yuanwen": "可種瓜",
    "lei": "园圃",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": "、"
   },
   {
    "id": "B020-056",
@@ -663,7 +672,8 @@
    "yuanwen": "瓠、芥、葵、䪥、大小葱",
    "lei": "园圃",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": "、"
   },
   {
    "id": "B020-058",
@@ -764,7 +774,7 @@
    "duan": 42,
    "yue": "正月",
    "yue_no": 1,
-   "yuanwen": "命典饋釀春酒，必躬親絜敬",
+   "yuanwen": "命典饋釀春酒，必躬親絜敬，以供夏至、至初伏之祀",
    "lei": "酿造",
    "zhu": false,
    "tiaojian": []
@@ -841,7 +851,7 @@
    "duan": 44,
    "yue": "正月",
    "yue_no": 1,
-   "yuanwen": "以終季夏，不可以伐竹木，必生蠹蟲",
+   "yuanwen": "自是月以終季夏，不可以伐竹木，必生蠹蟲",
    "lei": "树艺",
    "zhu": false,
    "tiaojian": [
@@ -932,7 +942,7 @@
    "duan": 49,
    "yue": "二月",
    "yue_no": 2,
-   "yuanwen": "良日，若有君命他急，筮擇冢",
+   "yuanwen": "其非良日，若有君命他急，筮擇冢祀日",
    "lei": "祭祀",
    "zhu": false,
    "tiaojian": [
@@ -945,7 +955,7 @@
    "duan": 49,
    "yue": "二月",
    "yue_no": 2,
-   "yuanwen": "元日，可結㛰",
+   "yuanwen": "擇元日，可結㛰",
    "lei": "家礼",
    "zhu": false,
    "tiaojian": [
@@ -1009,10 +1019,11 @@
    "duan": 53,
    "yue": "二月",
    "yue_no": 2,
-   "yuanwen": "可種稙",
+   "yuanwen": "可種稙禾",
    "lei": "农耕",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": "、"
   },
   {
    "id": "B020-090",
@@ -1032,7 +1043,8 @@
    "yuanwen": "大豆、苴麻",
    "lei": "农耕",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": "、"
   },
   {
    "id": "B020-092",
@@ -1108,7 +1120,8 @@
    "zhu": false,
    "tiaojian": [
     "时机:蠶事未起"
-   ]
+   ],
+   "jie": "，"
   },
   {
    "id": "B020-099",
@@ -1184,7 +1197,8 @@
    "zhu": false,
    "tiaojian": [
     "物候:將落"
-   ]
+   ],
+   "jie": ""
   },
   {
    "id": "B020-106",
@@ -1204,7 +1218,8 @@
    "yuanwen": "醬、䤅",
    "lei": "酿造",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": ""
   },
   {
    "id": "B020-108",
@@ -1224,7 +1239,8 @@
    "yuanwen": "醬。",
    "lei": "酿造",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": ""
   },
   {
    "id": "B020-110",
@@ -1251,12 +1267,13 @@
    "duan": 70,
    "yue": "二月",
    "yue_no": 2,
-   "yuanwen": "是月，盡三",
+   "yuanwen": "自是月，盡三月",
    "lei": "树艺",
    "zhu": false,
    "tiaojian": [
     "区间:二月至三月"
-   ]
+   ],
+   "jie": "，"
   },
   {
    "id": "B020-113",
@@ -1268,7 +1285,8 @@
    "zhu": false,
    "tiaojian": [
     "区间:二月至三月"
-   ]
+   ],
+   "jie": "，"
   },
   {
    "id": "B020-114",
@@ -1298,7 +1316,8 @@
    "yuanwen": "及采桃花、茜",
    "lei": "医药",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": ""
   },
   {
    "id": "B020-117",
@@ -1508,19 +1527,21 @@
    "zhu": false,
    "tiaojian": [
     "物候:時雨降"
-   ]
+   ],
+   "jie": ""
   },
   {
    "id": "B020-136",
    "duan": 82,
    "yue": "三月",
    "yue_no": 3,
-   "yuanwen": "及稙",
+   "yuanwen": "及稙禾",
    "lei": "农耕",
    "zhu": false,
    "tiaojian": [
     "物候:時雨降"
-   ]
+   ],
+   "jie": "、"
   },
   {
    "id": "B020-137",
@@ -1556,7 +1577,8 @@
    "zhu": false,
    "tiaojian": [
     "物候:桑椹赤"
-   ]
+   ],
+   "jie": "，"
   },
   {
    "id": "B020-140",
@@ -1590,7 +1612,8 @@
    "zhu": false,
    "tiaojian": [
     "时机:冬穀或盡"
-   ]
+   ],
+   "jie": ""
   },
   {
    "id": "B020-143",
@@ -1610,7 +1633,8 @@
    "yuanwen": "家無或蘊財",
    "lei": "赈恤",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": "，"
   },
   {
    "id": "B020-145",
@@ -1672,14 +1696,15 @@
    "yuanwen": "繕修門戶，警設守備",
    "lei": "防务",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": "，"
   },
   {
    "id": "B020-151",
    "duan": 86,
    "yue": "三月",
    "yue_no": 3,
-   "yuanwen": "禦春飢草竊之寇",
+   "yuanwen": "以禦春飢草竊之寇",
    "lei": "防务",
    "zhu": false,
    "tiaojian": []
@@ -1694,7 +1719,8 @@
    "zhu": false,
    "tiaojian": [
     "区间:三月至夏至"
-   ]
+   ],
+   "jie": "，"
   },
   {
    "id": "B020-153",
@@ -1733,19 +1759,20 @@
    "duan": 90,
    "yue": "四月",
    "yue_no": 4,
-   "yuanwen": "立夏節後，蠶",
+   "yuanwen": "立夏節後，蠶大食",
    "lei": "蚕织",
    "zhu": false,
    "tiaojian": [
     "节气:立夏节后"
-   ]
+   ],
+   "jie": "，"
   },
   {
    "id": "B020-157",
    "duan": 90,
    "yue": "四月",
    "yue_no": 4,
-   "yuanwen": "食，可種生薑",
+   "yuanwen": "可種生薑",
    "lei": "园圃",
    "zhu": false,
    "tiaojian": [
@@ -1772,7 +1799,8 @@
    "zhu": false,
    "tiaojian": [
     "物候:時雨降"
-   ]
+   ],
+   "jie": "，"
   },
   {
    "id": "B020-160",
@@ -1812,7 +1840,8 @@
    "yuanwen": "及大小豆",
    "lei": "农耕",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": "、"
   },
   {
    "id": "B020-164",
@@ -1918,7 +1947,8 @@
    "yuanwen": "可糴𪍿",
    "lei": "买卖",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": ""
   },
   {
    "id": "B020-174",
@@ -2039,7 +2069,7 @@
    "duan": 101,
    "yue": "五月",
    "yue_no": 5,
-   "yuanwen": "張竹木弓、弩，施其",
+   "yuanwen": "張竹木弓、弩，施其弦",
    "lei": "器用",
    "zhu": false,
    "tiaojian": []
@@ -2059,7 +2089,7 @@
    "duan": 101,
    "yue": "五月",
    "yue_no": 5,
-   "yuanwen": "油衣，勿襞藏",
+   "yuanwen": "以竿挂油衣，勿襞藏",
    "lei": "家务",
    "zhu": false,
    "tiaojian": []
@@ -2224,7 +2254,7 @@
    "duan": 107,
    "yue": "五月",
    "yue_no": 5,
-   "yuanwen": "各五日，可種禾及牡麻",
+   "yuanwen": "先後日至各五日，可種禾及牡麻",
    "lei": "农耕",
    "zhu": false,
    "tiaojian": [
@@ -2444,7 +2474,8 @@
    "zhu": false,
    "tiaojian": [
     "节气:夏至后"
-   ]
+   ],
+   "jie": "，"
   },
   {
    "id": "B020-223",
@@ -2464,7 +2495,8 @@
    "yuanwen": "暴乾，置甖",
    "lei": "畜牧",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": ""
   },
   {
    "id": "B020-225",
@@ -2508,7 +2540,8 @@
    "yuanwen": "是月也，趣耘耡",
    "lei": "农耕",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": "，"
   },
   {
    "id": "B020-229",
@@ -2592,7 +2625,8 @@
    "zhu": false,
    "tiaojian": [
     "节日:中伏后"
-   ]
+   ],
+   "jie": "、"
   },
   {
    "id": "B020-237",
@@ -2612,7 +2646,8 @@
    "yuanwen": "冬藍",
    "lei": "园圃",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": "、"
   },
   {
    "id": "B020-239",
@@ -2642,7 +2677,8 @@
    "yuanwen": "可燒灰，染青、紺",
    "lei": "蚕织",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": ""
   },
   {
    "id": "B020-242",
@@ -2675,7 +2711,8 @@
    "tiaojian": [
     "节气:大暑中",
     "节日:中伏"
-   ]
+   ],
+   "jie": "，"
   },
   {
    "id": "B020-245",
@@ -2751,7 +2788,7 @@
    "duan": 127,
    "yue": "六月",
    "yue_no": 6,
-   "yuanwen": "躬親絜",
+   "yuanwen": "必躬親絜敬，以供禋祀",
    "lei": "酿造",
    "zhu": false,
    "tiaojian": []
@@ -2764,7 +2801,8 @@
    "yuanwen": "以供禋祀",
    "lei": "祭祀",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": "，"
   },
   {
    "id": "B020-253",
@@ -2804,7 +2842,8 @@
    "yuanwen": "糴穬",
    "lei": "买卖",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": "、"
   },
   {
    "id": "B020-257",
@@ -2981,7 +3020,7 @@
    "duan": 137,
    "yue": "七月",
    "yue_no": 7,
-   "yuanwen": "麥田",
+   "yuanwen": "𦸜麥田",
    "lei": "农耕",
    "zhu": false,
    "tiaojian": []
@@ -3013,7 +3052,7 @@
    "duan": 137,
    "yue": "七月",
    "yue_no": 7,
-   "yuanwen": "可糶大小",
+   "yuanwen": "可糶大小豆",
    "lei": "买卖",
    "zhu": false,
    "tiaojian": []
@@ -3023,7 +3062,7 @@
    "duan": 137,
    "yue": "七月",
    "yue_no": 7,
-   "yuanwen": "豆。糴麥",
+   "yuanwen": "糴麥",
    "lei": "买卖",
    "zhu": false,
    "tiaojian": []
@@ -3069,7 +3108,7 @@
    "duan": 139,
    "yue": "八月",
    "yue_no": 8,
-   "yuanwen": "長及執事者悉齊，案祠薄，掃滌，務加謹絜",
+   "yuanwen": "少長及執事者悉齊，案祠薄，掃滌，務加謹絜",
    "lei": "祭祀",
    "zhu": false,
    "tiaojian": []
@@ -3079,7 +3118,7 @@
    "duan": 139,
    "yue": "八月",
    "yue_no": 8,
-   "yuanwen": "日，薦黍、豚于祖禰",
+   "yuanwen": "以祠泰社之日，薦黍、豚于祖禰",
    "lei": "祭祀",
    "zhu": false,
    "tiaojian": [
@@ -3242,7 +3281,8 @@
    "yuanwen": "刈萑、葦",
    "lei": "农耕",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": ""
   },
   {
    "id": "B020-298",
@@ -3299,7 +3339,7 @@
    "duan": 145,
    "yue": "八月",
    "yue_no": 8,
-   "yuanwen": "麥，得白露節，可種薄田",
+   "yuanwen": "凡種大小麥，得白露節，可種薄田",
    "lei": "农耕",
    "zhu": false,
    "tiaojian": [
@@ -3441,7 +3481,8 @@
    "yuanwen": "藏茈薑",
    "lei": "饮食",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": "、"
   },
   {
    "id": "B020-317",
@@ -3461,7 +3502,8 @@
    "yuanwen": "蘘荷",
    "lei": "饮食",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": "，"
   },
   {
    "id": "B020-319",
@@ -3493,7 +3535,8 @@
    "zhu": false,
    "tiaojian": [
     "日序:9"
-   ]
+   ],
+   "jie": "，"
   },
   {
    "id": "B020-322",
@@ -3572,7 +3615,7 @@
    "duan": 160,
    "yue": "十月",
    "yue_no": 10,
-   "yuanwen": "釀冬酒",
+   "yuanwen": "麴澤，釀冬酒。必躬親絜敬，以供冬至、臘、正、祖薦韭、卵之祠",
    "lei": "酿造",
    "zhu": false,
    "tiaojian": []
@@ -3582,7 +3625,7 @@
    "duan": 160,
    "yue": "十月",
    "yue_no": 10,
-   "yuanwen": "敬，以供冬至、臘、正、祖薦韭、卵",
+   "yuanwen": "以供冬至、臘、正、祖薦韭、卵之祠",
    "lei": "祭祀",
    "zhu": false,
    "tiaojian": [
@@ -3706,7 +3749,8 @@
    "yuanwen": "賣縑帛",
    "lei": "买卖",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": "、"
   },
   {
    "id": "B020-342",
@@ -3781,7 +3825,7 @@
    "duan": 165,
    "yue": "十一月",
    "yue_no": 11,
-   "yuanwen": "研水凍，命幼童讀《孝經》、《論語》、篇章",
+   "yuanwen": "研水凍，命幼童讀《孝經》、《論語》、篇章，入小學",
    "lei": "教育",
    "zhu": false,
    "tiaojian": [
@@ -3825,7 +3869,7 @@
    "duan": 165,
    "yue": "十一月",
    "yue_no": 11,
-   "yuanwen": "買白犬養之",
+   "yuanwen": "買白犬養之，以供祖禰",
    "lei": "畜牧",
    "zhu": false,
    "tiaojian": []
@@ -3835,7 +3879,7 @@
    "duan": 165,
    "yue": "十一月",
    "yue_no": 11,
-   "yuanwen": "祖禰",
+   "yuanwen": "以供祖禰",
    "lei": "祭祀",
    "zhu": false,
    "tiaojian": []
@@ -3860,7 +3904,8 @@
    "zhu": false,
    "tiaojian": [
     "节日:臘日"
-   ]
+   ],
+   "tuo": true
   },
   {
    "id": "B020-356",
@@ -3903,7 +3948,7 @@
    "duan": 167,
    "yue": "十二月",
    "yue_no": 12,
-   "yuanwen": "刺賀君、師、耆老，如正日",
+   "yuanwen": "其進酒尊長，及脩謁刺賀君、師、耆老，如正日",
    "lei": "家礼",
    "zhu": false,
    "tiaojian": [
@@ -3954,7 +3999,8 @@
    "yuanwen": "事畢，乃請召宗族、㛰姻、賓旅",
    "lei": "家礼",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": "，"
   },
   {
    "id": "B020-364",
@@ -3984,7 +4030,8 @@
    "yuanwen": "是月也，羣神頻行",
    "lei": "祭祀",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": "，"
   },
   {
    "id": "B020-367",
@@ -4014,7 +4061,8 @@
    "yuanwen": "乃冢祠",
    "lei": "祭祀",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": ""
   },
   {
    "id": "B020-370",
@@ -4044,7 +4092,8 @@
    "yuanwen": "去豬盍車骨",
    "lei": "医药",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": ""
   },
   {
    "id": "B020-373",
@@ -4066,7 +4115,8 @@
    "zhu": false,
    "tiaojian": [
     "节日:臘日"
-   ]
+   ],
+   "jie": "、"
   },
   {
    "id": "B020-375",
@@ -4076,7 +4126,8 @@
    "yuanwen": "燒飲，治刺入宍中",
    "lei": "医药",
    "zhu": false,
-   "tiaojian": []
+   "tiaojian": [],
+   "jie": "，"
   },
   {
    "id": "B020-376",

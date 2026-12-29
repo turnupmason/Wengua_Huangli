@@ -59,7 +59,7 @@ describe('页面', () => {
     if (jia) localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [jia] }));
     for (const [k, v] of Object.entries(ls)) localStorage.setItem(k, v);
     const r = render(<PickView entitlement="member" onRetryEntitlement={() => {}} initial={{ event: ev, month, date: date ?? null, bride: '', groom: '', ...route }} onRoute={() => {}} />);
-    await waitFor(() => expect(r.container.querySelector('.alm-calnote')?.textContent ?? '').toMatch(/本月|没有宜/), { timeout: 15000 });
+    await waitFor(() => expect([...r.container.querySelectorAll('.pick-sum-title, .alm-calnote')].map((x) => x.textContent).join()).toMatch(/好日子|的日子|月宜|能.+的有/) /* 第三十三批：结论挪到上面那张卡 */, { timeout: 15000 });
     return r;
   };
   const note = async (r: ReturnType<typeof render>, re: RegExp) => {
@@ -80,7 +80,6 @@ describe('页面', () => {
   }, 60_000);
   it('K2 换资料：安葬 2026-12 不填我家、不填过世的人，能办的日子里有不逢俗忌的，不出这句', async () => {
     const r = await open('anzang', '2026-12', null);
-    await note(r, /本月/);
     expect(r.container.querySelector('.alm-calnote')?.textContent ?? '').not.toContain('俗忌');
     r.unmount();
   }, 60_000);
@@ -96,9 +95,10 @@ describe('页面', () => {
   // 1.34.0（D-0031）：男龙女兔 2027-05 的 5/24 叠了说忌的旧书讲究落到凶，本月没有日子；男方换属蛇（5/24 仍是平、披麻日）
   it('K2 k8：婚嫁 2027-05、06（男蛇女兔，不填我家）写出披麻、归忌，不写春节鬼月', async () => {
     // 1.31.0：6/16 归忌改为不能用（见上），2027-06 只核 5 月的披麻
-    for (const [m, re] of [['2027-05', /5月24日逢披麻日（闽台通书列为嫁娶忌）/]] as const) {
+    // 第三十一批乙组（D-0047 第 65 条）：只有闽台通书才避的，页顶先说哪天逢什么，再说「只有闽南、台湾一带讲究避开，别处照用」
+    for (const [m, re] of [['2027-05', /这个月能办的日子：5月24日逢披麻日。只有闽南、台湾一带讲究避开，别处照用。想避开的/]] as const) {
       const r = await open('jiaqu', m, null, {}, { bride: '卯', groom: '巳' });
-      const t = await note(r, /碰上俗忌/);
+      const t = await note(r, /这个月能办的日子：/);
       expect(t).toMatch(re);
       expect(t).not.toMatch(/春节|鬼月|^。|。。/); // 审图 2026-12-21：「…1 天。」句号在上一行末，下一行不以「。」起头
       r.unmount();
@@ -108,9 +108,9 @@ describe('页面', () => {
   it('K2 k14：准备结婚（我们俩）男方改「请选择」只按女方（属牛）算，2027-02 写的是 2/26 披麻日，不是春节鬼月', async () => {
     const K14 = { name: '我们俩', engaged: true, nanName: '阿杰', nvName: 'Amy', birth: '1995-03-12', nvBirth: '1997-06-18', lead: '妻子', elders: [{ name: '妈妈', year: 1968 }], noHouse: true };
     const r = await open('jiaqu', '2027-02', K14, {}, { bride: '丑', groom: '' });
-    const t = await note(r, /本月宜/);
+    const t = await note(r, /能办的日子：/);
     // 只按一方时 2/26 次吉，这天确实是闽台通书的披麻日（sujiDay）；说法照实写，不举本月没有的春节鬼月
-    if (t.includes('俗忌')) expect(t).toMatch(/2月26日逢披麻日/);
+    if (/俗忌|能办的日子：/.test(t)) expect(t).toMatch(/2月26日逢披麻日/); // 只有闽台才避的那句没有「俗忌」两个字，也照核
     expect(t).not.toMatch(/春节|鬼月|^。|。。/); // 审图 2026-12-21：「…1 天。」句号在上一行末，下一行不以「。」起头
     r.unmount();
   }, 60_000);
@@ -129,8 +129,9 @@ describe('页面', () => {
     const r = await open('titai', '2026-12', JJ);
     await waitFor(() => expect(r.container.querySelector('.seals .is-best')).not.toBeNull(), { timeout: 15000 });
     const { tiers, seals } = sealsOk(r);
-    expect(seals).toContain('最近能用');
-    if (tiers.includes('上吉')) expect(seals).toContain('最吉');
+    // 第十轮复测 z9-N8：按远近排的只标一天，标出凭什么（离满月最近），不再另标「最吉」，和日课单一样
+    expect(tiers.length).toBeGreaterThan(0);
+    expect(seals.filter(Boolean)).toEqual(['离满月最近']);
     r.unmount();
   }, 60_000);
   it('K20 换资料：丧事（只填过世的人）按远近排，同样的规矩', async () => {

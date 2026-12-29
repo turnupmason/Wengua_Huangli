@@ -2,7 +2,7 @@
  * 第十轮 F1 组（今日页与「我家」表单）：常看放日期卡里、全不宜时给最近的日子、神诞、宝宝第几天、给你的一句、胎神、方位、表单入口。
  * 组件测试真的渲染页面，fetch 接服务器同一个处理函数。
  */
-import { fireEvent, render, waitFor } from '@testing-library/react';
+import { configure, fireEvent, render, waitFor } from '@testing-library/react';
 import { handleAlmanacRequest } from '../server/almanac';
 import { todayZiliao } from '../server/today-extra';
 import { explainPengzu } from '../src/domain/leafExplain';
@@ -14,6 +14,7 @@ import { JiaCard } from '../src/ui/JiaCard';
 import { daySay, kidSay, lunarMD, shenNames } from '../src/ui/TodayExtras';
 import { workOffset } from '../src/domain/almanacShared';
 import { fangOf, TodayView } from '../src/ui/TodayView';
+configure({ asyncUtilTimeout: 8000 }); // 整套一起跑时首次加载超过默认的 1 秒
 
 const put = (jia: Jia) => localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [jia] }));
 beforeEach(() => {
@@ -37,31 +38,32 @@ async function page(d: string, onPick: (e: string, d?: string) => void = () => {
 }
 
 describe('常看的几件（p11-13、p39-4、p28-1、p31-8、p01-8）', () => {
-  it('在日期卡里、宜忌前面，标题在格子上方，「查别的事」就在标题旁', async () => {
+  it('在宜忌下面第二张卡里打头（1.33：牌讲这天，这张讲他自己的事），标题在格子上方，「查别的事」就在标题旁', async () => {
     const c = await page('2026-12-22');
-    const hero = c.querySelector('.leaf .today-hero')!;
+    const hero = c.querySelector('.today-own .today-hero')!;
     const before = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
     expect(before(c.querySelector('.leaf-sum')!, hero)).toBe(true);
-    expect(before(hero, c.querySelector('.leaf-yiji')!)).toBe(true);
+    expect(before(c.querySelector('.leaf-yiji')!, hero)).toBe(true);
     expect(before(hero.querySelector('.today-often-head')!, hero.querySelector('.today-quick')!)).toBe(true);
     expect(hero.querySelector('.more')!.textContent).toContain('查别的事');
   });
-  it('四件都不宜：不摆「大凶」，每件给最近能挑的日子，点了去那一天', async () => {
+  it('常看的都不宜：不摆「大凶」，每件给最近能挑的日子，点了去那一天', async () => {
     const pick = vi.fn();
     const c = await page('2026-12-22', pick);
-    await waitFor(() => expect(c.querySelector('.today-hero')!.textContent).toContain('今天都不合适，最近可挑'));
+    await waitFor(() => expect(c.querySelector('.today-hero')!.textContent).toContain('今天都不合适，最近的一天' /* 第十一轮 r21-13 */));
     const cells = [...c.querySelectorAll<HTMLElement>('.today-hero .is-often')];
-    expect(cells).toHaveLength(4);
+    expect(cells).toHaveLength(3); // 搬家看过、定过才摆（N07-7）
     for (const x of cells) expect(x.textContent).not.toMatch(/凶/);
     const hair = cells.find((x) => x.textContent!.startsWith('理发'))!;
-    expect(hair.textContent).toBe('理发27日次吉');
-    expect(hair.getAttribute('aria-description')).toContain('合看是大凶');
+    await waitFor(() => expect(hair.textContent).toBe('理发27日 次吉')); // 最近能挑的日子另取一次，标题先出来、日子后到（机器忙时偶尔读到「理发…」）
+    expect(hair.getAttribute('aria-description')).toContain('合看是不宜'); // 第十一轮 r02-5：理发这类小事不写「凶」
     fireEvent.click(hair);
     expect(pick).toHaveBeenCalledWith('titou', '2026-12-27');
   });
-  it('有好有坏：好的排前，等级照标', async () => {
+  it('有好有坏：次序不跟着好坏变（D-0042：r02-4），等级照标', async () => {
     const c = await page('2026-12-27');
-    await waitFor(() => expect(c.querySelector('.today-hero .is-often')!.textContent).toBe('理发次吉'));
+    await waitFor(() => expect([...c.querySelectorAll('.today-hero .is-often')].map((x) => x.textContent)).toContain('理发次吉'));
+    expect(c.querySelector('.today-hero .is-often')!.textContent).toMatch(/^出远门/);
   });
 });
 
@@ -70,34 +72,35 @@ describe('分享（p38-8、p38-9）', () => {
   it('同一时区打开朋友的链接不写时区，不同才说明', async () => {
     const here = workOffset('2026-12-22');
     location.hash = `#/today?d=2026-12-22&off=${here}`;
-    expect((await page('2026-12-22')).querySelector('.today-note')!.textContent).toBe('朋友分享给你 12月22日 的黄历。');
+    expect((await page('2026-12-22')).querySelector('.today-note')!.textContent).toBe('朋友分享给你12月22日的黄历。冬至：做冬、拜祖先照常，一家团圆。'); // 过节那天带上节日那句（38h-1）
     location.hash = `#/today?d=2026-12-22&off=${here - 60}`;
     const t = (await page('2026-12-22')).querySelector('.today-note')!.textContent!;
-    expect(t).toMatch(/^朋友分享给你 12月22日 的黄历。分享的人那边.*重排，结果可能不同/);
+    expect(t).toMatch(/^朋友分享给你12月22日的黄历。冬至.*分享的人那边.*重排，结果可能不同/);
     expect(t).toContain('改办事地时区');
   });
-  it('分享紧跟日期卡，宜忌下面也有一个「分享」能点过去', async () => {
+  it('分享只有一处，在老讲究后面（1.33：同一个去处只出现一次）', async () => {
     const c = await page('2026-12-22');
-    expect(c.querySelector('.leaf')!.closest('.today-main > *')!.nextElementSibling!.id).toBe('today-share');
-    expect(c.querySelector('.leaf-below .leaf-fang-row')!.textContent).toContain('分享');
+    expect(c.querySelector('.today-side')!.lastElementChild!.id).toBe('today-share');
+    expect([...c.querySelectorAll('button')].filter((x) => x.textContent!.startsWith('分享图片'))).toHaveLength(1);
   });
 });
 
 describe('时辰盘（p07-6）', () => {
-  it('盘上标「吉」、出远门却要避开的那天，说明里写「出远门另看」；没有这种时辰就不写', async () => {
+  it('盘上标「吉」、出远门却要避开的那天，「出远门」那行写避开几点，格子只给读屏留一句（第十轮复测 p07-6；D-0042 第二节第 5 条）；没有这种时辰就不写', async () => {
     const odd = (d: string) => todayZiliao(d).hours.some((h) => /吉/.test(h.verdict) && h.notes.some((n) => /^(出门注意|嫁娶、上任、修造注意)/.test(n)));
     const days = Array.from({ length: 40 }, (_, i) => new Date(Date.UTC(2026, 11, 22 + i)).toISOString().slice(0, 10));
     for (const d of [days.find(odd)!, days.find((x) => !odd(x))].filter((x): x is string => !!x)) {
       const c = await page(d);
-      await waitFor(() => expect(c.querySelector('.today-hours')!.textContent).toContain('想按某件事看时辰'));
-      expect(c.querySelector('.today-hours')!.textContent!.includes('出远门另看')).toBe(odd(d));
+      await waitFor(() => expect(c.querySelector('.today-hours')!.textContent).toContain('平常办事看这个盘'));
+      expect(c.querySelector('.today-hours')!.textContent!.includes('（跑长途避开）')).toBe(odd(d));
+      if (odd(d)) expect(c.querySelector('.today-hours')!.textContent).toMatch(/出远门[^]{0,40}避开/);
     }
   });
 });
 
 describe('大凶是什么意思（p28-10）', () => {
-  it('常看里有「大凶」的日子，宜忌下面说一句；几件都不宜时格子不写大凶，也不说', async () => {
-    const says = (c: Element) => c.querySelector('.leaf-below')!.textContent!.includes('不是会出事');
+  it('常看里有「大凶」的日子，格子下面说一句；几件都不宜时格子不写大凶，也不说', async () => {
+    const says = (c: Element) => c.querySelector('.today-own')!.textContent!.includes('不是会出事');
     const c = await page('2026-12-13');
     await waitFor(() => expect(c.querySelector('.today-hero')!.textContent).toContain('大凶'));
     expect(says(c)).toBe(true);
@@ -109,7 +112,7 @@ describe('总评与忌栏（p01-7、p31-7、p25-10）', () => {
   it('坏日子先说能照做的话，破日只叫一个名', () => {
     const t = Object.fromEntries(['banjia', 'kaiye', 'qiyue', 'chuxing', 'dinghun', 'anchuang', 'dongtu', 'maifang', 'xiuzao', 'titou', 'muyu', 'qiuyi', 'kaoshi', 'jiaqu'].map((k) => [k, '大凶'])) as never;
     const s = leafSummary('黄道', [], ['诸事不宜', '月忌日', '月破（破日）'], '今天', t).text;
-    expect(s).toMatch(/^总的来说：今天大事小事都别专门挑，上班、平常出门照常/);
+    expect(s).toMatch(/^总的来说：今天上班、平常出门照常；大事小事都别专门挑/);
     expect(s).not.toContain('月破');
     expect(jiLead(t)).toBe('搬家、签约、开业、结婚等大事都不宜');
   });
@@ -133,7 +136,7 @@ describe('神诞、宝宝、给你的一句（p20-2、p40-7、p01-3）', () => {
     for (let m = 1; m <= 12; m++) for (let d = 1; d <= 30; d++) for (const n of shenNames(SHENDAN as never, m, d)) expect(n).not.toMatch(/功德|罪|减寿|夺纪|阎/);
   });
   it('宝宝第几天：出生当天是第 1 天，百日是第 100 天，过了周岁不说', () => {
-    expect(kidSay('小宝', '2026-10-05', '2026-12-22', '今天')).toBe('小宝第 79 天，离百日还有 21 天。');
+    expect(kidSay('小宝', '2026-10-05', '2026-12-22', '今天')).toBe('小宝第 79 天，百日还有 21 天。');
     expect(kidSay('小宝', '2026-10-05', '2027-01-12', '今天')).toBe('今天是小宝的百日（出生第 100 天）。');
     expect(kidSay('小宝', '2026-10-05', '2027-10-05', '今天')).toBe('今天是小宝的周岁生日。');
     expect(kidSay('小宝', '2026-10-05', '2027-10-06', '今天')).toBe('');
@@ -145,13 +148,15 @@ describe('神诞、宝宝、给你的一句（p20-2、p40-7、p01-3）', () => {
     for (const p of '命胎业荣衰危坏安成友亲') expect(daySay(p, () => false)).not.toMatch(/签约|搬|出门|请客|凶|[●◎○□]/);
     expect(daySay('无', () => true)).toBe('');
   });
-  it('没填生日不出这句；填了的按生日出', async () => {
-    const a = await page('2026-12-24');
-    expect(a.querySelector('.leaf-day-say')).toBeNull();
+  it('今天对你（D-0040，取代「给你的一句」）：没填生日的只有一行入口，点了就地问（D-0042，r02-3、L01-4）；填了的按生日出', async () => {
+    const a = await page('2026-12-22');
+    expect(a.querySelector('.leaf-foryou')).toBeNull();
+    fireEvent.click(a.querySelector('.leaf-chong-top button')!);
+    await waitFor(() => expect(a.querySelector('.leaf-foryou .fm-ask input[type="date"]')).not.toBeNull(), { timeout: 8000 });
     document.body.innerHTML = '';
     put({ name: '我', single: true, sex: '女', birth: '2004-05-16' });
     const b = await page('2026-12-24');
-    await waitFor(() => expect(b.querySelector('.leaf-day-say a')?.textContent).toMatch(/^给你的一句/));
+    await waitFor(() => expect(b.querySelectorAll('.leaf-foryou .fm-four button').length).toBe(4), { timeout: 8000 });
   });
 });
 

@@ -6,31 +6,181 @@
  * 这是兜底；书目、书名、介绍另在 dianjiBooks.ts 人工撰写，tests/knowledge.test.ts 逐篇扫描禁用词。
  */
 
+import { dropDraft, dropErrata, dropTocPages, sourceCell } from './dianjiDraft';
+import { dianjiPlain } from './dianjiPlain';
 import { toJian } from './fanti';
 
 /** 含这些字样的句子整句不显示。 */
 export const INTERNAL =
-  /己语|己語|引语|引語|【提示】|≤\s*15|无新增事实|無新增事實|產品|AI|Claude|字小|存疑|程序|产品|测试|JSON|App|现行|审定|录入|整理|盘点|覆盖|逐页|逐条|逐段|逐格|分篇|候选|入口|本表为准|页码|书页|核对|校核|待核|待考|主会话|sha256|Desktop|docs\/|sources\/|knowledge\/|\.(json|jsonl|tsv|md|py|js|mjs|pdf|PDF|docx|txt)\b|Git|台账|创始人|交付|OCR|转录|看图|渲染|PDF|已录|规则集|底本|沿用旧版|代码|编程|脚本|校勘|校对|卷界|区间|笔记者|会话|录文|图版|草稿|检查|照录|照印|待对照|待补|体例约定|名目增删|印本|排印|格全符|全合|逐小节|版心|补白|空白頁|空白页|书志|下栏|上栏|(?:例式|订讹|续至)\s*\d{3,4}|[A-Za-z]{4,}/;
+  /己语|己語|引语|引語|【提示】|≤\s*15\s*字|无新增事实|無新增事實|產品|AI|Claude|字小|存疑|程序|产品|测试|JSON|App|现行|审定|录入|整理|盘点|覆盖|逐页|逐条|逐段|逐格|分篇|候选|现行入口|(?:各|祭祀|类)入口|本表为准|页码|书页|核对|校核|待核|待考|主会话|sha256|Desktop|docs\/|sources\/|knowledge\/|\.(json|jsonl|tsv|md|py|js|mjs|pdf|PDF|docx|txt)\b|Git|台账|创始人|交付|OCR|转录|看图|渲染|PDF|已录|规则集|底本|沿用旧版|代码|编程|脚本|校勘|校对|卷界|区间|笔记者|会话|录文|图版|草稿|检查|照录|照印|待对照|待补|体例约定|名目增删|印本|排印|格全符|全合|逐小节|版心|补白|空白頁|空白页|书志|下栏|上栏|(?:例式|订讹|续至)\s*\d{3,4}|[A-Za-z]{4,}/;
 /**
  * 知识稿（docs/knowledge/ 的整理笔记）另加的整句过滤：更正与录入记录、扫描与实现说明、稿次代号、删页码后的残句
  * （第二轮 AI 用户试用：「更正表」「缺扫」「文本层不可见」「演变图在 顶」「符合率…可以直接写成算法」等外露）。
  * 白话书页（docs/dianji/）不套用：那里的「本页」「空白」是正文用语。
  */
 export const DRAFT =
-  /更正|重拍|dpi|数据去向|UTF-8|\btsv\b|\braw\b|NCL 本|另觅他本|注译者|知识点|遗漏的|未载的|分段稿|分叉稿|稿次|\d{2}\s*稿|图核|图确认|缺扫|扫描|影像|文本层|未实现|外部数据|外部表|需外部|译注本|推算校验|机读|疑点|KX|建议改|仓库|符合率|写成算法|下半页|半页|卷[〇一二三四五六七八九十]+完|空白|本页|本段|他段|各段|演变图|\d+\s*幅|输[入出][：:]|回验|校记|放大|刘本|孙本|本稿|主稿|据图|可删|读不清|待查|自拟|整理者|任务书|叶序|校验|人工复核|需定阈值|阈值\s*T\d|pdf|首行表头|问卦可用|对问卦|不改软件|无从核定|已看过|编者注|本条未给|此条未给出|可直接形成对照|误字[/／]点断|软件可能用的是|名人表另备|\{"|(?<![人代家宋唐明清])笔记|[在跨见]\s+(?:[顶底；;，。、]|$)/;
+  /抽核|更正|重拍|dpi|数据去向|UTF-8|\btsv\b|\braw\b|NCL 本|另觅他本|注译者|知识点|遗漏的|未载的|分段稿|分叉稿|稿次|\d{2}\s*稿|图核|图确认|缺扫|扫描|影像|文本层|未实现|外部数据|外部表|需外部|译注本|推算校验|机读|疑点|KX|建议改|本仓库|仓库(?:根|未收|已收|已注|可用)|不进仓库|符合率|写成算法|下半页|半页|卷[〇一二三四五六七八九十]+完|空白|本页|本段|他段|各段|演变图|\d+\s*幅|输[入出][：:]|回验|校记|放大|刘本|孙本|本稿|主稿|据图|可删|读不清|待查|自拟|整理者|任务书|叶序|校验|人工复核|需定阈值|阈值\s*T\d|pdf|首行表头|问卦可用|对问卦|不改软件|无从核定|已看过|编者注|本条未给|此条未给出|可直接形成对照|误字[/／]点断|软件可能用的是|名人表另备|\{"|(?<![人代家宋唐明清])笔记|[在跨见]\s+(?:[顶底；;，。、]|$)/;
+/**
+ * 书里本来就有的话：碰巧含上面那些字样，却是书的正文（「壬辰 路空白虎」「须再三审定而后行」「事未交付，行人消息不实」）。
+ * 判之前先遮掉，免得整句不见（D-0047 第 104 条）；扫禁用词的测试用同一份。往里加之前，先看清那一整句是书里的话、不是整理时的记录。
+ */
+export const BOOK = new RegExp(
+  [
+    /路空(?:旬空)?白虎|旺相空白|交叉及空白|空白[鶴鹤]|空白＝未言|不妨空白|填补空白|巽位空白|图中空白|（空白，吉）/, // 空白
+    /审定分之|再三审定/, // 审定
+    /茅草覆盖|伪装覆盖|覆盖在器皿|瓦器覆盖|覆盖遮隔|食神覆盖|黄云覆盖|覆盖屋宇|无覆盖|覆盖之盖|鹯鸟覆盖|全部覆盖|覆盖率达/, // 覆盖
+    /事未交付|没有交付|无交付|有交付|相交付|交付坤书/, // 交付
+    /避伏吟检查|用来检查立向|检查日数|检查阴阳宅|解救检查法|检查关|[仔细]细检查|须检查|检查报告|反复检查|可以检查的两条|依次检查|不读检查|五格检查|字根检查|语音学检查/, // 检查
+    /性格代码|代码基因|产品质量|产品商标|产品帮助|扫描眼部|心理测试|性格测试/, // 代码、产品、测试
+    /祝词、程序|结婚程序|婚礼程序|固定程序|标准程序|下手程序|祔葬程序|坐宮取用程序|三日四夜程序|程序：预先|程序上以山|软件程序|家俱的程序/, // 程序
+    /现行历书|现行规定|现行做法|未定的草稿|槩不录入|右八尺更正/, // 现行、草稿、录入、更正
+    /老学庵笔记|宋元笔记|史书和笔记|正史、笔记|笔记本/, // 笔记
+    /整理[儀仪]容|整理成[表型形]|整理成专门|整理归纳|异体字整理|整理表规定|整理表的联合|年整理表|古籍整理组|研究者整理|前脑整理|整理成有意义|整理不了|整理事情|整理姓名学|日本人[^。]{0,12}整理|熊崎氏整理|表格整理出来|整理和主张|意见整理完/, // 整理
+    /校对无讹|校对官|藏本校勘|校勘经过|校勘数字|校勘辨正|秦慎安校勘|「校勘者/, // 校勘、校对
+    /喉嚨放大|喉忽放大|放大镜|影像、感觉|杂乱影像|影像创作/, // 放大、影像
+    /候选宰相|候选的官人|候选神|涉害候选|候选人|候选「|三对候选|候选[：（](?=[程关贺肖章白董舒郑熊陆金许谢单每A])|候选名|候选区域/, // 候选
+    /前半页图内|图内后半页|篇后半页|四个半页|各段末云|各段甲子日|各段积差 ÷|各段实测日|但看图来|再看图注|[據据][圖图]端/, // 半页、各段、看图、据图
+    /齐全合|不能全合|甲乙全合|宋书志|汉书志|克一条可删|无灾可删|士民可删|「待考」|阙疑待考|有待考证|作者名，待考|引语(?=[「（：]|大意)|阴阳叶序|四时叶序/, // 全合、书志、可删、待考、引语、叶序
+    /建议改名|但未实现/, // 建议改、未实现
+    /上栏是年家总论|下栏是二十四山的条目|上栏：年家总论|下栏：二十四山|上栏一年的总论|下栏逐山|即上栏|即下栏的|与上栏「通天窍」|上栏每日列九星|下栏每日列吉神|每月上栏按|上栏多为|下栏多为|另列上栏|上栏连载|下栏配定局|上栏横题|上栏图题按|上栏一图|下栏为七言|下栏 28 篇|下栏引《书经》|下栏作「二百|上栏，十一条|下栏依次为|下栏的逐山表/, // 书分上下两栏
+    /逐条析理|下逐条详具|宪书（时宪书）核对|文明书局的石印本|程序时点|认为程序判断|局限被放大|常用字小字典|无印本无权/, // 别的
+    /(?<![A-Za-z_-])(?:[zcs]h(?:en|un|ai|ei|ao|ou|ua|uo|ui)|(?:[bpmfdtnlgkhjqxrzcsyw]|[zcs]h)?(?:iang|iong|uang|ueng|ang|eng|ing|ong|iao|ian|uai|uan|üan))(?![A-Za-z0-9_-])/, // 读音「陈 chen」「央 yang」，不是文件名
+  ].map((r) => r.source).join('|'),
+  'g',
+);
 /** 知识稿里这些标题下的整节不显示（编辑过程，不是书的内容）。 */
 const DRAFT_SECTION =
-  /取用神算法|回归测试|可编程程度|更正|疑点|机读|校记|不确定|回验|问题的回答|本段未见|逐题|(?:^|、)Q\d|检查规则|页码换算|对勘|分段稿|图核|【?j\d|建议改|脚本|争议点|扫描|影像|差异|书目事实|版本信息|页面|^\(?[a-d]\)|^[a-d]\d\s/;
+  /取用神算法|回归测试|可编程程度|更正|疑点|机读|校记|不确定|回验|问题的回答|本段未见|逐题|(?:^|、)Q\d|检查规则|页码换算|对勘|分段稿|图核|【?j\d|建议改|脚本|争议点|扫描|影像|差异|书目事实|版本信息|页面|疑误|疑字|订正表|改正表|校字|书末附页|版权页|^\(?[a-d]\)|^[a-d]\d\s|两个底本|^Flag|逐格比较|录入|缺口的结论|现行规则|对 docs|创始人|元数据页|整理者核对|PDF 页|写成代码/;
 /** 知识稿里这些小标题改名：书的内容保留，只换掉编辑口吻的标题。 */
 const DRAFT_HEADING: [RegExp, string][] = [
-  [/^.*(?:遗漏|漏记|未收|未记|缺|未载|没有)的知识点.*$/, '补记'],
+  [/^.*(?:(?:遗漏|漏记|漏掉|未收|未记|缺|未载|没有)的知识点|补充知识点).*$/, '补记'],
   [/^注译者知识点.*$/, '今人注'],
   [/本段要点/, '要点'],
+  [/^复算记录/, '例课推算'],
   [/可(?:推算|编程)的?(?:算法|方法清单)/, '推法'],
+  // 第三十二批（D-0047 第 104 条）：「二、逐页录文（简体；〔〕为补字……）」「四、全文录文（逐页）」「一、录文（按半叶）」下面全是原文，标题改名，不当录入稿整节去掉
+  [/^([一二三四五六七八九十]、)(?:逐页录文|全文录文|录文)(?:（.*）)?$/, '$1全文'],
+  // 标题后面拖着的文件名、「——逐个照录」「——可程序化的合婚判据」是录入时的话：只去这一截，不然整节不见
+  [/\s*→\s*(?:机读表|同上|`|\[).*$/, ''],
+  [/\s*——(?=[^—（(]*(?:JSON|照录|可编程|程序化|全覆盖|现行产品)).*$/, ''],
+  // 第三十批第二轮：这三条标题是机读表（B083-qinxing.json）的键，原稿不改，只在显示时收拾
+  [/算法[（(]可编程[）)]/, '推法'],
+  [/[，,]\s*按原书[^，。；（）]{0,8}排印顺序$/, ''],
+  // 括注里除了页码、页上位置再没别的（「（p.341 首段，书 p.318）」「（p1 左 – p6 左）」）：整个不要。原先只去掉页码，剩下「（首段，书）」「（左 – 左）」。带着别的话的（「（p180，14 层）」）不归这条
+  [/[（(]\s*p\.?\s*\d[\s\dpPDFLR.–\-—~～、，,/／→←书页第左右上下首末中段行至起止＝=；;栏半叶面]*[）)]/g, ''],
 ];
 
+/**
+ * 第三十批第三轮（D-0047 第 74 条）：《解梦灵书》卷二逐叶录的一栏原文。
+ * 录入时记的接续（「（下接 p38R）」「（竈卜法续）」）、原书换行（｜）、行号（c9）、位置话（「标题」「（小字）」）去掉；
+ * 一条（○）一行，逐时、逐日、逐符的一项一行；确定接到下一叶的，叶末留一句「（接下一叶）」。字是原书的字，不改、不加标点。
+ */
+export function registerText(t: string): string {
+  return t
+    .replace(/[（(]下接\s*p\d+[LR](?:；([^（）()]*))?[）)]/g, (_, n?: string) => `${n ? `（${n}）` : ''}\u0003`)
+    .replace(/[（(](?:下接|上接|承)[^（）()]*[）)]/g, '') // 拿不准接哪儿的（「（下接 p47L？见备注）」）不说
+    .replace(/[（(][^（）()「」]*续(?:\s*p\d+[LR])?(?:「[^」]*」)?[^（）()「」]*[）)]/g, '')
+    .replace(/[（(][^（）()]*(?:完|日条)[）)]/g, '')
+    .replace(/([右左]段)\s*[（(][^（）()]*[）)]/g, '$1')
+    .replace(/[（(](?:小字|四角大字)[）)]/g, '')
+    .replace(/–?\bc\d+\s*/g, '')
+    .replace(/(^|　)标题\s*/g, '$1')
+    .replace(/｜(?=[子丑寅卯辰巳午未申酉戌亥]　|泊[乾坎艮震巽離坤兌])/g, '<br>')
+    .replace(/｜/g, '')
+    .replace(/　(左段|图[（(：:]|文[：:])/g, '<br>$1')
+    .replace(/[ 　]*符 (?=\S)/g, '<br>') // 「符 鎮床帳怪符［符］書一道佩吉」：打头那个「符」是录入时的栏目名
+    .replace(/[ 　]*(图 (?=\S))/g, '<br>$1')
+    .replace(/([右左]段)\s*/g, '$1　')
+    .replace(/([^○>])○/g, '$1<br>○')
+    .replace(/([^>])((?:初[一二三四五六七八九十]|十[一二三四五六七八九]|二十|廿[一二三四五六七八九]|三十)日［符］)/g, '$1<br>$2')
+    .replace(/([^>])(符[一二三四五六七八九十]+[ （(])/g, '$1<br>$2')
+    .replace(/\u0003/g, '（接下一叶）')
+    .replace(/[ 　]*(?:<br>[ 　]*)+/g, '<br>')
+    .replace(/^<br>|<br>$/g, '')
+    .trim();
+}
+
+/** 《象吉通书》康熙本括注里录入时的话：看图的分辨率、数据名、盘点；「标题」「图题」这类位置话。 */
+const KX_NOTE = /dpi|数据|机读|脚本|盘点|复算|看过|对过|互核|如实录|整理者所[加标]|不录|注「存疑」|^左栏外|^据上叶.*接$|^(?:图题?|标题|小题|图起|无标题|表)$/;
+/**
+ * 《象吉通书》康熙本卷二、三、四、七逐叶录的原文（D-0047 第 104 条），page 是这一面的页号。
+ * 录入时记的接续（「（接 PDF 76 上栏）」「上栏续 118「定六气论」：」「……（接下叶）」）、分辨率、数据名、存疑编号去掉；指别页的页号换成「上一面」「前面的」；
+ * 「字（？）」「字（存疑）」写成〔字?〕，和《解梦灵书》同一种记号；分格的「｜」换成空格。字是原书的字，不改、不加标点。
+ */
+export function kangxiText(src: string, page: number): string {
+  const at = (n: number) => (n === page ? '本面' : n === page - 1 ? '上一面' : n === page + 1 ? '下一面' : n < page ? '前面的' : '后面的');
+  const where = (t: string) => t
+    .replace(/(卷[一二三四五六七])\s*PDF\s*\d+(?:–\d+)?\s*/g, '$1')
+    .replace(/\s*(?:本卷\s*)?PDF\s*(\d+)(?:–(\d+))?\s*/g, (_, a: string, b?: string) => (b && +a === page ? '本面和下一面' : at(+a)))
+    .replace(/(^|[^＝\d.\s])\s*(1[1-4]\d)(?:–1[1-4]\d)?(、1[1-4]\d)?(?![\d.])\s*/g, (m, x: string, a: string, b?: string) => (page < 112 || page > 149 ? m : `${x}${b ? '前面两处' : at(+a)}`));
+  const part = (t: string) => t.match(/(?:「[^」]*」|[^，；。「])+[，；。]?/g) ?? [];
+  let t = src
+    .replace(/〔docs[^〕]*〕|已收\s*B\d{3}(?=《)|\s*及\s*j\d\d-\d\d|逐格机读见[^；]*；人读版(?=：)/g, '').replace(/B050\s*/g, '《剋择讲义》')
+    .replace(/与逐格复算定/g, '定').replace(/复算(?=（|：|$)/g, '推算').replace(/版心折缝/g, '折缝')
+    .replace(/，\d{3} dpi 辨认|(?<=，)\d{3} dpi (?=不能定)|，无他本可核|，见盘点存疑(?=。$)/g, '').replace(/＝1\d\d 表/g, '＝前面的表')
+    .replace(/，续 (\d+) ([上下]栏)：/g, (_, n: string, l: string) => `，接${at(+n)}${l}：`)
+    .replace(/整理者(?:按|理解)[：:]/g, '按：').replace(/〔按〕\s*/g, '按：').replace(/〔字注〕\s*/g, '字注：')
+    .replace(/([\u4e00-\u9fff])(?:（(?:？|存疑(?:，见盘点)?)）|〔存疑〕)/g, '〔$1?〕')
+    .replace(/(.)（「(.)」字存疑）/g, (m, c: string, x: string) => (c === x ? `〔${c}?〕` : m))
+    .replace(/（(?:？|存疑)）/g, '')
+    // 栏名打头：「上栏续 118「定六气论」：」「下栏右（续 135「造葬流年」表）：」「**上栏**（接上课例一）」只留「上栏」，另起一行接着原文
+    .replace(/^(?:\*\*)?([上下]栏)(?:（([左右])）|([左右]))?(〔[^〕]*〕)?(?:正文)?(?:\*\*)?((?:（(?:[^（）]|（[^（）]*）)*）)?)\s*(续[^：〔\n]*)?[：:]?\s*/, (_, a: string, x = '', y = '', title = '', n: string, go = '') => {
+      const [, name] = /^（续 \d+\s*(.+)）$/.exec(n) ?? []; // 「（续 135「造葬流年」表）」：表名留着，不然只见格子
+      const own = /^（([^（）\d，；]+)）$/.exec(n)?.[1]; // 「下栏左（月华金精到穴定局）：」
+      const rest = /^（接上[^（）]*[，；]/.test(n) ? n : ''; // 「（接上课例十八…，下有脱接；本叶起新课）」：后半截有用，留给下面
+      return `**${a}${x || y ? `（${x || y}半）` : ''}**<br>${title}${name ? `${name.replace(/[「」]|，四字一格.*$/g, '').replace(/表$/, '')}：` : own && !go && !/^(?:接上|仅)/.test(own) ? `${own}：` : rest}`;
+    });
+  t = t.replace(/[（(]((?:[^（）()]|[（(][^（）()]*[）)])*)[）)]/g, (m: string, x: string, off: number, all: string) => {
+    let go = false;
+    const kept = part(x).filter((c) => {
+      const y = c.replace(/[，；。]$/, '').trim();
+      const next = /^(?:玄天)?(?:续|接(?:\s*PDF)?)\s*(\d+)|^接下叶/.exec(y);
+      if (next && !(+next[1] <= page)) go = true;
+      return !(next || /^(?:续|接)$|^接上|见(?:盘点)?存疑|^存疑$/.test(y) || KX_NOTE.test(y));
+    }).join('').replace(/[，；]$/, '');
+    const end = /^[。；]?(?:（按：.*）)?\s*$/.test(all.slice(off + m.length));
+    const y = where(kept).replace(/存疑/g, '可疑').replace(/照刻/g, '照原刻').replace(/照印/g, '照原刻').replace(/本页/g, '本面').replace(/自上而下录文/g, '自上而下读');
+    return `${y && y !== '按：' ? `（${y}）` : ''}${go && end ? '\u0003' : ''}`;
+  });
+  if (/^按：/.test(t)) t = where(part(t).filter((c) => !/整理者所加|见(?:盘点)?存疑|数据/.test(c)).join('')).replace(/[，；]$/, '。');
+  return t
+    .replace(/〔(?:框题|框|标题|尾题)〕/g, '')
+    .replace(/^(右下文|左文)[：\s]*/, '')
+    .replace(/<br>\s*……/, '<br>').replace(/^([歌注])：……/, '$1：').replace(/〔……/g, '〔')
+    .replace(/([^（：〔〕\s]{2,12})续(?=[（：〕])/g, '$1').replace(/〕表起/g, '〕表')
+    .replace(/\s*｜\s*/g, '　')
+    .replace(/(接上|下)叶/g, '$1一面').replace(/：(?=）)/g, '')
+    .replace(/(?:……)?\u0003[。；]?/, '（接下一面）').replace(/<br>$/, '')
+    .trim();
+}
+
+/**
+ * 第三十批：按页分节的知识稿（《择吉术》《中华择吉》《解梦大全》），标题只留小节名——
+ * 「PDF p.130（书 107）——吉日选择术源流」「PDF 30（书 19）四、奇特的择吉心理；(一)婚姻的择吉需要」「论梦｜PDF 页 18–24」。
+ * 原先整句带「PDF」的被按句去掉，只剩分号后面那半句（「四、奇特的择吉心理」就丢了），一句的整条标题都没了。
+ * 跨页拆开的：接上一页的那几项（「岁刑（下）」「狩猎禁忌（续）」）不再报一遍，「（上）」「（起）」的记号去掉；页上有什么图（「+ 太极图」）、原书的章节记号 □○● 不带。
+ * 光有页码的（「PDF 171 / 书 148」「PDF 74＝卷二 1a」）、只说「见上表」的不动，照旧不显示。
+ */
+export function pageHead(h: string): string {
+  // 康熙本卷二、三、四、七按面录：「PDF 74＝卷二 1a」「PDF 130（卷三 10a；版面有斜向撕裂，左上角一块缺损）」→「第一叶 正面」「第十叶 正面（……）」
+  const ye = /^PDF \d+[＝（]卷[二三四七] (\d+)([ab])[）；]?\s*（?([^）]*)）?/.exec(h);
+  if (ye) return `第${cn(Number(ye[1]))}叶 ${ye[2] === 'a' ? '正' : '背'}面${ye[3].length > 2 ? `（${ye[3]}）` : ''}`;
+  const m = /^PDF\s*(?:p\.?\s*)?\d+(?!\d)(?:\s*[–-]\s*\d+(?!\d))?\s*(?:[（(]书[^）)]*[）)])?\s*(?:—+\s*)?((?!见上)[^\s/／＝=—–-].*)$/.exec(h) ?? /^(.+?)\s*｜\s*PDF\s*页.*$/.exec(h);
+  if (!m) return h;
+  const even = (x: string) => x.split('（').length === x.split('）').length;
+  const t = m[1]
+    .replace(/\s*\+\s*(?:[^；+]{0,12}图|图\s*\d+)\s*$/, '')
+    .split('；')
+    .map((c) => (even(c) ? c.split('、').filter((x) => !even(x) || !/（(?:中|下|收尾|续[^（）]*)）$/.test(x.trim())).join('、') : c))
+    .filter((c) => c.trim())
+    .join('；')
+    .replace(/(^|[；、+]\s*)[□○●]\s*/g, '$1')
+    .replace(/（(?:上|中|下|起|开头|收尾)）/g, '');
+  return t || h;
+}
+
 /** 这些标题下的整节不显示。 */
-const INTERNAL_SECTION = /复现|覆盖|逐页|盘点|存疑|待补|进度|交付|台账|自检|校验|分工|数据文件|分篇|与已收资料对照|对照\s*$|版对照|对照（|与现行|合并|交接|讹字|误印|待核|候选|产品|黄历的关系|与黄历|书志|版本判定|有无$|交付范围|在哪里用到这本书/;
+const INTERNAL_SECTION = /复现|覆盖|推算比对|规则比对|检查结果|OCR\s*校正|逐页|盘点|存疑|待补|进度|交付|台账|自检|校验|分工|数据文件|分篇|与已收资料对照|对照\s*$|版对照|对照（|与现行|合并|交接|讹字|误印|待核|候选|产品|黄历的关系|与黄历|书志|版本判定|有无$|交付范围|在哪里用到这本书/;
 
 const ENG_WORD: Record<string, string> = { 步骤: '推法', 流程: '推法', 算法: '推法', 规则: '规则', 要点: '要点', 表: '表', 判据: '判据', 含义: '含义', 线索: '线索', 条目: '条目' };
 /**
@@ -44,8 +194,19 @@ export function deEng(t: string): string {
     .replace(/\bUFO\b/g, '不明飞行物')
     .replace(/\bNIS\s*(?=命名)/g, '')
     .replace(/\s*\bmod\s*(\d+)/g, ' 除以 $1 取余数')
+    .replace(/\s*\bmod\s+([\u4e00-\u9fff]{1,4})/g, ' 除以$1取余数')
     .replace(/\s+vs\.?\s+/g, '与')
     .replace(/[（(][^（）()]*原印[^（）()]*[）)]/g, '')
+    // 第三十批：裁决编号（「，D-0026 第 3 条已据此定」）、「；供核」「；笔记者注」是我们自己的记录；「程序化解读」「像素灰度比对」是工程腔
+    .replace(/按像素灰度比对判定/g, '按图判定')
+    .replace(/[；;，,]\s*(?:供核|笔记者注)(?=[）)])/g, '')
+    .replace(/的程序化解读/g, '的解读').replace(/程序化（一种读法）/g, '一种读法')
+    // 按页录入时留的「（见下页）」「（下页续）」「（续见下页）」：读者这里不分页
+    .replace(/[（(]\s*(?:续?见|文字见|续|接)?\s*[上下]页(?:续|表)?\s*。?[）)]/g, '')
+    .replace(/见([上下])页/g, '见$1文')
+    .replace(/(》)\s*q\d{1,4}\s*/g, '$1') // 「《剋择讲义》 q89 翻禽例」的 q89 是原稿段号
+    .replace(/[，,]\s*D-\d{4}[^。；;]*/g, '')
+    .replace(/^〔上节[^〕]*〕\s*·\s*/, '')
     .replace(/[（(]\s*软件输出示例\s*[）)]/g, '（书中电脑排盘的示例）')
     // 第五轮 J-16（u4）：整理者写给自己的话——「入软件前须与……对校」「供软件『节日』字段」「不宜直接作软件规则」「判定表」
     .replace(/入软件前须与(.+?)对校/g, '用时以$1为准')
@@ -82,15 +243,67 @@ export function deEng(t: string): string {
     .replace(/(?<=^|[：:，,；;。（(\s→])输出\s*[=＝]?\s*/g, '得出');
 }
 
+/**
+ * 按句（。；;）切开。反引号里的不切：拦腰切开再去掉半句，正文会露出半个反引号（「若 ∈ {…} → 交伤流血`」）。
+ * 括号里的照旧切：整句连括号前的名目一起去掉，丢的字更多。拉丁字母打头的括注除外（见下）。
+ */
+function sentences(t: string): string[] {
+  const out: string[] = [];
+  let [tick, lat, from] = [false, false, 0];
+  for (let i = 0; i < t.length; i++) {
+    if (t[i] === '`') tick = !tick;
+    // 拉丁字母打头的括注（算式、读音：「（除以 28 取余数；d = 第 d 日）」）整个算一句里的，不从中间切
+    else if ('（('.includes(t[i]) && /^\s*[A-Za-z]/.test(t.slice(i + 1, i + 4))) lat = true;
+    else if ('）)'.includes(t[i])) lat = false;
+    else if (!tick && !lat && '。；;'.includes(t[i])) { out.push(t.slice(from, i + 1)); from = i + 1; }
+  }
+  if (from < t.length) out.push(t.slice(from));
+  return out;
+}
+
+/** 留下的前半句要是也像整理时的话（说图、说版面、说自己怎么录的），或离了后半句读不通，就照旧整句不要。 */
+const NOTE_HEAD =
+  /^\s|^[」』）)]|\s{2}|，\s|^(?:合计|正文止于|首字|缺页|附图|目录卷|其下文及|\d{3,4}\s*[–-]\s*\d{3,4})|文字层|拍平|压平|打散|归一繁简|目录体例|以下起|之前$|重复出现|如何处置$|格可读|不重复推算|无可判定之据|互核|20\d\d-\d\d|每月 \d+–\d+ 日$|格不一致|先前未收|格不合|合并格|标签与|原录|资料线索|插图|字倒置|格式如下|印清楚|列图|合并第四品|数据|未交|份稿|段号|录法|检索|上页|页面|下一页|页表|上一组|只记位置|在何处$|所列值年|问卦|标出处|联系方式|反面文字|推算 \d+ 格|为图$|影印|不录|本册|部分辨认|起页|逐行列出|形似|重编订正|翻印|核算|推断的|未列的不补|另[兩两]字[記记]|择日交叉】但|总体同|收图问题|同格录作|长远仍应|重算全表|低于 90%|今日页|在以后$|^乾、兑两组|^大于 10 的格数是否/;
+/**
+ * 一句里只有末尾几截（括号、引号外的逗号后面）是整理时的话、前面是书里内容的，只去末尾：
+ * 「天贼：本书正辰、二酉、三寅……，与现行规则相同；」留到「三寅……；」（D-0047 第 104 条）。不合适的原样交回，照旧整句去掉。
+ */
+function keepHead(c: string, bad: (s: string) => boolean): string {
+  const parts: string[] = [];
+  let [depth, from] = [0, 0];
+  for (let i = 0; i < c.length; i++) {
+    if ('（(「『【[〔《'.includes(c[i])) depth++;
+    else if ('）)」』】]〕》'.includes(c[i])) depth--;
+    else if (c[i] === '，' && depth <= 0) { parts.push(c.slice(from, i)); from = i; }
+  }
+  parts.push(c.slice(from));
+  let n = parts.length;
+  while (n > 0 && bad(parts[n - 1])) n--;
+  const [head, tail] = [parts.slice(0, n).join(''), parts.slice(n).join('')];
+  const count = (s: string, set: string) => [...s].filter((x) => set.includes(x)).length;
+  const close = count(tail, '）)') - count(tail, '（('); // 末尾里要是有前一句的右括号，留着
+  if (n === parts.length || depth > 0 || close < 0 || (head.match(/[\u3400-\u9fff]/g) ?? []).length < 8 || bad(head) || NOTE_HEAD.test(head)) return c;
+  return head + '）'.repeat(close) + (/[。；：]\s*$/.exec(tail)?.[0] ?? '');
+}
+
 /** 一段文字：台账编号换书名，去页码、段号、版本号、英文括注，含内部字样的句子整句去掉。strict：知识稿，另套 DRAFT。 */
+/** 拉丁字母打头的括注里，哪些是整理时的记号：页码、文件名、脚本名、条目代号、书的台账号 */
+const LATIN_NOTE =
+  /^[（(]\s*(?:pp?\.?\s*\d|PDF|OCR|JSON|json|docx|txt|yiwu|zaoming|check\b|ok\b|B\d{3}|[A-Z]{1,3}\d|R-|[A-Z]-|[A-Z]{2,}\b|[a-z]+\d|[a-z]{2,}[-_][a-z0-9]|[a-z_]+「|[a-z]{2,}\s*[=＝]|[LR][–-]?\s*[，,）)]|[A-Z]\s*表|[a-z]、[a-z][^）)]*分列)|\.(?:py|json|txt|md|docx)\b|`|docs\//;
+
 export function cleanText(s: string, titles: Record<string, string> = {}, strict = false): string {
   let t = s
+    .replace(/<!--[\s\S]*?-->/g, '')
+    // 知识稿里指向别的整理稿的链接，页面上点不动：只留字，不留方括号
+    .replace(/\[(?:\d\d )?([^[\]]+)\]\([^()]*\)/g, strict ? '$1' : '$&')
+    .replace(/，只作参考(?=$|[；。|])/g, '') // 整理者的口头话
     // 编辑记号：[?]、(?)；粗体里的句号挪到粗体外，免得按句切开后留下半个「**」
     .replace(/\s*(?:\[\?\]|[（(]\?[）)])/g, '')
     // 「敬堂[?敬安]」：疑当作某字；「四[鳊?]」：原印字迹不清（第三轮 u4）
-    .replace(/\[\?\s*([^\]\s]+)\]/g, '（疑作$1）')
+    .replace(/\[\?\s*([^\]\s]+)\]/g, '（多半是「$1」）')
     .replace(/\[([^\]\s?]+)\?\]/g, '$1（字迹不清）')
     .replace(/\*\*(.+?)\*\*/g, (m, x: string) => (/[。；;]$/.test(x) ? `**${x.slice(0, -1)}**${x.slice(-1)}` : m))
+    .replace(/([。；：，]\*\*|\*\*[。；：，]) +(?=[\u4e00-\u9fff「『《（])/g, '$1') // 「**宜与忌。** 某一天」：全角标点后面不再空一格
     .replace(/B\d{3}(?=\s*《)/g, '')
     .replace(/B(\d{3})(?!\d)/g, (_, n) => titles[`B${n}`] ?? '')
     .replace(/[a-z]+(?:-[a-z]+)*@\d+\.\d+\.\d+/g, '')
@@ -102,7 +315,7 @@ export function cleanText(s: string, titles: Record<string, string> = {}, strict
     .replace(/[（(][^（）()]*?\bp\d{2,3}[^（）()]*?[）)]/g, '')
     .replace(/\bp\.?\d{1,4}(?:\s*[–\-~]\s*p?\d{1,4})?/g, '')
     .replace(/[（(]\s*段[\s\d–\-、，,]*[）)]/g, '')
-    .replace(/段\s*\d+(?:\s*[–\-]\s*\d+)?/g, '')
+    .replace(/(?<![每阶片])段\s*\d+(?:\s*[–\-]\s*\d+)?/g, '') // 「每段 14.82 日」「第三阶段 20%–50%」是书里的数，不是段号
     // 影印本的叶面记号：「149R」「129L–130R」（右、左半叶）只去记号，括注里的书名、歌名留着；表格里只写「13c」「254＝1a」的格是叶次
     .replace(/\*\*\d{1,3}[RL]\*\*[\s　]*/g, '')
     .replace(/\s*\d{1,3}[RL](?:\s*[–\-、]\s*\d{1,3}[RL])*\b\s*/g, '')
@@ -112,7 +325,11 @@ export function cleanText(s: string, titles: Record<string, string> = {}, strict
     // 段号、¶号引注：成对括号连同列表一起去（「（¶6408、¶6464）」）；单个不带括号的只去记号，不吃掉后面正文的右括号（「（亥将，[4027]）：」）
     .replace(/[（(]\s*(?:\[\d{2,5}\]|¶\d+)(?:\s*[–\-、，,]\s*(?:\[\d{2,5}\]|¶?\d+))*\s*[）)]/g, '')
     .replace(/\[\d{2,5}\](?:\s*[–\-]\s*\[\d{2,5}\])?|¶\d+(?:\s*[–\-]\s*¶?\d+)?/g, '')
-    .replace(/[（(]\s*[A-Za-z][^（）()]*[）)]/g, '');
+    // 第三十批：拉丁字母打头的括注只去页码、文件、代号这些；算式「时支 ＋（X − 月将）」、读音「（jí）」、外文原词留着（原先一律去掉，算式少半截）
+    // 单个小写字母的「(c)」前面空着的是整理稿的分条号，去掉；紧贴着字的「矢(b)」「t(k)」「ü（w）」是正文
+    .replace(/[（(]\s*[A-Za-z][^（）()]*[）)]/g, (m, off: number, str: string) =>
+      LATIN_NOTE.test(m) || (/^[（(]\s*[a-z]\s*[）)]$/.test(m) && /^\s?$/.test(str[off - 1] ?? '')) ? '' : m,
+    );
   // 《玉管照神局》「上框／下框：卷上 叶2」是版面位置，整条不显示（第三轮 u4）
   if (strict && /^(?:上框|下框)/.test(t)) return '';
   if (strict) t = deEng(t);
@@ -131,16 +348,33 @@ export function cleanText(s: string, titles: Record<string, string> = {}, strict
       .replace(/[（(]\s*\d+[，,、][^（）()]*[）)]/g, '')
       .replace(/[（(][^（）()]*(?:详录|\d\s*稿)[^（）()]*[）)]/g, '')
       .replace(/注译者知识点[：:]\s*/g, '今人注：')
+      // 「知识点：」「图逐格：」「逐条：」「核验：」「yiji:」是录入时的题头，后面是书里的内容
+      .replace(/(^|[。；|>\s])知识点(?:\s*\d+)?[：:]\s*/g, '$1')
+      .replace(/^核验[：:]\s*/, '')
+      .replace(/\b(?:yiji|rule):/g, '')
+      .replace(/图逐格(?=[：:（])/g, '图上').replace(/，?逐格读?(?=(?:（[^（）]*）)?[：:])/g, '依次是').replace(/逐格(?=相同|同宫|递加|都)/g, '每格')
+      .replace(/，?\s*逐条(?=[：:（])/g, '').replace(/逐条(?=断语|要点|举例|概括|转述如下|如下|注[：:]|评[：:]|列「|列出[：:]|释义|匹配|摘要|引「|列出成立)/g, '')
       .replace(/象辞要点/g, '象辞大意');
   // 含内部字样的括注只去括注，不连累整句（如标题「各笔画组字数（本段）」）
   // 第二十轮 M7：表格栏名「上栏」「下栏」本身是书的版式（B101 卷一分上中下三栏），不当内部字样
   // 第八轮二 pick#23（U13-1，k1）：繁体写的整理稿（「無從核定」「看圖核定」）也认得出，先转简体再比
-  const bad = (c: string) => (INTERNAL.test(c) && !/^\s*[上中下]栏\s*$/.test(c)) || (strict && (DRAFT.test(c) || DRAFT.test(toJian(c))));
+  const bad = (s: string) => {
+    const c = s.replace(BOOK, '');
+    return (INTERNAL.test(c) && !/^\s*[上中下]栏\s*$/.test(c)) || (strict && (DRAFT.test(c) || DRAFT.test(toJian(c))));
+  };
   t = t.replace(/[（(][^（）()]*[）)]/g, (m) => (bad(m) ? '' : m));
   // 按句（。；;）切开，含内部字样的整句去掉
-  t = t
-    .split(/(?<=[。；;])/)
-    .filter((c) => !bad(c))
+  // 去掉的那一句里括号没关上，下一句正好是括号的后半截（「原文为『从甲至己越五日』）。」）：跟着去掉，不留半个括号
+  let cut = false;
+  t = sentences(t)
+    .map((c) => {
+      const d = c.split(/[（(]/).length - c.split(/[）)]/).length;
+      const rest = cut && d < 0 && (bad(c) || (!/[（(]/.test(c) && /[）)][。；;：:]?\s*$/.test(c)));
+      const kept = rest ? '' : bad(c) ? keepHead(c, bad) : c;
+      const drop = rest || bad(kept);
+      cut = d > 0 && drop;
+      return drop ? '' : kept;
+    })
     .join('');
   // 整句去掉后落单的「**」去掉（不然页面上露出两个星号）
   if ((t.match(/\*\*/g) ?? []).length % 2) t = t.replace(/\*\*(?!.*\*\*)/, '');
@@ -152,6 +386,7 @@ export function cleanText(s: string, titles: Record<string, string> = {}, strict
     .replace(/[（(]\s*[，、；;]\s*/g, '（')
     .replace(/\s*[，、；;]\s*(?=[）)：:。；;]|$)/g, '')
     .replace(/[（(〔【]\s*[，、；;·]?\s*[）)〕】]/g, '')
+    .replace(/([^\s·（(])·\s+/g, '$1 · ') // 「p251（书页 229）· 阳德」去掉页码后，点只剩后面有空
     .replace(/\s{2,}/g, ' ')
     .replace(/^[\s，、；;：:·]+/, '')
     .trim();
@@ -169,7 +404,6 @@ export function dropCodes(t: string): string {
   const ex = /^\s*\**E0*(\d{1,3})[a-z]?\**\s*$/.exec(t);
   if (ex) return ex[1]; // 表格里的例造编号格
   return t
-    .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/\d{2}-E\d{3}[a-z]?/g, '')
     .replace(/(?<![A-Za-z0-9])E0*(\d{1,3})[a-z]?(?![A-Za-z0-9])/g, (_, n: string, off: number, str: string) => (/例\s*$/.test(str.slice(0, off)) ? n : `例 ${n}`))
     .replace(/例\s+(\d)/g, '例 $1')
@@ -197,7 +431,7 @@ export function cleanMarkdown(src: string, strict = false): string {
         const level = h[1].length;
         if (level === 1) return '';
         if (skipLevel && level <= skipLevel) skipLevel = 0;
-        const head = strict ? DRAFT_HEADING.reduce((t, [re, to]) => t.replace(re, to), h[2]) : h[2];
+        const head = strict ? DRAFT_HEADING.reduce((t, [re, to]) => t.replace(re, to), pageHead(h[2])) : h[2];
         if (!skipLevel && (INTERNAL_SECTION.test(head) || (strict && DRAFT_SECTION.test(head.replace(/[（(][^）)]*[）)]?/g, ''))))) skipLevel = level;
         if (!skipLevel && head !== h[2]) return `${h[1]} ${head}`;
       }
@@ -210,7 +444,9 @@ export function cleanMarkdown(src: string, strict = false): string {
 
 /** 表格里只记出处位置的列（页码、段号、分段稿等）；知识稿另加叶、段、机读表等。「行」「依据」「数据」在书里是正文列，不算。 */
 const LOC_COL = /^(?:页|页码|页次|书页|PDF\s*页?|段号|分段稿)$/;
-const LOC_COL_DRAFT = /^(?:叶|页行|段|分段原号|原号|出处页|行号|脚本|文件|机读表?)$/;
+const LOC_COL_DRAFT = /^(?:叶|页行|段|分段原号|原号|出处页|行号|脚本|文件|数据文件|机读表?|起始段|标题起段|起页|目录叶数|页段|叶[/／]半|出处行)$/;
+/** 知识稿表里的「行」列：格里全是数字、又不是 1、2、3 挨着数的，是原稿行号（《开元占经》各卷「226」「227–228」），不给读者看；「逆」「顺」和表里第几行的照留。 */
+const lineRefCol = (h: string, body: string[]) => h === '行' && body.length > 0 && body.every((c) => /^\d{1,5}(?:\s*[–\-、]\s*\d{1,5})*$/.test(c)) && !body.every((c, i) => Number(c) === i + 1);
 const SEP = /^\|[\s|:-]*-[\s|:-]*\|$/;
 /**
  * 逐张表处理（行号不变）：dropCol 为真的列去掉，dropTable 为真整张去掉；
@@ -282,19 +518,106 @@ export function dropWorkNotes(l: string, path: string): string {
   return l;
 }
 
+/** 标题括号里只说「这一块录的是图是文、第几页的后半」的词。 */
+const HEAD_WORD = /^(?:末?[一二三四五六七八九十两]*(?:圆|符)?图(?:与文|、文)?|文|原?[书書]?正文|[篇卷]题|无节题|首节|标题与圆图|(?:按语|引文)?(?:[前后]半|末尾|尾)|按语|引文|(?:现代)?注释|白话尾?|评注|提示|说|今人(?:注|释意)?|末|页 ?\d+(?:[–-]\d+)?|末[–-]\d+|\d{3,}|\d{3,}[–-]\d{3,}|\+ 上两例|\/\d{4}\/.*|[^\d]{1,3} \d{4})$/;
+/**
+ * 录入时给标题加的话，不上页面（第四轮补件 5）：「經脈別論篇第二十一（卷七，篇题，正文）」只留篇名；
+ * 正文里把标题又抄一遍的条目（「篇题『…』」「卷题『卷第七』：…」）、说抄本卷端尾题怎么写的句子也去掉。只管知识稿；书里自己的括号（「（第七）」「（三合起例）」）不动。
+ */
+export function dropTitleNotes(l: string, path = ''): string {
+  // 「章节：」「摘要：」「小节「…」：」是逐页录时的栏目名；没有内容的配图（书影、装饰、照片）整条不说，有内容的说「书里配图」
+  if (/^\s*[-*]\s+(?:插图|图)[：:].*(?:无数据|无文字内容|书影|（装饰）)/.test(l)) return '';
+  l = l.replace(/^(\s*[-*]\s+)插图[：:]/, '$1书里配图：')
+    .replace(/^(\s*(?:[-*]\s+)?(?:\*\*)?)(?:章节|摘要)[：:]\s*/, '$1')
+    .replace(/^(\s*[-*]\s+)小?节(?=「)/, '$1').replace(/」(?:摘要[：:]|（摘要，自述）[：:]|[：:]摘要[：:]|开头[：:])/, '」：').replace(/^(\s*[-*]\s+「[^」]*」)开头。$/, '$1。')
+    .replace(/(^|\|\s*)标题[：:]\s*(?=[^\s|])/g, '$1');
+  const h = /^(#{1,6}\s+)(.*)$/.exec(l);
+  if (h) {
+    const t = h[2]
+      .replace(/〔标题下小字夹注[：:]([^〕]*)〕/g, '（$1）')
+      .replace(/〔[^〕]*(?:白话|提示|注释)[^〕]*〕(?:\s*·\s*〔[^〕]*(?:白话|提示)[^〕]*〕)*/, '今人注')
+      .replace(/([（〔])([^（）〔〕]*)([）〕])/g, (m, a: string, x: string, b: string) => {
+        if (/^(?:小|正文)?标题|^由、\d{4}/.test(x)) return '';
+        const xs = x.split(/(?<=[；，、])/), title = /[篇卷]题/.test(x);
+        const left = xs.filter((w) => { const y = w.replace(/[；，、]$/, ''); return !HEAD_WORD.test(y) && !/^标题(?:作|序号|无序号|为图名)/.test(y) && !(title && /^卷[一二三四五六七八九十]+$/.test(y)); });
+        return left.length === xs.length ? m : left.length ? a + left.join('').replace(/[；，、]$/, '') + b : '';
+      })
+      .replace(/(；.*)标题$/, '$1')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    return h[1] + t;
+  }
+  if (/^\s*[-*]\s+[篇卷]题(?:原文)?[：:]?\s*『|^\s*[-*]\s+卷第[一二三四五六七八九十]+，收.*音释。$/.test(l) || /^(?:标题「[^」]*」，是卷|全文检索：卷标题|小节题(?:前有朱点|依抄本|末行|六名并列))/.test(l)) return '';
+  if (/\/B086-/.test(path)) return l.replace(/【[^】]*】\s*$/, ''); // 《解梦大全》每条末尾【流派：…】【书未点名】是整理时的归类
+  if (/^为卷题「/.test(l)) return l.replace(/^[^。]*。/, '');
+  if (/\/B031-/.test(path) && /^(?:卷端|尾题|卷末：正文止于)/.test(l)) return l.split(/(?<=。)/).filter((x) => !/^(?:[；，]?\s*)?卷端|尾题|正文止于|衔名|不缺葉|藏印|^第一[百]?[^。]{0,12}行/.test(x)).join('');
+  return l;
+}
+
 /** 整篇清理后再逐行清理文字：表格逐格、标题与列表保留记号；代码块整块判断；行号不变。path 在 knowledge/ 下的按知识稿从严。 */
 export function cleanDoc(src: string, titles: Record<string, string> = {}, path = ''): string {
   const strict = path.startsWith('knowledge/');
   const lines = cleanMarkdown(src, strict).split('\n');
-  if (strict) for (let i = 0; i < lines.length; i++) lines[i] = dropWorkNotes(lines[i], path);
+  // 《解梦灵书》卷二只有逐叶录的原文，没有标点，一行就是一「句」，原先整行被当录入稿去掉（99 行只显示 5 行）。
+  // 这些行单独收拾（registerText），用一个私用区的字占位，躲开下面按句去内部话的几道，最后放回
+  const kept: string[] = [];
+  if (/\/B101-解梦灵书-卷二/.test(path))
+    for (let i = 0; i < lines.length; i++) {
+      const m = /^\*\*([上中下]栏)(?:[（(][^（）()]*[）)])?\*\*[：:]\s*(.+)$/.exec(lines[i]);
+      if (m) lines[i] = String.fromCharCode(0xe000 + kept.push(`**${m[1]}**<br>${registerText(m[2])}`));
+      // 标题下面先交代怎么读、几种记号是什么（原稿写在篇首的整理说明里，页面上不显示那一段）
+      else if (/^## .*逐叶全文/.test(lines[i]) && lines[i + 1] === '') lines[i + 1] = String.fromCharCode(0xe000 + kept.push('原书每半叶分上下两栏，两栏各是各的文章，一栏的话接到下一叶的同一栏；上栏有时再分右段、左段，也是各接各的。〔字?〕是模糊、照字形推出来的字，〔?〕是认不出的字，［符］是原书画着符的地方。'));
+    }
+  // 《宝宝起名实用宝典》有一章讲怎么起英文名，例子就是英文名：先占位，不当文件名整句去掉
+  if (/\/B094\/03-/.test(path)) for (let i = 0; i < lines.length; i++) lines[i] = lines[i].replace(/(?<![\w`.-])(?:[A-Z][a-z]{3,}|[A-Z]\d(?:＋[A-Z]\d)+)(?![\w`-]|\.[a-z])/g, (m) => String.fromCharCode(0xe000 + kept.push(m)));
+  // 《武经总要》残卷按半叶录，行里的「／」是原书另起一行的地方
+  if (/\/B099-武经总要-出军/.test(path)) for (let i = 0; i < lines.length; i++) if (/^\*\*\d\d[RL]\*\*/.test(lines[i])) lines[i] = lines[i].replace(/／/g, '<br>');
+  // 《象吉通书》康熙本卷二、三、四、七：逐叶录的原文同样单独收拾（kangxiText）
+  if (/\/B011-康熙本卷[二三四七]-/.test(path)) {
+    const hold = (t: string) => t && String.fromCharCode(0xe000 + kept.push(t));
+    const raw = src.replace(/\r/g, '').split('\n');
+    const from = raw.findIndex((l) => /^#{2,3} PDF \d/.test(l));
+    for (let i = from, page = 0; i < lines.length; i++) {
+      page = Number(/^#{2,3} PDF (\d+)/.exec(raw[i])?.[1] ?? (/^#/.test(raw[i]) ? 0 : page));
+      if (/无本叶刻字/.test(raw[i])) { lines[i] = lines[i - 1] = ''; continue; } // 整面空白，只说空白页的样子
+      if (/^#/.test(raw[i])) lines[i] = lines[i].replace(/^## (?=第.*叶 )/, '### ');
+      else if (page && lines[i].startsWith('|')) lines[i] = lines[i].replace(/（[^（）|]*）/g, (m) => hold(kangxiText(m, page)));
+      else if (page && lines[i].trim()) lines[i] = hold(kangxiText(lines[i], page));
+    }
+    // 标题下面先交代怎么读。卷二没有「全文」这一级标题，借第一面前后的空行补上
+    const how = hold(`原书一叶两面，${path.includes('卷七') ? '一面的话接到下一面' : '每面分上下两栏，两栏各是各的文章，一栏的话接到下一面的同一栏'}。〔〕里是刻本缺了、按文义补的字，〔字?〕是模糊、照字形认的字，□ 是认不出的字；（印「某」）是刻本上原来的字，（似「某」）是字形像哪个字。`);
+    if (path.includes('卷二')) [lines[from - 1], lines[from], lines[from + 1]] = ['## 一、全文', how, lines[from]];
+    else [lines[from - 2], lines[from - 1]] = [lines[from - 2].startsWith('>') ? '' : lines[from - 2], how];
+  }
+  if (strict) {
+    dropErrata(lines);
+    dropTocPages(lines);
+    for (let i = 0; i < lines.length; i++) lines[i] = dropWorkNotes(dropDraft(lines[i], path), path); // 先连「见」一起去掉行号，再清剩下的行号
+  }
+  // 第三十批：《择吉术》原书的章节记号 □○●（「**□民间禁忌**」「「○ 说"命"」」）不带——页面上的图例说「□ 是认不出的字」，带着会读错
+  if (/\/B083-择吉术-/.test(path)) for (let i = 0; i < lines.length; i++) lines[i] = lines[i].replace(/(\*\*|「)[□○●]\s*/g, '$1');
+  // 整行是整理时自己验算的话（「（验：时禽每 4 时辰前进 48 ≡ 20 ≡ −8 宿…）」）：不是书里的话，也读不通，和上面「校验」那行一样不显示
+  if (strict) for (let i = 0; i < lines.length; i++) if (/^\s*[（(]验[：:]/.test(lines[i])) lines[i] = '';
+  // 《协纪》月表附录按月分段，段头「【m06】」是录入时的编号，去掉以后十几个「补记」分不出是哪个月：标上月份
+  if (/\/B007\/20-31-/.test(path)) {
+    const raw = src.replace(/\r/g, '').split('\n');
+    for (let i = 0, m = ''; i < lines.length; i++) {
+      m = /^#{1,6}\s*【m(\d\d)】/.exec(raw[i] ?? '')?.[1] ?? m;
+      if (m && /^#{1,6}\s/.test(lines[i])) lines[i] = lines[i].replace(/^(#{1,6}\s+)(?:[一二三四五〇]、)?(补记|与推算(?:[（(].*[）)])?不合者)\s*$/, (_, h: string, t: string) => `${h}${['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'][+m - 1]}月${t === '补记' ? '补记' : '与推算不合的几处'}`);
+    }
+  }
+  // 《六壬大全》逐段稿的表头「段｜知识点」：两格都会被去掉，表就没了表头；后一格显示成「内容」
+  if (strict) for (let i = 0; i < lines.length; i++) if (/^\|\s*段\s*\|\s*知识点\s*\|$/.test(lines[i])) lines[i] = '| 段 | 内容 |';
   // 先按原表头去掉位置列、表头清理后为空的列（原是内部字样）；知识稿里带「实现」列的开发检查表整张去掉
   // 表头注「（…页）」的列：条目后的页码去掉（如《解梦大全》主题索引「论梦 18–24」）
   const loc = (h: string) => LOC_COL.test(h) || (strict && LOC_COL_DRAFT.test(h));
   eachTable(
     lines,
-    (h) => loc(h) || (!!h && !cleanText(h, titles, strict)),
+    // 「#」栏整栏只有一条的（「1a」「1b」拆成两行：显示出来是「1」和一个空格）没有可看的，去掉
+    (h, body) => loc(h) || (strict && lineRefCol(h, body)) || (!!h && !cleanText(h, titles, strict)) || (h === '#' && new Set(body.map((c) => c.replace(/[a-z]$/, ''))).size === 1),
     (head) => strict && head.includes('实现'),
-    (h, c) => (/页[）)]/.test(h) ? c.replace(/\s*\d{1,3}(?:\s*[–-]\s*\d{1,3})?(?=\s*(?:[；;]|$))/g, '') : c),
+    // 「#」栏里的「4a」「4b」是同一条拆成的两行：头一行显示「4」，接着的照旧空着（像合并的格）。原先两行都被当成叶次（「13c」）去掉，序号从 3 跳到 5（《开元占经》九百多格）
+    (h, c) => (h === '#' ? c.replace(/^(\s*\d{1,4})a(\s*)$/, '$1$2') : strict && h === '出处' ? sourceCell(c) : /页[）)]/.test(h) ? c.replace(/\s*\d{1,3}(?:\s*[–-]\s*\d{1,3})?(?=\s*(?:[；;]|$))/g, '') : c),
     loc,
   );
   // 《六壬大全》分篇里「元首婚谐（2657）」的括注是原稿段号（第三轮 u1）
@@ -313,7 +636,9 @@ export function cleanDoc(src: string, titles: Record<string, string> = {}, path 
   const out = lines.map((l) => {
     if (l.startsWith('```')) code = !code;
     if (code || l.startsWith('```') || !l.trim()) return l;
-    if (l.trim().startsWith('|')) return l.split('|').map((c) => (/^\s*:?-{2,}:?\s*$/.test(c) ? c : ` ${cleanText(c, titles, strict)} `)).join('|').trim();
+    // 格里写的「\|」是字，不是分栏（《协纪》卷十二祀典表「祭历代帝王庙」那一格原先被切成两格，字也丢了）；
+    // 格先去掉两头空格再清：不然「丁所在 」「详见 」这种以「在」「见」收尾的格被当成删页码后的残句，整格没了
+    if (l.trim().startsWith('|')) return l.replace(/\\\|/g, '\u0001').split('|').map((c) => (/^\s*:?-{2,}:?\s*$/.test(c) ? c : ` ${cleanText(c.trim().replace(/\u0001/g, '\\|'), titles, strict)} `)).join('|').trim();
     const m = l.match(/^(\s*(?:#{1,6}|[-*+]|\d+[.)])\s+)(.*)$/);
     if (m) {
       // 第九轮 T8（v14-T1）：知识稿里的校字记录「误字/点断：『开布』→开市；……」整行不给读者看（按句去会留下后半句）
@@ -338,6 +663,17 @@ export function cleanDoc(src: string, titles: Record<string, string> = {}, path 
         .replace(/\*{4}：/g, '');
     }
   }
+  if (strict) {
+    let last = '';
+    for (let i = 0; i < out.length; i++) {
+      const was = out[i], now = dropTitleNotes(was, path);
+      // 逐页录的，同一条分在两页就有两个小标题：括号里的「图」「文后半」去掉后名字一样，留头一个
+      out[i] = now !== was && /^#/.test(now) && now === last ? '' : now;
+      if (/^#/.test(now)) last = now;
+    }
+  }
+  // 括注、整句去掉后只剩一个标点的行
+  if (strict) for (let i = 0; i < out.length; i++) if (/^\s*(?:[-*+]\s*)?[）)。；，、：]+\s*$/.test(out[i])) out[i] = '';
   // 清理后整列空白的列、整行空白的行去掉（表头可以空，如《八字合婚》纳音表）
   eachTable(out, (_h, body) => body.length > 0 && body.every((c) => !c));
   // 标题下面一直到下一个同级标题都空了，标题也去掉
@@ -349,13 +685,29 @@ export function cleanDoc(src: string, titles: Record<string, string> = {}, path 
     const next = out[j]?.match(/^(#{1,6})\s/);
     if (j >= out.length || (next && next[1].length <= h[1].length)) out[i] = '';
   }
+  // 第三十批：标题不跳级。二级下面直接四级的（《剋择讲义》第一期、《玉管照神局》三处、《臞仙》下卷接上页的小节）显示成三级，同一层的兄弟标题一起降
+  {
+    const stack: [number, number][] = []; // [原稿级数, 显示级数]
+    let fenced = false;
+    for (let i = 0; i < out.length; i++) {
+      if (out[i].startsWith('```')) fenced = !fenced;
+      const h = fenced ? null : out[i].match(/^(#{1,6})(\s.*)$/);
+      if (!h) continue;
+      while (stack.length && stack[stack.length - 1][0] >= h[1].length) stack.pop();
+      const shown = stack.length ? Math.min(h[1].length, stack[stack.length - 1][1] + 1) : h[1].length;
+      stack.push([h[1].length, shown]);
+      if (shown !== h[1].length) out[i] = '#'.repeat(shown) + h[2];
+    }
+  }
   // 段落、列表的最后一句以「；」收尾（后句被去掉或原稿如此）像没写完，改成句号（第三轮 u1、n1）
   code = false;
   for (let i = 0; i < out.length; i++) {
     if (out[i].startsWith('```')) code = !code;
     else if (!code && /；$/.test(out[i]) && !out[i].trim().startsWith('|') && !out[i + 1]?.trim()) out[i] = `${out[i].slice(0, -1)}。`;
   }
-  return out.join('\n');
+  dianjiPlain(out); // 速记、编号、套话换成给读者看的话
+  // 「**动物**｜p187：…」去掉页码以后剩一个「｜」顶在冒号前（《解梦大全》下篇四百多条）
+  return out.join('\n').replace(/｜(?=\s*[：:])/g, '').replace(/[\ue001-\uefff]/g, (c) => kept[c.charCodeAt(0) - 0xe001] ?? '');
 }
 
 const CN = '〇一二三四五六七八九十';

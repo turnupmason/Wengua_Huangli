@@ -46,7 +46,7 @@ async function check(browser, mode) {
     await p.locator('a[href="#/tuisuan"][aria-current="page"]:visible').first().waitFor();
   }
   await p.waitForTimeout(1250);
-  const count = () => paths.filter(x => x.includes('/PickView-')).length;
+  const count = () => paths.filter(x => /\/PickView-[\w-]+\.js/.test(x)).length;
   if (mode === 'background') {
     assert.equal(count(), 0, '后台打开不应预取');
     await p.evaluate(() => {
@@ -58,10 +58,10 @@ async function check(browser, mode) {
   }
   const warm = count();
   assert.equal(warm, Number(mode === 'real' || mode === 'background'), mode);
-  if (mode !== 'background') assert(!paths.some(x => /\/(DayDetail-|month-|leaf-)|\/api\/almanac\/(month|day)$/.test(x)), mode);
+  if (mode !== 'background') assert(!paths.some(x => /\/(DayDetail-|month-|leaf-)|\/api\/almanac\/month$/.test(x)), mode);
   await p.locator('a[href="#/pick"]:visible').last().tap();
   await p.locator('.alm-grid .alm-cell[aria-current="date"]').waitFor();
-  await p.locator('.alm-basis .today-share button:enabled').first().waitFor();
+  await p.locator('.alm-share-card .today-share button:enabled').first().waitFor();
   assert.equal(count(), 1, mode);
   assert.deepEqual(errors, []);
   console.log(browser.browserType().name(), mode, '自动预取', warm, '点击后共', count());

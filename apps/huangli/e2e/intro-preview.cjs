@@ -65,9 +65,9 @@ async function delayedTimer(browser) {
       let skew = 0;
       performance.now = () => now() + skew;
       window.setTimeout = (f, ms, ...args) => {
-        if (ms !== 4500) return later(f, ms, ...args);
+        if (ms !== 12000) return later(f, ms, ...args);
         return later(() => {
-          skew = 5000;
+          skew = 12500;
           f();
           queueMicrotask(() => window.releasePreview());
         }, 0);

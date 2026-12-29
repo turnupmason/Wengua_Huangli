@@ -1,0 +1,69 @@
+/** 「这一周」（#/zhou，D-0043 第四节）：常办的几件挑哪天，往后 7 天每天一行。7 天以内免费，按需加载。 */
+import { useEffect, useState } from 'react';
+import { nowClock } from '../domain/almanacShared';
+import { mdOf, weekOf } from '../domain/familyDays';
+import { hourLead } from '../domain/goodHours';
+import { useJia } from '../services/jia';
+import { permission, turnOn, useRemind } from '../services/remind';
+import { NoNotify } from './NoNotify';
+import { hasNativeBridge } from '../services/platform';
+import { weekFrom, weekOfDays, type Week, type WeekThing } from '../services/week';
+import { noteSay } from '../services/goodDays';
+import { useRemote } from './common';
+import { Phrases } from './DriveAsk';
+import { Nw, tidy, tidyUser, withGo } from './tidy';
+import './next.css';
+import './shun.css';
+
+/** 「7–11」不从中间折行。 */
+const whole = (s: string) => s.replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2');
+export function WeekView() {
+  const today = nowClock().day;
+  const [jia] = useJia();
+  const r = useRemote<Week>(`week:${today}:${nowClock().h}:${JSON.stringify(jia)}`, () => weekOfDays(today, jia));
+  const next = weekFrom(today) !== today;
+  const w = r.data;
+  const things = !!w?.things.length && <section className="home-days is-card">
+    <h2 className="shun-head">常办的事挑哪天{w.things.some((t) => t.days.length === 3) && <small>{tidy('每件最多列三天')}</small> /* 下面「每天」里第四天也写着宜，不说就像漏了 */}</h2>
+    <ul className="home-rows">{w.things.map((t) => <Thing key={t.event} t={t} />)}</ul>
+  </section>;
+  return (
+    <div className="home-days shun-page">
+      <h1>{next ? '下周怎么安排' : '这一周怎么安排'}</h1>
+      {!w ? (r.error ? <p className="alm-state is-error" role="alert">{tidy('这几天没取到，可能是网络不好。')}<button type="button" onClick={r.retry}>重试</button></p> : <p role="status">正在排…</p>) : <>
+        {!w.sad && things}
+        <section className="home-days is-card">
+          <h2 className="shun-head">每天<small>{tidy('钟点是平常办事用的')}</small></h2>
+          <ul className="home-rows">{w.rows.map((d) => (
+            <li key={d.date}><span>
+              <span className="shun-day"><a href={`#/today?d=${d.date}`}>{tidy(`${weekOf(d.date)} ${mdOf(d.date)}`)}</a>{d.hour && <small>{tidy(whole(d.hold ? `${hourLead(true)} ${d.hour}` : d.hour))}</small>}</span>
+              {d.own.map((x) => <span key={x.name}><b><a href={x.hash}>{tidyUser(x.name)}</a></b>{x.say && <>　<Phrases s={whole(x.say)} /></>}</span>)}
+              {d.say && <span>{tidy(d.say)}</span>}
+            </span></li>
+          ))}</ul>
+        </section>
+        {hasNativeBridge() && <WeekRemind />}
+      </>}
+    </div>
+  );
+}
+/** 点了就开，不用到提醒页再点一下（N22-9）。 */
+function WeekRemind() {
+  const r = useRemind(), [no, setNo] = useState(false);
+  // turnOn 是先存开关再问权限：点了不允许（或以后在系统里关了通知）的，开关是开的却一条发不出来——照实说，不写「好，每周日晚上…」（2026-12-24 走查）
+  useEffect(() => { if (r.week) void permission().then((p) => setNo(p === 'denied'), () => {}); }, [r.week]);
+  if (no) return <p role="alert"><NoNotify /></p>;
+  if (r.week) return <p role="status">{tidy('好，每周日晚上 7 点说一声下周。')}<a href="#/tixing?to=week">改<span className="go" aria-hidden="true"> ›</span></a></p>;
+  return <p><button type="button" className="dj-inline" onClick={() => void turnOn({ week: true }).then((ok) => setNo(!ok))}>{withGo('每周日晚上提醒我看下周')}</button></p>;
+}
+function Thing({ t }: { t: WeekThing }) {
+  const [k, d, did] = t.state?.split(':') ?? [];
+  return (
+    <li><span className="shun-thing"><b>{t.name}</b>
+      {k ? <span>{tidy(k === 'next' ? `已经定了${mdOf(d)}（${weekOf(d)}）` : `${mdOf(d)}${did}`)}</span>
+        : t.days.length ? <span className="shun-picks">{t.days.slice(0, 3).map((x) => <span key={x.date}><a href={t.own ? `#/today?d=${x.date}` : `#/pick?e=${t.event}&m=${x.date.slice(0, 7)}&d=${x.date}`}><Nw>{`${weekOf(x.date)} ${mdOf(x.date)}`}</Nw></a>{x.note && <small>{tidy(whole(noteSay(x.note)))}</small>}</span>)}{t.slow && <span className="shun-slow">{tidy(t.slow)}</span>}</span>
+          : t.event === 'yanke' ? <span>{tidy(t.slow === '这几天不急着约' ? `${t.slow}。` : `哪天都行，${t.slow || '大家有空就好'}。`)}</span> /* 吃顿饭不用等日子（r02-F） */
+          : <span>{tidy('这几天没有特别合适的，')}<a href={`#/pick?e=${t.event}`}>往后看看<span className="go" aria-hidden="true"> ›</span></a></span>}
+    </span></li>
+  );
+}

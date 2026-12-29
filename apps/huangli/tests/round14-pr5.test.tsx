@@ -81,7 +81,7 @@ describe('P3 x8、k7、k11：婚嫁安床按婚期往前挑', () => {
   it('婚期没定时提示先定婚期；婚期已定时安床的候选只到婚期为止', () => {
     // 第八轮 F25（D-0035 A）、K2-2：嫁娶卡放第一张，纳采、安床按婚期往前排，「建议先定下面的嫁娶」不再每张卡说一遍
     expect(src('ui/ProView.tsx')).not.toContain('建议先定下面的「嫁娶（迎亲）」（婚期）');
-    expect(src('ui/ProView.tsx')).toContain("sort((a, b) => Number(b.id === 'jiaqu') - Number(a.id === 'jiaqu'))");
+    expect(src('ui/ProView.tsx')).toContain("Number(b.id === 'jiaqu') - Number(a.id === 'jiaqu')");
     const c: Commission = { ...newCommission('marriage', '2027-05'), choices: { nacai: { date: '2027-06-16' }, jiaqu: { date: '2027-09-11' } } };
     expect(candBound(c, 'anchuang', (id) => c.choices[id]?.date)?.date).toBe('2027-06-16');
   });
@@ -124,7 +124,7 @@ describe('P5 x7、x17：海外日课单客户单与核对单同一口径', () =>
     const la = eventMonth('2027-01', 'banjia', undefined, undefined, tzFnOf('America/Los_Angeles')!).days.find((d) => d.date === '2027-01-05')!;
     // fix16 B3-23：当地 6:10 已交节、时段整段在交节以后的，说成「只有早上 7–9 点、上午 9–11 点能用」，日课单不再当交节日提示（noUseHour 不取）
     const x = la.cautions.find((c) => /^只有[^：]+能用：/.test(c)) ?? '';
-    expect(/能用的只有(.+)$/.exec(x)?.[1]).toBe('辰时（7–9 点，早上）、巳时（9–11 点，上午）'); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词
+    expect(/^只有(.+)能用：/.exec(x) /* 第十轮 v12-N5：能用的时辰一句里只说一次 */?.[1]).toBe('辰时（7–9 点，早上）、巳时（9–11 点，上午）'); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词
     expect(noUseHour({ cautions: la.cautions, date: '2027-01-05' })).toBe('');
   });
   it('k13：国内交节日 3/6 装修开工，客户单取得到「巳时」这一句', () => {
@@ -132,7 +132,7 @@ describe('P5 x7、x17：海外日课单客户单与核对单同一口径', () =>
     // fix16 B3-23（k7）：凌晨 3:40 交惊蛰、时段 7–19 点，不说「只有北京时间 3:40 以后能用」
     const x = d.cautions.find((c) => /^只有[^：]+能用：/.test(c)) ?? '';
     expect(x).not.toMatch(/以后能用/);
-    expect(/能用的只有(.+)$/.exec(x)?.[1] ?? '').toContain('巳时');
+    expect(/^只有(.+)能用：/.exec(x) /* 第十轮 v12-N5：能用的时辰一句里只说一次 */?.[1] ?? '').toContain('巳时');
   });
   it('定稿记下按哪里的钟点', () => {
     const c: Commission = { ...newCommission('ruzhai', '2027-01'), home: true, items: ['banjia'], choices: { banjia: { date: '2027-01-14' } } };
@@ -170,8 +170,8 @@ describe('P6 文字', () => {
   it('k4：安灶卡头已写「这天冲宅主」，留意里不再说一遍；k1、k9：自定、已定的日子不和「排在之后」「晚于……不列」打架', () => {
     const s = src('ui/ProView.tsx');
     expect(s).toContain('.filter((x) => !chongWho(c, it.id, d.ganzhi).some((w) => x.startsWith(`这天冲${w}`) || (grave && x.startsWith(`这天冲属${/属(.)/.exec(w)?.[1]}的人：`))'); // 第九轮二遍回归 m3-T5：丧事卡头已点名冲主祭，假设句也不再另说
-    expect(s).toContain("d.date === bound!.date ? `和${bound!.label}同一天` : `早于${bound!.label}`");
-    expect(s).toContain('已定的${md(choice.date)}也晚于它，照列');
+    expect(s).toContain("`${choice.date === bound!.date ? '和' : '早于'}${bound!.label}${choice.date === bound!.date ? '同一天' : ''}`");
+    expect(s).not.toContain('也晚于它，照列'); // 深色清单 14：不列、不推荐，另写一句
   });
   it('x10、k10、k11：两日比较「同日对其他事」取不到时另取那个月，不只显示省略号', () => {
     const s = src('ui/ProView.tsx');
@@ -187,7 +187,7 @@ describe('P7、P8', () => {
     // 第八轮 K7-7（k9-B2）：这天另有月破、正冲的先说当天的，整年的讲究放后面
     const i = pv.indexOf('是自己定的日子，几部古书合看是「${tierOf(j)}」${dayBad.length');
     expect(i).toBeGreaterThan(0);
-    expect(pv.slice(i, i + 400)).toContain('确定要用这一天');
+    expect(pv.slice(i, i + 400)).toContain('最好换一天');
   });
   it('k9：竖排红单不印「凶」「大凶」；x7、x9：宝宝日课不默认家用版（六种一致）', () => {
     expect(src('ui/ProView.tsx')).toContain("it.judged && ['凶', '大凶'].includes(tierOf(it.judged)) ? '' : tierLine(it)");

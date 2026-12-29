@@ -2,7 +2,8 @@
  * 第八轮第二轮修复组 jia2（今日页、我家、推算、分享图、典籍）：独立回归 reg/today.md、share.md、pick.md、pro.md 归本组的各条。
  * 等级、规则集不变（yuxiaji-compat@1.40.0）；只改显示与本机资料。
  */
-import { pickSource } from './pickSource';
+import { cardRows } from '../src/domain/pickCard';
+import { todayHoursShort } from './hours-help';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -11,10 +12,11 @@ import { isGood, sameTimeNote, tierOf, type AlmanacJudgedData, type AlmanacLeafD
 import { cleanText } from '../src/domain/dianjiClean';
 import { plainXz, smallOwn, smallSay } from '../src/domain/plain';
 import { APPROX_NOTE } from '../src/domain/products';
-import { dayShareLines, todayHoursLine, todayHoursShort, todayShare } from '../src/domain/share';
+import { dayShareLines, todayHoursLine, todayShare } from '../src/domain/share';
 import { zuoqi, zuoqiCalendar } from '../src/domain/zuoqi';
 import { cleanJia, exportJia, importJia, putJia, type JiaStore } from '../src/services/jia';
 import { jieDayTail, mineWhysFor } from '../src/ui/common';
+import { toolsSrc } from './toolsSrc';
 
 const src = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
 const BOOK = /《|卷[一二三四五六七八九十]|降一等/;
@@ -38,7 +40,7 @@ describe('today#1（N1）、Kelly：做寿材专用的理由不拿来说别的�
     for (const t of [a, b, c]) expect(t).not.toMatch(BOOK);
   });
   it('今日页「我家」那一行列事用 showLabel（同顶上「做寿材」，today#8 N2）', () => {
-    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/exampleOf\(xs\)\.map\(showLabel\)\.join\('、'\)}等 \$\{xs\.length\} 项`;\r?\n {4}const farm/); // 合并后（第八轮第二轮）：Windows 检出是 CRLF，换行两种都认
+    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/exampleOf\(xs\)\.map\(showLabel\)\.join\('、'\)}等 \$\{xs\.length\} 项`;\r?\n {4}return /); // 合并后（第八轮第二轮）：Windows 检出是 CRLF，换行两种都认
   });
 });
 
@@ -48,7 +50,7 @@ describe('today#2（D8-1／F22）：冲到主事人那天，分享第一句和�
     expect(todayShare(leaf, undefined, undefined, true, undefined, { me: 'Kelly' }).summary).toMatch(/^这天冲Kelly，没有特别宜Kelly办的事/);
   });
   it('没冲到主事人的照旧', () => {
-    expect(todayShare(leaf, undefined, undefined, true).summary).toMatch(/^不算吉日，但宜满月酒、百日宴/);
+    expect(todayShare(leaf, undefined, undefined, true).summary).toMatch(/宜满月酒、百日宴/); // D-0042：没有常办的事，先说一件小事，宜的照举
   });
 });
 
@@ -70,8 +72,9 @@ const H = (zhi: string, range: string, verdict: ZiliaoHour['verdict']) => ({ zhi
 describe('today#4（D2-1，k22 爸妈家 12-19）：白天没有能推荐的，先说白天没有合适的', () => {
   const hours = [H('寅', '3–5 点', '大吉'), H('辰', '7–9 点', '大凶'), H('未', '13–15 点', '凶'), H('亥', '21–23 点', '次吉')];
   it('首屏不直接「好时辰：3–5 点（寅时）」', () => {
-    expect(todayHoursShort(hours)).toBe('白天没有合适的时辰；夜里可用：寅时（3–5 点）'); // 第九轮 RF5：首屏短写时辰在前、字数同原来，不带时段词 // 第九轮 RF5（D-0037 追加）：时辰一律带时段词、时辰在前 // 2026-12-19 钟点统一「7–9 点」：原断言「3–5点（寅时）」
-    expect(todayHoursLine(hours)).toBe('白天没有合适的时辰；夜里可用：寅时（3–5 点，凌晨）'); // 第九轮 RF5：首屏短写时辰在前、字数同原来，不带时段词 // 第九轮 RF5（D-0037 追加）：时辰一律带时段词
+    // 第十四轮（N12-5）：半夜、凌晨的不推荐了，白天没有就是不用挑
+    expect(todayHoursShort(hours)).toBeUndefined();
+    expect(todayHoursLine(hours)).toBeUndefined();
   });
   it('白天有的照旧', () => {
     expect(todayHoursShort([...hours, H('巳', '9–11 点', '吉')])).toBe('好时辰：巳时（9–11 点，吉）'); // 第九轮 RF5：首屏短写时辰在前、字数同原来，不带时段词 // 第九轮 RF5（D-0037 追加）：时辰一律带时段词、等级进时辰括号 // 2026-12-19 钟点统一：原断言「9–11点（巳时）」
@@ -90,15 +93,14 @@ describe('today#6（D7-1，x2 阿凯）：按我家才不宜的小事单说是�
     const own = smallOwn({ titou: '平', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, '阿凯');
     expect(own).toEqual({ ids: ['titou'], who: '阿凯' });
     const t = smallSay({ titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { yueji: true, own });
-    expect(t).toBe('理发按阿凯的出生年不宜；洗澡、看病另有老书说这天不宜（不是月忌）；考试也不宜；真有病照常看医生'); // 第八轮三 today#6
+    expect(t).toBe('理发按阿凯的出生年不宜；看病、考试照常去'/* D-0042（L02-6）：洗澡不说 */); // 第八轮三 today#6
   });
   it('没有按人另算的照旧', () => {
     expect(smallOwn({ titou: '凶' }, { titou: '凶' }, '阿凯')).toBeUndefined();
     expect(smallSay({ titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { yueji: true })).toBe('小事也都不宜（另有老书说不宜）；真有病照常看医生'); // 第八轮三 today#6；第九轮 D3：前半句已说「大事逢月忌」，不再括号「不是月忌」
   });
-  it('页面总评、今日分享同一份', () => {
+  it('页面总评照我家；分享照大家的算（D-0045 第十二节）', () => {
     expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/own: zhuFor\(jia\) \? smallOwn\(f\.tiers, tg,/); // 第九轮：选日子「不论办什么事」那一句也按同一份（和今日页同一句）
-    expect(src('src/ui/TodayView.tsx')).toMatch(/own: zhuFor\(jia\) \? smallOwn\(f\.tiers, tiers,/);
   });
 });
 
@@ -106,11 +108,13 @@ describe('today#7（F23 A）、today#9、today#14、today#16：页面接线', ()
   it('丙日修厨房挂「丙不修灶」提醒；还能用一行和上一行同一写法；翻日防抖 0.3 秒；合婚测算时说「正在算」', () => {
     expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/x === '修厨房' && f\.ganzhi\[0\] === '丙' \? '丙日：老说法「丙不修灶」/);
     // 2026-12-19 钟点全站统一「7–9 点」：首屏好时辰一行改写「13–15 点」，「还能用」不再去掉空格（原断言要 replace(/(\d) 点/, '$1点')）
-    expect(src('src/domain/todayShare.ts')).toMatch(/还能用：/); // 第九轮 D4：已过的不再列，「今天还能用」「今晚还能用」写在首屏这一行；第九轮回归（x6-R1）：挑法挪进 todayShare.ts todayHoursAhead，首屏和分享同用
-    expect(src('src/ui/TodayView.tsx')).toMatch(/todayHoursAhead\(hours/);
+    expect(src('src/ui/TodayView.tsx')).toMatch(/goodHours\(z\.hours/);
     expect(src('src/ui/TodayView.tsx')).not.toMatch(/'\$1点'/);
-    expect(src('src/ui/common.tsx')).toMatch(/switched \? setTimeout\(go, 300\)/);
-    expect(src('src/ui/dianji/tools/HehunTool.tsx')).toMatch(/busy && !res && <p className="alm-state" role="status">\{tidy\("正在算/);
+    expect(src('src/ui/shell.tsx')).toMatch(/quick \? setTimeout\(go, 300\)/); // 2026-12-24：隔一会儿翻一下的马上取，连着翻的才等（round35）
+    // 第三十批：合婚自己那句「正在算…几秒就好」收掉——第十一轮起表单按钮下面已有一句（toolKit BusySay：「正在查，几秒就好」，久了改口「网络有点慢」），两句叠着、久了互相打架
+    expect(src('src/ui/dianji/tools/HehunTool.tsx')).toMatch(/<Form title="双方生辰" onRun=\{\(\) => void run\(\)\} busy=\{busy\}/);
+    expect(src('src/ui/dianji/tools/HehunTool.tsx')).not.toMatch(/<p className="alm-state" role="status">\{tidy\("正在算/);
+    expect(src('src/ui/dianji/toolKit.tsx')).toMatch(/slow \? '网络有点慢，还在查，可以接着等' : '正在查，几秒就好'/);
   });
 });
 
@@ -170,12 +174,14 @@ describe('share#3：满月酒免费预告和会员同一天；推算月名；做
     expect(t.near?.date).toBe(near[0].date);
     expect(t.best?.date).not.toBe(t.near?.date);
     expect(t.weekend?.date).not.toBe(t.near?.date); // 最近的周末好日子就是这天时不说第二遍
-    expect(pickSource).toMatch(/\{kidFrom \? `\$\{kidMark\}后` : ''\}最近的好日子是/);
+    // 第十一轮结论卡：这一行写「满月后最近的好日子」
+    const rows = cardRows({ ...t, year: undefined } as never, { month: '2026-12', today: '2026-12-18', kidMark: '满月', weekend: () => false });
+    expect(rows.find((r) => r.day.date === near[0].date)?.tags.join()).toContain('最近的好日子');
   });
   it('T11.1：动工、修房的节气月简体叫冬月、腊月（繁体由字表换回）；x20-B7：做七的农历月整段走字表', () => {
     expect(src('src/ui/dianji/tools/DonggongTool.tsx')).toMatch(/i === 10 \? follow\('冬月'\) : i === 11 \? follow\('腊月'\)/);
     expect(src('src/ui/dianji/tools/XiufangTool.tsx')).toMatch(/res\.m === 11 \? follow\('冬月'\)/);
-    expect(src('src/ui/dianji/Tools.tsx')).toMatch(/<small className="alm-nw" style=\{\{ display: 'block' \}\}>\{lunar\(x\.date\)/);
+    expect(toolsSrc()).toMatch(/<small className="alm-nw" style=\{\{ display: 'block' \}\}>\{lunar\(x\.date\)/);
   });
 });
 
@@ -184,7 +190,7 @@ describe('share#5（S4-1）：赤狗日总评、分享首句不举喜事', () =>
   it('原来「不算吉日，但宜理发剃头、祭祀拜神、订婚定亲等」', () => {
     const s = todayShare(leaf, undefined, undefined, true).summary;
     expect(s).not.toMatch(/订婚/);
-    expect(s).toMatch(/理发剃头/);
+    expect(s).toMatch(/理发/);
   });
   it('页面：赤狗日提示挂在显示出来的第一件喜事后（按我家调过的宜栏）；总评不举喜事', () => {
     const c = src('src/ui/common.tsx') + '\n' + src('src/ui/AlmanacLeaf.tsx');
@@ -205,8 +211,8 @@ describe('share#9（x20-W4、X9-3、x20-T5）：丧事分享只说白话；开�
     const s = dayShareLines({ judged: j('2026-12', 'rulian', '2026-12-18'), date: '2026-12-18', ev: 'rulian', jiaWord: '过世的人' });
     expect(s.heed).not.toMatch(/天兵|《|卷三十五/);
   });
-  it('「约合」说明后加一句手续费', () => {
-    expect(APPROX_NOTE).toMatch(/发卡行可能另收境外交易手续费/);
+  it('「约合」说明：按美元扣款；手续费那句去掉（第十轮复测 p04）', () => {
+    expect(APPROX_NOTE).toMatch(/按美元扣款。$/);
   });
 });
 
@@ -214,11 +220,11 @@ describe('pick#14、#15（R11-8、x20-W5、x20-RT4）：做七导出文件名、
   it('日历条目带称呼；文件名不叫 huangli.ics；表单有称呼栏，排好后不再「即 …」', () => {
     const cal = zuoqiCalendar(zuoqi('2026-12-08'), new Date('2026-12-18T00:00:00Z'), '奶奶;');
     expect(cal).toMatch(/SUMMARY:奶奶头七\r\n/);
-    const t = src('src/ui/dianji/Tools.tsx');
+    const t = toolsSrc();
     expect(t).not.toMatch(/'huangli\.ics'/);
-    expect(t).toMatch(/deliverIcs\(zuoqiIcs\(res, who\), `.*做七排期`\)/);
-    expect(t).toMatch(/<label>称呼（选填）<input type="text"/);
-    expect(t).toMatch(/\{ran !== date && <ZhDate value=\{date\} \/>/);
+    expect(t).toMatch(/deliverIcs\(calc\.now!\.zuoqiIcs\(coming, who\), `.*做七排期`\)/);
+    expect(t).toMatch(/<label>称呼（选填）<input \{\.\.\.box\} type="text"/);
+    expect(t).toMatch(/<BirthInput label="哪天过世"[^>]*农历/); // 忌日能填农历：填法里自己带公历、农历两种写法，不另写「即 …」
     // 第九轮 T7（x9-RUI1）：称呼后用「：」，两行时在这里断，不从年份中间断
     expect(t).toMatch(/big: `\$\{who \? `\$\{who\}：` : ''\}过世/);
   });
@@ -233,7 +239,7 @@ describe('pick#23（U13-1）：典籍整理稿的繁体内部话也滤掉', () =
 
 describe('pro#2（P3-2）、z1：朝向配日子降等不说「所以更好」；文昌位开口不只说孩子', () => {
   it('ZuoxiangTool 按前后等级说「差一些／更好」，不写会被 say 改成「所以更好」的「所以算「X」」', () => {
-    const t = src('src/ui/dianji/Tools.tsx');
+    const t = toolsSrc();
     expect(t).not.toMatch(/，所以算「\$\{lv\}」`/);
     expect(t).toMatch(/TIERS\.indexOf\(lv as ZongTier\) > TIERS\.indexOf\(base as ZongTier\) \? '差一些' : '更好'/);
   });

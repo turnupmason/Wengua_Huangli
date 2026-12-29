@@ -34,10 +34,10 @@ describe('R3（k21）：婚嫁日课新人栏位、单子与选日子同一顺�
 describe('R5（n1）：满月前的日子不说满月酒、剃胎头「可以办」', () => {
   it('日历「未满月」与详情同一认法；详情只给通用宜忌、不出这件事的等级与依据，先说从哪天起挑', () => {
     const pick = pickSource;
-    expect(pick).toContain('const early = !!kidFrom && c.date >= todayStr && c.date < kidFrom;');
-    expect(pick).toContain('const selEarly = !!kidFrom && !!selected && selected >= todayStr && selected < kidFrom;');
+    expect(pick).toContain('const early = !!kidShow && c.date >= todayStr && c.date < kidShow;');
+    expect(pick).toContain('const selEarly = !!kidShow && !!selected && selected >= todayStr && selected < kidShow;');
     expect(pick).toContain("judged={selEarly ? null : selJudged}");
-    expect(pick).toContain("event={selEarly ? 'all' : event}");
+    expect(pick).toContain("event={selEarly || li ? 'all' : event}");
     // 普通访客入口和完整详情两个分支都不能显示未满月的专项依据。
     expect(pick).toContain("{!selEarly && plainEntry && event === 'all' && !member && !selJudged ? (");
     expect(pick).toContain(': !selEarly && <Suspense fallback={<Opening name="当日详情" />}><DayDetail');
@@ -81,7 +81,7 @@ describe('R7（m2 k23 u3）：丧事说法按过世的人', () => {
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
     const pick = pickSource;
     // 第八轮收尾接线组 R10：丧事日课的出殡（zhu.wang 只给葬事）也去假设句，核对单没选亡者／主祭的旧委托按亡者算（原断言「grave && !!zhu?.wang」「event === 'anzang' && !!zhu?.wang」「grave && v.wangRole === '亡者' && !!v.wangGz」）
-    expect(pro).toContain("tsCauDup(x, d)), !!zhu?.wang /* 第八轮 R10"); // 第八轮 F12：另带女方在这份委托里的称呼（六十女那句白话）
+    expect(pro).toContain("raw.filter((x) => !isOld(x)), !!zhu?.wang /* 第八轮 R10"); // 第八轮 F12：另带女方在这份委托里的称呼（六十女那句白话）
     expect(pro).toContain("tsCauDup(x, d)), !!zhu?.wang, "); // 第八轮 F12：另带女方称呼
     expect(pro).toContain("tsCauDup(x, j)), (grave || c.type === 'sangshi') && v.wangRole !== '主祭' && !!v.wangGz, "); // 第八轮 F12
     expect(pick).toContain('还没按过世的人的生日${fen || FEN_NO_EV.has(event) ? \'\' : \'、坟的坐山\'}算：填了，结果可能会变。');
@@ -123,7 +123,7 @@ describe('R13（u5）：俗忌日（赤狗日）在候选卡头露出来', () =>
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
     expect(pro).toContain('const folk = fold ? heed0.filter((x) => /^民间习俗：|^这天是寅日[：（]/.test(x)) : [];'); // 第九轮 J5：寅日那句改成同卡头的说法（yinDay）
     expect(pro).toContain('const heed = heed0.filter((x) => !folk.includes(x));');
-    expect(pro).toContain('{folk.map((x) => <small key={x} className="c">{tidy(x)}</small>)}');
+    expect(pro).toMatch(/\.\.\.\(top \? \[\] : folk\.filter\(.+\.map\(\(x\): HeadNote => \[4, x\]\)\),/); // 第三十三批：推荐那张上面已说过的不再列一遍
   });
 });
 
@@ -176,7 +176,7 @@ describe('R17（w2）：自定凶、大凶日进「定稿前请再核对」，�
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
     // 第八轮 K7-7：当天的不利先说，整年的讲究（yearXzLine，veto、minor 合看）放后面
     expect(pro).toMatch(/是自己定的日子，几部古书合看是「\$\{tierOf\(j\)\}」\$\{dayBad\.length/);
-    expect(pro).toContain("(yearXzLine(xzAll(j), it.id === 'anzang' ? '坟'");
+    expect(pro).toContain("yearXzLine(xzAll(j), it.id === 'anzang' ? '坟'");
   });
 });
 
@@ -185,7 +185,7 @@ describe('R5 补（w5）：宝宝日课定在满月以前，卡上说还没满�
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
     // fix16 C1-13：百日早于第 100 天同样提醒（同一个 babyEarly）
     expect(pro).toContain("return b && /^(满月|百日)/.test(b.label) && date < b.date ? `${b.label.startsWith('百日') ? '还没到百日' : '还没满月'}：${/是丁日/.test(b.label) ? `${md(b.date)}（满月是丁日，提前一天）` : b.label}以前不办");
-    expect(pro).toContain('{babyEarly(c, it.id, d.date, dateOf) && <small className="c">{tidy(babyEarly(c, it.id, d.date, dateOf))}</small>}');
-    expect(pro).toContain('...(babyEarly(c, it.id, d!, dateOf) ? [`${at}：${babyEarly(c, it.id, d!, dateOf)}；确定要用这一天`] : []),');
+    expect(pro).toContain('babyEarly(c, it.id, d.date, dateOf) && [3, babyEarly(c, it.id, d.date, dateOf)],');
+    expect(pro).toContain('...(babyEarly(c, it.id, d!, dateOf) ? [`${at}：${babyEarly(c, it.id, d!, dateOf)}，最好换一天`] : []),');
   });
 });

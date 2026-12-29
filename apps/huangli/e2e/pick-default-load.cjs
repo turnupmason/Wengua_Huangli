@@ -17,7 +17,7 @@ async function check(browser, mode) {
   const custom = ['zone', 'family'].includes(mode);
   const date = custom ? '2026-12-31' : mode === 'outside' ? '2004-02-29' : buildDay;
   await p.clock.setFixedTime(new Date(date + 'T20:00:00Z'));
-  const outage = mode === 'retryText' || mode === 'retryCopy';
+  const outage = mode === 'retryText';
   let blocked = outage;
   if (outage) await p.route('**/api/almanac/day?*', route => blocked
     ? route.fulfill({ status: 503, body: '{}' }) : route.continue());
@@ -66,7 +66,7 @@ async function check(browser, mode) {
             else data.rules = 'old';
             return Response.json(data);
           });
-          if (file && ['missing','interrupt','retryText','retryCopy'].includes(mode)) return Promise.resolve(new Response('', { status: 404 }));
+          if (file && ['missing','interrupt','retryText'].includes(mode)) return Promise.resolve(new Response('', { status: 404 }));
           if (mode === 'stuck' || mode === 'body') {
             init.signal.addEventListener('abort', () => { window.aborted++; });
             const never = new Promise(() => {});
@@ -83,16 +83,14 @@ async function check(browser, mode) {
   await p.goto(base.href + '#/pick', {waitUntil:'domcontentloaded'});
   if (outage) {
     const text = p.locator('.alm-side .leaf-wait button');
-    const copy = p.locator('.alm-basis .is-error button');
     await text.waitFor();
-    await copy.waitFor();
     assert.equal(await p.evaluate(() => window.dayReads.length), 2);
     blocked = false;
-    await (mode === 'retryText' ? text : copy).press('Enter');
+    await text.press('Enter'); // 一页只给一处重试
   }
   await p.waitForFunction(() => document.querySelector('.alm-side .leaf-yiji') &&
     document.querySelector('.alm-side .today-share button:enabled'), null, {polling: 80, timeout: 16000});
-  assert.equal(await p.locator('.alm-grid .alm-cell[aria-pressed=true]').getAttribute('data-date'), selected);
+  assert.equal(await p.locator('#root .alm-grid .alm-cell[aria-pressed=true]').getAttribute('data-date'), selected);
   const reads = await p.evaluate(() => window.dayReads);
   assert.deepEqual(reads.map(x => x.d), Array(outage || mode === 'interrupt' ? 3 : retry ? 2 : 1).fill(selected));
   assert.equal(reads[0].priority === 'low', early);
@@ -104,7 +102,7 @@ async function check(browser, mode) {
   if (mode === 'busy') assert.equal(await p.evaluate(() => window.aborted), 0);
   if (mode === 'stuck' || mode === 'body' || mode === 'busyStuck') assert.equal(await p.evaluate(() => window.aborted), 1);
   if (mode === 'cold') {
-    const share = p.locator('.alm-side .alm-basis .alm-lock + .today-share');
+    const share = p.locator('.alm-side .alm-share-card');
     await share.waitFor();
     const gap = await share.evaluate(el => el.getBoundingClientRect().top - el.previousElementSibling.getBoundingClientRect().bottom);
     assert(gap >= 9.5, '复制区紧贴开通卡 ' + gap);
@@ -121,7 +119,7 @@ async function check(browser, mode) {
   for (const engine of [chromium, webkit]) {
     const b = await engine.launch();
     try {
-      for (const mode of ['cold','zone','family','save','outside','wrong','oldRules','missing','interrupt','busy','busyStuck','body','stuck','noFrame','retryText','retryCopy']) await check(b, mode);
+      for (const mode of ['cold','zone','family','save','outside','wrong','oldRules','missing','interrupt','busy','busyStuck','body','stuck','noFrame','retryText']) await check(b, mode);
     } finally { await b.close(); }
   }
 })().catch(e => { console.error(e); process.exitCode = 1; });
