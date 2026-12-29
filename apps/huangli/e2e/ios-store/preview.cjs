@@ -8,8 +8,9 @@ const { NATIVE } = require('../screens.cjs'), { SCENES, inject } = require('./sc
 const [,, base, out, only = '', fan] = process.argv;
 (async () => {
   fs.mkdirSync(out, { recursive: true }); const b = await webkit.launch(); let bad = 0;
-  for (const s of SCENES.filter((x) => !only || only.split(',').some((k) => x.name.includes(k)))) {
-    const ctx = await b.newContext({ viewport: { width: 440, height: 956 }, deviceScaleFactor: 2, hasTouch: true, timezoneId: 'Asia/Shanghai', locale: 'zh-CN', colorScheme: s.dark ? 'dark' : 'light', serviceWorkers: 'block', userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' });
+  const todo = SCENES.filter((x) => !only || only.split(',').some((k) => x.name.includes(k))); // 四屏一起拍
+  await Promise.all([0, 1, 2, 3].map(async () => { for (let s; (s = todo.shift());) {
+    const ctx = await b.newContext({ viewport: { width: 440, height: 956 }, deviceScaleFactor: 3, hasTouch: true, timezoneId: 'Asia/Shanghai', locale: 'zh-CN', colorScheme: s.dark ? 'dark' : 'light', serviceWorkers: 'block', userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' });
     if (s.free) await ctx.addCookies([{ name: 'au', value: 'free', url: base }]);
     const page = await ctx.newPage(); await page.addInitScript(NATIVE, {});
     const said = new Promise((r) => page.route('**/__walk/out*', (x) => { r(x.request().postData()); return x.fulfill({ status: 204 }); }));
@@ -19,6 +20,6 @@ const [,, base, out, only = '', fan] = process.argv;
     await page.screenshot({ path: path.join(out, `${s.name}${fan === 'fan' ? '-繁' : ''}.png`) }); fs.writeFileSync(path.join(out, `${s.name}.txt`), t);
     console.log(s.name, t.split('\n')[0]); if (!t.startsWith('好了')) bad++;
     await ctx.close();
-  }
+  } }));
   await b.close(); process.exit(bad ? 1 : 0);
 })();

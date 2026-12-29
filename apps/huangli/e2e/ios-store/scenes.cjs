@@ -19,20 +19,22 @@ const SHEET = {
   items: ['banjia', 'anchuang'], shan: { shan: '子', jian: '' }, zhuBirth: '1990-06-15', nvBirth: '1991-09-12',
   choices: { banjia: { date: DAY, hour: '未时（13–15 点，下午）', hourFrom: 'pick' }, anchuang: { date: DAY, hour: '酉时（17–19 点，傍晚）', hourFrom: 'pick' } },
 };
-/** member: 图上标「会员」（审核指南 2.3.2）。act 在页面里跑：h.to 滚到、h.tap 点、h.still 等停稳。繁体也走这几步，文字简繁都要认。 */
+/** 图只露到屏幕上面 853 点（store-shots.cjs 的手机框切在底栏上面）：滚到的位置都挑在一行字、一排月历刚好露完的地方（2026-12-29 逐张看过）。
+ * member: 图上标「会员」（审核指南 2.3.2）。act 在页面里跑：h.to 滚到、h.tap 点、h.still 等停稳。繁体也走这几步，文字简繁都要认。 */
 const SCENES = [
-  { name: '1-诸书对照', member: true, hash: `#/pick?e=kaiye&m=2027-04&d=${DAY}`, act: async (h) => { await h.to(/^每部[书書]怎[么麼][说說]/, 150); await h.tap(/^每部[书書]怎[么麼][说說]/); await h.to(/^每部[书書]怎[么麼][说說]/, 138); } },
-  { name: '2-最好的一天', free: true, hash: '#/pick?e=banjia&m=2027-04' },
-  { name: '3-月历', member: true, hash: '#/pick?e=dinghun&m=2027-06', jia: COUPLE, act: async (h) => { await h.to('.alm-cal', 136); } },
-  { name: '4-冲到谁', free: true, hash: `#/pick?e=banjia&m=2027-04&d=${DAY}`, jia: FAMILY, act: async (h) => { await h.to(/^[对對]「搬家入宅」/, 398); } },
-  { name: '6-典籍', free: true, hash: '#/today', act: async (h) => { location.hash = '#/dianji'; await h.wait(1500); await h.still(); } }, // App 冷启动一律先进今日页，再转过去
+  { name: '1-诸书对照', member: true, hash: `#/pick?e=kaiye&m=2027-04&d=${DAY}`, act: async (h) => { await h.to(/^每部[书書]怎[么麼][说說]/, 150); await h.tap(/^每部[书書]怎[么麼][说說]/); await h.to(/^每部[书書]怎[么麼][说說]/, 77); } },
+  { name: '2-最好的一天', free: true, hash: '#/pick?e=banjia&m=2027-04', act: async (h) => { await h.to(/^4月有 2 天好日子$/, 140); } },
+  { name: '3-月历', member: true, hash: '#/pick?e=dinghun&m=2027-06', jia: COUPLE, act: async (h) => { await h.to('.alm-cal', 126); } },
+  { name: '4-冲到谁', free: true, hash: `#/pick?e=banjia&m=2027-04&d=${DAY}`, jia: FAMILY, act: async (h) => { await h.to(/^[对對]「搬家入宅」/, 293); } },
+  { name: '6-典籍', free: true, hash: '#/today', act: async (h) => { location.hash = '#/dianji'; await h.wait(1500); await h.still(); await h.tap(/^[开開][业業]$/); } }, // App 冷启动一律先进今日页，再转过去；「结婚」头一条是当代著作，图上用「开业」
   { name: '7-办事清单', free: true, hash: '#/pick?e=banjia&m=2027-04', jia: FAMILY, picked: PICKED },
   { name: '8-分享图', free: true, hash: '#/today', jia: FAMILY, picked: PICKED, act: async (h) => { await h.tap(/^分享[图圖]片$/); await h.wait(2500); } },
-  { name: '9-日课单', member: true, hash: `#/pro?c=${SHEET.id}`, sheet: SHEET, act: async (h) => { await h.tap(/^定稿$/); await h.tap('#pro-client-1'); await h.tap(/^[竖豎]排[红紅][单單]$/); await h.wait(2500); /* 红单带 zoom，WebKit 量出来的位置是放大过的；照上面那排按钮的底边滚 */ window.scrollTo({ top: h.find('.print-tools').getBoundingClientRect().bottom + scrollY - 124, behavior: 'instant' }); await h.still(); } },
-  { name: '10-今日深色', free: true, dark: true, hash: '#/today', jia: ELDERS, picked: PICKED },
+  { name: '9-日课单', member: true, hash: `#/pro?c=${SHEET.id}`, sheet: SHEET, act: async (h) => { await h.tap(/^定稿$/); await h.tap('#pro-client-1'); await h.tap(/^[竖豎]排[红紅][单單]$/); await h.wait(2500); await h.to(/^放大[阅閱][读讀]$/, 131); /* 单子整张露全，上面那排勾选也整排露着 */ } },
+  { name: '10-今日深色', free: true, dark: true, hash: '#/today', jia: ELDERS, picked: PICKED, act: async (h) => { await h.to(/^搬家[还還]有/, 180); } },
 ];
 /** 在页面里跑的那一段（整段转成字符串塞进去，不能用外面的变量）。 */
 function boot({ now, ls, hash, act, free, done }) {
+  if (self !== top) return; // 排红单用的小框里不跑：再跑一遍会把刚存的单子清掉
   const D = Date, off = new D(now + ':00+08:00').getTime() - D.now();
   window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + off); } static now() { return D.now() + off; } };
   const net = window.fetch.bind(window); // 免费版的屏问另一台开发服务器；回话还是回这一台
