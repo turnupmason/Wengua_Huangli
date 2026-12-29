@@ -12,6 +12,7 @@
 - **改这几块的规矩**：求助的词一加，先跑 `ALL=1 npx vitest run tests/round71-butui.test.ts`。解梦首屏离上限只剩不到 1 KB（359.87／360），再加词先挪东西到后取的块。Node 比 Safari 宽松：`Date.parse('2026-04-31')` 在 Safari 是坏日子，判日子用 `almanacShared.ts` 的 `isDay`。
 - **结果**：整套测试在 7d65ce01 上 10,609 过、0 没过，提醒组合 9 过。打包后的网页版第一屏纽约、上海两个时区都一样；页面检查（点按不挪位 1,056 下、返回、弹层、点字正中、断词）都过。iPhone 模拟器：标准和三套 App 拍的是 5292bb9e，免费、大屏、超大拍的是 b5df8071，都看过；深色网页版补拍的是 7d65ce01，也看过。手指点 App 全过；网页版、小组件每一项都至少过了一次，没过的几次是检查脚本认错或云端机器慢。真 iPhone 没测。
 - **线上**：2026-12-29 02:51（UTC）上线（合并 da4d38ac）。线上只读核过：今日、选日子、推算、日课单、典籍、我的、登录、提醒页、解梦（含求助卡）、小六壬、日历订阅（几点说、节气也响、小年哪天）、分享短链和日期卡图、按事看吉日。头几次上线第一屏只画成三个时区：打包脚本盯着源文件，几个一起开超过云端机器的上限（ENOSPC），已在 `vite.config.ts` 关掉（PR #65–#68）。云端打包机看不到日志，画的情况看 `https://wengualabs.com/huangli/app/daily/first-log.txt`。以后上线看网页源码里 `first-…` 后面列了几个时区，应有 8 个（2026-12-29 05:33 UTC 起 8 个都有，慢机器上每个画 8 天左右，过了那几天没发新版就照旧等脚本）。Cloudflare 打包上限 20 分钟，慢机器整趟到过 18 分，往构建里加步骤前先量。
+- **官网首页、隐私政策 2026-12-29 上线**（创始人看过样子后同意）：官网 [PR #26](https://github.com/turnupmason/Wengua_Meihua/pull/26)，合并提交 f30a2491，线上已核。App 内购创始人已用真钱买过，可以买。密钥创始人已填，「存到账号」当天放开，还差创始人用真账号在两台设备上走一遍（docs/RELEASE.md R12 第④步）。
 
 ## 2026-12-25 · 31 人重走 30 天、十八个组逐屏挑到满分（分支 claude/r11-he，上一提交 e7451304；规则集不变 1.41.1，判定不变；**未合主线、未上线**）
 
@@ -75,7 +76,7 @@
   - 「占满一行」写 `grid-column: 1 / span N`，不写 `1 / -1`（旁边有隐式列时只到显式列为止）。
   - 分享图折行只走 `domain/shareImage.ts` 的 `wrapRows`（按词、不多占行）；靠左的行用 `hang()` 让行首括号顶格。
 - **检查脚本**（都在 `apps/huangli/e2e/`，本机 WebKit，只算预筛）：`typo-audit.cjs`（`CHECK=1`，字号、行距、按钮高等规矩）、`line-start.cjs`（行首括号、箭头落单、时辰名拆行；`RESULTS=1` 连推算结果页和日课单）、`span-leak.cjs`、`press-audit.cjs`、`result-audit.cjs`（结果页，2026-12-25 有 225 个）、`back-restore.cjs`、`contrast.cjs`、`load-shift.cjs`、`link-gap.cjs`、`today-fold.cjs`（`APP=1`、`HL_FIRSTDAY=1`）。App 构建在本机仿原生壳走：`app-serve.cjs`、`app-walk.cjs`、`app-flows.cjs`。**这些脚本一次只跑一个**，同时跑会超时成假失败。
-- **App 内购**：原来整条线卡死（见 CHANGELOG），已修，只在仿真和单元测试验过。**上架前必须用沙盒账号走：出价格 → 开通 → 恢复购买 → 管理订阅。**清单在 `docs/ios/SIM-CHECK.md` 第五节。
+- **App 内购**（2026-12-29 创始人用真钱买过，可以买，下面的沙盒一遍不用再走）：原来整条线卡死（见 CHANGELOG），已修，只在仿真和单元测试验过。**上架前必须用沙盒账号走：出价格 → 开通 → 恢复购买 → 管理订阅。**清单在 `docs/ios/SIM-CHECK.md` 第五节。
 - 留给创始人的（没动）：`.env.app` 的 `VITE_REVENUECAT_IOS_KEY` 空着；锁不锁竖屏、`ITSAppUsesNonExemptEncryption`；典籍里《周公解梦》等书名在审核时算不算露出没上架的推算；官网介绍页接入原仓库（`docs/site/INTEGRATION.md`，hero 四张和公司首页共用、要一起带）。
 - 首版带不带 iPad 已定：只上 iPhone（D-0047 第 170 条，工程文件里已改）。
 - 没核：真机内购、通知、小组件、存图、分享。30 天验收当天 21:50 已走完 31 位；iPhone 模拟器的小组件检查、逐屏走后来都接上了，现状看上一节。

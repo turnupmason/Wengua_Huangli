@@ -6,6 +6,9 @@ import { BOOKS_N, PICK_COUNT } from '../src/domain/almanacShared';
 import { hero, page } from './zeri';
 
 export const GENGXIN: { date: string; items: string[] }[] = [
+  { date: '2026-12-29', items: [
+    '新增「存到账号」：登录后自己打开，换手机也能接着用；默认关着，日课单不存。',
+  ] },
   { date: '2026-12-24', items: [
     '「按事看吉日」重做：每件事先写最近哪天好，再看八部古书各说什么。',
     '官网介绍页拿一个日子从头推一遍，几部书怎么说都摊开给你看。',
