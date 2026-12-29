@@ -51,6 +51,7 @@ export type { Couple, EventId, Level };
 
 import { aoList, aoMonth, aoMonths, aoTable, aoUse } from './aotou';
 import { eclipseOn, miemoOf, phaseOn } from './astro';
+import { memo } from '../src/domain/memo';
 
 const GAN = [...'甲乙丙丁戊己庚辛壬癸'];
 const ZHI = [...'子丑寅卯辰巳午未申酉戌亥'];
@@ -132,7 +133,9 @@ function tuWangSpans(year: number): [string, string][] {
 }
 export const isTuWang = (date: string) => tuWangSpans(Number(date.slice(0, 4))).some(([a, b]) => date >= a && date < b);
 
-export function dayFacts(date: string): DayFacts {
+/** 同一天只算一次：选日子扫一整年时每件事、每个钟点都要看，原来 400 天重算一万七千多次，线上要两秒多（2026-12-29）。冻住，谁也别改它。 */
+export const dayFacts = memo((date: string): DayFacts => Object.freeze(dayFacts0(date)));
+function dayFacts0(date: string): DayFacts {
   const [y, m, d] = date.split('-').map(Number);
   const solar = Solar.fromYmd(y, m, d);
   const l = solar.getLunar();
@@ -489,9 +492,7 @@ const WANGWANG = '寅巳申亥卯午酉子辰未戌丑';
 const QI_WANG = [7, 14, 21, 8, 16, 24, 9, 18, 27, 10, 20, 30];
 const JIE12 = ['立春', '惊蛰', '清明', '立夏', '芒种', '小暑', '立秋', '白露', '寒露', '立冬', '大雪', '小寒'];
 export function isQiWang(f: Pick<DayFacts, 'date' | 'monthNo'>): boolean {
-  const [y, m, d] = f.date.split('-').map(Number);
-  const jd = Solar.fromYmd(y, m, d).getJulianDay() - (QI_WANG[f.monthNo - 1] - 1);
-  return Solar.fromJulianDay(jd).getLunar().getJieQi() === JIE12[f.monthNo - 1];
+  return dayFacts(ymdNext(f.date, 1 - QI_WANG[f.monthNo - 1])).jieqi === JIE12[f.monthNo - 1];
 }
 /** 当天逢往亡、气往亡、归忌（1.25.0 D-0021 第 7 点；1.27.0 加气往亡）。 */
 export const wangGuiOf = (f: Pick<DayFacts, 'monthNo' | 'zhi' | 'date'>): string[] =>
@@ -1961,11 +1962,13 @@ const LIUHE_Z: Record<string, string> = { 子: '丑', 丑: '子', 寅: '亥', �
 const DALIAN_ZH: Record<string, string> = Object.fromEntries('甲子申酉 甲戌申酉 壬辰申酉 乙未申酉 乙酉申酉 甲寅申酉 乙卯申酉 丙寅子亥 壬寅子亥 乙巳子亥 丁巳子亥 癸未丑亥 己丑丑亥 辛卯丑亥 癸卯丑亥 己巳午申 己未午申 乙亥巳亥 甲申巳亥 壬申未申亥 癸酉申辰 乙丑卯辰 丁丑卯辰 丙午卯辰 庚午辰巳 戊寅辰巳 庚申辰巳 丙子卯辰 丙申卯辰 丙戌戌亥 庚子戌亥 庚寅寅丑申 丁酉寅卯辰 戊辰巳申 己卯巳申 庚辰巳申 甲午巳申 戊午巳申 戊戌巳申 己亥巳申 庚戌巳申 癸亥巳申 己酉巳申 丁未巳亥 丙辰巳亥 丁卯寅卯午 癸巳丑未 癸丑丑未 辛丑丑寅 壬戌丑寅 辛巳巳未 壬午巳未 辛亥巳未 丁亥巳未 戊子寅申 甲辰寅申 戊申寅申 辛酉寅申 辛未巳午未 壬子辰戌'.split(' ').map((s) => [s.slice(0, 2), s.slice(2)]));
 const DALIAN_XJ: Record<string, string> = Object.fromEntries('甲子申酉 乙丑日出 丙寅亥子 丁卯寅卯午 戊辰巳申 己巳巳午申 庚午辰巳 辛未巳午丑未 壬申未申亥 癸酉辰申 甲戌日入 乙亥酉亥 丙子日出 丁丑寅卯 戊寅辰巳 己卯巳申 庚辰巳申 辛巳巳未丑 壬午巳未 癸未丑未 甲申酉亥 乙酉申酉 丙戌戌亥 丁亥巳未 戊子寅申 己丑丑未 庚寅丑申 辛卯丑未 壬辰日入 癸巳丑未 甲午巳未 乙未日入 丙申日出 丁酉寅卯辰 戊戌巳申 己亥巳申 庚子戌亥 辛丑丑寅 壬寅亥子 癸卯丑未 甲辰寅申 乙巳亥子 丙午寅卯 丁未亥子 戊申寅申 己酉巳申 庚戌巳申 辛亥巳未 壬子辰戌 癸丑丑未 甲寅寅申酉 乙卯申酉 丙辰巳亥 丁巳亥子 戊午巳申 己未午申 庚申辰巳 辛酉寅申 壬戌丑寅 癸亥巳申'.split(' ').map((s) => [s.slice(0, 2), s.slice(2)]));
 const shiSay = (s: string) => (/^日[出入]$/.test(s) ? s : `${s.split('').join('、')}时`);
+/** 大寒后五日到立春前（岁官交承）：[头一天, 立春]。 */
+const suiGuan = memo((y: number): [string, string] => { const t = Solar.fromYmd(y, 6, 1).getLunar().getJieQiTable(); const dh = t['大寒']; return [Solar.fromYmd(dh.getYear(), dh.getMonth(), dh.getDay()).next(5).toYmd(), t['立春'].toYmd()]; });
 /** 1.32.0（D-0028 Q79、Q80、Q81 补落）：两说并列、补反方的说明（命中那天那件事才说；等级不变）。R-YXJ-1V0-012。 */
 export function d28Say(id: EventId, f: DayFacts, ji: string[] = []): string[] {
   const m = f.monthNo - 1;
   const is = (ids: string) => ids.split(' ').includes(id);
-  const sui = (() => { const t = Solar.fromYmd(Number(f.date.slice(0, 4)), 6, 1).getLunar().getJieQiTable(); const dh = t['大寒']; const lc = t['立春']; const a = Solar.fromYmd(dh.getYear(), dh.getMonth(), dh.getDay()).next(5).toYmd(); return f.date >= a && f.date < lc.toYmd(); })();
+  const [sui0, sui1] = suiGuan(Number(f.date.slice(0, 4))), sui = f.date >= sui0 && f.date < sui1;
   return [
     is('rulian') && `大殓吉时另两说（只作资料）：《中华择吉》${shiSay(DALIAN_ZH[f.ganzhi])}；官修《协纪辨方书》卷三十五${shiSay(DALIAN_XJ[f.ganzhi])}`,
     is('anchuang') && '建平收'.includes(f.jianchu) && `这天是${f.jianchu}日：《选择求真》说安床只忌破日，建、平、收日不忌；这里照多部书仍忌`,
