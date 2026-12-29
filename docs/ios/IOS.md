@@ -32,7 +32,7 @@
 2. 不需要加新的 Redirect URL（原生登录不跳转）。
 
 ### 2.3 App Store Connect — R7、R9
-**2026-12-29 已填好**：第 1、2 条，第 3 条六项（草稿，未点 Publish），第 4 条。
+**2026-12-29 已填好**：第 1、2 条，第 3 条六项（已发布），第 4 条。
 1. 我的 App → ＋ → 新建 App：平台 iOS；名称 **问卦•黄历**；主要语言 简体中文；套装 ID 选 `com.wengualabs.huangli`；SKU `huangli-ios`；用户访问权限 完全访问。
 2. App 内购买项目 → 订阅 → 新建订阅群组 `问卦•黄历会员`，内建两项（D-0007）：
 
@@ -132,7 +132,7 @@ Xcode 里：
 
 **上架前在 Apple 后台要做的（创始人）**：
 1. Certificates, Identifiers & Profiles › Identifiers › App Groups：新建 `group.com.wengualabs.huangli`。
-2. `com.wengualabs.huangli` 勾上 App Groups 并选这一组；新建 App ID `com.wengualabs.huangli.widget`，同样勾上。Xcode 里登录团队账号、保持自动签名时，这两步它会代做。
+2. `com.wengualabs.huangli` 勾上 App Groups 并选这一组；新建 App ID `com.wengualabs.huangli.widget`，同样勾上。**2026-12-29 两步都做好了**：小组件的标识是命令行打包时自动建的，组要在网页上手动建、再到两个标识里各勾一次（命令行不会代做，缺了就报描述文件与 application-groups 对不上）。
 3. App 与小组件的版本号（`MARKETING_VERSION`、`CURRENT_PROJECT_VERSION`）要一起改，不一致传不上去。
 
 不需要推送证书（没有服务器推送）。隐私问卷不变：提醒和小组件都不把资料传出手机（登录后自己打开「存到账号」的另算，见 2.3 第 3 条）。
