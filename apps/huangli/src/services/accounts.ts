@@ -74,7 +74,7 @@ let guest = false;
 
 function freshCalendarVisit() {
   // 只优化没有回调参数、没有本机会话的公开入口。存储受限时由 SDK 自己恢复会话。
-  if (location.search || (location.hash && !/^#\/(?:today|pick)(?:\?|$)/.test(location.hash))) return false;
+  if (location.search || (location.hash && !/^#\/[a-z]/.test(location.hash))) return false; // 登录跳回来的 # 后面不是页名
   if (/[?&](?:join|access_token|refresh_token|code|error|token_hash)=/.test(location.hash)) return false;
   try {
     return !localStorage.getItem(SESSION_KEY) && !localStorage.getItem(SESSION_KEY + '-code-verifier');
@@ -243,7 +243,7 @@ export function phoneLoginReady(): Promise<boolean> {
   phoneCheck ??= fetch(`${CLOUD.supabaseUrl.replace(/\/$/, '')}/auth/v1/settings`, { headers: { apikey: CLOUD.supabaseAnonKey } })
     .then((r) => (r.ok ? r.json() : null))
     .then((s: { external?: { phone?: boolean } } | null) => !!s?.external?.phone)
-    .catch(() => false);
+    .catch(() => { phoneCheck = null; return false; }); // 没问到的不记着，下回打开再问
   return phoneCheck;
 }
 

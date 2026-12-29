@@ -77,7 +77,8 @@ function installPublicDay(date: string, rules = RULESET_TAG) {
 it('通用快照按用户的顺序复用日签、时辰与常看，个人与海外结果单独请求', async () => {
   const date = '2027-02-11';
   setZone('Asia/Shanghai');
-  const network = vi.fn().mockImplementation(async () => Response.json({ days: [] }));
+  // 时辰的答复要是这一天的才算数（第三十三批 8.01：空壳、错日当没取到），假答复带上日期
+  const network = vi.fn().mockImplementation(async () => Response.json({ date, days: [] }));
   vi.stubGlobal('fetch', network);
   const x = installPublicDay(date);
   await expect(fetchOften(date, 1, [{ e: 'titou' }, { e: 'chuxing' }])).resolves.toEqual({
@@ -178,4 +179,18 @@ it('日签缓存为合法 JSON 的 null 时，仍可读取并重新写入', asyn
   expect(await fetchLeaf(date)).toEqual({ date });
   expect(network).toHaveBeenCalledTimes(1);
   expect(localStorage.getItem('huangli.days.v2')).toContain(date);
+});
+
+it('交节表按公历日定位，次日交节、已知空日、范围外和残缺行有不同含义', () => {
+  const start = Date.parse('2027-03-13') / 86400000;
+  const next = ['', '', '次日交节'];
+  vi.stubGlobal('__huangliTerms', { rules: RULESET_TAG, start, days: [0, next, ['不完整'], [false, '', '']] });
+  expect(peekTerms('2027-03-12')).toBeNull();
+  expect(peekTerms('2027-03-13')).toEqual(['', '', '']);
+  expect(peekTerms('2027-03-14')).toEqual(next);
+  expect(peekTerms('2027-03-15')).toBeNull();
+  expect(peekTerms('2027-03-16')).toBeNull();
+  expect(peekTerms('2027-03-17')).toBeNull();
+  vi.stubGlobal('__huangliTerms', { rules: 'old', start, days: [0] });
+  expect(peekTerms('2027-03-13')).toBeNull();
 });

@@ -102,7 +102,8 @@ describe('share#6（T3.5、T3.7、z8）：月表小标、结论、合婚提示�
   it('合婚提示不说「只作提醒」', () => {
     const s = hunNoteOf('2027-03', { bride: '辰', groom: '寅' });
     expect(s).not.toContain('只作提醒');
-    expect(s).toContain('逢婚凶年、太岁冲的日子照样能办');
+    expect(s).toContain('逢宜缓、太岁冲的年份照样能办');
+    expect(s).not.toContain('婚凶年'); // D-0039：各页同一句「宜缓」
   });
 });
 
@@ -114,7 +115,7 @@ describe('share#7、share#8、pick#25：术语白话、同句不说两遍', () =
   });
   it('T6.4：偏冲天嗣（书说偏冲权用）、河上翁杀说白话', () => {
     expect(say('《剋择讲义》：女方乙亥命偏冲天嗣（巳日，天嗣落寅申巳亥，书说偏冲权用）')).toBe('这天的天干克新娘出生年的天干，老书说对求子稍有不顺，不得已时可以用'); // D-0037 Q5 说法
-    expect(say('这天逢属鸡的阿宏的「河上翁杀」')).toContain('（老书说对公公不利）');
+    expect(say('这天逢属鸡的阿宏的「河上翁杀」')).toContain('（老书说对本人不利，也有说两家破财）');
   });
   it('S2-2：详情「贵人」后补白话', () => expect(say('有你出生年的「贵人」，更好一些')).toBe('有你出生年的「贵人」，主有人相助，更好一些'));
   it('pick#25①：冲夫星半句不说两遍', () => {
@@ -178,13 +179,13 @@ describe('选日子页（组件）', () => {
     return r;
   };
   it('pick#20（y1-T2）：选了姐姐家没选为谁办，顶上写「还没选为谁办」', async () => {
-    const r = await open('titou', '2026-12', { name: '姐姐家', birth: '1990-02-10', nvBirth: '1992-05-10', nanName: '姐夫', nvName: '姐姐', shan: '子', kids: [{ name: '宝宝', birth: '2025-06-01' }] }, {}, '.pick-brief');
-    expect(r.container.querySelector('.pick-brief')!.textContent).toContain('还没选为谁办');
+    const r = await open('titou', '2026-12', { name: '姐姐家', birth: '1990-02-10', nvBirth: '1992-05-10', nanName: '姐夫', nvName: '姐姐', shan: '子', kids: [{ name: '宝宝', birth: '2025-06-01' }] }, {}, '.pick-sum');
+    expect(r.container.textContent).toContain('没选时下面是通用结论');
     r.unmount();
   }, 90_000);
   it('pick#19（X6-6、y4-B1）：套里只有预产期宝宝，穿耳洞页顶说宝宝还没出生', async () => {
-    const r = await open('chuaner', '2026-12', { name: '爸妈家', birth: '1990-02-10', nvBirth: '1992-05-10', shan: '子', pregnant: true, kids: [{ name: '宝宝', birth: '2027-04-10' }] }, {}, '.pick-brief');
-    expect(r.container.querySelector('.pick-brief')!.textContent).toContain('宝宝预计4月10日出生，还没出生');
+    const r = await open('chuaner', '2026-12', { name: '爸妈家', birth: '1990-02-10', nvBirth: '1992-05-10', shan: '子', pregnant: true, kids: [{ name: '宝宝', birth: '2027-04-10' }] }, {}, '.pick-sum');
+    expect(r.container.querySelector('.pick-sum')!.textContent).toContain('宝宝预计4月10日出生，还没出生');
     r.unmount();
   }, 90_000);
   it('pick#13（R10-1）：填了过世的人的生日，「其他依据」不再列「过世的人属×的……」假设句', async () => {

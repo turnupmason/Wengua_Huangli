@@ -1,0 +1,5 @@
+/* 手机系统语言是繁体的：桌面上的名字、问权限时的话 */
+CFBundleDisplayName = "問卦•黃曆";
+NSCalendarsWriteOnlyAccessUsageDescription = "把你選好的日子加進手機行事曆。只添加，不讀取你的行程。";
+NSCalendarsUsageDescription = "把你選好的日子加進手機行事曆。只添加，不讀取你的行程。";
+NSPhotoLibraryAddUsageDescription = "把分享用的圖片存進相簿。只添加，不讀取你的照片。";

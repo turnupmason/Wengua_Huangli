@@ -1,0 +1,21 @@
+# iPhone 上把网页「添加到主屏幕」，看资料有没有跟过去（.github/workflows/ios-keep.yml，xcodegen 现生成工程）
+name: KeepCheck
+options: { bundleIdPrefix: com.wengualabs.check }
+targets:
+  Host:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [Host.swift]
+    settings: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0" }
+  KeepCheck:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [KeepCheck.swift]
+    dependencies: [{ target: Host }]
+    settings: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0" }
+schemes:
+  KeepCheck:
+    build: { targets: { Host: all, KeepCheck: [test] } }
+    test: { targets: [KeepCheck] }

@@ -152,7 +152,8 @@ describe(`现行规则集 ${RULESET.id}@${RULESET.version} 与其基线一致`, 
     }
   });
   it('撕页与月历', () => {
-    for (const leaf of base.leaves) expect(leafOf(leaf.date)).toEqual(leaf);
+    // 时令（wu：数九、七十二候）只是资料、不判吉凶，不进基线，另由 round17-W 对
+    for (const leaf of base.leaves) expect({ ...leafOf(leaf.date), wu: undefined }).toEqual(leaf);
     expect(monthCells('2026-12')).toEqual(base.cells);
   });
   it('2026 年 12 月搬家入宅候选仍为 5、8、18 日', () => {

@@ -74,33 +74,36 @@ describe('A01a、A04、B1-01：冲家里人一人一种说法、不重复', () =
   it('首屏：带孩子长辈 12/22 冲奶奶一句不再折三行（不说两遍「只作提醒」「留意」）', async () => {
     const r = await page('2026-12-22', { jia: KIDS });
     const t = txt(r, '.leaf-chong-top');
-    expect(t).toMatch(/今天冲奶奶（属鼠）：不是正冲，当天留意即可；奶奶今年也冲太岁。/);
+    expect(t).toMatch(/今天冲奶奶（属鼠，碰上午日，子午相冲）：不是正冲，当天留意即可。/); // 第十一轮 r09-4、r39-3：为什么冲免费也说；太岁整年一样，收进按钮
     expect(t).not.toMatch(/不主事|另挑/);
     // 第十轮回归：冲到人时太岁、胎神收成一行，点开才列（首屏四样优先）；A24 的说法点开后照旧
-    expect(t).toMatch(/还有别的太岁的提醒 ›/); // 第九轮 iOS 终版：前一句已说奶奶冲太岁，按钮说「别的」
+    expect(t).toMatch(/今年太岁 ›/);
     fireEvent.click(r.container.querySelector('.leaf-chong-more')!);
-    expect(txt(r, '.leaf-chong-top')).toMatch(/今年是你的本命年/); // A24
+    expect(txt(r, '.leaf-chong-top')).toMatch(/今年是你的本命年，奶奶冲太岁/); // A24
   });
   it('A04 k18：李建国一家 12/20 正冲王丽（以丈夫为主）——今日页和选日子同一轻重', async () => {
     const r = await page('2026-12-20', { jia: LI });
     const t = txt(r, '.leaf-chong-top');
-    expect(t).toMatch(/正冲王丽（甲戌年生，属狗）：王丽自己去办的大事另挑，家里以李建国为主的事照常/); // 第八轮 D6（k1）：夫妻另一位不说「不主事」；第九轮 D2（x5-T2）：先说冲的这位自己的大事另挑
+    expect(t).toMatch(/正冲王丽（属狗，甲戌年生的，跟戊辰日正好顶着）：王丽自己去办的大事另挑，家里以李建国为主的事照常/); // 第八轮 D6（k1）：夫妻另一位不说「不主事」；第九轮 D2（x5-T2）：先说冲的这位自己的大事另挑
     expect(t).not.toMatch(/王丽[^；]*古书说最要避开/);
   });
   it('A04 w5：以妻子为主，12/20 正冲丈夫只提醒；12/22 正冲妻子说清避开什么', async () => {
     let r = await page('2026-12-20', { jia: W5 });
-    expect(txt(r, '.leaf-chong-top')).toMatch(/正冲丈夫（甲戌年生，属狗）：丈夫自己去办的大事另挑，家里以妻子为主的事照常/); // 第八轮 D6；第九轮 D2（x5-T2）
+    expect(txt(r, '.leaf-chong-top')).toMatch(/正冲丈夫（属狗，甲戌年生的，跟戊辰日正好顶着）：丈夫自己去办的大事另挑，家里以妻子为主的事照常/); // 第八轮 D6；第九轮 D2（x5-T2）
     r.unmount();
     r = await page('2026-12-22', { jia: W5 });
-    expect(txt(r, '.leaf-chong-top')).toMatch(/正冲妻子（丙子年生，属鼠）：妻子主事的大事另挑日子/); // 第八轮三 A3
+    expect(txt(r, '.leaf-chong-top')).toMatch(/冲妻子（属鼠），平常过日子没影响。/); // 十七轮 r08-N3：先写看得懂的，为什么冲点一下就有
+    fireEvent.click(r.container.querySelector('.leaf-chong-more')!);
+    expect(txt(r, '.leaf-chong-top')).toMatch(/属鼠，丙子年生的，跟庚午日正好顶着，叫正冲/);
+    await waitFor(() => expect(txt(r, '.leaf-sum')).toMatch(/宝宝/), { timeout: 8000 }); // D-0042 第二节第 3 条：孩子没满月，头一句按月子说；冲谁在下面那行说
   });
 });
 
 describe('A01、A02、A03、A25：常看一排', () => {
-  it('满月前标「未满月」，满月后 30 天内标等级，过了不再自动挂', async () => {
+  it('满月前写哪天满月（第十轮复测 p15-N1），满月后 30 天内标等级，过了不再自动挂', async () => {
     let r = await page('2026-12-12', { jia: KIDS });
     const first = () => r.container.querySelector('.today-hero .today-quick > div > button');
-    expect(first()?.textContent).toBe('满月未满月');
+    expect(first()?.textContent).toBe('满月19日');
     expect(first()?.getAttribute('aria-description')).toMatch(/还没满月（满月是12月19日）/);
     r.unmount();
     r = await page('2026-12-22', { jia: KIDS });
@@ -111,7 +114,7 @@ describe('A01、A02、A03、A25：常看一排', () => {
   });
   it('常看已满 5 件不再多挂一颗；自动挂的「满月」能在「换」里去掉，加选里不再有「+ 满月」', async () => {
     let r = await page('2026-12-22', { jia: KIDS, often: FIVE });
-    expect(r.container.querySelectorAll('.today-hero button.is-often')).toHaveLength(5);
+    expect(r.container.querySelectorAll('.today-hero :is(button.is-often, .today-often-tip > button)')).toHaveLength(5); // 第十一轮 r01-12：日子定了的单独一行
     r.unmount();
     localStorage.removeItem('huangli.often');
     r = await page('2026-12-22', { jia: KIDS });
@@ -127,7 +130,7 @@ describe('A01、A02、A03、A25：常看一排', () => {
   it('A01b：冲到夫妻一位的提醒一行说完', async () => {
     const SIS: Jia = { name: '姐姐家', nanName: '姐夫', nvName: '姐姐', birth: '1994-08-08', nvBirth: '1996-03-03', lead: '妻子', kids: [{ name: '宝宝', birth: '2026-11-20' }], elders: [{ name: '婆婆', year: 1970 }], pregnant: true };
     const r = await page('2026-12-22', { jia: SIS });
-    await waitFor(() => expect(txt(r, '.today-often-tip')).toMatch(/出远门、理发、签约是通用等级，姐姐去办的点进去选姐姐。/) /* 第九轮 RF5：出行、签约也选为谁办 */ /* 第八轮 D1；第九轮 D2（k1-T1、z7-T4）：冲谁总评下已说，这里只说点哪件、选谁 */);
+    await waitFor(() => expect(txt(r, '.today-often-tip')).toMatch(/上面按一般人算；姐姐去办的，点进去选姐姐。/) /* 第九轮 RF5：出行、签约也选为谁办 */ /* 第八轮 D1；第九轮 D2（k1-T1、z7-T4）：冲谁总评下已说，这里只说点哪件、选谁 */);
     expect(txt(r, '.today-often-tip')).not.toMatch(/现在(标的)?是通用等级/);
   });
 });
@@ -149,18 +152,19 @@ describe('A05：宜栏下一件事只说一遍、件数一致', () => {
     await waitFor(() => expect(txt(r, '.leaf-mine')).toMatch(/对我们俩来说/) /* 第九轮 D5：套名不带引号 */, { timeout: 5000 });
     // 宜栏件数等「按我家另算」之后才出来（负载高时偶尔晚一拍），先等它
     // 2026-12-16 创始人「两处都改」「没动的都必须处理好」：宜栏按我家只列吉的；通用宜里拿掉的在「按我家另算」一句点名，不另起一句
-    await waitFor(() => expect(txt(r, '.leaf-mine')).toMatch(/[^。]*等 \d+ 项就不太合适/), { timeout: 5000 });
+    await waitFor(() => expect(txt(r, '.leaf-mine')).toMatch(/不太适合：[^。]*等 \d+ 项/), { timeout: 5000 });
     expect(txt(r, '.leaf-yiji .is-yi')).not.toMatch(/合看：/);
     expect(txt(r, '.leaf-yiji')).not.toMatch(/通用的宜里还有|老黄历这天还写着/);
     expect(txt(r, '.leaf-mine')).not.toMatch(/上面的宜里，/);
-    expect(txt(r, '.leaf-mine')).not.toMatch(/不太适合[^。]*等 \d+ 项/);
+    expect(txt(r, '.leaf-mine').match(/不太适合/g)).toHaveLength(1);
   });
 });
 
 describe('A06、A28、A10：标签与宜栏空时的说法', () => {
   it('A06：黑道日又逢危日合成一块，不再「不碍事」「凡事小心」并排', () => {
     const t = leafTags({ huangHei: '黑道', jianchu: '危', yi: ['祭祀拜神'], ji: [] });
-    expect(t).toEqual([{ text: '黑道日、危日：大事另挑，宜的几件照办', good: null }]);
+    expect(t).toEqual([{ text: '黑道日、危日：大事另挑', good: null }]); // 第三十三批 r26h：原来 18 个字，月历按钮被挤得只剩图标；宜哪几件下面就列着
+    expect(leafTags({ huangHei: '黑道', jianchu: '闭', yi: ['签约交易'], ji: [] })[0].text).toBe('黑道日、闭日'); // 首句说签约可以，牌子不叫他另挑（r31j-2）
     expect(leafTags({ huangHei: '黑道', jianchu: '定', yi: ['祭祀拜神'], ji: [] })[0].text).toBe('黑道日、定日：宜的几件照办'); // 第八轮 D9（x16）：两枚合成一枚
   });
   it('A28：宜 5 项、忌 33 项的黄道日也是「宜少忌多」，不挂「吉利」', () => {
@@ -180,14 +184,14 @@ describe('A13、A14、A15、A18、A23：分享和页面同一句', () => {
     expect(todayShare({ ...base, yi: [], ji: [] }).chongsha).toBe('冲牛（乙丑、癸丑正冲），煞西');
   });
   it('A13、A14：节日页面第一句（春节出远门改天、冬至做冬）进分享', () => {
-    expect(todayShareText({ ...base, festival: '春节', yi: ['祭祀拜神'], ji: ['诸事不宜'] })).toMatch(/春节：[^\n]*出远门（出差、旅行）最好改天/);
-    expect(todayShare({ ...base, date: '2026-12-22', jieqi: '冬至', yi: ['祭祀拜神'], ji: [] }).summary).toMatch(/^冬至：做冬、拜祖先/);
+    expect(todayShareText({ ...base, festival: '春节', yi: ['祭祀拜神'], ji: ['诸事不宜'] })).toMatch(/\n大年初一：拜年、派红包/); // 1b27881e：除夕到初三和今日页首句同一句（原断言是节俗那句「春节：……出远门最好改天」，页面已换）
+    expect(todayShare({ ...base, date: '2026-12-22', lunarLabel: '冬月十四', jieqi: '冬至', yi: ['祭祀拜神'], ji: [] }).summary).toMatch(/^冬至：做冬、拜祖先/);
   });
   it('A15：宜栏那几件按各件事合看都不算吉，分享照列并注明，不写成「没有特别宜办的大事」', () => {
     // 2026-12-16「没动的都必须处理好」：宜里只列吉的，「平」的也不列
-    expect(yiBody(todayShare({ ...base, yi: ['祈福还愿'], ji: [], tiers: { qifu: '平' } }))).toBe('没有特别宜办的大事');
+    expect(yiBody(todayShare({ ...base, yi: ['祈福还愿'], ji: [], tiers: { qifu: '平' } }))).toBe('上班、上学、平常出门'); // 第 33 批第 11 组：没有宜的事，写平常能做的
     // 2026-12-16：合看是凶的不算进宜
-    expect(yiBody(todayShare({ ...base, yi: ['祈福还愿'], ji: [], tiers: { qifu: '凶' } }))).toBe('没有特别宜办的大事');
+    expect(yiBody(todayShare({ ...base, yi: ['祈福还愿'], ji: [], tiers: { qifu: '凶' } }))).toBe('上班、上学、平常出门');
   });
   it('A23：不看房子的，分享不说「房子朝向调过」', () => {
     expect(todayShare({ ...base, yi: [], ji: [] }, undefined, undefined, true, undefined, { noHouse: true }).mine).toBe('这里的宜忌按我家的出生年调过，和别人手机上看到的可能不一样');

@@ -1,0 +1,69 @@
+/* 今天顺不顺、今天和 TA、这一周（D-0043，按需加载）。颜色只用全站变量；格子里都写着字，不只靠颜色分。 */
+.app .shun-card { display: grid; gap: 8px; padding: 10px 0; color: var(--mo); font: var(--fs-md) / 1.6 var(--sn); text-align: left; }
+.app .shun-card :is(p, form) { margin: 0; }
+.app .shun-card.ta-line { gap: 0; padding: 0; }
+.app .shun-card.ta-line:has(> [aria-expanded='true']) { gap: 8px; padding-bottom: 10px; }
+.app .shun-card > a, .app .shun-same, .app .ta-add { box-sizing: border-box; min-height: 44px; padding: calc(22px - .75em) 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-sm) / 1.5 var(--sn); text-align: left; }
+.app .shun-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.app .shun-ask > button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--mo-3); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 3px; }
+.app .shun-btns { display: flex; gap: 8px; }
+.app .shun-btns button { min-width: 56px; min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); }
+.app .shun-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.app .shun-note input { flex: 1 1 12em; min-width: 0; box-sizing: border-box; min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: max(16px, var(--fs-md)) var(--sn); }
+.app .shun-note button { min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); }
+.app .shun-note > small { flex: 1 0 100%; color: var(--mo-2); font-size: var(--fs-sm); }
+.app .ta-form label { display: grid; gap: 4px; }
+.app .ta-form label:not(.ta-quiet) > span:first-child { font-weight: 600; }
+.app .ta-form :is(input:not([type='checkbox'], [type='radio']), select) { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background-color: var(--leaf); font: max(16px, var(--fs-md)) var(--sn); }
+.app .ta-form input:not([type='checkbox'], [type='radio'], .zh-in > input) { color: var(--mo); } /* 日期框没点进去时字是透明的，上面盖着中文（r35f-2：两行叠着印） */
+.app .ta-form .ta-quiet { grid-template-columns: 22px 1fr; gap: 10px; min-height: 44px; padding-block: calc((44px - 1lh) / 2); }
+.app .next-quick .is-quiet { min-width: 44px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--mo-3); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 4px; }
+.app .shun-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
+.app .shun-cal > span { color: var(--mo-3); font-size: var(--fs-sm); }
+.app .shun-cal > button { display: grid; align-content: center; min-width: 0; min-height: 48px; padding: 2px 0; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: var(--fs-sm) / 1.3 var(--sn); }
+.app .shun-cal > button small { min-height: 1.3em; color: inherit; font-size: min(var(--fs-xs), 4.5vw); line-height: 1.3; white-space: nowrap; } /* 320 宽超大字：两个字要放得进一格（七格一行），不压到隔壁格 */
+.app .shun-cal > button:disabled { border-color: transparent; color: var(--mo-3); } /* 还没到的：不描边，字照样看得清（044） */
+.app .shun-cal > button[data-v='1'] { border-color: transparent; background: var(--ji-bg); color: var(--ji); }
+.app .shun-cal > button[data-v='0'] { background: var(--rule); }
+.app .shun-cal > button[data-v='-1'] { border-style: dashed; border-color: var(--mo-3); }
+.app .shun-cal > button[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--mo); }
+.app .shun-save { display: grid; margin-top: 16px; }
+.app .shun-save span { color: var(--mo-2); font: var(--fs-sm) / 1.6 var(--sn); text-align: center; }
+.app .shun-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--fs-sm); }
+.app .shun-key span { display: inline-flex; align-items: center; gap: 6px; }
+.app .shun-year { display: grid; gap: 3px; }
+.app .shun-year > div { display: grid; grid-template-columns: 2.6em repeat(31, minmax(0, 1fr)); gap: 1px; align-items: center; }
+.app .shun-year span { color: var(--mo-3); font-size: var(--fs-xs); white-space: nowrap; }
+.app .shun-year i, .app .shun-key i { display: block; box-sizing: border-box; aspect-ratio: 1; border-radius: 2px; background: var(--rule); }
+.app .shun-key i { width: 12px; }
+.app :is(.shun-year, .shun-key) i[data-v='1'] { background: var(--ji); }
+.app :is(.shun-year i:not([data-v]), .shun-key i[data-v='none']) { background: radial-gradient(circle, var(--rule-2) 24%, transparent 30%); } /* 没记的只一个小点，和「平常」的灰块、「不顺」的空框分得开 */
+.app :is(.shun-year, .shun-key) i[data-v='0'] { background: var(--mo-3); opacity: .45; }
+.app :is(.shun-year, .shun-key) i[data-v='-1'] { border: 1px solid var(--mo); background: none; }
+.app .shun-page .home-rows li { grid-template-columns: 1fr; }
+.app .shun-page li:has(.shun-day) { position: relative; } /* 整行都能点 */
+.app .shun-day > a::after { content: ''; position: absolute; inset: 0; }
+.app .shun-page .home-rows .shun-day > a { min-height: 0; padding: 0; }
+.app .shun-page .home-rows li:has(.shun-day) { padding: 12px 0; }
+.app .shun-page .home-rows li:has(.shun-day) > span { row-gap: 6px; }
+.app .shun-page .home-rows li b a { position: relative; z-index: 1; padding-inline: 8px; margin: calc(.8em - 22px) -8px; } /* 两个字的「考试」也好点中；点得到的高度不撑开行距，和不能点的那行一样齐（真 iPhone 看出来的） */
+.app .shun-day { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; }
+.app .shun-page .shun-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
+.app .shun-page .shun-head small { font: var(--fs-sm) / 1.6 var(--sn); }
+.app .shun-thing { display: flex; flex-wrap: wrap; align-items: baseline; }
+@media (max-width: 359px) { html:is([data-fs='2'], [data-fs='3']) .app .shun-thing { grid-template-columns: minmax(0, 1fr); } } /* 「12月25日（周五）」比右边那格还宽，压出卡片（f33 8.06） */
+.app .shun-thing > b { flex: 0 0 5.5em; }
+.app .shun-thing > span { flex: 1 1 11em; min-width: 0; } /* 放不下就整块到名字下面，日期不拆成两行（320 宽超大字，压到标题上） */
+.app .shun-slow { flex: 1 0 100%; padding-bottom: 6px; color: var(--mo-2); font-size: var(--fs-sm); }
+.app .shun-picks { display: flex; flex-wrap: wrap; column-gap: 18px; }
+.app .shun-picks > span:has(> a + small) { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: baseline; column-gap: 8px; } /* 日期右边放不下的，整句到日期底下一行，不从中间断开（N34h-P5、p04 排3） */
+.app .shun-picks a + small { flex: 0 1 auto; }
+.app .shun-page .shun-row { display: flex; justify-content: space-between; gap: 12px; } /* 日期和过得怎样同一行，黄历说的在下面 */
+.app .shun-page .shun-say { margin-top: 2px; color: var(--mo); font: 600 var(--fs-xl) / 1.4 var(--hd); } /* 首页问的那句的答话 */
+.shun-page > p[role=status]:not(.alm-state) { min-height: 80vh; min-height: 80svh; }
+.app .shun-page > p > button.dj-inline { padding: 12px 2px; margin: -12px -2px; } /* App 里「每周日晚上提醒我看下周」单独一行：字照旧，能点的地方上下各多 12（原来高 26） */
+/* 「这一周」「过年安排」那一行摆在提醒页、选日子页上（原在 feel.css） */
+.app .remind-page > .week-go { padding: 14px 38px 14px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
+.app .remind-page > .week-go .go { right: 16px; }
+.app .alm-pick > .week-go { margin-top: 10px; } /* 上面多半是一张卡片，线不贴着卡边 */
+.app .alm-pick:has(.next-ask a[href='#/guonian']) > .week-go { display: none; } /* 定好那张卡里已经在说过年 */

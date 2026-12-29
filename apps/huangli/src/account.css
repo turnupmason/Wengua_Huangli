@@ -1,56 +1,59 @@
 /* 账号入口（顶栏）与账号页（AccountSheet.tsx）。色票沿用 app.css。 */
 .app-acct {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 0;
   background: var(--zhu); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); white-space: nowrap; cursor: pointer;
 }
+a.app-acct { text-decoration: none; }
+/* 「我的」没登录时和旁边「设置」一样素，红底只留给要办的那一步 */
+.app .app-acct:not(.is-in) { border: 1px solid var(--rule-2); background: none; color: var(--mo-2); font-weight: 400; }
+.app .app-acct[aria-current] { color: var(--mo); font-weight: 600; background: var(--rule); }
+.app .app-back { max-width: 680px; margin: 0 auto -4px; } /* 和下面的标题、卡片同一条左边线（34j-P3）；高低和「‹ 返回」「‹ 全部委托」一样 */
+.app .app-back a { display: inline-block; min-height: 44px; padding-right: 12px; color: var(--mo-2); font: var(--fs-md) / 44px var(--sn); text-decoration: none; }
 .app-acct:disabled { opacity: 0.5; cursor: default; }
-.app-acct.is-in { padding: 0 12px 0 4px; background: none; border: 1px solid var(--rule-2); color: var(--mo-2); font-weight: 500; }
+.app-acct.is-in { padding: 0 12px 0 4px; background: none; border: 1px solid var(--rule-2); color: var(--mo-2); font-weight: 400; }
 .app-acct img, .app-acct-i { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
-.app-acct-i { display: inline-grid; place-items: center; background: var(--mo); color: var(--xuan); font: 600 var(--fs-md) var(--hd); }
-.app-acct.is-member { border-color: var(--ji); }
-.app-acct.is-member .app-acct-s { color: var(--ji); font-weight: 600; }
-.app-acct.is-error .app-acct-s { color: var(--xiong); }
+.app-acct-i { display: inline-grid; place-items: center; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--hd); }
+.app-acct.is-error .app-acct-s { color: var(--jin); }
 @media (max-width: 560px) {
   .app-acct { padding: 0 12px; }
   .app-acct.is-in { position: relative; padding: 0; width: 44px; justify-content: center; border: 0; }
   .app-acct-s { display: none; }
   .app-acct.is-in::after { content: ''; position: absolute; right: 3px; bottom: 5px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--xuan); background: var(--mo-3); }
-  .app-acct.is-member::after { background: var(--ji); }
-  .app-acct.is-error::after { background: var(--xiong); }
+  .app-acct.is-error::after { background: var(--jin); }
 }
 
-html.acct-open { overflow: hidden; }
+html:is(.acct-open, :has(.acct-backdrop)) { overflow: hidden; }
 .acct-backdrop {
   position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center;
-  background: rgba(23, 21, 17, 0.55); backdrop-filter: blur(2px); animation: acct-fade 0.18s ease-out;
+  background: var(--scrim); box-shadow: 0 0 0 200px var(--scrim); /* 伸到状态栏、Safari 底栏底下去，不留一条没压暗的 */ backdrop-filter: blur(2px); animation: acct-fade 0.18s ease-out;
 }
 .acct {
-  display: flex; flex-direction: column; width: 100%; max-height: calc(100dvh - 24px); border-radius: 20px 20px 0 0;
-  background: var(--card); color: var(--mo); box-shadow: 0 -18px 50px -20px rgba(0, 0, 0, 0.5); outline: none; animation: acct-up 0.22s ease-out;
+  display: flex; flex-direction: column; width: 100%; max-height: calc(100dvh - 24px); border-radius: 16px 16px 0 0;
+  box-sizing: border-box; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); box-shadow: 0 -18px 50px -20px rgba(0, 0, 0, 0.5); outline: none; animation: acct-up 0.22s ease-out;
 }
 @media (min-width: 640px) {
   .acct-backdrop { align-items: center; padding: 24px; }
-  .acct { width: 440px; max-height: min(760px, calc(100dvh - 48px)); border-radius: 20px; }
+  .acct { width: 440px; max-height: min(760px, calc(100dvh - 48px)); border-radius: 16px; }
 }
+@media (max-width: 639px) { .acct { border-width: 1px 0 0; box-shadow: 0 200px 0 var(--card); } } /* 单子的底色一直铺到屏幕底；两边的线、往上的影到 Safari 的栏那里会断成一道边，不要 */
 @keyframes acct-fade { from { opacity: 0; } }
 @keyframes acct-up { from { transform: translateY(24px); opacity: 0; } }
-@media screen and (prefers-color-scheme: dark) { .acct-backdrop { background: rgba(0, 0, 0, 0.66); } .acct { border: 1px solid var(--rule-2); } }
 @media (prefers-reduced-motion: reduce) { .acct-backdrop, .acct { animation: none; } }
 /* fix15 T1：官网链接一打开就弹的开通卡不放动画（WebKit 加载中动画不走，看不见） */
 .acct-backdrop.is-still, .acct-backdrop.is-still .acct { animation: none; }
 
 .acct-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 6px; }
-.acct-head h2 { margin: 0; font: 600 var(--fs-xl) var(--hd); letter-spacing: 0.06em; }
+.acct-head h2 { margin: 0; font: 600 var(--fs-xl) var(--hd); letter-spacing: 0.04em; }
 .acct-x { width: 44px; height: 44px; margin-right: -10px; border: 0; border-radius: 50%; background: none; color: var(--mo-3); font-size: var(--fs-lg); cursor: pointer; }
 @media (hover: hover) { .acct-x:hover { background: var(--rule); color: var(--mo); } }
-.acct-body { overflow-y: auto; padding: 4px 20px calc(env(safe-area-inset-bottom, 0px) + 20px); font: var(--fs-md)/1.7 var(--sn); }
+.acct-body { overflow-y: auto; padding: 4px 20px calc(env(safe-area-inset-bottom, 0px) + 20px); font: var(--fs-md)/1.6 var(--sn); }
 .acct-body p { margin: 0; }
 
 .acct-muted { color: var(--mo-3); font-size: var(--fs-sm); }
 
 /* 回官网：账号页底部（第三轮 L-11） */
-.acct-site { margin: 14px 0 0; text-align: center; }
-.acct-site a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--mo-2); font-size: var(--fs-sm); }
+.acct-site { margin: 0; }
+.acct-site a { display: inline-flex; align-items: center; min-height: 44px; color: var(--mo-2); font-size: var(--fs-xs); }
 
 .acct-body { overscroll-behavior: contain; }
 @media (max-width: 480px) {

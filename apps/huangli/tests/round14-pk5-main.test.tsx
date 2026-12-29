@@ -16,6 +16,7 @@ import { FOR_WHO, KID_EVENTS, kidsFor, readWhoOf, shiftDay } from '../src/servic
 import type { Jia } from '../src/services/jia';
 import { SetSwitch } from '../src/ui/JiaCard';
 import type { AlmanacZonghe } from '../src/domain/almanacShared';
+import { toolsSrc } from './toolsSrc';
 
 const json = (f: string) => JSON.parse(readFileSync(resolve(__dirname, '../../../docs/sources/data', f), 'utf8'));
 const tables: HehunTables = { hehun: json('B080-hehun.json'), peihun: json('B080-peihun.json'), nv60: json('B050-60nv.json') };
@@ -60,7 +61,7 @@ describe('K4 时段里没有能用时辰的「平」', () => {
 describe('K9 免费预告、合婚', () => {
   it('免费预告不说「七部古书」', () => {
     expect(pickSource).not.toMatch(/七部古书合看/);
-    expect(src('src/ui/dianji/Tools.tsx')).not.toMatch(/七部古书合看/);
+    expect(toolsSrc()).not.toMatch(/七部古书合看/);
   });
   it('手填两人生日（没说已婚）也不写「中下」这类等级字眼', () => {
     const r = hehun({ y: 1993, m: 3, d: 2 }, { y: 1995, m: 6, d: 18 }, tables, 2026, '2026-12-11');

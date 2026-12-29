@@ -9,7 +9,8 @@ const config: CapacitorConfig = {
   appId: 'com.wengualabs.huangli',
   appName: '问卦•黄历',
   webDir: 'dist',
-  ios: { contentInset: 'never' },
+  // 长按链接不弹网页预览：App 里弹出来的是一个打不开的内部地址
+  ios: { contentInset: 'never', allowsLinkPreview: false },
 };
 
 export default config;

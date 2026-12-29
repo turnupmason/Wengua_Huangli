@@ -1,6 +1,6 @@
 /**
  * fix16 B1（第七轮修复后独立回归 r1–r6）：选日子——冲合、婚嫁、结论说法。
- * 资料全部虚构；页面上的整页走查见 e2e/round16-b1.cjs。
+ * 资料全部虚构。
  */
 import { pickSource } from './pickSource';
 import { readFileSync } from 'node:fs';
@@ -12,7 +12,7 @@ import { recMind } from '../src/domain/hourSay';
 import { chongLine, heedItems, hourBanSay, minorTail, minorWay, spouseWay } from '../src/domain/share';
 import { chongSay, chongSayEv } from '../src/ui/common';
 import { jiaSummary } from '../src/ui/JiaCard';
-import type { Jia } from '../src/services/jia';
+import { partnersHit, type Jia } from '../src/services/jia';
 
 const src = (p: string) => readFileSync(resolve(__dirname, '../src', p), 'utf8');
 
@@ -93,10 +93,15 @@ describe('B1-06：时辰提醒措辞', () => {
 
 describe('B1-08：签约没选店铺不按合伙人提醒（源码）', () => {
   it('列表、最吉卡、详情、分享都要选了店铺', () => {
-    const pick = pickSource;
-    expect(pick).toMatch(/event === 'kaiye' \|\| \(event === 'qiyue' && placeName\) \? chongPartners/);
-    expect(pick.match(/\(ev === 'qiyue' && shop\) \? chongPartners/g)?.length).toBe(2);
-    expect(src('ui/common.tsx') + '\n' + src('ui/AlmanacLeaf.tsx')).toMatch(/\(event === 'qiyue' && placeName\)\) \? chongPartners/);
+    // 第十一轮 r20-1：四处改用同一个函数 partnersHit；没选店铺的只看单独填的合伙人
+    expect(pickSource).toContain('partnersHit(jia, event, placeName,');
+    expect(pickSource.match(/partnersHit\(jia, ev, shop,/g)?.length).toBe(2);
+    expect(src('ui/AlmanacLeaf.tsx')).toContain('partnersHit(jia, event, placeName,');
+    const j = { places: [{ name: '一店', shan: '子', shop: true, partner: { name: '老王', year: 1985 } }], partners: [{ name: '阿伟', year: 1997 }] };
+    expect(partnersHit(j, 'qiyue', '', '?丑').map((p) => p.name)).toEqual(['阿伟']);
+    expect(partnersHit(j, 'qiyue', '一店', '?丑').map((p) => p.name)).toEqual(['老王', '阿伟']);
+    expect(partnersHit(j, 'dongtu', '', '?丑').map((p) => p.name)).toEqual(['阿伟']);
+    expect(partnersHit(j, 'jiaqu', '', '?丑')).toEqual([]);
   });
 });
 
@@ -153,7 +158,7 @@ describe('其余几条（源码）', () => {
   it('B1-12：没过去的月份不说「剩下的」', () => expect(pick).toMatch(/isGood\(d\) && d\.date < from\) \? `本月剩下的日子没有宜/));
   it('B1-13：浮条月份只写一次', () => {
     expect(pick).not.toMatch(/alm-bar-short/);
-    expect(pick).toMatch(/\{m\}月<i className="alm-bar-what">\{top \? '宜' : ''\}\{doLabel\(event\)\}<\/i>/);
+    expect(pick).toMatch(/\{m\}月<i className="alm-bar-what">\{top \? '宜' : ''\}\{doL\}<\/i>/);
   });
   it('B1-14：跨立春的横幅标出起止日期和节气当天的处理', () => {
     expect(pick).toMatch(/md\(span.from\).*至.*md\(span.to\).*降一等/);

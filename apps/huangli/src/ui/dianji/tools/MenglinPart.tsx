@@ -3,20 +3,26 @@
  * 梦象条目（原文、白话、书里附的梦例）、梦徵（历代记下来的真梦）、做了不好的梦书里怎么化解（梦禳）、哪些梦可占（梦原）。
  * 匹配与数据见 domain/menglin.ts；这里只管显示。
  */
-import { tidy } from '../../tidy';
+import { tidy, tidyBook } from '../../tidy';
 import { More, Tag } from '../answer';
 import { mlSoft, mlWord } from '../../../domain/dreamPlain';
 import { mlJian, mlPlainCut, zhunVerdict, type MenglinCheck, type MenglinEntry, type MenglinGande, type MenglinText, type MenglinZheng } from '../../../domain/menglin';
 
 /** 推算 C1：白话里的校勘话去掉后，原文行注一句（原文字不改）。 */
 const CUT_NOTE = '；原文有缺字、存疑字，白话里从略';
+/** 原文里有认不准、认不出的字，跟着出处说一句。 */
+const signs = (...xs: string[]) => { const s = xs.join(''); return [/〔[^〔〕?？]+[?？]〕/.test(s) && '；〔某?〕是字迹模糊、按字形认的字', /〔[?？]〕|□/.test(s) && '；□、〔?〕是认不出的字'].filter(Boolean).join(''); };
+/** 原话在后面补（useMenglin.ts）。 */
+const WAIT = '正在取书里的原话…';
 /** 书上的判语说成白话（第十轮 p10-1：「贞吉　否凶」看不懂；凶的不标红）。 */
 const JX_SAY = { 吉: '老书说吉', 凶: '老书说凶', 平: '平常', 看情形: '看情形' } as const;
 /**
  * 一条梦象：白话在前，原文、书上的判语、附的梦例收起（第十轮 p08-7：只留三行）。
  * q：摆在外面的那几条，题目用用户的话（「锅」，不用「釜甑」），只露头一两句白话。
+ * said：上面结论卡「老书怎么说」写着的话；这一条要说的那里全有了，就只留题目和「看全文和原文」，不原样再念一遍。
  */
-export function MlItem({ e, q }: { e: MenglinEntry; q?: string }) {
+export function MlItem({ e, q, said = '' }: { e: MenglinEntry; q?: string; said?: string }) {
+  const wait = !e.at; // 原文那一份还没到
   const bh = mlPlainCut(e.bh);
   const soft = q ? mlSoft(e) : '';
   const word = q ? mlWord(e, q) : '';
@@ -24,13 +30,14 @@ export function MlItem({ e, q }: { e: MenglinEntry; q?: string }) {
   return (
     <li>
       <b>{tidy(word ? `梦见${word}` : mlJian(e.t))}</b> <Tag tone={e.jx === '吉' ? 'ji' : 'ping'}>{JX_SAY[e.jx]}</Tag>
-      <p>{tidy(soft || bh.text)}</p>
+      {!(soft && soft.split('。').every((x) => said.includes(x))) && <p>{tidy(soft || (wait ? WAIT : bh.text))}</p>}
       <details className="dj-about">
         <summary>{soft && soft !== bh.text ? '看全文和原文' : '看原文'}</summary>
+        {wait ? <p>{WAIT}</p> : <>
         {soft && soft !== bh.text && <p>{tidy(bh.text)}</p>}
         <blockquote className="dj-yuan">
-          {yuan.map((s, i) => <p key={i}>{tidy(s)}</p>)}
-          <small className="dj-by">{tidy(`《梦林玄解》${e.at}「${e.t}」${e.g ? `，书上判为「${e.g.replace(/　/g, '，')}」` : ''}${bh.cut ? CUT_NOTE : ''}`)}</small>
+          {yuan.map((s, i) => <p key={i}>{tidyBook(s)}</p>)}
+          <small className="dj-by">{tidy(`《梦林玄解》${e.at}「${e.t}」${e.g ? `，书上判为「${e.g.replace(/　/g, '，')}」` : ''}${bh.cut ? CUT_NOTE : ''}${signs(...yuan)}`)}</small>
         </blockquote>
         {e.y.length > 0 && e.li.length > 0 && <p>{tidy(`书里附的梦例（${e.li.length} 则）：`)}</p>}
         {e.y.length > 0 && e.li.map((l, i) => {
@@ -38,22 +45,23 @@ export function MlItem({ e, q }: { e: MenglinEntry; q?: string }) {
           return (
             <div key={i} className="dj-li">
               {lb.text && <p>{tidy(lb.text)}</p>}
-              <p className="dj-yuan">{tidy(l.y)}{lb.cut && <small className="dj-by">{tidy(CUT_NOTE.slice(1))}</small>}</p>
+              <p className="dj-yuan">{tidyBook(l.y)}{(lb.cut || signs(l.y)) && <small className="dj-by">{tidy(`${lb.cut ? CUT_NOTE : ''}${signs(l.y)}`.slice(1))}</small>}</p>
             </div>
           );
         })}
+        </>}
       </details>
     </li>
   );
 }
 
 /** 说到这个梦、又说得温和的一两条，直接摆开。 */
-export function MlTop({ hits, q }: { hits: MenglinEntry[]; q: string }) {
+export function MlTop({ hits, q, said }: { hits: MenglinEntry[]; q: string; said?: string }) {
   if (!hits.length) return null;
   return (
     <section className="pro-card dj-ml">
       <h3>{tidy('《梦林玄解》怎么说')}<small>{tidy('明代陈士元、何栋如编，三十四卷')}</small></h3>
-      <ul className="dj-cards">{hits.map((e) => <MlItem key={e.id} e={e} q={q} />)}</ul>
+      <ul className="dj-cards">{hits.map((e) => <MlItem key={e.id} e={e} q={q} said={said} />)}</ul>
     </section>
   );
 }
@@ -91,8 +99,8 @@ export function MlZheng({ hits }: { hits: MenglinZheng[] }) {
           return (
             <li key={z.id}>
               <b>{tidy(mlJian(z.t))}</b>{z.ch && !z.ch.includes('□') && <small className="dj-by">{tidy(` ${z.ch}`)}</small>}{/* 书上朝代小注残了一字的（「北□」）不显示，免得像乱码 */}
-              <p>{tidy(zb.text)}</p>
-              <blockquote className="dj-yuan"><p>{tidy(z.y)}</p>{zb.cut && <small className="dj-by">{tidy(CUT_NOTE.slice(1))}</small>}</blockquote>
+              <p>{tidy(z.at ? zb.text : WAIT)}</p>
+              <blockquote className="dj-yuan"><p>{tidyBook(z.y)}</p>{(zb.cut || signs(z.y)) && <small className="dj-by">{tidy(`${zb.cut ? CUT_NOTE : ''}${signs(z.y)}`.slice(1))}</small>}</blockquote>
             </li>
           );
         })}
@@ -114,8 +122,8 @@ function MlText({ list, warn }: { list: MenglinText[]; warn?: boolean }) {
             <details className="dj-about">
               <summary>{tidy('看原文')}</summary>
               <blockquote className="dj-yuan">
-                {x.y.map(([, s], i) => <p key={i}>{tidy(s)}</p>)}
-                <small className="dj-by">{tidy(`《梦林玄解》${x.at}${xb.cut ? CUT_NOTE : ''}`)}</small>
+                {x.y.map(([, s], i) => <p key={i}>{tidyBook(s)}</p>)}
+                <small className="dj-by">{tidy(`《梦林玄解》${x.at}${xb.cut ? CUT_NOTE : ''}${signs(...x.y.map(([, s]) => s))}`)}</small>
               </blockquote>
             </details>
           </div>
@@ -176,7 +184,7 @@ export function MlZhunAsk({ check, on, setOn, stop }: { check: MenglinCheck[]; o
             <div key={c.q} className="dj-mltext">
               <p>{tidy(c.say)}</p>
               <blockquote className="dj-yuan">
-                {c.src.map((s, j) => <p key={j}>{tidy(`「${s.y}」`)}<small className="dj-by">{tidy(`《梦林玄解》${s.at}「${s.t}」`)}</small></p>)}
+                {c.src.map((s, j) => <p key={j}>{tidyBook(`「${s.y}」`)}<small className="dj-by">{tidy(`《梦林玄解》${s.at}「${s.t}」`)}</small></p>)}
               </blockquote>
             </div>
           ))}

@@ -29,7 +29,7 @@ describe('v7-B1（Q2）：当天胎神正在床的上吉不压过只碰上胎神
     expect(compareWith(pf)(d('2027-01-23'), d('2027-01-14'))).toBeLessThan(0);
     const r = rankMonth(days.filter((x) => x.date >= '2027-01-01'), true, pf, {});
     expect(r.best[0].date).toBe('2027-01-23');
-    expect(r.skipped).toMatch(/^1月14日虽是「上吉」，但碰上胎神在床/);
+    expect(r.skipped).toMatch(/^1月14日虽是「上吉」，但当天胎神就在床/ /* z7-N1：和「这个月在床」分开说 */);
     expect(r.behind.find((b) => b.date === '2027-01-14')!.why).toMatch(/^「上吉」，但这个月胎神在床，这天胎神也正在床/);
   });
   it('跨档的轻重分开：胎神月（1）排在日胎神（2）前面，等级照比', () => {
@@ -69,7 +69,7 @@ describe('免费预告也说俗忌（Q1 ①②、v10-B5）', () => {
   it('出殡 12 月最近 12/20 逢辰日、在三天内：给 soon，页面说「入殓、出殡不能等」', () => {
     const t = teaserOf('2026-12', 'chubin', undefined, '2026-12-19', undefined, undefined, false, '2026-12-19');
     expect(t.best).toMatchObject({ date: '2026-12-20', soon: 3 });
-    expect(pickSource).toContain('但入殓、出殡不能等，${teaserData.best.soon} 天内的照用');
+    // 第三十三批：不再读源码找字样，改看页面：round40-2「原来读源码找字样的几条」
   });
 });
 
@@ -117,7 +117,7 @@ describe('N2：考试页先说照常去考，通用那句不再说「考试这�
     expect(noKao('洗澡照常；考试也不宜；真有病照常看医生')).toBe('洗澡照常；真有病照常看医生');
     expect(noKao('宜祭祀；考试这天也不宜，不急的改天')).toBe('宜祭祀');
   });
-  it('撕页在考试不是好日子时用它（另拷一份）', () => expect(common).toContain("const s = jt && event === 'kaoshi' && !jGood ? { ...s0, text: noKao(s0.text) } : s0;"));
+  it('撕页在考试不是好日子时用它（另拷一份）', () => expect(common).toContain("const s = event === 'kaoshi' && !jGood ? { ...s0, text: noKao(s0.text) } :"));
 });
 
 describe('z8-B2（rg3）：理发 1/12 今日与选日子同一个主因', () => {
@@ -130,8 +130,8 @@ describe('z8-B2（rg3）：理发 1/12 今日与选日子同一个主因', () =>
 
 describe('页面接线（源码核对）', () => {
   it('ios17-15：婚嫁没选生肖撕页第一句先说婚嫁', () => {
-    expect(common).toContain("{event === 'jiaqu' && needCouple && <b className=\"leaf-jieling\">");
-    expect(pickSource).toContain("needCouple={event === 'jiaqu' && !couple}");
+    expect(common).toContain("const nc = event === 'jiaqu' && needCouple;"); // 2026-12-24：头一句就请人选生肖
+    expect(pickSource).toContain('needCouple={needCouple && toCouple}'); // 「去选生肖」带到哪两个框
   });
   it('x9-B2、u2-T2：签约推荐窗口里没有好时辰时按能用的 7–19 点挑', () => expect(readFileSync(resolve('src/domain/decisive.ts'), 'utf8')).toContain("ev === 'qiyue' && hours && !bestHours(hours, ban, win0).hours.length ? usableWindow('qiyue') : win0"));
   it('w5-B1、m3-T1：不是丧事的页不说丧事俗忌', () => expect(common).toContain("replace('，丧事逢辰日、寅日', gentle ? '，丧事逢辰日、寅日' : '')"));
@@ -140,7 +140,7 @@ describe('页面接线（源码核对）', () => {
     expect(common).toContain('rank.skipped ?');
   });
   it('w9-B2、v4-B1：页顶「新娘」按这一页叫法', () => expect(pickSource).toContain('(nextGood ? <>{tidy(sayPage(gapSay))') /* 合主线 17–19 轮：外面套了 nearStatus ?? (…) */);
-  it('z6-A1：开业页顶说初四到初八为什么不列', () => expect(pickSource).toContain('按习俗开市的，日子是定的，照常开门，点那天看时辰'));
-  it('Q7：页顶条考试先说照常去考', () => expect(pickSource).toContain('照常${event === \'kaoshi\' ? \'去考\' : \'办\'}`') /* 第十轮 p28-6：不带「另挑日子的：大凶」 */);
+  it('z6-A1：开业页顶说初四到初八为什么不列', () => expect(pickSource).toContain('老店年后开门，照习俗开工就好，点那天看几点开门。新店头一次开张：') /* D-0042 L06-4：老店、新店分两句 */);
+  // Q7「考试先说照常去考」第三十三批：不再读源码找字样，改看页面：round40-2「原来读源码找字样的几条」
   it('N7：全年折叠的逗号随「点开看」收起（复审已去掉「点开看」，不再有落单的逗号）', () => expect(pickSource).not.toContain('<Shut t="，点开看'));
 });

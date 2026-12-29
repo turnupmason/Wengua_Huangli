@@ -25,7 +25,7 @@ async function ctxOf(engine, dev, w, tz = 'Asia/Shanghai') {
   });
   const page = await ctx.newPage();
   const errors = [];
-  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('pageerror', (e) => { if (!/due to access control checks/.test(String(e))) errors.push(String(e)); }); // WebKit 换页时把没取完的请求记成这句
   return { browser, page, errors };
 }
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
@@ -45,10 +45,10 @@ const settle = (page) => page.waitForFunction(() => new Promise((r) => { let y =
     await a.page.waitForFunction(() => window.__clip.length > 0);
     const link = await a.page.evaluate(() => window.__clip.at(-1));
     const q = new URLSearchParams(link.split('?')[1]);
-    assert(q.get('h') === 'gj' && link.length < 260, `${tag}: 链接只带「要留意」短码（h=${q.get('h')}，长 ${link.length}）`);
+    assert(/^gj(\.|$)/.test(q.get('h')) && link.length < 260, `${tag}: 链接只带「要留意」短码（h=${q.get('h')}，长 ${link.length}）`);
     await btn(a.page, '分享图片').click();
     await a.page.waitForSelector('.share-preview img');
-    assert(await a.page.isVisible('text=手机上也可以长按图片'), `${tag}: 分享图先出预览（E-11）`);
+    assert(await a.page.isVisible('text=手机上长按图片也能存'), `${tag}: 分享图先出预览（E-11）`);
     assert(!(await overflow(a.page)), `${tag}: 预览不横向溢出`);
     if (shots) await a.page.screenshot({ path: `${shots}/share-preview-${tag}.png` });
     await btn(a.page, '关闭').click();
@@ -66,7 +66,7 @@ const settle = (page) => page.waitForFunction(() => new Promise((r) => { let y =
     await b.page.waitForSelector('text=要留意：这天是忌远行回家的日子（归忌）');
     const t = await body(b.page);
     // 空白浏览器没填「我家」，不能宣称分享人提供过家人的出生年（第八轮 S1）。
-    assert(!q.has('j') && (t.match(/这是分享的人那边算好的结论；为什么是这一天，看分享给你的那段文字/g) ?? []).length === 1 && !/按自己家里的情况|分享人是按他家|这是分享人那边算好的结果/.test(t), `${tag}: 落地页说明只一句（E-07、E-12、E-14）`);
+    assert(!q.has('j') && (t.match(/这是分享的人那边算好的结论/g) ?? []).length === 1 && !/按自己家里的情况|分享人是按他家|这是分享人那边算好的结果/.test(t), `${tag}: 落地页说明只一句（E-07、E-12、E-14）`);
     await b.page.reload();
     await b.page.waitForSelector('text=要留意：这天是忌远行回家的日子（归忌）');
     assert((await b.page.evaluate(() => location.hash)).includes('s='), `${tag}: 刷新后分享卡还在、地址不改（E-21）`);
@@ -94,11 +94,12 @@ const settle = (page) => page.waitForFunction(() => new Promise((r) => { let y =
     await b.page.waitForSelector('text=正在读取这天的宜忌');
     assert(await copy.isDisabled(), `${tag}: 通用宜忌尚未就绪时禁止复制`);
     release();
-    const retry = b.page.locator('.alm-share-card').getByRole('button', { name: '重试' }) /* 复审 g1-45 */;
+    const retry = b.page.getByRole('button', { name: '重试' }).first(); // 一页只给一处重试，不在分享卡里（D-0046）
     await retry.waitFor();
     assert(await copy.isDisabled(), `${tag}: 日签错误时可重试，不复制空正文`);
     await b.page.unroute(dayURL);
     await retry.click();
+    await b.page.waitForSelector('.alm-side .leaf-yiji', { state: 'attached' }); await settle(b.page);
     await copy.click();
     await b.page.waitForFunction(() => window.__clip.some(t => typeof t === 'string' && t.includes('这天通用的宜忌')));
     assert(await b.page.evaluate(() => window.__clip.some(t => typeof t === 'string' && t.includes('12月24日') && t.includes('这天通用的宜忌'))), `${tag}: 重试后日期与宜忌一并复制`);
@@ -143,13 +144,12 @@ const settle = (page) => page.waitForFunction(() => new Promise((r) => { let y =
     const e = await ctxOf('chromium', null, 390);
     await e.page.addInitScript((j) => localStorage.setItem('huangli.jia.v2', j), JSON.stringify({ cur: 0, sets: [{ name: '我们家', engaged: true, birth: '1994-08-12', nvBirth: '1996-03-15' }] }));
     await e.page.goto(M + '/#/tuisuan/hehun');
-    await btn(e.page, '用我家的生日').click();
-    await e.page.locator('button[type=submit]').first().click();
-    // 第六轮回归 E-11：合婚页也先出预览，点「保存图片」才下载；u2：下载后不说「已保存」
+    await e.page.locator('button[type=submit]').first().click(); // 「我家」填过两人生日的，打开就已经填好
+    // 第六轮回归 E-11：合婚页也先出预览，点「存成图片」才下载；u2：下载后不说「已保存」
     await btn(e.page, '分享图片').click();
     await e.page.waitForSelector('.share-preview img');
     assert(true, '合婚页分享图片先出预览（E-11）');
-    const [dl] = await Promise.all([e.page.waitForEvent('download'), btn(e.page, '保存图片').click()]);
+    const [dl] = await Promise.all([e.page.waitForEvent('download'), btn(e.page, '存成图片').click()]);
     await e.page.waitForSelector('text=图片已存到「下载」里');
     assert(!(await e.page.isVisible('text=图片已保存')), '下载后不说「已保存」（u2）');
     const png = require('fs').readFileSync(await dl.path());

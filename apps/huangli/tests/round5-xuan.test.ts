@@ -37,7 +37,7 @@ describe('F-01、O-01、O-09：交节当天能用的时辰（等级不变，只�
     const d = day('chuanjing', '2027-01-05'); // 1.34.0：室内装修这天已是凶，换穿井修井
     expect(bestCaution(d)).toMatch(/^这天没有能用的时辰：/);
     expect(shareCaution(d)).toMatch(/^这天没有能用的时辰：/);
-    expect(sealOf('上吉', false, '这天没有能用的时辰')).toEqual({ text: '好日子', color: '#276a3f', sub: '等级：上吉' }); // fix14 K23：印章只按等级，提醒在正文
+    expect(sealOf('上吉', false, '这天没有能用的时辰')).toEqual({ text: '好日子', color: '#276a3f', sub: '可以办，很好（上吉）', hollow: false }); // 第十一轮 r38-6：先说白话，等级放括号；fix14 K23：印章只按等级，提醒在正文
     expect(sealOf('上吉').text).toBe('好日子');
   });
   it('客户单：交节以后也没有能用的时辰，不印「时辰请定在交节以后」', () => {
@@ -100,7 +100,7 @@ describe('说法', () => {
     const bad = plainZonghe(z).bad;
     // 第六轮 F-03、F-07：说短，不说「主劫夺」「偏重的一等」
     expect(bad[0]).toBe('排序参考：碰上一个较轻的凶神（劫煞，「三煞」之一），只管同样等级的日子里谁先谁后，等级不变'); // fix16 B3-02
-    expect(bad[1]).toBe('这天逢杨公忌（老说法里每年十三个左右的凶日；《玉匣记》说诸事不宜，《协纪辨方书》《诹吉便览》认为不可靠），按老规矩降一等');
+    expect(bad[1]).toBe('这天逢杨公忌（老说法里一年十三天的凶日；《玉匣记》说诸事不宜，《协纪辨方书》《诹吉便览》认为不可靠），按老规矩降一等');
   });
   it('F-09：「一定要这个月办」里杨公忌只说一次', () => {
     const d = { date: '2026-12-29', level: '忌', reasons: [], cautions: [], ji: ['杨公忌日'], lunarLabel: '', ganzhi: '甲子', jianchu: '建', zonghe: { tier: '凶', key: [0], yes: ['a', 'b'], no: ['玉匣记'], why: ['x', '杨公忌日，降一等'] } } as unknown as AlmanacJudgedData;

@@ -6,6 +6,37 @@ import { resetKnowledgeIndex } from '../server/knowledge';
 const env = { ASSETS: { fetch: async () => new Response('page') }, SUPABASE_URL: '', SUPABASE_ANON_KEY: '', ALLOWED_ORIGINS: 'https://wengualabs.com' };
 
 describe('Worker', () => {
+  it('换版缺失的脚本、样式和日签不返回入口页，不长期缓存失败结果', async () => {
+    for (const status of [200, 404]) for (const path of ['/assets/index-old.js', '/assets/PickView-old.js?retry=1', '/assets/old.css', '/daily/old/leaf-2027-01-05.json']) {
+      const assets = { fetch: async () => new Response('old HTML', {
+        status, headers: { 'Content-Type': 'text/html; charset=UTF-8', 'Cache-Control': 'public, max-age=31536000, immutable' },
+      }) };
+      const res = await worker.fetch(new Request('https://x' + path, { headers: { Accept: 'text/html' } }), { ...env, ASSETS: assets });
+      expect(res.status).toBe(404);
+      expect(res.headers.get('Cache-Control')).toBe('no-store');
+      expect(await res.text()).toBe('');
+    }
+  });
+  it('有效分包保留缓存，只有缺失的文档导航回退到入口并保留查询参数', async () => {
+    const assets = { fetch: async (input: Request | string) => {
+      const req = new Request(input);
+      const url = new URL(req.url);
+      if (url.pathname === '/assets/good.js') return new Response('good', { headers: { 'Content-Type': 'text/javascript', 'Cache-Control': 'immutable' } });
+      if (url.pathname === '/' && url.search === '?lang=zh-Hant') return new Response(req.method === 'HEAD' ? null : 'app');
+      return new Response(null, { status: 404 });
+    } };
+    const bindings = { ...env, ASSETS: assets };
+    const js = await worker.fetch(new Request('https://x/assets/good.js'), bindings);
+    expect(js.headers.get('Cache-Control')).toBe('immutable');
+    expect(await js.text()).toBe('good');
+    const deep = 'https://x/calendar?lang=zh-Hant';
+    for (const method of ['GET', 'HEAD']) {
+      const page = await worker.fetch(new Request(deep, { method, headers: { Accept: 'text/html' } }), bindings);
+      expect(page.status).toBe(200);
+      expect(await page.text()).toBe(method === 'HEAD' ? '' : 'app');
+    }
+    expect((await worker.fetch(new Request(deep), bindings)).status).toBe(404);
+  });
   it('WebKit 用 HTML 加载入口依赖，其他引擎保留首包提示，不改变响应内容和缓存策略', async () => {
     const link = '<./assets/react-test.js>; rel=preload; as=script';
     const variants = [

@@ -37,9 +37,12 @@
  * 月份：凡按月论的（建除、天德月德、九星、应试逐月、行嫁大利月）一律按节气月（月建：寅为正月），交节当天即属新月；
  * 杨公忌、月忌、长短星、四不祥按农历日。
  */
+import { hunXiongYears } from '../src/domain/calendarShare';
 import { LunarMonth, Solar, ShouXingUtil } from 'lunar-javascript';
+import '../src/domain/lunarCache';
 import { EVENT_LIST, ymd, type Couple, type EventId, type Level } from '../src/domain/almanacShared';
 import { jieClock } from '../src/domain/jiaojie';
+import { TIANDE, YUEDE } from '../src/domain/ganzhi';
 // 《剋择讲义》六十女逐女列便吉凶总局（docs/sources/data/B050-60nv.json 的副本；tests/rule-1100.test.ts 校验两份一致）。
 import NV60 from './data/B050-60nv.json';
 
@@ -302,11 +305,7 @@ export function jiuxing(f: DayFacts) {
   return { star, ...JIUXING_TEXT[star], note: '以上九星，惟煞贡、直星、人专三星能解诸凶，百事大吉。' };
 }
 
-/** 天德、月德、月德合（节气月）。 */
-const TIANDE: Record<string, string> = { 寅: '丁', 卯: '申', 辰: '壬', 巳: '辛', 午: '亥', 未: '甲', 申: '癸', 酉: '寅', 戌: '丙', 亥: '乙', 子: '巳', 丑: '庚' };
-// 月德二、六、十月（卯、未、亥月）取甲：《协纪辨方书》卷五引《历例》「二、六、十月在甲」，月表同；
-// 《玉匣记》正表作「申」，书内月德歌、月德合表都指向甲，「申」为误字（docs/sources/books/B018.md、B007.md 5.1）。
-const YUEDE: Record<string, string> = { 寅: '丙', 午: '丙', 戌: '丙', 亥: '甲', 卯: '甲', 未: '甲', 申: '壬', 子: '壬', 辰: '壬', 巳: '庚', 酉: '庚', 丑: '庚' };
+/** 天德、月德、月德合（节气月）。天德、月德两张表在 src/domain/ganzhi.ts（推算「小儿关煞」同用一份，第三十批）。 */
 const YUEDEHE: Record<string, string> = { 寅: '辛', 午: '辛', 戌: '辛', 亥: '己', 卯: '己', 未: '己', 申: '丁', 子: '丁', 辰: '丁', 巳: '乙', 酉: '乙', 丑: '乙' };
 export function deShen(f: DayFacts): string[] {
   const out: string[] = [];
@@ -1573,7 +1572,7 @@ export const EVENTS: EventRule[] = [
   },
   {
     id: 'chubin', label: '出殡（移柩）', section: `行丧发引（${YONGJI}）`, ji: '破平收',
-    match: () => ({ top: false, reason: `${YONGJI}行丧发引只列要避开的日子（破、平、收日，重丧，巳亥重复，入座日，冲过世的人），这天不犯日子上的那几条` }),
+    match: () => ({ top: false, reason: `${YONGJI}行丧发引只列要避开的日子（破、平、收日，重丧，巳亥重复，入座日），这天都不犯` }),
     listQuote: `${YONGJI}卷十三「行丧发引」：忌破、平、收日，重丧日，亥巳重复日，入座日，亡人本命冲尅日。八座（入座）日：子年癸酉、丑年甲戌、寅年丁亥、卯年甲子、辰年乙丑、巳年甲寅、午年丁卯、未年甲辰、申年己巳、酉年甲午、戌年丁未、亥年甲申。`,
     extraJi: (f) => [
       ZHONGSANG[f.monthNo - 1] === f.gan && `重丧日（${MONTH_CN[f.monthNo]}月${f.gan}日）：行丧发引所忌`,
@@ -1919,7 +1918,6 @@ export function d28Tips(id: EventId, f: DayFacts): string[] {
     is('shangliang') && '戌巳午未寅卯辰亥子丑申酉'[m] === f.zhi && '这天是大杀日：《星历考原》说竖柱上梁忌，只提醒',
     is('diaoyu') && (TIANEN.has(f.ganzhi) || ['戊寅', '甲午', '戊申', '甲子'][Math.floor(m / 3)] === f.ganzhi) && `这天是${TIANEN.has(f.ganzhi) ? '天恩' : '天赦'}日：《星历考原》《玉匣记》都说不宜渔猎（取放生之意），只提醒`,
     is('zhuqiang') && f.jianchu === '开' && '这天是开日：《星历考原》说补墙塞穴忌，只提醒',
-    is('andui') && f.jianchu === '闭' && '这天是闭日：《星历考原》说安碓磨忌，只提醒',
     is('naquan maima') && ((id === 'naquan' && '巳辰卯寅丑子亥戌酉申未午'[m] === f.zhi) || '丑戌未辰'[m % 4] === f.zhi) && `这天是${'丑戌未辰'[m % 4] === f.zhi ? '月杀' : '月害'}日：《星历考原》说${id === 'naquan' ? '养狗' : '买牲口'}忌，只提醒`,
     is('zaizhong') && (ZHI[(m + 6) % 12] === f.zhi || '丑戌未辰'[m % 4] === f.zhi) && `这天是${ZHI[(m + 6) % 12] === f.zhi ? '死气' : '月杀'}日：《星历考原》说栽种忌，只提醒`,
     is('qiyue') && ('申酉'.includes(f.zhi) || '未申酉戌亥子丑寅卯辰巳午'[m] === f.zhi) && `这天是${'申酉'.includes(f.zhi) ? '五离' : '小耗'}日：《星历考原》说立契交易忌，只提醒`,
@@ -2127,14 +2125,6 @@ export function hunFolk(f: DayFacts, c: Couple, monthClass = ''): string[] {
     if (m && m[2] === c.groom) out.push(`合婚旧说：${c.brideGz}年生的新娘配属${ANIMAL[c.groom!]}的新郎犯「${m[1]}」，书说${m[4]}（不看日子，只提醒）`);
   }
   return out;
-}
-
-/** 婚凶年（与推算「八字合婚」同口径）：女方一个、男方两个（《八字合婚》表一、《剋择讲义》）。 */
-export function hunXiongYears(c: Couple): { who: '新娘' | '新郎'; zhi: string; book: string }[] {
-  return [
-    ...(c.bride ? [{ who: '新娘' as const, zhi: step('卯', -ZHI.indexOf(c.bride)), book: '' }] : []),
-    ...(c.groom ? [{ who: '新郎' as const, zhi: step(c.groom, 5), book: '' }, { who: '新郎' as const, zhi: step(c.groom, 7), book: '《剋择讲义》' }] : []),
-  ];
 }
 
 /** 当年是否犯女命禁行嫁年、男命禁婚年（1.21.0 起与合婚同口径，n3：属龙男方这里原说亥年、合婚说酉年）。 */
@@ -2376,8 +2366,17 @@ export function wangXiang(f: DayFacts): string {
   return `${f.gan}日${st}于${f.monthZhi}月${lu}`;
 }
 
-/** 今日宜忌一览。 */
+/** 今日宜忌一览。同一天只算一次（月历一格要用两三遍）；取用的地方只读不改。 */
+const TODAY_MEMO = new Map<string, ReturnType<typeof todayOf>>();
 export function today(date: string) {
+  let t = TODAY_MEMO.get(date);
+  if (!t) {
+    if (TODAY_MEMO.size >= 100) TODAY_MEMO.clear();
+    TODAY_MEMO.set(date, (t = todayOf(date)));
+  }
+  return t;
+}
+function todayOf(date: string) {
   const f = dayFacts(date);
   const results = EVENTS.map((e) => ({ id: e.id, label: e.label, j: judgeEvent(e, f) }));
   const q = qifu(f);

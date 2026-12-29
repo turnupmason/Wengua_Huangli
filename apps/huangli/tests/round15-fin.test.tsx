@@ -13,6 +13,7 @@ import { setWhereCn } from '../src/services/api';
 import { PickView, type PickRoute } from '../src/ui/PickView';
 import { TodayView } from '../src/ui/TodayView';
 import { chongSay, partnerSay } from '../src/ui/common';
+import { toolsSrc } from './toolsSrc';
 
 const src = (f: string) => readFileSync(resolve(f), 'utf8');
 let member = true;
@@ -36,7 +37,7 @@ async function pick(ev: EventId, month: string, o: { sets?: Jia[]; cur?: number;
   const r = render(<PickView entitlement={o.free ? 'free' : 'member'} onRetryEntitlement={() => {}} initial={route} onRoute={() => {}} />);
   if (o.date) await waitFor(() => expect(r.container.querySelector('.alm-verdict-head')).not.toBeNull(), { timeout: 15000 });
   else if (o.free) await waitFor(() => expect(r.container.querySelector('.alm-teaser')?.textContent ?? '').toMatch(/最好的一天|好日子/), { timeout: 15000 });
-  else await waitFor(() => expect(r.container.querySelector('.alm-calnote')?.textContent ?? '').toMatch(/本月|没有宜/), { timeout: 15000 });
+  else await waitFor(() => expect([...r.container.querySelectorAll('.pick-sum-title, .alm-calnote')].map((x) => x.textContent).join()).toMatch(/好日子|的日子|能.+的有/), { timeout: 15000 });
   await new Promise((res) => setTimeout(res, 500));
   return r;
 }
@@ -76,10 +77,10 @@ describe('N1（x7 y4）：替别人那一套看时的提示，切换钮在上面
     r = await pick('titou', '2026-12', { sets: X7, cur: 2 });
     expect(say(r)).toBe('');
     r.unmount();
-    r = await pick('kaoshi', '2026-12', { sets: Y4, cur: 1 });
+    r = await pick('titou', '2026-12', { sets: Y4, cur: 1 });
     expect(say(r)).toContain('在上面「按哪一套资料看」里切换'); // 第八轮 D15-3
     r.unmount();
-    r = await pick('kaoshi', '2026-12', { sets: Y4, cur: 0 });
+    r = await pick('titou', '2026-12', { sets: Y4, cur: 0 });
     expect(say(r)).toBe('');
     r.unmount();
   }, 90_000);
@@ -90,21 +91,24 @@ describe('N2（x4 k9）：会员选日子顶上一句也写出本月最好的一
   // 1.34.0（D-0031）：12-18 另有说忌的旧书讲究叠到降一等，上吉→次吉；1.40.0（D-0035 F03 B）开业不动土，不再叠加降等，回到上吉；仍是本月唯一的好日子
   it('x4 开业 2026-12：会员「本月首选12月18日（周五），上吉」，免费预告同一天同一等级', async () => {
     let r = await pick('kaiye', '2026-12', { sets: [X4] });
-    expect(T(r, '.alm-calnote')).toMatch(/好日子 1 天/);
+    expect(T(r, '.pick-sum-title')).toMatch(/有 1 天好日子/); // 第三十三批：结论挪到上面那张卡
     expect(T(r, '.alm-calnote')).not.toContain('最好的一天是');
-    expect(T(r, '.pick-brief button')).toMatch(/本月最好 12月18日（周五）：上吉/); // 1.29.0：另一天逢《剋择讲义》开市周堂值凶等，降成平
+    expect(T(r, '.pick-sum-row')).toMatch(/^12月18日（周五） 上吉/); // 1.29.0：另一天逢《剋择讲义》开市周堂值凶等，降成平
     r.unmount();
     r = await pick('kaiye', '2026-12', { sets: [X4], free: true });
-    expect(T(r, '.alm-teaser')).toMatch(/最好的一天是12月18日（周五），上吉/);
+    expect(T(r, '.alm-teaser')).toMatch(/12月18日（周五） 上吉/); // 第十一轮结论卡：整行一天，等级跟在日子后面
     r.unmount();
   }, 90_000);
   it('换资料：不填我家的出行、y2 剃胎头（按远近排）——出行照写最好那天；剃胎头不说「最好的一天」', async () => {
     let r = await pick('chuxing', '2026-12');
-    expect(T(r, '.pick-brief button')).toMatch(/本月最好 \d+月\d+日（周.）：(上吉|次吉)/);
+    expect(T(r, '.pick-sum-row')).toMatch(/\d+月\d+日（周.） (上吉|次吉)/);
     r.unmount();
     r = await pick('titai', '2026-12', { sets: [Y2] });
     expect(T(r, '.alm-calnote')).not.toContain('最好的一天是');
-    expect(T(r, '.pick-brief button')).not.toContain('本月最好');
+    // 第三十三批：卡上一天一行。「最好」只给等级排第一的那天，离满月最近的那天只叫「最近的好日子」（fix14 K20）
+    const rows = [...r.container.querySelectorAll('.pick-sum-row')].map((e) => e.textContent ?? '');
+    expect(rows.filter((x) => x.includes('最好的一天'))).toEqual([expect.stringMatching(/^12月27日（周日） 上吉/)]);
+    expect(rows.join()).not.toMatch(/12月21日|四离/); // 离满月最近的 12/21 逢四离：荐了点进去又劝人避开，改成不荐（iPhone 第二版看图 F中8）
     r.unmount();
   }, 90_000);
 });
@@ -183,7 +187,7 @@ describe('N15（y2）：合伙人正冲和家里人同一句式，选日子、�
     const p = partnerSay([{ name: '阿伟', zheng: true, gz: '己卯' }], '兔', '这天');
     expect(p).toBe('这天正冲合伙人阿伟（己卯年生，属兔）：要一起出面的，可以另挑日子。'); /* 第八轮 T3.3（组 E）＋R5-2：不说「不影响日子的等级」 */ /* 第八轮 R5-2（n3、w2）：合伙人一句不再「最要避开」又「只作提醒」，说要一起出面的另挑 */
     expect(chongSay([{ name: '妈妈', zheng: true, gz: '己卯' }], '兔', '这天')).toMatch(/^这天正冲妈妈（己卯年生，属兔）：古书说最要避开/);
-    expect(partnerSay([{ name: '阿伟', zheng: false, gz: '辛卯' }], '兔', '这天')).toBe('这天冲合伙人阿伟（属兔）：当天留意即可。'); /* 第八轮 T3.3（组 E）＋R5-2：不说「不影响日子的等级」 */ /* 第八轮 R5-2（n3、w2）：合伙人一句不再「最要避开」又「只作提醒」，说要一起出面的另挑 */
+    expect(partnerSay([{ name: '阿伟', zheng: false, gz: '辛卯' }], '兔', '这天')).toBe('这天冲合伙人阿伟（属兔）：只是合伙，能办，当天留意；两位都要到场、由对方主事的，换一天。'); /* 第八轮 T3.3（组 E）＋R5-2：不说「不影响日子的等级」 */ /* 第八轮 R5-2（n3、w2）：合伙人一句不再「最要避开」又「只作提醒」，说要一起出面的另挑 */
   });
   it('y2 开业 12/25（癸酉日正冲 1999 己卯）：详情、分享都说正冲合伙人阿伟、古书说最要避开', async () => {
     const r = await pick('kaiye', '2026-12', { sets: [Y2], date: '2026-12-25' });
@@ -211,7 +215,7 @@ describe('显示（N5 N6 N7 N9 N12）：坏掉的样式不被改回', () => {
   });
   it('N7：只有做七表第二列不折行', () => {
     expect(css).not.toMatch(/\.app \.dj-table td:nth-child\(2\) \{ white-space: nowrap; \}/);
-    expect(src('src/ui/dianji/Tools.tsx')).toContain('dj-table is-short1 dj-zuoqi');
+    expect(toolsSrc()).toContain('dj-table is-short1 dj-zuoqi');
   });
   it('N9：宜忌两栏各占一半，小黄签在本栏内折行', () => expect(css).toMatch(/\.app \.leaf-yiji:has\(> div \+ div\) \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}\r?\n {2}\.app \.leaf-yiji li \{ min-width: 0; overflow-wrap: anywhere; \}\r?\n {2}\.app \.leaf-yiji \.leaf-yi-mark \{ white-space: normal; \}/));
   it('N12：桌面选了事以后搜索框照留（只在 999 以下收起）', () => expect(css).toContain('@media (max-width: 999px) { .alm-pick.is-folded .alm-search'));

@@ -10,9 +10,15 @@ async function intent(browser) {
   try {
     await p.addInitScript(() => {
       window.lookups = 0;
+      window.notices = 0;
       Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true });
       Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: {
-        getRegistration: async () => { window.lookups++; return undefined; },
+        getRegistration() {
+          window.lookups++;
+          if (window.lookups === 1) return Promise.resolve(undefined);
+          if (window.lookups === 2) return new Promise(resolve => { window.finishOld = resolve; });
+          return Promise.resolve({ active: { postMessage() { window.notices++; } } });
+        },
       } });
     });
     await p.goto(new URL('../', base).href);
@@ -27,9 +33,17 @@ async function intent(browser) {
       const first = window.lookups;
       window.dispatchEvent(new Event('pageshow'));
       press();
-      return [first, window.lookups, document.querySelectorAll('link[href*="/app/assets/"]').length];
+      // 恢复前的查询挂起，恢复后必须重新查询。迟到的旧响应不能二次通知。
+      window.dispatchEvent(new Event('pageshow'));
+      press();
+      await Promise.resolve();
+      window.finishOld({ active: { postMessage() { window.notices++; } } });
+      await Promise.resolve();
+      press();
+      await Promise.resolve();
+      return [first, window.lookups, window.notices, document.querySelectorAll('link[href*="/app/assets/"]').length];
     });
-    assert.deepEqual(counts, [1, 2, 0]);
+    assert.deepEqual(counts, [1, 3, 1, 0]);
     console.log(browser.browserType().name(), '悬停与按下合并，后退重新检查，未预取应用文件');
   } finally { await p.close(); }
 }
@@ -54,9 +68,9 @@ async function parallel(browser) {
     await p.goto(base.href + '#/pick', { waitUntil: 'commit' });
     // 若把日签 import 串在 PickView.then 后面，这里会一直等不到。
     await p.waitForFunction(() => window.leafReady, null, { timeout: 15000 });
-    assert.equal(await p.locator('.alm-grid').count(), 0);
+    assert.equal(await p.locator('#root .alm-grid').count(), 0);
     release();
-    await p.locator('.alm-grid .alm-cell[aria-pressed=true]').first().waitFor();
+    await p.locator('#root .alm-grid .alm-cell[aria-pressed=true]').first().waitFor();
     await p.locator('.alm-side .leaf-yiji').first().waitFor({ state: 'attached' });
     assert.equal(files, 1);
     assert.deepEqual(errors, []);

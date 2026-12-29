@@ -183,14 +183,14 @@ describe('我家表单（D-04 至 D-12、D-27）', () => {
     fireEvent.change(screen.getByLabelText('地方名称'), { target: { value: '表姐奶茶店' } });
     expect(r.container.textContent).toContain('还差：「表姐奶茶店」的大门朝向');
     // 「还差」先说；补齐另一处后，年份不对的放在「请核对」里说
-    fireEvent.click(screen.getByRole('button', { name: '删去这一处' }));
+    fireEvent.click(screen.getByRole('button', { name: '删掉这一处' }));
     fireEvent.change(screen.getByLabelText('长辈的出生年（四位数字）'), { target: { value: '2099' } });
-    expect(r.container.textContent).toMatch(/长辈的出生年要在 1901 到 \d{4} 年之间/);
-    expect(r.container.textContent).not.toContain('长辈的出生年（不填就点「删去这一位」）');
+    expect(r.container.textContent).toMatch(/长辈的出生年要在1901到\d{4}年之间/);
+    expect(r.container.textContent).not.toContain('（不填就点「删掉这一位」）');
     expect(screen.getAllByRole('button', { name: '＋ 再加一套' }).length).toBeGreaterThan(0);
     expect(screen.getByText(byText(/^(?:可以帮爸妈、子女、朋友、客户各存一套|先保存这一套，才能再加一套)。$/))).toBeTruthy(); // 没保存时说先保存，保存了说能帮谁存 // 复审 g2-61（创始人 2026-12-21）：说明挪到按钮下小字
-    const tip = [...r.container.querySelectorAll('summary')].find((s) => s.textContent?.startsWith('孩子、长辈、家有孕妇'))!;
-    expect(tip.querySelector('.alm-fold-tip')?.textContent).toBe('，点开');
+    // 第十一轮 r40-6：家有孕妇、孩子放第一层；折叠标题不写「点开」
+    expect(screen.getByRole('checkbox', { name: /^家有孕妇/ }).closest('details')).toBe(r.container.querySelector('details.alm-jia'));
   });
   it('D-10、D-27：卡片展开时只有下面一个「再加一套」；新加一套时不留上一套的「已保存」', () => {
     putSets([ME, { name: '爸妈家', birth: '1966-05-01' }]);

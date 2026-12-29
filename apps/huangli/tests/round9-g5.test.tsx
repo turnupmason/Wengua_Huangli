@@ -4,7 +4,8 @@
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { trialNote, dongScore } from '../src/ui/dianji/Tools';
+import { markToolTried, trialNote } from '../src/domain/dianji';
+import { dongScore } from '../src/ui/dianji/Tools';
 import { guiyueOf } from '../src/ui/dianji/tools/HehunTool';
 import { wrapRows } from '../src/ui/dianji/toolShare';
 import { donggongOf } from '../server/donggong';
@@ -16,18 +17,20 @@ import { dreamIndex } from '../server/knowledge';
 import { cleanDoc } from '../src/domain/dianjiClean';
 import { hehun, type HehunTables } from '../src/domain/hehun';
 import type { BookEntry } from '../src/domain/bookDay';
+import { toolsSrc } from './toolsSrc';
 
 const DOCS = path.resolve('../../docs');
 const json = (f: string) => JSON.parse(readFileSync(path.join(DOCS, 'sources/data', f), 'utf8'));
 
 describe('T4 免费推算刚算完', () => {
-  it('非解梦的一项刚用掉：说「这是这一项免费的 1 次」，不说「已经用过了，下面是那次」', () => {
-    for (const id of ['xiaoliuren', 'xiufang', 'menshui', 'hehun', 'suyao', 'zuoxiang']) {
-      expect(trialNote(id, true, true, '测算', true)).toMatch(/^这是这一项免费的 1 次/);
-      expect(trialNote(id, true, true, '测算', true)).not.toContain('已经用过了');
-      expect(trialNote(id, true, true, '测算')).toContain('已经用过了'); // 回来再看照旧
+  it('刚算完：说「今天随便改」，不说已经用完；过了那天才说用完、上面是最后那次（D-0038 第 3 条改了说法）', () => {
+    for (const id of ['xiufang', 'menshui', 'hehun', 'anzao', 'zuoxiang']) {
+      markToolTried(id);
+      expect(trialNote(id, false)).toMatch(/^今天随便改/);
+      expect(trialNote(id, true, true)).toMatch(/已用完，上面是最后那次的结果/);
     }
-    expect(trialNote('zuoqi', true, true, '排日期', true)).toContain('2 次都排过了');
+    markToolTried('zuoqi');
+    expect(trialNote('zuoqi', false)).toBe('每天免费，当天随便改。');
   });
 });
 
@@ -40,9 +43,9 @@ describe('T2 古书论日', () => {
     expect(dongScore(dong('二月「平」日：平', '董公说这天平常。'))).toBe(0);
   });
   it('页面一部书一行：行名是书名，不再「单书判断」标董公、注写《诹吉便览》', () => {
-    const src = readFileSync(path.resolve('src/ui/dianji/Tools.tsx'), 'utf8');
+    const src = toolsSrc();
     expect(src).not.toContain("['单书判断'");
-    expect(src).toContain("['《董公》'");
+    expect(src).toContain("['《董公选择日要览》'");
     expect(src).toContain("['《诹吉便览》'");
   });
 });
@@ -57,7 +60,8 @@ describe('T3 哪年哪月动工', () => {
   });
   it('年份行按逐月标记说：没过去的月份全是不宜就不说「能动」', () => {
     const src = readFileSync(path.resolve('src/ui/dianji/tools/DonggongTool.tsx'), 'utf8');
-    expect(src).toMatch(/allNo \? <>\{lvs\.length < y\.months\.length \? '剩下的月份都不宜动工' : '整年不宜动工'\}/);
+    // 第三十批：这一句收进 yearSay（页面年份行和分享、复制的文字同一句）；行为在 tests/round37-2.test.tsx 走页面核
+    expect(src).toMatch(/lvs\.every\(\(l\) => l === '不宜'\) \? '剩下的月份都不宜动工'/);
     expect(src).toContain("'每个月都不宜动工，原因见下面各年'");
   });
 });
@@ -73,6 +77,8 @@ describe('T9 选日子搜索（18 个词）', () => {
     for (const q of ['办卡', '发朋友圈', '修车', '保养车']) expect(searchEvents(q).none, q).toMatch(/日常小事，不用挑日子/);
     expect(searchEvents('新生儿上户口').none).toMatch(/办证件、跑手续，不用挑日子/);
     expect(searchEvents('新生儿上户口').hits).toEqual([]);
+    for (const q of ['新生儿黄疸', '学生女装', '医生女儿']) expect(ids(q), q).not.toContain('qiusi'); // 「生儿」「生女」跨在两个词中间的，不当求子
+    for (const q of ['生儿子', '想生女儿', '生男生女']) expect(ids(q), q).toEqual(['qiusi']);
     expect(searchEvents('买股票').none).toMatch(/老黄历里没有写/);
     expect(searchEvents('买股票').hits).toEqual([]);
     expect(searchEvents('做美甲').hits[0].note).toMatch(/^「美甲」一般不用挑日子/);
@@ -109,22 +115,23 @@ describe('T1 解梦配句', () => {
       rows: (lead?.kind === 'mixed' ? lead.pair : zg.filter((e) => !LOOSE.has(e) && (LEFT.get(e) ?? 9) <= 1)).filter((e) => lead?.kind !== 'one' || e !== lead.e).map((e) => e.ju),
     };
   };
+  // 第十轮复测 p21-N3：最大的字不说「没有对得上的整句」（软件没查到），照梦里先说到的东西说人话
   // 改前改后表：第九轮修复组 5 的验收记录 dream-table.tsv（本机 scratchpad）
   it.each([
     ['梦见自己掉牙，还流了好多血', '梦见掉牙：旧说要留意，不必当真'],
     ['梦见一条白蛇缠着我的腿', '梦见蛇绕身：会生有出息的儿子'],
-    ['梦见新房漏水，拿盆接也接不住', '这个梦：老书里没有对得上的整句'],
-    ['梦见工地塌方，我在下面喊人', '这个梦：老书里没有对得上的整句'],
-    ['梦见在健身房举铁砸到脚，然后笑了', '这个梦：老书里没有对得上的整句'],
+    ['梦见新房漏水，拿盆接也接不住', '梦见新房：多和心事有关'],
+    ['梦见工地塌方，我在下面喊人', '这个梦：多和心事有关'],
+    ['梦见在健身房举铁砸到脚，然后笑了', '梦见脚：多和心事有关'],
     ['梦见天花板漏水', '梦见漏水：多和心事有关'],
     ['跌咗牙，仲流血', '梦见跌咗牙：旧说要留意，不必当真'],
     ['梦见客户送我一支笔，还请我喝茶', '梦见他人送笔：才学会有长进'],
     ['梦见下雨', '梦见下雨：多和心事有关'],
     ['梦见考试迟到，找不到考场，急得满头大汗', '梦见考试：多和心事有关'],
-    ['梦见开车上高速，车灯突然坏了', '这个梦：老书里没有对得上的整句'],
+    ['梦见开车上高速，车灯突然坏了', '梦见开车：多和心事有关'],
     ['梦见店里来了好多客人，锅里的面全煮糊了', '梦见客人：多和心事有关'],
-    ['梦见在医院值夜班，病人一直按铃，我怎么也找不到药', '这个梦：老书里没有对得上的整句'],
-    ['梦见开车掉进沟里，车灯一直亮着', '这个梦：老书里没有对得上的整句'],
+    ['梦见在医院值夜班，病人一直按铃，我怎么也找不到药', '梦见找不到：多和心事有关'],
+    ['梦见开车掉进沟里，车灯一直亮着', '梦见开车：多和心事有关'],
     ['梦见过世的奶奶回来给我煮面线', '梦见过世的奶奶：很吉利'],
   ])('%s → %s', async (q, want) => expect((await head(q)).head).toBe(want), 60000);
   it('掉牙流血：头条不拿「齿落更生」（梦里没长出来）；白蛇：不列「蛇咬人」「蛇多」', async () => {
@@ -177,7 +184,7 @@ describe('T7 推算其他', () => {
     expect(rows[0].endsWith('…')).toBe(true);
   });
   it('推算介绍卡默认收起（ios17-8）', () => {
-    const src = readFileSync(path.resolve('src/ui/dianji/DianjiView.tsx'), 'utf8');
+    const src = ['DianjiView', 'ToolPage'].map((f) => readFileSync(path.resolve(`src/ui/dianji/${f}.tsx`), 'utf8')).join('');
     expect(src).toContain('<details className="dj-tintro-more">');
     expect(src).not.toContain('open={first}');
   });

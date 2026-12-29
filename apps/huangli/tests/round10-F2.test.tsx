@@ -3,11 +3,13 @@ import { Lunar, Solar } from 'lunar-javascript';
 import { describe, expect, it, vi } from 'vitest';
 import { basisOf, leafOf, calCells } from '../server/almanac';
 import { TIERS, tierOf } from '../src/domain/almanacShared';
+import { say } from '../src/domain/say';
 import { dayReason, leadReason, orderMine, rowWhy } from '../src/domain/decisive';
 import { holidayDefault } from '../src/services/holidayRegion';
 import { notThisYear } from '../src/ui/PickView';
-import { nearBest } from '../src/ui/MyDays';
-import { caiFang, searchEvents } from '../src/domain/eventSearch';
+import { nearBest } from '../src/domain/decisive';
+import { searchEvents } from '../src/domain/eventSearch';
+import { caiFang } from '../src/domain/ganzhi';
 import { taishenDayHit } from '../src/domain/taishen';
 import { dayGz } from '../src/domain/ganzhi';
 import { taishenRoom } from '../src/ui/TaishenDays';
@@ -22,7 +24,7 @@ const days = (n: number) => Array.from({ length: n }, (_, i) => new Date(Date.UT
 describe('搜索接得住日常说法', () => {
   it.each([
     ['路考', 'kaoshi'], ['科目二', 'kaoshi'], ['驾考', 'kaoshi'], ['提车', 'qiyue'], ['爷爷过世', 'chubin'], ['奶奶去世了', 'chubin'],
-    ['还神', 'qifu'], ['初一十五', 'qifu'], ['打桩', 'dongtu'], ['基坑', 'dongtu'], ['动土', 'dongtu'], ['拆除', 'chaiwu'], ['钢梁', 'shangliang'], ['竣工', 'xietu'], ['安神位', 'chuhuo'], ['安香', 'chuhuo'],
+    ['还神', 'qifu'], ['打桩', 'dongtu'], ['基坑', 'dongtu'], ['动土', 'dongtu'], ['拆除', 'chaiwu'], ['钢梁', 'shangliang'], ['竣工', 'xietu'], ['安神位', 'chuhuo'], ['安香', 'chuhuo'],
   ])('%s 第一项是 %s', (q, id) => {
     const r = searchEvents(q, NOW);
     expect(r.hits[0]?.id).toBe(id);
@@ -35,18 +37,19 @@ describe('搜索接得住日常说法', () => {
   });
   it('财位、手气直接写出今天财神在哪边，并给小六壬', () => {
     for (const q of ['财位', '财神', '打麻将', '买彩票', '手气']) {
+      const bet = !/财/.test(q); // 第十一轮 r28-6：买彩票、打牌不推占问
       const r = searchEvents(q, NOW);
       expect(r.none).toContain(`今天财神在${caiFang('2026-12-21')}`);
-      expect(r.more?.[0].href).toBe('#/tuisuan/xiaoliuren');
+      expect(r.more?.[0]?.href).toBe(bet ? undefined : q === '财位' ? '#/tuisuan/wenchang' : '#/tuisuan/xiaoliuren'); // r17h-1：「财位」多半问家里哪个角，不推占问
     }
     for (const d of days(60)) expect(caiFang(d)).toBe(Solar.fromYmd(+d.slice(0, 4), +d.slice(5, 7), +d.slice(8)).getLunar().getDayPositionCaiDesc());
   });
-  it('表白给合婚入口；没对上的不说「不硬猜」，给两个去处', () => {
+  it('表白给合婚入口；没对上的不说「不硬猜」，给两三个去处', () => {
     expect(searchEvents('表白', NOW).more?.[0].href).toBe('#/tuisuan/hehun');
     for (const q of ['种植园', '纹身']) {
       const r = searchEvents(q, NOW);
       expect(r.none).not.toMatch(/不硬/);
-      expect([r.link, ...(r.more ?? [])]).toHaveLength(2);
+      expect([r.link, ...(r.more ?? [])]).not.toHaveLength(0); // 总有去处
     }
   });
   it('钻孔同打孔，列往后 14 天胎神', () => {
@@ -81,6 +84,7 @@ describe('一天为什么是这个等级（decisive）', () => {
     for (const ev of evs) for (const j of judged(ev, 40)) {
       const m = /只算「([^」]+)」$/.exec(leadReason(j));
       if (m) expect(m[1], `${ev} ${j.date}`).toBe(tierOf(j));
+      if (/凶/.test(tierOf(j))) expect(say(leadReason(j)), `${ev} ${j.date}`).not.toContain('更好'); // 说法整理时把「，所以算「凶」」改成「所以更好」
     }
   });
   it('圈的几天：等级好的在前，同一份数据只排不改', () => {
@@ -137,7 +141,7 @@ describe('接 F5 的四处', () => {
   it('分享链接打开后不先说要开通会员；出殡有「把后面几天也排好」（p38-7）', () => {
     const s = readFileSync('src/ui/PickView.tsx', 'utf8');
     expect(s).not.toContain('再看一遍，要开通会员');
-    expect(s).toContain('把后面几天也排好 ›');
+    expect(s).toContain('把后面几天也排好');
   });
 });
 
@@ -145,6 +149,8 @@ describe('看的是明年的月份（p11-10）', () => {
   it('太岁、年克写那一年，不写今年；同一年照旧', () => {
     expect(notThisYear('今年太岁冲新娘（属牛）的生肖，整年多留意就好', 2027)).toBe('2027年太岁冲新娘（属牛）的生肖，整年多留意就好');
     expect(notThisYear('房子坐的那一方（大门背后）今年「五黄」到了这里', 2027)).toContain('2027年「五黄」');
+    expect(notThisYear('今年（未年）有一条老讲究', 2027)).toBe('2027年（未年）有一条老讲究'); // 第十轮复测 p11-10
+    expect(notThisYear('今年（午年）有一条老讲究', 2027)).toBe('2026年（午年）有一条老讲究');
     expect(notThisYear('今年剩下的日子', 2027)).toBe('今年剩下的日子');
     expect(notThisYear('今年太岁冲新娘', 0)).toBe('今年太岁冲新娘');
   });

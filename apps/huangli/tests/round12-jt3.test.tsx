@@ -9,6 +9,7 @@ import { exampleOf, leafSummary, smallBad, xzOwners, yiNone, yiOrder } from '../
 import { todayShareText } from '../src/domain/share';
 import { setWho, shareFam, zhuFor, type Jia } from '../src/services/jia';
 import { pickDefaults } from '../src/services/pickArgs';
+import { fullSum } from './leafSum';
 import { TodayView } from '../src/ui/TodayView';
 import { PickView, type PickRoute } from '../src/ui/PickView';
 import { noKao } from '../src/ui/common';
@@ -28,15 +29,17 @@ afterEach(() => (vi.unstubAllGlobals(), vi.useRealTimers()));
 const at = (d: string) => { const [y, m, dd] = d.split('-').map(Number); vi.setSystemTime(new Date(y, m - 1, dd, 10, 0)); };
 const seed = (jia?: Jia) => (localStorage.clear(), jia && localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [jia] })));
 /** 今日页：等常看、总评，以及宜栏旁的等级（useYiTier）取到。 */
-async function today(d: string, o: { jia?: Jia; free?: boolean; now?: string } = {}) {
+async function today(d: string, o: { jia?: Jia; free?: boolean; now?: string; hair?: boolean } = {}) {
   member = !o.free;
   seed(o.jia);
+  if (o.hair) localStorage.setItem('huangli.last.v1', JSON.stringify({ e: 'titou' })); // 看过理发的，首句才天天说「理发改天」（N13g-4）
   at(o.now ?? d);
   const r = render(<TodayView date={d} onDate={() => {}} onPick={() => {}} member={!o.free} free={!!o.free} />);
   await waitFor(() => expect(r.container.querySelector('.today-hero button.is-often b')).not.toBeNull(), { timeout: 8000 });
-  await waitFor(() => expect(r.container.querySelector('.leaf-sum')).not.toBeNull(), { timeout: 8000 });
+  await waitFor(() => expect(r.container.querySelector('.leaf-sum:not(.is-wait)')).not.toBeNull(), { timeout: 8000 });
   if (o.jia && !o.free) await waitFor(() => expect(r.container.querySelector('.leaf-mine, .leaf-mine-same')).not.toBeNull(), { timeout: 8000 });
   await new Promise((res) => setTimeout(res, 400));
+  await waitFor(() => expect(r.container.querySelector('.leaf-sum.is-wait')).toBeNull(), { timeout: 10000 });
   return r;
 }
 async function pick(ev: EventId, d: string, o: { jia?: Jia; now?: string } = {}) {
@@ -45,9 +48,10 @@ async function pick(ev: EventId, d: string, o: { jia?: Jia; now?: string } = {})
   at(o.now ?? d);
   const route: PickRoute = { event: ev, month: d.slice(0, 7), date: d, bride: '', groom: '' };
   const r = render(<PickView entitlement="member" onRetryEntitlement={() => {}} initial={route} onRoute={() => {}} />);
-  await waitFor(() => expect(r.container.querySelector('.leaf-sum')).not.toBeNull(), { timeout: 10000 });
+  await waitFor(() => expect(r.container.querySelector('.leaf-sum:not(.is-wait)')).not.toBeNull(), { timeout: 10000 });
   if (o.jia) await waitFor(() => expect(r.container.querySelector('.leaf-mine, .leaf-mine-same')).not.toBeNull(), { timeout: 10000 });
   await new Promise((res) => setTimeout(res, 600));
+  await waitFor(() => expect(r.container.querySelector('.leaf-sum.is-wait')).toBeNull(), { timeout: 10000 });
   return r;
 }
 const T = (r: { container: HTMLElement }, sel?: string) => (sel ? [...r.container.querySelectorAll(sel)].map((e) => e.textContent ?? '').join(' | ') : r.container.textContent ?? '');
@@ -55,7 +59,7 @@ const T = (r: { container: HTMLElement }, sel?: string) => (sel ? [...r.containe
 const sumOf = (t: string) => /(?:通用说法(?:（[^）]*）)?：|别的事：)([^。]*。)/ /* 补做2（v9-T3）：「通用说法（不论办什么事，不影响「X」）：」 */.exec(t)?.[1] ?? /^(?:[^。：|]{1,4}：[^。]*。)?([^。|]*。)/.exec(t)?.[1] ?? ''; // 2026-12-17：总评不再挂「总的来说：」
 /** 「按我家另算：……。」那一句（今日页前面另有「这天冲谁；」）。 */
 const mineOf = (t: string) => /对\S+?来说，([^。]*。)/.exec(t)?.[1] ?? '';
-const ID = (label: string) => EVENT_LIST.find((e) => e.label === label)?.id as EventId;
+const ID = (label: string) => (label === '请客吃饭' ? 'yanke' : EVENT_LIST.find((e) => e.label === label || e.label.startsWith(label))?.id) as EventId;
 
 const WIFE: Jia = { name: '我们家', birth: '1990-03-02', nvBirth: '1993-08-09', lead: '妻子' };
 const CLEAN: Jia = { name: '我们家', birth: '1986-04-10', nvBirth: '1988-07-20', pregnant: true, shan: '子', kids: [{ name: '小宝', birth: '2017-08-01' }] };
@@ -78,13 +82,14 @@ describe('A-06、新发现 3、4：「日常照常」「平常干活、买卖照
   });
   it('12/13（月忌）、2/3（四绝）会员、免费：宜栏不说「日常照常」，总评不说「平常干活、买卖照常」', async () => {
     for (const free of [false, true]) for (const d of ['2026-12-13', '2027-02-03']) {
-      const r = await today(d, { free });
-      expect(T(r, '.leaf-yiji .is-yi .none')).toBe('没有特别宜办的大事');
+      const r = await today(d, { free, hair: true });
+      expect(T(r, '.leaf-yiji .is-yi .none')).toBe('没有特别宜办的大事；做家务、收拾屋子这些照常'); // D-0042（L02-2）：空着的宜栏写照常能做的
       expect(T(r)).not.toMatch(/日常照常/);
       if (d === '2027-02-03') {
         expect(T(r, '.leaf-ji-note')).not.toMatch(/小事也都不宜/); // 2026-12-17：总评已说，宜忌说明不再说一遍
         expect(T(r, '.leaf-sum')).not.toMatch(/平常干活|买卖照常/);
-        expect(T(r, '.leaf-sum')).toMatch(/小事也都不宜（[^）]+）；真有病照常看医生/); // 第九轮 D3（k10-T1）：说出是哪条
+        expect(fullSum(r)).toMatch(/叫四绝，说不宜出远门。近处走动、上班不管。.*理发另[^。]*说不宜/ /* 第 14 组分成几小段，理发按几部书合看说 */);
+        expect(fullSum(r)).not.toMatch(/今天逢四绝日|上班、平常出门照常/); // 刚答过的不再说一遍 // D-0042（L01-5）：点「为什么」说原因；第九轮 D3（k10-T1）：说出是哪条
       }
       r.unmount();
     }
@@ -92,17 +97,17 @@ describe('A-06、新发现 3、4：「日常照常」「平常干活、买卖照
   it('今日分享 2/3：黑道日不说「宜平常干活、买卖」', () => {
     const t = todayShareText(leafOf('2027-02-03'));
     expect(t).not.toMatch(/平常干活|买卖照常/);
-    expect(t).toMatch(/小事也都不宜/);
+    expect(t).toMatch(/理发这类小事也不宜/);
   });
 });
 
 describe('A-07、新发现 5：总评举例只举按这套我家合看不凶的；今日与选日子同一句', () => {
   it('以妻子为主 2/5：今日总评、选日子「不论办什么事」举的每一项，按选日子默认按的人合看都是吉', async () => {
     const r = await today('2027-02-05', { jia: WIFE });
-    const s = sumOf(T(r, '.leaf-sum'));
+    // 第九轮 D8（k21-B1，F22 C）：2/5 冲到以谁为主的妻子，首句先说冲妻子，不再举宜的事；等级变了不冲时照下面逐项核
+    if (/冲妻子，大事(另挑日子|年后再办)/.test(T(r, '.leaf-sum'))) return;
+    const s = sumOf(fullSum(r));
     expect(s).toMatch(/宜/);
-    // 第九轮 D8（k21-B1，F22 C）：2/5 冲到以谁为主的妻子，总评先说「今天冲妻子，没有特别宜妻子办的事」，不再举宜的事
-    if (/^今天冲妻子，没有特别宜妻子办的事/.test(s)) return;
     const ex = (/宜(.+?)(等)?；/.exec(s)?.[1] ?? '').split('、');
     expect(ex.length).toBeGreaterThan(0);
     for (const l of ex) {
@@ -113,14 +118,14 @@ describe('A-07、新发现 5：总评举例只举按这套我家合看不凶的�
     expect(s).not.toMatch(/出行远行|祭祀拜神|宴客开席/);
     r.unmount();
     const p = await pick('qiuyi', '2027-02-05', { jia: WIFE });
-    expect(sumOf(T(p, '.leaf-sum'))).toBe(s);
+    expect(sumOf(T(p, '.leaf-sum, .leaf-gen'))).toBe(s);
     p.unmount();
   }, 60_000);
   it('换资料：不填、一个人（阿凯）12/12、有孩子 2/5、准备结婚 2/5，今日与选日子总评同一句，且不举同屏标凶的', async () => {
-    const cases: [Jia | undefined, string, EventId][] = [[undefined, '2027-02-05', 'qiuyi'], [AKAI, '2026-12-12', 'kaoshi'], [CLEAN, '2027-02-05', 'kaiye'], [{ name: '我们俩', engaged: true, birth: '1995-04-02', nvBirth: '1997-09-09' }, '2027-02-05', 'chuxing']];
+    const cases: [Jia | undefined, string, EventId][] = [[undefined, '2027-02-05', 'kaiye'] /* 第十一轮 r10-1：看病页不接通用说法，换一件事比 */, [AKAI, '2026-12-12', 'kaoshi'], [CLEAN, '2027-02-05', 'kaiye'], [{ name: '我们俩', engaged: true, birth: '1995-04-02', nvBirth: '1997-09-09' }, '2027-02-05', 'chuxing']];
     for (const [jia, d, ev] of cases) {
       const r = await today(d, { jia });
-      const s = sumOf(T(r, '.leaf-sum'));
+      const s = sumOf(fullSum(r)); // 第十一轮 r01-9：整句点「为什么」看
       for (const b of [...r.container.querySelectorAll('.leaf-yiji .is-yi li')]) {
         const t = b.querySelector('.leaf-yi-tier')?.textContent ?? '';
         if (/凶|平/.test(t)) expect(s).not.toContain(b.firstChild?.textContent ?? '@@');
@@ -129,13 +134,15 @@ describe('A-07、新发现 5：总评举例只举按这套我家合看不凶的�
       const p = await pick(ev, d, { jia });
       // 该事项判凶时，不重复通用的「吉利的一天」。具体宜忌例子及就医提醒仍须逐字一致。
       const conflict = !!p.container.querySelector('.leaf-sum.is-ji') && s.startsWith('吉利的一天，');
-      const picked = T(p, '.leaf-sum');
+      const picked = T(p, '.leaf-sum, .leaf-gen');
       if (conflict) {
         expect(picked).toContain('别的事：');
         expect(picked).not.toContain('吉利的一天');
       }
       // 回归 rg2 N2：考试页凶日第一句已说「照常去考」，通用那句去掉考试（noKao），其余逐字一致
       const s2 = ev === 'kaoshi' && picked.includes('照常去考') ? noKao(s) : s;
+      // 第十一轮 D-0039（r32-10）：考试不宜的日子只说照常去和钟点，不接通用说法
+      if (ev === 'kaoshi' && picked.includes('照常去考')) { expect(picked).toContain('还能挑日子的点这里'); p.unmount(); continue; }
       expect([jia?.name, d, sumOf(picked)]).toEqual([jia?.name, d, conflict ? s2.slice('吉利的一天，'.length) : s2]);
       p.unmount();
     }
@@ -218,12 +225,12 @@ describe('rH 新 4：一个人的我家只用一种叫法', () => {
 describe('新发现 7：诸事不宜日忌栏「这天诸事不宜：」', () => {
   it('12/28 今日、选日子理发：不说「逢诸事不宜」', async () => {
     const r = await today('2026-12-28');
-    expect(T(r, '.leaf-ji-note')).toMatch(/^(这|今)天诸事不宜/);
+    expect(T(r, '.leaf-yiji .leaf-xiang')).toMatch(/(这|今)天诸事不宜/); // 第三十三批第 1 组：宜忌两栏下面的小字合成一段
     expect(T(r)).not.toMatch(/逢诸事不宜/);
     r.unmount();
     const p = await pick('titou', '2026-12-28');
     expect(T(p)).not.toMatch(/逢诸事不宜/);
-    expect(T(p, '.leaf-ji-note')).toMatch(/^(这|今)天诸事不宜/);
+    expect(T(p, '.leaf-yiji .leaf-xiang')).toMatch(/(这|今)天诸事不宜/);
     p.unmount();
   }, 30_000);
 });

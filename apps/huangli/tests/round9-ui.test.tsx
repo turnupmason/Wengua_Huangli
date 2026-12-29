@@ -20,10 +20,9 @@ describe('U2：该整块的不拆（排版结果以 Playwright WebKit 逐字量�
   it('「1月5日」白天没有时辰那句每个日期整块（ios17-9）', () => {
     expect(src('src/ui/PickView.tsx')).toContain('<span key={d.date} className="alm-nw">{`${Number(d.date.slice(5, 7))}月${Number(d.date.slice(8))}日`}</span>');
   });
-  it('满月框「第 1 天」「第 30 天」不拆（y1-T1）；「点这里填」句尾不单留「填」（ios17pm-4）；「整年多留意就好。」不单留「好。」（k19-B8）', () => {
-    expect(src('src/ui/PickView.tsx')).toContain('出生当天算<span className="alm-nw">第 1 天</span>，这是<span className="alm-nw">第 30 天）</span>');
+  it('满月框「第 1 天」「第 30 天」不拆（y1-T1）；「点这里填」句尾不单留「填」（ios17pm-4）', () => {
+    expect(src('src/ui/PickView.tsx')).toContain('出生当天算<span className="alm-nw">第 1 天</span>，这是<span className="alm-nw">第 {event === \'bairi\'');
     expect(src('src/ui/EmptyJiaHint.tsx')).toContain('<span className="alm-jia-go alm-nw">{t}</span>'); // 复审 g2-8：「点这里填」标链接色且整块不拆 // 合主线 17–19 轮：这句挪到 EmptyJiaHint（选日首屏折叠栏与表单共用）
-    expect(src('src/ui/AlmanacLeaf.tsx')).toContain('整年多<span className="alm-nw">留意就好。</span>');
   });
   it('「点开填（…）」走 tidy，开括号不挂行尾', () => {
     expect(src('src/ui/PickView.tsx')).toContain("<span className={hint ? 'fold-hint is-hint' : 'fold-hint'}><span>{tidy(t)}</span></span>;"); // 审图 2026-12-21：点开后标题照留
@@ -37,9 +36,10 @@ describe('U4：离线外壳与加载失败', () => {
     const config = src('vite.config.ts');
     // 离线清单必须连同页面实际依赖的 CSS 一起存，脚本预载不混入样式。
     expect(config).toContain('withStyles(today)');
-    expect(config).toContain('const pickOnly = withStyles([...pick, ...detail]).filter(file => !core.includes(file));');
+    expect(config).toContain('const pickOnly = withStyles([...new Set([...pick, ...rules, ...own, ...detail, ...later])]).filter(file => !core.includes(file));');
     expect(config).toContain('item.viteMetadata?.importedCss');
-    expect(config).toContain('paths(today)');
+    expect(config).toContain('paths(withStyles(today))'); // 2026-12-25：样式也早要，但用 preload＋as=style，不混成 modulepreload
+    expect(config).toContain("link.rel = css ? 'preload' : 'modulepreload';");
     expect(src('vite.config.ts')).toContain(".replace('const PICK = [];', `const PICK = ${JSON.stringify(pickOnly)};`)");
     expect(src('public/sw.js')).toContain("c.addAll(['./', ...CORE, ...PICK])");
   });
@@ -94,23 +94,28 @@ describe('U5：官网介绍页', () => {
       root.remove();
     }
   });
-  it('figcaption 只给直接子元素上金色宋体（「未填个人资料」后三字不再变色）', () => {
-    expect(page).toContain('.sample figcaption > span:first-child {');
-  });
   it('示例卡不再一边「上吉」一边「不宜搬家」（ios17-4；2026-12-22 旁人试看仍说最劝退，换成没有老讲究说不宜的一天）', () => {
     const move = page.slice(page.indexOf('id="move"'), page.indexOf('id="open-shop"'));
     expect(move).toContain('没有一部说忌，所以是上吉');
     expect(move).not.toMatch(/不宜|老讲究/);
   });
-  it('推算免费说明写出做七 2 次（k19-B7）；讲出生年空亡（x12-RS2）', () => {
-    expect(page).toContain('每项免费试 1&nbsp;次（做七排期 2&nbsp;次）');
+  it('推算免费说明和 App 同一套分法（k19-B7、D-0038 第 3 条）；讲出生年空亡（x12-RS2）', () => {
+    // D-0038 第 1、3 条；第十一轮 D-0039：解梦每天 3 个梦，小六壬每天 1 次，宿曜也天天免费（和 dianji.ts 的 TOOL_FREE 同一套分法）
+    // 2026-12-24 介绍页重排：这几句排成一张四行的小表，去掉标签再比；做七排期早已天天免费（dianji.ts 的 REDO_TOOLS，N26-9），页面跟着改
+    const words = page.replace(/<[^>]+>/g, '');
+    expect(words).toContain('解梦每天免费 3&nbsp;个梦');
+    expect(words).toContain('小六壬每天免费 1&nbsp;次');
+    expect(words).toContain('眼跳耳鸣占、神诞与斋日、古书论日、宿曜本命宿、做七排期、我家九宫格天天免费');
+    expect(page).not.toMatch(/解梦、小六壬[^<]*每天免费 1/);
+    expect(words).toContain('其余每项免费 1&nbsp;次，当天随便改');
+    expect(words).not.toContain('做七排期两天内');
     expect(page).toContain('出生年的「空亡」日');
   });
 });
 
 describe('U6：价格卡', () => {
-  it('锁卡写了「约合」本地价的，也说发卡行可能另收手续费（v5-T1）；没有约合的不说', () => {
-    expect(priceLine('AU')).toMatch(/约合澳元.*发卡行可能另收境外交易手续费/);
+  it('锁卡写「约合」本地价；手续费那句去掉（第十轮复测 p04）', () => {
+    expect(priceLine('AU')).toMatch(/约合澳元.*按美元扣款/);
     expect(priceLine(null)).not.toContain('手续费');
   });
 });

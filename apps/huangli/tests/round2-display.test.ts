@@ -28,7 +28,7 @@ describe('婚嫁顶部合婚提示（第 6 条）', () => {
   it('写婚凶年与每年不利的月份，且与降等的 coupleChecks 一致', () => {
     const note = hunNoteOf('2026-12', c);
     expect(note).toMatch(/^按两人的生肖合婚：/); // 走查 2026-12-20 改名
-    expect(note).toContain('2027、2029 年是新郎（属虎）的婚凶年'); // 1.21.0：男方两个忌年（生年支后第五、第七位）
+    expect(note).toContain('2027、2029年，老讲究说新郎（属虎）宜缓'); // 1.21.0：男方两个忌年（生年支后第五、第七位）
     // 2027（未年）coupleChecks 确实算到（1.40.0 D-0035 起只提醒，在 tips）
     expect(coupleChecks({ ...dayFacts('2027-06-15'), yearZhi: '未' }, c).tips.some((x) => x.includes('婚凶年'))).toBe(true);
     expect(note).toMatch(/对新娘的父母不利/);
@@ -84,7 +84,7 @@ describe('合婚九宫两书并列（第 9 条）', () => {
   const t: HehunTables = { hehun: json('B080-hehun.json'), peihun: json('B080-peihun.json'), nv60: json('B050-60nv.json'), aotou: json('B013-v3-jiaqu.json')['三元合婚'] };
   it('男 6 宫配女 2 宫：本书绝体中婚，《鳌头》福德上吉，加按语', () => {
     const it9 = hehun({ y: 1994, m: 6, d: 1 }, { y: 1996, m: 6, d: 1 }, t, 2026, '2026-12-07').items.find((i) => i.method === '吕才九宫合婚')!;
-    expect(it9.text).toContain('「绝体」，属于中婚');
+    expect(it9.text).toContain('「绝体」，属于中等婚');
     expect(it9.more).toContain('叫「福德」。'); // 走查 2026-12-20：等级正文已说「另一部书算上等婚」，对照里不再重复
     expect(it9.more).toContain('两书命宫起法相同，两宫配名不同');
     expect(it9.text + it9.more).not.toContain('排法不同');

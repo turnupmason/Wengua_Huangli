@@ -17,11 +17,14 @@
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>zh-Hans</string>
+		<string>zh-Hant</string>
 	</array>
 	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
 	<string>把你选好的日子加进手机日历。只添加，不读取你的日程。</string>
 	<key>NSCalendarsUsageDescription</key>
 	<string>把你选好的日子加进手机日历。只添加，不读取你的日程。</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>把分享用的图片存进相册。只添加，不读取你的照片。</string>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
@@ -38,6 +41,14 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>$(WECHAT_APP_ID)</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>widget</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>huangli</string>
 			</array>
 		</dict>
 	</array>

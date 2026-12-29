@@ -8,7 +8,6 @@ import { AccountSheet } from '../src/ui/AccountSheet';
 import { AlmanacLock } from '../src/ui/common';
 import type { CloudUser } from '../src/services/accounts';
 import type { Package } from '@revenuecat/purchases-js';
-import { whole } from './whole';
 
 const reply = (rows: unknown, user: unknown, comp: unknown = []) =>
   (async (url: string) => new Response(JSON.stringify(url.includes('/comp_members') ? comp : url.includes('/rest/') ? rows : user))) as unknown as typeof fetch;
@@ -120,12 +119,12 @@ describe('网页付款：只卖黄历自己的商品', () => {
   });
 });
 
-it('会员锁的「开通会员」打开开通页', () => {
+it('会员锁的「免费试 7 天」打开开通页（第十一轮 J、D-0039：按钮照实写试用）', () => {
   const seen: string[] = [];
   const on = (e: Event) => seen.push((e as CustomEvent).detail);
   window.addEventListener('huangli:open-account', on);
   render(<AlmanacLock title="为搬家选日子" text="……" />);
-  fireEvent.click(screen.getByRole('button', { name: '开通会员' }));
+  fireEvent.click(screen.getByRole('button', { name: '免费试 7 天' }));
   window.removeEventListener('huangli:open-account', on);
   expect(seen).toEqual(['join']);
 });
@@ -133,6 +132,21 @@ it('会员锁的「开通会员」打开开通页', () => {
 const ent = (state: 'checking' | 'free' | 'member' | 'error', detail: object | null = null) => ({ state, detail: detail as never, refresh: vi.fn() });
 const sheet = (user: CloudUser | null, e = ent('free'), reason: 'account' | 'join' = 'account') => render(<AccountSheet reason={reason} user={user} entitlement={e} onClose={() => {}} />);
 const USER: CloudUser = { id: 'u', email: 'jia@example.com', phone: null, name: '', avatar: null, anonymous: false, provider: 'email' };
+
+it('开通页标题带正在看的月份，剩不到一周的不带；超大字时登录、条款不压在底下那条里，好处先摆一条', () => {
+  const now = new Date(), ym = (n: number) => { const d = new Date(now.getFullYear(), now.getMonth() + n, 1); return [`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, d.getMonth() + 1] as const; };
+  const head = (hash: string) => { location.hash = hash; const { unmount } = sheet(null, ent('free'), 'join'); const s = document.querySelector('.acct-ask')!.textContent!.replace(/[\u2060\s]/g, ''); unmount(); return s; };
+  expect(head(`#/pick?e=banjia&m=${ym(2)[0]}`)).toBe(`看搬家入宅${ym(2)[1]}月哪几天能用`);
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 26, 10) });
+  expect(head('#/pick?e=banjia&m=2026-12')).toBe('看搬家入宅哪几天能用');
+  expect(head('#/pick?e=banjia&m=2027-01')).toBe('看搬家入宅1月哪几天能用');
+  vi.useRealTimers(); location.hash = '';
+  document.documentElement.dataset.fs = '3';
+  sheet(null, ent('free'), 'join');
+  expect(document.querySelectorAll('.acct-pitch > .acct-perks > li')).toHaveLength(1);
+  expect(document.querySelector('.acct-bar .acct-foot')).toBeNull(); expect(document.querySelector('.acct-pitch > .acct-foot')).toBeTruthy();
+  delete document.documentElement.dataset.fs;
+});
 
 describe('登录（开发预览的本机假账号）', () => {
   afterEach(() => localStorage.clear());
@@ -147,7 +161,15 @@ describe('登录（开发预览的本机假账号）', () => {
     expect(document.body.textContent).not.toMatch(/新账号|3 天/);
     expect(document.body.textContent!.split('先免费试用 7 天').length - 1).toBe(1);
     expect(document.body.textContent).toContain('退款规则见使用条款');
-    expect(document.body.textContent).toContain('「我家」和日课单只存在这台设备上');
+    // 头一屏不放登录：能多得什么、两档价钱、怎么试，一颗按钮；点了才登录（大屏 2）
+    expect(document.body.textContent).toMatch(/比按月付省 41\.89 美元/);
+    expect(document.body.textContent!.replace(/\u00a0/g, ' ').replace(/\u2060/g, '')).toContain('先免费试 7 天，第 8 天起按 29.99 美元 / 年 扣款，随时可取消');
+    fireEvent.click(screen.getByRole('button', { name: /月度会员/ }));
+    expect(document.body.textContent!.replace(/\u00a0/g, ' ').replace(/\u2060/g, '')).toContain('第 8 天起按 5.99 美元 / 月 扣款');
+    expect(screen.queryByPlaceholderText('邮箱地址')).toBeNull();
+    expect([...document.querySelectorAll('.acct-primary')]).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: '免费试 7 天' }));
+    expect(document.body.textContent).toContain('「我家」、定好的日子和日课单，都只存在这台设备上。换设备前先存一份'); // D-0041：没打开「存到账号」时说只存在这台
     expect(document.body.textContent).not.toContain('记录随账号保存');
     expect(document.body.textContent).not.toContain('换设备也在'); // 第六轮 B-30
     fireEvent.change(screen.getByPlaceholderText('邮箱地址'), { target: { value: 'not-an-email' } });
@@ -195,12 +217,12 @@ describe('已登录：四种会员状态', () => {
   });
   it('黄历会员：显示到期日与「只含黄历」，不再推销', () => {
     sheet(USER, ent('member', { status: 'member', signedIn: true, source: 'huangli', plan: 'yearly', until: '2027-12-01T12:00:00Z' }));
-    expect(screen.getByText(/年度会员（到 2027年12月1日）/)).toBeTruthy();
+    expect(screen.getByText(/年度会员（到2027年12月1日）/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: /月度会员/ })).toBeNull();
   });
   it('梅花易数会员：照样是会员，但页面上不提梅花易数', () => {
     sheet(USER, ent('member', { status: 'member', signedIn: true, source: 'wengua', plan: 'monthly', until: '2027-03-01T12:00:00Z' }));
-    expect(screen.getByText(/月度会员（到 2027年3月1日）/)).toBeTruthy();
+    expect(screen.getByText(/月度会员（到2027年3月1日）/)).toBeTruthy();
     expect(document.body.textContent).not.toContain('梅花');
   });
   it('永久会员不写日期', () => {
@@ -241,10 +263,11 @@ it.each([['month', '月度会员'], ['year', '年度会员']])('官网 %s 选择
   try {
     history.replaceState(null, '', '#/pick?join=1&plan=' + plan);
     const guest = sheet(null, ent('free'), 'join');
-    expect(screen.getByText(whole(/登录后确认/)).textContent).toContain(label);
+    const on = () => [...document.querySelectorAll('.acct-plan[aria-pressed=true]')].map((x) => x.textContent).join('｜');
+    expect(on()).toMatch(new RegExp(`^${label}[^｜]*$`));
     guest.unmount();
     sheet(USER, ent('free'), 'join');
-    expect(screen.getByText('官网已选').closest('button')?.textContent).toContain(label);
+    expect(on()).toMatch(new RegExp(`^${label}[^｜]*$`));
     expect(document.body.textContent).not.toContain('先免费试用');
   } finally { history.replaceState(null, '', before); }
 });

@@ -36,7 +36,7 @@ async function datedTopic(b, stamp, mode) {
     await p.locator('.alm-cell[data-date="' + stamp + '"][aria-pressed=true]').waitFor();
     await p.locator('.alm-side .leaf-yiji').waitFor({ state: 'attached' });
     const file = 'leaf-' + stamp + '.json';
-    assert.deepEqual(reads, mode === 'ok' ? [file] : mode === 'save' ? [stamp] : [file, stamp]);
+    assert.deepEqual(reads, mode === 'ok' || mode === 'save' ? [file] : [file, stamp]);
     assert.deepEqual(errors, []);
     console.log(b.browserType().name(), '开业指定日', mode, reads);
   } finally { await p.close(); }
@@ -95,7 +95,7 @@ async function check(engine) {
       await q.clock.setFixedTime(new Date('2027-01-01T02:00:00Z'));
       await q.addInitScript(s => { for (const [k,v] of Object.entries(s)) localStorage.setItem(k,v); }, storage);
       const seen = [];
-      await q.route(/\/api\/almanac\/day\?|\/daily\/[^/]+\/[^/]+\.json$/, r => {
+      await q.route(/\/api\/almanac\/day\?|\/daily\/(?!first-)[^/]+\/[^/]+\.json$/ /* 先摆的第一屏（first-）不是日签 */, r => {
         const url = new URL(r.request().url());
         seen.push(url.searchParams.get('d') || url.pathname.split('/').pop().replace(/^leaf-/, '').slice(0, 10));
         return r.abort('failed');

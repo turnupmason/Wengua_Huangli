@@ -1,6 +1,7 @@
 import { fireEvent, render, waitFor, within } from '@testing-library/react';
 import * as api from '../src/services/api';
 import { proTime, siZhu, deleteCommission, exportText, finalize, forPrint, peopleOf, importText, loadCommissions, newCommission, retainedNotes, previewImport, saveCommission } from '../src/domain/pro';
+import { CARD_LEFT } from '../src/ui/CrisisHelp';
 import { ProView, timeOrderWarnings } from '../src/ui/ProView';
 
 afterEach(() => {
@@ -37,15 +38,20 @@ describe('日课单填写与核对', () => {
     const basis = vi.spyOn(api, 'fetchBasis').mockResolvedValue({ rows: [], judged: day });
     try {
       const c = { ...newCommission('baobao', '2027-02'), office: '甲堂', master: '甲', zhuBirth: '2027-02-10',
-        items: ['bairi'], choices: { bairi: { date: day.date, reasons: ['原理由'] } } };
+        items: ['bairi'], choices: { bairi: { date: day.date, reasons: ['原理由'], note: '办完这件事我就去死' } } };
       saveCommission(c);
       const view = render(<ProView query={`c=${c.id}`} entitlement="member" onRetryEntitlement={() => {}} />);
-      const review = within(view.container.querySelector<HTMLElement>('#pro-review')!);
-      expect(await review.findByText(/这天和宝宝（属羊）相害/)).toBeTruthy();
-      expect(review.getByText(/预产期.*出生后/)).toBeTruthy();
+      const box = view.container.querySelector<HTMLElement>('#pro-review')!, review = within(box);
+      // 句子里插了折行用的小段（tidy），按单个节点找不到，改看整块的字
+      await waitFor(() => expect(box.textContent).toMatch(/这天和宝宝（属羊）相害/));
+      expect(box.textContent).toMatch(/预产期.*出生后/);
       expect(review.queryByRole('checkbox')).toBeNull();
+      const left = vi.fn(); window.addEventListener(CARD_LEFT, left);
       fireEvent.click(review.getByRole('button', { name: '定稿' }));
       expect(loadCommissions()[0].finals[0].items[0].clientReasons).toEqual(['原理由']);
+      // 换到「已定稿」那屏，求助的电话接着在（盲测十二甲第 9 节）；那句不印
+      await waitFor(() => expect(left).toHaveBeenCalledOnce()); window.removeEventListener(CARD_LEFT, left);
+      expect((left.mock.calls[0][0] as CustomEvent).detail.kind).toBe('life'); expect(JSON.stringify(loadCommissions()[0].finals)).not.toContain('去死');
     } finally {
       events.mockRestore();
       basis.mockRestore();
@@ -98,15 +104,15 @@ describe('日课单填写与核对', () => {
     fireEvent.click(view.getByRole('button', { name: /2 排期/ }));
     expect(document.activeElement).toBe(birth);
     expect(fetch).not.toHaveBeenCalled();
-    fireEvent.click(view.getByRole('radio', { name: /专业版/ }));
+    fireEvent.click(view.getByRole('button', { name: '改成替客户出单' })); // 第三十三批：单子页里不再摆一组单选，只留一句「自己家用的单子。改成替客户出单」
     const office = view.container.querySelector<HTMLInputElement>('#pro-office')!;
     office.scrollIntoView = vi.fn();
-    fireEvent.click(view.getByText('请填写馆号'));
+    fireEvent.click(view.getAllByRole('button').find((b) => /^请填写馆号/.test(b.textContent!.replace(/[\u200b\u2060]/g, '')))!);
     expect(document.activeElement).toBe(office);
   });
 
   const check = (first: string, second: string, date = '2027-01-23') =>
-    timeOrderWarnings('ruzhai', (id) => id === 'banjia' ? { hour: first, date: '2027-01-23' } : { hour: second, date });
+    timeOrderWarnings('ruzhai', (id) => id === 'banjia' ? { hour: first, date: '2027-01-23' } : id === 'anchuang' ? { hour: second, date } : undefined); // 第十一轮 r16-10：入宅日课多了签约、交房
   it('入宅与安床同日，明确倒序的时辰、钟点才提示，保留地方习俗', () => {
     expect(check('午時（11–13點）', '辰时')[0].text).toContain('安床（辰时）早于入宅（午时）');
     expect(check('11:30', '8点')[0].text).toContain('可保留');

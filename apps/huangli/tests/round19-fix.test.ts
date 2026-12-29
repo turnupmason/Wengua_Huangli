@@ -106,7 +106,7 @@ describe('B 说法与显示（不改等级）', () => {
     expect(t.best!.before).toBeUndefined();
     const c = teaserOf('2027-01', 'chubin');
     if (c.best?.before?.length) expect(c.best.before.every((b) => b.date < c.best!.date && b.why.length > 0)).toBe(true);
-    expect(pickSource).toContain('teaserData.best.before?.length');
+    // 第三十三批：不再读源码找字样，改看页面：round40-2「原来读源码找字样的几条」
   });
   it('8 祭祀天狗、游祸写明《鳌头通书》同说', () => {
     expect(b5('jisi', '2027-01-05').veto).toEqual(['游祸（俗忌不用，《鳌头通书》也这么说）']);
@@ -116,7 +116,7 @@ describe('B 说法与显示（不改等级）', () => {
   it('9 坐向专忌印在家用版日课单（专业版客户单不印），候选卡、核对单照印', () => {
     const pv = src('src/ui/ProView.tsx');
     // 第八轮 F11（D-0035 A）：家用版照印，原词改一句白话、同一天几条合成一句（zxPlain）
-    expect(pv).toContain("{home && zxPlain(xz?.notes ?? [], grave ? '坟'");
+    expect(pv).toContain("const lore = home ? zxPlain(loreOf(it), placeOf(it), true) : '';");
   });
   it('10 分享：安葬三丧不连出两行；「《剋择讲义》：」冒号不改逗号', () => {
     const t = shareText(build('anzang', '2026-12-17'));
@@ -167,10 +167,10 @@ describe('B 说法与显示（不改等级）', () => {
     expect(pv).not.toContain('冬至为止');
   });
   it('14 安门债木一句照实情', () => {
-    expect(plainLine('安门周堂值「债木」：《剋择讲义》《永吉通书》（债不星日）均忌安门；专项按《玉匣记》门光星，只作提醒')).toBe('安门的「周堂」这天落在「债木」：《剋择讲义》《永吉通书》（债不星日）忌安门；安门周堂里只有「争讼」降等，「债木」照旧只提醒，等级不变');
+    expect(plainLine('安门周堂值「债木」：《剋择讲义》《永吉通书》（债不星日）均忌安门；专项按《玉匣记》门光星，只作提醒')).toBe('安门的「周堂」这天落在凶位「债木」：《剋择讲义》《永吉通书》（债不星日）忌安门；安门周堂里只有「争讼」降等，「债木」照旧只提醒，等级不变');
   });
   it('15 页脚、客户单依据、说明把《剋择讲义》算进去（八部）', () => {
-    expect(pickSource).toContain('再加《剋择讲义》（查每件事的大忌、俗忌），共八部古书综合来看'); // 第九轮 X11（v13-T5）
+    expect(pickSource).toContain(`《剋择讲义》</a>, '（查每件事的大忌、俗忌），共八部古书综合来看` /* 第十一轮：书名改成能点进典籍的链接，句子拆开写；八部与《剋择讲义》照查 */); // 第九轮 X11（v13-T5）
     expect(src('src/ui/ProView.tsx')).toContain('《历学会通》《剋择讲义》八部古书综合');
     expect(RANK_RULE[0]).toMatch(/^综合八部古书来看/);
     expect(src('src/domain/pro.ts')).not.toMatch(/七部古书合看；|七部古书合看（/);

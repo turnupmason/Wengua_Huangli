@@ -17,9 +17,9 @@
  */
 import { Solar } from 'lunar-javascript';
 import { ZHI, jiaziIndex } from './ganzhi';
+import { FANG8, type Fang } from './compass';
 
-export const FANG8 = ['正北', '东北', '正东', '东南', '正南', '西南', '正西', '西北'] as const;
-export type Fang = (typeof FANG8)[number];
+export { FANG8, type Fang };
 
 /** 诸葛武侯三元出行图：[名, 吉, 白话]。孟月（正四七十）六日一轮，仲月、季月八日一轮，按农历日从初一起数（B018-huikan-wen.txt:1752–1816）。 */
 type KM = [string, boolean, string];
@@ -155,7 +155,7 @@ export interface Chuxing {
   taibai: ReturnType<typeof taibai>;
   riyou: ReturnType<typeof riyou>;
   bamen: ReturnType<typeof bamen>;
-  /** 填了时刻：那个时辰的地支 */
+  /** 填了时刻、或荐了钟点的：那个时辰的地支（可以两个：「天没亮的，晚上也行」） */
   hour?: string;
 }
 
@@ -199,8 +199,7 @@ export function facing(r: Chuxing, f: Fang): string[] {
   if (r.biyu === f) out.push(`《碧玉经》说今天忌往${f}去`);
   // 2026-12-18：卡片上已写「休门，老书算顺」，这里不再说一遍（原有「这一方今天是X门，《永宁通书》算吉门」）
   if (r.hour) {
-    const v = shiFang(r.hour, f);
-    if (v) out.push(`${r.hour}时往${f}去，书上说${v === '吉' ? '吉' : '不宜'}`);
+    for (const z of r.hour) { const v = shiFang(z, f); if (v) out.push(`${z}时往${f}去，书上说${v === '吉' ? '吉' : '不宜'}`); }
   } else {
     const good = ZHI.split('').filter((z) => shiFang(z, f) === '吉');
     if (good.length) out.push(`往${f}去，书上说${good.map((z) => `${z}时`).join('、')}出门吉`);
@@ -214,7 +213,7 @@ export function facing(r: Chuxing, f: Fang): string[] {
  */
 export function dayVerdict(r: Chuxing): { v: '宜' | '平' | '不宜'; good: string[]; bad: string[] } {
   const good = [r.kongming.good && `诸葛出行图是「${r.kongming.name}」吉日`, r.jue.hit && '出行诀说这天宜出门', r.huanghei === '黄道' && '出行歌算黄道日', ...r.shun.map((s) => `四顺日「${s}」`)].filter((x): x is string => !!x);
-  const bad = [!r.kongming.good && `诸葛出行图是「${r.kongming.name}」日，不宜出门`, r.jue.si && '巳日各月都不宜出门', (r.huanghei === '黑道' || r.huanghei === '不当') && '出行歌算不宜出行', ...r.ni.map((s) => `四逆日「${s}」`), r.huangsha && '《董公》说是黄沙日，最忌出行'].filter((x): x is string => !!x);
+  const bad = [!r.kongming.good && `诸葛出行图是「${r.kongming.name}」日，不宜出门`, r.jue.si && '巳日各月都不宜出门', (r.huanghei === '黑道' || r.huanghei === '不当') && '出行歌算不宜出行', ...r.ni.map((s) => `四逆日「${s}」`), r.huangsha && '《董公选择日要览》说是黄沙日，最忌出行'].filter((x): x is string => !!x);
   const d = good.length - bad.length;
   return { v: d <= -2 ? '不宜' : d >= 2 ? '宜' : '平', good, bad };
 }
@@ -222,7 +221,7 @@ export function dayVerdict(r: Chuxing): { v: '宜' | '平' | '不宜'; good: str
 /** 一个方向这天宜不宜：鹤神、太白、《碧玉经》忌方、凶门、填了时辰而那个时辰忌这一方，任一样就不宜；景门两说，算平；其余吉门算宜。 */
 export function fangTag(r: Chuxing, f: Fang): { v: '宜' | '平' | '不宜'; why: string[] } {
   const men = r.bamen.find((x) => x.fang === f)!.men;
-  const bad = [r.hexian.fang === f && '鹤神在这边', r.taibai.a === f && '太白在这边', r.biyu === f && '这天忌往这边', !MEN_JI.has(men) && `${men}门`, r.hour && shiFang(r.hour, f) === '凶' && `${r.hour}时忌这边`].filter((x): x is string => !!x);
+  const bad = [r.hexian.fang === f && '鹤神在这边', r.taibai.a === f && '太白在这边', r.biyu === f && '这天忌往这边', !MEN_JI.has(men) && `${men}门`, ...[...(r.hour ?? '')].map((z) => shiFang(z, f) === '凶' && `${z}时忌这边`)].filter((x): x is string => !!x);
   if (bad.length) return { v: '不宜', why: bad };
   return men === '景' ? { v: '平', why: ['景门，两说'] } : { v: '宜', why: [`${men}门`] };
 }
@@ -234,6 +233,17 @@ export function bestFang(r: Chuxing): Fang | null {
     if (fangTag(r, f).v === '宜') return f;
   }
   return null;
+}
+/**
+ * 出门头几步朝哪边（D-0040「一处一个说法」，r27-3：「今日」叫人朝喜神方走，这里同一天标那一方「不宜」）。
+ * 喜神方这天宜往（fangTag 不是「不宜」）就朝喜神；不宜往的换财神方；两边都不宜就不说（null）。「今日」与各页都取服务器「方位」那一节的 step，不另算。
+ */
+export function stepFang(date: string): { to: Fang; by: '喜神' | '财神' } | null {
+  const r = chuxing(date);
+  const [y, m, d] = date.split('-').map(Number);
+  const cai = Solar.fromYmd(y, m, d).getLunar().getDayPositionCaiDesc() as Fang;
+  const ok = (f: Fang) => fangTag(r, f).v !== '不宜';
+  return ok(XISHEN[r.dayGz[0]]) ? { to: XISHEN[r.dayGz[0]], by: '喜神' } : ok(cai) ? { to: cai, by: '财神' } : null;
 }
 /** 往这一方去，书上说吉的时辰。 */
 export const goodHours = (f: Fang) => [...ZHI].filter((z) => shiFang(z, f) === '吉');

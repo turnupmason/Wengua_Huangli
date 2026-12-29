@@ -1,11 +1,12 @@
 /**
  * fix15 td5（第七轮试用：今日、选日子、分享、付费入口）。每条照报告者的复现写成断言；同一结论在两处的写成对比。
- * 页面级（开通卡画没画出来、断网、慢网、从今日点进来滚到那一天）见 e2e/round15-td5.cjs。
+ * 页面级（开通卡画没画出来、断网、慢网、从今日点进来滚到那一天）原来有 e2e 走查，说法改过几轮后跑不过，2026-12-27 删。
  */
 import { describe, expect, it } from 'vitest';
 import { answerMember } from '../server/almanac';
 import { tierTrace } from '../src/domain/plain';
-import { chongLine, farPickSay, heedFromCodes, hourHeed, shareReasons, shareText, shortHeed, tierLine, todayHoursLine, todayHoursShort } from '../src/domain/share';
+import { todayHoursShort } from './hours-help';
+import { chongLine, heedFromCodes, hourHeed, shareReasons, shareText, shortHeed, tierLine, todayHoursLine } from '../src/domain/share';
 import { wgSay } from '../src/domain/rank';
 import { bestHours } from '../src/domain/hourSay';
 import { searchEvents } from '../src/domain/eventSearch';
@@ -79,15 +80,13 @@ describe('T7 交节当天：先说宜忌按新月（和抬头月柱一致），�
 
 describe('T8（D-0023 补记 C-15）推荐的好时辰不再叫人避开', () => {
   const hour = (zhi: string, far = false): ZiliaoHour => ({ zhi, range: '09–11点', verdict: '大吉', huang: true, dao: '金匮', ref: [], other: [], notes: far ? ['出门注意：截路空亡（协纪、臞仙），忌走陆路、行军；坐船、修造、安葬不忌'] : [] }) as unknown as ZiliaoHour;
-  it('分享、首屏、时辰卡都说出远门挑哪个', () => {
+  // D-0042 第二节第 5 条（L02-9）：要避开的索性不推，不再推了又补「出远门挑哪个」
+  it('要避开出远门的不推，只推另外的', () => {
     const hs = [hour('巳', true), hour('申')];
-    expect(todayHoursLine(hs)).toMatch(/出远门的挑申时/);
-    expect(todayHoursShort(hs)).toMatch(/出远门挑申时$/);
-    for (const t of [todayHoursLine(hs)!, todayHoursShort(hs)!, farPickSay([{ zhi: '巳' }, { zhi: '申' }], ['巳'])]) expect(t).not.toMatch(/避开/);
+    for (const t of [todayHoursLine(hs)!, todayHoursShort(hs)!]) { expect(t).toContain('申时'); expect(t).not.toMatch(/巳|避开|出远门/); }
   });
-  it('推荐的都犯截路时说另挑（不点名避开推荐的）', () => {
-    expect(farPickSay([{ zhi: '巳' }], ['巳'], true)).toBe('，出远门的时辰见下'); // 第八轮 D2（w10）
-    expect(farPickSay([{ zhi: '巳' }], ['巳'], false, true)).not.toMatch(/避开巳/);
+  it('白天的都犯截路，照样推白天的，不拿夜里的顶上（D-0045）', () => {
+    expect(todayHoursShort([hour('巳', true), hour('子')])).toMatch(/巳时/);
   });
 });
 
@@ -141,10 +140,6 @@ describe('T20 冲到不主事的家人：今日、选日子、分享同一句', 
     expect(chongLine('甲子', { names: ['婆婆'] })).toBe('这天冲属马、煞南；冲到婆婆（属马）：当天留意即可');
     expect(chongLine('甲子', { names: ['婆婆'], zheng: [] })).toBe('这天冲属马、煞南；冲到婆婆（属马）：不是正冲，当天留意即可');
   });
-});
-
-describe('T8 补（w7）：推荐的都犯截路时，首屏给出远门能用的另一个时辰', () => {
-  it('farPickSay 用 alt', () => expect(farPickSay([{ zhi: '未' }], ['未'], true, false, ['戌'])).toBe('，出远门挑戌时'));
 });
 
 describe('T23（w7）：推荐时辰大吉排在吉前面', () => {

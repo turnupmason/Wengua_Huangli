@@ -1,0 +1,53 @@
+# 用手指点系统控件的走查：软键盘、日期和时间滚轮、系统下拉、系统问权限、分享单、日历、打印预览、左缘右滑（ios-walk 是页面里的 JS 自己走，点不到这些）。
+# 只连这台机器上的开发服务器，不登录、不付款，资料都是虚构的。触发：推到 ios-tap/** 分支，或在 Actions 页手动运行。图在 Artifacts「ios-tap-*」。
+name: iOS 手指点一遍
+on:
+  push:
+    branches: ['ios-tap/**']
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 只走哪几段（空格隔开，如 test01Search test05Join；空着全走）
+        default: ''
+jobs:
+  tap:
+    strategy: { fail-fast: false, matrix: { kind: [web, app] } }
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      OUT: ${{ github.workspace }}/ios-tap
+      TAP_ONLY: ${{ github.event.inputs.only }}
+    defaults: { run: { working-directory: apps/huangli } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 准备
+        run: |
+          mkdir -p "$OUT/free"; sudo systemsetup -settimezone Asia/Shanghai >/dev/null 2>&1 || true
+          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | grep -v beta | sort -V | tail -1)"
+          git log -1 --format='走的提交：%H %s' | tee "$OUT/提交.txt"
+          (npm ci > "$OUT/npm.log" 2>&1) & (HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen > "$OUT/brew.log" 2>&1) & wait
+      - name: 开发服务器（会员 5198、免费 5199）
+        run: | # HUANGLI_WALK_OUT：装进 App 的页面问接口是跨源，要它加的那几个头（e2e/safari/walk.cjs）
+          HUANGLI_WALK_OUT="$OUT" HUANGLI_DEV_ENTITLEMENT=member nohup npx vite --host 127.0.0.1 --port 5198 --strictPort > "$OUT/dev.log" 2>&1 &
+          HUANGLI_WALK_OUT="$OUT/free" HUANGLI_DEV_ENTITLEMENT=free nohup npx vite --host 127.0.0.1 --port 5199 --strictPort > "$OUT/dev-free.log" 2>&1 &
+          for p in 5198 5199; do for i in $(seq 90); do curl -fs "http://127.0.0.1:$p/api/almanac/digest?d=2027-03-29" >/dev/null && break; sleep 2; done; curl -fsS "http://127.0.0.1:$p/api/almanac/digest?d=2027-03-29" | head -c 80; echo; done
+      - name: 编译 App（接口指到这台机器）
+        if: matrix.kind == 'app'
+        run: |
+          set -o pipefail
+          VITE_API_BASE=http://127.0.0.1:5198 npm run build:app 2>&1 | tail -5
+          npx cap sync ios
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= AD_HOC_CODE_SIGNING_ALLOWED=YES build > "$OUT/App编译.log" 2>&1 || { grep -E "error:" "$OUT/App编译.log" | head; tail -30 "$OUT/App编译.log"; exit 1; }
+      - name: 编译点的那段
+        run: |
+          (cd e2e/ios-tap && xcodegen)
+          xcodebuild build-for-testing -project e2e/ios-tap/TapWalk.xcodeproj -scheme TapWalk -destination 'generic/platform=iOS Simulator' -derivedDataPath buildtest CODE_SIGN_IDENTITY=- \
+            > "$OUT/检查编译.log" 2>&1 || { grep -E "error:" "$OUT/检查编译.log" | head; exit 1; }
+      - name: 点一遍
+        run: bash e2e/ios-tap/tap.sh ${{ matrix.kind }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'ios-tap-${{ matrix.kind }}', path: ios-tap, retention-days: 14 }

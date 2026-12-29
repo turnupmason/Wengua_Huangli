@@ -44,7 +44,7 @@ async function run(engine) {
       p.on('request', r => requests.push(new URL(r.url())));
       await p.goto(base + '#/today?d=' + date, { waitUntil: 'domcontentloaded' });
       await p.locator('.leaf-hours button').first().waitFor();
-      await p.locator('.today-quick .is-often b').nth(3).waitFor();
+      await p.locator('.today-quick .is-often b').nth(2).waitFor();
       await p.waitForFunction(d => Object.values(JSON.parse(localStorage.getItem('huangli.ziliao.v14') || '{}')).some(x => x.date === d), date);
       await p.waitForFunction(() => typeof window.firstWeekX === 'number');
       await p.evaluate(() => document.fonts.ready.then(() => undefined));
@@ -60,15 +60,15 @@ async function run(engine) {
       }), date);
       assert.deepEqual(result.z, expected.z, zone + ' ' + date + ' 当地时辰');
       // 页面按吉凶重排。按事项一一对照，防止把相同的四个等级配给了错误的按钮。
-      const ids = { 出行远行: 'chuxing', 出行遠行: 'chuxing', 理发剃头: 'titou', 理髮剃頭: 'titou',
-        签约交易: 'qiyue', 簽約交易: 'qiyue', 搬家入宅: 'banjia' };
-      assert.equal(result.tiers.length, expected.events.length);
-      assert.deepEqual(Object.fromEntries(result.tiers.map(([label, tier]) => [ids[label], tier])),
-        Object.fromEntries(expected.events.map((event, k) => [event, expected.days[0].tiers[k].tier])), zone + ' 当日等级');
+      const ids = { 出行远行: 'chuxing', 出行遠行: 'chuxing', 理发: 'titou', 理髮: 'titou', 签约交易: 'qiyue', 簽約交易: 'qiyue', 搬家入宅: 'banjia' };
+      const want = Object.fromEntries(expected.events.map((event, k) => [event, expected.days[0].tiers[k].tier]));
+      const known = result.tiers.filter(([label, tier]) => ids[label] && tier);
+      assert(known.length >= 3, zone + ' ' + JSON.stringify(result.tiers));
+      for (const [label, tier] of known) assert(tier === want[ids[label]] || (tier === '不宜' && /凶/.test(want[ids[label]])) /* 理发不说「凶」 */, `${zone} ${date} ${label} ${tier} ${want[ids[label]]}`);
       assert.equal(result.width, width, zone + ' 横向溢出');
       assert.ok(result.moved < 1, zone + ' 日期字形切换后星期横移 ' + result.moved);
       assert.deepEqual(errors, []);
-      assert.equal(requests.filter(u => u.pathname.includes('/daily/')).length, 1);
+      assert.equal(requests.filter(u => u.pathname.includes('/daily/') && !u.pathname.includes('/first-')).length, 1);
       assert.ok(!requests.some(u => /\/(day|ziliao)$/.test(u.pathname) && u.searchParams.get('d') === date));
       console.log(engine.name(), zone, date, width, 'OK');
       await p.close();

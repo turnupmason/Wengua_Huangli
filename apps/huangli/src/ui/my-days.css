@@ -1,0 +1,42 @@
+/* 「我的日子」、哪天那几格用的样式，跟着选日子页一起加载（首页样式不超过 200 KB） */
+/* 原在 src/ui/pick.css */
+.app .pick-mine-acts { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: -4px 0 8px; }
+.app .pick-which { margin: 6px 0 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo); }
+.app .pick-which label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-weight: 600; }
+.app .pick-which input { min-height: 44px; padding: 0 10px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: 1rem var(--sn); }
+.app .pick-which p { margin: 6px 0 0; }
+.app .pick-which label .zh-in > input { min-width: 11.5em; padding-right: 34px; } /* r08-9：末字被日历图标盖住 */
+.app .pick-range { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
+.app .pick-range label { display: flex; align-items: center; gap: 6px; }
+.app .pick-range :is(input, button) { min-height: 44px; padding: 0 10px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: 1rem var(--sn); }
+.app .pick-range button:disabled { opacity: .5; }
+.app .pick-which label small { font-weight: 400; color: var(--mo-2); font-size: var(--fs-sm); }
+.app .pick-which p .dj-inline { margin: -11px 0; padding: 11px 0; min-height: 44px; }
+@media (max-width: 680px) {
+  .app .pick-which label .zh-in { flex: 1 1 calc(7.7rem + 46px); max-width: calc(7.8rem + 75px); } /* 日期整句加日历图标的宽；窄机上放不下，「换成列表」就换到下一行，字不压图标 */
+  .app .pick-which label .zh-in > input { min-width: 0; padding-right: 10px; }
+  .app .pick-which label small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* 考试、面试：没定以前，先问哪天的那张卡（2026-12-24） */
+.app .pick-exam { scroll-margin-top: calc(var(--app-safe-top) + 64px); margin: 12px 0; padding: 14px 16px; border: 1px solid var(--rule-2); border-radius: 16px; background: var(--card); color: var(--mo); font: var(--fs-md)/1.6 var(--sn); }
+.app .pick-exam > * { margin: 0; }
+.app .pick-exam > * + * { margin-top: 10px; }
+.app .pick-exam > .pick-which label { font: 600 var(--fs-lg)/1.5 var(--sn); }
+.app .pick-exam > .pick-sang > button { flex: 1 1 0; }
+.app .pick-exam > .pick-this > button { flex: 1 1 auto; justify-content: center; }
+.app .pick-exam > small { display: block; margin-top: 0; font-size: var(--fs-sm); line-height: 1.6; }
+.app .pick-exam > small > .dj-inline { display: block; margin: 0 0 -8px; padding: 11px 0; white-space: normal; text-align: left; }
+.app .pick-exam .else-go { display: flex; flex-wrap: wrap; column-gap: 18px; margin-bottom: -8px; }
+.app .pick-exam .else-go > .dj-inline { margin: 0; padding: 11px 0; }
+.app .pick-exam > .pick-which label .zh-in { max-width: none; }
+/* 考哪门、哪家面试：和上面「哪天考？」一个样子的一行；定了以后右边带「记下」 */
+.app .pick-this > .pick-name { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.app .pick-name label { flex: 1 1 240px; font: 600 var(--fs-lg)/1.5 var(--sn); }
+.app .pick-name label > span { flex: none; }
+.app .pick-name input { flex: 1 1 8.5em; min-width: 0; width: 8.5em; }
+.app .pick-name > button { min-height: 48px; padding: 0 18px; border: 1px solid var(--mo); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-md)/1.4 var(--sn); }
+/* 同一件定了几天的：一天一行，点了去那天 */
+.app .pick-pins { flex: 1 1 100%; display: flex; gap: 0 12px; margin: -6px 0; color: var(--mo-2); font: var(--fs-md)/1.6 var(--sn); }
+.app .pick-pins > span { flex: none; padding: 10px 0; }
+.app .pick-pins > p { margin: 0; }
+.app .pick-pins a { display: block; padding: 10px 0; color: var(--mo); font-weight: 600; text-decoration: none; }

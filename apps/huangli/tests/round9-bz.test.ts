@@ -62,7 +62,7 @@ describe('选日子详情一句只说一次', () => {
 
 describe('「最近」那一句', () => {
   it('v3-T1、v4-T2、v11-T3：隔了整月以上说到哪个月都没有；中间有「平」的也给', () => {
-    expect(pick).toMatch(/const gapSay = gapTo \? `，到\$\{ym\(gapTo\)\}都没有好日子/);
+    expect(pick).toMatch(/const gapSay = gapTo \? `，到\$\{Number\(gapTo\.slice\(0, 4\)\) === y \? [^:]+: ym\(gapTo\)\}都没有好日子/);
     expect(pick).toMatch(/可考虑的最近一天是/);
     expect(pick).toContain('const flatBtn = flatAlso ? <><br /><span className="alm-nw">可考虑的最近一天是</span>'); // iOS 终版：另起一行，不以「；」开头
   });
@@ -70,7 +70,7 @@ describe('「最近」那一句', () => {
 
 describe('选日子首屏、横屏', () => {
   it('v4-U1：婚嫁已用「我家」这一对的，生肖框收进「改生肖、送亲、怎么挑……」一个折叠', () => {
-    expect(pick).toMatch(/\{coupleSame \? '改生肖、' : ''\}\{songqin\.length \? '送亲、' : ''\}/);
+    expect(pick).toMatch(/\{coupleSame \? '改生肖、' : ''\}怎么挑、\{songqin\.length \? '送亲、' : ''\}/); // 第三十三批：「怎么挑」提到「送亲」前面；页面上的字见 round40-2
   });
   it('z5-A6：横屏跳到撕页时留出顶栏的高度', () => {
     expect(src('src/redesign.css')).toMatch(/\.app \.alm-side \{ scroll-margin-top: calc\(var\(--app-safe-top\) \+ 64px\); \}/);
@@ -107,10 +107,11 @@ describe('日课单', () => {
     expect(pro).not.toMatch(/shortcut: 以女主人为主时服务器的「事主」是女主人/);
   });
   it('J11：开店三项起、别的四项起已定的收起', () => {
-    expect(pro).toMatch(/const foldOf = \(it: KeItemDef\) => !stages && activeItems\.length >= \(isShop\(c\.type\) \? 3 : 4\)/);
+    expect(pro).toMatch(/const foldOf = \(it: KeItemDef\) => .+\(settled \|\| \(!stages && activeItems\.length >= \(isShop\(c\.type\) \? 3 : 4\)/);
   });
   it('m2-B2：竖排红单和横排一样叫「入宅」', () => {
-    expect(pro).toMatch(/<h2>\{it\.label === '入宅（搬家入宅）' \? '入宅' : it\.label/);
+    expect(pro).toMatch(/const whatOf = .*it\.label === '入宅（搬家入宅）' \? '入宅' : it\.label/); // 第三十三批 4：预览、竖排、存成的图同一个 whatOf
+    expect(pro).toMatch(/<h2>\{whatOf\(it\)/);
   });
   it('v11-T2、v15-T1、v8-B7、k12-T3、m3-T5、m2-B4、x11-B1', () => {
     expect(pro).toMatch(/const ztAdd = /);
@@ -121,9 +122,8 @@ describe('日课单', () => {
     expect(pro).toMatch(/时辰盘上这个时辰标「/);
     expect(pro).toMatch(/只按生肖看这天是「\$\{t0\}」/);
   });
-  it('打印：客户单农历栏放宽、核对单字小一号（只在纸上）', () => {
-    const css = src('src/redesign.css');
-    expect(css).toMatch(/\.print-sheet:not\(\.ps-check\) \.ps-table \.ps-c-lunar \{ width: 14em; \}/);
+  it('打印：核对单字小一号（只在纸上）', () => {
+    const css = src('src/ui/pro.css'); // 第三十三批 4：客户单改成一件一块，没有「农历」这一栏了，原来钉的栏宽 14em 去掉
     expect(css).toMatch(/\.ps-check \.ps-table td \{ font-size: 9pt;/);
   });
 });

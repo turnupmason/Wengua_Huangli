@@ -78,8 +78,8 @@ describe('本命与流年页面', () => {
     const scroll = vi.fn();
     HTMLElement.prototype.scrollIntoView = scroll;
     render(createElement(BenmingTool));
-    fireEvent.change(screen.getByLabelText(/只知道出生年/), { target: { value: '1985' } });
-    fireEvent.change(screen.getByLabelText(/性别/), { target: { value: '女' } });
+    fireEvent.change(screen.getByLabelText(/出生年（公历）/), { target: { value: '1985' } });
+    fireEvent.click(screen.getByRole('button', { name: '女' })); // 第十轮复测 p06-N5：性别改成两个大按钮
     fireEvent.change(screen.getByLabelText(/看哪一年/), { target: { value: '2027' } });
     fireEvent.click(screen.getByRole('button', { name: '看本命' }));
     await vi.waitFor(() => expect(scroll).toHaveBeenCalledWith({ block: 'start', behavior: 'instant' }));

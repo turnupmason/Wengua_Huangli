@@ -6,11 +6,19 @@
  * 第三轮裁决（D-0020）：可存多套（B-11；第五轮 D-0022 第 24 点起最多 5 套）；身份加「准备结婚」；可「以妻子为主」（B-12，只换主事人，规则不变）；
  * 出生地时区选填，先换成北京时间再推生年（O-04②）。
  */
+import { SHU_HAI, SHU_PO, SHU_XING } from '../domain/ganzhi';
 import { useEffect, useMemo, useState } from 'react';
 import { validZone, offsetMin, NO_SHAN, SHAN_RING, ruleOf, ymd, type EventId, type Zhu } from '../domain/almanacShared';
 import { pregnantOn } from '../domain/taishen';
 import { birthGz } from '../domain/lichun';
+import { saidNoSave } from './platform';
+import { parseCal } from '../domain/calLink';
+import { fieldHelp } from '../domain/helpGate';
 
+/** 生日过公历还是农历（D-0042）。 */
+export type Bd = '公历' | '农历';
+/** 按农历选出来的生日，记成过农历。 */
+export const byLunar = (v: string, lunar?: boolean): { bd?: Bd } => (v && lunar ? { bd: '农历' } : {});
 export interface Jia {
   /** 这一套资料叫什么（B-11：如「我们家」「爸妈家」「我们俩」）。 */
   name?: string;
@@ -22,6 +30,9 @@ export interface Jia {
   nvBirth?: string;
   nvTime?: string;
   nvTz?: string;
+  /** 两人的生日过哪种；没选的照 family.ts elderly：长辈农历，别人公历。孩子的在 kids 里。 */
+  bd?: Bd;
+  nvBd?: Bd;
   /** 单身（创始人 2026-12-07：直接说人——夫妻填丈夫、妻子；单身填自己）。单身女性的生年同时当女命用（安床、作灶）。 */
   single?: boolean;
   /** 准备结婚（B-11）：和已婚一样看两个人，称新郎、新娘。 */
@@ -40,11 +51,14 @@ export interface Jia {
   /** newHome：要搬进的新家（第五轮 B-11），搬家、动土默认按它，不靠名字里有「新」字。 */
   /** partner：店铺的合伙人（D-0022 第 26 点，B-30）：只填出生年，开业、签约只提醒冲不冲，不改等级，不发给服务器。 */
   places?: { name: string; shan: string; shop?: boolean; newHome?: boolean; partner?: { name: string; year: number } }[];
+  /** 不跟店铺的合伙人，最多 3 位（D-0039，r20-1）：开业、签约、动工都看；同上只提醒，只存本机。 */
+  partners?: { name: string; year: number }[];
   /** 孩子（D-0019 第 13 条）：称呼与生日，只存本机；起名时可一键带入生日。称呼不填存「宝宝」（AI 用户 m3）。为孩子办事时只发生年干支（B-05）。 */
   /** sex、time：性别与出生时刻（选填，第五轮 B-18：起名时直接带入，不用再选一次）。 */
-  kids?: { name: string; birth: string; sex?: '男' | '女'; time?: string }[];
+  kids?: { name: string; birth: string; sex?: '男' | '女'; time?: string; bd?: Bd }[];
   /** 长辈（D-0021 第 23 点，B-17、F-35；D-0022 第 24 点起最多 4 位，婚嫁要看双方父母）：只填出生年；只用来提醒这天冲不冲长辈，不降等，不发给服务器。 */
-  elders?: { name: string; year: number }[];
+  /** lunar：农历生日「月-日」（选填，第十一轮 r37-1：过农历生日的多是长辈），只用来提醒；只记得月日的 year 为 0。 */
+  elders?: { name: string; year: number; lunar?: string }[];
   /** 家有孕妇（D-0021 第 23 点，B-27）：勾了才显示胎神提醒。 */
   pregnant?: boolean;
   /** 准备结婚：男方父母（公婆）、女方父母已不在（第五轮 B-17：和婚嫁页「家里长辈的情况」同步，存在「我家」里）。 */
@@ -54,6 +68,12 @@ export interface Jia {
   alias?: string;
   /** 拿手机的是谁（D-0037 Q12②，x9-T2）：'男'＝丈夫（新郎）那一位、'女'＝妻子（新娘）那一位；勾了之后 App 对这位说「你」（分享里换成「我」）。一个人那套本来就是「你」。 */
   self?: '男' | '女';
+  /** 先按一个人填了生日、后来选「已婚」又没说自己是哪一方的（L04-A）：birth 那一位是自己，叫「你」不叫「丈夫」；以后说了是妻子，生日跟着搬过去。说过哪一方就没有这一项。 */
+  yet?: true;
+  /** 不存：没填生日、从手机日历点回来的，链接里带着属相（calLink.ts）——z 地支，who 是谁（本人是「你」）。useJia 读出时补上，存的时候去掉。 */
+  sx?: { z: string; who: string };
+  /** 称呼格里写过、像在求助的话：不当名字用（不进「冲谁」「属什么」那些句子），原话留在这台设备上（mang5c）。 */
+  said?: string[];
   /** 这一套的人在哪里办事（D-0024 第 25 点）：'cn' 在国内，时辰按北京时间；'local' 按手机所在地的钟点；也可指定 IANA 时区。不记照全站开关（huangli.where）。 */
   where?: string;
 }
@@ -103,8 +123,18 @@ function fixTimes<T extends { time?: string; nvTime?: string }>(o: T): T {
 }
 // fix16 D-02：旧版「再加一套」点「朋友」「客户」「子女」会把快捷身份预填成称呼（已婚叫「丈夫（客户）」、准备结婚叫「新郎（朋友）」）：读出、存时去掉这种预填
 const preset = (j: Jia) => !j.nvName && ((j.nanName === j.name && (j.name === '朋友' || j.name === '客户')) || (j.nanName === '孩子' && j.name === '子女家'));
-export const cleanJia = (j0: Jia): Jia => {
-  const { alias: _a, ...j } = preset(j0) ? { ...j0, nanName: undefined } : j0; // eslint-disable-line @typescript-eslint/no-unused-vars
+/** 像求助的称呼换回默认叫法，原话收进 said。没有这种称呼的原样返回。 */
+function hushNames(j: Jia): Jia {
+  const said = new Set(j.said);
+  const ok = <T extends string | undefined>(n: string | undefined, plain: T) => (typeof n === 'string' && fieldHelp(n) ? (said.add(n), plain) : n) as T;
+  const row = <T extends { name: string }>(xs: T[], plain: string) => xs.map((x) => (x && typeof x === 'object' ? { ...x, name: ok(x.name, plain) } : x));
+  const out: Jia = { ...j, name: ok(j.name, undefined), nanName: ok(j.nanName, undefined), nvName: ok(j.nvName, undefined),
+    ...(Array.isArray(j.kids) ? { kids: row(j.kids, '宝宝') } : {}), ...(Array.isArray(j.elders) ? { elders: row(j.elders, '长辈') } : {}), ...(Array.isArray(j.partners) ? { partners: row(j.partners, '合伙人') } : {}),
+    ...(Array.isArray(j.places) ? { places: row(j.places, '另一处').map((p) => (p?.partner ? { ...p, partner: row([p.partner], '合伙人')[0] } : p)) } : {}) };
+  return said.size > (j.said?.length ?? 0) ? { ...out, said: [...said] } : j;
+}
+export const cleanJia = (j1: Jia): Jia => {
+  const j0 = hushNames(j1), { alias: _a, sx: _s, ...j } = preset(j0) ? { ...j0, nanName: undefined } : j0; // eslint-disable-line @typescript-eslint/no-unused-vars
   return fixTimes(j.kids ? { ...j, kids: kidNames(j.kids.map((k) => (k && typeof k === 'object' ? fixTimes(k) : k))) } : j);
 };
 /** 第八轮二 today#11（y1-B3、y3-B2）：两个以上没起称呼（或都叫「宝宝」）的孩子按排行叫「大宝」「二宝」……，不一律「宝宝」（摘要成「宝宝属羊、宝宝属羊」分不清）。 */
@@ -182,6 +212,14 @@ export function manyueDay(birth: string): string {
   d.setUTCDate(d.getUTCDate() + 29);
   return d.toISOString().slice(0, 10);
 }
+/** 宝宝的三个日子：满月（第 30 天）、百日（第 100 天）、周岁。今日页、提醒页同一份。 */
+export function kidMarks(birth: string): [string, string][] {
+  const d = new Date(`${birth}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 99);
+  return [['满月', manyueDay(birth)], ['百日', d.toISOString().slice(0, 10)], ['周岁', `${Number(birth.slice(0, 4)) + 1}${birth.slice(4).replace('-02-29', '-02-28')}`]];
+}
+/** 今天和往后、家里宝宝的这三个日子（p40-7、p15-N2）。 */
+export const kidDays = (j: Jia, today: string) => (j.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today).flatMap((k) => kidMarks(k.birth).filter(([, d]) => d >= today).map(([n, date]) => ({ name: `${k.name?.trim() || '宝宝'}${n}`, date }))).sort((a, b) => a.date.localeCompare(b.date));
 
 /**
  * 改身份时把本人那一行挪到对的位置（第七轮 C2，x13、x5）：一个人选了「女」、填了自己的生日（称呼、时刻、出生地），
@@ -189,22 +227,32 @@ export function manyueDay(birth: string): string {
  * 反过来只填了妻子一方的改回「一个人」，挪回本人那一行并记成「女」。
  */
 export function moveForWho(d: Jia, wed: boolean): Jia {
-  if (wed && d.sex === '女' && !d.nvBirth) return { ...d, sex: undefined, birth: undefined, time: undefined, tz: undefined, nanName: undefined, nvBirth: d.birth, nvTime: d.time, nvTz: d.tz, nvName: d.nvName ?? d.nanName };
-  if (!wed && !d.birth && d.nvBirth) return { ...d, sex: '女', birth: d.nvBirth, time: d.nvTime, tz: d.nvTz, nanName: d.nvName, nvBirth: undefined, nvTime: undefined, nvTz: undefined, nvName: undefined, lead: undefined };
+  if (wed && d.sex === '女' && !d.nvBirth) return { ...d, sex: undefined, birth: undefined, time: undefined, tz: undefined, bd: undefined, nanName: undefined, nvBirth: d.birth, nvTime: d.time, nvTz: d.tz, nvBd: d.bd, nvName: d.nvName ?? d.nanName };
+  if (!wed && !d.birth && d.nvBirth) return { ...d, sex: '女', birth: d.nvBirth, time: d.nvTime, tz: d.nvTz, bd: d.nvBd, nanName: d.nvName, nvBirth: undefined, nvTime: undefined, nvTz: undefined, nvBd: undefined, nvName: undefined, lead: undefined };
   return d;
+}
+/** 两个人的资料对调（第十一轮 r37-2：先按「你」填了生日，再说自己是妻子）。 */
+export const swapSides = (d: Jia): Jia => ({ ...d, ...(d.lead ? { lead: d.lead === '妻子' ? '丈夫' as const : '妻子' as const } : {}), birth: d.nvBirth, time: d.nvTime, tz: d.nvTz, bd: d.nvBd, nanName: d.nvName, nvBirth: d.birth, nvTime: d.time, nvTz: d.tz, nvBd: d.bd, nvName: d.nanName });
+/** 生了：把记着预产期 due 的那个孩子（双胞胎同一天的一起）换成真实生日，去掉「家有孕妇」；没填过预产期的添一个（30 天验收 L05-1、L05-7）。 */
+export function bornOn(j: Jia, due: string | undefined, birth: string): Jia {
+  const kids = j.kids ?? [];
+  const has = !!due && kids.some((k) => k.birth === due);
+  return { ...j, pregnant: undefined, kids: has ? kids.map((k) => (k.birth === due ? { ...k, birth } : k)) : [...kids, { name: '', birth }] };
 }
 /** 两个人怎么称呼：[丈夫一方, 妻子一方]。一个人就是「你」。 */
 export function jiaNames(j: Jia): [string, string] {
+  if (j.sx) return [j.sx.who, j.sx.who];
   if (j.single) { const me = j.nanName?.trim() || j.alias || '你'; return [me, me]; }
   const [a, b] = j.engaged ? ['新郎', '新娘'] : ['丈夫', '妻子'];
   const al = j.alias && oneSide(j) ? j.alias : ''; // 只填了一方的客户那套（withAlias）
   const n: [string, string] = [j.nanName?.trim() || (al && j.birth ? al : a), j.nvName?.trim() || (al && j.nvBirth ? al : b)];
   // D-0037 Q12②：勾了「拿手机的是我」的那一位叫「你」（今日页、选日子；分享各处已把「你」换成「我」）
   if (j.self) n[j.self === '男' ? 0 : 1] = '你';
+  else if (j.yet) return ['你', j.nvName?.trim() || '另一半'];
   return n;
 }
 /** 不按「拿手机的是我」换成「你」的称呼（日课单给别人看，D-0037 Q12②）。 */
-export const realNames = (j: Jia): [string, string] => jiaNames({ ...j, self: undefined });
+export const realNames = (j: Jia): [string, string] => jiaNames({ ...j, self: undefined, yet: undefined });
 /**
  * 这天冲到家里谁（第四轮 H-02：「按我们家」一行冲到家里人却不点名）：生年地支与日冲的地支相同即冲，生年干支相同是「正冲」。
  * 孩子只算已经出生的（还没出生的看胎神，H-29）。today：今天（YYYY-MM-DD）。
@@ -223,27 +271,51 @@ export const gzOfYear = (y: number) => '甲乙丙丁戊己庚辛壬癸'[(((y - 4
 export function familyGz(j: Jia, today: string): [string, string][] {
   const [a, b] = jiaNames(j);
   const ppl: [string, string | undefined][] = [
-    [a, yearGz(...bjOf(j))],
+    [a, j.sx ? `·${j.sx.z}` /* 只知道属相，天干空着：冲得出，天克算不出 */ : yearGz(...bjOf(j))],
     ...(j.single ? [] : [[b, yearGz(...bjOf(j, true))] as [string, string | undefined]]),
-    ...(j.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today).map((k): [string, string | undefined] => [k.name || '孩子', yearGz(k.birth)]),
+    ...(j.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today).map((k): [string, string | undefined] => [k.name || '孩子', yearGz(k.birth, k.time)]),
     ...(j.elders ?? []).filter((e) => e.year >= 1901).map((e): [string, string] => [elderName(e, j.elders!), gzOfYear(e.year)]),
   ];
   return ppl.filter((p): p is [string, string] => !!p[1]);
 }
 /** 长辈的叫法（fix16 D-03）：不填称呼的存成「长辈」；有两位以上都没起称呼的，按出生年分开叫「1966年生的长辈」，不一句里两个「长辈」。 */
 export const elderName = (e: { name: string; year: number }, all: { name: string; year: number }[]) =>
-  (e.name?.trim() || '长辈') === '长辈' && all.filter((x) => (x.name?.trim() || '长辈') === '长辈').length > 1 ? `${e.year}年生的长辈` : e.name?.trim() || '长辈';
+  (e.name?.trim() || '长辈') === '长辈' && all.filter((x) => (x.name?.trim() || '长辈') === '长辈').length > 1 && e.year ? `${e.year}年生的长辈` : e.name?.trim() || '长辈';
 /** 合伙人的叫法：没起称呼的存成「合伙人」，不写成「合伙人合伙人」（第二次回归 rB 新发现 5）。 */
-export const partnerLabel = (name: string) => (!name ? '合伙人' : name.startsWith('合伙人') ? name : `合伙人${name}`);
+export const partnerLabel = (name: string) => (!name ? '合伙人' : name === '你' || name.startsWith('合伙人') ? name : `合伙人${name}`);
+/**
+ * 合伙人另存成一套资料的（套名写着「合伙」「股东」，第十一轮 r20-2）：看自己这套时照合伙人提醒；切到合伙人那套时，提醒的是「你」。
+ * 原来两套各看各的，同一天一套「很好」、一套「凶」，没人说一声。
+ */
+const PARTNER_SET = /合伙|股东/;
+function partnerSets(j: Jia): { name: string; gz: string }[] {
+  const s = loadStore(), theirs = PARTNER_SET.test(j.name ?? '');
+  return s.sets.flatMap((x, i) => {
+    const gz = x.name === j.name ? undefined : yearGz(...bjOf(x));
+    return gz && (theirs ? i === 0 : PARTNER_SET.test(x.name ?? '')) ? [{ name: theirs ? '你' : x.name!, gz }] : [];
+  });
+}
+/** 「我家」里填的合伙人：店铺里填的那位在前，单独填的在后；同一个人（同年生，同名或有一处没写称呼）只算一次。选日子提醒、日课单带入同一份。 */
+export function matesOf(j: Jia): { name: string; gz: string }[] {
+  const put = (xs: { name: string; year: number }[]) => xs.filter((p) => p.year >= 1901).map((p) => ({ name: p.name || '合伙人', gz: gzOfYear(p.year) }));
+  const shop = put((j.places ?? []).filter((p) => p.shop && p.partner).map((p) => p.partner!)), own = put(j.partners ?? []);
+  const same = (a: { name: string; gz: string }, b: { name: string; gz: string }) => a.gz === b.gz && (a.name === b.name || a.name === '合伙人' || b.name === '合伙人');
+  return [...shop.map((s) => (s.name === '合伙人' && own.find((o) => same(s, o))) || s), ...own.filter((o) => !shop.some((s) => same(s, o)))]
+    .filter((x, i, a) => a.findIndex((y) => y.name === x.name && y.gz === x.gz) === i);
+}
 /** 开业、签约这天冲到哪位合伙人（D-0022 第 26 点）：店铺填了合伙人出生年的；place 选了某家店铺就只看那一家。只提醒，不改等级。 */
 /** gz：合伙人自己的生年干支（第七轮 C3，x14：正冲那句要写他自己的，不是当天冲的干支）。 */
 export function chongPartners(j: Jia, chongGz: string, place = '', dayGz?: string): { name: string; zheng: boolean; gz: string }[] {
-  return (j.places ?? [])
-    .filter((p) => p.shop && p.partner && p.partner.year >= 1901 && (!place || p.name === place))
-    .map((p) => ({ name: p.partner!.name || '合伙人', gz: gzOfYear(p.partner!.year) }))
+  const own = matesOf(place ? { ...j, places: j.places?.filter((p) => p.name === place) } : j);
+  // 单独填的和「我家」里那一套是同一个人的，只说一次
+  return [...own, ...partnerSets(j).filter((x) => !own.some((o) => o.name === x.name && o.gz === x.gz))]
     .filter((x) => x.gz[1] === chongGz[1])
     .map((x) => ({ name: x.name, gz: x.gz, zheng: dayGz ? tkdc(dayGz, x.gz) : x.gz === chongGz }));
 }
+/** 要看合伙人的事（D-0039）：签约没选店铺的、动工的，不看店铺那位，只看单独填的几位（fix16 B1-08）。 */
+export const PARTNER_EV = new Set<string>(['kaiye', 'qiyue', 'dongtu']);
+export const partnersHit = (j: Jia, ev: string | undefined, place: string | undefined, chongGz: string, dayGz?: string) =>
+  !ev || !PARTNER_EV.has(ev) ? [] : chongPartners(ev === 'kaiye' || (ev === 'qiyue' && place) ? j : { ...j, places: undefined }, chongGz, place, dayGz);
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 /**
  * 今年犯太岁的家里人（D-0022 第 36 点，H-32）：生年地支与太岁（年支，立春分年）相同是值太岁（本命年），相冲是冲太岁；
@@ -251,7 +323,7 @@ const ZHI = '子丑寅卯辰巳午未申酉戌亥';
  */
 export function fanTaisui(j: Jia, yearZhi: string, today: string): { name: string; zhi: string; kind: '值' | '冲' }[] {
   // 第六轮 D-0023 第 8 点（H-24）：今年出生的孩子不提本命年（出生这一年就是本命年）
-  const born = new Set((j.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today && Date.parse(today) - Date.parse(k.birth) < 400 * 864e5 && yearGz(k.birth)?.[1] === yearZhi).map((k) => k.name || '孩子'));
+  const born = new Set((j.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today && Date.parse(today) - Date.parse(k.birth) < 400 * 864e5 && yearGz(k.birth, k.time)?.[1] === yearZhi).map((k) => k.name || '孩子'));
   return familyGz(j, today)
     .filter(([name, gz]) => !(born.has(name) && gz[1] === yearZhi))
     .map(([name, gz]) => ({ name, zhi: gz[1], kind: gz[1] === yearZhi ? ('值' as const) : (ZHI.indexOf(gz[1]) + 6) % 12 === ZHI.indexOf(yearZhi) ? ('冲' as const) : null }))
@@ -261,18 +333,15 @@ export function fanTaisui(j: Jia, yearZhi: string, today: string): { name: strin
  * 民间另说的刑、害、破太岁（第六轮 D-0023 第 8 点，H-04）：值、冲以外，生年地支与太岁相刑、相害、相破的，只作一行轻提醒。
  * 2026 午年：害丑、破卯（刑午即值太岁，不另提）；2027 未年：刑丑戌、害子、破戌。
  */
-const HAI: Record<string, string> = { 子: '未', 未: '子', 丑: '午', 午: '丑', 寅: '巳', 巳: '寅', 卯: '辰', 辰: '卯', 申: '亥', 亥: '申', 酉: '戌', 戌: '酉' };
-const PO: Record<string, string> = { 子: '酉', 酉: '子', 丑: '辰', 辰: '丑', 寅: '亥', 亥: '寅', 卯: '午', 午: '卯', 巳: '申', 申: '巳', 未: '戌', 戌: '未' };
-const XING: Record<string, string> = { 寅: '巳申', 巳: '寅申', 申: '寅巳', 丑: '戌未', 戌: '丑未', 未: '丑戌', 子: '卯', 卯: '子' };
 export function taisuiLight(j: Jia, yearZhi: string, today: string): { name: string; zhi: string; kind: string }[] {
   const heavy = new Set(fanTaisui(j, yearZhi, today).map((x) => x.name));
   return familyGz(j, today)
     .filter(([name, gz]) => !heavy.has(name) && gz[1] !== yearZhi)
-    .map(([name, gz]) => ({ name, zhi: gz[1], kind: [XING[yearZhi]?.includes(gz[1]) && '刑', HAI[yearZhi] === gz[1] && '害', PO[yearZhi] === gz[1] && '破'].filter(Boolean).join('、') }))
+    .map(([name, gz]) => ({ name, zhi: gz[1], kind: [SHU_XING[yearZhi]?.includes(gz[1]) && '刑', SHU_HAI[yearZhi] === gz[1] && '害', SHU_PO[yearZhi] === gz[1] && '破'].filter(Boolean).join('、') }))
     .filter((x) => x.kind);
 }
 /** 「我家」的预产期：还没出生的孩子里最早的那个生日（today 以后）；没填为空。 */
-export const jiaDue = (j: Jia, today = ymd(new Date())) => (j.kids ?? []).map((k) => k.birth).filter((b) => /^\d{4}-\d{2}-\d{2}$/.test(b) && b > today).sort()[0];
+export const jiaDue = (j: Pick<Jia, 'kids'>, today = ymd(new Date())) => (j.kids ?? []).map((k) => k.birth).filter((b) => /^\d{4}-\d{2}-\d{2}$/.test(b) && b > today).sort()[0];
 /** 家里有孕妇：「我家」勾了「家有孕妇」才算（D-0021 第 23 点：勾了才显示胎神；第四轮按预产期推的不再用）。 */
 /** date：看的那一天——过了预产期（宝宝按期已出生）不再按孕妇提醒、排序（第八轮 R4-2，taishen.ts pregnantOn）；不给只看勾没勾。 */
 export const expecting = (j: Jia, date?: string) => (date ? pregnantOn(!!j.pregnant, date, jiaDue(j)) : !!j.pregnant);
@@ -287,6 +356,26 @@ export const oneSide = (j: Jia) => !j.single && !!j.birth !== !!j.nvBirth;
 export const wifeLead = (j: Jia) => !j.single && j.lead === '妻子';
 /** 主事人的生日；主事人没填、另一方填了的，按另一方（D-0021 第 23 点：只按已知一方算）。 */
 export const leadBirth = (j: Jia) => (wifeLead(j) ? j.nvBirth || j.birth : j.birth || (j.single ? undefined : j.nvBirth));
+/** 拿手机的是哪一位（0 丈夫或自己，1 妻子）：选过「我是哪一位」又填了生日的按他本人，没选的按主事人。「今天对你」、每天那条都说他。 */
+export const meSide = (j: Jia): 0 | 1 => (j.self === '女' && j.nvBirth ? 1 : j.self === '男' && j.birth ? 0 : leadBirth(j) === j.nvBirth && !j.single && (wifeLead(j) || !j.birth) ? 1 : 0);
+/** 两个人的生日都填了、没说自己是哪一方的：先问一句，不拿新郎当本人（N25-4）。 */
+export const askSide = (j: Jia) => !j.single && !j.self && !j.yet && !!j.nvBirth && (!!j.birth || !!j.pregnant) /* 只填了孕妇生日的也问：拿手机的是她还是他（r40-新6） */;
+/** 办婚事的是他们自己时，拿手机的是新郎（男）还是新娘（女）；已婚的那套多半在替别人看，不拿来认。 */
+export const wedSide = (j: Jia): '男' | '女' | undefined => (j.single ? j.sex : j.engaged ? j.self : undefined);
+/**
+ * 这个生日的生年干支：是「我家」里谁的，就按那个人填的出生时刻（大人还有出生地时区）算；不是家里人的按当天算。
+ * 立春当天、交节前出生又填了时刻的，选日子按时刻算属兔，今天对你、顺不顺、孩子那几处原来不带时刻说属龙（第三十批第 3 组）。
+ * shortcut: 两口子同一天生、时刻分在交节两边的认成丈夫那一位；要分开得让调用的地方传是谁。
+ */
+export const gzFor = (j: Jia, birth?: string) => (birth && birth === j.birth ? yearGz(...bjOf(j)) : birth && birth === j.nvBirth ? yearGz(...bjOf(j, true)) : yearGz(birth, (j.kids ?? []).find((k) => k.birth === birth)?.time));
+export type Someone = { birth: string; time?: string; tz?: string; sex?: '男' | '女' | '' };
+/** 把推算里手填的自己的生日放进「我家」；只是算一算、还没存的（每月一条）也照这个样子。 */
+export const putBirth = (jia: Jia, p: Someone): Jia => {
+  const single = jia.single ?? !(jia.kids?.length || jia.engaged);
+  const got = { time: p.time || undefined, tz: p.tz || undefined };
+  return !single && p.sex === '女' ? { ...jia, nvBirth: p.birth, nvTime: got.time, nvTz: got.tz } : { ...jia, single, birth: p.birth, ...got, ...(single && p.sex ? { sex: p.sex } : {}) };
+};
+export const meBirth = (j: Jia) => (askSide(j) ? undefined : (meSide(j) ? j.nvBirth : j.birth) || leadBirth(j));
 
 /** 按事选日要用的是否已填（D-0021 第 21 点起没填也能先看通用结论，这里只决定要不要提示「填了更准」）。house：这件事要不要看房子；只看人的事传 false，只要生日。 */
 export const jiaReady = (j: Jia, house = true) => !!leadBirth(j) && (!house || !!j.shan || !!j.noHouse);
@@ -372,7 +461,8 @@ const newWhere = (i: number): 'cn' | 'local' => {
   return i === 0 && g === 'cn' ? 'cn' : 'local';
 };
 /** 存当前这一套（还没有就新建）；name 空着按原名或「我们家」「第 N 套」；第一套没自己起名的，一个人叫「我」（第四轮 B-02）。 */
-export function putJia(s: JiaStore, j: Jia): JiaStore {
+export function putJia(s: JiaStore, j0: Jia): JiaStore {
+  const j = hushNames(j0);
   const sets = [...s.sets];
   const i = sets[s.cur] ? s.cur : sets.length;
   const typed = j.name?.trim();
@@ -406,7 +496,8 @@ export const isSelfSet = (s: JiaStore, i: number): boolean => {
 
 /** 导出全部几套（存成本机文件，不上传；同日课单「导出全部委托」）。 */
 /** extra：丧事页填的过世的人生日（huangli.wang）、坟的坐山（huangli.fen）也一起导出（第八轮二 today#10，x20-B5：换手机后要重填）。 */
-export const exportJia = (s: JiaStore, extra: { wang?: string | null; fen?: string | null } = {}) => JSON.stringify({ app: 'huangli', kind: 'jia', v: 2, cur: s.cur, sets: s.sets.map(cleanJia), ...(extra.wang ? { wang: extra.wang } : {}), ...(extra.fen ? { fen: extra.fen } : {}) }, null, 1);
+/** said：像求助的原话，自己勾了才带（keep.ts）。 */
+export const exportJia = (s: JiaStore, extra: { wang?: string | null; fen?: string | null; said?: boolean } = {}) => JSON.stringify({ app: 'huangli', kind: 'jia', v: 2, cur: s.cur, sets: s.sets.map(cleanJia).map((x) => (extra.said ? x : { ...x, said: undefined })), ...(extra.wang ? { wang: extra.wang } : {}), ...(extra.fen ? { fen: extra.fen } : {}) }, null, 1);
 // Date.parse 会把某些不存在的日期进位到下个月，需用 ISO 日历日再核对一次。
 function backupDay(v: unknown): string | undefined {
   if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v) || v < '1901-01-01' || v > '2100-12-31') return;
@@ -418,26 +509,29 @@ function backupDay(v: unknown): string | undefined {
 export function sanitizeJia(x: unknown): Jia | null {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
   const o = x as Record<string, unknown>;
-  const str = (v: unknown, n: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : undefined);
+  const str = (v: unknown, n: number) => (typeof v === 'string' && v.trim() ? [...v.trim()].slice(0, n).join('') /* 按字数截，表情不截成半个（半个的存账号、放进网址都会出错） */ : undefined);
   const day = backupDay;
   const tz = (v: unknown) => (typeof v === 'string' && TZ_OPTIONS.some(([k]) => k === v) ? v : undefined);
   const shan = (v: unknown) => (typeof v === 'string' && (SHAN_RING as readonly string[]).includes(v) ? v : undefined);
   const yes = (v: unknown) => (v === true ? true : undefined);
+  const bd = (v: unknown): Bd | undefined => (v === '公历' || v === '农历' ? v : undefined);
   const year = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 1901 && v <= 2100 ? v : 0);
   const arr = (v: unknown) => (Array.isArray(v) ? v.filter((y): y is Record<string, unknown> => !!y && typeof y === 'object') : []);
   const places = arr(o.places).slice(0, 3).map((p) => {
     const pt = p.partner && typeof p.partner === 'object' ? (p.partner as Record<string, unknown>) : null;
     return { name: str(p.name, 12) ?? '', shan: shan(p.shan) ?? '', shop: yes(p.shop), newHome: yes(p.newHome), partner: pt && year(pt.year) ? { name: str(pt.name, 8) ?? '合伙人', year: year(pt.year) } : undefined };
   }).filter((p) => p.name && p.shan && p.name !== '家');
-  const kids = arr(o.kids).slice(0, 6).map((k) => ({ name: str(k.name, 8) ?? '宝宝', birth: day(k.birth) ?? '', sex: k.sex === '男' || k.sex === '女' ? (k.sex as '男' | '女') : undefined, time: str(k.time, 8) })).filter((k) => k.birth);
-  const elders = arr(o.elders).slice(0, MAX_ELDERS).map((e) => ({ name: str(e.name, 8) ?? '长辈', year: year(e.year) })).filter((e) => e.year);
+  const kids = arr(o.kids).slice(0, 6).map((k) => ({ name: str(k.name, 8) ?? '宝宝', birth: day(k.birth) ?? '', sex: k.sex === '男' || k.sex === '女' ? (k.sex as '男' | '女') : undefined, time: str(k.time, 8), bd: bd(k.bd) })).filter((k) => k.birth);
+  const elders = arr(o.elders).slice(0, MAX_ELDERS).map((e) => ({ name: str(e.name, 8) ?? '长辈', year: year(e.year), lunar: typeof e.lunar === 'string' && /^([1-9]|1[0-2])-([1-9]|[12]\d|30)$/.test(e.lunar) ? e.lunar : undefined })).filter((e) => e.year || e.lunar);
+  const partners = arr(o.partners).slice(0, 3).map((p) => ({ name: str(p.name, 8) ?? '合伙人', year: year(p.year) })).filter((p) => p.year);
   const j: Jia = {
-    name: str(o.name, 12), birth: day(o.birth), time: str(o.time, 8), tz: tz(o.tz), nvBirth: day(o.nvBirth), nvTime: str(o.nvTime, 8), nvTz: tz(o.nvTz),
+    ...(partners.length ? { partners } : {}),
+    name: str(o.name, 12), birth: day(o.birth), time: str(o.time, 8), tz: tz(o.tz), nvBirth: day(o.nvBirth), nvTime: str(o.nvTime, 8), nvTz: tz(o.nvTz), bd: bd(o.bd), nvBd: bd(o.nvBd),
     single: yes(o.single), engaged: yes(o.engaged), nanName: str(o.nanName, 10), nvName: str(o.nvName, 10),
-    self: o.single !== true && (o.self === '男' || o.self === '女') ? o.self : undefined,
+    self: o.single !== true && (o.self === '男' || o.self === '女') ? o.self : undefined, yet: o.single !== true && !o.self ? yes(o.yet) : undefined,
     lead: o.lead === '妻子' || o.lead === '丈夫' ? o.lead : undefined, sex: o.sex === '男' || o.sex === '女' ? o.sex : undefined,
     shan: shan(o.shan), noHouse: yes(o.noHouse), places: places.length ? places : undefined, kids: kids.length ? kids : undefined, elders: elders.length ? elders : undefined,
-    pregnant: yes(o.pregnant), noWengGu: yes(o.noWengGu), noFumu: yes(o.noFumu), where: o.where === 'cn' || o.where === 'local' || (typeof o.where === 'string' && validZone(o.where)) ? o.where : undefined,
+    said: Array.isArray(o.said) ? o.said.filter((x) => typeof x === 'string').slice(0, 20) : undefined, pregnant: yes(o.pregnant), noWengGu: yes(o.noWengGu), noFumu: yes(o.noFumu), where: o.where === 'cn' || o.where === 'local' || (typeof o.where === 'string' && validZone(o.where)) ? o.where : undefined,
   };
   const out = cleanJia(JSON.parse(JSON.stringify(j)) as Jia);
   return Object.keys(out).some((k) => k !== 'name') ? out : null;
@@ -450,6 +544,8 @@ export function importJia(text: string, s: JiaStore): { store: JiaStore; added: 
   } catch {
     return null;
   }
+  // 「存一份」的总文件（services/keep.ts）里也有「我家」这一段，在这里选了照样能导入
+  if ((raw as { kind?: unknown } | null)?.kind === 'keep') raw = (raw as { jia?: unknown }).jia;
   const r = raw as { kind?: unknown; cur?: unknown; sets?: unknown; wang?: unknown; fen?: unknown };
   if (!r || r.kind !== 'jia' || !Array.isArray(r.sets)) return null;
   const wang = backupDay(r.wang);
@@ -471,7 +567,7 @@ export function importJia(text: string, s: JiaStore): { store: JiaStore; added: 
     const duplicate = sets.findIndex((x) => {
       const name = x.name;
       if (name !== base && !(name?.startsWith(prefix) && /^\d+$/.test(name.slice(prefix.length)))) return false;
-      return JSON.stringify(sanitizeJia({ ...x, name: base })) === JSON.stringify(sanitizeJia({ ...g, name: base }));
+      return JSON.stringify(sanitizeJia({ ...x, name: base, said: undefined })) === JSON.stringify(sanitizeJia({ ...g, name: base, said: undefined })); // 文件里多半不带原话（said）
     });
     if (duplicate >= 0) {
       if (!s.sets.length && r.cur === i) cur = duplicate;
@@ -500,15 +596,20 @@ export function useJiaStore(): [JiaStore, (f: (s: JiaStore) => JiaStore) => void
   const [store, setStore] = useState<JiaStore>(read);
   useEffect(() => {
     listeners.add(setStore);
-    return () => void listeners.delete(setStore);
+    // 另一个标签页改了、点了「撤回」：重读。没变的留着原来那个对象，免得全页跟着重排
+    const again = () => setStore((s) => { const x = read(); return JSON.stringify(x) === JSON.stringify(s) ? s : x; });
+    window.addEventListener('storage', again);
+    return () => { listeners.delete(setStore); window.removeEventListener('storage', again); };
   }, []);
   return [store, (f) => writeStore(f(read())), memoryOnly];
 }
+const BAD = 'huangli.jia.bad';
+const readable = (raw: string) => { try { return Array.isArray(JSON.parse(raw)?.sets); } catch { return false; } };
 function writeStore(next: JiaStore, persistentOnly = false) {
   try {
-    // 读取失败时可在本页继续使用，不能用空白回退资料覆盖原档。
+    // 原来那份读不懂的，先原样另存一份再写：不丢，也不会从此回回都存不进
     const raw = localStorage.getItem(KEY2);
-    if (raw !== null && !Array.isArray(JSON.parse(raw)?.sets)) throw new Error('Invalid JiaStore');
+    if (raw && !readable(raw)) localStorage.setItem(BAD, raw);
     localStorage.setItem(KEY2, JSON.stringify(next));
     mem = null; // 持久化成功后以本机为准，换页不能恢复已在其他标签页清除的旧资料。
     memoryOnly = false;
@@ -516,10 +617,16 @@ function writeStore(next: JiaStore, persistentOnly = false) {
     if (persistentOnly) return false;
     mem = next;
     memoryOnly = true;
+    saidNoSave();
   }
   listeners.forEach((l) => l(next));
+  window.dispatchEvent(new Event('huangli:jia')); // 手机提醒里「冲你」、农历生日跟着改（remind.ts）
   return true;
 }
+/** 「我家」刚才那一下存进本机了没有（没有的只在这次打开里有效）。 */
+export const jiaKept = () => !memoryOnly;
+/** 不在组件里存（services/keep.ts）：整份换成 next，同页各处跟着变；本机原档读不懂、存不进时不动，返回 false。 */
+export const putStore = (next: JiaStore): boolean => writeStore(next, true);
 /** 读取文件是异步的。合并时重读本机，保留其他标签页刚保存的资料及当前选择。 */
 export function restoreJia(text: string) {
   const result = importJia(text, read());
@@ -551,9 +658,22 @@ export const aliasOf = (nm0: string) => { const nm = noNote(nm0); return ({ 客�
 export function useJia(): [Jia, (j: Jia) => void] {
   const [s, update] = useJiaStore();
   // 同一份 store 给同一个对象（每次新建会让依赖它的副作用反复触发）
-  const j = useMemo(() => withAlias(s, s.cur), [s]);
-  return [j ?? NO_JIA, (x: Jia) => update((y) => putJia(y, x))];
+  const j = useMemo(() => withSx(withAlias(s, s.cur) ?? NO_JIA), [s]);
+  return [j, (x: Jia) => update((y) => putJia(y, x))];
 }
+
+/** 从手机日历点回来那一条带的：属相、是谁、说的哪天、「小心的日子」别办什么。地址会改写，这次打开里一直记着；关了就没了，不写进「我家」。 */
+export interface CalSx { z: string; who: string; d: string; big: string; t: string }
+export function calSx(): CalSx | undefined {
+  const c = typeof location === 'undefined' ? null : parseCal(location.hash);
+  try {
+    if (c?.sx) sessionStorage.setItem('huangli.sx', JSON.stringify({ z: c.sx, who: c.ren || '你', d: c.d, big: /^小心的日子：.*?别办(.+)$/.exec(c.t)?.[1] ?? '', t: c.t }));
+    const x = JSON.parse(sessionStorage.getItem('huangli.sx') ?? 'null') as CalSx | null;
+    return x?.z ? x : undefined;
+  } catch { return undefined; }
+}
+/** 大人的生日一个都没有时，先按日历带来的属相说冲不冲（r24d-1）。 */
+export function withSx(j: Jia): Jia { const x = leadBirth(j) ? undefined : calSx(); return x ? { ...j, sx: { z: x.z, who: x.who } } : j; }
 
 const PLACE_KEY = 'huangli.place';
 const placeListeners = new Set<(v: unknown) => void>();
@@ -631,3 +751,8 @@ export function defaultKid(kids: { birth: string }[], today: string): number {
   const up = ms.filter((x) => x.m >= today).sort((a, b) => (a.m < b.m ? -1 : 1))[0];
   return up ? up.i : ms.length ? ms.reduce((a, b) => (b.b > a.b ? b : a)).i : -1;
 }
+
+/** 填过朝向、住人的地方：家、另外的地方。店铺没有床和书桌，不列。 */
+export const homesOf = (j: Jia): { name: string; shan: string }[] => [{ name: '家', shan: j.shan ?? '' }, ...(j.places ?? []).filter((p) => !p.shop).map(({ name, shan }) => ({ name, shan }))].filter((p) => p.shan);
+/** 填到一半的「我家」，只留在这个标签页。 */
+export const DRAFT_KEY = 'huangli.jia.draft';

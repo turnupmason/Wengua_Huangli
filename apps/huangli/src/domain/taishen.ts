@@ -4,6 +4,32 @@
  * 按服务器给的农历标签（如「冬月初九」「闰六月初三」）取月，不在首屏加载历法库。
  */
 import { day as DAY, month as MONTH } from '../../server/data/B050-taishen.json';
+import { dayGz } from './ganzhi';
+import { taishenSay } from './voice';
+
+/** 胎神所占之处的白话（第三轮 H-06，n2：「厨灶栖」没写白话）：先认两字词，再认单字。今日资料（server/today-extra.ts）、提醒、小组件同一份。 */
+const TS_WORD: [string, string][] = [
+  ['仓库', '仓库'], ['房床', '卧房的床'], ['碓磨', '石碓石磨'], ['鸡栖', '鸡窝'], ['大门', '大门'], ['身床', '孕妇睡的床'],
+  ['门', '门口'], ['床', '床'], ['厨', '厨房'], ['灶', '灶台'], ['炉', '炉子'], ['厕', '厕所'], ['碓', '石碓（舂米的石臼）'], ['磨', '石磨'],
+  ['户', '门户'], ['窗', '窗'], ['堂', '厅堂'], ['房', '卧房'], ['仓', '仓房'], ['栖', '鸡窝'],
+];
+export function taishenPlace(zhan: string): string {
+  const out: string[] = [];
+  for (let s = zhan.replace(/^占/, ''); s; ) {
+    const w = TS_WORD.find(([k]) => s.startsWith(k));
+    if (!w) { out.push(s[0]); s = s.slice(1); continue; }
+    if (!out.includes(w[1])) out.push(w[1]);
+    s = s.slice(w[0].length);
+  }
+  return out.join('、');
+}
+/** 「外东南」→「屋外东南方」，「房内北」→「屋里北边」。 */
+export const taishenFang = (fang: string) => fang.replace(/^外(.+)$/, '屋外$1方').replace(/^房内(.+)$/, '屋里$1边');
+/** 某天胎神在哪一句，不带句号：「胎神在卧房的床：别打孔、别搬重物」；和今日页首屏同一句（plain.ts taishenSay）。手机里就能算，排提醒、小组件用。 */
+export function taishenTop(date: string): string {
+  const t = (DAY as Record<string, { zhan: string; fang: string }>)[dayGz(date)];
+  return taishenSay(`这天在${taishenPlace(t.zhan)}一带、${taishenFang(t.fang)}；农历这个月在屋里。`, '')?.top ?? '';
+}
 
 /** 农历标签所在月的月胎神，如「房床」「炉灶」；认不出为空。 */
 export function monthTaishen(lunarLabel: string): string {
@@ -36,7 +62,7 @@ export function taishenHeed(lunarLabel: string, ganzhi: string, what: string): s
   const d = taishenDayHit(ganzhi, w);
   if (!m && !d) return '';
   const at = w === 'anzao' ? '灶' : '床';
-  const head = m && d ? `这个月胎神在${at}，这天胎神也正在${at}` : m ? `这个月胎神在${at}` : `这天胎神正在${at}`;
+  const head = m && d ? `这个月胎神在${at}，这天胎神也正在${at}` : m ? `这个月胎神在${at}、这天不在` /* 第十轮复测 z7-N1 */ : `这天胎神正在${at}`;
   if (what === 'banjia') return `${head}：搬家时床先不动，安床${m ? '可提前或延后' : '另挑一天'}`;
   // fix16 B3-12（y3）：这天就是本月最好的一天时，「另挑一天」和「最吉」自相矛盾——说清只是老说法提醒、等级不变，介意的再另挑
   // 1.28.0（D-0024 第 13 点）：安灶胎神在灶的月份同安床排后，同一句
@@ -89,3 +115,8 @@ export const taishenPrefer = (what: 'anchuang' | 'anzao', due?: string) => ({
   // 第九轮 X7（v7-B1、z7-B1）：日胎神在床、月胎神在床各算一条同级排后，和冲夫妻、俗忌一起数（D-0024 第 7 条、F08 B 都是同级排后，谁也不压过谁）
   pen: (d: { lunarLabel: string; ganzhi: string; date?: string }) => (d.date && !pregnantOn(true, d.date, due) ? 0 : ({ 2: 0, 1: 1, 0: 1, [-1]: 2 } as Record<number, number>)[taishenRank(d.lunarLabel, d.ganzhi, what)]),
 });
+/** 这天胎神正在哪儿，动那儿的事就不举（D-0042 第八节，L05-A：头一句说胎神在厨房，宜里又写「修厨房」）。 */
+const TS_EVENT: [RegExp, RegExp][] = [[/厨|灶|炉/, /厨|灶/], [/床/, /床/], [/门|户/, /门(?!诊)/], [/仓|库/, /仓库/], [/厕/, /厕/], [/栖/, /鸡/], [/碓|磨/, /碓|磨/]];
+export const taishenOff = (ganzhi: string, yi: string[]) => { const z = (DAY as Record<string, { zhan: string }>)[ganzhi]?.zhan ?? ''; return yi.filter((x) => TS_EVENT.some(([at, what]) => at.test(z) && what.test(x))); };
+/** 家有孕妇、胎神或日游神在床在灶的日子：安床、安灶不拿来当「宜」的例子（第十轮复测 p14-1；宜栏照列，旁边说明）。 */
+export const pregOff = (f: { lunarLabel: string; ganzhi: string }) => ['安床', '安灶'].filter((x) => taishenWarn(f.lunarLabel, f.ganzhi, x) || youshenPreg(f.ganzhi, x));

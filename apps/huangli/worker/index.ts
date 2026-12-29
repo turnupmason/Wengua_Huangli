@@ -7,12 +7,23 @@
  * 取原仓库 apps/mobile/wrangler.jsonc 的同名值（公开值）；ALLOWED_ORIGINS 逗号分隔。
  * 密钥：REVENUECAT_SECRET_KEY（查黄历权益 huangli_member，D-0009）；SHARE_SIGNING_KEY（分享链接签名，D-0022 第 33 点）；
  * WECHAT_APP_SECRET、SUPABASE_SERVICE_ROLE_KEY（微信登录 /api/auth/wechat，server/wechat.ts；没设就回 503，App 里照常用别的登录）。
+ * /api/keep：登录的人自愿存一份资料（D-0041，server/keep.ts），存在 Durable Object；KEEP_ON='1' 才接，步骤见 docs/RELEASE.md R12。
  */
-import { handleAlmanacRequest } from '../server/almanac';
+import { handleAlmanacRequest, leafAnswer } from '../server/almanac';
+import type { LeafFor } from '../server/digest';
+import { feedAnswer } from '../server/ical';
 import { handleKnowledgeRequest, type KnowledgeFiles, type Prebuilt } from '../server/knowledge';
 import { zeriSitemap } from '../server/zeri';
 import { serveTopic } from './topics';
+import { cardAt } from '../server/shareCard';
+import { appPage } from '../server/sharePage';
+import { typeset } from '../server/typeset';
 import { wechatLogin } from '../server/wechat';
+import { Keep, handleKeep, type KeepEnv } from '../server/keep';
+import { RULESET_TAG, type AlmanacLeafData } from '../src/domain/almanacShared';
+
+/** Durable Object 的类要从 Worker 入口导出（wrangler.jsonc 的 migrations）。 */
+export { Keep };
 
 interface Env {
   ASSETS: { fetch(input: Request | string): Promise<Response> };
@@ -29,13 +40,17 @@ interface Env {
   WECHAT_APP_ID?: string;
   /** 密钥：微信 AppSecret。 */
   WECHAT_APP_SECRET?: string;
-  /** 密钥：Supabase service_role（只用来给微信登录的人建账号、发一次性登录凭据）。 */
+  /** 存到账号（D-0041）：每个账号一格；预览环境没有这个绑定，一律不接。 */
+  KEEP?: KeepEnv['KEEP'];
+  /** '1' 才接收、页面才显示开关。隐私政策上线后再改（docs/RELEASE.md R12）。 */
+  KEEP_ON?: string;
+  /** 密钥：Supabase service_role（给微信登录的人建账号、发一次性登录凭据；存到账号每周查一次这个人是不是已经注销）。 */
   SUPABASE_SERVICE_ROLE_KEY?: string;
 }
 
 /**
  * 典籍资料经 ASSETS 绑定读构建时算好的 kb/（scripts/build-kb.ts）：书目 built.json、按书分的清理稿 book/Bxxx.json（检索用）、按篇的 doc/<路径>.json（打开一篇用）、
- * 解梦 dream.json、机读数据原样。只读书目里列出的文件（缺文件时资源服务会回首页，不能凭路径直接读）。
+ * 解梦 dream.json、menglin/（《梦林玄解》拆小的各份）、机读数据原样。只读书目里列出的文件（缺文件时资源服务会回首页，不能凭路径直接读）。
  */
 const kbGet = async (env: Env, p: string) => {
   const r = await env.ASSETS.fetch(`https://assets.local/kb/${p.split('/').map(encodeURIComponent).join('/')}`);
@@ -59,8 +74,16 @@ const kbPre = (env: Env): Prebuilt => {
     },
     doc: async (p) => (await kbGet(env, `doc/${p}.json`)).json(),
     dreams: async () => (await kbGet(env, 'dream.json')).json(),
+    menglin: async (n) => (await kbGet(env, `menglin/${n}.json`)).json(),
   };
 };
+
+/** 构建时算好的撕页（scripts/build-daily.ts 写进 kb/leaves.json）；没有、过期或规则版本不同就现算。 */
+let leaves: Promise<Record<string, AlmanacLeafData>> | undefined;
+async function builtLeaves(env: Env): Promise<LeafFor> {
+  const days = await (leaves ??= kbGet(env, 'leaves.json').then((r) => r.json() as Promise<{ rules: string; days: Record<string, AlmanacLeafData> }>).then((x) => (x.rules === RULESET_TAG ? x.days : {})).catch(() => ({}) as Record<string, AlmanacLeafData>));
+  return (d) => days[d] ?? leafAnswer(d);
+}
 
 const corsOf = (origin: string | null, env: Env): Record<string, string> => {
   const allowed = new Set((env.ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean));
@@ -89,6 +112,16 @@ export default {
       return response;
     }
     const cors = corsOf(request.headers.get('Origin'), env);
+    // 小组件、提醒的往后 35 天与日历订阅：逐日现算较费 CPU，按「网址＋世界时日期＋规则版本」存边缘缓存
+    if (request.method === 'GET' && (url.pathname === '/api/almanac/digest' || url.pathname === '/api/almanac/cal.ics')) {
+      const q = new URLSearchParams(['d', 'n', 'on', 'k', 'g', 'tzn', 'zao', 'mt', 'jr', 'lang'].flatMap((k) => (url.searchParams.has(k) ? [[k, url.searchParams.get(k)!]] : [])));
+      const key = new Request(`${url.origin}${url.pathname}?${q}&at=${new Date().toISOString().slice(0, 10)}&rules=${encodeURIComponent(RULESET_TAG)}`);
+      const cache = (globalThis as unknown as { caches?: { default: Cache } }).caches?.default;
+      const hit = await cache?.match(key).catch(() => undefined);
+      const body = hit ?? ((a) => new Response(a.body, { status: a.status, headers: { 'Content-Type': a.type, 'Cache-Control': a.status === 200 ? 'public, max-age=43200' : 'no-store' } }))(feedAnswer(url.pathname, q, new Date(), await builtLeaves(env))!);
+      if (!hit && body.ok && cache) ctx?.waitUntil(cache.put(key, body.clone()).catch(() => {}));
+      return new Response(body.body, { status: body.status, headers: { ...Object.fromEntries(body.headers), ...cors } });
+    }
     if (url.pathname === '/api/almanac' || url.pathname.startsWith('/api/almanac/') || url.pathname === '/api/entitlement') {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
       const answer = await handleAlmanacRequest(
@@ -100,6 +133,7 @@ export default {
         headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': answer.cache ? 'public, max-age=86400' : 'no-store' },
       });
     }
+    if (url.pathname === '/api/keep') return handleKeep(request, env, cors);
     if (url.pathname === '/api/auth/wechat') {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
       if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: cors });
@@ -119,8 +153,29 @@ export default {
     if (url.pathname === '/zeri' || url.pathname.startsWith('/zeri/')) {
       return serveTopic(url, env.ASSETS, ctx);
     }
+    // 分享落地 /s/<事>/<日期>、更新记录 /gengxin（官网 /huangli/app/… 去掉前缀转来）
+    const card = cardAt(url.pathname);
+    if (card) return new Response((await card) as BodyInit, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800' } });
+    const own = appPage(url);
+    if (own?.to) return Response.redirect(url.origin + own.to, own.status);
+    if (own) return new Response(typeset(own.html), { status: own.status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
     if (url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
     if (url.pathname.startsWith('/kb/')) return new Response('Not found', { status: 404 });
-    return env.ASSETS.fetch(request);
+    const asset = await env.ASSETS.fetch(request);
+    // 发布切换期间，浏览器可能仍在请求上一版的分包。/assets 和 /daily 的正常
+    // 文件长期缓存，但绝不能把 HTML 或未命中结果作为该版本的静态文件缓存。
+    if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/daily/')) {
+      if (asset.status === 404 || (asset.ok && /^text\/html\b/i.test(asset.headers.get('Content-Type') || ''))) {
+        return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+      }
+      return asset;
+    }
+    // 保留原有的文档深链回退，只对导航返回入口，脚本、样式和数据请求不回退。
+    if (asset.status === 404 && (request.method === 'GET' || request.method === 'HEAD') &&
+        (request.headers.get('Sec-Fetch-Mode') === 'navigate' || request.headers.get('Accept')?.includes('text/html'))) {
+      url.pathname = '/';
+      return env.ASSETS.fetch(new Request(url, request));
+    }
+    return asset;
   },
 };

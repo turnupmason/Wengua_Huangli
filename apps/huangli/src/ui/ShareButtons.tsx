@@ -1,42 +1,42 @@
 /**
  * 「分享图片」「复制文字」两个按钮：今日页与选日子同一套样式、同一套提示（第四轮 E-25：下载、复制后没有提示；E-27：两处样式两套）。
  * link：选日子另给「复制链接」（第五轮 E-43：只想发链接的）。
- * 第六轮 E-11：「分享图片」先出预览（电脑上点了直接下载、发之前看不到图），预览里再点「分享」或「保存图片」；手机上也可以长按图片存相册。
+ * 第六轮 E-11：「分享图片」先出预览（电脑上点了直接下载、发之前看不到图），预览里再点「分享」或「存成图片」；手机上也可以长按图片存相册。
  * 第六轮回归 E-11：预览层 SharePreview 挂在 App 上，全站的分享图（选日子、今日、合婚、解梦、起名、日课单图）都走它。
  */
+import { dimBar } from './AccountFrame';
 import { useEffect, useRef, useState } from 'react';
-import { PREVIEW_EVENT, deliverPng, setPreviewReady, shortOf, showPreview } from '../domain/shareDelivery';
+import { PREVIEW_EVENT, deliverPng, setPreviewReady, showPreview } from '../domain/shareDelivery';
+import { pushLayer } from './layer';
 import { tidy } from './tidy';
 
-/** 全站一个分享图预览层（App 里挂一次）。 */
+/** 窗里的内容和样式点了分享才取；画图的同时就去取，不多等一趟。 */
+const loadBox = () => import('./SharePreview');
+/** 整段选好；iPhone 上只读的框 select() 选不中。 */
+const pickAll = (t: HTMLTextAreaElement | null) => { t?.focus({ preventScroll: true }); t?.setSelectionRange(0, t.value.length); };
+/** 全站一个分享图预览层（App 里挂一次）。这里只管开、关和浏览器「返回」。 */
 export function SharePreview() {
-  const [shot, setShot] = useState<{ file: File; url: string; long?: File } | null>(null);
-  const [msg, setMsg] = useState('');
+  const [shot, setShot] = useState<{ file: File; Box: Awaited<ReturnType<typeof loadBox>>['default'] } | null>(null);
   const dlg = useRef<HTMLDivElement>(null);
   const back = useRef<Element | null>(null);
   // 关预览时那几个定时器和监听：页面卸载就清掉（原来卸载后还会跑，第十轮 F4 转来）
   const stopClose = useRef(() => {});
   useEffect(() => () => stopClose.current(), []);
   useEffect(() => {
+    // 画图那会儿按钮是灰的，焦点已经掉到页面上：记着最后停过的那一个，关了还给它（只用键盘的人不用从页首再走一遍）
+    let last: EventTarget | null = null;
+    const seen = (e: FocusEvent) => { last = e.target; };
+    document.addEventListener('focusin', seen);
     const on = (e: Event) => {
       const file = (e as CustomEvent<File>).detail;
-      back.current = document.activeElement;
-      setMsg('');
-      setShot({ file, url: URL.createObjectURL(file) });
+      back.current = document.activeElement === document.body ? last as Element | null : document.activeElement;
+      // 窗取不到（断网）：直接交给系统分享或下载，不让这一下白点
+      void loadBox().then((m) => setShot({ file, Box: m.default }), () => deliverPng(file));
     };
     window.addEventListener(PREVIEW_EVENT, on);
     setPreviewReady(true);
-    return () => (window.removeEventListener(PREVIEW_EVENT, on), setPreviewReady(false));
+    return () => (document.removeEventListener('focusin', seen), window.removeEventListener(PREVIEW_EVENT, on), setPreviewReady(false));
   }, []);
-  useEffect(() => {
-    if (!shot) return;
-    dlg.current?.focus();
-    document.documentElement.classList.add('preview-open');
-    return () => {
-      document.documentElement.classList.remove('preview-open');
-      URL.revokeObjectURL(shot.url);
-    };
-  }, [shot]);
   const shut = () => {
     setShot(null);
     (back.current as HTMLElement | null)?.focus?.();
@@ -46,10 +46,13 @@ export function SharePreview() {
   const open = !!shot;
   useEffect(() => {
     if (!open) return;
-    history.pushState({ ...(history.state ?? {}), sharePreview: 1 }, '', location.href);
+    dlg.current?.focus();
+    document.documentElement.classList.add('preview-open');
+    const lit = dimBar();
+    pushLayer('sharePreview');
     window.addEventListener('popstate', shut);
     window.addEventListener('hashchange', shut);
-    return () => (window.removeEventListener('popstate', shut), window.removeEventListener('hashchange', shut));
+    return () => (lit(), document.documentElement.classList.remove('preview-open'), window.removeEventListener('popstate', shut), window.removeEventListener('hashchange', shut));
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   // 点「关闭」：先关，再退掉打开时压的那一条（不然要多按一次返回）
   // 第九轮 D6（m3-B7、n2-B2、n3-B1、n4-B2、y2-B4）：back 是异步的——关掉后马上改地址打开另一天，晚到的 back 把新地址退回原来那天（还滚到原来的位置）。
@@ -71,22 +74,6 @@ export function SharePreview() {
     window.addEventListener('popstate', onPop);
     history.back();
   };
-  const canShare = !!shot && typeof navigator !== 'undefined' && !!navigator.canShare?.({ files: [shot.file] });
-  const deliver = async () => {
-    if (!shot) return;
-    const r = await deliverPng(shot.file);
-    if (r === 'shared') return close();
-    // u2：浏览器拦下下载时页面查不到，不说「已保存」，只说交给了浏览器、没看到怎么办；预览留着好长按或右键存
-    if (r === 'saved') setMsg('图片已存到「下载」里；没找到的话，长按或右键点上面的图片保存');
-    if (r === 'fail') setMsg('没能保存：请长按或右键点上面的图片存下来');
-  };
-  // 第十轮 p38-6：今日图另有 3:4 短版，发小红书、朋友圈不被裁
-  const more = shot && (shot.long ?? (shortOf.has(shot.file) ? shot.file : null));
-  const swap = async () => {
-    if (!shot || !more) return;
-    const file = shot.long ?? (await shortOf.get(shot.file)!());
-    if (file) setShot({ file, url: URL.createObjectURL(file), long: shot.long ? undefined : shot.file });
-  };
   if (!shot) return null;
   return (
     <div className="share-preview" role="dialog" aria-modal="true" aria-label="分享图片预览" tabIndex={-1} ref={dlg} onKeyDown={e => {
@@ -99,40 +86,34 @@ export function SharePreview() {
         (e.shiftKey ? last : first).focus();
       }
     }} onClick={(e) => e.target === e.currentTarget && close()}>
-      <div className="share-preview-box">
-        <img src={shot.url} alt="要分享的图片" />
-        <p className="share-preview-tip" role="status">{tidy(msg || '手机上也可以长按图片，存到相册再发。')}</p>
-        <div className="share-preview-btns">
-          <button type="button" onClick={deliver}>{canShare ? '分享' : '保存图片'}</button>
-          {more && <button type="button" className="is-plain" onClick={swap}>{shot.long ? '换长图' : '换短版'}</button>}
-          <button type="button" className="is-plain" onClick={close}>关闭</button>
-        </div>
-      </div>
+      <shot.Box file={shot.file} close={close} />
     </div>
   );
 }
 
 /** disabled：要分享的内容还没取到（第五轮 M-18：断网时今日页没数据，按钮仍可按）。image：画好的 PNG 文件。 */
-export function ShareButtons({ image, text, link, disabled }: { image?: () => Promise<File | null>; text: () => string | Promise<string>; link?: () => Promise<string>; disabled?: boolean }) {
-  // 同一句提示再次出现，也从这次操作重新计时。
+/** quick：日期卡里那个「分享 ›」，只有一个字样，点了直接出图（第十轮复测 p38-9：原来只是滚下去，还要再点一次）。 */
+export function ShareButtons({ image, text, link, disabled, quick }: { quick?: string; image?: () => Promise<File | null>; text: () => string | Promise<string>; link?: () => Promise<string>; disabled?: boolean }) {
   const [notice, setNotice] = useState<{ text: string } | null>(null);
   const flash = (text: string) => setNotice({ text });
   useEffect(() => {
     if (!notice) return;
-    const timer = setTimeout(() => setNotice(null), 3500);
-    return () => clearTimeout(timer);
+    const off = () => setNotice(null); // 不自己收：过几秒一收，下面整块往上跳一行，正要点就点错。再点一次、去了别处才收
+    addEventListener('hashchange', off);
+    return () => removeEventListener('hashchange', off);
   }, [notice]);
   // 画图要等字体，按钮先写「正在生成…」，免得以为没点上
   const [busy, setBusy] = useState(false);
   const onImage = async () => {
     setBusy(true);
+    void loadBox().catch(() => {});
     try {
       const file = await image!();
       if (!file) throw new Error('no-image');
       // 没有预览层时（单测）直接分享或下载；下载了不说「已保存」（u2）
       const r = await showPreview(file);
       if (r === 'saved') flash('图片已存到「下载」里');
-      if (r === 'fail') flash('没能保存图片，请稍后再试');
+      if (r === 'fail') flash('图片没存成，请稍后再试');
     } catch {
       flash('没能生成图片，请稍后再试');
     } finally {
@@ -178,17 +159,18 @@ export function ShareButtons({ image, text, link, disabled }: { image?: () => Pr
       if (id === copying.current) flash('没能复制，内容暂时没准备好，请稍后重试。');
     }
   };
+  if (quick) return <><button type="button" className="leaf-fang" onClick={onImage} disabled={disabled || busy} aria-busy={busy}>{busy ? '正在生成…' : <span className="alm-nw">{quick}<span className="go" aria-hidden="true"> ›</span></span> /* 字大了「›」不单独落到下一行 */}</button>{notice && <small role="status">{tidy(notice.text)}</small>}</>;
   return (
     <div className="today-share">
       {image && <button type="button" onClick={onImage} disabled={disabled || busy} aria-busy={busy}>{busy ? '正在生成…' : '分享图片'}</button>}
       <button type="button" className={image ? 'is-plain' : ''} onClick={() => copy(text, '已复制，粘贴到聊天里就能发出去')} disabled={disabled}>复制文字</button>
       {link && <button type="button" className="is-plain" onClick={() => copy(link, '链接已复制，对方点开就是这一天')}>复制链接</button>}
-      <p role="status" className={notice || manual ? '' : 'sr'}>{tidy(manual ? '没能复制，请点下方文字全选后手动复制。' : notice?.text)}</p>
+      <p role="status" className={notice || manual ? '' : 'sr'}>{tidy(manual ? '没能复制。下面的字已经选好，长按它，点「拷贝」。' : notice?.text)}</p>
       {manual && !disabled && (
         <div className="share-manual">
           <textarea readOnly rows={4} aria-label="手动复制内容" value={manual}
-            onFocus={e => e.currentTarget.select()} onClick={e => e.currentTarget.select()} />
-          <button type="button" className="is-plain" onClick={() => setManual('')}>收起文字</button>
+            ref={pickAll} onFocus={e => pickAll(e.currentTarget)} onClick={e => pickAll(e.currentTarget)} />
+          <button type="button" className="is-plain" onClick={() => setManual('')}>收起</button>
         </div>
       )}
     </div>

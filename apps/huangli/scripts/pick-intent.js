@@ -56,18 +56,23 @@
       // 已安装用户可直接使用刚由本页确认版本的公开外壳。初访不安装离线外壳。
       try {
         if (!reactOnly && navigator.serviceWorker) {
-          // 同一次悬停、按下和聚焦可能连续触发。未安装时短暂记住空结果，
-          // 避免省流量模式下在导航前再次跨进程查找。已安装的外壳仍按原规则通知。
+          // 同一次悬停、按下和键盘聚焦共用查询。已通知的同版外壳也无须在点击时再唤醒。
+          // 页面恢复或浏览器迟迟不返回时允许新查询，过期的回调不能覆盖新操作。
           waitingLink = link;
-          if (!registration && (checkedAt == null || performance.now() - checkedAt >= 1500)) {
-            registration = navigator.serviceWorker.getRegistration('/huangli/app/');
-            registration.then(function (reg) {
-              registration = null;
-              if (!reg || !reg.active) checkedAt = performance.now();
-              if (reg && reg.active && target && target === waitingLink && target.isConnected && !document.hidden) {
-                reg.active.postMessage({ type: 'pick-intent', build: '__PICK_BUILD__' });
+          var now = performance.now();
+          if (checkedAt == null || now - checkedAt >= 1500) {
+            var lookup = navigator.serviceWorker.getRegistration('/huangli/app/');
+            registration = lookup;
+            checkedAt = now;
+            lookup.then(function (reg) {
+              if (registration !== lookup) return;
+              if (!reg || !reg.active) return;
+              if (!target || target !== waitingLink || !target.isConnected || document.hidden) {
+                checkedAt = undefined;
+                return;
               }
-            }).catch(function () { registration = null; });
+              reg.active.postMessage({ type: 'pick-intent', build: '__PICK_BUILD__' });
+            }).catch(function () { if (registration === lookup) checkedAt = undefined; });
           }
         }
       } catch (_) { /* 隐私模式可能禁止访问离线注册，仍允许原生预取 */ }
@@ -155,7 +160,7 @@
   document.addEventListener('click', opening);
   document.addEventListener('keydown', function (event) { if (event.key === 'Escape') clearNotice(); });
   window.addEventListener('pagehide', clearNotice);
-  window.addEventListener('pageshow', function () { checkedAt = undefined; clearNotice(); });
+  window.addEventListener('pageshow', function () { registration = checkedAt = undefined; clearNotice(); });
   document.addEventListener('visibilitychange', clearNotice);
   document.addEventListener('pointerover', plan);
   document.addEventListener('pointerdown', plan);

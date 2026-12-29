@@ -28,7 +28,7 @@ describe('E-15：书数说法全站一种「都说可以」', () => {
   it('列表、详情结论块、最吉卡、分享、印章小字都不出「都赞成」', () => {
     expect(ALL_SEVEN).toBe('说到的 6 部古书都说可以');
     expect(plainBooks({ yes: ['a'], no: [] }, '上吉')).toBe('古书说可以') // 2026-12-17 创始人：不报「只有一部书」;
-    expect(plainLead({ yes: ['a', 'b', 'c', 'd', 'e', 'f'], no: [] }, '上吉', { bad: 2 })).toBe('很好，可以办，说到的 6 部古书都说可以；只是有几条小讲究不太好');
+    expect(plainLead({ yes: ['a', 'b', 'c', 'd', 'e', 'f'], no: [] }, '上吉', { bad: 2 })).toBe('可以办，很好，说到的 6 部古书都说可以；小讲究见下面');
     expect(plainVotes({ yes: ['a', 'b', 'c'], no: [] })).toBe('说到的 3 部古书都说可以');
     const days = eventMonth('2026-12', 'kaiye', undefined, { gz: '壬戌', nv: '甲子', shan: '子' }).days as AlmanacJudgedData[];
     for (const d of days.filter(isGood)) {
@@ -131,14 +131,14 @@ describe('E-11、u2：全站分享图先出预览；下载不说「已保存」'
     expect(await showPreview(new File(['x'], 'a.png', { type: 'image/png' }))).toBe('shown');
     expect(await screen.findByRole('dialog', { name: '分享图片预览' })).toBeTruthy();
   });
-  it('点「保存图片」：交给浏览器下载，不说「已保存」；下载出错说「没能保存」，预览留着', async () => {
+  it('点「存成图片」：交给浏览器下载，不说「已保存」；下载出错说「没能保存」，预览留着', async () => {
     render(<SharePreview />);
     showPreview(new File(['x'], 'a.png', { type: 'image/png' }));
-    fireEvent.click(await screen.findByRole('button', { name: '保存图片' }));
+    fireEvent.click(await screen.findByRole('button', { name: '存成图片' }));
     await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/图片已存到「下载」里/));
     expect(document.body.textContent).not.toContain('已保存');
     vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => { throw new Error('blocked'); }, revokeObjectURL: () => {} }));
-    fireEvent.click(screen.getByRole('button', { name: '保存图片' }));
+    fireEvent.click(screen.getByRole('button', { name: '存成图片' }));
     await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/没能保存/));
     expect(screen.getByRole('dialog')).toBeTruthy();
   });

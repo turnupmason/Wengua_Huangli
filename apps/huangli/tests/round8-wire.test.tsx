@@ -46,7 +46,7 @@ describe('1. F10（n3-B3）：合伙人正冲同级排后，排后的理由点�
         return new Response(JSON.stringify(res.body), { status: res.status });
       });
       const r = render(<PickView initial={{ event: 'kaiye', month: '2027-01', date: null, bride: '', groom: '' }} entitlement="member" onRetryEntitlement={() => {}} onRoute={() => {}} />);
-      await waitFor(() => expect(r.container.querySelector('.alm-rank-behind')?.textContent).toContain('正冲合伙人老陈（属虎）'), { timeout: 20000 });
+      await waitFor(() => expect([...r.container.querySelectorAll('.alm-rank-behind')].map((x) => x.textContent).join()).toContain('正冲合伙人老陈（属虎）'), { timeout: 20000 });
       expect(r.container.querySelector('.alm-rank .is-best button b')?.textContent).not.toContain('1月29日');
     }, 40000);
   });
@@ -61,9 +61,10 @@ describe('2. F19（z15-B1）：日课单推荐时辰和选日子同一个判法 
     expect(oldHurt).toBe(false);
     expect(noRec(you)).toBe(true);
   });
-  it('日课单 HourPick 用 noRec（源码）：不再自带只认刑、害的正则', () => {
+  it('日课单的时辰只在 proHours 分，那里用 noRec（源码）：不再自带只认刑、害的正则', () => {
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
-    expect(pro).toContain('const bad0 = (h: ZiliaoHour) => noRec(h) ||'); // 第九轮 J8（z15-B2）：婚嫁日课纳采、安床另把刑破害新人的不推荐
+    expect(pro).toContain('hourKinds(data?.hours ?? [], data?.judged?.cautions, event)');
+    expect(readFileSync(resolve('src/domain/proHours.ts'), 'utf8')).toContain('=> noRec(h) ||'); // 第九轮 J8（z15-B2）：婚嫁日课纳采、安床另把刑破害新人的不推荐
     expect(pro).not.toMatch(/时与新\[郎娘\]\(\?:的生肖\)\?相\[刑害\]/);
   });
 });

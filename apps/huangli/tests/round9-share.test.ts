@@ -23,7 +23,7 @@ describe('S1 升降一句的收尾和等级同向', () => {
   it('k11-B3 婚嫁 2027-02-26（不看家里是平、结论次吉）：不写「所以差一些」', () => {
     const t = shareText(opts('jiaqu', '2027-02-26', { bride: '辰', groom: '寅', brideGz: '庚辰', groomGz: '戊寅' }, undefined, { jiaWord: '新人' }));
     // D-0037 Q5：降等的一条是天嗣（女方庚辰），分享不说；第九轮回归（k11-B3）：升降照原来的步骤算，说相合的原因、总的好一些（原断言「这个月对新娘的父母稍有不利，所以差一些」）
-    expect(t).toContain('和新人的生肖三合，但这个月对新娘的父母稍有不利，总的还是好一些；不看家里的情况时是「平」');
+    expect(t).toContain('和新人的生肖三合，但这个月不是新娘的大利月，总的还是好一些；不看家里的情况时是「平」'); // r14h-1（9ca441b2）：外面不写对谁不利，是哪一方在「每部书怎么说」里
     expect(t).not.toMatch(/天嗣|求子|生孩子|所以差一些/);
   });
   it('y2-T3 开业 12/25 大凶：不说「所以差一些」', () => {
@@ -85,7 +85,7 @@ describe('S3 分享行话与重复', () => {
   it('x6-T2、z4-T3、z4-T2 搬家 2027-01-15 爸妈家：不说「和它相冲」，六合与「很合」不说两遍', () => {
     const t = shareText(opts('banjia', '2027-01-15', undefined, { gz: '丁未', nv: '乙巳', shan: '子' }, { jiaWord: '爸妈家', fam: '家里人', owners: { 未: '妈妈', 巳: '爸爸' } }));
     expect(t).not.toContain('和它');
-    expect(t).toContain('今年逢坐三煞，这天又和朝向相冲');
+    expect(t).toContain('2026年逢坐三煞，这天又和朝向相冲'); // 第十轮 p11-10：分享写明是哪一年（1月15日还在立春前，算 2026 年）
     expect(t).not.toMatch(/六合、和爸妈家很合/);
   });
   it('x6-B2 婚嫁 2027-10-01：月份原因只说一次，白虎大杀、箭刃名目不进分享', () => {
@@ -132,17 +132,17 @@ describe('S3 分享行话与重复', () => {
 
 describe('S4 今日分享与页面一致', () => {
   it('v14-B1 2027-01-15：好时辰里巳时逢旬空，出远门不叫人挑巳时（和选日子出行同一判法）', () => {
-    const l = todayHoursLine(todayZiliao('2027-01-15').hours)!;
+    const l = todayHoursLine(todayZiliao('2027-01-15').hours) ?? ''; // D-0042（L02-9）：好的几个都要避开的，不推荐
     expect(l).not.toMatch(/出远门的挑巳/);
     const ch = basisOf('2027-01-15', 'chuxing').hours ?? [];
     const m = /出远门的挑(\S)时/.exec(l);
     if (m) expect(ch.find((h) => h.zhi === m[1])!.verdict).toMatch(/吉/);
   });
-  it('z10-B2、x19-B1：出远门的讲究单独一行，非今天不说「今天」', () => {
+  it('z10-B2、x19-B1：出远门的讲究单独一行，不说「今天」，也不写归忌这个名字', () => {
     const leaf = { date: '2026-12-18', lunarLabel: '冬月初十', ganzhi: '乙丑', huangHei: '黄道', yi: ['出行远行'], ji: [] } as Parameters<typeof todayShare>[0];
-    const t = todayShareText(leaf, undefined, undefined, false, undefined, { wg: '归忌', chong: '这天正冲晓晴（属羊）', clock: { day: '2026-12-19', h: 9 } });
-    expect(t).toContain('出远门：逢归忌，这天出门可以，回家、回程的另挑一天。');
-    expect(t).not.toContain('今天出门');
+    const t = todayShareText(leaf, undefined, undefined, false, undefined, { wg: '归忌', chong: '这天正冲晓晴（属羊）' });
+    expect(t).toContain('出远门：这天出门可以，回家、回程的另挑一天。');
+    expect(t).not.toMatch(/今天|归忌/);
     expect(t).not.toMatch(/晓晴（属羊）；/);
   });
   it('k6-T1、k9-T1：「这天冲我，我的大事另挑」；一个人说「按我的出生年」', () => {
@@ -156,11 +156,10 @@ describe('S4 今日分享与页面一致', () => {
     expect(todayHoursLine([h('午', '吉')])).toContain('这天没有大吉的，这个是吉');
     expect(todayHoursLine([h('寅', '大吉'), h('午', '吉'), h('未', '吉')])).toContain('白天没有大吉的，这几个是吉');
   });
-  it('w9-R4：今天的好时辰都过了，带「还能用」', () => {
+  it('N25g-1（改 N13-3）：写那一天全天的，几点发都一样', () => {
     const z = todayZiliao('2026-12-19');
     const leaf = { date: '2026-12-19', lunarLabel: '冬月十一', ganzhi: '丁卯', huangHei: '黄道', yi: [], ji: [] } as Parameters<typeof todayShare>[0];
-    const t = todayShare(leaf, z.hours, undefined, false, undefined, { clock: { day: '2026-12-19', h: 22 } });
-    expect(t.hours).toMatch(/^今晚还能用：亥时/); // 第九轮回归（x6-R1）：和首屏同一句（原断言「都已过」）
+    expect(todayShare(leaf, z.hours).hours).toBe(todayHoursLine(z.hours));
   });
   it('v6-T2：只逢诸事不宜，忌一栏不说两遍', () => {
     expect(jiBody({ ji: ['祈福还愿'], jiMore: false, jiNote: '诸事不宜' })).toBe('诸事不宜');
@@ -191,11 +190,13 @@ describe('S6 分享图排版', () => {
 });
 
 describe('S5 免费分享的宜忌和免费页面同一份', () => {
-  it('x3-B2 求医 12/24（按我家凶）：不再下一句「宜求医就诊」', () => {
-    const t = shareText({ date: '2026-12-24', eventLabel: '求医就诊', ev: 'qiuyi', previewTier: '凶', previewMine: true, leaf: { yi: ['求医就诊', '祭祀拜神'], ji: [], lunarLabel: '冬月十六', tiers: {} } });
-    expect(t).toContain('：凶（免费预告，按我家的情况）' /* 复审：不用「——」 */);
+  it('x3-B2 12/24（按我家凶）：不再下一句「宜」同一件事；看病的不写凶', () => {
+    // 第三十三批第 11 组：看病的日子是医院定的，发出去只写「照定好的时间去」（D-0042）；「宜」和等级不打架这一条改拿理发来核
+    expect(shareText({ date: '2026-12-24', eventLabel: '求医就诊', ev: 'qiuyi', previewTier: '凶', previewMine: true })).toMatch(/^求医就诊[^凶]*照定好的时间去[^凶]*$/);
+    const t = shareText({ date: '2026-12-24', eventLabel: '理发剃头', ev: 'titou', previewTier: '凶', previewMine: true, leaf: { yi: ['理发剃头', '祭祀拜神'], ji: [], lunarLabel: '冬月十六', tiers: {} } });
+    expect(t).toContain('：凶（按我家的情况）' /* 复审：不用「——」 */);
     expect(t).toContain('这天的宜忌（按我家调过）');
-    expect(t).not.toMatch(/宜[^；\n]*求医就诊/);
+    expect(t).not.toMatch(/宜[^；\n]*理发/);
   });
   it('x8-B1 订婚 2027-02-08（赤狗日）：宜里不列喜事，带赤狗日那句', () => {
     const t = shareText({ date: '2027-02-08', eventLabel: '订婚定亲', ev: 'dinghun', leaf: { yi: ['订婚定亲', '宴客开席', '祭祀拜神'], ji: [], lunarLabel: '正月初三', tiers: {} } });

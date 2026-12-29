@@ -5,7 +5,7 @@
  * 不另立规则：年、月两层的忌（岁破、三煞、年克山家、阴府、月三煞、月建冲山、月克山家、年家五黄暗建、戊己等）
  * 全部取「选日子 → 竖造」逐日判定（server/xiangzhu.ts 相主扶山、server/b050.ts《剋择讲义》）在这个月每一天都出现的那几条，
  * 所以这里说「不宜」的月份，选日子里这个月每一天都会封顶；日子本身的好坏仍归选日子。
- * 另加只作说明、不改等级的几样：本命真禄马贵人到山向（zhenDao，《协纪》卷三十四）、八节三奇到山向（《永吉通书》卷四、《造命宗镜集》）、
+ * 另加只作说明、不改等级的几样：本命真禄马贵人到山向（zhenDao，《协纪》卷三十三）、八节三奇到山向（《永吉通书》卷四、《造命宗镜集》）、
  * 《永吉通书》卷八各卦月家吉凶定局（原书没有震卦）、卷八各山六十年利不利与逐月竖造日子。
  */
 import YJ from './data/B078-24shan.json';
@@ -76,7 +76,7 @@ function parseGua(): Record<string, GuaTable> {
 }
 export const GUA_TABLE = parseGua();
 /** 本月《永吉》月家吉、凶星到坐山或向首。 */
-function guaStars(shan: string, yearGz: string, monthNo: number): { good: string[]; bad: string[] } {
+export function guaStars(shan: string, yearGz: string, monthNo: number): { good: string[]; bad: string[] } {
   const t = GUA_TABLE[GONG[shan]];
   const good: string[] = [];
   const bad: string[] = [];
@@ -161,7 +161,7 @@ function dayItems(date: string, shan: string, jian: string, gz: string | undefin
   }
   // 本命座（年、月）：宅长本命干支被年、月柱吊到坐山（《地理正义铅弹子砂水要诀》卷七）
   if (gz) for (const [w, p] of [['今年', f.yearGanzhi], ['本月', f.monthGanzhi]] as const) if (daoShan(p, shan) === gz) s.add(`c本命座：${w}（${p}）吊到坐${shan}山的正是当家人的本命${gz}（《地理正义铅弹子砂水要诀》说是本命的煞）`);
-  // 本命真禄马贵人到山向（《协纪辨方书》卷三十四）：今年的归年，本月的归月
+  // 本命真禄马贵人到山向（《协纪辨方书》卷三十三）：今年的归年，本月的归月
   if (gz) for (const z of zhenDao(shan, f, gz)) s.add(`g${z.replace(/^(今年|本月)（(..)入中）/, '$1（$2入中宫顺飞）')}：本命真禄马贵人到山向，《协纪辨方书》说造葬大吉`);
   return s;
 }

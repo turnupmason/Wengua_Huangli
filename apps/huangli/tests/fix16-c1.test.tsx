@@ -34,11 +34,11 @@ describe('C1-24、C1-23：安床按婚期往前挑', () => {
     expect(p).toContain('const wedGuess =');
     expect(p).toContain("婚期还没定，先按${toWed.label}往前、离它最近的好日子排起");
     // 第八轮 F25 C（D-0035）：纳采在婚期没定时也按嫁娶眼下最近的好日子往前排
-    expect(p).toContain('const toWed: { date: string; strict: boolean; label: string; guess?: boolean } | undefined = c.type === \'marriage\' && it.id === \'anchuang\' ? cap ?? wedGuess : c.type === \'marriage\' && it.id === \'nacai\' ? wedGuess : undefined;');
+    expect(p).toContain('const toWed: { date: string; strict: boolean; label: string; guess?: boolean } | undefined = c.type === \'marriage\' && it.id === \'anchuang\' ? cap ?? wedGuess : preWed ? wedGuess : undefined;'); // 第十一轮 r11-8：纳采、订婚同一做法（preWed）
   });
   it('C1-05：婚期定了，安床看到婚期那个月为止', () => {
     const p = src('ui/ProView.tsx');
-    expect(p).toContain("安床按婚期往前挑，这一项改看婚期前的");
+    expect(p).toContain("fo?.wed ? `排在${after}之前。`" /* 第十一轮 r11-8：安床、纳采、订婚共用一句；第三十三批写短，几个月上面一句已说 */);
     const c: Commission = { ...newCommission('marriage', '2027-03'), months: 2, choices: { nacai: { date: '2027-03-08' }, jiaqu: { date: '2027-08-11' } } };
     expect(candCap(c, 'anchuang', (id) => c.choices[id]?.date)?.date).toBe('2027-08-11');
   });
@@ -127,7 +127,7 @@ describe('宝宝日课（C1-10～C1-16）', () => {
   it('C1-13：百日早于第 100 天提醒；不说「在候选里」', () => {
     const p = src('ui/ProView.tsx');
     expect(p).toContain("还没到百日");
-    expect(p).toContain('这一天本不在候选里');
+    expect(p).toContain('不在这几个月的候选里');
   });
   it('C1-12：比较里还没到的百日不给等级', () => {
     expect(src('ui/ProView.tsx')).toContain('这天还没到", from!.label, "，不比');
@@ -158,7 +158,7 @@ describe('建房安葬（C1-17～C1-22、C1-27）', () => {
   });
   it('C1-19、C1-20：竖造也列房子；坟的栏名同选日子', () => {
     expect(p).toContain("(c.type !== 'zaozang' && c.type !== 'sangshi') || c.items.includes('shuzao') ? placesOf(j)"); // 第八轮 F18：丧事日课同只办安葬，不列房子
-    expect(p).toContain("坟背靠的方向（坐山；安葬，选填）");
+    expect(p).toContain("坟背靠的方向（坐山，选填）"); // 第三十三批：括号里塞三样，大字号下「选填」拆成两行
     expect(p).not.toContain("'坟的坐山（安葬；选填）'");
   });
   it('C1-21：白事单不印放假；退一步说年关、俗忌', () => {

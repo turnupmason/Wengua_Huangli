@@ -39,8 +39,8 @@ describe('第 8 条：宝宝日课客户单家用版印冲家里人与胎神，�
     const p = src('src/ui/ProView.tsx');
     expect(p).toContain("const tsClient = (it: FinalVersion['items'][number]) => (home ? tsWarn(it) : '');");
     expect(p).toContain('tsClient(it) && cnNums(tsClient(it)),'); // redText：竖排红单、白底单与竖排图同一份
-    expect(p).toContain("...(tsClient(it) ? [{ text: tsClient(it), kind: 'body' as const }] : []),"); // 横排图
-    expect(p).toContain("{kind === 'client' && tsClient(it) && <p>{tidy(tsClient(it))}</p>}"); // 横排网页、打印
+    expect(p).toContain('[chongNamed(it), tsClient(it), '); // 横排的图、网页、打印同一份 dayOf（N39g-7）
+    expect(p.match(/dayOf\(it\)/g)).toHaveLength(3); // 第三处是 lunarRows（分行标「冲」的新排法）
   });
 });
 
@@ -50,8 +50,7 @@ describe('第 11 条：出行页顶「能改期的挑个好日子；日子定了
     const p = pickSource;
     expect(p).toMatch(/: CHUXING_LEAD \/\* D-0024 第 11 点；D-0035 F45/); // D-0035 F45：签约也照出行说
     expect(p).toContain("'看病听医院安排，不必择时。'");
-    expect(p).toContain("'这天不算好日子；签约的日子定了就照常去，挑下面的好时辰。'");
-    expect(p).toContain("'这天不算好日子；出门能改期的挑个好日子，日子定了的，挑下面的好时辰。'");
+    expect(p).toContain("'这天不算好日子；这天签的，挑下面的好时辰。'"); // 第十一轮裁决：照常去只给 goAnyway 名单，签约不在内
     expect(p).not.toMatch(/出门'\}的日子定了就照常去/);
   });
 });
@@ -74,7 +73,7 @@ describe('第 17 条：三娘煞只在纳采、嫁娶提醒一句，不改等级
   });
   it('选日子详情、日课单候选卡各提醒一句', () => {
     expect(pickSource).toContain('{sanniangSay(j.lunarLabel, ev) && <p className="alm-why-note alm-sanniang">');
-    expect(src('src/ui/ProView.tsx')).toContain('{sanniangSay(d.lunarLabel, it.ruleEvent) && <small className="c">');
+    expect(src('src/ui/ProView.tsx')).toContain('sanniangSay(d.lunarLabel, it.ruleEvent) && [4, sanniangSay(d.lunarLabel, it.ruleEvent)],');
   });
 });
 
@@ -158,7 +157,7 @@ describe('第 25 条：「我家」每套各记在国内还是海外', () => {
   });
   it('缓存键：今日资料按时区分开存（切套换钟点不拿错）', () => {
     expect(src('src/services/api.ts')).toContain("once(`ziliao:${date}@${tzOf(date) ?? ''}`");
-    expect(src('src/ui/common.tsx')).toContain('}, [key, tries, where]);');
+    expect(src('src/ui/shell.tsx')).toContain('}, [key, tries, where]);');
   });
 });
 

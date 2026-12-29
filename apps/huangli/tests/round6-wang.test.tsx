@@ -24,7 +24,7 @@ describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () 
     const n = EVENT_GROUPS.length - 1; // 不算「常用」
     expect(body).toContain(`选日子里共 ${PICK_COUNT} 件事，分 ${n} 类`);
     expect(body).toContain(`<li>${PICK_COUNT} 件事按事选日`);
-    expect(body).toContain(`<h4>${PICK_COUNT} 件事怎么数</h4>`);
+    expect(body).toContain(`<h3>${PICK_COUNT} 件事怎么数</h3>`); // 2026-12-24：问答在二级标题下，这几条小标题改三级，不跳级
     expect(body).toContain(`「选日子」里能选的事共 ${PICK_COUNT} 件，分 ${n} 类`);
     expect(body).not.toMatch(/10[46] 件/);
   });
@@ -32,7 +32,8 @@ describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () 
     const kinds = NEW_TYPES.map((t) => KE_TYPES[t].label.replace(/日课$/, ''));
     // 第八轮 F18（D-0035「推荐 B」）：加丧事日课，七种
     expect(kinds).toHaveLength(7);
-    const li = body.match(/<li><b>([^<]+)<\/b>(.)种日课/)!;
+    // 第三轮：「丧事七种日课，」包成不拆的一块（<b>…宝宝、</b><span class="nw"><b>丧事</b>七种日课，</span>），先去掉 b、span 再找
+    const li = body.replace(/<\/?(?:b|span)\b[^>]*>/g, '').match(/<li>([^<]+?)(.)种日课/)!;
     expect(li[2]).toBe('七');
     for (const k of kinds) expect(li[1]).toContain(k);
     expect(body).toContain('家用版');
@@ -41,16 +42,15 @@ describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () 
     for (const t of TOOLS.filter((x) => x.id !== 'nianjing')) expect(body).toContain(`href="/huangli/app/#/tuisuan/${t.id}"><b>`);
     expect(body).toContain('<b>做七排期 ›</b>');
   });
-  it('年度卡和页底附注采用 App 汇率，附注按官网月卡、年卡顺序排列', () => {
+  it('年度卡、月度卡的约合价采用 App 汇率', () => {
     const [monthly, yearly] = HUANGLI_PRODUCTS;
     const spans = [...body.matchAll(/<span data-fx="(\w+)"[^>]*>([^<]+)<\/span>/g)];
     expect(spans.map((m) => m[1])).toEqual(['CN', 'HK', 'MO', 'TW', 'SG', 'MY', 'CA', 'AU', 'GB']);
     for (const [, r, t] of spans) {
       expect(t).toBe(approxLocal(yearly.price, r)!.replace(' / 年', ''));
-      const y = approxLocal(yearly.price, r)!.replace(/^约合\S+ (\S+) \/ 年$/, '$1／年');
-      const m = approxLocal(monthly.price, r)!.replace(/^约合(\S+) (\S+) \/ 月$/, '$1 $2／月');
-      // 介绍页金额外包不断行的 span，「马币（令吉）」后面不再空一格（走查 2026-12-20）
-      expect(body.replace(/<span class="nw">|<\/span>/g, '')).toContain(`${m.replace('） ', '）')}、${y}`);
+      // 第十轮 v5-N10：月付约合价由脚本照 data-month 补上币种；附注里逐个币种再列一遍的删了（p35-N2）
+      const m = approxLocal(monthly.price, r)!.replace(/^约合\S+ (\S+) \/ 月$/, '$1');
+      expect(body).toContain(`data-fx="${r}" data-month="${m}"`);
     }
     // 没有脚本时只露人民币一个
     expect(spans.filter((m) => !m[0].includes(' hidden')).map((m) => m[1])).toEqual(['CN']);
@@ -64,7 +64,7 @@ describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () 
     const ul = body.slice(body.indexOf('<ul class="more">'), body.indexOf('</ul>', body.indexOf('<ul class="more">')));
     const lis = ul.match(/<li>/g)!.length;
     expect(ul.match(/<li><a href=/g)!.length).toBe(lis);
-    expect(ul).toContain('室内装修</b>刷墙、铺地板，不看房子朝向'); // 室内装修只看日子（NO_SHAN）
+    expect(lis).toBe(8); // 第十轮 p35-N2：只列事名，装修挪到首屏按钮
   });
 });
 

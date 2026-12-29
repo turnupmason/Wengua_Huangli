@@ -12,7 +12,7 @@ describe('A 组：找方位、解梦', () => {
   it('搜「方位」「喜神」给今天的方位，链接直接停在方位卡；装修的方位不算', () => {
     for (const q of ['方位', '今天的方位', '喜神', '财位']) {
       const r = searchEvents(q, new Date(2026, 11, 22, 10));
-      expect(r.none, q).toMatch(/^今天财神在/);
+      expect(r.none, q).toMatch(q === '喜神' ? /^今天喜神在/ : /^今天财神在/); // 第三十三批 J4（r25h-5）：问喜神就答喜神在哪边
       expect(r.link?.href, q).toBe('#/today?to=fang');
     }
     expect(searchEvents('装修方位').link?.href).not.toBe('#/today?to=fang');

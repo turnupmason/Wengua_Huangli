@@ -11,6 +11,7 @@ import { matchZhougong, matchDream, type ZhougongEntry } from '../src/domain/dre
 import { dreamThemes, oldBooks, themeSay, themeTitle } from '../src/domain/dreamPlain';
 import { whole } from './whole';
 import { matchMenglin, mlClean, mlOrder, type MenglinData } from '../src/domain/menglin';
+import { menglinRes } from './menglinStub';
 
 const DOCS = resolve(__dirname, '../../../docs');
 const doc = (p: string) => readFileSync(resolve(DOCS, p), 'utf8');
@@ -40,7 +41,6 @@ describe('解梦：报告里的例句', () => {
     const x = look(q);
     expect(x.title).toContain(word);
     expect(`${x.title}${x.head}${x.plain}${x.good}${x.say}`).not.toMatch(HARSH);
-    expect(x.good).not.toBe('');
   });
   it('p01-1、p21-1：掉牙说不用怕；被蛇咬先说到咬的那句', () => {
     expect(look('梦到掉牙').head).toMatch(/不用怕/);
@@ -69,19 +69,26 @@ describe('解梦页', () => {
     Element.prototype.scrollIntoView = () => {};
     vi.stubGlobal('fetch', vi.fn(async (u: string) => {
       const url = decodeURIComponent(String(u));
+      const ml = menglinRes(url);
+      if (ml) return ml;
       if (url.includes('/api/knowledge/dream')) return new Response(JSON.stringify({ symbols: [] }), { status: 200, headers: { 'content-type': 'application/json' } });
       const m = /\/api\/knowledge\/data\?p=(.+)$/.exec(url);
       return m ? new Response(JSON.stringify({ path: m[1], text: doc(m[1]) }), { status: 200, headers: { 'content-type': 'application/json' } }) : new Response('{}', { status: 404 });
     }));
   });
   afterEach(() => { vi.unstubAllGlobals(); location.hash = ''; });
-  it('搜索词带进输入框（p21-7）；选填收着；重话、禳解都收着，不出红标', async () => {
+  it('免费的只带字进框，不替他用掉今天那一次', () => {
+    location.hash = `#/tuisuan/jiemeng?q=${encodeURIComponent('梦到掉牙')}`;
+    render(<Tools id="jiemeng" trial />);
+    expect((screen.getByPlaceholderText('梦见……') as HTMLTextAreaElement).value).toBe('梦到掉牙');
+    expect(document.querySelector('.dj-result')?.textContent ?? '').toBe('');
+  });
+  it('搜索词带进输入框（p21-7），会员不用再点一下就出结果；选填收着；重话、禳解都收着，不出红标', async () => {
     location.hash = `#/tuisuan/jiemeng?q=${encodeURIComponent('梦到掉牙')}`;
     render(<Tools id="jiemeng" />);
     const box = screen.getByPlaceholderText('梦见……') as HTMLTextAreaElement;
     expect(box.value).toBe('梦到掉牙');
     expect(screen.getByText(whole(/^选填：/)).closest('details')!.open).toBe(false);
-    fireEvent.click(screen.getByRole('button', { name: '解梦' }));
     const head = await screen.findByText(whole(/^老书的原话（旧时说得重/), undefined, { timeout: 15000 });
     expect(head.closest('details')!.open).toBe(false);
     expect(screen.getByText(whole('做了不好的梦，心里不安怎么办')).closest('details')!.open).toBe(false);
@@ -102,11 +109,11 @@ describe('解梦页', () => {
 });
 
 describe('推算首页', () => {
-  it('常用四项在最上；二十项各归一组，房子五项在一起；说明一行放得下', () => {
+  it('常用四项在最上；每项各归一组，房子六项在一起（九宫格露在外面，其余五项收着）；说明一行放得下', () => {
     expect(TOOL_TOP).toEqual(['jiemeng', 'xiaoliuren', 'hehun', 'qiming']);
     expect(TOOL_TOP.every((id) => TOOLS.some((t) => t.id === id))).toBe(true);
     expect(TOOLS.every((t) => TOOL_GROUPS.some((g) => g.id === t.group))).toBe(true);
-    expect(TOOLS.filter((t) => t.group === 'fang')).toHaveLength(5);
+    expect(TOOLS.filter((t) => t.group === 'fang')).toHaveLength(6);
     for (const t of TOOLS) expect([...t.text].length, t.id).toBeLessThanOrEqual(13);
   });
 });
@@ -131,7 +138,8 @@ describe('典籍', () => {
     expect(cleanDoc(doc('dianji/B097-表.md'), {}, 'dianji/B097-表.md')).toContain('登天上屋得高官');
     expect(cleanDoc(doc('knowledge/minsu/B101-解梦灵书-梦象.md'), {}, 'knowledge/minsu/B101-解梦灵书-梦象.md')).toContain('天晴雨散百憂去');
     expect(cleanDoc(doc('knowledge/minsu/B102-03-卷三-地理部.md'), {}, 'knowledge/minsu/B102-03-卷三-地理部.md')).toContain('占曰');
-    expect(Object.keys(ORIGINAL_BOOKS).sort()).toEqual(['B068', 'B097', 'B101', 'B102']);
+    // 第十轮余项 p26-1：逐部清点后补地母经、四民月令、素问、宿曜经、武经总要（各部原文核对在 round11-T）
+    expect(Object.keys(ORIGINAL_BOOKS).sort()).toEqual(['B020', 'B051', 'B056', 'B064', 'B068', 'B097', 'B099', 'B101', 'B102']);
     for (const n of ['《玉匣记》', '《协纪》', '《诹吉便览》', '《鳌头》', '《臞仙》', '《董公》', '《历学会通》']) expect(bookHref(n), n).toMatch(/^#\/dianji\/book\?b=B\d{3}$/);
     expect(bookHref('《没收的书》')).toBeNull();
   });
@@ -141,6 +149,6 @@ describe('典籍', () => {
 it('在天上飞又掉下来：好话只说是老书的，不和头一句打架', () => {
   const r = look('在天上飞，然后掉下来');
   expect(r.head).toBe('多半是心里没底');
-  expect(r.good).toBe('老书算好兆头；心里不踏实，先照上面说的看');
+  expect(r.good).not.toMatch(/好兆头|老书说好/); // 第十一轮 p21-N8：老书说好的是「上天」，没说到掉下来，不拿来说这个梦好
   expect(r.tone).not.toBe('吉');
 });

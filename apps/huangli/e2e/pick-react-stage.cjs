@@ -16,7 +16,7 @@ function visit(prefetch, connection = {}) {
     }),
   };
   runInNewContext(source, {
-    document, navigator: { connection, serviceWorker }, URLSearchParams, window: { addEventListener() {} },
+    document, performance, navigator: { connection, serviceWorker }, URLSearchParams, window: { addEventListener() {} },
     setTimeout(fn, ms) { tasks.set(ms, fn); return ms; },
     clearTimeout(id) { tasks.delete(id); },
   });

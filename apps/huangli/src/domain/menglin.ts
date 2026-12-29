@@ -22,8 +22,10 @@ export interface MenglinEntry {
   /** 检索词（今天的说法为主） */
   k: string[];
   li: { y: string; bh: string }[];
-  /** 在书里的位置，如「卷四 人物部 帝王类」 */
+  /** 在书里的位置，如「卷四 人物部 帝王类」；空的是原文那一份还没取到 */
   at: string;
+  /** 拆小的资料里算好的头一两句（dreamPlain.mlSoft）；有它就不再从 bh 算 */
+  soft?: string;
 }
 /** 梦徵：历代记下的真梦（ch 是题下小注的朝代） */
 export interface MenglinZheng { id: string; t: string; ch: string; y: string; bh: string; k: string[]; at: string }
@@ -46,12 +48,27 @@ export function zhunVerdict(picked: MenglinCheck[]): string {
 }
 /** 书里说不必占的（「不占」五条等）和身体引起的梦：不再解。 */
 export const zhunStop = (picked: MenglinCheck[]) => picked.some((c) => c.kind === 'no' || c.kind === 'body');
-export const MENGLIN_DATA = 'sources/data/B102-menglin-jiemeng.json';
+
+// ---------- 拆小的资料（server/menglinPack.ts 拆，services/knowledge.ts 的 fetchMenglin 取） ----------
+/** 原文每份多少条。 */
+export const ML_PER = 60;
+export const ML_JX: MlJx[] = ['吉', '凶', '平', '看情形'];
+/** rows：一条一段「标题,检索词,检索词」，段间「|」；检索词和标题一样的留空。 */
+export interface MlIdx { rows: string; jx: string; check: MenglinCheck[] }
+export interface MlMore { rang: MenglinText[]; zhun: MenglinText[]; gande: MenglinGande[]; zheng: string }
+export type MlPart = Partial<Pick<MenglinEntry, 'g' | 'li'> & Pick<MenglinZheng, 'ch'>> & { y: MenglinEntry['y'] | string; bh: string; at: string };
+const rowsOf = (s: string) => s.split('|').map((x) => { const [t, ...k] = x.split(','); return { t, k: k.map((w) => w || t) }; });
+export const mlEntries = (x: MlIdx): MenglinEntry[] => rowsOf(x.rows).map((r, i) => ({ id: `e${i}`, ...r, g: '', jx: ML_JX[+x.jx[i]], y: [], bh: '', li: [], at: '' }));
+export const mlZheng = (s: string): MenglinZheng[] => rowsOf(s).map((r, i) => ({ id: `z${i}`, ...r, ch: '', y: '', bh: '', at: '' }));
+/** 这一条的原文在哪一份（e75 → e1）。 */
+export const mlPartOf = (id: string) => `${id[0]}${Math.floor(+id.slice(1) / ML_PER)}`;
+/** 一份原文 → 各条编号。 */
+export const mlPartIds = (n: string, l: MlPart[]) => l.map((x, i) => [`${n[0]}${+n.slice(1) * ML_PER + i}`, x] as const);
 
 // 不是梦里东西的说法（「今天」不是梦见天，「手机」不是手）；地名等沿用《解梦大全》那边的表
 // 「死去的」「过世的」这类说法在《周公解梦》那边整段盖掉（免得拆出「死」）；这本书有「去世的父母」这样的检索词，所以统一成「去世的」留着
 const ML_DEAD = /死去的|过世的|過世的|已故的|死了的|去世了的/g;
-const ML_STOP = [...STOP.filter((w) => !/^(死去的|去世的|过世的|已故的|已故)$/.test(w)), '今天', '昨天', '明天', '昨晚', '昨夜', '晚上', '白天', '天天', '每天', '那天', '几天', '前天', '后天', '一天', '半天', '天花板', '手机', '手表', '东西', '地方', '自己', '我们', '你们', '他们', '一个', '一只', '一条', '一些', '好像', '觉得', '感觉', '然后', '后来', '突然', '梦见', '梦到', '做梦', '一直', '发梦', '高铁', '飞机', '地铁'];
+const ML_STOP = [...STOP.filter((w) => !/^(死去的|去世的|过世的|已故的|已故)$/.test(w)), '今天', '昨天', '明天', '昨晚', '昨夜', '晚上', '白天', '天天', '每天', '那天', '几天', '前天', '后天', '一天', '半天', '天花板', '手机', '手表', '香蕉', '玉米', '东西', '地方', '自己', '我们', '你们', '他们', '一个', '一只', '一条', '一些', '好像', '觉得', '感觉', '然后', '后来', '突然', '梦见', '梦到', '做梦', '一直', '发梦', '高铁', '飞机', '地铁'];
 
 /** 把停用的说法盖成空格，避免拆出单字。 */
 const stop = (q: string) => ML_STOP.slice().sort((a, b) => b.length - a.length).reduce((s, w) => (w && s.includes(w) ? s.split(w).join('　'.repeat(w.length)) : s), q);
@@ -111,7 +128,7 @@ function mlContra(e: { t: string; k: string[] }, text: string): boolean {
   return neg.some((c) => [...text].some((x, i) => x === c && !/[无不没]/.test(text.slice(Math.max(0, i - 3), i))));
 }
 /** 书里的字 → 今天常说的字（判断条目说的情形对不对得上，mlFit 用）。 */
-const ML_SYN: Record<string, string> = { 齿: '牙', 落: '掉跌', 足: '脚', 首: '头', 目: '眼', 口: '嘴', 食: '吃', 饮: '喝', 行: '走', 舟: '船', 妻: '老婆太太', 夫: '老公', 犬: '狗', 豕: '猪', 屋: '房', 宅: '房家', 绕: '缠', 遶: '缠', 水: '河江海湖', 釜: '锅', 衣: '服', 履: '鞋', 鬚: '胡' };
+const ML_SYN: Record<string, string> = { 齿: '牙', 髮: '发', 落: '掉跌', 足: '脚', 首: '头', 目: '眼', 口: '嘴', 食: '吃', 饮: '喝', 行: '走', 舟: '船', 妻: '老婆太太', 夫: '老公', 犬: '狗', 豕: '猪', 屋: '房', 宅: '房家', 绕: '缠', 遶: '缠', 水: '河江海湖', 釜: '锅', 衣: '服', 履: '鞋', 鬚: '胡' };
 /** 标题里不算「情形」的字。 */
 const ML_GEN = new Set([...'见梦之而于其中上下内外在有自得被无不没']);
 /**
@@ -173,7 +190,7 @@ export function mlPlain(b: string): string {
   const out = keep(mlSplit(s, /[。；]/)) || keep(mlSplit(s, /[，。；]/));
   return out ? (/[。！？」]$/.test(out) ? out : `${out}。`) : '';
 }
-/** 整份数据的白话过一遍 mlPlain（解梦页取到数据时）。 */
+/** 整份数据的白话过一遍 mlPlain（拆小的时候）。 */
 export const mlClean = (d: MenglinData): MenglinData => ({
   ...d,
   entries: d.entries.map((e) => ({ ...e, bh: mlPlain(e.bh), li: e.li.map((l) => ({ ...l, bh: mlPlain(l.bh) })) })),

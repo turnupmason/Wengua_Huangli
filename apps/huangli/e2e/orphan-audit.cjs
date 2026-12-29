@@ -52,6 +52,8 @@ function scan() {
     let k = 0;
     for (let j = chars.length - 1; j >= 0; j--) { const r = rect(chars[j]); if (!r || Math.abs(mid(r) - last) > tol) break; k++; }
     if (k > 2 || k >= chars.length) continue;
+    const ctl = chars.at(-1)[0].parentElement.closest('summary, button, a'); // 「原话」这类两个字的按钮自己占一行，不算断字
+    if (ctl && ctl !== el && el.contains(ctl) && ctl.textContent.replace(/[\s⁠]/g, '').length === k) continue;
     const first = rect(chars[chars.length - k]); const box = el.getBoundingClientRect();
     if (first.left - (box.left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth)) > 24) continue; // 不是从行首起排（右对齐、续在图标后）
     out.push(`段尾 ${k} 字：${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/)[0] : ''}「…${el.textContent.trim().slice(-16)}」末行「${chars.slice(-k).map(([t, i]) => t.data[i]).join('')}」，上一行末「${chars.slice(-k - 6, -k).map(([t, i]) => t.data[i]).join('')}」`);

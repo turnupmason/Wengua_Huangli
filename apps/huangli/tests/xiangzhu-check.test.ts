@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 import { LunarUtil } from 'lunar-javascript';
 import { REN_TABLE, LU_TABLE, GUI_TABLE, SISHA_TABLE, SHAN_ZHI, XIAOMIE_TABLE, daoShan, wuhuangGong, xunKongOf } from '../server/xiangzhu';
 import { SHAN_RING, menXiang } from '../src/domain/almanacShared';
-import { shanFromFacing } from '../src/ui/JiaCard';
+import { shanFromFacing } from '../src/domain/compass';
 import { nianZibai } from '../server/today-extra';
 
 const data = (f: string) => JSON.parse(readFileSync(resolve('../../docs/sources/data', f), 'utf8'));

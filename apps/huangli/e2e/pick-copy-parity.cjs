@@ -9,7 +9,7 @@ async function copy(b, locale, direct, dates, jia) {
     viewport: { width: 360, height: 780 }, reducedMotion: 'reduce' });
   const errors = [], details = [];
   p.on('pageerror', e => errors.push(e.message));
-  p.on('request', r => { if (r.url().includes('/DayDetail-')) details.push(r.url()); });
+  p.on('request', r => { if (/\/DayDetail-[\w-]+\.js/.test(r.url())) details.push(r.url()); });
   // 第九轮 S5、修4：填了「我家」的，复制的宜忌两边都按我家调过
   if (jia) await p.addInitScript(j => localStorage.setItem('huangli.jia.v1', j), JSON.stringify(jia));
   await p.addInitScript(() => {
@@ -47,7 +47,7 @@ async function copy(b, locale, direct, dates, jia) {
     }
     await copyButtons.last().press('Enter');
     await p.waitForFunction(n => window.copies.length > n, i);
-    assert((await p.evaluate(n => window.copies[n], i)).includes('#/pick?m=' + month + '&d=' + date));
+    assert((await p.evaluate(n => window.copies[n], i)).includes('/s/all/' + date)); // 第十一轮起分享用带标题的短地址
   }
   assert.equal(details.length, Number(direct));
   assert.deepEqual(errors, []);

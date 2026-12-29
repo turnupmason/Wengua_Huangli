@@ -79,12 +79,13 @@ describe('分享', () => {
 describe('开通页、设置', () => {
   it('p10-5、p13-6、p30-7：先说能先试；条款各句仍在', () => {
     const s = src('ui/AccountSheet.tsx');
-    const pitch = s.slice(s.indexOf('function Pitch()'), s.indexOf('function PitchMore'));
-    expect(pitch.indexOf('<TrialHead')).toBeLessThan(pitch.indexOf('acct-pitch-price'));
-    const more = s.slice(s.indexOf('function PitchMore'), s.indexOf('// ---------------------------------------------------------------- 登录'));
-    for (const x of ['TRIAL_NOTE', 'APPROX_NOTE', 'PAY_NOTE', 'FREE_NOTE', '<Refund />']) expect(more).toContain(x);
+    const pitch = s.slice(s.indexOf('function Pitch('), s.indexOf('</Bar>', s.indexOf('function Pitch(')));
+    // 开通页重排（D-0047 第 245 条）：试几天、第几天起扣多少，写在一直看得见的那条里
+    expect(pitch).toMatch(/<Bar say=\{chargeSay\(planOf\(plan\)\.price, days\)\}>/);
+    expect(s).toMatch(/先免费试 \$\{days\} 天，第 \$\{days \+ 1\} 天起按/);
+    for (const x of ['trialNote(', 'APPROX_NOTE', 'PAY_NOTE', 'FREE_NOTE', '<Refund />']) expect(pitch).toContain(x);
     // 已登录：商店没确认这个账号能试用时不承诺试用
-    expect(s).toMatch(/every\(\(id\) => trial\(id\) > 0\) && <TrialHead/);
+    expect(s).toMatch(/const trial = [^;]*offers\?\.\[id\]\?\.trialDays \?\? 0;/); expect(s).toMatch(/const tryDays = trial\(chosen\)/); expect(s).toMatch(/chargeSay\(price\(chosen\), tryDays\)/);
   });
   it('p32-7：强制深、浅色时改样式条件，跟随系统时原样改回', () => {
     const html = readFileSync(resolve(__dirname, '../index.html'), 'utf8');
@@ -109,12 +110,13 @@ describe('开通页、设置', () => {
   });
 });
 
-it('F4 转来：分享预览关掉后马上卸载，定时器和监听都清掉', () => {
+it('F4 转来：分享预览关掉后马上卸载，定时器和监听都清掉', async () => {
+  await import('../src/ui/SharePreview'); // 里面那块点了分享才取
   vi.useFakeTimers();
   URL.createObjectURL = () => 'blob:x'; URL.revokeObjectURL = () => {};
   const back = vi.spyOn(history, 'back').mockImplementation(() => {});
   const r = render(<SharePreview />);
-  act(() => { window.dispatchEvent(new CustomEvent(PREVIEW_EVENT, { detail: new File(['x'], 'a.png', { type: 'image/png' }) })); });
+  await act(async () => { window.dispatchEvent(new CustomEvent(PREVIEW_EVENT, { detail: new File(['x'], 'a.png', { type: 'image/png' }) })); await import('../src/ui/SharePreview'); });
   vi.clearAllTimers();
   fireEvent.click(r.getAllByRole('button', { name: /关闭/ })[0]);
   expect(back).toHaveBeenCalled();

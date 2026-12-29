@@ -74,7 +74,7 @@ describe('s4 新发现 2：搬家「只搬进去、不动工就不受影响」�
   it('k8 我家 12/24：岁破、坐三煞合成一句', () => {
     const t = shareText(build('banjia', '2026-12-24', K8));
     expect(count(t, '不动工就不受影响'), t).toBe(1);
-    expect(t).toContain('房子朝向今年逢岁破、今年逢坐三煞，只搬进去、不动工就不受影响');
+    expect(t).toContain('房子朝向2026年逢岁破、2026年逢坐三煞，只搬进去、不动工就不受影响'); // 第十轮 W（p12-6）：分享里写明哪一年，不写「今年」
   });
   it('安床说「只安床」', () => {
     const t = shareText(build('anchuang', '2026-12-24', K8));
@@ -102,7 +102,7 @@ describe('s4 新发现 3：安葬封顶「凶」时不再说「已按降一等�
       const o = build('anzang', d, W6, { wang: '1955-02-10', fen: '子' });
       const t = shareText(o);
       expect(tierOf(o.judged), d).toBe('凶'); // 等级不变
-      expect(t, d).toContain('今年逢岁破、今年逢坐三煞，所以不宜'); // 第九轮 S1（y2-T3）：凶日收尾说「所以不宜」 // 第八轮 T1：分享不逐级报等级（原断言「最多只算「凶」」），原因照说
+      expect(t, d).toContain('2026年逢岁破、2026年逢坐三煞，所以不宜'); // 1月6日还没立春，仍算丙午年（2026） // 第九轮 S1（y2-T3）：凶日收尾说「所以不宜」 // 第八轮 T1：分享不逐级报等级（原断言「最多只算「凶」」），原因照说
       expect(t, d).not.toMatch(/最多只算|降成「|升成「/);
       expect(t, d).not.toContain('已按降一等算');
     }
@@ -114,7 +114,7 @@ describe('s4 新发现 3：安葬封顶「凶」时不再说「已按降一等�
         const xz = d.zonghe?.xz;
         if (!xz || xz.veto.length || !xz.minor.some((x) => /年克|阴府/.test(x))) continue;
         const t = shareText({ ...build('anzang', d.date, NONE, { fen }) });
-        expect(t, d.date).toMatch(/已按降一等算|今年(被年份五行所克|逢阴府)/);
+        expect(t, d.date).toMatch(/已按降一等算|202[67]年(被年份五行所克|逢阴府)/);
         seen++;
       }
     }

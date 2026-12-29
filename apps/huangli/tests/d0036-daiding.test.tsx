@@ -79,7 +79,7 @@ describe('第 7 条：免费孕妇提醒按天判预产期，和会员一致', (
   });
   it('页面发预产期，去掉 shortcut 注释', () => {
     const pv = pickSource;
-    expect(pv).toMatch(/fetchTeaser\(month, event, from, couple, zhu, preg, pDue\)/);
+    expect(pv).toMatch(/fetchTeaser\(month, event(?: as EventId)?, from0, couple, zhu, preg, pDue, (?:'now'|when), certWd, offWo[,)]/ /* 第十一轮：要上班日办的事另带假日地区 */);
     expect(pv).not.toMatch(/shortcut：预产期所在那个月仍整月按孕妇预告/);
   });
 });
@@ -94,7 +94,7 @@ describe('第 8 条：开店日课第一件逢法定假日同级排后、不当�
   it('接线：只管第一件、算进排后与让开的理由', () => {
     const pv = src('ui/ProView.tsx');
     expect(pv).toMatch(/const holLate = \(d: Pick<Judged, 'date'>\) => firstNear && !!holOf\(d\.date\) && !holOf\(d\.date\)!\.work;/);
-    expect(pv).toMatch(/wedClash\(d\) \|\| holLate\(d\);/);
+    expect(pv).toMatch(/wedClash\(d\) \|\| holLate\(d\) \|\|/);
     expect(pv).toMatch(/放假，多数单位不办公，签约、办手续不便/);
   });
 });
@@ -110,18 +110,17 @@ describe('第 10 条：安床同级都排后时，除夕排在冲夫妻一方那
     const r = rankMonth(days.filter((d) => isGood(d) && tierOf(d) === tierOf(cx) && ['2027-02-05', '2027-02-26'].includes(d.date)));
     expect(r.best[0].date).toBe('2027-02-26');
     expect(r.behind[0]).toMatchObject({ date: '2027-02-05' });
-    expect(r.behind[0].why).toMatch(/比 2月26日要避开的更多，同级排在后面/);
+    expect(r.behind[0].why).toMatch(/比2月26日要避开的更多，同级排在后面/);
   });
 });
 
 describe('第 11 条：点不出凶日名的，说出是哪部书的逐日表说不宜', () => {
-  it('2027-04-20 月忌：洗澡是《玉匣记》说不宜（今日页会员、免费、分享同一句）', () => {
+  it('2027-04-20 月忌：洗澡是《玉匣记》说不宜，记着出处，总评、分享不说（D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说）', () => {
     expect(smallWhyOf('2027-04-20', leafAnswer('2027-04-20').tiers ?? {}, dayFacts('2027-04-20'))).toMatchObject({ muyu: ['《玉匣记》'] });
     const l = leafAnswer('2027-04-20');
     const sum = leafSummary(l.huangHei, l.yi, l.ji, '这天', l.tiers, [], { smallWhy: l.smallWhy }).text;
-    expect(sum).toMatch(/《玉匣记》逐日表说这天不宜洗澡（不是月忌）/);
-    expect(sum).not.toMatch(/另有老书说/);
-    expect(todayShare(l).summary).toMatch(/《玉匣记》逐日表说这天不宜洗澡/);
+    expect(sum).not.toMatch(/洗澡|另有老书说/);
+    expect(todayShare(l).summary).not.toMatch(/洗澡/);
     // 免费接口同一份
     expect(answerFree('/api/almanac/day', new URLSearchParams('d=2027-04-20')).body).toEqual(l);
   });
@@ -130,7 +129,8 @@ describe('第 11 条：点不出凶日名的，说出是哪部书的逐日表说
     expect(l.smallWhy?.titou).toEqual(['天瘟']); // 回归 rg3 z8-B2：《剋择讲义》俗忌压到凶的点出凶日名，和选日子结论同一主因
     const sum = leafSummary(l.huangHei, l.yi, l.ji, '这天', l.tiers, [], { smallWhy: l.smallWhy }).text;
     expect(sum).toMatch(/理发逢「天瘟」凶日，老书说不宜（不是月忌）/);
-    expect(todayShare(l).summary).toMatch(/理发逢「天瘟」凶日/);
+    expect(todayShare(l).summary).toMatch(/理发[^；。]*这天不宜/); // 发出去的不写凶神名字（N13g-1）
+    expect(todayShare(l).summary).not.toContain('天瘟');
     expect(answerFree('/api/almanac/day', new URLSearchParams('d=2027-07-08')).body).toEqual(l);
   });
   // 2025–2028 逐日核过一遍（四年 1461 天，交付记录）；这里只核 2027 一年，免得全量跑时超时
@@ -144,13 +144,14 @@ describe('第 11 条：点不出凶日名的，说出是哪部书的逐日表说
     }
   }, 300_000);
   it('协纪等别的书说忌的也说书名', () => {
-    expect(smallSay({ titou: '凶', muyu: '平', qiuyi: '平', kaoshi: '平' }, { yueji: true, smallWhy: { titou: ['《协纪辨方书》'] } })).toMatch(/^洗澡、看病照常；《协纪辨方书》逐日表说这天不宜理发（不是月忌）/);
+    expect(smallSay({ titou: '凶', muyu: '平', qiuyi: '平', kaoshi: '平' }, { yueji: true, smallWhy: { titou: ['《协纪辨方书》'] } })).toMatch(/^看病照常；《协纪辨方书》逐日表说这天不宜理发（不是月忌）/);
   });
-  it('两部书分开说；没有书、没有凶日名的照旧', () => {
-    expect(smallSay({ titou: '凶', muyu: '凶', qiuyi: '平', kaoshi: '平' }, { yueji: true, smallWhy: { titou: ['《鳌头通书》'], muyu: ['《玉匣记》'] } })).toBe('看病照常；《鳌头通书》逐日表说这天不宜理发；《玉匣记》逐日表说这天不宜洗澡（不是月忌），不急的改天');
-    expect(smallSay({ titou: '凶', muyu: '次吉', qiuyi: '次吉', kaoshi: '凶' }, { yueji: true })).toBe('洗澡、看病照常；理发另有老书说这天不宜（不是月忌）；考试也不宜，不急的改天');
-    // 杨公忌：考试是《玉匣记》说的
-    expect(smallSay({ titou: '平', muyu: '平', qiuyi: '平', kaoshi: '凶' }, { yang: true, smallWhy: { kaoshi: ['《玉匣记》'] } })).toBe('理发、洗澡、看病照常；《玉匣记》逐日表说这天不宜考试，不急的改天');
+  // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说
+  it('没有书、没有凶日名的照旧；洗澡不说', () => {
+    expect(smallSay({ titou: '凶', muyu: '凶', qiuyi: '平', kaoshi: '平' }, { yueji: true, smallWhy: { titou: ['《鳌头通书》'], muyu: ['《玉匣记》'] } })).toBe('看病照常；《鳌头通书》逐日表说这天不宜理发（不是月忌），不急的改天');
+    expect(smallSay({ titou: '凶', muyu: '次吉', qiuyi: '次吉', kaoshi: '凶' }, { yueji: true })).toBe('看病照常；理发另有老书说这天不宜（不是月忌），不急的改天；考试照常去'); // 第十一轮 D-0039：看病、考试日子改不了，不说「不宜」，写照常去
+    // 杨公忌：考试日子改不了，不说不宜（第十一轮 D-0039）
+    expect(smallSay({ titou: '平', muyu: '凶', qiuyi: '平', kaoshi: '凶' }, { yang: true, smallWhy: { muyu: ['《玉匣记》'] } })).toBe('小事、日常出门照常；考试照常去');
   });
   it('凶日名照旧优先（只是说明，等级不变）', () => {
     expect(leafAnswer('2027-01-21').smallWhy?.qiuyi).toEqual(['天吏']);
@@ -179,9 +180,9 @@ describe('第 15 条：免费合婚「最近能办」按一天天核对过的月
   });
   it('分享、复制文字只说月份，不说哪天', () => {
     const plan = { soon: ['2027年5月5日至6月5日（节气四月，巳月）'], best: [], soonAt: ['2027-05'] } as unknown as HehunResult['plan'];
-    expect(hehunWhen(plan, undefined, '2027-02')).toEqual(['最近能办的月份（选日子 › 婚嫁里有次吉以上日子的）：2027年2月']);
+    expect(hehunWhen(plan, undefined, '2027-02')).toEqual(['最近能办的月份：2027年2月']);
     expect(hehunWhen(plan, undefined, null)).toEqual([]);
-    expect(hehunWhen(plan)).toEqual(['最近能办的月份（未一天天核对）：2027年5月5日至6月5日（节气四月，巳月）']);
+    expect(hehunWhen(plan)).toEqual(['最近能办的月份：2027年5月5日至6月5日'] /* r14h-7：发给新娘的图上不写节气月名和「未一天天核对」 */);
   });
 });
 

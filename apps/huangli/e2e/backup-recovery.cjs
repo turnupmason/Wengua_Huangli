@@ -11,7 +11,7 @@ const client = '换机测试（虚构）';
 const errors = [];
 async function device(browser) {
   const p = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'zh-CN', timezoneId: 'Asia/Shanghai' });
-  p.on('pageerror', e => errors.push(e.message));
+  p.on('pageerror', e => { if (!/access control checks/.test(e.message)) errors.push(e.message); });
   p.setDefaultTimeout(15000);
   await p.goto(base.origin + '/#/today');
   return p;
@@ -41,7 +41,7 @@ async function transfer(sender, receiver) {
   await p.goto(base.origin + '/#/pro');
   await p.getByText('新建：婚嫁日课').first().click();
   const ask = p.getByRole('button', { name: '替客户出单' });
-  if (await ask.count()) await ask.first().click();
+  if (await ask.count()) await ask.first().click(); await p.locator('.pro-more').evaluate((d) => { d.open = true; }).catch(() => {}); // 第十一轮 r30-5：选填的默认收起
   await p.locator('.pro-form label', { hasText: /写给谁|客户称呼/ }).locator('input:not([type=checkbox])').first().fill(client);
   await p.waitForFunction(c => localStorage.getItem('huangli.pro.v1')?.includes(c), client);
   await p.locator('button.pro-back').first().click();

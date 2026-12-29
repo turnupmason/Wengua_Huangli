@@ -1,4 +1,5 @@
-import { Lunar } from 'lunar-javascript';
+import { Lunar, LunarMonth, Solar } from 'lunar-javascript';
+import { lunarOf, lunarToSolar, MON_CN, monthDays, dayCn, termOn } from '../src/domain/lunarLite';
 import { localDay, phaseMs } from '../src/domain/moon';
 import { qixi } from '../src/domain/startupCalendar.json';
 import { fullMoonDays } from '../src/domain/fullMoonDays';
@@ -35,4 +36,15 @@ it('假日地区随用户设置，明确选不标假日时也保留', () => {
       expect(holidayDefault()).toBe(value);
     }
   } finally { localStorage.removeItem('huangli.holiday'); }
+});
+
+it('农历表（lunarLite）1901–2100 年逐日和历法库一致：月日、闰月、换回公历、分至四立清明', () => {
+  const KEY = /^(立[春夏秋冬]|[春秋]分|[夏冬]至|清明)$/, bad: string[] = [];
+  for (let t = Date.parse('1901-01-01'); t <= Date.parse('2100-12-31'); t += 864e5) {
+    const date = new Date(t).toISOString().slice(0, 10), [y, m, d] = date.split('-').map(Number), l = Solar.fromYmd(y, m, d).getLunar(), got = lunarOf(date), jie = l.getJieQi();
+    if (got.y !== l.getYear() || got.m !== l.getMonth() || got.d !== l.getDay() || lunarToSolar(got.y, got.m, got.d) !== date || termOn(date) !== (KEY.test(jie) ? jie : '')) bad.push(date);
+    if (got.d === 1 && (monthDays(got.y, got.m) !== LunarMonth.fromYm(got.y, got.m)!.getDayCount() || `${got.m < 0 ? '闰' : ''}${MON_CN[Math.abs(got.m) - 1]}` !== l.getMonthInChinese())) bad.push(date);
+    if (y === 2026 && dayCn(got.d) !== l.getDayInChinese()) bad.push(date);
+  }
+  expect(bad).toEqual([]);
 });

@@ -43,12 +43,14 @@ describe('U12 搜索：漏词、子串误配（只对到已有事项，D-0035 F4
     expect(searchEvents('订机票').hits[0].note).toMatch(/不用挑日子；出发那天按「出行远行」看/);
   });
   it('丧事、守灵、老人走了给一整套；三年到做七排期；安胎、待产同孕妇；贴春联、塔罗', () => {
-    for (const q of ['丧事', '白事', '守灵', '老人走了']) expect(ids(q), q).toEqual(['rulian', 'chengfu', 'chubin', 'anzang', 'chuling']);
+    for (const q of ['丧事', '白事', '守灵']) expect(ids(q), q).toEqual(['rulian', 'chengfu', 'chubin', 'anzang', 'chuling']);
+    expect(ids('老人走了')).toEqual(ids('过世')); // 第十轮复测 p19-1：说人过世的都同「过世」
+    expect([...ids('老人走了')].sort()).toEqual(['anzang', 'chengfu', 'chubin', 'chuling', 'rulian']);
     expect(searchEvents('去世').hits.map((h) => h.id)).not.toContain('chuxing'); /* 第十轮 p19-1：过世、去世直接给丧事几件 */ // 去世不当出行（第七轮修复的断言照旧）
     expect(searchEvents('三年').link?.href).toBe('#/tuisuan/zuoqi');
     for (const q of ['安胎', '待产']) expect(searchEvents(q).none, q).toMatch(/家有孕妇/);
-    expect(searchEvents('贴春联').none).toMatch(/照节俗办/);
-    expect(searchEvents('塔罗').none).toMatch(/不在黄历里/);
+    expect(searchEvents('贴春联').none).toMatch(/^除夕贴，是\d{4}年.*不用另挑/); // 第三十三批 H1、H2：节俗直接写公历哪天
+    expect(searchEvents('塔罗').none).toMatch(/子不问卜.*塔罗牌这里没有/); // 第三十三批 J2（r25h）
   });
   it('F42：抓周在周岁当天办，另挑日子按宴客开席', () => {
     expect(ids('抓周')).toEqual(['yanke']);
@@ -62,7 +64,7 @@ describe('U12 搜索：漏词、子串误配（只对到已有事项，D-0035 F4
     expect(r.link?.href).toBe('#/today');
   });
   it('F48：搜排班、休息日，说怎么只看自己点选的日子', () => {
-    expect(searchEvents('排班').none).toMatch(/我只有这几天能办/);
+    expect(searchEvents('排班').none).toMatch(/在月历上圈出那几天，替你排先后/); // N35-5：先说黄历不管排人手、圈日子是会员的
   });
 });
 
@@ -181,13 +183,13 @@ describe('R5：冲到家里人、合伙人一种轻重，不说「不主事」',
 });
 
 describe('R12：落地页正冲名单和今日页同一套，不列九十岁以上', () => {
-  it('天干互克两个方向都算；1923 年（103 岁）不列', () => {
+  it('天干互克两个方向都算；1923年（103 岁）不列', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-18T04:00:00Z'));
     // 2026-12-18 丙寅日：冲申；丙克庚、壬克丙 → 庚申、壬申（x4：原来漏了壬申 1992）；1920、1932 年生的九十岁以上不列
     const t = snapChongLine('qiyue', '猴', false, '庚申', '丙寅');
-    expect(t).toMatch(/庚申年（1980 年）/);
-    expect(t).toMatch(/壬申年（1992 年）/);
+    expect(t).toMatch(/庚申年（1980年）/);
+    expect(t).toMatch(/壬申年（1992年）/);
     expect(t).not.toMatch(/1920|1932/);
     vi.useRealTimers();
   });
@@ -208,7 +210,7 @@ describe('R14、X2-7：「按我家另算」的理由', () => {
   it('看的是别的年份不说「今年」', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-18T04:00:00Z'));
-    expect(yearSay('今年犯三煞', '2027-03-01', '丁未')).toBe('2027 年犯三煞');
+    expect(yearSay('今年犯三煞', '2027-03-01', '丁未')).toBe('2027年犯三煞');
     expect(yearSay('今年犯三煞', '2026-12-20', '丙午')).toBe('今年犯三煞');
     vi.useRealTimers();
   });
@@ -222,12 +224,12 @@ describe('源码：选日子页几处说法（改前的写法不再出现）', (
   const s = () => pickSource;
   it('X1-1（F45）签约页顶同出行；X1-2 考试凶日说钟点对方定', () => {
     expect(s()).not.toMatch(/'日子定了就照常去，挑个好时辰。'/);
-    expect(s()).toMatch(/ev === 'kaoshi' \? '能自己选日子的，另挑一天。' \/\* D-0037 Q7 B/); // D-0037 Q7 B：「日子是定的，照常去考」已在撕页第一句说
+    expect(s()).toContain('go ? elseSay(levelText(j), ev, goName)'); // 第十一轮 D-0039：「还能挑日子的看这里：这天凶」
   });
   it('X2-2 页顶不说「只算平」；X2-8 已用两人的出生年；X2-9 本月最好；X8-1 一个括号', () => {
     expect(s()).not.toMatch(/在办这件事的常用钟点里没有合适的时辰，只算「平」/);
-    expect(s()).toMatch(/的出生年（比只选生肖更细）/);
-    expect(s()).toMatch(/'本月最好' \/\* 第八轮 X2-9/);
+    expect(s()).toMatch(/的出生年月日，比只按生肖细，[^`]*以这里的为准/);
+    // 第三十三批：不再读源码找字样，改看页面：round40-2「原来读源码找字样的几条」
     expect(s()).not.toMatch(/return `\$\{md\(x\.date\)\}（\$\{tierOf\(x\)\}）`/);
   });
   it('X5-1 不说「和你家相合，只是有下面那处小不利」', () => expect(s()).not.toMatch(/和你家相合，只是有下面那处小不利/));

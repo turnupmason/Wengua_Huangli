@@ -38,7 +38,7 @@ const emptyFolds = (page) => page.evaluate(async () => {
     // 点了没开的（标题被页面接管）才直接设 open，免得和页面自己的开关打架
     for (const d of ds) if (!d.open) d.open = true;
     await new Promise((r) => setTimeout(r, 200));
-    const textOf = (d) => [...d.childNodes].map((c) => (c.nodeType === 3 ? c.textContent.trim() : c.nodeType === 1 && c.tagName !== 'SUMMARY' && c.offsetHeight > 0 && getComputedStyle(c).visibility !== 'hidden' ? c.innerText.trim() : '')).join(''); // 裸文字也算
+    const textOf = (d) => [...d.childNodes].map((c) => (c.nodeType === 3 ? c.textContent.trim() : c.nodeType === 1 && c.tagName !== 'SUMMARY' && (c.offsetHeight > 0 || getComputedStyle(c).display === 'contents') && getComputedStyle(c).visibility !== 'hidden' ? c.innerText.trim() : '')).join(''); // 裸文字也算
     let empty = ds.filter((d) => d.isConnected && d.offsetHeight > 0 && d.open && !textOf(d)); // 点开后被整块换掉的（如「我家」轻量栏换成完整表单）不算
     // 有的折叠点开后才去取数据、挂表单：再等一会儿再看
     if (empty.length) { await new Promise((r) => setTimeout(r, 2000)); empty = empty.filter((d) => d.isConnected && d.offsetHeight > 0 && d.open && !textOf(d)); }
@@ -89,14 +89,19 @@ const emptyFolds = (page) => page.evaluate(async () => {
 const ENGINE = process.env.FC_ENGINE || 'chromium';
 const W = Number(process.env.FC_W || 1280);
 const LANG = process.env.FC_LANG || 'zh-CN';
+// FC_PART：分段同时跑（一口气走完要四十分钟，浏览器内存也撑不住）：1/4…4/4 事项分四份，tool 今日、推算、日课单，book 典籍（book1/2 只走一半）；不给就全走
+const PART = process.env.FC_PART || '';
+const [pi, pn] = /^(\d)\/(\d)$/.exec(PART)?.slice(1).map(Number) ?? [];
+const [bi, bn] = /^book(\d)\/(\d)$/.exec(PART)?.slice(1).map(Number) ?? [];
+const on = (x) => !PART || PART === x || (x === 'book' && !!bn);
 const words = new Map(); // 套话 → 出现的页面
 (async () => {
   const browser = await playwright[ENGINE].launch();
   const ctx = await browser.newContext({ viewport: { width: W, height: W < 700 ? 844 : 900 }, locale: LANG, timezoneId: 'Asia/Shanghai', serviceWorkers: 'block', reducedMotion: 'reduce', isMobile: W < 700 && ENGINE !== 'firefox' && ENGINE !== 'webkit' ? true : undefined, hasTouch: W < 700 });
   if (process.env.FC_JIA) await ctx.addInitScript(() => { if (!localStorage.getItem('huangli.jia.v2') && !localStorage.getItem('huangli.jia.v1')) localStorage.setItem('huangli.jia.v1', JSON.stringify({ birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子' })); });
-  const page = await ctx.newPage();
   const errors = [];
-  page.on('pageerror', (e) => errors.push(String(e)));
+  const open = async () => { const p = await ctx.newPage(); p.on('pageerror', (e) => errors.push(String(e))); return p; };
+  let page = await open();
   const fails = [];
   const visit = async (hash, ready) => {
     await page.goto(`${BASE}/#${hash}`);
@@ -109,23 +114,23 @@ const words = new Map(); // 套话 → 出现的页面
   };
   const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
   const add = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
-  for (let i = 0; i < DAYS; i++) await visit(`/today?d=${add(today, i * 5)}`, '.leaf');
-  for (const e of events) for (let i = 0; i < DAYS; i++) {
+  if (on('tool')) for (let i = 0; i < DAYS; i++) await visit(`/today?d=${add(today, i * 5)}`, '.leaf');
+  if (!PART || pn) for (const e of events.filter((_, k) => !pn || k % pn === pi - 1)) for (let i = 0; i < DAYS; i++) {
     const d = add(today, i * 7 + 1);
-    await visit(`/pick?e=${e}&m=${d.slice(0, 7)}&d=${d}${e === 'jiaqu' ? '&b=卯&g=辰' : ''}`, '.alm-verdict, .alm-day, .leaf-sum'); /* 免费版是撕页 .leaf-sum */ // 婚嫁先要选好两人生肖才给结论
+    await visit(`/pick?e=${e}&m=${d.slice(0, 7)}&d=${d}${e === 'jiaqu' ? '&b=卯&g=辰' : ''}`, e === 'kaoshi' ? '.pick-fixed-books, .pick-fixed, .alm-grid' /* 考试照常去，不给吉凶 */ : '.alm-verdict, .alm-day, .leaf-sum'); /* 免费版是撕页 .leaf-sum */ // 婚嫁先要选好两人生肖才给结论
   }
-  await visit('/pro', 'main');
+  if (on('tool')) await visit('/pro', 'main');
   await visit('/dianji', 'main');
   await page.goto(`${BASE}/#/tuisuan`);
   await page.waitForSelector('.dj-tools a');
-  const tools = await page.$$eval('.dj-tools a', (as) => as.map((a) => a.getAttribute('href').replace('#', '')));
+  const tools = !on('tool') ? [] : await page.$$eval('.dj-tools a', (as) => as.map((a) => a.getAttribute('href').replace('#', '')));
   for (const t of tools) await visit(t, 'main');
   // 推算各工具：照 tools-all 填好提交，结果出来后再查一遍（结果区的折叠提交后才有）
   for (const t of tools) {
     await page.goto(`${BASE}/#${t}`);
     const run = page.locator('form.pro-form button[type=submit]').first();
     if (!(await run.waitFor({ timeout: 20000 }).then(() => true, () => false))) continue;
-    for (const sel of await page.locator('form.pro-form select:visible:enabled').all()) if ((await sel.inputValue()) === '' && (await sel.locator('option').count()) > 1) await sel.selectOption({ index: 1 }).catch(() => {});
+    for (const sel of await page.locator('form.pro-form select:visible:enabled').all()) if ((await sel.inputValue({ timeout: 3000 }).catch(() => null /* 上一格选完这格收起来了 */)) === '' && (await sel.locator('option').count()) > 1) await sel.selectOption({ index: 1 }).catch(() => {});
     for (const inp of await page.locator('form.pro-form :is(input[type=text], input:not([type]), textarea):visible:not([inputmode=numeric]):not([inputmode=decimal])').all()) if (!(await inp.isDisabled()) && !(await inp.inputValue())) await inp.fill('梦见大水').catch(() => {});
     for (const inp of await page.locator('form.pro-form input[type=date]:visible:enabled').all()) if (!(await inp.inputValue())) await inp.fill('2015-05-01').catch(() => {});
     await run.click().catch(() => {});
@@ -136,9 +141,9 @@ const words = new Map(); // 套话 → 出现的页面
   }
   // 日课单：建一份虚构入宅日课，候选出来后查一遍，定日、定稿后再查
   await page.goto(`${BASE}/#/pro`);
-  if (await page.locator('text=新建：入宅日课').first().waitFor({ timeout: 20000 }).then(() => true, () => false)) {
+  if (on('tool') && await page.locator('text=新建：入宅日课').first().waitFor({ timeout: 20000 }).then(() => true, () => false)) {
     await page.locator('text=新建：入宅日课').first().click();
-    const ask = page.getByRole('button', { name: '替客户出单' }); if (await ask.count()) await ask.first().click();
+    const ask = page.getByRole('button', { name: '替客户出单' }); if (await ask.count()) await ask.first().click(); await page.locator('.pro-more').evaluate((d) => { d.open = true; }).catch(() => {}); // 第十一轮 r30-5：选填的默认收起
     const field = (label) => page.locator('.pro-form label', { hasText: label }).locator('input:not([type=checkbox]), select, textarea').first();
     await page.locator('#pro-info').waitFor({ timeout: 20000 }).catch(() => {});
     await field('馆号').fill('某某堂').catch(() => {}); await field('师傅署名').fill('某师傅').catch(() => {}); await field(/写给谁|客户称呼/).fill('甲先生（虚构）').catch(() => {});
@@ -156,8 +161,8 @@ const words = new Map(); // 套话 → 出现的页面
   // 典籍：逐本打开
   await page.goto(`${BASE}/#/dianji`);
   await page.waitForTimeout(1500);
-  const books = [...new Set(await page.$$eval('a[href^="#/dianji/"]', (as) => as.map((a) => a.getAttribute('href').replace('#', ''))))];
-  for (const bk of books) await visit(bk, 'main');
+  const books = !on('book') ? [] : [...new Set(await page.$$eval('a[href^="#/dianji/"]', (as) => as.map((a) => a.getAttribute('href').replace('#', ''))))].filter((_, k) => !bn || k % bn === bi - 1);
+  for (const bk of books) { await page.close(); page = await open(); await visit(bk, 'main'); } // 一本换一页：全在一页里开，Chromium 到第四十几本内存撑爆
   if (process.env.FC_TEXT) fs.writeFileSync(process.env.FC_TEXT, [...words].map(([w, h]) => `${h}\t${w}`).join('\n') + '\n');
   console.log(`场景：${ENGINE} ${W} 宽 ${LANG}${process.env.FC_JIA ? ' 填了我家' : ''}；典籍 ${books.length} 本；套话痕迹 ${words.size} 条（不算失败）`);
   await browser.close();
