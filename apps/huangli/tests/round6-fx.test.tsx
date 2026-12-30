@@ -243,8 +243,8 @@ describe('落地页（E 区）', () => {
   });
   it('E-08（y3）：链接、书签里的新人生肖打开后还在（开发模式副作用跑两遍也不清）', () => {
     const onRoute = open('#/pick?e=jiaqu&m=2027-05&d=2027-05-24&b=%E4%B8%91&g=%E4%BA%A5', { event: 'jiaqu', month: '2027-05', date: '2027-05-24', bride: '丑', groom: '亥' }, 'checking');
-    expect((screen.getByLabelText('男方生肖') as HTMLSelectElement).value).toBe('亥');
-    expect((screen.getByLabelText('女方生肖') as HTMLSelectElement).value).toBe('丑');
+    expect((screen.getByLabelText('新郎生肖') as HTMLSelectElement).value).toBe('亥');
+    expect((screen.getByLabelText('新娘生肖') as HTMLSelectElement).value).toBe('丑');
     expect(onRoute.mock.calls.at(-1)?.[0]).toMatchObject({ bride: '丑', groom: '亥' });
   });
   it('E-13、E-07、E-14：说明只一句，婚嫁写双方生肖；不再写「分享人是按他家」「几点办」', async () => {
@@ -272,7 +272,7 @@ describe('落地页（E 区）', () => {
   });
   it('E-22：从分享链接进来选了生肖，仍停在分享的那天', async () => {
     const onRoute = open('#/pick?e=dinghun&m=2027-02&d=2027-02-08&b=%E5%8D%AF&g=%E8%BE%B0&v=%E4%B8%8A%E5%90%89&s=abc', { event: 'dinghun', month: '2027-02', date: '2027-02-08', bride: '卯', groom: '辰' });
-    fireEvent.change(screen.getByLabelText('男方生肖'), { target: { value: '巳' } });
+    fireEvent.change(screen.getByLabelText('新郎生肖'), { target: { value: '巳' } });
     await waitFor(() => expect(onRoute.mock.calls.at(-1)?.[0]).toMatchObject({ groom: '巳', date: '2027-02-08' }));
   });
   it('根因⑥：分享的是今天，不说「已经过去了」（按打开的人这里的日期）', async () => {

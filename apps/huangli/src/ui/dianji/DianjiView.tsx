@@ -162,7 +162,7 @@ function Home({ ctx }: { ctx: Ctx }) {
           <p className="dj-note">{tidy(only ? `有原文的 ${fields.reduce((n, f) => n + f.books.length, 0)} 部。` : bookCount(idx))}</p>
         </div>
       )}
-      {/* 「只看有原文的」和门类排一行：放不下（超大字）才各占一行（大屏 23） */}
+      {/* 「只看有原文的」和门类：手机排一行，放不下（超大字）、宽屏各占一行（大屏 23、盲审 s30） */}
       <div className="dj-narrow">
       {idx && <button type="button" className="dj-only" aria-pressed={only} onClick={() => (setOnly(!only), keepOpened('orig', !only))}>只看有原文的</button>}
       {fields.length > 1 && (

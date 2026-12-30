@@ -61,7 +61,7 @@ describe('敏感的、已经定了的，不说今天凶', () => {
   }, 120_000);
   it('理发的理由只说一遍（N03-23）', async () => {
     const p = await open({ at: '2027-01-20T10:00', jia: ME('1996-08-17'), ls: { 'huangli.last.v1': { e: 'titou', d: '2027-01-13' } }, act: tap(/^为什么|日子怎样/) });
-    expect(lead(p)).toMatch(/理发今天几部书合起来看是吉的/);
+    expect(lead(p)).toMatch(/理发，?今天几部书合起来看是吉的/);
     expect(lead(p)).not.toMatch(/你在看的理发/);
   }, 30_000);
 });

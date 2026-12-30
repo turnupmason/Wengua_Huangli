@@ -36,7 +36,7 @@ describe('撕页总评 leafSummary', () => {
 
 describe('撕页标签与九星', () => {
   it('只留黄黑道与建除两个标签', () => {
-    expect(leafTags({ huangHei: '黑道', jianchu: '平' }).map((t) => t.text)).toEqual(['黑道日：不太吉利', '平日：平治道路'] /* 复审：标签不用「 · 」 */); // 第九轮 D3（v3-B4）：「平平常常」配一排凶像结论
+    expect(leafTags({ huangHei: '黑道', jianchu: '平' }).map((t) => t.text)).toEqual(['黑道日：不太吉利', '建除平日：平治道路'] /* 复审：标签不用「 · 」 */); // 第九轮 D3（v3-B4）：「平平常常」配一排凶像结论
   });
   it('诸事不宜、破日那天黄道标签不写「吉利」、不标绿（第三轮 A-02）', () => {
     expect(leafTags({ huangHei: '黄道', jianchu: '成', ji: ['诸事不宜'] })[0]).toEqual({ text: '大事都不宜', good: null } /* 第十一轮 r04-8、r36-8 */);

@@ -83,7 +83,7 @@ export function useCheckout(id: string, member: boolean, refresh: Refresh) {
       update(id, {
         pending: previous?.pending,
         error: answer?.status === 'free' || isNative() /* App 里刚问过苹果，没有就是没有 */ || store.isTest
-          ? `没有找到可恢复的购买。请换回开通时用的${isNative() ? '苹果账户和' : ''}问卦账号再试。`
+          ? `没有找到可恢复的购买。${isNative() ? '请换回开通时用的苹果账户再试；当时登录过的，先登录。' : '请换回开通时用的问卦账号再试。'}`
           : '暂时无法核对会员状态，请稍后再试。',
       });
     } catch {

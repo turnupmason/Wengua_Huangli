@@ -35,7 +35,7 @@ export function jieSpan(h: Pick<ZiliaoHour, 'notes' | 'range'>) {
   return clock && end ? `${clock.at} 至 ${end[1]}:00` : '交节后的部分'; // 第九轮 X5（v8-T1）：前后都不补零（「8:18 至 9:00」）
 }
 /** 推荐里的午时注明取前半段（1.26.0，D-0022 第 20 点；C-18 新娘中午 12 点前进门）。 */
-export const NOON_NOTE = '宜取 11 点到 12 点前半段';
+export const NOON_NOTE = '宜取 11–12 点' /* 原写「11 点到 12 点前半段」，看不出到 12 点还是 12 点半（盲审二 s16m-14） */;
 /** 午时注明只给婚嫁：D-0022 第 20 点这句出自 C-18「台湾新娘中午 12 点前进门」（第六轮回归 rC 新发现：别的事不该加）。 */
 export const noonNote = (ev?: string) => ev === 'jiaqu';
 /** 《剋择讲义》六十女的「孤辰寡宿」时辰说清是哪一个（fix16 C1-08）：孤辰只落寅巳申亥、寡宿只落辰戌丑未（通行口诀）。选日子、日课单同一句。 */
@@ -95,6 +95,7 @@ const GOOD: [RegExp, string][] = [
   [/^你家：通关：日干/, '能调和这天天干克我家出生年的不利'],
   [/^你家：通关/, '能调和这天五行克坐向的不利'],
   [/^你家：化泄/, '能补这天泄坐向的不利'],
+  [/^你家：.*房子坐向/, '和我家房子朝向相合'],
   [/^你家：/, '和我家相合'],
   [/择时断例/, '正宜办这件事'],
   [/^(天乙贵人|天官贵人|福星贵人|吉星贵人星)/, '有贵人'],
@@ -367,4 +368,4 @@ export function afterLabel(h: { zhi: string; notes?: string[] }) {
   return `${h.zhi}时后段（${clock ? `${clock.at} 以后` : '交节以后'}，${hourTag(h.zhi)}）`;
 }
 /** 时段外（夜里、清早）的大吉、吉：不进推荐，折起来另列「夜里还有」，不叫首选。 */
-export const nightGood = <T extends H>(hours: T[], ban: Set<string> = new Set(), win = DEFAULT_WINDOW) => orderHours(hours.filter((h) => !win.includes(h.zhi) && !ban.has(h.zhi) && !preJie(h) && !noRec(h) && (h.verdict === '大吉' || h.verdict === '吉')));
+export const nightGood = <T extends H>(hours: T[], ban: Set<string> = new Set(), win = DEFAULT_WINDOW) => orderHours(hours.filter((h) => !win.includes(h.zhi) && !ban.has(h.zhi) && !preJie(h) && !noRec(h) && ['大吉', '吉', '次吉'].includes(h.verdict) /* 盘上「次吉」也是绿的，漏数了就和格子对不上（s30m-1） */));

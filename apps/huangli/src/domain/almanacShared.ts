@@ -293,9 +293,9 @@ export function validZone(zone?: string | null): zone is string {
   if (!zone || !/^[A-Za-z0-9_+\-/]{1,64}$/.test(zone)) return false;
   try { new Intl.DateTimeFormat('en', { timeZone: zone }); return true; } catch { return false; }
 }
-/** 「现在」是哪天几点：按当地；选了「按办事地（北京时间）」的按北京（fix16 B3-16）。 */
-export function nowClock(d = new Date()): { day: string; h: number } {
-  const timeZone = chosenZone();
+/** 「现在」是哪天几点：按当地；选了「按办事地（北京时间）」的按北京（fix16 B3-16）。event：单选了办事地的那件事，那边现在是哪天几点。 */
+export function nowClock(d = new Date(), event = pageEvent()): { day: string; h: number } {
+  const timeZone = chosenZone(event);
   if (!timeZone) return { day: ymd(d), h: d.getHours() };
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: 'numeric', hourCycle: 'h23' }).formatToParts(d).map((x) => [x.type, x.value]));
   return { day: `${p.year}-${p.month}-${p.day}`, h: Number(p.hour) };
@@ -380,7 +380,7 @@ export const whereCnStored = () => chosenZone() === 'Asia/Shanghai';
 /** 第八轮 F49（创始人选 B）：港澳台和北京同一时间，「北京时间…」后注一句（今日页时辰卡已有，选日子详情、分享文字补上）。 */
 const SAME_TIME: Record<string, string> = { 'Asia/Taipei': '台湾', 'Asia/Hong_Kong': '香港', 'Asia/Macau': '澳门' };
 // 繁体台湾、香港的字表已把「北京时间」写成「北京時間（台灣同一時間）」「香港／北京時間」（fanti.ts），不再注第二遍
-const fanSaid = () => typeof document !== 'undefined' && document.documentElement.lang === 'zh-Hant' && typeof navigator !== 'undefined' && /^zh-(TW|HK|MO)/i.test(navigator.language);
+const fanSaid = () => typeof document !== 'undefined' && document.documentElement.lang === 'zh-Hant'; // 人在港澳台、选了繁体的，字表都照当地说法（fanti.ts toFan）
 export function sameTimeNote(text: string, tz = deviceTz()): string {
   const where = SAME_TIME[tz];
   if (!where || chosenZone() || fanSaid()) return text;
@@ -510,6 +510,8 @@ export interface AlmanacCellData {
   date: string;
   sub: string;
   subKind: '' | 'fest' | 'jq' | 'month';
+  /** 节日那天也交节气（七夕又立秋）：格子里只写节日，节气在月历下面说一句 */
+  jq?: string;
   huangdao: boolean;
   baishi: boolean;
   /** 黄道日但能办的事不多（撕页首句同一份判断）：点画空心（第十轮复测 p03-N2） */

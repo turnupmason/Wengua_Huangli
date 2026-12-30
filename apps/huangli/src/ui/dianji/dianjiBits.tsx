@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { heldQ } from '../../domain/held';
 import { RISK, term } from '../../domain/askKind';
 import { toJian } from '../../domain/fanti';
+import { follow } from '../../domain/lang';
 import { helpScore } from '../../domain/qiuzhuScore';
 import { FIELDS, type DianjiBook, type DianjiIndex } from '../../domain/dianji';
 import { AlmanacLocked, errText } from '../../services/api';
@@ -39,7 +40,7 @@ export function Failed({ error, retry }: { error: unknown; retry: () => void }) 
 }
 
 export function SearchBox({ initial = '' }: { initial?: string }) {
-  const [q, setQ] = useState(initial);
+  const [q, setQ] = useState(() => follow(initial)); // 点繁体示例进来的，框里也是繁体（盲审 s15）
   return (
     <form
       className="dj-search"

@@ -67,6 +67,7 @@ export function HourClock({ hours, caption, now, off, chong: chong0, far, go, ta
             {h.zhi === go && !(h.zhi === now && /凶/.test(h.verdict)) && !!far?.has(h.zhi) && <small className="zl-ok">照常走</small> /* 盘上大吉、下面又说要避开，这格给个准话（r08-32-6） */}
             {farTag(h) && <span className="sr">（跑长途避开）</span>}
             {h.zhi !== now && (jieTag(h) || chong?.has(h.zhi)) && <span className="sr">（{jieTag(h) ? (preOff(h) ? '交节前' : chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : off?.has(h.zhi) ? '不推荐' : /凶/.test(h.verdict) ? '跨交节' : `${jieClock(h)?.at ?? '交节'} 后可用`) : chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : '不推荐'}）</span>}
+            {tap && <button type="button" className="zl-tap" aria-expanded={h.zhi === on} aria-label={`${h.zhi}时${now && k < nowAt ? '，已过' : ''}，看原因`} /> /* 盖住整格，点了冒到上面那个 onClick；读屏、键盘也开得了（盲审 s20） */}
           </li>
           );
         })}
@@ -76,7 +77,7 @@ export function HourClock({ hours, caption, now, off, chong: chong0, far, go, ta
       {/* 第六轮 D-0023 第 14 点（O-02）：「当地」一律指手机所在地；海外替国内的家人办事，按北京时间对着办 */}
       {/* 第六轮回归 O-02（D-0023 第 14 点）：人在海外，可选办事地；选了国内，时辰、交节前后都按北京时间排，写「办事地（北京时间）」 */}
       {(overseas() || chosenZone()) && <WhereLine />}
-      <details className="zone-settings"><summary><span>{tidy(overseas() || chosenZone() ? '更换办事地时区' : `钟点按${onDesk() ? '这台电脑' : '手机'}上的时间，在海外的点这里换` /* 西藏、新疆的也不用折算（N18-6） */ /* 2026-12-16 小白通读：国内用户不用管，先说是给谁的 */)}</span></summary><ZoneSelect /></details>
+      <details className="zone-settings"><summary><span>{tidy(overseas() || chosenZone() ? '更换办事地时区' : `钟点按${onDesk() ? '这台电脑' : '这台设备'}上的时间，在海外的点这里换` /* 西藏、新疆的也不用折算（N18-6） */ /* 2026-12-16 小白通读：国内用户不用管，先说是给谁的 */)}</span></summary><ZoneSelect /></details>
     </>
   );
 }

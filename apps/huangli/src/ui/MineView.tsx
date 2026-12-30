@@ -28,7 +28,7 @@ import { renoNow } from '../services/reno';
 import { shopPlan, type ShopPlan } from '../services/ahead';
 import { useRemote } from './common';
 import { dueSay, homeYear, leftDays, monthName, rowDate, taisuiSay, yearEnd, yearHours, type YearMonth } from '../services/homeYear';
-import { jiaNames, familyGz, jiaReady, useJia, type Jia } from '../services/jia';
+import { jiaNames, familyGz, jiaReady, meBirth, useJia, type Jia } from '../services/jia';
 import { putTa, useTa } from '../services/ta';
 import { hasMine } from '../services/keep';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
@@ -61,7 +61,7 @@ import './mine.css';
 const YearRound = lazy(() => import('./YearRound').then((m) => ({ default: m.YearRound })));
 const go = (t: string) => <>{t}<span className="go" aria-hidden="true"> ›</span></>;
 /** 一行一个去处，整行都能点。 */
-const Line = ({ href, name, say, cls }: { cls?: string; href: string; name: string; say: string }) => <li className={cls}><a href={href}><b>{go(name)}</b><small>{tidyUser(say)}</small></a></li>;
+const Line = ({ href, name, say, cls }: { cls?: string; href: string; name: string; say: string }) => <li className={cls}><a href={href}><b>{go(name)}</b><span className="sr">，</span><small>{tidyUser(say)}</small></a></li>;
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 const favNames = (): string[] => {
   try {
@@ -107,7 +107,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
     <div className="remind-page mine-page">
       <h1>我的</h1>
       <button type="button" className="mine-acct" onClick={(e) => { e.currentTarget.focus(); openAccount(); }}>
-        <span><b>{user ? tidyUser(displayName(user)) : '登录'}</b><small>{tidy(user ? { checking: '正在确认会员', free: '免费版', member: '会员', error: '会员状态没取到，点开重试' }[state] : state === 'member' ? '会员已经开通。登录一下，换手机也能用。' /* 页脚写着「现在是会员」，这里不再说「登录一下就接上」 */ : '不登录也能用；开过会员的，登录一下就接上。')}</small></span><span aria-hidden="true">›</span>
+        <span><b>{user ? tidyUser(displayName(user)) : state === 'member' ? '会员' : hasNativeBridge() ? '账号与会员' : '登录'}</b><small>{tidy(user ? { checking: '正在确认会员', free: '免费版', member: '会员', error: '会员状态没取到，点开重试' }[state] : state === 'member' ? '已经开通。取消续费、恢复购买在这里；登录一下，换一台也能用。' /* 页脚写着「现在是会员」，这里不再说「登录一下就接上」 */ : hasNativeBridge() ? '不登录也能用；登录、开通、恢复购买都在这里。' : '不登录也能用；开过会员的，登录一下就接上。')}</small></span><span aria-hidden="true">›</span>
       </button>
 
       {!ready && <section className="remind-card"><ul className="mine-list">{home}</ul></section> /* 还没填的放最上面：原来在最底下，新来的翻三屏才看到 */}
@@ -155,7 +155,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
         <ul className="mine-list">
           <Line href="#/zhou" name={weekFrom(today) === today ? '这一周怎么安排' : '下周怎么安排'} say="理发、约人、签约各挑哪天" />
           <Line href="#/renqing" name="人情账" say="红包、随礼，谁送了多少" />
-          <Line href="#/shun" name="过得顺不顺" say={shuns ? `记了 ${shuns} 天` : '每天点一下，满 3 天就能先看一眼'} />
+          <Line href="#/shun" name="过得顺不顺" say={shuns ? `记了 ${shuns} 天` : meBirth(jia) ? '每天点一下，满 3 天就能先看一眼' : '每天点一下，填了生日再看准不准'} />
         </ul>
       </section>
       <Suspense fallback={null}><YearRound /></Suspense>

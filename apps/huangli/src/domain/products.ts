@@ -58,7 +58,7 @@ export const trialSay = (native: boolean) => (tried() ? '按年或按月自动�
 export const trialTail = (about: string | undefined, native: boolean) => (tried() || /试/.test(joinLabel(about)) ? '' : trialLine(native));
 /** 怎么扣款，点开看的那段。 */
 const moneySay = (native: boolean) => (native ? '价钱和币种以 App Store 付款单为准' : '按美元扣款'); // App 上架各地区，付款单是当地价
-export const chargeNote = (native: boolean) => (tried() ? `${moneySay(native)}，扣款日以付款确认页为准。` : `${trialNote(native)}试用完按年或按月自动续费，随时可以取消。${moneySay(native)}。`);
+export const chargeNote = (native: boolean) => (tried() ? `${moneySay(native)}，扣款日以付款确认页为准。` : `${trialNote(native)}试用完按年或按月自动续费，${native ? '不想续，每期到期前至少 24 小时取消' : '随时可以取消'}。${moneySay(native)}。`);
 export const chargeHead = () => (tried() ? '怎么扣款' : '怎么试用、怎么扣款');
 /** 价格一句拆成一档一行：[钱数, 「约合」「折合每月」]。锁卡、开通卡都这样排。 */
 export const priceRows = (t: string) => t.split(/，?或 /).map((x) => /^([^（，]+)(?:（(.+)）)?/.exec(x)!.slice(1));

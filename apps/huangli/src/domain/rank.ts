@@ -50,14 +50,16 @@ export function leadWhy(best: AlmanacJudgedData, sorted: AlmanacJudgedData[], wh
   // D-0035 F40（a）：写出另外几天是哪几天、排前的是哪一天，不说指不清的「这天」
   const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
   const others = peers.slice(0, 3).map((d) => md(d.date)).join('、') + (peers.length > 3 ? '等' : '');
-  if (byFirst) return `另有 ${peers.length} 天也是${tierOf(best)}（${others}），${md(peers[0].date)}${byFirst}，同级排后，所以${md(best.date)}排在前面`;
-  if (i0 >= 0 && back0) return `另有 ${peers.length} 天也是${tierOf(best)}（${others}），${md(peers[0].date)}${back0.replace(/^这天/, '')}，同级排后，所以${md(best.date)}排在前面`;
+  // 同等级却跨档排到后面的（正逢赤狗日、除夕……）也点出来，不然列表里数出来多一天（s23m-M4）
+  const jumped = sorted.filter((d) => tierOf(d) === tierOf(best) && !!jumpName(d) && !jumpName(best)), tail = jumped.length ? `；${jumped.slice(0, 2).map((d) => `${md(d.date)}也是${tierOf(best)}，但正逢${jumpName(d)}`).join('，')}，放到后面` : '';
+  if (byFirst) return `另有 ${peers.length} 天也是${tierOf(best)}（${others}），${md(peers[0].date)}${byFirst}，同级排后，所以${md(best.date)}排在前面${tail}`;
+  if (i0 >= 0 && back0) return `另有 ${peers.length} 天也是${tierOf(best)}（${others}），${md(peers[0].date)}${back0.replace(/^这天/, '')}，同级排后，所以${md(best.date)}排在前面${tail}`;
   // 第十一轮 r31-1：同级里有说不宜的书更少、却排在后面的，说清输在哪（不然看着像排反了）
   const n = best.zonghe.no.length;
   const less = n ? peers.find((d) => d.zonghe && d.zonghe.no.length < n && !(first?.of && first.of(d) !== first.of(best))) : undefined;
   const li = less ? ka.findIndex((x, j) => x !== less.zonghe!.key[j]) : -1;
   const lost = less && li >= 0 ? ((k) => (k === -1 ? '老规矩里的小忌讳多' : k === 0 ? '另外要留意的事多' : k === 1 || k === 2 ? '别的条件差一些' : ''))(keyAt(ka, li)) : '';
-  return i0 < 0 ? '' : `另有 ${peers.length} 天也是${tierOf(best)}（${others}），${md(best.date)}${win}，排在前面${lost ? `；${md(less!.date)}说不宜的书虽然少，但${lost}，所以排在后面` : ''}`;
+  return i0 < 0 ? '' : `另有 ${peers.length} 天也是${tierOf(best)}（${others}），${md(best.date)}${win}，排在前面${lost ? `；${md(less!.date)}说不宜的书虽然少，但${lost}，所以排在后面` : ''}${tail}`;
 }
 
 const same = (a: AlmanacJudgedData, b: AlmanacJudgedData) => compareZonghe(a, b) === 0;
@@ -93,7 +95,7 @@ export function bestWhy(d: AlmanacJudgedData, opts: { owners?: Record<string, st
     const [up, dn] = [of('升'), of('降')];
     const base = tierTrace(d, opts).base;
     const held = !base || TIERS.indexOf(tierOf(d)) <= TIERS.indexOf(base as (typeof TIERS)[number]);
-    return `「${d.zonghe.tier}」：${[oneBook(d.zonghe, plainLead(d.zonghe, d.zonghe.tier)), ...plainGood, held ? `好在${up[0]}，抵得过${((n) => (n ? `「${n}」这点小不利` : '这天的小不利'))(/「([^」]{1,6})」/.exec(dn[0] ?? '')?.[1])}` : `虽然${up[0]}，但${dn.join('；')}`].join('；')}。`;
+    return `「${d.zonghe.tier}」：${[oneBook(d.zonghe, plainLead(d.zonghe, d.zonghe.tier)), ...plainGood, held ? `好在${up[0]}，抵得过${((n) => (n ? `「${n}」这点小不利` : '这天的小不利'))(/「([^」]{1,6})」/.exec(dn[0] ?? '')?.[1])}` : `虽然${up[0]}，但${dn.map((x) => x.replace(/^和[^；：。]{1,12}的配合：/, '') /* 不然后面又冒出一个「不过」（s09m-7） */).join('；')}`].join('；')}。`;
   }
   return `「${d.zonghe.tier}」：${[oneBook(d.zonghe, plainLead(d.zonghe, d.zonghe.tier)), ...plainGood, ...plainSteps0].join('；')}。`;
 }
@@ -117,6 +119,8 @@ export const hourAltSay = (t: string, x: AlmanacJudgedData | undefined, md: (d: 
 export function fewSay<T extends AlmanacJudgedData & { few?: string }>(d: T, pool: T[], md: (d: string) => string): string {
   return isXph(d) ? `${isGood(d) && tierOf(d) !== '平' ? '日子好，只是' : ''}${hourAltSay(fewTag(d), hourAltDay(d, pool), md)}` : fewTag(d);
 }
+/** 出门逢「平」、白天一个能用的时辰都没有的（多半赶上交节）：到处都说「照常走，几点上路都行」（eventSay roadHour），不再接「只有夜里能用」「没有能用的时辰」「交节前不推荐」（盲审二 s28m-1、s22m-1、s19m-3）。 */
+export const roadFlat = (d: { cautions?: string[]; zonghe?: { tier: string } }, ev?: string) => ev === 'chuxing' && d.zonghe?.tier === '平' && noHourDay({ cautions: d.cautions ?? [] });
 /**
  * 第十一轮 r20-6：好日子一天只有一两个时辰能用时的短话「只有 13–15 点能用」，和等级写在一起（各页、分享、按月网页都用这一句）。
  * 只认服务器已算好的那两处（交节或平常的 cautions、few），不另算；时段里一个都没有的（noHourDay）另有说法，给空。开席不择时、看病听医院的不说。
@@ -135,6 +139,8 @@ export function onlyHours(d: { cautions?: string[]; few?: string }, ev?: string)
   return spans.length ? `${ev === 'jiaqu' ? '接亲' : ''}只有 ${spans.map((x) => `${x.join('–')} 点`).join('、')}能用` : '';
 }
 export const lateHead = (cautions: string[]) => onlyHours({ cautions }) || (LATE_RE.exec(cautions.find((c) => LATE_RE.test(c)) ?? '')?.[1] ?? '');
+/** 「只有 X 点能用」说的是平常办事的钟点，清早夜里另有好的在时辰格里照标：白天的写「白天只有」，到晚上九点的写「7–21 点里只有」（盲审二 s05m-3、s30m-1）。 */
+export const dayOnly = (only: string): string => { const xs = /^只有 [\d–、 点]+能用/.test(only) ? [...only.split('能用')[0].matchAll(/(\d+)–(\d+)/g)] : []; return !xs.length || xs.some(([, a, b]) => +a < 7 || +b > 21) ? only : `${xs.some(([, , b]) => +b > 19) ? '7–21 点里' : '白天'}${only}`; };
 /** 最好的一天「只有几点能用」那一句：免费预告（App）、官网按月页同一份。 */
 /** 「只有 15–19 点能用」里最好的一段（「15–17 点」）：在那几段里面、又不是整段本身才给（N09f-5）。 */
 export const bestIn = (only: string, hour?: string): string | undefined => {
@@ -151,7 +157,7 @@ export const onlyBest = (only: string, hour?: string, date?: string): string => 
 };
 /** 这个月能办的日子都逢俗忌时页顶那句；只有闽台通书才避的，别处的人不用被它拦住（14g-D，排的先后不动）。say：「5月3日、5月24日逢披麻日（闽台通书列为嫁娶忌）」，几样用「；」隔开。 */
 export const sujiLead = (say: string): string => (say.split('；').every((x) => /闽台/.test(x)) ? `这个月能办的日子：${say.replace(/（闽台[^）]*）/g, '').replace(/：按闽台通书，(属.的新娘)这天/g, '$1')}。${MINNAN_ONLY}。` /* 先说哪几天、逢什么，再说谁才避（原来「能办的日子，只有…讲究避开」读着像能办的日子要避开） */ : `这个月能办的日子都碰上俗忌：${say}。`);
-export const lateSay = (j: { cautions: string[]; few?: string }, ev: string) => lateHead(j.cautions) || onlyHours(j, ev);
+export const lateSay = (j: { cautions: string[]; few?: string; zonghe?: { tier: string } }, ev: string) => roadFlat(j, ev) ? '' : lateHead(j.cautions) || onlyHours(j, ev);
 /**
  * 列表、最吉卡上一眼要看到的小标（第五轮 F-04、F-06）：鬼月、中元、正月初一这类民俗（只提醒）；归忌、往亡（回家、出行、搬家最忌）。
  */
@@ -302,7 +308,7 @@ function behindOf(sorted: AlmanacJudgedData[], best: AlmanacJudgedData[], shan: 
 export const sameHours = (d: AlmanacJudgedData, top?: AlmanacJudgedData) => !!top && !!onlyHours(d) && onlyHours(d) === onlyHours(top);
 export function backWhy(d: AlmanacJudgedData, owners?: Record<string, string>, top?: AlmanacJudgedData): string {
   const c = d.cautions;
-  const late = c.some((x) => LATE_RE.test(x)) && sameHours(d, top) /* 不交节的两天也会只有同一段钟点能用 */ ? '交节' : lateHead(c);
+  const late = c.some((x) => LATE_RE.test(x)) && (sameHours(d, top) || (!!top && !!onlyHours(top)) /* 排第一的自己也只有一段能用，不拿钟点说事（盲审 s09） */) /* 不交节的两天也会只有同一段钟点能用 */ ? '交节' : lateHead(c);
   const xs = [
     d.ji.some((x) => x.startsWith('月忌')) && '月忌',
     c.some((x) => x.startsWith('归忌日')) && !d.zonghe?.why.some((w) => /归忌日（/.test(w)) && guijiSay(c.find((x) => x.startsWith('归忌日'))),
@@ -445,5 +451,5 @@ export const RANK_RULE = [
   '这件事一般办的时段里一个能用的时辰都没有的（不限交节当天），最多算「平」，不当最好的一天，也不列进「可考虑」。',
   '丧事（安葬、斩草破土、成服戴孝）不能等，按离今天最近的可用日子排先后，等级照标；冲过世的人的生肖的，有别的日子时不排第一；逢俗忌（寅日、辰日、除夕初一）的，后面有一样好或更好、又不逢俗忌的日子才让给它。',
   // D-0037 Q1、Q2、Q3
-  '婚嫁、订婚、入宅、开业、宴客逢大年初一、正月初三赤狗日、元宵、除夕的，有低一档但不逢这些的日子时，排到那一档后面（等级不变）；家有孕妇，这天胎神正在床、在灶的安床、安灶也是这样。宴客逢赤口、「会客主破家」日，书点名忌这件事的伏断、横天伏断的，同级排后。',
+  '婚嫁、订婚、入宅、开业、宴客逢大年初一、正月初三赤狗日、元宵、除夕的，有低一档但不逢这些的日子时，排到那一档后面（等级不变）；家有孕妇，这天胎神正在床、在灶的安床、安灶也是这样。宴客逢赤口、有的书说不宜请客的日子，书点名忌这件事的伏断、横天伏断的，同级排后。',
 ];

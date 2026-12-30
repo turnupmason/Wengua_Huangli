@@ -10,7 +10,7 @@ import { ZhDate } from '../../JiaParts';
 import type { Wenchang } from '../../../domain/wenchang';
 import { Answer, More, Todo } from '../answer';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
-import { gzFor, isLichunDay, jiaNames, useJia } from '../../../services/jia';
+import { bornKids, gzFor, isLichunDay, jiaNames, useJia } from '../../../services/jia';
 import { examDays } from '../../../services/picked';
 import { fetchLeaf, fetchZiliao } from '../../../services/api';
 import { holidayDefault } from '../../../services/holidayRegion';
@@ -70,7 +70,7 @@ const md = (d: string, year: string) => `${d.startsWith(year) ? '' : d.slice(0, 
 export default function WenchangTool() {
   const now = nowParts();
   const [jia] = useJia();
-  const kids = (jia.kids ?? []).filter((k) => k.birth && k.birth <= now.date);
+  const kids = bornKids(jia, now.date).filter((k) => k.birth && k.birth <= now.date);
   // 第九轮 T6（v9-B3）：「我家」里的大人也能一键带入（只有本人时原来只能手输）
   const [n0, n1] = jiaNames(jia);
   const adults = [...(jia.single ? (jia.birth || jia.nvBirth ? [{ name: n0, birth: (jia.birth || jia.nvBirth)!, time: jia.birth ? jia.time : jia.nvTime }] : []) : [
@@ -193,7 +193,7 @@ export default function WenchangTool() {
               ['约考试、面试', good.soon ? <>{tidy(md(good.soon, year) + wk(good.soon))}<small>{tidy(`最近能约的上班日：不是文昌日，黄历算「平」。${test.length ? `想等文昌日，最近合适的是${list(test)}。${NEAR}` : ''}`)}</small></> : test.length ? <>{dates(test)}{good.soon !== undefined && <small>{tidy(NEAR)}</small>}</> : !('exam' in good) ? '正在对照黄历…' : <>{good.exam === '' ? '往后近一年的文昌日都不宜' : '往后三个月没有合适的'}，<a className="dj-inline" href="#/pick?e=kaoshi">{withGo('到「选日子」挑')}</a></>],
             ] as [string, ReactNode][] : [['拜师、开课的日子', good === undefined ? <>正在对照黄历…</> : good === null ? <>没取到，网络可能断了。<button type="button" className="dj-inline" onClick={() => { look(m.zhi); retryAll(); }}>重试</button><small>{tidy('要对照黄历，去掉不宜考试、入学的日子')}</small></> : <>{chong ? '不用挑文昌日' : '这三个月没有合适的'}<small>{tidy(chong ? `逢「${m.zhi}」的日子都冲${kidWord}的属相，哪个月都一样；报到、上课照通知的时间去` : '逢文昌的日子黄历都说不宜考试、入学，不用特意挑；报到、上课照通知的时间去')}</small></>] as [string, ReactNode]]),
             // 第十轮 z7-N3：夜里的时辰用不上，不占一行（收在「各部古书怎么说」）；那几天时辰盘上凶的也不列
-            ...(good?.hour && !night ? [['挑时辰', PERIOD[m.zhi]] as [string, ReactNode]] : []),
+            ...(good?.hour && !night && !exam /* 考试几点由考场定（盲审 s14） */ ? [['挑时辰', PERIOD[m.zhi]] as [string, ReactNode]] : []),
           ];
           return (
             <>

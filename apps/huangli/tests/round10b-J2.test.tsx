@@ -255,7 +255,7 @@ describe('今日页（组件）', () => {
     expect(T(r, '.today-hours .zl-sum')).not.toMatch(/最好平常办事挑辰时|，已过）/);
     cleanup();
     const b = await page('2026-12-22', { hour: 16 });
-    await waitFor(() => expect(T(b, '.leaf-hours')).toMatch(/非办不可的?(，今[天晚]还能挑|就挑)：?[申酉]+时/), { timeout: 8000 });
+    await waitFor(() => expect(T(b, '.leaf-hours')).toMatch(/要办事就挑：?[申酉]+时/), { timeout: 8000 });
   }, 30000);
 
   it('p16-N3：宿曜页说黄历宜不宜，按我家算，和选日子同一个等级', async () => {

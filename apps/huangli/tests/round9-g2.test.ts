@@ -17,7 +17,7 @@ describe('X4 钟点只有一种写法', () => {
   it('PERIOD 是「午时（11–13 点，中午）」，不再 12 小时制', () => {
     expect(PERIOD.午).toBe('午时（11–13 点，中午）');
     expect(PERIOD.酉).toBe('酉时（17–19 点，傍晚）');
-    expect(PERIOD.子).toBe('子时（23–1 点，半夜）');
+    expect(PERIOD.子).toBe('子时（前一天 23 点到 1 点，半夜）');
     expect(Object.values(PERIOD).join()).not.toMatch(/中午 11 点到 1 点|清早 5–7 点|傍晚 5–7 点/);
   });
   it('逐时一句结论「中午 11–13 点」', () => {

@@ -40,7 +40,7 @@ export function YearResults({ cert, data, all, days, event, today, label, span, 
         <span className="d"><b>{tidy([Number(d.date.slice(5, 7)), "/", Number(d.date.slice(8))])}</b><small>{tidy(`周${WEEK[weekday(d.date)]}`)}</small></span>
         <span className="t">
           {v && <b className="v">{tidy(v)}</b>}
-          <small>{tidy(`${d.date.slice(0, 4)}年${d.lunarLabel ? `，农历${d.lunarLabel}` : ''}${hol?.(d.date) ? `，${holText(d.date, hol(d.date)!, tw)}` : ''}`)}{note && <><span className="sr">，</span><span className="alm-row">{tidy(note.replace(/^农历七月（鬼月）/, '鬼月'))}</span></>}</small>{/* 走查 2026-12-20：备注另起一行，「·」不落在行尾行首；「农历七月」上面已说 */}
+          <small>{tidy(`${d.date.slice(0, 4)}年${Number(d.date.slice(5, 7))}月${Number(d.date.slice(8))}日${d.lunarLabel ? `，农历${d.lunarLabel}` : ''}${hol?.(d.date) ? `，${holText(d.date, hol(d.date)!, tw)}` : ''}`)}{note && <><span className="sr">，</span><span className="alm-row">{tidy(note.replace(/^农历七月（鬼月）/, '鬼月'))}</span></>}</small>{/* 走查 2026-12-20：备注另起一行，「·」不落在行尾行首；「农历七月」上面已说 */}
         </span>
         <span className="seals"><em className={`seal ${tier === '上吉' ? 'is-top' : ''}`} data-lv={tier}>{tier}</em></span>
       </button>

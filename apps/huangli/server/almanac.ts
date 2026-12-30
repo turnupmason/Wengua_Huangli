@@ -209,7 +209,10 @@ export function monthCells(month: string): AlmanacCellData[] {
  * 只改点的颜色；monthCells 仍是基线里的那一份。
  */
 export const calCells = (month: string): AlmanacCellData[] =>
-  monthCells(month).map((c) => (c.baishi ? c : { ...c, baishi: !!duizhaoOf(c.date, undefined, today(c.date).facts).books.find((b) => b.id === 'xieji')?.buyi }))
+  monthCells(month).map((c) => {
+    const f = today(c.date).facts, jq = c.subKind === 'fest' && f.jieqi && !c.sub.includes(f.jieqi) ? f.jieqi : '';
+    return { ...c, ...(c.baishi ? {} : { baishi: !!duizhaoOf(c.date, undefined, f).books.find((b) => b.id === 'xieji')?.buyi }), ...(jq ? { jq } : {}) /* 节日和节气同一天，格子里只写得下节日 */ };
+  })
     .map((c) => (c.huangdao && !c.baishi && ((l) => !l.yi.length || /^黄道日，但/.test(leafTags(l)[0].text))(leafOf(c.date)) ? { ...c, soft: true as const } : c));
 
 // ---------------------------------------------------------------- 会员
@@ -997,13 +1000,16 @@ export function yearCount(month: string, event: EventId, couple?: Couple, from?:
   // 领证（work）去登记处，不说接亲的钟点（r14-5）；没有 late 的给挑几点
   const late = (d: DayTier) => { if (work) return {}; if (cut?.hour) return { hour: cut.hour(d.date) }; const cautions = [...judgeAs(event, d.date, couple).cautions, ...hourCaution(event, d.date, zhu, couple, d.tier, tz)]; const x = lateSay({ cautions, few: hourInfo(event, d.date, zhu, couple, d.tier, tz).few }, event); return x ? { late: x } : hourAt(event, d.date, cautions, zhu, couple, tz); };
   // D-0042（L06-1、r16-3）：好日子还早的，等不及的先给最近能办的「平」（不逢俗忌）
-  const waits = near && near.tier !== '平' ? ns.filter((d) => d.date < near.date && d.tier === '平' && !d.sj && !d.jump && !d.qm) : [], wait = (office && waits.find((d) => office(d.date)) /* 元旦、周日没人签合同 */) || waits[0];
+  // 逢俗忌的先让开；可要多等一个半月以上的，照给最近那天（卡上写着逢什么），不叫等不及的人白等几个月（盲审 s03）
+  const flats = near && near.tier !== '平' ? ns.filter((d) => d.date < near.date && d.tier === '平' && !d.jump && !d.qm) : [], clean = flats.filter((d) => !d.sj);
+  const fine = (office && clean.find((d) => office(d.date)) /* 元旦、周日没人签合同 */) || clean[0];
+  const early = flats.find((d) => d.sj && (!fine || Date.parse(fine.date) - Date.parse(d.date) > 45 * 864e5) && (!office || office(d.date)) && !(late(d) as { nh?: true }).nh), wait = early ?? fine;
   // 翻到哪个月都说同一天（r11-B1）：因俗忌让开的那天更早，也说出来，不当它没有
   const taboo = (d: DayTier) => { if (work) return {}; const j = judgeAs(event, d.date, couple), sn = snOf(event, j.facts.lunarLabel), sj = sjName(j.cautions); return { ...(sn ? { sn } : {}), ...(sj ? { sj } : {}) }; };
   // 让开的里头有上吉、给的只是次吉的，说那天上吉（先说更早更好的那天，不说头一个）
   const overs = near && near.tier !== '平' && !work && !inOrder ? yd.filter((d) => d.date < near.date && t(d) && (d.sj || d.jump) && !skip?.has(d.date)) : [], over = (near?.tier === '次吉' ? overs.find((d) => d.tier === '上吉') : undefined) ?? overs[0], overSj = over && sjName(judgeAs(event, over.date, couple).cautions);
   // 第五轮 D-14：好日子（上吉、次吉）最近的月份另给，免得「最近的在 1 月」指的是「可以考虑」的日子
-  return { top: yd.length - yf, flat: yf, first: yd[0]?.date.slice(0, 7) ?? null, firstTop: yd.find(t)?.date.slice(0, 7) ?? null, ...(near ? { near: { date: near.date, tier: near.tier, ...late(near), ...taboo(near), ...(near.qm && !work ? { qm: yd.find((d) => d.date > near.date && t(d) && !d.sj && !d.qm)?.date ?? '' } : {}) } as NearDay } : {}), ...(wait ? { wait: { date: wait.date, tier: wait.tier, ...late(wait), ...taboo(wait) } as NearDay } : {}), ...(gone ? { passed: { date: gone.date, tier: gone.tier } } : {}), ...(over && overSj ? { over: { date: over.date, tier: over.tier, sj: overSj } } : {}), ...(weekend ? { weekend: { ...weekend, ...late(weekend), ...taboo(weekend) } } : {}), ...(officeDay ? { office: { ...officeDay, ...late(officeDay) } } : {}) };
+  return { top: yd.length - yf, flat: yf, first: yd[0]?.date.slice(0, 7) ?? null, firstTop: yd.find(t)?.date.slice(0, 7) ?? null, ...(near ? { near: { date: near.date, tier: near.tier, ...late(near), ...taboo(near), ...(near.qm && !work ? { qm: yd.find((d) => d.date > near.date && t(d) && !d.sj && !d.qm)?.date ?? '' } : {}) } as NearDay } : {}), ...(wait ? { wait: { date: wait.date, tier: wait.tier, ...late(wait), ...taboo(wait) } as NearDay } : {}), ...(gone ? { passed: { date: gone.date, tier: gone.tier } } : {}), ...(over && overSj ? { over: { date: over.date, tier: over.tier, sj: overSj, ...((l) => (l.length ? { more: l } : {}))(overs.filter((d) => d.date !== over.date).slice(0, 3).flatMap((d) => ((sj) => (sj ? [{ date: d.date, tier: d.tier, sj }] : []))(sjName(judgeAs(event, d.date, couple).cautions)))) /* 只说一天，像是别的都没有（盲审二 s25m-4） */ } } : {}), ...(weekend ? { weekend: { ...weekend, ...late(weekend), ...taboo(weekend) } } : {}), ...(officeDay ? { office: { ...officeDay, ...late(officeDay) } } : {}) };
 }
 /** 周六、周日；大陆调休上班的不算（第九轮 X11）。 */
 const isWeekend = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay() % 6 === 0 && !holidayOf(d, 'cn')?.work;
@@ -1087,9 +1093,10 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
   const wk = [...(good.length > flat ? pickable.filter((d) => tierOf(d) !== '平') : pickable)].sort((a, b) => (a.date < b.date ? -1 : 1)).find((d) => isWeekend(d.date) && !skip?.has(d.date));
   // 回归 rg2 Q1、v10-B5：免费那一句也说这天逢的俗忌（元宵、大年初一、辰日……），和会员卡同一认法；入殓、出殡几天内照用的给 soon
   const sjOf = (d: AlmanacJudgedData) => sjName(d.cautions);
+  const ck = (d: AlmanacJudgedData) => (d.zonghe?.back?.some((x) => x.startsWith('赤口日')) ? { ck: true as const } : {}); // 请客逢赤口：卡上带一句，先后不变（盲审二 s12m-8）
   const only = (d: AlmanacJudgedData) => (work ? {} /* 领证不说接亲的钟点（r14-5） */ : cut?.hour ? { hour: cut.hour(d.date) } : ((x, h) => (x ? { late: x, ...(bestIn(x, h.hour) ? { hour: h.hour } : {}) /* 整段里哪段最好一起给（N09f-5） */ } : h))(lateSay(d, event), hourAt(event, d.date, d.cautions, zhu, couple, tz))); // 点了名的好日子只有几点能用的，都写明
   const near = kidNear && top[0] && kidNear.date !== top[0].date ? { near: { date: kidNear.date, tier: tierOf(kidNear), ...only(kidNear) /* 只有几点能用的也写（r23e-4） */ } } : {};
-  const weekend = wk && wk.date !== top[0]?.date && wk.date !== kidNear?.date /* 第八轮二 share#3：「满月后最近的好日子」已是这天，不说第二遍 */ ? { weekend: { date: wk.date, tier: tierOf(wk), ...only(wk), ...(sjOf(wk) ? { sj: sjOf(wk) } : {}) } } : {};
+  const weekend = wk && wk.date !== top[0]?.date && wk.date !== kidNear?.date /* 第八轮二 share#3：「满月后最近的好日子」已是这天，不说第二遍 */ ? { weekend: { date: wk.date, tier: tierOf(wk), ...only(wk), ...ck(wk), ...(sjOf(wk) ? { sj: sjOf(wk) } : {}) } } : {};
   // 第十二轮回归 j1-4：丧事「最近能用」跳过的更早几天（俗忌、冲过世的人），免费也说为什么排后（同会员列表）
   // 立碑、修墓这类不赶时间的，也说同级里更早、因俗忌排后的那几天（今日页「最近可挑」点进来的常是它）
   const early1 = URGENT_SANG.has(event) ? () => true : (d: AlmanacJudgedData) => tierOf(d) === tierOf(top[0]) && (chongWang(d) || !!sujiNames(d.cautions).length);
@@ -1124,6 +1131,7 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
       ...(d.tzDiff ? { tzDiff: d.tzDiff } : {}),
       ...(sn ? { sn } : {}),
       ...(sjOf(d) ? { sj: sjOf(d) } : {}),
+      ...ck(d),
       ...(qingDay(d) && !work ? { qm: yearCount(month, event, couple, addDays(d.date, 1), zhu, tz, undefined, undefined, undefined, undefined, undefined, undefined, cut)?.near?.date ?? '' } : {}),
     };
   };
@@ -1260,15 +1268,16 @@ function answerDonggong(body: Record<string, unknown>): Answer {
  * 第八轮 D-0035 F33：「哪年哪月动工」每个月再按「选日子 › 修造起房」同一判定逐日算（同 eventMonth 找「最近的好日子」那样），
  * 记下「平」以上、时段里有能用时辰的日子；页面「能动工」按它算，并给最早那一天。
  */
-export function donggongDays<T extends { years: { months: { from: string; to: string; okDays?: string[] }[] }[] }>(a: T, zhu: Zhu): T {
+export function donggongDays<T extends { years: { months: { from: string; to: string; okDays?: string[]; goodDays?: string[] }[] }[] }>(a: T, zhu: Zhu): T {
   for (const y of a.years) for (const m of y.months) {
-    const ok: string[] = [];
+    const ok: string[] = [], good: string[] = [];
     for (let d = m.from; d <= m.to; d = addDays(d, 1)) {
       const j = judgeAs('xiuzao', d);
       const z = zongOf('xiuzao', j, j.facts, undefined, zhu);
-      if (isGood({ level: j.level, zonghe: z }) && !z.why.includes(NO_HOUR_WHY)) ok.push(d);
+      if (isGood({ level: j.level, zonghe: z }) && !z.why.includes(NO_HOUR_WHY)) { ok.push(d); if (z.tier !== '平') good.push(d); }
     }
     m.okDays = ok;
+    m.goodDays = good;
   }
   return a;
 }

@@ -27,11 +27,14 @@ export function wojiaText(w: Wojia, shan: string, date: string): string {
   return ['我家九宫格（问卦•黄历）', `大门朝${menXiang(shan).dir}，${date}`, ...lines, `（${CARD_NOTE}）`, url()].join('\n');
 }
 
+/** 图上一格写哪几句；一句没有的写「照常住」。 */
+const saysOf = (c: Wojia['cells'][number]): { short: string; no?: true; plain?: true }[] => ((xs) => (xs.length ? xs : [{ short: '照常住', plain: true as const }]))([...c.says, ...(c.mark ? [{ ...c.mark, ...(c.mark.no ? {} : { plain: true as const }) }] : [])]);
+
 export function drawWojia(canvas: HTMLCanvasElement, w: Wojia, shan: string, year: string) {
   const L = PAD + 54, side = (W - L * 2) / 3, top = PAD + BAND + 76;
   const cells = GONG8.map(([name, , k]) => ({ k, name, c: w.cells.find((x) => x.dir === (name || '正中'))! }));
   // 一排里话最多的那格定这一排多高
-  const rows = [0, 1, 2].map((r) => Math.max(230, 118 + 52 * Math.max(...cells.slice(r * 3, r * 3 + 3).map(({ c }) => c.says.length || 1))));
+  const rows = [0, 1, 2].map((r) => Math.max(230, 118 + 52 * Math.max(...cells.slice(r * 3, r * 3 + 3).map(({ c }) => saysOf(c).length))));
   const tall = rows.reduce((a, b) => a + b, 0), qr = qrOf(url());
   canvas.width = W;
   canvas.height = top + tall + 116 + footH(!!qr) + PAD;
@@ -51,11 +54,11 @@ export function drawWojia(canvas: HTMLCanvasElement, w: Wojia, shan: string, yea
     if (i > 2) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + side, y); ctx.stroke(); }
     ctx.fillStyle = main;
     ctx.font = `700 ${name ? 46 : 44}px ${SERIF}`;
-    ctx.fillText(name || `大门朝${menXiang(shan).dir}`, x + 24, y + 66, side - 40);
-    (c.says.length ? c.says : [undefined]).forEach((s, n) => {
-      ctx.font = `${s && !s.no ? '600 ' : ''}36px ${SANS}`;
-      ctx.fillStyle = !s ? sub : s.no ? bad : good;
-      ctx.fillText(s ? me(s.short) : '照常住', x + 24, y + 126 + n * 52, side - 40);
+    ctx.fillText(name || '房子正中', x + 24, y + 66, side - 40);
+    saysOf(c).forEach((s, n) => {
+      ctx.font = `${s.plain || s.no ? '' : '600 '}36px ${SANS}`;
+      ctx.fillStyle = s.plain ? sub : s.no ? bad : good;
+      ctx.fillText(me(s.short), x + 24, y + 126 + n * 52, side - 40);
     });
   });
   // 外墙，大门那一边开个口
@@ -74,7 +77,7 @@ export function drawWojia(canvas: HTMLCanvasElement, w: Wojia, shan: string, yea
   if (upright) { ctx.fillText('大', cx, cy - 6); ctx.fillText('门', cx, cy + 34); } else ctx.fillText('大门', cx, cy + 12);
   ctx.fillStyle = sub;
   ctx.font = `32px ${SANS}`;
-  ctx.fillText('上北下南，人站在房子正中看', W / 2, top + tall + 78);
+  ctx.fillText(`大门朝${menXiang(shan).dir}。上北下南，人站在房子正中看`, W / 2, top + tall + 78);
   paintFooter(ctx, canvas.height, { qr, caption: '扫码看看你家这张图', note: CARD_NOTE, accent: ink });
 }
 export const shareWojia = (w: Wojia, shan: string, year: string) => sharePng((c: HTMLCanvasElement) => drawWojia(c, w, shan, year), '问卦黄历-我家九宫格.png');

@@ -24,16 +24,17 @@ const WHO: { couple?: Couple; zhu?: Zhu }[] = [
   { zhu: { gz: '庚午', nv: '壬申', shan: '子' } },
 ];
 const dayAt = (i: number) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10);
+/** 盲审第二轮：合坐向的好处另叫「和我家房子朝向相合」（原先和合本人的同叫「和我家相合」）；只这一处换叫法，照旧叫法比，别的一个字不许变。 */
+const sameName = <T extends { good: string[] }>(h: T): T => ({ ...h, good: h.good.map((x) => (x.startsWith('你家：') ? x.replace('房子坐向', '坐向') : x)) });
 /** 每个时辰三句：「不推荐」那行用的、时辰说明、推荐时辰的说明。 */
 function rows(): string[] {
   const out: string[] = [];
-  for (const e of EVENTS) for (const w of WHO) for (let i = 0; i < 60; i++) for (const h of basisOf(dayAt(i), e, w.couple, w.zhu).hours ?? []) out.push(hourBads(h), hourWhy(h), hourWhy(h, undefined, undefined, undefined, true));
+  for (const e of EVENTS) for (const w of WHO) for (let i = 0; i < 60; i++) for (const h of (basisOf(dayAt(i), e, w.couple, w.zhu).hours ?? []).map(sameName)) out.push(hourBads(h), hourWhy(h), hourWhy(h, undefined, undefined, undefined, true));
   return out;
 }
 const sha = (xs: number[]) => createHash('sha256').update(xs.join(',')).digest('hex');
 /** 这次改的就是这一下：同一位新人的两样不合（相害和相刑、相冲和相刑），只点一次名，并成一句。 */
 const merged = (t: string) => t.replace(/和(新[郎娘]（属.）)的生肖(相.)(?:，婚嫁不推荐)?；和\1的生肖(相.)，婚嫁不推荐/, '和$1的生肖$2、$3，婚嫁不推荐');
-
 it.skipIf(!process.env.MAKE_HOUR_BEFORE)('存改前的对照', { timeout: 600_000 }, () => {
   const all = rows();
   const uniq = [...new Set(all)].sort();

@@ -22,11 +22,11 @@ describe('R3（k21）：婚嫁日课新人栏位、单子与选日子同一顺�
     expect(coupleText({ bride: '卯', groom: '辰', brideGz: '己卯', groomGz: '庚辰' })).toBe('新郎属龙（庚辰年生），新娘属兔（己卯年生）');
     expect(coupleText({ bride: '', groom: '辰' })).toBe('新郎属龙（只按新郎算）');
   });
-  it('委托资料栏位男方在前（选日子是「男方生肖、女方生肖」）；定稿前摆出新人生肖供核对', () => {
+  it('委托资料栏位男方在前（选日子是「新郎生肖、新娘生肖」）；定稿前摆出新人生肖供核对', () => {
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
     const pick = pickSource;
     expect(pro).toContain("(['groom', 'bride'] as const).map((k) => {");
-    expect(pick.indexOf('aria-label="男方生肖"')).toBeLessThan(pick.indexOf('aria-label="女方生肖"'));
+    expect(pick.indexOf('aria-label="新郎生肖"')).toBeLessThan(pick.indexOf('aria-label="新娘生肖"'));
     expect(pro).toContain('新郎、新娘请别填反');
   });
 });
@@ -175,7 +175,7 @@ describe('R17（w2）：自定凶、大凶日进「定稿前请再核对」，�
   it('核对一句带上整年的讲究（yearXzLine），坟说下葬', () => {
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
     // 第八轮 K7-7：当天的不利先说，整年的讲究（yearXzLine，veto、minor 合看）放后面
-    expect(pro).toMatch(/是自己定的日子，几部古书合看是「\$\{tierOf\(j\)\}」\$\{dayBad\.length/);
+    expect(pro).toMatch(/是自己定的日子，\$\{dayBad\.length \|\| yl \? '合起来算' : '几部古书合看'\}是「\$\{tierOf\(j\)\}」\$\{dayBad\.length/);
     expect(pro).toContain("yearXzLine(xzAll(j), it.id === 'anzang' ? '坟'");
   });
 });

@@ -9,6 +9,7 @@ import { fetchDianjiData } from '../../../services/knowledge';
 import { shareCard, copyWords } from '../toolShareLazy';
 import { CARD_NOTE } from '../../../domain/shareLimit';
 import { MAX_MONTH, noHourDay, sujiDay, tierOf, type Couple, type Zhu } from '../../../domain/almanacShared';
+import { onlyHours } from '../../../domain/rank';
 import { readTa } from '../../../services/ta';
 import { normTime, placeFrom, readPlace, toBeijing, useJia, useJiaStore, LICHUN_NOTE, isLichunDay } from '../../../services/jia';
 import { HUN_GZ_KEY, pickArgs } from '../../../services/pickArgs';
@@ -55,7 +56,7 @@ const WIDE = { gridColumn: '1 / -1' } as const;
 
 const hunQuery = (r: HehunResult, o: { noWengGu: boolean; noFumu: boolean }) => `&b=${encodeURIComponent(r.female.year[1])}&g=${encodeURIComponent(r.male.year[1])}${o.noWengGu ? '&wg=1' : ''}${o.noFumu ? '&fm=1' : ''}`;
 /** 「选日子 › 婚嫁」里的一天和它的等级。 */
-export interface HunNear { date: string; tier: string; /** 选日子里写着的老讲究（这个月对新郎不利、披麻日），这里先提一句（第十轮回归 p24）。 */ heed?: string; /** 好时辰都和新人相害（相刑、相破）的，和选日子同一认法（第十轮复测 p24-N2）。 */ hour?: string; /** 那天要办退一步用哪个钟点。 */ back?: string }
+export interface HunNear { date: string; tier: string; /** 选日子里写着的老讲究（这个月对新郎不利、披麻日），这里先提一句（第十轮回归 p24）。 */ heed?: string; /** 好时辰都和新人相害（相刑、相破）的，和选日子同一认法（第十轮复测 p24-N2）。 */ hour?: string; /** 接亲只有哪几点能用。 */ only?: string; /** 那天要办退一步用哪个钟点。 */ back?: string }
 /** 往后看几年（每年一次 fetchYear；找够 HUN_ENOUGH 天上吉、次吉就不再往后取）。改年数时一并改「往后三年」两处说法。 */
 const HUN_YEARS = 3;
 const HUN_ENOUGH = 4;
@@ -72,6 +73,13 @@ const hunBack = (few?: string) => /可退一步用.时（([^，；）]+)/.exec(f
 const hunDark = (x: HunNear) => !!x.hour && /–[1-7] 点/.test(x.back ?? '');
 /** 婚期核对结果：days 往后三年里的上吉、次吉（按日期），flat 一天都没有时最近的几天「平」；calm 介意婚凶年的，下一个不犯的年份里没有俗忌、没有上面这些讲究的头一天。 */
 export interface HunFound { days: HunNear[]; flat: HunNear[]; calm?: string }
+/** 白天（5–17 点起）接得了亲：只剩傍晚、夜里能用的，不拿来换白天时辰不合的日子（盲审二 s23m-M1：叫人改看 3月8日，那天只有 19–21 点能用）。 */
+export const hunDay = (x: Pick<HunNear, 'only'>) => !x.only || [...x.only.matchAll(/(\d+)–\d+ 点/g)].some(([, a]) => +a >= 5 && +a < 17);
+/** 介意时辰的换哪天：一点讲究都没有、白天有好时辰的，离得最近的那天；没有就不指。 */
+export const hunSwap = (d: HunNear, list: HunNear[]): HunNear | undefined => {
+  const far = (x: HunNear) => Math.abs(Date.parse(x.date) - Date.parse(d.date));
+  return list.filter((x) => x !== d && !x.hour && !x.heed && hunDay(x) && !guiyueOf(x.date)).sort((a, b) => far(a) - far(b))[0];
+};
 const monthHeed = (x: HunNear) => /这个月对/.test(x.heed ?? '');
 /** 第十轮复测 p05-N3 p11-N3：页面、分享先列哪几天——月份、时辰对新人没有不利的先给，不够再补；几天都是同一句不利的只说一次（same、sameHour）。 */
 export function hunPick(f: HunFound): { shown: HunNear[]; rest: HunNear[]; same: string; sameHour: string; calmFirst: boolean } {
@@ -109,7 +117,9 @@ const noJie = (x: string) => x.replace(/（[^（）]*）$/, '');
 export const guiyueOf = (d: string) => Math.abs(calc.now!.Solar.fromYmd(Number(d.slice(0, 4)), Number(d.slice(5, 7)), Number(d.slice(8))).getLunar().getMonth()) === 7;
 export function hehunWhen(plan: HehunResult['plan'], found?: HunFound, near?: string | null): string[] {
   const say = (l: HunNear[]) => l.slice(0, 3).map((d, i, a) => `${cnDate(d.date).slice(i && a[i - 1].date.slice(0, 4) === d.date.slice(0, 4) ? 5 : 0) /* 同一年的只写一次年份 */}（${weekOf(d.date)}，${d.tier}${guiyueOf(d.date) ? '，逢农历七月鬼月' : ''}）`).join('、');
-  if (found?.days.length) return [`最近宜婚的日子：${say(hunPick(found).shown)}`];
+  // 前三个里没有上吉、后头有的，补一句（盲审 s04：页面上唯一的上吉没进分享）
+  const top = found?.days.find((d) => d.tier === '上吉' && !hunDark(d));
+  if (found?.days.length) return [`最近宜婚的日子：${say(hunPick(found).shown)}${top && !hunPick(found).shown.slice(0, 3).some((d) => d.tier === '上吉') ? `；等级最高的是${say([top])}` : ''}`];
   if (found?.flat.length) return [`往后三年没有上吉、次吉的日子；最近「平」的日子：${say(hunPick(found).shown)}`];
   if (found) return [];
   // 第八轮三 H1：先说最近能办的（比书上大利月早），和页面同一个次序
@@ -282,7 +292,7 @@ export default function HehunTool() {
         const m = addYears(today.slice(0, 7), k);
         if (m > MAX_MONTH) break;
         const y = await fetchYear(m, 'jiaqu', couple, cz);
-        all.push(...y.days.filter((x) => x.date >= today && !noHourDay(x)).map((x) => ({ date: x.date, tier: tierOf(x), heed: hunHeed(x), hour: hunHour(x.few), back: hunBack(x.few) })));
+        all.push(...y.days.filter((x) => x.date >= today && !noHourDay(x)).map((x) => ({ date: x.date, tier: tierOf(x), heed: hunHeed(x), hour: hunHour(x.few), back: hunBack(x.few), only: onlyHours(x, 'jiaqu') })));
         const top = all.filter((x) => x.tier !== '平');
         if (top.length >= HUN_ENOUGH && top.some((x) => !monthHeed(x))) break; // 第十轮复测 p05-N3：够数了、但月份都对新人不利的，再往后找一年
       }
@@ -293,7 +303,7 @@ export default function HehunTool() {
       const y1 = hit.length ? res.plan.years.find((y) => y > hit[0].y) : undefined;
       if (y1) {
         const ds = ((await fetchYear(`${y1}-02`, 'jiaqu', couple, cz).catch(() => null))?.days ?? []).filter((x) => calc.now!.lichunYear(x.date) === y1 && x.date >= today && tierOf(x) !== '平' && !noHourDay(x) && !sujiDay(x.cautions));
-        f.calm = (ds.find((x) => !hunHeed(x) && !hunHour(x.few)) ?? ds.find((x) => !hunHeed(x)) ?? ds[0])?.date;
+        f.calm = (ds.find((x) => !hunHeed(x) && !hunHour(x.few) && hunDay({ only: onlyHours(x, 'jiaqu') })) ?? ds.find((x) => !hunHeed(x)) ?? ds[0])?.date;
       }
       return f;
     })().then((f) => on && setFound(f), () => on && setFound(false));
@@ -307,7 +317,7 @@ export default function HehunTool() {
   }, []);
   return (
     <div className="dj-tool">
-      <div className="no-print"><Form title="双方生辰" onRun={() => void run()} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} sum={!!res && typeof res === 'object' && ran && `男 ${bornSum(ran.md, ran.mt)}，女 ${bornSum(ran.fd, ran.ft)}，${STAGES.find(([v]) => v === stageOf(ran))![1]}`} note={onlyHere()} /* 设计复审 g4-35：导流句「只知道一方生肖…」挪进说明卡「怎么用」；隐私句是第十轮 P-04「照实写发了什么」，原样保留 */>
+      <div className="no-print"><Form title="双方生辰" onRun={() => void run()} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} sum={!!res && typeof res === 'object' && ran && `男 ${bornSum(ran.md, ran.mt)}，女 ${bornSum(ran.fd, ran.ft)}${jiaWed || ran.stage !== '' /* 没选过的不替他写「恋爱中」 */ ? `，${STAGES.find(([v]) => v === stageOf(ran))![1]}` : ''}`} note={onlyHere()} /* 设计复审 g4-35：导流句「只知道一方生肖…」挪进说明卡「怎么用」；隐私句是第十轮 P-04「照实写发了什么」，原样保留 */>
         <p className="alm-place-pick sd-pick pro-wide" role="group" aria-label="两人现在">
           <span>{tidy('两人现在（刚认识的选「恋爱中」）') /* 超大字号「恋爱中」拆在两行：引号里的短词不拆，走 tidy（D-0047 第 40 条） */}</span>
           {STAGES.map(([v, t]) => <button key={v} type="button" disabled={jiaWed} aria-pressed={stage === v && (jiaWed || form.stage !== '' || !!ran /* 没选就算的照恋爱中说，亮出来 */)} onClick={() => { set({ stage: v }); if (ran && res) void run({ ...form, stage: v }); /* 结果出来后才说准备结婚的，点了就换，不用再按一次测算 */ }}>{t}</button>)}
@@ -394,14 +404,15 @@ export default function HehunTool() {
           // 2026-12-16 创始人：婚期以「选日子 › 婚嫁」逐日的等级为准（两人生肖、婚凶年、对新人不利的月份都已算进去），列具体日子；书里的大利月只作说明
           // 2026-12-16 创始人：逐行同一句像复读机，也不把加减等的过程写给用户；只在大利月、也可以的月份注一句
           const monthSay = (d: HunNear) => (p.bestMonths.includes(jieMonth(d.date)) ? '女方生肖的大利月' : p.okMonths.includes(jieMonth(d.date)) ? '书里说也可以的月份' : '');
-          const dayRow = (d: HunNear) => ({
+          const dayRow = (d: HunNear) => { const noClash = d.hour ? hunSwap(d, list) : undefined; return {
             tone: (d.tier === '平' ? 'ping' : 'ji') as Tone,
             tag: d.tier,
-            main: <a className="dj-inline" href={`#/pick?e=jiaqu&m=${d.date.slice(0, 7)}&d=${d.date}${hunQuery(res, ran)}`}>{endR(`${cnDate(d.date)}（${weekOf(d.date)}）`)}</a>,
+            main: <a className="dj-inline" href={`#/pick?e=jiaqu&m=${d.date.slice(0, 7)}&d=${d.date}${hunQuery(res, ran)}&lz=0` /* 宜婚的日子看的是婚礼：以前点过「只是去领证」的也照婚礼开 */}>{endR(`${cnDate(d.date)}（${weekOf(d.date)}）`)}</a>,
             sub: [
               // 日子按先后列，只有天亮前能办的放最后（hunPick）：头一句就说清，不然看着像排错了
               hunDark(d) && `白天的好时辰都和新人${d.hour}，只有天亮前 ${d.back}能办${picked && picked.shown.includes(d) && !hunDark(picked.shown[0]) ? '，所以放在最后' : ''}${noClash ? `；赶不及的看${cnDate(noClash.date)}` : ''}`,
               monthSay(d),
+              !d.hour && d.only, // 盲审 s04：点进去才知道只有傍晚
               // f30-1：上面说「2026 年新人宜缓」、列的却是 2027 年 1 月的日子：还没到立春，行里写明算哪一年
               hunDown(p, [d.date]).length > 0 && jieYear(d.date) !== Number(d.date.slice(0, 4)) && `还没到立春，算${jieYear(d.date)}年`,
               // 第十轮复测 p11-N3：上面已说过的那一年，不再每行重复
@@ -409,8 +420,8 @@ export default function HehunTool() {
               guiyueOf(d.date) && '逢农历七月（鬼月），民间多不办喜事，介意的另挑',
               ((h) => h && `${h}，是老讲究，介意的另挑`)((d.heed ?? '').split('、').filter((x) => x && x !== picked?.same).join('、')),
               d.hour && !hunDark(d) && !picked?.sameHour && `日子好，只是白天的好时辰都和新人${d.hour}${noClash ? `，介意的看${cnDate(noClash.date)}` : d.back ? `，要办挑 ${d.back}` : ''}`, // 第十轮复测 p24-N2
-            ].filter(Boolean).join('；'),
-          });
+            ].filter(Boolean).join('；').replace(/，介意的另挑(?=.*介意的)/g, ''), // 「介意的…」只在末尾说一次（盲审二 s24m）
+          }; };
           // 还没核对（免费试用、取不到）：只能列书里的月份，写明没一天天核对
           // 第八轮三 H1（k11、x1）：先列最近能办的（p.soon，比书上大利月还早的），不让人以为要等到书上那一年；和会员列 2027 年的日子对得上
           // D-0036 第 15 条：免费的「最近能办」按一天天核对过的月份（只说月份），和会员列的日子、免费选日子预告对得上；取不到时照书上的月份
@@ -431,7 +442,6 @@ export default function HehunTool() {
           const late = start > nowParts().date;
           const list = f ? (f.days.length ? f.days : f.flat) : [];
           const picked = f && hunPick(f);
-          const noClash = list.find((d) => !d.hour && !monthHeed(d) && !d.heed && !guiyueOf(d.date)); // f30-1：只指到一点讲究都没有的那天；没有就不指，免得指到鬼月、披麻日，那天又写「介意的另挑」
           const downHit = hunDown(p, picked ? picked.shown.map((d) => d.date) : [...(near ? [`${near}-28`] : near === undefined ? p.soonAt.map((m) => `${m}-28`) : []), ...p.bestAt.slice(0, 3).map((m) => `${m}-28`)]);
           const shown = picked ? picked.shown.map(dayRow) : bookRows;
           const since = late ? '从那天起' : '从这个月起';

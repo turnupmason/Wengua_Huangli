@@ -1,7 +1,7 @@
 // 年前哪几天宜办事：和常看、选日子同一处等级，只列吉的，带「只有几点能用」
 import { afterEach, expect, it, vi } from 'vitest';
 import { answerTeaser, oftenOf } from '../server/almanac';
-import { beforeDays } from '../src/services/guonian';
+import { beforeDays, beforeSay } from '../src/services/guonian';
 
 afterEach(() => vi.unstubAllGlobals());
 it('今天到除夕逐日取全，和等级逐日相同', async () => {
@@ -9,6 +9,7 @@ it('今天到除夕逐日取全，和等级逐日相同', async () => {
   const asked: [string, number][] = [];
   vi.stubGlobal('fetch', vi.fn(async (_u: string, init: RequestInit) => {
     const b = JSON.parse(String(init.body)) as { d: string; n: number; items: Parameters<typeof oftenOf>[2] };
+    if (!b.n) return Response.json(oftenOf(b.d, 1, b.items, undefined, true)); // 列出来那天挑几点，单独问
     asked.push([b.d, b.n]);
     return Response.json(oftenOf(b.d, b.n, b.items));
   }));
@@ -18,6 +19,10 @@ it('今天到除夕逐日取全，和等级逐日相同', async () => {
     const want = [...oftenOf('2027-01-20', 8, [{ e }]).days, ...oftenOf('2027-01-28', 8, [{ e }]).days, ...oftenOf('2027-02-05', 1, [{ e }]).days].filter((d) => /吉/.test(d.tiers[0].tier) /* 理发列到除夕前一天（N09-新5） */);
     expect(got[e]!.map((x) => x.date), e).toEqual(want.map((d) => d.date));
   }
+  // 挑几点和选日子那天的时辰同一份；下午是凶时的不说「白天都行」（s24、s25）
+  expect(got.titou!.map((x) => [x.date, beforeSay(x)])).toContainEqual(['2027-01-23', '挑 11–13 点']);
+  expect(got.titou!.map(beforeSay).join()).not.toMatch(/都行/);
+  for (const x of got.titou!.filter((v) => v.clock)) expect(oftenOf(x.date, 1, [{ e: 'titou' }], undefined, true).days[0].tiers[0].hour, x.date).toContain(x.clock);
   expect(got.titou![0]).toMatchObject({ date: '2027-01-21', note: expect.stringMatching(/只有 15–19 点能用/) });
 });
 

@@ -13,7 +13,7 @@ import { zuoqi } from '../src/domain/zuoqi';
 import { addFamily, dropFamily, encodeDays, familyLink, parseDays, readFamily, sharedDays, zhiOf } from '../src/services/family';
 import { lineItems, lineOf, setAnswer, setTicked } from '../src/services/homeLine';
 import { chongSay, familyAll, familyIcs, homeDays, moreNotices, nextSang, pickedPlan, soonDays } from '../src/services/homePlan';
-import { kidMarks } from '../src/services/jia';
+import { bornKids, bornOn, kidDays, kidMarks } from '../src/services/jia';
 import { addPicked } from '../src/services/picked';
 import { oftenOf, basisOf, leafAnswer } from '../server/almanac';
 import { digestOf } from '../server/digest';
@@ -33,7 +33,7 @@ describe('家里的日子：每年是公历哪天', () => {
     const xs = occurrences(day({ kind: 'birth', m: 12, d: 30 }), TODAY, 5);
     let from = TODAY;
     for (const x of xs) { const n = nextLunar(12, 30, from); expect(x.date).toBe(n.date); expect(!!x.note).toBe(!n.lunar.endsWith('三十')); from = plus(n.date, 1); }
-    expect(xs[0]).toMatchObject({ date: '2027-02-05', lunar: '腊月廿九', note: '那年腊月没有三十，按廿九过' });
+    expect(xs[0]).toMatchObject({ date: '2027-02-05', lunar: '腊月廿九', note: '这回腊月没有三十，按廿九过' });
     expect(new Set(xs.map((x) => x.date.slice(0, 4))).size).toBe(5);
   });
   it('闰月生的按平月过，写明；换算农历年月日到公历', () => {
@@ -55,7 +55,7 @@ describe('家里的日子：每年是公历哪天', () => {
   });
   it('周年按公历；2 月 29 日平年算 28 日；当天不算第零年', () => {
     expect(occurrences(day({ kind: 'cert', name: '', m: 1, d: 8, from: '2027-01-08' }), '2027-01-08', 2).map((x) => [x.date, x.title])).toEqual([['2028-01-08', '领证一周年'], ['2029-01-08', '领证两周年']]);
-    expect(occurrences(day({ kind: 'wed', name: '爸妈', m: 2, d: 29, from: '1996-02-29' }), TODAY)[0]).toMatchObject({ date: '2027-02-28', title: '爸妈结婚三十一周年', note: '那年没有2月29日，按28日算' });
+    expect(occurrences(day({ kind: 'wed', name: '爸妈', m: 2, d: 29, from: '1996-02-29' }), TODAY)[0]).toMatchObject({ date: '2027-02-28', title: '爸妈结婚三十一周年', note: '这回没有2月29日，按28日算' });
     expect(occurrences(day({ kind: 'wed', name: '爸妈', m: 5, d: 1 }), TODAY)[0].title).toBe('爸妈结婚纪念日');
     expect([1, 2, 10, 12, 20, 23].map(cnNum)).toEqual(['一', '两', '十', '十二', '二十', '二十三']);
   });
@@ -267,6 +267,10 @@ describe('首页倒数那一行', () => {
     expect(lineItems('2027-03-12')[0].name).toBe('宝宝出生了吗？');
     setAnswer({ name: '宝宝出生', date: '2027-03-10' }, 'seen');
     expect(lineItems('2027-03-12').some((x) => x.ask)).toBe(false);
+    // 盲审 s12：答了「还没生」，不当宝宝已出生（不数第几天、不报满月）；点了「生了」才算
+    const j0 = { pregnant: true, kids: [{ name: '宝宝', birth: '2027-03-10' }] };
+    expect([bornKids(j0, '2027-03-12').length, kidDays(j0, '2027-03-12').length]).toEqual([0, 0]);
+    expect(kidDays(bornOn(j0, '2027-03-10', '2027-03-12'), '2027-03-13').length).toBeGreaterThan(0);
     addPicked('anzang', '2027-05-10');
     localStorage.setItem('huangli.zuoqi', '"2027-05-07"');
     const x = lineItems('2027-05-11').find((v) => v.ask === 'after')!;

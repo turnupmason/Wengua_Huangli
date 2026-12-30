@@ -167,7 +167,7 @@ describe('第 19、20 点：时段', () => {
     expect(windowText(hourWindow('titou'))).toBe('9–21 点'); // D-0042（r02-5、L03-6）：只推店里开门的钟点；能不能用仍按 7–21 点看（usableWindow），等级不变
   });
   it('推荐里的午时注明取前半段', () => {
-    expect(recLabel({ zhi: '午', range: '11–13点' }, 'jiaqu')).toBe('午时（11–13点，中午，宜取 11 点到 12 点前半段）'); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词
+    expect(recLabel({ zhi: '午', range: '11–13点' }, 'jiaqu')).toBe('午时（11–13点，中午，宜取 11–12 点）'); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词
     // 只给婚嫁（第六轮回归 rC 新发现：装修、安床等不加）
     expect(recLabel({ zhi: '午', range: '11–13点' }, 'zhuangxiu')).toBe('午时（11–13点，中午）'); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词
     expect(recLabel({ zhi: '未', range: '13–15点' })).toBe('未时（13–15点，下午）'); // 第九轮 RF5：时段词

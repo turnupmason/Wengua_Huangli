@@ -37,7 +37,7 @@ describe('C2（x13、x5）：一个人选了「女」再点已婚／准备结婚
   });
   for (const w of ['已婚', '准备结婚'] as const)
     it(`今日页「填生日」：点「女」、填生日，再点「${w}」`, () => {
-      localStorage.clear();
+      localStorage.clear(); sessionStorage.clear(); // 没存的现在切页也留着（盲审二 s25），上一条的别带进来
       render(<JiaCard lite />);
       fireEvent.click(screen.getByRole('button', { name: '女' }));
       fireEvent.change(document.querySelector('input[name="birth"]')!, { target: { value: '1994-03-20' } });
@@ -200,11 +200,11 @@ describe('C9（x15）、C10（x17）、C11（x20）：建房安葬日课', () =>
 describe('C12（x5）：家有孕妇，选日子安床、搬家跟日课单同一句胎神提醒', () => {
   it('一句话：月胎神、日胎神（癸巳占房床）、安灶说灶、搬家说床先不动', () => {
     expect(taishenMonthWarn('腊月初七', 'anchuang')).not.toBe('');
-    expect(taishenHeed('腊月初七', '癸巳', 'anchuang')).toBe('这个月胎神在床，这天胎神也正在床，安床可提前或延后');
-    expect(taishenHeed('腊月初八', '甲午', 'anchuang')).toBe('这个月胎神在床、这天不在，安床可提前或延后');
+    expect(taishenHeed('腊月初七', '癸巳', 'anchuang')).toBe('农历腊月、正月胎神在床，这天胎神也正在床，安床能等的过了农历正月再办，等不了的另挑一天');
+    expect(taishenHeed('腊月初八', '甲午', 'anchuang')).toBe('农历腊月、正月胎神在床、这天不在，安床能等的过了农历正月再办，等不了的这天可以办');
     expect(taishenHeed('二月初八', '癸巳', 'anchuang')).toBe('这天胎神正在床，介意的安床另挑一天（老说法，只提醒，等级不变）');
-    expect(taishenHeed('腊月初七', '甲午', 'banjia')).toBe('这个月胎神在床、这天不在：搬家时床先不动，安床可提前或延后');
-    expect(taishenHeed('冬月初七', '甲午', 'anzao')).toBe('这个月胎神在灶、这天不在，安灶可提前或延后'); // 1.28.0（D-0024 第 13 点）安灶胎神月同安床排后
+    expect(taishenHeed('腊月初七', '甲午', 'banjia')).toBe('农历腊月、正月胎神在床、这天不在：搬家时床先不动，安床可提前或延后');
+    expect(taishenHeed('冬月初七', '甲午', 'anzao')).toBe('农历冬月胎神在灶、这天不在，安灶能等的过了农历冬月再办，等不了的这天可以办'); // 1.28.0（D-0024 第 13 点）安灶胎神月同安床排后
     expect(taishenHeed('二月初八', '甲午', 'chuxing')).toBe('');
     expect(taishenWarn('腊月初七', '癸巳', 'anchuang')).toContain('这天胎神也正在床');
   });

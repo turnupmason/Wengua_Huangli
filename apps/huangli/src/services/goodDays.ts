@@ -24,9 +24,9 @@ import { pickDefaults } from './pickArgs';
 import { openRounds } from './rounds';
 
 /** note：那天要一起说的，只有几点能用、逢归忌往亡（和选日子同一句）。top：最近、更好的那天。 */
-export interface GoodDay { date: string; tier: string; note: string; top?: true; /** 那天是忌日、做七：「外婆的忌日」，note 里也写着 */ sang?: string }
+export interface GoodDay { date: string; tier: string; note: string; top?: true; /** 那天是忌日、做七：「外婆的忌日」，note 里也写着 */ sang?: string; /** 挑几点「11–13 点」，过年安排才取 */ clock?: string }
 /** 列出来给人看的那一小句：「钟点好挑」「更好的，只有 15–19 点能用」说的是哪天、该怎么办，听不出来。 */
-export const noteSay = (note: string): string => note.replace('最近、钟点好挑的', '白天都行').replace(/更好的，只有 ?([\d–、至 ]+点)能用/, '这天更好，挑 $1').replace('更好的', '这天更好');
+export const noteSay = (note: string): string => note.replace('最近、钟点好挑的', '白天有好钟点' /* 不说「都行」：下午可能是凶时 */).replace(/更好的，只有 ?([\d–、至 ]+点)能用/, '这天更好，挑 $1').replace('更好的', '这天更好');
 /** 接口一次最多 8 天，几段同时取；取不到就抛。 */
 export async function goodDays(from: string, n: number, items: OftenItem[], ready: Promise<void> = sangReady(nowClock().day)): Promise<Partial<Record<EventId, GoodDay[]>>> {
   const now = nowClock();
@@ -64,7 +64,7 @@ export async function zhengSay(date: string, x0?: GoodDay): Promise<string> {
   const { m, d } = lunarMd(date);
   if (m !== 1) return '';
   const x = x0 ?? await afterZheng(date);
-  return `正月${d <= 10 ? '初' : d < 20 ? '十' : d === 20 ? '二' : d < 30 ? '廿' : '三'}${'十一二三四五六七八九'[d % 10]}，家里讲究的等出正月${x ? `，可以改 ${mdOf(x.date)}（${weekOf(x.date)}）` : ''}`;
+  return `正月${d <= 10 ? '初' : d < 20 ? '十' : d === 20 ? '二' : d < 30 ? '廿' : '三'}${'十一二三四五六七八九'[d % 10]}，家里讲究的等出正月${x ? `，可以改${mdOf(x.date)}（${weekOf(x.date)}）` : ''}`;
 }
 /** avoid：忌日由问的人自己给，不等「家里的日子」那份——那份正是它在算，等着就两头卡死，首页一直转圈。从 from 起 n 天里头一个合适理发的日子：除夕店关得早，除夕当天和 noLittle 的不算。没有给 undefined，取不到就抛。 */
 export const firstHair = async (from: string, n: number, avoid?: string[]): Promise<string | undefined> => (await goodDays(from, n, [itemOf('titou')], avoid && Promise.resolve())).titou?.find((v) => !v.sang && !avoid?.includes(v.date) && !isEve(v.date) && !noLittle(nowClock().day, v.date, 'titou'))?.date;

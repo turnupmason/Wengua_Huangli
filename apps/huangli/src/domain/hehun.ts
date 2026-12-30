@@ -153,7 +153,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   else if (pair(['丑戌'], mz, fz)) add('属相合婚', BOOK, '凶', sxAbout, `${both}，牛与狗「相刑」，书中列为忌。`, '属牛配属狗，生肖相刑', sxJie);
   // 三合（猴鼠龙等）民间说合得来，这部书讲属相合婚没列，只写明，不改这一项的结论
   else if (mz !== fz && ['申子辰', '亥卯未', '寅午戌', '巳酉丑'].some((x) => x.includes(mz) && x.includes(fz))) add('属相合婚', BOOK, '中', sxAbout, `${both}，两个生肖是「三合」，民间说合得来；这部书讲属相合婚没列三合，这一项按平常算，没有妨碍。`, `属${ANIMAL[mz]}配属${ANIMAL[fz]}，民间说三合，书里没列，算平常`);
-  else add('属相合婚', BOOK, '中', sxAbout, `${both}，两个生肖既不相合，也不相冲、相害、相刑，属于平常的配合，这一项没有妨碍。`, `属${ANIMAL[mz]}配属${ANIMAL[fz]}，不合不冲，平常`);
+  else add('属相合婚', BOOK, '中', sxAbout, `${both}，两个生肖既不相合，也不相冲、相害、相刑，属于平常的配合，这一项没有妨碍。`, `属${ANIMAL[mz]}配属${ANIMAL[fz]}，既不相合也不相冲，平常`);
 
   // 3. 吕才九宫
   const mg = lvcaiGong(M.yearSolar).male;
@@ -195,7 +195,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   // D-0039、D-0040：轻重和选日子、日课单一样——有老讲究说宜缓、讲究的先问长辈，不说「不宜出嫁」「先别办」
   add('新人宜缓的年份', `${BOOK}《剋择讲义》`, '参考',
     '按出生年的生肖，推出哪几年新人宜缓（书里叫「婚凶年」）。这是老书另有一说，仅供参考：选日子只提醒，同样等级的日子排在后面。',
-    `男方是${ANIMAL[mx1]}年（如${nextYearOf(mx1, thisYear)}年），《剋择讲义》说${ANIMAL[mx2]}年（${nextYearOf(mx2, thisYear)}年）也是；女方是${ANIMAL[fx1]}年（如${nextYearOf(fx1, thisYear)}年），这年也是她的红鸾年，八字书反说易有婚事。选日子里这几年照常定等级，讲究的先问长辈。年按立春分，立春前的日子还算上一年。`);
+    `男方宜缓的是${ANIMAL[mx1]}年（最近的是${nextYearOf(mx1, thisYear)}年），《剋择讲义》说${ANIMAL[mx2]}年（${nextYearOf(mx2, thisYear)}年）也是；女方宜缓的是${ANIMAL[fx1]}年（最近的是${nextYearOf(fx1, thisYear)}年），这年也是她的红鸾年，八字书反说易有婚事。选日子里这几年照常定等级，讲究的先问长辈。年按立春分，立春前的日子还算上一年。`);
 
   // 6. 嫁娶月
   const grp = Object.entries(t.peihun.jiaqu_yue.groups).find(([k]) => k.includes(fz))![1];
@@ -277,7 +277,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
     // 第六轮 I-26：阴差阳错另作个人提示，这里说「两人合看」，并点一句那一方另有提示
     shas.length ? `${shaShort}；不用做什么，平日多体谅就好` : `已填资料中未见这两项忌讳${ycSay}${incomplete ? '（孤鸾补上出生时刻可再看）' : ''}`,
     [
-      '这一项也只看各人自己的生日，不是两人合不合。',
+      '这一项看的是各人自己的生日，不是两人合不合；合婚书把它算作要留意的一项，所以也数在里头。',
       kg && '书中又把魁罡列为「魁罡贵人」，说这样的人耿直、聪明果断、有领导才能；婚姻上多一分体谅就好。',
       WHOLE,
     ].filter(Boolean).join(''));

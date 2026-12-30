@@ -12,7 +12,7 @@ vi.mock('../src/services/platform', async (o) => ({ ...(await o<object>()), hasN
 vi.mock('@capacitor/local-notifications', () => ({ LocalNotifications: { checkPermissions: async () => ({ display: 'prompt' }), getPending: async () => ({ notifications: [] }), addListener: async () => ({ remove: () => {} }) } }));
 beforeAll(setup);
 afterEach(() => { cleanup(); app = true; localStorage.clear(); });
-const open = async (hash: string) => { cleanup(); location.hash = hash; const { container } = render(<App />); await waitFor(() => expect(container.querySelector('main h1, main h2, .dj-page')).toBeTruthy(), { timeout: 60000 }); return container; };
+const open = async (hash: string) => { cleanup(); location.hash = hash; await new Promise((r) => setTimeout(r, 20)); /* 换地址那一下的事件先过去，当成直接打开的 */ const { container } = render(<App />); await waitFor(() => expect(container.querySelector('main h1, main h2, .dj-page')).toBeTruthy(), { timeout: 60000 }); return container; };
 
 it('App：推算、书、检索、「我的」里面几页，顶栏左边是「返回」，点了回上一层；几个栏目的首页还是品牌', async () => {
   for (const [hash, up] of [['#/dianji/book?b=B013', '#/dianji'], ['#/dianji/search?q=搬家', '#/dianji'], ['#/tixing', '#/wode'], ['#/renqing', '#/wode'], ['#/tuisuan/benming', '#/tuisuan'] /* 放最后：从推算点进书的，返回本来就回推算 */]) {
@@ -21,6 +21,11 @@ it('App：推算、书、检索、「我的」里面几页，顶栏左边是「�
     await act(async () => { back!.click(); });
     await waitFor(() => expect(location.hash).toBe(up));
   }
+  // 从今日页的设置点进来的，回今日页（盲审二 s22m-7）
+  const c = await open('#/today'); await act(async () => { location.hash = '#/tixing'; });
+  await waitFor(() => expect(c.querySelector('.app-head button.app-brand')).toBeTruthy(), { timeout: 60000 });
+  await act(async () => { c.querySelector<HTMLElement>('.app-head button.app-brand')!.click(); });
+  await waitFor(() => expect(location.hash).toBe('#/today'));
   for (const hash of ['#/today', '#/tuisuan', '#/dianji', '#/pro', '#/wode']) expect((await open(hash)).querySelector('.app-head a.app-brand'), hash).toBeTruthy();
 }, 200000);
 

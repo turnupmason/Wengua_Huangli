@@ -5,7 +5,7 @@
  */
 import { type Couple, type EventId, type Zhu } from '../domain/almanacShared';
 import { comingDates } from './picked';
-import { defaultKid, jiaNames, placeFrom, readPlace, shopHour, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from './jia';
+import { defaultKid, jiaNames, overdue, placeFrom, readPlace, shopHour, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from './jia';
 
 /** 为谁办（1.23.0 B-05）：宝宝的五件事默认按孩子；入学、应试、理发、求医可选自己或某个孩子。 */
 export const KID_EVENTS = new Set<EventId | 'all'>(['manyue', 'bairi', 'titai', 'duanru', 'zuolan']);
@@ -79,7 +79,7 @@ export const engagedOf = (jia: Jia) => { const z = jia.engaged ? zhuOf(jia) : un
 /** 这件事「为谁办」能选的孩子。 */
 /** 第七轮 x9（fix14 K11）：还没出生的孩子只在满月酒、剃胎头（按预产期推满月）里算，别的事不拿来挑日子。 */
 // D-0037 追加：签约不用孩子出面（同分享 BIZ_EV kidOff），「为谁办」只列大人
-export const kidsFor = (jia: Jia, event: EventId | 'all', today: string) => (LIVING_EV.has(event) || event === 'qiyue' ? [] : jia.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && (event === 'manyue' || event === 'bairi' || event === 'titai' || k.birth <= today) && (!SCHOOL.has(event) || k.birth <= shiftDay(today, -3 * 365))
+export const kidsFor = (jia: Jia, event: EventId | 'all', today: string) => (LIVING_EV.has(event) || event === 'qiyue' ? [] : jia.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && (event === 'manyue' || event === 'bairi' || event === 'titai' || (k.birth <= today && k !== overdue(jia, today))) && (!SCHOOL.has(event) || k.birth <= shiftDay(today, -3 * 365))
   // 第八轮 D15（k11）：满月酒、百日宴、剃胎头只列一岁以内的孩子（1998 年生的阿哲不列进「为谁办」）
   && (!BABY_EV.has(event) || k.birth >= shiftDay(today, -365)));
 const BABY_EV = new Set<EventId | 'all'>(['manyue', 'bairi', 'titai']);

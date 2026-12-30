@@ -93,7 +93,7 @@ describe('神诞与斋日', () => {
   it('叫「真人」的是好几位，大字写最近的那一位；观音两个日子还是一位', async () => {
     const go = async (q: string) => { const { container: c } = render(<ShendanTool />); fireEvent.click(btn(c, /找神佛/)); fireEvent.change(c.querySelector('input[type=search]')!, { target: { value: q } }); fireEvent.click(btn(c, /查一查/)); await waitFor(() => expect(c.querySelector('.dj-ans-head')).toBeTruthy()); return [c.querySelector('.dj-ans-head')!.textContent!, c.querySelector('.dj-ans-say')!.textContent!].map((s) => s.replace(/[\u2060\u200b]/g, '')); };
     const [head, say] = await go('真人');
-    expect(head).toMatch(/^.+真人圣诞：2027年/); expect(say).toBe('名字里有「真人」的有 11 位，最近的排在前面。'); cleanup();
+    expect(head).toMatch(/^.+真人圣诞：2027年/); expect(say).toBe('名字里有「真人」的有 11 位，从2027年3月8日往后，最近的排在前面。'); cleanup();
     const [h2, s2] = await go('观音');
     expect(h2).toBe('观音：2027年3月26日\u00a0周五'); expect(s2).toContain('一年有 2 个日子');
   });

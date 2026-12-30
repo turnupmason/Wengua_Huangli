@@ -10,17 +10,17 @@ import { menXiang } from '../../../domain/almanacShared';
 import { tidy, Zw } from '../../tidy';
 import { CompassGo, canCompass } from '../../CompassGo';
 import { shanOf } from '../../../domain/compass';
-import { expecting, useJia, usePlace } from '../../../services/jia';
+import { expecting, gzFor, useJia, usePlace } from '../../../services/jia';
 import { dayGz } from '../../../domain/ganzhi';
 import { follow } from '../../../domain/lang';
-import { CHUYOU, GONG, GONG_DIR, GRADE_SAY, SH24, chuyouOf, dirOf, gongShans, gradeOf, xiufang, zhiFa, type Grade, type Item, type Where, type Xiufang } from '../../../domain/xiufang';
+import { CHUYOU, GONG, GONG_DIR, GRADE_SAY, SH24, chuyouOf, dirOf, gongOf, gongShans, gradeOf, xiufang, zhiFa, type Grade, type Item, type Where, type Xiufang } from '../../../domain/xiufang';
 import { Answer, AskFang, More, OpenMore, PlanGrid, Tag, Todo, type Tone } from '../answer';
-import { Bad, ShanPick, lastShan, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, Hint, ShareBar, useRun } from '../toolKit';
+import { Bad, ShanPick, lastBirth, lastShan, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, Hint, ShareBar, useRun } from '../toolKit';
 import './Fang.css';
 import { late, loadLunar } from '../toolBase';
 
 // 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
-const calc = late(() => loadLunar());
+const calc = late(() => Promise.all([loadLunar(), import('../../../services/wojia'), import('../../../domain/wojia')]).then(([a, b, c]) => ({ ...a, familyOf: b.familyOf, mingOf: c.mingOf })));
 
 const MON = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
 /** 第九轮 T7（z12-T7、z13-A6）：简体同今日页叫冬月、腊月；繁体由字表换回十一月、十二月。 */
@@ -152,16 +152,29 @@ const gradeAll = (r: Xiufang, f: { fang: string; where: Where }) => worst([...r.
 export function banTo(y: number, f: { fang: string; shan: string; where: Where }) {
   return gradeAll(xiufang(y, f.where === '中' ? '中' : f.fang, { shan: f.shan || undefined, where: f.where }), f) === 'bu' ? monthSpan(y, 12).b : '';
 }
-/** 从 (y, m) 的下个月起一年里，这一方头一个能动的节气月（和页面同一个判法）。 */
-export function nextOk(y0: number, m0: number, f: { fang: string; shan: string; where: Where }) {
+/** 从 (y, m) 的下个月起一年里，这一方头一个能动的节气月（和页面同一个判法）。skip：家里人出生年落在这边的年份跳过。 */
+export function nextOk(y0: number, m0: number, f: { fang: string; shan: string; where: Where }, skip?: (y: number) => boolean) {
   for (let k = 1; k <= 12; k++) {
     const n = m0 - 1 + k;
     const [y, m] = [y0 + Math.floor(n / 12), (n % 12) + 1];
     if (y > 2098) return undefined;
+    if (skip?.(y)) continue;
     const r = xiufang(y, f.where === '中' ? '中' : f.fang, { m, shan: f.shan || undefined, where: f.where });
     if (/^(ji|kong)$/.test(gradeAll(r, f))) return monthSpan(y, m);
   }
   return undefined;
+}
+
+/** 整边一年里都没有干净的月份时，三段分开看：「正西南、西南偏西最早1月5日到2月3日能动；西南偏南往后一年每个月都有忌。」一段都没有的给空（盲审二 s28m-3）。 */
+export function laterOf(y: number, m: number, shans: readonly string[], f: { shan: string; where: Where }, today: string, skip?: (y: number) => boolean) {
+  const by = new Map<string, string[]>();
+  for (const s of shans) {
+    const r = nextOk(y, m, { ...f, fang: s }, skip), k = r ? `最早${r.a.slice(0, 4) === today.slice(0, 4) ? '' : `${r.a.slice(0, 4)}年`}${cn(r.a)}到${cn(r.b)}能动` : '';
+    by.set(k, [...(by.get(k) ?? []), fangName(s)]);
+  }
+  const no = by.get('');
+  by.delete('');
+  return by.size ? `${[...[...by].map(([k, n]) => `${n.join('、')}${k}`), ...(no ? [`${no.join('、')}往后一年每个月都有忌`] : [])].join('；')}。` : '';
 }
 
 const NOW = 'now';
@@ -217,8 +230,7 @@ export default function XiufangTool() {
   const has = (re: RegExp) => allPick.some((i) => re.test(i.name));
   const chuyouDays = span
     ? Array.from({ length: Math.round((Date.parse(span.b) - Date.parse(span.a)) / 864e5) + 1 }, (_, i) => new Date(Date.parse(`${span.a}T00:00:00Z`) + i * 864e5).toISOString().slice(0, 10))
-        .map((d) => [d, dayGz(d), chuyouOf(dayGz(d))] as const)
-        .filter(([, f]) => f)
+        .flatMap((d) => ((f) => (f ? [[d, f] as const] : []))(chuyouOf(dayGz(d)))) // 原来多带了一格干支，写成「游甲申方」
     : [];
   const ue = res?.yue;
   const huanwei = !!ue && ['子午卯酉', '辰戌丑未', '寅申巳亥'].some((g, i) => g.includes(res.gz[1]) && [[1, 7], [8, 9], [11]][i].includes(res.m!));
@@ -293,32 +305,39 @@ export default function XiufangTool() {
           const extraG = ran.where === '前' || ran.where === '后' ? res.extra.map((e) => e.grade) : [];
           const all = gradeAll(res, ran);
           const mixed = new Set(res.picks.map((p) => p.grade)).size > 1;
-          const w = WORD[all];
+          // 家里大人的出生年这一年落在哪一边（「年的」）：和「我家九宫格」「本命与流年」同一个算法，三处说法一样
+          const folk = calc.now!.familyOf(jia, today), typed = lastBirth('me')?.birth;
+          if (!folk.some((p) => !p.kid) && typed) folk.push({ name: '你', gz: gzFor(jia, typed)! });
+          const mingOf = (y: number, g: string) => calc.now!.mingOf(folk, y, g);
+          const gong = res.picks.length ? gongOf(res.picks[0].shan) : '中', ming = mingOf(res.y, gong), skip = (y: number) => mingOf(y, gong).length > 0;
+          const stop = ming.length > 0 || all === 'bu' || all === 'zhi', w = WORD[ming.length ? 'bu' : all];
           const items = new Map(res.rows.flatMap((r) => r.shans.map((s) => [s.shan, s.items] as const)));
           // 正中那一格不管这回问的是哪一方都照正中的看法算：图上、点它的答话同一个结论
           const mid = xiufang(res.y, '中', { m: res.m, shan: ran.shan || undefined, where: '中' }), zg = mid.zhongGrade!;
           const midWhy = zg === 'kong' || zg === 'ji' ? why(mid.zhong, zg) : ((e) => (e ? plainFirst(e) : why(mid.zhong, zg)))(mid.extra.find((e) => e.grade === zg));
-          const spot = (c: string) => { const g = gradeOf(items.get(c) ?? []); return { tone: WORD[g].tone, tag: WORD[g].tag, className: WORD[g].className }; };
+          const spot = (c: string) => { const g = mingOf(res.y, gongOf(c)).length ? 'bu' : gradeOf(items.get(c) ?? []); return { tone: WORD[g].tone, tag: WORD[g].tag, className: WORD[g].className }; };
           // 第十轮 p14-8：不宜动、有煞时给自己做得到的办法——往后一年里哪个月这一方能动；同一时段屋里哪几边能动
-          const okMonth = all === 'bu' || all === 'zhi' ? nextOk(res.y, res.m ?? (thisY ? now.m : 0), ran) : undefined;
-          const okFang = GONG_DIR.filter((d, i) => gongShans(GONG[i]).every((s) => /ji|kong/.test(gradeOf(items.get(s) ?? []))) && !name.startsWith(d));
+          const m0 = res.m ?? (thisY ? now.m : 0), okMonth = stop ? nextOk(res.y, m0, ran, skip) : undefined;
+          const okFang = GONG_DIR.filter((d, i) => gongShans(GONG[i]).every((s) => /ji|kong/.test(gradeOf(items.get(s) ?? []))) && !mingOf(res.y, GONG[i]).length && !name.startsWith(d));
           // 三段不一样：大字直接说哪段能动、哪段先别动
           const okP = res.picks.filter((p) => /ji|kong/.test(p.grade)).map((p) => fangName(p.shan));
           const noP = res.picks.filter((p) => !/ji|kong/.test(p.grade)).map((p) => fangName(p.shan));
           // 三段好坏、原因都一样的合成一行
           const same = res.picks.length > 1 && new Set(res.picks.map((p) => p.grade + why(p.items, p.grade))).size === 1;
-          const part = mixed && okP.length > 0 && noP.length > 0 && !isZhong && !extraG.length;
+          const halves = mixed && okP.length > 0 && noP.length > 0 && !isZhong && !extraG.length, part = halves && !ming.length;
+          const later = stop && !okMonth && !isZhong ? laterOf(res.y, m0, res.picks.filter((p) => !part || !/ji|kong/.test(p.grade)).map((p) => p.shan), ran, today, skip) : '';
           // 整年都不宜（太岁、岁破这类）就说「今年」，不说「这个月」，并写明到哪天为止：这里的一年到立春前一天
-          const till = all === 'bu' && !part ? banTo(res.y, ran) : '', headWhen = till ? (thisY ? '今年' : `${res.y}年`) : when;
+          const till = ming.length ? monthSpan(res.y, 12).b : all === 'bu' && !part ? banTo(res.y, ran) : '', headWhen = till ? (thisY ? '今年' : `${res.y}年`) : when;
           const at = ran.where === '前' || ran.where === '后' ? `在屋${ran.where}动，` : ''; // 只在屋前、屋后有忌的，写明说的是哪里
-          const say = {
+          const mingSay = ming.length ? `${ming.join('、')}的出生年${headWhen}落在这边（书上叫「年的」），到${dayY(till)}别在这边大修、动土。` : '';
+          const say = ming.length ? `${halves ? `只看年月，${okP.join('、')}没有忌；可是` : /ji|kong/.test(all) ? '只看年月，这一方没有忌；可是' : '老书说这段日子这一方忌动土、修造；'}${mingSay}` : {
             bu: till ? `老书说这一方忌动土、修造，忌到${dayY(till)}。` : '老书说这段日子这一方最忌动土、修造。',
-            zhi: okMonth ? '这一方有老书说的「煞」，最省事是换个没有煞的月份再动。' : `这一方有老书说的「煞」，${at}往后一年每个月都有忌；不急的先放一放，急的照下面说的办。`, // 余项 9：没有干净的月份时不再叫人换月份
+            zhi: okMonth ? '这一方有老书说的「煞」，最省事是换个没有煞的月份再动。' : later ? '这一方有老书说的「煞」，三段好动的月份不一样。' : `这一方有老书说的「煞」，${at}往后一年每个月都有忌；不急的先放一放，急的照下面说的办。`, // 余项 9：没有干净的月份时不再叫人换月份
             // 第十轮复测 p17-N2：三段里有的有吉神照到，总句不说「没有吉神」
             kong: ((j) => (j.length ? `这一方没有凶神，${j.join('、')}还有吉神照到，挑个好日子就可以动。` : '这一方没有吉神也没有凶神，挑个好日子就可以动。'))(res.picks.filter((p) => p.grade === 'ji').map((p) => fangName(p.shan))),
             ji: '这一方有吉神照到，老书说宜修造，挑个好日子就可以动。',
           }[all] + (!res.m && thisY && /ji|kong/.test(all) ? `这话管到${dayY(monthSpan(res.y, 12).b)}。` : ''); // 看今年全年的，年底看只剩一个来月（App-12）
-          const head = part ? `${name}：${when}${okP.join('、')}能动，${noP.join('、')}先别动` : `${name}：${headWhen}${w.head}`;
+          const head = part ? `${name}：${res.m && !curM ? '' /* 别的月份：日子写在下面一行，大字里不拆成两半 */ : when}${okP.join('、')}能动，${noP.join('、')}先别动` : `${name}：${headWhen}${w.head}`;
           const fix = okMonth ? `${okMonth.a.slice(0, 4)}年${cn(okMonth.a)}到${cn(okMonth.b)}${at ? at.slice(0, -1) : '动'}，就没有这些忌${till && okMonth.a > monthSpan(res.y + 1, 1).a ? '；立春以后到那之前，每个月还另有忌' : ''}。` : ''; // 「忌到2月3日」和「4月5日起才行」中间那两个月也要说（App-11）
           return (
             <>
@@ -326,10 +345,10 @@ export default function XiufangTool() {
               <Answer
                 tone={w.tone}
                 head={head}
-                say={part ? `站在房子正中看，${name}分三段：${noP.join('、')}这时候${all === 'bu' ? '老书说最忌动土' : '有老书说的「煞」'}，另外的没有忌。` : `${say}${mixed ? '这一方左、中、右三段不一样。' : ''}`}
+                say={part ? `${res.m && !curM ? `说的是${start}到${end}。` : ''}站在房子正中看，${name}分三段：${noP.join('、')}这时候${all === 'bu' ? '老书说最忌动土' : '有老书说的「煞」'}，另外的没有忌。` : `${say}${mixed && !ming.length ? '这一方左、中、右三段不一样。' : ''}`}
                 rows={[
-                  ...((seen: Set<string>) => (same ? res.picks.slice(0, 1) : res.picks).map((p): [ReactNode, ReactNode] => [same ? res.picks.map((x) => fangName(x.shan)).join('、') : fangName(p.shan), <><Tag tone={WORD[p.grade].tone}>{WORD[p.grade].tag}</Tag><small>{tidy(why(p.items, p.grade, seen))}</small></>]))(new Set()),
-                  ...(isZhong ? [['房子正中', <><Tag tone={WORD[zg].tone}>{WORD[zg].tag}</Tag><small>{tidy(midWhy)}</small></>] as [ReactNode, ReactNode]] : []),
+                  ...(halves && ming.length ? [['只看年月', `${okP.join('、')}没有忌，${noP.join('、')}有忌`] as [ReactNode, ReactNode]] : ming.length && /ji|kong/.test(all) ? [] : ((seen: Set<string>) => (same ? res.picks.slice(0, 1) : res.picks).map((p): [ReactNode, ReactNode] => [same ? res.picks.map((x) => fangName(x.shan)).join('、') : fangName(p.shan), <><Tag tone={WORD[p.grade].tone}>{WORD[p.grade].tag}</Tag><small>{tidy(why(p.items, p.grade, seen))}</small></>]))(new Set())),
+                  ...(isZhong && !(ming.length && /ji|kong/.test(all)) ? [['房子正中', <><Tag tone={WORD[zg].tone}>{WORD[zg].tag}</Tag><small>{tidy(midWhy)}</small></>] as [ReactNode, ReactNode]] : []),
                   ...(extraG.length ? [[`在屋${ran.where}动`, <><Tag tone={WORD[worst(extraG)].tone}>{WORD[worst(extraG)].tag}</Tag><small>{tidy(`${res.extra.filter((e) => e.grade === worst(extraG)).map(plainFirst).join('；')}`) /* 推算 C9：说出原因 */}</small></>] as [ReactNode, ReactNode]] : []),
                   // 大字结论里已经写了日子的，不再重复一行
                   ...(till ? [['看的时间', <><Keep>{dayY(monthSpan(res.y, 1).a)}到<Zw />{dayY(till)}</Keep><small>{tidy(FROM_CHUN)}</small></>]] as [ReactNode, ReactNode][] : !span || curM ? [['看的时间', span ? <><Keep>{start}到<Zw />{end}</Keep><small>{tidy(`老书叫${monSay(res.m! - 1)}；月份按节气分，不从农历初一起`)}</small></> : <>{`${res.y}年全年`}<small>{tidy(FROM_CHUN)}</small></>]] as [ReactNode, ReactNode][] : []),
@@ -337,8 +356,8 @@ export default function XiufangTool() {
               />
               <Todo
                 items={[
-                  ...(all === 'bu' || all === 'zhi' ? [
-                    fix || (part ? `${noP.join('、')}往后一年里每个月都有忌，能不动就先不动。` : `${at || '这一方'}往后一年里每个月都有忌，能不动就先不动。`),
+                  ...(stop ? [
+                    fix || later || (part ? `${noP.join('、')}往后一年里每个月都有忌，能不动就先不动。` : `${at || '这一方'}往后一年里每个月都有忌，能不动就先不动。`),
                     ...(okFang.length ? [`${when}屋里能动的是${okFang.join('、')}边，急着修的先修${okFang.length > 1 ? "这几边" : "这一边"}。`] : []),
                     tidy([allPick.some((i) => i.kind === 'zhi' && zhiFa(i.name)) ? <>这时候非动这一方不可的，先看<OpenMore title="书上说的化解">书上说的化解办法</OpenMore>，再到</> : '这时候非动这一方不可的，到', <a key="p" className="dj-inline" href="#/pro">日课单</a>, '排好日子，给师傅核对。']),
                   ] : []),
@@ -348,7 +367,7 @@ export default function XiufangTool() {
                   tidy(['不动工也想摆顺的，', <a key="j" className="dj-inline" href="#/tuisuan/wojia">看我家九宫格</a>, '。']),
                 ]}
               />
-              <ShareBar key={`s${JSON.stringify(ran)}`} tool="修房动土方位" path="xiufang" big={head} lines={((ps: string[], rest: string[]) => (ps.length + rest.length > 5 ? [ps.join('；'), ...rest] : [...ps, ...rest]) /* 最多五条（D-0047 第 53 条）：三段、屋前屋后、改到哪个月都有时，三段并成一条 */)(res.picks.map((p) => `${fangName(p.shan)}：${WORD[p.grade].tag}`), [...(extraG.length ? [`在屋${ran.where}动：${WORD[worst(extraG)].tag}`] : []), `看的是${till ? `${dayY(monthSpan(res.y, 1).a)}到${dayY(till)}` : span ? `${start}到${end}` : `${res.y}年全年（从立春算起）`}`, ...(fix ? [fix.replace(/。$/, '')] : []) /* 图上、复制的各行都不带句号 */])} />
+              <ShareBar key={`s${JSON.stringify(ran)}`} tool="修房动土方位" path="xiufang" big={head} sub={`看的是${till ? `${dayY(monthSpan(res.y, 1).a)}到${dayY(till)}` : span ? `${dayY(span.a)}到${dayY(span.b)}` : `${res.y}年全年（从立春算起）`}` /* 发给业主、工人的，图上看得出说的是哪几天（盲审二 s28m-9） */} lines={((ps: string[], rest: string[]) => (ps.length + rest.length > 5 ? [ps.join('；'), ...rest] : [...ps, ...rest]) /* 最多五条（D-0047 第 53 条）：三段、屋前屋后、改到哪个月都有时，三段并成一条 */)(ming.length ? [mingSay.replace(/你/g, '我')] : res.picks.map((p) => `${fangName(p.shan)}：${WORD[p.grade].tag}`), [...(extraG.length ? [`在屋${ran.where}动：${WORD[worst(extraG)].tag}`] : []), ...(fix || later ? [(fix || later).replace(/。$/, '')] : []) /* 图上、复制的各行都不带句号 */])} />
               <AskFang ask="别的地方要动，在哪一边？" spot={spot} mid={{ tone: WORD[zg].tone, tag: WORD[zg].tag, say: `${midWhy}。` }} now={name === '房子正中' ? '中' : /^正?(东南|东北|西南|西北|[东南西北])/.exec(name)?.[1]} />
               <More title="整张方位图">
                 <PlanGrid
@@ -428,7 +447,7 @@ export default function XiufangTool() {
                     <li>{tidy(`飞天官符到${gongSay(ue.天官符)}，飞地官符到${gongSay(ue.地官符)}，飞大煞（月打头火）到${gongSay(ue.飞大煞)}。`)}</li>
                     <li>{tidy(`丙丁独火到${ue.丙丁独火.split('/').map(gongSay).join('、')}，月游火到${gongSay(ue.月游火)}。`)}</li>
                   </ul>
-                  <p>{tidy(`出游日：书说太岁以下的神逢下面这些日子出去游，游到的那一方仍忌，其余各方可以一起开工。这个月有：${chuyouDays.length ? chuyouRuns(chuyouDays.map(([d, f]) => [d, f ?? ''] as const)).map(([a, b, f]) => `${cn(a)}${a === b ? '' : `到${cn(b).replace(/^\d+月/, (m) => (m === cn(a).match(/^\d+月/)?.[0] ? '' : m))}`}游${f === '中' ? '正中' : `${f}方`}`).join('；') : '没有'}。`) /* 2026-12-17：连着几天游同一方的合成一段，不再一天一个干支列十几遍 */}</p>
+                  <p>{tidy(`出游日：书说太岁以下的神逢下面这些日子出去游，游到的那一方仍忌，其余各方可以一起开工。这个月有：${chuyouDays.length ? chuyouRuns(chuyouDays).map(([a, b, f]) => `${cn(a)}${a === b ? '' : `到${cn(b).replace(/^\d+月/, (m) => (m === cn(a).match(/^\d+月/)?.[0] ? '' : m))}`}游${f === '中' ? '正中' : `${f}方`}`).join('；') : '没有'}。`) /* 2026-12-17：连着几天游同一方的合成一段，不再一天一个干支列十几遍 */}</p>
                 </More>
               ) : (
                 <More title="「出游日」：哪些日子神不在家">

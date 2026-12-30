@@ -69,7 +69,7 @@ const fix = (h: ZiliaoHour) => ({ ...h, range: PERIOD[h.zhi].replace(/^.时（([
 describe('② 时辰一律带时段词（同一来源 hourSay）', () => {
   it('十二个时辰都带时段词；PERIOD 与 hourLabel 同一句', () => {
     expect(PERIOD.巳).toBe('巳时（9–11 点，上午）');
-    expect(PERIOD.子).toBe('子时（23–1 点，半夜）');
+    expect(PERIOD.子).toBe('子时（前一天 23 点到 1 点，半夜）');
     expect(PERIOD.辰).toBe('辰时（7–9 点，早上）');
     expect(PERIOD.亥).toBe('亥时（21–23 点，夜里）');
     for (const z of '子丑寅卯辰巳午未申酉戌亥') {

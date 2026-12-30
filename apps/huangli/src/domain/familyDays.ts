@@ -84,7 +84,7 @@ export function occurrences(x: FamilyDay, today: string, count = 1): Occ[] {
       const n = x.from ? lunarOf(date).y - lunarOf(x.from).y : 0;
       const short = x.d === 30 && !lunar.endsWith('三十');
       const leap = x.from && lunarOf(x.from).m < 0;
-      const note = [x.kind === 'ji' && n > 0 && `${cnNum(n)}周年`, short && `那年${MON[x.m]}月没有三十，按${lunar.slice(-2)}过`, leap && `闰${MON[x.m]}月的，按${MON[x.m]}月过`].filter(Boolean).join('，');
+      const note = [x.kind === 'ji' && n > 0 && `${cnNum(n)}周年`, short && `这回${MON[x.m]}月没有三十，按${lunar.slice(-2)}过`, leap && `闰${MON[x.m]}月的，按${MON[x.m]}月过`].filter(Boolean).join('，');
       out.push({ date, title: x.kind === 'god' ? godTitle(x.name, x) : of(WORD[x.kind]), lunar, ...(note ? { note } : {}), ...(n > 0 ? { n } : {}) });
       from = plus(date, 1);
     } else {
@@ -92,7 +92,7 @@ export function occurrences(x: FamilyDay, today: string, count = 1): Occ[] {
       let date = yearsOn(`2000${md}`, Number(from.slice(0, 4)) - 2000);
       if (date < from) date = yearsOn(`2000${md}`, Number(from.slice(0, 4)) - 1999);
       const n = x.from ? Number(date.slice(0, 4)) - Number(x.from.slice(0, 4)) : 0;
-      out.push({ date, title: x.kind === 'birth' ? of('生日') : `${who}${WORD[x.kind]}${x.kind === 'other' && !/那天|认识|相识|在一起|恋爱|纪念/.test(x.name) ? '' /* 车险到期没有周年（N38-2） */ : n > 0 ? `${cnNum(n)}周年` : x.kind === 'other' && !TOGETHER.test(x.name) ? '' : '纪念日'}`, ...(date.slice(4) !== md ? { note: '那年没有2月29日，按28日算' } : {}), ...(n > 0 ? { n } : {}) });
+      out.push({ date, title: x.kind === 'birth' ? of('生日') : `${who}${WORD[x.kind]}${x.kind === 'other' && !/那天|认识|相识|在一起|恋爱|纪念/.test(x.name) ? '' /* 车险到期没有周年（N38-2） */ : n > 0 ? `${cnNum(n)}周年` : x.kind === 'other' && !TOGETHER.test(x.name) ? '' : '纪念日'}`, ...(date.slice(4) !== md ? { note: '这回没有2月29日，按28日算' } : {}), ...(n > 0 ? { n } : {}) });
       from = plus(date, 1);
     }
   }
@@ -155,7 +155,7 @@ export function careOf(x: { sang?: boolean; birth?: boolean; god?: boolean; near
   if (x.god) return ['香烛果品前一晚备好'];
   if (!x.sang) return [];
   const qi = QI[/([二三四五六七])七$/.exec(x.title)?.[1] ?? ''];
-  return [`老习俗：${qi ?? '备好香、水果、清茶，做几样生前爱吃的菜，在家上香供饭，也有去坟上看看的'}`, ...(hour ? [`上香、上坟挑 ${hour}`] : on && hour === '' ? ['上香照家里平常的时间，不用挑钟点'] : []), ...(!on && (/(^|，)(一|三)周年/.test(x.note ?? '') || /百日$/.test(x.title)) ? ['有的地方要请亲戚来，办不办、备什么，先问家里长辈'] : [])];
+  return [`老习俗：${qi ?? '备好香、水果、清茶，做几样生前爱吃的菜，在家上香供饭，也有去坟上看看的'}`, ...(hour ? [`上香、上坟挑 ${hour}`] : on && hour === '' ? ['上香照家里平常的时间'] : []), ...(!on && (/(^|，)(一|三)周年/.test(x.note ?? '') || /百日$/.test(x.title)) ? ['有的地方要请亲戚来，办不办、备什么，先问家里长辈'] : [])];
 }
 /** 提前几天说：平常 3 天；有周末可以提前过的，周四就说，来得及约人。 */
 export const tellOn = (date: string, early?: { date: string }, lead = 3) => [plus(date, -lead), ...(early ? [plus(early.date, -2)] : [])].sort()[0];

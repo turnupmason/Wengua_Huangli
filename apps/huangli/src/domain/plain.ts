@@ -36,6 +36,8 @@ const bookName = (s: string) => (s.startsWith('臞仙') ? `《臞仙肘后神枢
  * 只留黄黑道与建除（总评也是按这两样和宜忌说的），星宿收进今日页「其他老说法」，九星挪到撕页下方单列一行（starPlain）。
  */
 // 只说这类日子的性子，不点具体的事（第四轮 H-08：「执日 · 宜守成、收账」而忌里有「收账纳财」，两句打架；具体宜忌看下面）
+/** 「平日」会读成平常的日子，又和等级的「平」撞字：写「建除平日」（盲审 s24）。 */
+const jianDay = (x: string) => (x === '平' ? '建除平日' : `${x}日`);
 const JIANCHU_PLAIN: Record<string, string> = { 建: '万事起头', 除: '除旧布新', 满: '圆满丰收', 平: '平治道路' /* 第九轮 D3（v3-B4）：「平平常常」配一排凶读着像结论；建除平日本义是平治道涂、修饰垣墙 */, 定: '安定', 执: '守成', 破: '大事不宜', 危: '稳着点来' /* 30 天验收 L01-9：「凡事小心」红框像今天会出事 */, 成: '容易办成', 收: '收成、收尾', 开: '开通', 闭: '收藏、闭合' };
 /** 撕页宜忌里算「一件事」的名称（其余是神煞名，如「月破（破日）」「诸事不宜」，第四轮 H-25）。「嫁娶」是亥日彭祖忌加的。 */
 export const LEAF_EVENT = new Set<string>([...EVENT_LIST.map((e) => e.label), '嫁娶']);
@@ -69,16 +71,16 @@ export function leafTags(f0: { huangHei: string; jianchu: string; yi?: string[];
   // 第十一轮 r04-8、r36-8：诸事不宜、月忌、破日不再写「虽是黄道日」，又好又坏不知道听哪句（点标签、点「?」仍讲黄道是什么）
   const but = hh?.[1] ? (wang ? `逢${wang}` : f.ji?.includes('诸事不宜') ? bigMost(f.tiers) : f.jianchu === '破' ? '逢破日' : f.yi && !f.yi.length ? (f0.ji && fewYi(f0.yi ?? [], f0.ji) ? '黄道日，但能办的事不多' : '黄道日') : f.yi && f.ji && fewYi(f.yi, f.ji) ? '黄道日，但能办的事不多' /* 第八轮 D9（x13、x14、x15）：和宜栏空那一支同一句 */ : ((s) => (s ? `逢${s.slice(0, 3)}` : ''))(f.ji?.find((x) => /^四[离绝]日/.test(x)))) : f.huangHei === '黑道' && !f.ji?.includes('诸事不宜') && f.jianchu !== '破' && f.yi?.length ? '黑道日，宜的几件照办' : '';
   // 30 天验收 L02-9：黑道又没有宜办的，合成一枚，只留一个结论（原来「黑道日：不太吉利」旁边挂「建日：万事起头」）
-  if (f.huangHei === '黑道' && f.yi && !f.yi.length) return [{ text: `黑道日、${f.jianchu}日：大事另挑`, good: null }];
+  if (f.huangHei === '黑道' && f.yi && !f.yi.length) return [{ text: `黑道日、${jianDay(f.jianchu)}：大事另挑`, good: null }];
   // fix16 A06（x11、x14、x16）：「黑道日，但对下面几件事不碍事」和「危日 · 凡事小心」并排读成一句、一个说不碍一个说小心：危日、闭日合成一块说清；和没有宜的那种同一句，一行放得下（r26h）
   if (but === '黑道日，宜的几件照办' && (f.jianchu === '危' || f.jianchu === '闭')) return [{ text: `黑道日、${f.jianchu}日${f.yi!.some((x) => /^(签约|搬家|开业|订婚)/.test(x)) ? '' /* 下一句就说签约可以（r31j-2） */ : '：大事另挑'}`, good: null }];
   // 第八轮 D9（x16）：黑道日宜的几件照办，和建除那一枚合成一枚，不再两枚标签各说各的
-  if (but === '黑道日，宜的几件照办') return [{ text: `黑道日、${f.jianchu}日：宜的几件照办`, good: null }];
+  if (but === '黑道日，宜的几件照办') return [{ text: `黑道日、${jianDay(f.jianchu)}：宜的${f.jianchu === '平' ? '' : '几件'}照办`, good: null }];
   if (but === '逢破日') return [{ text: '逢破日：大事不宜', good: false }]; // 原来「逢破日」「破日：大事不宜」两枚挨着说同一件事
-  if (soft && hh?.[1] && !but && f.jianchu !== '破') return [{ text: `${f.huangHei === '黄道' ? '黄道日' : '可用的日子'}、${f.jianchu}日`, good: null }];
+  if (soft && hh?.[1] && !but && f.jianchu !== '破') return [{ text: `${f.huangHei === '黄道' ? '黄道日' : '可用的日子'}、${jianDay(f.jianchu)}`, good: null }];
   return [
     but ? { text: but, good: null } : hh ? { text: hh[0], good: hh[1] } : { text: f.huangHei, good: null },
-    { text: noDay || ((soft || own) && f.jianchu !== '破') ? `${f.jianchu}日` : `${f.jianchu}日：${JIANCHU_PLAIN[f.jianchu] ?? ''}`, good: f.jianchu === '破' ? false : null },
+    { text: noDay || ((soft || own) && f.jianchu !== '破') ? jianDay(f.jianchu) : `${jianDay(f.jianchu)}：${JIANCHU_PLAIN[f.jianchu] ?? ''}`, good: f.jianchu === '破' ? false : null },
   ];
 }
 
@@ -333,7 +335,7 @@ export function leafSummary(huangHei: string, yi0: string[], ji: string[], day: 
     const why = (extra = '') => { const t = [mark && `逢${mark}`, extra].filter(Boolean).join('；'); return t ? `（${t}）` : ''; };
     if (!ok.length && !flat && !o.own && smallBad(tiers).length === SMALL.length) {
       // 大事小事都不宜：一句说完；小事另有原因的（不是同一个破日）带在括号里
-      const extra = others || (o.pub && mark) ? '' : small.replace(/；真有病照常看医生$/, '').replace(/^理发这类小事也不宜（(.*)）$/, '$1').replace(/^小事因为(.*)也不宜$/, '另逢$1').replace(/^小事(?=逢)/, '另').replace(/^小事也不宜（(.*)）$/, '$1').replace(/^(理发这类)?小事也不宜$/, '');
+      const extra = others || (mark && (o.pub || /^[^、]*「?(?:天罡|河魁)」?[^、]*$/.test(small))) ? '' /* 前面说了逢什么，不再单补一个没解释的「天罡」（盲审二 s06f-10）；天瘟、灾煞是理发、看病自己的忌，照说 */ : small.replace(/；真有病照常看医生$/, '').replace(/^理发这类小事也不宜（(.*)）$/, '$1').replace(/^小事因为(.*)也不宜$/, '另逢$1').replace(/^小事(?=逢)/, '另').replace(/^小事也不宜（(.*)）$/, '$1').replace(/^(理发这类)?小事也不宜$/, '');
       return { text: `总的来说：${day}上班、平常出门照常；大事小事都别专门挑${why(extra)}；真有病照常看医生。`, good: false };
     }
     const big = ok.length ? `大事多半不宜，不过${bigList(ok)}这天还能办` : flat ? '大事最好另挑日子' : '大事别专门挑';
@@ -443,7 +445,7 @@ const PENGZU: Record<string, string> = {
   壬: '壬日不宜放水，古书说堤防难守', 癸: '癸日不宜打官司，古书说理亏敌强',
   子: '子日不宜问卜，古书说自惹灾殃', 丑: '丑日不宜行冠礼、戴冠上任，古书说难回故乡', 寅: '寅日不宜祭祀，古书说鬼神不来享用', 卯: '卯日不宜挖井，古书说水不甜',
   辰: '辰日不宜哭泣，古书说会接连有丧事', 巳: '巳日不宜出远门，古书说财物会藏匿不见', 午: '午日不宜盖屋顶，古书说屋主会变动', 未: '未日有服药的旧忌讳，仅作民俗参考，服药请遵医嘱',
-  申: '申日不宜安床，古书说有鬼祟进房', 酉: '酉日不宜请客，古书说主人客人都受损', 戌: '戌日不宜吃狗肉，古书说夜里作怪', 亥: '亥日不宜嫁娶，古书说夫妻分离',
+  申: '申日不宜安床，是一条老忌讳', 酉: '酉日不宜请客，古书说主人客人都受损', 戌: '戌日不宜吃狗肉，古书说夜里作怪', 亥: '亥日不宜嫁娶，古书说夫妻分离',
 };
 const pengzuPlain = (x: string) => x.replace(/彭祖百忌：([甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥])不[^，）]*，[^（）；]*/g, (_m, k: string) => `彭祖百忌说${PENGZU[k] ?? ''}`);
 

@@ -14,6 +14,10 @@ export interface RedBlock {
   end?: boolean;
   /** 接在前一段同一栏后面（放不下才另起一栏） */
   join?: boolean;
+  /** 件数多、字太小时，紧跟前一段往下写，写满再换栏（同单子上的排法；盲审二 s07m-13） */
+  flow?: boolean;
+  /** 这一段前面画分栏线（家用版的落款，同单子） */
+  line?: boolean;
 }
 
 /** 竖排红单的底色（与 pro.css .ps-red 同；第五轮 G-21：不偏橙，黑字对比 4.5 以上）。 */
@@ -39,7 +43,7 @@ const NUM = /^[〇一二三四五六七八九十百]$/;
 /** 竖排不拆到两栏的词，网页竖排（ProView nobr）、存成的图同一份：干支连「日」（「乙丑｜日」）、「月德吉｜神」「名单｜里」。 */
 // 第三十批 7-4：四柱整组（「丁未年｜壬寅月」）、「这天（戊寅日）」、「煞｜东」也不拆
 const GZ = '[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]';
-export const KEEP = new RegExp(`(?:四柱：|年月日：)?${GZ}年 ${GZ}月 ${GZ}日(?: ${GZ}时)?|${GZ}[年月日时]?|这天(?:（[^（）]{1,8}）)?|煞[东南西北]|[〇一二三四五六七八九十百]*岁者当天宜谨慎|不宜|北京|吉神|黄道|当天|谨慎|日子|名单里?|(?:农历)?闰?[正二三四五六七八九十冬腊]{1,2}月[初十廿三][一二三四五六七八九十]|冲[鼠牛虎兔龙蛇马羊猴鸡狗猪]（`, 'g'); // 「冲兔（」：「冲兔」两个字不单独留在上一栏的末尾
+export const KEEP = new RegExp(`(?:四柱：|年月日：)?${GZ}年 ${GZ}月 ${GZ}日(?: ${GZ}时)?|${GZ}[年月日时]?|这天(?:（[^（）]{1,8}）)?|煞[东南西北]|师傅意见|[〇一二三四五六七八九十百]*岁者当天宜谨慎|不宜|北京|吉神|黄道|当天|谨慎|日子|名单里?|(?:农历)?闰?[正二三四五六七八九十冬腊]{1,2}月[初十廿三][一二三四五六七八九十]|冲[鼠牛虎兔龙蛇马羊猴鸡狗猪]（`, 'g'); // 「冲兔（」：「冲兔」两个字不单独留在上一栏的末尾
 /**
  * 不能拆开的一组格（第六轮 G-15）：左括号连着后一格；汉字数字一串连着；句读、右括号连着前一格；KEEP 里的词。
  * 返回一组组的格。
@@ -85,21 +89,23 @@ const gapOf = (x: Seg, f: number) => (x.kind === 'seal' ? Math.max(f, AIR) : f);
 /** 一栏的长。 */
 const colLen = (ctx: CanvasRenderingContext2D, segs: Seg[], f: number) => segs.reduce((n, x, i) => n + (i ? gapOf(x, f) : 0) + segLen(ctx, x, f), 0);
 /** 按字号 f 排成栏：每段从新的一栏起（接着排的除外），一栏放满再换下一栏；一组格不拆到两栏（一组比一栏还长的才拆）。 */
-function columns(ctx: CanvasRenderingContext2D, blocks: RedBlock[], f: number): Col[] {
+function columns(ctx: CanvasRenderingContext2D, blocks: RedBlock[], f: number, tight = false): Col[] {
   const cols: Col[] = [];
-  for (const { text, kind, end = false, join } of blocks) {
+  for (const { text, kind, end = false, join, flow, line } of blocks) {
     const size = f * SCALE[kind];
     const last = cols[cols.length - 1], whole: Seg = { cells: kind === 'seal' ? [text] : cellsOf(text), kind };
     if (join && last && colLen(ctx, [...last.segs, whole], f) <= ROOM) { last.segs.push(whole); continue; }
-    const put = (cells: string[]) => cols.push({ segs: [{ cells, kind }], piece: first && (end ? !last?.end : kind === 'head'), end });
+    let into = tight && flow && last ? last : undefined;
+    const put = (cells: string[]) => { if (into) into.segs.push({ cells, kind }), (into = undefined); else cols.push({ segs: [{ cells, kind }], piece: first && (line || (end ? !last?.end : kind === 'head')), end }); };
     let cur: string[] = [];
-    let used = 0;
+    let used = into ? colLen(ctx, into.segs, f) + f : 0;
     let first = true;
     if (kind === 'seal') { put(whole.cells); continue; }
     ctx.font = fontOf(kind, f);
     const len = (cell: string) => cellLen(ctx, cell, size);
     for (const unit of unitsOf(whole.cells)) {
       const ul = unit.reduce((n, x) => n + len(x), 0);
+      if (used + ul > ROOM && !cur.length && into) (into = undefined), (used = 0);
       if (used + ul > ROOM && cur.length && ul <= ROOM) put(cur), (cur = []), (used = 0), (first = false);
       for (const cell of unit) {
         if (used + len(cell) > ROOM && cur.length) put(cur), (cur = []), (used = 0), (first = false);
@@ -107,8 +113,8 @@ function columns(ctx: CanvasRenderingContext2D, blocks: RedBlock[], f: number): 
         used += len(cell);
       }
     }
-    // 末一栏只剩一个字的（「金匮黄｜道」），从前一栏带一组下来
-    if (cur.length === 1 && !first) { const prev = cols[cols.length - 1].segs[0].cells, us = unitsOf(prev); if (us.length > 1) cur.unshift(...prev.splice(-us.at(-1)!.length)); }
+    // 末一栏只剩三两个字的（「金匮黄｜道」「参｜考。」），从前一栏带几组下来
+    if (cur.length < 4 && !first) { const prev = cols[cols.length - 1].segs.at(-1)!.cells; while (cur.length < 8) { const us = unitsOf(prev); if (us.length < 2 || prev.length < 16 && cur.length > 1) break; cur.unshift(...prev.splice(-us.at(-1)!.length)); } }
     if (cur.length) put(cur);
   }
   return cols;
@@ -129,9 +135,13 @@ export function drawRedSheet(canvas: HTMLCanvasElement, blocks0: RedBlock[], bg 
   const ctx = canvas.getContext('2d')!;
   ctx.scale(PX, PX);
   // 字号：从大往小试，所有栏的宽度合起来放得进纸宽为止（同 ProView 竖排红单的缩字）
-  let f = 40;
-  let cols = columns(ctx, blocks, f);
-  while (f > 16 && wide(cols, f) > W - 2 * M) cols = columns(ctx, blocks, (f -= 1));
+  const fit = (tight: boolean) => {
+    let f = 40, cols = columns(ctx, blocks, f, tight);
+    while (f > 16 && wide(cols, f) > W - 2 * M) cols = columns(ctx, blocks, (f -= 1), tight);
+    return { f, cols };
+  };
+  let { f, cols } = fit(false); // 五件事一段一栏时字小、下半张空着，改成接着往下写
+  if (f < 26) { const t = fit(true); if (t.f > f) ({ f, cols } = t); }
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
   // 文武线框，同单子（pro.css .ps-red::before）

@@ -63,7 +63,7 @@ export function ZuoqiTool() {
   return (
     <div className="dj-tool">
       <Form title="过世的日子" runLabel="排日期" onRun={run} stale={!!ran && ran !== date} showTitle sum={!!res && !!ran && `${who ? `${who}，` : ''}${cnDate(ran)}过世，${lunar(ran)}` /* 折行只在逗号后：「外公，」不单占一行 */}>
-        <Bad at={at('date')}><BirthInput label="哪天过世" note="只记得农历的，点「农历」填。" value={date} max={nowParts().date} onChange={(v) => { setDate(v); setShared(''); }} /></Bad>
+        <Bad at={at('date')}><BirthInput label="哪天过世" note="只记得农历的，点「农历」填。" value={date} max={nowParts().date} onChange={(v) => { setDate(v); ok(); setShared(''); }} /></Bad>
         <Say max={8} value={who0} onValue={(v) => { setWho(v); setShared(''); }}>{(box, help) => <><label>称呼（选填）<input {...box} type="text" placeholder="如：奶奶、外公" /></label>{help}</>}</Say>
       </Form>
       <Live say={Array.isArray(res) ? '头七到七七、百日、周年和三周年的日期已排出' : ''} />

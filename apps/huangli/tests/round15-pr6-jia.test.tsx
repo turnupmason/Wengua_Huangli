@@ -6,7 +6,7 @@ import { JiaCard } from '../src/ui/JiaCard';
 const soon = (() => { const d = new Date(Date.now() + 100 * 864e5); return { v: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, say: `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日` }; })();
 describe('R9：家有孕妇旁边能填预产期', () => {
   it('填了预产期：记成一个还没出生的孩子，框就地留着、不挪位置（第十一轮 r40-1）', () => {
-    localStorage.clear();
+    localStorage.clear(); sessionStorage.clear(); // 没存的草稿现在切页也留着
     render(<JiaCard />);
     fireEvent.click(screen.getByRole('checkbox', { name: /^家有孕妇/ }));
     const due = screen.getByLabelText('预产期') as HTMLInputElement;
@@ -21,7 +21,7 @@ describe('R9：家有孕妇旁边能填预产期', () => {
   });
   // D-0042 L05-1：预产期填成今天或以前的，就当孩子已经出生；早过一年的才算填错
   it('预产期早过一年：不记，说清去「孩子」里填生日', () => {
-    localStorage.clear();
+    localStorage.clear(); sessionStorage.clear(); // 没存的草稿现在切页也留着
     render(<JiaCard />);
     fireEvent.click(screen.getByRole('checkbox', { name: /^家有孕妇/ }));
     fireEvent.change(screen.getByLabelText('预产期'), { target: { value: '2000-01-01' } });
@@ -34,7 +34,7 @@ it('闰日填写预产期：一年内出生的也收（D-0042 L05-1），下一�
   vi.useFakeTimers({ toFake: ['Date'] });
   try {
     vi.setSystemTime(new Date(2028, 1, 29, 12));
-    localStorage.clear();
+    localStorage.clear(); sessionStorage.clear(); // 没存的草稿现在切页也留着
     render(<JiaCard />);
     fireEvent.click(screen.getByRole('checkbox', { name: /^家有孕妇/ }));
     const due = screen.getByLabelText('预产期') as HTMLInputElement;

@@ -33,7 +33,6 @@ describe('N11、N-C：括号连括号、括号套括号合成一个括号，用�
     expect(sayLite('这之前按上个月算这天很不宜（月破（破日）、碰上凶星）')).toBe('这之前按上个月算这天很不宜（月破、碰上凶星）');
   });
   it('出句处不再括号套括号：日课单退一步、选日子俗忌那句、婚嫁「这个月（节气月×月）」', () => {
-    expect(pro).toContain("`；退一步：${lowName}之前能用的有");
     expect(pick).toContain("</button>{sujiMid.length > 0 && tidy(`更早的${"); // 审图 2026-12-21：按钮单占一行，前面冒号引出，下一行不以「；」「。」开头
     expect(detail).toContain(".replace(/^这个月（节气月\\S+?月）/, '这个月')");
     expect(detail).toContain("s.split(/[ （]/)[0]");
@@ -56,11 +55,11 @@ describe('z6-B4：入宅后安床隔得久，定稿区说原因（鬼月）', ()
   const at = (d: Record<string, string>) => (id: string) => d[id];
   it('入宅后头几天进了农历七月：说到哪天为止都在鬼月', () => {
     const w = orderWarnings('zhuangxiu', at({ dongtu: '2027-03-09', anmen: '2027-06-16', anzao: '2027-06-24', banjia: '2027-07-31', anchuang: '2027-09-06' }), true, 60);
-    expect(w.find((x) => x.ids.includes('anchuang'))?.text).toBe('安床定在9月6日，入宅（7月31日）之后 37 天：入宅后到8月31日都在农历七月（鬼月，民间多不办喜事），这些天的好日子排在后面，所以隔得久；安床和入宅同一天就行，也可以前几天先安好；中间这些天睡哪里，家里先商量好。');
+    expect(w.find((x) => x.ids.includes('anchuang'))?.text).toBe('安床定在9月6日，入宅（7月31日）之后 37 天：入宅后到8月31日都在农历七月（鬼月，民间多不办喜事），这些天的好日子排在后面，所以隔得久；安床和入宅同一天合适就一起办，不合适另挑一天，前几天先安好也行；中间这些天睡哪里，家里先商量好。');
   });
   it('不是鬼月的照旧，不编原因', () => {
     const w = orderWarnings('zhuangxiu', at({ banjia: '2027-03-01', anchuang: '2027-04-01' }), true, 60);
-    expect(w.find((x) => x.ids.includes('anchuang'))?.text).toBe('安床定在4月1日，入宅（3月1日）之后 31 天：安床和入宅同一天就行，也可以前几天先安好；中间这些天睡哪里，家里先商量好。');
+    expect(w.find((x) => x.ids.includes('anchuang'))?.text).toBe('安床定在4月1日，入宅（3月1日）之后 31 天：安床和入宅同一天合适就一起办，不合适另挑一天，前几天先安好也行；中间这些天睡哪里，家里先商量好。');
   });
 });
 

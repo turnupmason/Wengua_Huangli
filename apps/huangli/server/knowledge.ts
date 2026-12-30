@@ -246,6 +246,7 @@ export async function search(
           if (old && !old.title && (prose.get(head) ?? 0) <= SHORT_SECTION) return;
           let text = flat(line);
           if (/^.{1,36}[：:]$/.test(text)) { const at = all0.findIndex((l, k) => k > i && !!l.trim()), next = all0[at] ?? ''; if (!/^\s*[#|`]/.test(next)) { text += flat(next); took = at; } } // 「入宅总论：」这样只起个头的，带上下面头一条
+          if (isHead) { const next = all0.slice(i + 1).find((l) => l.trim()) ?? '#'; if (!/^\s*[#|`]|页首/.test(next)) text = flat(next); } // 命中小节名：下面写它的头一句，不光秃秃一个词（盲审 s15 搜「沐浴」）
           if (!old?.title) {
             if (paid) out.locked = (out.locked ?? 0) + 1;
             else { n++; if (shown) out.total++; }
@@ -255,13 +256,14 @@ export async function search(
           // 只给搜到的那句前后两三行（2026-12-25 视觉总监 31）：从这一句的开头起，句子太长的从前面十六个字起
           const word = Math.max(0, text.search(res[0])), from = Math.max(0, word - 30), stop = text.slice(from, word).search(/[。；！？][^。；！？]*$/);
           const at = stop >= 0 ? from + stop + 1 : word <= 30 ? 0 : word - 16;
+          const bare = !table && (!isHead || text.split(' ').length > 3) && !/[，。；：、？！]/.test(text);
           const one: (typeof all)[number] & { title?: boolean } = {
-            rank: (DARK.test(line) ? 2 : table ? 1 : 0) - (res.some((r) => r.test(heading) || r.test(d.title)) ? 2 : 0) - (baby && BABY.test(line) ? 0.5 : 0) - (same ? 10 : 0) - (dream && f.id === 'minsu' ? 5 : 0),
+            rank: (DARK.test(line) ? 2 : table ? 1 : 0) + (bare ? 3 : 0) /* 光列几个词、没有一句话的排后面（盲审 s15 搜「沐浴」） */ - (res.some((r) => r.test(heading) || r.test(d.title)) ? 2 : 0) - (baby && BABY.test(line) ? 0.5 : 0) - (same ? 10 : 0) - (dream && f.id === 'minsu' ? 5 : 0),
             hit: { path: d.path, title: d.title, book: b.title, line: i + 1, heading, text: (at ? '…' + text.slice(at, at + HIT_CHARS).replace(/^[，、；：。！？）」』\s]+/, '') /* 第九轮 iOS 终版：截断处开头不留「…；」「…、」 */ : text.slice(0, HIT_CHARS)) + (text.length > at + HIT_CHARS ? '…' : ''), ...(table ? { table } : {}) },
             title: isHead,
           };
           // 先命中小节名的，换成下面那句话（小节名仍在那句话上头）
-          if (old?.title) Object.assign(old, one, { rank: Math.min(old.rank, one.rank) });
+          if (old?.title) Object.assign(old, one, { rank: bare ? one.rank : Math.min(old.rank, one.rank) });
           else { all.push(one); if (!table) kept.set(head, one); }
         });
       }

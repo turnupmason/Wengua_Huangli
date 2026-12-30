@@ -34,6 +34,8 @@ const cut = ([a, b]: number[], h: number) => [Math.max(a, a + 2 * Math.floor((h 
 const clockH = (at: string) => Number(at.slice(0, 2)) + Number(at.slice(3)) / 60;
 /** 这个钟点在不在「5–7 点、19–21 点」里头；没给钟点的不算。 */
 export const inHours = (at: string, h: string): boolean => { const v = clockH(at); return spans(h).some(([a, b]) => v >= a && v < b); };
+/** 「只有 7–9 点、22:10–23 点能用」：这个钟点在不在里头；选日子、推算同一句（出门按不按钟点说，盲审二 s19m-4）。 */
+export const inOnly = (at: string, only: string): boolean => [...only.matchAll(/(\d+)(?::(\d+))?–(\d+)/g)].some(([, a, m = 0, b]) => clockH(at) >= +a + +m / 60 && clockH(at) < +b);
 /** 23 点以后走的，算第二天的子时：看第二天那张盘清早那一段避不避（next 第二天要避开的），写成当晚的钟点；别的照当天的。 */
 export const lateBad = (at: string, v: string | undefined, next?: string): string | undefined => { if (at < '23:00' || next === undefined) return v; const z = spans(next).find(([a]) => a < 0); return z ? `23–${z[1] + 24} 点` : ''; };
 /** 「我 6 点走」那个钟点怎样。at「06:00」；bad 要避开的「5–7、15–19 点」；best 挑好的那段「…（15–17 点，下午）」。不带句号。bad 给 undefined 是还没算到那天。 */

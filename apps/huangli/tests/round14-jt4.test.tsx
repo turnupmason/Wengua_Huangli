@@ -125,7 +125,7 @@ describe('J1、J11：月忌日理发、洗澡、看病——月忌不管，这�
       const sum = T(r, '.leaf-sum') + fullSum(r); // D-0042（L01-5）：点「为什么」说原因，不再是整句总评
       const ji = T(r, '.leaf-ji-note');
       expect(sum + ji).not.toContain('洗澡'); // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说
-      if (/理发改天/.test(sum)) expect(sum).toMatch(/理发(另有一条：)?(逢|是)[^。]*(不宜|没有)/); // 说了理发改天的，「为什么」里说得出是哪条
+      if (/理发改天/.test(sum)) expect(sum).toMatch(/理发(另有一条：|另说：|：)?[^。]*(不宜|没有|凶日)/); // 说了理发改天的，「为什么」里说得出是哪条
       expect(sum + ji).not.toMatch(/古书说宜/);
       fireEvent.click(r.container.querySelector('.today-often-edit')!);
       expect(T(r, '.today-often-pick')).not.toMatch(/古书说宜/);
@@ -187,7 +187,7 @@ describe('J3、J13：交节日能用的时辰——今日总评、好时辰、�
       const r = await today('2027-01-05', { jia });
       const sum = T(r, '.leaf-sum') + fullSum(r);
       expect(sum).not.toMatch(/理发[^；。]*照常|小事、日常出门照常/);
-      if (/理发/.test(sum)) expect(sum).toMatch(/理发是(这天白天没有合适的时辰|老书说这天不宜)/); // D-0042（L01-5）：句子里说了理发改天的，点「为什么」说原因；二十九批起不天天说（N13g-4）
+      if (/理发/.test(sum)) expect(sum).toMatch(/理发(：|另说：)[^。]*(没有合适的时辰|不宜|凶日)/); // D-0042（L01-5）：句子里说了理发改天的，点「为什么」说原因；二十九批起不天天说（N13g-4）
       expect(T(r, '.leaf-hours')).toMatch(/白天没有推荐的时辰（(北京时间 )?22:10 才交小寒），照原来的时间就行/); // 第八轮 D3、F20：首屏先说结论，交节以后那段在时辰卡里
       expect(T(r, '.today-hours .zl-sum')).toMatch(/交节以后亥时（22:10–23 点，夜里/);
       expect(T(r, '.today-hours .zl-sum')).not.toMatch(/避开[^交]*子、丑/);

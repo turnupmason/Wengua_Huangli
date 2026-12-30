@@ -100,7 +100,7 @@ describe('其余几条', () => {
     setPicked('banjia', '2027-01-04', '搬家'); markCal('banjia', '2027-01-04', '巳时（9–11 点，上午）');
     const c = render(<NextThing name="搬家" date="2027-01-04" today="2026-12-28" event="banjia" />).container;
     await new Promise((r) => setTimeout(r, 300));
-    expect(flat(c)).toContain('已加到日历。'); expect(flat(c)).not.toContain('不合适');
+    expect(flat(c)).toContain('已加到日历。'); expect(flat(c)).not.toMatch(/现在不合适了|不一样了/);
     vi.unstubAllGlobals();
   });
 });

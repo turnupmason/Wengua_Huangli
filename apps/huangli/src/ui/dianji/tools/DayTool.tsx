@@ -9,7 +9,7 @@ import { useOften } from '../../useOften';
 import { eventLabel } from '../../../domain/eventSay';
 import { badSay, canBad, comingDates, readPicked } from '../../../services/picked';
 import { elseSay } from '../../../domain/calendarShare';
-import { useJia } from '../../../services/jia';
+import { leadBirth, useJia } from '../../../services/jia';
 import { ZhDate } from '../../JiaParts';
 import { Answer,  More,    Todo } from '../answer';
 import { nowParts,   split,  Spend, useSaved, useDraft, useReplay, linkDay,  Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY,    ShareBar, useRun } from '../toolKit';
@@ -108,8 +108,9 @@ export function DayTool() {
           const score = allBad ? -1 : siLi ? Math.min(0, dongV) : dongV - (zj && !yi.length ? 1 : 0) - (bigBad ? 1 : 0);
           // 第十轮 p09-3 p22-2：先照抄今日页的总评，再说老书怎么讲；不再自己另起一个「总评」
           const todaySay = leaf ? leafSummary(leaf.huangHei, leaf.yi, leaf.ji, '这天', leaf.tiers).text.replace(/^总的来说：/, '') : '';
-          // 「没有能用的时辰」的不算能办（和选日子「另挑一天」同一结论）
-          const heT = Object.fromEntries(DAY_EV.flatMap((e) => ((t) => (t ? [[e, t.none ? '凶' : t.tier]] : []))(sum.tierOn(e)))) as Partial<Record<EventId, string>>;
+          // 「没有能用的时辰」的不算能办（和选日子「另挑一天」同一结论）；出门逢「平」的照常走，不算（盲审二 s28m-1）
+          const noneBad = (e: EventId, t: { none?: unknown; tier: string }) => !!t.none && !(e === 'chuxing' && t.tier === '平');
+          const heT = Object.fromEntries(DAY_EV.flatMap((e) => ((t) => (t ? [[e, noneBad(e, t) ? '凶' : t.tier]] : []))(sum.tierOn(e)))) as Partial<Record<EventId, string>>;
           const [heSay, heOk, heNo] = [daySum(heT), bigOk(heT as never), bigNo(heT as never)];
           // 买房（置产）和签约（立契）在书里是两张日子表，一个能办、一个另挑时读着打架，说一声
           const maiSay = ((x: string, y: string) => (/买房/.test(x) && /签约/.test(y)) || (/签约/.test(x) && /买房/.test(y)))(heSay.split('；')[0], heSay.split('；')[1] ?? '') ? '（买房和平常签约，老书分开挑日子）' : '';
@@ -130,9 +131,9 @@ export function DayTool() {
           const clash = dongV >= 0 && (allBad || todayBad);
           const allNo = heNo.length === BIG_IDS.length;
           // 你定的事最先说：这天凶的排前面，不让「买房能办」盖过「你定的搬家，这天凶」
-          const own = mine.flatMap((e) => ((t) => (t ? [{ e, tier: t.none ? '没有合适的时辰' : t.tier }] : []))(mineTier.tierOn(e))).sort((a, b) => Number(/凶/.test(b.tier)) - Number(/凶/.test(a.tier)))[0];
+          const own = mine.flatMap((e) => ((t) => (t ? [{ e, tier: noneBad(e, t) ? '没有合适的时辰' : t.tier }] : []))(mineTier.tierOn(e))).sort((a, b) => Number(/凶/.test(b.tier)) - Number(/凶/.test(a.tier)))[0];
           // 算凶的和「我的」、提醒页同一句；日子改不了的那几件只说照常（D-0039、D-0042）
-          const saidOf = (e: EventId, tier: string) => (!/凶/.test(tier) ? '' : canBad({ event: e, name: picks.find((x) => x.event === e && x.date === ran)?.name ?? '' }) ? badSay(tier, jia.single && !jia.kids?.length) : e === 'chuxing' ? elseSay(tier, e) : '日子定了的照常');
+          const saidOf = (e: EventId, tier: string) => (!/凶/.test(tier) ? '' : canBad({ event: e, name: picks.find((x) => x.event === e && x.date === ran)?.name ?? '' }) ? badSay(tier, jia.single && !jia.kids?.length, !leadBirth(jia) && !jia.shan) : e === 'chuxing' ? elseSay(tier, e) : '日子定了的照常');
           const headSay = own ? `你定的${eventLabel(own.e)}，${saidOf(own.e, own.tier) || `这天${own.tier}`}` : heSay ? bigHead(heT as never) : sum.loading ? '正在看这天的等级…' : '能不能办，看「选日子」';
           return (
             <>

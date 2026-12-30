@@ -168,7 +168,9 @@ describe('大门朝南那户（1991年生，一个人住）两张图', () => {
       西: ['睡觉头朝这边', '坐着朝这边', '动工避开'], 西北: ['动工避开'], 正中: ['动工避开'],
     });
     expect(jan.move).toBeUndefined();
-    expect(monthSay(jan)).toBe('坐着办事朝西，睡觉头朝西；动工避开北、南、西、西北');
+    expect(monthSay(jan)).toBe('坐着办事朝西，睡觉头朝西；动工避开北、东、南、西、西北'); // 东：出生年落在这边
+    expect(at(jan, '东').mark).toEqual({ short: '动工避开', no: true });
+    expect(at(jan, '西南').mark).toEqual({ short: '动工要分着看' });
     expect(changes(dec, jan)).toEqual(['坐着办事：从朝东南换成朝西。', '动工：南开始要避；西南有的地方能动了。']);
     expect(partSay(at(jan, '西南'))).toBe('正西南、西南偏西能动，西南偏南先别动');
   });
@@ -179,8 +181,8 @@ describe('大门朝南那户（1991年生，一个人住）两张图', () => {
     });
     expect(feb.move).toEqual({ who: '你', star: '真禄', at: 'back', dir: '正北' });
     expect(feb.yearEnd).toBe('2028-02-03');
-    expect(monthSay(feb)).toBe('坐着办事朝南，睡觉头朝东；动工避开南、西、西北，东南可以动');
-    expect(changes(jan, feb)).toEqual(['坐着办事：从朝西换成朝南。', '睡觉头：从朝西换成朝东。', '挪床、换床：从这天起是好年份。', '动工：东南可以动了；北有的地方能动了。']);
+    expect(monthSay(feb)).toBe('坐着办事朝南，睡觉头朝东；动工避开南、西南、西、西北，东南可以动');
+    expect(changes(jan, feb)).toEqual(['坐着办事：从朝西换成朝南。', '睡觉头：从朝西换成朝东。', '挪床、换床：从这天起是好年份。', '动工：西南开始要避；东南可以动了；北、东这几边，有的地方能动了。']);
   });
   it('什么时候换：坐着朝哪边月月换，睡觉头立春、立秋换，上香挂画三年一换', () => {
     const at12 = MS.map((m) => wojia(R17, { y: 2027, m }));

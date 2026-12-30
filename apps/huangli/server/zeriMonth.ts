@@ -115,7 +115,7 @@ function booksSay(ev: EventId, j: AlmanacJudgedData, head = ''): string {
   const no = rows.filter((r) => r.says === 'no').map((r) => r.name).join('');
   // 后头说「差在……」的，前头不写「没有一部说不好」，免得一句话里打架
   const lead = leadReason(j).replace(/^[两三四五六七八]部/, (x) => `${'两三四五六七八'.indexOf(x[0]) + 2} 部`), tally = bookTally(rows).split('；')[0], n9 = rows.length > RATING_BOOKS.length;
-  const why = lead || [no ? `${rows.filter((r) => r.says === 'yes').length} 部书说可以，${no}说不宜` : also.includes('差在') ? tally.replace('，没有一部说不好', '') : tally, also].filter(Boolean).join('；');
+  const why = lead || [no ? `${rows.filter((r) => r.says === 'yes').length} 部书说可以，${no}说不宜` : also.includes('差在') ? tally.replace(/，没有一部说不(好|宜，只有几条小提醒)/, '') : tally, also].filter(Boolean).join('；');
   return `<div class="qian"><h3>${head || `${n9 ? '九' : '八'}部古书怎么说这一天`}</h3>
 <ol${n9 ? ' class="nine"' : ''}>${[...RATING_BOOKS, ...rows.map((r) => name(r.name)).filter((x) => !(RATING_BOOKS as readonly string[]).includes(x))].map((b) => { const r = rows.find((x) => name(x.name) === b)!, [cls, t] = SAYS[r.says]; return `<li class="${cls}"><b class="shu">${b}</b><i${cls === 'mu' ? ' class="shu"' : ''}>${t}</i></li>`; }).join('')}</ol>
 <p>${esc(why.replace(/。$/, ''))}。</p></div>`;

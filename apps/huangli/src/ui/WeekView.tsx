@@ -36,7 +36,7 @@ export function WeekView() {
           <h2 className="shun-head">每天<small>{tidy('钟点是平常办事用的')}</small></h2>
           <ul className="home-rows">{w.rows.map((d) => (
             <li key={d.date}><span>
-              <span className="shun-day"><a href={`#/today?d=${d.date}`}>{tidy(`${weekOf(d.date)} ${mdOf(d.date)}`)}</a>{d.hour && <small>{tidy(whole(d.hold ? `${hourLead(true)} ${d.hour}` : d.hour))}</small>}</span>
+              <span className="shun-day"><a href={`#/today?d=${d.date}`}>{tidy(`${weekOf(d.date)} ${mdOf(d.date)}`)}</a>{d.hour && !d.own.some((x) => /[七]$|百日|周年|忌日/.test(x.name)) /* 上香另有钟点，点进去看（盲审 s11） */ && <small>{tidy(whole(d.hold ? `${hourLead(true)} ${d.hour}` : d.hour))}</small>}</span>
               {d.own.map((x) => <span key={x.name}><b><a href={x.hash}>{tidyUser(x.name)}</a></b>{x.say && <>　<Phrases s={whole(x.say)} /></>}</span>)}
               {d.say && <span>{tidy(d.say)}</span>}
             </span></li>

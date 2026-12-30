@@ -36,7 +36,7 @@ export function explainChongSha(chong: string, chongGanzhi: string, sha: string,
   const zheng = dayGz ? Array.from({ length: 60 }, (_, i) => GAN[i % 10] + ZHI[i % 12]).filter((g) => g[1] === zhi && ganKe(dayGz[0], g[0])) : [chongGanzhi];
   const yrs = (gz: string) => (year ? gzBirthYears(gz, year) : []).filter((x) => x.age <= 90 /* 2026-12-17：冲煞一段压短，不列九十岁以上的生年 */).map((x) => `${x.year}年出生、今年虚岁 ${x.age}`).join('，或 ');
   const fold = year ? '；立春前出生的算上一年' : '';
-  const sha2 = `不吉的方位（凶煞）在${sha}方，这天不宜朝${sha}方动土、搬迁、出行（指动工、出门的方向，不是大门朝向）。`;
+  const sha2 = `不吉的方位（凶煞）在${sha}方，这天不宜朝${sha}方动土、搬迁、出行（指动工、出门的方向，不是大门朝向）。「出行看日子」那张方位图是另一套说法，两边都不犯的方向最稳。`;
   return dayGz
     ? (() => { const ys = year ? zheng.flatMap((g) => gzBirthYears(g, year)).filter((x) => x.age <= 90).map((x) => x.year).sort((a, b) => a - b) : []; /* 第十轮 p03-10：先说是谁（哪几年出生的），再说为什么 */
         return `${ys.length ? `${ys.join('、')}年出生` : `${zheng.join('、')}年生`}、属${animal}的，这天多留意；其他属${animal}的影响小，照常就好。为什么：${zheng.join('、')}年生的，出生年正好跟这天顶着，叫正冲；其余属${animal}的只是属相相冲，不是正冲。${year ? '生日在立春前的，按上一年的属相算。' : ''}${sha2}`; })()

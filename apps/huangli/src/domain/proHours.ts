@@ -3,7 +3,7 @@
  * 服务器排候选（server/almanac.ts，pro）和页面用同一个函数。十二个时辰每个必落一类。
  */
 import { URGENT_SANG, isGood, noHourDay, type AlmanacJudgedData, type EventId, type ZiliaoHour } from './almanacShared';
-import { onlyHours } from './rank';
+import { dayOnly, onlyHours } from './rank';
 import { PERIOD, bannedHours, hourWindow, jieTag, noRec, usableWindow, windowText, xphFallback, xphSay } from './hourSay';
 
 type Hour = Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'> & Partial<Pick<ZiliaoHour, 'bad' | 'notes'>>;
@@ -36,7 +36,7 @@ const fewOf = (use: Hour[]) => (use.length <= 2 ? use.map((h) => PERIOD[h.zhi]).
 export function usableSay(hours: Hour[], cautions: string[] | undefined, event: string): string {
   const use = usableHours(hours, cautions, event), kinds = hourKinds(hours, cautions, event);
   if (!use.length || use.some((h) => ['rec', 'back'].includes(kinds.get(h.zhi)!))) return '';
-  return `${windowText(hourWindow(event))}没有${use.some((h) => kinds.get(h.zhi) === 'calm') ? '好' : '合适的'}时辰，这天${onlyHours({ few: fewOf(use) }, event) || `能用的有${use.map((h) => PERIOD[h.zhi]).join('、')}`}`;
+  return `${windowText(hourWindow(event))}没有${use.some((h) => kinds.get(h.zhi) === 'calm') ? '好' : '合适的'}时辰，${dayOnly(onlyHours({ few: fewOf(use) }, event)) || `这天能用的有${use.map((h) => PERIOD[h.zhi]).join('、')}`}`;
 }
 
 /** 开席不择时；成服照礼排，不拿时辰当门槛。 */

@@ -20,7 +20,7 @@ import { CalBirth, DriveAsk, PickChanges } from './PickedDays';
 import { putDrive, trips, useDrive } from '../services/drive';
 import { myDigest } from '../services/digest';
 import { dueSay } from '../services/homeYear';
-import { nextUp, NO_NOTIFY, permission, readRemind, saveRemind, setAsked, taOn, turnOn, useRemind } from '../services/remind';
+import { nextUp, NO_NOTIFY, permission, readRemind, saveRemind, asked, setAsked, taOn, turnOn, useRemind } from '../services/remind';
 import { CalendarButton } from './AddToCalendar';
 import { MonthlyCal } from './MonthlyCal';
 import { DateBox } from './DateBox';
@@ -88,7 +88,7 @@ function Gods({ shen, on, when, set }: { shen: string[]; on: string[]; /** 勾�
   <p className="remind-note"><a href="#/wode?shen=">{tidy('这里没有的神，')}<span className="alm-nw">自己记一个<span className="go" aria-hidden="true"> ›</span></span></a></p></>;
 }
 /** 十四位神收着，点开再挑；选过的、冲着它来的先摊开。 */
-const GodsFold = ({ cls, say, to, on, children }: { cls: string; say: string; to: string; on: string[]; children: ReactNode }) => { const [open] = useState(on.length > 0 || to === 'gods'); return <details className={`${cls} remind-fold`} open={open || to === 'gods'}><summary><span><b>我拜的神</b><small>{tidy(on.length ? `${on.slice(0, 3).map(godWord).join('、')}${on.length > 3 ? ` 等 ${on.length} 位` : ''}，${say}` : `观音、关公、财神、妈祖这些，${say}`)}</small></span></summary>{children}</details>; };
+const GodsFold = ({ cls, say, to, on, children }: { cls: string; say: string; to: string; on: string[]; children: ReactNode }) => { const [open] = useState(on.length > 0 || to === 'gods'); return <details className={`${cls} remind-fold`} open={open || to === 'gods'}><summary><span><b role="heading" aria-level={2}>我拜的神</b><small>{tidy(on.length ? `${on.slice(0, 3).map(godWord).join('、')}${on.length > 3 ? ` 等 ${on.length} 位` : ''}，${say}` : `观音、关公、财神、妈祖这些，${say}`)}</small></span></summary>{children}</details>; };
 const NO_PICK = <>{tidy('还没有定下的日子。')}<a className="alm-nw" href="#/pick">去选日子<span className="go" aria-hidden="true"> ›</span></a></>;
 
 /** 题目、一句话、开关在一行；细的、能改的，开了才摊开（新来的原来先看见十张卡的长说明，不知道开哪样）。 */
@@ -96,7 +96,7 @@ function Row({ on, set, title, say, children }: { on: boolean; set: (v: boolean)
   const id = useId();
   return (
     <section className="remind-card">
-      <label className="remind-switch is-head"><span><b>{tidy(title)}</b><small id={id}>{tidy(say)}</small></span><input type="checkbox" role="switch" aria-label={title} aria-describedby={id} checked={on} onChange={(e) => set(e.target.checked)} /></label>
+      <label className="remind-switch is-head"><span><b role="heading" aria-level={2}>{tidy(title)}</b><small id={id}>{tidy(say)}</small></span><input type="checkbox" role="switch" aria-label={title} aria-describedby={id} checked={on} onChange={(e) => set(e.target.checked)} /></label>
       {children}
     </section>
   );
@@ -128,6 +128,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
     if (p.picked === false) setAsked('picked', 'off');
     if (p.birth === false) setAsked('birth', 'off'); // 自己关掉的，以后记了新的生日也不再替他开
     if (!on) return saveRemind({ ...readRemind(), ...p });
+    if (!p.birth && !readRemind().birth && !asked().birth && (readFamily().length || ta)) setAsked('birth', 'x'); // 正在这儿自己挑：没点的「家里的日子」不替他开（birthOn）
     await turnOn(p);
     const p1 = await permission();
     setPerm(p1);
@@ -137,7 +138,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
   useEffect(() => { if (no) document.querySelector('.remind-warn')?.scrollIntoView({ block: 'center' }); }, [no]);
   const any = anyOn(r), [fang] = useState(!!r.fang); // 进来时开着的，关掉以后那一格不马上收走
   const mine = <Row on={!!r.picked} set={(v) => void change({ picked: v }, v)} title="定好的日子" say="提前 7 天、前一晚 8 点、当天早上各说一次。">
-    {r.picked && <p className="remind-note">{tidy('立碑、婚礼、搬家、开业、装修要早备，提前 45 天多说一次；理发、约饭只说前一晚和当天。搬完家、做完手术的，过一阵再问一声。')}</p>}
+    {r.picked && <p className="remind-note">{tidy('婚礼、搬家、开业、装修、立碑要早准备，提前 45 天多说一次；理发、约饭只说前一晚和当天。搬完家、做完手术的，过一阵再问一声。')}</p>}
     {r.picked && <label className="remind-switch"><span>{tidy('辞职、看病这类，锁屏上不写是什么事')}</span><input type="checkbox" role="switch" checked={!r.full} onChange={(e) => void change({ full: e.target.checked ? undefined : true }, !e.target.checked)} /></label> /* 近视手术不怕人看见的，关掉就写全（10g-A）；和定日卡上那个勾同一个方向，不一正一反（31i-5） */}
     {r.picked && <p className="remind-note">{tidy(r.full ? '辞职、看病、手术这类也写全，要备什么一起说。桌面和首页上照旧不写；自己勾了「不写是什么事」的，锁屏上也不写。' : '只写「明天有件你记下的事」，点开才看得到是什么。别的事照写名字；哪件也不想写，在那件的卡片上勾「不写是什么事」。')}</p>}
     <Picks xs={picks} />

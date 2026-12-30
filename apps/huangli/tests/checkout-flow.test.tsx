@@ -90,7 +90,7 @@ it('商店结果未知先核账，不循环扣款，商店确认但服务端未�
   const u = user();
   const v = render(sheet(u));
   await buy(/月度会员/);
-  expect(document.body.textContent).toContain('请先核对订阅记录');
+  expect(document.body.textContent).toContain('已经付了款的，点「恢复购买」，不要再付一次');
   await click('恢复购买');
   expect(document.body.textContent).toContain('正在同步会员状态');
   expect(document.body.textContent).not.toContain('已恢复会员');

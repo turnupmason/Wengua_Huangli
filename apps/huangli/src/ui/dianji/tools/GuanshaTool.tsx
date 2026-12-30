@@ -10,7 +10,7 @@ import { PERIOD } from '../../../domain/hourSay';
 import { ANIMALS, Bad, BadTime, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, LATE_ZI, useRun } from '../toolKit';
 import { BirthInput } from '../../BirthInput';
 import { Answer, More, TagTable, Todo } from '../answer';
-import { normTime, useJia } from '../../../services/jia';
+import { bornKids, normTime, overdue, useJia } from '../../../services/jia';
 import { ZHI } from '../../../domain/ganzhi';
 import type { guansha, Bz, Hit } from '../../../domain/guansha';
 import { DateBox } from '../../DateBox';
@@ -90,12 +90,12 @@ const freeWord = (s: string) => (/「天德」/.test(s) ? `书里说生辰带「
 export default function GuanshaTool() {
   const [jia] = useJia();
   const now = nowParts();
-  const kids = (jia.kids ?? []).filter((k) => k.birth && k.birth <= now.date);
+  const kids = bornKids(jia, now.date).filter((k) => k.birth && k.birth <= now.date);
   const k0 = kids[kids.length - 1];
   /** 「我家」里填的预产期：还没出生的不查。 */
-  const unborn = (jia.kids ?? []).find((k) => k.birth > now.date);
-  const typed = lastBirth('kid');
-  const [form, setForm] = useDraft<F>('guansha', useSaved<F>() ?? (k0 ? { date: k0.birth, time: k0.time ?? '', name: k0.name ?? '' } : typed && typed.birth <= now.date ? { date: typed.birth, time: typed.time ?? '', name: '' } : lastForm() ?? { date: '', time: '', name: '' }), jia.name);
+  const unborn = (jia.kids ?? []).find((k) => k.birth > now.date) ?? overdue(jia, now.date);
+  const typed = lastBirth('kid'), last = lastForm();
+  const [form, setForm] = useDraft<F>('guansha', useSaved<F>() ?? (k0 ? { date: k0.birth, time: k0.time ?? (last?.date === k0.birth ? last.time : '') /* 上回填过时刻的，存了「我家」也不丢（盲审 s13） */, name: k0.name ?? '' } : typed && typed.birth <= now.date ? { date: typed.birth, time: typed.time ?? '', name: '' } : last ?? { date: '', time: '', name: '' }), jia.name);
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Res | null>(null);

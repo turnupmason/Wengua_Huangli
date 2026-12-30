@@ -105,9 +105,9 @@ const settle = (page) => page.waitForFunction(() => new Promise((r) => { let y =
     assert(await b.page.evaluate(() => window.__clip.some(t => typeof t === 'string' && t.includes('12月24日') && t.includes('这天通用的宜忌'))), `${tag}: 重试后日期与宜忌一并复制`);
     // 带新人生肖的网址
     await b.page.goto(F + '/#/pick?e=dinghun&m=2027-02&d=2027-02-08&b=%E5%8D%AF&g=%E8%BE%B0');
-    await b.page.waitForSelector('select[aria-label="男方生肖"]');
+    await b.page.waitForSelector('select[aria-label="新郎生肖"]');
     await b.page.waitForTimeout(800);
-    assert((await b.page.inputValue('select[aria-label="男方生肖"]')) === '辰' && (await b.page.inputValue('select[aria-label="女方生肖"]')) === '卯' && (await b.page.evaluate(() => location.hash)).includes('b='), `${tag}: 新人生肖打开不丢（E-08）`);
+    assert((await b.page.inputValue('select[aria-label="新郎生肖"]')) === '辰' && (await b.page.inputValue('select[aria-label="新娘生肖"]')) === '卯' && (await b.page.evaluate(() => location.hash)).includes('b='), `${tag}: 新人生肖打开不丢（E-08）`);
     assert(!(await overflow(b.page)), `${tag}: 落地页不横向溢出`);
     assert(!b.errors.length, `${tag}: 落地页没有 pageerror ${b.errors.join(';')}`);
     await b.browser.close();

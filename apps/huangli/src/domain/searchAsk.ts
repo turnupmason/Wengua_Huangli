@@ -4,9 +4,11 @@
  */
 import { CALENDAR_ONLY } from './flags';
 import { nianLocal, type EventId } from './almanacShared';
+import { moonDays } from './lunarNext';
 import { kaigongSay } from './nearBest';
 import { eveSay, iso, lunarSay, md, nextDays, nextLunarDay, ymdSay } from './searchDays';
 import { doc, type Go } from './searchTerms';
+import { isYa } from './ya';
 
 export { nextLunarDay } from './searchDays';
 export type { Go };
@@ -115,19 +117,21 @@ const ASK: Rule[] = [
       ...(temple && !y ? { hits: [{ id: 'qifu' as EventId, note: '去庙里安太岁、点灯，一般照庙方的日子；想自己挑一天，看「祈福还愿」' }] } : {}),
     };
   }],
-  [/神诞|神仙生日|(佛|观音|菩萨|关公|关帝|妈祖|天后|娘娘|财神|土地公?|城隍|药王|济公|哪吒|黄大仙|车公)(诞|生日|圣诞|寿诞)/, () => ({ say: '哪位神哪天生日，在推算里点神名就有。', go: [T('shendan', '神诞与斋日'), { ...REMIND, href: '#/tixing?to=gods' }] })],
+  [/神诞|神[仙明佛](?:的)?(?:生日|圣诞|诞辰)|(佛|观音|菩萨|关公|关帝|妈祖|天后|娘娘|圣母|财神|土地[公婆]?|城隍|药王|济公|哪吒|三太子|王爷|天公|保生大帝|黄大仙|车公)(的)?(诞|生日|圣诞|寿诞)/, () => ({ say: '哪位神哪天生日，在推算里点神名就有。那天照常拜，不用另挑。', go: [T('shendan', '神诞与斋日'), { ...REMIND, href: '#/tixing?to=gods' }] })],
   [/吃斋|吃素|素食|斋日|斋戒|持斋|茹素|初一十五|^(拜)?初一$|^十五$|(初一|十五)(上香|吃斋|吃素)/, (_, now) => {
     const two = ([[1, '初一'], [15, '十五']] as const).map(([d, n]) => [nextLunarDay(now, 0, d), n]).filter(([x]) => x).sort((a, b) => a[0].localeCompare(b[0]));
     return { say: `${!two.length ? '' : two[0][0] === `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}` /* 就是今天（r05-30-5） */ ? `今天就是${two[0][1]}${two[1] ? `；下次是${md(two[1][0])}${two[1][1]}` : ''}。` : `接下来是${two.map(([x, n]) => `${md(x)}${n}`).join('、')}。`}上香、吃斋照初一、十五，不用另挑。`, go: [REMIND, T('shendan', '神诞与斋日：别的斋日、哪位神哪天生日')], hits: [{ id: 'qifu', note: '专门去庙里许愿、还愿的，日子看「祈福还愿」' }] };
   }],
-  [/做牙|作牙|牙祭/, () => ({ say: '做牙是每月初二、十六拜土地公（正月不做：二月初二头牙起，腊月十六尾牙止），照这两天办，不用另挑。', go: [], hits: [{ id: 'jisi' }] })],
+  [/^送(?:灶王?)?神|送灶(?!台)/, (_, now) => ({ say: `送神、送灶君在腊月廿四，就是${md(nextLunarDay(now, 12, 24))}；北方多在前一天廿三。照这天办，不用另挑。`, go: [{ href: '#/guonian', label: '过年安排：哪天做什么' }] })],
+  [/^接(?:灶王?)?神/, (_, now) => ({ say: `接神、接灶君多在正月初四，就是${md(nextLunarDay(now, 1, 4))}；也有除夕夜里就接的。照这天办，不用另挑。`, go: [{ href: '#/guonian', label: '过年安排：哪天做什么' }] })],
+  [/做牙|作牙|牙祭|^(?:每月)?初二[、和跟,，]?十六$/, (_, now) => ({ say: `做牙是每月初二、十六拜土地公（正月不做：二月初二头牙起，腊月十六尾牙止），照这两天办，不用另挑。接下来是${moonDays(iso(now), isYa).slice(0, 2).map((d) => md(d.date)).join('、')}。`, go: [{ href: '#/tixing?to=ya', label: '前一晚提醒我' }], hits: [{ id: 'jisi' }] })],
   // App 首版不带小六壬、眼跳耳鸣占（flags.ts），打包时整段去掉
   [BU, (q, now) => {
     const day = iso(now), [a, b, c] = nextDays(day, 3, (gz) => gz[1] === '子'), two = a === day ? [b, c] : [a, b], card = /塔罗|抽牌/.test(q);
     return {
       say: `老黄历说子日不宜占卜问事（彭祖百忌：子不问卜），${a === day ? `今天就是，下一个是${md(b)}` : `最近的是${two.map(md).join('、')}`}。${CALENDAR_ONLY ? `${card ? '塔罗牌这里没有。' : /小六壬|掐指|掷|卜杯/.test(q) ? '这一样这里没有。' : ''}想看这一周哪天对你顺，看宿曜。` : `${card ? '塔罗牌这里没有，想问事，下面挑一样' : '拿不定的事，下面挑一样来问'}；要紧的事照实际情况拿主意。`}`,
       go: CALENDAR_ONLY ? [SUYAO, TODAY] : [T('xiaoliuren', '小六壬：拿不定主意，掐指一算'), T('zhanyan', '眼跳耳鸣：老话怎么说'), SUYAO],
-      cal: { label: '这两天加到日历，前一晚提醒', title: '子日，老黄历说不宜占卜', note: '彭祖百忌：子不问卜。', dates: two },
+      cal: { label: '把不宜占卜的这两天记到日历', title: '子日，老黄历说不宜占卜', note: '彭祖百忌：子不问卜。', dates: two },
     };
   }],
   [/眼皮?跳|跳眼皮|耳鸣|耳热|耳朵[热烫响]|打喷嚏|心惊/, (q) => {

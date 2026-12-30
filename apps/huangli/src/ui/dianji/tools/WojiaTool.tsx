@@ -62,10 +62,11 @@ function Plan({ w, old, shan, open, onOpen }: { w: Wojia; /** 刚换月：上个
           const had = old?.cells.find((x) => x.gong === c.gong)!.says, left = (had ?? []).filter((s) => MOVES.has(s.key) && !c.says.some((x) => x.key === s.key)), fresh = (s: Say) => !!had && MOVES.has(s.key) && !had.some((x) => x.key === s.key);
           return (
             <button key={k} type="button" className={`${name ? '' : 'is-mid'}${good ? ' is-good' : ''}`} aria-expanded={open === c.gong} aria-controls="wj-more" onClick={() => onOpen(open === c.gong ? '' : c.gong)}>
-              <b>{name || <>大门<Zw />朝{door}</>}</b>
+              <b>{name || <>房子<Zw />正中</>}</b>
               {c.says.map((s) => <span key={s.key} className={`${s.no ? 'is-no' : 'is-ji'}${fresh(s) ? ' wj-new' : ''}`}>{tidyUser(s.short)}</span>)}
               {left.map((s) => <span key={`-${s.key}`} className="wj-old">{tidy(`原来${s.short}`)}</span>)}
-              {!c.says.length && !left.length && <span>照常住</span>}
+              {c.mark && <span className={c.mark.no && 'is-no'}>{c.mark.short}</span>}
+              {!c.says.length && !left.length && !c.mark && <span>照常住</span>}
             </button>
           );
         })}
@@ -88,7 +89,9 @@ const One = ({ s, bad }: { s: Pick<Say, 'short' | 'say' | 'why'> & { go?: [strin
 /** 点开的一格。 */
 function CellMore({ c, w, home, year, onClose }: { c: Cell; w: Wojia; home: Home; year: string; onClose: () => void }) {
   const mid = c.gong === '中', here = mid ? '房子正中' : `${c.dir}边`;
-  const free = useMemo(() => (c.dig === 'no' ? calc.now!.nextFree(home, w, c.gong) : undefined), [c, w, home]);
+  const stop = c.dig === 'no' || c.ming.length > 0, free = useMemo(() => (stop ? calc.now!.nextFree(home, w, c.gong) : undefined), [c, w, home]);
+  const later = useMemo(() => (stop && !free && !mid ? calc.now!.laterOf(w.y, w.m, c.parts.map((p) => p.shan!), { shan: '', where: '' }, `${year}-01-01`, (y) => calc.now!.mingOf(home.people ?? [], y, c.gong).length > 0) : ''), [c, w, home, free]);
+  const wait = free ? `急着动的，最早${span(free, year)}这边能动。` : later ? `急着动的，${later}` : '往后一年每个月都有忌，不急的先放一放。';
   const items = c.parts.flatMap((p) => p.items), has = (g: string) => c.parts.some((p) => p.grade === g);
   const dig = c.says.find((s) => s.key === 'no' || s.key === 'ok');
   const fine: [string, string] = ['#/tuisuan/xiufang', '修房动土方位里看得更细'];
@@ -99,10 +102,10 @@ function CellMore({ c, w, home, year, onClose }: { c: Cell; w: Wojia; home: Home
       <header><h3>{here}</h3><button type="button" className="dj-inline" onClick={onClose}>收起</button></header>
       {!c.says.length && <p className="wj-one">{tidy('书桌、床头、坐向，书上都没说到这边，照常住。')}</p>}
       {c.says.filter((s) => s !== dig).map((s) => <One key={s.key} bad={s.no} s={{ ...s, go: GO[s.key] && [GO[s.key]!] }} />)}
-      {dig?.key === 'no' && <One bad s={{ ...dig, why: `${calc.now!.why(items, has('bu') ? 'bu' : 'zhi')}。${free ? `急着动的，最早${span(free, year)}这边能动。` : '往后一年每个月都有忌，不急的先放一放。'}`, go: free ? [pick(free.a), fine] : [fine] }} />}
+      {dig?.key === 'no' && <One bad s={{ ...dig, why: `${calc.now!.why(items, has('bu') ? 'bu' : 'zhi')}。${wait}`, go: free ? [pick(free.a), fine] : [fine] }} />}
       {dig?.key === 'ok' && <One s={{ ...dig, why: `${calc.now!.why(items, has('ji') ? 'ji' : 'kong')}。`, go: [pick(w.a)] }} />}
-      {!w.rent && c.dig === 'part' && <One s={{ short: '动工要分着看', say: `${calc.now!.partSay(c)}。`, why: '罗盘上一边分三段，这个月三段不一样。平常住着没事，打孔、挂画、装柜子照常做。', go: [fine] }} />}
-      {!w.rent && c.dig !== 'no' && c.ming.length > 0 && <One s={{ short: '大修、动土先不选这边', say: `${c.ming.join('、')}的出生年，这一年正好落在这边，书上叫「年的」。到${day(w.yearEnd, year)}，别在这边大修、动土；大门朝着这边没关系。`, why: '出自《造命宗镜集》《永吉通书》。', go: [['#/tuisuan/benming', '看本命与流年']] }} />}
+      {!w.rent && c.dig === 'part' && !c.ming.length && <One s={{ short: '动工要分着看', say: `${calc.now!.partSay(c)}。`, why: '罗盘上一边分三段，这个月三段不一样。平常住着没事，打孔、挂画、装柜子照常做。', go: [fine] }} />}
+      {!w.rent && c.dig !== 'no' && c.ming.length > 0 && <One bad s={{ short: '动工避开', say: `只看年月，${c.dig === 'ok' ? '这边' : c.parts.filter((p) => calc.now!.canDig(p.grade)).map((p) => p.name).join('、')}没有忌；可是${c.ming.join('、')}的出生年这一年落在这边（书上叫「年的」），到${day(w.yearEnd, year)}别在这边大修、动土。大门朝着这边没关系，打孔、挂画、装柜子照常做。`, why: `出自《造命宗镜集》《永吉通书》。${wait}`, go: [['#/tuisuan/benming', '看本命与流年']] }} />}
       {src.length > 0 && (
         <More title={`书上原话（${src.length} 条）`}>
           <ul className="dj-list">{src.map((x) => <li key={x.text}>{tidy(`${x.book}${x.juan}：${x.text}`)}</li>)}</ul>
@@ -202,7 +205,7 @@ export default function WojiaTool() {
           {k > 1 && <p className="wj-far" role="status">{tidy(`正在看${span(w, year)}。`)}<button type="button" className="dj-inline" onClick={() => show(0)}>回到这个月</button></p>}
           {/* 第 15 组的罗盘「拿罗盘对一下」放在这一行 */}
           <Plan w={w} old={justMoved ? last : undefined} shan={shan} open={open} onOpen={setOpen} />
-          <p className="wj-note">{tidy(`上北下南。人站在房子正中看，点一格看怎么用。${justMoved ? '实线框是这个月新换的，虚线框是原来的。' : ''}`)}{!asking && <button type="button" className="dj-inline" onClick={() => { setAsk(true); requestAnimationFrame(() => askBox.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() })); }}>改大门朝向</button>}</p>
+          <p className="wj-note">{tidy(`大门朝${doorOf(shan)}。图是上北下南，人站在房子正中看；点一格看怎么用。${justMoved ? '实线框是这个月新换的，虚线框是原来的。' : ''}`)}{!asking && <button type="button" className="dj-inline" onClick={() => { setAsk(true); requestAnimationFrame(() => askBox.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() })); }}>改大门朝向</button>}</p>
           <div className="alm-place-pick wj-own" role="group" aria-label="这房子是租的还是自己的">这房子是：{([['zu', '租的'], ['own', '自己的']] as const).map(([v, t]) => <button key={v} type="button" aria-pressed={mine === v} onClick={() => { calc.now!.putWojia(spot, v); setHouse({ ...house, [spot]: v }); }}>{t}</button>)}{!mine && <small>{tidy('自己的，图上多标哪边先别动工。')}</small>}</div>
           <section id="wj-more" className="wj-more" ref={more} hidden={!cell} aria-label={cell ? `${calc.now!.full(cell.dir)}，怎么用` : undefined}>
             {cell && <CellMore c={cell} w={w} home={home} year={year} onClose={() => setOpen('')} />}

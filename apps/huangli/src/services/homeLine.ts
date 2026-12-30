@@ -4,7 +4,8 @@
  */
 import { useEffect, useState } from 'react';
 import { ASK_DAYS, asks, askSay, CAR, chainOf, doneWord, giftOf, HEAL, isOp, memoOf, SCHOOL, scoreOf, VAX, type Answer } from '../domain/after';
-import { nianLocal, nowClock, type EventId } from '../domain/almanacShared';
+import { eventWhere, nianLocal, nowClock, type EventId } from '../domain/almanacShared';
+import { farZone, placeName } from '../domain/placeClock';
 import { birthLine } from '../domain/callHome';
 import { leftSay } from '../domain/countdown';
 import { errandOf, overAt } from '../domain/errand';
@@ -15,11 +16,11 @@ import { hushed, hushLeft, isSecret, setHushed } from '../domain/secret';
 import { DRIVE_EVT, driveDay, readDrive } from './drive';
 import { FAMILY_EVT, readFamily } from './family';
 import { giftBack, giftsOn } from './gifts';
-import { jiaDue, kidMarks, loadStore } from './jia';
+import { jiaDue, kidMarks, loadStore, overdue } from './jia';
 import { hasNativeBridge } from './platform';
 import { afterFirstView, eager, inTurn } from './startup';
 import { anyKept } from './stays';
-import { addPicked, clearOldCal, comingDates, daysTo, dianOf, dropPicked, markCal, namePicked, oldCal, readKept, readPicked, type Coming, keepDates, type KeptDate } from './picked';
+import { addPicked, clearOldCal, comingDates, dayGap, daysTo, dianOf, dropPicked, markCal, namePicked, oldCal, readKept, readPicked, type Coming, keepDates, type KeptDate } from './picked';
 import { ZUOQI_LABELS } from '../domain/zuoqiLabels';
 import { openDates, AFTER, read, dayKey, answerOf } from './answers';
 import { NEXT_ASK, readAsk } from './answers';
@@ -223,7 +224,9 @@ export const askList = (today: string): Coming[] => comingDates('').filter((x) =
   return x.date <= today && asks(x.name, x.event) && !(x.event === 'chuxing' && readDrive().on) /* 常跑车的，过了自己算办完（N12-3） */ && (a ? a.startsWith('done:') && daysTo(today, a.slice(5)) < 3 : (x.date < today || (isOver(x) && x.event !== 'chuxing' /* 人还在外头 */ && !x.sang)) && daysTo(today, x.date) <= ASK_DAYS);
 }).reverse();
 /** 就是今天的事，办得差不多的钟点过了（errand.ts overAt）：首页当晚就问一句（05h-1：最想说「成了」的就是当晚），不再叫他照定好的时间来。 */
-export const isOver = (x: { name: string; date: string; event?: string }): boolean => ((n) => x.date === n.day && n.h >= overAt(x.name, x.event))(nowClock());
+export const isOver = (x: { name: string; date: string; event?: string; /** 首页挪过一天的，原来是哪天 */ on?: string }): boolean => ((n, d) => (d === n.day && n.h >= overAt(x.name, x.event)) || (d < n.day && !!dayGap(x.event, nowClock().day)) /* 单按国内时间定的，那边已经过了那天 */)(nowClock(undefined, x.event), x.on ?? x.date);
+/** 单按国内时间定的，今天、明天照那边说：「国内明天搬家」。 */
+const thereSay = (x: Coming, today: string): string | undefined => { const n = daysTo(x.date, today) - dayGap(x.event, today), z = x.event && n >= 0 && n <= 1 && eventWhere(x.event) ? farZone(x.event, x.date) : undefined; return z && `${placeName(z)}${leftSay(x.name, n, x.sang)}`; };
 /** 顺手问的一句：头一回没理的，隔三天再问一次，一共两次（D-0047 第 126 条）；点了不用的不再问。id 存在 nextask 里：头一回哪天，第二回哪天前面加「2|」。 */
 export const twice = (id: string, today: string): boolean => { const v = readAsk()[id]; return !v || (v !== 'x' && (v.startsWith('2|') ? v.slice(2) === today : v === today || daysTo(today, v) >= 3)); };
 export const sawTwice = (id: string, today: string) => { const v = readAsk()[id]; if (!v) putAsk(id, today); else if (v !== 'x' && !v.startsWith('2|') && v !== today && daysTo(today, v) >= 3) putAsk(id, `2|${today}`); };
@@ -330,7 +333,7 @@ export const askItem = (x: Coming, today: string): LineItem => ({ key: `ask|${x.
 export function bornAsk(today: string): { name: string; date: string } | undefined {
   const s = loadStore();
   const j = s.sets[s.cur] ?? {};
-  const k = j.pregnant && !jiaDue(j, today) ? (j.kids ?? []).find((x) => x.birth <= today && !x.time && !x.sex /* 时刻、男女都填了的已经生了 */ && daysTo(today, x.birth) <= 42) : undefined;
+  const k = jiaDue(j, today) ? undefined : overdue(j, today);
   const x = k && { name: '宝宝出生', date: k.birth };
   return x && !answerOf(x) ? x : undefined;
 }
@@ -411,7 +414,7 @@ export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
   asked.push(...soon.filter((x) => x.ask).map(({ show: _, ...x }): LineItem => ({ ...x, key: `soon|${x.name}|${x.date}`, sang: false })));
   // 连着考几天的同一场，写成一条（r06h-2：「还有 3 天」「还有 4 天」一样的单子列两遍）
   const open = openDates(today), runOn = (x: Coming): Coming[] => { const y = x.event === 'kaoshi' && !/面试|见工/.test(x.name) && open.find((v) => v.event === x.event && v.name === x.name && v.date === shift(x.date, 1)); return y ? [x, ...runOn(y)] : [x]; };
-  const own = open.filter((x) => !(x.event === 'kaoshi' && open.some((v) => v.date === shift(x.date, -1) && runOn(v).length > 1)) && !after.some((y) => y.key === x.key) && !asked.some((y) => y.ask === 'after' && y.key === `ask|${x.key}`) && !asked.some((y) => y.ask === 'debt' && x.name === DEBT && y.date === x.date) /* 上面已经在问 */ && !(memoOf(x) && daysTo(x.date, today) > 90) /* 合同五年后到期，不天天占着头一行，「我的」里照样在（r26d-2） */);
+  const own = open.filter((x) => !(x.sang && soon.some((v) => v.sang && v.date === x.date && v.name.endsWith(x.name))) /* 「亲人头七」写了，不再写「头七」（盲审 s10） */ && !(x.event === 'kaoshi' && open.some((v) => v.date === shift(x.date, -1) && runOn(v).length > 1)) && !after.some((y) => y.key === x.key) && !asked.some((y) => y.ask === 'after' && y.key === `ask|${x.key}`) && !asked.some((y) => y.ask === 'debt' && x.name === DEBT && y.date === x.date) /* 上面已经在问 */ && !(memoOf(x) && daysTo(x.date, today) > 90) /* 合同五年后到期，不天天占着头一行，「我的」里照样在（r26d-2） */);
   // 每周都出车的，今天、明天有就写一行，不用一趟趟登记（N12-3）
   const cars = [today, shift(today, 1)].filter((d) => driveDay(d) && !own.some((x) => x.event === 'chuxing' && x.date === d)).map((d): LineItem => ({ key: `drive|${d}`, name: '出车', date: d, sang: false, hash: `#/pick?e=chuxing&m=${d.slice(0, 7)}&d=${d}` })); // 点开就能改每周哪几天、几点走（N12-B）
   // 同一件事不说两遍（N19-4）：生日记在家里、又定了哪天请客的，并成一句
@@ -426,7 +429,7 @@ export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
   };
   const all: LineItem[] = [
     ...cars,
-    ...own.map((x) => { const { key, name, date, sang, hash, event } = x, m = memoOf(x), back = !event && !sang && daysTo(date, today) <= 14 ? giftBack(name) : '', note = [m && daysTo(date, today) <= Math.max(1, m.at[0]) ? (date !== today ? m.say : /(成绩|结果)$/.test(name) ? '' /* 当天那句在首句里，这里只问出了没有 */ : m.day ?? m.say) : '' /* 到了要说的那几天才说（L01-X） */, back].filter(Boolean).join('。'); return { key, name, date, sang, hash, event, ...(x.guest ? { guest: true as const } : {}), ...(note ? { note } : {}), ...((o) => (o ? { say: scoreOf(name) + o } : feast({ name, date, event })))(outOf(x, today)) }; }),
+    ...own.map((x) => { const { key, name, date, sang, hash, event } = x, m = memoOf(x), back = !event && !sang && daysTo(date, today) <= 14 ? giftBack(name) : '', note = [m && daysTo(date, today) <= Math.max(1, m.at[0]) ? (date !== today ? m.say : /(成绩|结果)$/.test(name) ? '' /* 当天那句在首句里，这里只问出了没有 */ : m.day ?? m.say) : '' /* 到了要说的那几天才说（L01-X） */, back].filter(Boolean).join('。'); return { key, name, date, sang, hash, event, ...(x.guest ? { guest: true as const } : {}), ...(note ? { note } : {}), ...((o) => (o ? { say: scoreOf(name) + o } : ((f, t) => (f.say || !t ? f : { say: t }))(feast({ name, date, event }), thereSay(x, today))))(outOf(x, today)) }; }),
     ...soon.filter((x) => !fed.has(x) && (x.show <= today || (x.hash.startsWith('#/wode') && x.date <= (own[0]?.date ?? ''))) && x.date >= today && !answerOf(x) /* 点过「验过了」的收走（N24g-2） */).map(({ show: _, call, ...x }) => ({ ...x, key: `soon|${x.name}|${x.date}`, sang: !!x.sang, ...(call && x.date === today ? callLine(call, today) : {}) })),
   ].sort((a, b) => a.date.localeCompare(b.date)).filter((x, i, xs) => xs.findIndex((y) => y.name === x.name && y.date === x.date) === i);
   // 今天、明天的最前，再是等着答的，别的照日子，近的先（r12-N4、r11-B3：134 天后的婚礼压住 44 天后的出门）；手术、婚礼、考试排不到头一条的，小字里一直写着（10-O、N04-14）；过节的排最后

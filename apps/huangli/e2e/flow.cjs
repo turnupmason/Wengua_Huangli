@@ -105,9 +105,9 @@ async function freeFlow(page, name) {
   if (name === 'mobile') await page.screenshot({ path: `${shots}/${name}-free-pick.png`, fullPage: true });
   // 婚嫁：选好双方生肖才出预告
   await page.goto(base + `/#/pick?e=jiaqu&m=${month}`);
-  await page.waitForSelector('select[aria-label="女方生肖"]');
-  await page.selectOption('select[aria-label="女方生肖"]', '子');
-  await page.selectOption('select[aria-label="男方生肖"]', '寅');
+  await page.waitForSelector('select[aria-label="新娘生肖"]');
+  await page.selectOption('select[aria-label="新娘生肖"]', '子');
+  await page.selectOption('select[aria-label="新郎生肖"]', '寅');
   await page.waitForFunction(() => /只按生肖粗看/.test(document.querySelector('.alm-page')?.textContent.replace(/\u200b/g, '') ?? ''));
   assert(true, `${name}: 免费：婚嫁选好双方生肖，预告按双方生肖算`);
   await noMemberOnly(page, `${name}: 免费婚嫁`);
@@ -149,7 +149,7 @@ async function freeFlow(page, name) {
     // 今日页第二批：「最好」只列白天 7–21 点，有「分享这一天」，「为什么」每个时辰一句话
     await page.waitForSelector('.today-share');
     const bestRow = await page.$$eval('.zl-sum > div', (ds) => ds.map((d) => d.textContent).find((t) => t.startsWith('最好')) ?? '');
-    assert(!/[子丑寅卯亥]/.test(bestRow.slice(2).replace(/[子丑寅卯亥、]+时不在白天/, '') /* 交代哪几个好时辰在夜里的那半句 */), `${name}: 「最好」只列白天时辰 (${bestRow})`);
+    assert(!/[子丑寅卯亥]/.test(bestRow.slice(2).replace(/一样是「[^」]+」的，.*/, '') /* 交代哪几个好时辰太早太晚的那半句 */), `${name}: 「最好」只列白天时辰 (${bestRow})`);
     // 1.27.0 起撕页要按每件事的时段看能不能用（多算一会儿），时辰那一块可能比分享按钮晚到：等它出来再数
     await page.waitForSelector('.zl-hours .zl-say', { state: 'attached' });
     assert((await page.$$('.zl-hours .zl-say')).length === 12, `${name}: 「为什么」12 个时辰各一句`);
@@ -230,13 +230,13 @@ async function freeFlow(page, name) {
     // 婚嫁：换生肖更新候选与分享
     await page.goto(base + '/#/pick?e=jiaqu&m=2027-03');
     await page.reload();
-    await page.waitForSelector('select[aria-label="女方生肖"]');
-    await page.selectOption('select[aria-label="女方生肖"]', '子');
-    await page.selectOption('select[aria-label="男方生肖"]', '寅');
+    await page.waitForSelector('select[aria-label="新娘生肖"]');
+    await page.selectOption('select[aria-label="新娘生肖"]', '子');
+    await page.selectOption('select[aria-label="新郎生肖"]', '寅');
     // 结论卡：等「正在查」过去再读
     const card = async (prev = '') => { await page.waitForFunction((old) => { const t = document.querySelector('.alm-teaser')?.textContent ?? ''; return /2027年3月/.test(t) && t !== old; }, prev); return page.textContent('.alm-teaser'); };
     const a = await card();
-    await page.selectOption('select[aria-label="女方生肖"]', '卯');
+    await page.selectOption('select[aria-label="新娘生肖"]', '卯');
     const b = await card(a);
     console.log('ok -', name, ': 婚嫁 2027-03 子/寅:', a.replace(/\u200b/g, '').slice(0, 60), ' → 卯/寅:', b.replace(/\u200b/g, '').slice(0, 60));
     assert(errors.length === 0, `${name}: 页面无脚本错误 ${errors.join(' | ')}`);

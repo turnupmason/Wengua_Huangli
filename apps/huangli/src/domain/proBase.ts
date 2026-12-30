@@ -373,8 +373,10 @@ export function orderTitle(c: Commission): string {
 export const soonest = (c: Commission, today: string) => KE_TYPES[c.type].items.flatMap((it) => { const d = c.items.includes(it.id) && c.choices[it.id]?.date; return d && d >= today ? [{ it, d }] : []; }).sort((a, b) => a.d.localeCompare(b.d))[0];
 /** 最近要办的排前（N39g-3：后天就要纳采的那张沉在最底下），没有要办的照原来的次序接在后面。 */
 export const bySoon = (xs: Commission[], today = ymd(new Date())): Commission[] => [...xs].sort((a, b) => (soonest(a, today)?.d ?? '9').localeCompare(soonest(b, today)?.d ?? '9'));
+/** 题目已经叫「婚嫁日课」的（没写称呼），下一行不再说一遍（s24m-28）。 */
+export const kindSay = (c: Commission): string => (orderTitle(c).startsWith(KE_TYPES[c.type].label) ? '' : KE_TYPES[c.type].label);
 /** 单子名字里写的是主要那件，最近要办的是别的，补一句（不然看不出为什么排在前面）。 */
-export const soonSay = (c: Commission, today = ymd(new Date())): string => { const x = soonest(c, today); return x && !orderTitle(c).endsWith(`${md(x.d)}${x.it.label.replace(/（.*?）/g, '')}`) ? `最近${md(x.d)}${x.it.label.replace(/（.*?）/g, '')}` : ''; };
+export const soonSay = (c: Commission, today = ymd(new Date())): string => { const x = soonest(c, today); return x && !orderTitle(c).endsWith(`${md(x.d)}${x.it.label.replace(/（.*?）/g, '')}`) ? `最近一件：${md(x.d)}${x.it.label.replace(/（.*?）/g, '')}` : ''; };
 export type Office = Partial<Pick<Commission, 'office' | 'master' | 'addr' | 'phone'>>;
 /** 上一张替客户出的单子上的馆号、署名、馆址、电话（N39-7）：新单子照着带，在新单子上改了、清了，再下一张就跟着新的。 */
 export function lastOffice(but?: string, list = loadCommissions()): Office {
@@ -400,6 +402,8 @@ export const isStr = (x: unknown) => typeof x === 'string';
 // 导入文件里层的栏位（2026-12-14 交互自查：family 是字符串、日期是乱码、生肖是数字、定稿缺干支，页面整个白屏）
 export type Loose = Record<string, unknown>;
 export const obj = (x: unknown): Loose | null => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Loose) : null);
+/** 单子列表小字的末一样：定稿第几版；一天都没定的写哪天建的，不和标题的「还没定日子」说两遍（盲审二 s22m-12）。 */
+export const stageSay = (c: Commission): string => (c.finals.length ? `已定稿第 ${c.finals.length} 版` : /还没定日子$/.test(orderTitle(c)) && realDay(c.createdAt.slice(0, 10)) ? `${md(ymd(new Date(c.createdAt)))}建的` : '未定稿');
 /** 真有这一天（2026-02-30、乱码都不算）。 */
 export const realDay = (x: unknown) => isStr(x) && /^\d{4}-\d{2}-\d{2}$/.test(x) && Number.isFinite(Date.parse(`${x}T00:00:00Z`)) && new Date(`${x}T00:00:00Z`).toISOString().slice(0, 10) === x;
 

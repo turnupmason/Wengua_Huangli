@@ -67,7 +67,7 @@ export const withPals = (skip: string[] | undefined, e: EventId, from: string, j
 export async function soonFlat(today: string, e: EventId, jia: Jia): Promise<string> {
   const { couple, zhu } = pickDefaults(e, jia, today), { isOfficeDay, publishedHoliday } = await import('../domain/holidayTables');
   const days = (await Promise.all([1, 8].map((n) => fetchOften(plus(today, n), 7, [{ e, couple, zhu }])))).flatMap((x) => x.days);
-  return days.find((d) => d.tiers[0]?.tier === '平' && isOfficeDay(d.date, publishedHoliday(d.date, holidayDefault() || 'cn')))?.date ?? '';
+  return days.find((d) => d.tiers[0]?.tier === '平' && !d.tiers[0].none /* 白天没有好时辰的，点进去又劝人另挑（盲审二 s24m-3） */ && isOfficeDay(d.date, publishedHoliday(d.date, holidayDefault() || 'cn')))?.date ?? '';
 }
 const RANK = ['上吉', '次吉', '平'];
 /** 荐的头一天逢杨公忌、四离四绝的，往后一个星期里有一样好、不逢的就带上（月底那几天，下个月的不在预告里）；没有的照旧。ok：另有不能推的。 */

@@ -11,7 +11,7 @@ import { busyOn, homeNow, noLittle } from '../services/digest';
 import { meetOf } from '../services/meet';
 import { useTa } from '../services/ta';
 import { doneDates, eventState } from '../services/homeLine';
-import { askSide, byLunar, jiaNames, meSide, realNames, useJia, type Bd, type Jia } from '../services/jia';
+import { askSide, bornKids, byLunar, jiaNames, meSide, realNames, useJia, type Bd, type Jia } from '../services/jia';
 import { iosSafari, stays } from '../services/stays';
 import { Books } from './AlmanacLeaf';
 import { AskDaily } from './TodayExtras';
@@ -80,7 +80,7 @@ export function ForMe({ date, member = false, ask = false, lost, onClose, onDay,
   const had = useRef(''); // 这天摆过四格的：改了资料重算时，下面的照旧摆着
   if (askSide(jia)) return <AskSide />;
   const day = date === today ? '今天' : date === tm ? '明天' : '这天';
-  if (!me) return ask ? <AskBirth day={day} onDone={() => { fresh = true; tell(); onClose?.(); }} onClose={onClose} lost={lost} /> : doneDates(today).length > 0 ? <AskDaily plain /> : null;
+  if (!me) return ask ? <AskBirth day={day} onDone={() => { fresh = true; tell(); onClose?.(); }} onClose={onClose} lost={lost} /> : doneDates(today).length > 0 ? <div className="leaf-extra leaf-foryou"><AskDaily plain /></div> /* 样式都挂在这一层上，少了它按钮和字散开（盲审 s17、s22） */ : null;
   if (me.birth > date) return null;
   const f = days?.find((x) => x.date === date);
   if (f) had.current = date;
@@ -101,7 +101,7 @@ export function ForMe({ date, member = false, ask = false, lost, onClose, onDay,
         <div className={`fm-four${!f && !fresh && had.current !== date ? ' is-first' : ''}`} aria-busy={!f}>
           {items ? items.map((x) => (
             <button key={x.kind} type="button" aria-expanded={open === x.kind} aria-label={`${x.name}：${calm ? '' : `${x.word}。`}${full(x, day)}。点开看出自哪一句`} onClick={() => setOpen(open === x.kind ? null : x.kind)}>
-              <Cell name={x.name} word={calm ? '' : x.word} say={sayOn(only && !x.say.startsWith('两种说法') /* 单格一行也放不下，切掉的正是能照做的那半句（r01h-P8） */ ? x.say : shortSay(x.say), day)} />
+              <Cell name={x.name} word={calm ? '›' : x.word} say={sayOn(only && !x.say.startsWith('两种说法') /* 单格一行也放不下，切掉的正是能照做的那半句（r01h-P8） */ ? x.say : shortSay(x.say), day)} />
             </button>
           )) : (only ? KINDS.slice(0, 2) : KINDS).map((k) => <div key={k} aria-hidden="true"><span>{KIND_NAME[k]}</span><span>正在算</span></div>)}
           {only && items && <button type="button" onClick={() => openAccount('join')}><span>另外三件</span><span data-w="缓一缓" /* 大字号只留「缓一缓」的小字，这句也留着 */>会员能看 ›</span></button> /* 只剩一格、右边空着，没说为什么（r24h-7） */}
@@ -129,7 +129,7 @@ function AskSide() {
   return (
     <section className="leaf-extra leaf-foryou" aria-label="你是哪一位">
       <div className="fm-head"><b>{tidyUser(`你是${names[0]}还是${names[1]}？`)}</b></div>
-      <div className="fm-ask"><div className="fm-side" role="group" aria-label="你是哪一位">{names.map((n, i) => <button key={i} type="button" onClick={() => put(i ? '女' : '男')}>我是{n}</button>)}</div></div>
+      <div className="fm-ask"><div className="fm-side" role="group" aria-label="你是哪一位">{names.map((n, i) => <button key={i} type="button" onClick={() => put(i ? '女' : '男')}>我是{n}</button>)}<button type="button" onClick={() => save({ ...jia, none: true })}>都不是</button></div></div>
     </section>
   );
 }
@@ -185,7 +185,7 @@ export function ForMeAhead({ member = false, onDay, up = false }: { member?: boo
 const WEEK = '日一二三四五六', PAIR_K: Kind[] = ['ren', 'men'];
 function Month({ jia, me, member, today, onDay, onClose }: { jia: Jia; me: Who; member: boolean; today: string; onDay: (d: string) => void; onClose: () => void }) {
   const old = `${Number(today.slice(0, 4)) - 16}${today.slice(4)}`; // 不到 16 岁的孩子只看和人、出门，句子是对大人说的，只给词和原文
-  const all: Who[] = !member ? [me] : [...adults(jia), ...(jia.kids ?? []).filter((k) => ISO.test(k.birth) && k.birth <= today).map((k) => ({ name: k.name?.trim() || '宝宝', birth: k.birth }))];
+  const all: Who[] = !member ? [me] : [...adults(jia), ...bornKids(jia, today).filter((k) => ISO.test(k.birth) && k.birth <= today).map((k) => ({ name: k.name?.trim() || '宝宝', birth: k.birth }))];
   const mate = adults(jia).find((x) => x.birth !== me.birth && ISO.test(x.birth)); // 两口子并排看（r15h 要什么）：哪天两个人都顺，不用来回点
   const seen = useRef(!/[?&]two=1/.test(location.hash)); // 从周四那条提醒点进来的，直接滚到这张表
   const [two, setTwo] = useState(() => !!mate && /[?&]two=1/.test(location.hash));

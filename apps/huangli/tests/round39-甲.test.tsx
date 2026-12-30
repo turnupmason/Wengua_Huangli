@@ -63,11 +63,11 @@ async function outlets(tag: string, ls: Record<string, unknown>): Promise<Out> {
 }
 const all = (o: Out) => [...o.提醒页.split('\n').map((s) => `提醒页｜${s}`), ...Object.entries(o.今日).flatMap(([d, xs]) => xs.map((s) => `今日 ${d}｜${s}`)), ...o.提醒.map((s) => `提醒｜${s}`), ...Object.entries(o.小组件).map(([d, s]) => `小组件 ${d}｜${s}`), ...o.过年安排.map((s) => `过年安排｜${s}`), ...o.日历.map((s) => `日历｜${s}`)];
 
-it('有没有白事只在一处算：忌日记了哪天走的、排过做七都算，满一年就不算', () => {
+it('有没有白事只在一处算：忌日记了哪天走的才算（只在做七排期里算过日期的不算，盲审一 D1-01），满一年就不算', () => {
   const on = (ls: Record<string, unknown>, d: string) => { store({ ls }); return mournYear(d); };
   expect(on({}, CHU1)).toBe(false);
   expect(on(JI, CHU1)).toBe(true);
-  expect(on(QI, CHU1)).toBe(true);
+  expect(on(QI, CHU1)).toBe(false);
   expect(on(QI, '2026-12-18')).toBe(false); // 人还在
   expect(on({ 'huangli.zuoqi': '"2026-01-10"' }, CHU1)).toBe(false); // 过了一年
   expect(on({ 'huangli.zuoqi': '不是日子' }, CHU1)).toBe(false);
@@ -108,13 +108,11 @@ describe('腊月廿三到正月十五，逐天', () => {
     expect(o.提醒.find((s) => /明天是除夕/.test(s))).toContain('年夜饭的菜再对一遍');
   }, 600000);
 
-  it('只排过做七的家：一样', async () => {
+  it('只在做七排期里算过日期、没记下的家：照平常过年', async () => {
     const o = await outlets('做七', QI);
-    expect(all(o).filter(told)).toEqual([]);
-    expect(o.首句[EVE]).toContain('除夕：一家人坐下来，吃顿团年饭');
-    expect(o.首句[CHU1]).toContain('大年初一：在家陪陪家里人，照家里长辈说的办');
-    expect(o.节俗[CHU1]).toBe('节俗春节：今年过年从简照家里长辈说的办。');
-    expect(o.小组件[CHU1]).toContain('陪陪家里人');
+    expect(o.首句[CHU1]).toContain('大年初一：拜年、派红包，见面说句吉利话');
+    expect(o.节俗[CHU1]).toContain('派红包');
+    expect(o.提醒页).not.toContain('你家今年从简');
   }, 600000);
 
   it('没有白事的家：照旧', async () => {

@@ -174,7 +174,7 @@ describe('「我的」', () => {
 });
 
 describe('家里的日子', () => {
-  it('提醒点进来直接摊开那一天；生日能改过农历', () => {
+  it('提醒点进来直接摊开那一天；生日能改成过农历', () => {
     addFamily([{ kind: 'ji', name: '爷爷', m: 11, d: 24, from: '2024-01-05' }]);
     jia({ single: true, birth: '1996-05-03' });
     location.hash = '#/wode?d=2027-01-01';
@@ -182,7 +182,7 @@ describe('家里的日子', () => {
     expect(btn(/^爷爷的忌日/).getAttribute('aria-expanded')).toBe('true');
     expect(text()).toMatch(/老习俗：备好香、水果、清茶/);
     fireEvent.click(btn(/^你的生日/));
-    fireEvent.click(btn('你的生日改过农历'));
+    fireEvent.click(btn('你的生日改成过农历'));
     expect(store().bd).toBe('农历');
     expect(text()).toMatch(/你的农历生日/);
   });

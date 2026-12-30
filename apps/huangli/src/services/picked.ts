@@ -2,7 +2,7 @@
 import { monthly, readLast, setLastEvent, writeLast } from './lastEvent';
 export { monthly, setLastEvent };
 import { useEffect, useState } from 'react';
-import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
+import { EVENT_LIST, eventWhere, nowClock, showLabel, type EventId } from '../domain/almanacShared';
 import { OWN } from '../domain/after';
 import { dayName, nameWith, shopOf } from '../domain/countdown';
 import { isSang } from '../domain/eventGroup';
@@ -121,8 +121,12 @@ export function markFollow(e: EventId, today: string): void {
   const x = readLast(), seen = x.n?.[e] ?? [];
   if (!seen.includes(today)) writeLast({ ...x, n: { ...x.n, [e]: [...seen, today] } });
 }
+/** 单选了办事地的事（给国内爸妈挑的搬家），那边的今天和这一页的今天差几天：纽约傍晚，国内已经是明天（1）；悉尼半夜，国内还是昨天（-1）。没单选的都是 0。 */
+export const dayGap = (event: string | undefined, today: string): number => (event && eventWhere(event) && today === nowClock().day ? daysTo(nowClock(undefined, event).day, today) : 0);
+/** 那边正好是昨天、今天、明天的，照这一页的昨天、今天、明天算；别的照原来的日子。 */
+export const dayHere = (x: { event?: string; date: string }, today: string): string => { const g = dayGap(x.event, today), n = g ? daysTo(x.date, today) - g : 9; return Math.abs(n) <= 1 ? new Date(Date.parse(today) + n * 864e5).toISOString().slice(0, 10) : x.date; };
 /** 今天和往后的，近的在前。 */
-export const upcoming = (p: Picked, today: string) => (Object.entries(p) as [EventId, string[]][]).flatMap(([e, ds]) => ds.map((d) => [e, d] as [EventId, string])).filter(([, d]) => d >= today).sort((a, b) => a[1].localeCompare(b[1]));
+export const upcoming = (p: Picked, today: string) => (Object.entries(p) as [EventId, string[]][]).flatMap(([e, ds]) => ds.map((d) => [e, d] as [EventId, string])).filter(([e, d]) => (today && dayGap(e, today) ? daysTo(d, today) >= dayGap(e, today) : d >= today)).sort((a, b) => a[1].localeCompare(b[1]));
 export const daysTo = (date: string, today: string) => Math.round((Date.parse(date) - Date.parse(today)) / 86400000);
 
 /**
@@ -170,10 +174,10 @@ export function comingDates(today: string): Coming[] {
     drop: () => void keepDates(g, (readKept()[g] ?? []).filter((x) => x.name !== k.name || x.date !== k.date)),
   })));
   const all = [...own, ...kept].sort((a, b) => a.date.localeCompare(b.date));
-  const one = (n: string) => (/^(过大礼|下聘|聘礼|彩礼|纳采)/.test(n) ? '过大礼' : n); // 日课单叫「纳采」，是同一件（r11f-1）
+  const one = (n: string) => (/^(过大礼|下聘|聘礼|彩礼|纳采)/.test(n) ? '过大礼' : /^(搬家|入宅)(入宅)?$/.test(n) ? '搬家' /* 日课单叫「入宅」（盲审 s30、s05） */ : n); // 日课单叫「纳采」，是同一件（r11f-1）
   const same = (x: Coming) => all.filter((y) => one(y.name) === one(x.name) && y.date === x.date);
   // 同一天同一件事两处都定了：只列一次，删的时候两处一起删
-  return all.filter((x) => same(x)[0] === x).map((x) => ({ ...x, drop: () => same(x).forEach((y) => y.drop()) }));
+  return all.filter((x) => same(x)[0] === x).map((x) => ({ ...x, ...((h) => (h ? { hour: h } : {}))(same(x).find((y) => y.hour)?.hour), drop: () => same(x).forEach((y) => y.drop()) }));
 }
 /** 定好的考试、面试是哪几天：小六壬问过这类事的，过了那天才问准不准（domain/asks.ts askFrom）。 */
 /** 记下的「哪天出成绩」。 */
@@ -203,7 +207,7 @@ export const biz = () => comingDates('').some((x) => x.event === 'kaiye' || /^(�
 /** 日子由不得自己挑的：等级变了也不叫人换。 */
 export const HELD = new Set<EventId>(['qiuyi', 'qiusi', 'kaoshi']);
 /** 自己定的那天算凶时照实说一句（日子改不了的几件不说，D-0039、D-0042）；哪一页都是这一句。 */
-export const badSay = (tier: string, alone?: boolean) => `这天对${alone ? '你' : '你家'}算${tier}`;
+export const badSay = (tier: string, alone?: boolean, blank?: boolean) => (blank ? `这天算${tier}` /* 「我家」一样没填，不是按他家算的（盲审 s06） */ : `这天对${alone ? '你' : '你家'}算${tier}`);
 /** 算凶的那天后面跟着钟点：先说能改就换，钟点是给改不了的（App 实拍 209-7）。 */
 export const badHour = (bad = '', hour = '') => (bad && hour ? `${bad}，能改就换一天；改不了的，${hour}` : bad || hour);
 /** 日子还改得了、该照实说的：出远门、丧事、看病、考试、领证不说。 */

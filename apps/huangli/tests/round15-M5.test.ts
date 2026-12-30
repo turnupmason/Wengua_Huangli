@@ -61,7 +61,7 @@ describe('只响他开了的', () => {
     const x = { kind: 'ji' as const, title: '爸爸的忌日', note: '农历冬月廿八，一周年', sang: true };
     expect(careOf(x, '9–11 点').join()).toMatch(/先问家里长辈/);
     expect(careOf(x, '9–11 点', true).join()).toMatch(/上香、上坟挑 9–11 点/); expect(careOf(x, '9–11 点', true).join()).not.toMatch(/长辈/);
-    expect(careOf(x, '', true).join()).toMatch(/不用挑钟点/); expect(careOf(x, undefined, true).join()).not.toMatch(/钟点/);
+    expect(careOf(x, '', true).join()).toMatch(/上香照家里平常的时间$/); expect(careOf(x, undefined, true).join()).not.toMatch(/钟点/);
     set('huangli.remind.v1', { birth: true }); addFamily([{ kind: 'ji', name: '爸爸', m: 11, d: 28, from: '2024-12-28' }]);
     await syncRemind();
     expect(plan().find((v) => /今天是爸爸的忌日/.test(v))).toMatch(/上香/);

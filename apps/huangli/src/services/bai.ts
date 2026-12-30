@@ -10,7 +10,7 @@ import { isYa } from '../domain/ya';
 export function baiNext(today: string): { say: string; date: string } | null {
   const r = readRemind(), from = plus(today, 1);
   const xs = [
-    ...(r.moon ? moonDays(from).slice(0, 2).map((x) => ({ date: x.date, name: x.lunar.slice(-2) })) : []),
+    ...(r.moon ? moonDays(from).slice(0, 2).map((x) => ({ date: x.date, name: x.lunar /* 写全「腊月初一」：年底只说「初一」，头一个想到大年初一（盲审 s19） */ })) : []),
     ...(r.ya ? moonDays(from, isYa).slice(0, 2).map((x) => ({ date: x.date, name: `${x.lunar.slice(-2)}${yaName(x.lunar)}` })) : []),
     ...shenDays(r.gods ?? [], from).filter((x) => gap(x.date, today) <= 30 /* 还有 242 天的不天天占一行（p04-新3、r33-4） */).map((x) => ({ date: x.date, name: x.what ?? `${x.name}神诞` })),
     ...readFamily().filter((x) => x.kind === 'god').map((x) => { const [o] = occurrences(x, from); return { date: o.date, name: o.title }; }).filter((x) => gap(x.date, today) <= 30 /* 自己记的神诞也一样（r18c-7） */),
@@ -19,3 +19,9 @@ export function baiNext(today: string): { say: string; date: string } | null {
   const n = gap(xs[0].date, today), names = xs.filter((x) => x.date === xs[0].date).map((x) => x.name).slice(0, 2).join('，');
   return { date: xs[0].date, say: n === 1 ? `明天是${names}，香烛果品先备好` : `${names}还有 ${n} 天` };
 }
+
+/** 这天是自己勾的、自己记的哪位的神诞：当天排在最前面，名字照他记的写（盲审 s17：前一晚说了，当天反倒没有）。 */
+export const baiToday = (day: string): string[] => [
+  ...shenDays(readRemind().gods ?? [], day).filter((x) => x.date === day).map((x) => x.what ?? `${x.name}神诞`),
+  ...readFamily().filter((x) => x.kind === 'god').map((x) => occurrences(x, day)[0]).filter((o) => o.date === day).map((o) => o.title),
+];

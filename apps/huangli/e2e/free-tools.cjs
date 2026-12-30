@@ -28,7 +28,7 @@ const base = process.argv[2], only = process.argv[3]?.split(',');
       for (let i = 0; i < 3; i++) {
         await fill(); await p.waitForTimeout(300);
         const go = p.locator('.dj-tool form button[type=submit]').first();
-        if (await go.count() && await go.isEnabled()) await go.click(); else break;
+        if (await go.isVisible() && await go.isEnabled()) await go.click(); else break; // 点了「观音」这类一点就出结果的，表单已收起
         await p.waitForTimeout(1500);
         if ((await p.locator('.dj-tool').last().innerText().catch(() => '')).trim().length > 20) break;
       }

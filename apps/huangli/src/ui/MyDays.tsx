@@ -7,8 +7,8 @@
 import { cloneElement, useState, type ReactNode } from 'react';
 import { noHourDay, nowClock, tierOf, type AlmanacBasisAnswer, type AlmanacJudgedData } from '../domain/almanacShared';
 import { dayReason, orderMine, type whichDay } from '../domain/decisive';
-import { eachWhy, fewCompare, sharedSpan } from '../domain/fewDays';
-import { dayOf } from '../domain/familyDays';
+import { eachWhy, fewCompare, lightest, sharedSpan } from '../domain/fewDays';
+import { dayOf, mdOf, yearsIn } from '../domain/familyDays';
 import { leadWhy } from '../domain/rank';
 import { AddToCalendar } from './AddToCalendar';
 import { useRemote, WEEK } from './common';
@@ -28,6 +28,7 @@ export function MyDays({ fixed, still, days, on = false, setOn, clear, remove, p
   days: string[]; on?: boolean; setOn?: (v: boolean) => void; clear?: () => void; remove?: (d: string) => void; pick: (d: string) => void;
   loadKey: string; load: (d: string) => Promise<AlmanacBasisAnswer>; /** 这几天的等级，按月一次取回 */ judge: (ds: string[]) => Promise<AlmanacJudgedData[]>; /** 从哪天到哪天整段圈上 */ addRange?: (a: string, b: string) => void; min?: string; max?: string; hour: Hour; opts: Opts; doWhat: string; note?: (d: string) => string; banquet?: boolean; retryText: (e: unknown) => string;
 }) {
+  const yr = yearsIn(days, nowClock().day), cn = (d: string) => `${yr(d)}${mdOf(d)}`; // 有一天写了年份，就都写（盲审二 s03m-11）
   const TOP = fixed ? 10 : TOP6; // 一个长假最多九天，全列
   const key = days.length ? `mine:${loadKey}:${days.join(',')}` : null;
   const [a, setA] = useState('');
@@ -45,7 +46,7 @@ export function MyDays({ fixed, still, days, on = false, setOn, clear, remove, p
   const why = (o: Opts) => (list.length > 1 && tierOf(list[1]) === tierOf(top) ? leadWhy(top, list.filter((d) => noHourDay(d) === noHourDay(top)), undefined, undefined, o.owners).replace(/^另有 \d+ 天也是[^（]*（[^）]*），/, '同等级里，') : '');
   const hourSay = (j: AlmanacJudgedData) => (banquet ? '开席不用挑时辰' : ((x) => (x ? hour(x).say : ''))(at.get(j.date)));
   const shared = fixed ? sharedSpan(list) : '', whyOf = (j: AlmanacJudgedData, o: Opts) => (fixed ? eachWhy(j, dayReason(j, o), shared) : dayReason(j, o));
-  const lead = !top ? '' : fixed ? fewCompare(fixed, list, days[0], '', why(opts).replace(/^同等级里，/, '')) : bad
+  const lead = !top ? '' : fixed ? fewCompare(fixed, list, days[0], '', lightest(list) === top ? why(opts).replace(/^同等级里，/, '') : '') : bad
     ? opts.grave ? `${list.length > 1 ? `这几天都不算好，${cn(top.date)}相对好一点` : `${cn(top.date)}不算好`}；丧事不能等的，请和懂行的人、家里长辈商量。` : `${list.length > 1 ? `这几天都不算好日子，${cn(top.date)}相对好一点` : `${cn(top.date)}不算好日子`}。${still ? `${still}，挑下面写的钟点就行` : '只能在这几天里办的，挑下面写的钟点'}。`
     : list.length < 2 ? '' : /凶/.test(tierOf(list[1])) ? `选${cn(top.date)}，其余的都不算好日子。` : `先选${cn(top.date)}，再选${cn(list[1].date)}。`;
   const text = () => [`${doWhat}，${fixed ? '' : `圈出来的 ${list.length} 天：`}${lead}${!fixed && why(share.opts) ? `${why(share.opts)}。` : ''}`, ...list.slice(0, TOP).map((j) => `${cn(j.date)}（${wk(j.date)}）${tierOf(j)}：${hourSay(j) && `${hourSay(j)}。`}${whyOf(j, share.opts)}`), ...(list.length > TOP ? [`其余：${list.slice(TOP).map((j) => `${cn(j.date)}${tierOf(j)}`).join('、')}`] : []), share.url].join('\n');

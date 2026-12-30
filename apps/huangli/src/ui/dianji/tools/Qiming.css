@@ -55,6 +55,8 @@ html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > span:not(.qm-ra
 .app .qm-pz .qm-acts > button { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn); white-space: nowrap; }
 .app .qm-pz .qm-acts > button[aria-pressed='true'] { background: var(--zhu-soft); font-weight: 600; }
 .app .qm-pz .qm-yi .qm-tags { margin-top: 6px; } /* 标签都另起一行：原来有的跟在字义后面、有的折下去 */
+/* 字义折行时排匀，末行不只剩一个字（「古时对人的美／称」） */
+.app .qm-zis .qm-yi { text-wrap: balance; }
 /* f30-1：320 宽「lǐ（姓）」折成两行时行距照规矩 */
 .app .qm-zis .qm-py { line-height: 1.3; }
 /* 特大、超大字时一格跟着字号变宽（320 宽三格并排，「五行属水」折成「五行属／水」）；标准、大字号仍是 88px */

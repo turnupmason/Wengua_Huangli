@@ -38,6 +38,7 @@
 .dj-only { flex: none; }
 .dj-narrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .app .dj-narrow .dj-jump { flex: 1 1 13em; min-width: 0; margin-left: 0; padding: 0; }
+@media (min-width: 681px) { .app .dj-narrow { row-gap: 8px; } .app .dj-narrow .dj-jump { flex-basis: 100%; } } /* 宽屏门类摆两三行，那颗钮自己一行靠左，不悬在旁边正中（盲审 s30） */
 .dj-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: 0 0 8px; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-3); }
 .dj-copy button { min-height: 44px; padding: 0; text-align: left; border: 0; background: none; color: var(--mo-2); font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 @media print { .dj-copy, .dj-signs button { display: none; } }

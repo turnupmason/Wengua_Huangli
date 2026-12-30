@@ -15,8 +15,9 @@ import { leftSay } from '../domain/countdown';
 import type { Ask, askToReview } from '../domain/asks';
 import { dailyLeft, openDates, readDailyCal } from '../services/homeLine';
 import type { RemindSet } from '../domain/remind';
-import { jiaDue, kidMarks, useJia } from '../services/jia';
+import { bornKids, jiaDue, kidMarks, useJia } from '../services/jia';
 import { nowClock } from '../domain/almanacShared';
+import { isYa } from '../domain/ya';
 import { hasNativeBridge, NO_NOTIFY } from '../services/platform';
 import { ownStuff } from '../services/startup';
 import { SettingsLink } from './NoNotify';
@@ -50,23 +51,25 @@ export function useShen(lunarLabel: string): string[] {
   return useMemo(() => { const md = lunarMD(lunarLabel); return md && rows ? shenNames(rows, ...md) : []; }, [lunarLabel, rows]);
 }
 export function ShenLine({ date, lunarLabel, eve = false }: { date: string; lunarLabel: string; /** 看的是今天：明天初一、十五的，先说一声要备（L04-G） */ eve?: boolean }) {
-  const md = lunarMD(lunarLabel);
+  const md = lunarMD(lunarLabel.replace(/^闰/, '')); // 闰月的初一、十五也拜；神诞仍不算闰月
   const tm = new Date(Date.parse(`${date}T00:00:00Z`) + DAY).toISOString().slice(0, 10);
   const near = eve && !!md && [14, 29, 30].includes(md[1]);
   const next = useRemote(near ? `moon:${date}` : null, digest).data?.find((x) => x.d === tm)?.l;
   const soon = near ? /(初一|十五)$/.exec(next ?? '')?.[1] : undefined;
   const [jia] = useJia();
-  const names = useShen(lunarLabel);
+  const kept = `${localStorage.getItem('huangli.remind.v1') ?? ''}${localStorage.getItem('huangli.family.v1') ?? ''}`;
+  const mineNow = useRemote(/"gods":\[|"god"/.test(kept) ? `baiday:${date}:${kept}` : null, () => import('../services/bai').then((m) => m.baiToday(date))).data;
+  const names0 = useShen(lunarLabel), names = mineNow?.length ? [...mineNow, ...names0.filter((x) => !mineNow.some((g) => g.includes(x.replace(/诞$/, ''))))] : names0;
   const bai = md?.[1] === 1 ? '初一' : md?.[1] === 15 ? '十五' : '';
   // 勾过初一十五、拜的神的，说下一次还有几天（N15-3）；没勾的不取历法库
   const mine = eve ? `${localStorage.getItem('huangli.remind.v1') ?? ''}${localStorage.getItem('huangli.family.v1') ?? ''}` : '';
   const bai1 = useRemote(/"(?:moon|ya)":true|"gods":\[|"god"/.test(mine) ? `bai:${date}:${mine}` : null, () => import('../services/bai').then((m) => m.baiNext(date))).data;
-  const ahead = bai1 && <p className="leaf-extra"><a href={/^(明天是)?(初一|十五)/.test(bai1.say) ? `#/tuisuan/shendan?d=${bai1.date}` /* 初一十五先说拜神（N15-8） */ : bai1.say.startsWith('明天') ? `#/today?d=${bai1.date}` : bai1.say.includes('迎财神') ? '#/guonian?k=chuwu' /* 几点迎写在过年安排里，初五那件排最上（p04d-1） */ : `#/wode?d=${bai1.date}`}>{withGo(bai1.say)}</a></p>;
+  const ahead = bai1 && <p className="leaf-extra"><a href={/^(明天是)?[^，]{1,3}月(初一|十五)/.test(bai1.say) ? `#/tuisuan/shendan?d=${bai1.date}` /* 初一十五先说拜神（N15-8） */ : bai1.say.startsWith('明天') ? `#/today?d=${bai1.date}` : bai1.say.includes('迎财神') ? '#/guonian?k=chuwu' /* 几点迎写在过年安排里，初五那件排最上（p04d-1） */ : `#/wode?d=${bai1.date}`}>{withGo(bai1.say)}</a></p>;
   if (soon) return ahead ? ahead : <p className="leaf-extra"><a href={`#/today?d=${tm}`}>{withGo(`明天${soon}，拜神的先备好`)}</a></p>;
-  const ya = eve && (md?.[1] === 2 || md?.[1] === 16) && (/"ya":true|土地公/.test(mine) || lastEvent() === 'jisi' || !!jia.places?.some((p) => p.shop));
+  const ya = eve && !!md && isYa(...md) /* 正月不做（盲审 s19） */ && (/"ya":true|土地公/.test(mine) || lastEvent() === 'jisi' || !!jia.places?.some((p) => p.shop));
   if (ya) return <p className="leaf-extra"><a href={/"ya":true/.test(mine) ? '#/today?to=hours' : '#/tixing?to=ya'} onClick={(e) => { const h = /"ya":true/.test(mine) && document.getElementById('today-hours-h'); if (h) { e.preventDefault(); h.scrollIntoView({ behavior: scrollBehavior() }); } /* 已经在这一页，换地址不会动（N21f-2） */ }}>{withGo(`今天${md![1] === 2 ? '初二' : '十六'}，${md![0] === 12 && md![1] === 16 ? '尾牙' : md![0] === 2 && md![1] === 2 ? '头牙' : '做牙'}拜土地公${/"ya":true/.test(mine) ? '，看几点好' : '；每月前一晚提醒你？'}`)}</a></p>;
   // 从「明天初二做牙」点过来看那天：写明是做牙，几点好在下面（N21f-5）
-  const yaOn = !eve && (md?.[1] === 2 || md?.[1] === 16) && /"ya":true/.test(localStorage.getItem('huangli.remind.v1') ?? '');
+  const yaOn = !eve && !!md && isYa(...md) && /"ya":true/.test(localStorage.getItem('huangli.remind.v1') ?? '');
   if (yaOn && !names.length) return <p className="leaf-extra"><button type="button" className="dj-inline" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() })}>{withGo(`这天${md![1] === 2 ? '初二' : '十六'}，${md![0] === 12 && md![1] === 16 ? '尾牙' : md![0] === 2 && md![1] === 2 ? '头牙' : '做牙'}拜土地公，看几点好`)}</button></p>;
   if (!names.length && !bai) return ahead || null; // 当天就是初一十五、神诞的，只再说明天的；「十五还有 14 天」不多占一行
   // 初二、十六：拜土地公的、开店的才说（r18-30-4）；没订提醒的问一声
@@ -86,7 +89,7 @@ export function KidLine({ date, day }: { date: string; day: string }) {
   const [jia] = useJia();
   // 当天请的，上面倒数那行已经说了还有几天（N19-4）；另挑一天请的，满月那天照说（r13-B2）
   const fed = openDates(date).filter((x) => /满月|百日|周岁/.test(x.name)).map((x) => x.date);
-  const says = (jia.kids ?? []).map((k) => kidSay(k.name?.trim() || '宝宝', k.birth ?? '', date, day, ISO.test(k.birth ?? '') && kidMarks(k.birth!).some(([, d]) => d >= date && fed.includes(d)))).filter(Boolean);
+  const says = bornKids(jia, date).map((k) => kidSay(k.name?.trim() || '宝宝', k.birth ?? '', date, day, ISO.test(k.birth ?? '') && kidMarks(k.birth!).some(([, d]) => d >= date && fed.includes(d)))).filter(Boolean);
   return says.length ? <>{says.map((t) => <p key={t} className="leaf-extra">{tidy(t)}</p>)}</> : null;
 }
 

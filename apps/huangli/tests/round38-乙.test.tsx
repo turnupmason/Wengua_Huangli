@@ -35,14 +35,14 @@ describe('钟点一个说法（N09f-5、N37g-3）', () => {
     const t = teaser('titou', '2027-01', '2027-01-18'), d = [t.lead, t.best, t.near].find((x) => x?.date === '2027-01-21')!;
     expect(d).toMatchObject({ late: '只有 15–19 点能用', hour: '15–17 点' });
     const say = rowSay({ day: d, tags: ['最近的好日子'] }, { month: '2027-01', today: '2027-01-18', weekend }, warnSay(d, { ev: 'titou' }));
-    expect(say).toBe('最近的好日子，还有\u00a03 天，但只有 15–19 点能用，15–17 点最好');
+    expect(say).toBe('最近的好日子，还有\u00a03 天，但白天只有 15–19 点能用，15–17 点最好');
     at('2027-01-18T10:00');
     expect(await clockAt('titou', '2027-01-21')).toBe('15–17 点');
     const cut = (await nextCut('2027-01-18'))!.say, [, mm, dd, h] = /^(\d+)月(\d+)日（周.） (.+)$/.exec(cut)!;
     expect(h, cut).toBe(await clockAt('titou', `2027-${mm.padStart(2, '0')}-${dd.padStart(2, '0')}`));
   });
   it('「但只有几点能用」紧跟头一句，不接在「调休上班」后面（N02g-3）', () => {
-    expect(warnSay({ date: '2027-02-14', tier: '上吉', late: '只有 7–9 点能用' } as TeaserDay, { ev: 'chuxing', work: true })).toEqual(['但只有 7–9 点能用', '这天调休上班']);
+    expect(warnSay({ date: '2027-02-14', tier: '上吉', late: '只有 7–9 点能用' } as TeaserDay, { ev: 'chuxing', work: true })).toEqual(['但白天只有 7–9 点能用', '这天调休上班']);
   });
 });
 

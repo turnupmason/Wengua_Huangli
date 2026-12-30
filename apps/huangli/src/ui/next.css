@@ -38,7 +38,9 @@
 .app .own-days > h3 { font: 600 var(--fs-xl)/1.4 var(--hd); }
 .own-days > h3 > small { display: block; font: 400 var(--fs-sm)/1.6 var(--sn); }
 .own-days > .go-rows { margin-bottom: -14px; } /* 最后一行自带上下留白，卡片底不再多留 */
-.home-form > label { display: grid; gap: 4px; }
+:is(.home-form, .home-form > .dj-field) > label { display: grid; gap: 4px; }
+.home-form > .dj-field { display: contents; } /* 填错了的那格，红字贴着它（toolKit Bad） */
+.app .home-form > .dj-field > .dj-field-err { margin: -6px 0 0; }
 :is(.home-form, .next-more > li, .next-steps) > .is-quiet { justify-self: start; margin: -8px 0 -8px -4px; }
 .home-form textarea { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-lg) / 1.6 var(--sn); resize: vertical; }
 .home-form :is(input:not([type='checkbox']), select), .home-names input:not([type='checkbox']) { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
@@ -102,7 +104,7 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .app .guonian .home-rows :is(li, small) > button::after { content: ''; position: absolute; inset: -5px -4px; } /* 手指点得准：看着 34 高，点得到 44 */
 .gift-list { display: grid; row-gap: 10px; grid-column: 1 / -1; }
 .app .guonian .home-form > .home-acts:not(:has(> :nth-child(3), > .is-main)) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; } /* 人情账那张表：两样选一样一人一半，「记下」占满一行，和别的表单一样 */
-.guonian .home-form > label > span { font-weight: 600; }
+.guonian .home-form > label > span, .guonian .home-form > .dj-field > label > span { font-weight: 600; }
 .guonian .home-rows li small:has(> button) > span { min-width: 0; margin-right: auto; }
 /* 一天一行：日期一栏，几点能用另一栏，长的在自己那栏里折 */
 .guonian .home-rows span:has(> a + small) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
@@ -125,6 +127,7 @@ html[data-fs='3'] .guonian .home-rows a + small { margin: -6px 0 6px; } /* 字�
 .home-more .home-acts { align-items: center; gap: 0 16px; }
 .app .home-more .home-acts > .is-quiet { margin-left: -4px; } /* 折到下一行也和左边对齐（32k-7） */
 .app .home-rows .home-more .home-acts button { padding: 0 4px; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm) var(--sn); }
+.app .home-rows .home-more .call-go button:not(.is-quiet) { min-height: 44px; padding: 6px 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) / 1.3 var(--sn); text-decoration: none; } /* 打电话那行最要紧的一颗，看得出能点（盲审 s19） */
 /* 电脑上：几点好、放日历、不写是什么事排成一行，要备的在下面分栏 */
 @media (min-width: 900px) {
   .pick-fixed .next-thing { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 24px; }
@@ -176,6 +179,7 @@ html[data-fs='3'] .guonian .home-rows a + small { margin: -6px 0 6px; } /* 字�
 .home-acts.is-three { grid-template-columns: repeat(3, 1fr); } /* 九种排三排：一排五颗时「拜的神」顶着格子边，一排四颗末了落单（r08j-P1） */
 .home-acts.is-five > small { grid-column: 1 / -1; }
 .app .home-acts.is-five button { padding-inline: 2px; }
+.app.app.app .home-acts.is-five:not(.is-three) button[aria-pressed='true']::before { content: none; } /* 五格一排，格子窄：「✓ 14 天」会折成两行，靠底色和 aria-pressed 认 */
 
 .nian-more > small { display: block; margin-bottom: 6px; }
 .app .nian-more > summary { display: flex; align-items: center; width: fit-content; min-height: 44px; margin-block: -6px; color: var(--mo-2); font-size: var(--fs-sm); list-style: none; cursor: pointer; }

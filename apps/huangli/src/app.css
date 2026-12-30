@@ -197,6 +197,7 @@ html[data-fs='3'] { font-size: 150%; }
 @media (max-width: 680px) { html:is([data-fs='2'], [data-fs='3']) .zl-clock { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .zl-clock em { font-style: normal; font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; }
 .zl-clock li.is-ji { background: var(--ji-bg); border-color: transparent; }
+.app .zl-clock .zl-tap { position: absolute; z-index: 1; inset: 0; width: 100%; min-height: 0; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
 .zl-clock li.is-xiong { background: var(--xiong-bg); border-color: transparent; }
 .is-ji > em, em.is-ji { color: var(--ji); }
 .is-mixed > em, em.is-mixed { color: var(--ji); } /* 次吉和时辰格、日历一样用绿（走查 2026-12-20：时辰卡里原是赭色） */
@@ -605,7 +606,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 .app .seal { font-weight: 600; }
 /* L-18：深色模式「大凶 · 不宜」用红字，凶格红字亮一点 */
 @media screen and (prefers-color-scheme: dark) { .app, .app .alm-page { --xiong: #ff9181; } }
-.app b.alm-tier-yi { color: var(--ji); }
+.app b.alm-tier-yi { color: var(--ji); white-space: nowrap; }
 /* L-41：推算页各卡标题改 h2，样子照旧 */
 .app .pro-card > h2.dj-h { margin: 0 0 8px; font: 600 var(--fs-xl) var(--hd); letter-spacing: 0.04em; }
 /* L-21 原让竖排红单在手机上不低于 0.6 倍、容器左右滑；第七轮 R1（n3 x12 k19）：iPhone 上滑不动、最左一列和盖章框被切，

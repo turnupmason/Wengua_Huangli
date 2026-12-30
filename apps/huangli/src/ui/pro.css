@@ -80,7 +80,7 @@
 @media (min-width: 960px) { .pro-list ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .pro-check { display: flex !important; align-items: start; gap: 10px; min-height: 44px; font: var(--fs-md)/1.4 var(--sn); color: var(--mo); }
 .pro-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.4em), 1fr)); gap: 0 12px; margin: 12px 0 0; padding: 0; border: 0; font-size: var(--fs-md); } /* 勾选的几件两列对齐；原来跟着字数排，第二列上下错开 */
-.pro-items legend { padding: 0 0 6px; font: 600 var(--fs-md) var(--sn); color: var(--mo); }
+.pro-items legend { grid-column: 1 / -1; padding: 0 0 6px; font: 600 var(--fs-md) var(--sn); color: var(--mo); }
 .pro-items > :is(.pro-acts, .pro-why, .is-long) { grid-column: 1 / -1; }
 .pro-pending { align-self: center; margin-left: 4px; padding: 0 6px; border-radius: 999px; background: var(--rule); color: var(--jin); font: 600 var(--fs-xs)/1.6 var(--sn); font-style: normal; }
 .pro-count { margin: 8px 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
@@ -136,11 +136,12 @@
 .print-tools > span { font: var(--fs-sm) var(--sn); color: var(--mo-3); }
 .print-sheet {
   width: 210mm; max-width: 100%; min-height: 297mm; padding: 18mm 16mm; background: #fff; color: #111; box-shadow: 0 10px 40px -20px rgba(0, 0, 0, 0.5);
-  font: 11pt/1.6 'Noto Serif SC', 'Songti SC', 'STSong', serif;
+  font: 11pt/1.6 var(--ps, 'Noto Serif SC', 'Songti SC', 'STSong', serif);
 }
 .print-sheet header { text-align: center; border-bottom: 2px solid #8a2c22; padding-bottom: 8mm; margin-bottom: 6mm; }
-.ps-office { margin: 0; font: 600 13pt 'Noto Serif SC', serif; letter-spacing: 0.3em; color: #8a2c22; }
-.print-sheet h1 { margin: 3mm 0 2mm; font: 600 22pt 'Noto Serif SC', serif; letter-spacing: 0.3em; }
+.print-sheet:lang(zh-Hant) { --ps: var(--hd); } /* 繁体单子用繁体宋体：逗号、句号居中，和脚注一个样（盲审二 s16m-22） */
+.ps-office { margin: 0; font: 600 13pt var(--ps, 'Noto Serif SC', serif); letter-spacing: 0.3em; color: #8a2c22; }
+.print-sheet h1 { margin: 3mm 0 2mm; font: 600 22pt var(--ps, 'Noto Serif SC', serif); letter-spacing: 0.3em; }
 .ps-meta { margin: 0; font: 9.5pt 'Noto Sans SC', sans-serif; color: #444; }
 .ps-qi p { margin: 0 0 2px; }
 .ps-qi ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5em, 1fr)); gap: 2px 10px; margin: 0; padding: 0; list-style: none; }
@@ -150,7 +151,7 @@
 .ps-table th { background: #f3eee2; font-weight: 600; white-space: nowrap; }
 .ps-table tr { break-inside: avoid; page-break-inside: avoid; }
 .ps-table td p { margin: 0; }
-.ps-note { margin-top: 2mm !important; }
+.ps-note:not(:first-child) { margin-top: 2mm !important; } /* 只有意见没有理由的，和左边栏名齐头（s09m-9） */
 .print-sheet footer { margin-top: 8mm; padding-top: 4mm; border-top: 1px solid #bbb; break-inside: avoid; page-break-inside: avoid; }
 .print-sheet footer p { margin: 0 0 2mm; }
 .ps-small { font: 8.5pt/1.6 'Noto Sans SC', sans-serif; color: #555; }
@@ -241,7 +242,7 @@ div.pro-warn li + li { margin-top: 4px; }
 div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: currentColor; }
 .pro-delask { margin-top: 14px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--xiong); font: var(--fs-sm)/1.6 var(--sn); color: var(--mo); }
 .pro-delask p { margin: 0 0 8px; }
-.pro-delask button, .pro-undo button { min-height: 44px; margin-right: 8px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: var(--fs-sm) var(--sn); cursor: pointer; }
+.pro-delask button, .pro-undo button, .app .pro-uncustom { min-height: 44px; margin-right: 8px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: var(--fs-sm) var(--sn); cursor: pointer; }
 .pro-delask button.is-danger { border-color: var(--xiong); background: var(--xiong); color: var(--on-ji); font-weight: 600; }
 .pro-undo { position: sticky; top: calc(var(--app-safe-top) + 69px); z-index: 8; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; /* 从单子底下删的，回到列表可能还停在下面：撤销跟着走，看得见 */ padding: 8px 12px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--card); box-shadow: 0 6px 24px rgb(0 0 0 / 0.12); font: var(--fs-md)/1.5 var(--sn); color: var(--mo); }
 .app .pro-undo button { flex: none; margin: 0; font: 600 var(--fs-md) var(--sn); }
@@ -328,7 +329,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 /* 第四轮 G-01：竖排块固定在 A4 纸框里（宽高都定死，从右往左排，不再撑出纸外）；字号随 --red-k 缩（ProView 量过放得下为止）；打印时整页无边距、红底铺满 */
 /* 第四轮 L-13：红底调浅、字纯黑加粗（原来黑字压深红只有 3.7:1）；数字由 G 组改写成汉字，竖排不再一字一行 */
 .print-sheet.ps-red { height: 297mm; overflow: hidden; background: #e23b33; color: #000; font-weight: 600; -webkit-print-color-adjust: exact; print-color-adjust: exact; page: hongdan; }
-.ps-red-body { writing-mode: vertical-rl; text-orientation: upright; display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; font: calc(12pt * var(--red-k, 1))/1.9 'Noto Serif SC', 'Songti SC', 'STSong', serif; letter-spacing: 0.06em; }
+.ps-red-body { writing-mode: vertical-rl; text-orientation: upright; display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; font: calc(12pt * var(--red-k, 1))/1.9 var(--ps, 'Noto Serif SC', 'Songti SC', 'STSong', serif); letter-spacing: 0.06em; }
 .ps-red-body p { margin: 0; }
 /* 馆址末尾可能是很长的连续字母，允许在纸张下边缘换列。 */
 .print-sheet .ps-address { overflow-wrap: anywhere; word-break: break-all; }
@@ -338,11 +339,11 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 /* 第五轮 G-21：底色改正红（不偏橙），小字、抬头也用纯黑，对比都在 4.5 以上（原 #3a1a14 只有 4.1） */
 /* 第五轮 G-12、G-34：委托号、电话整串横躺（竖排里英文数字的通例），不一字一行 */
 .ps-red-body .ps-lat { text-orientation: mixed; }
-.print-sheet.ps-red h1 { margin: 0 0 0 6mm; font: 600 2em 'Noto Serif SC', serif; letter-spacing: 0.4em; }
+.print-sheet.ps-red h1 { margin: 0 0 0 6mm; font: 600 2em var(--ps, 'Noto Serif SC', serif); letter-spacing: 0.4em; }
 .ps-red-meta, .ps-red-body .ps-fenjin { margin: 0 0 0 4mm !important; font-size: max(0.83em, 12px); color: #000; }
 .ps-red-body .ps-fenjin span + span { margin: 6mm 0 0; }
 .ps-red-item { margin: 0 0 0 3mm; padding: 0 0 0 3mm; border-left: 1px solid rgba(40, 10, 5, 0.35); }
-.ps-red-item h2 { margin: 0 0 0 1mm; font: 600 1.25em 'Noto Serif SC', serif; letter-spacing: 0.2em; }
+.ps-red-item h2 { margin: 0 0 0 1mm; font: 600 1.25em var(--ps, 'Noto Serif SC', serif); letter-spacing: 0.2em; }
 /* 第三十批 7-4：最后一项紧挨落款时，两条竖线并成一条 */
 .ps-red-item:has(+ footer:not(.is-bare)) { border-left: 0; }
 .print-sheet.ps-red footer { margin: 0; margin-block-start: auto; padding: 0 4mm 0 0; border: 0; border-right: 1px solid rgba(40, 10, 5, 0.5); }
@@ -499,7 +500,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 
 /* 小白通读第三轮（2026-12-16） */
 /* 宽屏：说明文字一行不超过约 46 个字 */
-.app .pro-page :is(.pro-intro, .pro-why, .pro-minnan > small) { max-width: 46em; }
+.app .pro-page :is(.pro-intro, .pro-why, .pro-minnan > small) { max-width: 60em; }
 /* 特大、超大字的手机：两种版本上下排，说明不再挤成一行四五个字 */
 @media (max-width: 480px) { html:is([data-fs='2'], [data-fs='3']) .pro-edition { grid-template-columns: minmax(0, 1fr); } }
 /* 第九轮 U3（x19-UI2、y2-B3）：五件装修入伙的竖排红单原来最小字号下仍多出 80px（约两栏）被拆成两页；行距 1.9→1.65、各项之间留白 3mm→2mm，
@@ -539,7 +540,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .app .pro-page :is(details.pro-minnan, .pro-more) > summary { padding-block: 8px; }
 .app .pro-page .pro-card.is-set { position: relative; } .app .pro-page .pro-card.is-set > h3 { padding-inline-end: 3.6em; } /* 收起的一项：「改一下」在标题那一行的右边，不跟着日期折到下一行 */
 .app .pro-page .pro-card.is-set > .pro-why > button.pro-redo { position: absolute; top: 8px; right: 16px; min-height: 44px; margin: 0; }
-.app .pro-page details.pro-minnan.pro-why > small { max-width: 46em; }
+.app .pro-page details.pro-minnan.pro-why > small { max-width: 60em; }
 /* 自己定日期的输入框在电脑上拉满整卡只放一个日期；「再列其余几天」按钮和下面标签挤在一起 */
 @media (min-width: 681px) { .app .pro-page .pro-card input[type='date'] { max-width: 16em; } }
 /* 手机上吸顶的步骤条两侧内缩带圆角，下面内容从两边露出来：吸顶时铺满、底色、下边线 */
@@ -550,7 +551,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 /* 「再列其余几天候选」和下面「不在候选里？自己定日期」只隔 8px */
 .app .pro-page button.pro-later + .pro-form { margin-top: 16px; }
 /* 设计复审 g3：竖排单堂号原是全单最小的字（固定 13pt，正文随缩字到 24pt），改和用事标题同级；盖章框里的字和落款小字一样大 */
-.print-sheet.ps-red .ps-red-body .ps-office { font: 600 1.25em 'Noto Serif SC', serif; letter-spacing: 0.3em; }
+.print-sheet.ps-red .ps-red-body .ps-office { font: 600 1.25em var(--ps, 'Noto Serif SC', serif); letter-spacing: 0.3em; }
 .print-sheet.ps-red footer.is-bare { border-right: 0; padding: 0; }
 /* 设计复审 g3：工具条固定两行——两个按钮各半宽；勾选项靠左、「放大阅读」靠右；底下「返回」和顶上一样是文字链接 */
 @media (max-width: 600px) {
@@ -579,6 +580,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .app .pro-page .pro-form > .pro-check + .pro-check, .app .pro-page .pro-form > p.pro-why + .pro-check { margin-top: -12px; }
 /* 正看到的那一步浅底加一道线，别的两步字淡一档；三格本来就是按钮，小字不加下划线（深色 4：原来像三个链接，看不出在哪一步） */
 .app .pro-page .pro-steps button[aria-current] { background: var(--zhu-soft); box-shadow: inset 0 -2px var(--mo); }
+@media (min-width: 681px) { .pro-steps button:first-of-type { border-radius: 11px 0 0 11px; } .pro-steps button:last-of-type { border-radius: 0 11px 11px 0; } } /* 选中那格的底色跟着外框圆角，不露直角（盲审 s30） */
 .app .pro-page .pro-steps button:not([aria-current]), .app .pro-page .pro-steps button:not([aria-current]) small { color: var(--mo-3); font-weight: 400; }
 /* 设计复审 g3-29：勾选框下面的说明小字 */
 .app .pro-page .pro-form .pro-check:has(> small) { display: grid !important; grid-template-columns: 22px minmax(0, 1fr); row-gap: 0; }
@@ -685,7 +687,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .app .ps-unsaid > p { margin: 0; }
 @media (min-width: 601px) { .ps-phone { display: none; } }
 .ps-unsaid ul { margin: 4px 0 0; padding-inline-start: 1.2em; }
-.pro-partners { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; border: 0; }
+.pro-partners { display: grid; align-self: start; /* Safari 把标题多算一遍高，靠下对齐会往上顶到前一格的框（s07m-6） */ gap: 8px; margin: 8px 0 0; padding: 0; border: 0; }
 .pro-partners > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 30em; }
 .pro-partners > legend { padding: 0; font: 600 var(--fs-md) var(--sn); }
 .pro-partners > small { color: var(--mo-3); font: var(--fs-sm)/1.6 var(--sn); }
@@ -713,7 +715,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .pro-print .ps-client .ps-office { font-size: 1.3em; line-height: 1.5; color: var(--ps-ink); }
 .pro-print .ps-client h1 { margin: 1mm 0 2.5mm; font-size: 2.2em; line-height: 1.35; }
 .pro-print .print-sheet:not(.ps-red) :is(.ps-office, h1) { text-indent: 0.3em; } /* 字距会在最后一个字后面多出一截，居中的一行要往回补 */
-.pro-print .ps-client .ps-meta { font: 0.92em/1.6 'Noto Serif SC', 'Songti SC', 'STSong', serif; color: #333; }
+.pro-print .ps-client .ps-meta { font: 0.92em/1.6 var(--ps, 'Noto Serif SC', 'Songti SC', 'STSong', serif); color: #333; }
 .ps-parts > span { display: inline-block; }
 .pro-print .ps-client .ps-parts > .ps-to { display: block; margin-bottom: 0.5mm; font-size: 1.25em; font-weight: 600; color: #111; }
 .pro-print .ps-client .ps-table { flex: 1 0 auto; margin-top: 4mm; }
@@ -722,12 +724,12 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .pro-print .ps-client .ps-by { font-size: 1.15em; font-weight: 600; }
 .pro-print .ps-client .ps-line { display: inline-block; margin-inline-start: 1.2em; color: #555; font-weight: 400; font-size: 0.85em; white-space: nowrap; }
 .pro-print .ps-client .ps-line::after { content: ''; display: inline-block; width: 38mm; margin-inline-start: 0.4em; border-bottom: 0.75pt solid #555; }
-.pro-print .ps-client .ps-address, .pro-print .ps-client .ps-date { margin-top: 1.2mm; font: 0.92em/1.6 'Noto Serif SC', 'Songti SC', 'STSong', serif; color: #333; }
+.pro-print .ps-client .ps-address, .pro-print .ps-client .ps-date { margin-top: 1.2mm; font: 0.92em/1.6 var(--ps, 'Noto Serif SC', 'Songti SC', 'STSong', serif); color: #333; }
 .pro-print .ps-client .ps-address { word-break: normal; }
 .pro-print .ps-client .ps-address > span:not(:last-child) { margin-inline-end: 1em; }
 .pro-print .ps-client footer .ps-basis { margin-top: 4mm; font-size: max(0.72em, 8.5pt); line-height: 1.55; }
 /* 盖章处：浅浅一方「印」，真章盖上去压得住 */
-.pro-print .print-sheet .ps-seal { border: 1pt solid #cfa49e; color: #dcbcb7; font: 600 16pt 'Noto Serif SC', 'Songti SC', 'STSong', serif; }
+.pro-print .print-sheet .ps-seal { border: 1pt solid #cfa49e; color: #dcbcb7; font: 600 16pt var(--ps, 'Noto Serif SC', 'Songti SC', 'STSong', serif); }
 .pro-print .print-sheet:is(.ps-mourn, .is-mourn) .ps-seal { border-color: #aaa; color: #bbb; }
 /* 一件一块 */
 .pro-print .ps-card .ps-table { display: flex; flex-direction: column; gap: 4mm; width: 100%; }
@@ -902,6 +904,9 @@ html:is([data-fs='2'], [data-fs='3']) .app .pro-page .alm-pagehead h2.is-long { 
   html:is([data-fs='2'], [data-fs='3']) .pro-print.print-wrap .print-sheet:not(.ps-red) .ps-by { font-size: 1.075em; } /* 和「致某某」一个字号（1.25 × .86），不多出一号 */
   html:is([data-fs='2'], [data-fs='3']) .pro-print.print-wrap .print-sheet:not(.ps-red) .ps-table tbody td::before { font-size: .86em; }
 }
+/* 「不定这天了」原来没有样式，扁扁一条（盲审 s08、s09）；对比表滚过来时不被顶栏盖住 */
+.app .pro-uncustom { align-self: start; margin: 4px 0 12px; font: 600 var(--fs-md) var(--sn); }
+.pro-cmpat { display: block; scroll-margin-top: calc(var(--app-safe-top, 0px) + 140px); }
 /* 第三轮 4：只比整页多出一点的横排单（ProView 在看不见的框里照打印样式量过、收紧后会少一页才挂 ps-tight，见 printFit.ts）：
    收行距、格子和抬头落款的上下留白，字号不动、不切字。只在打印时生效，屏幕预览不变 */
 @media print {

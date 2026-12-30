@@ -297,7 +297,7 @@ describe('r12-N5：婚礼那条带两个人的属相，清空后点回来框里�
     expect(decodeURIComponent(h)).toMatch(/&g=亥&b=丑&v=2&hs=j.*&bd=1&.*&fx=1&s=[\w-]{22}&from=cal/); expect(decodeURIComponent(h)).not.toMatch(/199[57]|乙亥|丁丑/);
     let p = await visit(h, '2027-04-20T20:05');
     await p.sees(/按两人生日算过：次吉/); // 12i-1：原来只按属相粗看，变成「平，可考虑」
-    const two = () => ['男方生肖', '女方生肖'].map((x) => p.c.querySelector<HTMLSelectElement>(`select[aria-label="${x}"]`)?.value);
+    const two = () => ['新郎生肖', '新娘生肖'].map((x) => p.c.querySelector<HTMLSelectElement>(`select[aria-label="${x}"]`)?.value);
     expect(two()).toEqual(['亥', '丑']);
     expect(p.card('日历里的日子')).toMatch(/日历里写的：.*点/);
     await p.tap(/^再定一次$/);

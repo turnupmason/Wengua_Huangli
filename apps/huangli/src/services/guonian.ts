@@ -8,7 +8,7 @@ import type { IcsDay } from '../domain/ics';
 import { EVE_FAR, eveFar, type Season } from '../domain/season';
 import { nianLocal, nowClock } from '../domain/almanacShared';
 import { leftOf } from '../domain/drive';
-import { clockAt, goodDays, type GoodDay } from './goodDays';
+import { clockAt, goodDays, noteSay, topDays, type GoodDay } from './goodDays';
 import { homeNow } from './digest';
 import { mournYear } from './family';
 import { eventState, healing, justCut, readAsk, readDailyCal } from './homeLine';
@@ -40,11 +40,18 @@ export const beforeOf = (today: string) => BEFORE.filter(([e]) => { const s = ev
 /** 提醒里点名的：定好的、年前不用再剪的也不提。 */
 export const beforeLeft = (at: string, eve: string): string[] => beforeOf(at).filter(([e]) => { const { next, last } = eventState(e, at); return !(next && next <= eve) && !(e === 'titou' && last && gap(eve, last) < 21); }).map(([, n]) => n);
 export { justCut };
+/** 列得下的那几天：理发列全，别的最多 4 天。 */
+export const beforeTop = (e: EventId, xs: GoodDay[]) => topDays(xs, e === 'titou' ? 99 : 4);
+/** 那天旁边写的一小句：「最近的，挑 11–13 点」。钟点没取到的只说白天有。 */
+export const beforeSay = (d: GoodDay): string => (d.clock ? [d.note && d.note !== '最近、钟点好挑的' && noteSay(d.note), `挑 ${d.clock}`].filter(Boolean).join('，') : noteSay(d.note || '最近、钟点好挑的'));
 /** 今天到除夕，三件事各有哪几天是上吉、次吉（services/goodDays.ts）；取不到就抛，页面写暂时查不到。 */
 export const beforeDays = async (today: string, eve: string, jia: Jia): Promise<Partial<Record<EventId, GoodDay[]>> & { /** 年前没有好日子的，年后头一个是哪天 */ after?: Partial<Record<EventId, string>>; /** 那天还在初一到初五的，初六起再给一个 */ later?: Partial<Record<EventId, string>>; /** 今天合适的，还剩哪几点 */ now?: Partial<Record<EventId, string>> }> => {
   const cut = justCut(today), all = await goodDays(today, gap(eve, today) + 1, BEFORE.map(([e]) => { const a = pickDefaults(e, jia, today); return { e, couple: a.couple, zhu: a.zhu }; }));
   // 做七的日子、手术后养着的那半个月不列（N26g-3、10g-C）；忌日照列，旁边写一声
   const left = await Promise.all(BEFORE.filter(([e]) => all[e]?.some((x) => x.date === today)).map(async ([e]) => [e, leftOf(await clockAt(e, today), nowClock().h)] as const));
+  // 每天挑几点：和选日子点开那天同一个钟点；那天已经写着只有几点能用的不另取
+  const list = Object.fromEntries(BEFORE.map(([e]) => [e, all[e]?.filter((x) => !(x.sang && !/忌日$/.test(x.sang)) && !(e === 'titou' && (healing(x.date) || (cut && gap(x.date, cut) < 21))))])) as Partial<Record<EventId, GoodDay[]>>;
+  const clocks = Promise.all(BEFORE.flatMap(([e]) => beforeTop(e, list[e] ?? []).filter((x) => !/\d 点/.test(x.note)).map(async (x) => { const h = await clockAt(e, x.date); if (h) x.clock = h; })));
   const { aheadDay } = await import('./ahead');
   // 先照选日子那一页的问法（从今天起往后找）：那边让开元宵这类俗忌，两处才是同一天（iPhone 免-18）；落在年前、初五以前的再从后面找
   const aheadOf = async (e: EventId, from: string) => { for (const at of [today, from]) { const x = await aheadDay(today, e, jia, at, undefined, true).catch(() => null), n = [x, x?.best].find((n) => n && n.d >= from && /吉/.test(n.t)); /* 头一天只是平平的，给后面头一个吉的 */ if (n) return n.d; } return ''; };
@@ -52,6 +59,7 @@ export const beforeDays = async (today: string, eve: string, jia: Jia): Promise<
     const d = await aheadOf(e, plus(eve, e === 'banjia' ? 6 : 1)); // 初一到初五搬家公司不上班，家里也不兴搬
     return [e, d, d && gap(d, eve) < 6 ? await aheadOf(e, plus(eve, 6)) : ''] as const; // 「年后最近的是2月6日」就是大年初一，多半走不开（099-3）
   }));
+  await clocks;
   const of = (i: 1 | 2) => Object.fromEntries(after.flatMap((x) => (x[i] ? [[x[0], x[i]]] : [])));
-  return { after: of(1), later: of(2), now: Object.fromEntries(left.flatMap(([e, h]) => (h ? [[e, `今天还剩 ${h}`]] : []))), ...Object.fromEntries(BEFORE.map(([e]) => [e, all[e]?.filter((x) => !(x.sang && !/忌日$/.test(x.sang)) && !(e === 'titou' && (healing(x.date) || (cut && gap(x.date, cut) < 21))))])) };
+  return { after: of(1), later: of(2), now: Object.fromEntries(left.flatMap(([e, h]) => (h ? [[e, `今天还剩 ${h}`]] : []))), ...list };
 };

@@ -3,6 +3,7 @@
  * 要问的（可以有好几个）、要避开的（spanParts.ts 拆）、当参照的（婚礼是 4 月 10 号、二月底生）、错开几天的（提前两天、前一天）、已经过去的（12 月 25 号走的）。
  * 这里只管认身份、把写法变体换成一种写法；算日子在 askSpan.ts。
  */
+import { nextLunar, SHEN as SHENS } from './lunarNext';
 import { addDays, lunarMD, nextLeap, nextLunarDay } from './searchDays';
 import { n } from './spanParts';
 
@@ -14,15 +15,24 @@ const OR = '(?:还是|或者?|要不|抑或|定系?)';
 const nearYear = (today: string): boolean => { const d = nextLunarDay(new Date(`${today}T12:00:00`), 1, 1), l = lunarMD(today); return l?.[0] === 1 || (Date.parse(d) - Date.parse(today)) / 864e5 < 75; };
 /** 一个「几号」；JOIN 是列日子时中间的字 */
 const NO = '(?:3[01]|[12]\\d|0?[1-9]|三十一?|廿[一二三四五六七八九]?|二?十[一二三四五六七八九]?|[一二三四五六七八九])', JOIN = '(?:、|/|和|跟|或者?|还是|要不)', LAST = '(?![线楼院店门馆房桌])', num = (x: string) => n(x.replace('廿', '二十'));
-/** 神佛的生日，照推算里「神诞与斋日」那张表 */
-const SHEN: [RegExp, string][] = [['妈祖|天后|天妃', '三月廿三'], ['观音(?:菩萨|娘娘)?', '二月十九'], ['玉皇(?:大帝)?|天公', '正月初九'], ['土地[公神爷]?', '二月初二'], ['文昌(?:帝君)?', '二月初三'], ['佛祖|释迦(?:牟尼)?', '四月初八'], ['药王', '四月廿八'], ['灶[君王]爷?', '八月初三']].map(([a, b]) => [new RegExp(`(?:${a})(?:的?(?:生日|圣诞|寿诞|诞辰?))(?:那[天日]|当[天日])?`), b]);
+/** 神佛的生日，哪天照提醒里那张表（lunarNext.ts）；前头紧挨着日子的（「六月廿四关公生日」）照他说的那天 */
+const SHEN: [RegExp, string][] = [
+  ['妈祖|天后(?:娘娘)?|天妃(?:娘娘)?|天上圣母', '天妃娘娘（妈祖）'], ['观世?音(?:菩萨|娘娘|妈)?', '观音菩萨'], ['关公|关帝爷?|关老爷|关二爷|关圣帝君?', '关圣帝君'], ['玉皇(?:大帝|上帝)?|玉帝|天公', '玉皇上帝'], ['土地[公神爷]?|福德正神', '土地公'], ['文昌(?:帝君)?', '文昌帝君'],
+  ['弥勒(?:佛|菩萨)?', '弥勒佛'], ['阿弥陀佛', '阿弥陀佛'], ['地藏(?:王菩萨|菩萨|王)?', '地藏王菩萨'], ['佛祖|佛陀|释迦(?:牟尼)?佛?|如来佛?|佛(?=诞|的?生日)', '释迦佛'], ['药王', '药王'], ['灶[君王]爷?|灶神', '灶君'], ['孔子|孔圣人', '孔子'], ['财神爷?', '财神'],
+].map(([a, b]) => [new RegExp(`(^|[^初十廿一二三四五六七八九两几半是活\\d号日])((?:${a})的?(?:生日|圣诞|寿诞|诞辰?))(?:那[天日]|当[天日])?`), b]);
+/** 话里说的是哪位神的生日：叫法、公历、农历 */
+export function shenAsk(s: string, today: string): { say: string; date: string; lunar: string; rest: string } | null {
+  for (const [re, name] of SHEN) { const m = re.exec(s); if (m) return { say: m[2]!, rest: s.replace(m[0], m[1]!), ...nextShen(name, today) }; }
+  return null;
+}
+const nextShen = (name: string, today: string) => nextLunar(...(SHENS.find(([n]) => n === name)![1].find((d) => !d[2])!.slice(0, 2) as [number, number]), today);
 /** 几号、期限、节前的写法变体（第十三次盲测乙）：连着写的「十五十六号」、只有末一个带「号」的「30还是31号」、一个「号」都没有的「18还是20」、「还有十来天到期」「年关」「年内」。 */
-export function shapes(s0: string): string {
+export function shapes(s0: string, today: string): string {
   // 「三月二八号」「三月二八」是二十八号；挨着的两个数（二三号）是二号、三号
   const two = (x: string, h: string, a: string, b: string) => { const i = '〇一二三'.indexOf(a), j = '〇一二三四五六七八九'.indexOf(b === '零' ? '〇' : b); return j === i + 1 || i * 10 + j > 31 ? (j > i ? `${h}${a}号、${b}号` : x) : `${h}${a === '一' ? '' : a}十${j ? b : ''}号`; };
   let s = s0.replace(/(^|[^周期拜初廿十\d〇零一二三四五六七八九])([一二三])([〇零一二三四五六七八九])[号日](?![元子线楼])/g, two).replace(/(月)([一二三])([〇零一二三四五六七八九])(?![〇零一二三四五六七八九十月日号天个点周])/g, two);
   s = s.replace(/十一(?=(?:到|至|-|~)(?:十[二三四五六七八九]|[二三]?十[一二三四五六七八九]?|\d\d)[号日])/, '十一号').replace(/十一月?(到|至|和|跟|、|或者?|还是|-|~)?(?=十二月)/, (_, j?: string) => `十一月${j ?? '到'}`).replace(/([二三])是([一二三四五六七八九]?)(?=[号日])/g, '$1十$2');
-  for (const [r, d] of SHEN) if (!s.includes(d)) s = s.replace(r, `农历${d}`);
+  for (const [r, name] of SHEN) if (name !== '财神' /* 民间多说正月初五，办事的不替他换成书上那天 */ && r.test(s)) { const d = nextShen(name, today).lunar; if (!s.includes(d)) s = s.replace(r, `$1农历${d}`); }
   s = s.replace(/年关(?![几门店铺一二三四五六七八九十\d])(?:(?:之|以)?前|跟前|头上|底下)?/g, '年前').replace(/(^|[^\d一二两三四五六七八九十半几今明后])年(?:之|以)?内/g, '$1今年').replace(/今年(?:之|以)?内/g, '今年');
   // 「0214 还是 0314」「2-14 搬家」：四位数、短横写的也是几月几号；尾号、几点、多少钱的不算
   if (!/尾号|尾数|车牌|密码|编号|型号|航班|车次|[上中下]午|晚上|早上|房号/.test(s)) s = s.replace(/(^|[^\da-z第号牌码点:：.月-])(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?![\da-z:：.%-]|[年元块米斤克分平万个楼层室房路班次人天点折度号])/gi, (_, h: string, a: string, b: string) => `${h}${+a}月${+b}日`)
@@ -83,7 +93,7 @@ const leapDay = (s: string, today: string): string => s.replace(/(?:农历|阴�
 /** 同一个日子的几种写法换成一种：「1月14、15、18」「廿八走还是廿九走」「初七定初八」「初几」「二月十几」；话里说到过年的，廿八是腊月廿八、初七是正月初七。 */
 export function tidyDates(s0: string, today: string): string {
   // 年底说「11月到12月」，说的是明年；「闰五月十五」查历书是哪天
-  s0 = leapDay(shapes(s0), today).replace(/(^|[^年\d一二三四五六七八九十])(\d{1,2}|[一二三四五六七八九]|十[一二]?)(月份?)?(到|至|和|跟|、|或者?|还是|-|~)(\d{1,2}|[一二三四五六七八九]|十[一二]?)(月份?)(?![\d初一二三四五六七八九十])/, (x, h: string, a: string, u: string | undefined, j: string, b: string, v: string) => (n(a) < n(b) && n(b) <= 12 && lastOf(today, n(b)) < addDays(today, 10) && lastOf(today, n(b)) >= today ? `${h}明年${a}${u ?? '月'}${j}明年${b}${v}` : x));
+  s0 = leapDay(shapes(s0, today), today).replace(/(^|[^年\d一二三四五六七八九十])(\d{1,2}|[一二三四五六七八九]|十[一二]?)(月份?)?(到|至|和|跟|、|或者?|还是|-|~)(\d{1,2}|[一二三四五六七八九]|十[一二]?)(月份?)(?![\d初一二三四五六七八九十])/, (x, h: string, a: string, u: string | undefined, j: string, b: string, v: string) => (n(a) < n(b) && n(b) <= 12 && lastOf(today, n(b)) < addDays(today, 10) && lastOf(today, n(b)) >= today ? `${h}明年${a}${u ?? '月'}${j}明年${b}${v}` : x));
   let s = s0.replace(/((?:之|以)?后|过完年|过了年|过完)的?那个(?=周末|(?:周|星期|礼拜)[一二三四五六日天末])/, '$1第一个').replace(/(\d{1,2}|[两一二三四五六七八九十]{1,3})天[之以]?后(?=[^，]{0,4}(?:面试|考试|笔试|开庭|答辩|入职|报到|上岗))/, (_, k: string) => ((d) => `${+d.slice(5, 7)}月${+d.slice(8)}日`)(addDays(today, n(k)))) /* 别人定好的日子，说的就是那一天 */.replace(new RegExp(`((?:\\d{1,2}|${C}{1,2})月)(${DAY})[日号]?((?:(?:、|，|/|和|跟|${OR})+${DAY}[日号]?)+)(?![\\d月点:：.个天岁折万元%块楼层路栋单人次张件]|${C}(?![个天]))`, 'g'), (x, m: string, a: string, more: string) => {
     const ds = [a, ...more.match(new RegExp(`${DAY}(?=[日号]?(?:、|，|/|和|跟|${OR}|$))`, 'g'))!];
     return ds.length < 2 ? x : `${m}${a}日${more.replace(new RegExp(`(${DAY})[日号]?(?=、|，|/|和|跟|${OR}|$)`, 'g'), '$1日').replace(/[，/、]+/g, '、')}`;

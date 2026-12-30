@@ -62,11 +62,15 @@ export function taishenHeed(lunarLabel: string, ganzhi: string, what: string): s
   const d = taishenDayHit(ganzhi, w);
   if (!m && !d) return '';
   const at = w === 'anzao' ? '灶' : '床';
-  const head = m && d ? `这个月胎神在${at}，这天胎神也正在${at}` : m ? `这个月胎神在${at}、这天不在` /* 第十轮复测 z7-N1 */ : `这天胎神正在${at}`;
+  // 腊月、正月都在床：写「这个月」、叫人等过这个月，等到正月又是同一句（盲审二 s12m-4），写明是农历哪几个月
+  const MS = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'], k = MS.indexOf(/^闰?(.+?)月/.exec(lunarLabel)?.[1] ?? ''), ms: string[] = [];
+  for (let i = k; k >= 0 && ms.length < 12 && taishenMonthWarn(`${MS[i % 12]}月`, w); i++) ms.push(`${MS[i % 12]}月`);
+  const yue = `农历${ms.join('、')}`;
+  const head = m && d ? `${yue}胎神在${at}，这天胎神也正在${at}` : m ? `${yue}胎神在${at}、这天不在` /* 第十轮复测 z7-N1 */ : `这天胎神正在${at}`;
   if (what === 'banjia') return `${head}：搬家时床先不动，安床${m ? '可提前或延后' : '另挑一天'}`;
   // fix16 B3-12（y3）：这天就是本月最好的一天时，「另挑一天」和「最吉」自相矛盾——说清只是老说法提醒、等级不变，介意的再另挑
   // 1.28.0（D-0024 第 13 点）：安灶胎神在灶的月份同安床排后，同一句
-  return m ? `${head}，${w === 'anzao' ? '安灶' : '安床'}能等的过了这个月再办，等不了的${d ? '另挑一天' : '这天可以办'}` : `${head}，介意的${w === 'anzao' ? '安灶' : '安床'}另挑一天（老说法，只提醒，等级不变）`;
+  return m ? `${head}，${w === 'anzao' ? '安灶' : '安床'}能等的过了农历${ms[ms.length - 1]}再办，等不了的${d ? '另挑一天' : '这天可以办'}` : `${head}，介意的${w === 'anzao' ? '安灶' : '安床'}另挑一天（老说法，只提醒，等级不变）`;
 }
 /** 候选卡、核对单那一句（第七轮 C12：月胎神之外，这天日胎神正占床、灶的也写）。 */
 export function taishenWarn(lunarLabel: string, ganzhi: string, what: string): string {

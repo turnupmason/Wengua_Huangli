@@ -23,8 +23,8 @@
   html:not([data-fs='2'], [data-fs='3']) .app .today-page .leaf .today-hero .today-quick > div[data-n='5'] > .is-often > b { padding-inline: 1px; font-size: min(var(--fs-xs), 2.95vw); }
 }
 .app .today-page .leaf .today-hero .today-quick > div > .is-often > b { margin: 0; white-space: normal; max-width: 100%; box-sizing: border-box; padding-inline: min(6px, 1vw); line-height: 1.3; } /* 五格时「1月15日次吉」比格子宽，日期和等级分两行 */
-/* 不宜的用灰，不用一排红（p28-1、p39-4、p24-9）；详情里照旧写大凶 */
-.app .today-page .leaf .today-hero .today-quick > div > .is-often > b:not(.is-yi) { background: var(--rule); color: var(--mo-2); }
+/* 「平」、定了哪天的用灰；凶照别处用红，灰的分不出凶和平（盲审 s23、s30） */
+.app .today-page .leaf .today-hero .today-quick > div > .is-often > b:not(.is-yi, [data-tier='凶'], [data-tier='大凶']) { background: var(--rule); color: var(--mo-2); }
 .app .today-page .leaf .today-hero > .today-often-tip { margin: 8px 0 0 !important; text-align: left; font-size: var(--fs-sm); line-height: 1.4; }
 /* 大字号四件放不下一排：两行两列，标题照留（p35-3） */
 html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf .today-hero .today-quick > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -123,7 +123,9 @@ html[data-fs='3'] .app .today-page .leaf .today-hero > .today-often-head > butto
 .app .zl-clock li .zl-ok:has(+ .zl-ok) { position: static; translate: none; }
 .app .zl-clock li.is-now .zl-ok { max-width: calc(100% + 10px); } /* 现在那一格边框粗，里头窄 */
 @media (max-width: 374px) { html[data-fs='3'] .app .zl-clock li .zl-ok { font-size: 15px; } }
-.app .zl-clock:has(.zl-ok) { row-gap: 1.9rem; } /* 上一格底下的「避大事」和下一格顶上的「冲你」不挤在一起 */
+.app .zl-clock:has(.zl-ok) { row-gap: 1.9rem; }
+.app .zl-clock:has(.is-now .zl-ok) + :not(dl) { margin-top: 1.6rem; } /* 点开那格的说明不压在「避大事」上 */
+ /* 上一格底下的「避大事」和下一格顶上的「冲你」不挤在一起 */
 .app .zl-clock:has(br) { grid-auto-rows: auto; } /* 子时多一行「前一天」，只那一排高 */
 .app .zl-clock li { grid-template-columns: minmax(0, 1fr); } /* 名字很长的（冲Christina）收在格子里，不把整格字挤到隔壁 */
 /* 有一格多出一两行时，各格的时辰名照样在一条线上；交节那天小标在名字上面，才从下面对齐 */

@@ -9,6 +9,7 @@
  * AI 录入整理；创始人 2026-12-06 授权默认审定。只列书上的日子，不判吉凶。
  */
 import { Lunar, LunarMonth, Solar } from 'lunar-javascript';
+import { toJian } from './fanti';
 import { SHENDAN, YISUAN, YANSHENG } from './shendanData';
 
 /** 准提十斋日；月小（二十九天）末三日用廿七、廿八、廿九。 */
@@ -106,7 +107,7 @@ export const SHEN_ALIAS: Record<string, string> = {
   斗姆: '斗母', 斗姥: '斗母', 斗姆元君: '斗母', 斗姥元君: '斗母', 碧霞元君: '泰山顶上娘娘', 泰山奶奶: '泰山顶上娘娘', 泰山娘娘: '泰山顶上娘娘', 邱祖: '邱真人', 丘祖: '邱真人', 丘处机: '邱真人', 邱处机: '邱真人', 长春真人: '邱真人',
 };
 /** 查的那位在书里的写法（「关公」→ 书里的名号）；日历事件的标题也按它挑那一句。 */
-export const shenKey = (q: string) => { const k0 = q.replace(/\s/g, '').replace(/(圣诞|诞辰|生日|的)$/, ''); return SHEN_ALIAS[k0] ?? k0; };
+export const shenKey = (q: string) => { const k0 = toJian(q.replace(/\s/g, '')).replace(/(圣诞|诞辰|生日|的)$/, ''); return SHEN_ALIAS[k0] ?? k0; };
 export function findShen(q: string, y: number): { m: number; d: number; to: number; text: string; ten: boolean; date: string | null }[] {
   const k = shenKey(q);
   if (!k) return [];

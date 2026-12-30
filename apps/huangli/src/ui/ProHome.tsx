@@ -5,7 +5,7 @@ import { Component, Fragment,   useEffect, useLayoutEffect,  useRef, useState,  
 import { MAX_DAY,    ymd } from '../domain/almanacShared';
 import { sameShop } from '../domain/countdown';
 import { cleanName } from '../services/family';
-import { bySoon, soonSay, lastOffice, clientOf, orderTitle, orderWho, KE_TYPES, NEW_TYPES, OPTIONAL, plusDays, MANY_COMMISSIONS, isShop, isBlank, exportText, deleteCommission, loadCommissions, newCommission, saveCommission, type Commission, type KeItemDef, type KeTypeId } from '../domain/proBase';
+import { bySoon, kindSay, soonSay, stageSay, lastOffice, clientOf, orderTitle, orderWho, KE_TYPES, NEW_TYPES, OPTIONAL, plusDays, MANY_COMMISSIONS, isShop, isBlank, exportText, deleteCommission, loadCommissions, newCommission, saveCommission, type Commission, type KeItemDef, type KeTypeId } from '../domain/proBase';
 import { tzOf } from '../services/api';
 import { saveFile } from '../services/saveFile';
 import type { EntitlementState } from '../services/entitlement';
@@ -322,7 +322,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
   const found = bySoon(list.filter((c) => !find.trim() || find.trim().split(/\s+/).every((w) => [orderTitle(c), c.client, c.phone, c.id, c.zhuName, KE_TYPES[c.type].label].join(' ').includes(w))));
   const shown = allRows || find.trim() ? found : found.slice(0, 6);
   const has = list.length > 0;
-  const sampleLink = <button type="button" className="keep-line" onClick={() => down('#/pro?sample=marriage')}><span>{withGo('先看一张样单')}</span></button>;
+  const sampleLink = <button type="button" className="keep-line" onClick={() => down('#/pro?sample=marriage')}><span>{withGo('先看一张婚嫁样单')}</span></button>;
   return (
     <div className="pro-page">
       <header className="alm-pagehead">
@@ -355,7 +355,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
                 <button type="button" onClick={() => down(proHash(c.id))}>
                   {/* N39-9：大字写客人和哪天办，编号放小字；自己家用的不写版名、编号（只有两种都有时标一句） */}
                   <b>{((t, k) => <>{tidyUser(t.slice(0, k))}<Zw /><span className="nobr">{t.slice(k)}</span></>)(orderTitle(c), orderTitle(c).lastIndexOf('，') + 1) /* 「2026年12月24日入宅」整块换行 */}</b>
-                  <small>{tidyUser([soonSay(c), KE_TYPES[c.type].label, c.home && word === '委托' ? '自己家用' : '', c.finals.length ? `已定稿第 ${c.finals.length} 版` : '未定稿'].filter(Boolean).join('，') /* 2026-12-21：不用「 · 」拼 */)}{!c.home && <>，<span className="alm-nw">编号 {c.id}</span></>}</small>
+                  <small>{tidyUser([soonSay(c), kindSay(c), c.home && word === '委托' ? '自己家用' : '', stageSay(c)].filter(Boolean).join('，') /* 2026-12-21：不用「 · 」拼 */)}{!c.home && <>，<span className="alm-nw">编号 {c.id}</span></>}</small>
                 </button>
               </li>
             ))}
@@ -383,7 +383,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
         {/* 第五轮 G-60：小字和里面的用事同一叫法；走查 2026-12-20：间隔号改顿号，跟前一项连排，行尾不挂「·」 */}
         {/* D-0023 第 20 点（G-02）：开业、开店合成「开业开店日课」，进去勾要哪几项；建房安葬也是进去勾 */}
         {NEW_TYPES.map((t, k0) => {
-          const xs = isShop(t) ? KE_TYPES[t].items.map((i) => i.label.replace(/（.*?）/g, '')) : [...KE_TYPES[t].items.filter((i) => !OPTIONAL.has(i.id)).map((i) => (t === 'sangshi' ? i.label.replace(/（.*?）/g, '') : i.label)), ...(t === 'zaozang' ? ['坐山资料'] : t === 'sangshi' ? ['做七'] : t === 'marriage' ? ['可加订婚'] : t === 'ruzhai' ? ['可加买房签约、交房'] : [])];
+          const xs = isShop(t) ? KE_TYPES[t].items.map((i) => i.label.replace(/（.*?）/g, '')) : [...KE_TYPES[t].items.filter((i) => !OPTIONAL.has(i.id)).map((i) => (t === 'sangshi' ? i.label.replace(/（.*?）/g, '') : i.label)), ...(t === 'zaozang' ? ['坐山资料'] : t === 'sangshi' ? ['做七自动排好'] : t === 'marriage' ? ['可加订婚'] : t === 'ruzhai' ? ['可加买房签约、交房'] : [])];
           return (
             <Fragment key={t}>
             {/* 第十轮 p17-11、p19-7：丧事单列在最后，不夹在喜事中间 */}

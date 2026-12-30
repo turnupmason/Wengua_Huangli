@@ -18,9 +18,9 @@ export interface TripWay {
 }
 const picked = (say: string) => (say.startsWith('钟点挑') ? [say[3], ...zhisIn(say.split('；')[1])] : []);
 
-export function tripWay(base: string, hours: ZiliaoHour[], off: Set<string>, fang: Fang | '', h?: number): TripWay {
+export function tripWay(base: string, hours: ZiliaoHour[], off: Set<string>, fang: Fang | '', h?: number, who: Record<string, string> = {} /* 哪个时辰冲谁 */): TripWay {
   const far = farAvoid(hours, off), free = hours.filter((x) => !off.has(x.zhi) && !far.includes(x.zhi) && !/凶/.test(x.verdict) && !jieTag(x) && !hourGone(x.zhi, h));
-  const why = Object.fromEntries(hours.filter((x) => !free.includes(x)).map((x) => [x.zhi, far.includes(x.zhi) ? '要避' : off.has(x.zhi) ? '冲家里人' : /凶/.test(x.verdict) ? '凶时' : jieTag(x) ? '赶上交节' : '已经过了']));
+  const why = Object.fromEntries(hours.filter((x) => !free.includes(x)).map((x) => [x.zhi, far.includes(x.zhi) ? '要避' : off.has(x.zhi) ? `冲${who[x.zhi] ?? '家里人'}` : /凶/.test(x.verdict) ? '凶时' : jieTag(x) ? '赶上交节' : '已经过了']));
   const able = free.map((x) => x.zhi), zs = picked(base), ok = (z: string) => !fang || shiFang(z, fang) !== '凶';
   if (zs.every(ok)) return { say: base, zs, able, why };
   const left = free.filter((x) => ok(x.zhi)), alt = hourUse('chuxing', undefined, left).say, was = ok(zs[0]) ? undefined : zs[0];
@@ -31,7 +31,7 @@ export function tripWay(base: string, hours: ZiliaoHour[], off: Set<string>, fan
 }
 /** 「十二个时辰出门往哪边」：上面那句话和表里每一行同一处。那天不拿来挑的写明缘由；荐的那个照写。没连上网的（way 空）只照书列。 */
 const cut = (z: string, way?: TripWay) => (way?.zs.includes(z) ? undefined : way?.why[z]);
-export const hourRow = (z: string, way?: TripWay): { off: boolean; say: string } => { const w = cut(z, way); return { off: !!w, say: w === '要避' || w === '凶时' /* 不写「四方都吉（这天是凶时）」 */ ? `这天${w === '凶时' ? '是凶时' : w}，不拿来挑` : w ? `${shiSay(z)}（${w === '已经过了' ? w : `这天${w}`}）` : shiSay(z) }; };
+export const hourRow = (z: string, way?: TripWay): { off: boolean; say: string } => { const w = cut(z, way); return { off: !!w, say: w === '要避' || w === '凶时' /* 不写「四方都吉（这天是凶时）」 */ ? `这天${w === '凶时' ? '是凶时' : w}，不拿来挑` : w ? `${shiSay(z)}（${w === '已经过了' ? w : w.startsWith('冲') ? `这个时辰${w}` : `这天${w}`}）` : shiSay(z) }; };
 /** 往 go 去：ok 书上说顺、这天也能用的白天时辰；lost 书上说顺、这天不拿来挑的，带着缘由。 */
 export const roadHours = (go: Fang, way?: TripWay): { ok: string[]; lost: string } => {
   const book = goodHours(go).filter((z) => '卯辰巳午未申酉戌'.includes(z));

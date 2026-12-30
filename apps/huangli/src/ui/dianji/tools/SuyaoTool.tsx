@@ -9,7 +9,7 @@ import { ZhDate } from '../../JiaParts';
 import { BirthInput } from '../../BirthInput';
 import { readFamily } from '../../../services/family';
 import { exName, people } from '../../../services/ta';
-import { gzFor, jiaNames, meBirth, useJia } from '../../../services/jia';
+import { bornKids, gzFor, jiaNames, meBirth, useJia } from '../../../services/jia';
 import { CHONG, dayGz } from '../../../domain/ganzhi';
 import { daySay } from '../../../domain/suyaoDay';
 import { useOften } from '../../useOften';
@@ -142,7 +142,7 @@ export default function SuyaoTool() {
   const fam: [string, string][] = [
     ...(jia.birth ? [[nan, jia.birth] as [string, string]] : []),
     ...(!jia.single && jia.nvBirth ? [[nv, jia.nvBirth] as [string, string]] : []),
-    ...(jia.kids ?? []).filter((k) => k.birth && k.birth <= now.date).map((k) => [k.name, k.birth] as [string, string]),
+    ...bornKids(jia, now.date).filter((k) => k.birth && k.birth <= now.date).map((k) => [k.name, k.birth] as [string, string]),
   ];
   const run = useRun([calc, leafPart], () => {
     const bad = (k: string, msg: string) => {

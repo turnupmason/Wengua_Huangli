@@ -144,7 +144,7 @@ export function ZoneSelect() {
       <option value="">跟随设备（{cityName(Intl.DateTimeFormat().resolvedOptions().timeZone || '本地')}）</option>
       {options.map(zone => <option key={zone} value={zone}>{zones.includes(zone) ? cityName(zone) : '已选的时区'}</option>)}
     </select>
-    {!current && !overseas() && <span className="zone-cn">{tidy('西藏、新疆也按北京时间，手表几点就看几点。') /* N18-6、N18-C */}</span>}
+    {!current && !overseas() && !/Hong_Kong|Macau|Taipei/.test(device) && <span className="zone-cn">{tidy('西藏、新疆也按北京时间，手表几点就看几点。') /* N18-6、N18-C */}</span>}
     {error && <span role="alert">未能保存，仍用原时区。请检查本机存储设置。</span>}
   </label>;
 }

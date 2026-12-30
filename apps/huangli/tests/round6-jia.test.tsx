@@ -24,12 +24,12 @@ describe('婚嫁生肖框（B-01、B-02、B-33）', () => {
     render(<PickView entitlement="checking" onRetryEntitlement={() => {}} initial={route({})} onRoute={() => {}} />);
     expect(screen.getByText('阿杰的生肖')).toBeTruthy();
     expect(screen.getByText('小唐的生肖')).toBeTruthy();
-    expect((screen.getByLabelText('男方生肖') as HTMLSelectElement).value).toBe('午');
-    expect((screen.getByLabelText('女方生肖') as HTMLSelectElement).value).toBe('巳');
+    expect((screen.getByLabelText('新郎生肖') as HTMLSelectElement).value).toBe('午');
+    expect((screen.getByLabelText('新娘生肖') as HTMLSelectElement).value).toBe('巳');
   });
   it('订婚也能选新人生肖', () => {
     render(<PickView entitlement="checking" onRetryEntitlement={() => {}} initial={route({ event: 'dinghun' })} onRoute={() => {}} />);
-    expect(screen.getByLabelText('女方生肖')).toBeTruthy();
+    expect(screen.getByLabelText('新娘生肖')).toBeTruthy();
   });
   it('新人生肖不带进别的事的请求（E-26）', async () => {
     putSets([{ single: true, birth: '1990-06-15', shan: '子' }]);
@@ -182,10 +182,10 @@ describe('换套（B-02）', () => {
   it('打开别人分享的生肖后，点自己的那一套就用那一套的新人', () => {
     putSets([{ name: '我们家', single: true, birth: '1985-01-01' }, { ...ajie, name: '女儿婚事' }]);
     render(<PickView entitlement="checking" onRetryEntitlement={() => {}} initial={route({ bride: '寅', groom: '子' })} onRoute={() => {}} />);
-    expect((screen.getByLabelText('男方生肖') as HTMLSelectElement).value).toBe('子');
+    expect((screen.getByLabelText('新郎生肖') as HTMLSelectElement).value).toBe('子');
     fireEvent.click(screen.getByRole('button', { name: '女儿婚事' }));
-    expect((screen.getByLabelText('男方生肖') as HTMLSelectElement).value).toBe('午');
-    expect((screen.getByLabelText('女方生肖') as HTMLSelectElement).value).toBe('巳');
+    expect((screen.getByLabelText('新郎生肖') as HTMLSelectElement).value).toBe('午');
+    expect((screen.getByLabelText('新娘生肖') as HTMLSelectElement).value).toBe('巳');
   });
 });
 

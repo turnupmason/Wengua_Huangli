@@ -18,7 +18,7 @@
 .app .alm-jia-places { gap: 10px; }
 .app .alm-jia-places + .alm-jia-places { margin-top: 8px; }
 .app details.alm-jia[open] .alm-jia-bar { position: sticky; bottom: 0; z-index: 2; margin-inline: -16px; padding: 10px 16px; background: var(--card); box-shadow: 0 -6px 14px rgb(0 0 0 / .08); }
-@media (max-width: 680px) { .app details.alm-jia[open] .alm-jia-bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 64px); } }
+@media (max-width: 680px) { .app details.alm-jia[open] .alm-jia-bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 64px); box-shadow: 0 -6px 14px rgb(0 0 0 / .08), 0 12px 0 var(--card); /* 和底栏之间那条缝里不露半截字（盲审 s05） */ } }
 .app .alm-jia-bar .alm-jia-fold { margin-left: auto; }
 /* 设计复审 g2-A6/A7/A8：电脑上「我家」展开后卡片整宽、表单只占左边 640px，右边空一大片，保存条也只盖住左半——卡片跟表单一样宽；
    手机上保存条原来两行（按钮一行、提示和收起一行），连底栏占掉屏幕底部约 190px：压成一行，提示字夹在两颗按钮中间 */
@@ -35,6 +35,9 @@
   .app details.alm-jia[open] .alm-jia-bar:has(> button + button) > button {
     justify-self: stretch; margin-inline: 0; padding-inline: 2px; min-height: 48px; height: auto;
   }
+  /* 大字时提示独占一行，不被「收起」盖住（盲审二 s02f-10） */
+  html:is([data-fs='2'], [data-fs='3']) .app details.alm-jia[open] .alm-jia-bar { flex-wrap: wrap; }
+  html:is([data-fs='2'], [data-fs='3']) .app details.alm-jia[open] .alm-jia-bar > span { order: -1; flex: 1 0 100%; }
 }
 @media (max-width: 360px) {
   .app details.alm-jia[open] .alm-jia-bar { gap: 2px 6px; flex-wrap: wrap; }
@@ -43,6 +46,7 @@
   .app details.alm-jia[open] .alm-jia-bar > button { padding-inline: 6px; }
 }
 @media (max-width: 319px) { .app details.alm-jia[open] .alm-jia-bar { padding-inline: 2px; } }
+.app .alm-jia-place label.alm-jia-small > .zh-in { flex: none; width: 7em; } /* 出生时刻那格放得下「时：分」和小钟（盲审二 s02f-14） */
 /* 审图 2026-12-21：文件选择做成按钮，原生框（英文「Choose File」）藏起来但仍可聚焦 */
 .file-pick { position: relative; display: inline-flex; align-items: center; justify-self: start; cursor: pointer; }
 .file-pick > input[type=file] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
@@ -52,6 +56,7 @@
 /* 审图 2026-12-21：「我家」吸底条在超大、特大字号或 360 以下窄屏只说缺什么，括号里的说明不占地方（字段旁边另有说明） */
 html:is([data-fs='2'], [data-fs='3']) .app .alm-jia-bar .alm-jia-paren { display: none; }
 @media (max-width: 360px) { .app .alm-jia-bar .alm-jia-paren { display: none; } }
+@media (max-width: 680px) { .app .alm-jia-bar .dj-inline .alm-jia-paren { display: none; } } /* 可点的那句不换行，带上括号冲出屏右边；选的地方已经写了为什么 */
 /* 设计复审 2026-12-20（g1、g2、g3 里「我家」卡与当天详情的几条）：只放这两处组件的样式，选择器加 .app 起头压过旧规则 */
 
 /* 复审 g2-8、g2-50：页头「我家」那句整句次级墨色（搬家页、婚嫁页同一颜色），只有「点这里填」是链接色 */

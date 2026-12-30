@@ -2,7 +2,7 @@
  * 选定一件事以后才用到的说法和排序（pickRulesReal.ts）。选日子首页只摆月历和事项，用不到，画完再取，不挡第一眼；
  * 选了事项的，网址带着事项就和这一页一起取，页上点的就等它到了再画（useRules）。没到之前这里都给空。
  */
-import { use, useEffect, useSyncExternalStore } from 'react';
+import { use, useEffect, useRef, useSyncExternalStore } from 'react';
 import { skipPlain } from '../domain/nearBest';
 import { afterFirstView, eager, inTurn, ownStuff, whenOwn } from '../services/startup';
 import type * as O from './pickOwnReal';
@@ -57,6 +57,7 @@ export let againstPrefer: typeof R.againstPrefer = { of: () => 0, loss: '' };
 export let avoidPrefer: typeof R.avoidPrefer = (first) => first;
 export let booksAgainst: typeof R.booksAgainst = () => 0;
 export let onlyBest: typeof R.onlyBest = none;
+export let dayOnly: typeof R.dayOnly = none;
 export let onlyHours: typeof R.onlyHours = none;
 export let sujiLead: typeof R.sujiLead = none;
 export let preferJump: typeof R.preferJump = () => 0;
@@ -105,14 +106,16 @@ export let calDay: typeof O.calDay = () => ({}) as never;
 
 let on = false, onOwn = false, asked: Promise<void> | undefined, askedOwn: Promise<void> | undefined;
 const tell = new Set<() => void>();
+/** 告诉 React 已经到了，use() 不用再等一拍。 */
+const got = (p?: Promise<void>) => p && Object.assign(p, { status: 'fulfilled', value: undefined });
 function plug(r: typeof R) {
-  ({ mildHun, xphLine, wgFreeLine, fenZuo, guijiSay, hunPlain, minnanJi, plainXz, plainYxj, xzOwners, slowCure, plainCaution, suDup, snapChongLine, amLocal, onlyNow, movedSay, nearGood, qingSay, sujiSkip, whichDay, oneBook, compareWith, dayTags, fewSay, hourAltDay, hourAltSay, kidOrder, lateHead, partnerPrefer, againstPrefer, avoidPrefer, booksAgainst, onlyBest, onlyHours, sujiLead, preferJump, cardBase, cardRows, withStar, cardTitle, cutBefore, laterDay, nearBetter, nhSay, offGhost, rowSay, swapDay, warnSay, bookNos, bookRows, bookTally, flatWhy, noShousi, glossTerms, fewCompare, fewDays, lightest, sharedSpan, dodged, verdictOf } = r);
-  on = true;
+  ({ mildHun, xphLine, wgFreeLine, fenZuo, guijiSay, hunPlain, minnanJi, plainXz, plainYxj, xzOwners, slowCure, plainCaution, suDup, snapChongLine, amLocal, onlyNow, movedSay, nearGood, qingSay, sujiSkip, whichDay, oneBook, compareWith, dayTags, fewSay, hourAltDay, hourAltSay, kidOrder, lateHead, partnerPrefer, againstPrefer, avoidPrefer, booksAgainst, onlyBest, dayOnly, onlyHours, sujiLead, preferJump, cardBase, cardRows, withStar, cardTitle, cutBefore, laterDay, nearBetter, nhSay, offGhost, rowSay, swapDay, warnSay, bookNos, bookRows, bookTally, flatWhy, noShousi, glossTerms, fewCompare, fewDays, lightest, sharedSpan, dodged, verdictOf } = r);
+  on = true; got(asked);
   tell.forEach((f) => f());
 }
 function plugOwn(r: typeof O) {
   ({ littleWhy, sangOn, withPals, bedSpan, inShop, orderOf, orderSay, moveFrom, calDay, rankMonth, leadWhy, bestWhy, backWhy, heedFromCodes, skipDays, dayReason, hourUse, rowWhy, orderMine, hourPlan, jiaMove, badNames, plainZonghe, noDownFix, downWhy, taishenPlain, dueNear, pregnantOn, taishenDayHit, taishenHeed, youshenPreg, taishenPrefer } = r);
-  onOwn = true;
+  onOwn = true; got(askedOwn);
   tell.forEach((f) => f());
 }
 /** 取不到的不记着，下回再取。 */
@@ -120,14 +123,18 @@ export const loadRules = (): Promise<void> => asked ??= import('./pickRulesReal'
 export const loadOwn = (): Promise<void> => askedOwn ??= import('./pickOwnReal').then(plugOwn).catch((e) => { askedOwn = undefined; throw e; });
 whenOwn(() => Promise.all([loadRules(), loadOwn()]));
 /** 什么都没存过、链接上也只有哪件事哪一天的人，第一眼用不到 pickOwnReal：没有资料时，它们算出来的就是 pickRules 里先给的那些。 */
-export const needOwn = () => !onOwn && (ownStuff() || /[?&](?!(?:e|m|d)=)/.test(location.hash));
+const hasOwn = () => ownStuff() || /[?&](?!(?:e|m|d)=)/.test(location.hash);
+export const needOwn = () => !onOwn && hasOwn();
 
 /** need：这一页已经选了事项，没到就先等着（外层 Suspense 顶上）。 */
 export function useRules(need: boolean, member: boolean) {
   const have = useSyncExternalStore((f) => { tell.add(f); return () => tell.delete(f); }, () => Number(on) + Number(onOwn), () => Number(on) + Number(onOwn));
   useEffect(() => { const load = () => Promise.all([loadRules(), loadOwn()]); return on && onOwn ? undefined : eager() ? void load().catch(() => {}) : afterFirstView(() => inTurn(load)); }, []);
-  if (need && have < 2) {
-    if (!on) use(loadRules());
-    if (!onOwn && (member || needOwn())) use(loadOwn());
+  // 这一遍开始时还没到的，中间到了也照样走 use()：React 接着这一遍重画，两回走的步数不一样就报错、整页重来
+  const first = useRef(have);
+  useEffect(() => { first.current = have; });
+  if (need && first.current < 2) {
+    use(loadRules());
+    if (member || hasOwn()) use(loadOwn());
   }
 }

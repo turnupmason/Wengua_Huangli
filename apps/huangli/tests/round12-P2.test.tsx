@@ -8,7 +8,7 @@ import { goneToday, hourUse, noInlaw, onlyNow, softMonth } from '../src/domain/d
 import { searchEvents } from '../src/domain/eventSearch';
 import { icsCalendar } from '../src/domain/ics';
 import { goodDays } from '../src/services/goodDays';
-import { dropHold, heldDates, holdDay, lineItems } from '../src/services/homeLine';
+import { dayKey, dropHold, heldDates, holdDay, lineItems } from '../src/services/homeLine';
 import { moreNotices } from '../src/services/homePlan';
 import { pickedIcs } from '../src/services/pickedIcs';
 import { weekOfDays } from '../src/services/week';
@@ -119,7 +119,7 @@ describe('考试、面试、入职', () => {
 describe('理发', () => {
   it('刚剪过：先说哪天剪的，好日子从三周后列起（r02-B）；「头上生疮」不进首句（L03-F）', async () => {
     at('2026-12-29', 14);
-    const ls = { 'huangli.picked.v1': { titou: '2026-12-27' } };
+    const ls = { 'huangli.picked.v1': { titou: '2026-12-27' }, 'huangli.after.v1': { [dayKey({ name: '理发', date: '2026-12-27' })]: 'ok' } }; // 答过「剪了」的才算剪过
     const t = await face('#/pick?e=titou&m=2026-12', { ls });
     expect(t).toMatch(/上次 ?12月27日剪的，隔三周再挑：下面是 ?1月17日以后的好日子/);
     expect(t).toMatch(/1月17日起，这个月有 \d+ 天好日子/); // 翻到一月

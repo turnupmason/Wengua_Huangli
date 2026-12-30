@@ -103,7 +103,7 @@ describe('检索：同一小节只列一条', () => {
     expect([r.total, r.books[0].n]).toEqual([17, 17]);
   });
   it('只命中小节名的也列；会员的篇目按同样的数法说有几处', async () => {
-    expect((await search(async () => '## 入宅\n\n看下表。', built, '入宅')).hits.map((h) => h.text)).toEqual(['入宅']);
+    expect((await search(async () => '## 入宅\n\n看下表。', built, '入宅')).hits.map((h) => [h.heading, h.text])).toEqual([['入宅', '看下表。']]);
     const two = { index: { docCount: 2, fields: [{ id: 'zeri', books: [{ id: 'B001', title: '《试书》', field: 'zeri', docs: [{ path: 'a.md', title: '白话讲解' }, { path: 'x.md', title: '全部表格' }] }] }] } } as never;
     expect((await search(async (p) => (p === 'a.md' ? '## 别的' : doc), two, '入宅', { free: true })).locked).toBe(17);
   });

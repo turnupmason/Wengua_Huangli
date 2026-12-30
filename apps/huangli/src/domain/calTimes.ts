@@ -15,12 +15,12 @@ export function calTimes(date: string, hours: ZiliaoHour[] | undefined, ban: Set
   if (!best) return {};
   const hs = set ? byClock(bs) : [best, ...byClock(bs.filter((h) => h !== best))];
   // 跨交节、夜里的，和指定了别处时区的，仍放全天
-  const i = '子丑寅卯辰巳午未申酉戌亥'.indexOf(hs[0].zhi);
+  const i = '子丑寅卯辰巳午未申酉戌亥'.indexOf(hs[0].zhi), zone = chosenZone(ev && ev !== 'all' ? ev : undefined); // 单给这件事选的办事地，从提醒页加进来也认
   return {
     hours: hs.map((h) => hourLabel(h)).join('、'),
     // 第十一轮 r12-5：人在国外、改按北京时间挑的，日历里写明，不然会按当地钟点赴约
-    note: workClock(date) || (chosenZone() && overseas(Date.parse(`${date}T12:00:00Z`)) ? '时辰按北京时间' : undefined),
-    ...(i >= 3 && !jieTag(hs[0]) && !chosenZone() ? { at: [2 * i - 1, 2 * i + 1] as [number, number] } : {}),
+    note: workClock(date) || (zone && overseas(Date.parse(`${date}T12:00:00Z`)) ? '时辰按北京时间' : undefined),
+    ...(i >= 3 && !jieTag(hs[0]) && !zone ? { at: [2 * i - 1, 2 * i + 1] as [number, number] } : {}),
   };
 }
 

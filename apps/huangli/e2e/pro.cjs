@@ -138,7 +138,7 @@ async function freePro(page, ctx) {
   const aCount = await anchuang.locator('.pro-cands li').count();
   assert(aCount > 1, `安床 2028-03 候选 ${aCount} 天`);
   await anchuang.locator('.pro-cands li').nth(0).getByRole('button', { name: '比较' }).click();
-  await anchuang.locator('.pro-cands li').nth(1).getByRole('button', { name: '比较' }).click();
+  await anchuang.locator('.pro-cands li').nth(1).getByRole('button', { name: /^和.+比$/ }).click();
   const cmp = await anchuang.locator('.pro-cmp').textContent();
   assert(cmp.includes('同日对「嫁娶（迎亲）」'), '比较表列出同日对嫁娶的结论');
   const [c1, c2] = await Promise.all([0, 1].map((i) => anchuang.locator('.pro-cmp td').nth(i).boundingBox()));
@@ -517,7 +517,7 @@ async function freePro(page, ctx) {
   const ac8 = card(page, '安床');
   await ac8.locator('.pro-cands li').nth(1).waitFor();
   await ac8.locator('.pro-cands li').nth(0).getByRole('button', { name: '比较' }).click();
-  await ac8.locator('.pro-cands li').nth(1).getByRole('button', { name: '比较' }).click();
+  await ac8.locator('.pro-cands li').nth(1).getByRole('button', { name: /^和.+比$/ }).click();
   await ac8.locator('.pro-cmp').waitFor();
   await ac8.locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
   await card(page, '纳采').locator('label:has-text("师傅自定日期") input').fill('2027-03-03');
@@ -525,7 +525,7 @@ async function freePro(page, ctx) {
   const jq8 = card(page, '嫁娶');
   if ((await jq8.locator('.pro-cands li').count()) > 1) {
     await jq8.locator('.pro-cands li').nth(0).getByRole('button', { name: '比较' }).click();
-    await jq8.locator('.pro-cands li').nth(1).getByRole('button', { name: '比较' }).click();
+    await jq8.locator('.pro-cands li').nth(1).getByRole('button', { name: /^和.+比$/ }).click();
     const chg = card(page, '纳采').getByRole('button', { name: '换一天', exact: true }); if (await chg.count()) await chg.click();
     await card(page, '纳采').locator('.pro-cands li').last().getByRole('button', { name: '定为此日' }).click().catch(() => {});
     await page.waitForTimeout(2500);

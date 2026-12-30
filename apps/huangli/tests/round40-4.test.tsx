@@ -77,7 +77,7 @@ describe('首页', () => {
   const one = (i: number, over: Partial<Commission> = {}): Commission => ({ ...newCommission('ruzhai', '2027-01'), id: `20261224-00${10 + i}`, client: `客人${i}（虚构）`, office: '某某堂', master: '某师傅', ...over });
   it('没有单子：先说是什么、看样单，再新建；拿回旧单子在最后', () => {
     const v = home(), t = plain(v.container);
-    const at = ['结婚、搬家、开店，都要分好几步办', '先看一张样单', '新建一张', '自己家用', '新建：婚嫁日课', '以前排过单子？从文件找回来'].map((x) => t.indexOf(x));
+    const at = ['结婚、搬家、开店，都要分好几步办', '先看一张婚嫁样单', '新建一张', '自己家用', '新建：婚嫁日课', '以前排过单子？从文件找回来'].map((x) => t.indexOf(x));
     expect(at.every((x, i) => x >= 0 && (!i || x > at[i - 1]))).toBe(true);
     expect((v.getByRole('radio', { name: /自己家用/ }) as HTMLInputElement).checked).toBe(false); // D-0035 F26：没出过单子的先问，不替他选
   });

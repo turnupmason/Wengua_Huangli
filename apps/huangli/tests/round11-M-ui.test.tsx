@@ -37,7 +37,7 @@ describe('家里的日子', () => {
     expect(readFamily()).toMatchObject([{ kind: 'birth', m: 12, d: 20 }, { kind: 'ji', m: 11, d: 24, from: '2024-01-05' }]);
     expect(text()).toMatch(/爸爸的忌日1月1日（周五），还有10天农历冬月廿四，三周年/);
     fireEvent.click(screen.getAllByRole('button').find((b) => b.textContent!.replace(/\s/g, '').startsWith('奶奶的农历生日'))!); // D-0042 L04-2：点开这一行才有「去掉」
-    fireEvent.click(btn('去掉奶奶'));
+    fireEvent.click(btn('去掉奶奶的农历生日'));
     expect(readFamily()).toHaveLength(1);
   });
   it('发给家人：先说清谁拿到都能看；自己那条要写家里人怎么叫', async () => {

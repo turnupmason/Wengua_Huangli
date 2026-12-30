@@ -14,7 +14,7 @@ import { nextLunar } from './lunarNext';
 import { zuoqi } from './zuoqi';
 
 /** 安床和搬进去谁先谁后，全站一个说法（D-0021、pro.ts EARLY_OK）。 */
-export const bedDay = (at = '入宅') => `${at}同一天就行，也可以前几天先安好`;
+export const bedDay = (at = '入宅') => `${at}同一天合适就一起办，不合适另挑一天，前几天先安好也行`;
 
 /** when：隔多久；date：算得出的公历哪天；hash：去哪一页（没有 date 的是去挑）；e：要另挑的那件事；src：依据。 */
 export interface Step { name: string; when: string; date?: string; hash?: string; e?: EventId; note?: string; src?: string }
@@ -56,7 +56,7 @@ export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?
       { name: '周岁', when: '满一年', date: zhou, src: LAO, note: '抓周：摆上书、笔、算盘，看孩子先抓哪样。' }];
   }
   if (chain === 'move') return [
-    { name: '安床', when: '搬进去那天安床也合适就一起办，不合适另挑一天', ...go('anchuang', date, today), src: LAO },
+    { name: '安床', when: bedDay('和搬进去'), ...go('anchuang', date, today), src: LAO },
     { name: '水电、物业', when: '搬进去一周左右', date: plus(date, 7), note: '核对过户办好没有：水、电、燃气、宽带；到物业登记车位和门禁。' /* 提前一周的清单里已有「过户」，这里只核对（006-4） */ },
     { name: '暖房', when: '搬进去以后', ...go('yanke', plus(date, 1), today, '暖房'), src: LAO, note: '请亲友来新家坐坐、吃顿饭。' }, year('搬家')];
   if (chain === 'open') return [

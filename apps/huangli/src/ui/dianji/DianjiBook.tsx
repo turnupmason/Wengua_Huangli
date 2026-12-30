@@ -278,7 +278,7 @@ export const OFTEN = ['搬新家第一顿吃什么', '本命年能不能结婚',
 const ZOO: Record<string, string> = { '🐭': '鼠', '🐀': '鼠', '🐮': '牛', '🐂': '牛', '🐯': '虎', '🐅': '虎', '🐰': '兔', '🐇': '兔', '🐲': '龙', '🐉': '龙', '🐍': '蛇', '🐴': '马', '🐎': '马', '🐑': '羊', '🐐': '羊', '🐵': '猴', '🐒': '猴', '🐔': '鸡', '🐓': '鸡', '🐶': '狗', '🐕': '狗', '🐷': '猪', '🐖': '猪' };
 export function readAsk(raw0: string, all: DianjiBook[], now = new Date()): ReturnType<typeof read> {
   // 表情：生肖的换成字，别的去掉；整句只有表情的照原样
-  raw0 = raw0.replace(/\p{Extended_Pictographic}/gu, (x) => ZOO[x] ?? ' ').replace(/[\uFE0F\u200D]/g, '').replace(/\s+/g, ' ').trim() || raw0;
+  raw0 = raw0.replace(/\p{Extended_Pictographic}/gu, (x) => ZOO[x] ?? ' ').replace(/[\uFE0F\u200D]/g, '').replace(/\s+/g, ' ').trim().replace(/^抽[签籤]$/, '求签') /* 一回事，出同一段（盲审 s14） */ || raw0;
   const cn = /^[a-z\s'’?!.,]+$/i.test(raw0) && !sosIn(raw0) ? fromPY(raw0) ?? (CALENDAR_ONLY ? raw0 : fromPinyin(raw0)) : raw0.replace(/^[a-z]+(?:\s+[a-z]+)*(?=\s*[\u4e00-\u9fff])/i, (x) => fromPY(x) ?? x); // 整句拼音的换成汉字再认、再搜；换出来像求助的不换，照原话先问
   const raw = cn !== raw0 && (sosIn(cn) || unsureAway(cn) || maybeMeet(cn)) ? raw0 : cn, b = sosIn(raw) ? null : bareWord(raw);
   const one = b && read(b.w, all, now), hit = !!one && !one.hold && (!!one.lib || one.named.length > 0); // 只问一个词是什么的：和单搜它答同一句
@@ -302,15 +302,17 @@ export function readAsk(raw0: string, all: DianjiBook[], now = new Date()): Retu
   const s = /^[\u4e00-\u9fff]{2,4}$/.test(raw) && !whole.ask && !whole.lib && !whole.hold && !whole.named.length && !sosIn(raw) ? folkAsk(`${toJian(raw)}是什么`, now, false, true) : null;
   return s ? { ...whole, lib: { say: s.say, go: s.go } } : whole;
 }
+/** 带逗号、没有一个今天口语字的，是抄来的原句：照整句去书里找，不挑里头一个词换掉（盲审 s15：「雨水中，地气上腾」被换成「雨水」）。 */
+export const isQuote = (raw: string) => /^[^，。；]{3,12}[，。；][^，。；]{3,12}/.test(raw) && !ASKS.test(raw) && !/[的了吗呢吧嘛啊我你他她它们这那哪啥什么怎样要想能会不没有在给把和跟年月日天号]/.test(toJian(raw));
 function read(raw: string, all: DianjiBook[], now: Date) {
   const half: Half = [], src = { books: all, tools: TOOLS }, twin = raw && !sosIn(raw) && !unsureAway(raw) && !maybeMeet(raw) ? twinOf(raw) : undefined;
   // 「今年小年是二十三还是二十四，我们南方的」：后头交代自己是哪儿人的，去掉再认一遍
   const home = raw.replace(/[，,\s]*我们(?:南方|北方|这边|这里|那边|老家)(?:人|的|这边)*$/, '');
   // 「同事家老人走了，白包钱数怎么给」：随礼的事只看问的那半截
   const gift = /[，,\s]([^，,\s]*(?:白包|帛金|奠仪|随礼|份子钱)[^，,]*)$/.exec(raw)?.[1];
-  const ask = raw && !sosIn(raw) ? (gift ? bookAsk(gift, now, src) : null) ?? bookAsk(raw, now, src, half) ?? loose(raw, now) ?? (twin ? bookAsk(twin, now, src) : null) ?? (home !== raw ? bookAsk(home, now, src) : null) ?? longIn(raw, now, src) ?? (raw.length > 4 && (ASKS.test(raw) || raw.length > 7) && !all.some((b) => b.title.includes(raw)) ? termIn(raw, now, half) : null) : null;
+  const ask = raw && !sosIn(raw) && !isQuote(raw) ? (gift ? bookAsk(gift, now, src) : null) ?? bookAsk(raw, now, src, half) ?? loose(raw, now) ?? (twin ? bookAsk(twin, now, src) : null) ?? (home !== raw ? bookAsk(home, now, src) : null) ?? longIn(raw, now, src) ?? (raw.length > 4 && (ASKS.test(raw) || raw.length > 7) && !all.some((b) => b.title.includes(raw)) ? termIn(raw, now, half) : null) : null;
   // 「本命年要注意什么」「安床忌什么」：认得的词拿出来答、拿去搜；求助的给卡，口气像的不发服务器、带号码（下面都看原话 raw）
-  const word = ask?.w || (raw && !sosIn(raw) && !unsureAway(raw) && !maybeMeet(raw) && !libAnswer(toJian(raw.replace(/[《》\s]/g, ''))) && askedWord(toJian(raw), (w) => !!libAnswer(w) || alsoOf(w).length > 0 || !!SEARCH_HINTS[w] || COMMON_TERMS.includes(w) || EVENT_LIST.some((e) => e.label.includes(w)))) || raw;
+  const word = ask?.w || (raw && !isQuote(raw) && !sosIn(raw) && !unsureAway(raw) && !maybeMeet(raw) && !libAnswer(toJian(raw.replace(/[《》\s]/g, ''))) && askedWord(toJian(raw), (w) => !!libAnswer(w) || alsoOf(w).length > 0 || !!SEARCH_HINTS[w] || COMMON_TERMS.includes(w) || EVENT_LIST.some((e) => e.label.includes(w)))) || raw;
   // 整句里只认得一个词的（「端午能不能洗冷水澡」认得端午）：那个词的话答不到这一问，就不拿它当答案
   const q = !ask && word !== raw && isAsk(raw) && gap(toJian(raw), `${word}${libAnswer(toJian(word), now)?.say ?? ''}`) ? raw : word;
   const core = q.replace(/[《》\s]/g, ''), byName = all.filter((b) => (core.length > 2 && b.title.includes(core)) || b.title === `《${core}》`);
@@ -364,7 +366,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const [yes, setYes] = useState(''); // 点了三条里认出来的那个词的那句
   const ask = (judged || waiting) && (!hold || yes === raw) ? judged?.ans ?? (judged && yes === raw ? judged.base : null) : first.ask, lib = (judged || waiting) && !hold ? ask : first.lib;
   const [no, setNo] = useState(''); // 点过「都不是」的那句
-  const days = !!judged && !ask && !hold && PICK_DAY.test(raw) ? pickOf(q) : null, nope = !!judged && (no === raw || (!ask && !hold && !judged.near.length && !(days && fitsPick(q, days)))), maybe = judged && !nope && yes !== raw && !(days && fitsPick(q, days)) && (!judged.ans || hold) && (!hold || (judged.p ?? 0) > 0.5) ? judged.near : [];
+  const days = !!judged && !ask && !hold && PICK_DAY.test(raw) ? pickOf(q) : null, nope = !!judged && (no === raw || (!ask && !hold && !judged.near.length && !(days && fitsPick(q, days)))), maybe = judged && !isQuote(raw) && !nope && yes !== raw && !(days && fitsPick(q, days)) && (!judged.ans || hold) && (!hold || (judged.p ?? 0) > 0.5) ? judged.near : [];
   const { data, error, dataKey, retry } = useRemote<DianjiSearch>(open && q && !hold ? key : null, () => searchDianji(q, { o, b: fb, f: ff }));
   const ready = data && dataKey === key ? data : null;
   // 第五轮 L-26：出结果后焦点从页头移到「共 N 处」，读屏不用从头再听一遍（正在输入时不动）
@@ -483,7 +485,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
           {/* 第十轮 p26-N2：搜的是书名，先给这本书（书里不一定写着自己的名字） */}
           {named.length > 0 && <span>打开这本书：{named.map((b) => <a key={b.id} href={`#/dianji/book?b=${b.id}`}>{b.title}</a>)}</span>}
           {!CALENDAR_ONLY && /^(做?梦|昨晚梦|梦见|梦到)/.test(q) && !MISS.test(q) && <span>{tidy('老书写得重，是古人的说法，不用当真；梦见它不是真要出事。')}</span>}
-          {CALENDAR_ONLY && /梦/.test(q) && !MISS.test(q) && ready?.total === 0 && <span>{tidy('这里没有收讲梦的书。')}</span>}
+          {CALENDAR_ONLY && /梦/.test(q) && !MISS.test(q) && ready?.total === 0 && <span>{tidy('这里没有逐条解梦的书。')}<a href={searchHref({ q: '占梦' })}>古人怎么占梦<span className="go" aria-hidden="true"> ›</span></a></span>}
           {MISS.test(q) && <span>{tidy('白天惦着谁，夜里就梦见谁，书里叫「想梦」：忽吉忽凶，好坏都不用当真。')}{!CALENDAR_ONLY && <a href={searchHref({ q: '想梦' })}>看书里怎么说</a>}</span>}
           {abroad && <span>{tidy(abroad.say)}<a href={abroad.go[0].href}>{abroad.go[0].label}<span className="go" aria-hidden="true"> ›</span></a></span>}
           {pick && !none && <span>{told.length === 0 && tidyBook(oldName ? `老书里把「${core}」写作「${oldName}」。` : EVENT_PLAIN[pick.id as EventId] ? `「${/\s/.test(raw.trim()) ? pick.label : core}」说的是${cutAfter(EVENT_PLAIN[pick.id as EventId], '。')[0].replace(/。$/, '')}。` : '')}{pick.id === 'banjia' && !/般移/.test(core) && tidyBook('书里的「般移」「移徙」也是搬家。')}{tidy(['要给', pick.label, '挑日子，到「选日子」看。'])}<br /><a href={`#/pick?e=${pick.id}`}>看哪几天合适<span className="go" aria-hidden="true"> ›</span></a></span>}
@@ -627,7 +629,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
               );
             })}
             {pager}
-            {!!ready.locked && <LockLine say={`另外 ${ready.locked} 处在会员的篇目里。${FREE_DOCS}，开通会员可读全部。`} />}
+            {!!ready.locked && !(CALENDAR_ONLY && dreamy && !ready.total) /* 刚说没有解梦的书，不接着叫人开会员去看（盲审 s14f） */ && <LockLine say={`另外 ${ready.locked} 处在会员的篇目里。${FREE_DOCS}，开通会员可读全部。`} />}
           </>
         )}
       </Gate>

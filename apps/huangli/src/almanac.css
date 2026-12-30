@@ -429,6 +429,7 @@ html[data-fs='3'] .alm-rank-head i { display: table; margin: 0 0 4px; } /* 超�
 .alm-manyue-alt button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 /* 「平」的相对最好：中性灰，不包装成好日子；最凶另起一段（F-11） */
 .alm-rank-row.is-flat .alm-rank-head i { background: var(--mo-3); }
+@media (max-width: 680px) { .pro-page .alm-rank-row.is-flat .alm-rank-head i { display: table; margin: 0 0 4px; } } /* 日课单：章自己一行，长标题折行也对得齐（盲审二 s23m-L10） */
 .alm-rank-row.is-flat button { background: none; }
 .alm-rank-sep { width: 100%; margin: 2px 0; border: 0; border-top: 1px solid var(--rule-2); }
 /* 0 天不用大号绿字（L-06） */

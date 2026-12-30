@@ -275,7 +275,7 @@ describe('在国外过年，一周做一件（N34）', () => {
   it('存一份带得走', async () => {
     const { exportAll, mineLines } = await import('../src/services/keep');
     go('Europe/London', '2026-12-23T12:00:00', { 'huangli.abroad.v1': { '2027|回不回': '2026-12-23' } });
-    expect(mineLines()).toContain('在国外过年那张单子');
+    expect(mineLines()).toContain('不回家过年那张单子');
     expect(exportAll()).toContain('2027|回不回');
   });
 });

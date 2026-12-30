@@ -5,7 +5,7 @@ import { noHourDay, nianSay, tipOnly, yearWide, LATE_RE, isGood, tierWord, menXi
 import { mildHun, mingSay, MONTH_OFF, noInlaw, FEN_ZUO, SIXTY, aotouTitou, isDaliyue, isInternal, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainVotes, plainZonghe, tierTrace, titaiNoteShown, oneVoice, taishenPlain } from './plain';
 import { dropSaid, say, sayLite } from './say';
 import { afterLabel, bannedHours, clockGap, bestHours, noRec, xphFallback, xphSay, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
-import { bestCaution, dayTags } from './rank';
+import { bestCaution, dayOnly, dayTags, onlyHours } from './rank';
 import { setGo } from './errand';
 import { dateLabel, ZHI, byClock, jieLingOf, fixedDay, fixedOf, goAnyway, niangName, HEED_CODE, XPH_CODE, noDownSay, heedCodeOf, heedFromCodes, hourCodeOf, BANQUET_LINE, SHA, ZANG_EV, KID_EV, minorWay, spouseWay, sayYear, shareYear, yearSlow, YEAR_SLOW, type DayShareOpts, previewShareText, formatShare } from './calendarShare';
 export { BANQUET_LINE, elseSay, goAnyway, sayYear, yearSlow, YEAR_SLOW, dateLabel, BRAND_URL, shareBase, byClock, HOURS_LINE, jieLingOf, fixedDay, fixedOf, HEED_CODE, noDownSay, heedFromCodes, shaOf, ZANG_EV, BIZ_EV, minorWay, spouseWay, snapChongLine, chongZhi, YI_NONE, clockSay, shareClock, workClock, type DayShareOpts } from './calendarShare';
@@ -325,7 +325,7 @@ export function heedItems(j: AlmanacJudgedData, why: string[], o: HeedOpts = {})
   const fam = o.fam ?? '家里人';
   const items: HeedItem[] = [];
   const late = j.cautions.find((c) => LATE.test(c));
-  if (late) { const m = /^只有北京时间 ?(\d+):(\d{2}) ?以后能用/.exec(late); items.push({ code: m ? `J${m[1]}${m[2]}` : late.startsWith('这天没有能用的时辰') && /才交/.test(late) ? 'J' : late.includes('没有能用的时辰') ? 'D' : '', text: m ? heedFromCodes(`J${m[1]}${m[2]}`)[0] : late.startsWith('这天没有能用的时辰') && /才交/.test(late) ? heedFromCodes('J')[0] : late.startsWith('这天没有能用的时辰') ? HEED_CODE.D /* fix15（u3 文字 4）：不再「时段里没有能用的时辰，这天没有能用的时辰」说两遍 */ : late.includes('没有能用的时辰') ? `${HEED_CODE.D}，${late.replace(/：.*$/, '')}` : late.replace(/：.*$/, '') }); }
+  if (late) { const m = /^只有北京时间 ?(\d+):(\d{2}) ?以后能用/.exec(late); items.push({ code: m ? `J${m[1]}${m[2]}` : late.startsWith('这天没有能用的时辰') && /才交/.test(late) ? 'J' : late.includes('没有能用的时辰') ? 'D' : '', text: m ? ((only) => (only ? `这天${dayOnly(only)}（北京时间 ${m[1]}:${m[2]} 交节以后才算）` /* 只说「8:18 以后能用」，看的人以为整天都行（s07m-3） */ : heedFromCodes(`J${m[1]}${m[2]}`)[0]))(onlyHours(j)) : late.startsWith('这天没有能用的时辰') && /才交/.test(late) ? heedFromCodes('J')[0] : late.startsWith('这天没有能用的时辰') ? HEED_CODE.D /* fix15（u3 文字 4）：不再「时段里没有能用的时辰，这天没有能用的时辰」说两遍 */ : late.includes('没有能用的时辰') ? `${HEED_CODE.D}，${late.replace(/：.*$/, '')}` : late.replace(/：.*$/, '') }); }
   // 第八轮 S3②（x5）：凶日交节那一句和详情同一句（「交节以前的时辰仍属上个月，不推荐；交节以后……相对好一点的只有未时」），不再「只有 9 时 46 分以后能用」紧跟「凶」
   if (late && items[0] && /凶/.test(tierOf(j)) && /^只有[^：]*?北京时间/.test(late)) items[0] = { ...items[0], text: lateSay(late, tierOf(j)) };
   // 升降一句已写「没有能用的时辰」的，「要留意」不再说第二遍（链接短码照带，落地页没有升降那一句）
@@ -607,7 +607,8 @@ export function dayShareLines(o0: DayShareOpts & { judged: AlmanacJudgedData }):
   const hl0 = o.ev === 'qiuyi' && o.hours?.length ? QIUYI_HOURS : isGood(o.judged) || fixedDay(o.judged.cautions) || fixedLine || goOut || (fixedOf(o.ev, o.judged) && !noHourDay(o.judged)) /* D-0037 Q7 B、D-0039：考试、出行第一行已说照常去，好时辰照给 */ ? (o.ev === 'manyue' || o.ev === 'bairi' || o.ev === 'yanke' ? `${banquetLine(o.hours)}${o.ev !== 'yanke' ? babyDayHours(o.hours, ban, o.win) : ''}` : hoursLine(o.hours, ban, o.win, o.ev, bannedHours(o.judged.cautions))) : undefined;
   // 第十轮 p12-6：不宜的日子页面照给时辰（「只在不得不这天办时参考」），分享也写挑哪个时辰；冲得太重、时辰化解不了的不写
   const force = hl0 === undefined && !zang0 && /凶/.test(tierOf(o.judged)) && !noHourDay(o.judged) && !why.some((w) => /相冲|这天冲/.test(w)) ? hoursLine(o.hours, ban, o.win, o.ev, bannedHours(o.judged.cautions)) : undefined;
-  const hl = hl0 ?? (force && /^好时辰：/.test(force) ? `不得不这天办的，挑${force.replace(/^好时辰：/, '')}` : undefined);
+  const hl1 = hl0 ?? (force && /^好时辰：/.test(force) ? `不得不这天办的，挑${force.replace(/^好时辰：/, '')}` : undefined);
+  const hl = o.ev === 'jiaqu' && hl1 && /^好时辰：|里最好的是次吉：/.test(hl1) ? `${hl1}；说的是接亲，开席按习惯` /* 收到图的人不知道是接亲还是开席（盲审二 s03m-6） */ : hl1;
   // 升降一句已按他算过的冲（「和爸妈家的配合：相冲，最多只算凶」），冲煞一句不再把他列进「只作提醒」（换资料复走 w8 爸妈家）
   const ow = o.owners ?? {};
   // 第八轮 S3④（n2）：升降一句真说了冲（「这天和家里人正面相冲」）才把那位从冲煞一句里拿掉；没说的（上吉那天没有那一步）照点名

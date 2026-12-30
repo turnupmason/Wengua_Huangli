@@ -113,6 +113,8 @@ export interface DgMonth extends DgPart {
   yongji: string | null;
   /** 第八轮 D-0035 F33：这个月里按「选日子 › 修造起房」逐日等级是「平」以上、时段里有能用时辰的日子（server/almanac.ts answerDonggong 补上）。 */
   okDays?: string[];
+  /** okDays 里逐日等级是次吉、上吉的：头一个能用的日子只是「平」时，页面说一句哪天更好 */
+  goodDays?: string[];
 }
 export interface DgYear extends DgPart {
   yearGz: string;

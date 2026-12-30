@@ -59,7 +59,7 @@ export const weekOwn = (from: string, jia: Jia): { date: string; name: string; w
 
 export async function weekOfDays(today: string, jia: Jia): Promise<Week> {
   const from = weekFrom(today);
-  const sad = !!homeNow(today).sad?.(today);
+  const home = homeNow(today), sad = !!home.sad?.(today);
   const cars = driveDays(from, 7).filter((d) => !openDates(from).some((x) => x.event === 'chuxing' && x.date === d));
   const events = weekEvents().filter((e) => !(e === 'chuxing' && cars.length) && !eventState(e, today).nurse && !(sad && (e === 'titou' || e === 'yanke'))); // 刚做完手术的，这一周不推理发（r10-A）
   const items = events.map((e) => { const a = pickDefaults(e, jia, today); return { e, couple: a.couple, zhu: a.zhu }; });
@@ -72,7 +72,8 @@ export async function weekOfDays(today: string, jia: Jia): Promise<Week> {
   const rows = Array.from({ length: 7 }, (_, i): WeekRow => {
     const date = plus(from, i), d = digest.find((x) => x.d === date), k = talks.find((x) => x.d === date), mine = mineDays.filter((x) => x.date === date);
     // 前一天那句说的是第二天的事（「明天装修」），第二天那行自己写着：这里换成当天那件小事
-    const t = k?.own && mineDays.some((x) => x.date !== date && k.t.includes(x.name)) ? (sad || mine.length ? '' : d?.p.t ?? '') : onDay(k?.t ?? '', date === now.day ? '今天' : '这天');
+    const t0 = k?.own && mineDays.some((x) => x.date !== date && k.t.includes(x.name)) ? (sad || mine.length ? '' : d?.p.t ?? '') : onDay(k?.t ?? '', date === now.day ? '今天' : '这天');
+    const t = /亲戚|朋友|约|逛街/.test(t0) && home.sad?.(date) ? '' : t0; // 做七没完，不劝走亲访友（盲审 s11）
     // 当天有定好的事：写那件事的钟点，不再写平常办事的那一份，一天不出两套（N03-3）
     const at = own.flatMap((x, k) => (x.date === date && hours[k] ? [{ hash: x.hash, say: hours[k] }] : []));
     // 今天的好钟点过了没有，和今日页第一屏、提醒同一处算（L01-I、N09-新3）
@@ -84,7 +85,7 @@ export async function weekOfDays(today: string, jia: Jia): Promise<Week> {
   const things = events.map((event): WeekThing => {
     const st = eventState(event, today);
     // 填了生日：约人和今日页「往后几天」同一处挑，两页不打架
-    const mine0 = event === 'yanke' ? me?.days.filter((d) => d >= from && d < to && !bigOn(today, d) && !(d === now.day && now.h >= 20) /* 晚上 8 点起不算今天，和别的几件一样（N10f-2） */) : undefined;
+    const mine0 = event === 'yanke' ? me?.days.filter((d) => d >= from && d <= plus(today, 7) /* 和首页「往后几天」看同样远，不会一处叫下周三、一处说没有（盲审 s06） */ && !bigOn(today, d) && !(d === now.day && now.h >= 20) /* 晚上 8 点起不算今天，和别的几件一样（N10f-2） */) : undefined;
     // 只列三天：最近的、首页说的更好那天一定在（N06g-5）
     const up = mine0?.find((d) => d > today && me!.best.includes(d)), mine = mine0 && (mine0.length > 3 && up && !mine0.slice(0, 3).includes(up) ? [...mine0.slice(0, 2), up] : mine0.slice(0, 3));
     const name = mine ? me!.name : NAME[event] ?? showLabel(EVENT_LIST.find((x) => x.id === event)!.label);

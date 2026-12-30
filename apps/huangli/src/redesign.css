@@ -14,7 +14,7 @@
 .app :is(.seal, .seal-key, .seal-inline, .dj-t2)[data-lv='次吉'] { border-color: var(--ji); color: var(--ji); background: none; }
 .app :is(.seal, .seal-key, .seal-inline, .dj-t2)[data-lv='凶'] { border-color: transparent; color: var(--xiong); background: var(--xiong-bg); }
 .app :is(.seal, .seal-key, .seal-inline, .dj-t2)[data-lv='大凶'] { border-color: var(--dx); color: var(--on-dx); background: var(--dx); }
-.app .dj-t2:is([data-lv='上吉'], [data-lv='大吉'], [data-lv='次吉'], [data-lv='平'], [data-lv='凶'], [data-lv='大凶']) { border: 1.5px solid; padding-block: 0; }
+.app .dj-t2:is([data-lv='上吉'], [data-lv='大吉'], [data-lv='次吉'], [data-lv='平'], [data-lv='凶'], [data-lv='大凶']) { border-width: 1.5px; border-style: solid; padding-block: 0; } /* 不写颜色：原来把「上吉」的边框改成了字色，夜里看着小一圈 */
 .app :is(.seal, .seal-key) { border-width: 1.5px; white-space: nowrap; }
 
 .app .zl-clock li { border-width: 1.5px; }
@@ -165,6 +165,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .today-often > p .today-often-edit { background: none; border: 0; }
 /* 总评下面的冲谁、好时辰：和总评一样靠左，一条细线隔开，读起来是一组「今天的事实」 */
 .app .leaf-body .leaf-chong-top { text-align: left; justify-content: flex-start; }
+.app .alm-side .leaf-body > .leaf-jj { text-align: left; } /* 交节那句和上下几段一样靠左（盲审二 s04m-14） */
 .app .leaf-body .leaf-chong-top:not(.is-warn) { padding-left: 0; padding-right: 0; }
 .app .leaf-chong-top button { color: var(--mo); text-decoration: underline; text-underline-offset: 3px; }
 /* 「这是通用宜忌」一句：和牌面同样留边 */
@@ -296,7 +297,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
   .app .leaf-foot dt { font-weight: 600; color: var(--mo-2); }
 }
 .app .leaf-foot-more > summary { padding: 0 19px 0 16px; }
-.app .zone-settings > summary { padding-right: 3px; }
+.app .zone-settings > summary { padding-right: 0; } /* 和上下几行的 › 一条竖线（盲审二 s23m-L2） */
 .app .today-hours > .zone-settings { border-top: 1px solid var(--rule); }
 .app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more) > summary::before { content: none; }
 .app :is(.alm-listquote, .alm-why-note, .pick-fixed-books, .alm-basis details:not([class])) > summary {
@@ -537,7 +538,10 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
   .app .app-tabs a { padding-inline: 7px; font-size: min(16px, var(--fs-md)); }
   .app .app-head { column-gap: 4px; }
   .app .app-brand { font-size: min(18px, var(--fs-lg)); }
+  html:is([data-fs='2'], [data-fs='3']) .app .app-tabs a { font-size: var(--fs-md); } /* 选了大字，最常点的五个页签也跟着大（盲审 s30） */
 }
+@media screen and (min-width: 681px) and (max-width: 819px) { html:is([data-fs='2'], [data-fs='3']) .app a.app-brand { gap: 0; font-size: 0; } } /* 竖着的平板摆不下：名字让给页签，只留图标 */
+@media (min-width: 681px) { html[data-fs='3'] .app .app-fs-menu { width: 400px; } } /* 四档字号不挤出槽，时区那格写得全 */
 @media screen and (orientation: landscape) and (max-height: 480px) {
   .app { --head-h: 51px; }
   .app .app-head { padding-block: calc(var(--app-safe-top) + 3px) 3px; } /* 留 3px：选中的底色、「设置」「我的」的框原来顶着页头上下两边（第三十三批 6.03） */
@@ -795,7 +799,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 .app :is(.alm-jia, .alm-pick, .today-often-pick):has(a[href^="tel:"]) :is(.alm-jia-bar, .alm-pick-done, .today-often-bar) { position: static; }
 /* 2026-12-16 小白通读：干支一行后的「?」——点了在标签下面说干支、黄道、建日是什么；圆圈小、点按区 44px，不多占一行 */
 .app .leaf-gz .leaf-gz-q { position: relative; z-index: 1; display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; margin: 0 0 0 .3em; padding: 0; border: 1px solid var(--rule-2); border-radius: 50%; background: none; color: var(--mo-3); font: 600 var(--fs-xs)/1 var(--sn); vertical-align: .12em; cursor: pointer; }
-.app .leaf-gz .leaf-gz-q::after { content: ''; position: absolute; inset: -15px -13px -10px; } /* 下面紧挨着「月历」，两个的点按区各够 40：重叠的 1px 归月历 */ /* 第九轮 U6（n4-R6）：点按区 44×44 */
+.app .leaf-gz .leaf-gz-q::after { content: ''; position: absolute; inset: -17px -13px -10px; } /* 下面紧挨着「月历」，两个的点按区各够 40：重叠的 1px 归月历 */ /* 第九轮 U6（n4-R6）：点按区 44×44 */
 .app .leaf-gz .leaf-gz-q[aria-expanded='true'] { border-color: var(--jin); color: var(--jin); }
 .app .leaf-gz-say { text-align: left; }
 /* 交节当天「22:10 交小寒：宜忌按十二月看…」在宜忌两栏下面占满一行，和「日常上香…」那句对齐（原来挤在宜栏底下一窄条、贴着卡片边） */
@@ -1058,7 +1062,7 @@ html { text-spacing-trim: space-all; }
 /* 审图 2026-12-21：列表右栏「闽台通书另有忌」一行写开，把左边说明挤成一列四五个字；右栏里折成两行，不撑宽 */
 .app .alm-list .seals .alm-minnan { max-width: 4.6em; text-align: right; line-height: 1.4; }
 html:is([data-fs='2'], [data-fs='3']) .app .alm-list .seals .alm-minnan { max-width: none; text-align: left; }
-@media screen and (max-width: 370px) { html:is([data-fs='0'], [data-fs='1']) .app .alm-list .seals .alm-minnan { max-width: none; text-align: left; } }
+@media screen and (max-width: 680px) { html:is([data-fs='0'], [data-fs='1']) .app .alm-list .seals .alm-minnan { /* 手机上签排成一行，和等级签并排 */ max-width: none; text-align: left; } }
 html:is([data-fs='2'], [data-fs='3']) .app .alm-rank li .alm-nw { display: inline-block; max-width: 100%; white-space: normal; vertical-align: top; }
 /* 第十轮复测 p04-N3、p13-N6：宜忌的词能点；这几条原来只在今日页的样式里，直接打开选日子时变成浏览器默认的蓝下划线 */
 .app .leaf .leaf-yi-a { color: inherit; text-decoration: underline dotted var(--mo-3) 1px; text-underline-offset: 4px; padding-block: 6px; margin-block: -6px; /* 第十一轮 r29-7：点按范围 */ }

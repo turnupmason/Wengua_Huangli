@@ -207,7 +207,7 @@ describe('这一批改的', () => {
     expect(t).toMatch(/对上了\s5\s个/);
     expect(t).toContain('书里说可以不算的');
     expect(t).toContain('鸡飞关：按生日有这一关，书里说夜里出生的无妨，不算在内。');
-    expect(t).toContain('《鳌头通书》「鸡飞关」生时逢子时（23–1 点，半夜）。书里还说，夜里出生的无妨。所以不算在内。'); // 原文照旧点得开
+    expect(t).toContain('《鳌头通书》「鸡飞关」生时逢子时（前一天 23 点到 1 点，半夜）。书里还说，夜里出生的无妨。所以不算在内。'); // 原文照旧点得开
     expect([...document.querySelectorAll('.dj-result table tr')].find((r) => r.textContent!.startsWith('鸡飞关'))!.textContent).toBe('鸡飞关不算在内不犯');
     expect(t).toContain('借汉朝名将李广射箭作比；三、六、九、十二岁这几年多留心磕碰书里叫「李广将军箭」；出自《鳌头通书》；书里说八字里有相冲才算；这个生辰午子相冲');
     expect(t).toContain(LATE_ZI);
@@ -390,7 +390,7 @@ describe('这一批改的', () => {
   it('合婚宜婚的日子：还没到立春的日子行里写明算上一年；「介意的看」先找一点讲究都没有的那天', () => {
     const s = src('src/ui/dianji/tools/HehunTool.tsx');
     expect(s).toContain('jieYear(d.date) !== Number(d.date.slice(0, 4)) && `还没到立春，算${jieYear(d.date)}年`');
-    expect(s).toMatch(/noClash = list\.find\(\(d\) => !d\.hour && !monthHeed\(d\) && !d\.heed && !guiyueOf\(d\.date\)\)/);
+    expect(s).toMatch(/!x\.hour && !x\.heed && hunDay\(x\) && !guiyueOf\(x\.date\)/); // 盲审二 s23m-M1：白天还得接得了亲
   });
   it('合婚：「新人宜缓的年份」只留一个小标题，书上怎么定的并在年份单子下面', () => {
     const s = src('src/ui/dianji/tools/HehunTool.tsx');

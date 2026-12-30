@@ -137,7 +137,7 @@ const ProView = lazyRetry(() => {
 }, '日课单');
 
 /** 页里自己的返回，从里到外：单子预览、编辑页、「我的」里面几页、从别处点进来的书、典籍和推算 */
-const UP = ['.print-tools > button:first-child', '.alm-pagehead > .pro-back', '.app-back a', '.dj-book > .is-back', '.dj-page > .dj-crumb a'];
+const UP = ['.print-tools > button:first-child', '.qm-back button' /* 起名从名单点进一个名字：先回名单（盲审二 s13m-8） */, '.alm-pagehead > .pro-back', '.app-back a', '.dj-book > .is-back', '.dj-page > .dj-crumb a'];
 type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute; bad?: string; outsideMonth?: string } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string } | { page: 'tixing' } | { page: 'renqing' } | { page: 'fankui' } | { page: 'cunfen' } | { page: 'wode' } | { page: 'guonian' } | { page: 'shun' } | { page: 'zhou' } | { page: 'yue' };
 
 const ZHI = new Set(ZODIAC.map((z) => z.zhi));
@@ -312,7 +312,7 @@ function Display() {
         {i > 0 && <span className="app-fs-n" aria-hidden="true">·{FS[i]}</span>}
       </button>
       {open && (
-        <div className="app-fs-menu">
+        <div className="app-fs-menu" role="dialog" aria-modal="true" aria-label="设置">
           <p className="is-two">字号</p>
           <span role="group" aria-label="字号" className="app-seg-row">
             {FS.map((t, k) => (
@@ -514,7 +514,9 @@ export function App() {
   const jiaFrom = ((q) => (route.page === 'today' && q.get('jia') && /^#\/(?!today)/.test(q.get('back') ?? '') ? q.get('back')! : ''))(new URLSearchParams(location.hash.split('?')[1])); // 从「我的」来填「我家」的
   // App 里面几页：返回固定在顶栏左边（iOS 的样子），滚到哪都点得到；正文顶上那一行由 feel-more.css 收起。点的就是页里那一处，回哪一层照它
   const inner = hasNativeBridge() && (inMine || !!jiaFrom || (route.page === 'pro' ? /(?:^|&)(?:c|sample)=/.test(route.query) : 'hash' in route && /^#?\/(?:tuisuan|dianji)\/\w/.test(route.hash)));
-  const goUp = () => { if (jiaFrom) return void location.replace(jiaFrom); const el = UP.map((x) => document.querySelector<HTMLElement>(x)).find((x) => x); if (el) el.click(); else location.hash = inMine ? '#/wode' : `#/${tab}`; };
+  /** 填完「我家」回去：从那页点来的退一步，还停在原来的地方；不是的换过去（盲审 s22：回来落在页底） */
+  const leaveJia = (to: string) => { if (`#${from.current}` === to) return history.back(); history.replaceState(null, ''); location.replace(to); };
+  const goUp = () => { if (jiaFrom) return leaveJia(jiaFrom); if (inMine && /^\/(?:today|pick|pro|tuisuan|dianji)(?:\?|$)/.test(from.current)) return void (location.hash = `#${from.current}`); /* 从今日页的设置进来的回今日页（盲审二 s22m-7） */ const el = UP.map((x) => document.querySelector<HTMLElement>(x)).find((x) => x); if (el) el.click(); else location.hash = inMine ? '#/wode' : `#/${tab}`; };
   // iPhone、iPad 网页上头一次存下资料时说一句怎么留住（D-0040 第三节）：首屏出完再下载，下载不到就不说
   const [Tip, setTip] = useState<ComponentType | null>(null);
   useEffect(() => {
@@ -562,7 +564,7 @@ export function App() {
         {route.page === 'pick' && route.outsideMonth && <p className="today-note" role="status">{tidy(["日期 ", route.outsideMonth, " 不在指定月份内，当前显示 ", route.pick.month, "。"])}</p>}
         {route.page === 'today' && (
           <Suspense fallback={<Opening name="今日黄历" />}>
-            <TodayView key={nav} preparePick={sheet ? undefined : preparePick} member={looksMember(ent.state)} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', d === nowClock().day ? '#/today' : `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />
+            <TodayView key={nav} leaveJia={leaveJia} preparePick={sheet ? undefined : preparePick} member={looksMember(ent.state)} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', d === nowClock().day ? '#/today' : `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />
           </Suspense>
         )}
         {route.page === 'pick' && (

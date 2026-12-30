@@ -9,7 +9,7 @@ describe('只有一两个时辰能用的好日子，和等级写在一起（r20-
   it('2027-04-05 开业：上吉，但只有下午两小时', () => {
     const j = day('2027-04', 'kaiye', '2027-04-05');
     expect(onlyHours(j, 'kaiye')).toBe('只有 13–15 点能用');
-    expect(verdictOf(j, 'kaiye')).toBe('可以办，但只有 13–15 点能用');
+    expect(verdictOf(j, 'kaiye')).toBe('可以办，但白天只有 13–15 点能用');
     expect(lateHead(j.cautions)).toBe('只有 13–15 点能用');
     // 免费的预告、点哪天看哪天，同一句
     expect(teaserOf('2027-04', 'kaiye').best).toMatchObject({ date: '2027-04-05', late: '只有 13–15 点能用' });

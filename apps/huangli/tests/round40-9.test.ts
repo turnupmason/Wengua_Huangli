@@ -347,8 +347,8 @@ describe('第二轮：推算工具的话逐条对书', () => {
     const san = it0(1996, 2000); // 鼠、龙
     expect(san.verdict).toBe('中');
     expect(san.text).toContain('民间说合得来；这部书讲属相合婚没列三合');
-    expect(it0(1996, 1998).short).toContain('不合不冲'); // 鼠、虎
-    expect(it0(1996, 1996).short).toContain('不合不冲'); // 同属相不算三合
+    expect(it0(1996, 1998).short).toContain('既不相合也不相冲'); // 鼠、虎
+    expect(it0(1996, 1996).short).toContain('既不相合也不相冲'); // 同属相不算三合
     expect(src('domain/hehun.ts')).toContain('正好「五合」，书中排在日干搭配的第二好');
   });
 });

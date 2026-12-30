@@ -65,7 +65,7 @@ describe('胎神 14 天表', () => {
       expect(taishenRoom(d).bed).toBe(taishenDayHit(gz, '安床'));
       const has = (p: string) => (/石/.test(p) ? '石' : p.slice(0, 2));
       const server = taishenPlace((TAISHEN.day as Record<string, { zhan: string }>)[gz].zhan).split('、').map(has);
-      expect(taishenRoom(d).place.split('、').map(has).every((p) => server.includes(p))).toBe(true);
+      expect(taishenRoom(d).place.split('、').filter((p) => !p.startsWith('屋里')).map(has).every((p) => server.includes(p))).toBe(true);
     }
   });
 });

@@ -22,7 +22,7 @@ describe('B3-28：免费版宴客开席逢节日也说照常办（和会员同�
 describe('安灶胎神月：最吉卡不直接叫人改期', () => {
   it('月胎神在灶（含这天也在灶）：介意的才改，等级不变', () => {
     // 1.28.0（D-0024 第 13 点）：安灶胎神月同安床排后，说法同安床
-    expect(taishenHeed('冬月初七', '甲午', 'anzao')).toBe('这个月胎神在灶、这天不在，安灶可提前或延后');
+    expect(taishenHeed('冬月初七', '甲午', 'anzao')).toBe('农历冬月胎神在灶、这天不在，安灶能等的过了农历冬月再办，等不了的这天可以办');
   });
 });
 
@@ -113,7 +113,7 @@ describe('第十一轮回归 h2', () => {
     expect(chongFamilyOf({ family: fam, type: 'ruzhai' } as never, '丙子')[0]).toBe('家里的老公（属马）');
   });
   it('只有本命年时折叠按钮不说「太岁」；白底图文件名不叫红单（源码）', () => {
-    expect(src('ui/AlmanacLeaf.tsx')).toMatch(/val\.length && !lightBy\.length \? '本命年' : '太岁'/) // 第九轮 iOS 终版：前一句已说冲太岁的说「别的太岁」;
+    expect(src('ui/AlmanacLeaf.tsx')).toMatch(/val\.length && !lightBy\.length \? `\$\{names\(val\)\}的本命年` : '太岁'/) // 第九轮 iOS 终版：前一句已说冲太岁的说「别的太岁」;
     expect(src('ui/ProView.tsx')).toMatch(/mourn \|\| noBg \? '竖排单' : '红单'/);
   });
 });

@@ -3,7 +3,9 @@
  * 数据同今日页「胎神」（《剋择讲义》逐日胎神占方）；只作提醒，不影响宜忌、等级。
  */
 import { dayGz } from '../domain/ganzhi';
-import { day as DAY } from '../../server/data/B050-taishen.json';
+import { day as DAY, month as MONTH } from '../../server/data/B050-taishen.json';
+import { lunarOf } from '../domain/lunarLite';
+import { taishenFang } from '../domain/taishen';
 import { tidy } from './tidy';
 import { nowClock } from '../domain/almanacShared';
 import './TaishenDays.css';
@@ -19,9 +21,11 @@ export function placeOf(zhan: string): string[] {
   return out;
 }
 /** 某天胎神占不占卧室（占床，或那一处在屋里）。 */
-export function taishenRoom(date: string): { place: string; bed: boolean; inside: string } {
+export function taishenRoom(date: string): { place: string; bed: boolean; inside: string; month: boolean } {
   const t = (DAY as Record<string, { zhan: string; fang: string }>)[dayGz(date)];
-  return { place: placeOf(t.zhan).join('、'), bed: t.zhan.includes('床'), inside: /^房内(.+)$/.exec(t.fang)?.[1] ?? '' };
+  const inside = /^房内(.+)$/.exec(t.fang)?.[1] ?? '', at = Object.values(MONTH)[Math.abs(lunarOf(date).m) - 1]; // 正月到十二月排着，闰月照本月
+  const old = placeOf(t.zhan), now = old.filter((x) => !/石磨|鸡窝/.test(x)); // 如今家里没有的不列，和今日页一样写屋里哪边（盲审 s12）
+  return { place: [...(now.length || inside ? now : old), ...(inside ? [taishenFang(t.fang)] : [])].join('、'), bed: t.zhan.includes('床'), inside, month: at.includes('床') };
 }
 const WEEK = '日一二三四五六';
 export default function TaishenDays({ from }: { from?: string }) {
@@ -29,6 +33,9 @@ export default function TaishenDays({ from }: { from?: string }) {
   const days = Array.from({ length: 14 }, (_, i) => new Date(base + i * 864e5).toISOString().slice(0, 10));
   // 第十轮回归 p14：两周里没有一天「可以动」的，直接给往后最近的一天，不叫人在表里找
   const free = (d: string) => ((r) => !r.bed && !r.inside)(taishenRoom(d));
+  // 这个月胎神在床的，床要等到哪天（老黄历按农历月看，和「这个月床别动」同一条）
+  const days2 = Array.from({ length: 75 }, (_, i) => new Date(base + i * 864e5).toISOString().slice(0, 10)), md = (d: string) => `${+d.slice(5, 7)}月${+d.slice(8)}日`;
+  const bed = days.some((d) => taishenRoom(d).month) ? days2.find((d) => d > days.find((x) => taishenRoom(x).month)! && !taishenRoom(d).month && !taishenRoom(d).bed) : undefined;
   const next = days.some(free) ? undefined : Array.from({ length: 60 }, (_, i) => new Date(base + (i + 14) * 864e5).toISOString().slice(0, 10)).find(free);
   return (
     <div className="ts-days">
@@ -42,13 +49,13 @@ export default function TaishenDays({ from }: { from?: string }) {
               <tr key={d} className={r.bed ? 'is-bed' : undefined}>
                 <th scope="row">{`${+d.slice(5, 7)}月${+d.slice(8)}日`} <small>周{WEEK[new Date(`${d}T00:00:00Z`).getUTCDay()]}</small></th>
                 <td>{r.place}</td>
-                <td>{r.bed ? <b>先别动</b> : r.inside ? `避开${r.inside}边` : '可以动'}</td>
+                <td>{r.bed ? <b>先别动</b> : r.inside ? `避开${r.inside}边` : r.month ? '可以动，床除外' : '可以动'}</td>
               </tr>
             );
           })}
         </tbody>
       </table>
-      <p className="alm-why-note">{tidy(`${next ? `这两周卧室每天都有讲究：能等的，${+next.slice(5, 7)}月${+next.slice(8)}日起卧室可以动；等不了的，打孔、钉钉子避开写着的那一边` : '约师傅打孔、钉钉子、挪家具，挑卧室「可以动」的日子'}。这张表只看每天的胎神。旧时说法，没有医学依据，孕期身体上的事听医生的。`)}</p>
+      <p className="alm-why-note">{tidy(`${next ? `这两周卧室每天都有讲究：能等的，${md(next)}起卧室可以动；等不了的，打孔、钉钉子避开写着的那一边` : '约师傅打孔、钉钉子、挪家具，挑卧室「可以动」的日子'}。${bed ? `${((d) => (d === days[0] ? '这个月' : `${md(d)}起`))(days.find((d) => taishenRoom(d).month)!)}胎神也在床，拆床、挪床等到${md(bed)}。` : ''}旧时说法，没有医学依据，孕期身体上的事听医生的。`)}</p>
     </div>
   );
 }

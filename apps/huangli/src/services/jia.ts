@@ -70,6 +70,8 @@ export interface Jia {
   self?: '男' | '女';
   /** 先按一个人填了生日、后来选「已婚」又没说自己是哪一方的（L04-A）：birth 那一位是自己，叫「你」不叫「丈夫」；以后说了是妻子，生日跟着搬过去。说过哪一方就没有这一项。 */
   yet?: true;
+  /** 说过「都不是，替别人填」：不再问是哪一方（盲审 s18）。 */
+  none?: true;
   /** 不存：没填生日、从手机日历点回来的，链接里带着属相（calLink.ts）——z 地支，who 是谁（本人是「你」）。useJia 读出时补上，存的时候去掉。 */
   sx?: { z: string; who: string };
   /** 称呼格里写过、像在求助的话：不当名字用（不进「冲谁」「属什么」那些句子），原话留在这台设备上（mang5c）。 */
@@ -219,7 +221,7 @@ export function kidMarks(birth: string): [string, string][] {
   return [['满月', manyueDay(birth)], ['百日', d.toISOString().slice(0, 10)], ['周岁', `${Number(birth.slice(0, 4)) + 1}${birth.slice(4).replace('-02-29', '-02-28')}`]];
 }
 /** 今天和往后、家里宝宝的这三个日子（p40-7、p15-N2）。 */
-export const kidDays = (j: Jia, today: string) => (j.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today).flatMap((k) => kidMarks(k.birth).filter(([, d]) => d >= today).map(([n, date]) => ({ name: `${k.name?.trim() || '宝宝'}${n}`, date }))).sort((a, b) => a.date.localeCompare(b.date));
+export const kidDays = (j: Jia, today: string) => bornKids(j, today).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today).flatMap((k) => kidMarks(k.birth).filter(([, d]) => d >= today).map(([n, date]) => ({ name: `${k.name?.trim() || '宝宝'}${n}`, date }))).sort((a, b) => a.date.localeCompare(b.date));
 
 /**
  * 改身份时把本人那一行挪到对的位置（第七轮 C2，x13、x5）：一个人选了「女」、填了自己的生日（称呼、时刻、出生地），
@@ -273,7 +275,7 @@ export function familyGz(j: Jia, today: string): [string, string][] {
   const ppl: [string, string | undefined][] = [
     [a, j.sx ? `·${j.sx.z}` /* 只知道属相，天干空着：冲得出，天克算不出 */ : yearGz(...bjOf(j))],
     ...(j.single ? [] : [[b, yearGz(...bjOf(j, true))] as [string, string | undefined]]),
-    ...(j.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today).map((k): [string, string | undefined] => [k.name || '孩子', yearGz(k.birth, k.time)]),
+    ...bornKids(j, today).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today).map((k): [string, string | undefined] => [k.name || '孩子', yearGz(k.birth, k.time)]),
     ...(j.elders ?? []).filter((e) => e.year >= 1901).map((e): [string, string] => [elderName(e, j.elders!), gzOfYear(e.year)]),
   ];
   return ppl.filter((p): p is [string, string] => !!p[1]);
@@ -323,7 +325,7 @@ const ZHI = '子丑寅卯辰巳午未申酉戌亥';
  */
 export function fanTaisui(j: Jia, yearZhi: string, today: string): { name: string; zhi: string; kind: '值' | '冲' }[] {
   // 第六轮 D-0023 第 8 点（H-24）：今年出生的孩子不提本命年（出生这一年就是本命年）
-  const born = new Set((j.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today && Date.parse(today) - Date.parse(k.birth) < 400 * 864e5 && yearGz(k.birth, k.time)?.[1] === yearZhi).map((k) => k.name || '孩子'));
+  const born = new Set(bornKids(j, today).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today && Date.parse(today) - Date.parse(k.birth) < 400 * 864e5 && yearGz(k.birth, k.time)?.[1] === yearZhi).map((k) => k.name || '孩子'));
   return familyGz(j, today)
     .filter(([name, gz]) => !(born.has(name) && gz[1] === yearZhi))
     .map(([name, gz]) => ({ name, zhi: gz[1], kind: gz[1] === yearZhi ? ('值' as const) : (ZHI.indexOf(gz[1]) + 6) % 12 === ZHI.indexOf(yearZhi) ? ('冲' as const) : null }))
@@ -340,6 +342,10 @@ export function taisuiLight(j: Jia, yearZhi: string, today: string): { name: str
     .map(([name, gz]) => ({ name, zhi: gz[1], kind: [SHU_XING[yearZhi]?.includes(gz[1]) && '刑', SHU_HAI[yearZhi] === gz[1] && '害', SHU_PO[yearZhi] === gz[1] && '破'].filter(Boolean).join('、') }))
     .filter((x) => x.kind);
 }
+/** 预产期过了、还没说生了的那个孩子（时刻、男女都没填，六周以内）：不当已出生，不数第几天（盲审 s12）。 */
+export const overdue = <T extends { birth: string; time?: string; sex?: string }>(j: { pregnant?: boolean; kids?: T[] }, today = ymd(new Date())): T | undefined => (j.pregnant ? (j.kids ?? []).find((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today && !k.time && !k.sex && Date.parse(today) - Date.parse(k.birth) <= 42 * 864e5) : undefined);
+/** 去掉上面那个还没生的。 */
+export const bornKids = (j: Jia, today?: string) => { const w = overdue(j, today); return (j.kids ?? []).filter((k) => k !== w); };
 /** 「我家」的预产期：还没出生的孩子里最早的那个生日（today 以后）；没填为空。 */
 export const jiaDue = (j: Pick<Jia, 'kids'>, today = ymd(new Date())) => (j.kids ?? []).map((k) => k.birth).filter((b) => /^\d{4}-\d{2}-\d{2}$/.test(b) && b > today).sort()[0];
 /** 家里有孕妇：「我家」勾了「家有孕妇」才算（D-0021 第 23 点：勾了才显示胎神；第四轮按预产期推的不再用）。 */
@@ -349,7 +355,9 @@ export const expecting = (j: Jia, date?: string) => (date ? pregnantOn(!!j.pregn
  * 第九轮回归（k21-B1、z10-B2）：填了「我家」、到这天家里还没有出生的孩子（没孩子，或孩子还没生）——
  * 今日页宜栏、总评、分享不列满月酒、百日宴这些宝宝的事（通用宜忌照旧；选日子里那几件照常能查）。
  */
-export const noBabyYet = (j: Jia, date: string) => !!zhuFor(j) && !(j.kids ?? []).some((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= date);
+export const noBabyYet = (j: Jia, date: string) => !!zhuFor(j) && !bornKids(j).some((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= date);
+/** 填了宝宝的生日、到这天还没满月（没到百日）：宜栏不列满月酒、剃胎头（百日宴），选日子那几页正说着「没满月，这天不办」（盲审二 s02f-7、s13m-6）。 */
+export const kidTooEarly = (j: Jia, date: string, label: string) => { const need = /^(满月酒|剃胎头)/.test(label) ? 29 : /^百日/.test(label) ? 99 : 0, ks = (j.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth)); return !!need && ks.length > 0 && !ks.some((k) => (Date.parse(date) - Date.parse(k.birth)) / 864e5 >= need); };
 /** 两个人只填了一个人的生日（D-0021 第 23 点）：只按已知的一方算，页面标明「只按一方算」。 */
 export const oneSide = (j: Jia) => !j.single && !!j.birth !== !!j.nvBirth;
 /** 以妻子为主（B-12）。 */
@@ -359,7 +367,7 @@ export const leadBirth = (j: Jia) => (wifeLead(j) ? j.nvBirth || j.birth : j.bir
 /** 拿手机的是哪一位（0 丈夫或自己，1 妻子）：选过「我是哪一位」又填了生日的按他本人，没选的按主事人。「今天对你」、每天那条都说他。 */
 export const meSide = (j: Jia): 0 | 1 => (j.self === '女' && j.nvBirth ? 1 : j.self === '男' && j.birth ? 0 : leadBirth(j) === j.nvBirth && !j.single && (wifeLead(j) || !j.birth) ? 1 : 0);
 /** 两个人的生日都填了、没说自己是哪一方的：先问一句，不拿新郎当本人（N25-4）。 */
-export const askSide = (j: Jia) => !j.single && !j.self && !j.yet && !!j.nvBirth && (!!j.birth || !!j.pregnant) /* 只填了孕妇生日的也问：拿手机的是她还是他（r40-新6） */;
+export const askSide = (j: Jia) => !j.single && !j.self && !j.yet && !j.none && !!j.nvBirth && (!!j.birth || !!j.pregnant) /* 只填了孕妇生日的也问：拿手机的是她还是他（r40-新6） */;
 /** 办婚事的是他们自己时，拿手机的是新郎（男）还是新娘（女）；已婚的那套多半在替别人看，不拿来认。 */
 export const wedSide = (j: Jia): '男' | '女' | undefined => (j.single ? j.sex : j.engaged ? j.self : undefined);
 /**
@@ -528,7 +536,7 @@ export function sanitizeJia(x: unknown): Jia | null {
     ...(partners.length ? { partners } : {}),
     name: str(o.name, 12), birth: day(o.birth), time: str(o.time, 8), tz: tz(o.tz), nvBirth: day(o.nvBirth), nvTime: str(o.nvTime, 8), nvTz: tz(o.nvTz), bd: bd(o.bd), nvBd: bd(o.nvBd),
     single: yes(o.single), engaged: yes(o.engaged), nanName: str(o.nanName, 10), nvName: str(o.nvName, 10),
-    self: o.single !== true && (o.self === '男' || o.self === '女') ? o.self : undefined, yet: o.single !== true && !o.self ? yes(o.yet) : undefined,
+    self: o.single !== true && (o.self === '男' || o.self === '女') ? o.self : undefined, yet: o.single !== true && !o.self ? yes(o.yet) : undefined, none: o.single !== true && !o.self ? yes(o.none) : undefined,
     lead: o.lead === '妻子' || o.lead === '丈夫' ? o.lead : undefined, sex: o.sex === '男' || o.sex === '女' ? o.sex : undefined,
     shan: shan(o.shan), noHouse: yes(o.noHouse), places: places.length ? places : undefined, kids: kids.length ? kids : undefined, elders: elders.length ? elders : undefined,
     said: Array.isArray(o.said) ? o.said.filter((x) => typeof x === 'string').slice(0, 20) : undefined, pregnant: yes(o.pregnant), noWengGu: yes(o.noWengGu), noFumu: yes(o.noFumu), where: o.where === 'cn' || o.where === 'local' || (typeof o.where === 'string' && validZone(o.where)) ? o.where : undefined,

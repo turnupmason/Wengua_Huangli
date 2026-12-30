@@ -127,7 +127,7 @@ async function fitDays(today: string, j: Jia): Promise<Record<string, string>> {
 }
 /** 哪一块算错，只少那一块，别的照排（r35f-1：一个日期算错，三十几条全没了）。 */
 async function soft<T>(f: () => T | Promise<T>, none: T): Promise<T> { try { return await f(); } catch (e) { console.error('提醒少排一块', e); return none; } }
-export async function planned(r: RemindSet, days: DigestDay[], talks?: Talk[], waits?: Set<string>) {
+export async function planned(r: RemindSet, days: DigestDay[], talks?: Talk[], waits?: Set<string>, /** 只看平常响什么样，「设好了」那条回执不算 */ look = false) {
   const today = ymd(new Date());
   const j = jiaNow();
   // 历法库按需加载：家里的日子、下一件、神诞
@@ -136,7 +136,7 @@ export async function planned(r: RemindSet, days: DigestDay[], talks?: Talk[], w
   const at = `${today}T${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   if (r.birth) await m.loadYan(m.familyAll(today, j), today);
   const moons = r.moon ? moonDays(today) : [], yas = r.ya ? moonDays(today, isYa) : [], gods = r.gods?.length ? shenDays(r.gods, today) : [];
-  const set = setNote(r, at, [...moons.map((x) => ({ k: 'moon' as const, date: x.date, what: x.lunar })), ...yas.map((x) => ({ k: 'ya' as const, date: x.date, what: `${x.lunar}，${yaName(x.lunar)}` })), ...gods.map((x) => ({ k: 'gods' as const, date: x.date, what: x.what ?? `${x.name}神诞` }))]);
+  const set = look ? [] : setNote(r, at, [...moons.map((x) => ({ k: 'moon' as const, date: x.date, what: x.lunar })), ...yas.map((x) => ({ k: 'ya' as const, date: x.date, what: `${x.lunar}，${yaName(x.lunar)}` })), ...gods.map((x) => ({ k: 'gods' as const, date: x.date, what: x.what ?? `${x.name}神诞` }))]);
   const quiet = secrets(r.full), xi = plus(nextLunar(1, 1, plus(today, -20)).date, -1); // 正月里还照刚过的那个除夕
   return notices(r, at, { days, xi, past: readTalks(), waits, picked: r.picked || r.daily ? await soft(() => m.pickedPlan(today).then((xs) => (r.picked ? xs : xs.filter((x) => x.drive !== undefined))), []) : [], home: r.birth ? await soft(() => m.sangHours(m.homeAll(today, j).filter((h) => h.sang && daysTo(h.date, today) <= 40).map((h) => h.date)).then((hs) => m.homeAll(today, j, hs)), []) : [], moons, yas, gods, ta: await soft(() => taNotes(r, days, j), []), more: [...set, ...await soft(() => m.moreNotices(r, today, days), []), ...(r.cut ? await soft(() => m.cutNote(today), []) : []), ...(r.week ? await soft(async () => weekNotes(today, (await import('./week')).weekOwn(today, j).map((x) => ({ ...x, name: hush(x.name, quiet) })), days).map((x) => ({ ...x, rank: 2 as const })), []) : []), ...(r.fang ? await soft(async () => (await import('./wojia')).wojiaNotes(today), []) : [])], tai: taiOf(j), work: await workDay(), talks: r.daily ? talks ?? await soft(() => myTalks(days), []) : [], far: farOn(today), fit: r.daily ? await soft(() => fitDays(today, j), {}) : {}, yao: await yaoOf() }).map((x) => ({ ...x, title: (x.daily ? coy : hush)(x.title, quiet), body: (x.daily ? coy : hush)(x.body, quiet) }));
 }
@@ -144,19 +144,19 @@ export async function planned(r: RemindSet, days: DigestDay[], talks?: Talk[], w
 /** 排着的那条几点响；苹果给的是文字，没带时间的给 NaN。 */
 const dueAt = (n: { schedule?: { at?: Date | string } }) => +new Date(n.schedule?.at ?? NaN);
 /** 这会儿真要排的那一批：排进手机的（run）、提醒页给看的「下一条」（nextUp）都是它的结果。pending：手机里排着的，往后挪过的记号从它取；过了点还排着的（关机了、正在响）当响过了，不再往后挪一回（r31h-1）。 */
-const planNow = (r: RemindSet, days: DigestDay[], talks: Talk[], pending: { schedule?: { at?: Date | string }; extra?: { wait?: string[] } }[]) => planned(r, days, talks, new Set(pending.flatMap((n) => (dueAt(n) <= Date.now() ? [] : n.extra?.wait ?? []))));
+const planNow = (r: RemindSet, days: DigestDay[], talks: Talk[], pending: { schedule?: { at?: Date | string }; extra?: { wait?: string[] } }[], look?: boolean) => planned(r, days, talks, new Set(pending.flatMap((n) => (dueAt(n) <= Date.now() ? [] : n.extra?.wait ?? []))), look);
 /** 页面上要说「会响哪几条」的，都从真要排的那一批里看。 */
-async function planOf(r: RemindSet) {
+async function planOf(r: RemindSet, look?: boolean) {
   const days = await myDigest(true).catch(() => []);
   const talks = days.length ? await soft(() => myTalks(days), []) : [];
   const pending = hasNativeBridge() ? await soft(async () => (await (await import('@capacitor/local-notifications')).LocalNotifications.getPending()).notifications, []) : [];
-  return planNow(r, days, talks, pending);
+  return planNow(r, days, talks, pending, look);
 }
 /** 定好的这一件往后哪几次会响：「YYYY-MM-DDTHH:MM」。卡上写的和手机里排的是同一份（N04h-1：卡上写着 2月4日，手机里没排，到了也没响）。 */
 export const ringsOf = async (name: string, date: string): Promise<string[]> => (await planOf({ ...readRemind(), picked: true })).filter((x) => x.of?.includes(`${name}|${date}`)).map((x) => x.at);
 /** 提醒页「下一条会是这样」：真排出来的头一条，不另拼一句（D-0047 第 2 条）；别的提醒占了那个早上，给的就是那一条。没开每天一句的，给看开了以后的那条。 */
 export async function nextUp(r: RemindSet): Promise<string> {
-  const xs = await planOf(r.daily ? r : { ...r, daily: '08:00' });
+  const xs = await planOf(r.daily ? r : { ...r, daily: '08:00' }, true);
   const x = r.daily ? xs[0] : xs.find((v) => v.daily) ?? xs[0];
   return x ? `${x.title}。${x.body}` : '';
 }

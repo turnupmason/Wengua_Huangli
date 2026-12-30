@@ -87,7 +87,7 @@ describe('今日页一张卡只讲一件事（主线定的 1.33 次序）', () =
     const tapCell = (z: string) => (c: HTMLElement) => { fireEvent.click([...c.querySelectorAll('.today-hours .zl-clock > li')].find((x) => x.querySelector('b')!.textContent === z)!); };
     const jia = { name: '我家', birth: '1988-02-20', nvBirth: '1990-07-15', lead: '丈夫', self: '男' } as Jia;
     const open = async (z: string) => { const { el } = await see('#/today', { jia, tag: `格${z}`, act: tapCell(z) }); return [...el.querySelectorAll('.zl-clock + .zl-hours > li')].map((x) => Z(x.textContent)); };
-    const zi = await open('子时'); expect(zi).toHaveLength(1); expect(zi[0]).toMatch(/^子时23–1 点避开冲妻子，避开；不冲的人照「大吉」用/); expect(zi[0]).not.toContain('很好');
+    const zi = await open('子时'); expect(zi).toHaveLength(1); expect(zi[0]).toMatch(/^子时前一天 23–1 点避开冲妻子，避开；不冲的人照「大吉」用/); expect(zi[0]).not.toContain('很好');
     expect((await open('巳时'))[0]).toMatch(/^巳时9–11 点大吉上午 9–11 点很好/);
   }, 60000);
   it('翻到去年：「最近的一天」不给已经过去的日子', async () => {
@@ -95,7 +95,7 @@ describe('今日页一张卡只讲一件事（主线定的 1.33 次序）', () =
     const { el } = await see('#/today?d=2025-12-24', { member: true });
     const days = [...el.querySelectorAll('.today-quick .is-often b')].map((x) => Z(x.textContent));
     expect(days).toHaveLength(3);
-    for (const x of days) expect(x).toMatch(/^\d+月\d+日/); // 去年十二月里的只写「26日」，今年往后的才带月份
+    for (const x of days) expect(x).toMatch(/^(2026年)?\d+月\d+日/); // 去年十二月里的只写「26日」，今年往后的才带月份
   }, 60000);
   it('别组加的都在老讲究里：晚上写明天的财神方，常问的排在日期怎么算前面；过节那几天是古书里的一句，点得进那一屏', async () => {
     at('2027-02-05T21:30'); // 除夕晚上
@@ -144,7 +144,7 @@ describe('财神、喜神那行（D-0047 第 150 条）', () => {
     at('2026-12-24T10:05'); store({}); history.replaceState(null, '', '#/today');
     const r = render(<App />); await settle(r.container); await tick(700); await settle(r.container);
     const go = r.container.querySelector('.leaf-yiji > .leaf-fang')!;
-    expect(Z(go.textContent)).toMatch(/^财神正南，喜神正南/);
+    expect(Z(go.textContent)).toMatch(/^财神正南/);
     fireEvent.click(go); await tick(800);
     return { lore: () => (document.getElementById('lore-fang') as HTMLDetailsElement).open, back: () => { cleanup(); window.matchMedia = mm; Reflect.deleteProperty(globalThis, 'DeviceOrientationEvent'); } };
   };

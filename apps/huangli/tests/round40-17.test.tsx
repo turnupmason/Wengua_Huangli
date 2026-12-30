@@ -36,7 +36,8 @@ describe('这一页', () => {
     expect(Z(c.querySelector('.wj-ask h2')?.textContent)).toBe('你家大门朝哪边？');
     expect(c.querySelector('.wj-grid')).toBeNull();
     fireEvent.click(btn(c, '南'));
-    expect(cells(c)).toHaveProperty('大门朝南');
+    expect(Z(c.querySelector('.wj-note')?.textContent)).toContain('大门朝南。');
+    expect(cells(c)).toHaveProperty('房子正中'); // 正中那格写自己是哪一格，不写大门（盲审二 s28m-10）
     expect(c.querySelector('.wj-ask')).toBeNull();
     expect(JSON.parse(localStorage.getItem('huangli.jia.v2') ?? '{"sets":[]}').sets[0]?.shan).toBeUndefined();
     expect(c.querySelector('.wj-birth'), '一次只问一样').toBeNull();
@@ -49,9 +50,9 @@ describe('这一页', () => {
     put(R17);
     const c = await open();
     expect(cells(c)).toEqual({
-      西北: ['动工避开'], 北: ['书桌放这边', '头别朝这边', '动工避开'], 东北: ['照常住'],
-      西: ['睡觉头朝这边', '坐着朝这边', '动工避开'], 大门朝南: ['动工避开'], 东: ['照常住'],
-      西南: ['照常住'], 南: ['动工避开'], 东南: ['上香挂画选这边', '原来坐着朝这边'] /* 换月头一个星期画着原来的（r17j） */,
+      西北: ['动工避开'], 北: ['书桌放这边', '头别朝这边', '动工避开'], 东北: ['动工要分着看'],
+      西: ['睡觉头朝这边', '坐着朝这边', '动工避开'], 房子正中: ['动工避开'], 东: ['动工避开'] /* 出生年落在这边 */,
+      西南: ['动工要分着看'], 南: ['动工避开'], 东南: ['上香挂画选这边', '原来坐着朝这边', '动工要分着看'] /* 换月头一个星期画着原来的（r17j） */,
     });
     const west = btn(c, /^西睡觉/);
     fireEvent.click(west);
@@ -69,7 +70,7 @@ describe('这一页', () => {
     const c = await open();
     fireEvent.click(btn(c, /^北书桌/));
     expect(Z(c.querySelector('#wj-more')!.textContent)).toContain('睡觉头别朝北，床也别贴着北墙。挪不开的照旧睡，不用硬挪。');
-    fireEvent.click(btn(c, /^东照常住/));
+    fireEvent.click(btn(c, /^东动工避开/));
     expect(Z(c.querySelector('#wj-more')!.textContent)).toContain('书桌、床头、坐向，书上都没说到这边，照常住。');
   });
   it('租的、还没说的不标动工；点了「自己的」才标，能改回来（r17i-1）', async () => {
@@ -89,12 +90,12 @@ describe('这一页', () => {
     const c = await open();
     expect(Z(c.textContent)).toContain('下个月 2月4日起变什么');
     fireEvent.click(btn(c, /^下个月2月4日–3月5日$/));
-    expect(cells(c)).toMatchObject({ 东: ['睡觉头朝这边'], 南: ['坐着朝这边', '动工避开'], 东南: ['上香挂画选这边', '动工可以'], 北: ['书桌放这边', '头别朝这边'] });
+    expect(cells(c)).toMatchObject({ 东: ['睡觉头朝这边', '动工要分着看'], 南: ['坐着朝这边', '动工避开'], 东南: ['上香挂画选这边', '动工可以'], 北: ['书桌放这边', '头别朝这边', '动工要分着看'] });
   });
   it('免费：这个月、下个月都看得到，往后一年一句话加开通；会员：十二个月一行一个，点了换图', async () => {
     put(R17);
     const free = await open(true);
-    expect(cells(free)).toHaveProperty('大门朝南');
+    expect(Z(free.querySelector('.wj-note')?.textContent)).toContain('大门朝南。');
     expect(free.querySelectorAll('.wj-year button')).toHaveLength(0);
     expect(btn(free, /看往后一年$/)).toBeTruthy();
     cleanup();
@@ -109,7 +110,7 @@ describe('这一页', () => {
     const c = await open();
     expect([...c.querySelectorAll('p.alm-place-pick button')].map((b) => Z(b.textContent))).toEqual(['家', '爸妈家']);
     fireEvent.click(btn(c, '爸妈家'));
-    expect(cells(c)).toHaveProperty('大门朝西');
+    expect(Z(c.querySelector('.wj-note')?.textContent)).toContain('大门朝西。');
     expect(c.querySelector('.dj-save')).toBeNull();
   });
   it('没连上的会员：说一句先按免费的算，给重试（往后一年是给会员的）', async () => {
@@ -155,7 +156,7 @@ describe('每月换的那天说一声', () => {
     put(R17);
     const xs = wojiaNotes('2027-01-06');
     expect(xs.map((x) => x.at)).toEqual(['2027-02-04T10:00', '2027-03-06T10:00', '2027-04-05T10:00']);
-    expect(xs[0]).toMatchObject({ title: '家里哪边好，这个月换了', hash: '#/tuisuan/wojia', body: '坐着办事：从朝西换成朝南。睡觉头：从朝西换成朝东。挪床、换床：从这天起是好年份。动工：东南可以动了；北有的地方能动了。' });
+    expect(xs[0]).toMatchObject({ title: '家里哪边好，这个月换了', hash: '#/tuisuan/wojia', body: '坐着办事：从朝西换成朝南。睡觉头：从朝西换成朝东。挪床、换床：从这天起是好年份。动工：西南开始要避；东南可以动了；北、东这几边，有的地方能动了。' });
     expect(wojiaNotes('2027-02-04')[0].at).toBe('2027-02-04T10:00');
     put();
     expect(wojiaNotes('2027-01-06')).toEqual([]);
@@ -174,7 +175,7 @@ describe('每月换的那天说一声', () => {
 it('复制的字：五条以内，写到哪天，「你」换成「我」，不带生日', () => {
   const t = wojiaText(wojia({ shan: '酉', people: [{ name: '你', gz: '辛未' }, { name: '小宝', gz: '庚子', kid: true }] }, { y: 2027, m: 1 }), '酉', '2月4日–3月5日').split('\n');
   expect(t[1]).toBe('大门朝东，2月4日–3月5日');
-  expect(t.slice(2, -2)).toEqual(['我的书桌放北边，小宝的书桌放西北边', '睡觉头朝东', '坐着办事朝南', '上香、挂画选东南边', '动工避开南、西、西北，东南可以动']);
+  expect(t.slice(2, -2)).toEqual(['我的书桌放北边，小宝的书桌放西北边', '睡觉头朝东', '坐着办事朝南', '上香、挂画选东南边', '动工避开南、西南、西、西北，东南可以动']);
   expect(t.at(-1)).toMatch(/#\/tuisuan\/wojia$/);
   expect(t.join('')).not.toMatch(/你|辛未|庚子/);
 });

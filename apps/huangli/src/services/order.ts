@@ -54,5 +54,5 @@ export function orderSay({ lo, hi }: Order, days?: string[] | null): string {
   const at = `${day(hi.x.date)}${inShop(hi.x.name)}`;
   if (days && !days.length) return `${at}，那以前没有能办的日子了。`;
   if (days && days.length < 4) return `${at}前只有 `; // 哪几天接在后面，点得开
-  return lo ? `${inShop(lo.x.name)} ${day(lo.x.date)}、${inShop(hi.x.name)} ${day(hi.x.date)}都定了，这里只给中间的。` : `${inShop(hi.x.name)}定在${day(hi.x.date)}，这里只给那以前的。`;
+  return lo ? `${inShop(lo.x.name)} ${day(lo.x.date)}、${inShop(hi.x.name)} ${day(hi.x.date)}都定了，这里只给中间的。` : `${inShop(hi.x.name)}定在${day(hi.x.date)}，${hi.to === hi.x.date ? '这里只给到那天为止的' : '这里只给那以前的'}。`;
 }

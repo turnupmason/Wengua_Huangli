@@ -218,7 +218,7 @@ describe('日课单：带进来、排先后、替客人的只列一行', () => {
   it('新建装修入伙日课也自动带「我家」（N24g-3：工期是自动填的，不算动过）', async () => {
     at('2026-12-24T12:36');
     const t = (await see('#/pro?mode=family', { member: true, jia: N24, tag: 'newzx', act: tap(/新建：装修入伙日课/) })).txt;
-    expect(t).toMatch(/已按「我家」里「我家」这一套带入：宅主生日 1992年5月20日/);
+    expect(t).toMatch(/已从「我家」.{0,8}带入：宅主生日 1992年5月20日/);
     expect(t).not.toMatch(/没填宅主生日/);
   }, 60000);
   it('单子先建、日子后定的，打开时补进来；带过又去掉的不再塞回来（N24-4）', async () => {
@@ -237,7 +237,7 @@ describe('日课单：带进来、排先后、替客人的只列一行', () => {
     const { all, rows } = recentSheets();
     expect(all).toBe(4);
     expect(rows.map((x) => x.id.slice(-1))).toEqual(['4', '1', '3']);
-    expect(rows[0].small).toMatch(/^最近1月23日纳采，/);
+    expect(rows[0].small).toMatch(/^最近一件：1月23日纳采，/);
     expect(rows[1].small).not.toMatch(/最近/);
     localStorage.clear();
   });

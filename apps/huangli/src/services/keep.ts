@@ -16,7 +16,7 @@ import type { Answer } from '../domain/after';
 import { exportJia, loadStore, putStore, restoreJia, sanitizeJia, MAX_ELDERS, MAX_SETS, type Jia } from './jia';
 import { answerOf, dayKey, setAnswer, rawTicks, setTicked } from './homeLine';
 import { comingDates, QUIET, readPicked, type Coming } from './picked';
-import { readRemind, saveRemind } from './remindStore';
+import { asked, readRemind, saveRemind, setAsked } from './remindStore';
 import { cleanShuns } from '../domain/shun';
 import { cleanDrive } from './drive';
 import { isFollow } from './follow';
@@ -38,7 +38,7 @@ export const STORE_KEYS: Record<string, 'mine' | 'near' | 'device' | 'pro' | 'ca
   'huangli.kept.v1': 'near', 'huangli.callnote.v1': 'near', 'huangli.donenote.v1': 'near' /* 办过的事每回写的那句：只存这台设备（D-0047 第 132 条） */,
   // 定好、办完以后顺手问的那一句（四周后剪发、哪天出成绩）问过了没有
   'huangli.nextask.v1': 'device', 'huangli.round.v1': 'near', 'huangli.sx': 'near' /* 从日历点进来带的属相，只记到关页 */,
-  'huangli.jia.draft': 'near', 'huangli.last.v1': 'near', 'huangli.who:*': 'near', 'huangli.shareNote.*': 'near', 'huangli.often.nokid': 'near',
+  'huangli.jia.draft': 'near', 'huangli.zoned': 'near', 'huangli.last.v1': 'near', 'huangli.who:*': 'near', 'huangli.shareNote.*': 'near', 'huangli.often.nokid': 'near',
   'huangli.toolTrial.last': 'near', 'huangli.toolRecent': 'near', 'huangli.lastShan': 'near', 'huangli.wojia': 'near', 'huangli.lingzheng': 'near', 'huangli.said': 'near', 'huangli.hushed.v1': 'near' /* 判过像求助的那几句的短码（domain/fieldHelp.ts） */, 'huangli.guansha.last': 'near', 'huangli.suyao.last': 'near',
   'huangli.pro.v1': 'pro',
   'huangli.guest': 'device' /* 没登录就开通过（store.ts carry）：清资料也留着，不然登录后会员带不过去 */,
@@ -286,6 +286,8 @@ export function readLocalItems(part?: Part): Vals {
 export function writeLocalItems(patch: Vals): string[] {
   const by = new Map<string, Vals>();
   for (const [id, v] of patch) { const p = parseId(id); if (p && okItem(id, v, partOf(id)!)) by.set(p.key, (by.get(p.key) ?? new Map()).set(id, v)); }
+  // 原来那台关着的，不因为资料刚放进来就替他打开（birthOn、pickOn 一听见有日子就开）；这台自己设过的不动
+  if (by.has('remind') && !Object.keys(readRemind()).length) for (const [k, has] of [['birth', 'family'], ['picked', 'picked']] as const) if (by.has(has) && !by.get('remind')!.has(idOf('remind', k)) && !asked()[k]) setAsked(k, 'off');
   return [...by].filter(([key, xs]) => healthOf(key) === 'bad' || !KINDS[key].write(xs)).map(([key]) => key);
 }
 

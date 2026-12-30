@@ -22,7 +22,7 @@ it('16：对他家算凶的，先说能改就换，再说改不了的挑几点',
   expect(badHour('', '钟点挑巳时')).toBe('钟点挑巳时'); expect(badHour('这天对你家算凶', '')).toBe('这天对你家算凶');
 });
 it('4：安床什么时候，几处同一句', () => {
-  expect(stepsOf('move', '2027-03-06', '2026-12-24').find((x) => x.name === '安床')!.when).toBe(bedDay('搬进去'));
+  expect(stepsOf('move', '2027-03-06', '2026-12-24').find((x) => x.name === '安床')!.when).toBe(bedDay('和搬进去'));
   expect(orderWarnings('ruzhai', (id) => ({ banjia: '2026-12-18', anchuang: '2026-12-08' } as Record<string, string>)[id])[0].text).toContain(bedDay());
 });
 it('71：生了以后「起名」不再排第一、不写「出生前后」', () => {

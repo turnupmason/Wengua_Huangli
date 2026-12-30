@@ -10,6 +10,9 @@ export function aheadOf(date: string, tz = zone(), hide = 1): number {
     return Math.abs(h) <= hide ? 0 : h;
   } catch { return 0; }
 }
+/** 从欧美除夕那天动身，到国内多半已经是初一，不说「赶着回家的选这天」（盲审 s18）。 */
+export const eveLate = (date: string, tz?: string): boolean => aheadOf(date, tz) <= -5;
+export const EVE_LATE = '回国到家多半是初一';
 export const clock = (h: number) => `${h < 6 ? '凌晨' : h < 9 ? '早上' : h < 12 ? '上午' : h < 13 ? '中午' : h < 18 ? '下午' : '晚上'} ${h < 1 ? 12 : h < 13 ? Math.floor(h) : Math.floor(h) - 12} 点${h % 1 ? '半' : ''}`;
 const gapSay = (h: number) => { const n = Math.abs(h); return `国内比这边${h < 0 ? '早' : '晚'} ${Math.floor(n)} ${n % 1 ? '个半' : ''}小时`; };
 /** 国内那天早上 8 点到晚上 9 点，落在这边：前一天还是当天（n）、几点起（at）、过了几点就算晚（end）。 */

@@ -90,7 +90,7 @@ describe('乙 2：拜的神、初一十五、送灶', () => {
     set('huangli.remind.v1', { moon: true, gods: ['观音菩萨'] }); set('huangli.askremind.v1', { set: `${FROM}T20:00` });
     expect(shenDays(['观音菩萨'], FROM).length).toBeGreaterThan(0);
     expect(JSON.stringify(homeYear(FROM, {}))).toContain('观音菩萨神诞');
-    expect(baiNext(FROM)!.say).toMatch(/^(初一|十五).*还有 \d+ 天$|^明天是/);
+    expect(baiNext(FROM)!.say).toMatch(/^\S{1,2}月(初一|十五).*还有 \d+ 天$|^明天是/);
     await syncRemind();
     expect(phone.notices[0]).toMatchObject({ title: '初一十五的提醒设好了', body: expect.stringMatching(/^下次响是\d+月\d+日晚上 8 点，.+的前一晚。$/) });
   });

@@ -3,7 +3,7 @@
  * 键是「哪年|哪件」，值是哪天做好的；「哪年|off」今年不用这张；「哪年|solo」国内一个人过、不回家的也要这张。到了明年键换了年，自己从头来。
  */
 import { abroadCal, abroadYear, eveShort, eveTwo, nowAt, spanSay, type AbroadYear } from '../domain/abroadYear';
-import { nianLocal, nowClock } from '../domain/almanacShared';
+import { nianLocal, ymd } from '../domain/almanacShared';
 import { gap, mdOf, plus } from '../domain/familyDays';
 import { HOMING } from '../domain/homeSay';
 import { answerOf } from './homeLine';
@@ -47,18 +47,20 @@ export function abroad(today: string, solo = false, hair?: string): Abroad | und
 }
 /** 除夕那天的今日图，头一句写两边的钟点，发给家里人；人在国内的、家里有白事的给空。 */
 export const eveShare = (date: string): string => { const s = abroad(date); return s && !s.solo && date === s.y.eve && !mournYear(s.y.spring) ? eveTwo(date) : ''; };
+/** 手机上这一天过到几点：页面按北京时间翻得早的，手机上还没到那天算 0 点。 */
+const hereH = (day: string): number => { const d = new Date(), t = ymd(d); return t < day ? 0 : t > day ? 23 : d.getHours(); };
 /** 首页最上面那行：「这周：寄东西回家」；做好了、没到第一件、过了除夕的给空。除夕当天写国内那时是这边几点。 */
 export function abroadTodo(today: string, hair?: string): string {
   const s = abroad(today, false, hair), x = s?.y.items[s.at];
   if (!s || !x || s.off || x.on > today || today > s.y.eve || s.done(x.key)) return '';
-  return today === s.y.eve ? (s.solo ? x.short : eveShort(s.y.eve, undefined, nowClock().h)) : `${x.key === '小年' ? '小年' : spanSay(s.y, s.at, today)}：${x.short}`;
+  return today === s.y.eve ? (s.solo ? x.short : eveShort(s.y.eve, undefined, hereH(today))) : `${x.key === '小年' ? '小年' : spanSay(s.y, s.at, today)}：${x.short}`;
 }
 /** 「过年安排」那一行写什么；没有这张单子、过了除夕的给空，照旧写下一个日子。 */
 export function abroadRow(today: string): string {
   const s = abroad(today);
   if (!s || s.off || today > s.y.eve) return '';
   const x = s.y.items[s.at], n = gap(s.y.eve, today);
-  if (!n) return `今天除夕，${s.solo ? x.short : eveShort(s.y.eve, undefined, nowClock().h)}`;
+  if (!n) return `今天除夕，${s.solo ? x.short : eveShort(s.y.eve, undefined, hereH(today))}`;
   const left = n === 1 ? '明天除夕' : `除夕还有 ${n} 天`;
   if (x.on > today) return gap(x.on, today) > 7 ? '' : `${left}，${mdOf(x.on)}起一周做一件`;
   return `${left}，${spanSay(s.y, s.at, today)}${s.done(x.key) ? '的做好了' : '做一件'}`;

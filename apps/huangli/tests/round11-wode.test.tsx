@@ -104,8 +104,8 @@ describe('「我的」页', () => {
     localStorage.setItem('huangli.qiming.fav.v1', JSON.stringify([{ name: '周小满' }]));
     render(<MineView user={null} state="free" />);
     expect(text()).toMatch(/能不能面上12月20日（周日），掐到大安。你记的：准/); // D-0042 L06-8：写问的什么、掐到什么、准没准
-    expect(text()).toMatch(/问过的事›1件，标过1次，准1次/);
-    expect(text()).toMatch(/我的梦›1个。最近：梦见鱼/);
+    expect(text()).toMatch(/问过的事›，1件，标过1次，准1次/);
+    expect(text()).toMatch(/我的梦›，1个。最近：梦见鱼/);
     expect(text()).toMatch(/周小满/);
     expect(text()).toMatch(/最近.*问过的1件，标过的1次里准了1次解过的梦1个/);
   });

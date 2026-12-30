@@ -107,7 +107,7 @@ export interface Home { /** 坐山（大门朝向的对面） */ shan: string; p
 export type Key = 'desk' | 'hun' | 'bed' | 'head' | 'altar' | 'sit' | 'no' | 'ok';
 /** 一句。short 图上那几个字，say 点开的一句，why 怎么来的；no 说的是别这么做（红字）。 */
 export interface Say { key: Key; no?: true; short: string; say: string; why?: string; src: Src[] }
-export interface Part { name: string; grade: Grade; items: Item[] }
+export interface Part { name: string; grade: Grade; items: Item[]; /** 二十四山之一；正中没有 */ shan?: string }
 export interface Cell {
   gong: string;
   /** 北、东北……；正中是「正中」 */
@@ -119,6 +119,8 @@ export interface Cell {
   dig: 'no' | 'part' | 'ok';
   /** 家里哪几个大人的出生年这一年飞到这一边（《造命宗镜集》《永吉通书》「年的」，和「本命与流年」页同一个算法）：也别在这边大修、动土 */
   ming: string[];
+  /** 自己的房子，动工要当心、says 里又没有一句的：落了出生年的写「动工避开」，三段不一样的写「动工要分着看」（盲审二 s28m-4：图上原来写「照常住」） */
+  mark?: { short: string; no?: true };
 }
 /** 这一年挪床是好年份：谁的哪颗星，到了大门对面、大门这边还是正中。 */
 export interface Move { who: string; star: '真禄' | '真马' | '真贵人'; at: 'back' | 'door' | 'mid'; dir: string }
@@ -139,6 +141,8 @@ export interface Wojia extends JieMonth {
   rent?: true;
 }
 
+/** 家里哪几个大人的出生年，y 年（立春起）落在这一宫。修房动土方位也用它。 */
+export const mingOf = (people: Who[], y: number, g: string) => people.filter((p) => !p.kid && feiGong(yearGz(y), p.gz) === g).map((p) => p.name);
 const dirOfGong = (g: string) => (g === '中' ? '正中' : GONG_DIR[GONG.indexOf(g as never)]);
 const altarOf = (y: number) => dirOfGong(gongOf(nianShen(yearGz(y)).奏书));
 const sitOf = ({ y, m }: Ym) => yueShen(yearGz(y), m).天道;
@@ -180,12 +184,13 @@ export function wojia(home: Home, ym: Ym): Wojia {
     if (dir === sit)
       says.push({ key: 'sit', short: '坐着朝这边', say: `这个月办要紧的事、和人商量事情，坐着脸朝${here}。`, why: `书上叫「天道」，一个月换一边，${md(next.a)}起换到${full(sitOf(next))}。`, src: [SRC.sit] });
     const row = r.rows.find((x) => x.gong === g);
-    const parts: Part[] = row ? row.shans.map((s) => ({ name: partName(s.shan), grade: gradeOf(s.items), items: s.items })) : [{ name: here, grade: r.zhongGrade!, items: r.zhong }];
+    const parts: Part[] = row ? row.shans.map((s) => ({ name: partName(s.shan), grade: gradeOf(s.items), items: s.items, shan: s.shan })) : [{ name: here, grade: r.zhongGrade!, items: r.zhong }];
     const dig = !parts.some((p) => canDig(p.grade)) ? 'no' : parts.every((p) => canDig(p.grade)) ? 'ok' : 'part';
-    const ming = grown.filter((p) => feiGong(r.gz, p.gz) === g).map((p) => p.name);
+    const ming = mingOf(people, y, g);
     if (dig === 'no' && !rent) says.push({ key: 'no', no: true, short: '动工避开', say: `要砸墙、挖地、大修，先避开${side}。平常住着没事，打孔、挂画、装柜子照常做。`, src: digSrc(parts.flatMap((p) => p.items)) });
     if (dig === 'ok' && !ming.length && !rent) says.push({ key: 'ok', short: '动工可以', say: `这个月要砸墙、大修，${side}没有忌，挑个好日子就能动。`, src: [SRC.ok] });
-    return { gong: g, dir, says, parts, dig, ming };
+    const mark = rent || dig === 'no' ? undefined : ming.length ? { short: '动工避开', no: true as const } : dig === 'part' ? { short: '动工要分着看' } : undefined;
+    return { gong: g, dir, says, parts, dig, ming, ...(mark && { mark }) };
   };
   // 挪床的好年份：头一个对得上的人；大门对面最先说，其次大门这边、正中
   const move = grown.flatMap((p) => ([['back', back], ['door', door], ['mid', '中']] as const).flatMap(([at, g]) =>
@@ -193,8 +198,8 @@ export function wojia(home: Home, ym: Ym): Wojia {
   return { ...span, gz: r.gz, yearEnd: jieMonth(y, 12).b, door, back, cells: [...GONG, '中'].map(cell), move, sit, bed, altar, ...(rent && { rent }) };
 }
 
-/** 动工整边要避的（no）、整边能动的（ok）：「北」「东北」……正中另说，不在内。 */
-export const digOf = (w: Wojia, k: 'no' | 'ok') => (w.rent ? [] : w.cells).filter((c) => c.gong !== '中' && c.dig === k && !(k === 'ok' && c.ming.length)).map((c) => c.dir);
+/** 动工整边要避的（no，落了家里人出生年的也算）、整边能动的（ok）：「北」「东北」……正中另说，不在内。 */
+export const digOf = (w: Wojia, k: 'no' | 'ok') => (w.rent ? [] : w.cells).filter((c) => c.gong !== '中' && (c.ming.length ? 'no' : c.dig) === k).map((c) => c.dir);
 /** 一边里有的能动、有的不能：「正西南能动，西南偏南、西南偏西先别动」（和修方页大字同一句）。 */
 export const partSay = (c: Cell) => ((f: (ok: boolean) => string) => `${f(true)}能动，${f(false)}先别动`)((ok) => c.parts.filter((p) => canDig(p.grade) === ok).map((p) => p.name).join('、'));
 /** 往后一年里，这一格头一个整边能动、也没碰上家里人出生年的节气月。 */

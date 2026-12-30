@@ -9,13 +9,13 @@ import { plainXz, xzOwners } from '../domain/plain';
 import { say } from '../domain/say';
 import { fetchOften, fetchTeaser, fetchWhy } from './api';
 import { holidayDefault } from './holidayRegion';
-import { gzFor, loadStore, meBirth, type Jia, type JiaStore } from './jia';
+import { gzFor, leadBirth, loadStore, meBirth, type Jia, type JiaStore } from './jia';
 import { pickDefaults } from './pickArgs';
 import { EVT, HELD, INFO, badSay, canBad, comingDates, daysTo, infos, readPicked, toldAt, useTick, type Coming, type Info } from './picked';
 
 const jiaNow = (): Jia => { const s = loadStore(); return s.sets[s.cur] ?? {}; };
 /** 「11–13 点每天都冲属鼠的，」：是哪一段不能用，说出来（r36-C：点「看看原因」没有原因）。 */
-const chongHour = (gz?: string) => { const z = gz?.[1], i = z ? '子丑寅卯辰巳午未申酉戌亥'.indexOf(z) : -1; return i < 0 ? '' : `${zhiRange('子丑寅卯辰巳午未申酉戌亥'[(i + 6) % 12])}每天都冲属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[i]}的，`; };
+const chongHour = (gz?: string, shan = '') => { const z = shan || gz?.[1], i = z ? '子丑寅卯辰巳午未申酉戌亥'.indexOf(z) : -1; return i < 0 ? '' : `${zhiRange('子丑寅卯辰巳午未申酉戌亥'[(i + 6) % 12])}每天都冲${shan ? '房子朝向' : `属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[i]}的`}，`; };
 const softSay = (t: string) => softMonth(say(t)).replace(/。$/, '').replace('这件事一般办的时段里没有能用的时辰', '白天没有能用的时辰');
 /**
  * 这件事这天为什么是这个等级，一句白话，免费也给（D-0039：坏消息的原因不收费）；没有特别原因给空。jia 不给就用现在这一套「我家」。
@@ -64,15 +64,17 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
     }
     if (!was?.t || was.t === to || HELD.has(event) /* 复查前一晚不弹「从平变成大凶，换一天」：同一屏正说听医院的、照常去 */) return void (seen[`${event}|${date}`] = { t: to, s, ...(jia.name ? { j: jia.name } : {}) });
     const worse = TIER.indexOf(to) > TIER.indexOf(was.t);
+    // 只补了大门朝向才变的，不说「按你的生日重算」（盲审二 s20f-M1）
+    const door = !!was.s && was.s !== s && !!zhu?.shan && JSON.stringify((JSON.parse(was.s) as unknown[]).map((x, i) => (i === 3 ? zhu.shan : x))) === s;
     if (!worse && was.v && was.v < today) return void (seen[`${event}|${date}`] = { t: to, s, v: undefined });
     // 先说是不是和家里人不合；取不到原因（断网）照样说变了
     const why = await fetchWhy(date, { e: event, couple, zhu }).then((j) => {
       const xz = j?.zonghe?.xz;
       const x = worse ? xz?.veto[0] ?? xz?.minor[0] : xz?.good[0];
       const owners = xzOwners(zhu, jia.single);
-      return !x && worse && j?.zonghe?.why.some((w) => w.includes('没有能用的时辰')) && was.s !== s ? `${chongHour(alone ? gzFor(jia, meBirth(jia)) : undefined)}避开和${alone ? '你' : '家里人'}不合的时辰以后，白天没有能用的了` : x ? ((t) => (event === 'jiaqu' && /女方|男方/.test(x) && !/新[娘郎]|你|妻|丈夫/.test(t) ? `按${/女方/.test(x) ? '新娘' : '新郎'}的出生年推，${t}` /* 问的就是谁的生日（r12-N3） */ : t))(softSay(plainXz(x, jia.single, xz!.cls === '葬事', owners))) : worse && j ? softSay(dayReason(j, { single: jia.single, owners })) : '';
+      return !x && worse && j?.zonghe?.why.some((w) => w.includes('没有能用的时辰')) && was.s !== s ? `${chongHour(alone ? gzFor(jia, meBirth(jia)) : undefined, door ? zhu!.shan : '')}避开和${door ? '房子朝向' : alone ? '你' : '家里人'}不合的时辰以后，白天没有能用的了` : x ? ((t) => (event === 'jiaqu' && /女方|男方/.test(x) && !/新[娘郎]|你|妻|丈夫/.test(t) ? `按${/女方/.test(x) ? '新娘' : '新郎'}的出生年推，${t}` /* 问的就是谁的生日（r12-N3） */ : t))(softSay(plainXz(x, jia.single, xz!.cls === '葬事', owners))) : worse && j ? softSay(dayReason(j, { single: jia.single, owners })) : '';
     }).catch(() => '');
-    out.push({ event, date, name, from: was.t, to, worse, why, say: `${name} ${md(date)}：${was.s === s ? '重新算过' : alone ? '按你的生日重算' : '按家里人重算'}，从${was.t}变成${to}。`, hash: `#/pick?e=${event}&m=${date.slice(0, 7)}&d=${date}&why=1`, swap: `#/pick?e=${event}&m=${date.slice(0, 7)}&huan=${date}` });
+    out.push({ event, date, name, from: was.t, to, worse, why, say: `${name} ${md(date)}：${was.s === s ? '重新算过' : door ? '按大门朝向重算' : alone ? '按你的生日重算' : '按家里人重算'}，从${was.t}变成${to}。`, hash: `#/pick?e=${event}&m=${date.slice(0, 7)}&d=${date}&why=1`, swap: `#/pick?e=${event}&m=${date.slice(0, 7)}&huan=${date}` });
   }));
   if (Object.keys(seen).length) {
     const all = infos();
@@ -99,7 +101,7 @@ export async function badLines(list: Coming[] = comingDates(nowClock().day)): Pr
 /** 没重算过的，照定的时候记下的等级。 */
 function linesOf(xs: Coming[], cs: PickChange[]): Map<string, string> {
   const out = new Map<string, string>(), all = infos(), j = jiaNow();
-  for (const x of xs) { const t = cs.find((c) => c.event === x.event && c.date === x.date)?.to ?? all[`${x.event}|${x.date}`]?.t ?? nowTier.get(`${x.event}|${x.date}`); if (t?.includes('凶')) out.set(`${x.event}|${x.date}`, badSay(t, j.single && !j.kids?.length)); }
+  for (const x of xs) { const t = cs.find((c) => c.event === x.event && c.date === x.date)?.to ?? all[`${x.event}|${x.date}`]?.t ?? nowTier.get(`${x.event}|${x.date}`); if (t?.includes('凶')) out.set(`${x.event}|${x.date}`, badSay(t, j.single && !j.kids?.length, !leadBirth(j) && !j.shan)); }
   return out;
 }
 /** 页面用的同一份。 */

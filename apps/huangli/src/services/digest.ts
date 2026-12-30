@@ -16,10 +16,10 @@ import { isCare, VAX } from '../domain/after';
 import { answerOf, eventState, healing, jiPast, outOf, soonSaid, ticked, withSoon } from './homeLine';
 import { holidayDefault } from './holidayRegion';
 import { hoursFor } from './hours';
-import { expecting,  kidMarks, loadStore, zhuFor, type Jia } from './jia';
+import { bornKids, expecting, kidMarks, loadStore, meBirth, zhuFor, type Jia } from './jia';
 import { dayGz } from '../domain/ganzhi';
 import { pickDefaults } from './pickArgs';
-import { askedNone, askedOnes, biz, caresHair, comingDates, lastEvent } from './picked';
+import { askedNone, askedOnes, biz, caresHair, comingDates, dayHere, lastEvent } from './picked';
 import { readRemind } from './remindStore';
 import { hitsZhi } from './hitsZhi';
 export { hitsZhi };
@@ -81,6 +81,7 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
   const s = loadStore();
   const j = s.sets[s.cur] ?? {};
   const own = comingDates('');
+  const mine = meBirth(j);
   const babies = j.pregnant ? [] : (j.kids ?? []).map((k) => k.birth).filter((b) => /^\d{4}-\d{2}-\d{2}$/.test(b) && b <= today);
   const kai = own.filter((x) => x.event === 'kaiye' || x.name === '年后开工' /* 存着不带事项 */), isAgain = (x: { name: string }) => /开工|复工|开年|年后/.test(x.name);
   const open = kai.find((x) => x.date > today && !isAgain(x)), r = readRemind();
@@ -88,13 +89,13 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
   const sad = (d: string) => sang.includes(d) || mournYear(d, 100) || own.some((x) => x.sang && Math.abs(gapDays(x.date, d)) <= 7);
   return {
     born: memo.filter((x) => /生日$/.test(x.name)), // 首句已由倒数那行说了，只用来不说店里的事（r18c-3）
-    days: [...memo.filter((x) => x.sang), ...own.filter((x) => x.date >= today && (!answerOf(x) || (x.date < nowClock().day && answerOf(x) !== 'moved') /* 补记前几天的，当天看到什么就写什么（r04-32-2） */) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, sang, event, every, guest }) => ({ name, date, sang, event, every, guest, ...((o) => (o ? { out: o } : {}))(outOf({ name, date }, nowClock().day)) }))],
+    days: [...memo.filter((x) => x.sang), ...own.filter((x) => !(x.sang && memo.some((v) => v.sang && v.date === x.date && v.name.endsWith(x.name))) /* 「亲人头七」和「头七」是一件（盲审 s10） */).map((x) => ({ ...x, on: x.date, date: dayHere(x, today) /* 单按国内时间定的，照那边的今天、明天算 */, a: answerOf(x) })).filter((x) => x.date >= today && (!x.a || (x.date < nowClock().day && x.a !== 'moved') /* 补记前几天的，当天看到什么就写什么（r04-32-2） */) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, on, sang, event, every, guest }) => ({ name, date, sang, event, every, guest, ...(on === date ? {} : { on }), ...((o) => (o ? { out: o } : {}))(outOf({ name, date }, nowClock().day)) }))],
     steps: memo.flatMap(({ date, step }) => (step ? [{ date, ...step }] : [])),
-    kid: (d) => { for (const k of j.kids ?? []) { const m = /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && kidMarks(k.birth).find(([, v]) => v === d); if (m) return { who: k.name?.trim() || '宝宝', what: m[0] }; } return undefined; },
+    kid: (d) => { for (const k of bornKids(j, today)) { const m = /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && kidMarks(k.birth).find(([, v]) => v === d); if (m) return { who: k.name?.trim() || '宝宝', what: m[0] }; } return undefined; },
     preg: (d) => expecting(j, d),
     away: ((xs) => (d: string) => xs.some(([a, b]) => d > a && d < b))(awayDays(own)),
     homing: ((xs) => (d: string) => xs.some(([a, b]) => d >= a && d < b))(awayDays(own, true)),
-    yue: (d) => babies.some((b) => d >= b && gapDays(d, b) < 42),
+    yue: (d) => babies.some((b) => d >= b && gapDays(d, b) < 42 && !(mine && Number(b.slice(0, 4)) - Number(mine.slice(0, 4)) >= 46)) /* 自己大宝宝四十六岁以上的是爷爷奶奶，不按坐月子说（盲审 s02） */,
     open: open?.date,
     did: open && ticked(open),
     // 过世当天算第一天，满一百天为止（原来到七七，D-0047 第 155 条）
@@ -108,7 +109,7 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
     off: (d) => { const r = holidayDefault(); const t = r && peekHoliday(d, r); return !!t && t !== '调休上班'; },
     // 刚办完的、已经定了哪天的，别的天都不再说宜做这件（L03-B：一边叫今天去剪，一边说还有 6 天）
     done: (l, d) => { const e = ID.get(l); if (!e) return false; const s = eventState(e, d); return s.rest || !!s.next || (e === 'dinghun' && ((j2) => j2.rest || !!j2.next)(eventState('jiaqu', d))) /* 领了证、定了婚礼的，不再举订婚（r15h-3） */; },
-    rest: (l, d) => { const e = ID.get(l); return !!e && (eventState(e, d).rest || (e === 'titou' && sad(d)) /* 做七没完，宜栏不举理发（N26-2） */); },
+    rest: (l, d) => { const e = ID.get(l); return !!e && (eventState(e, d).rest || (/^(titou|titai|manyue|bairi|guanji)$/.test(e) && sad(d)) /* 做七没完，宜栏不举理发（N26-2） */); },
     zao: r.zao,
     trade: biz() || !!r.ya || !!r.moon || !!r.gods?.length || lastEvent() === 'jisi' || !!j.places?.some((p) => p.shop),
     noHair: !caresHair(),

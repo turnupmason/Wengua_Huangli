@@ -486,7 +486,7 @@ export const CROSS: Cross[] = [
       const said = l && new RegExp(T_RE).exec(l)?.[1];
       if (!l) out.push({ at: at(d, ev, '一家人'), a: ['房子朝向', '没有结论'], b: ['选日子', t.tier] });
       else if (said !== t.tier) out.push({ at: at(d, ev, '一家人'), a: ['房子朝向', cut(l)], b: ['选日子', t.tier] });
-      if (/凶/.test(said ?? '') && p.lines.some((x) => /^(这天)?相合$/.test(x))) out.push({ at: at(d, ev, '一家人'), a: ['标题', cut(l!)], b: ['人和房子合不合', '相合'] });
+      if (/凶/.test(said ?? '') && p.lines.some((x) => /^(这天)?相合$/.test(x))) out.push({ at: at(d, ev, '一家人'), a: ['标题', cut(l!)], b: ['和人、和房子合不合', '相合'] });
     }
     return out;
   } },

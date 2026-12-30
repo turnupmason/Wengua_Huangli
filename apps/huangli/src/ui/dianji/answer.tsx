@@ -162,7 +162,7 @@ const EIGHT = ['北', '东北', '东', '东南', '南', '西南', '西', '西北
 /** 几个方位一起说时，从北起顺着转一圈排。 */
 export const round = (xs: string[]) => EIGHT.filter((d) => xs.includes(d));
 /** 第十轮 p22-7、p17-9：二十四个小格手机上看不进去——先问东西在哪一边，只答这一边；整张图折在下面。 */
-export function AskFang({ ask, spot, none, now, mid }: { /** 房子正中的答案：给了，正中那一格也能点 */ mid?: { tone: Tone; tag: string; say: string }; /** 上面正在看的那一边，按钮上标出来 */ now?: string; ask: string; spot: (c: string) => { tone: Tone; tag: string } | undefined; none?: string }) {
+export function AskFang({ ask, spot, none, now, mid, also }: { /** 答完这一句，再添的一句（大门水路：先答开门，再答来水） */ also?: (name: string) => string; /** 房子正中的答案：给了，正中那一格也能点 */ mid?: { tone: Tone; tag: string; say: string }; /** 上面正在看的那一边，按钮上标出来 */ now?: string; ask: string; spot: (c: string) => { tone: Tone; tag: string } | undefined; none?: string }) {
   const [at, setAt] = useState('');
   const r = at === '中' ? mid : at ? fangSay(at, spot, none) : undefined;
   return (
@@ -173,7 +173,7 @@ export function AskFang({ ask, spot, none, now, mid }: { /** 房子正中的答�
         {EIGHT.map((d) => <button key={d} type="button" className={d === now ? 'is-now' : undefined} aria-pressed={at === d} onClick={() => setAt(d)}>{d}{d === now && <small>正在看</small>}</button>)}
         {mid && <button type="button" className={now === '中' ? 'mid is-now' : 'mid'} aria-pressed={at === '中'} onClick={() => setAt('中')}>房子正中{now === '中' && <small>正在看</small>}</button>}
       </div>
-      {r && <p className="dj-ask-a" role="status"><Tag tone={r.tone}>{r.tag}</Tag><span>{tidy(r.say)}</span></p>}
+      {r && <p className="dj-ask-a" role="status"><Tag tone={r.tone}>{r.tag}</Tag><span>{tidy(r.say)}{also && at !== '中' && <><br />{tidy(also(at))}</>}</span></p>}
     </section>
   );
 }

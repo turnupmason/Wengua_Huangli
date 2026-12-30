@@ -4,7 +4,7 @@ import { tidy } from '../../tidy';
 import { SHAN_RING,    menXiang } from '../../../domain/almanacShared';
 import { useJia,  usePlace } from '../../../services/jia';
 import { menshui, menMain, jianOptions, xiangOf, type Menshui } from '../../../domain/menshui';
-import { round, Answer, AskFang, GONG8, More, PlanGrid, Tag,  Todo, type Tone } from '../answer';
+import { round, fangSay, Answer, AskFang, GONG8, More, PlanGrid, Tag,  Todo, type Tone } from '../answer';
 import { Spend, useSaved, useDraft, useReplay,   Form,  useReveal, Live, useBad,   Hint, ShanPick, lastShan,   JIAN_HINT, jianSay,  ShareBar } from '../toolKit';
 import { nwList } from './nwList';
 
@@ -82,7 +82,10 @@ export function MenshuiTool() {
           // 一方里有忌门忌水的就不算「水从哪来好」（原来「不宜来水：南」「水从哪来好：南」两句打架）
           const goodG = round(GONG8.filter(([n, t]) => n && ![...t].some((c) => main.hq.includes(c) || main.sha.includes(c)) && [...t].filter((c) => main.good.includes(c)).length >= 2).map(([n]) => n));
           const w = res.wugui;
-          const doorSpot = (c: string): { tone: Tone; tag: string } | undefined => (main.hq.includes(c) ? { tone: 'xiong', tag: '门水都忌' } : main.sha.includes(c) ? { tone: 'xiong', tag: '忌来水' } : main.good.includes(c) ? { tone: 'ji', tag: '来水吉' } : undefined);
+          const doorSpot = (c: string): { tone: Tone; tag: string } => (main.hq.includes(c) ? { tone: 'xiong', tag: '门水都忌' } : main.sha.includes(c) ? { tone: 'xiong', tag: '忌来水' } : main.good.includes(c) ? { tone: 'ji', tag: '来水吉' } : { tone: 'ping', tag: '来水凶' } /* 辅星卦八方各配一颗星，不吉就是凶：原来写「没有特别讲究」，和下面那张表打架（盲审二 s28m-5） */);
+          // 问的是门，先答门能不能开，再答水和路从这边来好不好（s28m-15）
+          const openSpot = (c: string): { tone: Tone; tag: string } => (main.hq.includes(c) ? { tone: 'xiong', tag: '别开' } : { tone: 'ji', tag: '可以开' });
+          const comeSay = (d: string) => ((x) => `河、路从这边来：${/整块/.test(x.say) ? `${x.tag}。` : x.say.replace(/^.*?，/, '')}`)(fangSay(d, (c) => ({ tone: 'ping', tag: main.hq.includes(c) || main.sha.includes(c) ? '忌' : main.good.includes(c) ? '好' : '不太好' })));
           // 大门「西偏北」、忌的是「西北」：字面像同一边，说一声不是
           const dir = menXiang(res.shan).dir, near = poss(main.hq).split('、').find((p) => p.length === 2 && dir.includes('偏') && !dir.startsWith(p) && [...p].every((c) => dir.includes(c)));
           const j8 = hq.j8?.filter((x) => x && !/黄泉宜/.test(x)) ?? [];
@@ -106,7 +109,7 @@ export function MenshuiTool() {
                 ]}
               />
               <ShareBar key={JSON.stringify(ran)} tool="大门与水路方位" path="menshui" big={`${poss(main.hq)}：别开门` /* 大字是结论（页面头一句的前半），不是题目 */} lines={[`说的是大门朝${menXiang(res.shan).dir}的房子，排水口也别朝这边`, `怕路和河冲来：${poss(main.sha)}`, ...(goodG.length ? [`路和河从这几方来好：${goodG.join('、')}`] : []), ...(res.jian ? [`门偏一点（坐${res.shan}兼${res.jian.with}）：${res.jian.ok ? '这样偏可以' : '最好别这样偏'}`] : [])]} />
-              <AskFang ask="门（或排水口）在哪一边？" spot={doorSpot} />
+              <AskFang ask="门（或排水口）在哪一边？" spot={openSpot} also={comeSay} />
               <More title="整张方位图">
                 <PlanGrid
                   caption={`大门朝${menXiang(res.shan).dir}时各方位的讲究`}
@@ -118,7 +121,7 @@ export function MenshuiTool() {
                   <li><Tag tone="xiong">门水都忌</Tag><span>{tidy("不开门，也不往这边排水")}</span></li>
                   <li><Tag tone="xiong">忌来水</Tag><span>{tidy("不宜有河、路冲着这边来")}</span></li>
                   <li><Tag tone="ji">来水吉</Tag><span>{tidy(`河、沟、路从这边来好${goodG.length ? '；三格里多数有这个标的，结论里才列' : ''}`)}</span></li>
-                  <li><span>—</span><span>{tidy("没有特别讲究")}</span></li>
+                  <li><Tag tone="ping">来水凶</Tag><span>{tidy("只有《铅弹子》一部书说河、路不宜从这边来；开门不受影响")}</span></li>
                 </ul>
               </More>
               {/* 设计复审 g4-54：五个小标题的长段，选了来龙也先收起。它指的开门方位常和结论「别开门」相反，不进结论卡，只在这里说 */}

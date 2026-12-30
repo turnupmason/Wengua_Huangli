@@ -194,7 +194,7 @@ describe('分享、复制的文字和页面同一句', () => {
     fireEvent.change(screen.getByLabelText(/要办的事/), { target: { value: 'dongtu' } });
     fireEvent.change(document.querySelectorAll('input[type=date]')[1], { target: { value: '2027-01-15' } });
     click('看结果');
-    await waitFor(() => expect(result()).toContain('人和房子合不合'), { timeout: 30000 });
+    await waitFor(() => expect(result()).toContain('和人、和房子合不合'), { timeout: 30000 });
     const x = await copy(), bad = /凶/.test(head());
     expect(x[1]).toMatch(bad ? /^(2027年)?1月15日破土动工：不宜$/ : /^(2027年)?1月15日破土动工：/);
     if (bad) expect(x[2]).toMatch(/^(这几天可以：|最近(能办的一天|的好日子)：).*\d日（(上吉|次吉|平)）/);
@@ -230,8 +230,8 @@ describe('分享、复制的文字和页面同一句', () => {
     click('看方位');
     const x = await copy();
     expect(x[1]).toBe(head());
-    expect(x.slice(2, 5)).toEqual(['北偏西：少动', '正北：别动', '北偏东：少动']);
-    expect(x).toContain('看的是2026年2月4日到2027年2月3日');
+    expect(x[2]).toBe('看的是2026年2月4日到2027年2月3日'); // 紧跟大字，图上也有（盲审二 s28m-9）
+    expect(x.slice(3, 6)).toEqual(['北偏西：少动', '正北：别动', '北偏东：少动']);
     expect(document.body.textContent!.replace(/\s/g, '')).toContain(x.find((l) => /动，就没有这些忌/.test(l))!.replace(/\s/g, '')); // 「可以这样做」第一条，同一句
     clean(x);
   });
@@ -245,7 +245,7 @@ describe('分享、复制的文字和页面同一句', () => {
       fireEvent.click(document.querySelector('[aria-label="要动工的方位"]')!.querySelectorAll('button')[0]); // 北
       fireEvent.change(screen.getByLabelText(/^动工的地方在房子前半边还是后半边（选填）/), { target: { value: '后' } });
       click('看方位');
-      const lines = (await copy()).slice(2, -2);
+      const lines = (await copy()).slice(3, -2); // 前三行：工具名、大字、看的是哪几天
       expect(lines.length, `${m || '全年'}：${lines.join('｜')}`).toBeLessThanOrEqual(5);
       expect(lines.some((l) => l.startsWith('在屋后动：'))).toBe(true);
       if (lines[0].includes('；')) expect(lines[0]).toMatch(/^北偏西：.+；正北：.+；北偏东：.+$/); // 三段、屋后、改到哪个月都有时三段并成一条（试过 4 种坐向 × 屋前屋后 × 8 方都没碰到，留作保底）
@@ -274,7 +274,7 @@ describe('分享、复制的文字和页面同一句', () => {
     expect(x[2]).toMatch(/^最近只有2027年6月3日能动工起房（稍差）；最好等2028年3月5日/); // 整句留给发出去的，页面大字只留最好的一个日子
     expect(x[3]).toBe('说的是起房（盖整栋、翻建），大门朝南'); // 图上一行放 21 个字：朝向最长的「大门朝东南偏东」也是一行，不再断成「大｜门朝南」
     expect('说的是起房（盖整栋、翻建），大门朝东南偏东'.length).toBeLessThanOrEqual(21);
-    expect(x.slice(4, 7)).toEqual(['2026年：整年不宜动工', '2027年：能动，但整年稍差', '2028年：没有整年的大忌']);
+    expect(x.slice(4, 7)).toEqual(['2026年：整年不宜动工', '2027年：多半月份不宜，能动的只有几个月', '2028年：多半月份不宜，能动的只有几个月']);
     for (const l of x.slice(4, 7)) expect(result()).toContain(l.slice(6)); // 年份行的同一句
     clean(x);
   }, 60000);

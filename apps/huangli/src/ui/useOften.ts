@@ -1,6 +1,6 @@
 /** 常看的几件这几天的等级：今日、选日子、推算共用。 */
 import { useMemo } from 'react';
-import { ymd, type EventId } from '../domain/almanacShared';
+import { nowClock, type EventId } from '../domain/almanacShared';
 import { fetchOften, peekKeptOften, peekOften, peekPublicOften, type OftenAnswer, type OftenItem } from '../services/api';
 import { useJia, type Jia } from '../services/jia';
 import { pickDefaultsFor } from '../services/pickArgs';
@@ -17,7 +17,7 @@ export function oftenItems(jia: Jia, today: string, ids: EventId[]): OftenItem[]
 }
 export function useOften(date: string, ids: EventId[], n = 8) {
   const [jia] = useJia();
-  const today = ymd(new Date());
+  const today = nowClock().day;
   const items = oftenItems(jia, today, ids);
   const key = items.length ? `often:${date}:${n}:${JSON.stringify(items)}` : null;
   const r = useRemote<OftenAnswer>(key, () => fetchOften(date, n, items), () => peekPublicOften(date, n, items) ?? peekKeptOften(date, n, items));

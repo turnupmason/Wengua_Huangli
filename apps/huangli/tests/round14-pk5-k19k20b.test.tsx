@@ -102,7 +102,7 @@ describe('K20 补：宝宝的事「最好」只给等级最高那天，免费、
   it('列表标题：按远近排的不说「好的在前」（源码）', () => {
     const src = pickSource;
     // 1.28.0：百日宴从百日那天起（kidMark）
-    expect(src).toContain("kidRank ? (flat ? `，从${kidMark}那天起好日子在前，各按日子先后` : `，从${kidMark}那天起按日子先后排`) : urgent ? '，按日子先后排' : '，好的在前'");
+    expect(src).toContain("kidRank ? (flat ? `，从${kidMark}那天起好日子在前，各按日子先后，逢老讲究的排后` : `，从${kidMark}那天起按日子先后排`) : urgent ? '，按日子先后排' : '，好的在前'");
     const pro = readFileSync('src/ui/ProView.tsx', 'utf8');
     expect(pro).not.toContain('tierBest'); // 第十轮 z9-N8、p19-N4：同一列只盖一个章（按远近排的不再另给等级第一的那天盖「最好」）
   });

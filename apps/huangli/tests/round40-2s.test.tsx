@@ -302,7 +302,7 @@ describe('塔罗、占卜、算命（J5）', () => {
   });
   it('两个子日能加到日历，前一晚提醒', async () => {
     const { t, el } = await box('抽牌');
-    expect(t).toMatch(/这两天加到日历，前一晚提醒/);
+    expect(t).toMatch(/把不宜占卜的这两天记到日历/);
     expect(searchEvents('抽牌', NOW).extra?.cal).toMatchObject({ dates: ['2026-12-28', '2027-01-09'], title: '子日，老黄历说不宜占卜' });
     expect(el.querySelectorAll('.alm-hit button')).toHaveLength(0);
   });

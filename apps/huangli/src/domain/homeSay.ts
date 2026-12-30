@@ -12,7 +12,7 @@ import { dayNo, plainTip, type DayTip } from './dayTip';
 export interface Step { do: string; tip: string; est?: true }
 export interface Home {
   /** 忌日、做七、定好的日子。sang：素净的说法。 */
-  days: { name: string; date: string; sang?: boolean; event?: EventId; every?: true; /** 替客人定的 */ guest?: true; /** 成绩、结果当天答过的（services/homeLine.ts outOf） */ out?: '出了' | '还没出' }[];
+  days: { name: string; date: string; /** 单按国内时间定、这边差一天的，原来是哪天 */ on?: string; sang?: boolean; event?: EventId; every?: true; /** 替客人定的 */ guest?: true; /** 成绩、结果当天答过的（services/homeLine.ts outOf） */ out?: '出了' | '还没出' }[];
   /** 装修中间那几步，正好是哪天（homePlan.ts，N24g-7：明天要去工地，大字叫人挑照片） */
   steps?: ({ date: string } & Step)[];
   /** 家里人的生日：倒数那行已经说了，不另起一句。 */
@@ -93,7 +93,7 @@ const QI: Record<string, [string, string]> = {
 };
 const qi = (name: string, eve: 0 | 1) => QI[/([二三四五六七])七$/.exec(name)?.[1] ?? '']?.[eve] ?? ['上炷香，或者和家里人说说话', '要备的先备好'][eve];
 /** 就是今天，这件事办得差不多的钟点已经过了（errand.ts overAt）：不再叫他带东西、别忘了去。 */
-const over = (x: Home['days'][number], d: string) => ((n) => n.day === d && n.h >= overAt(x.name, x.event))(nowClock());
+const over = (x: Home['days'][number], d: string) => ((n) => n.day === (x.on ?? d) && n.h >= overAt(x.name, x.event))(nowClock(undefined, x.event));
 /** 当天或前一天有家里的事，头一句说它；没有给 null。day：每天那句一律传「今天」，换成别的日子由 digest.ts onDay 管。都不带句号。 */
 export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; s: string } | null {
   if (!h) return null;
@@ -159,8 +159,8 @@ const YUE: [string, string][] = [
   ['适合记两笔', '宝宝几点吃、几点睡，记一记'], ['适合说说话', '累了就说出来，让家里人多分担'],
   ['适合晒晒被褥', '小被子、小衣服拿去晒一晒'], ['适合量量个头', '宝宝多重、多长，记一笔'], ['适合剪小指甲', '宝宝指甲长了，睡着时轻轻剪'],
   ['适合点点尿布', '尿布、湿巾还剩多少，点一点'], ['适合听听音乐', '放首轻快的歌，和宝宝一起听'], ['适合报个平安', '给爸妈发张宝宝的照片'],
-  ['适合换换床单', '床单让家里人换，睡得舒服点'], ['适合理小衣服', '宝宝穿小了的，先收起来'], ['适合存好照片', '手机里宝宝的照片，备份一下'],
-  ['适合喝碗热汤', '让家里人煲个汤，清淡点'], ['适合留个手印', '给宝宝留个小手印、小脚印'], ['适合开窗换气', '你和宝宝换个屋，开窗透透气'],
+  ['适合换换床单', '床单换一换，睡得舒服点'], ['适合理小衣服', '宝宝穿小了的，先收起来'], ['适合存好照片', '手机里宝宝的照片，备份一下'],
+  ['适合喝碗热汤', '家里煲个汤，清淡点'], ['适合留个手印', '给宝宝留个小手印、小脚印'], ['适合开窗换气', '先抱宝宝去别的屋，再开窗透透气'],
   ['适合看看疫苗本', '下回打疫苗是哪天，翻翻本子'], ['适合夸夸自己', '带宝宝不容易，对自己好一点'], ['适合分分工', '夜里谁起来喂，和家里人排一排'],
   ['适合回回祝福', '朋友发来的祝福，有空回一句'], ['适合理理奶瓶', '奶瓶、奶嘴看看要不要换新'],
 ];

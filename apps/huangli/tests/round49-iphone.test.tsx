@@ -74,7 +74,7 @@ describe('定在凶日', () => {
     const list = Array.from({ length: 40 }, (_, i) => ({ event: 'banjia', name: '搬家', date: new Date(Date.UTC(2027, 0, 5 + i)).toISOString().slice(0, 10) }) as Coming);
     localStorage.setItem('huangli.picked.v1', JSON.stringify({ banjia: list.map((x) => x.date) })); // 只有记着的日子才存等级
     const m = await badLines(list), [key, line] = [...m][0], date = key.split('|')[1];
-    expect([...m.values()].every((x) => /^这天对你家算(大凶|凶)$/.test(x))).toBe(true);
+    expect([...m.values()].every((x) => /^这天算(大凶|凶)$/.test(x))).toBe(true);
     expect((await badLines(list.map((x) => ({ ...x, event: 'chuxing' }) as Coming))).size + (await badLines(list.map((x) => ({ ...x, event: 'jiaqu', name: '领证' }) as Coming))).size).toBe(0);
     localStorage.setItem('huangli.picked.v1', JSON.stringify({ banjia: [date] }));
     for (const el of [<MineView user={null} state="free" />, <RemindView />]) {

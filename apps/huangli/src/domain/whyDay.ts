@@ -44,7 +44,7 @@ export function whyDay(f: Pick<AlmanacLeafData, 'lunarLabel' | 'ganzhi' | 'jianc
   if (o.off) {
     const w = f.smallWhy?.titou ?? [], book = w.find((n) => n.startsWith('《')), n = w.find((x) => !x.startsWith('《'));
     const hair = o.hair?.replace(/这天/g, day), same = !!hair && [/破日/, /最末一等/, /冲/, /月忌/].some((re) => re.test(hair) && re.test(out.join('。'))); // 上面刚说过的，不再说一遍
-    out.push(!/凶/.test(tiers?.titou ?? '') ? f.ji.includes('理发剃头') ? '理发另说：书上点名忌理发，不急的改天' : `理发：${day}白天没有合适的时辰` : hair ? (same ? '理发也一样，不急的改天' : `理发另说：${hair}，不急的改天`) : n ? `理发：老书说${day}不宜（叫「${n}」），不急的改天` : `理发：${book ?? '老书'}说${day}不宜`);
+    out.push(!/凶/.test(tiers?.titou ?? '') ? f.ji.includes('理发剃头') ? '理发另说：书上点名忌理发，不急的改天' : o.me ? '理发也一样，不急的改天' /* 没钟点就是因为冲他（盲审 s01） */ : `理发：${day}白天没有合适的时辰` : hair ? (same ? '理发也一样，不急的改天' : `理发另说：${hair}，不急的改天`) : n ? `理发：老书说${day}不宜（叫「${n}」），不急的改天` : `理发：${book ?? '老书'}说${day}不宜`);
   }
   const tip = o.tip && (!o.lead || o.lead.includes(o.tip.t.replace('适合', ''))) ? o.tip : undefined;
   if (tip?.book) out.push(`「${tip.t.replace('适合', '')}」照的是《${tip.book}》${tip.book === '宿曜经' ? `星期${'日一二三四五六'[new Date(`${tip.d}T00:00:00Z`).getUTCDay()]}` : f.monthGanzhi ? `${f.monthGanzhi[1]}月${f.ganzhi}日` : day}宜「${tip.q}」`) /* 写明星期几、哪个月哪一日，点过去对得上那一行（r26i-1） */;

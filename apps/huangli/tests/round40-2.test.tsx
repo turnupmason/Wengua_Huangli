@@ -175,7 +175,7 @@ describe('30 天重走里报的（r24h-1、r10h-1、N16h、L01h-4）', () => {
       else expect(x.why).toMatch(/正月/);
       expect((Date.parse(x.date) - Date.parse(i ? xs[i - 1].date : '2027-01-23')) / 864e5).toBeGreaterThanOrEqual(21);
     });
-    expect(await zhengSay('2027-02-14')).toMatch(/等出正月，3月21日（周日）/);
+    expect(await zhengSay('2027-02-14')).toMatch(/等出正月，可以改3月21日（周日）/);
   });
   it('剪过以后再点理发：前两行里有周末', async () => {
     const t = await face('#/pick?e=titou', { ls: { 'huangli.picked.v1': { titou: '2026-12-24' }, 'huangli.picked.info.v1': { 'titou|2026-12-24': { n: '理发' } }, 'huangli.after.v1': { '理发|2026-12-24': 'done' } } });
@@ -232,7 +232,7 @@ describe('结论卡：一天一行，话只说一遍（第三十三批第 2 组�
   });
   it('「平」的那天只有 7–9 点能用：卡上、撕页、列表都写（34d-1）', async () => {
     const t = await face('#/pick?e=kaiye&m=2027-01&d=2027-01-11', { member: true, tag: '34d', act: async (c) => { for (let i = 0; i < 300 && !/可考虑，但/.test(c.textContent ?? ''); i++) await tick(10); } });
-    expect(t).toMatch(/对「开业开张」来说：平，可考虑，但只有 7–9 点能用/);
+    expect(t).toMatch(/对「开业开张」来说：平，可考虑，但白天只有 7–9 点能用/);
   });
   it('正月初四到初八点开业：先说照习俗开、几点开门，等级是给新店头一次开张看的；钟点和专页、定好以后那张卡是同一个', async () => {
     const { zeriPage } = await import('../server/zeri'), { hourSay } = await import('../src/services/homePlan');

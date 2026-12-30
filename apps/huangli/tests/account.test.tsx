@@ -133,14 +133,11 @@ const ent = (state: 'checking' | 'free' | 'member' | 'error', detail: object | n
 const sheet = (user: CloudUser | null, e = ent('free'), reason: 'account' | 'join' = 'account') => render(<AccountSheet reason={reason} user={user} entitlement={e} onClose={() => {}} />);
 const USER: CloudUser = { id: 'u', email: 'jia@example.com', phone: null, name: '', avatar: null, anonymous: false, provider: 'email' };
 
-it('开通页标题带正在看的月份，剩不到一周的不带；超大字时登录、条款不压在底下那条里，好处先摆一条', () => {
-  const now = new Date(), ym = (n: number) => { const d = new Date(now.getFullYear(), now.getMonth() + n, 1); return [`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, d.getMonth() + 1] as const; };
+it('开通页标题说这件事会员真多出来的（全年的日子），不拿免费就看得到的「哪几天能用」当卖点（盲审二 s21f-02）；超大字时登录、条款不压在底下那条里，好处先摆一条', () => {
   const head = (hash: string) => { location.hash = hash; const { unmount } = sheet(null, ent('free'), 'join'); const s = document.querySelector('.acct-ask')!.textContent!.replace(/[\u2060\s]/g, ''); unmount(); return s; };
-  expect(head(`#/pick?e=banjia&m=${ym(2)[0]}`)).toBe(`看搬家入宅${ym(2)[1]}月哪几天能用`);
-  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 26, 10) });
-  expect(head('#/pick?e=banjia&m=2026-12')).toBe('看搬家入宅哪几天能用');
-  expect(head('#/pick?e=banjia&m=2027-01')).toBe('看搬家入宅1月哪几天能用');
-  vi.useRealTimers(); location.hash = '';
+  expect(head('#/pick?e=banjia&m=2027-01')).toBe('搬家入宅全年的日子，一次看全');
+  location.hash = '#/pick?e=banjia'; { const { unmount } = sheet(null, ent('free'), 'join'); expect(document.querySelector('.acct-help summary')!.textContent).toBe('会员还有另外 3 样'); expect(document.body.textContent).not.toContain('选日子：'); unmount(); }
+  location.hash = '';
   document.documentElement.dataset.fs = '3';
   sheet(null, ent('free'), 'join');
   expect(document.querySelectorAll('.acct-pitch > .acct-perks > li')).toHaveLength(1);
@@ -163,7 +160,7 @@ describe('登录（开发预览的本机假账号）', () => {
     expect(document.body.textContent).toContain('退款规则见使用条款');
     // 头一屏不放登录：能多得什么、两档价钱、怎么试，一颗按钮；点了才登录（大屏 2）
     expect(document.body.textContent).toMatch(/比按月付省 41\.89 美元/);
-    expect(document.body.textContent!.replace(/\u00a0/g, ' ').replace(/\u2060/g, '')).toContain('先免费试 7 天，第 8 天起按 29.99 美元 / 年 扣款，随时可取消');
+    expect(document.body.textContent!.replace(/\u00a0/g, ' ').replace(/\u2060/g, '')).toContain('先免费试 7 天，第 8 天起按 29.99 美元 / 年 扣款；在那之前取消，不收钱');
     fireEvent.click(screen.getByRole('button', { name: /月度会员/ }));
     expect(document.body.textContent!.replace(/\u00a0/g, ' ').replace(/\u2060/g, '')).toContain('第 8 天起按 5.99 美元 / 月 扣款');
     expect(screen.queryByPlaceholderText('邮箱地址')).toBeNull();

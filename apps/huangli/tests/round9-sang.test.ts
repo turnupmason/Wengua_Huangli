@@ -40,7 +40,7 @@ describe('丧事日课：成服照礼排，出殡、安葬不被拖后（过世 
       expect(cb.slice(0, 7)).toBe('2026-12');
       expect(cb <= touqi).toBe(true); // 改前出殡 1/9（五七）
       expect(az >= cb && az.slice(0, 7) === '2026-12').toBe(true);
-      expect(orderWarnings('sangshi', (id) => c.choices[id]?.date, home)).toEqual([]);
+      expect(orderWarnings('sangshi', (id) => c.choices[id]?.date, home).filter((x) => !/隔了 \d+ 天/.test(x.text) /* 出殡、下葬分开几天只提一句（s10m-2），不是先后反了 */)).toEqual([]);
       // 定稿：成服那天按吉日表不是吉日的，单子上写照礼，不印「另有不宜」
       const j = (id: string, date: string) => daysOf(id as EventId).find((d) => d.date === date) ?? null;
       const f = finalize(c, j, new Date(`${TODAY}T09:00:00+08:00`)).finals[0];

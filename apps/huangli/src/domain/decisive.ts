@@ -128,13 +128,13 @@ export function hourPlan<T extends Parameters<typeof bestHours>[0][number]>(ev: 
   const win = ev === 'qiyue' && hours && !bestHours(hours, ban, win0).hours.length ? usableWindow('qiyue') : win0;
   return { ban, pair, xph, win };
 }
-/** 看的是今天时，已经过了的时辰（子时跨午夜，当天 23 点仍可用）。 */
+/** 看的是今天时，已经过了的时辰（子时是前一天 23 点到 1 点，过了 1 点就过了；今晚 23 点起算明天的，和时辰盘同一个算法，盲审 s19）。 */
 export function endedHours(date: string, hours: { zhi: string }[]): Set<string> {
   const now = nowClock(), ended = endedBy(date === now.day ? now.h : 0);
   return new Set(hours.map((h) => h.zhi).filter((z) => ended.has(z)));
 }
-/** 到了 h 点，哪几个时辰已经过完；子时头尾都算，不算过。 */
-export const endedBy = (h: number) => new Set([...'丑寅卯辰巳午未申酉戌亥'].filter((_, i) => 2 * i + 3 <= h));
+/** 到了 h 点，哪几个时辰已经过完。 */
+export const endedBy = (h: number) => new Set([...'子丑寅卯辰巳午未申酉戌亥'].filter((_, i) => 2 * i + 1 <= h));
 /** 今天的好钟点过了时，接在「可以办，但」后面；没过的照旧说只有几点能用。 */
 /** 理发只有清早能用的，定之前就说清店没开门怎么办（r02f-3：先说只有 7–9 点，定了又说按店里开门去）。 */
 export const onlyNow = (ev: string, d: { date?: string; till?: number }, only: string) => ((n) => (d.date === n.day && goneToday(ev, d, n.h) ? GONE : ev === 'titou' && /–[79] 点能用$/.test(only) && !/、/.test(only) ? `${only}，店没开门的按开门时间去` : OFFICE.has(ev) && /^只有 .+点能用$/.test(only) && [...only.matchAll(/(\d+)(?::\d+)?–(\d+)/g)].every(([, a, b]) => +b <= 9 || +a >= 17) ? `${only}，${offHours(ev)}` /* 定了又换一个说法（34i-5） */ : only))(nowClock());
@@ -174,7 +174,9 @@ export function topHour<T extends Hr>(ev: EventId, bs: T[], win = ''): { best?: 
 export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'cautions'> | null | undefined, hours: T[], couple?: Parameters<typeof hourPlan>[3], win0?: string, passed: Set<string> = new Set()): { t: string; say: string } {
   const { ban, win } = hourPlan(ev, j?.cautions, hours, couple, win0);
   const left = passed.size ? hours.filter((h) => !passed.has(h.zhi)) : hours;
-  const bs = bestHours(left, ban, win).hours, { best, not } = topHour(ev, bs, win);
+  const bs = bestHours(left, ban, win).hours, { best: best0, not } = topHour(ev, bs, win);
+  // 出远门没有大吉、吉，可白天只有一两段不凶的：选日子写「只有 7–9 点能用」，推算、定日卡、提醒也荐那一段，不说「照常走」（盲审二 s19m-4）
+  const only = ev === 'chuxing' && !bs.length ? usableWhenNone(hours, ban, win).calm : [], best = best0 ?? (only.length && only.length <= 2 ? leadHour(ev, only.filter((h) => left.includes(h))) : undefined);
   if (ev === 'kaoshi') { // 几点考由不得自己：上午、下午各说几点出门（原来只给最好的一个，叫上午考的人下午三点出门）
     const [am, pm] = ['辰', '午未'].map((z) => bs.find((h) => z.includes(h.zhi))?.range);
     return { t: '', say: am || pm ? `上午考${am ? `就 ${am}出门` : '的照常走'}，下午考${pm ? `就 ${pm}出门` : '的照常走'}` : '' };
@@ -185,7 +187,7 @@ export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'c
   if (not) return { t: '', say: `白天没有好钟点，照常白天${ev === 'banjia' ? '搬' : ev === 'zhuangxiu' ? '开工' : '去'}就行` }; // N24-2、N23-5
   const eve = ev === 'chuxing' && best && '寅卯'.includes(best.zhi) ? ((u) => [...bs, ...u.calm, ...u.out].find((h) => '酉戌'.includes(h.zhi) && /吉/.test(h.verdict)))(usableWhenNone(left, ban, win)) : undefined;
   const am = ev === 'kaiye' && best && !'辰巳'.includes(best.zhi) ? left.find((h) => '辰巳'.includes(h.zhi) && !jieTag(h) && /吉/.test(h.verdict) && !ban.has(h.zhi)) : undefined; // 开门的店，上午能用的一起说（r20-30-7）
-  if (best) return { t: hourLabel(best), say: `钟点挑${hourLabel(best)}${am ? `；上午开门的，${hourLabel(am)}也行` : ''}${ev === 'chuxing' && '寅卯'.includes(best.zhi) ? `；天没亮、赶不上的，${eve ? `晚上 ${eve.range.replace(/ ?点$/, '')} 点也行` : '照车票走就行'}` : ''}` /* 西边、冬天天亮得晚（N18-C、r08-31-4） */ };
+  if (best) return { t: hourLabel(best), say: `钟点挑${hourLabel(best)}${ev === 'banjia' ? '进新家门' /* 搬家要大半天，说清是哪一步（盲审二 s06f-3） */ : ''}${am ? `；上午开门的，${hourLabel(am)}也行` : ''}${ev === 'chuxing' && '寅卯'.includes(best.zhi) ? `；天没亮、赶不上的，${eve ? `晚上 ${eve.range.replace(/ ?点$/, '')} 点也行` : '照车票走就行'}` : ''}` /* 西边、冬天天亮得晚（N18-C、r08-31-4） */ };
   const had = left.length < hours.length && bestHours(hours, ban, win).hours.length > 0;
   const none = had ? '今天的好时辰已经过了' : '白天没有吉时';
   const u = usableWhenNone(left, ban, win), use = (h: string) => (had ? `${none}，还能用的是${h}` : `${none}，${h}可以用`);
