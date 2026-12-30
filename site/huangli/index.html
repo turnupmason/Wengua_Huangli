@@ -37,12 +37,12 @@
    圆角 4 等级章、10 按钮与小格、12 卡内块、16 卡、999 标签；页边 16（宽屏 24），卡内 16（字从 33 起）；按钮高 44 字 15，主按钮高 52 字 17；能点的都不小于 44。
    例外只有四处：顶栏标志（和公司站同一个）、示例卡的大日期数字、分段选择内层圆角 8、首屏手机外框。
    先按手机写，再往宽处展开。简繁切换、段尾不剩孤字、标点挤压见页尾脚本。 */
-@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-173c09e000.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
-@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-383945a32e.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-42b13ed259.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-12876596c4.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'WenguaDot'; src: url('/huangli/app/intro/dot-e3b7af52bf.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+2022; } /* 产品名中间的「•」各处一样大（docs/site/make-dot-font.py） */
 /* 繁体的宋体，和网页版繁体用同一份（scripts/build-ui-fonts.py 改名）；只写在繁体的字体里，看简体的不下 */
-@font-face { font-family: 'WG Fan'; src: url('/huangli/app/assets/fan-600-1145bc6e.woff2') format('woff2'); font-weight: 600; font-display: swap; }
-@font-face { font-family: 'WG Fan Body'; src: url('/huangli/app/assets/fan-400-21830566.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'WG Fan'; src: url('/huangli/app/assets/fan-600-124eb8ac.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'WG Fan Body'; src: url('/huangli/app/assets/fan-400-de34d12a.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 :root {
   --xuan: #f8f5ec; --card: #fffdf7; --mo: #211f1a; --mo-2: #4a453c; --mo-3: #665f52; --rule: rgba(31, 28, 23, .1); --rule-2: rgba(31, 28, 23, .18);
   --ji: #226243; --xiong: #9e382c; --jin: #805713; --zhu-2: #1d2c28; --on-zhu: #f8f5ec; --hong-bg: rgba(31, 28, 23, .05);
@@ -346,6 +346,7 @@ section.sec.alt :is(.more a, .baishi, .feat, .plan) { background: var(--xuan); }
 /* 二十一项不加框，每组每列都从同一条线起头；最后一排空着就空着，不把剩下的拉宽（2026-12-29 创始人说乱：原来有五种起头、两种宽窄） */
 .tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 32px; padding-bottom: 16px; }
 .tools a { padding: 8px 0; font: 15px/1.6 var(--sans); color: var(--mo-2); }
+.rare-h { margin-top: 24px; } .rare { padding-top: 4px; }
 .tools b { display: block; margin-bottom: 4px; color: var(--mo); font: 400 17px/1.4 var(--song); letter-spacing: .04em; }
 
 /* 典籍 */
@@ -912,7 +913,17 @@ body { text-spacing-trim: space-all; }
 <section class="sec" id="books">
   <div class="wrap">
     <h2 class="sec"><span class="nw">五十八部典籍，</span><span class="nw">自己也能翻</span></h2>
-    <p class="lead">结论出自哪部书，书就在「典籍」里。<span class="nw">介绍和白话讲解免费看；</span>第二篇起和全文检索是会员的。</p>
+    <p class="lead">结论出自哪部书，书就在「典籍」里。有些底本是几百年前的刻本、抄本，纸破字糊，有的只剩残册；我们对着原书一页一页整理，再配上<span class="nw">白话讲解。</span>四十八部古籍，整理出<span class="nw">五百多万字，</span>想入门的、做学问的，都能翻开来学。</p>
+    <!-- 底本、年份、残缺照 App 的书目（src/domain/dianjiBooks.ts 的 era、edition），tests/site-count.test.ts 核；不写「人工手抄」「全书都有」：是对着影像录入的，有八部手上不全。五百多万字：npm run build 后数 dist/kb/book 里古籍各篇的汉字（2026-12-29 为 510 万，当代书另 96 万） -->
+    <h3 class="tools-h rare-h">平常不容易见到的几部</h3>
+    <div class="tools rare">
+      <a href="/huangli/app/#/dianji/book?b=B102"><b>《梦林玄解》 ›</b>明崇祯九年（1636）刻本，三十四卷。两千多页逐页录完。</a>
+      <a href="/huangli/app/#/dianji/book?b=B079"><b>《臞仙肘后神枢》 ›</b>明成化八年（1472）刻本，有残缺。宁王朱权编的择日书。</a>
+      <a href="/huangli/app/#/dianji/book?b=B098"><b>《三台通书正宗》 ›</b>明崇祯十年（1637）刻本，国家图书馆藏，收了第一册。</a>
+      <a href="/huangli/app/#/dianji/book?b=B099"><b>《武经总要》 ›</b>上海图书馆藏抄本，只有残册。北宋兵书，讲出兵怎么挑日子。</a>
+      <a href="/huangli/app/#/dianji/book?b=B031"><b>《开元占经》 ›</b>唐代星占总集，后五十卷录自清代抄本，中间三十九卷还缺。</a>
+      <a href="/huangli/app/#/dianji/book?b=B101"><b>《解梦灵书》 ›</b>清代刻本，日本京都大学藏。上面是图，下面是七言断语。</a>
+    </div>
     <!-- 部数照 App 的书目（src/domain/dianjiBooks.ts），tests/site-count.test.ts 现算 -->
     <details class="fold shelf-box" data-mfold open>
     <summary><h3 class="tools-h">分哪几类，各有哪些书</h3></summary>
@@ -925,7 +936,7 @@ body { text-spacing-trim: space-all; }
       <div><dt>起名 5&nbsp;部</dt><dd>《五行起名详解》《易经与起名》《起名指南》等，都是当代的书</dd></div>
     </dl>
     </details>
-    <p class="say">其中古籍 48&nbsp;部、当代著作 10&nbsp;部；古籍逐卷整理、附白话讲解，当代著作只转述要点。</p>
+    <p class="say">其中古籍 48&nbsp;部、当代著作 10&nbsp;部；古籍逐卷整理、附白话讲解，当代著作只转述要点。有几部传到手里就不全，缺哪几卷，书里写明。<span class="nw">介绍和白话讲解免费看；</span>第二篇起和全文检索是会员的。</p>
     <div class="go"><a class="btn" href="/huangli/app/#/dianji">去翻典籍</a></div>
   </div>
 </section>
@@ -1124,8 +1135,8 @@ try { if (localStorage.getItem('huangli.trial.used') === '1') document.querySele
 // 字表只收本页用到的字和词，由 apps/huangli/tests/site-fanti.test.ts 从 App 的 src/domain/fanti.ts 生成：
 // 改了本页文字后跑 MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts 重做；没重做的话这个测试会失败。
 // <fanti>
-var FJ = '问黄历领证开业试个内单据办课价关于们这说听谁书摆别为么话诉结签约发装宝满订车后过几点门没广录费样来给认农节气对记讲里头读传东晋题许协纪诹览庆编鳌枢权选择学会凤义复继计写着张虑聪钟冲动时帮换与当矶国错间纸处坏筛荐员见针标绿级还摊梦类师愿扫营杂项财务丧坟寿殡殓论鸣诞斋宫余随笔画欢虚构带坚贞温树忧实经详亲儿输两属边报图从适条岁顺该辈现丢烫喷鹊码绍检钦镜训统运风诠诀罗转种户馆号较并连档谨语变横竖红电资设备机导数苹钱词腊区预参币马镑细双续账阅确页准网银体暂误规则邮销买断软吗闻讯术释栏妇显钉旧医请询称删识隐维链载脑将组屡补总专脉态调响终诗长灵烧驹栈仅浅饭远宁压钥钓鱼脚';
-var FF = '問黃曆領證開業試個內單據辦課價關於們這說聽誰書擺別為麼話訴結簽約發裝寶滿訂車後過幾點門沒廣錄費樣來給認農節氣對記講裡頭讀傳東晉題許協紀諏覽慶編鰲樞權選擇學會鳳義復繼計寫著張慮聰鐘沖動時幫換與當磯國錯間紙處壞篩薦員見針標綠級還攤夢類師願掃營雜項財務喪墳壽殯殮論鳴誕齋宮餘隨筆畫歡虛構帶堅貞溫樹憂實經詳親兒輸兩屬邊報圖從適條歲順該輩現丟燙噴鵲碼紹檢欽鏡訓統運風詮訣羅轉種戶館號較並連檔謹語變橫豎紅電資設備機導數蘋錢詞臘區預參幣馬鎊細雙續帳閱確頁準網銀體暫誤規則郵銷買斷軟嗎聞訊術釋欄婦顯釘舊醫請詢稱刪識隱維鏈載腦將組屢補總專脈態調響終詩長靈燒駒棧僅淺飯遠寧壓鑰釣魚腳';
+var FJ = '问黄历领证开业试个内单据办课价关于们这说听谁书摆别为么话诉结签约发装宝满订车后过几点门没广录费样来给认农节气对记讲里头读传东晋题许协纪诹览庆编鳌枢权选择学会凤义复继计写着张虑聪钟冲动时帮换与当矶国错间纸处坏筛荐员见针标绿级还摊梦类师愿扫营杂项财务丧坟寿殡殓论鸣诞斋宫余随笔画欢虚构带坚贞温树忧实经详亲儿两属边报图从适条岁顺该辈现丢烫喷鹊码残册页万祯宁馆总灵断语钦镜训统运风诠诀罗转绍检种户号较并连档谨变横竖红电资设备机导数苹钱词腊区预参币马镑细双续账阅确准网银体暂误规则邮销买软吗闻讯术释栏妇显钉旧医请询称删识隐维链载脑将组屡补专脉态调响终诗长烧驹栈仅浅饭远压钥钓鱼脚';
+var FF = '問黃曆領證開業試個內單據辦課價關於們這說聽誰書擺別為麼話訴結簽約發裝寶滿訂車後過幾點門沒廣錄費樣來給認農節氣對記講裡頭讀傳東晉題許協紀諏覽慶編鰲樞權選擇學會鳳義復繼計寫著張慮聰鐘沖動時幫換與當磯國錯間紙處壞篩薦員見針標綠級還攤夢類師願掃營雜項財務喪墳壽殯殮論鳴誕齋宮餘隨筆畫歡虛構帶堅貞溫樹憂實經詳親兒兩屬邊報圖從適條歲順該輩現丟燙噴鵲碼殘冊頁萬禎寧館總靈斷語欽鏡訓統運風詮訣羅轉紹檢種戶號較並連檔謹變橫豎紅電資設備機導數蘋錢詞臘區預參幣馬鎊細雙續帳閱確準網銀體暫誤規則郵銷買軟嗎聞訊術釋欄婦顯釘舊醫請詢稱刪識隱維鏈載腦將組屢補專脈態調響終詩長燒駒棧僅淺飯遠壓鑰釣魚腳';
 var FW = '理发 理髮 登录 登入 复核 複核 周年 週年 三周 三週 打印 列印 委托 委託 设备 裝置 导出 匯出 导入 匯入 一周 一週 周末 週末 重复 重複 邮箱 電郵 默认 預設 链接 連結 注明 註明 合伙 合夥 周日 週日 周一 週一 周二 週二 周三 週三 周四 週四 周五 週五 周六 週六 服务器 伺服器';
 function toFan(s) {
   var o = '', i, w, k, c, n;
