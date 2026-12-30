@@ -22,6 +22,7 @@ const FLOWS = [
   { name: '账号-没登录', hash: '#/account', in: sheet, must: [/通过 Google 登录/, /登录问卦/, /通过 Apple 登录/, /邮箱/], not: [/约合|银行卡|Stripe|网页/] },
   { name: '开通-没登录', hash: '#/today?join=1', free: true, in: sheet, must: [/开通会员/, /恢复购买/, /已有账号，登录/, /不登录也能开通/, /隐私政策/, /先免费试 7 天，第 8 天起按/, /随时可取消/, /比按月付省/, /苹果账户/, /不想续，提前至少 24 小时到 iPhone「设置」里苹果账户的「订阅」取消，就不收钱/, /使用条款/], not: [/Google|约合|银行或卡组织|Stripe|网页版|微信支付|期间取消不收钱|在那之前取消不收钱|登录问卦/] },
   { name: '开通-没登录-去登录', hash: '#/today?join=1', free: true, run: tap(/^已有账号，登录$/), in: sheet, must: [/登录问卦/, /会员跟着账号走/, /通过 Apple 登录/], not: [/比按月付省|先登录，再确认付款/] },
+  { name: '开通-从登录单', hash: '#/account', free: true, run: tap(/^不登录，开通会员或恢复购买$/), in: sheet, must: [/我的账号/, /免费版/, /恢复购买/, /\$29\.99 \/ 年/, /已有账号，登录/], not: [/没登录|退出登录|删除账号|网页/] },
   // 不登录直接付款（审核指南 5.1.1(v)）；假的开发服务器一直说免费，所以停在「正在同步」，不催再付一回
   { name: '开通-没登录-付款', hash: '#/today?join=1', free: true, native: { buy: 'ok' }, run: tap(/^免费试 7 天$/), in: sheet, must: [/已收到订阅记录，正在同步会员状态/], not: [/登录问卦|免费试 7 天|undefined/] },
   { name: '开通-没登录-点了取消', hash: '#/today?join=1', free: true, native: { buy: 'cancel' }, run: tap(/^免费试 7 天$/), in: sheet, must: [/免费试 7 天/, /\$29\.99 \/ 年/], not: [/登录问卦|失败|未完成|没成|出错/] },

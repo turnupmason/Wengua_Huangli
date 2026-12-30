@@ -81,9 +81,9 @@ export function AccountSheet(props: Props) {
 export function AccountContent({ reason, user, entitlement, onClose }: Props) {
   // 登录前挑的那一档，登录后还是它
   const [plan, setPlan] = useState<HuangliProductId>(() => requestedProduct()?.id ?? IDS[0]);
-  const [signing, setSigning] = useState(false);
-  // iPhone 上不登录也能开通：为开通来的、这台手机没登录就开通过的，直接给开通和会员那一屏
-  const guest = isNative() && user === null && !signing && (reason === 'join' || (!!entitlement.detail?.signedIn && entitlement.state === 'member'));
+  const [signing, setSigning] = useState(false), [skip, setSkip] = useState(false);
+  // iPhone 上不登录也能开通：为开通来的、这台手机没登录就开通过的、在登录单上点了「不登录」的，直接给开通和会员那一屏
+  const guest = isNative() && user === null && !signing && (reason === 'join' || skip || (!!entitlement.detail?.signedIn && entitlement.state === 'member'));
   const who = guest ? GUEST_USER : user, part = accountPart({ reason, user: who, entitlement }, signing);
   useAccountPart(who ? undefined /* 登录了的由 Account 报，它还要看付款核对到哪 */ : part);
   const turn = (on: boolean) => { setSigning(on); const box = document.querySelector<HTMLElement>('.acct'), body = box?.querySelector('.acct-body'); box?.focus({ preventScroll: true }); if (body) body.scrollTop = 0; };
@@ -94,6 +94,7 @@ export function AccountContent({ reason, user, entitlement, onClose }: Props) {
       {(reason === 'join' || signing) && <button type="button" className="acct-link acct-back" onClick={() => turn(false)}>{reason === 'join' ? '‹ 会员有什么' : '‹ 返回'}</button>}
       {reason === 'join' && !isNative() && <p className="acct-lede">{tidy('先登录，再确认付款；只登录不扣款。')}</p>}
       <SignIn />
+      {isNative() && reason === 'account' && !signing && <p className="acct-row acct-alt"><button type="button" className="acct-link" onClick={() => { setSkip(true); turn(false); }}>不登录，开通会员或恢复购买</button></p>}
     </>;
 }
 

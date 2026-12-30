@@ -36,6 +36,8 @@ describe.each(['网页', 'App'])('%s', (where) => {
   it('没登录就开通了的：App 里「我的账号」写着会员，能恢复、能去登录，没有退出登录；点了付款又取消的，去登录还是登录页', async () => {
     const guest = (state: EntitlementState) => <AccountSheet reason="account" user={null} entitlement={{ state, detail: { status: state === 'member' ? 'member' : 'free', signedIn: true, source: 'huangli', plan: 'yearly', until: '2099-01-01T00:00:00Z' }, refresh: vi.fn(async () => null) }} onClose={() => {}} />;
     const v = render(guest('free')); await act(async () => {}); expect(title()).toBe('登录问卦');
+    const skip = screen.queryByRole('button', { name: '不登录，开通会员或恢复购买' }); expect(!!skip).toBe(where === 'App');
+    if (skip) { fireEvent.click(skip); await act(async () => {}); expect([title(), inside()]).toEqual(['我的账号', '我的账号']); expect(screen.getByRole('button', { name: '恢复购买' })).toBeTruthy(); }
     v.rerender(guest('member')); await act(async () => {}); if (where === '网页') return expect(title()).toBe('登录问卦');
     expect([title(), inside()]).toEqual(['我的账号', '我的账号']); expect(document.body.textContent).toMatch(/年度会员（到2099年1月1日）[\s\S]*登录以后跟着账号走/);
     expect(screen.queryByRole('button', { name: '退出登录' })).toBeNull(); expect(screen.getByRole('button', { name: '删除会员记录' })).toBeTruthy(); expect(screen.getByRole('button', { name: '恢复购买' })).toBeTruthy();

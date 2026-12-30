@@ -215,7 +215,7 @@
 到时说一声	button	1	Nexts.tsx:108
 到时提醒我	button	1	ProView.tsx:403
 登录	button	2	AccountSheet.tsx:421 MineView.tsx:109
-登录／恢复购买	button	1	AccountSheet.tsx:162
+不登录，开通会员或恢复购买	button	1	AccountSheet.tsx:96
 登录不登录也能用；开过会员的，登录一下就接上。	button	1	MineView.tsx:109
 登录会员已经开通。登录一下，换手机也能用。	button	1	MineView.tsx:109
 第 8–30 天、家里每个人（会员）	button	1	ForMe.tsx:236
