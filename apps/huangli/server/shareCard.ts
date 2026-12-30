@@ -2,7 +2,7 @@
  * 分享链接的卡片配图（第十一轮 r38-7：原来不管分享哪天都是同一张）：1200×630，写那天的日期，有等级的盖上等级章。
  * 地址 /s/card/<日期>-<等级序号>.png，序号按 TIERS，没有等级的写 x。字的点阵由 scripts/build-share-card.py 画好；微信只取中间一块，所以内容都在正中 630 宽里。
  */
-import { TIERS } from '../src/domain/almanacShared';
+import { EVENT_LIST, TIERS, showLabel, type EventId } from '../src/domain/almanacShared';
 import glyphs from './shareCardGlyphs.json';
 import { validDay } from './sharePage';
 
@@ -30,7 +30,8 @@ function chunk(type: string, body: Uint8Array): Uint8Array {
   return out;
 }
 
-export async function shareCardPng(date: string, tier: string): Promise<Uint8Array> {
+/** what：什么事（官网按事看吉日页给；发到家人群里只看图也知道说的是搬家）。 */
+export async function shareCardPng(date: string, tier: string, what = ''): Promise<Uint8Array> {
   const bits = await inkOf();
   const row = W + 1; // 每行前一个字节是 PNG 的行滤波方式，留 0
   const px = new Uint8Array(row * H);
@@ -51,7 +52,7 @@ export async function shareCardPng(date: string, tier: string): Promise<Uint8Arr
   const week = '日一二三四五六'[new Date(`${date}T00:00:00Z`).getUTCDay()];
   box(0, 0, W, 116, 16);
   write(['brand'], 78, 1);
-  write([...`${yy}年 周${week}`].map((c) => `s${c}`), 208, 0);
+  write([...`${what && `${what}  `}${yy}年 周${week}`].map((c) => `s${c}`), 208, 0);
   write([...`${mm}月${dd}日`].map((c) => `b${c}`), 390, 0);
   if (TIERS.includes(tier as never)) {
     const good = tier.includes('吉');
@@ -69,9 +70,11 @@ export async function shareCardPng(date: string, tier: string): Promise<Uint8Arr
   return out;
 }
 
-export const cardPath = (date: string, tier?: string) => `s/card/${date}-${tier ? TIERS.indexOf(tier as never) : 'x'}.png`;
+export const cardPath = (date: string, tier?: string, ev?: EventId) => `s/card/${date}-${tier ? TIERS.indexOf(tier as never) : 'x'}${ev ? `-${ev}` : ''}.png`;
+/** 图上写的事名：括号里的不写。 */
+export const cardName = (e: EventId) => showLabel(EVENT_LIST.find((x) => x.id === e)!.label).replace(/（.*/, '');
 /** 不是卡片配图的地址给 null。 */
 export function cardAt(path: string): Promise<Uint8Array> | null {
-  const m = /^\/s\/card\/(\d{4}-\d{2}-\d{2})-([0-4x])\.png$/.exec(path);
-  return m && validDay(m[1]) ? shareCardPng(m[1], TIERS[Number(m[2])] ?? '') : null;
+  const m = /^\/s\/card\/(\d{4}-\d{2}-\d{2})-([0-4x])(?:-(\w+))?\.png$/.exec(path), what = m?.[3] ? EVENT_LIST.find((e) => e.id === m[3]) : undefined;
+  return m && validDay(m[1]) && (!m[3] || what) ? shareCardPng(m[1], TIERS[Number(m[2])] ?? '', what && cardName(what.id)) : null;
 }

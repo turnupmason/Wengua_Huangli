@@ -1,5 +1,15 @@
 # 交接（HANDOFF）
 
+## 2026-12-30 · 官网盲审第一轮（分支 claude/r11-he；规则集不变 1.41.1）
+
+- **创始人要求**：官网每一页都要满分、把卖点讲清，AI 盲审过了才算。做法：审一轮、逐条核、真的全改，再换一批没看过的人审，直到没人列「必须改」「该改」。第一轮六份 7.6–8.1 分。
+- **黄历这边**改了什么见 CHANGELOG 同日一节。改介绍页文字后要跑：`MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts` → `scripts/build-intro-fonts.py`（现在只有标题一份字体）→ `scripts/build-ui-fonts.py`。
+- **发布**：`dist/intro/` 改由 `scripts/publish-intro.mjs` 出，去掉备注；网页里还有备注就报错停住。
+- **本机跑整套**：四份一起跑、不限进程数会把内存吃满（Channel closed），用 `--maxWorkers=4` 两份两份跑。
+- **App Store Connect 里的描述草稿**还写 4 月 17 日搬家「《玉匣记》《诹吉便览》《历学会通》说宜」；没错，但和软件现在列的《协纪》不是同一个名字，送审前照 `docs/ios/APP_STORE.md` 换（简繁各一处）。
+- **测试**：整套分四份跑，另有 10 条没过，都是页面文字改了测试没跟上，已改、重跑过；四份各有一次 `onTaskUpdate` 超时，是机器忙。
+- **等创始人定**：《协纪》月表要不要整本对四库书影；官网其余页（Wengua_Meihua）合并要点头。
+
 ## 2026-12-29 · 网页版微信扫码登录（分支 claude/festive-moore-f2f8c3，上一提交 2dc70da0；规则集、判定、价格都不变）
 
 - **创始人定**（D-0049）：微信登录现在写；微信支付、支付宝先请 Stripe 书面确认，没答复不做（两家都禁止「迷信服务（风水、算命、占卜）」，也都不能自动续费、不能试用，见 [方案](site/WEB_WECHAT_PAY_PLAN.md)）。

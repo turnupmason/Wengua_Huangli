@@ -1608,6 +1608,16 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   };
   // 第十轮复测 p33-N1：点「每部书怎么说」，滚到书单本身，不停在日历牌顶上（那一块按需加载，等它出来）
   const toBooks = (n = 0) => { const el = sideRef.current?.querySelector('.alm-duizhao'); if (el) requestAnimationFrame(() => requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }))); else if (n < 40) setTimeout(() => toBooks(n + 1), 100); };
+  // 官网「看1月23日每部书的原话」进来的（bk=1）：直接停在每部书怎么说那一块；网慢多等一会儿，等的时候自己先翻了就不动它
+  const [bk] = useState(() => hashParam('bk') === '1' && !!initial.date);
+  useEffect(() => {
+    if (!bk) return;
+    let n = 0;
+    const stop = () => { clearInterval(t); ['wheel', 'touchmove', 'keydown'].forEach((k) => removeEventListener(k, stop)); };
+    const t = setInterval(() => { if (sideRef.current?.querySelector('.alm-duizhao')) { stop(); toBooks(); } else if (++n > 120) stop(); }, 100);
+    ['wheel', 'touchmove', 'keydown'].forEach((k) => addEventListener(k, stop, { passive: true }));
+    return stop;
+  }, [bk]); // eslint-disable-line react-hooks/exhaustive-deps
   // 第十轮 p08-1：从今日页点进来正落在不宜的那天，首屏只有「另挑日子」；当场接一天能点的（和页顶、预告说的是同一天）
   // 第十一轮（D-0038 第五节「坏日子给出路」）：丧事、宝宝的事、从分享打开的也给；丧事按先后排，叫「最近可用」
   const best0 = rank.best[0] && !guiyueDay(rank.best[0].cautions) ? rank.best[0] : undefined;

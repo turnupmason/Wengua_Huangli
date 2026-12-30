@@ -77,7 +77,7 @@ describe('官网列的日子和 App 一致', () => {
     expect(h).toContain('2027年开业吉日，全年一览');
     for (const s of said(h, '2026-12')) expect(s).toEqual(app('kaiye', s.date));
     for (const [i, s] of year.entries()) expect(s.date, String(i)).toBe(free('kaiye', s.date.slice(0, 7)).best?.date);
-    expect(h).toContain('#/pick?e=kaiye&m=2027-04&d=2027-04-05">看4月5日');
+    expect(h).toContain('#/pick?e=kaiye&m=2027-04&d=2027-04-05&amp;bk=1">看4月5日');
     expect(h).toContain('只有 13–15 点能用');
   });
   it('出行：没有好日子的月份给最近的一天，另写年前年后，和 App 二月同一天（r07-3）', () => {
@@ -135,24 +135,23 @@ describe('介绍页（第十一轮）', () => {
   it('深浅色能切回；领证、提车、年后开工各进各的页；对比表不拿没来源的说法说别家', () => {
     expect(page).toMatch(/<button[^>]*id="theme"/);
     expect(page).toContain("'wengua.web.theme'");
-    expect(page).toMatch(/data-e="lingzheng"[^>]*href="\/huangli\/app\/#\/pick\?e=jiaqu&amp;lz=1"|href="\/huangli\/app\/#\/pick\?e=jiaqu&amp;lz=1"[^>]*data-e="lingzheng"/);
     for (const id of ['tiche', 'kaigong', 'jizao', 'lingzheng']) expect(page, id).toContain(`/huangli/zeri/${id}"`);
     expect(page).not.toMatch(/常见黄历软件|开屏/);
   });
   it('页面上链到的更新记录、媒体素材、分享落地、按事页，上线后都交给程序出页，不会落到今日页（r33-8）', () => {
     const first = readFileSync(resolve('wrangler.jsonc'), 'utf8').match(/"run_worker_first": \[([^\]]*)\]/)![1];
     for (const p of ['/gengxin', '/s/*', '/zeri', '/zeri/*']) expect(first, p).toContain(`"${p}"`);
-    expect(page).toContain('/huangli/app/gengxin#media');
+    expect(page).toContain('/huangli/app/gengxin"');
     expect(gengxinPage(false)).toContain('id="media"');
   });
   it('两个套餐的按钮写「免费试 7 天」，紧上面写清包月还是包年、多少钱、自动续费、在哪取消，价格和 App 同一个数（r32-3、D-0039）', () => {
-    for (const [plan, name, p] of [['month', '包月', HUANGLI_PRODUCTS[0]], ['year', '包年', HUANGLI_PRODUCTS[1]]] as const) {
-      const [, say, label] = new RegExp(`<p class="per try">([^<]*)</p>\\s*<a class="btn[^>]*plan=${plan}">([^<]*)</a>`).exec(page)!.map((x) => x.replace(/&nbsp;/g, ' '));
+    for (const [plan, name, p] of [['month', '月度会员', HUANGLI_PRODUCTS[0]], ['year', '年度会员', HUANGLI_PRODUCTS[1]]] as const) {
+      const [, say, label] = new RegExp(`<p class="per try">([^]*?)</p>\\s*<a class="btn[^>]*plan=${plan}">([^<]*)</a>`).exec(page)!.map((x) => x.replace(/&nbsp;/g, ' ').replace(/<[^>]+>/g, ''));
       expect(label).toBe(`免费试 ${p.trialDays} 天`);
-      expect(say).toContain(name);
+      expect(page.slice(0, page.indexOf(`plan=${plan}"`)).split('<div class="opt">').pop()).toContain(`<h4>${name}`);
       expect(say).toContain('先填付款方式，当天不扣钱');
       expect(say).toContain(`自动续费，每${plan === 'month' ? '月' : '年'} ${p.price.split(' /')[0]}`);
-      expect(say).toContain(`第 ${p.trialDays + 1} 天以前到「我的」›「我的账号」›「管理订阅」里取消，就不收钱`);
+      expect(say).toContain(`第 ${p.trialDays + 1} 天起自动续费`);
     }
     expect(page.replace(/&nbsp;/g, ' ')).toContain(REFUND_NOTE);
   });

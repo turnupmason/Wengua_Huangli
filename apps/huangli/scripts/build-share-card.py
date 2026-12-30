@@ -2,6 +2,7 @@
 字取自仓库锁定的 Fontsource Noto Serif SC（OFL），画成 4 位灰度点阵；拼图在 server/shareCard.ts。需要 fonttools[woff]、pillow。"""
 import base64
 import json
+import re
 import tempfile
 import zlib
 from pathlib import Path
@@ -9,7 +10,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 from serif_subset import make_serif
 
-BIG, SUB, TIER, WORD = '0123456789月日', '0123456789年周一二三四五六日', '上吉次平凶大', ['问卦•黄历', '看这一天的黄历']
+EVENTS = Path('src/domain/almanacShared.ts').read_text('utf8')
+NAMES = ''.join(re.findall(r"\{ id: '\w+', label: '([^']+)' \}", EVENTS) + re.findall(r"'([^']+)'", re.search(r'SHOW_LABEL[^=]*= \{(.*?)\};', EVENTS, re.S)[1]))  # 按事页的图写事名
+BIG, SUB, TIER, WORD = '0123456789月日', ''.join(sorted(set('0123456789年周一二三四五六日' + re.sub(r'[（）\s]', '', NAMES)))), '上吉次平凶大', ['问卦•黄历', '看这一天的黄历']
 want = {ord(c) for c in ''.join([BIG, SUB, TIER, *WORD])}
 tmp = Path(tempfile.mkdtemp()) / 'serif.ttf'
 font = make_serif(Path('node_modules/@fontsource/noto-serif-sc'), 600, want)

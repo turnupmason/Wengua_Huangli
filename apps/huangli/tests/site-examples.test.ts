@@ -46,7 +46,7 @@ it('首屏画面、海外那段、日课单样张写的日期、等级、时辰�
   expect(at()).toBe('好时辰：未时（13–15 点，下午）');
   expect(at(-15 * 60)).toBe(at());
   expect(hero).toContain('平常办事挑未时，下午 13 到 15 点');
-  expect(page).toMatch(/办大事的好时辰是当地下午 <span class="nw">13–15 点；<\/span>那时北京已是第二天清早 <span class="nw">4–6 点。<\/span>/); // 句号收进不拆的那一块，免得折到行首
+  expect(page).toMatch(/办大事的好时辰是当地钟表上的下午 <span class="nw">13–15 点；<\/span>那时北京已是第二天清早 <span class="nw">4–6 点。<\/span>/); // 句号收进不拆的那一块，免得折到行首
   const bj = (h: number) => new Date(Date.parse(`${D}T${h}:00:00-07:00`)).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', day: 'numeric', hour: 'numeric', hour12: false });
   expect(bj(13)).toMatch(/18日 0?4/);
   expect(bj(15)).toMatch(/18日 0?6/);
@@ -74,9 +74,9 @@ it('日课单样张：五个日子都是上吉、次吉，时辰都在推荐里�
 
 /** 2026-12-22 首屏「你要办什么事」：点一件就取免费预告。这里核对每件事都在选日子里、能取到预告；结婚要新人生肖，只引去填。 */
 // 第十轮 p40-10、p17-8、p19-12：八件加宝宝满月、订婚、看病；第十二格「白事」跳到本页那一段，不查「最好的一天」
-it('首屏的十一件事都能选；除结婚外，不填资料也取得到免费预告', () => {
+it('首屏的八件事都能选；除结婚外，不填资料也取得到免费预告', () => {
   const asks = [...page.matchAll(/<a href="\/huangli\/app\/#\/pick\?e=(\w+)" data-e="(\w+)">/g)];
-  expect(asks.map((m) => m[2])).toHaveLength(11);
+  expect(asks.map((m) => m[2])).toHaveLength(8);
   expect(page).toContain('<a href="#baishi">白事</a>');
   const now = new Date('2026-12-22T04:00:00Z');
   for (const [, href, e] of asks) {

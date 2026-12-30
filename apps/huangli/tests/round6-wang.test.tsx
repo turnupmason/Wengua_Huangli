@@ -64,7 +64,7 @@ describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () 
     const ul = body.slice(body.indexOf('<ul class="more">'), body.indexOf('</ul>', body.indexOf('<ul class="more">')));
     const lis = ul.match(/<li>/g)!.length;
     expect(ul.match(/<li><a href=/g)!.length).toBe(lis);
-    expect(lis).toBe(8); // 第十轮 p35-N2：只列事名，装修挪到首屏按钮
+    expect(lis).toBe(16); // 第十轮 p35-N2：只列事名，装修挪到首屏按钮
   });
 });
 

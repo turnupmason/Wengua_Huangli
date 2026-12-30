@@ -27,7 +27,7 @@ describe('按事看吉日专题页', () => {
       expect(html).toContain(`href="/huangli/zeri/banjia/${m}"`);
     }
     expect(t).toMatch(/最近的好日子 ，还有 39 天 1月23日（周六） 上吉 .*八部古书怎么说这一天/);
-    expect(html).toContain('class="btn" href="/huangli/app/#/pick?e=banjia&m=2027-01&d=2027-01-23"');
+    expect(html).toContain('class="btn" href="/huangli/app/#/pick?e=banjia&m=2027-01&d=2027-01-23&amp;bk=1"');
     expect(t).toMatch(/今天 12月15日（周二）/);
     expect(html).toContain('<link rel="canonical" href="https://wengualabs.com/huangli/zeri/banjia">');
     expect(html).toContain('hreflang="zh-Hant" href="https://wengualabs.com/huangli/zeri/banjia?lang=zh-Hant"');

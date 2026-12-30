@@ -152,7 +152,8 @@ export default {
     if (url.pathname === '/api/almanac' || url.pathname.startsWith('/api/almanac/') || url.pathname === '/api/entitlement') {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
       // 头一回来、没填资料的人问的都一样（「往后哪天最好」现算要 1 到 4 秒）：算一次存边缘缓存，换版、过了世界时零点就重算。带生日生肖的不存
-      const asked = request.method === 'POST' && COMMON.test(url.pathname) ? await request.text() : null;
+      // 介绍页首屏用 GET 问同一件事（2026-12-30 盲审：海外点「开业」偶尔等十秒，就是没存），换成同样的写法一起存
+      const asked = !COMMON.test(url.pathname) ? null : request.method === 'POST' ? await request.text() : request.method === 'GET' ? JSON.stringify(Object.fromEntries([...url.searchParams].sort())) : null;
       const cache = (globalThis as unknown as { caches?: { default: Cache } }).caches?.default;
       const open = request.method === 'GET' && OPEN.test(url.pathname);
       const saved = { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': open ? 'public, max-age=86400' : 'no-store' };

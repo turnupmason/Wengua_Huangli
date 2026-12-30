@@ -21,7 +21,7 @@ describe('会员试用改成一次（D-0023）：App、官网同一句', () => {
   it('订阅先免费试用 7 天、每个账号一次；不再有「新账号送 3 天」', () => {
     expect(HUANGLI_PRODUCTS.every((p) => p.trialDays === 7)).toBe(true);
     expect(TRIAL_NOTE).toBe('符合条件的账号可先免费试用 7 天，每个账号限一次。要先填付款方式，第 8 天起扣款，在那之前取消不收钱。试用资格与首次扣款日以付款确认页为准。');
-    expect(body).toContain(TRIAL_NOTE.replace(/。$/, ''));
+    for (const w of ['免费试 7 天', '第 8 天起', '取消，就不收钱', '免费试用每个账号一次', '先填付款方式']) expect(body, w).toContain(w); // 2026-12-30 官网换成短句，意思照 TRIAL_NOTE
     for (const s of [PRICE_LINE, priceLine('CN'), body]) expect(s).not.toMatch(/新账号|3 天免费|送 3 天|前 3 天/);
   });
   it('D-16：开通弹窗与锁卡用同一个价格半句', () => {
