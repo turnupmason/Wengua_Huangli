@@ -16,6 +16,7 @@ import { PRICE_SHORT } from '../src/domain/products';
 import { ALIAS, EVENT_TERMS } from '../src/domain/eventSearch';
 import { ONLY_WORK, rowCard } from '../src/domain/pickCard';
 import { ZANG_EV, goAnyway } from '../src/domain/calendarShare';
+import { houseHour } from './shichen';
 import { cardPath } from './shareCard';
 import { MONTH_TOPICS, SEASON, SLOW_ANSWER, goneSay, overHour, swap, TOP_EVENTS, WORK_FIRST, afterYear, dayCard, dayRow, jizaoCard, qingCard, graveSay, shopSay, offWork, judged, lateOf, leadOf, monthOnly, office, monthPage, monthWindow, nearestGood, officeFirst, overSay, seasonPage, soonDay, soonSay, suiPoOf, marksOf, fuDuan, weddingPage, xiaonianOf, zhengSay, banSay, yearCard, yearShown, monthTo, plus, type MonthTopic, type SeasonId, type WedYear } from './zeriMonth';
 
@@ -47,7 +48,7 @@ const YEAR_TOO = new Set<EventId>(['zhuangxiu', 'anmen', 'anzao', 'anchuang', 'd
 /** 丧葬几件不看坟的坐向的。 */
 const NO_FEN = new Set<EventId>(['rulian', 'chubin', 'chengfu', 'chuling', 'saomu', 'anling', 'hulingcuo', 'rulingcuo']);
 /** 会员再按谁、按什么筛：丧事看过世的人和坟，店看店主和店门，宝宝的事看宝宝。 */
-export const whoSay = (ev?: EventId) => (!ev ? '家人出生年和房子朝向' : ev === 'saomu' ? '家人出生年' : ZANG_EV.has(ev) ? `${/^(shoumu|shengji)$/.test(ev) /* 裁寿衣在下面 */ ? '老人的出生年' : '过世的人的出生年'}${NO_FEN.has(ev) || ev === 'shoumu' ? '' : '、坟的坐向'}` : KID.has(ev) ? '宝宝的出生年' : ev === 'caishouyi' ? '老人的出生年' : /^(kaiye|cangku)$/.test(ev) ? '你和合伙人的出生年、店面朝向' : /^(qiyue|shoucai|xingfan)$/.test(ev) ? '你和合伙人的出生年' : ev === 'zhuangxiu' || ev === 'chuxing' ? '家人出生年' : '家人出生年和房子朝向');
+export const whoSay = (ev?: EventId) => (!ev ? '家人出生年和房子朝向' : ev === 'saomu' ? '家人出生年' : ZANG_EV.has(ev) ? `${/^(shoumu|shengji)$/.test(ev) /* 裁寿衣在下面 */ ? '老人的出生年' : '过世的人的出生年'}${NO_FEN.has(ev) || ev === 'shoumu' ? '' : '、坟的坐向'}` : KID.has(ev) ? '宝宝的出生年' : ev === 'caishouyi' ? '老人的出生年' : /^(kaiye|cangku)$/.test(ev) ? '你和合伙人的出生年、店面朝向' : /^(qiyue|shoucai|xingfan)$/.test(ev) ? '你和合伙人的出生年' : houseHour(ev) /* 朝向只有动工修造、搬家、安床、安灶才算；看病、理发这些不写（第十六轮盲审 x30） */ ? '家人出生年和房子朝向' : '家人出生年');
 const OWN_DAY: Partial<Record<EventId, string>> = { kaoshi: '能自己约日子的（驾考、机考）', qiuyi: '不急、能自己定日子的', shangren: '能自己定哪天去的', chuxing: '还没定哪天走的' };
 /** 有一天是照习俗定的：题头先说那天照去、照办，不用挑（D-0039）；哪几天同 folkNotes（server/almanac.ts），tests/round40-7b.test.tsx 逐个核对。 */
 const FOLK_DAY: Partial<Record<EventId, [string, string]>> = {
@@ -282,7 +283,7 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview, all?: Rec
   const sat = off ? undefined : sang ? previews.flatMap((x) => x.sang ?? []).filter((d) => /[六日]/.test(wk(d)) && d !== date && !suiPoOf(ev, d) && !yearEnd('', d)).map((d) => ({ date: d, tier: tierOf(judged(ev, d)) }))[0] : [...(j && date ? [{ date, tier: tierOf(j) }] : []), ...previews.flatMap((x) => [x.best, x.weekend])].filter((d): d is NonNullable<typeof d> => !!d && /[六日]/.test(wk(d.date)))
     .sort((a, b) => Number(/凶|平/.test(a.tier)) - Number(/凶|平/.test(b.tier)) || Number(suiPoOf(ev, a.date)) - Number(suiPoOf(ev, b.date)) || (a.date < b.date ? -1 : 1))[0];
   const weekend = previews.some((x) => x.best?.date === sat?.date) ? undefined : sat;
-  const row = (l: string, d?: { date: string; tier: ZongTier; late?: string } | null, notes: string[] = []) => (!d || seen.has(d.date) ? '' : (seen.add(d.date), dayRow(l, to(d.date), d, [d.late ?? '', suiPoOf(ev, d.date) ? '逢岁破，讲究的人家另挑' : fuRi(ev, d.date) ? '逢复日，有的师傅也避' : '', l === '工作日' ? '' : banSay(d.date), ...notes])));
+  const row = (l: string, d?: { date: string; tier: ZongTier; late?: string } | null, notes: string[] = []) => (!d || seen.has(d.date) ? '' : (seen.add(d.date), dayRow(l, to(d.date), d, [d.late ?? '', suiPoOf(ev, d.date) ? '逢岁破，讲究的人家另挑' : fuRi(ev, d.date) ? '逢复日，有的师傅也避' : '', ZANG_EV.has(ev) && fuDuan(ev, judged(ev, d.date)) ? '逢伏断日，只提醒' : '', l === '工作日' ? '' : banSay(d.date), ...notes])));
   const sp = previews.find((x) => x.spring)?.spring;
   // 赶时间的那天就是今天的，好钟点过了换成从明天算起的那一天
   const soonRow = () => {
@@ -436,7 +437,7 @@ const ELSE: [string, string, string, string][] = [
 /** 目录页的搜索与开合（r33-9）：只在本页筛，不发给服务器；没有脚本时不显示搜索框。空格去掉、繁体先换成简体再比；名字对上的排在前面。 */
 const FIND = `(function(){var f=document.querySelector('.find'),q=f.q,o=f.querySelector('p'),g=[].slice.call(document.querySelectorAll('.grp')),was=g.map(function(d){return d.open}),box=g[0].parentNode,end=g[g.length-1].nextSibling,lis=g.map(function(d){return [].slice.call(d.querySelectorAll('li'))}),rest=document.querySelectorAll('.jump,.season'),zero=document.getElementById('zero'),M='@@MAP@@';
 function norm(s){return s.toLowerCase().replace(/[\\s。，、；：？！.,;:?!]+/g,'').replace(/[\\u3400-\\u9fff]/g,function(c){for(var i=1;i<M.length;i+=2)if(M[i]===c)return M[i-1];return c})}
-function run(){var v=norm(q.value),n=0,hit=0;document.documentElement.classList.toggle('finding',!!v);rest.forEach(function(x){x.hidden=!!v});g.forEach(function(d,i){var c=0,top=9;lis[i].forEach(function(l){var nm=norm(l.querySelector('.nm').textContent),t=norm(l.querySelector('.desc').textContent),s=!v||nm===v?0:nm.indexOf(v)>=0||v.indexOf(nm)>=0?1:l.dataset.k.split(' ').some(function(w){return norm(w)===v||(w[0]==='*'&&v.length>1&&!/^[订住逛]/.test(v)&&v.slice(-1)===w[1])})?2:l.dataset.k.split(' ').some(function(w){return norm(w)==='~'+v})?3:l.dataset.k.split(' ').some(function(w){w=norm(w);return w&&w[0]!=='~'&&(w.indexOf(v)>=0||(w.length>1&&v.indexOf(w)>=0))})?4:l.dataset.k.split(' ').some(function(w){w=norm(w).replace('~','');return w&&(w.indexOf(v)>=0||(w.length>1&&v.indexOf(w)>=0))})?5:t.indexOf(v)>=0?6:9;l.hidden=s>8;l.sc=s;if(s<3)hit=1;if(s<9)c++;if(s<top)top=s});var u=d.querySelector('ul');lis[i].slice().sort(function(a,b){return v?a.sc-b.sc:0}).forEach(function(l){u.appendChild(l)});d.hidden=d.id==='only'?!v||!c:!c;d.sc=top*2-(d.id==='only');if('open' in d)d.open=v?!!c:was[i];if(d.id!=='only'||v)n+=c});if(v&&hit){n=0;g.forEach(function(d,i){var c=0;lis[i].forEach(function(l){if(l.sc>3)l.hidden=true;if(!l.hidden)c++});d.hidden=!c;n+=c})}/* 有叫得正好的，就不带上只沾一个字的（搜「旅行」带出「结婚」，第十三轮盲审）；真的挪位置，不用 CSS order：Tab、读屏的次序要和看到的一样 */g.slice().sort(function(a,b){return v?a.sc-b.sc:0}).forEach(function(d){box.insertBefore(d,end)});history.replaceState(q.value?{q:q.value}:null,'');zero.hidden=!v||!!n;var say='';if(v&&n)[].some.call(document.querySelectorAll('#hints li'),function(l){return l.dataset.w.split(' ').some(function(w){return norm(w)===v})&&(say=l.textContent.replace(/\{q\}/g,q.value.trim()))});document.getElementById('zhao').href='${APP}#/pick'+(v?'?zhao='+encodeURIComponent(q.value.trim().slice(0,30)):'');o.textContent=!v?'':n?say||'找到 '+n+' 件':'没有找到'}
+function run(){var v=norm(q.value),n=0,hit=0;document.documentElement.classList.toggle('finding',!!v);rest.forEach(function(x){x.hidden=!!v});g.forEach(function(d,i){var c=0,top=9;lis[i].forEach(function(l){var nm=norm(l.querySelector('.nm').textContent),t=norm(l.querySelector('.desc').textContent),s=!v||nm===v?0:nm.indexOf(v)>=0||v.indexOf(nm)>=0?1:l.dataset.k.split(' ').some(function(w){return norm(w)===v||(w[0]==='*'&&v.length>1&&!/^[订住逛]/.test(v)&&v.slice(-1)===w[1])})?2:l.dataset.k.split(' ').some(function(w){return norm(w)==='~'+v})?3:l.dataset.k.split(' ').some(function(w){w=norm(w);return w&&w[0]!=='~'&&(w.indexOf(v)>=0||(w.length>1&&v.indexOf(w)>=0))})?4:l.dataset.k.split(' ').some(function(w){w=norm(w).replace('~','');return w&&(w.indexOf(v)>=0||(w.length>1&&v.indexOf(w)>=0))})?5:t.indexOf(v)>=0?6:9;l.hidden=s>8;l.sc=s;if(s<3)hit=1;if(s<9)c++;if(s<top)top=s});var u=d.querySelector('ul');lis[i].slice().sort(function(a,b){return v?a.sc-b.sc:0}).forEach(function(l){u.appendChild(l)});d.hidden=d.id==='only'?!v||!c:!c;d.sc=top*2-(d.id==='only');if('open' in d)d.open=v?!!c:was[i];if(d.id!=='only'||v)n+=c});if(v&&hit){n=0;g.forEach(function(d,i){var c=0;lis[i].forEach(function(l){if(l.sc>3)l.hidden=true;if(!l.hidden)c++});d.hidden=!c;n+=c})}/* 有叫得正好的，就不带上只沾一个字的（搜「旅行」带出「结婚」，第十三轮盲审）；真的挪位置，不用 CSS order：Tab、读屏的次序要和看到的一样 */g.slice().sort(function(a,b){return v?a.sc-b.sc:0}).forEach(function(d){box.insertBefore(d,end)});history.replaceState(q.value?{q:q.value}:null,'');zero.hidden=!v||!!n;var say='';if(v&&n)[].some.call(document.querySelectorAll('#hints li'),function(l){return l.dataset.w.split(' ').some(function(w){return norm(w)===v})&&(say=l.textContent.replace(/\{q\}/g,q.value.trim()))});document.getElementById('zhao').href='${APP}#/pick'+(v?'?zhao='+encodeURIComponent(q.value.trim().slice(0,30)):'');o.textContent=!v?'':n?say.replace(/「[^」]{2,8}」/g,function(w){return w.split('').join('\\u2060')})||'找到 '+n+' 件':'没有找到'}
 q.addEventListener('input',run);f.addEventListener('submit',function(e){e.preventDefault();var a=document.querySelector('.grp:not([hidden]) li:not([hidden]) a');q.value.trim()&&a&&!zero.hidden===false?a.click():q.blur()});document.querySelectorAll('.jump a').forEach(function(a){a.addEventListener('click',function(){document.querySelector(a.hash).open=true})});var h=document.getElementById(location.hash.slice(1));if(h&&'open' in h)h.open=true;q.value=history.state&&history.state.q||q.value;if(q.value)run()})()`;
 /** 搜索用的简繁对照：只收目录里出现的字，「简繁简繁…」。 */
 let findMap: string | undefined;
@@ -522,11 +523,11 @@ ${keep(body)}
  */
 const OVER = `function wgLate(d,h){var t=new Date(),z=function(n){return(n<10?'0':'')+n},f=t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate());return f>d||f===d&&t.getHours()>=h}function wgOver(){document.querySelectorAll('[data-h]').forEach(function(a){if(!wgLate(a.dataset.d,+a.dataset.h))return;a.hidden=true;var b=a.nextElementSibling;if(b&&b.dataset.alt==='')b.hidden=false})}try{if(!/^(Asia\\/(Shanghai|Chongqing|Harbin|Urumqi|Kashgar)|PRC)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Shanghai'))document.documentElement.classList.add('abroad')}catch(e){}`;
 /** 顶栏的深浅色、菜单、简繁记住（和介绍页、公司首页同一份本机记录）。 */
-const TOP = `(function(){var d=document,n=d.getElementById('night'),t=d.getElementById('theme'),m=d.querySelector('.mn'),l=d.getElementById('ln');function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+const TOP = `(function(){var d=document,N=new Date(),T=Date.UTC(N.getFullYear(),N.getMonth(),N.getDate());d.querySelectorAll('[data-cd]').forEach(function(x){var c=Math.round((Date.parse(x.dataset.cd)-T)/864e5),s=x.textContent,o=s.replace(/^，/,'');if(c<0)return;var v=c>1?(d.documentElement.lang==='zh-Hant'?'還有 ':'还有 ')+c+' 天':c?'明天':'就是今天';if(o.replace(/\\s/g,'')!==v.replace(/\\s/g,''))x.textContent=(o===s?'':'，')+v});var n=d.getElementById('night'),t=d.getElementById('theme'),m=d.querySelector('.mn'),l=d.getElementById('ln');function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function dark(){return matchMedia(n.media).matches}function bar(o){m.querySelector('path').setAttribute('d',o?'M6 6l12 12M18 6 6 18':'M4 7h16M4 12h16M4 17h16');m.setAttribute('aria-expanded',String(o));m.setAttribute('aria-label',o?'收起菜单':'菜单');l.classList.toggle('on',o)}function shut(){bar(false)}
 var MOON='M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z',SUN='M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8';function ic(){t.querySelector('path').setAttribute('d',dark()?SUN:MOON);t.setAttribute('aria-label',dark()?'换成浅色':'换成深色')}
 t.hidden=m.hidden=false;ic();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',ic);t.onclick=function(){var x=dark()?'light':'dark';n.media=x==='dark'?'all':'not all';put('wengua.web.theme',x);ic()};
-m.onclick=function(e){var o=m.getAttribute('aria-expanded')!=='true';bar(o);if(o&&!e.detail)l.querySelector('a').focus()};
+m.onclick=function(e){var o=m.getAttribute('aria-expanded')!=='true';bar(o);if(o){if(e.detail)l.tabIndex=-1;(e.detail?l:l.querySelector('a')).focus()}};
 d.addEventListener('keydown',function(e){if(e.key==='Escape'&&l.classList.contains('on')){shut();m.focus()}});
 d.addEventListener('pointerdown',function(e){if(!l.classList.contains('on')||m.contains(e.target)||l.contains(e.target))return;shut();var f=function(x){x.preventDefault();x.stopPropagation()};d.addEventListener('click',f,{capture:true,once:true});setTimeout(function(){d.removeEventListener('click',f,true)},400)}); /* 点菜单外面，第一下只关菜单，不点到底下的链接 */
 ['click','focusin'].forEach(function(k){d.addEventListener(k,function(e){if(!m.contains(e.target)&&(!l.contains(e.target)||(k==='click'&&e.target.closest('a'))))shut()})});
@@ -587,7 +588,7 @@ a:active,summary:active{opacity:.6}
 .go{padding:0 16px;border-radius:10px;background:var(--ya);color:#171f1d;font-weight:600}
 .ic{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none;color:var(--ya);cursor:pointer}
 .ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.ln{display:none;color:var(--ya-2);white-space:nowrap}
+.ln:focus{outline:none}.ln{display:none;color:var(--ya-2);white-space:nowrap}
 .ln a{display:flex;align-items:center;min-height:48px;padding:0 8px}
 @media (max-width:959px){.mn{margin-right:-12px}.ln.on{position:absolute;top:100%;left:0;right:0;display:grid;padding:4px 16px 14px;border-bottom:1px solid #d8bd8647;background:var(--lu);color:var(--ya);font-size:16px}.ln a{min-height:50px;padding:0;border-bottom:1px solid #d8bd8620}.ln a::after{content:'›';margin-left:auto;color:var(--gold);font-size:20px}}
 @media (max-width:374px){.sn .in{gap:0}.go{padding:0 10px}.lang{padding:0 4px;min-width:40px}.brand{gap:6px}.brand b{font-size:17px;letter-spacing:0}}
@@ -652,6 +653,8 @@ h3{font:400 17px/1.4 var(--song);letter-spacing:.04em}
 .btn{display:block;padding:13px 16px;border-radius:10px;background:var(--zhu);color:var(--on);font:600 17px/1.5 var(--sans);text-align:center;text-wrap:balance}
 main p a.btn{text-decoration:none}
 .go2{display:grid;gap:4px 20px}
+.ml.il{margin-block:-10px;font-weight:inherit;font-size:inherit}/* 句子里的链接：点得到 44 高，不撑开行距 */
+.in.two:has(.rt>.plain:last-child)+.in>.card:first-child{margin-top:24px}
 .ml{display:inline-block;padding:10px 0;font:600 16px/1.6 var(--sans);text-underline-offset:4px;text-decoration-color:var(--rule-2)!important}
 
 /* 一行一个日子：左边哪一段，中间日期（下面小字），右边等级；整行能点 */
@@ -695,8 +698,8 @@ main p a.btn{text-decoration:none}
 .zoo div{background:none;color:var(--mo-3)}
 .fit{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
 .fit div{display:contents}
-.fit dt{color:var(--mo-2);white-space:nowrap}
-.why summary{display:flex;align-items:center;min-height:48px;color:var(--mo-2);cursor:pointer;list-style:none}.why summary::-webkit-details-marker{display:none}.why summary::after{content:'+';width:24px;margin-left:auto;text-align:center;font:400 24px/1 var(--sans);color:var(--mo-3)}.why[open] summary::after{content:'−'}.why p{margin:0 0 12px;color:var(--mo-2)}
+.fit dt{color:var(--mo-2);white-space:nowrap}.fit .seal{padding:0 6px;font-size:13px}
+.why summary{position:relative;min-height:48px;padding:12px 32px 12px 0;line-height:24px;color:var(--mo-2);cursor:pointer;list-style:none}.why summary::-webkit-details-marker{display:none}.why summary::after{content:'+';position:absolute;top:50%;right:0;translate:0 -50%;width:24px;text-align:center;font:400 24px/1 var(--sans);color:var(--mo-3)}.why[open] summary::after{content:'−'}.why p{margin:0 0 12px;color:var(--mo-2)}
 /* 窄屏上下排：左边那句最长的把生肖挤成一字一行（2026-12-30 官网盲审） */
 @media (max-width:479px){.fit{display:block}.fit div{display:block;margin-bottom:6px}.fit dt,.fit dd{display:inline;white-space:normal}}
 
@@ -723,7 +726,7 @@ main p a.btn{text-decoration:none}
 .events a:has(.at)::after{content:none}
 .events .nm{font:400 17px/1.4 var(--song);letter-spacing:.04em}
 .events .desc{font:14px/1.6 var(--sans);color:var(--mo-3)}
-.events .at{grid-column:2;grid-row:1/3;display:grid;justify-items:end;gap:4px;font:400 17px/1.4 var(--song);font-variant-numeric:lining-nums;white-space:nowrap}
+.events .at{grid-column:2;grid-row:1/3;align-self:start;display:grid;justify-items:end;gap:4px;font:400 17px/1.4 var(--song);font-variant-numeric:lining-nums;white-space:nowrap}
 .events .seal{margin-left:8px;font-size:13px}
 
 /* 更新记录：一天一段，日期在左；底下媒体素材 */
@@ -751,14 +754,15 @@ footer a{display:flex;align-items:center;min-height:44px;white-space:nowrap}foot
 @media (hover:hover){.chips a:hover,.zoo a:hover{border-color:var(--mo-3)}.btn:hover,.go:hover{opacity:.9}.sn .lang:hover,.sn button:hover{color:var(--gold)}.btn:active,.go:active{opacity:.6}.ln a:hover{color:var(--gold)}.rows a:hover .yd,.events a:hover .nm{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rule-2)}footer a:hover,.lang:hover{color:var(--gold)}}
 @media (max-width:344px){.sn .brand svg{display:none}}
 @media (max-width:359px){.d{font-size:24px}.rows .yd{font-size:16px;white-space:nowrap}.rows .yd.none,.rows .yd small{white-space:normal}.qian ol{padding-inline:0}.qian .nine :is(.yes,.no) i{width:22px;font-size:16px;line-height:1.6}.rows a,.rows li>div{grid-template-columns:4em minmax(0,1fr) auto;column-gap:8px}}
-@media (max-width:339px){.yy{display:block}.months .chips,.zoo{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:339px){.yy{display:block}.list h2 .nw{white-space:normal}.months .chips,.zoo{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:429px){.yr .d{font-size:28px}.yr .d small{display:block;margin-bottom:-4px;font-size:16px}}
 @media (max-height:420px){.sn{position:static}html{scroll-padding-top:8px}}
 @media (min-width:560px){.btn{display:inline-block;padding-inline:28px}.btn+.ml{margin-left:20px}.yr .d small{margin-right:8px}.go2{display:flex;flex-wrap:wrap;align-items:center}.zoo{grid-template-columns:repeat(4,minmax(0,1fr))}.months .chips{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (min-width:720px){.in{padding:0 24px}footer{padding:56px 0 28px}footer .in{grid-template-columns:minmax(0,1fr) auto;gap:28px 48px}footer nav{gap:20px 72px}.fl{grid-column:1/-1}.log section{display:grid;grid-template-columns:10em minmax(0,1fr);gap:16px}.log li:first-child{margin-top:0}.hero{padding-bottom:88px}.hero:not(:has(.crumb)){padding-top:40px}h1{font-size:44px}.d{font-size:34px}h2{font-size:24px;letter-spacing:0}.lab{letter-spacing:0}.card{padding:24px}.card h2{font-size:20px}.events{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}.card .events li:nth-last-child(2):nth-child(odd){border-bottom:0}.cta dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}}
 .mn[aria-expanded=true]{background:#fff2;border-radius:10px}@media (min-width:1100px){.ln .in-menu.en{display:flex}}@container nav (max-width:19.5em){.sn #theme{display:none}.sn .in{gap:0;padding:0 8px}.go{padding:0 8px}.lang{padding:0 4px;min-width:40px}.sn .mn{margin-right:-8px}}@container nav (max-width:16em){.sn .mn{margin-right:-6px}.brand b{display:none}.sn .brand svg{display:block}}
-@media (min-width:1024px){h1{font-size:48px}}
+@media (min-width:720px) and (max-width:959px){.ln.on{padding-inline:24px}}
+@media (min-width:1024px){h1{font-size:48px;letter-spacing:.02em}}
 @media (min-width:1024px){.sn .in{min-height:68px}}
-@media (min-width:960px){.ln{display:flex}.mn,.ln .in-menu{display:none}.plain .cta{margin-top:24px;color:var(--mo)}.plain .cta dl{grid-template-columns:minmax(0,1fr);gap:12px}.two{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;gap:16px 24px;align-items:start}.rt{grid-column:2;grid-row:1/3}/* 左右两栏各自往下排：第二行只补头一张卡比生肖表高出来的那一截 */.two.qu{grid-template-rows:minmax(min-content,0px) auto 1fr}.qu>.card,.qu>.rt{margin-top:0}.qu>.ans{grid-row:1/3}.qu>.bk{grid-area:3/1}.qu .rt{grid-row:2/4}}
+@media (min-width:960px){.ln{display:flex}.mn,.ln .in-menu{display:none}.plain .cta{margin-top:24px;color:var(--mo)}.plain .cta dl{grid-template-columns:minmax(0,1fr);gap:12px}.two{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;gap:16px 24px;align-items:start}.rt{grid-column:2;grid-row:1/3}/* 左右两栏各自往下排：第二行只补头一张卡比生肖表高出来的那一截 */.two.qu{grid-template-rows:minmax(min-content,0px) auto 1fr auto}.qu>.card,.qu>.rt{margin-top:0}.qu>.ans{grid-row:1/3}.qu>.bk{grid-area:3/1}.qu>.few{grid-area:4/1/auto/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}.few>:is(h2,p:last-child){grid-column:1/-1}.qu .rt{grid-row:2/4}}
 .bk .qian{margin-top:0;padding-top:0;border-top:0}
 `;

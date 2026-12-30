@@ -187,6 +187,7 @@ a:active, summary:active, button:active { opacity: .6; }
   .sn-links a { justify-content: space-between; min-height: 50px; padding: 0; border-bottom: 1px solid #d8bd8620; }
   .sn-links a::after { content: '›'; font: 400 20px/1 var(--sans); color: var(--gold); }
 }
+@container almanac-nav (min-width: 45em) and (max-width: 57em) { .sn-links { padding-inline: 24px; } } /* 平板：菜单和标志、正文同一条边 */
 @container almanac-nav (min-width: 57.01em) { .sn-links { display: flex; } .sn-menu, .sn-links .in-menu { display: none; } }
 @container almanac-nav (min-width: 68em) { .sn-links .in-menu.en { display: flex; } }
 @container almanac-nav (max-width: 23.4em) { .sn-in { gap: 0; } .sn-go { padding: 0 10px; } .sn-zt { min-width: 40px; padding: 0 4px; } .sn-brand { gap: 6px; } .sn-brand b { font-size: 17px; letter-spacing: 0; } }
@@ -196,7 +197,7 @@ a:active, summary:active, button:active { opacity: .6; }
 
 /* 首屏 */
 .hero { position: relative; isolation: isolate; overflow: hidden; padding: 24px 0 0; color: var(--ya); background: linear-gradient(160deg, #24362f, var(--lu) 60%); }
-.ridges { position: absolute; width: 100%; height: clamp(128px, 16vw, 250px); bottom: 0; z-index: -1; color: var(--gold); pointer-events: none; }
+.ridges { position: absolute; inset: 0; z-index: -1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 220' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cpath id='r' d='M-10 30C10 38 67 63 110 80C153 97 198 116 250 132C302 148 360 168 420 176C480 184 548 185 610 178C672 171 735 149 790 136C845 123 892 104 940 98C988 92 1035 103 1080 98C1125 93 1168 80 1210 70C1252 60 1290 52 1330 40C1370 28 1430 7 1450 0'/%3E%3C/defs%3E%3Cg fill='none' stroke='%23d8bd86' opacity='.15'%3E%3Cuse href='%23r' y='0'/%3E%3Cuse href='%23r' y='6'/%3E%3Cuse href='%23r' y='13'/%3E%3Cuse href='%23r' y='21'/%3E%3Cuse href='%23r' y='30'/%3E%3Cuse href='%23r' y='40'/%3E%3Cuse href='%23r' y='51'/%3E%3Cuse href='%23r' y='63'/%3E%3Cuse href='%23r' y='76'/%3E%3Cuse href='%23r' y='90'/%3E%3Cuse href='%23r' y='105'/%3E%3Cuse href='%23r' y='121'/%3E%3Cuse href='%23r' y='138'/%3E%3Cuse href='%23r' y='156'/%3E%3C/g%3E%3C/svg%3E") bottom / 100% clamp(128px, 16vw, 250px) no-repeat; pointer-events: none; } /* 铺满整块、山画在底：标题换好字体、首屏长高时不算跳动 */
 .hero-in { display: grid; gap: 24px; align-items: start; }
 .hero-in > * { min-width: 0; }
 .hero h1 { font: 400 clamp(27px, 8.6vw, 34px)/1.36 var(--song); }
@@ -228,6 +229,7 @@ a:active, summary:active, button:active { opacity: .6; }
 .hero-note { margin-top: 12px; font: 400 14px/1.6 var(--sans); color: var(--ya-2); }
 /* 「今日」整屏一张 */
 .shots { margin: 0 auto; width: min(300px, 100%); }
+.shots { position: relative; } .shots::after { content: '示例'; position: absolute; top: 0; left: 50%; translate: -50% -50%; padding: 0 8px; border: 1px solid #8a7a55; border-radius: 4px; background: #f7f4ea; color: #5c4a20; font: 400 13px/1.6 var(--sans); }
 .shots .phone { width: 100%; height: 333px; object-fit: cover; object-position: top; border: 6px solid #0d1513; border-bottom: 0; border-radius: 30px 30px 0 0; box-shadow: 0 24px 60px -20px #000a; }
 
 /* 一个日子从头推一遍：四步。手机上一步接一步；宽屏一、二两步并排，三占整行 */
@@ -292,7 +294,7 @@ a:active, summary:active, button:active { opacity: .6; }
 .four .go { gap: 8px 20px; }
 .abroad { margin-top: 24px; padding-top: 16px; }
 .la { margin-top: 12px; padding-bottom: 20px; }
-.la .shot { width: min(390px, 100%); border: 1px solid var(--rule-2); border-radius: 12px; }
+.la .shot { width: min(440px, 100%); border: 1px solid var(--rule-2); border-radius: 12px; }
 
 /* 三栏小条：上面一道金线，不编号、不套卡片 */
 .trust { display: grid; gap: 16px; margin-top: 16px; }
@@ -376,12 +378,12 @@ p.lead > .ml { margin-block: -9px; } /* 句子里的链接：点得到 44 高，
 .pro li b { color: var(--mo); font-weight: 600; }
 .pro figure { justify-self: center; width: min(100%, 440px); } @media (min-width: 1024px) { .pro figure { justify-self: end; } }
 .pro.sheets { grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; } .pro.sheets figure { justify-self: stretch; width: 100%; } .pro.sheets .shot { height: auto; aspect-ratio: 794 / 1124; object-fit: cover; object-position: top; filter: none; } .sheets-w { margin-top: 32px; } @media (min-width: 1024px) { .sheets-w { display: grid; grid-template-columns: minmax(0, 1fr) 704px; gap: 40px; margin-top: 48px; } .pro.sheets { margin-top: 0; } }
-@media (max-width: 479px) { .pro.sheets .pro-zoom > span { right: 8px; bottom: 8px; padding: 0 10px; font-size: 14px; } }
+@media (max-width: 479px) { .pro.sheets .pro-zoom > span { padding: 0 10px; font-size: 14px; } }
 .pro-zoom { position: relative; display: block; }
 .pro .shot { width: 100%; border-radius: 12px; border: 1px solid var(--rule-2); filter: saturate(.62) brightness(1.04); } /* 整张都给看，点开看大图；红降一档，不刺眼 */
-.pro-zoom > span { position: absolute; right: 12px; bottom: 12px; padding: 0 16px; border-radius: 10px; background: var(--ya); color: #171f1d; font: 600 16px/44px var(--sans); }
+.pro-zoom > span { display: block; width: fit-content; margin: 8px 0 0 auto; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 10px; font: 600 16px/42px var(--sans); } /* 放在图下面，不压单子上的字 */
 dialog.zoom { width: 100%; max-width: 860px; max-height: none; height: 100dvh; margin: 0 auto; padding: 0; border: 0; background: var(--card); color: var(--mo); }
-dialog.zoom:focus, #method:focus, #shumu:focus, #baishi:focus { outline: none; } /* 脚本移过去的焦点：整块描框会压住字，标题行自己的焦点框还在 */
+dialog.zoom:focus, #sections:focus, #method:focus, #shumu:focus, #baishi:focus { outline: none; } /* 脚本移过去的焦点：整块描框会压住字，标题行自己的焦点框还在 */
 @media (min-width: 860px) { .zoom > div:first-child span { visibility: hidden; } }
 dialog.zoom::backdrop { background: #0009; }
 .zoom > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 0 16px; border-bottom: 1px solid var(--rule-2); font: 14px/1.5 var(--sans); color: var(--mo-2); }
@@ -415,7 +417,7 @@ dialog.zoom::backdrop { background: #0009; }
 .plan li { padding: 8px 0; border-top: 1px solid var(--rule); font: 16px/1.6 var(--sans); color: var(--mo-2); }
 .plan li small { display: block; font: 13px/1.5 var(--sans); color: var(--mo-3); }
 .plan > .btn { margin-top: auto; }
-.plan > .fold[open] { margin-bottom: 16px; }
+.plan > .fold { margin-bottom: 16px; }
 .opts { display: grid; margin-top: auto; padding-top: 8px; }
 .opt { display: flex; flex-direction: column; padding: 16px 0 0; border-top: 1px solid var(--rule-2); }
 .opt + .opt { margin-top: 20px; }
@@ -573,8 +575,8 @@ body { text-spacing-trim: space-all; }
   .hero { padding: 56px 0 0; }
   .hero h1 { font-size: 44px; }
   .hero-in { grid-template-columns: minmax(0, 1fr) 440px; gap: 48px; }
-  .shots { width: 330px; margin-right: 0; }
-  .shots .phone { height: 604px; } /* 切口落在宜忌单子里，不切到底下的菜单 */
+  .shots { width: 360px; margin-right: 0; }
+  .shots .phone { height: 690px; } /* 切口落在宜忌单子里，不切到底下的菜单 */
   .hero .btn { min-width: min(100%, 10em); }
   .tomes { gap: 16px 20px; }
   .looks-row { grid-auto-columns: minmax(0, 1fr); gap: 0 32px; }
@@ -592,7 +594,7 @@ body { text-spacing-trim: space-all; }
   #tools .tool-groups { grid-column: 1; }
   #tools .tool-groups .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (min-width: 1200px) { .hero h1 { font-size: 48px; } }
+@media (min-width: 1200px) { .hero h1 { font-size: 48px; letter-spacing: .02em; } }
 /* 矮屏（横着拿手机）：首屏收紧 */
 @media (max-height: 540px) {
   .hero { padding-top: 12px; }
@@ -632,14 +634,7 @@ body { text-spacing-trim: space-all; }
 
 <main id="start" tabindex="-1">
 <section class="hero">
-  <svg class="ridges" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
-    <defs>
-      <path id="ridge" d="M-10 30Q48 54 94 77T147 89T239 128Q259 125 279 146T314 154T370 176Q412 169 432 182T516 181T665 175Q698 182 790 133Q851 121 904 94T980 96T1091 106T1210 71Q1255 43 1282 49Q1334 42 1374 13L1450 0"/>
-    </defs>
-    <g fill="none" stroke="currentColor" stroke-width="1" opacity=".15">
-      <use href="#ridge"/><use href="#ridge" y="6"/><use href="#ridge" y="13"/><use href="#ridge" y="21"/><use href="#ridge" y="30"/><use href="#ridge" y="40"/><use href="#ridge" y="51"/><use href="#ridge" y="63"/><use href="#ridge" y="76"/><use href="#ridge" y="90"/><use href="#ridge" y="105"/><use href="#ridge" y="121"/><use href="#ridge" y="138"/><use href="#ridge" y="156"/>
-    </g>
-  </svg>
+  <div class="ridges" aria-hidden="true"></div>
   <div class="wrap hero-in">
     <div>
       <h1>这本说宜，那本说忌，<br>到底听谁的？</h1>
@@ -667,7 +662,7 @@ body { text-spacing-trim: space-all; }
         <a class="btn zhu" href="/huangli/app/#/pick">选个日子</a>
         <a class="btn" href="/huangli/app/">今日黄历</a>
       </div>
-      <p class="hero-note">共 117&nbsp;件事可选。没有广告，不用登录；<span class="nw">每月最好那天，</span><span class="nw">几点能用、</span><span class="nw">每部书怎么说都免费看。</span></p>
+      <p class="hero-note">共 117&nbsp;件事可选。没有广告，不用登录；<span class="nw">每月最好那天，</span><span class="nw">几点能用、</span><span class="nw">每部书怎么说都免费看</span><span class="nw">（考试面试除外）。</span></p>
       <p class="hero-note"><a class="quiet" href="#baishi">家里办白事，看这里 ›</a> <a class="quiet" href="#price">会员多少钱 ›</a></p>
     </div>
     <figure class="shots">
@@ -862,8 +857,8 @@ body { text-spacing-trim: space-all; }
     <p class="say">客户拿到的是日子、时辰、冲煞和理由；等级和每部书的说法，留在自己的核对单上。</p>
     <p><a class="ml" href="/huangli/app/#/pro">择日师出单 ›</a></p></div>
     <div class="pro sheets">
-      <figure><a class="pro-zoom" href="/huangli/img/sheet-client.webp"><img class="shot" data-fan src="/huangli/img/sheet-client.webp" width="794" height="1124" loading="lazy" decoding="async" alt="丧事日课单，白底：某某堂出，致甲先生；成服、出殡、安葬各写日期、四柱、冲煞、谁要回避和理由，下面列头七到七七，末尾有择日师署名、馆址、电话和盖章处（示例，虚构）"><span>点开放大 ›</span></a><figcaption>给客户的：印馆号、署名，留盖章处。有安葬的用白底，喜事可用红单</figcaption></figure>
-      <figure><a class="pro-zoom" href="/huangli/img/sheet-master.webp"><img class="shot" data-fan src="/huangli/img/sheet-master.webp" width="794" height="2343" loading="lazy" decoding="async" alt="同一张日课的核对单：每件事一行，写四柱、冲煞、时辰和每一条依据与所忌，打勾打叉（示例，虚构）"><span>点开放大 ›</span></a><figcaption>自己留的核对单：等级、每部书的依据与所忌、时辰为什么这样挑，都在上面</figcaption></figure>
+      <figure><a class="pro-zoom" href="/huangli/img/sheet-client-lg.webp"><img class="shot" data-fan src="/huangli/img/sheet-client.webp" width="794" height="1124" loading="lazy" decoding="async" alt="丧事日课单，白底：某某堂出，致甲先生；成服、出殡、安葬各写日期、四柱、冲煞、谁要回避和理由，下面列头七到七七，末尾有择日师署名、馆址、电话和盖章处（示例，虚构）"><span>点开放大 ›</span></a><figcaption>给客户的：印馆号、署名，留盖章处。有安葬的用白底，喜事可用红单</figcaption></figure>
+      <figure><a class="pro-zoom" href="/huangli/img/sheet-master-lg.webp"><img class="shot" data-fan src="/huangli/img/sheet-master.webp" width="794" height="2343" loading="lazy" decoding="async" alt="同一张日课的核对单：每件事一行，写四柱、冲煞、时辰和每一条依据与所忌，打勾打叉（示例，虚构）"><span>点开放大 ›</span></a><figcaption>自己留的核对单：等级、每部书的依据与所忌、时辰为什么这样挑，都在上面</figcaption></figure>
     </div>
     </div>
   </div>
@@ -874,7 +869,7 @@ body { text-spacing-trim: space-all; }
   <div class="wrap">
     <h2 class="sec"><span class="nw">日子定了，</span><span class="nw">替你记着</span></h2>
     <p class="lead">家里的日子年年都有：记一次，<span class="nw">往后不用再翻。</span>不用登录，资料存在你自己的设备上。</p>
-    <p class="say">用 iPhone 的 Safari，连着 7&nbsp;天没打开这个网站，系统可能清掉存下的资料。登录后打开「存到账号」，换手机、清浏览器也找得回来；日课单、拜哪几位神等几样不存，请自己导出一份。<a href="/privacy#save">哪些不存</a></p>
+    <p class="say">用 iPhone 的 Safari，连着 7&nbsp;天没打开这个网站，系统可能清掉存下的资料。登录后打开「存到账号」，换手机、清浏览器也找得回来；日课单、拜哪几位神等几样不存，请自己导出一份。<a class="ul" href="/privacy#save">哪些不存 ›</a></p>
     <ul class="trust keeps">
       <li><b>定好的日子，替你倒数</b><i class="chip free">免费</i><span>点「就定这天」，「我的」里写着还有几天、几点办好、冲到家里谁；能加到日历。</span></li>
       <li><b>家里的日子，记一次就行</b><i class="chip free">免费，不限个数</i><span>农历生日、忌日、纪念日，每年替你换成公历；一次加到日历，往后&nbsp;5&nbsp;年。</span></li>
@@ -1019,7 +1014,7 @@ body { text-spacing-trim: space-all; }
           <ul>
             <li class="wide">整月的好日子都标在月历上，点哪天都能看那天是什么等级</li><li>每日宜忌、冲煞、<span class="nw">胎神、月历</span></li>
             <li>今天哪个时辰好<small>照古书排出当天的吉时、凶时和喜神财神方位</small></li>
-            <li class="wide">每个月最好的一天：几点能用、每部书怎么说，都完整给你看</li><li class="wide">另给最近的一个周末好日子；只有「平」的月份，列出可以考虑的日子<small>其余几天、按你家细算、推荐时辰，要会员</small></li>
+            <li class="wide">每个月最好的一天：几点能用、每部书怎么说，都完整给你看<small>考试、面试多是别人定的日子，不先推一天；点哪天都能看等级</small></li><li class="wide">另给最近的一个周末好日子；只有「平」的月份，列出可以考虑的日子<small>其余几天、按你家细算、推荐时辰，要会员</small></li>
             <li>「典籍」里每本书的介绍和第一篇（白话讲解）</li>
             <li>推算每项都能先用：<span class="nw">解梦每天 3&nbsp;个梦、</span><span class="nw">小六壬每天 1&nbsp;次，</span>六项天天免费，其余每项 1&nbsp;次</li>
             <li>定好的日子、家里的日子、日历提醒<small>家里的日子不限个数</small></li>
@@ -1511,7 +1506,7 @@ showEstimate();
 (function () {
   var box = document.querySelector('.zoom'), big = box.querySelector('img');
   [].forEach.call(document.querySelectorAll('.pro-zoom'), function (link) { link.addEventListener('click', function (e) {
-    var small = link.querySelector('img'), red = /\/pro(-fan)?\.webp/.test(small.src); link.href = small.src.replace(/pro(-fan)?\.webp/, 'pro-lg$1.webp');
+    var small = link.querySelector('img'), red = /\/pro(-fan)?\.webp/.test(small.src); link.href = small.src.replace(/(pro|sheet-client|sheet-master)(-fan)?\.webp/, '$1-lg$2.webp');
     if (!box.showModal || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault(); big.src = link.href; big.alt = small.alt; box.showModal(); if (e.detail) box.focus();
     try { history.pushState(Object.assign({}, history.state, { zoom: 1 }), ''); } catch (x) { /* 写不了历史：返回照旧离开 */ }
@@ -1532,7 +1527,7 @@ function closeMenu() { setMenu(false); }
 menu.addEventListener('click', function (e) {
   var on = menu.getAttribute('aria-expanded') !== 'true';
   setMenu(on);
-  if (on && !e.detail) sections.querySelector('a').focus(); // 用键盘打开的，焦点进菜单头一条（菜单排在按钮前面，按 Tab 到不了）
+  if (on) { if (e.detail) sections.tabIndex = -1; (e.detail ? sections : sections.querySelector('a')).focus(); } // 菜单排在按钮前面，焦点不进去按 Tab 到不了：键盘打开的进头一条，点开的进菜单本身
 });
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') { closeMenu(); menu.focus(); }

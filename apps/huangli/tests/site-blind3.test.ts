@@ -7,7 +7,8 @@ import { ZODIAC } from '../src/domain/almanacShared';
 import { bookRows, bookTally, bookOnly } from '../src/domain/booksSay';
 import { dayCard, judged, weddingPick } from '../server/zeriMonth';
 import { typeset } from '../server/typeset';
-import { answerAt, introFan, zeriPage, type TopicPreview } from '../server/zeri';
+import { answerAt, introFan, whoSay, zeriPage, type TopicPreview } from '../server/zeri';
+import { ALIAS, searchEvents } from '../src/domain/eventSearch';
 
 const html = (p: string) => zeriPage(`/zeri/${p}`, false, new Date('2026-12-30T04:00:00Z')).html;
 
@@ -50,8 +51,8 @@ describe('第四轮盲审', () => {
   const now = new Date('2026-12-30T04:00:00Z');
   it('新娘属相：行嫁月、相害的按等级分行，老书的讲究写在「各生肖为什么不一样」里', () => {
     const h = html('jiaqu/2027-01');
-    expect(h).toMatch(/新娘属[^<：]+：<\/dt><dd>上吉/);
-    expect(h).toMatch(/新娘属[^<：]+：<\/dt><dd>次吉/);
+    expect(h).toMatch(/新娘属[^<：]+：<\/dt><dd><b class="seal top">上吉/);
+    expect(h).toMatch(/新娘属[^<：]+：<\/dt><dd><b class="seal ji">次吉/);
     expect(h).toMatch(/行嫁月表[^。]*已因此降一等/);
     expect(html('jiaqu/2027-05')).toMatch(/生肖相害，只提醒，等级没有因此改/);
   });
@@ -145,7 +146,7 @@ describe('第六轮盲审', () => {
   });
   it('扫墓逢寅日说一声；买房、养狗写明《协纪》忌的那样怎么办；两票就上吉的写明为什么', () => {
     expect(text(html('saomu'))).toMatch(/《协纪》说这天忌「祭祀」，老口诀也说寅日不宜祭拜，说的是祭祀，没单说扫墓：介意的用1月\d+日（[上次]吉）/);
-    expect(html('maifang')).toMatch(/当天要签合同、交定金的，另看<a class="ml" href="\/huangli\/zeri\/qiyue">/);
+    expect(html('maifang')).toMatch(/当天要签合同、交定金的，另看<a class="ml il" href="\/huangli\/zeri\/qiyue">/);
     expect(text(html('naquan'))).toContain('忌「纳畜」，说的是领牲口进门，没点名猫狗：介意的用');
     expect(text(html('baochu'))).toContain('两票就定上吉');
     expect(text(html('banjia'))).not.toContain('两票就定上吉');
@@ -442,5 +443,16 @@ describe('第十六轮盲审', () => {
   it('玄武不写避讳字；写明煞哪一方；搜得到竖造、圆坟、杨公忌', () => {
     for (const p of ['banjia/2027-04', 'banjia', 'anzang']) { expect(text(html(p)), p).not.toContain('元武'); expect(text(html(p)), p).toMatch(/煞[东南西北]）/); }
     for (const w of ['竖造', '归火', '移灵', '圆坟', '杨公忌', '养鱼', '做旗袍', '绝育']) expect(html(''), w).toMatch(new RegExp(`data-k="[^"]*${w}`));
+  });
+});
+
+describe('第十六轮盲审', () => {
+  it('房子朝向只写在真看朝向的事上；倒数带日期给当地的今天改；修房搜得到', () => {
+    expect(whoSay('qiuyi')).toBe('家人出生年');
+    expect(whoSay('titou')).toBe('家人出生年');
+    expect(whoSay('dongtu')).toBe('家人出生年和房子朝向');
+    expect(html('banjia')).toMatch(/<small data-cd="\d{4}-\d\d-\d\d">，(还有|明天|就是今天)/);
+    for (const w of ['修房', '老家修房', '维修']) expect(ALIAS.find((a) => a.words.includes(w))?.to).toContain('xiuzao');
+    for (const q of ['下葬，哪天吉利', '我们家下葬，哪天吉利']) expect(searchEvents(q, new Date('2026-12-30T04:00:00Z')).hits[0]?.id, q).toBe('anzang'); // 原来把「吉利」当成要办的事，给出理发
   });
 });

@@ -87,6 +87,6 @@ describe('小标签', () => {
     expect(chips.length).toBe(html.split('class="chip').length - 1);
     expect(chips.length).toBeGreaterThanOrEqual(10);
     for (const [label, free] of chips) expect(free, label).toBe(/免费|省/.test(label));
-    expect(chips.filter(([, free]) => !free).map(([label]) => label)).toEqual(['会员', '会员']);
+    expect(chips.filter(([, free]) => !free).map(([label]) => label)).toEqual(['会员']);
   });
 });
