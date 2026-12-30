@@ -94,6 +94,7 @@ img { display: block; max-width: 100%; height: auto; }
 .wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 16px; }
 .nw { display: inline-block; } /* 短语不拆行 */
 #month-estimate > span, #estimate > span { white-space: nowrap; } /* 「约合人民币 ¥40」是脚本换的字，整句不拆 */
+@media (max-width: 299px) { .btn, a .nw, .kw, .nw { white-space: normal !important; } blockquote { overflow-wrap: anywhere; } } /* 手机上再放大一倍：让它折行，不切字 */
 a .nw { display: inline; white-space: nowrap; } /* 链接里的：下划线要连着画 */
 h1, h2, h3 { text-wrap: balance; } /* 标题不留一个字单独一行 */
 p, li, dd, summary { text-wrap-style: pretty; } @supports (font: -apple-system-body) { p, li, dd, summary { text-wrap-style: auto; } } /* 段尾不剩一个字；Safari 的 pretty 整段重排、右边空一截，只在 Chrome 等用 */
@@ -270,7 +271,9 @@ a:active, summary:active, button:active { opacity: .6; }
 /* 说了宜、忌的几部抽出来一点，没说话的退后一层 */
 [data-choice="move"] .tome:has(> i.mu:nth-of-type(1)), [data-choice="open-shop"] .tome:has(> i.mu:nth-of-type(2)), [data-choice="haircut"] .tome:has(> i.mu:nth-of-type(3)) { transform: translateY(6px); }
 /* 说了话的几部，各一行；右边（手机上在下面）是五等里定哪一等 */
-.verdict:not([hidden]) { display: grid; gap: 16px; align-content: start; margin-top: 16px; }
+@media (min-width: 720px) { .results { display: grid; } .results > .verdict { grid-area: 1 / 1; } .results > .verdict[hidden] { display: grid; visibility: hidden; } } /* 三件叠在同一格：换一件，下面不跳；手机上叠着会空出一截，照各自的高 */
+.verdict { gap: 16px; align-content: start; margin-top: 16px; }
+.verdict:not([hidden]) { display: grid; }
 .says li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid var(--rule); font: 16px/1.6 var(--sans); color: var(--mo-2); }
 .says i { font: normal 16px/1.6 var(--song); color: var(--mo-3); }
 .says .yi { color: var(--ji); } .says .ji { color: var(--xiong); }
@@ -360,7 +363,7 @@ section.sec :is(.more a, .baishi, .feat, .plan) { background: var(--card); }
 .pro > * { min-width: 0; }
 .pro li { padding: 12px 0; border-top: 1px solid var(--rule); font: 16px/1.6 var(--sans); color: var(--mo-2); }
 .pro li b { color: var(--mo); font-weight: 600; }
-.pro figure { justify-self: center; width: min(100%, 440px); }
+.pro figure { justify-self: center; width: min(100%, 440px); } @media (min-width: 1024px) { .pro figure { justify-self: end; } }
 .pro-zoom { position: relative; display: block; }
 .pro .shot { width: 100%; border-radius: 12px; border: 1px solid var(--rule-2); filter: saturate(.62) brightness(1.04); } /* 整张都给看，点开看大图；红降一档，不刺眼 */
 .pro-zoom > span { position: absolute; right: 12px; bottom: 12px; padding: 0 16px; border-radius: 10px; background: var(--ya); color: #171f1d; font: 600 16px/44px var(--sans); }
@@ -497,7 +500,7 @@ body { text-spacing-trim: space-all; }
   .tui h3 { font-size: 24px; }
   .sample-switch:not([hidden]) { max-width: 420px; }
   .tomes { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 16px 12px; }
-  .verdict:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
+  .verdict { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
   .four { display: grid; grid-template: auto 1fr / repeat(2, minmax(0, 1fr)); gap: 0 40px; } /* 字在左栏，图在右栏 */
   .abroad { align-self: start; margin-top: 28px; }
   .cmp-box { margin-top: 40px; }
@@ -692,7 +695,7 @@ body { text-spacing-trim: space-all; }
           <li><span class="tome"><b class="shu">历学会通</b><i class="yi">宜</i><i class="yi">宜</i><i class="mu shu">没提</i></span><small>清初<small>薛凤祚著</small></small></li>
           <li><span class="tome"><b class="shu">剋择讲义</b><i class="mu shu">有小忌</i><i class="mu shu">有小忌</i><i class="mu shu">没提</i></span><small>近代<small>继成堂传本</small></small></li>
         </ol>
-        <p class="fine">八部算六票：《协纪》《诹吉》同源，合算一票；《剋择讲义》不计票，只复核忌日<span class="by by-m">：搬家这一件，它查到天贼、朱雀两样小忌，不降等级</span><span class="by by-o">：开业这一件，它查到天贼一样小忌，不降等级</span><span class="by by-h">：理发它没有列忌</span>。<span class="nw">《臞仙》列为「人宁」，算中吉：</span>它评到上吉（天和、地和、人和）才算一票。《董公》给这天「次吉」，又说「宜慎」。两部说的都是日子，没点名办哪件事，不算票。</p>
+        <p class="fine">八部算六票：《协纪》《诹吉》同源，合算一票；《剋择讲义》不计票，只复核忌日<span class="by by-m">：搬家这一件，它查到天贼、朱雀两样小忌，不降等级</span><span class="by by-o">：开业这一件，它查到天贼一样小忌，不降等级</span><span class="by by-h">：理发这一件，它没有列忌，不影响等级</span>。<span class="nw">《臞仙》列为「人宁」，算中吉：</span>它评到上吉（天和、地和、人和）才算一票。《董公》给这天「次吉」，又说「宜慎」。两部说的都是日子，没点名办哪件事，不算票。</p>
         <div class="results" aria-live="polite" aria-atomic="true">
           <div class="verdict" id="move">
             <ul class="says">
@@ -864,11 +867,11 @@ body { text-spacing-trim: space-all; }
       <summary><h3 class="h3">给孩子起名</h3><span class="fold-hint">看示例</span></summary>
       <p>填姓和生日，配出一批名字。每个名字都写清读音、字义、五行和笔画，喜欢的可以收藏；自己想好的名字也能拿来看。</p>
       <div class="names">
-        <p>比如姓沈的男孩，2026&nbsp;年 12&nbsp;月 1&nbsp;日生（虚构）。年月日三柱，明面上没有木，先挑属木的字，这三个笔画也都吉：</p>
+        <p>比如姓沈的男孩，2026&nbsp;年 12&nbsp;月 1&nbsp;日生（虚构）。年月日三柱，明面上没有木，先挑属木的字，这三个名字的笔画也都吉：</p>
         <dl>
           <div><dt>沈祺栋</dt><dd>祺是吉祥；栋是栋梁之材</dd></div>
           <div><dt>沈煜林</dt><dd>煜是照耀；林是树林，茂盛</dd></div>
-          <div><dt>沈煦杭</dt><dd>煦是温暖、和煦；杭是渡河，也是杭州</dd></div>
+          <div><dt>沈煦杭</dt><dd>煦是温暖；杭是渡河，也是杭州</dd></div>
         </dl>
         <p>用字出自《易经与起名》《起名指南》，笔画按<span class="nw">《五行起名详解》算。</span></p>
       </div>
@@ -988,7 +991,7 @@ body { text-spacing-trim: space-all; }
         <p class="per">免费版的全部，再加上下面这些。<span class="nw">月付、年付一样。</span></p>
         <details class="fold" data-mfold open>
           <summary>会员包含什么？</summary>
-          <ul><li>117&nbsp;件事按事选日，每天写明依据</li><li>按「我家」生年、房子朝向加判，推荐时辰</li><li class="wide">推算 21&nbsp;项都不限次数：八字合婚、起名、解梦、小六壬、出行、文昌位、本命与流年、修房动土方位、哪年哪月动工、大门与水路方位等</li><li>婚嫁按两人的生肖，看整月每一天</li><li>「今天对你」往后每一天</li><li>日课单的筛日、两日比较、定日与定稿</li><li>我们家的一年：全年家里的生日、忌日、过节和定好的事，带钟点，能打印<small>最近的月份免费看</small></li><li>典籍其余篇目（各书第二篇起）与全文检索<small>每本书的白话讲解免费看</small></li></ul>
+          <ul><li>117&nbsp;件事按事选日，每天写明依据</li><li>按「我家」生年、房子朝向加判，推荐时辰</li><li class="wide">推算 21&nbsp;项都不限次数：八字合婚、起名、解梦、小六壬、出行、文昌位、本命与流年、修房动土方位、哪年哪月动工、大门与水路方位等</li><li>婚嫁按两人的生肖，看整月每一天</li><li>「今天对你」往后每一天</li><li>日课单的筛日、两日比较、定日与定稿</li><li>我们家的一年：全年家里的生日、忌日、过节和定好的事，带钟点，能打印<small>最近的月份免费看</small></li><li class="wide">典籍其余篇目（各书第二篇起）与全文检索<small>每本书的白话讲解免费看</small></li></ul>
         </details>
         <div class="opts">
           <div class="opt">
@@ -1059,12 +1062,12 @@ body { text-spacing-trim: space-all; }
           <h3>填了「我家」以后</h3>
           <p>照古书的做法，一般只看家长的出生年，不看完整八字；满月酒、剃胎头等宝宝的事，看宝宝的出生年。和主事那位出生年正冲（天干、地支都相冲相克）的日子不用（动土、修造这类以房子为主的事降一等），冲到其他家人（配偶、孩子、长辈、合伙人）只提醒、不降等；这天如果是主事那位出生年的「空亡」日（古书说办事容易落空），一般降一等；和出生年相合的日子可能升一等，具体还要看所办的事和当天的其他条件。动土、修造、搬家还看房子的朝向，冲到朝向的日子降等或不用。推荐时辰会避开和当月、当年相冲的时辰。</p>
           <h3>117&nbsp;件事怎么数</h3>
-          <p>「选日子」里能选的事共 117&nbsp;件，分 13&nbsp;类，「常用」一栏不另算。剃胎头、满月酒、百日宴、室内装修、入殓、出殡（移柩）、拾骨、立碑、安灵、修生基、烧灵屋、安灵屋、附葬祖坟、修方、裁寿衣各算一件；古书里有、现在少有人办的教牛、穿牛鼻、教马驹、作羊栈不在选单里，不算在内。</p>
+          <p>「选日子」里能选的事共 117&nbsp;件，分 13&nbsp;类，「常用」一栏不另算。剃胎头、满月酒、百日宴、室内装修、入殓、出殡（移柩）、拾骨、立碑、安灵、修生基、烧灵屋、安灵屋、附葬祖坟、修房子一方、裁寿衣各算一件；古书里有、现在少有人办的教牛、穿牛鼻、教马驹、作羊栈不在选单里，不算在内。</p>
           <h3>历法</h3>
           <p>时辰照办事当地的钟表排，夏令时不另减一小时，也不换算真太阳时；子时从前一晚 23&nbsp;点起，到当天 1&nbsp;点。交节气的那一刻起换月，之前的时辰仍按上个月算。</p>
           <p>农历、节气对过香港天文台的对照表。可查 1901&nbsp;年 2&nbsp;月 19&nbsp;日至 2099&nbsp;年 12&nbsp;月 31&nbsp;日，共 72,635&nbsp;天。</p>
           <h3>典籍</h3>
-          <p>App 的「典籍」里收了五十八部，分类和部数见上面<a class="ul" href="#books"><span class="nw">「典籍」一节</span></a>。</p>
+          <p>「典籍」里收了五十八部，分类和部数见上面<a class="ul" href="#books"><span class="nw">「典籍」一节</span></a>。</p>
         </div>
       </details>
     </div>
@@ -1102,8 +1105,8 @@ try { if (localStorage.getItem('huangli.trial.used') === '1') document.querySele
 // 字表只收本页用到的字和词，由 apps/huangli/tests/site-fanti.test.ts 从 App 的 src/domain/fanti.ts 生成：
 // 改了本页文字后跑 MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts 重做；没重做的话这个测试会失败。
 // <fanti>
-var FJ = '问黄历领证开业试个内么课单价见题帮关于们这说听谁择书摆别为话诉办结签约发装过后几点门选没广录费样来给认农节气里对记讲头读换论变传东晋许协纪诹览庆编鳌枢权学会凤义继计复贼两级宁评写着张虑聪钟冲动时员与据当矶减师阳统国间纸处余坏筛荐针标决绿还摊梦类车订宝满愿扫营杂项财务丧坟寿殡殓图种户带条馆号较并档属岁谨语横竖红电资设备机导连网账浏丢数苹钱词经腊码鸣诞斋宫随笔画欢虚构栋树温详亲儿边报从适顺该辈现烫喷鹊残册页万祯线丰阴灵断钦镜训运风诠诀罗转绍检区细参币马镑续银暂阅体准误实规则邮销买软吗栏够术释妇显钉旧医请询称删识隐维链双载脑将组屡补总专脉废归调响终诗长克烧驹栈闭应产仅浅络进饭远压脚';
-var FF = '問黃曆領證開業試個內麼課單價見題幫關於們這說聽誰擇書擺別為話訴辦結簽約發裝過後幾點門選沒廣錄費樣來給認農節氣裡對記講頭讀換論變傳東晉許協紀諏覽慶編鰲樞權學會鳳義繼計復賊兩級寧評寫著張慮聰鐘沖動時員與據當磯減師陽統國間紙處餘壞篩薦針標決綠還攤夢類車訂寶滿願掃營雜項財務喪墳壽殯殮圖種戶帶條館號較並檔屬歲謹語橫豎紅電資設備機導連網帳瀏丟數蘋錢詞經臘碼鳴誕齋宮隨筆畫歡虛構棟樹溫詳親兒邊報從適順該輩現燙噴鵲殘冊頁萬禎線豐陰靈斷欽鏡訓運風詮訣羅轉紹檢區細參幣馬鎊續銀暫閱體準誤實規則郵銷買軟嗎欄夠術釋婦顯釘舊醫請詢稱刪識隱維鏈雙載腦將組屢補總專脈廢歸調響終詩長剋燒駒棧閉應產僅淺絡進飯遠壓腳';
+var FJ = '问黄历领证开业试个内么课单价见题帮关于们这说听谁择书摆别为话诉办结签约发装过后几点门选没广录费样来给认农节气里对记讲头读换论变传东晋许协纪诹览庆编鳌枢权学会凤义继计复贼两级响宁评写着张虑聪钟冲动时员与据当矶减师阳统国间纸处余坏筛荐针标决绿还摊梦类车订宝满愿扫营杂项财务丧坟寿殡殓图种户带条馆号较并档属岁谨语横竖红电资设备机导连网账浏丢数苹钱词经腊码鸣诞斋宫随笔画欢虚构栋树温详亲儿边报从适顺该辈现烫喷鹊残册页万祯线丰阴灵断钦镜训运风诠诀罗转绍检区细参币马镑续银暂阅体准误实规则邮销买软吗栏够术释妇显钉旧医请询称删识隐维链双载脑将组屡补总专脉废归调终诗长克烧驹栈闭应产仅浅络进饭远压脚';
+var FF = '問黃曆領證開業試個內麼課單價見題幫關於們這說聽誰擇書擺別為話訴辦結簽約發裝過後幾點門選沒廣錄費樣來給認農節氣裡對記講頭讀換論變傳東晉許協紀諏覽慶編鰲樞權學會鳳義繼計復賊兩級響寧評寫著張慮聰鐘沖動時員與據當磯減師陽統國間紙處餘壞篩薦針標決綠還攤夢類車訂寶滿願掃營雜項財務喪墳壽殯殮圖種戶帶條館號較並檔屬歲謹語橫豎紅電資設備機導連網帳瀏丟數蘋錢詞經臘碼鳴誕齋宮隨筆畫歡虛構棟樹溫詳親兒邊報從適順該輩現燙噴鵲殘冊頁萬禎線豐陰靈斷欽鏡訓運風詮訣羅轉紹檢區細參幣馬鎊續銀暫閱體準誤實規則郵銷買軟嗎欄夠術釋婦顯釘舊醫請詢稱刪識隱維鏈雙載腦將組屢補總專脈廢歸調終詩長剋燒駒棧閉應產僅淺絡進飯遠壓腳';
 var FW = '理发 理髮 登录 登入 复核 複核 钟表 鐘錶 周年 週年 三周 三週 打印 列印 委托 委託 设备 裝置 导出 匯出 导入 匯入 一周 一週 周末 週末 重复 重複 邮箱 電郵 默认 預設 链接 連結 注明 註明 合伙 合夥 周日 週日 周一 週一 周二 週二 周三 週三 周四 週四 周五 週五 周六 週六 服务器 伺服器';
 function toFan(s) {
   var o = '', i, w, k, c, n;
@@ -1279,9 +1282,11 @@ document.querySelectorAll('[data-until]').forEach(function (x) { x.hidden = new 
   function day(d) { return wk(d).replace(' ', '\u00a0'); }
   // 卡片下面另接一句（一条链接），没有就藏起
   // 字包一层 span 再包段尾、包词：这条链接是弹性盒，字直接放在里面的话包出来的词会各成一格。原来不包，282 宽折成「民间少办喜｜事」「上｜吉 ›」「排｜好 ›」
-  function extra(t, href) { more.hidden = !t; more.textContent = ''; if (!t) return; more.appendChild(document.createElement('span')).textContent = t; more.href = href; if (window.keepTail) window.keepTail(more); if (window.keepWords) window.keepWords(more); }
+  // 繁体页换事后重写的链接也带着繁体（第八轮盲审）
+  function lk(h) { return document.documentElement.lang === 'zh-Hant' && /^\/huangli\/zeri/.test(h) ? h + '?lang=zh-Hant' : h; }
+  function extra(t, href) { more.hidden = !t; more.textContent = ''; if (!t) return; more.appendChild(document.createElement('span')).textContent = t; more.href = lk(href); if (window.keepTail) window.keepTail(more); if (window.keepWords) window.keepWords(more); }
   var lz0 = lz.textContent;
-  function side(t, href) { lz.hidden = !t; lz.textContent = t; lz.href = href; }
+  function side(t, href) { lz.hidden = !t; lz.textContent = t; lz.href = lk(href); }
   // 结婚、领证：不分生肖的那天就取「按事看吉日」那一页头一张卡，两处同一天；取不到就留着「先看哪天适合的人多」
   function first(e) {
     if (limited()) return;
@@ -1321,7 +1326,7 @@ document.querySelectorAll('[data-until]').forEach(function (x) { x.hidden = new 
     // 逢清明的：民间少办喜事，另给一天（p34-N1、p34-5，和选日子同一份 qm）
     if (best.qm) extra(L[19] + ' ' + md(best.qm) + ' ›', at(best.qm));
     // 那条链接换成了别的日子，「看每个月哪天好」排在它旁边（2026-12-30 第七轮盲审：等九十多天的事最想看别的月份）
-    if (more.getAttribute('href') !== '/huangli/zeri/' + e) side(L[48] + ' ›', '/huangli/zeri/' + e);
+    if (more.getAttribute('href').split('?')[0] !== '/huangli/zeri/' + e) side(L[48] + ' ›', '/huangli/zeri/' + e);
   }
   var L = [], late;
   function pick(a) {

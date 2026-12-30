@@ -87,8 +87,8 @@ describe('第五轮盲审', () => {
     for (const e of evs) {
       const li = text(new RegExp(`<a href="/huangli/zeri/${e}">[\\s\\S]*?</a>`).exec(idx)![0]), at = li.match(/\d+月\d+日/g)!.at(-1)!;
       const h = zeriPage(`/zeri/${e}`, false, new Date('2026-12-30T04:00:00Z'), all[e]).html, top = /\d+月\d+日/.exec(text(h.slice(h.indexOf('class="d"'))))![0];
-      expect(at === top || text(h).includes(`上班日${at}`), `${e} ${at} ${top}`).toBe(true);
-      expect(li, e).not.toMatch(/1月1日周五，上班日/);
+      expect(at === top || text(h).includes(`工作日${at}`), `${e} ${at} ${top}`).toBe(true);
+      expect(li, e).not.toMatch(/1月1日周五，工作日/);
     }
     expect(text(zeriPage('/zeri/chuxing', false, new Date('2026-12-30T04:00:00Z'), all.chuxing).html)).toMatch(/1月5日（周二）不好不坏，照常走/);
   });
@@ -141,7 +141,7 @@ describe('第六轮盲审', () => {
     }
   });
   it('扫墓逢寅日说一声；买房、养狗写明《协纪》忌的那样怎么办；两票就上吉的写明为什么', () => {
-    expect(text(html('saomu'))).toContain('《协纪》说这天忌「祭祀」，老口诀也说寅日不宜祭拜');
+    expect(text(html('saomu'))).toMatch(/《协纪》说这天忌「祭祀」，老口诀也说寅日不宜祭拜，说的是祭祀，没单说扫墓：介意的用1月\d+日（[上次]吉）/);
     expect(html('maifang')).toMatch(/当天要签合同、交定金的，另看<a class="ml" href="\/huangli\/zeri\/qiyue">/);
     expect(text(html('naquan'))).toContain('忌「纳畜」，就是领牲口进门：介意的另挑');
     expect(text(html('baochu'))).toContain('两票就定上吉');
@@ -173,7 +173,7 @@ describe('第七轮盲审', () => {
     new Function(js)(); await new Promise((r) => setTimeout(r, 20));
     const p = document.querySelector<HTMLElement>('.bj')!;
     expect(p.hidden).toBe(false);
-    expect(p.textContent).toMatch(/^这页按北京时间，那边今天是\d+月\d+日。按你当地时间，最近的上吉日子是 4月5日（周一），上吉，只有 7–9 点能用。看这天 ›$/);
+    expect(p.textContent).toMatch(/^这页按北京时间，那边今天是\d+月\d+日。按你当地时间，最近的上吉日子是 4月5日（周一），只有 7–9 点能用。看这天 ›$/);
     tz.mockRestore(); vi.unstubAllGlobals();
   });
   it('海外那句和头一张卡同一天：同在一个时区时逐件一样（安葬、收养、受封原来不同）', async () => {
@@ -205,5 +205,26 @@ describe('第七轮盲审', () => {
     expect(text(html('banjia/2027-02'))).toContain('介意的用2月20日（平，元宵）');
     expect(text(html('manyue'))).toMatch(/满月、百日前后的宝宝都不属.，不用管|宝宝属.的，换一天好/);
     expect(text(html('duanru'))).toMatch(/两岁以内的宝宝都不属.，不用管|宝宝属.的，换一天好/);
+  });
+});
+
+describe('第八轮盲审', () => {
+  const text = (h: string) => h.replace(/<[^>]+>/g, '');
+  const why = (p: string) => /<\/ol>\s*<p>(.*?)<\/p>/.exec(html(p))![1].replace(/<[^>]+>/g, '');
+  it('两票就上吉的，写实际说宜的那部；母仓只说算吉神', () => {
+    expect(why('jiebai')).toContain('《鳌头通书》给的是上吉');
+    expect(why('fuzang')).toContain('逢母仓，算吉神');
+  });
+  it('几条旧讲究叠起来降一等的，写出是哪几条，不和「不降等级」打架', () => {
+    expect(why('shuzhu')).toMatch(/单这一条不降等级.*差在有 2 条旧讲究说这天不太好（日干休囚、白虎日），叠在一起降一等/);
+  });
+  it('书上另说不宜、可不算票的，给一天没有这一条的', () => {
+    expect(text(html('shezhai'))).toMatch(/另说这天不宜建醮：介意的用\d+月\d+日（[上次]吉）/);
+    expect(text(html('xingfan'))).toContain('《协纪》说这天忌「出行」');
+  });
+  it('结婚写明周末有没有；正月理发、调休上班写一声', () => {
+    expect(text(html('jiaqu/2027-05'))).toContain('这个月的周末没有上吉、次吉的');
+    expect(text(html('titou'))).toContain('民间有正月不剃头的说法');
+    expect(text(html('chunjie-chuxing'))).toMatch(/2月14日（周日）.{0,20}大陆调休上班/);
   });
 });

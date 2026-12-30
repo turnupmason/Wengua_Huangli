@@ -57,7 +57,7 @@ export function kzRow(j: Pick<BookJudged, 'cautions' | 'zonghe'>, lbl = ''): Boo
 }
 
 /** 书里没有这件事的名目，可忌着差不多的那一样：照写，不记票（2026-12-30 官网盲审：买房写「没有一部说不好」，《协纪》那天忌立券交易）。要不要算进等级见 ZHENGLI。 */
-const NEAR_JI: Partial<Record<EventId, string[]>> = { maifang: ['立券交易', '立券', '交易'], naquan: ['纳畜'], namao: ['纳畜'], saomu: ['祭祀'] };
+const NEAR_JI: Partial<Record<EventId, string[]>> = { maifang: ['立券交易', '立券', '交易'], naquan: ['纳畜'], namao: ['纳畜'], saomu: ['祭祀'], xingfan: ['出行'] };
 /** 一部书一行；lbl 是这件事怎么叫（「搬家」）。 */
 export function bookRows(d: AlmanacDuizhao, j: BookJudged, ev: EventId, lbl: string): BookRow[] {
   const z = j.zonghe;
