@@ -35,16 +35,16 @@ const AIM: Partial<Record<EventId, string>> = {
   chuhuo: '安好以后平常拜，看<a href="' + BASE + '/jisi">祭祀拜神</a>。',
   zaihua: `只是种下去、移栽、给盆花换盆的，看<a href="${BASE}/zaizhong">栽种</a>。`,
   pochou: `现成的墓穴、骨灰格位不用另挑；自家开坟的，要在<a href="${BASE}/anzang">下葬</a>以前，两样一起排。`,
-  manyue: '满月从出生那天起算满三十天，就在当天办的，照办就好；想改在周末办、往后挪几天的，看下面哪天好。',
-  bairi: '就在满一百天那天办的，照办就好；想挪几天的，看下面哪天好。',
+  manyue: '满月从出生那天起算满三十天（1月1日生的，1月30日满月），就在当天办的，照办就好；想改在周末办、往后挪几天的，看下面哪天好。',
+  bairi: '百日从出生那天起算第一百天（1月1日生的，4月10日百日）；就在当天办的，照办就好；想挪几天的，看下面哪天好。',
 };
 /** 每月初一、十五是哪天：来看拜神的多半想知道这个（第十四轮盲审）。 */
 const moonSay = (today: string) => {
   const ds = Array.from({ length: 32 }, (_, i) => new Date(Date.parse(`${today}T00:00:00Z`) + i * 864e5).toISOString().slice(0, 10)).map((d) => [d, dayFacts(d).lunarLabel.slice(-2)] as const).filter(([, l]) => l === '初一' || l === '十五').slice(0, 2);
-  return `往后的${ds.map(([d, l]) => `${l}是${md(d)}（${wk(d)}）`).join('，')}。`;
+  return `往后的${ds.map(([d, l]) => `${l}是${md(d)}（${wk(d)}）`).join('，')}。公司、店家拜初二、十六做牙的，也能前一晚提醒。${((d) => (d ? `除夕是${md(d)}（${wk(d)}）。` : ''))(Array.from({ length: 60 }, (_, i) => plus(today, i)).find((x) => folkDay(x) === '除夕'))}`;
 };
 /** 没有按月页、也给一张全年一览的几件：装修、安门、安灶、安床、订婚，前后常隔几个月（第十四轮盲审）。 */
-const YEAR_TOO = new Set<EventId>(['zhuangxiu', 'anmen', 'anzao', 'anchuang', 'dinghun', 'kaoshi', 'xiuchu', 'zuoce', 'shoucai', 'maifang']);
+const YEAR_TOO = new Set<EventId>(['zhuangxiu', 'anmen', 'anzao', 'anchuang', 'dinghun', 'kaoshi', 'xiuchu', 'zuoce', 'shoucai', 'maifang', 'shangren', 'chuhuo', 'manyue', 'bairi', 'titai' /* 刚出生的，百日在三个多月后（第十七轮盲审 y05） */]);
 /** 丧葬几件不看坟的坐向的。 */
 const NO_FEN = new Set<EventId>(['rulian', 'chubin', 'chengfu', 'chuling', 'saomu', 'anling', 'hulingcuo', 'rulingcuo']);
 /** 会员再按谁、按什么筛：丧事看过世的人和坟，店看店主和店门，宝宝的事看宝宝。 */
@@ -72,7 +72,7 @@ const FOLK_DAY: Partial<Record<EventId, [string, string]>> = {
   naquan: ['说好了哪天接，照常接', '还没定、想挑个好日子的，看下面'],
 };
 /** 随手的事：「今天」那行逢凶，接一句照常办（同上面的题头）。 */
-const EASY = new Set<EventId>(['titou', 'caiyi', 'xiezhen', 'diaoyu', 'muyu', 'namao', 'naquan', 'zaizhong', 'zaihua']);
+const EASY = new Set<EventId>(['titou', 'caiyi', 'xiezhen', 'diaoyu', 'muyu', 'namao', 'naquan', 'zaizhong', 'zaihua', 'chuchong']);
 /** 照礼办的两件：不当面说今天是凶。 */
 const LI = new Set<EventId>(['chengfu', 'rulian']);
 /** 几件常一起办的事：排成一张单（日课单）、去哪算，放在「想看得更细」前面（第十三轮盲审：装修、开店、白事、宝宝各页都找不到）。 */
@@ -80,12 +80,14 @@ const sheet = (t: string) => `${APP}#/pro?new=${t}`;
 const FIT = ['zhuangxiu', 'anmen', 'anzao', 'banjia', 'anchuang'] as EventId[];
 const NAMING: [string, string] = ['给宝宝起名', `${APP}#/tuisuan/qiming`], ZUOQI: [string, string] = ['做七的日期', `${APP}#/tuisuan/zuoqi`];
 const PAID = '填资料免费，挑日子、定稿要会员。';
-const together = (ev: EventId): { h: string; p: string; links: [string, string][] } | undefined => (/^(jiaqu|dinghun|anchuang)$/.test(ev) ? { h: '订婚、安床、结婚，一次排好', p: `先订婚，再安床，再办婚礼，排成一张单，先后接得上，能打印、能存图。长辈已经给了日子的，也能填进去，两个日子并排比。${PAID}`, links: [['排婚嫁单', sheet('marriage')], ...(ev === 'anchuang' ? [] : [['八字合婚', `${APP}#/tuisuan/hehun`] as [string, string]]), ...(['dinghun', 'anchuang', 'jiaqu'] as EventId[]).filter((x) => x !== ev).map((x): [string, string] => [labelOf(x), `${BASE}/${x}`]), ...(ev === 'anchuang' ? [['装修到入住的单', sheet('zhuangxiu')] as [string, string]] : [])] }
+const together = (ev: EventId): { h: string; p: string; links: [string, string][] } | undefined => (ev === 'xiufang' ? { h: '先看哪一方能动', p: '修哪一方，还要看今年那一方有没有忌。填上修哪一边，就告诉你今年能不能动、什么时候动。', links: [['看今年哪一方能动', `${APP}#/tuisuan/xiufang`], [labelOf('zhuangxiu'), `${BASE}/zhuangxiu`]] } : /^(jiaqu|dinghun|anchuang)$/.test(ev) ? { h: '订婚、安床、结婚，一次排好', p: `先订婚，再安床，再办婚礼，排成一张单，先后接得上，能打印、能存图。长辈已经给了日子的，也能填进去，两个日子并排比。${PAID}`, links: [['排婚嫁单', sheet('marriage')], ...(ev === 'anchuang' ? [] : [['八字合婚', `${APP}#/tuisuan/hehun`] as [string, string]]), ...(['dinghun', 'anchuang', 'jiaqu'] as EventId[]).filter((x) => x !== ev).map((x): [string, string] => [labelOf(x), `${BASE}/${x}`]), ...(ev === 'anchuang' ? [['装修到入住的单', sheet('zhuangxiu')] as [string, string]] : [])] }
   : FIT.includes(ev) || ev === 'xiuchu' || ev === 'zuoce' ? { h: '装修到入住，五件事一次排好', p: `先开工、安门、安灶，再入宅、安床。各页单看，日子常常前后颠倒；排成一张单，先后接得上，能打印、能存图。${PAID}`, links: [['排装修入伙单', sheet('zhuangxiu')], ...FIT.filter((x) => x !== ev).map((x): [string, string] => [labelOf(x), `${BASE}/${x}`]), ...(ev === 'zhuangxiu' ? [['开店的：排开店单', sheet('kaidian')] as [string, string]] : [])] }
   : ev === 'kaiye' || ev === 'qiyue' ? { h: '租铺签约、装修、开张，一张单排好', p: `哪天签约、哪天动工、哪天开张，先后接得上，排成一张单，能打印、能存图。${PAID}`, links: [['排开店单', sheet('kaidian')], ...(['qiyue', 'zhuangxiu', 'kaiye'] as EventId[]).filter((x) => x !== ev).map((x): [string, string] => [labelOf(x), `${BASE}/${x}`])] }
-  : KID.has(ev) ? { h: '宝宝的几件事', p: `满月酒、剃胎头、百日，照宝宝的生日一起排。${PAID}`, links: [['一起排成一张单', sheet('baobao')], NAMING, ...(['manyue', 'titai', 'bairi'] as EventId[]).filter((x) => x !== ev).map((x): [string, string] => [labelOf(x), `${BASE}/${x}`])] }
-  : ['rulian', 'chubin', 'anzang', 'pochou', 'chengfu', 'chuling', 'fuzang', 'anling', 'libei'].includes(ev) ? { h: '几件事一起排', p: `出殡当天就下葬的，两样要挑同一天；成服、出殡、安葬可以排在一张单上，做七的日子一起列出。${PAID}`, links: [['几件事一起排', sheet('sangshi')], ZUOQI, ...(['chubin', 'anzang'] as EventId[]).filter((x) => x !== ev).map((x): [string, string] => [labelOf(x), `${BASE}/${x}`])] } : undefined);
+  : KID.has(ev) ? { h: '宝宝的几件事', p: `满月酒、剃胎头、百日，照宝宝的生日一起排。${PAID}`, links: [['一起排成一张单', sheet('baobao')], NAMING, [labelOf('jiebai'), `${BASE}/jiebai`], ...(['manyue', 'titai', 'bairi'] as EventId[]).filter((x) => x !== ev).map((x): [string, string] => [labelOf(x), `${BASE}/${x}`])] }
+  : ['rulian', 'chubin', 'anzang', 'pochou', 'chengfu', 'chuling', 'fuzang', 'anling', 'libei'].includes(ev) ? { h: '几件事一起排', p: `出殡当天就下葬的，两样要挑同一天；成服、出殡、安葬可以排在一张单上，做七的日子一起列出。${PAID}`, links: [['几件事一起排', sheet('sangshi')], ZUOQI, ...(['chubin', 'anzang', ...(ev === 'libei' ? ['gaizang'] : [])] as EventId[]).filter((x) => x !== ev).map((x): [string, string] => [labelOf(x), `${BASE}/${x}`])] } : undefined);
 export const togetherCard = (ev: EventId, more: [string, string][] = []) => ((t) => (t ? `<section class="plain"><h2>${t.h}</h2>${more.length ? `<p>出殡、安葬都能用的几天${more.some(([l]) => !/点/.test(l)) ? '（没写钟点的，白天多数时辰都能用）' : ''}：</p>${chips(more)}` : ''}<p>${t.p}</p>${chips(t.links)}</section>` : ''))(together(ev));
+/** 搜这些字时不列这一件：做寿是寿宴，做寿衣、寿材是后事（第十七轮盲审 y30）。 */
+const NOT_WORDS: Partial<Record<EventId, string>> = { yanke: '寿[衣裤材木坟]', manyue: '寿[衣裤材木坟]', shoumu: '^做寿$', caishouyi: '^做寿$' };
 const WEEK = '日一二三四五六';
 /** 往后最近的清明：来看扫墓的多半想先知道是哪天（第九轮盲审）。 */
 const qingmingDay = (today: string) => { const y = Number(today.slice(0, 4)) + (today.slice(5) > '04-06' ? 1 : 0), d = ['04', '05', '06'].map((x) => `${y}-04-${x}`).find((x) => folkDay(x) === '清明')!; return d; };
@@ -108,7 +110,7 @@ export const beijingToday = (now: Date) => new Date(now.getTime() + 8 * 3600e3).
 const TIER_CLS: Record<string, string> = { 上吉: 'top', 次吉: 'ji', 平: 'ping', 凶: 'xiong', 大凶: 'worst' };
 export const seal = (t: ZongTier) => `<b class="seal ${TIER_CLS[t]}">${t}</b>`;
 /** 标题字（scripts/build-topic-font.py 改名）。 */
-const TOPIC_FONT = '/huangli/app/assets/topic-705d980a.woff2';
+const TOPIC_FONT = '/huangli/app/assets/topic-95361d21.woff2';
 /** 人不在东八区的：这页按北京时间，说清北京今天是哪天，一点就到黄历里按当地时间看（2026-12-30 盲审：同一件事两页两个日子，没说是时区）。 */
 const ABROAD = `<p class="bj" hidden><span class="bt">这页按北京时间，北京今天是<b>${md(beijingToday(new Date()))}</b>。</span><span class="say">钟点照你当地的钟表看，不用换算；只有交节气那几天，哪天好、几点能用会不同。</span><a href="${APP}#/pick">按我这边的时间看 ›</a></p><script>(function(p){var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(x){}
 var same=new Date().getTimezoneOffset()===-480,rg={'Asia/Hong_Kong':'hk','Asia/Taipei':'tw','Asia/Singapore':'sg','Asia/Kuala_Lumpur':'my','Asia/Kuching':'my','Asia/Macau':'x'}[tz],wk=p.dataset.wk==='';
@@ -134,11 +136,11 @@ var a=p.querySelector('a'),s=p.querySelector('.say'),n=document.createElement('s
 row=!same1&&[].some.call(document.querySelectorAll('.rows .yd'),function(x){return x.textContent.replace(/^\\s*(\\d+年)?\\s*/,'').indexOf(md(b))===0});
 n.className='nw';n.textContent=day(b);if(same)p.querySelector('.bt').textContent='下面的工作日照大陆的假日算。';
 if(same&&same1)return;
-if(same1&&!m){s.textContent=wk&&land!=='当地'?'照'+land+'的假日，也是下面这一天':'你当地看，也是下面这一天';s.append(b.late?'，'+late(b)+'。':'。')}
+if(same1&&!m){s.textContent=wk&&land!=='当地'?'照'+land+'的假日，也是下面这一天':'你当地看，也是下面这一天';s.append(b.late?'，'+late(b)+'。':'。');if(wk&&rg==='x')s.append('当地是不是公众假期，请先看一下。')}
 else if(row&&!same)s.textContent='你当地看，这个月也是下面列的'+md(b)+'（'+b.tier+'）'+(b.late?'，'+late(b):'')+'。';
 else{s.textContent=(same?'照'+land+'的假日，':'按你当地时间，')+(m?(+m.slice(5))+'月'+(b.tier==='上吉'||b.tier==='次吉'?'里可以用':'相对好的一天是'):(wk?'最近的工作日好日子是':'最近'+(sang?'能用的日子':b.tier==='平'?'的一天':b.tier==='上吉'?'的上吉日子':'的好日子')+'是'))+' ';
-s.append(n,'，'+b.tier+(b.qm!=null?'，那天清明':'')+(b.late?'，'+late(b):'')+(same?'。':same1?'。和下面那张卡同一天。':'。在当地办，看这天；替国内家人办，看下面那张卡。'))}
-a.href='${APP}#/pick?e='+e+'&m='+b.date.slice(0,7)+'&d='+b.date;a.textContent='看这天 ›';p.hidden=false}).catch(function(){})})(document.querySelector('.bj'))</script>`;
+s.append(n,(!m&&!wk&&!sang&&b.tier==='上吉'?'':'，'+b.tier)+(b.qm!=null?'，那天清明':'')+(b.late?'，'+late(b):'')+(same?'。':same1?'。和下面那张卡同一天。':'。在当地办，看这天；替国内家人办，看下面那张卡。'))}
+a.href='${APP}#/pick?e='+e+'&m='+b.date.slice(0,7)+'&d='+b.date;a.textContent='看'+(+b.date.slice(5,7))+'月'+(+b.date.slice(8))+'日 ›';p.hidden=false}).catch(function(){})})(document.querySelector('.bj'))</script>`;
 /** 题头：墨绿底，和介绍页首屏一家；下面第一张卡压住它的底边。crumbs：走到哪了（最后一项不带网址）。 */
 export const hero = (h1: string, lead: string, crumbs: [string, string?][] = [], more = '') => `<div class="hero"><div class="in">${crumbs.length ? `<nav class="crumb" aria-label="位置">${crumbs.map(([t, u]) => (u ? `<a href="${u}">${esc(t)}</a>` : `<span>${esc(t)}</span>`)).join('<i aria-hidden="true">›</i>')}</nav>` : ''}
 <h1>${esc(h1)}</h1>${lead && `<p class="lead">${lead}</p>`}${more}${ABROAD}</div></div>
@@ -176,7 +178,7 @@ export function zeriPage(path: string, hant: boolean, now = new Date(), preview?
     if (month === undefined) return { status: 302, html: '', to: `${BASE}/${slug}/${monthTo(topic, today, wed)}${lang}` }; // 直接到最近有好日子的那个月（第十三轮盲审：领证落在一天都没有的 1 月）
     if (monthWindow(today).includes(month)) return guard(`${ym(month)}${topic.name}吉日`, `${BASE}/${id}`, topic.ev, hant, () => monthPage(topic, month, today, wed));
     // 过去的月份转到这件事现在的页面，搜索里留着的旧网址不落空
-    if (/^\d{4}-(0[1-9]|1[0-2])$/.test(month) && month < today) return { status: 301, html: '', to: `${BASE}/${monthOnly(topic) ? `${slug}/${today.slice(0, 7)}` : slug}${lang}` };
+    if (/^\d{4}-(0[1-9]|1[0-2])$/.test(month) && month < today) return { status: monthOnly(topic) ? 302 /* 指向的月份会变 */ : 301, html: '', to: `${BASE}/${monthOnly(topic) ? `${slug}/${today.slice(0, 7)}` : slug}${lang}` };
   }
   const ev = SHOWN.find((e) => e.id === id)?.id;
   if (!ev) return { status: 404, html: page(notFoundBody(), { title: '没有这一页｜问卦•黄历', desc: '网址可能写错了，或者这件事不在选日子的列表里。', canon: `${BASE}/` }, '', hant, true) };
@@ -205,6 +207,7 @@ export function zeriSitemap(now = new Date()): string {
 export const introFan = (html: string) => {
   const end = html.indexOf('<style'), fan = toFanFor('');
   return html.slice(0, end)
+    .replace('<html lang="zh-CN"', '<html lang="zh-Hant"')
     .replace(/<title>([^<]*)<\/title>/, (_, t: string) => `<title data-jian="${esc(t)}">${fan(t)}</title>`)
     .replace(/(<meta (?:name|property)="(?:description|og:title|og:description|og:image:alt)" content=")([^"]*)/g, (_, a: string, t: string) => a + fan(t))
     .replace(/(<link rel="canonical" href="|<meta property="og:url" content=")[^"]*/g, `$1${SITE}/huangli/?lang=zh-Hant`)
@@ -231,7 +234,9 @@ export function answerOf(ev: EventId, today: string, previews: TopicPreview['mon
   const [date, lab] = off && (!rowCard(ev) || ONLY_WORK.has(ev)) ? [off.date, `工作日里最近的${off.tier === '平' ? '一天' : '好日子'}`]
     : lead ? [lead.date, `${afterYear(r.spring, lead.date)}最近的${lead.tier === '上吉' ? '上吉日子' : '好日子'}`]
     : r.top ? [r.best!.date, `${Number(m0.slice(5))}月里最好的一天`] : far ? [far.date, `${ONLY_WORK.has(ev) ? '工作日里' : ''}最近的${ZANG_EV.has(ev) ? far.word.replace('好日子', '合适日子') : far.word}`] : [r.best?.date, '可以考虑的一天'];
-  return { date, lab, off, far, ...(soon && soon !== date ? { soon } : {}) };
+  // 考试、面试：好日子在两周以外的，两周里头一个不好不坏的工作日也写出来，和黄历那句「这两周里挑哪天」同一天（第十七轮盲审 y03）
+  const near2 = ev === 'kaoshi' && date && date > plus(today, 14) ? Array.from({ length: 14 }, (_, i) => plus(today, i + 1)).find((d) => office(d) && tierOf(judged(ev, d)) === '平') : undefined, s = near2 ?? soon;
+  return { date, lab, off, far, ...(s && s !== date ? { soon: s } : {}) };
 }
 /** 出殡当天就下葬的：两样都能用的头几天，不用两页来回对（第十四轮盲审）。 */
 const sameDay = (ev: EventId, previews: TopicPreview['months'], today: string, all?: Record<string, TopicPreview>): [string, string][] => {
@@ -241,6 +246,8 @@ const sameDay = (ev: EventId, previews: TopicPreview['months'], today: string, a
 };
 /** 出殡、入殓：重丧日、重复日都标凶，不会列；「复日」有的师傅也避，日期后写明（第十四轮盲审）。 */
 const fuRi = (ev: EventId, d: string) => /^(chubin|rulian)$/.test(ev) && judged(ev, d).cautions.some((c) => c.startsWith('这天是复日'));
+/** 成服照礼不挑日子；另挑的人多半会查重丧，逢上的写明（2026-12-30 盲审 y18）。 */
+const zhongSang = (ev: EventId, d: string) => ev === 'chengfu' && judged('chubin', d).ji.some((x) => x.startsWith('重丧日'));
 /** 没有预先算好的就当场算：从今天所在的月起三个月的免费预告。 */
 const teasers = (ev: EventId, today: string): TopicPreview['months'] => monthWindow(today).slice(0, 3).map((m, i) => teaserOf(m, ev, undefined, i === 0 ? today : null, undefined, undefined, false, today, undefined, 'month'));
 /** 一件事一页：先一张卡答「最近哪天好」，再列今天、周末和后面几个月。 */
@@ -259,13 +266,13 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview, all?: Rec
   const wg = previews.map((x) => x.best).find((b) => b?.date === date)?.wg;
   // 头一张卡只给工作日的（考试面试）：更早那个周末也写出来，和介绍页首屏同一句（第九轮盲审）
   const any = ev === 'kaoshi' && date ? previews.map((x) => x.best).find((b) => !!b && /吉/.test(b.tier) && b.date < date) : undefined;
-  return j ? dayCard(ev, j, lab, `${pickUrl(ev, j.date.slice(0, 7))}&d=${j.date}`, today, [
+  return j ? dayCard(ev, j, ev === 'jizao' && xiaonianOf(today).length ? `不是小年送灶，另外挑的：${lab}` : lab, `${pickUrl(ev, j.date.slice(0, 7))}&d=${j.date}`, today, [
     gone,
     // 丧事按离今天近的排（App 同）；更早的几天也能用，但有俗忌或冲过世的人，写明为什么排后
     near?.before?.length ? `更早还有能用的日子，因为有讲究排在后面：${near.before.map((b) => `<span class="nw">${md(b.date)}</span>，${esc(b.why)}`).join('；')}` : '',
     over && date === far?.date ? overSay(over, tierOf(j!)) : '',
-    skipped && date === a1.date ? `更早的<span class="nw">${md(skipped)}（${wk(skipped)}）</span>也是「${tierOf(judged(ev, skipped))}」，那天放假，工人多半不开工，所以先列这一天` : '',
-    graveSay(ev, j.date, today), shopSay(ev, j),
+    skipped && date === a1.date ? `更早的<span class="nw">${md(skipped)}（${wk(skipped)}）</span>也是「${tierOf(judged(ev, skipped))}」，那天放假，工人多半不开工，所以先列上面大字这天` : '',
+    graveSay(ev, j.date, today), shopSay(ev, j), zhongSang(ev, j.date) ? '这天是重丧日：成服照礼办，不挑日子；介意的另择一天' : '',
     ev === 'kaoshi' && /吉/.test(tierOf(j)) && date! > plus(today, 30) ? '近一个月里没有书上合适的工作日，约到哪天就照常去考' : '',
     any ? `不限工作日的，更早还有<span class="nw">${md(any.date)}（${wk(any.date)}，${any.tier}）</span>` : '',
     wg?.length ? `这一天逢${wg.join('、')}，出门回程的事另挑日子更稳妥` : '',
@@ -283,35 +290,36 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview, all?: Rec
   const sat = off ? undefined : sang ? previews.flatMap((x) => x.sang ?? []).filter((d) => /[六日]/.test(wk(d)) && d !== date && !suiPoOf(ev, d) && !yearEnd('', d)).map((d) => ({ date: d, tier: tierOf(judged(ev, d)) }))[0] : [...(j && date ? [{ date, tier: tierOf(j) }] : []), ...previews.flatMap((x) => [x.best, x.weekend])].filter((d): d is NonNullable<typeof d> => !!d && /[六日]/.test(wk(d.date)))
     .sort((a, b) => Number(/凶|平/.test(a.tier)) - Number(/凶|平/.test(b.tier)) || Number(suiPoOf(ev, a.date)) - Number(suiPoOf(ev, b.date)) || (a.date < b.date ? -1 : 1))[0];
   const weekend = previews.some((x) => x.best?.date === sat?.date) ? undefined : sat;
-  const row = (l: string, d?: { date: string; tier: ZongTier; late?: string } | null, notes: string[] = []) => (!d || seen.has(d.date) ? '' : (seen.add(d.date), dayRow(l, to(d.date), d, [d.late ?? '', suiPoOf(ev, d.date) ? '逢岁破，讲究的人家另挑' : fuRi(ev, d.date) ? '逢复日，有的师傅也避' : '', ZANG_EV.has(ev) && fuDuan(ev, judged(ev, d.date)) ? '逢伏断日，只提醒' : '', l === '工作日' ? '' : banSay(d.date), ...notes])));
+  const row = (l: string, d?: { date: string; tier: ZongTier; late?: string } | null, notes: string[] = []) => (!d || seen.has(d.date) ? '' : (seen.add(d.date), dayRow(l, to(d.date), d, [d.late ?? '', suiPoOf(ev, d.date) ? '逢岁破，讲究的人家另挑' : fuRi(ev, d.date) ? '逢复日，有的师傅也避' : zhongSang(ev, d.date) ? '逢重丧日，介意的另择' : '', ZANG_EV.has(ev) && fuDuan(ev, judged(ev, d.date)) ? '逢伏断日，只提醒' : '', l === '工作日' ? '' : banSay(d.date), ...notes])));
   const sp = previews.find((x) => x.spring)?.spring;
   // 赶时间的那天就是今天的，好钟点过了换成从明天算起的那一天
   const soonRow = () => {
-    const at = (d: string) => ({ date: d, tier: tierOf(judged(ev, d)), late: soonSay(ev, d) }), h = soon === today ? overHour(ev, today) : undefined, a = row('赶时间', at(soon!));
+    const at = (d: string) => ({ date: d, tier: tierOf(judged(ev, d)), late: ev === 'kaoshi' ? '不好不坏，照常去考' : soonSay(ev, d) }), h = soon === today ? overHour(ev, today) : undefined, a = row('赶时间', at(soon!));
     const next = h ? answerOf(ev, tmr, teasers(ev, tmr)).soon : undefined;
     return h ? `${a.replace('<li>', `<li data-h="${h}" data-d="${today}">`)}${next ? dayRow('赶时间', to(next), at(next), [at(next).late ?? '']).replace('<li>', '<li data-alt hidden>') : ''}` : a;
   };
   const rows = [
-    t && date !== today && soon !== today /* 「赶时间」那行就是今天 */ && !((go || LI.has(ev)) && /凶/.test(t.tier)) /* 日子改不了的，不当面说今天是凶（r10-4、N01-2） */ ? dayRow('今天', to(today), { date: today, tier: t.none ? '平' : t.tier }, [t.none ? '没有合适的时辰' : EASY.has(ev) && /凶/.test(t.tier) ? '平常事照常办' : '']) : '',
+    t && date !== today && soon !== today /* 「赶时间」那行就是今天 */ && !((go || LI.has(ev)) && /凶/.test(t.tier)) /* 日子改不了的，不当面说今天是凶（r10-4、N01-2） */ ? dayRow('今天', to(today), { date: today, tier: t.none ? '平' : t.tier }, [t.none ? '没有合适的时辰' : /凶/.test(t.tier) ? (EASY.has(ev) ? '平常事照常办' : ZANG_EV.has(ev) ? '已经定了的，照定的办' : '') : '']) : t && ev === 'chuxing' && date !== today && soon !== today ? dayRow('今天', to(today), null, [], '不算好，行程定了的照常走') : '',
     soon ? soonRow() : '', monthly && !soon && date ? ((b) => row('早一点', b, [b?.date.endsWith('-01-01') ? '元旦' : '']))(months.flatMap((m) => eventMonth(m, ev).days).filter((d) => d.date >= today && d.date < date && isGood(d) && /吉/.test(tierOf(d)) && !noHourDay(d) && !sujiNames(d.cautions).length && (!WORK_FIRST.has(ev) || office(d.date))).map((d) => ({ date: d.date, tier: tierOf(d), late: soonSay(ev, d.date) }))[0] ?? previews.map((x) => x.best).find((b) => !!b && b.date < date && !/凶/.test(b.tier))) /* 最近的好日子要等几个月的，先给一个近的（第十轮盲审：开业等 96 天，访客当场想走） */ : '', row('工作日', off), row('周末', weekend),
     row('年前回家', sp?.before), row('年后返程', sp?.after),
     ...months.map((m, i) => {
-      const x = previews[i], b0 = x.best, alt = !b0 || !ZANG_EV.has(ev) || !yearEnd('', b0.date) ? undefined : sang ? (x.sang ?? []).find((d) => d.startsWith(m) && !yearEnd('', d)) : eventMonth(m, ev).days.filter((d) => d.date >= today && isGood(d) && !noHourDay(d) && !yearEnd('', d.date)).sort(compareZonghe)[0]?.date, b = alt ? { date: alt, tier: tierOf(judged(ev, alt)), late: soonSay(ev, alt), sj: undefined } : b0 && date && j && b0.date !== date && date.startsWith(m) && tierOf(j) === b0.tier ? { date, tier: b0.tier, late: undefined, sj: undefined } /* 一样好的，和头一张卡写同一天（第十六轮盲审） */ : b0 /* 过年那几天不当头给（第十五轮盲审） */, days = sang ? (x.sang ?? []).filter((d) => d.startsWith(m)) : [];
+      const x = previews[i], b0 = x.best && x.lead && zhengSay(ev, x.best.date) && !zhengSay(ev, x.lead.date) && x.lead.tier === x.best.tier ? x.lead /* 正月剪头有人忌：年前有一样好的，先写年前（第十七轮盲审） */ : x.best, alt = !b0 || !ZANG_EV.has(ev) || !yearEnd('', b0.date) ? undefined : sang ? ((ds) => ds.find((d) => /吉/.test(tierOf(judged(ev, d)))) ?? ds[0])((x.sang ?? []).filter((d) => d.startsWith(m) && !yearEnd('', d))) : eventMonth(m, ev).days.filter((d) => d.date >= today && isGood(d) && !noHourDay(d) && !yearEnd('', d.date)).sort(compareZonghe)[0]?.date, b = alt ? { date: alt, tier: tierOf(judged(ev, alt)), late: soonSay(ev, alt), sj: undefined } : b0 && date && j && b0.date !== date && date.startsWith(m) && tierOf(j) === b0.tier ? { date, tier: b0.tier, late: undefined, sj: undefined } /* 一样好的，和头一张卡写同一天（第十六轮盲审） */ : b0 /* 过年那几天不当头给（第十五轮盲审） */, days = sang ? (x.sang ?? []).filter((d) => d.startsWith(m)) : [];
       if (monthly && m.slice(0, 4) === String(yearShown(today))) return ''; // 下面有全年一览的，这里只补今年剩下的
-      const rest = days.filter((d) => d !== b?.date), also = rest.filter((d) => !yearEnd('', d)), note = also.length ? `也能用：${also.map((d) => `<span class="nw">${md(d)}${((xs) => (xs.length ? `（${xs.join('，')}）` : ''))([tierOf(judged(ev, d)) !== b?.tier ? tierOf(judged(ev, d)) : '', ...marksOf(ev, d), fuRi(ev, d) ? '复日' : ''].filter(Boolean))}</span>`).join('、')}${also.length < rest.length ? '（除夕到初三没列）' : ''}` : x.top > 1 ? `${ZANG_EV.has(ev) ? '' : `共 ${x.top} 天好日子`}${((ds) => (ds.length && ds.length < 9 ? `${ZANG_EV.has(ev) ? '' : '，'}另有${ds.map((d) => `<span class="nw">${md(d.date)}${((xs) => (xs.length ? `（${xs.join('，')}）` : ''))([tierOf(d) === b?.tier ? '' : tierOf(d), ...marksOf(ev, d.date)].filter(Boolean))}</span>`).join('、')}` : ''))(eventMonth(m, ev).days.filter((d) => d.date >= today && d.date !== b?.date && /吉/.test(tierOf(d)) && isGood(d) && !noHourDay(d) && !(ZANG_EV.has(ev) && yearEnd('', d.date))))}` : '';
+      const rest = days.filter((d) => d !== b?.date), also = rest.filter((d) => !yearEnd('', d)), note = also.length ? `也能用：${also.map((d) => `<span class="nw">${md(d)}${((xs) => (xs.length ? `（${xs.join('，')}）` : ''))([tierOf(judged(ev, d)) !== b?.tier ? tierOf(judged(ev, d)) : '', ...marksOf(ev, d), fuRi(ev, d) ? '复日' : ''].filter(Boolean))}</span>`).join('、')}${also.length < rest.length ? '（除夕到初三没列）' : ''}` : x.top > 1 ? `${ZANG_EV.has(ev) ? '' : `共 ${x.top} 天好日子`}${((ds) => (ds.length && ds.length < 9 ? `${ZANG_EV.has(ev) ? '' : '，'}另有${ds.map((d) => `<span class="nw">${md(d.date)}${((xs) => (xs.length ? `（${xs.join('，')}）` : ''))([tierOf(d) === b?.tier ? '' : tierOf(d), ...marksOf(ev, d.date), b && !zhengSay(ev, b.date) && zhengSay(ev, d.date) ? '正月里' : ''].filter(Boolean))}</span>`).join('、')}` : ''))(eventMonth(m, ev).days.filter((d) => d.date >= today && d.date !== b?.date && /吉/.test(tierOf(d)) && isGood(d) && !noHourDay(d) && !(ZANG_EV.has(ev) && yearEnd('', d.date))))}` : '';
+      if (b && b.date === today && date !== today && t && !go && !LI.has(ev)) return ''; // 上面「今天」那行就是它
       if (b && b.date === soon && b.tier === '平') return ''; // 「赶时间」那行就是它
-      return dayRow(mon(m), monthly && !monthly.solo ? `${BASE}/${ev}/${m}` : b ? to(b.date) : pickUrl(ev, m), b && { date: b.date, tier: b.tier }, b ? [b.late ?? '', b.date !== date && suiPoOf(ev, b.date) ? '逢岁破，讲究的人家另挑' : b.date !== date && fuRi(ev, b.date) ? '逢复日，有的师傅也避' : '', b.date !== date && ZANG_EV.has(ev) && fuDuan(ev, judged(ev, b.date)) ? '逢伏断日，只提醒' : '', ZANG_EV.has(ev) && yearEnd('', b.date) && !b.sj ? `${dayFacts(b.date).lunarLabel}，过年期间一般不办` : '', b.date === date ? '' /* 上面那张卡说过 */ : b.sj ?? (b.date.endsWith('-01-01') ? '元旦' : zhengSay(ev, b.date)), date && b.date < date && !('sj' in b && b.sj) ? /《[^》]+》另说这天不宜[^；，]*/.exec((b as { say?: string }).say ?? '')?.[0] ?? '' : '', note, b.date !== date && WORK_FIRST.has(ev) && !office(b.date) ? ((o) => (o?.date.startsWith(m) ? `要工作日，用${md(o.date)}（${o.tier}）` : '这个月工作日没有合适的'))(officeFirst(ev, m, i === 0 ? today : null, b.date)) : ''] : [], i === 0 ? '这个月没有合适的了' : '没有合适的日子');
+      return dayRow(mon(m), monthly && !monthly.solo ? `${BASE}/${ev}/${m}` : b ? to(b.date) : pickUrl(ev, m), b && { date: b.date, tier: b.tier }, b ? [b.late ?? '', suiPoOf(ev, b.date) ? (b.date === date ? '逢岁破' : '逢岁破，讲究的人家另挑') : b.date !== date && fuRi(ev, b.date) ? '逢复日，有的师傅也避' : b.date !== date && zhongSang(ev, b.date) ? '逢重丧日，介意的另择' : '', b.date !== date && ZANG_EV.has(ev) && fuDuan(ev, judged(ev, b.date)) ? '逢伏断日，只提醒' : '', ZANG_EV.has(ev) && yearEnd('', b.date) && !b.sj ? `${dayFacts(b.date).lunarLabel}，过年期间一般不办` : '', b.date === date ? '' /* 上面那张卡说过 */ : b.sj ?? (b.date.endsWith('-01-01') ? '元旦' : zhengSay(ev, b.date)), date && b.date < date && !('sj' in b && b.sj) ? /《[^》]+》另说这天不宜[^；，]*/.exec((b as { say?: string }).say ?? '')?.[0] ?? '' : '', note, b.date !== date && WORK_FIRST.has(ev) && !office(b.date) ? ((o) => (o?.date.startsWith(m) ? `要工作日，用${md(o.date)}（${o.tier}）` : '这个月工作日没有合适的'))(officeFirst(ev, m, i === 0 ? today : null, b.date)) : ''] : [], i === 0 ? '这个月没有合适的了' : '没有合适的日子');
     }),
   ].join('');
   const group = EVENT_GROUPS.find((g) => g.label !== '常用' && g.ids.includes(ev));
-  const cta = togetherCard(ev, /^(anzang|chubin)$/.test(ev) ? sameDay(ev, previews, today, all) : []) + ctaCard(`${pickUrl(ev)}${ev === 'kaoshi' ? '&zx=1' : ''}`, `打开黄历，<span class="nw">挑${esc(name.replace(/（.*/, ''))}的日子</span>`, ev); // 右边有全年一览的，这张卡放左栏，电脑上左边不空一大块
-  const sibs = (group?.ids ?? []).filter((x) => x !== ev && !HIDDEN_EVENTS.includes(x) && !together(ev)?.links.some(([, u]) => u === `${BASE}/${x}`) /* 上面「一起排」已经列了 */);
+  const box = togetherCard(ev, /^(anzang|chubin)$/.test(ev) ? sameDay(ev, previews, today, all) : []), cta = ctaCard(`${pickUrl(ev)}${ev === 'kaoshi' ? '&zx=1' : ''}`, `打开黄历，<span class="nw">挑${esc(name.replace(/（.*/, ''))}的日子</span>`, ev); // 右边有全年一览的，这张卡放左栏，电脑上左边不空一大块
+  const sibs = (ev === 'qiuyi' ? (['qifu', ...(group?.ids ?? [])] as EventId[]) : group?.ids ?? []).filter((x) => x !== ev && !HIDDEN_EVENTS.includes(x) && !together(ev)?.links.some(([, u]) => u === `${BASE}/${x}`) /* 上面「一起排」已经列了 */);
   const how = `<section class="plain"><h2>怎么挑出来的</h2>
 <p>${BOOKS_N}择日书逐日合看：说宜的越多、说忌的越少，等级越高；没有一部说宜的，也标「凶」，是没人推荐，不是说犯了什么；<span class="nw">《剋择讲义》</span><span class="nw">专查忌日。</span>${j?.zonghe?.slot ? `这件事《玉匣记》里没有，${j.zonghe.slot === '鳌头通书' /* 本来就在八部里 */ ? '看另外七部' : `加看《${j.zonghe.slot}》`}。` : ''}</p>
 ${!main.includes('正好相冲') ? '' /* 卡片里没有这个词 */ : '<p>「正好相冲」指天干、地支都相冲相克，冲得最重；也有师傅把天干相同的一起避开。</p>'}
-<p>这里按北京时间，没有看你家的情况。人在海外的，交节气那几天按当地时间算，日子和等级会有出入（新加坡、马来西亚和港澳台同一钟点，不受影响）。${KID.has(ev) ? '宝宝的事要看宝宝的出生年，到黄历里填上，结果更准。' : `在黄历里填上${whoSay(ev).replace('和房子', '、房子')}，同一天的等级可能不同。`}${sang ? '丧事不宜久等，离今天近的先列；逢岁破、辰日这类老讲究的，写在旁边。' : ''}${/^(anzang|fuzang|chubin|rulian)$/.test(ev) ? `「重丧日」和逢巳、亥的「重复日」都标凶或大凶，不会推荐${/^(anzang|fuzang)$/.test(ev) ? '' : '；「复日」有的书也算重丧，这里只提醒，不降等级'}。` : ''}</p>
+<p>这里按北京时间，没有看你家的情况。人在海外的，交节气那几天按当地时间算，日子和等级会有出入（新加坡、马来西亚和港澳台同一钟点，不受影响）。${KID.has(ev) ? '宝宝的事要看宝宝的出生年，到黄历里填上，结果更准。' : `在黄历里填上${whoSay(ev).replace('和房子', '、房子')}，同一天的等级可能不同。`}${sang ? ev === 'chengfu' ? '离今天近的先列；逢重丧日、辰日这类老讲究的，写在旁边。' : /^(anling|hulingcuo|rulingcuo)$/.test(ev) ? '丧事不宜久等，离今天近的先列；这件事能等几天，逢辰日、岁破这类老讲究的排在后面。' : '丧事不宜久等，离今天近的先列；逢岁破、辰日这类老讲究的，写在旁边。「寅日」老书说不宜祭祀；「伏断日」有的书说诸事难成，都只提醒。' : ''}${/^(anzang|fuzang|chubin|rulian)$/.test(ev) ? `「重丧日」和逢巳、亥的「重复日」都标凶或大凶，不会推荐${/^(anzang|fuzang)$/.test(ev) ? '' : '；「复日」有的书也算重丧，这里只提醒，不降等级'}。` : ''}</p>
 <p><a class="ml" href="/huangli/#method">方法与依据 ›</a></p>${monthly ? cta : ''}</section>`; // 没有全年一览的放右栏，电脑上右边不空一大块
-  const body = `${hero(`${name}，哪天好`, go ? `<b>${go}。</b>${OWN_DAY[ev]}，再看哪天好。${ev === 'chuxing' ? '平常上班、逛街不用挑。' : ''}` : folk ? `<b>${folk[0]}。</b>${/^(saomu|libei)$/.test(ev) ? `${qingmingOf(today)}${ev === 'saomu' ? zhongDong(today) : ''}。` : ''}${folk[1]}。${ev === 'kaiye' ? '挂招牌、试营业也看这一项。' : ''}${/^(jisi|qifu)$/.test(ev) ? moonSay(today) : ''}` : `${esc(sayOf(ev))}。${AIM[ev] ?? ''}${KID.has(ev) ? `<a href="${pickUrl(ev)}">先填宝宝生日，看从哪天起能办（还没出生的填预产期） ›</a>` : ev === 'dinghun' ? `<a href="${pickUrl(ev)}">填两人生肖，避开相冲的日子 ›</a>` : ev === 'yanke' ? `婚宴看<a href="${BASE}/jiaqu">结婚</a>；<a href="${BASE}/manyue">满月酒</a>、<a href="${BASE}/bairi">百日宴</a>另有。` : ev === 'dongtu' ? `古书叫「动土」；坟地开挖叫「破土」，看<a href="${BASE}/pochou">${labelOf('pochou')}</a>。` : ''}`, [HOME, [name]], go ? `<p class="ask"><a class="hb" href="${pickUrl(ev)}">日子已经定了，查那天 ›</a></p>` : /^(jisi|qifu)$/.test(ev) ? `<p class="ask"><a class="hb" href="${APP}#/tixing?to=moon">初一、十五前一晚提醒 ›</a><a class="hb" href="${APP}#/tuisuan/shendan">神诞是哪几天 ›</a></p>` : '').replace('<p class="bj"', xiaonian ? '<p class="bj"' /* 头一张是小年，日子照习俗，不另给当地的好日子 */ : `<p class="bj" data-e="${ev}"${WORK_FIRST.has(ev) && date && office(date) /* 头一张卡就是工作日的 */ ? ' data-wk' : ''}${URGENT_SANG.has(ev) ? ' data-sang' : ''}`)}<div class="in two">
+  const body = `${hero(`${name}，哪天好`, go ? `<b>${go}。</b>${OWN_DAY[ev]}，再看哪天好。${ev === 'chuxing' ? '平常上班、逛街不用挑。' : ''}` : folk ? `<b>${folk[0]}。</b>${/^(saomu|libei)$/.test(ev) ? `${qingmingOf(today)}${ev === 'saomu' ? zhongDong(today) : ''}。` : ''}${folk[1]}。${ev === 'kaiye' ? '挂招牌、试营业也看这一项。' : ''}${/^(jisi|qifu)$/.test(ev) ? moonSay(today) : ''}` : `${esc(sayOf(ev))}。${AIM[ev] ?? ''}${ev === 'dinghun' ? `<a href="${pickUrl(ev)}">填两人生肖，避开相冲的日子 ›</a>` : ev === 'yanke' ? `婚宴看<a href="${BASE}/jiaqu">结婚</a>；<a href="${BASE}/manyue">满月酒</a>、<a href="${BASE}/bairi">百日宴</a>另有。` : ev === 'dongtu' ? `古书叫「动土」；坟地开挖叫「破土」，看<a href="${BASE}/pochou">${labelOf('pochou')}</a>。` : ''}`, [HOME, [name]], go ? `<p class="ask"><a class="hb" href="${pickUrl(ev)}">日子已经定了，查那天 ›</a></p>` : KID.has(ev) ? `<p class="ask"><a class="hb" href="${pickUrl(ev)}">填宝宝生日（或预产期），看从哪天起能办 ›</a></p>` : /^(jisi|qifu)$/.test(ev) ? `<p class="ask"><a class="hb" href="${APP}#/tixing?to=moon">初一十五、初二十六提醒 ›</a><a class="hb" href="${APP}#/tuisuan/shendan">神诞是哪几天 ›</a><a class="hb" href="${APP}#/guonian">过年安排 ›</a></p>` : ev === 'jizao' ? `<p class="ask"><a class="hb" href="${APP}#/guonian">除夕、过年安排 ›</a></p>` : '').replace('<p class="bj"', xiaonian ? '<p class="bj"' /* 头一张是小年，日子照习俗，不另给当地的好日子 */ : `<p class="bj" data-e="${ev}"${WORK_FIRST.has(ev) && date && office(date) /* 头一张卡就是工作日的 */ ? ' data-wk' : ''}${URGENT_SANG.has(ev) ? ' data-sang' : ''}`)}<div class="in two">
 ${xiaonian ? `<div>${xiaonian}
 ${quiet(main)}</div>` : main}
 <div class="rt">
@@ -320,7 +328,7 @@ ${monthly ? yearCard(monthly, today, Object.fromEntries(months.map((m, i) => [m,
 ${monthly ? how : ''}
 </div>
 <div class="in">
-${monthly ? '' : cta}
+${monthly ? box : box + cta}
 ${sibs.length ? `<section class="plain"><h2>${esc(group!.label)}类的其他事</h2>${chips(sibs.map((x) => [labelOf(x), `${BASE}/${x}`]))}<p><a class="ml" href="${BASE}/">全部 ${PICK_COUNT} 件事 ›</a></p></section>` : ''}
 </div>`;
   const last = months[2], span = `${ym(m0)}到${last.slice(0, 4) === m0.slice(0, 4) ? mon(last) : ym(last)}`;
@@ -335,8 +343,8 @@ export const quiet = (card: string) => card.replace(' ans"', '"');
 /** 免费、会员各看什么（D-0038 第 2 条：最好那天每部书怎么说免费给）；专题页、按月页同一张。 */
 export const ctaCard = (href: string, label: string, ev?: EventId) => `<section class="card cta">
 <h2>想看得更细？</h2>
-<dl><div><dt>免费</dt><dd>点哪天都能看那天是什么等级；${ev === 'kaoshi' /* 考试多半是别人定的日子，App 不先推一天，没有「免费看原话」的那天 */ ? '' : '每个月最好的一天，写全每部书怎么说；'}最近的周末好日子、每天的宜忌。没有广告，不用登录。</dd></div>
-<div><dt>会员</dt><dd>${ev === 'kaoshi' ? '每一天都' : '其余每一天也'}写明每部书怎么说、十二个时辰哪个好；按${whoSay(ev)}再筛。<small>${PRICE_SHORT}。每个账号可先免费试 7 天，限一次；要先填付款方式（银行卡、Apple Pay、Google Pay，暂不能用微信、支付宝），第 8 天起扣款，之后自动续费；之前取消不收钱。<a class="nw" href="/huangli/#price">价格说明 ›</a></small></dd></div></dl>
+<dl><div><dt>免费</dt><dd>点哪天都能看那天是什么等级；每个月最好的一天，写全每部书怎么说；最近的周末好日子、每天的宜忌。没有广告，不用登录。</dd></div>
+<div><dt>会员</dt><dd>其余每一天也写明每部书怎么说、十二个时辰哪个好；按${whoSay(ev)}再筛。<small>${PRICE_SHORT}。每个账号可先免费试 7 天，限一次；要先填付款方式（银行卡、Apple Pay、Google Pay，暂不能用微信、支付宝），第 8 天起扣款，之后自动续费；之前取消不收钱。<a class="nw" href="/huangli/#price">价格说明 ›</a></small></dd></div></dl>
 <p><a class="btn" href="${href}">${label} ›</a></p>
 </section>`;
 
@@ -378,7 +386,7 @@ function indexBody(today: string, all?: Record<string, TopicPreview>, wed?: WedY
     const at: { date: string; tier?: ZongTier; soon?: unknown; over?: NonNullable<TopicPreview['ans']>['over'] } | undefined = d, over = at?.over;
     const right = (a: { date: string; tier?: ZongTier }) => `<span class="at"><span class="nw">${md(a.date)}</span><span class="nw"><span class="desc">${folkDay(a.date) || wk(a.date)}${WORK_FIRST.has(x) && office(a.date) ? '<span class="cnh">，工作日</span>' : ''}</span>${a.tier ? seal(a.tier) : '<b class="seal">小年</b>'}</span></span>`;
     const twin = (a: string, b: string) => (over && a !== b ? `${a.replace(/^<span/, `<span data-h="${over.h}" data-d="${today}"`)}${b.replace(/^<span/, '<span data-alt hidden')}` : a);
-    const soonSpan = (s0?: unknown, s = typeof s0 === 'string' && offWork(x, s0) ? [s0.slice(0, 7), nextMonth(s0.slice(0, 7))].flatMap((m) => eventMonth(m, x).days).find((d) => d.date > s0 && office(d.date) && isGood(d) && tierOf(d) === '平' && !noHourDay(d))?.date ?? s0 : s0) => (typeof s === 'string' ? `赶时间，${nwMd(s)}${x === 'chuxing' ? '照常走' : '也能办'}（平${offWork(x, s) ? `，${offWork(x, s).split('，')[0]}` : ''}）` : '');
+    const soonSpan = (s0?: unknown, s = typeof s0 === 'string' && offWork(x, s0) ? [s0.slice(0, 7), nextMonth(s0.slice(0, 7))].flatMap((m) => eventMonth(m, x).days).find((d) => d.date > s0 && office(d.date) && isGood(d) && tierOf(d) === '平' && !noHourDay(d))?.date ?? s0 : s0) => (typeof s === 'string' ? `赶时间，${nwMd(s)}${x === 'chuxing' ? '照常走' : x === 'kaoshi' ? '照常去考' : '也能办'}（平${offWork(x, s) ? `，${offWork(x, s).split('，')[0]}` : ''}）` : '');
     return `<li${k}${!k && x !== 'jiaqu' ? ` data-e="${x}"${WORK_FIRST.has(x) && at && office(at.date) ? ' data-wk' : ''}` : ''}><a href="${BASE}/${x}"><b class="nm">${x === 'jiaqu' ? '结婚（婚嫁）' /* 点进去叫「结婚」 */ : esc(labelOf(x))}</b>${twin(`<span class="desc">${x === 'jiaqu' ? '办婚礼或迎亲；只领证的，看「领证」' : typeof at?.soon === 'string' /* 丧事预告里另有一个数字的 soon */ ? soonSpan(at.soon) : x === 'kaoshi' && !k ? '能自己约的看这天；定好了的照常去考' : !k && at?.tier && folkDay(at.date) === '清明' && qingOther(x, at.date) ? `介意清明的，用${nwMd(qingOther(x, at.date))}（${tierOf(judged(x, qingOther(x, at.date)))}）` : esc(k ? `${say}${x === 'kaiye' ? '；挂招牌、试营业也看这一项' : ''}` : say.split(/[；。]/)[0])}</span>`, `<span class="desc">${soonSpan(over?.soon) || esc(k ? say : say.split(/[；。]/)[0])}</span>`)}${at ? twin(right(at), over ? right(over) : '') : x === 'jiaqu' ? '<span class="at"><span class="desc">按生肖看 ›</span></span>' : ''}</a></li>`;
   };
   const next = nextMonth(today.slice(0, 7));
@@ -386,7 +394,7 @@ function indexBody(today: string, all?: Record<string, TopicPreview>, wed?: WedY
   const groups = gs.map((g, i) => {
     const ids = g.ids.filter((x) => !HIDDEN_EVENTS.includes(x));
     // 城里人少用的几类先收起（r38-9：打开一长条「定磉立柱础」）；搜到、点类别时打开
-    return `<details class="grp" id="g${i}"${COLD.test(g.label) ? '' : ' open'}><summary><h2>${esc(g.label)}</h2><small>${ids.length} 件</small></summary><ul class="events">${ids.map((x) => row(x, ` data-k="${esc(wordsOf(x))}"`)).join('')}</ul>${g.ids.includes('jiaqu') ? `<p class="go2"><a class="ml" href="${to(MONTH_TOPICS.find((t) => t.cert)!)}">只去民政局领证，看哪个工作日 ›</a></p>` : ''}${g.label === '丧葬' ? `<p class="go2"><a class="ml" href="${ZUOQI[1]}">头七到七七、百日、周年是哪天 ›</a></p>` : ''}</details>`;
+    return `<details class="grp" id="g${i}"${COLD.test(g.label) ? '' : ' open'}><summary><h2>${esc(g.label)}</h2><small>${ids.length} 件</small></summary><ul class="events">${ids.map((x) => row(x, ` data-k="${esc(wordsOf(x))}"${NOT_WORDS[x] ? ` data-no="${NOT_WORDS[x]}"` : ''}`)).join('')}</ul>${g.ids.includes('jiaqu') ? `<p class="go2" data-on="jiaqu"><a class="ml" href="${to(MONTH_TOPICS.find((t) => t.cert)!)}">只去民政局领证，看哪个工作日 ›</a></p>` : ''}${g.label === '丧葬' ? `<p class="go2" data-on="anzang|chubin|rulian|chengfu|chuling|anling"><a class="ml" href="${ZUOQI[1]}">头七到七七、百日、周年是哪天 ›</a></p>` : ''}</details>`;
   });
   return `${hero('按事看吉日', `${PICK_COUNT} 件事，点开看最近哪天好。${BOOKS_N}择日书合看，不用登录。`, [], `<form class="find" role="search" hidden><input type="search" name="q" placeholder="搜一件事，如提车、面试" aria-label="搜一件事" autocomplete="off" enterkeyhint="search"><p role="status"></p></form><script>document.querySelector('.find').hidden=false</script>`)}<div class="in">
 <section class="card season"><h2>常看的几件，最近挑哪天</h2><ul class="events">${TOP_EVENTS.map((x) => row(x)).join('')}${row('jiaqu')}<li><a href="${to(MONTH_TOPICS.find((t) => t.cert)!)}"><b class="nm">领证</b><span class="desc">去民政局登记，哪个工作日好</span><span class="at"><span class="desc">按生肖看 ›</span></span></a></li></ul>${legend('')}
@@ -395,18 +403,20 @@ function indexBody(today: string, all?: Record<string, TopicPreview>, wed?: WedY
 ${groups.join('\n')}
 <section class="grp" id="only" hidden><ul class="events">${MONTH_TOPICS.filter(monthOnly).map((t) => `<li data-k="${esc(ONLY_WORDS[t.slug])}"><a href="${to(t)}"><b class="nm">${esc(t.name)}</b><span class="desc">看最近哪天好，也能换别的月份</span>${t.as && all?.[t.ev]?.ans ? `<span class="at"><span class="nw">${md(all[t.ev].ans!.date)}</span><span class="nw"><span class="desc">${wk(all[t.ev].ans!.date)}</span>${seal(all[t.ev].ans!.tier)}</span></span>` : ''}</a></li>`).join('')}${Object.entries(SEASON).map(([s, l]) => `<li data-k="${SEASON_WORDS[s as SeasonId]}"><a href="${BASE}/${s}"><b class="nm">${l}</b><span class="desc">${s === 'kaigong' ? '年后哪天开工、几点开门' : '年前回家、年后返程各看一天'}</span></a></li>`).join('')}${ELSE.map(([n, u, say, k]) => `<li data-k="${k}"><a href="${u.startsWith('/') ? u.replace('@MAY', `${+today.slice(0, 4) + (today.slice(5) > '05-20' ? 1 : 0)}-05`) : `${APP}${u}`}"><b class="nm">${n}</b><span class="desc">${say}</span></a></li>`).join('')}</ul></section>
 <ul id="hints" hidden>${HINTS()}</ul>
-<section class="card" id="zero" hidden><h2>这里没有这个名字</h2><p>这里只列要挑日子的事。洗车、约会、逛街这类小事，到黄历里问一句，看今天和钟点。</p><p><a class="btn" id="zhao" href="${APP}#/pick">到黄历里找 ›</a></p><p>要挑日子的，换个说法再搜，或者先看这几件：</p>${chips([...TOP_EVENTS.map((x): [string, string] => [labelOf(x), `${BASE}/${x}`])])}</section>
+<section class="card" id="zero" hidden><h2>这里没有这个名字</h2><p>这里只列要挑日子的事。平常的小事，到黄历里问一句，看今天和钟点。</p><p><a class="btn" id="zhao" href="${APP}#/pick">到黄历里找 ›</a></p><p><a class="ml" href="${BASE}/qiuyi">看病、手术，听医院安排 ›</a><a class="ml" href="/huangli/#baishi">家里办白事 ›</a></p><p>要挑日子的，换个说法再搜，或者先看这几件：</p>${chips([...TOP_EVENTS.map((x): [string, string] => [labelOf(x), `${BASE}/${x}`])])}</section>
 </div>
 <script>wgOver();${FIND.replace('@@N@@', String(gs.length))}</script>`;
 }
 const COLD = /营造工序|修坟寿材|农事|畜牧/;
 /** 第十五轮盲审：搜了落空、或只出了不相干的那件。 */
 const EXTRA: Partial<Record<EventId, string[]>> = {
-  gaiwu: ['换屋顶'], xiuzao: ['换屋顶'], chuhuo: ['安神位', '安神', '归火', '神明', '神明厅', '神桌', '神台', '神枱', '祖先牌位', '公妈', '拜拜', '安地主', '装地主', '地主公', '土地公', '门口土地', '安门口土地'], jisi: ['神明', '拜拜', '七月半', '中元', '做牙', '头牙', '尾牙'], qifu: ['神明', '拜拜'], xiuchu: ['翻新厨房', '翻修厨房'], anmen: ['换防盗门', '防盗门'],
-  kaiye: ['注册公司', '办执照', '营业执照', '领执照', '开公司', '试营运', '试业', '开舖', '铺头', 'shop', 'open shop', 'opening', 'store', 'business'], qiyue: ['家具', '买家具', '沙发', '买沙发', '家电', '买家电', '大件', 'contract', 'sign'],
+  gaiwu: ['换屋顶'], xiuzao: ['换屋顶'], chuhuo: ['安神位', '安神', '归火', '神明', '神明厅', '神桌', '神台', '神枱', '祖先牌位', '公妈', '拜拜', '安地主', '装地主', '地主公', '土地公', '门口土地', '安门口土地'], jisi: ['神明', '拜拜', '七月半', '中元', '做牙', '头牙', '尾牙'], qifu: ['神明', '拜拜', '发财', '安太岁', '拜太岁', '犯太岁', '点太岁灯'], xiuchu: ['翻新厨房', '翻修厨房'], anmen: ['换防盗门', '防盗门'],
+  yanke: ['同学会'], zuoce: ['修厕所', '翻新厕所'], anji: ['换油烟机', '装油烟机', '换空调'],
+  shoucai: ['收债', '收货款', '结货款', '发财', '赚钱'],
+  kaiye: ['公司登记', '公司设立登记', '设立登记', '设立公司', '营业登记', '商业登记', '工商登记', '工商注册', '公司注册', '成立公司', '公司成立', '注册公司', '办执照', '营业执照', '领执照', '开公司', '试营运', '试业', '开舖', '铺头', 'shop', 'open shop', 'opening', 'store', 'business'], qiyue: ['融资', '加盟', '入股', '家具', '买家具', '沙发', '买沙发', '家电', '买家电', '大件', 'contract', 'sign'],
   kaoshi: ['事业单位', '事业编', '考编'], shangren: ['事业单位'],
-  zhuangxiu: ['拆墙', 'renovation', 'renovate'], banjia: ['归火', '组屋', 'condo', 'hdb', 'bto', 'move', 'moving', 'house moving'], jiaqu: ['wedding', 'marriage'], chuxing: ['travel', 'trip', '订酒店', '装货', '发货', '送货'],
-  zaizhong: ['养花', '种花', '盆栽', '换盆', '绿植', '养绿植', '花草', '买花', '移栽'], zaihua: ['养花', '种花', '嫁接', '扦插'], saomu: ['挂纸', '挂青', '七月半', '中元'], caiyi: ['做旗袍', '旗袍', '做西装', '订做衣服', '改衣服'], kaitang: ['养鱼', '鱼塘', '挖鱼塘'], dongtu: ['竖造', '起房', '起房子'], shangliang: ['竖造'], shuzhu: ['竖造'], chubin: ['移灵'], jizao: ['送神', '送灶', '灶神', '谢灶', '辞灶'], qiuyi: ['剖腹产', '剖宫产', '出院', '住院'], titou: ['剪指甲'],
+  zhuangxiu: ['换窗', '换窗户', '贴壁纸', '贴墙纸', '拆墙', 'renovation', 'renovate'], banjia: ['归火', '组屋', '办公室搬迁', '办公室搬家', '公司搬迁', 'condo', 'hdb', 'bto', 'move', 'moving', 'house moving'], jiaqu: ['wedding', 'marriage'], chuxing: ['travel', 'trip', '订酒店', '装货', '发货', '送货'],
+  zaizhong: ['养花', '种花', '盆栽', '换盆', '绿植', '养绿植', '花草', '买花', '移栽'], zaihua: ['养花', '种花', '嫁接', '扦插'], saomu: ['挂纸', '过纸', '挂青', '七月半', '中元'], caiyi: ['做旗袍', '旗袍', '做西装', '订做衣服', '改衣服'], kaitang: ['养鱼', '鱼塘', '挖鱼塘'], dongtu: ['竖造', '起房', '起房子'], shangliang: ['竖造'], shuzhu: ['竖造'], chubin: ['移灵'], jizao: ['送神', '送灶', '灶神', '谢灶', '辞灶'], qiuyi: ['剖腹产', '剖宫产', '出院', '住院'], titou: ['剪指甲'],
 };
 /** 搜到了先说一句怎么看：和 App 选日子同一份说明（第十五轮盲审：搜「沙发」「进货」出来两件，不知道看哪件）。只说 App 里才有的那几处的不带。 */
 const HINTS = () => ALIAS.filter((a) => a.note && a.to.length && !/今日页|点进去|下面这几天|「我的」|搜「|九宫格/.test(a.note)).map((a) => `<li data-w="${esc(a.words.join(' '))}">${esc(a.note!)}</li>`).join('');
@@ -418,15 +428,23 @@ const ONLY_WORDS: Record<string, string> = { tiche: '提车 牵车 买车 新车
 const SEASON_WORDS: Record<SeasonId, string> = { kaigong: '开工 年后开工 初八开工 复工 开年 开门 年后开门 开市', 'chunjie-chuxing': '正月出行 春节出行 过年出行 年后返程 返程 年前回家 回家过年 春运 年后出门' };
 /** 不是挑日子、可常有人来这里搜的：直接指到黄历里那一处（第十三轮盲审：搜「起名」「头七」「今天」「除夕」都落空）。 */
 const ELSE: [string, string, string, string][] = [
-  ['初一、十五提醒', '#/tixing?to=moon', '前一晚提醒，也能订到日历', '初一 十五 初一十五 吃斋 斋日'],
+  ['初一十五、初二十六提醒', '#/tixing?to=moon', '前一晚提醒，也能订到日历；做牙拜初二、十六', '初一 十五 初一十五 吃斋 斋日 初二 十六 初二十六 初二、十六 做牙'],
   ['神诞是哪几天', '#/tuisuan/shendan', '观音、妈祖、关公、财神等，逐位列日子', '神诞 观音诞 观音生日 妈祖诞 关公诞 财神诞 菩萨生日 神明生日 佛诞'],
   ['做七的日期', '#/tuisuan/zuoqi', '过世的人头七到七七、过世百日、周年是哪天', '做七 头七 二七 三七 五七 七七 断七 满七 百日祭 周年 忌日 百日 烧七 对年 三周年 撤灵'],
   ['圆坟', '#/tuisuan/zuoqi', '照习俗在下葬后第三天，不用挑日子；头七、百日这些哪天，点进去算', '圆坟 复山 三天圆坟'],
   ['养鱼、买鱼、摆鱼缸', '#/today', '平常小事，不用挑日子；挖鱼塘的，看「开池塘」', '养鱼 买鱼 鱼缸 摆鱼缸 水族箱 金鱼'],
+  ['冲生肖、属相', '#/today', '今天冲哪个生肖、谁要避一避，看今天这一页；定好了日子的，点哪件事都写着那天冲谁', '冲 相冲 犯冲 生肖 属相 冲生肖 冲太岁 冲鼠 属鼠 冲牛 属牛 冲虎 属虎 冲兔 属兔 冲龙 属龙 冲蛇 属蛇 冲马 属马 冲羊 属羊 冲猴 属猴 冲鸡 属鸡 冲狗 属狗 冲猪 属猪'],
+  ['平常小事', '#/today', '古书里没有这一件，不用挑日子；想讲究的，看今天的宜忌和钟点', '囤货 促销 双十一 清仓 报税 辞职 漏水 通下水道 除甲醛 换灯 家长会 补课 寄件 寄快递 寄东西 寄护照 取快递 送礼 送东西 遛狗 买菜 逛街 约会 表白 洗车 修车 健身 减肥 戒烟 晒被子 剃须 刮胡子 晒书 存钱 挂画 挂镜子 收银 路演 试吃 首映 纹身 上户口 注册商标 转学 看电影 唱歌 睡觉'],
+  ['办签证、护照', `${BASE}/chuxing`, '递材料、等批不用挑日子；动身那天看「出行远行」', 'visa passport 护照 办护照 换护照 签证 办签证 递签 港澳通行证'],
+  ['关店、停业', `${BASE}/qiyue`, '不用挑日子；转让、退租要签合同的，看「签约交易」', '关店 关门 停业 歇业 撤店 关张 倒闭 收店 退店 店不开了 注销公司'],
+  ['发工资', '#/today', '到日子照常发，不用挑日子', '发工资 发薪 发薪水 发奖金'],
+  ['直播', `${BASE}/kaiye`, '平常开播天天都行；头一场看「开业开张」', '直播 开直播 直播带货 开播'],
+  ['打扫、开荒保洁', `${BASE}/banjia`, '不用挑日子；打扫好了搬进去，看「搬家入宅」', '打扫 打扫新房 打扫卫生 打扫屋子 收拾屋子 收拾新房 收拾房子 搞卫生 保洁 开荒保洁 开荒'],
+  ['开火做饭', `${BASE}/anzao`, '租房的，搬进去当天开火就行；装新灶、换灶台，看「安灶」', '开火 开火做饭 头一回开火 第一次开火'],
   ['猫狗绝育、打疫苗', '#/today', '听兽医的，不用挑日子', '绝育 猫绝育 狗绝育 打疫苗 驱虫 宠物医院 兽医'],
   ['杨公忌、四离四绝、伏断日', '/huangli/#method', '这些忌日怎么算进等级，见「方法与依据」', '杨公忌 四离 四绝 四离四绝 伏断 伏断日 金神七煞 忌日 十恶大败 月忌'],
   ['给宝宝起名', '#/tuisuan/qiming', '填姓和生日配名字', '起名 取名 名字 改名 起名字 取名字 宝宝起名 宝宝取名'],
-  ['过年每天做什么', '#/guonian', '腊八到元宵，哪天做什么', '过年 春节 除夕 年三十 大扫除 扫尘 打扫 年夜饭 贴春联 守岁 元宵 初五 迎财神 拜年 过年安排 拜天公 天公生 正月初九 初九'],
+  ['过年每天做什么', '#/guonian', '腊八到元宵，哪天做什么', '过年 春节 除夕 年三十 大扫除 扫尘 年夜饭 团年饭 团圆饭 贴春联 贴对联 贴福字 封年 收工 守岁 元宵 初五 迎财神 拜年 过年安排 拜天公 天公生 正月初九 初九 接神 迎神'],
   ['今天的宜忌', '#/today', '今天宜什么、忌什么、几点好', '今天 今日 运势 今日运势 宜忌 黄历 老黄历 吉时 时辰'],
   ['生孩子、出院', '#/today?jia=1', '听医生的，不用挑日子；填预产期，算满月、百日是哪天', '剖腹产 剖宫产 顺产 生孩子 生宝宝 生娃 出院 预产期 坐月子 出月子 待产 怀孕 孕妇'],
   ['胎神在哪', '#/today', '家里有孕妇的，今天哪个方位先别动', '胎神 孕妇 怀孕 安胎'],
@@ -437,8 +455,8 @@ const ELSE: [string, string, string, string][] = [
 /** 目录页的搜索与开合（r33-9）：只在本页筛，不发给服务器；没有脚本时不显示搜索框。空格去掉、繁体先换成简体再比；名字对上的排在前面。 */
 const FIND = `(function(){var f=document.querySelector('.find'),q=f.q,o=f.querySelector('p'),g=[].slice.call(document.querySelectorAll('.grp')),was=g.map(function(d){return d.open}),box=g[0].parentNode,end=g[g.length-1].nextSibling,lis=g.map(function(d){return [].slice.call(d.querySelectorAll('li'))}),rest=document.querySelectorAll('.jump,.season'),zero=document.getElementById('zero'),M='@@MAP@@';
 function norm(s){return s.toLowerCase().replace(/[\\s。，、；：？！.,;:?!]+/g,'').replace(/[\\u3400-\\u9fff]/g,function(c){for(var i=1;i<M.length;i+=2)if(M[i]===c)return M[i-1];return c})}
-function run(){var v=norm(q.value),n=0,hit=0;document.documentElement.classList.toggle('finding',!!v);rest.forEach(function(x){x.hidden=!!v});g.forEach(function(d,i){var c=0,top=9;lis[i].forEach(function(l){var nm=norm(l.querySelector('.nm').textContent),t=norm(l.querySelector('.desc').textContent),s=!v||nm===v?0:nm.indexOf(v)>=0||v.indexOf(nm)>=0?1:l.dataset.k.split(' ').some(function(w){return norm(w)===v||(w[0]==='*'&&v.length>1&&!/^[订住逛]/.test(v)&&v.slice(-1)===w[1])})?2:l.dataset.k.split(' ').some(function(w){return norm(w)==='~'+v})?3:l.dataset.k.split(' ').some(function(w){w=norm(w);return w&&w[0]!=='~'&&(w.indexOf(v)>=0||(w.length>1&&v.indexOf(w)>=0))})?4:l.dataset.k.split(' ').some(function(w){w=norm(w).replace('~','');return w&&(w.indexOf(v)>=0||(w.length>1&&v.indexOf(w)>=0))})?5:t.indexOf(v)>=0?6:9;l.hidden=s>8;l.sc=s;if(s<3)hit=1;if(s<9)c++;if(s<top)top=s});var u=d.querySelector('ul');lis[i].slice().sort(function(a,b){return v?a.sc-b.sc:0}).forEach(function(l){u.appendChild(l)});d.hidden=d.id==='only'?!v||!c:!c;d.sc=top*2-(d.id==='only');if('open' in d)d.open=v?!!c:was[i];if(d.id!=='only'||v)n+=c});if(v&&hit){n=0;g.forEach(function(d,i){var c=0;lis[i].forEach(function(l){if(l.sc>3)l.hidden=true;if(!l.hidden)c++});d.hidden=!c;n+=c})}/* 有叫得正好的，就不带上只沾一个字的（搜「旅行」带出「结婚」，第十三轮盲审）；真的挪位置，不用 CSS order：Tab、读屏的次序要和看到的一样 */g.slice().sort(function(a,b){return v?a.sc-b.sc:0}).forEach(function(d){box.insertBefore(d,end)});history.replaceState(q.value?{q:q.value}:null,'');zero.hidden=!v||!!n;var say='';if(v&&n)[].some.call(document.querySelectorAll('#hints li'),function(l){return l.dataset.w.split(' ').some(function(w){return norm(w)===v})&&(say=l.textContent.replace(/\{q\}/g,q.value.trim()))});document.getElementById('zhao').href='${APP}#/pick'+(v?'?zhao='+encodeURIComponent(q.value.trim().slice(0,30)):'');o.textContent=!v?'':n?say.replace(/「[^」]{2,8}」/g,function(w){return w.split('').join('\\u2060')})||'找到 '+n+' 件':'没有找到'}
-q.addEventListener('input',run);f.addEventListener('submit',function(e){e.preventDefault();var a=document.querySelector('.grp:not([hidden]) li:not([hidden]) a');q.value.trim()&&a&&!zero.hidden===false?a.click():q.blur()});document.querySelectorAll('.jump a').forEach(function(a){a.addEventListener('click',function(){document.querySelector(a.hash).open=true})});var h=document.getElementById(location.hash.slice(1));if(h&&'open' in h)h.open=true;q.value=history.state&&history.state.q||q.value;if(q.value)run()})()`;
+function run(){var v=norm(q.value),n=0,hit=0;document.documentElement.classList.toggle('finding',!!v);rest.forEach(function(x){x.hidden=!!v});g.forEach(function(d,i){var c=0,top=9;lis[i].forEach(function(l){var nm=norm(l.querySelector('.nm').textContent),t=norm(l.querySelector('.desc').textContent),s=!v||nm===v?0:nm.indexOf(v)>=0||v.indexOf(nm)>=0?1:l.dataset.k.split(' ').some(function(w){return norm(w)===v||(w[0]==='*'&&v.length>1&&!/^[订住逛关撤退收]/.test(v)&&v.slice(-1)===w[1])})?2:l.dataset.k.split(' ').some(function(w){return norm(w)==='~'+v})?3:l.dataset.k.split(' ').some(function(w){w=norm(w);return w&&w[0]!=='~'&&(w.indexOf(v)>=0||(w.length>1&&v.indexOf(w)>=0))})?4:l.dataset.k.split(' ').some(function(w){w=norm(w).replace('~','');return w&&(w.indexOf(v)>=0||(w.length>1&&v.indexOf(w)>=0))})?5:t.indexOf(v)>=0?6:9;if(v&&l.dataset.no&&new RegExp(l.dataset.no).test(v))s=9;l.hidden=s>8;l.sc=s;if(s<3)hit=1;if(s<9)c++;if(s<top)top=s});var u=d.querySelector('ul');lis[i].slice().sort(function(a,b){return v?a.sc-b.sc:0}).forEach(function(l){u.appendChild(l)});d.hidden=d.id==='only'?!v||!c:!c;d.sc=top*2-(d.id==='only');if('open' in d)d.open=v?!!c:was[i];if(d.id!=='only'||v)n+=c});if(v&&hit){n=0;g.forEach(function(d,i){var c=0;lis[i].forEach(function(l){if(l.sc>3)l.hidden=true;if(!l.hidden)c++});d.hidden=!c;n+=c})}/* 有叫得正好的，就不带上只沾一个字的（搜「旅行」带出「结婚」，第十三轮盲审）；真的挪位置，不用 CSS order：Tab、读屏的次序要和看到的一样 */g.slice().sort(function(a,b){return v?a.sc-b.sc:0}).forEach(function(d){box.insertBefore(d,end)});document.querySelectorAll('.go2[data-on]').forEach(function(p){p.hidden=!!v&&![].some.call(p.parentNode.querySelectorAll('li:not([hidden])>a'),function(a){return new RegExp('/('+p.dataset.on+')$').test(a.pathname)})});history.replaceState(q.value?{q:q.value}:null,'');zero.hidden=!v||!!n;var say='';if(v&&n)[].some.call(document.querySelectorAll('#hints li'),function(l){return l.dataset.w.split(' ').some(function(w){return norm(w)===v})&&(say=l.textContent.replace(/\{q\}/g,q.value.trim()))});if(lis.some(function(l){return l.some(function(x){return !x.hidden&&!x.sc})}))say='';document.getElementById('zhao').href='${APP}#/pick'+(v?'?zhao='+encodeURIComponent(q.value.trim().slice(0,30)):'');o.textContent=!v?'':n?say.replace(/「[^」]{2,8}」/g,function(w){return w.split('').join('\\u2060')})||'找到 '+n+' 件':'没有找到'}
+q.addEventListener('input',function(e){e.isComposing||run()});q.addEventListener('compositionend',run);f.addEventListener('submit',function(e){e.preventDefault();var a=document.querySelector('.grp:not([hidden]) li:not([hidden]) a');q.value.trim()&&a&&!zero.hidden===false?a.click():q.blur()});document.querySelectorAll('.jump a').forEach(function(a){a.addEventListener('click',function(){document.querySelector(a.hash).open=true})});var h=document.getElementById(location.hash.slice(1));if(h&&'open' in h)h.open=true;q.value=history.state&&history.state.q||q.value;if(q.value)run()})()`;
 /** 搜索用的简繁对照：只收目录里出现的字，「简繁简繁…」。 */
 let findMap: string | undefined;
 const FIND_MAP = () => (findMap ??= (() => {
@@ -485,6 +503,7 @@ ${noindex ? '' : crumbLd(body, hant)}<link rel="icon" href="/huangli/img/icon.sv
 <meta property="og:image" content="${SITE}${meta.card ? APP + meta.card : '/huangli/img/og.png'}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(meta.title)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1d2c28">
 ${hant ? '' : `<link rel="preload" href="${TOPIC_FONT}" as="font" type="font/woff2" crossorigin>\n`}<style>${CSS.replace(/\/\*[^]*?\*\//g, '')}</style>${hant ? FAN : ''}
@@ -546,7 +565,7 @@ export const legend = (rows: string, /** 剪头发、种花这类小事 */ easy 
 // 绿只给宜、吉，红只给忌、凶。弹性、网格排版的框里不直接放字（server/typeset.ts 会把字拆成几截）。tests/round40-7.test.ts 核字号、圆角。
 // 繁体标题的宋体（iPhone、安卓没有自带的）：和 App 繁体用同一份文件（scripts/build-ui-fonts.py），只写进繁体页，简体页一个字不多；省流量、网慢的不下，条件同介绍页。
 const FAN = `
-<style>@font-face{font-family:'WG Fan';src:url('/huangli/app/assets/fan-600-030ae116.woff2') format('woff2');font-weight:600;font-display:swap}
+<style>@font-face{font-family:'WG Fan';src:url('/huangli/app/assets/fan-600-b13b75bf.woff2') format('woff2');font-weight:600;font-display:swap}
 :root:lang(zh-Hant):not([data-local-fonts]){--song:'WenguaDot','Noto Serif TC','Songti TC','Source Han Serif TC','WG Fan','Times New Roman','MingLiU','SimSun',serif}</style>
 <script>(function(n){if(n&&(n.saveData||/^(slow-2g|2g)$/.test(n.effectiveType)||n.downlink>0&&n.downlink<=2.5))document.documentElement.dataset.localFonts=''})(navigator.connection);if(/^zh-(hk|mo)\\b/i.test(navigator.language))document.addEventListener('DOMContentLoaded',function(){var w=document.createTreeWalker(document.body,4),n;while(n=w.nextNode())if(n.data.indexOf('裡')>=0&&n.parentNode.nodeName!=='SCRIPT')n.data=n.data.replace(/裡/g,'裏')/* 介绍页对港澳写「裏」，这里一样 */})</script>`;
 const CSS = `
@@ -579,7 +598,7 @@ a:active,summary:active{opacity:.6}
 .skip{position:absolute;left:16px;top:-60px;z-index:3;padding:10px 16px;border-radius:0 0 10px 10px;background:var(--ya);color:#171f1d}.skip:focus{top:0}main:focus{outline:0}
 
 .sn{container:nav/inline-size;position:sticky;top:0;z-index:2;padding-top:env(safe-area-inset-top,0px);border-bottom:1px solid #d8bd8647;background:var(--lu);color:var(--ya)}
-.sn .in{display:flex;align-items:center;gap:4px;min-height:60px}
+.sn .in{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px;min-height:60px}
 .brand{display:flex;align-items:center;gap:8px;min-height:44px;margin-right:auto;white-space:nowrap}
 .brand svg{flex:none;width:22px;height:24px;fill:var(--gold)}
 .brand b{font:400 18px/1.2 var(--song);letter-spacing:.04em}
@@ -616,7 +635,7 @@ h3{font:400 17px/1.4 var(--song);letter-spacing:.04em}
 .card>*+h2{margin-top:20px}
 .two{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .card[data-alt]{margin-top:0}
-.ask{margin-top:16px}.hb+.hb{margin-left:10px}.hb{display:inline-flex;margin-bottom:8px;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--gold);border-radius:10px;color:var(--ya)}main p .hb{text-decoration:none}
+.ask{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 10px}.hb{display:inline-block;min-height:44px;padding:9px 18px;line-height:24px;border:1px solid var(--gold);border-radius:10px;color:var(--ya)}main p .hb{text-decoration:none}
 .abroad .cnh,.finding .bj{display:none}
 .plain{padding:24px 0 0;color:var(--mo-2)}.plain+.card{margin-top:24px}
 .plain h2{color:var(--mo)}
@@ -721,8 +740,8 @@ main p a.btn{text-decoration:none}
 .events{border-top:1px solid var(--rule-2)}
 .card .events{margin-top:4px;border-top:0}.card .events li:last-child{border-bottom:0}
 .events li{border-bottom:1px solid var(--rule)}
-.events a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;min-height:64px;padding:10px 0}
-.events a::after{content:'›';grid-column:2;grid-row:1/3;color:var(--mo-3)}
+.events a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:start;align-content:start;min-height:64px;padding:10px 0}
+.events a::after{content:'›';grid-column:2;grid-row:1/3;align-self:center;color:var(--mo-3)}
 .events a:has(.at)::after{content:none}
 .events .nm{font:400 17px/1.4 var(--song);letter-spacing:.04em}
 .events .desc{font:14px/1.6 var(--sans);color:var(--mo-3)}
@@ -763,6 +782,6 @@ footer a{display:flex;align-items:center;min-height:44px;white-space:nowrap}foot
 @media (min-width:720px) and (max-width:959px){.ln.on{padding-inline:24px}}
 @media (min-width:1024px){h1{font-size:48px;letter-spacing:.02em}}
 @media (min-width:1024px){.sn .in{min-height:68px}}
-@media (min-width:960px){.ln{display:flex}.mn,.ln .in-menu{display:none}.plain .cta{margin-top:24px;color:var(--mo)}.plain .cta dl{grid-template-columns:minmax(0,1fr);gap:12px}.two{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;gap:16px 24px;align-items:start}.rt{grid-column:2;grid-row:1/3}/* 左右两栏各自往下排：第二行只补头一张卡比生肖表高出来的那一截 */.two.qu{grid-template-rows:minmax(min-content,0px) auto 1fr auto}.qu>.card,.qu>.rt{margin-top:0}.qu>.ans{grid-row:1/3}.qu>.bk{grid-area:3/1}.qu>.few{grid-area:4/1/auto/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}.few>:is(h2,p:last-child){grid-column:1/-1}.qu .rt{grid-row:2/4}}
+@media (min-width:960px){.in>#year .rows{columns:2;column-gap:48px;clip-path:inset(1px 0 0)}.in>#year .rows li{break-inside:avoid;border-top:1px solid var(--rule)}.ln{display:flex}.mn,.ln .in-menu{display:none}.plain .cta{margin-top:24px;color:var(--mo)}.plain .cta dl{grid-template-columns:minmax(0,1fr);gap:12px}.two{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;gap:16px 24px;align-items:start}.rt{grid-column:2;grid-row:1/3}/* 左右两栏各自往下排：第二行只补头一张卡比生肖表高出来的那一截 */.two.qu{grid-template-rows:minmax(min-content,0px) auto 1fr auto}.qu>.card,.qu>.rt{margin-top:0}.qu>.ans{grid-row:1/3}.qu>.bk{grid-area:3/1}.qu>.few{grid-area:4/1/auto/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}.few>:is(h2,p:last-child){grid-column:1/-1}.qu .rt{grid-row:2/4}}
 .bk .qian{margin-top:0;padding-top:0;border-top:0}
 `;

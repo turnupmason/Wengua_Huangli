@@ -94,7 +94,7 @@ it('软件画面的说明和现行结论一致：2027 年 4 月搬家', () => {
   expect(on('平')).toEqual([5, 29]);
   expect(on('次吉')).toEqual([]);
   // 第二张（会员，第十五轮换的）：填 1987 年属兔的当家，4 月 2 日由上吉降成次吉，是他的空亡日
-  expect(page.replace(/&nbsp;/g, ' ')).toContain('同样是 4 月 2 日搬家，不分谁家是「上吉」；1987 年属兔的当家，这天是他的「空亡」日，降成「次吉」');
+  expect(page.replace(/&nbsp;/g, ' ')).toContain('同样是 4 月 2 日搬家，不看是谁家，这天是「上吉」；1987 年属兔的当家，这天是他的「空亡」日，降成「次吉」');
   const his = eventMonth('2027-04', 'banjia', undefined, { gz: '丁卯' }).days[1];
   expect([tierOf(his), JSON.stringify(his.zonghe)]).toEqual(['次吉', expect.stringContaining('本命旬空日')]);
   expect(days[16].zonghe?.yes).toHaveLength(3);

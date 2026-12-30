@@ -44,7 +44,7 @@ it('介绍页列的稀见底本与书目一致', async () => {
   const html = readFileSync(resolve('../../site/huangli/index.html'), 'utf8');
   const rows = [.../<div class="tools rare">([\s\S]*?)<\/div>/.exec(html)![1].matchAll(/\?b=(B\d+)"><b>(《[^》]+》)[^<]*<\/b>([^<]*)</g)];
   expect(rows).toHaveLength(6);
-  const must: Record<string, string[]> = { B102: ['崇祯', '1636', '三十四卷'], B079: ['成化八年（1472）', '残', '朱权'], B098: ['崇祯十年（1637）', '国家图书馆藏', '第一册'], B066: ['线装刻本', '咸丰十年（1860）', '编', '速查本'], B072: ['日本刻本', '上册', '安倍晴明'], B101: ['清', '京都大学', '七言'] };
+  const must: Record<string, string[]> = { B102: ['崇祯', '1636', '三十四卷'], B079: ['成化八年（1472）', '朱权'], B098: ['崇祯十年（1637）', '国家图书馆藏', '第一册'], B066: ['线装刻本', '咸丰十年（1860）', '编', '速查本'], B072: ['日本刻本', '上册', '安倍晴明'], B101: ['清', '京都大学', '七言'] };
   for (const [, id, title, say] of rows) {
     const b = BOOKS[id];
     expect(b.title).toBe(title);

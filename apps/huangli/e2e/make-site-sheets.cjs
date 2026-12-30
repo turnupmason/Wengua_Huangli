@@ -11,7 +11,7 @@ const settle = async (page) => { for (let i = 0, last = -1, same = 0; i < 80 && 
 (async () => {
   const b = await chromium.launch(), c = seeds.丧事;
   for (const fan of ['', '-fan']) for (const [name, id] of [['sheet-client', '#pro-client-1'], ['sheet-master', '#pro-master-1']]) {
-    const { page, ctx } = await open(b, process.argv[2], { name, hash: `#/pro?c=${c.id}`, ls: { 'huangli.pro.v1': JSON.stringify([c]), ...(fan ? { 'huangli.zt': 'fan' } : {}) }, at: '2026-12-24T10:05' }, { width: 1100, height: 1300, scale: 2 });
+    const { page, ctx } = await open(b, process.argv[2], { name, hash: `#/pro?c=${c.id}`, ls: { 'huangli.pro.v1': JSON.stringify([c]).replace(/[构师号]/g, (x) => (fan ? { 构: '構', 师: '師', 号: '號' }[x] : x)).replace(/虚構/g, '虛構') /* 自己填的字不转换，繁体样张就填繁体 */, ...(fan ? { 'huangli.zt': 'fan' } : {}) }, at: '2026-12-24T10:05' }, { width: 1100, height: 1300, scale: 2 });
     await settle(page);
     const sure = page.getByRole('checkbox', { name: /^已核/ }); if (await sure.count()) { await sure.check(); await page.clock.runFor(400); }
     await page.getByRole('button', { name: '定稿', exact: true }).click(); await settle(page);

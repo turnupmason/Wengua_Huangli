@@ -72,7 +72,7 @@ describe('按事看吉日专题页', () => {
   it('目录页列出全部可选的事；隐藏的、不认识的回 404 且不收录', () => {
     const { status, html } = zeriPage('/zeri/', false, NOW);
     expect(status).toBe(200);
-    expect((html.match(/<li data-k="[^"]*"><a href="\/huangli\/zeri\/(?!kaigong|lingzheng)[a-z]+"/g) ?? []).length).toBe(PICK_COUNT); // 最上面常看的几件另列，不带搜索词
+    expect(new Set([...html.matchAll(/<li data-k="[^"]*"[^>]*><a href="\/huangli\/zeri\/(?!kaigong|lingzheng)([a-z]+)"/g)].map((x) => x[1])).size).toBe(PICK_COUNT); // 常搜的几样另列一行，指向同一页
     for (const bad of ['/zeri/jiaoniu', '/zeri/nope']) {
       const r = zeriPage(bad, false, NOW);
       expect(r.status).toBe(404);

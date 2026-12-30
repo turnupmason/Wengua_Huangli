@@ -691,8 +691,8 @@ function Duizhao({ d, ev, yxjNo, sb, why = '', month = '', more = '', list, rows
         )))}
         {/* 第十一轮：《剋择讲义》也算进等级，原来不在这一栏里，数不到八部 */}
         {((k) => k && !(k.says !== 'no' && !k.what && !more) && <li>
-          <p className="alm-row-head"><b><BookName t={k.name} ev={ev} m={mz} /></b><span className={`alm-tag ${k.says === 'no' ? 'is-ji' : ''}`}>{tidy(k.says === 'no' ? `说不宜${lbl}` : '这天没说忌')}</span></p>
-          {k.what && <p className="alm-src">{tidy(k.says === 'no' ? `这天${k.what}。` : '这部书只列忌；另有几条小提醒，不影响等级。')}</p>}
+          <p className="alm-row-head"><b><BookName t={k.name} ev={ev} m={mz} /></b><span className={`alm-tag ${k.says === 'no' ? 'is-ji' : ''}`}>{tidy(k.says === 'no' ? `说不宜${lbl}` : k.day ? '有小忌' : '这天没说忌')}</span></p>
+          {(k.what || k.day) && <p className="alm-src">{tidy(k.says === 'no' ? `这天${k.what}。` : k.day ? `这部书只列忌。这天的小忌：${(k.tips ?? []).join('、')}，不影响等级。` : '这部书只列忌；另有几条小提醒，不影响等级。')}</p>}
           {more && <p className="alm-src">{tidy(`${more}。不讲究的照常办。`)}</p>}
         </li>)(rows?.find((r) => r.name === '《剋择讲义》'))}
         {/* 第十一轮（r32-8、r35-7）：没说到这件事的几部合成一行，原话收进折叠 */}

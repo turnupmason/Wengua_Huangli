@@ -22,7 +22,6 @@ export async function yearRows(event: EventId, today: string, zhu?: Zhu): Promis
 
 export function YearImage({ event, name, today, zhu, auto = false }: { event: EventId; name: string; today: string; zhu?: Zhu; /** 从按事页「存成长图」点进来的，停在这里 */ auto?: boolean }) {
   const [say, setSay] = useState(''), box = useRef<HTMLElement>(null), y = yearOfTable(today);
-  useEffect(() => { if (auto) land(() => box.current?.scrollIntoView({ block: 'center' })); }, [auto]);
   const go = async () => {
     setSay('正在排全年的日子…');
     try {
@@ -31,5 +30,8 @@ export function YearImage({ event, name, today, zhu, auto = false }: { event: Ev
       setSay('');
     } catch { setSay(navigator.onLine === false ? '网络断了，连上再点一次。' : '没能排出来，过一会儿再点一次。'); }
   };
+  // 从官网「存成一张长图」来的：图直接出来，不叫人再找一颗按钮（2026-12-30 第十七轮盲审 y09）
+  const went = useRef(false);
+  useEffect(() => { if (!auto || went.current) return; went.current = true; land(() => box.current?.scrollIntoView({ block: 'center' })); void go(); }, [auto]);
   return <section className="pick-mine" ref={box} aria-label="全年一览"><button type="button" className="pick-mine-go" onClick={() => void go()}>{tidy(`${y}年全年一览，存成图片`)}</button><small role="status">{tidy(say || `每个月最好的一天${zhu ? `，按我家算` : ''}，排在一张图上。`)}</small></section>;
 }

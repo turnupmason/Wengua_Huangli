@@ -194,7 +194,7 @@ describe('排版一套', () => {
   it('字重只有 400、600；行距、字距、圆角各只有那几种', () => {
     only(collect(/font(?:-weight)?:\s*(?:normal\s+)?(\d{3})\b/g), ['400', '600']);
     only(collect(/font:[^;]*?px\/([\d.]+(?:px)?)/g), ['1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.8'], { '1.7': /\.gfoot|\.fb b/, '42px': /\.pro-zoom > span/ /* 加上下边线共 44 */ });
-    only(collect(/line-height:\s*([\d.]+)/g), ['1.3']);
+    only(collect(/line-height:\s*([\d.]+)/g), ['1.3'], { '1.25': /\.hero h1/ /* 矮屏的大标题 */ });
     only(collect(/letter-spacing:\s*([^;]+);/g), ['0', '.04em', '.08em'], { '-.035em': /\.ri b/, '.02em': /\.hero h1/ /* 宽屏大字 */, '-.5em': /^\.pq-r$/, normal: /^\.shu \.pq-r$/, '.12em': /\.fb b/ });
     const radius = new Map<string, string[]>();
     for (const [sel, decl] of rules) for (const m of decl.matchAll(/border-radius:\s*([^;]+);/g)) for (const v of m[1].split(/\s+/)) radius.set(v, [...(radius.get(v) ?? []), sel]);

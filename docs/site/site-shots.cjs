@@ -20,6 +20,7 @@ const SHOTS = [
   }, () => { const s = document.querySelector('.today-hours'); return [Math.max(0, s.getBoundingClientRect().top) + 13 /* 只取框里面的，不带半截外框 */, s.querySelector('.zl-clock').getBoundingClientRect().bottom + 7, 23, 367]; }],
   // 公司首页（原仓库 WebWelcome.tsx）直接用本目录的 hero.webp、today.webp，它写着「2026 年 12 月 24 日的示例」；只要简体浅色，转 webp 时别的不用收
   ['today', '/#/today', '2026-12-24T06:30:00+08:00', 'Asia/Shanghai', 1000, undefined, () => { const r = document.querySelector('.today-nav').getBoundingClientRect(); return [r.top - 12, r.top + 693]; }],
+  // 标「免费」的那张：用 HUANGLI_DEV_ENTITLEMENT=free 的服务器单拍（第十七轮盲审 y26）
   ['app-month', '/#/pick?e=banjia&m=2027-04', '2026-12-24T06:30:00+08:00', 'Asia/Shanghai', 800, scrollTo_('.alm-calnav, .alm-cal', 76)],
   // 会员才有的：填了出生年（属兔），4 月 2 日搬家由上吉降为次吉，十二个时辰按他排
   ['app-mine', '/#/pick?e=banjia&m=2027-04&d=2027-04-02', '2026-12-30T10:05:00+08:00', 'Asia/Shanghai', 800, async (p) => {

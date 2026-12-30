@@ -67,7 +67,7 @@ describe('公开专题快照', () => {
     const events = { ...row.events, banjia: { ...banjia, ans: { date: '2027-01-23', tier: '上吉' } }, qiyue: banjia, anzang: { ...anzang, months: [] } };
     const best = row.events.manyue.months.find((x) => x.top)!, day = (best.lead ?? best.best)!;
     const h = await (await serveTopic(url(''), { fetch: async () => Response.json({ ...row, events }) })).text();
-    const at = (id: string) => new RegExp(`<li data-k="[^"]*"><a href="/huangli/zeri/${id}"[\\s\\S]*?</a>`).exec(h)![0].replace(/<[^>]+>/g, ' ');
+    const at = (id: string) => new RegExp(`<li data-k="[^"]*"[^>]*><a href="/huangli/zeri/${id}"[\\s\\S]*?</a>`).exec(h)![0].replace(/<[^>]+>/g, ' ');
     expect(at('manyue')).toMatch(new RegExp(`${Number(day.date.slice(5, 7))}月${Number(day.date.slice(8))}日 +周. +${day.tier}`));
     expect(at('banjia')).toMatch(/1月23日 +周六 +上吉/); // 要整年算过才知道的，照快照里存好的那天
     expect(at('qiyue')).not.toMatch(/\d月/); // 没存的不猜

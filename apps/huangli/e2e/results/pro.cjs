@@ -12,7 +12,7 @@ const C = {
   装修入伙: base(4, 'zhuangxiu', { items: ['dongtu', 'anmen', 'anzao', 'banjia', 'anchuang'], shan: { shan: '乾', jian: '' }, zhuBirth: '1988-02-04', nvBirth: '1990-11-20', choices: { dongtu: d('2027-01-14', '辰时（7–9 点，早上）'), anmen: d('2027-02-23', '酉时（17–19 点，傍晚）'), anzao: d('2027-03-06', '辰时（7–9 点，早上）'), banjia: d('2027-04-02', '辰时（7–9 点，早上）'), anchuang: d('2027-03-27', '午时（11–13 点，中午）') } }),
   开店: base(5, 'kaidian', { client: '某某商行（虚构）', items: ['qiyue', 'dongtu', 'anmen', 'banjia', 'kaiye'], shan: { shan: '卯', jian: '' }, zhuBirth: '1985-07-15', choices: { qiyue: d('2027-01-09', '申时（15–17 点，下午）'), dongtu: d('2027-02-17', '午时（11–13 点，中午）'), anmen: d('2027-03-06', '巳时（9–11 点，上午）'), banjia: d('2027-04-17', '巳时（9–11 点，上午）'), kaiye: d('2027-05-24', '巳时（9–11 点，上午）') } }),
   宝宝: base(6, 'baobao', { client: '甲先生（虚构）', items: ['manyue', 'titai', 'bairi'], zhuBirth: '2026-12-10', choices: { manyue: d('2027-01-08'), titai: d('2027-01-11', '辰时（7–9 点，早上）'), bairi: d('2027-03-29') } }),
-  丧事: base(7, 'sangshi', { client: '甲先生（虚构）', items: ['chengfu', 'chubin', 'anzang'], fen: null, wangRole: '亡者', death: '2026-12-23', choices: { chengfu: d('2026-12-25'), chubin: d('2026-12-26', '巳时（9–11 点，上午）'), anzang: d('2027-01-11', '辰时（7–9 点，早上）') } }),
+  丧事: base(7, 'sangshi', { client: '甲先生（虚构）', items: ['chengfu', 'chubin', 'anzang'], fen: null, wangRole: '亡者', death: '2026-12-22', choices: { chengfu: d('2026-12-24'), chubin: d('2026-12-26', '巳时（9–11 点，上午）'), anzang: d('2027-01-11', '辰时（7–9 点，早上）') } }),
 };
 // 排反了：入宅（1 月 10 日）定在装修开工（1 月 14 日）前面
 C.排反 = { ...C.装修入伙, id: '20261224-0009', choices: { ...C.装修入伙.choices, banjia: d('2027-01-10', '辰时（7–9 点，早上）') } };

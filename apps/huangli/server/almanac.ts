@@ -1135,7 +1135,8 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
     };
   };
   if (!top.length) return { top: 0, flat: 0, part, ...(scope === 'full' ? { year: yearCount(month, event, couple, from, zhu, tz, work, undefined, undefined, undefined, undefined, undefined, cut) } : {}), ...(sangDays.length ? { sang: sangDays } : {}), ...dayOf };
-  const b = top[0];
+  // 只有「平」的月份，头一天是除夕、大年初一的，先给不过年的那天（第十七轮盲审 y16：2 月搬家先推了大年初一）
+  const b = (tierOf(top[0]) === '平' && rowCard(event) && nian(top[0]) && !top[0].date.endsWith('-01-01') && top.find((d) => !nian(d))) || top[0];
   // 结论卡第一行（按月页、分享说「往后最近的好日子」也用这天）：等级最高里最早的一天；逢俗忌、书上点名排后、要等交节的让开，都逢才用 b。比它早、低一等的好日子放进 near
   const clean = (d: AlmanacJudgedData) => !skip?.has(d.date) && (!!work || (!sujiDay(d.cautions) && !d.zonghe?.back?.length && !d.cautions.some((c) => LATE_RE.test(c))));
   const early = (ok: (d: AlmanacJudgedData) => boolean) => top.filter((d) => ok(d) && clean(d)).sort((x, y) => (x.date < y.date ? -1 : 1))[0];
