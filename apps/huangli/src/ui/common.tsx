@@ -18,7 +18,7 @@ import { aboutWork, apartFrom, helpInBook, helpKind, isDream, isUnsure, loadHelp
 import { loadAsk } from '../domain/askLate';
 import { HelpCard, HelpLine, preloadCard } from './HelpLine';
 import { endR, NwFit, sayPage, squeeze, tidy, tidyUser, withGo } from './tidy';
-import { backIntoView, scrollBehavior } from './motion';
+import { backIntoView } from './motion';
 import { fetchLeaf,   peekTerms, peekLeaf,  setWhereCn, whereCn } from '../services/api';
 import { CERT, KID_EVENTS } from '../services/pickArgs';
 import { chongFamily, partnerLabel, familyGz, gzOfYear, jiaNames, setWho, useJia, useJiaStore, zhuFor, type Jia } from '../services/jia';
@@ -124,13 +124,6 @@ export function useLeafTiers(leaf: AlmanacLeafData | null, date: string | null, 
   return Object.assign(f, { matched: !!o.ok, failed: o.failed, retry: o.retry, ready: !!o.ok || o.failed || !(date && leaf?.date === date), all: (label: string) => at(label), gone, /** 今天宜理发、只有清早能用，还没过的（N11g-12） */ cut: ((t) => (t && date === now.day && /吉/.test(t.tier) && cutEarly('titou', t) && !goneToday('titou', t, now.h) ? t.only : undefined))(o.tierOn('titou')) });
 }
 
-// 极小屏日签的跳转保留当前日期和 URL，也把读屏与键盘焦点移到正文。
-export function jumpToLeaf(target?: Element | null) {
-  if (!(target instanceof HTMLElement)) return;
-  target.focus({ preventScroll: true });
-  target.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
-}
-
 /** 把按我家算的等级（useYiTier、useLeafTiers）并进撕页的通用等级：总评、宜栏、分享、宿曜那句都用这一份（第十轮复测 p16-N1、p16-N3：同一天两个答案）。 */
 export const mineTiers = (f: Pick<AlmanacLeafData, 'tiers' | 'yi'>, at: (label: string) => { tier: string } | undefined) =>
   ({ ...f.tiers, ...Object.fromEntries([...f.yi, ...TIER_LABELS].flatMap((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; const t = at(l)?.tier; return id && t ? [[id, t]] : []; })) }) as NonNullable<AlmanacLeafData['tiers']>;
@@ -172,9 +165,9 @@ export const CHUXING_LEAD = '能改期的挑个好日子；日子定了的，挑
 export const FIXED_BAD = '；日子已定改不了的，挑个好时辰';
 // 第六轮回归 C-11：看病不说「挑个好时辰」（D-0023 第 24 点：看病听医院安排，不必择时）
 // 第七轮 J2：凶、大凶日不说「日子定了就照常去」（D-0023 第 13 点：正冲古书说最要避开），说「日子已定改不了的」再挑时辰
-export const tierSay = (t: string, ev?: EventId | 'all') => ((ev === 'manyue' || ev === 'bairi') && /凶/.test(t) ? '不适合摆酒，家里自己过照常' /* 和上面那句同一个说法（r13-B3） */ : tierWord(t, ev) !== t ? '改天就行' /* r02-5 */ : ev && FIXED_DAY.has(ev) ? VERDICT[t]?.replace('，另挑日子', ev === 'qiuyi' ? '，看病听医院安排，急病照常去' : FIXED_BAD) : VERDICT[t]) ?? '';
+export const tierSay = (t: string, ev?: EventId | 'all') => ((ev === 'manyue' || ev === 'bairi') && /凶/.test(t) ? '不适合摆酒，家里自己过照常' /* 和上面那句同一个说法（r13-B3） */ : tierWord(t, ev) !== t ? '改天就行' /* r02-5 */ : ev === 'qiuyi' && /吉/.test(t) ? `${t === '上吉' ? '老黄历上的好日子' : '老黄历上也是好日子，比上吉差一点'}；哪天做听医生的` : ev && FIXED_DAY.has(ev) ? VERDICT[t]?.replace('，另挑日子', ev === 'qiuyi' ? '，看病听医院安排，急病照常去' : FIXED_BAD) : VERDICT[t]) ?? '';
 /** 第十一轮 r20-6：好日子只有一两个时辰能用的，和等级写在同一句（「可以办，但只有 13–15 点能用」）；免费、会员同一句。 */
-export const goodSay = (tier: string, only: string, ev?: EventId | 'all') => (only && !/凶/.test(tier) ? `${tier === '平' ? '可考虑' : '可以办'}${only.startsWith('钟点挑') ? '；' : '，但'}${only}` : tierSay(tier, ev));
+export const goodSay = (tier: string, only: string, ev?: EventId | 'all') => (only && !/凶/.test(tier) ? `${tier === '平' ? '可考虑' : '可以办'}${only.startsWith('钟点挑') ? '；' : '，但'}${/^只有 [\d–、 点]+能用/.test(only) && [...only.matchAll(/–(\d+)/g)].every(([, b]) => +b <= 19) ? '白天' : ''/* 夜里另有好时辰的，下面时辰格里照标 */}${only}` : tierSay(tier, ev));
 /** 回归 A-33：这件事的时段里没有能用的时辰的「平」，不说「可考虑」。 */
 export const verdictOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'> & { cautions?: string[]; few?: string; date?: string; till?: number; best?: string }, ev?: EventId | 'all', /** 出远门避开几点（homePlan roadAt） */ road?: string) =>
   tierOf(j) === '平' && (noHourDay({ cautions: j.cautions ?? [] }) || !!j.zonghe?.why?.some((w) => w.startsWith('这件事的时段里没有能用的时辰'))) ? noHourSay(ev, road) : ev && ev !== 'all' && !/凶/.test(tierOf(j)) && onlyNow(ev, j, onlyHours(j, ev)) ? goodSay(tierOf(j), onlyBest(onlyNow(ev, j, onlyHours(j, ev)), j.best, j.date), ev) : tierOf(j) === '平' && j.zonghe && !j.zonghe.no.length ? '可考虑，有些小不利'

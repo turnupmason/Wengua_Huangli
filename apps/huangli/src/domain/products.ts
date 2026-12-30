@@ -32,7 +32,7 @@ export const TRIAL_NOTE = `符合条件的账号可先免费试用 ${YEARLY.tria
 /** 在哪取消苹果的订阅，App 里各处同一个叫法。 */
 export const APPLE_SUBS = 'iPhone「设置」里苹果账户的「订阅」';
 /** App 里（苹果内购）的试用一句（D-0047 第 80 条）：苹果在到期前 24 小时内就扣下一期，照它的规矩写「至少提前 24 小时」和在哪取消。网页版一个字不动，还是 TRIAL_NOTE。 */
-export const TRIAL_NOTE_APP = `符合条件的账号可先免费试用 ${YEARLY.trialDays} 天，每个账号限一次。要先填付款方式，第 ${YEARLY.trialDays + 1} 天起扣款；试用结束前至少 24 小时取消不收钱，在 ${APPLE_SUBS}里取消。试用资格与首次扣款日以付款确认页为准。`;
+export const TRIAL_NOTE_APP = `符合条件的账号可先免费试用 ${YEARLY.trialDays} 天，每个账号限一次。用苹果账户付款，第 ${YEARLY.trialDays + 1} 天起扣款；试用结束前至少 24 小时取消不收钱，在 ${APPLE_SUBS}里取消。试用资格与首次扣款日以付款确认页为准。`;
 /** 锁卡、开通卡、丧事页脚的试用一句都从这里出：App 一句，网页一句。 */
 export const trialNote = (native: boolean) => (native ? TRIAL_NOTE_APP : TRIAL_NOTE);
 const TRIED = 'huangli.trial.used';
@@ -57,7 +57,8 @@ export const trialSay = (native: boolean) => (tried() ? '按年或按月自动�
 /** 钮上没写「免费试」、其实还能试的（丧事），钮旁边补这一句；别的给空的。 */
 export const trialTail = (about: string | undefined, native: boolean) => (tried() || /试/.test(joinLabel(about)) ? '' : trialLine(native));
 /** 怎么扣款，点开看的那段。 */
-export const chargeNote = (native: boolean) => (tried() ? '按美元扣款，扣款日以付款确认页为准。' : `${trialNote(native)}试用完按年或按月自动续费，随时可以取消。按美元扣款。`);
+const moneySay = (native: boolean) => (native ? '价钱和币种以 App Store 付款单为准' : '按美元扣款'); // App 上架各地区，付款单是当地价
+export const chargeNote = (native: boolean) => (tried() ? `${moneySay(native)}，扣款日以付款确认页为准。` : `${trialNote(native)}试用完按年或按月自动续费，随时可以取消。${moneySay(native)}。`);
 export const chargeHead = () => (tried() ? '怎么扣款' : '怎么试用、怎么扣款');
 /** 价格一句拆成一档一行：[钱数, 「约合」「折合每月」]。锁卡、开通卡都这样排。 */
 export const priceRows = (t: string) => t.split(/，?或 /).map((x) => /^([^（，]+)(?:（(.+)）)?/.exec(x)!.slice(1));

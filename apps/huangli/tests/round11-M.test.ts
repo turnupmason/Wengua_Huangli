@@ -123,7 +123,7 @@ describe('存在本机、发给家人', () => {
     expect(familyAll(TODAY).map((x) => [x.name, !!x.mine])).toEqual([['奶奶', false], ['你', true]]);
     expect(zhiOf({ kind: 'birth', name: '奶奶' })).toBe('寅');
     const d = Array.from({ length: 12 }, (_, i) => plus(TODAY, i)).find((x) => dayGz(x)[1] === '申')!;
-    expect(chongSay(d, TODAY)).toBe('这天冲属虎的奶奶，老习俗办事那会儿先避一避');
+    expect(chongSay(d, TODAY)).toBe('这天冲属虎的奶奶，不用换日子，讲究的办事那会儿避一避');
     expect(chongSay(plus(d, 1), TODAY)).toBe('');
   });
 });
@@ -171,7 +171,7 @@ describe('提醒最多 60 条：家里的日子、定好的日子先占位', () 
     const cert = notices({ picked: true }, `${TODAY}T09:00`, { days: [], picked: await pickedPlan(TODAY) }).find((x) => x.title === '今天领证')!;
     expect(cert.body).toBe('证件、照片带好，不用赶。') /* 第 14 组：每件事说自己那几样 */;
     expect(eve.at).toBe(`${plus(d, -1)}T20:00`);
-    expect(eve.body).toBe('钟点挑巳时（9–11 点）。这天冲属虎的奶奶，老习俗办事那会儿先避一避。第二天要用的装一箱：洗漱、充电器、换洗衣服。');
+    expect(eve.body).toBe('钟点挑巳时（9–11 点）。这天冲属虎的奶奶，不用换日子，讲究的办事那会儿避一避。第二天要用的装一箱：洗漱、充电器、换洗衣服。');
   });
   it('钟点只给最好的一段，和详情同一个算法；十二个时辰不跟着给', () => {
     const d = '2027-01-08';

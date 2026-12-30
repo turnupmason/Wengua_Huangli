@@ -21,7 +21,7 @@ function text(region: HelpRegion | '', kind: HelpKind | 'all' = 'life'): CrisisT
     case 'life': return {
       head: '你可能很难受，别一个人扛着。',
       near: '先找一个信得过的人，家人、朋友、同事都行，打电话或当面告诉他，请他陪着你。要是你在担心别人，先去陪着他，别让他一个人待着。',
-      danger: local ? '有立即的危险，马上打当地急救电话。当地的心理援助热线也可以打。' : `有立即的危险，马上打急救电话。想找人说说话，也可以打${t.mind ? '热线' : '当地的心理援助热线'}。`,
+      danger: local ? '已经吃了药、受了伤的，马上打当地急救电话。当地的心理援助热线也可以打。' : `已经吃了药、受了伤的，马上打急救电话。想找人说说话，也可以打${t.mind ? '热线' : '当地的心理援助热线'}。`,
       tel: join([t?.mind, t?.sick, t?.cop]),
     };
     case 'harm': return {

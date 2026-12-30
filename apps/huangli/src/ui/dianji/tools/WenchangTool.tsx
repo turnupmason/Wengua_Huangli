@@ -186,7 +186,7 @@ export default function WenchangTool() {
           // 入学拜师和考试面试各有各的宜忌，分两行写
           const study = days.filter((d) => d.use !== '考试面试').map((d) => d.date), test = [...days.filter((d) => d.use !== '入学拜师').map((d) => d.date), ...(good?.exam ? [good.exam] : [])];
           const list = (xs: string[]) => xs.map((x, i) => md(x, (xs[i - 1] ?? year).slice(0, 4)) + wk(x)).join('、'), dates = (xs: string[]) => tidy(list(xs)); // 跨年的只头一个带年份
-          const NEAR = '再近的文昌日，不是休息日，就是黄历说不宜考试、面试。';
+          const NEAR = '更早的几个文昌日，要么是休息日，要么黄历说不宜考试、面试。';
           const pick: [string, ReactNode][] = [
             ...(baby || exam /* 几天后就考的，不推大半年后的文昌日（r06-32-6） */ ? [] : good && days.length ? [
               ['拜师、开课的日子', <>{study.length ? dates(study) : '往后三个月没有合适的'}<small>{tidy('文昌日 12 天一次，黄历说不宜的已经去掉')}</small></>],

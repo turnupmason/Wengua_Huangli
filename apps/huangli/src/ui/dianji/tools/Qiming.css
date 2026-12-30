@@ -75,3 +75,4 @@ html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > span:not(.qm-ra
   html:is([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > b:first-child { grid-area: 1 / 1 / auto / span 2; }
   html:is([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > b:first-child ~ span:not(.qm-rank, .qm-acts) { grid-column: 1 / span 2; }
 }
+.app .qm-pz .qm-pz-name > .qm-rank { min-width: 2.6em; } /* 第 1 到第 10 一样宽，名字对齐 */

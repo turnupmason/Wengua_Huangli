@@ -50,7 +50,7 @@ export function todayHoursPick<T extends Hour>(hours: T[] = []): { pick: T[]; le
  * 跟着「今天对你」办事那一格走；没填生日的，看这天大事宜不宜。
  */
 export const holdBiz = (shi: string | undefined, bad: boolean) => (shi ? shi === '缓一缓' : bad);
-export const hourLead = (hold: boolean) => (hold ? '非办不可就挑' : '平常办事挑');
+export const hourLead = (hold: boolean) => (hold ? '要办事就挑' : '平常办事挑');
 /** 跨交节那个时辰交节以后的一段：「9:10–11 点」。 */
 export const jieAfterSpan = (jh: Hour) => `${jieClock(jh)!.at}–${/–(\d+) ?点$/.exec(jh.range)?.[1] ?? ''} 点`;
 

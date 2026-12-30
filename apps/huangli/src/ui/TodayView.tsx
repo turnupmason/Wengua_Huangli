@@ -296,10 +296,10 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
       {((d, ids) => d && ids.length > 0 && <p className="today-often-tip">{tidy(`${d === addDays(today, 1) ? '明天' : cnDay(d)[0].slice(5)}除夕，${[ids.includes('chuxing') && '赶着回家的，出门也合适', ...(nianOff() ? [ids.includes('titou') && '理发也合适，店多半早关', ids.includes('qiyue') && '签约也合适，对方多半放假了，先问一声'] : [((xs) => xs.length > 0 && `${xs.join('、')}也合适`)([...(ids.includes('titou') ? ['理发'] : []), ...(ids.includes('qiyue') ? ['签约'] : [])])]) /* 格子里写着「17日 平」，除夕是上吉（32i-3、32j-6） */].filter(Boolean).join('；')}。`) /* 和选日子、过年安排同一天（r09-A1、r27c-3、32i-3） */}</p>)(soon.eve?.d, (soon.eve?.ids ?? []).filter((id) => (soon.at(id)?.d ?? '') > soon.eve!.d))}
       {noHour.length > 0 && !onlyHour && <p className="today-often-tip">{tidy(`${noHour.map(short).join('、')}${day}不算差，只是白天没有好时辰。`)}</p>}
       {/* 第十一轮 r06-10、r12-7：格子里的「平」「次吉」算好算坏，说一句 */}
-      {(shownT.has('平') || shownT.has('次吉')) && <p className="today-often-tip">{tidy(`${[shownT.has('平') && '「平」是可以办、不好不坏', shownT.has('次吉') && '「次吉」是比较好'].filter(Boolean).join('，')}。`)}</p>}
+      {(shownT.has('平') || shownT.has('次吉')) && <p className="today-often-tip">{tidy(`${[shownT.has('平') && '「平」是不好不坏，可以考虑', shownT.has('次吉') && '「次吉」是可以办，比上吉差一点'].filter(Boolean).join('；')}。`)}</p>}
       {clash.length > 0 && <p className="today-often-tip">{tidy(`${day}冲你，${clash.map(short).join('、')}另挑日子。`)}</p>}
       {/* 第十轮 p28-10：大凶是什么意思；格子里真写着才说（L03-10） */}
-      {shownT.has('大凶') && <p className="today-often-tip">{tidy('「大凶」是说几部古书都不建议挑这天办，不是会出事。')}</p>}
+      {shownT.has('大凶') && <p className="today-often-tip">{tidy('「大凶」是说几部古书合起来看，不建议挑这天办，不是会出事。')}</p>}
       {/* 第七轮 C1：海外按当地钟点的等级和北京不同的，说一句并就近给「改按北京时间」 */}
       {/* 第九轮 D9（x17-B3）：几件说法相同的并成一句（原来同一句连说三遍，一行放不下） */}
       {(() => { const xs = live.filter((id) => id !== 'kaoshi') /* 定了、办完的和写「照常考」的格子不写等级，也不提两边钟点（32h-6） */.map((id) => [id, tierOn(id)] as const).filter(([, t]) => t?.tzDiff && t.tzDiff.bj !== t.tier); const by = new Map<string, string[]>(); for (const [id, t] of xs) { const k = tzDiffSay(t!.tier, t!.tzDiff); by.set(k, [...(by.get(k) ?? []), short(id)]); } return xs.length ? <TzDiffNote events={xs.map(([id]) => id)} text={[...by].map(([k, n]) => `${n.join('、')}：${k}`).join('；')} /> : null; })()}
@@ -471,7 +471,7 @@ function TopHours({ z, date, clock, go, big, pre = '', cut = '' }: { /** 首句�
   const still = date === clock.day && past.length > 0;
   const cz = zhisIn(cut ?? ''), not = cz.length > 0 && !good.some((h) => cz.includes(h.zhi)); // 理发的钟点不在这几个里
   // 当天有定好的那件：说它的钟点，没有钟点的照约好的来，不推别的时辰（C1、N20-8）；忌日、做七不挑钟点
-  const said = own || (due ? (isMemo(due) ? (xiang ? `上香、上坟挑 ${xiang}` : '上香照家里平常的时间，不用挑钟点') : due.event === 'chuxing' && !goAt(date) ? `${day}几点出门？记一下` : `${day}照定好的时间来`) : hours ? `${not ? (word === '平常办事挑' ? '别的事挑' : '别的事非办不可就挑') : word}${hours}${still ? nightMore(g, z.hours, new Set(hoursFor(z.hours, jia).off.map((o) => o.zhi))) : ''}`
+  const said = own || (due ? (isMemo(due) ? (xiang ? `上香、上坟挑 ${xiang}` : '上香照家里平常的时间，不用挑钟点') : due.event === 'chuxing' && !goAt(date) ? `${day}几点出门？记一下` : `${day}照定好的时间来`) : hours ? `${not ? (word === '平常办事挑' ? '别的事挑' : '别的事要办就挑') : word}${hours}${still ? nightMore(g, z.hours, new Set(hoursFor(z.hours, jia).off.map((o) => o.zhi))) : ''}`
     : quiet ? (eveAt || `${day}照常过，不用挑时辰`) : not ? '别的事不用挑钟点' : jieNext ? `明天凌晨 ${jie!.at.slice(3)} 才到${jie!.name}，今天不用挑钟点` : jieEve ? `今晚 ${jie.at} 才到${jie.name}，今天不用挑钟点` /* 「交小寒」年轻人看不懂（10-L、r14-7）：说成「才到小寒」，后半句直说不用挑 */ : still ? leftSay(g) : date === clock.day && clock.h >= 17 && z.hours.some(jieClock) ? '今天的好钟点过了，平常事照常' /* 晚上不再讲早上交节的事（r12-N6） */ : jieHoursSay(z.hours, day)) + (own || quiet || due ? '' : bigSay(big));
   // 半夜还醒着的（上夜班）：好钟点全是白天的，也说眼前到清早这几个钟头，23 点起看的是明天那张盘（N10-3）；和 23 点响的那条同一份。先说明天的、再说夜里的（D-0042 第二节第 4 条），眼前这个时辰就好的才放前面；白天的只写钟点：一行写得下，不把宜忌挤出首屏
   const awake = (date === clock.day ? clock.h < 5 : !!pre && clock.h === 23) && !own && !quiet && !due && !jie ? nightHours(z.hours, new Set(hoursFor(z.hours, jia).off.map((o) => o.zhi)), clock.h, true) : '', light = `${date === clock.day ? '天亮后' : '明天'}${good.length ? `挑 ${spanSay(good.map((x) => x.zhi))}` : '不用挑钟点'}`, line = awake ? (clock.h === 23 && !awake.startsWith('这会儿') ? `${light}；${awake}` : `${awake}；${light}`) : said.startsWith(pre) ? said : `${pre}${said}`;
@@ -495,7 +495,7 @@ function usePickWord(date: string, today: string) {
   const [jia] = useJia(), leaf = useLeaf(date).data, trip = useTrip(date) !== undefined, road = everyDrive(useDrive());
   const me = meBirth(jia), week = inWeek(date, today), from = week ? today : date, n = week ? 8 : 1, key = me && me <= from ? `forme:${me}:${from}:${n}:${JSON.stringify(jia)}` : null;
   const got = useRemote(key, () => import('../services/forMe').then((m) => m.forMeDays(me!, from, n, jia)).then((days) => ({ key, days })));
-  if (trip || road) return '平常办事挑'; // 紧挨着「避开 11–13 点」，写「非办不可」像是说开车（N12g-3、r03h-2）
+  if (trip || road) return '平常办事挑'; // 紧挨着「避开 11–13 点」，写「要办事就挑」像是说开车（N12g-3、r03h-2）
   if (key && got.data?.key !== key && !got.error) return null;
   return hourLead(holdBiz(key ? got.data?.days.find((x) => x.date === date)?.items.find((x) => x.kind === 'shi')?.word : undefined, leaf?.date === date && bigBad(leaf.ji)));
 }
@@ -846,7 +846,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         {/* 第七轮 J8：点了「改我家 ›」展开的我家卡里自带切换条，这里不再放第二条 */}
         {!jiaOpen && <SetSwitch />}
         {/* 公众假期（第四轮 H-09）放到撕页日子上面（第五轮 H-31）；地区和选日子「日历标假日」同一设置 */}
-        {jiaOpen && <div className="today-jia"><JiaCard lite onSaved={savedJia} /><FoldEnd label="不填了，收起" onClose={() => { setJiaOpen(false); try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* 不记 */ } }} /></div>}
+        {jiaOpen && <div className="today-jia"><JiaCard lite onSaved={savedJia} /><FoldEnd label={jiaBack ? '不填了，回去' : '不填了，收起'} onClose={() => { if (jiaBack) location.replace(jiaBack); setJiaOpen(false); try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* 不记 */ } }} /></div>}
       </div>
       <div className="today-side">
         <TodayHours cut={late ? '' : cut ?? ''} late={late} date={late ? tm : date} z={late ? zt! : z} error={zErr} go={go} clock={clock} big={late ? null : big} />
@@ -865,7 +865,7 @@ const EXPLAIN: Record<string, string> = {
   tianmen: '古书说「贵人登天门」的时辰凶神都会躲开，是选时辰的头一件事；同时又犯五不遇这类忌的，就只是一般。白天、夜里各看一位贵人，所以可能有两个时辰。',
   wubuyu: '「五不遇」是不顺的时辰，办事、出门尽量避开。',
   jielu: '「截路空亡」只忌走陆路出门，办事易受阻；坐船、修造、安葬不忌。',
-  fangwei: '喜神、财神、贵神每天在不同方向。喜神管喜事，迎亲、出门时常先朝喜神的方向走第一步、车头朝这边，那天不宜往喜神方的换财神方；财神管钱财，求财、开张时坐下来面朝财神的方向；贵神主贵人相助，求人办事、见上司时可朝这边。都是旧俗讨个好意头。',
+  fangwei: '喜神、财神、贵神每天在不同方向。喜神管喜事，迎亲、出门时常先朝喜神的方向走第一步、车头朝这边，那天不宜往喜神方的换财神方；财神管钱财，求财、开张时坐下来面朝财神的方向；贵神主贵人相助，求人办事、见上司时可朝这边，在哪一方看下面的依据。都是旧俗讨个好意头。',
   zhuyue: '明代朱权的逐日吉凶表：「天和、地和、人和」最好，「天宁、地宁、人宁」次之，遇「建、破、天罡、河魁、受死」宜避开。',
   taishen: '胎神是旧说护着胎儿的神，每天、每月待在家里不同的地方。家有孕妇，这些地方、这个方位不宜动土、钉钉子、搬重物、修整。',
   jinfu: '《玉匣记》金符经的九颗星（妖星、惑星、禾刀、煞贡、直星、卜木、角己、人专、立早）按日轮值，三颗吉星、六颗凶星，主要管修造、嫁娶、开店、上任。和上面的紫白九星不是一回事。',
@@ -1288,7 +1288,7 @@ function TodayLore({ date, z, home, tz, onJia }: { date: string; z: AlmanacZilia
       {/* 第六轮 H-35：先说白话，吓人的原句点开才有 */}
       {f && ((xs) => <Row head="彭祖百忌" say={xs[0]}><p>{tidy(`口诀原话：${f.pengzu}${pengzuZhi(f.ganzhi) ? `；${pengzuZhi(f.ganzhi)}` : ''}。${xs.slice(1).join('。')}`)}</p></Row>)(explainPengzu(f.ganzhi).split('。'))}
       {fang && <ZlItem id="lore-fang" s={fang} say={fw ? '求财朝哪坐，出门先朝哪走' /* 财神、喜神在哪一方，日子牌上那行已写，这里不再抄一遍（000-4） */ : undefined}
-        lead={fw && <>{next && `今天 ${md(date)}：`}求财的事，坐下时面朝{fw.cai}（财神）{step ? '；' : '。'}{step && `见人、办喜事，出门先朝${step.to}走几步（${step.by}）。` /* 第十一轮 r27-3：喜神方那天书上说不宜往的换财神方，两边都不宜就不说，和「出行看日子」同一份 */}小图上北下南。{fw.clash && [fw.cai, step?.to].includes(fw.clash) ? `${fw.clash}${day}也是煞方，只管出门头几步，不用整天往那边去。` : ''}{next && `明天 ${md(next)}财神${nextCai === fw.cai ? '还在' : '换到'}${nextCai}。` /* 晚上头一屏说的是明天，两天都写，不会点进来是另一个方向（p04h-1） */}</> /* 第十轮 p04-3、p27-2：写明是面朝哪边；和煞方同一方的说清只管头几步 */}
+        lead={fw && <>{next && `今天 ${md(date)}：`}求财的事，坐下时面朝{fw.cai}（财神）{step ? '；' : '。'}{step && `见人、办喜事，出门先朝${step.to}走几步（${step.by}${step.by === '财神' ? `；喜神在${fw.xi}，今天不宜往那边` : ''}）。` /* 第十一轮 r27-3：喜神方那天书上说不宜往的换财神方，两边都不宜就不说，和「出行看日子」同一份 */}小图上北下南。{fw.clash && [fw.cai, step?.to].includes(fw.clash) ? `${fw.clash}${day}也是煞方，只管出门头几步，不用整天往那边去。` : ''}{next && `明天 ${md(next)}财神${nextCai === fw.cai ? '还在' : '换到'}${nextCai}。` /* 晚上头一屏说的是明天，两天都写，不会点进来是另一个方向（p04h-1） */}</> /* 第十轮 p04-3、p27-2：写明是面朝哪边；和煞方同一方的说清只管头几步 */}
         tail={fw && <CompassGo title="罗盘" aims={fangAims(z!)}>打开罗盘找方向</CompassGo>} />}
       {/* 胎神占方（D-0019 第 13 条）：只作提醒，不影响宜忌。第十轮 p14-5：先说家里能不能动，旧物说明没有就不用管；医学那句同官网 */}
       {taishen && <ZlItem s={taishen} say={preg && ts ? '今天、这个月要避什么' /* 在哪，日子牌头一句说过了 */ : `${ts ? /胎神(在[^：，]+)/.exec(ts.day)?.[1] ?? '' : taishenOnly(taishen.now).replace(/。$/, '')}${preg ? '' : '（家有孕妇才看）'}`} lead={preg ? (ts ? `${ts.day}。${ts.month}。${ts.old}没有医学依据，孕期身体上的事听医生的。` : taishenOnly(taishen.now)) : `${ts ? `${ts.day}。` : taishenOnly(taishen.now)}家有孕妇才要留意。`} tail={<p><PregCheck onJia={onJia} /></p>} />}

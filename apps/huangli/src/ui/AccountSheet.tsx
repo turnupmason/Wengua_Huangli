@@ -57,7 +57,7 @@ const PERKS = [
   '典籍全文、全文检索与数据表',
 ];
 // 第五轮：定稿要会员（出日课页锁卡、官网同一说法），免费的是先填委托资料、打印已定稿的单子；推算试用一句（D-15）
-const FREE_NOTE = `免费照常可用：每日宜忌、冲煞、十二时辰、月历；日课单的资料可以先填好，已定稿的单子照常能打印；选日子里先告诉你这个月哪天最好，从「今日」点进来的那天行不行也写明（会员看整月每一天，还有好时辰和理由）；推算里${TOOL_FREE}；典籍里每本书的白话讲解也免费。`;
+const FREE_NOTE = `免费照常可用：每日宜忌、冲煞、平常办事的十二时辰、月历；选日子里告诉你这个月哪天最好，那天的理由也送你看（搬家、结婚这些大事的整月每一天、好时辰和理由要会员）；日课单的资料可以先填好，已定稿的单子照常能打印；推算里${TOOL_FREE}；典籍里每本书的白话讲解也免费。`;
 // 创始人 2026-12-07：黄历页面不出现梅花易数的内容（梅花易数会员照样可用，只是不在这里说）。
 // 第六轮 D-11：「我家」、日课委托只存本机（与使用条款、隐私政策一致），只说会员随账号走。
 // fix16 E-25：日课委托可以导出、导入带到新设备
@@ -207,7 +207,7 @@ export function trialSteps(days: number, native: boolean, d = after(days)): stri
   ];
 }
 /** 日历那条放在扣款的前一天，全站都是前一晚 8 点响，正好提前两天：苹果要提前 24 小时取消，再晚就来不及。写哪天到期，不写「明天」：响的时候还有两天。due：扣款那天。 */
-export const DUE_SAY = '提前两天的晚上 8 点';
+export const DUE_SAY = '到期前两天的晚上 8 点';
 export const dueDay = (due: string, what: '试用' | '会员' = '试用', native = isNative()): IcsDay => {
   const back = (n: number) => new Date(Date.parse(`${due}T00:00:00Z`) - n * 864e5).toISOString().slice(0, 10), md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
   return {
@@ -232,7 +232,7 @@ const TrialSteps = ({ days, calendar }: { days: number; calendar?: boolean }) =>
     <p className="acct-more-h">怎么试、怎么扣</p>
     <ol>{trialSteps(days, isNative()).map((x) => <li key={x}>{stepLine(x)}</li>)}</ol>
     {calendar
-      ? <CalendarButton label="怕忘：把试用到期加到日历" says={`会在${DUE_SAY}提醒，还来得及取消。`} name="问卦黄历-试用到期" days={() => [dueDay(after(days))]} />
+      ? <CalendarButton label="怕忘：把试用到期加到日历" says={`点了，日历会在${DUE_SAY}提醒，还来得及取消。`} name="问卦黄历-试用到期" days={() => [dueDay(after(days))]} />
       : <p>{tidy(`怕忘的，开通时可以把「试用到期」加到日历，会在${DUE_SAY}提醒。`)}</p>}
   </div>
 );
@@ -542,7 +542,7 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
       : state === 'error'
         ? '会员状态未取到'
         : !member
-          ? checkout.pending ? '正在核对订阅' : '免费版'
+          ? checkout.pending ? '还没开通，等确认' : '免费版'
           : `${plan === 'permanent' ? '永久会员' : plan === 'yearly' ? '年度会员' : plan === 'monthly' ? '月度会员' : '会员'}${detail?.until ? `（到${day(detail.until)}）` : ''}`;
 
   const said = (
@@ -590,9 +590,9 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
       {!member && checkout.pending && (
         <div className="acct-pending">
           <p className="acct-note" role="status">{tidy(checkout.pending === 'unknown'
-            ? '暂时无法确认开通结果。请先核对订阅记录，已付款请点「恢复购买」，不要重复付款。'
+            ? '还不知道这笔有没有付成。已经付了款的，点「恢复购买」，不要再付一次。'
             : '已收到订阅记录，正在同步会员状态。请勿重复付款。若仍未开通，请点「恢复购买」。')}</p>
-          <button type="button" className="acct-link" disabled={busy} onClick={checkout.dismiss}>已核对无有效订阅，返回套餐</button>
+          <button type="button" className="acct-link" disabled={busy} onClick={checkout.dismiss}>我没有付过款，返回套餐</button>
         </div>
       )}
       {offer && (
@@ -609,7 +609,7 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
               <summary>哪些免费、怎么付款</summary>
               <p>{tidy(FREE_NOTE)}</p>
               {!isNative() && (!needsOffers || (offers && !missing)) && approxLocal(price('huangli.member.yearly'), FX_REGION) && <p>{tidy(APPROX_NOTE)}</p>}
-              <p>{tidy("确认付款前请核对周期、币种、试用资格和首次扣款日，以付款确认页为准。")}</p>
+              <p>{tidy("付款前看一眼：按月还是按年、多少钱、有没有试用、哪天开始扣，都以付款确认页为准。")}</p>
               {!isNative() && <p>{tidy(usd ? PAY_NOTE : '网页版可用银行卡、Apple Pay 或 Google Pay。付款方式和扣款币种以付款确认页为准，暂不支持微信支付和支付宝。')}</p>}
             </details>
           </div>
@@ -640,8 +640,8 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
         <button type="button" className="acct-link is-danger" onClick={() => setConfirmDelete(true)}>{guest ? '删除会员记录' : '删除账号'}</button></>}
       </p>
       {confirmDelete && (
-        <div className="acct-confirm" role="alertdialog" aria-label={guest ? '删除会员记录' : '删除账号'}>
-          <p>{tidy(guest ? '删除后，服务器上这台手机的会员和购买记录一并删除，无法恢复。开着的订阅请先在「管理订阅」里取消。' : `删除后，这个问卦账号及其所有记录、购买与会员一并删除，无法恢复。${keptParts().length ? '存到账号的资料也一起删，这台设备上的还在。' : ''}开着的订阅请先在「管理订阅」里取消。`)}</p>
+        <div className="acct-confirm" ref={(el) => { if (el && !el.dataset.seen) { el.dataset.seen = '1'; el.scrollIntoView({ block: 'center' }); } }} /* 免费用户底下有开通那一条，不滚上来整块被它盖住 */ role="alertdialog" aria-label={guest ? '删除会员记录' : '删除账号'}>
+          <p>{tidy(guest ? `删除后，服务器上这台手机的会员和购买记录一并删除，无法恢复。开着的订阅请先到${cancelAt()}里取消。` : `删除后，这个问卦账号及其所有记录、购买与会员一并删除，无法恢复。${keptParts().length ? '存到账号的资料也一起删，这台设备上的还在。' : ''}开着的订阅请先到${cancelAt()}里取消。`)}</p>
           <p className="acct-row">
             <button type="button" className="acct-danger" disabled={busy} onClick={remove}>确认删除</button>
             <button type="button" className="acct-ghost" onClick={() => setConfirmDelete(false)}>取消</button>

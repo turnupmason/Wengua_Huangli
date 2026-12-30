@@ -370,7 +370,7 @@ export default function QimingTool() {
     const describe = (text: string) => birthWording(text, partial);
     const verdict = w ? describe(nameVerdict({ grades: [w.ren, w.di, w.zong].map(grade), sancai: sc?.grade, yin: putonghua ? yin.length : 0, yong: yong.length, que, bu })) : '';
     const mineFav = hasMing && w ? favOf(data, rf.xing, rf.ming, py.num, py.mark, que, partial) : null;
-    live = hasMing ? `${rf.xing}${rf.ming}：${verdict}` : ran.pairs ? `已配出 ${ran.pairs.length} 对名字` : `已配出 ${pz.length} 个名字`;
+    live = hasMing ? `${rf.xing}${rf.ming}：${verdict}` : ran.pairs ? `已配出 ${ran.pairs.length} 对名字` : pz.length ? `已配出 ${pz.length} 个名字` : '没有配出名字';
     const isFav = (name: string) => fav.some((x) => x.name === name);
     /** 粤拼与香港证件拼法（字库没有粤语读音的字就不给）；台湾的给注音与台湾护照拼法（第七轮 K10，x20）。 */
     const tw = localRegion() === 'TW';
@@ -470,7 +470,7 @@ export default function QimingTool() {
     const plainOk = (bad > 0 || sancaiBad) && !(putonghua && yin.length) && !yong.length;
     const nw = ran.noWant;
     const head = hasMing
-      ? `${rf.xing}${rf.ming}：${!w ? `「${missing.join('、')}」宜换常用字` : bad || sancaiBad ? (plainOk ? '读着顺口、用字没问题' /* 第十轮 p08-16：没有硬伤先说好，笔画放后面 */ : '有一两处可斟酌') : (putonghua && yin.length) || yong.length ? '大体不错，有一两处可斟酌' : '整体不错'}`
+      ? `${rf.xing}${rf.ming}：${!w ? `「${missing.join('、')}」宜换常用字` : bad || sancaiBad ? (plainOk ? '读着顺口、用字没问题' /* 第十轮 p08-16：没有硬伤先说好，笔画放后面 */ : '有几处可斟酌') : (putonghua && yin.length) || yong.length ? '大体不错，有一两处可斟酌' : '整体不错'}`
       : ran.pairs?.length ? `${rf.xing}姓${TWIN_SAY[ran.form.gender]}：配好 ${ran.pairs.length} 对名字` : ran.pairs && !missingXing.length ? `${rf.xing}姓${TWIN_SAY[ran.form.gender]}：没有配出成对的` : pz.length ? `${rf.xing}姓${rf.gender ? `${rf.gender}孩` : ''}：配好 ${pz.length} 个名字` : nw?.left ? `带「${nw.zi}」字的没有配上` : missingXing.length ? `「${missingXing.join('、')}」姓：笔画查不到` : `${rf.xing}姓${rf.len === '1' ? '单名' : '两字名'}：暂时没有合适的`;
     const sayNo = nw?.left ? `不是没有名字：笔画、读音合适的名字里，没有带「${nw.zi}」字的。去掉「${nw.zi}」，能配出 ${nw.left} 个。一定要用这个字的，把想好的名字整个填在「名」里，看读音和字义。` : missingXing.length ? `「${missingXing.join('、')}」${theseZi(missingXing.length)}的笔画查不到，配不了名字；可以先按读音、字义自己挑。` : `这个姓配${rf.len === '1' ? '单名' : '两个字的名字'}，找不到三才不凶、读音又顺的${rf.len === '1' ? '，可以改成两个字的名字再试' : '；可以改成单名再试，或者填上自己喜欢的名字，看读音和字义'}。`;
     const yinRow = mute.length ? <>看不了<small>{tidy(`「${mute.join('、')}」的读音查不到，连起来顺不顺口不好说`)}</small></> /* 读音都没有，不说「顺口」（iPhone 实拍 App-42）；只是笔画查不到的照常评（f33-23） */ : <>{yin.length ? <span className="dj-heed">可斟酌</span> /* 和合婚「要留意」同一个提醒色：说的是要留心，不用平常的字色 */ : '顺口'}{yin.length > 0 && <small>{tidy([yin.join('。'), !putonghua && '（按普通话说的；用粤语、闽南语叫名字的，不必因此改名）'])}</small>}</>;
@@ -564,7 +564,7 @@ export default function QimingTool() {
         <Answer
           tone={pz.length || ran.pairs?.length ? 'ji' : 'ping'}
           head={head}
-          say={ran.pairs?.length ? '每对共用一个字，另一个字音不撞，喊起来分得清；笔画算法也都算吉利。' : ran.pairs && !missingXing.length ? (want0 ? `带「${want0}」字的没有成对的，去掉或换一个「想要的字」再看。` : '可以分别选男孩、女孩各配一份名单，自己挑两个配。') : pz.length ? `${pz.length > 1 ? '这些名字按起名书的笔画算法都算' : '这个名字按起名书的笔画算法算'}吉利，也顺口${que.length && pz.length > 1 ? `；字里带${que.join('、')}的排在前面` : ''}。` : sayNo}
+          say={ran.pairs?.length ? '每对共用一个字，另一个字音不撞，喊起来分得清；笔画算法也都算吉利。' : ran.pairs && !missingXing.length ? (want0 ? `带「${want0}」字的没有成对的，去掉或换一个「想要的字」再看。` : '可以分别选男孩、女孩各配一份名单，自己挑两个配。') : pz.length ? `${pz.length > 1 ? '这些名字按起名书的笔画算法都算' : '这个名字按起名书的笔画算法算'}吉利，也顺口${pz.length > 1 && que.some((q) => pz.some((p) => p.wx.includes(q))) ? `；字里带${que.join('、')}的排在前面` : ''}。` : sayNo}
           rows={[
             // 来起名的先看到名字：前三个直接写在结论卡里，全部的在下面
             ...(ran.pairs?.length ? [['先看几对', <>{ran.pairs.slice(0, 3).map((x) => <span key={x.a.ming + x.b.ming} style={{ display: 'block' }}>{tidy(`${rf.xing}${x.a.show}、${rf.xing}${x.b.show}`)}</span>)}</>] as [ReactNode, ReactNode]] : pz.length ? [[pz.length > 3 ? '先看三个' : '名字', tidy(pz.slice(0, 3).map((p) => rf.xing + p.show).join('、'))] as [ReactNode, ReactNode]] : []),
@@ -776,7 +776,7 @@ export default function QimingTool() {
         <label>出生时刻（选填）<Hint>不清楚可以留空，填了更准。</Hint><DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /><TimeZh t={form.time} /></label>
         <BadTime t={form.time} />
         {/* 第十轮 p23-10：跟哥哥姐姐用同一个字、避开长辈的字 */}
-        <Bad at={at('want')}><Say max={10} value={form.want ?? ''} onValue={(want) => set({ want })}>{(box, help) => <><label>想要的字（选填）<Hint>如跟姐姐用同一个字；填几个的，用到一个就列。</Hint><input {...box} placeholder="如：安" /></label>{help}</>}</Say></Bad>
+        <Bad at={at('want')}><Say max={10} value={form.want ?? ''} onValue={(want) => set({ want })}>{(box, help) => <><label>想要的字（选填）<Hint>如跟姐姐用同一个字；填了几个字的，名字里用到一个就列出来。</Hint><input {...box} placeholder="如：安" /></label>{help}</>}</Say></Bad>
         <Bad at={at('avoid')}><Say max={20} value={form.avoid ?? ''} onValue={(avoid) => set({ avoid })}>{(box, help) => <><label>不要的字（选填）<Hint>如长辈名字里的字。</Hint><input {...box} placeholder="如：伟、芳" /></label>{help}</>}</Say></Bad>
       </Form>
       <Live say={live} />

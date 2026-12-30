@@ -34,6 +34,7 @@ export function jiaojieOf(date: string, withQi = false): string {
   if (jie) {
     const name: string = jie.getName();
     const [now, before] = JIE_MONTH[name];
+    if (/^北京时间 ?23:\d\d$/.test(jieClock(jie.getSolar()))) return `${jieClock(jie.getSolar())} 交${name}：已经是夜里 23 点以后，这天的宜忌和时辰都按${name}以后看`;
     return `${jieClock(jie.getSolar())} 交${name}：交节以后才按节气算${now}，交节以前的时辰仍属${before}`; // 第五轮 O-01：「这天起」读着像整天
   }
   const qi = withQi ? lunar.getCurrentQi() : null;

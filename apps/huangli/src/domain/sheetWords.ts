@@ -10,5 +10,7 @@ export function sheetWords(type: Commission['type'], v: Pick<FinalVersion, 'clie
   const day = mon + n < 14 ? `${n ? weekday(d, today) : '今天'}（${Number(d.slice(5, 7))}月${Number(d.slice(8))}日）` : dateLabel(d); // 下周日以后的只写日期
   const at = (hour: string) => hour.replace(/^.*?（([\d:–]+(?: 点)?)，([^，）]+).*$|^.*$/, (_, h, t) => (h ? `${t} ${h}` : ''));
   const does = v.items.filter((x) => x.date === d).map((x) => `${at(x.hour)}${x.label.replace(/（.*?）/g, '').replace(/^嫁娶$/, '迎亲')}`);
-  return `${who}${day}${does.join('，')}，日子和时辰都在单子上${n ? '，东西提前备好' : ''}。`;
+  // 婚期不是最近那件的，也说出来；时辰有一件没定的，不说「时辰都在单子上」
+  const wed = type === 'marriage' && v.items.find((x) => x.itemId === 'jiaqu' && x.date > d);
+  return `${who}${day}${does.join('、')}${wed ? `，${dateLabel(wed.date)}迎亲` : ''}，${v.items.every((x) => x.hour) ? '日子和时辰' : '日子'}都在单子上${n ? '，东西提前备好' : ''}。`;
 }

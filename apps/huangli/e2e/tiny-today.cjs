@@ -25,37 +25,16 @@ const url = new URL(process.argv[2]);
       await p.waitForSelector('.today-hours .zl-sum .tw');
       await p.waitForSelector('.leaf-yiji');
       await p.evaluate(() => document.fonts.ready);
-      const href = p.url();
       for (const [width, height] of [[320, 568], [280, 540], [375, 667]]) {
         await p.setViewportSize({ width, height });
         await p.evaluate(() => scrollTo(0, 0));
-        const buttons = p.locator('.leaf-jumps button');
-        assert.equal(await buttons.count(), 2);
         assert.match(await p.locator('.today-nav').innerText(), /2月6日/);
-        assert.equal(await p.locator('.leaf-day').first().isVisible(), false);
+        assert.equal(await p.locator('.leaf-day').first().isVisible(), true); // 撕历最要紧的大日期，再小的屏也在
         assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
-        assert.ok(await buttons.evaluateAll(list => list.every(btn => {
-          const r = btn.getBoundingClientRect();
-          return r.height >= 44 && r.width >= 44 &&
-            btn.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
-        })));
-        for (const [i, sel] of ['.leaf-yiji', '#today-hours-h'].entries()) {
-          if (i) await buttons.nth(i).press('Enter');
-          else await buttons.nth(i).tap();
-          await p.waitForFunction(selector => {
-            const el = document.querySelector(selector);
-            const top = el.getBoundingClientRect().top;
-            return document.activeElement === el && top >= document.querySelector('.app-head').getBoundingClientRect().bottom &&
-              top + 44 < document.querySelector('.app-tabbar').getBoundingClientRect().top;
-          }, sel, { timeout: 5000 });
-          assert.equal(p.url(), href);
-          await p.evaluate(() => scrollTo(0, 0));
-        }
-        console.log(engine.name(), width, '日期、宽度、点按、焦点、时辰通过');
+        console.log(engine.name(), width, '日期、宽度通过');
       }
       await p.setViewportSize({ width: 402, height: 874 });
       await p.waitForSelector('.leaf-day');
-      assert.equal(await p.locator('.leaf-jumps').isVisible(), false);
       assert.deepEqual(errors, []);
     } finally { await browser.close(); }
   }

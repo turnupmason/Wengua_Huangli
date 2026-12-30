@@ -302,7 +302,7 @@ function behindOf(sorted: AlmanacJudgedData[], best: AlmanacJudgedData[], shan: 
 export const sameHours = (d: AlmanacJudgedData, top?: AlmanacJudgedData) => !!top && !!onlyHours(d) && onlyHours(d) === onlyHours(top);
 export function backWhy(d: AlmanacJudgedData, owners?: Record<string, string>, top?: AlmanacJudgedData): string {
   const c = d.cautions;
-  const late = sameHours(d, top) ? '交节' : lateHead(c);
+  const late = c.some((x) => LATE_RE.test(x)) && sameHours(d, top) /* 不交节的两天也会只有同一段钟点能用 */ ? '交节' : lateHead(c);
   const xs = [
     d.ji.some((x) => x.startsWith('月忌')) && '月忌',
     c.some((x) => x.startsWith('归忌日')) && !d.zonghe?.why.some((w) => /归忌日（/.test(w)) && guijiSay(c.find((x) => x.startsWith('归忌日'))),

@@ -181,6 +181,8 @@ export function eventState(e: EventId, today: string): { next?: string; last?: s
 
 /** 刚剪过的，哪天剪的（三周内不再推，L03-O）；没剪过、只是手术后先养着的，没有这一天（N22-1：拿空的当日子，理发页打不开）。 */
 export const justCut = (today: string): string => { const s = eventState('titou', today); return (s.rest && !s.nurse && s.last) || ''; };
+/** 定过理发、日子过了还没说剪没剪的：理发页先问一句，不当剪过了把日子收走（盲审 u01-H1）。 */
+export const askCut = (today: string): string => { const d = justCut(today); return d && !answerOf({ name: eventState('titou', today).name!, date: d }) ? d : ''; };
 /** 动过手术、拔牙、住院不到半个月：洗头、理发先不推荐（r10-A）；疫苗、体检、平常看病不算（N22-3）。给最近那回的叫法。 */
 export function healing(d: string): string | undefined {
   const xs = comingDates('').filter((x) => x.event === 'qiuyi' && HEAL.test(x.name) && (x.date < d ? answerOf(x) !== 'moved' : x.date === d && !!answerOf(x)) && daysTo(d, x.date) < 15);
@@ -328,7 +330,7 @@ export const askItem = (x: Coming, today: string): LineItem => ({ key: `ask|${x.
 export function bornAsk(today: string): { name: string; date: string } | undefined {
   const s = loadStore();
   const j = s.sets[s.cur] ?? {};
-  const k = j.pregnant && !jiaDue(j, today) ? (j.kids ?? []).find((x) => x.birth <= today && daysTo(today, x.birth) <= 42) : undefined;
+  const k = j.pregnant && !jiaDue(j, today) ? (j.kids ?? []).find((x) => x.birth <= today && !x.time && !x.sex /* 时刻、男女都填了的已经生了 */ && daysTo(today, x.birth) <= 42) : undefined;
   const x = k && { name: '宝宝出生', date: k.birth };
   return x && !answerOf(x) ? x : undefined;
 }
@@ -341,7 +343,7 @@ export interface LineItem { /** 替客户定的，只列一行 */ guest?: true; 
 /** homePlan.ts 算好的：show 从哪天起上这一行。 */
 export interface Soon { /** 人在国外，这天给谁打生日电话；date 是国内那边的生日 */ call?: { who: string; date: string }; step?: Step; name: string; date: string; show: string; hash: string; sang?: boolean; is?: boolean; note?: string; due?: boolean; fest?: true; todo?: string; child?: true; reno?: true; /** 装修那步过了还没说办没办 */ ask?: 'after' }
 /** 家里的日子、我家一改就重算。 */
-const soonKey = () => ['huangli.family.v1', 'huangli.jia.v2', 'huangli.picked.v1', 'huangli.ta.v1', 'huangli.follow.v1', 'huangli.abroad.v1'].map((k) => localStorage.getItem(k) ?? '').join('\n');
+const soonKey = () => ['huangli.family.v1', 'huangli.jia.v2', 'huangli.picked.v1', 'huangli.ta.v1', 'huangli.follow.v1', 'huangli.abroad.v1'].map((k) => localStorage.getItem(k) ?? '').join('\n') + (nianLocal() ? '' : ((c) => (nextSpring(c.day, 1) === shift(c.day, 1) ? `\n${c.h}` : ''))(nowClock())) /* 人在国外的除夕：那行写的是国内这会儿，过一个钟头重算 */;
 const soonSaved = (): { key: string; at: string; items: Soon[]; ji?: string[] } | null => { try { return JSON.parse(localStorage.getItem(SOON) ?? 'null'); } catch { return null; } };
 /** 存好的往后 40 天家里的日子，不管到没到该说的那天：今日页首句用（services/digest.ts homeNow）。 */
 export const soonSaid = (): Soon[] => { const s = soonSaved(), key = soonKey(), near = s?.key === key ? s.items : []; return far?.key.endsWith(`\n${key}`) ? [...near, ...far.items.filter((x) => !near.some((v) => v.name === x.name && v.date === x.date))] : near; };

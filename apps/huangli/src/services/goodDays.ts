@@ -64,7 +64,7 @@ export async function zhengSay(date: string, x0?: GoodDay): Promise<string> {
   const { m, d } = lunarMd(date);
   if (m !== 1) return '';
   const x = x0 ?? await afterZheng(date);
-  return `正月${d <= 10 ? '初' : d < 20 ? '十' : d === 20 ? '二' : d < 30 ? '廿' : '三'}${'十一二三四五六七八九'[d % 10]}，家里讲究的等出正月${x ? `，${mdOf(x.date)}（${weekOf(x.date)}）` : ''}`;
+  return `正月${d <= 10 ? '初' : d < 20 ? '十' : d === 20 ? '二' : d < 30 ? '廿' : '三'}${'十一二三四五六七八九'[d % 10]}，家里讲究的等出正月${x ? `，可以改 ${mdOf(x.date)}（${weekOf(x.date)}）` : ''}`;
 }
 /** avoid：忌日由问的人自己给，不等「家里的日子」那份——那份正是它在算，等着就两头卡死，首页一直转圈。从 from 起 n 天里头一个合适理发的日子：除夕店关得早，除夕当天和 noLittle 的不算。没有给 undefined，取不到就抛。 */
 export const firstHair = async (from: string, n: number, avoid?: string[]): Promise<string | undefined> => (await goodDays(from, n, [itemOf('titou')], avoid && Promise.resolve())).titou?.find((v) => !v.sang && !avoid?.includes(v.date) && !isEve(v.date) && !noLittle(nowClock().day, v.date, 'titou'))?.date;

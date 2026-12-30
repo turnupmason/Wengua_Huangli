@@ -147,7 +147,7 @@ describe('pick#17（X3-2）、pick#22（U12-4）、z2', () => {
   it('时段里只有次吉：说「都一般，挑次吉的」，不说「没有大吉、吉的时辰；也可以」', () => {
     const h = (zhi: string, verdict: '大吉' | '次吉') => ({ zhi, verdict, range: '' });
     const s = hoursLine([h('丑', '大吉'), h('午', '次吉')])!;
-    expect(s).toMatch(/^7–21 点的时辰都一般，挑次吉的：午时/);
+    expect(s).toMatch(/^7–21 点里最好的是次吉：午时/);
     expect(s).not.toContain('没有大吉、吉的时辰');
   });
 });

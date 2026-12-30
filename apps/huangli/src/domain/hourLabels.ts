@@ -14,7 +14,7 @@ export const jieTag = (h: { notes?: string[] }) => {
 };
 /** 「巳时（9–11 点，上午）」「戌时（19–21 点，晚上）」「卯时（5–7 点，清早，交节前，按上月）」：钟点照服务器 range（server/shichen.ts rangeOf），全站一种写法「7–9 点」；时段词每个时辰都注（D-0037 追加）。 */
 // 第五轮 C-31：交节当天的子时是前一天 23 点起，写明，免得读成当天夜里 23 点（那时已交节）
-export const hourLabel = (h: { zhi: string; range: string; notes?: string[] }) => `${h.zhi}时（${[jieTag(h) && h.zhi === '子' ? '前一天 23 点到 1 点' : h.range, hourTag(h.zhi), jieTag(h)].filter(Boolean).join('，')}）`;
+export const hourLabel = (h: { zhi: string; range: string; notes?: string[] }) => `${h.zhi}时（${[h.zhi === '子' ? '前一天 23 点到 1 点' : h.range, hourTag(h.zhi), jieTag(h)].filter(Boolean).join('，')}）`;
 
 /**
  * 推荐时段按事定（D-0021 第 16、19 点；C-07、C-11、C-17）：只此一表。

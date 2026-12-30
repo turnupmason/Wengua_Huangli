@@ -121,7 +121,7 @@ describe('理发', () => {
     at('2026-12-29', 14);
     const ls = { 'huangli.picked.v1': { titou: '2026-12-27' } };
     const t = await face('#/pick?e=titou&m=2026-12', { ls });
-    expect(t).toMatch(/上次 ?12月27日剪的，下面是 ?1月17日以后的好日子/);
+    expect(t).toMatch(/上次 ?12月27日剪的，隔三周再挑：下面是 ?1月17日以后的好日子/);
     expect(t).toMatch(/1月17日起，这个月有 \d+ 天好日子/); // 翻到一月
     expect(t).not.toMatch(/12月30日（周三）/);
     const d = await face('#/pick?e=titou&m=2026-12&d=2026-12-29', { ls });

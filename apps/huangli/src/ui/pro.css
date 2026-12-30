@@ -41,7 +41,7 @@
 /* 核对单一条一条的：折下来的字对齐在记号后面，不和下一条的记号混在一起 */
 .ps-table .ps-li { padding-left: 1.1em; text-indent: -1.1em; }
 .ps-tuck > i ~ :is(.pq-0, .alm-nw:has(> .pq-0:first-child)), .ps-tuck > i + .tw > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; } /* 「· 《玉匣记》」书名号左边那半格收掉，和下一条的字对齐 */
-.ps-check td[data-k="公历"] > span { white-space: nowrap; } /* 「2026年12月30日」不折成「30／日」，只在（周三）前换行 */
+.ps-check td[data-f="公历"] > span { white-space: nowrap; } /* 「2026年12月30日」不折成「30／日」，只在（周三）前换行 */
 .ps-li i { display: inline-block; width: 1.1em; margin-right: -0.25em; font-style: normal; text-indent: 0; }
 .app .pro-hours button { border-color: var(--rule-2); border-radius: 10px; }
 /* 定稿缺项：每条可点，跳到要填的栏 */
@@ -270,9 +270,9 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
   .pro-print.print-wrap .ps-table thead tr:not(.ps-running), .pro-print.print-wrap .ps-table colgroup { display: none; }
   .pro-print.print-wrap .ps-table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 3mm; border: 1px solid #999; }
   .pro-print.print-wrap .ps-table tbody td { display: block; border: 0; border-bottom: 1px dotted #ccc; }
-  .pro-print.print-wrap .ps-table tbody td[data-k="用事"] { grid-column: 1 / -1; font-weight: 600; }
-  .pro-print.print-wrap .ps-table tbody td[data-k="时辰"] { grid-area: 2 / 2; }
-  .pro-print.print-wrap .ps-table tbody td[data-k="农历"] { grid-column: 1 / -1; }
+  .pro-print.print-wrap .ps-table tbody td[data-f="用事"] { grid-column: 1 / -1; font-weight: 600; }
+  .pro-print.print-wrap .ps-table tbody td[data-f="时辰"] { grid-area: 2 / 2; }
+  .pro-print.print-wrap .ps-table tbody td[data-f="农历"] { grid-column: 1 / -1; }
   .pro-print.print-wrap .ps-table tbody td:last-child { grid-column: 1 / -1; border-bottom: 0; }
   .pro-print.print-wrap .ps-table tbody td::before { content: attr(data-k); display: block; font-size: 8.5pt; color: #666; }
 }
@@ -685,7 +685,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .app .ps-unsaid > p { margin: 0; }
 @media (min-width: 601px) { .ps-phone { display: none; } }
 .ps-unsaid ul { margin: 4px 0 0; padding-inline-start: 1.2em; }
-.pro-partners { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+.pro-partners { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; border: 0; }
 .pro-partners > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 30em; }
 .pro-partners > legend { padding: 0; font: 600 var(--fs-md) var(--sn); }
 .pro-partners > small { color: var(--mo-3); font: var(--fs-sm)/1.6 var(--sn); }
@@ -736,30 +736,30 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .pro-print .ps-card .ps-table tbody > tr { display: grid; grid-template-columns: 5.6fr 7.2fr 7.2fr; margin: auto 0 0; border: 0.75pt solid #b8a98c; }
 .pro-print .ps-card .ps-table tbody > tr:not(.ps-end, .ps-tail)::before { content: ''; grid-area: 1 / 1 / 2 / -1; background: #f5efe2; }
 .pro-print .ps-card .ps-table tbody td { display: block; position: relative; grid-column: 1 / -1; padding: 0 4mm 2mm calc(4mm + 3.2em); border: 0; }
-.pro-print .ps-card .ps-table tbody td[data-k="农历"] { padding-top: 2mm; }
-.pro-print .ps-card .ps-table tbody td:is([data-k="用事"], [data-k="公历"], [data-k="时辰"]) { grid-area: 1 / 1; padding: 2.2mm 0 2.2mm 4mm; font-size: 1.17em; font-weight: 600; line-height: 1.4; }
-.pro-print .ps-card .ps-table tbody td[data-k="公历"] { grid-area: 1 / 2; }
-.pro-print .ps-card .ps-table tbody td[data-k="时辰"] { grid-area: 1 / 3; padding-inline: 0 4mm; text-align: end; }
+.pro-print .ps-card .ps-table tbody td[data-f="农历"] { padding-top: 2mm; }
+.pro-print .ps-card .ps-table tbody td:is([data-f="用事"], [data-f="公历"], [data-f="时辰"]) { grid-area: 1 / 1; padding: 2.2mm 0 2.2mm 4mm; font-size: 1.17em; font-weight: 600; line-height: 1.4; }
+.pro-print .ps-card .ps-table tbody td[data-f="公历"] { grid-area: 1 / 2; }
+.pro-print .ps-card .ps-table tbody td[data-f="时辰"] { grid-area: 1 / 3; padding-inline: 0 4mm; text-align: end; }
 .pro-print .ps-card .ps-table tbody td::before { content: none; }
-.pro-print .ps-card .ps-table tbody td:is([data-k="农历"], [data-k="简要理由"]:not(:empty))::before { content: '农历'; position: absolute; left: 4mm; font-size: 0.85em; line-height: 1.88; color: #7a6a4f; }
-.pro-print .ps-card .ps-table tbody td[data-k="简要理由"]:not(:empty)::before { content: '理由'; }
+.pro-print .ps-card .ps-table tbody td:is([data-f="农历"], [data-f="简要理由"]:not(:empty))::before { content: attr(data-k); position: absolute; left: 4mm; font-size: 0.85em; line-height: 1.88; color: #7a6a4f; }
+.pro-print .ps-card .ps-table tbody td[data-f="简要理由"]:not(:empty)::before { content: '理由'; }
 .pro-print .ps-card .ps-table tbody td:empty { display: none; }
 /* 两件以内：事名一条，日子和时辰放大另起一行 */
 .pro-print .ps-card.ps-big .ps-table tbody > tr:not(.ps-end) { grid-template-columns: 11fr 10fr; }
-.pro-print .ps-card.ps-big .ps-table tbody td[data-k="用事"] { grid-area: 1 / 1 / 2 / -1; padding-block: 1.6mm; font-size: 1.25em; }
-.pro-print .ps-card.ps-big .ps-table tbody td:is([data-k="公历"], [data-k="时辰"]) { grid-area: 2 / 1; padding-block: 3mm 1.5mm; font-size: 1.4em; }
-.pro-print .ps-card.ps-big .ps-table tbody td[data-k="时辰"] { grid-area: 2 / 2; }
+.pro-print .ps-card.ps-big .ps-table tbody td[data-f="用事"] { grid-area: 1 / 1 / 2 / -1; padding-block: 1.6mm; font-size: 1.25em; }
+.pro-print .ps-card.ps-big .ps-table tbody td:is([data-f="公历"], [data-f="时辰"]) { grid-area: 2 / 1; padding-block: 3mm 1.5mm; font-size: 1.4em; }
+.pro-print .ps-card.ps-big .ps-table tbody td[data-f="时辰"] { grid-area: 2 / 2; }
 .pro-print .ps-card .ps-table tbody > tr.ps-tail { margin-top: -4mm; } /* 长意见拆下来的那一截，贴着上半块 */
 /* 四件以上：一件占三四行，五件也在一页里（手机上照旧一样一行） */
 @media print, screen and (min-width: 601px) {
   .pro-print .ps-card.ps-many .ps-table { gap: 3mm; margin-top: 3mm; }
   .pro-print .ps-card.ps-many .ps-table tbody > tr.ps-tail { margin-top: -3mm; }
   .pro-print .ps-card.ps-many .ps-table tbody td { padding-bottom: 1.2mm; }
-  .pro-print .ps-card.ps-many .ps-table tbody td[data-k="农历"] { padding-top: 1.4mm; }
-  .pro-print .ps-card.ps-many .ps-table tbody td:is([data-k="用事"], [data-k="公历"], [data-k="时辰"]) { padding-block: 1.3mm; }
-  .pro-print .ps-card.ps-many .ps-table td[data-k="农历"] > p:first-of-type { display: inline; margin-inline-start: 1em; }
-  .pro-print .ps-card.ps-many .ps-table td[data-k="简要理由"] > p:not(.ps-note) { display: inline; }
-  .pro-print .ps-card.ps-many .ps-table td[data-k="简要理由"] > p:not(.ps-note) + p:not(.ps-note)::before { content: '；'; }
+  .pro-print .ps-card.ps-many .ps-table tbody td[data-f="农历"] { padding-top: 1.4mm; }
+  .pro-print .ps-card.ps-many .ps-table tbody td:is([data-f="用事"], [data-f="公历"], [data-f="时辰"]) { padding-block: 1.3mm; }
+  .pro-print .ps-card.ps-many .ps-table td[data-f="农历"] > p:first-of-type { display: inline; margin-inline-start: 1em; }
+  .pro-print .ps-card.ps-many .ps-table td[data-f="简要理由"] > p:not(.ps-note) { display: inline; }
+  .pro-print .ps-card.ps-many .ps-table td[data-f="简要理由"] > p:not(.ps-note) + p:not(.ps-note)::before { content: '；'; }
 }
 /* 做七：和各件事一样的一块 */
 .pro-print .ps-client .ps-qi { margin: 0 0 4mm; border: 0.75pt solid #b8a98c; }
@@ -777,11 +777,11 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
   .pro-print .print-sheet.ps-card .ps-table tbody > tr:not(.ps-end) { grid-template-columns: minmax(0, 1fr); }
   .pro-print .print-sheet.ps-card .ps-table tbody > tr:not(.ps-end, .ps-tail)::before { grid-area: 1 / 1 / 4 / 2; }
   .pro-print .print-sheet.ps-card .ps-table tbody td { padding-inline: 3mm; }
-  .pro-print .print-sheet.ps-card .ps-table tbody td:is([data-k="农历"], [data-k="简要理由"]) { grid-row: auto / span 1; padding-inline-start: calc(3mm + 3em); }
-  .pro-print .print-sheet.ps-card .ps-table tbody td:is([data-k="农历"], [data-k="简要理由"])::before { left: 3mm; }
-  .pro-print .print-sheet.ps-card .ps-table tbody td[data-k="用事"] { grid-area: 1 / 1; padding-block: 2mm 0; font-size: 1.17em; }
-  .pro-print .print-sheet.ps-card .ps-table tbody td[data-k="公历"] { grid-area: 2 / 1; padding-block: 0; font-size: 1.17em; }
-  .pro-print .print-sheet.ps-card .ps-table tbody td[data-k="时辰"] { grid-area: 3 / 1; padding-block: 0 2mm; font-size: 1.17em; text-align: start; }
+  .pro-print .print-sheet.ps-card .ps-table tbody td:is([data-f="农历"], [data-f="简要理由"]) { grid-row: auto / span 1; padding-inline-start: calc(3mm + 3em); }
+  .pro-print .print-sheet.ps-card .ps-table tbody td:is([data-f="农历"], [data-f="简要理由"])::before { left: 3mm; }
+  .pro-print .print-sheet.ps-card .ps-table tbody td[data-f="用事"] { grid-area: 1 / 1; padding-block: 2mm 0; font-size: 1.17em; }
+  .pro-print .print-sheet.ps-card .ps-table tbody td[data-f="公历"] { grid-area: 2 / 1; padding-block: 0; font-size: 1.17em; }
+  .pro-print .print-sheet.ps-card .ps-table tbody td[data-f="时辰"] { grid-area: 3 / 1; padding-block: 0 2mm; font-size: 1.17em; text-align: start; }
 }
 @media print {
   .pro-print .print-sheet.ps-client { --ps-edge: 0mm; min-height: 240mm; }
@@ -879,8 +879,8 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .pro-print .ps-client .ps-k { position: absolute; right: 100%; width: 3.76em; font-size: 0.85em; line-height: 1.88; color: #7a6a4f; }
 .pro-print .ps-client .ps-k > i { display: none; font-style: normal; }
 @media print, screen and (min-width: 601px) {
-  .pro-print .ps-card.ps-many .ps-table td[data-k="农历"] > .ps-row:first-of-type > .ps-k { position: static; font-size: inherit; line-height: inherit; color: inherit; }
-  .pro-print .ps-card.ps-many .ps-table td[data-k="农历"] > .ps-row:first-of-type > .ps-k > i { display: inline; }
+  .pro-print .ps-card.ps-many .ps-table td[data-f="农历"] > .ps-row:first-of-type > .ps-k { position: static; font-size: inherit; line-height: inherit; color: inherit; }
+  .pro-print .ps-card.ps-many .ps-table td[data-f="农历"] > .ps-row:first-of-type > .ps-k > i { display: inline; }
   .pro-print .ps-card.ps-many .ps-table .ps-li i { display: none; }
   .pro-print .ps-card.ps-many .ps-table .ps-li { padding-left: 0; text-indent: 0; }
 }
@@ -917,8 +917,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .pro-page .alm-pagehead h2.is-long { 
   .pro-print .ps-client.ps-tight .ps-table { gap: 2.5mm; margin-top: 2.5mm; }
   .pro-print .ps-client.ps-tight .ps-table tbody > tr.ps-tail { margin-top: -2.5mm; }
   .pro-print .ps-client.ps-tight .ps-table tbody td { padding-block: 0 1.2mm; }
-  .pro-print .ps-client.ps-tight .ps-table tbody td[data-k="农历"] { padding-top: 1.2mm; }
-  .pro-print .ps-client.ps-tight .ps-table tbody td:is([data-k="用事"], [data-k="公历"], [data-k="时辰"]) { padding-block: 1.3mm; }
+  .pro-print .ps-client.ps-tight .ps-table tbody td[data-f="农历"] { padding-top: 1.2mm; }
+  .pro-print .ps-client.ps-tight .ps-table tbody td:is([data-f="用事"], [data-f="公历"], [data-f="时辰"]) { padding-block: 1.3mm; }
   .pro-print .ps-client.ps-tight footer { padding-top: 1.1mm; }
   .pro-print .ps-client.ps-tight footer .ps-basis { margin-top: 3.6mm; } /* 盖章处下面离字也要 4 毫米 */
   .pro-print .print-sheet.ps-check.ps-many.ps-tight, .pro-print .print-sheet.ps-check.ps-many.ps-tight .ps-table td { line-height: 1.25; }

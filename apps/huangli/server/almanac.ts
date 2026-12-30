@@ -988,7 +988,7 @@ export function yearCount(month: string, event: EventId, couple?: Couple, from?:
   const t = (d: DayTier) => d.tier !== '平';
   // 只是去领证的（work）：接亲的俗忌管不到登记，就给第一个好的工作日
   const ns = skip?.size ? yd.filter((d) => !skip.has(d.date)) : yd;
-  const near = work ? yd.find(t) ?? yd[0] : inOrder ? yd.find((d) => !d.sj) ?? yd[0] : nearGood(ns, (d) => d);
+  const near = work ? yd.find(t) ?? yd[0] : inOrder ? yd.find((d) => !d.sj && d.date.slice(0, 7) === yd[0]!.date.slice(0, 7)) ?? yd[0] /* 俗忌只在当月里让：为避寅日把能下葬的一整月跳过去，家属白等六周 */ : nearGood(ns, (d) => d);
   // 第十一轮 p16-N7、r30-3：最近的周末（大陆调休上班的不算）、最近的工作日各给一天：好日子里不逢俗忌的在前，一天都没有才给「平」
   const nearIn = (ok: (d: string) => boolean): DayTier | undefined => ((l) => ((x) => x && { date: x.date, tier: x.tier })(l.find((d) => t(d) && !d.sj && !d.qm) ?? l.find(t) ?? l.find((d) => !d.sj) ?? l[0]))(ns.filter((d) => ok(d.date)));
   const weekend = work || URGENT_SANG.has(event) ? undefined : nearIn(isWeekend);
@@ -1130,7 +1130,7 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
   if (!top.length) return { top: 0, flat: 0, part, ...(scope === 'full' ? { year: yearCount(month, event, couple, from, zhu, tz, work, undefined, undefined, undefined, undefined, undefined, cut) } : {}), ...(sangDays.length ? { sang: sangDays } : {}), ...dayOf };
   const b = top[0];
   // 结论卡第一行（按月页、分享说「往后最近的好日子」也用这天）：等级最高里最早的一天；逢俗忌、书上点名排后、要等交节的让开，都逢才用 b。比它早、低一等的好日子放进 near
-  const clean = (d: AlmanacJudgedData) => !skip?.has(d.date) && (!!work || (!sujiDay(d.cautions) && !d.zonghe?.back?.length && !d.cautions.some((c) => LATE_RE.test(c))));
+  const clean = (d: AlmanacJudgedData) => !skip?.has(d.date) && !(preg && pregnantOn(true, d.date, due) && taishenDayHit(d.ganzhi, event)) /* 家有孕妇：胎神当天在床、在灶的不荐 */ && (!!work || (!sujiDay(d.cautions) && !d.zonghe?.back?.length && !d.cautions.some((c) => LATE_RE.test(c))));
   const early = (ok: (d: AlmanacJudgedData) => boolean) => top.filter((d) => ok(d) && clean(d)).sort((x, y) => (x.date < y.date ? -1 : 1))[0];
   const lead = (scope === 'now' || scope === 'month') && rowCard(event) && tierOf(b) !== '平' ? (top1 ? undefined : early((d) => !compareTier(d, b, tj(d), tj(b)) && tb(d) === tb(b))) ?? b : undefined;
   // 修墓、立碑这类不赶时间的丧事也说最近的一天（今日页推的就是它）

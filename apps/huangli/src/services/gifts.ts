@@ -17,7 +17,8 @@ function save(x: Record<string, Gift>): boolean {
   window.dispatchEvent(new Event(EVT));
   return true;
 }
-export const addGift = (g: Gift) => save({ ...readGifts(), [`${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`]: g });
+/** id：改原来那笔；不给就是新记一笔。 */
+export const addGift = (g: Gift, id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`) => save({ ...readGifts(), [id]: g });
 export const dropGift = (id: string) => save(Object.fromEntries(Object.entries(readGifts()).filter(([k]) => k !== id)));
 /** 一人一行：最近的在前。got、gave 是钱数合计；owe：收过、后来一直没回的。 */
 export function byWho(gs: Record<string, Gift>): { who: string; got: number; gave: number; owe: boolean; list: [string, Gift][] }[] {

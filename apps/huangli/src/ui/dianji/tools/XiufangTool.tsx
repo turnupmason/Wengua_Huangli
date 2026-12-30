@@ -244,7 +244,7 @@ export default function XiufangTool() {
               return <option key={name} value={String(i + 1)}>{s ? `${monSay(i)}（${cn(s.a)}到${cn(s.b)}）` : monSay(i)}</option>;
             })}
           </select>
-          {yOk && form.m && <Hint tail={<span style={ready ? undefined : { visibility: 'hidden' }}>{tidy(`${ready ? spanDates(monthSpan(yNum, Number(form.m)), yNum, true).join('到') : `${yNum}年12月7日到${yNum + 1}年1月4日`}。`)}</span>}>{`老书叫${monSay(Number(form.m) - 1)}，月份按节气分，不从农历初一起：`}</Hint> /* 起止要等资料：先占着地方，到了不把下面推开 */}
+          {yOk && form.m && <Hint tail={<span style={ready ? undefined : { visibility: 'hidden' }}>{tidy(`${ready ? spanDates(monthSpan(yNum, Number(form.m)), yNum, true).join('到') : `${yNum}年12月7日到${yNum + 1}年1月4日`}。`)}</span>}>{`这个月老书叫${monSay(Number(form.m) - 1)}；老书的月份按节气分，不从农历初一起：`}</Hint> /* 起止要等资料：先占着地方，到了不把下面推开 */}
         </label>
         {/* 和大门朝向一样在九宫格上点；知道得更细的再从 24 个方向里挑 */}
         <Bad at={at('fang')}><div className="dj-face pro-wide">

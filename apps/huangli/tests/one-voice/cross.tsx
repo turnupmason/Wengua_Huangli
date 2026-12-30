@@ -271,11 +271,11 @@ export const CROSS: Cross[] = [
     }
     return out;
   } },
-  { id: '叫人挑的钟点贴着出门避', daily: true, say: '顶上「非办不可就挑X时」，盘上X时贴着「长途避」，又没说跑长途避开它（D-0045：同一等里全标了的照样推，但要说一声）', group: 'T', samples: ['r30-8', 'r08-1'], run: async ({ days, full }) => {
+  { id: '叫人挑的钟点贴着出门避', daily: true, say: '顶上「要办事就挑X时」，盘上X时贴着「长途避」，又没说跑长途避开它（D-0045：同一等里全标了的照样推，但要说一声）', group: 'T', samples: ['r30-8', 'r08-1'], run: async ({ days, full }) => {
     const out: Hit[] = [];
     for (const d of days) {
       const p = await todayPage(d, full ? '没填' : JW[days.indexOf(d) % 3], false);
-      const l = line(p, /(非办不可就挑|平常办事挑)/);
+      const l = line(p, /(要办事就挑|平常办事挑)/);
       const told = zhisIn(p.lines.flatMap((x) => [...x.matchAll(/跑长途避开([子丑寅卯辰巳午未申酉戌亥时、]+)/g)].map((m) => m[1])).join(''));
       const hit = zhisIn(l ?? '').filter((z) => farOf(p).grid.includes(z) && !told.includes(z) && !farOf(p).avoid.includes(z));
       if (l && hit.length && !/出远门|坐车|开车|出门/.test(l)) out.push({ at: d, a: ['首屏', cut(l)], b: ['时辰盘', `${hit.join('')}时贴着「长途避」`] });
@@ -323,7 +323,7 @@ export const CROSS: Cross[] = [
     const rows = digestOf(TODAY, 30);
     for (const x of full ? rows : rows.filter((r) => ['2026-12-24', '2027-01-01'].includes(r.d))) {
       const p = await todayPage(x.d, '没填', false);
-      const l = line(p, /(非办不可就挑|平常办事挑|平常办事好时辰)/) ?? '';
+      const l = line(p, /(要办事就挑|平常办事挑|平常办事好时辰)/) ?? '';
       const span = (s: string) => new Set([...s.matchAll(/(\d+)–(\d+)/g)].flatMap((m) => Array.from({ length: (Number(m[2]) - Number(m[1])) / 2 }, (_, k) => Number(m[1]) + 2 * k)));
       const a = span(x.h ?? ''), b = span(l);
       const can = nice(mineDays([x], () => undefined, { days: [] })[0].yi).length > 0; // 这天有能办的事：两边都得写上，一字不差（D-0047 第 159 条）

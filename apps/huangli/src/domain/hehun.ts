@@ -10,7 +10,7 @@ import { CHONG, GAN, ZHI, ke, xing, zhiAt, zi } from './ganzhi';
 import { birthGz } from './lichun';
 import { WX5, baziCount } from './qiming';
 
-export interface HehunPerson { y: number; m: number; d: number; /** 出生时（0–23），不知可省 */ hh?: number | null }
+export interface HehunPerson { y: number; m: number; d: number; /** 出生时（0–23），不知可省 */ hh?: number | null; /** 出生时的分钟：交节那个时辰里生的，差一分钟就差一年、一个月 */ mm?: number }
 export interface Bazi { year: string; month: string; day: string; time: string | null; nayin: string; yearSolar: number }
 export interface HehunTables {
   hehun: { nayin_hehun: { grade: Record<string, string> }; shengxiao: { he: string[]; hai: string[]; chong: string[] }; lvcai_jiugong: { hehun_tu: Record<string, string>; lvcai_youan: Record<string, string> } };
@@ -55,7 +55,7 @@ export function baziOf(p: HehunPerson): Bazi {
   // 原来按中午 12 点推，立春在下午的（如 1995-02-04）属相差一年。按当天最后一刻排年柱、月柱（日柱照当天，时柱本来就空）。
   const ymd = `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`;
   const late = p.hh == null && birthGz(ymd, '00:00') !== birthGz(ymd, '23:59');
-  const ec = (late ? Solar.fromYmdHms(p.y, p.m, p.d, 23, 59, 59) : Solar.fromYmdHms(p.y, p.m, p.d, p.hh ?? 12, 0, 0)).getLunar().getEightChar();
+  const ec = (late ? Solar.fromYmdHms(p.y, p.m, p.d, 23, 59, 59) : Solar.fromYmdHms(p.y, p.m, p.d, p.hh ?? 12, p.hh == null ? 0 : p.mm ?? 0, 0)).getLunar().getEightChar();
   const year = ec.getYear() as string;
   // 立春前出生，命年属上一年。
   const yearSolar = p.y - (JIAZI_YEAR(p.y) === year ? 0 : 1);

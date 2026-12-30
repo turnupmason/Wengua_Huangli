@@ -817,7 +817,7 @@ export function candBound(c: Commission, itemId: string, dateOf: (itemId: string
   const bb = c.type === 'baobao' ? babyDays(c) : null;
   // 第七轮 R6（n3）：剃胎头满月逢丁，按《选择》前移一天，那一天也列（同选日子 dingShift）
   const ding = bb && itemId === 'titai' && dayGz(bb.manyue)[0] === '丁' ? plusDays(bb.manyue, -1) : null;
-  const own = ding ? { date: ding, label: `满月（${mdy(bb!.manyue, c.from)}）是丁日，老说法丁日不剃头，提前一天（${mdy(ding, c.from)}）` } /* 第九轮 J5（x5-T3、y4-T3）：不说「逢丁前移」 */ : bb && (itemId === 'manyue' || itemId === 'titai') ? { date: bb.manyue, label: `满月（${mdy(bb.manyue, c.from)}）` } : bb && itemId === 'bairi' ? { date: bb.bairi, label: `百日（${mdy(bb.bairi, c.from)}）` } : null;
+  const own = ding ? { date: ding, label: `满月前一天（${mdy(ding, c.from)}；满月那天是丁日，老说法丁日不剃头）` } /* 第九轮 J5（x5-T3、y4-T3）：不说「逢丁前移」 */ : bb && (itemId === 'manyue' || itemId === 'titai') ? { date: bb.manyue, label: `满月（${mdy(bb.manyue, c.from)}）` } : bb && itemId === 'bairi' ? { date: bb.bairi, label: `百日（${mdy(bb.bairi, c.from)}）` } : null;
   return own && (!prev || own.date > prev.date) ? { ...own, strict: false } : prev;
 }
 /**

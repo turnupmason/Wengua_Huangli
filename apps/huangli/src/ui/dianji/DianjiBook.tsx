@@ -111,7 +111,7 @@ const NARROW = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 1023
 /** 「回去」那条写回哪儿；典籍里自己翻页的、直接打开的不给。 */
 export function backLabel(from: string): string | null {
   const m = /^#\/(today|pick|tuisuan|pro)\b/.exec(from);
-  return m ? { today: '今日', pick: '选日子', tuisuan: '推算', pro: '日课单' }[m[1] as 'today'] : from === '' || from === '#' || from === '#/' || (from.startsWith('#/dianji') && !from.startsWith('#/dianji/jie')) ? null : '刚才那页';
+  return m ? { today: '今日', pick: '选日子', tuisuan: '推算', pro: '日课单' }[m[1] as 'today'] : from.startsWith('#/dianji/search?') ? '检索结果' : from === '' || from === '#' || from === '#/' || (from.startsWith('#/dianji') && !from.startsWith('#/dianji/jie')) ? null : '刚才那页';
 }
 function useCameFrom(prev: string): { href: string; label: string } | null {
   const [from] = useState(() => (history.state?.djFrom as string | undefined) ?? `#${prev}`);

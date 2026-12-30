@@ -326,7 +326,7 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
       const [all, up, down] = [WUYUN[j(dy.wuxing)], LIUQI[j(yq.sitian)], LIUQI[j(yq.zaiquan)]];
       // 第四轮 H-27（u1）：「偏热」和「寒气偏多」放一句仍看不懂到底冷不冷——说清是古书推算、冷热会交替、实际看天气预报
       const base = tai === '太过' ? `全年还夹着偏多的${all}气` : `全年${all}气不足`;
-      return `按古书推算：上半年偏${up}，下半年偏${down}；${base}${tai === '太过' && all !== up && all !== down ? `，所以不是一直${up}，冷热干湿会交替` : ''}。实际冷不冷看当地天气预报。`;
+      return `${yqGz === f.yearGanzhi ? '' : `从大寒起就算${yqGz}年的气候。`}按古书推算：上半年偏${up}，下半年偏${down}；${base}${tai === '太过' && all !== up && all !== down ? `，所以不是一直${up}，冷热干湿会交替` : ''}。实际冷不冷看当地天气预报。`;
     })(),
     rows: [
       ['大运', `${j(dy.wuxing)}运${tai}（${j(dy.yin)}，${j(dy.ji)}）`],

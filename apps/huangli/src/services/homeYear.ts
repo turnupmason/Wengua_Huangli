@@ -33,7 +33,8 @@ export function homeYear(today: string, j: Jia, hours: Record<string, string | u
   }).filter((r) => !isZhousui(kids, r))));
   const taken = hourTaken(today);
   const fest = myFests(today, true).map((s): YearRow => { const at = taken.has(s.date) ? '' : seasonHour(s, hours[s.date]); return { date: s.date, title: s.name, kind: 'fest', says: [s.what.replace(/。$/, '')], ...(at ? { hour: at } : {}) }; });
-  const pick = openDates(today).map((x): YearRow => ({ date: x.date, title: x.name, kind: 'pick', ...(x.sang ? { sang: true } : {}), says: [x.event ? chongSay(x.date, today, x.sang, false, x.event === 'chuxing') : ''].filter(Boolean), ...(picks[x.key] ? { hour: picks[x.key] } : {}) }));
+  // 丧事日课单里的「头七」和家里日子的「父亲头七」是同一天同一件，只留写了是谁的那行
+  const pick = openDates(today).filter((x) => !(x.sang && home.some((h) => h.sang && h.date === x.date && h.title.endsWith(x.name)))).map((x): YearRow => ({ date: x.date, title: x.name, kind: 'pick', ...(x.sang ? { sang: true } : {}), says: [x.event ? chongSay(x.date, today, x.sang, false, x.event === 'chuxing') : ''].filter(Boolean), ...(picks[x.key] ? { hour: picks[x.key] } : {}) }));
   // 勾过的神也排进来（N15-4）；拜天公那天节令里已经有了，不重说
   const gods = shenDays(readRemind().gods ?? [], today).filter((g) => !(g.name === '玉皇上帝' && fest.some((f) => f.date === g.date))).map((g): YearRow => ({ date: g.date, title: g.what ?? `${g.name}神诞`, kind: 'home', god: true, lunar: g.lunar, says: ['香烛果品前一晚备好'] }));
   // 迎财神就是正月初五：节令那一行已经写了，两行并成一行，要备的跟过去

@@ -137,7 +137,7 @@ const ProView = lazyRetry(() => {
 }, '日课单');
 
 /** 页里自己的返回，从里到外：单子预览、编辑页、「我的」里面几页、从别处点进来的书、典籍和推算 */
-const UP = ['.print-tools > button:first-child', '.pro-back', '.app-back a', '.dj-book > .is-back', '.dj-page > .dj-crumb a'];
+const UP = ['.print-tools > button:first-child', '.alm-pagehead > .pro-back', '.app-back a', '.dj-book > .is-back', '.dj-page > .dj-crumb a'];
 type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute; bad?: string; outsideMonth?: string } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string } | { page: 'tixing' } | { page: 'renqing' } | { page: 'fankui' } | { page: 'cunfen' } | { page: 'wode' } | { page: 'guonian' } | { page: 'shun' } | { page: 'zhou' } | { page: 'yue' };
 
 const ZHI = new Set(ZODIAC.map((z) => z.zhi));
@@ -433,7 +433,7 @@ export function App() {
     const on = (e: HashChangeEvent) => {
       if (samePage(e)) return;
       cancelNavigation();
-      from.current = e.oldURL.split('#')[1] ?? '';
+      from.current = e.oldURL.split('#')[1] || '/today'; // 刚打开时地址是空的，那就是今日页
       const next = parseRoute(location.hash);
       if (next.page === 'pick') {
         void PickView.preload();
@@ -511,9 +511,10 @@ export function App() {
     window.scrollTo(0, 0);
   };
   const tab = route.page, inMine = /^(tixing|cunfen|guonian|renqing|shun|zhou|yue|fankui)$/.test(tab); // 「我的」里面的几页：给一条回去的路，顶上「我的」亮着（a031、a110～118）
+  const jiaFrom = ((q) => (route.page === 'today' && q.get('jia') && /^#\/(?!today)/.test(q.get('back') ?? '') ? q.get('back')! : ''))(new URLSearchParams(location.hash.split('?')[1])); // 从「我的」来填「我家」的
   // App 里面几页：返回固定在顶栏左边（iOS 的样子），滚到哪都点得到；正文顶上那一行由 feel-more.css 收起。点的就是页里那一处，回哪一层照它
-  const inner = hasNativeBridge() && (inMine || (route.page === 'pro' ? /(?:^|&)(?:c|sample)=/.test(route.query) : 'hash' in route && /^#?\/(?:tuisuan|dianji)\/\w/.test(route.hash)));
-  const goUp = () => { const el = UP.map((x) => document.querySelector<HTMLElement>(x)).find((x) => x); if (el) el.click(); else location.hash = inMine ? '#/wode' : `#/${tab}`; };
+  const inner = hasNativeBridge() && (inMine || !!jiaFrom || (route.page === 'pro' ? /(?:^|&)(?:c|sample)=/.test(route.query) : 'hash' in route && /^#?\/(?:tuisuan|dianji)\/\w/.test(route.hash)));
+  const goUp = () => { if (jiaFrom) return void location.replace(jiaFrom); const el = UP.map((x) => document.querySelector<HTMLElement>(x)).find((x) => x); if (el) el.click(); else location.hash = inMine ? '#/wode' : `#/${tab}`; };
   // iPhone、iPad 网页上头一次存下资料时说一句怎么留住（D-0040 第三节）：首屏出完再下载，下载不到就不说
   const [Tip, setTip] = useState<ComponentType | null>(null);
   useEffect(() => {

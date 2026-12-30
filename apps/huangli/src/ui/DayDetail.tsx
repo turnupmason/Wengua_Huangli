@@ -772,7 +772,7 @@ function XzBlock({ xz, owners, zhu, j, jiaWord = '我家', ev, shop, xph = [], f
   return (
     <div className="alm-xz">
       {/* 第六轮 F-54（D-0023 第 6 点）：丧葬写过世的人（哪年生）或主祭的人，不写「我家」的称呼 */}
-      <p className="alm-why-note">{tidy([<b>{tidy(living ? `和${jiaWord}的配合` : xz.cls === '葬事' ? (zhu?.wang ? `和过世的人（${zhu.wang}年生）的配合` : '和主祭的人的配合') : `和${jiaWord}的配合`)}</b>, tidy(!living && xz.cls !== '葬事' && !head ? '' : `（${living ? `做寿材、修生基是给在世的人办的，按${jiaWord}本人的生年看` /* 第二十轮 M2 */ : xz.cls === '葬事' ? (zhu?.wang ? `按过世的人看：正面相冲的日子不选，只冲生肖的${ev === 'anzang' || ev === 'chubin' ? `${eventLabel(ev).replace(/（.*$/, '')}降一等` : '当天留意即可' /* 第九轮 X11（z9-A1、z9-T1） */}` /* 第二十轮 M4：烧灵屋等不说「安葬」；第八轮 R11-1（z9）：只有安葬、出殡降等（server/xiangzhu.ts WANG_DOWN） */ : '主祭的人、孝子被冲的当天留意即可；填了过世的人的生日按过世的人看') : head}）`, 4)])}</p>
+      <p className="alm-why-note">{tidy([<b>{tidy(living ? `和${jiaWord}的配合` : xz.cls === '葬事' ? (zhu?.wang ? `和过世的人（${zhu.wang}年生）的配合` : '和主祭的人的配合') : `和${jiaWord}的配合`)}</b>, tidy(!living && xz.cls !== '葬事' && !head ? '' : `（${living ? `做寿材、修生基是给在世的人办的，按${jiaWord}本人的生年看` /* 第二十轮 M2 */ : xz.cls === '葬事' ? (zhu?.wang ? `按过世的人看：正面相冲的日子不选，只冲生肖的${ev === 'anzang' || ev === 'chubin' ? `${eventLabel(ev).replace(/（.*$/, '')}降一等` : '当天留意即可' /* 第九轮 X11（z9-A1、z9-T1） */}` /* 第二十轮 M4：烧灵屋等不说「安葬」；第八轮 R11-1（z9）：只有安葬、出殡降等（server/xiangzhu.ts WANG_DOWN） */ : '主祭的人、孝子被冲的当天留意即可；填了过世的人的生日，就按过世的人看') : head}）`, 4)])}</p>
       {/* 第六轮 F-51：婚嫁冲新娘、新郎，「几部书怎么说」里已说，这里不再说第二遍 */}
       {/* 一个人既当主事人又当女主人时同一句只列一次（第六轮 A-11） */}
       {[...new Set(xz.veto.filter((r) => !(ev === 'jiaqu' && /^日支\S冲女命本命/.test(r) && j?.zonghe?.why.some((w) => /冲新(娘|郎)/.test(w)))).map(p))].map((x) => <p key={x} className="is-bad">{tidy([dx ? "✕ 不宜：" : "✕ 不宜（最多只算凶）：", x.replace(/，古书说最要避开$/, '') /* 补做2（x18-B4）：结论已说「最要避开」，依据只说犯了什么 */])}</p>)}
@@ -786,7 +786,7 @@ function XzBlock({ xz, owners, zhu, j, jiaWord = '我家', ev, shop, xph = [], f
       {!xz.veto.length && !xz.minor.length && !xz.good.length && !(hx.xph.length > 0 && !famHit.length && !hunDown.length) /* r20-8：只有相刑一条时，不先说「没有不利」再说「相刑」 */ && <p className="alm-why-note">{tidy(`· ${noneLine}`)}</p>}
       {/* 复审 g2-40：几条「留意」放在一个「留意」小标题下，每条不再以「· 留意：」开头 */}
       {(stay.length > 0 || heedNotes.length > 0 || !!otherChong || !!kidKe || hx.xph.length > 0) && <p className="alm-why-head">留意</p>}
-      {stay.length > 0 && <p className="alm-why-note">{tidy(`· 房子坐的那一方（大门背后）${stay.map((r) => p(r).replace(/^只搬进去、不动工就不受影响（要装修请另挑「室内装修」的日子）：房子坐的那一方（大门背后）/, '').replace(/^只搬进去、不动工就不受影响（要装修请另挑「室内装修」的日子）：/, '').replace(/^今年「五黄」到了房子坐的那一方（大门背后）$/, '今年「五黄」到了这里')).join('，又')}：${ev === 'anchuang' ? '只安床、不动工就不受影响' : ev === 'anzao' ? '只安灶、不动工就不受影响' : '只搬进去、不动工就不受影响；要装修另挑「室内装修」的日子'}`) /* fix16 B3-14（x17）：安床、安灶页不说「只搬进去」（同日课单 noWorkTail） */}</p>}
+      {stay.length > 0 && <p className="alm-why-note">{tidy(`· 房子坐的那一方（大门背后）${stay.map((r) => p(r).replace(/^只搬进去、不动工就不受影响（要装修请另挑「室内装修」的日子）：房子坐的那一方（大门背后）/, '').replace(/^只搬进去、不动工就不受影响（要装修请另挑「室内装修」的日子）：/, '').replace(/^今年「五黄」到了房子坐的那一方（大门背后）$/, '今年「五黄」到了这里')).join('，又')}：${ev === 'anchuang' ? '只安床、不动工就不受影响' : ev === 'anzao' ? '只安灶、不动工就不受影响' : '只搬进去、不拆墙动土就不受影响；屋里装修按「室内装修」挑，不看朝向'}`) /* fix16 B3-14（x17）：安床、安灶页不说「只搬进去」（同日课单 noWorkTail） */}</p>}
       {heedNotes.map((r) => <p key={r} className="alm-why-note">{tidy(`· ${p(r)}`)}</p>)}
       {otherChong && <p className="alm-why-note">{tidy(`· ${otherChong}`)}</p>}
       {kidKe && <p className="alm-why-note">{tidy(`· ${kidKe}`)}</p>}
@@ -956,7 +956,7 @@ function XzHours({ alt, fine, date, hours, owners, ban, hard, win, badDay, ev, g
       {badDay && <p className="alm-why-note">{tidy('下面的时辰只在不得不这天办时参考。') /* 第九轮 X6（z9-A3、z10-A2）：顶上已说这天不宜，这里不再说第二遍 */}</p>}
       {best.length ? (
         <>
-          {fallback && <p className="alm-why-note">{tidy([span, best.length > 1 ? "的时辰都一般，挑这几个次吉的：" : "的时辰都一般，挑这个次吉的："]) /* 第九轮 X5（z2-T2）：只有一个不说「这几个」 */ /* 第八轮第二轮 z2：不说「没有大吉、吉的时辰，也可以」 */}</p>}
+          {fallback && <p className="alm-why-note">{tidy([span, "里最好的是次吉："]) /* 第九轮 X5（z2-T2）：只有一个不说「这几个」 */ /* 第八轮第二轮 z2：不说「没有大吉、吉的时辰，也可以」 */}</p>}
           {displayHours.filter((h) => !ended.has(h.zhi)) /* 第十轮 y3-T1：已过的时辰不再列，上面一句已说哪几个过了 */.map((h) => <p key={h.zhi}>{tidy([<b>{tidy([recLabel(h, ev), h.verdict])}</b>, "：", tidy(say(h, true))])}</p>)}
           {!badDay && landingHs && landingHs.length > 0 && <p className="alm-why-note">{tidy(landTail(best, landingHs))}</p>}
           {/* fix16 B3-26（k9）：推荐只在下午等，考试、面试定在别的时辰的怎么办 */}

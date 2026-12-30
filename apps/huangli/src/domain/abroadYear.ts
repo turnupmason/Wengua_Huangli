@@ -33,6 +33,7 @@ function eveSay(eve: string, tz?: string, mourn?: boolean): { plan: string; on: 
 export function eveShort(eve: string, tz?: string, hour = 0): string {
   const h = aheadOf(eve, tz, 0);
   if (h < 0 && hour > 24 + h && 24 + h >= 7) return h < -11 ? (hour < 32 + h ? `${clock(32 + h)}以后，国内就天亮了` : '国内已经是初一白天') : '国内已经是初一，明天再打';
+  if (h > 0 && 18 + h < 23 && hour > 18 + h) return '国内正吃年夜饭，现在打正好';
   return !h ? '吃年夜饭，和家里视频' : 24 + h >= 7 && h < 0 ? `国内零点是这边${clock(24 + h)}` : h > 0 && 18 + h < 23 ? `国内开饭是这边${clock(18 + h)}` : h > 0 ? `这边${eveCall(eve, tz).clock}给家里打电话` : `${clock(32 + h)}以后给家里打电话`;
 }
 /** 除夕发给家里的图上那一句：国内零点落在这边白天、傍晚的才写（N34i 要什么）。 */
@@ -40,7 +41,7 @@ export const eveTwo = (eve: string, tz?: string): string => { const h = aheadOf(
 /** 初一拜年：国内的初一早上落在这边除夕傍晚的（北美），头天晚上打，当天要打也等到晚上。 */
 function firstSay(first: string, tz?: string): string {
   const h = aheadOf(first, tz, 0);
-  return h < -11 ? `国内初一早上 8 点，是这边除夕${clock(32 + h)}，除夕晚上就能打过去；没打的，今天${clock(32 + h)}以后再打。` : `${callHome(first, tz, 0) || '国内和这边一个钟点，早上 8 点以后打'}。`;
+  return h < -11 ? `国内初一早上 8 点，是这边除夕${clock(32 + h)}，除夕晚上就能打过去；没打的，初一${clock(32 + h)}以后再打。` : `${callHome(first, tz, 0) || '国内和这边一个钟点，早上 8 点以后打'}。`;
 }
 /** 除夕、初一要不要请假：照那年星期几和那边放不放假。 */
 function leave(eve: string, first: string, region: HolidayRegion | ''): string {

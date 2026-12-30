@@ -64,8 +64,8 @@ const YEAR_OK = new RegExp(`^(?:${WHAT}|${TOK}|□)*$`);
 /** 属这个的，在这一年 */
 function oneYear(a: string, y: number): string {
   const z = ZHI[SHU.indexOf(a)], yz = zhiOf(y), head = `${y}年是${ani(y)}年，`;
-  if (z === yz) return `${head}正是属${a}的本命年，也叫值太岁：老说法里这一年大事稳当些，班照上、日子照过。`;
-  if (CHONG(z) === yz) return `${head}和属${a}的正相对，叫冲太岁：老说法里这一年大事稳当些，别的照常。`;
+  if (z === yz) return `${head}正是属${a}的本命年，也叫值太岁：老说法劝这一年办大事稳着点，班照上、日子照过。`;
+  if (CHONG(z) === yz) return `${head}和属${a}的正相对，叫冲太岁：老说法劝这一年办大事稳着点，别的照常。`;
   if ([SHU_HAI[yz], SHU_PO[yz], ...(SHU_XING[yz] ?? '')].includes(z)) return `${head}和属${a}的轻微不合，比本命年、冲太岁轻得多，照常过。`;
   const i = zi(z), he = [zhiAt(i + 4), zhiAt(i + 8), zhiAt(13 - i)].includes(yz);
   return `${head}属${a}的不犯太岁${he ? '，和这一年还合得来' : ''}，照常过就好。`;
@@ -79,7 +79,7 @@ function years(s: string, now: Date): BookAns | null {
     const rest = (at?.[1] ?? s).replace(/属(?:相是|的是)?./, '□');
     if (/本命年/.test(rest) && YEAR_OK.test(rest)) {
       const y = at?.[0] ?? lichunYear(day), i = SHU.indexOf(a), next = y + ((i - (y + 8) % 12 + 12) % 12);
-      return { say: next === y ? oneYear(a, y) : `${at ? `不是，${y}年是${ani(y)}年。` : ''}属${a}的本命年十二年一回，下一个是${next}年。${/注意|怎么|讲究|忌|避/.test(rest) ? '到那年大事稳当些就好，班照上、日子照过；图个喜庆，穿点红也行。' : ''}`, go: [BENMING], w: '本命年' };
+      return { say: next === y ? oneYear(a, y) : `${at ? `不是，${y}年是${ani(y)}年。` : ''}属${a}的本命年十二年一回，下一个是${next}年。${/注意|怎么|讲究|忌|避/.test(rest) ? '到那年办大事稳着点就好，班照上、日子照过；图个喜庆，穿点红也行。' : ''}`, go: [BENMING], w: '本命年' };
     }
     if (!at && /太岁/.test(rest) && /哪一?年|什么时候/.test(rest) && YEAR_OK.test(rest)) {
       const y = lichunYear(day), i = SHU.indexOf(a), to = (n: number) => y + ((n - (y + 8) % 12 + 12) % 12);

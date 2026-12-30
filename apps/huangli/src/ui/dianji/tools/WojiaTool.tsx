@@ -202,7 +202,7 @@ export default function WojiaTool() {
           {k > 1 && <p className="wj-far" role="status">{tidy(`正在看${span(w, year)}。`)}<button type="button" className="dj-inline" onClick={() => show(0)}>回到这个月</button></p>}
           {/* 第 15 组的罗盘「拿罗盘对一下」放在这一行 */}
           <Plan w={w} old={justMoved ? last : undefined} shan={shan} open={open} onOpen={setOpen} />
-          <p className="wj-note">{tidy(`上北下南。人站在房子正中看，点一格看怎么用。${justMoved ? '实线框是这个月新换的，虚线框是原来的。' : ''}`)}{!asking && <button type="button" className="dj-inline" onClick={() => setAsk(true)}>改大门朝向</button>}</p>
+          <p className="wj-note">{tidy(`上北下南。人站在房子正中看，点一格看怎么用。${justMoved ? '实线框是这个月新换的，虚线框是原来的。' : ''}`)}{!asking && <button type="button" className="dj-inline" onClick={() => { setAsk(true); requestAnimationFrame(() => askBox.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() })); }}>改大门朝向</button>}</p>
           <div className="alm-place-pick wj-own" role="group" aria-label="这房子是租的还是自己的">这房子是：{([['zu', '租的'], ['own', '自己的']] as const).map(([v, t]) => <button key={v} type="button" aria-pressed={mine === v} onClick={() => { calc.now!.putWojia(spot, v); setHouse({ ...house, [spot]: v }); }}>{t}</button>)}{!mine && <small>{tidy('自己的，图上多标哪边先别动工。')}</small>}</div>
           <section id="wj-more" className="wj-more" ref={more} hidden={!cell} aria-label={cell ? `${calc.now!.full(cell.dir)}，怎么用` : undefined}>
             {cell && <CellMore c={cell} w={w} home={home} year={year} onClose={() => setOpen('')} />}

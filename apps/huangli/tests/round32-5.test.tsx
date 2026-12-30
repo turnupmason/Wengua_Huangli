@@ -193,7 +193,7 @@ describe('日课单：推荐的那张', () => {
     expect(a.text('anchuang')).toMatch(/2月26日距婚期更近，但和婚期相冲（新床最忌冲嫁日）/);
     const b = await sheet(c({ anchuang: { date: '2027-02-26' } }), 'd2', tap(/^换一天$/, 1)); // 第 0 个是嫁娶的
     expect(b.card('anchuang')).toMatch(/2月17日/);
-    expect(b.text('anchuang')).toMatch(/你定的是2027年2月26日（周五）「上吉」，比推荐的高一等，只是和婚期相冲（新床最忌冲嫁日）。/);
+    expect(b.text('anchuang')).toMatch(/你定的是2027年2月26日（周五）「上吉」，比推荐的那天还好，只是和婚期相冲（新床最忌冲嫁日）。/);
   }, 60000);
   it('没定婚期时，安床按哪天往前挑，就是嫁娶那张卡上的那天', async () => {
     at('2026-12-24T10:20');

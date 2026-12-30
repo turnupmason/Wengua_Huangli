@@ -29,7 +29,7 @@ export function hoursLine(hours?: (Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'>
   // 第四轮 C-07：次吉里没有上午的，再给上午不凶的「平」
   const am = pick.some((h) => '辰巳午'.includes(h.zhi)) ? undefined : hours.find((h) => '辰巳午'.includes(h.zhi) && h.verdict === '平' && !ban?.has(h.zhi) && !jieTag(h) && !noRec(h as ZiliaoHour));
   // 第八轮第二轮 z2（阿May）：「没有大吉、吉的时辰；也可以」让人犯迷糊（到底几点），直说时段里的都一般、挑次吉的
-  if (pick.length) return `${span}的时辰都一般，挑次吉的：${pick.map(rec).join('、')}${am ? `；上午不凶的有${hourLabel(am).slice(0, -1)}，平）` : ''}`;
+  if (pick.length) return `${span}里最好的是次吉：${pick.map(rec).join('、')}${am ? `；上午不凶的有${hourLabel(am).slice(0, -1)}，平）` : ''}`;
   // 第六轮 F-62、C-08（回归）：一个都没有时，和页面「按你挑时辰」同一份（usableWhenNone）：时段里不凶的 → 交节后段 → 时段外能用的 → 直说
   // 创始人 2026-12-18（R-YXJ-2D0-009）：婚嫁只剩刑破害新人的时辰，退一步列一个，日子不降等
   const xf = xphFallback(hours as ZiliaoHour[], ban, win, hard ?? ban);
@@ -631,7 +631,7 @@ export function dayShareLines(o0: DayShareOpts & { judged: AlmanacJudgedData }):
   const bare = listed.filter((x) => x.text && !codeOf(x) && !/^只有.*能用$/.test(x.text) /* 落地页「好时辰」一行已写 */);
   const rest = Number(more?.[1] ?? 0) + bare.length;
   // 第十一轮裁决：hs 带不了的「几点办」一句（不宜的日子、只在时段外、都和新人相害、开席）也带上；hs 带得了的只补「上午不凶的有……」
-  const hc = !hl ? '' : isGood(o.judged) && /^好时辰：|的时辰都一般，挑次吉的：/.test(hl) ? hl.split('；上午不凶的有').slice(1).map((x) => hourCodeOf(`上午不凶的有${x}`)).join('') : hourCodeOf(sayLite(hl));
+  const hc = !hl ? '' : isGood(o.judged) && /^好时辰：|里最好的是次吉：/.test(hl) ? hl.split('；上午不凶的有').slice(1).map((x) => hourCodeOf(`上午不凶的有${x}`)).join('') : hourCodeOf(sayLite(hl));
   // 几部书说不宜：和文字、页面同一个数（《剋择讲义》也算一部）
   const bk = /(?:(\d+) 部说宜、)?(\d+) 部说忌/.exec(o.books ?? '');
   const codes = [...new Set([...listed.map(codeOf).filter((c) => c && !(c === 'D' && /没有好时辰/.test(hl ?? '') && hc)).map((c) => (bk && /^B\d\d$/.test(c) ? `B${bk[2]}${bk[1] ?? 0}` : c)), hc, ...(rest ? [`${/^条旧俗/.test(more?.[2] ?? '') ? 'o' : /和旧俗/.test(more?.[2] ?? '') ? 'q' : 'p'}${rest}`] : [])])].filter(Boolean);

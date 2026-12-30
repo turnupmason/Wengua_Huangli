@@ -16,6 +16,9 @@ describe('八字合婚（B080）', () => {
 
   it('只有一方缺火，摘要和明细都说清方向', () => {
     const a = { y: 1990, m: 2, d: 15 };
+    // 交节那个时辰里生的，按分钟比（盲审 d4：立春 10:13，10:30 生的已是庚午年）
+    expect(baziOf({ y: 1990, m: 2, d: 4, hh: 10, mm: 30 })).toMatchObject({ year: '庚午', month: '戊寅' });
+    expect(baziOf({ y: 1990, m: 2, d: 4, hh: 10, mm: 5 })).toMatchObject({ year: '己巳', month: '丁丑' });
     const b = { y: 1992, m: 9, d: 23, hh: 15 };
     expect(hehun(a, b, tables).summary).toContain('女方缺火，男方正好有');
     expect(hehun(b, a, tables).summary).toContain('男方缺火，女方正好有');

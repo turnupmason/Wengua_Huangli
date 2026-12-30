@@ -31,6 +31,8 @@ export async function whyOf(event: EventId, date: string, jia: Jia = jiaNow()): 
 /** 定好的日子里等级变了的一天。say：「搬家 1月23日：按家里人重算，从上吉变成平。」；why：原因一句（可能为空）；hash 看这天，swap 去换一天。 */
 export interface PickChange { event: EventId; date: string; name: string; from: string; to: string; worse: boolean; say: string; why: string; hash: string; swap: string }
 const TIER = ['上吉', '次吉', '平', '凶', '大凶'];
+/** 这回算出来的等级：日课单里自己定的凶日，定的时候没记等级，照这里的说。 */
+const nowTier = new Map<string, string>();
 /** 自己挑得动日子的几件，才说「有更早的」。 */
 const EARLIER = new Set<EventId>(['jiaqu', 'dinghun', 'banjia', 'kaiye', 'zhuangxiu', 'anchuang', 'qiyue']);
 const md = (d: string) => dayOf(d, nowClock().day);
@@ -53,6 +55,7 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
     if (told && !(couple ? couple.brideGz && couple.groomGz : zhu?.gz || zhu?.nv)) return;
     const to = (await fetchOften(date, 1, [{ e: event, couple, zhu }])).days[0]?.tiers[0]?.tier;
     if (!to) return;
+    nowTier.set(`${event}|${date}`, to);
     const s = JSON.stringify([couple, zhu?.gz, zhu?.nv, zhu?.shan, zhu?.wang, zhu?.fen]);
     // 填了生日以后，前面冒出一样好、更好的一天，照实告诉他（p13-L1：定了 5月24日，存完生日 3月4日也行，没人说）
     if (was?.t && was.s && was.s !== s && !(was.v && was.v < today) && EARLIER.has(event) && daysTo(date, today) > 30) {
@@ -96,7 +99,7 @@ export async function badLines(list: Coming[] = comingDates(nowClock().day)): Pr
 /** 没重算过的，照定的时候记下的等级。 */
 function linesOf(xs: Coming[], cs: PickChange[]): Map<string, string> {
   const out = new Map<string, string>(), all = infos(), j = jiaNow();
-  for (const x of xs) { const t = cs.find((c) => c.event === x.event && c.date === x.date)?.to ?? all[`${x.event}|${x.date}`]?.t; if (t?.includes('凶')) out.set(`${x.event}|${x.date}`, badSay(t, j.single && !j.kids?.length)); }
+  for (const x of xs) { const t = cs.find((c) => c.event === x.event && c.date === x.date)?.to ?? all[`${x.event}|${x.date}`]?.t ?? nowTier.get(`${x.event}|${x.date}`); if (t?.includes('凶')) out.set(`${x.event}|${x.date}`, badSay(t, j.single && !j.kids?.length)); }
   return out;
 }
 /** 页面用的同一份。 */

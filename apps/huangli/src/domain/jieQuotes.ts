@@ -285,7 +285,8 @@ export function jieNexts(today: string): [k: string, n: number][] {
 /** 首页「当天和前两天」那句：换下平常的七十二候。 */
 export const jieWu = (date: string): { say: string; k: string } | undefined => {
   const k = jieSoon(date);
-  return k ? { k, say: `${k}，《${SHU[JIE[k][0][0]][1]}》说：${JIE[k][0][3]}` } : undefined;
+  const far = k ? ['', '第二天', '再过两天'][[0, 1, 2].findIndex((n) => jieOf(plus(date, n)) === k)] : ''; // 还没到的说清（盲审 d4：4月2日只写「清明」）
+  return k ? { k, say: `${far}${k}，《${SHU[JIE[k][0][0]][1]}》说：${JIE[k][0][3]}` } : undefined;
 };
 /** 从 today 起最近的一次；小年两天。 */
 export function jieDates(k: string, today: string): string[] {

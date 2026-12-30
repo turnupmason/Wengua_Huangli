@@ -98,7 +98,7 @@ it('商店结果未知先核账，不循环扣款，商店确认但服务端未�
   v.unmount();
   render(sheet(u));
   expect(screen.queryByRole('button', { name: /月度会员/ })).toBeNull();
-  await click('已核对无有效订阅，返回套餐');
+  await click('我没有付过款，返回套餐');
   expect(button(/月度会员/)).toBeTruthy();
 });
 it('商品缺失、查不到订单和恢复异常分别给出可执行提示', async () => {

@@ -116,9 +116,9 @@ describe('忌里有理发的那天，讲月忌、杨公忌不再说「理发不�
 });
 
 describe('一句一个说法', () => {
-  it('办事那一格要缓的，几点好写「非办不可就挑」；没填生日的看宜忌', () => {
+  it('办事那一格要缓的，几点好写「要办事就挑」；没填生日的看宜忌', () => {
     expect([holdBiz('缓一缓', false), holdBiz('顺', true), holdBiz(undefined, true), holdBiz(undefined, false)]).toEqual([true, false, true, false]);
-    expect(hourLead(true)).toBe('非办不可就挑'); expect(hourLead(false)).toBe('平常办事挑');
+    expect(hourLead(true)).toBe('要办事就挑'); expect(hourLead(false)).toBe('平常办事挑');
   });
   it('往后几天约：好的在前，别的在后', () => {
     expect(duoAhead([{ d: '2026-12-25', best: false }, { d: '2026-12-26', best: true }], (d) => (d.endsWith('26') ? '周六' : '明天'))).toBe('往后几天约，周六最好，明天也行');

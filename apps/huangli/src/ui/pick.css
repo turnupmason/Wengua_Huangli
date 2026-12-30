@@ -53,7 +53,7 @@ html .app .alm-grid:not(.as-list) > .alm-cell > small[data-three='5'] { font-siz
 .app .alm-grid.as-list { grid-template-columns: minmax(0, 1fr); }
 .app .alm-grid.as-list :is(.alm-wk, .is-out) { display: none; }
 .app .alm-grid.as-list button.alm-cell:not(.is-out) {
-  display: grid; grid-template-columns: 28px 2.4em minmax(0, 1fr) 12px 16px 3.2em; align-items: center; gap: 0 10px;
+  display: grid; grid-template-columns: 28px 2.4em minmax(0, 1fr) 12px 16px 4em; align-items: center; gap: 0 10px;
   height: auto; min-height: 52px; padding: 10px 16px; text-align: left; font: 1rem/1.5 var(--sn);
 }
 /* 每行同一处放同一样：几号、周几、农历，右边休班、升降、等级（原来有「休」的整行往右挤） */
@@ -454,7 +454,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .is-sang :is(.seal-x, .seal-x-key) { color: var(--mo-2); }
 @media screen and (max-width: 360px) { html:is([data-fs='2'], [data-fs='3']) .app .alm-grid:not(.as-list) .lv-dx .seal-x { padding-inline: 0; letter-spacing: -.04em; } } /* 相邻两块不粘在一起 */
 .app .is-sang :is(.lv-dx .seal-x, .seal-x-key.is-dx) { background: var(--rule-2); }
-.app :is(.seal, .seal-key).is-nohr { border-style: dashed; color: var(--mo-3); }
+.app.app :is(.seal, .seal-key).is-nohr.is-nohr { border-color: transparent; padding-inline: 0; color: var(--mo-3); }
 /* 圈出来能办的日子 */
 .app .alm-cell.is-mine { box-shadow: inset 0 0 0 2px var(--zhu); border-radius: 10px; }
 .app .pick-mine { margin: 12px 0; padding: 12px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--card); font: var(--fs-md)/1.6 var(--sn); color: var(--mo); }
@@ -712,3 +712,5 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app :is(.pick-this, .pick-fixed) > .pick-small :is(a, button) { display: inline-flex; white-space: normal; align-items: center; min-width: 44px; min-height: 44px; margin: 0; padding: 0; color: var(--mo-3); font: var(--fs-sm) var(--sn); }
 /* 搜索框里正在先问一声、在给电话：原来那件事的结论、月历先收着（mang5b） */
 .alm-page:has([data-asking]) > :is(.alm-calwrap, .alm-side, .alm-foot), .alm-pick:has(> [data-asking]) > :not([data-asking]) { display: none !important; }
+/* 点「看全年」：单子算好插进来时，浏览器会拿页脚当锚、把页面带到单子末尾 */
+.app:has(.alm-year[open]) { overflow-anchor: none; }

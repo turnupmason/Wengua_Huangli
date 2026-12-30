@@ -4,7 +4,7 @@
  */
 import { eveningAt } from './hourLabels';
 import type { Memo } from './after';
-import { aheadOf, callHome } from './callHome';
+import { aheadOf, callHome, clock } from './callHome';
 import { avoidLeft, leftOf, ringAt, saidAvoid } from './drive';
 import { atDesk, errandOf, EVE_TIPS, shown } from './errand';
 import { hushLeft } from './secret';
@@ -265,7 +265,7 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     }
     // 忌日、做七只平平说一句，不挪日子
     if (early && !/[二三四六]七$/.test(h.title) /* 七天一回，前一晚、当天都说，不再提前三天说（5.11） */) add(1, { at: `${h.tell}T10:00`, title: leftSay(h.title, daysTo(h.date, h.tell), true), body: `${md(h.date)}（${wk}）${when && `，${when}`}。${h.sang ? `${todo(h.care?.filter((x) => !/^上香/.test(x)))}${turn(SANG_LEAD, h.date)}` : `${h.early && !src.picked.some((p) => h.early!.includes(`选${md(p.date)}`)) /* 那天搬家的，不叫他那天提前过 */ ? `${h.early}。` : ''}${h.birth && !h.near && !/^你的/.test(h.title) && callHome(h.date) ? `${callHome(h.date)}。` : ''}`}`, hash });
-    add(0, { at: `${h.date}T${morning}`, title: leftSay(h.title, 0, true), ...(h.sang ? { hushed: true as const } : {}), body: h.sang ? `${when && !/^[头二三四五六七]七/.test(h.note ?? '') && !/过世当天/.test(when) ? `${when}。` : ''}${todo(h.on) || '上炷香，或者和家里人说说话。'}` : h.birth ? `${when && `${when}。`}${/^你的/.test(h.title) ? '生日快乐，吃碗长寿面。' : h.child ? '蛋糕、蜡烛摆上，拍张照。' : `一起吃碗长寿面${h.near ? '' : '，不在身边的打个电话'}。${h.near ? '' : aheadOf(h.date) <= -12 ? '国内这会儿是夜里了，昨晚没打的，先发条消息。' : callHome(h.date) && `${callHome(h.date)}。`}`}` : /结婚|领证|在一起/.test(h.title) ? '恭喜。今晚一起吃顿饭吧。' : !h.plain ? '日子记着呢，一起吃顿饭吧。' : isDay(h.title) ? '日子记着呢，好好过。' : '别忘了。', hash });
+    add(0, { at: `${h.date}T${morning}`, title: leftSay(h.title, 0, true), ...(h.sang ? { hushed: true as const } : {}), body: h.sang ? `${when && !/^[头二三四五六七]七/.test(h.note ?? '') && !/过世当天/.test(when) ? `${when}。` : ''}${todo(h.on) || '上炷香，或者和家里人说说话。'}` : h.birth ? `${when && `${when}。`}${/^你的/.test(h.title) ? '生日快乐，吃碗长寿面。' : h.child ? '蛋糕、蜡烛摆上，拍张照。' : `一起吃碗长寿面${h.near ? '' : '，不在身边的打个电话'}。${h.near ? '' : aheadOf(h.date) <= -12 ? `国内这会儿是${clock((Number(morning.slice(0, 2)) - aheadOf(h.date)) % 24)}，${Number(morning.slice(0, 2)) - aheadOf(h.date) < 22 ? '昨晚没打的，现在就打' : '昨晚没打的，先发条消息'}。` : callHome(h.date) && `${callHome(h.date)}。`}`}` : /结婚|领证|在一起/.test(h.title) ? '恭喜。今晚一起吃顿饭吧。' : !h.plain ? '日子记着呢，一起吃顿饭吧。' : isDay(h.title) ? '日子记着呢，好好过。' : '别忘了。', hash });
   }
   out.push(...(src.more ?? []));
   const day = night ? '明天' : '今天';

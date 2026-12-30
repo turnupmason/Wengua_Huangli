@@ -471,7 +471,7 @@ export const isDaliyue = (r: string) => /女命行嫁大利月$/.test(r);
 /** 行嫁月表两说并列（第三轮 F-32）：家庭用户折叠里看一次，不在每个候选日重复。 */
 export const DALIYUE_NOTE = '行嫁月表（大利月、对父母公婆不利的月份等）出自《玉匣记》等通书；官修《协纪辨方书》和胡晖《选择求真》都认为不可靠、不取。对家里人不利的月份照通书避一避；「大利月」只作参考，不算这天的好处。';
 /** 同上，那条老讲究的化解（服务器原话写「今年是新人的婚凶年（男厄、女产年）：」）。 */
-export const slowCure = (t: string) => t.replace(/^今年是新人的婚凶年（[^）]*）：/, '说新人宜缓的那条老讲究可以化解：');
+export const slowCure = (t: string) => t.replace(/^今年是新人的婚凶年（[^）]*）：/, '介意「新人宜缓」的，这天有化解：');
 /** 婚凶年（第三轮 F-30）：选日子与合婚统一说「婚凶年：降一等，仍可办」，不说「不宜出嫁、不宜娶亲」。 */
 /** 同一个属相、同一条忌说了两位的（夫妻同属，或一个人既当主事人又当女主人），并成「属羊的人」一条（r17-3）。 */
 export const sameShu = (xs: string[]) => { const f = (x: string) => x.replace(/^(属.的).+?(本命)/, '$1人$2'); return [...new Set(xs.map((x) => (xs.filter((y) => f(y) === f(x)).length > 1 ? f(x) : x)))]; };
@@ -879,9 +879,10 @@ export function plainVotes(z: Votes): string {
   const who = (xs: string[], k: number, tail = '') => (k <= 2 ? xs.join('') : `${k} 部${tail}`);
   if (!n && kzNo(z)) return `${y === 1 ? yb[0] : `${y} 部古书`}说可以，《剋择讲义》说有忌`; // 第十轮 z7-N2
   if (!n) return y === 1 ? `只有${yb[0]}说到，说可以` : allYes(y);
-  if (!y) return n === 1 ? `只有${nb[0]}说到，说不宜` : `说到的 ${n} 部古书都说不宜`;
-  if (n <= y) return `${who(yb, y, '古书')}说可以，${n < y && n === 1 ? '只有' : ''}${who(nb, n)}说不宜`;
-  return `${who(nb, n, '古书')}说不宜，${y === 1 ? '只有' : ''}${who(yb, y)}说可以`;
+  const kz = kzNo(z) ? '，《剋择讲义》也说有忌' : ''; // 和下面「N 部书里几部说忌」对得上数（盲审 d4）
+  if (!y) return n === 1 ? (kz ? `${nb[0]}说不宜${kz}` : `只有${nb[0]}说到，说不宜`) : `说到的 ${n} 部古书都说不宜${kz}`;
+  if (n <= y) return `${who(yb, y, '古书')}说可以，${n < y && n === 1 && !kz ? '只有' : ''}${who(nb, n)}说不宜${kz}`;
+  return `${who(nb, n, '古书')}说不宜${kz}，${y === 1 ? '只有' : ''}${who(yb, y)}说可以`;
 }
 
 /** 说到的书都说可以（列表、详情、分享、复制文字同一句）。 */
@@ -906,7 +907,7 @@ export function plainBooks(z: Votes, tier: string): string {
   if (n < y) return tier === '凶' || tier === '大凶' ? '多数古书说可以，但另有不利' : '也有书不太赞成'; // 2026-12-17 创始人：不报「有一部书」
   // 第四轮 A-12：一样多为什么算凶
   // 1.25.0（A-12，D-0021 第 2 点）：维持从严，写明「一比一按从严」
-  return n === y ? `说可以和说不宜的书一样多${tier === '凶' || tier === '大凶' ? '，稳妥起见算不宜' : ''}` : '多数书说不宜';
+  return n === y && !kzNo(z) ? `说可以和说不宜的书一样多${tier === '凶' || tier === '大凶' ? '，稳妥起见算不宜' : ''}` : '多数书说不宜';
 }
 /**
  * 第一行。o.why：降等的头一条原因，写进「但另有不利」（第四轮 A-17：「古书都说可以，但和大宝相冲」）；
@@ -918,7 +919,7 @@ export function plainBooks(z: Votes, tier: string): string {
 export function plainLead(z: Votes, tier: string, o: { why?: string; bad?: number; up?: string; pros?: number; first?: string } = {}): string {
   let b = plainBooks(z, tier);
   const up = o.up && /^(.+?)，所以更好$/.exec(o.up)?.[1];
-  if (o.up) b += !up ? `（${o.up}）` : /^\S{0,8}出生年的「/.test(up) ? `，又逢${up}` : `；${up}，更好`; // 括号套括号读不顺（006-6）
+  if (o.up) b += !up ? `（${o.up}）` : /^\S{0,8}出生年的「/.test(up) ? `，又逢${up}，更好` : `；${up}，更好`; // 括号套括号读不顺（006-6）
   if (o.first) return `${LEAD_WORD[tier] ?? tier}，${b}；${o.first}`;
   if (o.why && b.endsWith('但另有不利')) b = b.replace(/另有不利$/, o.why);
   // 第六轮 A-15：「都赞成」紧跟「另有不利」读着打架：改说「都说可以」，小不利另见下面逐条

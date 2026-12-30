@@ -15,7 +15,7 @@ import { readDreams } from '../domain/myDreams';
 import { monthRows } from '../domain/recap';
 import { displayName, type CloudUser } from '../services/accounts';
 import { looksMember, type EntitlementState } from '../services/entitlement';
-import { useFamily } from '../services/family';
+import { mournYear, useFamily } from '../services/family';
 import { giftsOn } from '../services/gifts';
 import { useShuns } from '../services/shun';
 import { weekFrom } from '../services/week';
@@ -113,7 +113,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
       {!ready && <section className="remind-card"><ul className="mine-list">{home}</ul></section> /* 还没填的放最上面：原来在最底下，新来的翻三屏才看到 */}
       <PickChanges />
       {/[?&](fu|ban)=/.test(location.hash) && <FromNote key={location.hash} today={today} top />}
-      <GuonianGo today={today} />
+      {!picks.some((x) => x.sang) && !mournYear(today, 49) && <GuonianGo today={today} />}{/* 正在办丧事的，不先看到过年 */}
       <section className="remind-card">
         <h2>定好的日子</h2>
         {fin && <DoneEarly key={fin.key} item={fin} today={today} close={() => setFin(null)} />}
@@ -364,14 +364,14 @@ function YearCard({ today, state, retry }: { today: string; state: EntitlementSt
   if (!on) return (
     <section className="remind-card mine-year">
       <h2>我们家的一年</h2>
-      <p className="remind-note">{tidy(`从今天到${monthName(yearEnd(today).slice(0, 7), today)}，家里的日子、过节、定好的事排在一张上，一共 ${months.reduce((n, m) => n + m.rows.length, 0)} 件。`)}</p>
+      <p className="remind-note">{tidy(`从今天到${monthName(yearEnd(today).slice(0, 7), today)}，家里的日子、过节、定好的事排在一张表上，一共 ${months.reduce((n, m) => n + m.rows.length, 0)} 件。`)}</p>
       <div className="home-acts"><button type="button" className="is-more" onClick={() => setOn(true)}>{withGo('看这一年')}</button></div>
     </section>
   );
   return (
     <section className="remind-card mine-year">
       <h2>我们家的一年</h2>
-      <p className="remind-note">{tidy(`从今天到${monthName(yearEnd(today).slice(0, 7), today)}，家里的日子、过节、定好的事排在一张上：哪天过、几点好、冲到家里谁。`)}</p>
+      <p className="remind-note">{tidy(`从今天到${monthName(yearEnd(today).slice(0, 7), today)}，家里的日子、过节、定好的事排在一张表上：哪天过、几点好、冲到家里谁。`)}</p>
       {ts.length > 0 && <p className="mine-ts">{tidyUser(`${ts.join('；')}。`)}<small>{tidy('老说法，做事稳当些就好。')}</small></p>}
       <div className="mine-months">{(open ? months : months.slice(0, free)).map((m) => <Month key={m.ym} m={m} today={today} />)}</div>
       {!open && months.length > free && (

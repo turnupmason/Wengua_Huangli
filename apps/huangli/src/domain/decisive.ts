@@ -10,7 +10,7 @@ import { ROAD_ANY } from './eventSay';
 import { AT_WINDOW, isQing } from './altDay';
 import { FLAT } from './calendarShare';
 import { byCourt } from './errand';
-import { afterLabel, bannedHours, bestHours, chongBan, hourLabel, hourWindow, orderHours, usableWhenNone, usableWindow, xphFallback } from './hourSay';
+import { afterLabel, bannedHours, bestHours, chongBan, hourLabel, hourWindow, jieTag, orderHours, usableWhenNone, usableWindow, xphFallback } from './hourSay';
 import { SOON_EV } from './pickCard';
 export { qingSay } from './pickCard';
 import { shenPlain } from './shenPlain';
@@ -184,22 +184,22 @@ export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'c
   if (not === 'late') return { t: '', say: '钟点照约好的，能挑再挑' /* 上面说「挑个好时辰」，这里别成了两个主意（r29-新5）； 钟点别人定的，没有好的就不提（N20-8） */ };
   if (not) return { t: '', say: `白天没有好钟点，照常白天${ev === 'banjia' ? '搬' : ev === 'zhuangxiu' ? '开工' : '去'}就行` }; // N24-2、N23-5
   const eve = ev === 'chuxing' && best && '寅卯'.includes(best.zhi) ? ((u) => [...bs, ...u.calm, ...u.out].find((h) => '酉戌'.includes(h.zhi) && /吉/.test(h.verdict)))(usableWhenNone(left, ban, win)) : undefined;
-  const am = ev === 'kaiye' && best && !'辰巳'.includes(best.zhi) ? left.find((h) => '辰巳'.includes(h.zhi) && /吉/.test(h.verdict) && !ban.has(h.zhi)) : undefined; // 开门的店，上午能用的一起说（r20-30-7）
+  const am = ev === 'kaiye' && best && !'辰巳'.includes(best.zhi) ? left.find((h) => '辰巳'.includes(h.zhi) && !jieTag(h) && /吉/.test(h.verdict) && !ban.has(h.zhi)) : undefined; // 开门的店，上午能用的一起说（r20-30-7）
   if (best) return { t: hourLabel(best), say: `钟点挑${hourLabel(best)}${am ? `；上午开门的，${hourLabel(am)}也行` : ''}${ev === 'chuxing' && '寅卯'.includes(best.zhi) ? `；天没亮、赶不上的，${eve ? `晚上 ${eve.range.replace(/ ?点$/, '')} 点也行` : '照车票走就行'}` : ''}` /* 西边、冬天天亮得晚（N18-C、r08-31-4） */ };
   const had = left.length < hours.length && bestHours(hours, ban, win).hours.length > 0;
   const none = had ? '今天的好时辰已经过了' : '白天没有吉时';
-  const u = usableWhenNone(left, ban, win);
+  const u = usableWhenNone(left, ban, win), use = (h: string) => (had ? `${none}，还能用的是${h}` : `${none}，${h}可以用`);
   if (ev === 'shangren' && !orderHours(u.calm, win).length) return { t: '', say: '' }; // 报到几点公司定，白天没有合适的就不提，不说夜里（N01-4）
   // 出远门白天没有吉时的，不叫人半夜走（r37-4：带两个孩子，写「子时 23–1 点可以用」）
   const calm = orderHours(u.calm, win)[0];
   if (ev === 'chuxing' && (!had || !calm || /夜|晚|凌晨/.test(hourLabel(calm)))) return { t: '', say: `${none}，${ROAD_ANY}` };
-  if (calm) return { t: '', say: `${none}，${hourLabel(calm)}不凶，可以用` };
+  if (calm) return { t: '', say: had ? use(`${hourLabel(calm)}，不凶`) : `${none}，${hourLabel(calm)}不凶，可以用` };
   const x = xphFallback(left, ban, win, bannedHours(j?.cautions));
   if (x) return { t: '', say: `白天的吉时都和新人${x.all || x.kinds || '不合'}，要用这天可以退一步用${hourLabel(x.h)}` };
-  if (u.after[0]) return { t: '', say: `${none}，${afterLabel(u.after[0])}可以用` };
-  if (ev === 'titou') return { t: '', say: '按店里开门的时间去就行' }; // 只剩店没开门的钟点，不说（L03-6）
+  if (u.after[0]) return { t: '', say: use(afterLabel(u.after[0])) };
+  if (ev === 'titou') return { t: '', say: u.out.some((h) => h.zhi === '辰') ? '只有 7–9 点能用，店没开门的按开门时间去' /* 和定之前的卡同一句（onlyNow） */ : '按店里开门的时间去就行' }; // 只剩店没开门的钟点，不说（L03-6）
   const out = orderHours(ev === 'qiyue' ? u.out.filter((h) => '辰戌'.includes(h.zhi)) : u.out)[0];
-  return { t: '', say: out ? `${none}，${hourLabel(out)}可以用` : `${none}，按方便的钟点办` };
+  return { t: '', say: out ? use(hourLabel(out)) : `${none}，按方便的钟点办` };
 }
 /** 出行是「平」的那天怎么办：全站只有这一句（r07-4：同是「平」，一天说照常、一天说另挑）。other：忌栏另有忌出行（月忌、诸事不宜）的，写明是另一说。 */
 export const flatGo = (other = false) => `${FLAT}，照常出门就好${other ? '；书上另有忌出行的说法，仅供参考' : ''}`;

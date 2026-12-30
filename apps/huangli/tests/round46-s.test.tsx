@@ -20,7 +20,7 @@ beforeEach(() => { localStorage.clear(); location.hash = ''; });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 it('退一步用的，直接说是几点（j-2）', () => {
-  expect(nhSay('11–13 点')).toBe('钟点挑 11–13 点（跟新人不算最合）');
+  expect(nhSay('11–13 点')).toBe('好钟点都和新人不太合，非用这天的退一步挑 11–13 点');
   expect(nhSay()).toMatch(/退一步挑/);
 });
 

@@ -57,7 +57,7 @@ describe('古书里的××', () => {
     expect(words(c)).toContain('没有写到');
     expect(c.querySelectorAll('.jie-all a')).toHaveLength(Object.keys(JIE).length);
     expect(backLabel(jieHash('小年'))).toBe('刚才那页');
-    expect(backLabel('#/dianji/search?q=x')).toBeNull();
+    expect(backLabel('#/dianji/search?q=x')).toBe('检索结果');
   });
   it('检索：小年、祭灶、腊八先给这一屏；做梦的、别的不给', () => {
     const got = (q: string) => render(<JieFound q={q} />).container.querySelector('a')?.getAttribute('href');

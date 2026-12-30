@@ -316,7 +316,7 @@ export function chongSay(date: string, today: string, sang = false, home = false
   const others = names.filter((n) => n !== '你');
   const who = `属${ANIMAL['子丑寅卯辰巳午未申酉戌亥'.indexOf(zhi)]}的${names.join('、')}`;
   if (home) return `这天冲${who}，平常过日子照常`;
-  return others.length ? `这天冲${who}，${sang ? '入殓、下葬时回避一下' : trip ? '一道走的话，路上稳着来' : '老习俗办事那会儿先避一避'}` : `这天冲${who}，不用赶，稳着来`;
+  return others.length ? `这天冲${who}，${sang ? '入殓、下葬时回避一下' : trip ? '一道走的话，路上稳着来' : '不用换日子，讲究的办事那会儿避一避'}` : `这天冲${who}，不用赶，稳着来`;
 }
 /** 这件事最好的一段钟点，一句（免费只给这一段）；领证、宴席、考试、看病不挑钟点。断网用上次取到的。 */
 const HOUR = 'huangli.hour.v1';

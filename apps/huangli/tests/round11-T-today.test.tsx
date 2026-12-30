@@ -41,7 +41,7 @@ const jia = (j: Jia) => localStorage.setItem('huangli.jia.v2', JSON.stringify({ 
 const page = (date: string) => render(<TodayView date={date} onDate={() => {}} onPick={() => {}} member />);
 const T = (r: { container: HTMLElement }, s: string) => r.container.querySelector(s)?.textContent ?? '';
 
-describe('跑长途避：盘、文字、「非办不可就挑」只有一份名单（r08-1、r27-1、r27-2、r30-8；D-0042 起叫「长途避」）', () => {
+describe('跑长途避：盘、文字、「要办事就挑」只有一份名单（r08-1、r27-1、r27-2、r30-8；D-0042 起叫「长途避」）', () => {
   it('逐天扫 60 天', () => {
     const off: string[] = [];
     for (let i = 0; i < 60; i++) {

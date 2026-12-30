@@ -336,7 +336,7 @@ const MORE: Record<string, [string | ((v: any) => string), (v: unknown) => boole
   'huangli.ta.v1': [(v) => `「今天和 TA」记的${v.name}`, (v) => isTa(v)],
   'huangli.drive.v1': ['出门几点走', (v) => own(v) && small(v) && JSON.stringify(cleanDrive(v)) !== '{}'],
   'huangli.follow.v1': ['车险续保这类改过的日子', isFollow],
-  'huangli.abroad.v1': ['在国外过年那张单子', bag],
+  'huangli.abroad.v1': ['不回家过年那张单子', bag],
   'huangli.hush.v1': ['不写是什么事的几件', (v) => Array.isArray(v) && v.length > 0 && v.length <= 40 && v.every((x) => typeof x === 'string' && x.length <= 20)],
   'huangli.gifts.v1': [(v) => `人情账 ${Object.keys(v).length} 笔`, (v) => own(v) && Object.keys(v).length > 0 && JSON.stringify(v).length <= 100000 && Object.values(v).every(isGift)],
   'huangli.kept.v1': [(v) => `记着的日子：${names([...new Set(Object.entries(v as Record<string, { name: string }[]>).flatMap(([g, xs]) => xs.map((x) => (g === QUIET || fieldHelp(x.name) ? '一个日子' : x.name))))])}` /* 像求助的原话不列出来 */, (v) => isKept(v)],

@@ -34,7 +34,7 @@ describe('到期提醒', () => {
       expect(new Date(ring).toISOString().slice(0, 10)).toBe(new Date(charge - 2 * 864e5).toISOString().slice(0, 10));
       expect(d.title).toContain(`${Number(due.slice(5, 7))}月${Number(due.slice(8))}日到期`); expect(ics).not.toContain('明天'); expect(d.ring).toBe(DUE_SAY);
     }
-    expect(DUE_SAY).toBe('提前两天的晚上 8 点');
+    expect(DUE_SAY).toBe('到期前两天的晚上 8 点');
   });
 });
 

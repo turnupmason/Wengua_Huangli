@@ -571,7 +571,9 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
   const time1 = <TimeTz who={meR} date={draft.birth} time={draft.time} tz={draft.tz} onTime={(v) => set('time', v)} onTz={(v) => setDraft((d) => ({ ...d, tz: v }))} />;
   const time2 = <TimeTz again who={sheR} date={draft.nvBirth} time={draft.nvTime} tz={draft.nvTz} onTime={(v) => set('nvTime', v)} onTz={(v) => setDraft((d) => ({ ...d, nvTz: v }))} />;
   // 自己是妻子（新娘）的，自己那栏在上：刚填的日期不跳走
-  const girlFirst = wed && (mine ? mine === '女' : draft.self === '女');
+  const girlNow = wed && (mine ? mine === '女' : draft.self === '女'), girlWas = useRef(girlNow);
+  if (!(draft.birth && draft.nvBirth)) girlWas.current = girlNow; // 两格都填了，再点「你是哪一方」不换上下，免得以为填丢了
+  const girlFirst = girlWas.current;
   const birth1 = <Fragment key={girlFirst ? 'b' : 'a'}><BirthInput name="birth" label={`${askSide && mine === '男' ? '你' : meR}的生日（建议填）`} value={draft.birth} bd={draft.bd} onChange={(v, l) => setDraft((d) => ({ ...d, birth: v || undefined, ...byLunar(v, l) }))} />{isLichunDay(draft.birth) && time1}</Fragment>;
   const birth2 = <Fragment key={girlFirst ? 'a' : 'b'}><BirthInput name="nvBirth" label={`${sheR}的生日（建议填，安床、安灶看${she}的出生年）`} value={draft.nvBirth} bd={draft.nvBd} onChange={(v, l) => setDraft((d) => ({ ...d, nvBirth: v || undefined, ...(byLunar(v, l).bd ? { nvBd: '农历' as const } : {}) }))} />{isLichunDay(draft.nvBirth) && time2}</Fragment>;
   // 第十轮 p16-8：从搬家进来先问新家大门朝哪（存成「另外的地方」里勾了「要搬进的新家」那一处），现在住的收起来

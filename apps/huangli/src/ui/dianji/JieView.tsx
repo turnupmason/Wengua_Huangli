@@ -44,7 +44,7 @@ export function JieView({ k: asked, member, back }: { k: string; member: boolean
               </li>
             ))}
           </ol>
-          <p className="jie-kind">{tidy(qs.length > 1 ? '上面都是原书的字句，点书名停在写着它的那一行。' : '这是原书的字句，点书名停在写着它的那一行。')}</p>
+          <p className="jie-kind">{tidy(qs.length > 1 ? '上面都是原书的字句，点书名，直接翻到写着它的那一行。' : '这是原书的字句，点书名，直接翻到写着它的那一行。')}</p>
           {/* 转述：原书第 193 页「家家户户祭灶君」（r26i-5） */}
           {k === '小年' && <p className="jie-kind">{tidy('今人写的')}<a className="dj-inline" href="#/dianji/book?b=B081&d=dianji%2FB081.md&h=%E5%B0%8F%E5%B9%B4">《中华择吉》</a>{tidy('也说：腊月廿四叫小年，那一夜家家祭灶神，送灶君上天。这是转述，不是原书字句。')}</p>}
           <div className="jie-acts">

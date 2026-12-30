@@ -35,7 +35,7 @@ describe('朋友点开的卡片和发的人看到的一样', () => {
       const { b, s } = x, land = heedFromCodes(s.heedCodes, COUPLE), at = `${id} ${d}`;
       expect(s.heedCodes, at).toMatch(/^[\w.*-]*$/); // 这些字进网址不用转码
       expect(s.heedCodes.length, at).toBeLessThan(60);
-      if (s.hours && !(isGood(b.judged!) && /^好时辰：|的时辰都一般，挑次吉的：/.test(s.hours))) { hours++; expect(land, at).toContain(sayLite(s.hours)); }
+      if (s.hours && !(isGood(b.judged!) && /^好时辰：|里最好的是次吉：/.test(s.hours))) { hours++; expect(land, at).toContain(sayLite(s.hours)); }
       expect(s.rest.length, at).toBe(Number(/(?:^|\.)[opq](\d+)/.exec(s.heedCodes)?.[1] ?? 0));
       rest += s.rest.length;
     }

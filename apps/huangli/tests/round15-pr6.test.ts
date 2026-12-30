@@ -53,7 +53,7 @@ describe('R6（n3）：宝宝日课剃胎头满月逢丁，前移的前一天也
     const c = { ...newCommission('baobao', '2026-12'), zhuBirth: '2026-11-20' };
     expect(babyDays(c)!.manyue).toBe('2026-12-19');
     expect(dayGz('2026-12-19')[0]).toBe('丁');
-    expect(candBound(c, 'titai', at())).toEqual({ date: '2026-12-18', strict: false, label: '满月（12月19日）是丁日，老说法丁日不剃头，提前一天（12月18日）' }); // 第九轮 J5：不说「逢丁前移」
+    expect(candBound(c, 'titai', at())).toEqual({ date: '2026-12-18', strict: false, label: '满月前一天（12月18日；满月那天是丁日，老说法丁日不剃头）' }); // 第九轮 J5：不说「逢丁前移」
     expect(candBound(c, 'manyue', at())!.date).toBe('2026-12-19');
     const c2 = { ...c, zhuBirth: '2026-11-21' };
     expect(candBound(c2, 'titai', at())!.date).toBe('2026-12-20');

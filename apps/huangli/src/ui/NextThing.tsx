@@ -274,7 +274,9 @@ async function whenSay(x: { name: string; date: string }): Promise<string> {
   // 直接问提醒那边真排了哪几条，不在这里另算（r14-L、N04h-1）
   const at = (await ringsOf(x.name, x.date)).map((v) => ({ n: daysTo(x.date, v.slice(0, 10)), h: Number(v.slice(11, 13)), t: v.slice(11) }));
   const days = [...new Set(at.filter((v) => v.n > 1).map((v) => v.n))], eve = at.find((v) => v.n === 1), day = at.find((v) => !v.n);
-  const xs = [days.length > 0 && (days.length > 3 ? `${mdOf(plus(x.date, -days[0]))}起先说 ${days.length} 次` /* 五六个日子排一串，没人读得完 */ : days.map((n) => mdOf(plus(x.date, -n))).join('、')) /* 都写日期：写「提前 16 天」要自己算是哪天（N32-12），和天数混着写也要算（35h-9） */, eve && `前一晚 ${eve.h > 12 ? eve.h - 12 : eve.h} 点`, day && `当天早上${day.t === '08:00' ? '' : ` ${clockOf(day.t)}`}` /* 设了几点、几点走的，写准几点响（N12-D） */].filter(Boolean);
+  const xs = [days.length > 0 && days.length < 4 && days.map((n) => mdOf(plus(x.date, -n))).join('、') /* 都写日期：写「提前 16 天」要自己算是哪天（N32-12），和天数混着写也要算（35h-9） */, eve && `前一晚 ${eve.h > 12 ? eve.h - 12 : eve.h} 点`, day && `当天早上${day.t === '08:00' ? '' : ` ${clockOf(day.t)}`}` /* 设了几点、几点走的，写准几点响（N12-D） */].filter(Boolean);
+  // 五六个日子排一串，没人读得完：说从哪天起、一共几次，再说最后那两次
+  if (days.length > 3) return `从${mdOf(plus(x.date, -days[0]))}起一共说 ${days.length + xs.length} 次${xs.length ? `，最后${xs.length > 1 ? '两' : '一'}次在${xs.join('和')}` : ''}`;
   return xs.length ? `${xs.join('、')}${at.length > 1 ? '各' : ''}说一次` : '';
 }
 /** 理发：问一句下回要不要说一声（N03-4）。定的时候、办完的时候各问一回，答了就不再问。 */
@@ -538,7 +540,7 @@ export function QuickFamily({ name, date, today, event, sang, onSaved, row }: { 
 function HushIt({ name, event }: { name: string; event?: EventId }) {
   const [on, setOn] = useState(() => hushed(name));
   if (isLockWord(name, event)) return !hasNativeBridge() || readRemind().full ? null : <p><small>{tidy('锁屏上不写是什么事')}</small> <a href="#/tixing?to=picked">{withGo('要写明')}</a></p>;
-  return <label className="next-hush remind-switch">{/* 开关，不是待办的方框（007-1） */}<span>{tidy(hasNativeBridge() ? '这件，锁屏、桌面上不写是什么事' : '手机日历里不写是什么事，点开才看得到')}</span><input type="checkbox" role="switch" checked={on} onChange={() => { if (setHushed(name, !on)) { setOn(!on); window.dispatchEvent(new Event(AFTER_EVT)); } }} /></label>;
+  return <label className="next-hush remind-switch">{/* 开关，不是待办的方框（007-1） */}<span>{tidy(hasNativeBridge() ? '锁屏和桌面上只写日期，不写是什么事' : '手机日历里不写是什么事，点开才看得到')}</span><input type="checkbox" role="switch" checked={on} onChange={() => { if (setHushed(name, !on)) { setOn(!on); window.dispatchEvent(new Event(AFTER_EVT)); } }} /></label>;
 }
 
 /** 换过日子的，手机日历里旧的那条（r12-N1）。 */
@@ -719,7 +721,7 @@ function BornAsk({ item, today, done, solo }: { item: LineItem; today: string; d
     <div className="next-thing">
       <h3 className={solo ? 'sr' : undefined}>宝宝出生了吗？</h3>
       <p><small>{tidy(`现在记的是预产期${dayOf(item.date, today)}。换成真实的生日，满月、百日才算得准。`)}</small></p>
-      <div className="home-acts"><button type="button" onClick={() => { seen(); setJia(bornOn(jia, item.date, item.date)); done(bornSay(item.date)); }}>就是这天生的</button><Born due={item.date} today={today} label="别的日子生的" done={done} /><button type="button" onClick={() => { seen(); done('好，生了再到「我的」里点「已经生了」。'); }}>还没生</button></div>
+      <div className="home-acts"><button type="button" onClick={() => { seen(); setJia(bornOn(jia, item.date, item.date)); done(bornSay(item.date)); }}>就是这天生的</button><Born due={item.date} today={today} label="别的日子生的" done={done} /><button type="button" onClick={() => { seen(); done('好，生了到「我家」把孩子的生日改成那天。'); }}>还没生</button></div>
     </div>
   );
 }

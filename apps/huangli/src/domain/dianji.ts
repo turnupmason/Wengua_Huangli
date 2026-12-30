@@ -135,7 +135,7 @@ export const FIELDS: DianjiField[] = [
   { id: 'minsu', label: CALENDAR_ONLY ? '民俗' : '民俗、解梦', blurb: CALENDAR_ONLY ? '写黄粱一梦的《枕中记》' : '历代梦书，和写梦的《枕中记》' },
   { id: 'qiming', label: '起名', blurb: '五格、八十一数、起名用字与规范读音' },
   { id: 'daojiao', label: '道教科仪', blurb: '斋醮程序、章表、坛场与日时禁忌' },
-  { id: 'yunqi', label: '运气、医时', blurb: '五运六气、时日宜忌', health: true },
+  { id: 'yunqi', label: '五运六气', blurb: '看年份气候、看病择时的老书', health: true },
   { id: 'riben', label: '日本历注', blurb: '日本阴阳道的方位神与逐月吉凶' },
 ];
 

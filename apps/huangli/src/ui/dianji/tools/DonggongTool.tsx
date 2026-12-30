@@ -248,7 +248,7 @@ export default function DonggongTool() {
           // 每年一句：页面年份行和分享、复制的文字用同一句
           const yearSay = (y: DgYear) => {
             const lvs = flat.filter((x) => x.y === y && x.m.to >= cut).map((x) => x.lv);
-            return y.bad.length || (lvs.length === y.months.length && lvs.every((l) => l === '不宜')) ? '整年不宜动工' : lvs.length > 0 && lvs.every((l) => l === '不宜') ? '剩下的月份都不宜动工' : y.minor.length ? '能动，但整年稍差' : '没有整年的大忌';
+            return y.bad.length || (lvs.length === y.months.length && lvs.every((l) => l === '不宜')) ? '整年不宜动工' : lvs.length > 0 && lvs.every((l) => l === '不宜') ? '剩下的月份都不宜动工' : lvs.length && lvs.filter((l) => l === '不宜').length * 3 >= lvs.length * 2 ? '多半月份不宜，能动的只有几个月' : y.minor.length ? '能动，但整年稍差' : '没有整年的大忌';
           };
           // 没有大忌的年份并成一行，不把同一句话说两三遍
           const flatYears = a.years.filter((y) => yearSay(y) === '没有整年的大忌');

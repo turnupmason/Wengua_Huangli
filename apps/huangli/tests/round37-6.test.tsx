@@ -94,7 +94,7 @@ describe('读到哪、怎么回去', () => {
     expect(backLabel('#/today?d=2026-12-24')).toBe('今日');
     expect(backLabel('#/pick?e=banjia')).toBe('选日子');
     expect(backLabel('#/tuisuan/hehun')).toBe('推算');
-    expect(backLabel('#/dianji/search?q=x')).toBeNull();
+    expect(backLabel('#/dianji/search?q=x')).toBe('检索结果');
     expect(backLabel('')).toBeNull();
     expect(view).toMatch(/history\.back\(\)/); // 回去走后退：落回原来的位置
   });

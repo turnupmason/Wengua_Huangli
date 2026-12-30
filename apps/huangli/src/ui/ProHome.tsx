@@ -368,7 +368,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
         <h3 aria-level={2}>新建一张</h3>
         {/* 设计复审 g3：先问自己家用还是替客户（D-0035 A）。第十轮 p17-2、p30-4：先讲清哪步要会员，不等填完资料才说（收费边界不变） */}
         <p className="pro-why">{tidy(`先选这张单子给谁用，再点要办的事。${entitlement === 'free' ? '填资料免费；挑日子、定日、定稿要会员。' : ''}`)}</p>
-        <Edition home={startHome} onChange={(home) => { setAskType(null); setStartHome(home); }} />
+        {!askType && <Edition home={startHome} onChange={(home) => { setAskType(null); setStartHome(home); }} />}{/* 正在问这张单子给谁用的，上面不再摆同样两项（盲审 d1、u04） */}
       </div>
       {askType && (
         <div ref={askPanel} id="pro-ask-mode" className="pro-delask" role="alert" tabIndex={-1}

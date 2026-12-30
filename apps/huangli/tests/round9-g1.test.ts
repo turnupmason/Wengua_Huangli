@@ -52,7 +52,7 @@ describe('J5：日课单文字', () => {
   it('剃胎头满月逢丁：不说「逢丁前移」', () => {
     const c = { ...newCommission('baobao', '2026-12'), zhuBirth: '2026-11-20' } as Commission;
     const b = candBound(c, 'titai', () => undefined)!;
-    expect(b.label).toBe('满月（12月19日）是丁日，老说法丁日不剃头，提前一天（12月18日）');
+    expect(b.label).toBe('满月前一天（12月18日；满月那天是丁日，老说法丁日不剃头）');
     expect(pro).toContain('已经过了，从今天起');
   });
   it('整年提醒跨年的候选写年份', () => {
