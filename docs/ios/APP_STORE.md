@@ -283,7 +283,7 @@ SHARE AND PRINT
 Save the day as a picture for your parents, or put several dates on one sheet and print it.
 
 READ THE SOURCES
-58 books in the library, each explained in plain Chinese.
+54 books in the library, each explained in plain Chinese.
 
 WITHOUT MEMBERSHIP
 Each day's page, the twelve hours, the calendar, the best day of the month for every occasion, the plain-Chinese guide to each book, and one try of most of the other tools.
@@ -365,12 +365,12 @@ First release.
 Hello, and thank you for reviewing.
 
 WHAT THIS IS
-问卦•黄历 is a reference app for the traditional Chinese almanac (huangli). People use it to choose a date for a wedding, a move or a shop opening. Choosing dates is the core of the app. Two smaller parts depend on birthdays, and we want to be open about them. If a user adds a birth date, the Today page (今日) also shows whether the day clashes with the family, plus four short notes on people, errands, money and going out. Each note opens to the line of the classical book it comes from (宿曜经). The 推算 tab holds other traditional references, such as names and couple compatibility. All of it is presented as folk custom for reference. There are no lucky numbers or colors, no live advisers and no pay-per-reading.
+问卦•黄历 is a reference app for the traditional Chinese almanac (huangli). People use it to choose a date for a wedding, a move or a shop opening. Choosing dates is the core of the app. Two smaller parts depend on birthdays, and we want to be open about them. If a user adds a birth date, the Today page (今日) also shows whether the day clashes with the family, plus four short notes on people, errands, money and going out. Each note opens to the line of the classical book it comes from (宿曜经). The 推算 tab holds other traditional references, such as names and couple compatibility. All of it is presented as folk custom for reference. There are no daily lucky numbers or colors, no live advisers and no pay-per-reading. Search answers may mention such folk sayings, as sayings.
 
 WHAT IS DIFFERENT (Guideline 4.3)
 A usual almanac page gives one list of "good for / avoid" words without saying where it comes from. This app compares eight published date-selection books for the same day and occasion, and names the book behind each statement. To see it: tap 选日子 (second tab) > 开业开张 > go to April 2027 > tap the 17th > scroll to 每部书怎么说. Three books approve the day and one does not. The per-book comparison needs membership or the free trial.
 The eight books: 玉匣记, 协纪辨方书, 诹吉便览, 鳌头通书, 臞仙肘后神枢, 董公选择日要览, 历学会通, 剋择讲义.
-Sources and plain-Chinese guides are in the last tab, 典籍 (58 books).
+Sources and plain-Chinese guides are in the last tab, 典籍 (54 books).
 
 TRY IT WITHOUT SIGNING IN
 1. First tab 今日: today's page, no account needed.
@@ -379,12 +379,11 @@ TRY IT WITHOUT SIGNING IN
 4. Widgets: long-press the Home Screen > add widget > search 黄历.
 
 SUBSCRIPTION (Guidelines 3.1.1, 3.1.2)
-Tap 我的 (top right) > 我的账号. Two auto-renewable subscriptions in one group: monthly (huangli.member.monthly) and yearly (huangli.member.yearly), each with a 7-day free trial for eligible accounts. Price, length, renewal terms, 恢复购买 (Restore Purchases), terms and privacy links are on the same screen.
+Tap 我的 (top right) > 登录 (first row) > 不登录，开通会员或恢复购买 (subscribe or restore without signing in). The same screen opens from any 免费试 7 天 button. Two auto-renewable subscriptions in one group: monthly (huangli.member.monthly) and yearly (huangli.member.yearly), each with a 7-day free trial for eligible accounts. Price, length, renewal terms, 恢复购买 (Restore Purchases), terms and privacy links are on the same screen.
 
 ACCOUNT
-Signing in is optional for free features. Sign in with Apple is offered. An account can be deleted inside the app, from 我的账号.
-Demo account: 由创始人填
-Demo password: 由创始人填
+No account is needed, neither for the free features nor to subscribe (Guideline 5.1.1(v)): 开通会员 > 免费试 7 天 goes straight to the App Store purchase. Signing in is optional; it lets the membership follow the user to another device. Sign in with Apple, Google or email. An account can be deleted inside the app, from 我的账号. Restore Purchases also works without signing in.
+The demo account in the sign-in fields already has membership. To use it: 我的 > 登录 > 已设过密码的账号，用密码登录.
 
 WHY THE INTERFACE IS CHINESE ONLY
 The source books are in classical Chinese and the terms have no settled English names. The intended users read Chinese. Both Simplified and Traditional are included (设置 > 字形).
@@ -397,12 +396,12 @@ Contact: support@wengualabs.com
 
 ## 配图
 
-十张，6.9 寸 1320×2868（iPhone 17 Pro Max），简体、繁体各一套。成品在 `docs/ios/store/`，`缩略.jpg` 是缩到 200 像素宽的样子。苹果每种尺寸最多收十张，收 JPG、PNG，不收透明的。
+十张，6.9 寸 1320×2868（iPhone 17 Pro Max），简体、繁体各一套。成品在 `docs/ios/store/`；App Store Connect 2026-12-29 起必填的是 6.1／6.3 寸（1206×2622），`docs/ios/store/6.3/` 是从原图直接出的那一套，出图脚本一起做，`缩略.jpg` 是缩到 200 像素宽的样子。苹果每种尺寸最多收十张，收 JPG、PNG，不收透明的。
 
 | 张 | 标题 | 画面 | 会员 |
 |---|---|---|---|
 | 1 | 两本黄历打架？八部古书摊开比 | 4月17日开业，三部说可以、一部说不宜 | 是 |
-| 2 | 点一件要办的事，先看哪天最好 | 四月搬家，两天上吉（没开会员的样子） | |
+| 2 | 要搬家？先看哪天最好 | 四月搬家，两天上吉（没开会员的样子） | |
 | 3 | 订婚挑哪天？月历上一眼看出 | 六月订婚，三天上吉 | 是 |
 | 4 | 填上家人生日，冲到谁写给你看 | 4月17日搬家，写着这天冲爸爸（属猴） | |
 | 5 | 黄历放在桌面，每天翻一页 | 桌面上的「撕历」和「今日黄历」 | |

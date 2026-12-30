@@ -81,18 +81,25 @@ export function AccountSheet(props: Props) {
 export function AccountContent({ reason, user, entitlement, onClose }: Props) {
   // 登录前挑的那一档，登录后还是它
   const [plan, setPlan] = useState<HuangliProductId>(() => requestedProduct()?.id ?? IDS[0]);
-  const [signing, setSigning] = useState(false), part = accountPart({ reason, user, entitlement }, signing);
-  useAccountPart(user ? undefined /* 登录了的由 Account 报，它还要看付款核对到哪 */ : part);
+  const [signing, setSigning] = useState(false), [skip, setSkip] = useState(false);
+  // iPhone 上不登录也能开通：为开通来的、这台手机没登录就开通过的、在登录单上点了「不登录」的，直接给开通和会员那一屏
+  const guest = isNative() && user === null && !signing && (reason === 'join' || skip || (!!entitlement.detail?.signedIn && entitlement.state === 'member'));
+  const who = guest ? GUEST_USER : user, part = accountPart({ reason, user: who, entitlement }, signing);
+  useAccountPart(who ? undefined /* 登录了的由 Account 报，它还要看付款核对到哪 */ : part);
   const turn = (on: boolean) => { setSigning(on); const box = document.querySelector<HTMLElement>('.acct'), body = box?.querySelector('.acct-body'); box?.focus({ preventScroll: true }); if (body) body.scrollTop = 0; };
   return user === undefined ? <p className="acct-muted">正在读取账号…</p>
-    : user ? <Account key={user.id} user={user} entitlement={entitlement} onDone={onClose} join={reason === 'join'} plan={plan} pick={setPlan} />
+    : who ? <Account key={who.id} user={who} entitlement={entitlement} onDone={onClose} join={reason === 'join'} plan={plan} pick={setPlan} signIn={() => turn(true)} />
     : part === 'join' ? <Pitch plan={plan} pick={setPlan} go={() => turn(true)} />
     : <>
-      {reason === 'join' && <><button type="button" className="acct-link acct-back" onClick={() => turn(false)}>‹ 会员有什么</button><p className="acct-lede">{tidy('先登录，再确认付款；只登录不扣款。')}</p></>}
+      {(reason === 'join' || signing) && <button type="button" className="acct-link acct-back" onClick={() => turn(false)}>{reason === 'join' ? '‹ 会员有什么' : '‹ 返回'}</button>}
+      {reason === 'join' && !isNative() && <p className="acct-lede">{tidy('先登录，再确认付款；只登录不扣款。')}</p>}
       <SignIn />
+      {isNative() && reason === 'account' && !signing && <p className="acct-row acct-alt"><button type="button" className="acct-link" onClick={() => { setSkip(true); turn(false); }}>不登录，开通会员或恢复购买</button></p>}
     </>;
 }
 
+/** 没登录就开通的：会员在这台手机上，界面里不当成一个账号。 */
+const GUEST_USER: CloudUser = { id: 'guest', email: null, phone: null, name: '没登录', avatar: null, anonymous: true, provider: 'guest' };
 const IDS = ['huangli.member.yearly', 'huangli.member.monthly'] as const;
 const planOf = (id: HuangliProductId) => HUANGLI_PRODUCTS.find((x) => x.id === id)!;
 const forEvent = [
@@ -156,15 +163,14 @@ function Plans({ on, pick, money = (id) => planOf(id).price, off = () => false, 
 const Bar = ({ say, children }: { say: string; children: ReactNode }) => <div className="acct-bar">{say && <p>{tidy(say)}</p>}{children}</div>;
 const chargeSay = (money: string, days: number) => { const m = money.replace(/ /g, '\u00a0').replace('美元', '美\u2060元'); return days > 0 ? `先免费试 ${days} 天，第 ${days + 1} 天起按 ${m} 扣\u2060款，随时可取消。` : `开通当天按 ${m} 扣\u2060款，随时可取消。`; };
 
-/** 未登录、为开通而来：能多得什么、多少钱、怎么试；点了「免费试」才登录。 */
+/** 网页上未登录、为开通而来：能多得什么、多少钱、怎么试；点了「免费试」才登录（App 里不用登录，见 Account）。 */
 function Pitch({ plan, pick, go }: { plan: HuangliProductId; pick: (id: HuangliProductId) => void; go: () => void }) {
   const label = joinLabel(), days = /试/.test(label) ? planOf(plan).trialDays : 0;
-  const foot = <p className="acct-foot"><button type="button" onClick={go}>{isNative() ? '登录／恢复购买' /* 苹果审核要在开通这一屏看到恢复购买；会员跟着账号走，登录后那一屏有「恢复购买」 */ : '已有账号，登录'}</button><a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a><a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a></p>;
+  const foot = <p className="acct-foot"><button type="button" onClick={go}>已有账号，登录</button><a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a><a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a></p>;
   return (
     <div className="acct-pitch">
       <Gains />
       <Plans on={plan} pick={pick} />
-      {isNative() && <p className="acct-fine">{tidy('登录后显示你当地的价格。') /* App Store 的当地价登录后才取得到（r21h-7） */}</p>}
       {days > 0 && <TrialSteps days={days} />}
       <div className="acct-folds">
         <MoreGains />
@@ -173,7 +179,7 @@ function Pitch({ plan, pick, go }: { plan: HuangliProductId; pick: (id: HuangliP
           <p>{tidy(FREE_NOTE)}</p>
           <p>{tidy(trialNote(isNative()))}</p>
           {approxLocal(planOf(plan).price, FX_REGION) && <p>{tidy(APPROX_NOTE)}</p>}
-          {!isNative() && <p>{tidy(PAY_NOTE)}</p>} {/* App 里走苹果内购，不提网页怎么付（30 天验收 L04-9） */}
+          <p>{tidy(PAY_NOTE)}</p>
           <p>{tidy(RECEIPT())}</p>
           <Refund />
         </details>
@@ -448,8 +454,8 @@ function SignIn() {
 
 const PROVIDER: Record<string, string> = { wechat: '微信登录', apple: '通过 Apple 登录', google: 'Google 账号', email: '邮箱账号', phone: '手机号账号' };
 
-function Account({ user, entitlement, onDone, join, plan: want, pick }: { user: CloudUser; entitlement: Props['entitlement']; onDone: () => void; /** 为开通来的：先说能多得什么，账号放后面 */ join: boolean; plan: HuangliProductId; pick: (id: HuangliProductId) => void }) {
-  const { state, detail, refresh } = entitlement;
+function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: { user: CloudUser; signIn: () => void; entitlement: Props['entitlement']; onDone: () => void; /** 为开通来的：先说能多得什么，账号放后面 */ join: boolean; plan: HuangliProductId; pick: (id: HuangliProductId) => void }) {
+  const { state, detail, refresh } = entitlement, guest = user.anonymous;
   const member = state === 'member';
   const checkout = useCheckout(user.id, member, refresh);
   const part = accountPart({ reason: join ? 'join' : 'account', user, entitlement }, false, !!checkout.pending);
@@ -461,6 +467,8 @@ function Account({ user, entitlement, onDone, join, plan: want, pick }: { user: 
   const [attempt, setAttempt] = useState(0);
   // 第十轮：刚登录完从头看起，先看到套餐按钮（原来停在填验证码时滚到的位置）
   useEffect(() => { const body = document.querySelector('.acct-body'); if (body) body.scrollTop = 0; }, [user.id]);
+  // 没登录就开通过、这回登录了：把会员带到账号上，再问一遍服务器
+  useEffect(() => { if (!guest) void store.carry?.().then((did) => { if (did) void refresh(); }).catch(() => {}); }, [user.id]);
   const needsOffers = state === 'free' && !checkout.pending && !!store.offers;
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [manageable, setManageable] = useState(false);
@@ -521,7 +529,7 @@ function Account({ user, entitlement, onDone, join, plan: want, pick }: { user: 
   // 先删掉存到账号的资料，再注销；资料没删成就不往下走，免得账号没了、资料还在
   const remove = () => perform(async () => {
     const sync = await import('../services/keepSync');
-    if (!(await sync.turnOff(user.id, true))) return '没连上，还没有删除。请连上网再试。';
+    if (!guest && !(await sync.turnOff(user.id, true))) return '没连上，还没有删除。请连上网再试。';
     await deleteAccount();
     onDone();
     return null;
@@ -548,13 +556,13 @@ function Account({ user, entitlement, onDone, join, plan: want, pick }: { user: 
 
   const card = (
     <>
-      <div className="acct-who">
+      {!guest && <div className="acct-who">
         {user.avatar ? <img className="acct-avatar" src={user.avatar} alt="" /> : <span className="acct-avatar" aria-hidden="true">{[...name][0]?.toUpperCase()}</span>}
         <div>
           <p className="acct-name">{tidy(name)}</p>
           <p className="acct-muted">{tidy([user.email ?? user.phone ?? '', (user.email || user.phone) && '，', PROVIDER[user.provider] ?? '问卦账号'])}</p>
         </div>
-      </div>
+      </div>}
 
       <div className={`acct-status is-${state}`}>
         <p className="acct-status-line">
@@ -605,7 +613,7 @@ function Account({ user, entitlement, onDone, join, plan: want, pick }: { user: 
               {!isNative() && <p>{tidy(usd ? PAY_NOTE : '网页版可用银行卡、Apple Pay 或 Google Pay。付款方式和扣款币种以付款确认页为准，暂不支持微信支付和支付宝。')}</p>}
             </details>
           </div>
-          {join && card}
+          {join && !guest && card}
         </>
       )}
 
@@ -616,8 +624,10 @@ function Account({ user, entitlement, onDone, join, plan: want, pick }: { user: 
         {store.available && <button type="button" className="acct-ghost" disabled={busy} onClick={() => { setNote(null); setLow(true); void checkout.restore(); }}>恢复购买</button>}
         {/* 付了款但服务器还没认成会员时也要能取消：商店里有订阅就给入口 */}
         {store.manage && (manageable || (!!checkout.pending && !isNative()) || (member && detail?.source === 'huangli' && plan !== 'permanent')) && <button type="button" className="acct-ghost" disabled={busy} onClick={() => void perform(async () => { await store.manage!(); return null; }, '未能打开管理页面，请从原购买渠道管理或取消订阅。')}>管理订阅</button>}
-        <button type="button" className="acct-ghost" disabled={busy} onClick={() => (keptParts().length ? setLeaving(true) : void signOut())}>退出登录</button>
+        {guest ? <button type="button" className="acct-ghost" disabled={busy} onClick={signIn}>已有账号，登录</button>
+          : <button type="button" className="acct-ghost" disabled={busy} onClick={() => (keptParts().length ? setLeaving(true) : void signOut())}>退出登录</button>}
       </div>
+      {guest && <p className="acct-fine">{tidy('不登录也能开通，会员就在这台手机上；登录以后跟着账号走，换手机也能用。')}</p>}
       {leaving && <Suspense fallback={<p className="acct-muted">正在读取…</p>}><LeaveAsk signOut={async () => { await signOutAccount(); onDone(); }} cancel={() => setLeaving(false)} /></Suspense>}
       <p className="acct-fine">{tidy([`${stays('home', '「我家」和定好的日子')}。`, <a key="a" href="#/cunfen" onClick={() => onDone()}>存一份资料</a>])}</p>
 
@@ -626,12 +636,12 @@ function Account({ user, entitlement, onDone, join, plan: want, pick }: { user: 
         <a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a>
         <span aria-hidden="true"> · </span>
         <a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a>
-        <span aria-hidden="true"> · </span>
-        <button type="button" className="acct-link is-danger" onClick={() => setConfirmDelete(true)}>删除账号</button>
+        {(!guest || detail?.signedIn) && <><span aria-hidden="true"> · </span>
+        <button type="button" className="acct-link is-danger" onClick={() => setConfirmDelete(true)}>{guest ? '删除会员记录' : '删除账号'}</button></>}
       </p>
       {confirmDelete && (
-        <div className="acct-confirm" role="alertdialog" aria-label="删除账号">
-          <p>{tidy(`删除后，这个问卦账号及其所有记录、购买与会员一并删除，无法恢复。${keptParts().length ? '存到账号的资料也一起删，这台设备上的还在。' : ''}开着的订阅请先在「管理订阅」里取消。`)}</p>
+        <div className="acct-confirm" role="alertdialog" aria-label={guest ? '删除会员记录' : '删除账号'}>
+          <p>{tidy(guest ? '删除后，服务器上这台手机的会员和购买记录一并删除，无法恢复。开着的订阅请先在「管理订阅」里取消。' : `删除后，这个问卦账号及其所有记录、购买与会员一并删除，无法恢复。${keptParts().length ? '存到账号的资料也一起删，这台设备上的还在。' : ''}开着的订阅请先在「管理订阅」里取消。`)}</p>
           <p className="acct-row">
             <button type="button" className="acct-danger" disabled={busy} onClick={remove}>确认删除</button>
             <button type="button" className="acct-ghost" onClick={() => setConfirmDelete(false)}>取消</button>

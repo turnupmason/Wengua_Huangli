@@ -415,8 +415,8 @@ export function App() {
   };
   // 为开通而来、登录后已是会员：不必再停在开通页。
   useEffect(() => {
-    if (sheet === 'join' && user && ent.state === 'member') closeAccount();
-  }, [sheet, user, ent.state]);
+    if (sheet === 'join' && (user || ent.signedIn /* iPhone 上没登录就开通的 */) && ent.state === 'member') closeAccount();
+  }, [sheet, user, ent.state, ent.signedIn]);
   // 画完就挂上（不用 useEffect，那要晚一拍）：冷启动点通知，换地址正好落在那一拍里，会停在今日页不动
   useLayoutEffect(() => {
     let focusFrame = 0;

@@ -103,6 +103,11 @@ final class StoreShots: XCTestCase {
         note("锁屏-6-好了")
     }
 
-    func testHomeShot() { goHome(); sleep(4); shot("5-小组件") }
+    /// 刚换过语言，图标名的影子偶尔还是旧字（2026-12-29 简体、繁体各碰到一回）：翻页、开关一次再各截一张备着，成品挑没有重影的。
+    func testHomeShot() {
+        goHome(); sleep(4); shot("5-小组件")
+        home.swipeLeft(); sleep(2); goHome(); sleep(3); shot("备-5-翻页后")
+        let app = XCUIApplication(bundleIdentifier: "com.apple.Preferences"); app.launch(); sleep(3); goHome(); sleep(4); shot("备-5-开关后")
+    }
     func testLockShot() { lockScreen(); shot("11-锁屏") }
 }

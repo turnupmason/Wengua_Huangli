@@ -46,6 +46,8 @@ export interface PurchaseProvider {
   manage?(): Promise<void>;
   /** 这个账号在商店里有没有能管理的订阅（服务器没认成会员时也要能取消）。 */
   manageable?(): Promise<boolean>;
+  /** 没登录就开通过的，登录以后把会员带到账号上；没有要带的回 false。 */
+  carry?(): Promise<boolean>;
 }
 
 /** 黄历 Offering 里的套餐 → 商品（套餐里 App Store 与 Stripe 的商品并列，Stripe 的 ID 是 price_…，所以按套餐认）。 */
@@ -168,14 +170,22 @@ const IOS_KEY = ((import.meta.env ?? {}) as Record<string, string | undefined>).
 export const nativeStoreReady = () => isNative() && !!IOS_KEY && accountsReady();
 
 let who: string | null = null;
-async function rcNative() {
-  const { data } = await (await supabase()).auth.getSession();
-  const u = data.session?.user;
-  if (!u || u.is_anonymous) throw new Error('no-account');
+/** 这台手机没登录就开通、恢复过：记着匿名身份，登录以后把会员带过去（carry）。 */
+const GUEST = 'huangli.guest';
+/** 不登录也能开通（审核指南 5.1.1(v)）：只看价钱不建身份；act（付款、恢复）时才建一个不带邮箱的匿名身份，服务器照样按它认会员。网页付款仍要登录。 */
+async function rcNative(act = false) {
+  const { auth } = await supabase();
+  let u = (await auth.getSession()).data.session?.user;
+  if (!u && act) {
+    const { data, error } = await auth.signInAnonymously();
+    if (error || !data.user) throw error ?? new Error('no-account');
+    u = data.user;
+  }
+  if (act && u?.is_anonymous) localStorage.setItem(GUEST, u.id);
   const { Purchases } = await import('@revenuecat/purchases-capacitor');
-  if (who === null) await Purchases.configure({ apiKey: IOS_KEY, appUserID: u.id });
-  else if (who !== u.id) await Purchases.logIn({ appUserID: u.id });
-  who = u.id;
+  if (who === null) await Purchases.configure({ apiKey: IOS_KEY, ...(u ? { appUserID: u.id } : {}) });
+  else if (u && who !== u.id) await Purchases.logIn({ appUserID: u.id });
+  who = u?.id ?? who ?? '';
   // 不能把 Purchases 本身从 async 里交出去：Capacitor 的插件对象什么属性都答应，Promise 会当它是 thenable 去调 Purchases.then()，
   // 原生没有这个方法，外面那个 await 永远等不到（查价、购买、恢复、管理订阅全卡住）。包一层再交。
   return { rc: Purchases };
@@ -202,14 +212,14 @@ export const nativeStore: PurchaseProvider = {
     try {
       const pkg = (await nativePackages()).get(product);
       if (!pkg) return { ok: false, error: 'product-not-found' };
-      await (await rcNative()).rc.purchasePackage({ aPackage: pkg });
+      await (await rcNative(true)).rc.purchasePackage({ aPackage: pkg });
       return { ok: true };
     } catch (e) {
       return (e as { userCancelled?: boolean | null })?.userCancelled ? { ok: false, cancelled: true } : { ok: false, error: (e as Error)?.message ?? 'purchase-failed' };
     }
   },
   async restore() {
-    const { customerInfo } = await (await rcNative()).rc.restorePurchases();
+    const { customerInfo } = await (await rcNative(true)).rc.restorePurchases();
     return huangliActive(customerInfo.entitlements.active).length > 0;
   },
   async offers() {
@@ -228,6 +238,12 @@ export const nativeStore: PurchaseProvider = {
     if (!customerInfo.managementURL) throw new Error('no-management-url');
     // 等过原生那一趟，已经不算「手指点的」：WKWebView 默认不让这时候 window.open（悄悄没反应）。直接换地址，壳把站外地址交给系统打开（Capacitor WebViewDelegationHandler）
     window.location.assign(customerInfo.managementURL);
+  },
+  async carry() {
+    if (!localStorage.getItem(GUEST)) return false;
+    await (await rcNative()).rc.syncPurchases(); // 苹果的购买记录归到现在登录的账号；没带成不清记号，下回再带
+    localStorage.removeItem(GUEST);
+    return true;
   },
 };
 
