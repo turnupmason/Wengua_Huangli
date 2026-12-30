@@ -33,7 +33,8 @@ describe('公开专题快照', () => {
     expect(assets.fetch).toHaveBeenCalledOnce();
     // 第十一轮 W-9（D-0038 第五节）：三个月里靠后的月份没有好日子，要往后找最近的一天；快照里的三个月仍不重算
     const last = nextMonth(nextMonth(date.slice(0, 7)));
-    expect(compute.mock.calls.filter(([m]) => m <= last)).toHaveLength(0);
+    // 第十五轮：按钮说不说「看原话」要核那天免不免费（bookFree，约 5 毫秒），每页只算那一个月
+    expect(compute.mock.calls.filter(([m]) => m <= last)).toHaveLength(2);
   });
 
   it('北京午夜后重新取新日，资源错日、缺失、版本不符或不是数据都回到实时计算', async () => {
@@ -58,7 +59,7 @@ describe('公开专题快照', () => {
       expect((await r.text()) === target).toBe(true);
     }
     expect(assets.fetch).toHaveBeenCalledTimes(2);
-    expect(computed.mock.calls.filter(([m]) => m <= '2027-03')).toHaveLength(7 * 3); // 之后的月份只在找最近好日子时算
+    expect(computed.mock.calls.filter(([m]) => m <= '2027-03')).toHaveLength(7 * (3 + 1)); // 三个月，加 bookFree 那一次；之后的月份只在找最近好日子时算
   });
   it('目录读快照，每件事写最近哪天好；坏掉的那条不写，别的照写（第三十三批 7.05）', async () => {
     clock('2026-12-31T12:00:00+08:00');

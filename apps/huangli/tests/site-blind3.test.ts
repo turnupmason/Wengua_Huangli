@@ -53,7 +53,7 @@ describe('第四轮盲审', () => {
     expect(h).toMatch(/新娘属[^<：]+：<\/dt><dd>上吉/);
     expect(h).toMatch(/新娘属[^<：]+：<\/dt><dd>次吉/);
     expect(h).toMatch(/行嫁月表[^。]*已因此降一等/);
-    expect(html('jiaqu/2027-03')).toMatch(/生肖相害，只提醒，等级没有因此改/);
+    expect(html('jiaqu/2027-05')).toMatch(/生肖相害，只提醒，等级没有因此改/);
   });
   it('正好相冲的出生年按农历年算，不写还没到的年份', () => {
     for (const p of ['banjia/2027-04', 'kaiye', 'lingzheng/2027-02']) expect(html(p), p).not.toMatch(/2028\s*年(?:出)?生/);
@@ -96,14 +96,14 @@ describe('第五轮盲审', () => {
     expect(text(zeriPage('/zeri/chuxing', false, new Date('2026-12-30T04:00:00Z'), all.chuxing).html)).toMatch(/1月5日（周二）不好不坏，照常走/);
   });
   it('介绍页首屏和事项页：八件事一整年里哪天看都是同一个日子', () => {
-    // 首屏的取法（site/huangli/index.html ask）：这个月有就用这个月的，没有问 scope=year；面试、签约取工作日
+    // 首屏的取法（site/huangli/index.html ask）：这个月有就用这个月的，没有问 scope=year；考试面试取工作日；签约和事项页一样取等级最高的
     expect(readFileSync('../../site/huangli/index.html', 'utf8')).toMatch(/d = region \? y\.office : y\.lead \|\| y\.near/);
     const ask = (e: string, d: string, o: Record<string, string>) => { const p: Record<string, string> = { e, m: d.slice(0, 7), from: d, ...o }; return (answerTeaser((k) => p[k] ?? null, new Date(`${d}T04:00:00Z`)) as unknown as { body: ReturnType<typeof teaserOf> }).body; };
     for (const d of ['2026-12-30', '2027-01-20', '2027-03-25', '2027-06-10', '2027-07-16', '2027-09-17', '2027-11-10']) for (const e of ['banjia', 'kaiye', 'qiyue', 'kaoshi', 'chuxing', 'zhuangxiu', 'titou'] as const) {
-      const W = e === 'qiyue' || e === 'kaoshi', m0 = ask(e, d, { scope: 'month', ...(W ? { wd: 'cn' } : {}) }) as { top: number; lead?: { date: string }; best?: { date: string } }, y = m0.top ? undefined : ask(e, d, { scope: 'year', ...(W ? { wo: 'cn' } : {}) }).year;
+      const W = e === 'kaoshi', m0 = ask(e, d, { scope: 'month', ...(W ? { wd: 'cn' } : {}) }) as { top: number; lead?: { date: string }; best?: { date: string } }, y = m0.top ? undefined : ask(e, d, { scope: 'year', ...(W ? { wo: 'cn' } : {}) }).year;
       const hero = m0.top ? (m0.lead ?? m0.best)!.date : (W ? y!.office : y!.lead ?? y!.near)?.date;
       const z = answerAt(e, d, [0, 1, 2].map((k) => { const x = new Date(Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1 + k, 1)).toISOString().slice(0, 7); return publicTopicMonth(x, e)(d).preview; }));
-      expect(hero, `${d} ${e}`).toBe(z?.off?.date ?? z?.date);
+      expect(hero, `${d} ${e}`).toBe(z?.date);
     }
   });
   it('《剋择讲义》有小忌的写出是哪几样，不写「没有说忌的」「没提」', () => {
@@ -224,7 +224,8 @@ describe('第八轮盲审', () => {
     expect(why('shuzhu')).toMatch(/单这一条不降等级.*连《剋择讲义》那条，一共 2 条旧讲究说这天不太好（日干休囚、白虎日），加在一起，降一等/);
   });
   it('书上另说不宜、可不算票的，给一天没有这一条的', () => {
-    expect(text(html('shezhai'))).toMatch(/另说这天不宜建醮：介意的用\d+月\d+日（[上次]吉）/);
+    expect(text(html('shezhai'))).not.toContain('另说这天不宜建醮'); // 同级里先给没有这一条的（第十五轮）
+    expect(text(html('saomu'))).toMatch(/介意的用\d+月\d+日（[上次]吉）；清明、冬至照习俗扫墓的不用理会/);
     expect(text(html('xingfan'))).toContain('《协纪》说这天忌「出行」');
   });
   it('结婚写明周末有没有；正月理发、调休上班写一声', () => {
@@ -290,7 +291,7 @@ describe('第十轮盲审', () => {
     expect(t).toMatch(/属鸡的新娘只算「平」：《玉匣记》说这天是她的「当梁日」/);
     const f = text(page('jiaqu/2027-02'));
     expect(f).toContain('这天和她的生肖相害，只提醒，等级没有因此改');
-    expect(f.split('接亲只有5–7点能用').length).toBe(2);
+    expect(f.split('只有5–7点能用').length).toBe(2);
   });
   it('只有《剋择讲义》一部提的写出书名；两票定上吉再降的写明', () => {
     const t = text(page('anling'));
@@ -354,7 +355,7 @@ describe('第十二轮盲审', () => {
   });
   it('丧事：每月领头那天逢岁破也写明；周末没有的写清是哪个月', () => {
     expect(text(page('chubin'))).toContain('2月2日（周二）逢岁破');
-    expect(text(page('jiaqu/2027-04'))).toContain('5月的周末没有');
+    expect(text(page('jiaqu/2027-04'))).toContain('这个月的周末没有上吉、次吉的');
   });
   it('按月页有十二生肖那张表，上面不再把好生肖列一遍；每部书的小字收进「这些字怎么看」', () => {
     const h = page('lingzheng/2027-02'), top = h.slice(0, h.indexOf('<details class="why"'));
@@ -386,7 +387,7 @@ describe('第十三轮盲审（30 位）', () => {
     expect(/<meta name="description" content="([^"]*)/.exec(page('jiaqu/2027-02'))![1]).toMatch(/新娘属兔、马、鸡最好/);
   });
   it('不逢民间忌讳的给一天；岁破说一声；清明要同一等的给一天', () => {
-    expect(text(page('lingzheng/2027-02'))).toMatch(/这天逢[^。]*披麻[^。]*，(介意的用\d+月\d+日（\d+个生肖合适）|这个月没有不逢的)/);
+    expect(text(page('lingzheng/2027-02'))).toMatch(/这天逢[^。]*披麻[^。]*，(介意的用\d+月\d+日（\d+个生肖合适）|2月没有不逢的好日子，介意的换个月)/);
     expect(text(page('qiyue/2027-12'))).toContain('这天冲当年太岁（岁破）');
     expect(text(page('kaiye'))).toMatch(/要上吉的等6月10日/);
   });

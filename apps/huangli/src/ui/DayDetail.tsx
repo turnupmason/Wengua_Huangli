@@ -751,7 +751,7 @@ function XzBlock({ xz, owners, zhu, j, jiaWord = '我家', ev, shop, xph = [], f
   const kg = zhu?.gz?.[0], dg = j?.ganzhi?.[0];
   const kidKe = ev && KID_EVENTS.has(ev) && kg && dg && KE[WX[dg]] === WX[kg] && !all.some((r) => /天克地冲/.test(r)) ? `这天的天干${dg}（${WX[dg]}）克${owners.事主 ?? jiaWord}出生年的天干${kg}（${WX[kg]}），是轻的不合，留意即可` : '';
   // 第二次回归 F 新 2：已经是凶、降不下去的，不写「△ 降一等」（和「为什么」里「不再往下降」同一说法）
-  const hunDown = (j?.zonghe?.why.slice(1) ?? []).filter((w) => /，降一等$/.test(w) && !/^(杨公忌|往亡|归忌|另有 \d+ 条旧书讲究)/.test(w) && !/^这天(的地支冲今年太岁|是赤口日|是天贼日|\S宿值日|是咸池日|是六不成日|是田痕日)/.test(w) /* 补做2（z9-A2）：当天的神煞（server/zonghe.ts d28Down）在下面「✕ 不利」里列，配合栏不再说一遍 */) /* 旧讲究那条不是和你家合不合，下面「✕ 不利」里说 */.map((w) => hunPlain(w.replace(/，降一等$/, '')));
+  const hunDown = (j?.zonghe?.why.slice(1) ?? []).filter((w) => /，降一等$/.test(w) && !/^(杨公忌|往亡|归忌|另有 \d+ 条旧书讲究)/.test(w) && !/^这天(的地支冲[今当]年太岁|是赤口日|是天贼日|\S宿值日|是咸池日|是六不成日|是田痕日)/.test(w) /* 补做2（z9-A2）：当天的神煞（server/zonghe.ts d28Down）在下面「✕ 不利」里列，配合栏不再说一遍 */) /* 旧讲究那条不是和你家合不合，下面「✕ 不利」里说 */.map((w) => hunPlain(w.replace(/，降一等$/, '')));
   // fix14 K24（k14）：冲到家里人（长辈等，只提醒）、下面另列相刑相破、冲另一位的，第一句不说「没有冲、合」
   // fix15 T19（n1）：考试、理发这类只看去办的人，冲到家里别人不在这里说（冲煞一栏照列）
   const famHit = j && !(ev && FOR_WHO.has(ev)) && !foreign ? chongFamily(jia, `?${chongZhi(j.ganzhi)}`, nowClock().day, j.ganzhi).filter((h) => !(zhu?.who ?? ([] as string[])).includes(h.name) && h.name !== '你' && !(ev && BIZ_EV.has(ev) && (jia.kids ?? []).some((k) => (k.name || '孩子') === h.name)) /* 第九轮 X8（u5-B2）：签约、开业这类不用孩子出面，同分享 kidOff */) : [];

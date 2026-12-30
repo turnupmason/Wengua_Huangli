@@ -24,7 +24,7 @@ export const EVENT_PLAIN: Record<EventId, string> = {
   anmen: '安装大门、换大门',
   jizao: '祭拜灶神，例如腊月送灶',
   qiuyi: '看病、就诊以医院安排为准，请勿因择日延误',
-  titou: '日常剪发。宝宝第一次理发请选「剃胎头」',
+  titou: '剪发、染烫都看这项。宝宝第一次理发请选「剃胎头」',
   titai: '给满月前后的婴儿剃掉胎发',
   manyue: '孩子满月请亲友吃酒',
   bairi: '孩子出生满一百天请亲友吃酒，按满月酒的讲究挑日子',

@@ -821,7 +821,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const freeDayWg = freeDayRow?.wg?.split('、');
   // D-0042 ①：这天已经定了，整页站在用户这边——只说已定、几点好、备什么；等级和理由收进「这天书上怎么说」，点了「换一天」才回到挑日子
   const openDays = openOf(event, cert, useOpen(todayStr), saidW, dian);
-  const [selfPick, setSelfPick] = useState(false);
+  const [selfPick, setSelfPick] = useState(() => hashParam('zx') === '1'); // 官网考试页来的已经说了要自己挑，不再问一遍
   const fixedOne = openDays.find((x) => x.date === selected);
   // 点了「已经办完了」：记下以后这天就不算「已定」了，接着问顺不顺利、给下一件（和首页、「我的」一样，16-2）
   const [fin, setFin] = useState<Coming | null>(null);
@@ -2425,7 +2425,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           {askWhich}
           {swapWait ? null : unset ? <p>{tidy(`${goSay()}。填上就替你倒数，${hasNativeBridge() ? '前一晚说一声要带什么' : '加到日历，前一晚会响'}。`)}</p> : pickRow}
           {/* 能自己挑的，头一屏就给一天（32d-1） */}
-          {!swapOld && (ting ? <small><button type="button" className="dj-inline" onClick={() => setSaidW(keepSaid(event).said)}>{withGo('自己挑哪天递材料、立案的，点这里')}</button></small> : <Suspense fallback={null}><ElseFold label={`${mian ? '面试' : '考试'}能自己挑哪天的，点这里`} say="" event="kaoshi" go={goDate} onToggle={setSelfPick} /></Suspense>)}
+          {!swapOld && (ting ? <small><button type="button" className="dj-inline" onClick={() => setSaidW(keepSaid(event).said)}>{withGo('自己挑哪天递材料、立案的，点这里')}</button></small> : <Suspense fallback={null}><ElseFold label={`${mian ? '面试' : '考试'}能自己挑哪天的，点这里`} say="" event="kaoshi" go={goDate} open={selfPick} onToggle={setSelfPick} /></Suspense>)}
         </section>}
         {linkPending && <p className="alm-state" role="status">{tidy(hasNativeBridge() ? '这一页的链接还没更新，请稍后再分享。' : '地址栏还没更新，请稍后再复制链接。')}</p>}
         {needKid && !snap && !pickerOpen && <p className="pick-kidask"><b>宝宝哪天出生？</b>{tidy(`填了才知道从哪天起能办；还没出生的填预产期。`)}<button type="button" onClick={() => document.querySelector<HTMLElement>('.alm-pick .alm-jia > summary')?.click()}>填宝宝的生日</button></p> /* 第十轮复测 p23-6：先问生日，不先给最好的一天 */}

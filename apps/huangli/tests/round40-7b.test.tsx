@@ -77,13 +77,13 @@ describe('按事、按月专页不前后打架', () => {
     expect(plain(page('kaiye/2027-03'))).not.toContain('正月初四');
   });
   it('这个月还有「平」的，不说「没有合适的」；调休的周六写明上班', () => {
-    expect(plain(page('jiaqu/2027-03'))).toContain('没有上吉、次吉的日子');
+    expect(plain(page('jiaqu/2027-03'))).toContain('3月没有上吉、次吉的，这天是「平」');
     expect(plain(page('qiyue/2027-10'))).toMatch(/10月9日（周六）调休，这天上班/);
     expect(plain(page('qiyue/2027-07'))).toContain('7月的好日子都逢周末、放假');
   });
   it('丧事不把除夕到初三列成「也能用」；「加看」的书不是八部里已有的那部', () => {
     const h = plain(page('rulian'));
-    expect(h).toContain('（过年那几天没列）');
+    expect(h).toContain('（除夕到初三没列）');
     expect(h).not.toMatch(/也能用[^（]*2月[56]日/);
     expect(h).toContain('加看《永吉通书》');
     expect(plain(page('yanke'))).toContain('《玉匣记》里没有，看另外七部。');

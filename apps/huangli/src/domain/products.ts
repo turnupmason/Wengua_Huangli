@@ -128,7 +128,8 @@ export function approxLocal(price: string, region: string | null): string | null
   const m = /^(\d+(?:\.\d+)?) 美元(.*)$/.exec(price);
   const fx = region ? FX[region] : undefined;
   if (!m || !fx) return null;
-  return `约合${fx.name} ${/[A-Za-z]/.test(fx.sign) ? '' : fx.sign}${Math.round(Number(m[1]) * fx.rate)}${m[2]}`; // 「HK$」「RM」这类带字母的符号不写，前面已说是港币、马币
+  const n = Number(m[1]) * fx.rate; // 不到十块的留一位零头，四舍五入到整数差得太多（£4.70 写成 £5）
+  return `约合${fx.name} ${/[A-Za-z]/.test(fx.sign) ? '' : fx.sign}${n < 10 ? (Math.round(n * 10) / 10).toFixed(2) : Math.round(n)}${m[2]}`; // 「HK$」「RM」这类带字母的符号不写，前面已说是港币、马币
 }
 // 第十轮复测 p04：手续费那句去掉（看到就关），按美元扣款照说
 export const APPROX_NOTE = `「约合」金额仅供参考，实际扣款金额以银行或卡组织为准；按美元扣款。`;

@@ -21,10 +21,11 @@ const SHOTS = [
   // 公司首页（原仓库 WebWelcome.tsx）直接用本目录的 hero.webp、today.webp，它写着「2026 年 12 月 24 日的示例」；只要简体浅色，转 webp 时别的不用收
   ['today', '/#/today', '2026-12-24T06:30:00+08:00', 'Asia/Shanghai', 1000, undefined, () => { const r = document.querySelector('.today-nav').getBoundingClientRect(); return [r.top - 12, r.top + 693]; }],
   ['app-month', '/#/pick?e=banjia&m=2027-04', '2026-12-24T06:30:00+08:00', 'Asia/Shanghai', 800, scrollTo_('.alm-calnav, .alm-cal', 76)],
-  // 和页面上「从头推一遍」同一天：上面数出来的三票，这里是软件里的样子
-  ['app-books', '/#/pick?e=banjia&m=2027-04&d=2027-04-17', '2026-12-24T06:30:00+08:00', 'Asia/Shanghai', 800, async (p) => {
-    await p.locator('.alm-basis-title', { hasText: /每部[书書]怎/ }).first().click(); await p.waitForTimeout(500);
-    await p.evaluate(() => { const e = [...document.querySelectorAll('.alm-basis-title')].find((x) => /每部[书書]怎/.test(x.textContent)); scrollTo(0, e.getBoundingClientRect().top + scrollY - 80); });
+  // 会员才有的：填了出生年（属兔），4 月 2 日搬家由上吉降为次吉，十二个时辰按他排
+  ['app-mine', '/#/pick?e=banjia&m=2027-04&d=2027-04-02', '2026-12-30T10:05:00+08:00', 'Asia/Shanghai', 800, async (p) => {
+    await p.evaluate(() => localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', birth: '1987-06-15', single: true }] })));
+    await p.reload(); await p.waitForTimeout(6000);
+    await p.evaluate(() => { const e = [...document.querySelectorAll('.alm-basis-title')].find((x) => /每部[书書]怎/.test(x.textContent)); scrollTo(0, e.getBoundingClientRect().top + scrollY - 78); });
   }],
   ['app-dream', '/#/tuisuan/jiemeng?q=' + encodeURIComponent('梦见掉牙'), '2026-12-24T06:30:00+08:00', 'Asia/Shanghai', 800, async (p) => {
     await p.click('form.pro-form button[type=submit]'); await p.waitForSelector('.dj-ans'); await scrollTo_('.dj-ans', 90)(p);

@@ -97,7 +97,7 @@ it('搬家、开业、理发的官网示例与当前规则一致，家用版不�
   // 第三十三批：等级写在「五等里定哪一等」那一排上
   ['move', 'open-shop', 'haircut'].forEach((id, i) => expect(html.split(`<div class="verdict" id="${id}"`)[1].split('class="ml"')[0]).toContain(`<li aria-current="true">${tiers[i].tier}</li>`));
   // 第十轮 p35-N2：婚嫁那张示例卡删了
-  expect(html).toContain('客户单和家用版都不印日等级');
+  expect(html).toContain('客户单和家用版上不印等级');
 });
 
 it('求子节气提醒含前后第五天，不含第六天，冬至取当年', () => {
