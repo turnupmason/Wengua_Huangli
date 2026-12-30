@@ -8,7 +8,7 @@ import { bookVote, mingSay, plainYxj, sameShu, softJi } from './plain';
 /** 判语里和「哪部书怎么说」有关的那几样；免费预告只给最好那一天（server/almanac.ts teaserFromDays），不带「我家」和新人的话。 */
 export type BookJudged = Pick<AlmanacJudgedData, 'level' | 'ji' | 'reasons' | 'cautions'> & { zonghe?: { yes: string[]; no: string[]; why: string[]; slot?: string } };
 export interface BestBooks { judged: BookJudged; duizhao: AlmanacDuizhao; listQuote?: { section: string; quote: string }; /** 按填的生日、朝向（新人）另有不利 */ own?: true }
-export interface BookRow { name: string; says: 'yes' | 'no' | 'mute' | 'same'; what: string; /** 没点名这件事、只论这天好坏的，书上的原词（《臞仙》「中吉」、《董公》「大凶」），不算票 */ day?: string }
+export interface BookRow { name: string; says: 'yes' | 'no' | 'mute' | 'same'; what: string; /** 没点名这件事、只论这天好坏的，书上的原词（《臞仙》「中吉」、《董公》「大凶」），不算票 */ day?: string; /** 这部书另有一条点名说这天不宜的，只提醒、不记票：「不宜建醮」 */ also?: string }
 /** 只论日子的那几个词里，偏不好的。 */
 const DAY_OFF = /凶|不|忌|慎/;
 
@@ -23,12 +23,15 @@ const isKz = (w: string) => w.startsWith(KZ);
 /** 《剋择讲义》列了、但书说可制或官修不取，只提醒不降等的几样，取名字：「地贼日、朱雀中」「披麻日」。书说「不忌」的、只管时辰和方位的不算。 */
 const kzTip = (c: string): string[] => {
   const m = /^《剋择讲义》：这天逢([^，：]+)(?=[，：])(?!：书说只忌合帐)/.exec(c) ?? /^([^：（]+)(?:（[^）]*）)?：《剋择讲义》(?:列为|说)嫁娶忌/.exec(c) ?? /^《剋择讲义》：(归忌日)/.exec(c) ?? /^《剋择讲义》：这天((?:入宅|安床)周堂值「[^」]+」)/.exec(c);
-  return m ? m[1].split('、') : [];
+  return m ? m[1].replace(/遊/g, '游').split('、') : [];
 };
 const kzTips = (j: Pick<BookJudged, 'cautions'>) => [...new Set(j.cautions.flatMap(kzTip))];
+/** 八部书里另有一条点名说不宜的（设斋逢丙申，《臞仙》说不宜建醮；钓鱼逢天恩，《玉匣记》说不宜渔猎）：不记票，可不能再写「没有说忌的」（2026-12-30 官网第七轮盲审）。 */
+const ALSO = /((?:《[^》]+》)+)(?:都)?(?:说|与往亡同)?((?:安葬|洗头沐浴)?(?:忌|不宜)[^，；。（：]*)/;
+const alsoIn = (c: string) => { const m = isKz(c) ? null : ALSO.exec(c); return m ? { books: m[1], what: m[2].replace(/^(安葬|洗头沐浴)(忌)$/, '$2$1').replace(/^洗头沐浴忌三伏$/, '忌三伏天洗头沐浴') } : undefined; };
 /** 给免费预告的那一份：判语只留各书的话（《剋择讲义》的忌和提醒在内），「我家」、新人的升降不带。 */
 export const bookOnly = (j: AlmanacJudgedData): BookJudged => ({
-  level: j.level, ji: j.ji, reasons: j.reasons, cautions: j.cautions.filter((c) => isKz(c) || kzTip(c).length),
+  level: j.level, ji: j.ji, reasons: j.reasons, cautions: j.cautions.filter((c) => isKz(c) || kzTip(c).length || alsoIn(c)),
   ...(j.zonghe ? { zonghe: { yes: j.zonghe.yes, no: j.zonghe.no, why: j.zonghe.why.filter(isKz), ...(j.zonghe.slot ? { slot: j.zonghe.slot } : {}) } } : {}),
 });
 
@@ -54,7 +57,7 @@ export function kzRow(j: Pick<BookJudged, 'cautions' | 'zonghe'>, lbl = ''): Boo
 }
 
 /** 书里没有这件事的名目，可忌着差不多的那一样：照写，不记票（2026-12-30 官网盲审：买房写「没有一部说不好」，《协纪》那天忌立券交易）。要不要算进等级见 ZHENGLI。 */
-const NEAR_JI: Partial<Record<EventId, string[]>> = { maifang: ['立券交易', '立券', '交易'], naquan: ['纳畜'], namao: ['纳畜'] };
+const NEAR_JI: Partial<Record<EventId, string[]>> = { maifang: ['立券交易', '立券', '交易'], naquan: ['纳畜'], namao: ['纳畜'], saomu: ['祭祀'] };
 /** 一部书一行；lbl 是这件事怎么叫（「搬家」）。 */
 export function bookRows(d: AlmanacDuizhao, j: BookJudged, ev: EventId, lbl: string): BookRow[] {
   const z = j.zonghe;
@@ -84,6 +87,7 @@ export function bookRows(d: AlmanacDuizhao, j: BookJudged, ev: EventId, lbl: str
     }),
     kzRow(j, lbl),
   ];
+  for (const x of j.cautions.map(alsoIn)) if (x) for (const r of rows) if (r.says !== 'no' && r.name !== KZ && x.books.includes(r.name.replace(/钦定/, ''))) r.also = x.what;
   // 第十一轮 r10-1：看病、手术的人不看「受死」「死气」这类字眼；书上的原名在下面逐部那一栏
   return ev === 'qiuyi' ? rows.map((r) => (/死|丧|亡|绝/.test(r.what) ? { ...r, what: '说这天不好' } : r)) : rows;
 }
@@ -96,16 +100,16 @@ export function bookTally(rows: BookRow[], /** 给了就写出《剋择讲义》
   const same = rows.find((r) => r.says === 'same');
   // 第十一轮 r34-6：没有说忌的，先说这一句，不报一串数
   if (!rows.some((r) => r.says === 'no') && !same?.what) {
-    const y = rows.filter((r) => r.says === 'yes').length, kz = rows.some((r) => r.name === KZ && r.day), off = rows.find((r) => r.name !== KZ && r.says === 'mute' && DAY_OFF.test(r.day ?? ''));
+    const y = rows.filter((r) => r.says === 'yes').length, kz = rows.some((r) => r.name === KZ && r.day), off = rows.find((r) => r.name !== KZ && r.says === 'mute' && DAY_OFF.test(r.day ?? '')), also = rows.filter((r) => r.also);
     // 没点名这件事、可说这天不好的，不写「没有说忌的」（2026-12-30 官网盲审：搬家 8 月 11 日上吉，《董公》说这天大凶）；
     // 《剋择讲义》有可制的小忌也一样：领证 2 月 26 日披麻，不写「没有一部说不好」（同日第五轮）
     const small = kz ? `${KZ}有小忌${j ? `（${kzTips(j).join('、')}），不降等级` : ''}` : '';
-    return `${y ? `${y} 部书说可以${off || kz ? '' : '，没有说忌的'}` : '几部书都没提到这件事'}${off ? `；${off.name}说这天「${off.day}」，没点名这件事` : ''}${small ? `；${small}` : !off && y ? '；其余没提到这件事' : ''}`;
+    return `${y ? `${y} 部书说可以${off || kz || also.length ? '' : '，没有说忌的'}` : '几部书都没提到这件事'}${off ? `；${off.name}说这天「${off.day}」，没点名这件事` : ''}${also.length ? `；${also.map((r) => r.name).join('')}另说这天${also[0].also}` : ''}${small ? `；${small}` : !off && !also.length && y ? '；其余没提到这件事' : ''}`;
   }
   return `${rows.length} 部书里，${counts(rows)}${same ? `；另 1 部${same.name}照《协纪》编，${same.what ? `这天却${same.what}` : '说法一样'}` : ''}`;
 }
 /** 官网首屏卡一行写得下的那句：有书说这天不好的整句给，别的只给头半句（2026-12-30 盲审：卡上写没有说不好的，点进去《董公》写凶）。 */
-export const bookTallyShort = (rows: BookRow[]): string => ((t) => (/没点名这件事|有小忌/.test(t) ? t : t.split('；')[0]))(bookTally(rows));
+export const bookTallyShort = (rows: BookRow[]): string => ((t) => (/没点名这件事|有小忌|另说这天/.test(t) ? t : t.split('；')[0]))(bookTally(rows));
 /** 说到的书都说可以、等级却只到「平」的，差在哪：选日子和日课单同一句；有书说忌的给空（上面那句已说了是哪部）。 */
 export function flatWhy(b: BestBooks | undefined, ev: EventId, lbl: string, zang: boolean, shan: boolean): string {
   const rows = b ? bookRows(b.duizhao, b.judged, ev, lbl) : [];

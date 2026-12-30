@@ -1,10 +1,11 @@
 // 官网第三轮盲审（2026-12-30）
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { duizhaoOf } from '../server/duizhao';
 import { answerTeaser, publicTopicMonth, type teaserOf } from '../server/almanac';
 import { bookRows, bookTally, bookOnly } from '../src/domain/booksSay';
 import { judged } from '../server/zeriMonth';
+import { typeset } from '../server/typeset';
 import { answerAt, introFan, zeriPage, type TopicPreview } from '../server/zeri';
 
 const html = (p: string) => zeriPage(`/zeri/${p}`, false, new Date('2026-12-30T04:00:00Z')).html;
@@ -29,7 +30,7 @@ it('领证、结婚按月页：列了要避开的属相，就不说「其他属�
 });
 it('总表、按月页：除夕、正月初一写出来；夜里十点才能用的不当「赶时间也能办」', () => {
   expect(html('jiaqu/2027-02')).toContain('没有');
-  expect(html('banjia/2027-02').replace(/<[^>]+>/g, '')).toContain('介意的用2月20日（平）'); // 和 App 同一天，大年初一写明介意的用哪天（第五轮）
+  expect(html('banjia/2027-02').replace(/<[^>]+>/g, '')).toContain('介意的用2月20日（平，元宵）'); // 和 App 同一天，大年初一写明介意的用哪天（第五轮）
   expect(html('')).not.toMatch(/赶时间，(1月5日也能办|[^（]*22:10)/); // 出行 1 月 5 日夜里才有吉时，写「也能走」，不写成能办事
 });
 it('介绍页繁体网址：标题、简介、分享卡在服务端就是繁体，正文不动', () => {
@@ -113,7 +114,7 @@ describe('第五轮盲审', () => {
     expect(chu).not.toMatch(/参宿，古书说吉利/);
     expect(chu).toContain('过世的人属');
     expect(chu).not.toContain('出生的正好相冲');
-    expect(text(html('manyue'))).toContain('冲猴。满月、百日前后的宝宝不在此列'); // 2026 年底满月的只会属马
+    expect(text(html('manyue'))).toContain('冲猴。满月、百日前后的宝宝都不属猴，不用管'); // 2026 年底满月的只会属马
     expect(text(zeriPage('/zeri/bairi', false, new Date('2027-05-10T04:00:00Z')).html)).toMatch(/宝宝属.的，换一天好|不在此列/);
   });
   it('只因白天没有好钟点的属相：领证另挑、接亲单列，不说成「冲到」', () => {
@@ -140,7 +141,7 @@ describe('第六轮盲审', () => {
     }
   });
   it('扫墓逢寅日说一声；买房、养狗写明《协纪》忌的那样怎么办；两票就上吉的写明为什么', () => {
-    expect(text(html('saomu'))).toContain('这天是寅日，老口诀说寅日不宜祭拜');
+    expect(text(html('saomu'))).toContain('《协纪》说这天忌「祭祀」，老口诀也说寅日不宜祭拜');
     expect(html('maifang')).toMatch(/当天要签合同、交定金的，另看<a class="ml" href="\/huangli\/zeri\/qiyue">/);
     expect(text(html('naquan'))).toContain('忌「纳畜」，就是领牲口进门：介意的另挑');
     expect(text(html('baochu'))).toContain('两票就定上吉');
@@ -158,5 +159,51 @@ describe('第六轮盲审', () => {
     new Function(js)();
     const first = (v: string) => { f.q.value = v; f.q.dispatchEvent(new Event('input')); return [...document.querySelectorAll<HTMLElement>('.grp')].filter((g) => !g.hidden).flatMap((g) => [...g.querySelectorAll<HTMLElement>('li')].filter((l) => !l.hidden).map((l) => [Number(g.style.order), Number(l.style.order), l.querySelector('.nm')!.textContent!] as const)).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0][2]; };
     expect(['面试', '买车', '扫墓', '过生日', '开网店', '领证'].map(first)).toEqual(['考试面试', '提车', '扫墓祭墓', '宴客开席', '开业开张', '领证']);
+  });
+});
+
+describe('第七轮盲审', () => {
+  const text = (h: string) => h.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+  it('人不在东八区：排过版的页面上，当地日子那句换的是整句，不是「北京」两个字', async () => {
+    const h = typeset(html('kaiye'));
+    document.body.innerHTML = /<p class="bj"[\s\S]*?<\/p>/.exec(h)![0];
+    const js = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((x) => x.includes("querySelector('.bj')"))!;
+    const tz = vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(300);
+    vi.stubGlobal('fetch', async () => ({ ok: true, json: async () => ({ top: 1, lead: { date: '2027-04-05', tier: '上吉', late: '只有 7–9 点能用' } }) }));
+    new Function(js)(); await new Promise((r) => setTimeout(r, 20));
+    const p = document.querySelector<HTMLElement>('.bj')!;
+    expect(p.hidden).toBe(false);
+    expect(p.textContent).toMatch(/^这页按北京时间，那边今天是\d+月\d+日。按你当地时间，最近的上吉日子是 4月5日（周一），上吉，只有 7–9 点能用。看这天 ›$/);
+    tz.mockRestore(); vi.unstubAllGlobals();
+  });
+  it('海外那句和头一张卡同一天：同在一个时区时逐件一样（安葬、收养、受封原来不同）', async () => {
+    const tz = vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(300);
+    for (const [e, d] of [['anzang', '2026-12-30'], ['yangzi', '2026-12-30'], ['shoufeng', '2027-04-10'], ['kaoshi', '2026-12-30'], ['rulian', '2027-02-24'], ['banjia', '2026-12-30']] as const) {
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date(`${d}T04:00:00Z`) });
+      const h = zeriPage(`/zeri/${e}`, false, new Date()).html, js = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((x) => x.includes("querySelector('.bj')"))!;
+      document.body.innerHTML = /<p class="bj"[\s\S]*?<\/p>/.exec(h)![0];
+      vi.stubGlobal('fetch', async (u: string) => { const q = new URLSearchParams(u.split('?')[1]); q.delete('tzn'); return { ok: true, json: async () => (answerTeaser((k) => q.get(k), new Date()) as { body: unknown }).body }; });
+      new Function(js)(); for (let i = 0; i < 12; i++) await Promise.resolve(); await new Promise((r) => setTimeout(r, 5));
+      expect(/&d=([\d-]+)/.exec(document.querySelector<HTMLAnchorElement>('.bj a')!.href)?.[1], e).toBe(/class="btn" href="[^"]*[&;]d=([\d-]+)/.exec(h)![1]);
+      vi.useRealTimers(); vi.unstubAllGlobals();
+    }
+    tz.mockRestore();
+  });
+  it('有书另说这天不宜的，不写「没有说忌的」：全部事项、一整年', () => {
+    const say = (e: Parameters<typeof judged>[0], d: string) => { const j = judged(e, d); return bookTally(bookRows(duizhaoOf(d, e), bookOnly(j), e, ''), j); };
+    expect(say('shezhai', '2027-01-17')).toBe('1 部书说可以；《臞仙肘后神枢》另说这天不宜建醮');
+    expect(say('saomu', '2026-12-30')).toContain('说这天「忌祭祀」');
+    expect(text(html('fuzang'))).not.toMatch(/差在虚宿值日.*虚宿，老说法不吉/);
+  });
+  it('《董公》给这天的总评，哪件事都照写', () => {
+    for (const [e, d, z] of [['zaochuan', '2027-01-01', '凶'], ['zhuanglian', '2027-02-17', '凶']] as const) expect(bookRows(duizhaoOf(d, e), bookOnly(judged(e, d)), e, '').find((r) => r.name.includes('董公'))?.day, e).toContain(z);
+  });
+  it('杨公忌、调休、岁破、元宵写出来；宝宝的冲煞说得明白', () => {
+    expect(text(html('kaoshi'))).toContain('这天逢杨公忌，老说法只避大事，这件事照常');
+    expect(text(html('chuxing'))).toContain('2月14日大陆调休上班');
+    expect(text(html('rulian'))).toContain('1月9日（周六）逢岁破，讲究的人家另挑');
+    expect(text(html('banjia/2027-02'))).toContain('介意的用2月20日（平，元宵）');
+    expect(text(html('manyue'))).toMatch(/满月、百日前后的宝宝都不属.，不用管|宝宝属.的，换一天好/);
+    expect(text(html('duanru'))).toMatch(/两岁以内的宝宝都不属.，不用管|宝宝属.的，换一天好/);
   });
 });

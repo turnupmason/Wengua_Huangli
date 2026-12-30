@@ -793,7 +793,7 @@ export const EVENTS: EventRule[] = [
       return out;
     },
     notes: (f) => [
-      f.tuWang && '土王用事：胡晖《选择求真》只忌此段内戊己日（并忌修中宫）；本口径从《协纪辨方书》整段忌',
+      f.tuWang && '土王用事：胡晖《选择求真》只忌此段内戊己日（并忌修中宫）；这里从《协纪辨方书》，整段都忌',
       ZHONG_YOU.includes(f.ganzhi) && `${f.ganzhi}日：太岁神煞出游到中宫（戊子至壬辰五日），不宜修中宫（《选择求真》；已出火移居者不拘）`,
       f.ganzhi === '癸未' && '癸未日：《永吉通书》称土公死日，忌动土（一书之说，只作提醒）',
     ].filter((x): x is string => !!x),

@@ -12,6 +12,7 @@ import { PREVIEW_EVENT } from '../src/domain/shareDelivery';
 
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); vi.restoreAllMocks(); localStorage.clear(); });
+afterAll(() => new Promise((r) => { setTimeout(r, 60); })); // 等 Feel 点按后 30 毫秒的那次回看走完，再拆环境
 
 describe('8.04 半夜一直开着、从后台过了一天再回来', () => {
   const open = async (hash: string, at: string) => {
