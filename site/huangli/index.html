@@ -140,11 +140,11 @@ a:focus-visible, select:focus-visible, summary:focus-visible, button:focus-visib
 a:active, summary:active, button:active { opacity: .6; }
 .btn:active, .sample-switch button:active { opacity: 1; }
 @media (hover: hover) {
-  .btn:hover { border-color: var(--mo); } .btn.zhu:hover { opacity: .9; }
+  .btn:hover { border-color: var(--mo); } .btn.zhu:hover { filter: brightness(1.08); }
   .hero .btn:hover { border-color: var(--ya); }
   .sn-links a:hover, .sn-th:hover, .sn-zt:hover, .gfoot a:hover { color: var(--gold); }
   .ask-list a:hover { border-color: var(--gold); } .sn-go:hover { opacity: .88; }
-  .ask-out:hover, .more a:hover { border-color: var(--mo-3); }
+  .ask-out:hover { box-shadow: 0 0 0 2px var(--gold); } .ask-more:hover, .ask-season a:hover { text-decoration-color: currentColor; } .more a:hover { border-color: var(--mo-3); }
   .tools a:hover b { color: var(--jin); }
   .links a:hover, a.ml:hover, .verdict a:hover { text-decoration-color: currentColor; }
   .sample-switch button[aria-pressed="false"]:hover { background: var(--hong-bg); }
@@ -215,13 +215,14 @@ a:active, summary:active, button:active { opacity: .6; }
 .ask-s { grid-column: 2; grid-row: 2; white-space: nowrap; padding: 0 8px; border: 1px solid var(--ji); border-radius: 4px; color: var(--ji); font: 600 16px/1.6 var(--sans); }
 .ask-s.top { background: var(--ji); color: var(--card); }
 .ask-s:empty { display: none; }
-.ask-more:not([hidden]) { display: flex; align-items: center; min-height: 44px; padding: 8px 17px 0; font: 400 16px/1.5 var(--sans); color: var(--ya); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #f1ebdd66; }
+.ask-2 { display: flex; flex-wrap: wrap; column-gap: 20px; }
+.ask-more:not([hidden]) { display: flex; align-items: center; min-height: 44px; padding: 8px 0 0; font: 400 16px/1.5 var(--sans); color: var(--ya); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #f1ebdd66; }
 .ask-season { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: 4px; font: 400 16px/1.5 var(--sans); color: var(--ya-2); }
 .ask-season a { display: inline-flex; align-items: center; min-height: 44px; color: var(--gold); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #d8bd8666; }
 .hero-note { margin-top: 12px; font: 400 14px/1.6 var(--sans); color: var(--ya-2); }
 /* 「今日」整屏一张 */
 .shots { margin: 0 auto; width: min(300px, 100%); }
-.shots .phone { width: 100%; height: 320px; object-fit: cover; object-position: top; border: 6px solid #0d1513; border-bottom: 0; border-radius: 30px 30px 0 0; box-shadow: 0 24px 60px -20px #000a; }
+.shots .phone { width: 100%; height: 333px; object-fit: cover; object-position: top; border: 6px solid #0d1513; border-bottom: 0; border-radius: 30px 30px 0 0; box-shadow: 0 24px 60px -20px #000a; }
 
 /* 一个日子从头推一遍：四步。手机上一步接一步；宽屏一、二两步并排，三占整行 */
 .tui { display: grid; gap: 32px; margin-top: 24px; }
@@ -486,7 +487,7 @@ body { text-spacing-trim: space-all; }
   .hero-in > div { padding-bottom: 44px; }
   .hero .ctas { margin-top: 24px; }
   .shots { align-self: end; }
-  .shots .phone { height: 560px; }
+  .shots .phone { height: 544px; } /* 切口落在两行字中间 */
   .tui { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 40px; margin-top: 32px; }
   .tui > .full { grid-column: 1 / -1; }
   .ri, .ye { min-height: 200px; } /* 两张并排一样高 */
@@ -632,8 +633,8 @@ body { text-spacing-trim: space-all; }
           <a href="/huangli/app/#/pick?e=zhuangxiu" data-e="zhuangxiu">装修</a>
         </div>
         <a class="ask-out" href="/huangli/app/#/pick?e=banjia" aria-live="polite" hidden
-          data-l="周日|周一|周二|周三|周四|周五|周六|今年|明年|就是今天|明天|还有 # 天|# 月里最好的一天|结婚要看两人的生肖|填好就能看哪天合适|接下来一年没有上吉、次吉的日子|打开月历，看看可以考虑的日子|正在查…|周末也有：|这天是清明，介意的用|年前出门，最好的一天|年后出门看|从开工到入住，五件事一次排好|还在算，稍等一下|不等了，直接去看|网络不太顺|点开看最近哪天好|，|急病不用挑日子|# 月工作日里最好的一天|领证要看两人的生肖|填好只列工作日|先看哪天适合的人多|日子已经定好的，照常去|（按你当地时间）|先选两人生肖|不分生肖，先看|在国内办（按北京时间）是「#」|说的是进新家门那一刻|今天的钟点过了，点开看别的日子|看每个月哪天好|最近的好日子|工作日里最近的好日子|更早的|也是|逢"><span class="ask-t"></span><b class="ask-d"></b><i class="ask-s"></i><span class="ask-b"></span><span class="ask-n"></span></a>
-        <a class="ask-more" href="/huangli/app/#/pick" hidden></a>
+          data-l="周日|周一|周二|周三|周四|周五|周六|今年|明年|就是今天|明天|还有 # 天|# 月里最好的一天|结婚要看两人的生肖|填好就能看哪天合适|接下来一年没有上吉、次吉的日子|打开月历，看看可以考虑的日子|正在查…|周末也有：|这天是清明，介意的用|年前出门挑|年后出门挑|从开工到入住，五件事一次排好|还在算，稍等一下|不等了，直接去看|网络不太顺|点开看最近哪天好|，|急病不用挑日子|# 月工作日里最好的一天|领证要看两人的生肖|填好只列工作日|先看哪天适合的人多|日子已经定好的，照常去|（按你当地时间）|先选两人生肖|不分生肖，先看|在国内办（按北京时间）是「#」，钟点也不同|说的是进新家门那一刻|今天的钟点过了，点开看别的日子|看每个月哪天好|最近的好日子|工作日里最近的好日子|更早的|也是|逢|不限工作日，更早还有|（除夕）"><span class="ask-t"></span><b class="ask-d"></b><i class="ask-s"></i><span class="ask-b"></span><span class="ask-n"></span></a>
+        <div class="ask-2"><a class="ask-more" href="/huangli/app/#/pick" hidden></a><a class="ask-more" id="ask-lz" href="/huangli/zeri/lingzheng" hidden>只去领证 ›</a></div>
         <!-- shortcut: 过年这一行到 2027 年正月过完自动收起，明年入冬改 data-until 再放出来 -->
         <p class="ask-season" data-until="2027-03-07"><span>过年前后：</span><a href="/huangli/zeri/jizao">小年祭灶几点 ›</a><a href="/huangli/zeri/chunjie-chuxing">年前年后哪天出门 ›</a></p>
       </section>
@@ -662,7 +663,7 @@ body { text-spacing-trim: space-all; }
           <time datetime="2027-04-17"><span>2027&nbsp;年 4&nbsp;月</span><b>17</b><span>星期六</span></time>
           <div>农历三月十一<div class="gz shu"><span>丁未年</span><span>甲辰月</span><mark>丙寅日</mark></div></div>
         </figure>
-        <p>古书挑日子，多半看干支和节气月。这天是丙寅日，按节气在三月，值「开」日，也是黄道日。</p>
+        <p>古书挑日子，多半看干支和节气月。这天是丙寅日，按节气在三月，值「开」日，又是黄道日，老黄历里都算好日子。</p>
         <p class="fine">农历、节气对过香港天文台的对照表，日干支另算一遍核对。1901&nbsp;年 2&nbsp;月 19&nbsp;日到 2099&nbsp;年底，共 72,635&nbsp;天都能查。</p>
       </li>
       <li>
@@ -699,7 +700,7 @@ body { text-spacing-trim: space-all; }
             </ul>
             <div>
               <ol class="chi" aria-label="五等里定哪一等"><li aria-current="true">上吉</li><li>次吉</li><li>平</li><li>凶</li><li>大凶</li></ol>
-              <p>三票说宜，没有一部说忌，所以是上吉，可以办。</p>
+              <p>三票说宜，没有一票说忌，所以是上吉，可以办。</p>
               <a class="ml" href="/huangli/app/#/pick?e=banjia&amp;m=2027-04&amp;d=2027-04-17">在日历里看这天搬家 ›</a>
             </div>
           </div>
@@ -732,7 +733,7 @@ body { text-spacing-trim: space-all; }
       <li class="full four">
         <div>
           <h3 class="h3"><i>四</i> 再看你家，挑钟点</h3>
-          <p>填上家人出生年、大门朝向，跟你家相冲的日子不用，或者降一等。几点动手，十二时辰里也帮你挑好。</p>
+          <p>填上家人出生年、大门朝向，跟你家相冲的日子不用，或者降一等。几点动手，十二时辰里也帮你挑好。<span class="nw">这一步是会员的，</span><span class="nw">可先免费试 7 天。</span></p>
           <div class="go"><a class="btn zhu" href="/huangli/app/#/pick">换成我要办的事</a><a class="ml" href="#method">方法与依据 ›</a></div>
         </div>
         <div class="abroad">
@@ -774,7 +775,7 @@ body { text-spacing-trim: space-all; }
 <section class="sec alt" id="scenes">
   <div class="wrap">
     <h2 class="sec"><span class="nw">家里、店里要办事，</span><span class="nw">先来挑个日子</span></h2>
-    <p class="lead">选日子里共 117&nbsp;件事，分 13&nbsp;类。填上家人生日、大门朝向，会避开相冲的。</p>
+    <p class="lead">选日子里共 117&nbsp;件事，分 13&nbsp;类。填上家人生日、大门朝向，会避开相冲的<span class="nw">（会员，可先免费试 7 天）。</span></p>
     <ul class="more">
       <li><a href="/huangli/zeri/lingzheng">领证</a></li>
       <li><a href="/huangli/zeri/tiche">提车</a></li>
@@ -1098,8 +1099,8 @@ try { if (localStorage.getItem('huangli.trial.used') === '1') document.querySele
 // 字表只收本页用到的字和词，由 apps/huangli/tests/site-fanti.test.ts 从 App 的 src/domain/fanti.ts 生成：
 // 改了本页文字后跑 MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts 重做；没重做的话这个测试会失败。
 // <fanti>
-var FJ = '问黄历领证开业试个内么课单价见题帮关于们这说听谁择书摆别为话诉办结签约发装过后几点门选没广录费样来给认农节气对记讲里头读换论变传东晋许协纪诹览庆编鳌枢权学会凤义继计复贼两级宁评写着张虑聪钟冲动时与据当矶减师阳统国间纸处余员坏筛荐针标决绿还摊梦类车订宝满愿扫营杂项财务丧坟寿殡殓图种户带条馆号较并档属岁谨语横竖红电资设备机导连网账浏丢数苹钱词经腊码鸣诞斋宫随笔画欢虚构栋树温详亲儿边报从适顺该辈现烫喷鹊残册页万祯线丰阴灵断钦镜训运风诠诀罗转绍检区细参币马镑续银暂阅体准误实规则邮销买软吗栏够术释妇显钉旧医请询称删识隐维链双载脑将组屡补总专脉归调响终诗长克烧驹栈闭应产仅浅络进饭远压脚';
-var FF = '問黃曆領證開業試個內麼課單價見題幫關於們這說聽誰擇書擺別為話訴辦結簽約發裝過後幾點門選沒廣錄費樣來給認農節氣對記講裡頭讀換論變傳東晉許協紀諏覽慶編鰲樞權學會鳳義繼計復賊兩級寧評寫著張慮聰鐘沖動時與據當磯減師陽統國間紙處餘員壞篩薦針標決綠還攤夢類車訂寶滿願掃營雜項財務喪墳壽殯殮圖種戶帶條館號較並檔屬歲謹語橫豎紅電資設備機導連網帳瀏丟數蘋錢詞經臘碼鳴誕齋宮隨筆畫歡虛構棟樹溫詳親兒邊報從適順該輩現燙噴鵲殘冊頁萬禎線豐陰靈斷欽鏡訓運風詮訣羅轉紹檢區細參幣馬鎊續銀暫閱體準誤實規則郵銷買軟嗎欄夠術釋婦顯釘舊醫請詢稱刪識隱維鏈雙載腦將組屢補總專脈歸調響終詩長剋燒駒棧閉應產僅淺絡進飯遠壓腳';
+var FJ = '问黄历领证开业试个内么课单价见题帮关于们这说听谁择书摆别为话诉办结签约发装过后几点门选没广录费样来给认农节气里对记讲头读换论变传东晋许协纪诹览庆编鳌枢权学会凤义继计复贼两级宁评写着张虑聪钟冲动时员与据当矶减师阳统国间纸处余坏筛荐针标决绿还摊梦类车订宝满愿扫营杂项财务丧坟寿殡殓图种户带条馆号较并档属岁谨语横竖红电资设备机导连网账浏丢数苹钱词经腊码鸣诞斋宫随笔画欢虚构栋树温详亲儿边报从适顺该辈现烫喷鹊残册页万祯线丰阴灵断钦镜训运风诠诀罗转绍检区细参币马镑续银暂阅体准误实规则邮销买软吗栏够术释妇显钉旧医请询称删识隐维链双载脑将组屡补总专脉归调响终诗长克烧驹栈闭应产仅浅络进饭远压脚';
+var FF = '問黃曆領證開業試個內麼課單價見題幫關於們這說聽誰擇書擺別為話訴辦結簽約發裝過後幾點門選沒廣錄費樣來給認農節氣裡對記講頭讀換論變傳東晉許協紀諏覽慶編鰲樞權學會鳳義繼計復賊兩級寧評寫著張慮聰鐘沖動時員與據當磯減師陽統國間紙處餘壞篩薦針標決綠還攤夢類車訂寶滿願掃營雜項財務喪墳壽殯殮圖種戶帶條館號較並檔屬歲謹語橫豎紅電資設備機導連網帳瀏丟數蘋錢詞經臘碼鳴誕齋宮隨筆畫歡虛構棟樹溫詳親兒邊報從適順該輩現燙噴鵲殘冊頁萬禎線豐陰靈斷欽鏡訓運風詮訣羅轉紹檢區細參幣馬鎊續銀暫閱體準誤實規則郵銷買軟嗎欄夠術釋婦顯釘舊醫請詢稱刪識隱維鏈雙載腦將組屢補總專脈歸調響終詩長剋燒駒棧閉應產僅淺絡進飯遠壓腳';
 var FW = '理发 理髮 登录 登入 复核 複核 钟表 鐘錶 周年 週年 三周 三週 打印 列印 委托 委託 设备 裝置 导出 匯出 导入 匯入 一周 一週 周末 週末 重复 重複 邮箱 電郵 默认 預設 链接 連結 注明 註明 合伙 合夥 周日 週日 周一 週一 周二 週二 周三 週三 周四 週四 周五 週五 周六 週六 服务器 伺服器';
 function toFan(s) {
   var o = '', i, w, k, c, n;
@@ -1196,7 +1197,7 @@ function placeOf() {
 })();
 document.querySelectorAll('[data-until]').forEach(function (x) { x.hidden = new Date().toISOString().slice(0, 10) > x.dataset.until; });
 (function () {
-  var out = document.querySelector('.ask-out'), more = document.querySelector('.ask-more'), links = [].slice.call(document.querySelectorAll('.ask-list a[data-e]')), got = {}, cur = null, WORK = { kaoshi: 1, qiyue: 1 };
+  var out = document.querySelector('.ask-out'), more = document.querySelector('.ask-more'), lz = document.getElementById('ask-lz'), links = [].slice.call(document.querySelectorAll('.ask-list a[data-e]')), got = {}, cur = null, WORK = { kaoshi: 1, qiyue: 1 };
   var el = function (c) { return out.querySelector('.ask-' + c); };
   var two = function (n) { return (n < 10 ? '0' : '') + n; };
   var fan = function (s) { return document.documentElement.lang === 'zh-Hant' ? toFan(s) : s; };
@@ -1239,7 +1240,7 @@ document.querySelectorAll('[data-until]').forEach(function (x) { x.hidden = new 
         // 几部书说可以、当地和北京差在哪，照那个月的预告；取不到、不是同一天就不写
         return one(d.date.slice(0, 7)).catch(function () { return null; }).then(function (b) {
           b = b || {}; var same = b.date === d.date;
-          return { date: d.date, tier: d.tier, late: d.late, qm: d.qm, over: y.over, spring: b.spring, say: same ? b.say : '', wk: same ? b.wk : '', tzDiff: same ? b.tzDiff : undefined, far: true };
+          return { date: d.date, tier: d.tier, late: d.late, qm: d.qm, over: y.over, spring: b.spring, say: same ? b.say : '', any: region && y.near && y.near.date < d.date ? y.near : null, wk: same ? b.wk : '', tzDiff: same ? b.tzDiff : undefined, far: true };
         });
       });
     };
@@ -1291,6 +1292,7 @@ document.querySelectorAll('[data-until]').forEach(function (x) { x.hidden = new 
     if (pair) { extra(L[32] + ' ›', '/huangli/zeri/' + e); first(e); } // 结婚、领证：没填生肖也先有日子看（r15-11）
     else if (e === 'zhuangxiu') extra(L[22] + ' ›', '/huangli/app/#/pro?mode=family'); // p17-8
     else extra(L[40] + ' ›', '/huangli/zeri/' + e); // 每件都有一行，换一件事下面不上下跳（2026-12-30 盲审）
+    lz.hidden = e !== 'jiaqu';
     if (best === undefined) return put(L[17], '', '', '');
     if (pair) return put(L[e === 'jiaqu' ? 13 : 30], L[35], '', L[e === 'jiaqu' ? 14 : 31]);
     if (!best) return put(L[15], cur.textContent, '', L[16]);
@@ -1301,12 +1303,14 @@ document.querySelectorAll('[data-until]').forEach(function (x) { x.hidden = new 
     var gap = Math.round((Date.UTC(a[0], a[1] - 1, a[2]) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
     out.href = at(best.date);
     var ends = (best.late || '').match(/\d+(?= 点)/g), over = gap === 0 && ends && ends.every(function (x) { return Number(x) <= now.getHours(); }); // 只有几点能用、都过了的，说一声
-    put(cur.textContent + '，' + (best.far ? L[WORK[e] ? 42 : 41] : L[WORK[e] ? 29 : 12].replace('#', a[1])) + (now.getTimezoneOffset() !== -480 ? L[34] : ''), wk(best.date), best.tier,
+    put(cur.textContent + '，' + (best.far ? L[WORK[e] ? 42 : 41].replace('好', best.tier === '上吉' ? '上吉' : '好') : L[WORK[e] ? 29 : 12].replace('#', a[1])) + (now.getTimezoneOffset() !== -480 ? L[34] : ''), wk(best.date), best.tier,
       (best.late ? fan(best.late).replace(/ /g, '\u00a0') + (e === 'banjia' ? L[27] + L[38] : '') + '。\n' : '') + // 只有几点能用，和 App 同一句（r27-9、r20-6）
       (over ? L[39] : gap <= 0 ? L[9] : gap === 1 ? L[10] : L[11].replace('#', gap).replace(/ /g, '\u00a0')) + (best.wk ? '。' + L[18] + a[1] + '\u00a0月\u00a0' + Number(best.wk.slice(8)) + '\u00a0日' : '') + (e === 'qiuyi' ? '。' + L[28] : e === 'kaoshi' ? '。' + L[33] : '') + (best.tzDiff ? '。' + L[37].replace('#', fan(best.tzDiff.bj)) : ''), best.say && fan(best.say));
     // 更早那天逢除夕、鬼月让开了的，写出来，介意不介意由他
     if (best.over) extra(L[43] + ' ' + day(best.over.date) + ' ' + L[44] + best.over.tier + L[27] + L[45] + fan(best.over.sj) + ' ›', at(best.over.date));
-    if (home) extra(L[20] + ' ' + day(home.date) + L[27] + home.tier + ' ›', at(home.date));
+    // 面试多在工作日，可也有约周末的：更早那天写出来
+    else if (best.any) extra(L[46] + ' ' + day(best.any.date) + L[27] + best.any.tier + ' ›', at(best.any.date));
+    if (home) extra(L[20] + ' ' + day(home.date) + (/除夕/.test(home.say) ? L[47] : '') + L[27] + home.tier + ' ›', at(home.date));
     else if (back) extra(L[21] + ' ' + day(back.date) + L[27] + back.tier + ' ›', at(back.date));
     // 逢清明的：民间少办喜事，另给一天（p34-N1、p34-5，和选日子同一份 qm）
     if (best.qm) extra(L[19] + ' ' + day(best.qm) + ' ›', at(best.qm));

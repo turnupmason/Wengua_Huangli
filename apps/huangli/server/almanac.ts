@@ -1098,7 +1098,7 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
   // 介绍页首屏（scope=month）也要（第十轮 p36-N3）
   const cny = event === 'chuxing' ? all.find((d) => d.lunarLabel === '正月初一')?.date : undefined;
   // 官网首屏、按事看吉日只要一句：几部说可以、有没有说不好的，和「每部书怎么说」头一行同一个数
-  const nian = (d: AlmanacJudgedData) => (dayFacts(d.date).festival === '除夕' ? '这天是除夕；' : d.lunarLabel === '正月初一' ? '这天是大年初一；' : '');
+  const nian = (d: AlmanacJudgedData) => (dayFacts(d.date).festival === '除夕' ? '这天是除夕；' : d.lunarLabel === '正月初一' ? '这天是大年初一；' : d.date.endsWith('-01-01') ? '这天是元旦；' : '');
   const say = (d: AlmanacJudgedData) => (scope === 'month' ? { say: nian(d) + bookTallyShort(bookRows(duizhaoOf(d.date, ruleOf(event)), bookOnly(d), event, '')) } : {});
   const dt = (d?: AlmanacJudgedData): DayTier | null => (d ? { date: d.date, tier: tierOf(d), ...only(d), ...say(d) } : null);
   const spring = cny && top.length && (!from || from < cny) ? { spring: { before: dt(top.find((d) => d.date < cny)), after: dt(top.find((d) => d.date > cny)) } } : {};
