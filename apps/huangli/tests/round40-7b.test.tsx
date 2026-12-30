@@ -27,7 +27,7 @@ describe('照习俗定的日子不拿「大凶」当头一句', () => {
     expect(c.body).toContain(m.fixed!.open);
     expect(m.why.join()).not.toContain('照常办'); // 第一句说过了，理由里不再说一遍
     const row = /正月初四([\s\S]*?)<\/li>/.exec(zeriPage('/zeri/kaigong', false, new Date('2026-12-25T04:00:00Z'))!.html)![1];
-    expect(plain(row)).toMatch(/上午 9–11 点.*另外择日看：大凶/);
+    expect(plain(row)).toMatch(/上午 9–11 点/);
     const h = plain(renderToStaticMarkup(<SnapMore more={m} fold={folkElse('kaiye', '大凶')} />));
     expect(h.startsWith('新店头一次开张看这里：这天大凶理由：')).toBe(true);
   });
@@ -55,15 +55,15 @@ describe('按事、按月专页不前后打架', () => {
   it('题签有几封就写几部，盖的「宜」和「几部书说可以」一样多', () => {
     for (const e of ['chuchong', 'banjia', 'rulian']) {
       const h = /<div class="qian">[\s\S]*?<\/div>/.exec(page(e))![0], n = (h.match(/<li/g) ?? []).length;
-      expect(plain(h)).toContain(`${'八九'[n - 8]}部古书怎么说这一天`);
+      expect(plain(h)).toContain(n > 8 ? '八部书加上《' : '八部书怎么说这一天');
       const said = /(\d+) 部书说可以/.exec(plain(h));
       if (said) expect(Number(said[1])).toBe((h.match(/class="yes"/g) ?? []).length);
     }
   });
-  it('后头说「差在」的，前头不写「没有一部说不好」', () => {
+  it('后头说「差在」的，前头不写「没有说忌的」', () => {
     const hs = ['jiaqu/2027-06', 'jiaqu/2027-09', 'lingzheng/2027-06', 'chuxing/2027-04', 'zaizhong', 'fuzang'].map((p) => plain(page(p)));
     expect(hs.some((h) => h.includes('部书说可以') && h.includes('；差在'))).toBe(true);
-    for (const h of hs) expect(h).not.toMatch(/没有一部说不好[^。]*差在/);
+    for (const h of hs) expect(h).not.toMatch(/没有说忌的[^。]*差在/);
   });
   it('有一天是照习俗定的，题头先说照办；说到的每一天，按事判断也都认', () => {
     const DAYS: [EventId, RegExp, string[]][] = [

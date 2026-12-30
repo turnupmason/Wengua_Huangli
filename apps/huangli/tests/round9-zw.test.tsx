@@ -21,7 +21,7 @@ describe('会员试用改成一次（D-0023）：App、官网同一句', () => {
   it('订阅先免费试用 7 天、每个账号一次；不再有「新账号送 3 天」', () => {
     expect(HUANGLI_PRODUCTS.every((p) => p.trialDays === 7)).toBe(true);
     expect(TRIAL_NOTE).toBe('符合条件的账号可先免费试用 7 天，每个账号限一次。要先填付款方式，第 8 天起扣款，在那之前取消不收钱。试用资格与首次扣款日以付款确认页为准。');
-    for (const w of ['免费试 7 天', '第 8 天起', '取消，就不收钱', '免费试用每个账号一次', '先填付款方式']) expect(body, w).toContain(w); // 2026-12-30 官网换成短句，意思照 TRIAL_NOTE
+    for (const w of ['免费试 7 天', '第 8 天开始扣款', '取消，就不收钱', '免费试用每个账号一次', '先填付款方式']) expect(body, w).toContain(w); // 2026-12-30 官网换成短句，意思照 TRIAL_NOTE
     for (const s of [PRICE_LINE, priceLine('CN'), body]) expect(s).not.toMatch(/新账号|3 天免费|送 3 天|前 3 天/);
   });
   it('D-16：开通弹窗与锁卡用同一个价格半句', () => {
@@ -147,7 +147,7 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
     const faq = body.slice(body.indexOf('id="faq"'));
     expect(faq).toContain('完整资料默认只在当前设备');
     expect(faq).toContain('时区标识或与世界标准时间的时差');
-    expect(faq).toContain('勾选「家有孕妇」时，免费选日预告也会发送这个选项');
+    expect(faq).toContain('勾选「家有孕妇」时，免费看每月最好的一天时也会发送这个选项');
     expect(faq).toContain('家人称呼、生肖或生年干支');
     expect(faq).toContain('二维码和链接只带日期和时差');
     expect(faq).toContain('婚嫁等事项可能带双方生肖、父母是否健在的选项');
@@ -178,6 +178,6 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
   // 第七轮 x2（fix14 K8）：最好的那天就是周末、或本月没有周末好日子时不另给，介绍页照实写
   // D-0038 第 2 条：最好那天的「每部书怎么说」也免费
   it('第 31 点：免费写「本月最好的一天，那天每部书怎么说；本月另有周末好日子的，也给最近的一个」', () => {
-    expect(body).toContain('看本月最好的一天，那天每部书怎么说，也完整给你看；本月另有周末好日子的，也给最近的一个');
+    expect(body).toContain('每个月最好的一天：几点能用、每部书怎么说，都完整给你看');
   });
 });

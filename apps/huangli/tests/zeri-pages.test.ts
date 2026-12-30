@@ -26,12 +26,12 @@ describe('按事看吉日专题页', () => {
       else expect(t).toContain(`${Number(best.date.slice(5, 7))}月${Number(best.date.slice(8))}日`);
       expect(html).toContain(`href="/huangli/zeri/banjia/${m}"`);
     }
-    expect(t).toMatch(/最近的好日子 ，还有 39 天 1月23日（周六） 上吉 .*八部古书怎么说这一天/);
+    expect(t).toMatch(/最近的好日子 ，还有 39 天 1月23日（周六） 上吉 .*八部书怎么说这一天/);
     expect(html).toContain('class="btn" href="/huangli/app/#/pick?e=banjia&m=2027-01&d=2027-01-23&amp;bk=1"');
     expect(t).toMatch(/今天 12月15日（周二）/);
     expect(html).toContain('<link rel="canonical" href="https://wengualabs.com/huangli/zeri/banjia">');
     expect(html).toContain('hreflang="zh-Hant" href="https://wengualabs.com/huangli/zeri/banjia?lang=zh-Hant"');
-    expect(html).toMatch(/<title>搬家入宅吉日：2026年12月到2027年2月哪天好/);
+    expect(html).toMatch(/<title>搬家入宅吉日：2027年每月哪天好/);
   });
 
   it('不给会员内容、不露内部字样', () => {
@@ -47,7 +47,7 @@ describe('按事看吉日专题页', () => {
   it('婚嫁先给不分生肖的日子，再引到 App 选两人生肖', () => {
     const t = text(zeriPage('/zeri/jiaqu', false, NOW).html);
     // 十二月剩下的日子没有合适的，头一张直接给一月 23 日；第二张接着给二月，不重复同一天（第三十三批 7.05）
-    expect(t).toMatch(/2026年12月剩下的日子没有上吉、次吉的日子。往后最近的好日子：.*2027年 ?1月23日（周六）.*合适的新娘： ?属.*要避开的新娘： ?属.*要避开的新郎： ?属/);
+    expect(t).toMatch(/2026年12月剩下的日子 ?没有上吉、次吉的日子 ?。往后最近的好日子：.*2027年 ?1月23日（周六）.*上吉的新娘： ?属.*要避开的新娘： ?属.*要避开的新郎： ?属/);
     expect(t).toContain('2027年2月先看这天');
     expect(t.match(/1月23日（周六）/g)).toHaveLength(1);
     expect(t).toContain('选上两人的生肖，看得更准');
@@ -56,7 +56,7 @@ describe('按事看吉日专题页', () => {
 
   it('丧事按最近能用排，写明更早的为什么排后', () => {
     const t = text(zeriPage('/zeri/anzang', false, NOW).html);
-    expect(t).toContain('可优先考虑');
+    expect(t).toMatch(/可以考虑\s*，/);
     expect(t).toMatch(/也能用：[ \d]+月/); // 同一行前面已写那天，这里只列别的（原来「能用的日子」把那天又列一遍）
   });
 
@@ -73,7 +73,7 @@ describe('按事看吉日专题页', () => {
   it('目录页列出全部可选的事；隐藏的、不认识的回 404 且不收录', () => {
     const { status, html } = zeriPage('/zeri/', false, NOW);
     expect(status).toBe(200);
-    expect((html.match(/<li data-k="[^"]*"><a href="\/huangli\/zeri\/[a-z]+"/g) ?? []).length).toBe(PICK_COUNT); // 最上面常看的几件另列，不带搜索词
+    expect((html.match(/<li data-k="[^"]*"><a href="\/huangli\/zeri\/(?!kaigong)[a-z]+"/g) ?? []).length).toBe(PICK_COUNT); // 最上面常看的几件另列，不带搜索词
     for (const bad of ['/zeri/jiaoniu', '/zeri/nope']) {
       const r = zeriPage(bad, false, NOW);
       expect(r.status).toBe(404);

@@ -16,7 +16,7 @@ import { chongPartners, partnerLabel, type Jia } from '../src/services/jia';
 import { parseRoute } from '../src/ui/App';
 
 const TODAY = '2026-12-22', NOW = new Date(`${TODAY}T04:00:00Z`);
-const html = (p: string) => { const r = zeriPage(`/zeri/${p}`, false, NOW); expect(r.status, p).toBe(200); return r.html.replace(/<span class="nw">([^<]*)<\/span>|<small>(\d{4}年)<\/small>/g, "$1$2"); };
+const html = (p: string) => { const r = zeriPage(`/zeri/${p}`, false, NOW); expect(r.status, p).toBe(200); return r.html.replace(/<span class="(?:nw|yy)">([^<]*)<\/span>|<small>(\d{4}年)<\/small>/g, "$1$2"); };
 const pad = (n: string) => n.padStart(2, '0');
 type Said = { date: string; tier: string; only: string };
 /** 页面上每个「某月某日（周几）＋等级章」：答案卡的大日期、一行一天的列表、十二生肖的格子（第三十三批 7.05 改版）。 */
@@ -76,7 +76,7 @@ describe('官网列的日子和 App 一致', () => {
     expect(year.length).toBeGreaterThan(10);
     expect(h).toContain('2027年开业吉日，全年一览');
     for (const s of said(h, '2026-12')) expect(s).toEqual(app('kaiye', s.date));
-    for (const [i, s] of year.entries()) expect(s.date, String(i)).toBe(free('kaiye', s.date.slice(0, 7)).best?.date);
+    for (const [i, s] of year.entries()) { const f = answerTeaser((k) => ({ m: s.date.slice(0, 7), e: 'kaiye', from: TODAY, scope: 'month' } as Record<string, string>)[k] ?? null, NOW).body as ReturnType<typeof teaserOf>; expect(s.date, String(i)).toBe((f.lead ?? f.best)?.date); } // 同样好的写最早的，同 App 结论卡
     expect(h).toContain('#/pick?e=kaiye&m=2027-04&d=2027-04-05&amp;bk=1">看4月5日');
     expect(h).toContain('只有 13–15 点能用');
   });
@@ -88,13 +88,16 @@ describe('官网列的日子和 App 一致', () => {
       expect(ds, p).toContain(sp.after!.date);
     }
   });
-  it('开工页：右上角去开业；初四到初八先说照习俗、给钟点，等级放后', () => {
+  it('开工页：右上角去开业；初四到初八先说照习俗、给钟点；择日书另看是凶的只在上面说一句，不逐行挂', () => {
     const h = html('kaigong');
     expect(h).toMatch(/class="go" href="\/huangli\/app\/#\/pick\?e=kaiye"/);
     expect(h).not.toContain('#/today');
-    const rows = [...h.matchAll(/<li><a href="[^"]*&d=([\d-]+)"><b class="lab">初(.)<\/b><span class="yd">[^<]*<small class="hrs">([\s\S]*?)<\/small><small>[^<]*另外择日看：(..?)<\/small>/g)].map(([x, d, n, at, tier]) => [x, n, at, tier, d]);
+    const rows = [...h.matchAll(/<li><a href="[^"]*&d=([\d-]+)"><b class="lab">初(.)<\/b><span class="yd">[^<]*<small class="hrs">([\s\S]*?)<\/small>/g)].map(([x, d, n, at]) => [x, n, at, d]);
     expect(rows.map((r) => r[1]).join('')).toBe('四五六七八');
-    for (const [, , at, tier, d] of rows) { expect(at).toMatch(/\d+–\d+ 点/); expect(tier).toBe(app('kaiye', d).tier); }
+    for (const [, , at] of rows) expect(at).toMatch(/\d+–\d+ 点/);
+    expect(rows.every(([, , , d]) => /凶/.test(app('kaiye', d).tier))).toBe(true);
+    expect(h).toContain('单按择日书看，这几天都算不上好日子；照习俗办的不用理会');
+    expect(h).not.toContain('另外择日看');
     expect(h.indexOf('照习俗来')).toBeLessThan(h.indexOf('class="seal'));
   });
   it('提车：和选日子「签约交易」同一套', () => {
@@ -150,8 +153,8 @@ describe('介绍页（第十一轮）', () => {
       expect(label).toBe(`免费试 ${p.trialDays} 天`);
       expect(page.slice(0, page.indexOf(`plan=${plan}"`)).split('<div class="opt">').pop()).toContain(`<h4>${name}`);
       expect(say).toContain('先填付款方式，当天不扣钱');
-      expect(say).toContain(`自动续费，每${plan === 'month' ? '月' : '年'} ${p.price.split(' /')[0]}`);
-      expect(say).toContain(`第 ${p.trialDays + 1} 天起自动续费`);
+      expect(say).toContain(`每${plan === 'month' ? '月' : '年'} ${p.price.split(' /')[0]}，之后自动续费`);
+      expect(say).toContain(`第 ${p.trialDays + 1} 天开始扣款`);
     }
     expect(page.replace(/&nbsp;/g, ' ')).toContain(REFUND_NOTE);
   });

@@ -3114,7 +3114,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       {sangNotice}
       {!plain && <details className="alm-foot">
         <summary>{tidy("结论依据哪几部古书")}</summary>
-        {tidy(['依据', ...['《玉匣记》', '《协纪辨方书》', '《诹吉便览》', '《鳌头通书》', '《臞仙肘后神枢》', '《董公选择日要览》', '《历学会通》'].map((b) => <a key={b} className="dj-inline" href={bookFront(b)!}>{b}</a>), '，再加', <a key="k" className="dj-inline" href={bookFront('《剋择讲义》')!}>《剋择讲义》</a>, '（查每件事的大忌、俗忌），共八部古书综合来看。别的通书（如《象吉通书》）说法可能不同。月份按节气分，从立春那天起算正月。'])}{/* 第十一轮：书名都能点进典籍； 走查 2026-12-20：和「综合八部古书来看」同一个数；「只供参考」页脚已说 */}
+        {tidy(['依据', ...['《玉匣记》', '《协纪辨方书》', '《诹吉便览》', '《鳌头通书》', '《臞仙肘后神枢》', '《董公选择日要览》', '《历学会通》'].map((b) => <a key={b} className="dj-inline" href={bookFront(b)!}>{b}</a>), '，再加', <a key="k" className="dj-inline" href={bookFront('《剋择讲义》')!}>《剋择讲义》</a>, '（查每件事的大忌、俗忌），共八部择日书合看。别的通书（如《象吉通书》）说法可能不同。月份按节气分，从立春那天起算正月。'])}{/* 第十一轮：书名都能点进典籍； 走查 2026-12-20：和「综合八部古书来看」同一个数；「只供参考」页脚已说 */}
       </details>}
 
       {showBar && !quiet && (

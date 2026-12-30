@@ -13,7 +13,7 @@ import { handleAlmanacRequest, leafAnswer } from '../server/almanac';
 import type { LeafFor } from '../server/digest';
 import { feedAnswer } from '../server/ical';
 import { handleKnowledgeRequest, type KnowledgeFiles, type Prebuilt } from '../server/knowledge';
-import { zeriSitemap } from '../server/zeri';
+import { introFan, zeriSitemap } from '../server/zeri';
 import { serveTopic } from './topics';
 import { cardAt } from '../server/shareCard';
 import { appPage } from '../server/sharePage';
@@ -201,6 +201,12 @@ export default {
     if (url.pathname === '/zeri/sitemap.xml') return new Response(zeriSitemap(), { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });
     if (url.pathname === '/zeri' || url.pathname.startsWith('/zeri/')) {
       return serveTopic(url, env.ASSETS, ctx);
+    }
+    // 介绍页的繁体网址：分享出去的标题、简介也是繁体
+    if (url.pathname === '/intro/' && url.searchParams.get('lang') === 'zh-Hant') {
+      const page = await env.ASSETS.fetch(new Request(`${url.origin}/intro/`)); // 不带浏览器手里的旧标签，免得回 304 没有正文
+      if (!page.ok) return page;
+      return new Response(introFan(await page.text()), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': page.headers.get('Cache-Control') ?? 'public, max-age=0, must-revalidate' } });
     }
     // 分享落地 /s/<事>/<日期>、更新记录 /gengxin（官网 /huangli/app/… 去掉前缀转来）
     const card = cardAt(url.pathname);

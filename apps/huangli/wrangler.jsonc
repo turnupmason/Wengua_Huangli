@@ -6,7 +6,7 @@
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
   // 有文件时仍直出；未命中交给 Worker，不能给旧 JS 地址返回可缓存一年的入口 HTML。
-  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/", "/index.html", "/api/*", "/kb/*", "/zeri", "/zeri/*", "/s/*", "/gengxin", "/gengxin/"] },
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/", "/index.html", "/api/*", "/kb/*", "/zeri", "/zeri/*", "/s/*", "/gengxin", "/gengxin/", "/intro/"] },
   "vars": {
     // 原问卦项目的公开 URL 与 publishable key（非密钥，与原仓库 apps/mobile/wrangler.jsonc 相同）：问卦账号与会员共用。
     "SUPABASE_URL": "https://yjrldtbxorarrfkndzzt.supabase.co",

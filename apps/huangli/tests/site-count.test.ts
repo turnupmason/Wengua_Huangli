@@ -23,7 +23,7 @@ it('介绍页典籍部数与书目一致', async () => {
   const CN = '零一二三四五六七八九';
   const cn = (x: number) => (x >= 20 ? CN[Math.floor(x / 10)] : '') + (x >= 10 ? '十' : '') + (x % 10 ? CN[x % 10] : '');
   expect(html).toContain(`<span class="nw">${cn(all.length)}部典籍，</span>`); // 2026-12-24 典籍单独成一节，标题里写
-  expect(html).toContain(`App 的「典籍」里收了${cn(all.length)}部`);
+  expect(html).toContain(`「典籍」里收了${cn(all.length)}部`);
   expect(html).toContain(`${all.length} 部典籍可读`);
   expect(html).toContain(`择日通书 ${n(['zeri'])} 部`);
   expect(html).toContain(`天文历算 ${n(['tianwen'])} 部`);
@@ -35,7 +35,7 @@ it('介绍页典籍部数与书目一致', async () => {
   expect(html).toContain(`古籍 ${all.length - modern} 部逐卷整理`);
   expect(html).toContain(`当代著作 ${modern} 部只转述要点`);
   const { ORIGINAL_BOOKS } = await import('../src/domain/dianji');
-  expect(html).toContain(`其中 ${Object.keys(ORIGINAL_BOOKS).length} 部能读原书字句`);
+  expect(html).toContain(`能读原书字句的有 ${Object.keys(ORIGINAL_BOOKS).length} 部`);
   // 门类都算进去了（新加门类要在介绍页归一类）
   expect(new Set(all.map((b) => b.field))).toEqual(new Set(['zeri', 'tianwen', 'liuren', 'qimen', 'yunqi', 'suishi', 'minsu', 'qiming', 'bazi', 'fengshui', 'qinxing', 'xiangshu', 'daojiao', 'riben']));
 });

@@ -375,3 +375,8 @@
 | 按事看吉日 | 新顶栏（手机三横线菜单）、搜索、三栏页脚，标题电脑上 44px | `server/zeri.ts`、`server/zeriMonth.ts` |
 | 选日子 | 地址带 `bk=1` 时直接停在「每部书怎么说」 | `ui/PickView.tsx` |
 | 分享图 | 日期旁写明是哪件事 | `server/shareCard.ts` |
+| 选日子「每部书怎么说」 | 《剋择讲义》有小忌的，那一行和收起时的一句都写「有小忌」；没点名的书照写它的总评（第三至第五轮） | `src/domain/booksSay.ts` |
+| 今日、选日子 | 元旦照除夕、初一那样写「这天是元旦」；选日子页脚、日课单末行改成「八部择日书合看」（第六轮） | `server/almanac.ts`、`ui/PickView.tsx`、`ui/ProView.tsx` |
+| 选日子「每部书怎么说」 | 有书另有一条点名说不宜的，收起时那句写「《某书》另说这天不宜某某」；《董公》给这天的总评，没点名的事也照写（第七轮） | `src/domain/booksSay.ts`、`server/duizhao.ts` |
+| 假日名 | 五月一日前后那几天写「劳动节假期」（原来是「劳动假期」）；「五一这 5 天」不变（第十一、十二轮） | `src/domain/holidayTables.ts`、`src/domain/fewDays.ts` |
+| 按事看吉日 | 要避开的生肖逐个写原因；领证只因排不出接亲钟点的照写「平」；目录头一张卡加结婚、领证；折叠一律用「＋／−」（第十二轮，官网盲审到此收尾） | `server/zeri.ts`、`server/zeriMonth.ts` |

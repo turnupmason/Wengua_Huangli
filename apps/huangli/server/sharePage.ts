@@ -13,7 +13,7 @@ import { festOpen, todayShare } from '../src/domain/todayShare';
 import { basisOf, leafAnswer, oftenOf, openAt } from './almanac';
 import { gengxinPage } from './gengxin';
 import { cardPath } from './shareCard';
-import { LOGO, esc, md, seal, wk } from './zeri';
+import { CAL_LOGO, esc, md, seal, wk } from './zeri';
 import { qingDay } from '../src/domain/decisive';
 import { nearestGood } from './zeriMonth';
 
@@ -164,7 +164,7 @@ function landing(title: string, desc: string, own: string, path: string, hant: b
 <style>${CARD_CSS}</style>
 </head>
 <body>
-<header>${LOGO}<b>问卦•黄历</b></header>
+<header>${CAL_LOGO}<b>问卦•黄历</b></header>
 <main><section class="card">
 ${body}
 </section></main>

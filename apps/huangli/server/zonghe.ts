@@ -4,10 +4,13 @@
  * 同一等级内依说宜减说忌的书数、《协纪辨方书》卷十「宜忌等第表」、大吉神、吉凶神数、臞仙等级、黄道、二十八宿依次比较排先后。
  */
 import { YUEJI_YI, duizhaoOf } from './duizhao';
-import { xiangzhuOf, type Zhu } from './xiangzhu';
+import { classOf, xiangzhuOf, type Zhu } from './xiangzhu';
 import { B050_BOOK, b050Ming, b050Of, b050Why } from './b050';
-import { EVENTS, TIANZEI, isAnjinFuduan, XIU, baishiJi, coupleChecks, dayFacts, dayHuangHei, jieInHours, judge, judgeMarriage, oldMonthFacts, wangGuiOf, type DayFacts } from './yuxiaji';
+import { EVENTS, TIANZEI, isAnjinFuduan, XIU, XIU_HUN, XIU_ZANG, baishiJi, coupleChecks, dayFacts, dayHuangHei, jieInHours, judge, judgeMarriage, oldMonthFacts, wangGuiOf, type DayFacts } from './yuxiaji';
 import { TIERS, TIP_DOWN, tipKind, tipName, type AlmanacDuizhao, type AlmanacZonghe, type Couple, type EventId, type Level, type ZongTier } from '../src/domain/almanacShared';
+
+/** 这一宿对这件事是吉是凶：葬事、婚嫁照歌里单说的，别的照一般吉凶。只管写出来的话，不改等级、先后。 */
+const xiuFor = (event: EventId, x: string): '吉' | '凶' => ((classOf(event) === '葬事' ? XIU_ZANG : event === 'jiaqu' ? XIU_HUN : '').includes(x) ? '凶' : XIU[x].luck);
 
 /** 协纪卷十「宜忌等第表」（书页 382）按节气月展开：键为建除日或凶神，值为寅月起十二个月的等第。
  *  由 docs/sources/data/B007-p350-384.json 的 dengdi_table 推出，tests/zonghe.test.ts 逐格对照。 */
@@ -195,7 +198,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
     ...(big.length ? [`大吉神：${big.join('、')}`] : []),
     `协纪吉神 ${xj.jishen.length}、凶神 ${xj.xiongshen.length}`,
     // 1.27.0（D-0023 第 9 点）：伏断日（子虚、丑斗、寅室……）值日宿不当吉利理由，只写伏断（等级、排序照旧）
-    `${hh}${xiu ? `，${xiu.name}（${'虚斗室女箕房角张鬼觜胃壁'['子丑寅卯辰巳午未申酉戌亥'.indexOf(f.zhi)] === f.xiu && !fdYi(event, f) ? '伏断' : xiu.luck}）` : ''}`,
+    `${hh}${xiu ? `，${xiu.name}（${'虚斗室女箕房角张鬼觜胃壁'['子丑寅卯辰巳午未申酉戌亥'.indexOf(f.zhi)] === f.xiu && !fdYi(event, f) ? '伏断' : xiuFor(event, f.xiu)}）` : ''}`, // 排序那一键仍看一般吉凶（key），只有写出来的吉凶按事分
     ...(hun ? [...hun.veto, ...hun.minor] : []),
     ...b050Why(b5),
     ...d28,

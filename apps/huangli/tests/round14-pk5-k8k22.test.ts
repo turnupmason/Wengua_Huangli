@@ -16,7 +16,7 @@ const body = site.slice(site.indexOf('<body'));
 describe('K8 介绍页与 App 同一叫法（第七轮 x2 k9 x14 x11）', () => {
   it('免费栏照实写周末好日子（最好的那天就是周末、本月没有周末好日子时不另给）', () => {
     expect(body).not.toContain('和最近的周末好日子');
-    expect(body).toContain('本月另有周末好日子的，也给最近的一个');
+    expect(body).toContain('另给最近的一个周末好日子');
   });
   it('不再写「师傅核对单」、旧名「出日课」、光秃秃的「推算」', () => {
     expect(body).not.toContain('师傅核对单');

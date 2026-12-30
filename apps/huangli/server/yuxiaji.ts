@@ -288,6 +288,9 @@ export const XIU: Record<string, { name: string; luck: '吉' | '凶'; song: stri
   轸: { name: '轸水蚓', luck: '吉', song: '轸星临水造龙宫，代代为官受敕封；富贵荣华增福寿，婚姻龙子出龙宫。' },
 };
 
+/** 同一首歌里单说埋葬、婚姻不好的几宿（《玉匣记》原歌；殡葬另忌七宿，娄、鬼、牛在内）：参宿造作吉、葬事「招疾丧黄沙」，不能拿来夸出殡的日子（2026-12-30 官网盲审）。 */
+export const XIU_ZANG = '角亢氐心牛女虚危奎娄昴觜参井鬼柳星翼', XIU_HUN = '亢氐心牛女虚昴参鬼星翼';
+
 /** 九星值日（金符经）。 */
 const JIUXING = ['妖星', '惑星', '禾刀', '煞贡', '直星', '卜木', '角己', '人专', '立早'] as const;
 type Star = (typeof JIUXING)[number];
@@ -790,7 +793,7 @@ export const EVENTS: EventRule[] = [
       return out;
     },
     notes: (f) => [
-      f.tuWang && '土王用事：胡晖《选择求真》只忌此段内戊己日（并忌修中宫）；本口径从《协纪辨方书》整段忌',
+      f.tuWang && '土王用事：胡晖《选择求真》只忌此段内戊己日（并忌修中宫）；这里从《协纪辨方书》，整段都忌',
       ZHONG_YOU.includes(f.ganzhi) && `${f.ganzhi}日：太岁神煞出游到中宫（戊子至壬辰五日），不宜修中宫（《选择求真》；已出火移居者不拘）`,
       f.ganzhi === '癸未' && '癸未日：《永吉通书》称土公死日，忌动土（一书之说，只作提醒）',
     ].filter((x): x is string => !!x),
@@ -2283,7 +2286,7 @@ export function judgeMarriage(f: DayFacts, c: Couple): Judged & { monthClass: st
   if (de.length) reasons.push(`值${de.join('、')}（凡嫁娶宜用）`);
   if (f.jianchu === '收') reasons.push('收日：收嫁娶');
   const x = XIU[f.xiu];
-  if (x?.luck === '凶') cautions.push(`${x.name}值日，宿歌于婚姻不利`);
+  if (x?.luck === '凶') cautions.push(XIU_HUN.includes(f.xiu) ? `${x.name}值日，宿歌于婚姻不利` : `这天值日的星宿是${x.name}，老说法不吉；歌诀里没说到婚姻，只提醒`);
   if (yxjHuangHei(f.jianchu).label === '黑道') cautions.push('黑道日：命新人穿黄鞋，解之大吉');
   cautions.push(...d28Hun(f, c)); // 1.32.0（D-0028 补落）
   if (oneSideNote(c)) cautions.unshift(oneSideNote(c));
