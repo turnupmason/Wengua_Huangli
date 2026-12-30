@@ -575,8 +575,8 @@ export function jizaoCard(today: string): string {
 
 /** 祭祀页最上面：过年拜神的三天是定的，先说照习俗拜，再给钟点（第十八轮盲审 z10）。离得还远的不摆。 */
 export function chuxiCard(today: string): string {
-  const g = guonian(today), tian = plus(g.spring, 8), rows = ([[g.eve, '除夕'], [g.spring, '大年初一'], [tian, '初九拜天公']] as const).filter(([d]) => d >= today);
-  return (Date.parse(g.eve) - Date.parse(today)) / 864e5 > 70 || !rows.length ? '' : `<section class="card list ans"><h2>过年拜神，照习俗来</h2><p>日子是习俗定的，不用另挑；各家习惯几点拜的照旧，想挑钟点的看下面。${folkTiers(rows.map(([d]) => tierOf(judged('jisi', d))))}</p><ul class="rows">${rows.map(([d, n]) => fixedRow('jisi', d, n)).join('')}</ul></section>`;
+  const g = guonian(today), tian = plus(g.spring, 8), rows = ([[g.eve, '除夕'], [g.spring, '大年初一'], [tian, '拜天公', '正月初九']] as const).filter(([d]) => d >= today);
+  return (Date.parse(g.eve) - Date.parse(today)) / 864e5 > 70 || !rows.length ? '' : `<section class="card list ans"><h2>过年拜神，照习俗来</h2><p>日子是习俗定的，不用另挑；各家习惯几点拜的照旧，想挑钟点的看下面。${folkTiers(rows.map(([d]) => tierOf(judged('jisi', d))))}</p><ul class="rows">${rows.map(([d, n, sub]) => fixedRow('jisi', d, n, sub)).join('')}</ul></section>`;
 }
 /** 扫墓页最上面：清明那天照去，写钟点；前后十天里书上也合适的一起列（第十五轮盲审：来看的多半想知道清明）。离得还远的不摆。 */
 export function qingCard(today: string, q: string): string {
