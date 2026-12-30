@@ -231,7 +231,7 @@ final class TapWalk: XCTestCase {
         shot("05-开通-1-打开")
         app.swipeUp(velocity: .slow); sleep(2); shot("05-开通-2-往下")
         for i in 3...5 { app.swipeUp(velocity: .default); sleep(2); shot("05-开通-\(i)-再往下") }
-        guard let go = find(Self.inApp ? "登录／恢复购买" : "已有账号，登录", .button) else { return fail("05-开通-登录", "没有登录") } // 先看价钱，再到填邮箱那步
+        guard let go = find("已有账号，登录", .button) else { return fail("05-开通-登录", "没有登录") } // 先看价钱，再到填邮箱那步
         press(go); sleep(4) // 贴着底的，不用拖
         let email = web.textFields.firstMatch
         if type("05-开通-邮箱", email, "jia@") {

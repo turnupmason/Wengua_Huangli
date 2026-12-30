@@ -17,6 +17,7 @@ createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
   if (u.pathname.startsWith('/__sb/')) { // 假的登录服务：只认 e2e/screens.cjs 里那个虚构账号
     res.writeHead(req.method === 'OPTIONS' ? 204 : 200, { ...CORS, 'Content-Type': 'application/json' });
+    if (u.pathname.endsWith('/signup')) return res.end(JSON.stringify({ access_token: 'jia.ni.ming', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 9e8, refresh_token: 'jia', user: { id: 'qa-guest', is_anonymous: true, app_metadata: {}, user_metadata: {}, aud: 'authenticated' } })); // 没登录就付款时建的匿名身份
     return res.end(u.pathname.endsWith('/user') ? JSON.stringify({ id: 'qa-app', email: 'jia@example.test', app_metadata: { provider: 'email' }, user_metadata: {}, aud: 'authenticated' }) : '{}');
   }
   if (/^\/(api|kb)\//.test(u.pathname)) {

@@ -382,7 +382,7 @@ SUBSCRIPTION (Guidelines 3.1.1, 3.1.2)
 Tap 我的 (top right) > 我的账号. Two auto-renewable subscriptions in one group: monthly (huangli.member.monthly) and yearly (huangli.member.yearly), each with a 7-day free trial for eligible accounts. Price, length, renewal terms, 恢复购买 (Restore Purchases), terms and privacy links are on the same screen.
 
 ACCOUNT
-Free features need no account. Membership belongs to the account, so one subscription also works on the web version and on another device; that is why the app asks the user to sign in before buying. Sign in with Apple, Google or email. An account can be deleted inside the app, from 我的账号.
+No account is needed, neither for the free features nor to subscribe (Guideline 5.1.1(v)): 开通会员 > 免费试 7 天 goes straight to the App Store purchase. Signing in is optional; it lets the membership follow the user to another device. Sign in with Apple, Google or email. An account can be deleted inside the app, from 我的账号. Restore Purchases also works without signing in.
 The demo account in the sign-in fields already has membership. To use it: 我的 > 登录 > 已设过密码的账号，用密码登录.
 
 WHY THE INTERFACE IS CHINESE ONLY
