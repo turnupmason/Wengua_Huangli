@@ -14,6 +14,7 @@ import { publishedHoliday } from '../src/domain/holidayTables';
 import { plainVotes } from '../src/domain/plain';
 import { yearEnd } from '../src/domain/nearBest';
 import { SOON_EV, soonFirst } from '../src/domain/pickCard';
+import { gzBirthYears, zhengOf } from '../src/domain/leafExplain';
 import { lateSay } from '../src/domain/rank';
 import { eventMonth, oftenOf, openAt, qingOther, teaserOf, yearCount } from './almanac';
 import { duizhaoOf } from './duizhao';
@@ -127,13 +128,17 @@ export function dayCard(ev: EventId, j: AlmanacJudgedData, lab: string, href: st
 <p class="day${year ? ' yr' : ''}"><b class="d">${year ? yearOf(j.date) : ''}${day(j.date)}</b>${seal(tierOf(j))}${onlySay(lateSay(j, ev))}</p>
 <p>${chongLine(j)}。</p>${more.filter(Boolean).map((x) => `<p class="note">${x}。</p>`).join('')}${notes(ev, j)}
 ${booksSay(ev, j)}
-<p><a class="btn" href="${href}">看${md(j.date)}每部书的原话 ›</a></p></section>`;
+<p><a class="btn" href="${href}&amp;bk=1">看${md(j.date)}每部书的原话 ›</a></p></section>`;
 }
 /** 一行一个日子：左边哪一段，中间日期和小字，右边等级，整行能点。notes 头一句说几点能用的标赭色。 */
 export const dayRow = (lab: string, href: string, d: { date: string; tier: ZongTier } | undefined | null, notes: string[] = [], none = '没有合适的日子', year = false) => `<li><a href="${href}"><b class="lab">${lab}</b>${d
   ? `<span class="yd">${year ? `${d.date.slice(0, 4)}年` : ''}${day(d.date)}${notes.filter(Boolean).map((x) => `<small${/能用$/.test(x) ? ' class="only"' : ''}>${lastHour(x)}</small>`).join('')}</span>${seal(d.tier)}`
   : `<span class="yd none">${none}</span>`}</a></li>`;
-const chongLine = (j: Pick<AlmanacJudgedData, 'ganzhi' | 'lunarLabel'>) => { const a = animals([chongZhi(j.ganzhi)]); return `农历${j.lunarLabel}，冲${a}，${nw(`属${a}的人避开`)}`; };
+/** 冲谁：正冲的那几年出生的写出来，其他同属相的影响小，和 App 冲煞栏同一个口径（leafExplain.ts）。 */
+const chongLine = (j: Pick<AlmanacJudgedData, 'date' | 'ganzhi' | 'lunarLabel'>) => {
+  const a = animals([chongZhi(j.ganzhi)]), ys = zhengOf(j.ganzhi).flatMap((g) => gzBirthYears(g, Number(j.date.slice(0, 4)))).filter((x) => x.age <= 90).map((x) => x.year).sort((x, y) => x - y);
+  return `农历${j.lunarLabel}，冲${a}。${nw(`${ys.join('、')}年`)}出生的${nw('正好相冲，')}${nw('换一天好；')}其他属${a}的${nw('影响小')}`;
+};
 /** 逢清明的，接一句介意的用哪天，和选日子同一句（第十轮 p34-N1、p34-5）。 */
 export const qingNote = (ev: EventId, j: AlmanacJudgedData, off = false) => (qingDay(j) ? `<p class="note">${qingSay(qingOther(ev, j.date), j.date.slice(0, 4)).replace('这天是清明，', off ? '这天是清明，大陆放假；' : '$&')}。</p>` : '');
 function notes(ev: EventId, j: AlmanacJudgedData): string {
@@ -226,7 +231,7 @@ ${t.ev === 'kaiye' && plus(springOf(`${month}-01`).from, 3).startsWith(month) ? 
   };
   const tier = tierOf(here), ny = (d: string) => (d.slice(0, 4) === month.slice(0, 4) ? '' : `${d.slice(0, 4)}年`);
   return {
-    ans, html, few, card: cardPath(here.date, tier), title: soon ? `最近能办的是${ny(here.date)}${day(here.date)}` : off ? `要上班日办的看${ny(off.date)}${day(off.date)}` : p.lead ? `${day(here.date)}${early}、${md(p.best!.date)}最好` : `${day(here.date)}${good(tier) ? '最好' : '可以考虑'}`,
+    ans, html, few, card: cardPath(here.date, tier, t.ev), title: soon ? `最近能办的是${ny(here.date)}${day(here.date)}` : off ? `要上班日办的看${ny(off.date)}${day(off.date)}` : p.lead ? `${day(here.date)}${early}、${md(p.best!.date)}最好` : `${day(here.date)}${good(tier) ? '最好' : '可以考虑'}`,
     desc: `${ym(month)}${t.doing}，${soon ? `${rest && '剩下的日子'}没有上吉、次吉，最近能办的` : p.lead ? `${early}的${tier}日子` : good(tier) ? '最好的一天' : '没有上吉、次吉，相对好的'}是${ny(here.date)}${day(here.date)}，${tier}${lateOf(t.ev, here)}：${plainVotes(here.zonghe!)}，冲${animals([chongZhi(here.ganzhi)])}。${BOOKS_N}古书一起看，说法不一也照实写。`,
   };
 }
@@ -293,7 +298,7 @@ function weddingMonth(t: MonthTopic, month: string, from: string | null, today: 
     ans: weddingCard(month, from, today, undefined, cert),
     html: `${zoo(t, month, from)}${cert ? '<section class="card"><p>领证是登记手续，古书没有，这里参考「婚嫁」看，只列大陆的工作日，当天哪个钟点去都行。在外地、海外领的，先看当地哪天办公。日子已经约好的，照常去领。</p></section>' : ''}`,
     few: '为什么日子这么少',
-    card: w.date && cardPath(w.date), // 结婚、领证的等级看生肖，小图只写日子
+    card: w.date && cardPath(w.date, undefined, cert ? undefined : 'jiaqu'), // 结婚、领证的等级看生肖，小图只写日子
     title: w.date ? `${day(w.date)}${all ? '合适的生肖最多' : '可以考虑'}` : `按${she}生肖看`,
     desc: w.date ? `${ym(month)}${t.name}，${all ? '适合的生肖最多的是' : '相对好的是'}${day(w.date)}${all ? `，${she}属${animals(w.good!)}是好日子` : ''}。选上生肖，看这个月你最好的一天和理由，免费。` : `${ym(month)}适合${t.name}的日子要按${she}生肖看，选上生肖就告诉你最近哪天好，免费。`,
   };

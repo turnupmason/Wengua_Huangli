@@ -32,7 +32,10 @@ it('介绍页典籍部数与书目一致', async () => {
   expect(html).toContain(`起名 ${n(['qiming'])} 部`);
   expect(html).toContain(`八字、合婚、风水等 ${n(['bazi', 'fengshui', 'qinxing', 'xiangshu', 'daojiao', 'riben'])} 部`);
   const modern = all.filter((b) => b.era.startsWith('当代')).length;
-  expect(html).toContain(`其中古籍 ${all.length - modern} 部、当代著作 ${modern} 部`);
+  expect(html).toContain(`古籍 ${all.length - modern} 部逐卷整理`);
+  expect(html).toContain(`当代著作 ${modern} 部只转述要点`);
+  const { ORIGINAL_BOOKS } = await import('../src/domain/dianji');
+  expect(html).toContain(`其中 ${Object.keys(ORIGINAL_BOOKS).length} 部能读原书字句`);
   // 门类都算进去了（新加门类要在介绍页归一类）
   expect(new Set(all.map((b) => b.field))).toEqual(new Set(['zeri', 'tianwen', 'liuren', 'qimen', 'yunqi', 'suishi', 'minsu', 'qiming', 'bazi', 'fengshui', 'qinxing', 'xiangshu', 'daojiao', 'riben']));
 });
@@ -43,12 +46,11 @@ it('介绍页列的稀见底本与书目一致', async () => {
   const html = readFileSync(resolve('../../site/huangli/index.html'), 'utf8');
   const rows = [.../<div class="tools rare">([\s\S]*?)<\/div>/.exec(html)![1].matchAll(/\?b=(B\d+)"><b>(《[^》]+》)[^<]*<\/b>([^<]*)</g)];
   expect(rows).toHaveLength(6);
-  const must: Record<string, string[]> = { B102: ['崇祯', '1636', '三十四卷'], B079: ['成化八年（1472）', '残', '朱权'], B098: ['崇祯十年（1637）', '国家图书馆藏', '第一册'], B099: ['上海图书馆藏抄本', '残册', '北宋'], B031: ['唐代', '清'], B101: ['清', '京都大学', '七言'] };
+  const must: Record<string, string[]> = { B102: ['崇祯', '1636', '三十四卷'], B079: ['成化八年（1472）', '残', '朱权'], B098: ['崇祯十年（1637）', '国家图书馆藏', '第一册'], B066: ['线装刻本', '咸丰十年（1860）', '编', '速查本'], B072: ['日本刻本', '上册', '安倍晴明'], B101: ['清', '京都大学', '七言'] };
   for (const [, id, title, say] of rows) {
     const b = BOOKS[id];
     expect(b.title).toBe(title);
     for (const w of must[id]) { expect(say, `${id} 介绍页`).toContain(w); expect(b.era + b.edition + b.author + b.about, `${id} 书目`).toContain(w); }
   }
-  expect(BOOKS.B031.about).toContain('卷三十一至六十九缺');
   expect(html.replace(/<!--[\s\S]*?-->/g, '')).not.toMatch(/手抄/);
 });

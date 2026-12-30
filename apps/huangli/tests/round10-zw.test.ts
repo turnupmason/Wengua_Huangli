@@ -7,7 +7,6 @@ import { resolve } from 'node:path';
 import { holidayLine, holidayOf, holidayShort, partialHoliday, type HolidayRegion } from '../src/domain/holidays';
 import { toFan, toFanFor } from '../src/domain/fanti';
 import { RANK_RULE } from '../src/domain/rank';
-import { TRIAL_NOTE } from '../src/domain/products';
 
 const days = (y: number) => Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(y, 0, 1 + i)).toISOString().slice(0, 10));
 
@@ -42,7 +41,8 @@ describe('新发现：繁体里「7 天后」的「后」照「後」转，女�
     const html = readFileSync(resolve('../../site/huangli/index.html'), 'utf8');
     const block = html.match(/\/\/ <fanti>([\s\S]*?)\/\/ <\/fanti>/)![1];
     const fan = new Function(`${block}; return toFan;`)() as (s: string) => string;
-    expect(fan(TRIAL_NOTE)).toBe(toFan(TRIAL_NOTE));
+    const trial = /免费试用每个账号一次[^<]*/.exec(html)![0]; // 页尾那张表只收页上有的字
+    expect(fan(trial)).toBe(toFan(trial));
     expect(fan('7 天后')).toContain('天後');
   });
 });

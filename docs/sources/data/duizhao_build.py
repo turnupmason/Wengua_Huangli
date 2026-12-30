@@ -116,6 +116,10 @@ for m in range(1, 13):
         # 1.32.0（D-0028 Q57、C-B007-21）：十二月乙巳「破土、安葬、启攒」另起一段、无宜忌字，复日逢德合「不忌亦不注宜」→不算宜
         if (m, gz) == (12, "乙巳"):
             xj["yi"] = [t for t in xj["yi"] if t not in ("破土", "安葬", "启攒")]
+        # 2026-12-30：三月丙寅，四库本书影（卷二十二）「问名移徙解除求医疗病裁衣修造动土」，《诹吉便览》同；2012 年排印本漏「移徙」、衍「筑堤防」。印本照存 B007-yuebiao.json
+        if (m, gz) == (3, "丙寅"):
+            i = xj["yi"].index("解除")
+            xj["yi"] = [t for t in [*xj["yi"][:i], "移徙", *xj["yi"][i:]] if t != "筑堤防"]
         # 1.32.0（D-0028 Q57、C-B007-23）：月表与推法不合的 26 格，另存「推算校正名」jiao（印本名照存 jishen/xiongshen），判定、排序读 jiao
         if "与推算不合" in x:
             jiao = {"jishen": list(xj["jishen"]), "xiongshen": list(xj["xiongshen"])}

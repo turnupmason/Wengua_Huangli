@@ -1101,7 +1101,7 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
   const say = (d: AlmanacJudgedData) => (scope === 'month' ? { say: bookTally(bookRows(duizhaoOf(d.date, ruleOf(event)), bookOnly(d), event, '')).split('；')[0] } : {});
   const dt = (d?: AlmanacJudgedData): DayTier | null => (d ? { date: d.date, tier: tierOf(d), ...only(d), ...say(d) } : null);
   const spring = cny && top.length && (!from || from < cny) ? { spring: { before: dt(top.find((d) => d.date < cny)), after: dt(top.find((d) => d.date > cny)) } } : {};
-  // D-0038 第 2 条：最好的一天把每部书怎么说都给出来（免费只这一天有；「我家」、新人的升降、几点办都不带）
+  // D-0038 第 2 条：最好的一天把每部书怎么说都给出来（头一行另是一天的，那天也给；「我家」、新人的升降、几点办都不带）
   const books = (d: AlmanacJudgedData) => {
     const er = YXJ_EVENTS.find((e) => e.id === ruleOf(event));
     const xz = d.zonghe?.xz;
@@ -1141,8 +1141,6 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
   // 没推的那天：比头一行早的，或等级更高的（等级高的先说）
   const top0 = lead ?? b, up = (d: AlmanacJudgedData) => TIERS.indexOf(tierOf(d)) - TIERS.indexOf(tierOf(top0));
   const passed = skip?.size && rowCard(event) && scope === 'now' ? good.filter((d) => d !== top0 && skip.has(d.date) && tierOf(d) !== '平' && (up(d) < 0 || (!!lead && d.date < lead.date))).sort((x, y) => up(x) - up(y) || (x.date < y.date ? -1 : 1)).map((d) => ({ date: d.date, tier: tierOf(d) }))[0] : undefined;
-  // 每部书怎么说，免费只给一天（D-0038 第 2 条）：有第一行就给第一行那天
-  const open = lead ?? b;
   return {
     // 安床冲到两位里谁的，同级已经让开了，不算进「有几天好日子」（N04-15：说有 2 天，另一天冲的就是我）
     top: good.length - flat - (event === 'anchuang' && !bedChong(b) ? good.filter((d) => tierOf(d) !== '平' && bedChong(d)).length : 0), flat, part,
@@ -1151,7 +1149,7 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
       // 第十轮复测 z7-N1：等级更好、只因当天胎神在床没推的那天，免费也说一句
       ...((u) => (preg && u ? { tsUp: { date: u.date, tier: tierOf(u) } } : {}))(good.find((d) => TIERS.indexOf(tierOf(d)) < TIERS.indexOf(tierOf(b)) && pregnantOn(true, d.date, due) && taishenDayHit(d.ganzhi, event))),
       ...(URGENT_SANG.has(event) && b.soon && sujiDay(b.cautions) && today && (Date.parse(b.date) - Date.parse(today)) / 864e5 < b.soon ? { soon: b.soon } : {}),
-      ...(scope !== 'month' && open === b ? books(b) : {}),
+      ...(scope !== 'month' ? books(b) : {}), // 每部书怎么说：最好的那天一定给（D-0038 第 2 条）；头一行另是一天的，那天照旧也给
     },
     ...(passed ? { passed } : {}),
     ...(alt ? { alt: { date: alt.date, tier: tierOf(alt), ...only(alt) } } : {}),
