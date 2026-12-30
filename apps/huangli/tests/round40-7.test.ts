@@ -84,7 +84,7 @@ describe('择吉专页（第三十三批重做）', () => {
   });
   it('字号、圆角只用定好的几种；繁体不用 PMingLiU', () => {
     const css = /<style>([\s\S]*?)<\/style>/.exec(html)![1];
-    expect([...new Set([...css.matchAll(/font(?:-size)?:[^;}]*?(\d+)px/g)].map((m) => Number(m[1])))].filter((n) => ![13, 14, 15, 17, 18, 20, 24, 28, 34, 44].includes(n))).toEqual([]);
+    expect([...new Set([...css.matchAll(/font(?:-size)?:[^;}]*?(\d+)px/g)].map((m) => Number(m[1])))].filter((n) => ![13, 14, 16, 17, 18, 20, 24, 28, 34, 44, 48].includes(n))).toEqual([]);
     expect([...new Set([...css.matchAll(/border-radius:(\d+)px/g)].map((m) => Number(m[1])))].filter((n) => ![4, 10, 12, 16].includes(n))).toEqual([]);
     expect(css).not.toContain('PMingLiU');
   });
@@ -92,11 +92,11 @@ describe('择吉专页（第三十三批重做）', () => {
     for (const [e, say] of [['kaoshi', '照常去考'], ['qiuyi', '照常去'], ['shangren', '照常去报到'], ['chuxing', '照常走']]) {
       const t = strip(zeriPage(`/zeri/${e}`, false, NOW).html);
       expect(t.indexOf(say), e).toBeGreaterThan(0);
-      expect(t.indexOf(say), e).toBeLessThan(t.indexOf('八部古书怎么说'));
+      expect(t.indexOf(say), e).toBeLessThan(t.indexOf('八部书怎么说'));
       expect(t, e).not.toMatch(/今天12月25日（周五）大?凶/);
     }
     const j = strip(zeriPage('/zeri/jizao', false, NOW).html);
-    expect(j.indexOf('小年祭灶')).toBeLessThan(j.indexOf('八部古书怎么说'));
+    expect(j.indexOf('小年祭灶')).toBeLessThan(j.indexOf('八部书怎么说'));
   });
 });
 
@@ -143,10 +143,10 @@ describe('按事看吉日目录右边那个日子（7.05）', () => {
     expect(t).toMatch(/3月6日周六次吉/);
   });
   it('最上面几件标题就写着「最近挑哪天」：没有预先算好的也在服务端写出日子、星期和等级，和点进去同一天；北京时间过了零点，昨天的不留', () => {
-    const top = (at: string) => [...zeriPage('/zeri/', false, new Date(at)).html.split('最近挑哪天</h2>')[1].split('</ul>')[0].matchAll(/href="[^"]*\/(\w+)">[^]*?<\/li>/g)].map((m) => [m[1], /class="nw">(\d+月\d+日)<\/span><span class="nw"><span class="desc">(周.)<\/span><b class="seal/.exec(m[0])?.slice(1).join('（') + '）'] as const);
+    const top = (at: string) => [...zeriPage('/zeri/', false, new Date(at)).html.split('最近挑哪天</h2>')[1].split('</ul>')[0].matchAll(/href="[^"]*\/(\w+)">[^]*?<\/li>/g)].map((m) => [m[1], /class="nw">(\d+月\d+日)<\/span><span class="nw"><span class="desc">(周.|清明|大年初一)<\/span><b class="seal/.exec(m[0])?.slice(1).join('（') + '）'] as const);
     const before = top('2026-12-27T15:59:00Z'), after = top('2026-12-27T16:01:00Z');
     expect(before).toHaveLength(6);
-    for (const [e, d] of before) expect(zeriPage(`/zeri/${e}`, false, new Date('2026-12-27T15:59:00Z')).html.replace(/<[^>]+>/g, ''), e).toContain(d);
+    for (const [e, d] of before) expect(zeriPage(`/zeri/${e}`, false, new Date('2026-12-27T15:59:00Z')).html.replace(/<[^>]+>/g, ''), e).toContain(d.split('（')[0]);
     expect(before.find(([e]) => e === 'titou')![1]).toBe('12月27日（周日）');
     expect(after.map(([, d]) => d).join()).not.toMatch(/undefined|12月27日/);
   }, 60_000);

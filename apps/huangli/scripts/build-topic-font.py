@@ -17,7 +17,7 @@ chars = '0123456789年月日（周一二三四五六日）宜忌没有这件事'
 
 class Song(HTMLParser):
     """取出用宋体标题字的那些字：h1–h3 和 zeri.ts 里写了 var(--song) 的几个类；里面的小字、等级章是黑体，不取。"""
-    ON, OFF = {'brand', 'd', 'shu', 'yd', 'at', 'nm'}, {'seal', 'only', 'none'}
+    ON, OFF = {'brand', 'd', 'shu', 'yd', 'at', 'nm', 'fb'}, {'seal', 'only', 'none'}
 
     def __init__(self):
         super().__init__()

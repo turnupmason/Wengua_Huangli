@@ -150,8 +150,8 @@ describe('介绍页（第十一轮）', () => {
       expect(label).toBe(`免费试 ${p.trialDays} 天`);
       expect(page.slice(0, page.indexOf(`plan=${plan}"`)).split('<div class="opt">').pop()).toContain(`<h4>${name}`);
       expect(say).toContain('先填付款方式，当天不扣钱');
-      expect(say).toContain(`自动续费，每${plan === 'month' ? '月' : '年'} ${p.price.split(' /')[0]}`);
-      expect(say).toContain(`第 ${p.trialDays + 1} 天起自动续费`);
+      expect(say).toContain(`每${plan === 'month' ? '月' : '年'} ${p.price.split(' /')[0]}，之后自动续费`);
+      expect(say).toContain(`第 ${p.trialDays + 1} 天开始扣款`);
     }
     expect(page.replace(/&nbsp;/g, ' ')).toContain(REFUND_NOTE);
   });

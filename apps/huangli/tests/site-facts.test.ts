@@ -137,7 +137,7 @@ describe('链接、图', () => {
       const v = b.readUInt32LE(21); // VP8L
       return [(v & 0x3fff) + 1, ((v >> 14) & 0x3fff) + 1];
     };
-    const imgs = [...body.matchAll(/<img ([^>]+)>/g)].map((m) => m[1]);
+    const imgs = [...body.matchAll(/<img ([^>]+)>/g)].map((m) => m[1]).filter((a) => a.includes('src=')); // 看大图那个空框点开才填
     expect(imgs.length).toBe(6);
     for (const a of imgs) {
       const name = /src="\/huangli\/img\/([\w-]+)\.webp"/.exec(a)![1];
@@ -184,18 +184,18 @@ describe('排版一套', () => {
     for (const [sel, decl] of rules) for (const m of decl.matchAll(re)) found.set(m[1], [...(found.get(m[1]) ?? []), sel]);
     return found;
   };
-  it('字号：黑体 13／14／15／17，宋体 15／17／20／24，大标题 28／34／44；例外只有标志和大日期数字', () => {
-    only(collect(/font(?:-size)?:[^;]*?\b(\d+)px(?=[\s/;]|$)/g), ['13', '14', '15', '17', '20', '24', '28', '34', '44'], { 18: /\.sn-brand b/, 72: /\.ri b/ });
+  it('字号：和官网首页同一套——黑体 13／14／16／17，宋体 16／17／20／24，标题 28／36，大标题 34／44／48；例外只有标志和大日期数字', () => {
+    only(collect(/font(?:-size)?:[^;]*?\b(\d+)px(?=[\s/;]|$)/g), ['13', '14', '16', '17', '20', '24', '28', '34', '36', '44', '48'], { 18: /\.sn-brand b|\.fb b/, 72: /\.ri b/ });
     for (const [sel, decl] of rules) for (const m of decl.matchAll(/font:[^;]*?\b(\d+)px[^;]*?var\(--(song|sans)\)/g)) {
-      if (/sn-brand|\.ri b/.test(sel)) continue;
-      expect(m[2] === 'sans' ? ['13', '14', '15', '17', '24'] : ['15', '17', '20', '24', '28', '34', '44'], `${sel} ${m[0]}`).toContain(m[1]); // 黑体 24 只有「+」「›」两个记号
+      if (/sn-brand|\.fb b|\.ri b/.test(sel) || /clamp\(/.test(m[0])) continue; // clamp 的上限在上面那条查过
+      expect(m[2] === 'sans' ? ['13', '14', '16', '17', '20', '24'] : ['16', '17', '20', '24', '28', '34', '36', '44', '48'], `${sel} ${m[0]}`).toContain(m[1]); // 黑体 20、24 只有「+」「›」两个记号
     }
   });
   it('字重只有 400、600；行距、字距、圆角各只有那几种', () => {
     only(collect(/font(?:-weight)?:\s*(?:normal\s+)?(\d{3})\b/g), ['400', '600']);
-    only(collect(/font:[^;]*?px\/([\d.]+(?:px)?)/g), ['1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.8'], { '44px': /\.pro-zoom > span/ });
+    only(collect(/font:[^;]*?px\/([\d.]+(?:px)?)/g), ['1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.8'], { '1.7': /\.gfoot|\.fb b/, '44px': /\.pro-zoom > span/ });
     only(collect(/line-height:\s*([\d.]+)/g), ['1.3']);
-    only(collect(/letter-spacing:\s*([^;]+);/g), ['0', '.04em', '.08em'], { '-.035em': /\.ri b/, '-.5em': /^\.pq-r$/, normal: /^\.shu \.pq-r$/ });
+    only(collect(/letter-spacing:\s*([^;]+);/g), ['0', '.04em', '.08em'], { '-.035em': /\.ri b/, '-.5em': /^\.pq-r$/, normal: /^\.shu \.pq-r$/, '.12em': /\.fb b/ });
     const radius = new Map<string, string[]>();
     for (const [sel, decl] of rules) for (const m of decl.matchAll(/border-radius:\s*([^;]+);/g)) for (const v of m[1].split(/\s+/)) radius.set(v, [...(radius.get(v) ?? []), sel]);
     only(radius, ['0', '4px', '10px', '12px', '16px', '999px'], { '8px': /\.sample-switch button/, '30px': /\.phone/, '50%': /^$/ });

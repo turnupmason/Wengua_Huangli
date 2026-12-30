@@ -53,7 +53,7 @@ const { chromium } = require('playwright');
 chars = json.loads(subprocess.check_output(['node', '-e', collect, page.resolve().as_uri()]))
 html = page.read_text('utf8')
 # 首屏「你要办什么事」的结果是脚本填的，收字时还没有：事名与星期另加
-asks = '年月日周一二三四五六' + ''.join(re.findall(r' data-e="\w+">([^<]+)<', html))
+asks = '年月日周一二三四五六先选两人生肖' + ''.join(re.findall(r' data-e="\w+">([^<]+)<', html))
 for kind, text in chars.items():
     full = 'wengua-serif-' + kind + '.woff2'
     font = TTFont(source / full, recalcTimestamp=False)  # 不写当前时间：页面没变时重跑，文件名里的哈希不变
