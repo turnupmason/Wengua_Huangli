@@ -178,7 +178,7 @@ describe('各组留下的几条', () => {
     expect(src('ui/ProView.tsx')).not.toMatch(/在意的请师傅再看|（各家讲究不同，请师傅看）/);
   });
   it('丧事急办那句家用版说「请懂行的人」', () => {
-    expect(src('ui/ProView.tsx')).toMatch(/丧事不能久等：先\$\{home \? '请懂行的人' : '请师傅'\}看能不能调整兼向/);
+    expect(src('ui/ProView.tsx')).toMatch(/可先\$\{home \? '请懂行的人' : ''\}看能不能调整兼向/) /* 替客户出单的就是师傅，不再写「请师傅」（盲审三 t09m） */;
   });
   it('撕页冲主事人：已是大凶的不说「最多只算凶」', () => {
     expect(src('ui/AlmanacLeaf.tsx')).toMatch(/\/大凶\/\.test\(jt \?\? ''\) \? `冲到\$\{host\[0\]\.name\}，单这一条就不宜`/);

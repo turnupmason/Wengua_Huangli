@@ -20,7 +20,7 @@ import { giftsOn } from '../services/gifts';
 import { useShuns } from '../services/shun';
 import { weekFrom } from '../services/week';
 import { myDigest } from '../services/digest';
-import { answerOf, DEBT, debtsOf, doneDates, dropHold, fixDay, heldDates, lentOn, nextDays, outOf, oweSay, owing, paid, scoreDay, setAnswer, settle, useOpen, waiting, whatSay, type LineItem } from '../services/homeLine';
+import { answerOf, clearAnswer, DEBT, debtsOf, doneDates, dropHold, fixDay, heldDates, lentOn, monthRows as monthly, unsaidDates, type MonthRow, nextDays, outOf, oweSay, owing, paid, scoreDay, setAnswer, settle, useOpen, waiting, whatSay, type LineItem } from '../services/homeLine';
 import { driveDay, driveRuns, putDrive, useDrive } from '../services/drive';
 import { FOLLOW_EVT, putFollow } from '../services/follow';
 import { followRows, homeAll, shopRows } from '../services/homePlan';
@@ -34,12 +34,13 @@ import { hasMine } from '../services/keep';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { calIn, memoIcs } from '../services/nextAsk';
 import { fieldHelp } from '../domain/fieldHelp';
-import { daysTo, examDays, resultDays, useComing, useTick, type Coming, type KeptDate } from '../services/picked';
+import { daysTo, examDays, readKept, resultDays, useComing, useTick, type Coming, type KeptDate } from '../services/picked';
 import { openAccount } from './AccountFrame';
 import { CalendarButton } from './AddToCalendar';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { DateBox } from './DateBox';
-import { FamilyDays } from './FamilyDays';
+import { AddForm, FamilyDays, KEPT_DRAFT } from './FamilyDays';
+import { drafts } from './dianji/toolKit';
 import { DoneSheet } from './DoneSheet';
 import { FromNote } from './FromNote';
 import { CLEARED, iosSafari, keepSay, LostLine } from './KeepLine';
@@ -84,18 +85,26 @@ function Sheets() {
 export function MineView({ user, state, retry }: { user: CloudUser | null | undefined; state: EntitlementState; /** 会员状态没取到时再问一次（services/entitlement.ts refresh） */ retry?: () => unknown }) {
   const today = nowClock().day;
   useTick(FOLLOW_EVT); // 开业一周的日子改了、去掉了，那家店跟着变
-  const open = useOpen(today), picks = open.filter((x) => x.name !== DEBT), held = heldDates(today), debts = owing(); // 借出去还没还的，过了那天也留着（N32-17、21）
+  const open = useOpen(today), months = monthly(today), picks: MonthRow[] = [...open.filter((x) => x.name !== DEBT && !x.every), ...months].sort((a, b) => a.date.localeCompare(b.date)), late = unsaidDates(today), held = heldDates(today), debts = owing(); // 借出去还没还的，过了那天也留着（N32-17、21）
   // 点了「办完了」，那一行没有了，要说的话留在原处
   const [fin, setFin] = useState<LineItem | null>(null);
   const shops = shopRows(today), inShop = new Set(shops.flatMap((s) => [...s.steps.flatMap((v) => v.xs), ...s.memos, ...s.follows].map((x) => x.key)));
   // 先露最近三件，其余的、「去掉」、装修进度点开再看（226～230：一页八九屏，同一个搬家出现三次）
-  const [open1, setAll] = useState(() => /[?&]d=/.test(location.hash));
+  const [open1, setAll] = useState(() => /[?&](d|reno)=/.test(location.hash));
   const mine = picks.filter((x) => !inShop.has(x.key)), follows = followRows(today).filter((x) => !x.reno && !inShop.has(x.key)).length, n = shops.length + mine.length + held.length, one = n + follows < 2 && !shops.length && !renoNow(today) /* 只有一件：「去掉」直接摆着，不用先点开再收起（App 实拍 73） */, all = open1 || one, cap = all ? undefined : 3;
   const firm = mine.slice(0, all ? undefined : Math.max(0, 3 - shops.length)), kept = held.slice(0, all ? undefined : Math.max(0, 3 - shops.length - mine.length));
-  const yr = yearsIn([...picks, ...held, ...shops.flatMap((s) => s.memos), ...followRows(today).filter((x) => !x.reno)].map((x) => x.date), today);
+  const yr = yearsIn([...picks, ...late, ...held, ...shops.flatMap((s) => s.memos), ...followRows(today).filter((x) => !x.reno)].map((x) => x.date), today);
   const rest = `${n + follows > 3 || follows ? `看全部 ${n + follows} 件` : '去掉哪一件'}`;
   const [sure, setSure] = useState(''); // 每月都记的，去掉前问一声（N38f-2）
-  const acts = (x: Coming) => <span className="mine-acts">{x.event && (x.date > today /* 还没到的先给「换一天」；提前办完的，点进那天有「已经办完了」（D-0047 第 158 条） */ ? <button type="button" aria-label={`${x.name}${dayOf(x.date, today)}，换一天`} onClick={() => { location.hash = `#/pick?e=${x.event}&m=${x.date.slice(0, 7)}&huan=${x.date}`; }}>换一天</button> : <button type="button" aria-label={`${x.name}${dayOf(x.date, today)}已经${finWord(x.name)}`} onClick={() => setFin(x)}>{finWord(x.name)}</button>)}{!x.event && !x.sang && memoDone(x.name) && daysTo(x.date, today) <= Math.min(30, memoOf(x)?.at[0] ?? 0) && <button type="button" aria-label={`${x.name}${dayOf(x.date, today)}${memoDone(x.name)}`} onClick={() => setAnswer(x, 'seen')}>{memoDone(x.name)}</button>}{!x.event && !x.sang && !hasNativeBridge() && outOf(x, today) !== '出了' && <CalendarButton label={calIn(x) ? '已加到日历，再加一次' /* r04f-10；每月都记的放过一回就算（N01g-2） */ : '加到日历'} name={x.name} days={() => [memoIcs(x)]} />}{sure === x.key ? <><button type="button" aria-label={`去掉每月的${x.name}`} onClick={() => { setSure(''); x.drop(); }}>以后每月都不记了</button><button type="button" onClick={() => setSure('')}>留着</button></> : all && <button type="button" className="is-drop" aria-label={dropLabel(x.name, x.date, today)} onClick={x.every ? () => setSure(x.key) : x.drop}>去掉</button>}</span>;
+  // 点了「交了」「办了」、改好了：留一句。那一行还在的写在行下，没有了的写在最上面（盲审三 t26m-2～4）
+  const [note, setNote] = useState<{ name: string; say: string; undo?: () => void }>(), [edit, setEdit] = useState(() => (drafts.get(KEPT_DRAFT)?.scope ? `next|${drafts.get(KEPT_DRAFT)!.scope}` : ''));
+  const doneSay = (x: Coming) => memoDone(x.name) || (x.mine && !memoOf(x) ? '办好了' : '');
+  const answer = (x: Coming, say: string) => { if (setAnswer(x, 'seen')) setNote(x.every ? undefined : { name: '', say: `${x.name}，${say}。`, undo: () => clearAnswer(x) }); };
+  const keptOf = (x: Coming) => (x.mine ? readKept().next?.find((k) => x.key === `next|${k.name}|${k.date}`) : undefined);
+  const fix = (x: Coming, label = '改') => keptOf(x) && <button type="button" aria-expanded={edit === x.key} aria-label={label === '改' ? `改${x.name}` : `${x.name}${label}`} onClick={() => { drafts.delete(KEPT_DRAFT); setNote(undefined); setEdit(edit === x.key ? '' : x.key); }}>{label}</button>;
+  const form = (x: Coming) => ((k) => edit === x.key && k && <AddForm key={x.key} today={today} kept={k} done={(say, _p, _x, name) => { drafts.delete(KEPT_DRAFT); setEdit(''); setNote(say && name ? { name, say } : undefined); }} />)(keptOf(x));
+  const noteAt = (name: string) => note?.name === name && <p className="home-said" role="status">{tidyUser(note.say)}{note.undo && <button type="button" className="dj-inline" onClick={() => { note.undo!(); setNote(undefined); }}>撤回</button>}</p>;
+  const acts = (x: Coming) => <span className="mine-acts">{x.event && (x.date > today /* 还没到的先给「换一天」；提前办完的，点进那天有「已经办完了」（D-0047 第 158 条） */ ? <button type="button" aria-label={`${x.name}${dayOf(x.date, today)}，换一天`} onClick={() => { location.hash = `#/pick?e=${x.event}&m=${x.date.slice(0, 7)}&huan=${x.date}`; }}>换一天</button> : <button type="button" aria-label={`${x.name}${dayOf(x.date, today)}已经${finWord(x.name)}`} onClick={() => setFin(x)}>{finWord(x.name)}</button>)}{!x.event && !x.sang && doneSay(x) && daysTo(x.date, today) <= Math.min(30, memoOf(x)?.at[0] ?? 0) && <button type="button" aria-label={`${x.name}${dayOf(x.date, today)}${doneSay(x)}`} onClick={() => answer(x, doneSay(x))}>{doneSay(x)}</button>}{fix(x)}{!x.event && !x.sang && !hasNativeBridge() && outOf(x, today) !== '出了' && <CalendarButton label={calIn(x) ? '已加到日历，再加一次' /* r04f-10；每月都记的放过一回就算（N01g-2） */ : '加到日历'} name={x.name} days={() => [memoIcs(x)]} />}{sure === x.key ? <><button type="button" aria-label={`去掉每月的${x.name}`} onClick={() => { setSure(''); x.drop(); }}>以后每月都不记了</button><button type="button" onClick={() => setSure('')}>留着</button></> : all && <button type="button" className="is-drop" aria-label={dropLabel(x.name, x.date, today)} onClick={x.every ? () => setSure(x.key) : x.drop}>去掉</button>}</span>;
   const [jia] = useJia(), bad = useBadPicks();
   const asks = CALENDAR_ONLY ? [] : readAsks(); // App 首版没有小六壬、解梦
   const dreams = CALENDAR_ONLY ? [] : readDreams();
@@ -113,11 +122,15 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
       {!ready && <section className="remind-card"><ul className="mine-list">{home}</ul></section> /* 还没填的放最上面：原来在最底下，新来的翻三屏才看到 */}
       <PickChanges />
       {/[?&](fu|ban)=/.test(location.hash) && <FromNote key={location.hash} today={today} top />}
-      {!picks.some((x) => x.sang) && !mournYear(today, 49) && <GuonianGo today={today} />}{/* 正在办丧事的，不先看到过年 */}
+      {!picks.some((x) => x.sang && !x.guest) && !mournYear(today, 49) && <GuonianGo today={today} />}{/* 正在办丧事的，不先看到过年 */}
       <section className="remind-card">
         <h2>定好的日子</h2>
         {fin && <DoneEarly key={fin.key} item={fin} today={today} close={() => setFin(null)} />}
         <Debts today={today} />
+        {note && !picks.some((x) => x.mine && x.name === note.name) && noteAt(note.name)}
+        {late.length > 0 && <ul className="home-rows">{late.map((x) => ((w) => (
+          <li key={x.key}><a href={x.hash}><b>{tidyUser(x.name)}</b><small><Nw>{`${yr(x.date)}${rowDate(x.date)}，`}</Nw>{tidy(`${w}没有？`)}</small></a>
+            <span className="mine-acts"><button type="button" aria-label={`${x.name}${w}`} onClick={() => answer(x, w)}>{w}</button>{fix(x, '还没，改一天')}<button type="button" className="is-drop" aria-label={dropLabel(x.name, x.date, today)} onClick={x.drop}>去掉</button></span>{edit === x.key && <div className="mine-under">{form(x)}</div>}</li>))(memoDone(x.name) || '办了'))}</ul>}
         {shops.length + picks.length + held.length ? (
           <ul className="home-rows">{shops.slice(0, cap).map((s) => (
             <li key={`店|${s.shop}`} className="mine-shop">
@@ -135,6 +148,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
               <a href={x.hash}><b>{tidyUser(x.name)}</b><small><Nw>{`${yr(x.date)}${rowDate(x.date)}，`}</Nw>{tidy(`${x.event === 'kaoshi' && x.date === today && nowClock().h >= 18 ? '考完了' /* N07d-2 */ : dueSay(x, today)}${x.every ? '，每月都记' : ''}`)}</small>{bad.has(`${x.event}|${x.date}`) && <small className="is-heed">{tidy(bad.get(`${x.event}|${x.date}`)!)}</small>}</a>
               {x.raw && !fieldHelp(x.raw) && !bad.has(`${x.event}|${x.date}`) && <small>{tidyUser(`你写的：${x.raw}`)}</small> /* 不和吉凶写在一起（mang5b） */}
               {acts(x)}
+              {((x.last && doneSay(x)) || edit === x.key || (x.mine && note?.name === x.name)) && <div className="mine-under">{x.last && doneSay(x) && <small role={x.paid ? 'status' : undefined}>{tidy(`${mdOf(x.last)}的，${x.paid ? doneSay(x) : `${doneSay(x)}没有？`}`)}<button type="button" className="dj-inline" aria-label={`${mdOf(x.last)}的${x.name}，${x.paid ? '撤回' : doneSay(x)}`} onClick={() => (x.paid ? clearAnswer : (v: { name: string; date: string }) => setAnswer(v, 'seen'))({ name: x.name, date: x.last! })}>{x.paid ? '撤回' : doneSay(x)}</button></small>}{x.mine && noteAt(x.name)}{form(x)}</div>}
             </li>
           ))}{/* 先放着的那天也列出来，不然以为没存上（r14-I） */}
           {kept.map((x) => (
@@ -143,7 +157,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
               {all && <span className="mine-acts"><button type="button" className="is-drop" aria-label={dropLabel(x.name, x.date, today)} onClick={() => dropHold(x)}>去掉</button></span>}
             </li>
           ))}</ul>
-        ) : fin || debts.length || renoNow(today) || followRows(today).length ? null : <p className="remind-note">{tidy('还没有。挑到合适的一天，点「就定这天」，这里替你倒数。')}<a href="#/pick">{withGo('去选日子')}</a></p>}
+        ) : fin || note || late.length || debts.length || renoNow(today) || followRows(today).length ? null : <p className="remind-note">{tidy('还没有。挑到合适的一天，点「就定这天」，这里替你倒数。')}<a href="#/pick">{withGo('去选日子')}</a></p>}
         {(all || !n) && <Follows today={today} not={inShop} yr={yr} />}
         {n > 0 && !one && <div className="home-acts"><button type="button" className="is-more" aria-expanded={all} onClick={() => setAll(!all)}>{all ? '收起' : withGo(rest)}</button>{!all && renoNow(today) && <button type="button" className="is-more" onClick={() => setAll(true)}>{withGo('装修到哪了')}</button>}</div>}
         {!shops.length && !picks.length && !held.length && !fin && iosSafari() && !hasMine() && <LostLine />}
@@ -255,9 +269,10 @@ function PlanBack({ s, today, jia }: { s: ReturnType<typeof shopRows>[number]; t
 /** 办完一件替他排好的（车险续保、回门）：看得到、改得了日子、去得掉（N02-13）。 */
 function Follows({ today, not, yr }: { today: string; yr: (d: string) => string; /** 已经列在哪家店里的 */ not: Set<string> }) {
   const [was] = useState(() => renoNow(today)); // 点了「不用挑了」，那句回话还在原处，离开这页再收
-  const xs = followRows(today).filter((x) => !x.reno && !not.has(x.key)), reno = renoNow(today) ?? was;
+  const xs = followRows(today).filter((x) => !x.reno && !not.has(x.key)), reno = renoNow(today) ?? was, box = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (/[?&]reno=/.test(location.hash)) land(() => box.current?.scrollIntoView?.({ block: 'start' })); }, []); // 定好装修那张卡点「去看」来的
   return (<>
-    {reno && <div className="next-thing"><RenoLine x={reno} today={today} /></div>}
+    {reno && <div className="next-thing" ref={box}><RenoLine x={reno} today={today} /></div>}
     {xs.length > 0 && <ul className="home-rows">{xs.map((x) => <FollowRow key={x.key} x={x} today={today} yr={yr} />)}</ul>}
   </>);
 }
@@ -371,7 +386,7 @@ function YearCard({ today, state, retry }: { today: string; state: EntitlementSt
   return (
     <section className="remind-card mine-year">
       <h2>我们家的一年</h2>
-      <p className="remind-note">{tidy(`从今天到${monthName(yearEnd(today).slice(0, 7), today)}，家里的日子、过节、定好的事排在一张表上：哪天过、几点好、冲到家里谁。`)}</p>
+      <p className="remind-note">{tidy(`从今天到${monthName(yearEnd(today).slice(0, 7), today)}，家里的日子、过节、定好的事排在一张表上：哪天过、几点好、冲到家里谁。${monthly(today).length ? '每月都记的，只列下一回。' : ''}`)}</p>
       {ts.length > 0 && <p className="mine-ts">{tidyUser(`${ts.join('；')}。`)}<small>{tidy('老说法，做事稳当些就好。')}</small></p>}
       <div className="mine-months">{(open ? months : months.slice(0, free)).map((m) => <Month key={m.ym} m={m} today={today} />)}</div>
       {!open && months.length > free && (

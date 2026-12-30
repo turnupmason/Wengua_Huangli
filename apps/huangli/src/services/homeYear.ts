@@ -5,14 +5,14 @@
 import { Solar } from 'lunar-javascript';
 import '../domain/lunarCache';
 import { nowClock } from '../domain/almanacShared';
-import { gap, mdOf, occurrences, weekendBefore, weekOf, zuoqiAhead } from '../domain/familyDays';
+import { gap, mdOf, occurrences, weekendBefore, weekOf, xiangSay, zuoqiAhead } from '../domain/familyDays';
 import { shenDays } from '../domain/lunarNext';
 import { seasonHour } from '../domain/season';
 import { zhiOf } from './family';
 import { chongSay, dayHours, familyAll, followRows, homeAll, hourSay, hourTaken, isZhousui, loadYan, myFests, sangHours, yanBad } from './homePlan';
 import { readRemind } from './remindStore';
 import { fanTaisui, taisuiLight, yearGz, type Jia } from './jia';
-import { openDates, outOf } from './homeLine';
+import { monthRows, openDates, outOf } from './homeLine';
 import { badHour } from './picked';
 import { badLines } from './pickedCheck';
 
@@ -22,6 +22,8 @@ export interface YearMonth { ym: string; rows: YearRow[] }
 /** 明年这个月的最后一天：年底打印出来，正好盖住下一整年。 */
 export const yearEnd = (today: string) => { const [y, m] = today.split('-').map(Number); return new Date(Date.UTC(y + 1, m, 0)).toISOString().slice(0, 10); };
 
+/** 这张表上的节：从今天排十三个月，头尾挨着的（除夕当天看）明年那一回也列（盲审三 t19m-M4：小年都有，偏偏少了除夕、初一）。 */
+const fests = (today: string) => { const first = myFests(today, true), end = yearEnd(today), later = new Date(Date.parse(today) + 330 * 864e5).toISOString().slice(0, 10); return [...first, ...myFests(later, true).filter((s) => s.date <= end && !first.some((x) => x.key === s.key && x.date === s.date))].sort((a, b) => a.date.localeCompare(b.date)); };
 const FROM_DAY = '过世当天算第一天，';
 /** 按月排好，近的在前；没有日子的月份不列。hours：那天的好时辰「9–11 点」；picks：定好的日子要说的钟点。 */
 export function homeYear(today: string, j: Jia, hours: Record<string, string | undefined> = {}, picks: Record<string, string> = {}): YearMonth[] {
@@ -29,12 +31,12 @@ export function homeYear(today: string, j: Jia, hours: Record<string, string | u
   const kids = homeAll(today, j).filter((h) => h.kid);
   const home = kids.map((h): YearRow => ({ date: h.date, title: h.title, kind: 'home', says: [h.kid!] })).concat(familyAll(today, j).flatMap((x) => [...zuoqiAhead(x, today), ...occurrences(x, today, 2)].map((o): YearRow => {
     const early = x.kind === 'birth' && o.date > today ? weekendBefore(o.date, today, zhiOf(x), bad) : undefined;
-    return { date: o.date, title: o.title, kind: 'home', ...(x.kind === 'ji' ? { sang: true } : {}), ...(o.lunar ? { lunar: o.lunar } : {}), says: [o.note, early?.say, x.kind === 'god' && '香烛果品前一晚备好'].filter((s): s is string => !!s), ...(x.kind === 'ji' && hours[o.date] ? { hour: `上香、上坟挑 ${hours[o.date]}` } : {}) };
+    return { date: o.date, title: o.title, kind: 'home', ...(x.kind === 'ji' ? { sang: true } : {}), ...(o.lunar ? { lunar: o.lunar } : {}), says: [o.note, early?.say, x.kind === 'god' && '香烛果品前一晚备好'].filter((s): s is string => !!s), ...(x.kind === 'ji' && hours[o.date] ? { hour: xiangSay(hours[o.date]!) } : {}) };
   }).filter((r) => !isZhousui(kids, r))));
   const taken = hourTaken(today);
-  const fest = myFests(today, true).map((s): YearRow => { const at = taken.has(s.date) ? '' : seasonHour(s, hours[s.date]); return { date: s.date, title: s.name, kind: 'fest', says: [s.what.replace(/。$/, '')], ...(at ? { hour: at } : {}) }; });
+  const fest = fests(today).map((s): YearRow => { const at = taken.has(s.date) ? '' : seasonHour(s, hours[s.date]); return { date: s.date, title: s.name, kind: 'fest', says: [s.what.replace(/。$/, '')], ...(at ? { hour: at } : {}) }; });
   // 丧事日课单里的「头七」和家里日子的「父亲头七」是同一天同一件，只留写了是谁的那行
-  const pick = openDates(today).filter((x) => !(x.sang && home.some((h) => h.sang && h.date === x.date && h.title.endsWith(x.name)))).map((x): YearRow => ({ date: x.date, title: x.name, kind: 'pick', ...(x.sang ? { sang: true } : {}), says: [x.event ? chongSay(x.date, today, x.sang, false, x.event === 'chuxing') : ''].filter(Boolean), ...(picks[x.key] ? { hour: picks[x.key] } : {}) }));
+  const pick = [...openDates(today).filter((x) => !x.every), ...monthRows(today)] /* 每月都记的只列下一回，这回交了的列下个月那回（盲审三 t26m-6） */.filter((x) => !(x.sang && home.some((h) => h.sang && h.date === x.date && h.title.endsWith(x.name)))).map((x): YearRow => ({ date: x.date, title: x.name, kind: 'pick', ...(x.sang ? { sang: true } : {}), says: [x.event ? chongSay(x.date, today, x.sang, false, x.event === 'chuxing') : ''].filter(Boolean), ...(picks[x.key] ? { hour: picks[x.key] } : {}) }));
   // 勾过的神也排进来（N15-4）；拜天公那天节令里已经有了，不重说
   const gods = shenDays(readRemind().gods ?? [], today).filter((g) => !(g.name === '玉皇上帝' && fest.some((f) => f.date === g.date))).map((g): YearRow => ({ date: g.date, title: g.what ?? `${g.name}神诞`, kind: 'home', god: true, lunar: g.lunar, says: ['香烛果品前一晚备好'] }));
   // 迎财神就是正月初五：节令那一行已经写了，两行并成一行，要备的跟过去
@@ -68,7 +70,7 @@ export async function yearHours(today: string, j: Jia): Promise<{ hours: Record<
   const ji = familyAll(today, j).filter((x) => x.kind === 'ji').flatMap((x) => [...zuoqiAhead(x, today), ...occurrences(x, today)].map((o) => o.date));
   await loadYan(familyAll(today, j), today);
   const upTo = (xs: string[]) => xs.filter((d) => d <= yearEnd(today));
-  const [fest, sang] = await Promise.all([dayHours(upTo(myFests(today, true).filter((s) => s.hour).map((s) => s.date))), sangHours(upTo(ji))]);
+  const [fest, sang] = await Promise.all([dayHours(upTo(fests(today).filter((s) => s.hour).map((s) => s.date))), sangHours(upTo(ji))]);
   const hours = { ...fest, ...sang };
   const mine = openDates(today), bad = await badLines(mine);
   // 对他家算凶的先照实说，再说挑几点（和「我的」同一句）

@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, 
 import { animalOf } from '../domain/animalOf';
 import { overseas } from '../domain/almanacShared';
 import { TZ_OPTIONS, toBeijing, yearGz, type Bd } from '../services/jia';
+import { holidayDefault } from '../services/holidayRegion';
 import { DateBox } from './DateBox';
 import { Heard } from './Say';
 import { hint } from './hint';
@@ -108,11 +109,11 @@ export function BirthInput({ label, value, onChange, required, name, bd, note, e
           }} />
           <Heard text={year} />
           <select aria-label="农历月" aria-describedby={zid} disabled={!l.y} value={l.m} onChange={(e) => apply({ ...l, m: Number(e.target.value) })}>
-            <option value={0} disabled>请选择</option>
+            <option value={0} disabled>几月</option>
             {months.map((x: { m: number }) => <option key={x.m} value={x.m}>{x.m < 0 ? '闰' : ''}{MONTH_CN[Math.abs(x.m)]}月</option>)}
           </select>
           <select aria-label="农历日" aria-describedby={zid} disabled={!dayCount} value={l.d} onChange={(e) => apply({ ...l, d: Number(e.target.value) })}>
-            <option value={0} disabled>请选择</option>
+            <option value={0} disabled>初几</option>
             {Array.from({ length: dayCount }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{DAY_CN(d)}</option>)}
           </select>
           {/* 和公历时「即……」那一行同高，切换公历／农历时下面的框不跳 */}
@@ -154,20 +155,23 @@ function useLackTimeSay(lacking: boolean, who: string, again: boolean): string {
   return `${names.length > 1 ? `${names.join('、')}都` : ''}填上出生时刻，才会换算成北京时间。`;
 }
 
+/** 没选过、也没填过时刻的：人在台湾、港澳就默认当地（盲审三 t17m-7）；填时刻时一起存下，照当地算。填过时刻又没选的是以前存的，照旧算大陆。 */
+export const birthTz = (tz?: string, time?: string): string | undefined => tz ?? (time || overseas() ? undefined : { tw: 'Asia/Taipei', hk: 'Asia/Hong_Kong' }[holidayDefault() as string]);
 export function BirthPlace({ who, time, tz, date, onTz, again }: { who: string; time?: string; tz?: string; date?: string; onTz: (v: string) => void; again?: boolean }) {
   const place = `${who}${/方$/.test(who) ? '' : '的'}出生地`; // 走查 2026-12-20：合婚表单「男方出生日期」「男方出生地」同一句式
   const [bd, bt] = toBeijing(date, time, tz);
   const ask = tz === undefined && overseas();
-  const lackSay = useLackTimeSay(!!tz && !time, who, !!again);
+  const near = /Taipei|Hong_Kong/.test(tz ?? ''), same = near && bd === date && bt === time; // 港台和北京同一钟点的，不说「换成北京时间」
+  const lackSay = useLackTimeSay(!!tz && !time && !near, who, !!again);
   return (
     <label>
       <span>{hint(again ? place : `${place}（在海外出生的请选，出生时刻照当地钟点填，会自己换算）`)}</span>
-      <select aria-label={place} value={ask ? '?' : tz ?? ''} onChange={(e) => onTz(e.target.value)}>
+      <select aria-label={place} value={ask ? '?' : birthTz(tz, time) ?? ''} onChange={(e) => onTz(e.target.value)}>
         {ask && <option value="?" disabled>请选出生地</option>}
         {TZ_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
       {/* 第五轮 B-41：换算后直接说属什么。选了海外的，这一行固定占位，填时刻时下面的框不跳；在国内的不留空行 */}
-      {(tz || lackSay) && <small className="alm-jia-small alm-zhdate">{tidy(tz && bd && bt ? <>换成北京时间是{Number(bd.slice(5, 7))}月{Number(bd.slice(8))}日 {bt}{yearGz(bd, bt) ? `，属${animalOf(yearGz(bd, bt)!)}` : ''}</> : lackSay || '\u00a0' /* 复审 g4-36 */)}</small>}
+      {((tz && !same) || lackSay) && <small className="alm-jia-small alm-zhdate">{tidy(tz && bd && bt ? <>换成北京时间是{Number(bd.slice(5, 7))}月{Number(bd.slice(8))}日 {bt}{yearGz(bd, bt) ? `，属${animalOf(yearGz(bd, bt)!)}` : ''}</> : lackSay || '\u00a0' /* 复审 g4-36 */)}</small>}
     </label>
   );
 }

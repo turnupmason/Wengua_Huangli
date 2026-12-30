@@ -128,7 +128,7 @@ describe('A、B 出发的钟点只有一处（r07-N1、r08-N1、r08-N2）', () =
       const best = (await bestHour('chuxing', '出远门', d)).replace(/^钟点挑/, '');
       const z = await fetchZiliao(d), g = goodHours(z.hours, new Set(hoursFor(z.hours, loadStore().sets[0] ?? {}).off.map((o) => o.zhi)));
       expect(line.replace(/\s/g, ''), d).toContain(best.replace(/\s/g, ''));
-      expect(line, d).toContain(`避开 ${g.v}`);
+      expect(line, d).toMatch(new RegExp(`避开 ${g.v}|${g.w ? `最要避开 ${g.w}` : '$^'}`)); // 白天没有好钟点、盘上有「大凶」的，先叫避开那几段（盲审三 t24m-1）
       const day = await at('2026-12-22T09:20', `#/today?d=${d}`, { jia, tag: '三处' });
       for (const x of g.far) expect(from(day, /哪个时辰好$/, 70), `${d}${x}`).toMatch(new RegExp(`${x}时[^/]*（跑长途避开）`)) /* 格里只留等级，要避开的读屏照念，眼睛看下面「出远门」那行（003-4） */;
     }

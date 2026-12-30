@@ -41,5 +41,7 @@ export function bigLine(f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], t
 export function leadLine(t: Pick<Talk, 'say' | 'mute'>, f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], tiers: AlmanacLeafData['tiers'], day: string, o: Pick<SmallOpt, 'night'> & { home?: Home; fest?: string; h?: number; /** 好钟点已经过了的几件：不再说「还能办」「可以」（N34g-3） */ gone?: EventId[]; cut?: string; told?: boolean } = {}): string {
   // 过了钟点不再叫他带东西、别忘了去：homeSay.ts 当场换成晚上那句
   const said = onDay(o.fest && t.say.startsWith(o.fest) ? t.say.slice(o.fest.length) : t.say, day), say = day !== '明天' && f.date > nowClock().day ? memoAhead(said) : said;
-  return t.mute ? say /* 除夕到初三只说过年的事，和通知一样（D-0044） */ : `${say}${bigLine(f, yi.filter((l) => !o.gone?.some((e) => EVENT_LIST.some((x) => x.id === e && x.label === l))) /* 钟点过了的不算今天还宜，和通知一样 */, tiers && o.gone?.length ? { ...tiers, ...Object.fromEntries(o.gone.map((e) => [e, '平' as const])) } : tiers, say, o)}`;
+  // 翻到家里人生日那天：顶上那行从今天倒数，不一定轮到他，这里说一声（盲审三 t19m-L2）
+  const born = day === '这天' ? o.home?.born?.find((x) => x.date === f.date)?.name : '';
+  return (born ? `${day}是${born}。` : '') + (t.mute ? say /* 除夕到初三只说过年的事，和通知一样（D-0044） */ : `${say}${bigLine(f, yi.filter((l) => !o.gone?.some((e) => EVENT_LIST.some((x) => x.id === e && x.label === l))) /* 钟点过了的不算今天还宜，和通知一样 */, tiers && o.gone?.length ? { ...tiers, ...Object.fromEntries(o.gone.map((e) => [e, '平' as const])) } : tiers, say, o)}`);
 }

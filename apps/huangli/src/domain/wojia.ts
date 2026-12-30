@@ -107,7 +107,7 @@ export interface Home { /** 坐山（大门朝向的对面） */ shan: string; p
 export type Key = 'desk' | 'hun' | 'bed' | 'head' | 'altar' | 'sit' | 'no' | 'ok';
 /** 一句。short 图上那几个字，say 点开的一句，why 怎么来的；no 说的是别这么做（红字）。 */
 export interface Say { key: Key; no?: true; short: string; say: string; why?: string; src: Src[] }
-export interface Part { name: string; grade: Grade; items: Item[]; /** 二十四山之一；正中没有 */ shan?: string }
+export interface Part { name: string; grade: Grade; items: Item[]; /** 二十四山之一；正中没有 */ shan?: string; /** 正中为什么能动、不能动：书上单有一条，不在 items 里 */ say?: string }
 export interface Cell {
   gong: string;
   /** 北、东北……；正中是「正中」 */
@@ -184,7 +184,7 @@ export function wojia(home: Home, ym: Ym): Wojia {
     if (dir === sit)
       says.push({ key: 'sit', short: '坐着朝这边', say: `这个月办要紧的事、和人商量事情，坐着脸朝${here}。`, why: `书上叫「天道」，一个月换一边，${md(next.a)}起换到${full(sitOf(next))}。`, src: [SRC.sit] });
     const row = r.rows.find((x) => x.gong === g);
-    const parts: Part[] = row ? row.shans.map((s) => ({ name: partName(s.shan), grade: gradeOf(s.items), items: s.items, shan: s.shan })) : [{ name: here, grade: r.zhongGrade!, items: r.zhong }];
+    const parts: Part[] = row ? row.shans.map((s) => ({ name: partName(s.shan), grade: gradeOf(s.items), items: s.items, shan: s.shan })) : [{ name: here, grade: r.zhongGrade!, items: r.zhong, say: r.extra.find((e) => e.grade === r.zhongGrade)?.say }];
     const dig = !parts.some((p) => canDig(p.grade)) ? 'no' : parts.every((p) => canDig(p.grade)) ? 'ok' : 'part';
     const ming = mingOf(people, y, g);
     if (dig === 'no' && !rent) says.push({ key: 'no', no: true, short: '动工避开', say: `要砸墙、挖地、大修，先避开${side}。平常住着没事，打孔、挂画、装柜子照常做。`, src: digSrc(parts.flatMap((p) => p.items)) });

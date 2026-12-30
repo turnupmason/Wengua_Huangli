@@ -16,6 +16,16 @@ type Checkout = {
 };
 type Refresh = () => Promise<EntitlementAnswer | null> | void;
 const sessions = new Map<string, Checkout>();
+// 还不知道付成没有的那笔记在本机三天：重开 App 只剩「免费试 7 天」，等于请人再付一次（盲审三 t21f-3）
+const KEPT = 'huangli.checkout.v1', KEEP_MS = 3 * 864e5;
+const kept = (): Record<string, { p: Receipt; at: number }> => { try { const x: unknown = JSON.parse(localStorage.getItem(KEPT) ?? '{}'); return x && typeof x === 'object' ? x as Record<string, { p: Receipt; at: number }> : {}; } catch { return {}; } };
+for (const [id, v] of Object.entries(kept())) if (['purchase', 'restore', 'unknown'].includes(v?.p) && Date.now() - v.at < KEEP_MS) sessions.set(id, { pending: v.p });
+function keep(id: string, p?: Receipt) {
+  const all = kept();
+  if (all[id]?.p === p) return;
+  if (p) all[id] = { p, at: Date.now() }; else delete all[id];
+  try { if (Object.keys(all).length) localStorage.setItem(KEPT, JSON.stringify(all)); else localStorage.removeItem(KEPT); } catch { /* 存不了就只管这一次 */ }
+}
 const listeners = new Set<() => void>();
 const empty: Checkout = {};
 function subscribe(f: () => void) {
@@ -25,6 +35,7 @@ function subscribe(f: () => void) {
 function update(id: string, next: Checkout) {
   if (next === empty) sessions.delete(id);
   else sessions.set(id, next);
+  keep(id, next.pending);
   for (const f of listeners) f();
 }
 
@@ -60,7 +71,7 @@ export function useCheckout(id: string, member: boolean, refresh: Refresh) {
     update(id, { busy: 'buy' });
     try {
       const result = await store.buy(product);
-      if (result.cancelled) return update(id, empty);
+      if (result.cancelled) return update(id, { message: '已取消，没有扣钱。' });
       if (result.error === 'product-not-found') return update(id, { error: '套餐暂不可用，未扣款。请稍后重试。' });
       if (!result.ok) throw Error('checkout');
       if (store.isTest) return update(id, { message: '开发测试购买，未扣款；服务器上的会员状态仍由开发开关决定。' });

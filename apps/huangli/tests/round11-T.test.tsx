@@ -171,7 +171,7 @@ describe('把生日存进「我家」（p36-7）', () => {
 
 it('合婚有「要留意」的，结论下说怎么办（余项 9）；存两人的生日不动已算出的结果', async () => {
   const { container: c } = render(<Tools id="hehun" />);
-  fireEvent.click(screen.getByRole('button', { name: '已经结婚' }));
+  fireEvent.click(screen.getByRole('button', { name: '已结婚' }));
   const [m, f] = [...c.querySelectorAll<HTMLInputElement>('input[type=date]')];
   fireEvent.change(m, { target: { value: '1996-03-02' } });
   fireEvent.change(f, { target: { value: '1998-05-06' } });

@@ -44,7 +44,7 @@ it.skipIf(!process.env.MAKE_HOUR_BEFORE)('存改前的对照', { timeout: 600_00
 
 it.skipIf(!!process.env.MAKE_HOUR_BEFORE)('五件事 × 60 天 × 三种资料：只有「同一位说两遍」的句子变了，别的一个字不变', { timeout: 600_000 }, () => {
   const before = JSON.parse(readFileSync(FILE, 'utf8')) as { n: number; order: string; uniq: string[] };
-  const want = before.uniq.map(merged);
+  const want = before.uniq.map((s) => merged(s).replace(/房子坐向（子山）/g, '房子朝向')); // 盲审三 t05m-12：和「房子朝向相合」一个叫法，只换这几个字
   expect(new Set(want).size, '并完以后不该和别的句子撞成同一句').toBe(want.length);
   const at = new Map(want.map((s, i) => [s, i]));
   const now = rows();

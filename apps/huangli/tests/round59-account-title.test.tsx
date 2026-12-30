@@ -26,7 +26,7 @@ describe.each(['网页', 'App'])('%s', (where) => {
     render(sheet(reason, user, state)); await act(async () => {});
     if (user !== undefined) expect(title()).toBe(inside());
     const guest = where === 'App' && user === null && reason === 'join'; // App 里不登录也能开通：直接是开通那一屏
-    if (user === null) expect(title()).toBe(reason !== 'join' ? '登录问卦' : guest && state !== 'free' ? '我的账号' : '开通会员');
+    if (user === null) expect(title()).toBe(where === 'App' && state === 'member' ? '我的账号' /* 没登录就开通过的，点进来就是取消续费、恢复购买那屏（盲审三 t02m-4） */ : reason !== 'join' ? '登录问卦' : guest && state !== 'free' ? '我的账号' : '开通会员');
     if (user) expect(title()).toBe(reason === 'join' && state === 'free' ? '开通会员' : '我的账号');
     if (user !== null || reason !== 'join') return;
     // 网页点「免费试」去登录，App 点「已有账号，登录」；再退回来

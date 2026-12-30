@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import { nowClock, ZODIAC } from '../domain/almanacShared';
 import { mdOf, weekOf } from '../domain/familyDays';
-import { calSx, familyGz, meBirth, useJia, yearGz } from '../services/jia';
+import { calSx, familyGz, gzFor, meBirth, useJia } from '../services/jia';
 import { dayHours } from '../services/homePlan';
 import { haoOf, keepHao, yueJia, yueOf } from '../services/yue';
 import { comingDates } from '../services/picked';
@@ -19,7 +19,7 @@ export function YueView() {
   const today = nowClock().day, now = today.slice(0, 7);
   const [jia] = useJia(), [cal] = useState(() => (/[?&]sx=/.test(location.hash) ? calSx() : undefined));
   const [ym, setYm] = useState(() => { const m = /[?&]m=(\d{4}-(?:0[1-9]|1[0-2]))/.exec(location.hash)?.[1] ?? now; return m < now ? now : m > step(now, 12) ? step(now, 12) : m; });
-  const me = meBirth(jia), [z, setZ] = useState(() => cal?.z ?? yearGz(me)?.[1] ?? familyGz(jia, today)[0]?.[1][1] ?? '');
+  const me = meBirth(jia), [z, setZ] = useState(() => cal?.z ?? gzFor(jia, me)?.[1] ?? familyGz(jia, today)[0]?.[1][1] ?? '');
   const who = cal?.who ?? '你', an = ZODIAC.find((x) => x.zhi === z)?.animal;
   const [[hao, ji]] = useState(() => (cal ? [haoOf(location.hash, ym), haoOf(location.hash, ym, 'ji')] : [[], []])), mine = hao[0]?.startsWith(ym) ? hao : [];
   const r = useRemote(`yue:${ym}:${z}:${today}:${mine}:${me}`, () => (z ? yueOf(z, [ym], who, today).then(([m]) => { const j = yueJia(z, who); return keepHao(m, mine, today, meBirth(j) ? j : false, who); }).then(async (m) => ({ ...m, hours: await dayHours(m.good ?? []).catch(() => ({} as Record<string, string | undefined>)) })) : Promise.resolve(undefined)));

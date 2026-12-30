@@ -47,7 +47,7 @@ describe('考试写得上是哪一门（L01h-1）', () => {
   it('首页、我的、日历文件、分享都叫同一个名字', async () => {
     expect(await face('#/today', { ls: THREE })).toMatch(/高数考试还有 13 天[\s\S]*英语考试还有 15 天/);
     expect(await face('#/wode', { ls: THREE })).toMatch(/高数考试\n1月6日[\s\S]*英语考试\n1月8日[\s\S]*概率考试\n1月11日/);
-    expect(await copyOf('#/pick?e=kaoshi&m=2027-01&d=2027-01-08', { ls: THREE, act: tap(/^这天书上怎么说/) })).toMatch(/英语考试/);
+    expect(await copyOf('#/pick?e=kaoshi&m=2027-01&d=2027-01-08', { ls: THREE, act: tap(/^这天(书上怎么说|的黄历)/) /* 免费的写「这天的黄历」（盲审三 t14f） */ })).toMatch(/英语考试/);
     for (const [k, v] of Object.entries(THREE)) localStorage.setItem(k, JSON.stringify(v));
     const days = await pickedIcs(comingDates(''), undefined as never);
     expect(days.map((d) => d.title)).toEqual(['高数考试', '英语考试', '概率考试']);

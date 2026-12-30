@@ -699,7 +699,7 @@ export function sujiNames(cautions: string[] = []): string[] {
 export const chongWang = (d: Pick<AlmanacJudgedData, 'zonghe'>) => !!d.zonghe?.xz?.minor.some((x) => /^日支\S冲亡命本命/.test(x));
 /** 入殓、出殡三天内的俗忌日不让（1.40.0，D-0035 F16 B）。 */
 export const SOON_SANG: Partial<Record<EventId, number>> = { rulian: 3, chubin: 3 };
-const localDay = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+export const localDay = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
 const addDay = (d: string, n: number) => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 /** 丧事按离今天最近排（1.26.0）；俗忌日、冲过世的人的日子，有别的日子时不当第一张（1.27.0，D-0023 第 6、11 点）。
  *  1.40.0（F16）：带 soon 的（入殓、出殡）离 today 三天以内的俗忌日不让；today 不传按本机今天。 */
@@ -836,7 +836,7 @@ export interface AlmanacDuizhao {
   /** 所选之事在各书有无对应名目可查。 */
   mapped: boolean;
   /** note：这部书这一票另有依据时的白话说明（1.24.0 起剃头的《鳌头》按卷三剃头篇）。 */
-  books: { id: string; title: string; short: string; grade: string | null; jishen: string[]; xiongshen: string[]; yi: string[]; ji: string[]; verdict: '宜' | '忌' | '未提' | null; hits: string[]; buyi?: boolean; note?: string; /** 《董公》干支细判说到这件事、但没算票（fix14 K1；1.28.0 起只剩笼统说「百事皆吉」这类）。 */ xi?: '宜' | '忌'; /** 和《玉匣记》那一栏用的同一部书的专门名单合成一票、这一行不另算（1.28.0，D-0024 第 1 点：《鳌头通书》逐日表）。 */ one?: true }[];
+  books: { id: string; title: string; short: string; grade: string | null; jishen: string[]; xiongshen: string[]; yi: string[]; ji: string[]; verdict: '宜' | '忌' | '未提' | null; hits: string[]; /** 算说忌、可宜栏里也写了这件事的那几个字 */ both?: string[]; buyi?: boolean; note?: string; /** 《董公》干支细判说到这件事、但没算票（fix14 K1；1.28.0 起只剩笼统说「百事皆吉」这类）。 */ xi?: '宜' | '忌'; /** 和《玉匣记》那一栏用的同一部书的专门名单合成一票、这一行不另算（1.28.0，D-0024 第 1 点：《鳌头通书》逐日表）。 */ one?: true }[];
   /** 查漏补缺：哪几部书对所选之事说「忌」。 */
   gaps: string[];
 }

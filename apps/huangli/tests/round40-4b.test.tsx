@@ -37,7 +37,7 @@ describe('每件事一张卡', () => {
   it('跟着前一件排，只说一句；定了以后不再问从哪个月起', async () => {
     const SHOP = base('kaidian', ['qiyue', 'dongtu', 'kaiye'], { choices: { qiyue: { date: '2026-12-30' }, dongtu: { date: '2027-01-14' } } });
     const p = await open(SHOP, '开店'), kai = flat(item(p, 'kaiye'));
-    expect(kai).toContain('排在「装修开工」（1月14日）之后。');
+    expect(kai).toMatch(/从装修完工[^。]*起排。/); // 开业从装完那天起排，不是动工第二天（盲审三 t07m-1）
     expect(kai).not.toMatch(/现在跟着|只能排在它之后|往后挑/);
     expect(kai).toContain('这一项从哪个月起');
     expect(flat(item(p, 'dongtu'))).not.toContain('这一项从哪个月起');

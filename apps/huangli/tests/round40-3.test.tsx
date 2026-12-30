@@ -326,7 +326,7 @@ describe('同一类东西说得一样、次序一样（C13、G7）', () => {
     open('menshui');
     await press('看方位');
     await until(/别开门/);
-    expect([...document.querySelectorAll('.dj-ans dt')].map((x) => bare(x.textContent!))).toEqual(['怕路和河冲来', '路和河来得好']);
+    expect([...document.querySelectorAll('.dj-ans dt')].map((x) => bare(x.textContent!))).toEqual(['怕路和河冲来', '路和河从哪边来好'] /* 盲审三 t24m-20：「来得好」读不通，改了行名 */);
   });
   it('动工：没有大忌的年份并成一行', async () => {
     jia({ single: true, birth: '1975-08-08', shan: '卯' });

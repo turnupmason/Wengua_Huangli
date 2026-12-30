@@ -174,9 +174,9 @@ describe('说法', () => {
     expect(goAnyway('chuxing', '平')).toBe('没有大好，也没有大忌，行程定了的，照常走');
   });
   it('领证不说公婆（r14-B）；凶星的名字不进首句（16-E）', async () => {
-    expect(noInlaw('多数书说不宜；差在这个月对公婆不利。')).toBe('多数书说不宜');
+    expect(noInlaw('说不宜的书更多；差在这个月对公婆不利。')).toBe('说不宜的书更多');
     expect(noInlaw('差在这个月对公婆不利')).toBe('');
-    expect(softMonth('当天值日的九星「妖星」是凶星，古书说办大事碰上它不吉')).toBe('值日的星不吉');
+    expect(softMonth('当天值日的九星「妖星」是凶星，古书说办大事碰上它不吉')).toBe('值日的九星不吉');
     const t = await face('#/pick?e=jiaqu&m=2027-02&d=2027-02-26', { ls: { 'huangli.lingzheng': 'true', 'huangli.couple': { bride: '巳', groom: '辰' } } });
     expect(t).toMatch(/对「领证」来说/);
     expect(t).not.toMatch(/公婆/);

@@ -57,7 +57,7 @@ module.exports = [
     await B(page, '复制这段话').click(); await settle(page); must(/先写一句/.test(await text(page, '.home-form [role=alert]')), '空着没拦');
     await page.context().grantPermissions(['clipboard-write']).catch(() => {}); // 按压自查用的 Chromium 无头时不让写剪贴板，先给上；WebKit 不认这一项，照旧
     await B(page, '看不懂').click(); await page.getByLabel('想说的').fill('今天这句看不懂'); await B(page, '复制这段话').click(); await settle(page);
-    const t = await text(page); must(/复制好了|没能复制。字放在下面了/.test(t) && /不带生日/.test(t), '复制以后没说复制好了，也没把字摆出来'); // 真 Safari 里程序点的不算手指点，会拦下来
+    const t = await text(page); must(/复制好了|没能复制。字放在下面了/.test(t) && /(不带生日|都不带)/.test(t), '复制以后没说复制好了，也没把字摆出来'); // 真 Safari 里程序点的不算手指点，会拦下来
   } },
   { name: '结果-账号-点开登录', hash: '#/wode', ls: SEED.FULL, run: async (page, { settle }) => {
     await page.locator('.mine-acct').click(); await settle(page); await page.getByRole('button', { name: '获取验证码' }).click(); await settle(page);

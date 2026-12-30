@@ -162,7 +162,7 @@ describe('X9：分享图', () => {
 describe('X7-2：满月酒、百日宴带白天的好时辰', () => {
   it('babyDayHours', () => {
     const hours = '子丑寅卯辰巳午未申酉戌亥'.split('').map((zhi, i) => ({ zhi, verdict: zhi === '巳' ? '大吉' : zhi === '午' ? '吉' : '凶', range: `${(i * 2 + 23) % 24}–${(i * 2 + 1) % 24}`, bad: [], notes: [] }));
-    expect(babyDayHours(hours as never)).toMatch(/^；白天剃头、拜神挑巳时/);
+    expect(babyDayHours(hours as never)).toMatch(/^；白天拜神挑巳时/);
   });
 });
 

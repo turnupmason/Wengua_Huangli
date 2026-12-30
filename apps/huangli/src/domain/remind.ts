@@ -201,9 +201,9 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
       continue;
     }
     if (p.drive === undefined) bigDay.add(p.date);
-    // 挑好的钟点几点开始；当天那条赶在它前一小时，最早 6 点，比这还早的前一晚就说（03-H：06:30 才说 5–7 点）
-    const from = p.go ? Number(p.go.slice(0, 2)) : Number(/^避开/.test(p.hour ?? '') ? 24 /* 那是要避的，不是挑的（32j-1） */ : /(\d+)–\d+ 点/.exec(p.hour ?? '')?.[1] ?? 24);
-    const dayAt = /天没亮/.test(p.hour ?? '') && !p.go ? morning /* 几点走没说的，不拿 5–7 点把人叫醒（r25-A2） */ : p.go ? ringAt(p.go, night ? undefined : r.daily) : atDesk(p.name, p.event) ? morning /* 人家八九点才上班（D-0047 第 131 条） */ : [morning, `${String(Math.max(6, from - 1)).padStart(2, '0')}:00`].sort()[0];
+    // 挑好的钟点几点开始；当天那条赶在它前一小时；5–7 点的 5 点整响、不迟过钟点（盲审三 t03m-3：6 点响已过了一半），前一晚也说清
+    const from = p.go ? Number(p.go.slice(0, 2)) : Number(/^(最要)?避开/.test(p.hour ?? '') ? 24 /* 那是要避的，不是挑的（32j-1） */ : /(\d+)–\d+ 点/.exec(p.hour ?? '')?.[1] ?? 24);
+    const dayAt = /天没亮/.test(p.hour ?? '') && !p.go ? morning /* 几点走没说的，不拿 5–7 点把人叫醒（r25-A2） */ : p.go ? ringAt(p.go, night ? undefined : r.daily) : atDesk(p.name, p.event) ? morning /* 人家八九点才上班（D-0047 第 131 条） */ : from < 5 ? morning : [morning, `${String(Math.max(5, from - 1)).padStart(2, '0')}:00`].sort()[0];
     if (p.drive !== undefined) continue; // 出车的在下面说
     const cai = /收账|要账|买彩票/.test(p.name) ? `财神在${caiFang(p.date)}。` : ''; // p04d-2
     const best = `${cai}${p.hour ? `${p.hour}${from < 7 && !p.zone ? '，要赶早的今晚先定好闹钟' : ''}。` : ''}${p.chong ? `${p.chong}。` : ''}`;

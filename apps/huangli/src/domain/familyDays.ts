@@ -155,7 +155,13 @@ export function careOf(x: { sang?: boolean; birth?: boolean; god?: boolean; near
   if (x.god) return ['香烛果品前一晚备好'];
   if (!x.sang) return [];
   const qi = QI[/([二三四五六七])七$/.exec(x.title)?.[1] ?? ''];
-  return [`老习俗：${qi ?? '备好香、水果、清茶，做几样生前爱吃的菜，在家上香供饭，也有去坟上看看的'}`, ...(hour ? [`上香、上坟挑 ${hour}`] : on && hour === '' ? ['上香照家里平常的时间'] : []), ...(!on && (/(^|，)(一|三)周年/.test(x.note ?? '') || /百日$/.test(x.title)) ? ['有的地方要请亲戚来，办不办、备什么，先问家里长辈'] : [])];
+  return [`老习俗：${qi ?? '备好香、水果、清茶，做几样生前爱吃的菜，在家上香供饭，也有去坟上看看的'}`, ...(hour ? [xiangSay(hour)] : on && hour === '' ? ['上香照家里平常的时间'] : []), ...(!on && (/(^|，)(一|三)周年/.test(x.note ?? '') || /百日$/.test(x.title)) ? ['有的地方要请亲戚来，办不办、备什么，先问家里长辈'] : [])];
+}
+/** 上香、上坟挑几点。填过坟的朝向、那个钟点正和它相冲的（立碑页叫人避开的同一段），只说上香（盲审三 t11m-5）。 */
+export function xiangSay(hour: string, fen?: string): string {
+  if (fen === undefined) try { fen = localStorage.getItem('huangli.fen') ?? ''; } catch { fen = ''; }
+  const i = '壬子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥'.indexOf(fen || '？'), h = /^(\d+)–/.exec(hour)?.[1];
+  return i >= 0 && h && CHONG('子丑寅卯辰巳午未申酉戌亥'[i >> 1]) === '子丑寅卯辰巳午未申酉戌亥'[((Number(h) + 1) >> 1) % 12] ? `上香挑 ${hour}；上坟避开这段，和坟的朝向相冲` : `上香、上坟挑 ${hour}`;
 }
 /** 提前几天说：平常 3 天；有周末可以提前过的，周四就说，来得及约人。 */
 export const tellOn = (date: string, early?: { date: string }, lead = 3) => [plus(date, -lead), ...(early ? [plus(early.date, -2)] : [])].sort()[0];

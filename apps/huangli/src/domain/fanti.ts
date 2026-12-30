@@ -14,7 +14,7 @@ const SHAPE: Record<string, string> = { 爲: '為', 啓: '啟', 僞: '偽', 竈:
 // 单字在黄历里的默认写法：丑、干、斗是地支天干星宿；冲煞写「沖」；黄历的「历」是「曆」；纳采的「采」不作「採」……
 const CHAR: Record<string, string> = {
   丑: '丑', 干: '干', 斗: '斗', 咸: '咸', 冲: '沖', 历: '曆', 钟: '鐘', 台: '台', 签: '簽', 伙: '伙', 克: '剋', 采: '采', 辟: '辟',
-  着: '著', 艳: '豔', 卧: '臥', 账: '帳', 霉: '霉', 喂: '餵', 腌: '醃', 谷: '穀', 征: '征', 范: '范',
+  着: '著', 艳: '豔', 卧: '臥', 账: '帳', 霉: '霉', 喂: '餵', 腌: '醃', 谷: '穀', 征: '征', 范: '范', 馀: '餘', 碱: '鹼', 卺: '巹', 飚: '飆',
 };
 // 词：一简对多繁、要看上下文的（界面、判语、白话里实际出现的为主）。写成「简 繁」成对，空白分开。
 const WORDS = `
@@ -120,21 +120,22 @@ const WORDS = `
 多斗诤 多鬥諍 斗战 鬥戰 斗打 鬥打 斗闹 鬥鬧 斗骂 鬥罵 斗鸡 鬥雞 格斗 格鬥 敌斗 敵鬥 龙斗 龍鬥 斗加季 鬥加季 斗地主 鬥地主 北斗战 北斗戰 丑妇 醜婦 防备最松 防備最鬆
 衣系红 衣繫紅 如系 如係 虽系 雖係 山系冬 山係冬 竹签，签 竹籤，籤 采信 採信 复审 複審 占夺 佔奪
 舍本逐末 捨本逐末
-新设备上 新裝置上 新设备 新設備 搬设备 搬設備 挪设备 挪設備 买设备 買設備 装设备 裝設備 桌椅、设备 桌椅、設備 设备、招 設備、招
+新设备上 新裝置上 新设备 新設備 搬设备 搬設備 挪设备 挪設備 买设备 買設備 装设备 裝設備 桌椅、设备 桌椅、設備 设备、招 設備、招 设备层 設備層 设备调试 設備調試
+「保存」 「儲存」
 `;
 // 第四轮 K-06：台湾农民历、香港通胜都写「十一月」「十二月」；日历格里单独的「冬月」「腊月」（初一）整段对上才换，古书原文里的「腊月」不动
-const EXACT: Record<string, string> = { 自定: '自訂', 冬月: '十一月', 腊月: '十二月', 闰冬月: '閏十一月', 闰腊月: '閏十二月' };
+const EXACT: Record<string, string> = { 自定: '自訂', 保存: '儲存', 冬月: '十一月', 腊月: '十二月', 闰冬月: '閏十一月', 闰腊月: '閏十二月' };
 // 带空格的词（WORDS 按空白分）：Apple 的繁体按钮写「使用 Apple 登入」（第四轮 K-07）
 const PHRASES: [string, string][] = [['通过 Apple 登录', '使用 Apple 登入'], ['通过 Google 登录', '使用 Google 登入'], [' TA ', '對方'], [' TA', '對方'], ['TA ', '對方']];
 // 界面上的词照台湾、香港手机系统的叫法（盲审 s16、s17）：只在这两地换；「设置」当动词用的几处不换
-const UI_WORDS = '设置 設定 设置障碍 設置障礙 设置的障碍 設置的障礙 设置百官 設置百官 设置也 設置也 锁屏 鎖定畫面 锁定屏幕 鎖定畫面 添加小组件 加入小工具 小组件 小工具 「自定 「自訂 自定日期 自訂日期 自定的日 自訂的日 领证 登記結婚 “文件” “檔案” 从文件 從檔案 备份文件 備份檔案 下载的文件 下載的檔案 选文件 選檔案 选择文件 選擇檔案 存不了文件 存不了檔案 文件已保存 檔案已儲存 检查文件 檢查檔案 导入的文件 匯入的檔案';
+const UI_WORDS = '设置 設定 设置障碍 設置障礙 设置的障碍 設置的障礙 设置百官 設置百官 设置也 設置也 锁屏 鎖定畫面 锁定屏幕 鎖定畫面 添加小组件 加入小工具 小组件 小工具 「自定 「自訂 自定日期 自訂日期 自定的日 自訂的日 领证 登記結婚 “文件” “檔案” 从文件 從檔案 备份文件 備份檔案 下载的文件 下載的檔案 选文件 選檔案 选择文件 選擇檔案 存不了文件 存不了檔案 文件已保存 檔案已儲存 检查文件 檢查檔案 导入的文件 匯入的檔案 已保存 已儲存 未保存 未儲存 还没保存 還沒儲存 能保存 能儲存 先保存 先儲存 再保存 再儲存 新保存 新儲存 同步保存 同步儲存 或保存 或儲存 图片保存 圖片儲存 放到桌面 放到主畫面 张到桌面 張到主畫面 桌面和锁屏 主畫面和鎖定畫面 锁屏和桌面 鎖定畫面和主畫面 桌面和首页 主畫面和首頁 桌面上看 主畫面上看 桌面：长按 主畫面：長按 桌面有两款 主畫面有兩款';
 // 港澳另用的写法（香港标准字形「裏」「着」、「公历」叫「西曆」、「睡房」「帳戶」，第四轮 K-01、K-03、K-15）
 // 第四轮 O-06：同是东八区，港澳写「香港／北京時間」，台湾写「台灣時間」
 // 第五轮 O-02：出生地第一项整句另写，不让「北京時間」换成「香港／北京時間」「台灣時間」后变成「中國大陸（台灣時間…）」
 const HK_WORDS = '中国大陆（北京时间） 中國大陸（與香港同時區） 公历 西曆 卧房 睡房 账号 帳戶 北京时间 香港／北京時間 提车 取車 婚庆 婚禮統籌 随礼红包 人情紅包 白事随礼 白事帛金 随礼 做人情';
 const HK_CHAR: Record<string, string> = { 里: '裏', 着: '着' };
 // 台湾的说法（第四轮 K-10、K-11、K-16）：时刻同为东八区，「北京时间」写「北京時間（台灣同一時間）」（第六轮 O-07：交节时刻是北京时间这件事不换，人在厦门看「台灣時間」怪）；婚礼用台湾叫法；称呼举例不用粤语
-const TW_WORDS = '公历 國曆 二维码 QR碼 提车 交車 婚庆 婚顧 随礼红包 禮金紅包 白事随礼 白事奠儀 随礼 包禮金 中国大陆（北京时间） 中國大陸（與台灣同時區） 北京时间 北京時間（台灣同一時間） 纳采（过大礼） 訂婚（文定・納采） 过大礼（纳采） 文定（納采） 嫁娶（迎亲） 嫁娶（迎娶） 「阿仔」「新抱」 「兒子」「媳婦」';
+const TW_WORDS = '合同 合約 适合同 適合同 合同一 合同一 三合同 三合同 六合同 六合同 五合同 五合同 契合同 契合同 集合同 集合同 共合同 共合同 上古合同 上古合同 月德合同 月德合同 合同心 合同心 合同於 合同於 合同于 合同於 合同支 合同支 合同道 合同道 合同宫 合同宮 合同类 合同類 德合同 德合同 相合同 相合同 干合同 干合同 合同宿 合同宿 合同光 合同光 合同情 合同情 登上坟 登上墳 上坟顶 上墳頂 收款码 收款條碼 发消息 傳訊息 发个消息 傳個訊息 发条消息 傳則訊息 回消息 回訊息 回个消息 回個訊息 回回消息 回回訊息 扫墓、上坟 掃墓 上坟、扫墓 掃墓 上坟 掃墓 公历 國曆 二维码 QR碼 提车 交車 婚庆 婚顧 随礼红包 禮金紅包 白事随礼 白事奠儀 随礼 包禮金 中国大陆（北京时间） 中國大陸（與台灣同時區） 北京时间 北京時間（台灣同一時間） 纳采（过大礼） 訂婚（文定・納采） 过大礼（纳采） 文定（納采） 嫁娶（迎亲） 嫁娶（迎娶） 「阿仔」「新抱」 「兒子」「媳婦」';
 export type Region = 'hk' | 'tw' | '';
 const regionOf = (lang = ''): Region => (/^zh-(hk|mo)\b/i.test(lang) ? 'hk' : /^zh-tw\b/i.test(lang) ? 'tw' : '');
 
@@ -166,12 +167,12 @@ export function toFanFor(region: Region, o: { e8?: boolean } = { e8: true }): (s
   return (s) => {
     if (!s) return s;
     if (EXACT[s]) return EXACT[s];
-    const { M, W } = cached ??= tables(region);
+    const { M, W } = cached ??= tables(region), glued = s.includes('\u2060');
     let out = '';
     let changed = false;
     for (let i = 0; i < s.length; ) {
       const c = s[i];
-      let w = W.get(c)?.find(([a]) => s.startsWith(a, i));
+      let len = 0, w = W.get(c)?.find(([a]) => (len = s.startsWith(a, i) ? a.length : glued && a.length > 1 && s.startsWith([...a].join('\u2060'), i) ? a.length * 2 - 1 : 0)); // 「登⁠录」字间夹着不断行记号的也是一个词
       // 第六轮新发现：「7 天后」「三天后」里的「天后」不是女神天后，照「後」转
       if (w && w[0] === '天后' && NUM_BEFORE.test(s.slice(Math.max(0, i - 2), i))) w = undefined;
       // 第八轮 K3-3（k6-RT8、k6-T3）：「（北京时间 22:10）」已在括号里的不再套「（台灣同一時間）」，不出两层括号
@@ -183,9 +184,9 @@ export function toFanFor(region: Region, o: { e8?: boolean } = { e8: true }): (s
       // 第三十三批 9.07：「五十四里」「九里」是路程，照「里」；「初八里」是「裡」
       if (!w && c === '里' && /[一二三四五六七八九十百千万几两半]$/.test(s.slice(0, i)) && !/初.$/.test(s.slice(0, i))) { out += c; i++; continue; }
       if (w) {
-        out += w[1];
+        out += len > w[0].length ? [...w[1]].join('\u2060') : w[1];
         changed ||= w[0] !== w[1];
-        i += w[0].length;
+        i += len;
         if (w[1].endsWith('）') && s[i] === ' ') i++; // 第九轮 RF5：「北京時間（台灣同一時間）22:10」——括号后不留钟点前的空格
         continue;
       }
@@ -252,6 +253,9 @@ const OWN_KEYS = ['huangli.jia.v2', 'huangli.pro.v1', 'huangli.kept.v1', 'huangl
 let ownRaw = '';
 let own: string[] = [];
 type Named = { name?: string; nanName?: string; nvName?: string; kids?: Named[]; elders?: Named[]; places?: (Named & { partner?: Named })[]; partners?: Named[]; office?: string; master?: string; client?: string; addr?: string; family?: (Named & { rel?: string })[]; finals?: Named[] };
+/** 定日子的叫法里哪一段是他自己的：到店名、公司名为止（旺角店开业 → 旺角店），或人家（阿杰家、子涵家）。shortcut: 光写人名、没有「店、家」这类字的认不出，照常转；要认得就在存叫法时另记一格是不是自己写的。 */
+const COMMON_SHOP = /^(?:开|去|回|到|看|退|租|装|买|卖|新|老|小|[一二三两]|饭|酒|书|药|花|网|奶茶|理发|美发|美容|服装|便利|咖啡|宠物|茶|旅|宾|武|这家?|那家?)+[店铺馆]?$|登记|注册|老家|娘家|婆家|新家|搬家|我家|人家|^.?公司$/;
+const ownPart = (n = ''): string => { const w = /^.{1,12}(?:店|铺|馆|坊|堂|轩|阁|记|公司|工作室)|^.{1,6}?家/.exec(n)?.[0] ?? ''; return COMMON_SHOP.test(w) ? '' : w; };
 /** 一份本机记录里用户填的名字（只留转了会变的，长的在前）。 */
 export function ownNamesIn(jiaRaw: string | null, proRaw: string | null, keptRaw: string | null = null, infoRaw: string | null = null): string[] {
   const out = new Set<string>();
@@ -280,7 +284,8 @@ export function ownNamesIn(jiaRaw: string | null, proRaw: string | null, keptRaw
   try {
     // 首页倒数、「我的」里的店名：单子上带来的、选日子里自己写的
     for (const k of Object.values(JSON.parse(keptRaw || '{}') as Record<string, { shop?: string }[]>).flat()) add(k?.shop);
-    for (const i of Object.values(JSON.parse(infoRaw || '{}') as Record<string, { n?: string }>)) add(i?.n);
+    // 定日子的叫法多半是 App 自己的话（开工、领证、装修开工）：整句都当成他写的，全站的「开工」就都不转了（盲审三 t17m-4）
+    for (const i of Object.values(JSON.parse(infoRaw || '{}') as Record<string, { n?: string }>)) add(ownPart(i?.n));
   } catch {
     /* 同上 */
   }
@@ -329,7 +334,7 @@ function keepIn(all: string, at: number, s: string, conv: (x: string) => string,
  * 输入框里的字另见 text()（提示语照转）。
  */
 export const KEEP = '[data-nofan], pre, script, style, [contenteditable]';
-const ATTRS = ['placeholder', 'title', 'aria-label', 'aria-description', 'alt', 'data-k']; // data-k：打印单窄屏卡片的栏名（第四轮 G-33）
+const ATTRS = ['placeholder', 'title', 'aria-label', 'aria-description', 'alt', 'data-k', 'data-at' /* 九宫格正中「大门口」是样式里画出来的字 */]; // data-k：打印单窄屏卡片的栏名（第四轮 G-33）
 /** 节点 → { 文字或属性名: [React 写的原字, 我们显示的字] } */
 const memo = new WeakMap<Node, Map<string, [string, string]>>();
 

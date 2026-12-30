@@ -151,7 +151,7 @@ describe('share#3 y3-T3：家用版不说「委托的月份」', () => {
 describe('pick#4 y3-B1：按日期挑的安灶、安床，胎神月同档排后', () => {
   it('lateOne 认胎神（taishenPrefer），最上面那张说为什么让开', () => {
     expect(pv).toMatch(/const tsLate = \(d: Judged\) => \(!!prefer && 'notTop' in prefer && prefer\.of\(d\) < 2\)/); // 第九轮 J2（k13-B1）：另加安灶日胎神在灶
-    expect(pv).toMatch(/const lateOne = \(d: Judged\) => lateAny\(c, it\.id, d, urgent\) \|\| tsLate\(d\) \|\|/); // 第十轮 p18-2：交节当天只同级排后，和胎神等同列
+    expect(pv).toMatch(/const lateOne = \(d: Judged\) => gone\(d\) \|\| lateAny\(c, it\.id, d, urgent\) \|\| tsLate\(d\) \|\|/); // 第十轮 p18-2：交节当天只同级排后，和胎神等同列
     expect(pv).toMatch(/const lateAny = .*=> lateDay\(d\) \|\|/); // 第二十九批：按婚期往前挑的也认同一份
   });
 });
@@ -178,7 +178,7 @@ describe('pick#16 R13-1：嫁娶卡「偏冲天嗣……书说偏冲权用」说
     for (const f of [say, sayLite]) {
       const t = f(raw);
       expect(t).not.toMatch(/偏冲|天嗣|权用|戊寅命/);
-      expect(t).toMatch(/这天的天干克新娘出生年的天干，老书说对求子稍有不顺，不得已时可以用/); // D-0037 Q5 说法
+      expect(t).toMatch(/这天冲到按新娘出生年推的「子女星」（不是生肖相冲），老书说对求子稍有不顺，不得已时可以用/); // D-0037 Q5 说法
     }
   });
 });

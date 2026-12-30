@@ -23,6 +23,7 @@ import { toolsSrc } from './toolsSrc';
 const TIER: Record<string, string> = { '2027-03-01': '凶', '2027-03-13': '大凶', '2027-03-25': '平' };
 vi.mock('../src/services/api', async (orig) => ({
   ...(await orig<typeof import('../src/services/api')>()),
+  fetchOften: async (d: string, _n: number, items: unknown[]) => ({ days: [{ date: d, tiers: items.map(() => ({ tier: '平' })) }] }),
   fetchLeaf: async (d: string) => {
     if (d === '2027-05-12') throw new Error('net');
     return { date: d, yi: [], ji: [], hours: [], tiers: { kaoshi: TIER[d] ?? '凶', ruxue: '次吉' } };

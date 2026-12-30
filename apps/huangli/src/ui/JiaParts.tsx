@@ -42,14 +42,15 @@ export const deg = (x: number) => `${Number.isInteger(x) ? x : x.toFixed(1)}°`;
 /** 八个大方向（大门朝向 → 坐山），先给这八个，24 个细分放在「更细」（AI 用户 u1）。 */
 export const EIGHT: [string, string][] = [['北', '午'], ['东北', '坤'], ['东', '酉'], ['东南', '乾'], ['南', '子'], ['西南', '艮'], ['西', '卯'], ['西北', '巽']];
 
-export function Direction({ value, onChange, allowNone, none, onNone }: { value?: string; onChange: (s: string) => void; allowNone?: boolean; none?: boolean; onNone?: (v: boolean) => void }) {
+/** of：哪一处的大门。一页有两组时读屏才分得出（盲审三 t20m-L4）。 */
+export function Direction({ value, onChange, allowNone, none, onNone, of = '' }: { of?: string; value?: string; onChange: (s: string) => void; allowNone?: boolean; none?: boolean; onNone?: (v: boolean) => void }) {
   const [input, setInput] = useState('');
   // 全角数字、全角点也认（AI 用户 u5）
   const degIn = input.trim().replace(/[０-９．]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
   const ok = /^\d{1,3}(\.\d+)?$/.test(degIn) && Number(degIn) <= 360; // 第八轮 D15（z14）：360° 就是 0°（正北），照收
   return (
     <>
-      <div className="alm-jia-eight" data-at="大门口" role="group" aria-label="大门朝向">
+      <div className="alm-jia-eight" data-at="大门口" role="group" aria-label={`${of}大门朝向`}>
         {EIGHT.map(([d, s]) => <button key={d} type="button" aria-pressed={!none && !!value && fangOf(degOf(value)) === fangOf(degOf(s)) /* 量出来偏一点的（东偏南），所在的那一方也亮着 */} onClick={() => { onNone?.(false); onChange(s); }}>{d}</button>)}
         {/* 第四轮 B-16、B-45：租房、住宿舍不知道朝向的也能选，不挡结果 */}
         {allowNone && <button type="button" aria-pressed={!!none} className="none" onClick={() => { onNone?.(true); onChange(''); }}>{tidy('不知道朝向、住宿舍或不看房子') /* 复审 g2-60：不用斜杠拼三个选项；租房、住宿舍照样点得到（第四轮 B-45） */}</button>}

@@ -194,5 +194,5 @@ describe('B3-10、B3-14、B3-16、B3-18、B3-19、B3-22、B3-24、B3-26 页面�
     expect(s).toMatch(/考试、面试的日子和钟点多是对方定的，照常去/);
     expect(s).not.toMatch(/按时到场要紧|出门时间能自己定的/); // 通读 C47：页头一句说清，不说三遍
   });
-  it('换店铺、朝向后还停在原来那天', () => expect(s).toMatch(/const keep = !!selected\?\.startsWith\(month\); if \(event !== 'all' && !keep\) setAutoPick\('month'\)/));
+  it('换店铺、朝向后还停在原来那天', () => expect(s).toMatch(/const keep = !!selected\?\.startsWith\(month\)[^;]*; if \(event !== 'all' && !keep\) setAutoPick\('month'\)/));
 });

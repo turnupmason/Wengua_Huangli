@@ -5,8 +5,9 @@
 .app .pro-card .dj-howto { padding: 0; background: none; border-radius: 0; }
 .app .pro-back.dj-more-books { display: flex; align-items: center; width: fit-content; margin: 12px auto 0; padding: 0 22px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card, transparent); }
 @media (max-width: 680px) and (max-height: 770px) {
-  .app .dj-reading { top: calc(var(--app-safe-top) + 51px); }
+  .app .dj-reading { top: calc(var(--app-safe-top) + 50px); }
   .app .dj-md [data-line] { scroll-margin-top: calc(var(--app-safe-top) + 103px + var(--dj-r2, 0px)); }
+  .app .dj-md .dj-sec > summary > [data-line] { scroll-margin-top: calc(var(--app-safe-top) + 96px + 0.6em + var(--dj-r2, 0px)); }
   .app .dj-row-read select { top: calc(var(--app-safe-top) + 100px + var(--dj-r2, 0px)); }
 }
 .app .dj-tool-head > details > summary { list-style: none; display: flex; align-items: center; gap: 8px; }
@@ -152,7 +153,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-search input { flex: 100 1 9em; min-width: 0; min-height: 48px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-lg) var(--sn); }
 .dj-search button { flex: 1 0 auto; max-width: 100%; min-height: 48px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 
-.dj-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.dj-tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
 .dj-tools a { display: grid; gap: 4px; min-height: 72px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--zhu); background: var(--card); color: var(--zhu); text-decoration: none; }
 .dj-tools b { font: 600 var(--fs-lg) var(--hd); }
 .dj-tools small { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
@@ -229,6 +230,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 
 /* 本篇目录：桌面在正文右侧；手机、平板点正文顶栏拉出 */
 .dj-md [data-line] { scroll-margin-top: calc(120px + var(--app-safe-top) + var(--dj-r2, 0px)); }
+.dj-md .dj-sec > summary > [data-line] { scroll-margin-top: calc(106px + 0.6em + var(--app-safe-top) + var(--dj-r2, 0px)); } /* 0.6em 是节名自己的上边距：节的上边线正好收在阅读条底下，不成双线 */
 .dj-toc { display: none; }
 .dj-toc ol, .dj-toc-sheet ol { list-style: none; margin: 0; padding: 0; }
 .dj-toc li.is-sub, .dj-toc-sheet li.is-sub { padding-left: 1em; }
@@ -236,7 +238,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-toc button:hover, .dj-toc-sheet button:hover, .dj-toc button[aria-current], .dj-toc-sheet button[aria-current] { color: var(--zhu); }
 .dj-toc button[aria-current], .dj-toc-sheet button[aria-current] { font-weight: 600; }
 /* 阅读导航留在顶栏下，不再在表格上方叠浮钮。 */
-.dj-reading { grid-column: 1 / -1; position: sticky; top: calc(61px + var(--app-safe-top)); z-index: 5; display: flex; align-items: center; gap: 6px; background: var(--card); border-block: 1px solid var(--rule-2); font: var(--fs-sm)/1.4 var(--sn); }
+.dj-reading { grid-column: 1 / -1; position: sticky; top: calc(60px + var(--app-safe-top)) /* 上边线压在顶栏那条线底下，不成双线 */; z-index: 5; display: flex; align-items: center; gap: 6px; background: var(--card); border-block: 1px solid var(--rule-2); font: var(--fs-sm)/1.4 var(--sn); }
 .dj-reading span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mo-2); }
 .dj-reading button, .dj-reading a { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0 2px; border: 0; background: none; font: inherit; font-weight: 600; color: var(--mo); text-decoration: none; cursor: pointer; }
 .dj-reading .dj-rest { padding: 0 4px; color: var(--jin); }

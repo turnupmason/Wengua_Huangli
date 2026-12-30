@@ -57,7 +57,7 @@ describe('Q 区别名只对到现有事项', () => {
   });
   it('Q-07、Q-19：提示里的词与输入一样；事项本名、同一件事的别称不说「古书里没有」', () => {
     expect(searchEvents('开工').hits.map((h) => h.id)).toEqual(['kaiye', 'zhuangxiu', 'dongtu']); // 第六轮 Q-21：装修开工也给
-    expect(searchEvents('开工').hits[0].note).toMatch(/^古书里没有「开工」/);
+    expect(searchEvents('开工').none).toMatch(/^年后开工、开门多在初四到初八/); // 盲审三 t17m-1：和「开市」「年后开工」同一个答案，不再说「古书里没有」
     expect(searchEvents('合租').hits[0].note).toMatch(/^古书里没有「合租」/);
     expect(searchEvents('入职').hits[0].note).toBeUndefined();
     expect(searchEvents('乔迁').hits[0].note).toBeUndefined();

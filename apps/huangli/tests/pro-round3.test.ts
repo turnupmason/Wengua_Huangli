@@ -46,6 +46,10 @@ describe('快照：朝向、坟的坐山、主事人与女主人生年', () => {
     expect(sameFinal(again.finals[1], c.finals[0])).toBe(true);
     const changed = finalize({ ...c, choices: { banjia: { date: day.date, hour: '巳时' } } }, () => day);
     expect(sameFinal(changed.finals[1], c.finals[0])).toBe(false);
+    // 我们改了判语措辞、升了规则集，老稿不算「改过」；等级变了才算（盲审三 t16m）
+    const v = c.finals[0], it = v.items[0], j = it.judged!;
+    expect(sameFinal({ ...v, ruleset: 'x@9', items: [{ ...it, judged: { ...j, cautions: [...j.cautions, '换了说法的一句'] } }] }, v)).toBe(true);
+    expect(sameFinal({ ...v, items: [{ ...it, judged: { ...j, zonghe: { ...j.zonghe!, tier: '大凶' } } }] }, v)).toBe(false);
   });
 
   it('新委托默认打印客户称呼与双方生肖', () => {
@@ -91,7 +95,7 @@ describe('出日课的说法', () => {
   });
 
   it('店门不说房子；年克山家；坟说坐山不说朝向；「今年」写明哪一年', () => {
-    expect(proXz('房子坐向（子山）今年逢年克山家（丁未年）', { type: 'kaiye', shan: '子', date: '2027-03-01' })).toBe('店坐子山（店门朝南），丁未年年克山家');
+    expect(proXz('房子坐向（子山）今年逢年克山家（丁未年）', { type: 'kaiye', shan: '子', date: '2027-03-01' })).toBe('店坐子山（店门朝南），丁未年犯年克山家');
     expect(proXz('房子坐向（午山）今年逢阴府太岁（丁未年在乾离）', { type: 'zaozang', grave: true, shan: '午', date: '2027-03-06' })).toBe('坟坐午山，丁未年逢阴府太岁');
     expect(placeXz('「年运克」「阴府太岁」这两项', { type: 'ruzhai' })).toBe('「年克山家」「阴府太岁」这两项');
   });
@@ -121,7 +125,7 @@ describe('候选为 0 天时说真正的原因', () => {
     const ds = ['2027-03-01', '2027-03-02'].map((d) => day(d, '平', { minor: ['房子坐向（子山）今年逢年克山家（丁未年）'] }));
     // 第七轮 k11：整年的讲究只是降一等（年克、婚凶年），不叫人等到换年
     // 第八轮 T4.2、K6-2（w6-T2、x6-B3）：只看一个月说「这个月」；不讲「降一等后仍是次吉」
-    expect(noCandWhy(ds, '2026-12-08', { type: 'zaozang', shan: '子' })).toBe('这个月里，房子坐子山（大门朝南），丁未年年克山家：这一年办都要差一些（不是不能办），所以没有一天到「次吉」以上；可以再往后看看，不用等到换年。');
+    expect(noCandWhy(ds, '2026-12-08', { type: 'zaozang', shan: '子' })).toBe('这个月里，房子坐子山（大门朝南），丁未年犯年克山家：这一年办都要差一些（不是不能办），所以没有一天到「次吉」以上；可以再往后看看，不用等到换年。');
     const veto = ['2027-03-01', '2027-03-02'].map((d) => day(d, '平', { veto: ['房子坐向（子山）今年逢岁破（丁未年）'] }));
     expect(noCandWhy(veto, '2026-12-08', { type: 'zaozang', shan: '子' })).toContain('换年后再看');
   }); // 第五轮 F-42；裁决 37（G-66）说法不吓人

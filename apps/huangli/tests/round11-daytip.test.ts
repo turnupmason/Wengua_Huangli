@@ -80,7 +80,7 @@ describe('当天能做的一件小事', () => {
     for (const x of none) {
       const s = x.s.slice(x.e?.length ?? 0);
       expect(s.startsWith(`${x.p.s}。`), x.s).toBe(true);
-      if (x.ji.length) expect(s.indexOf('大事另挑'), x.s).toBeGreaterThan(0);
+      if (x.ji.length && !(/^(清明|中元)/.test(x.e ?? '') && x.ok?.length) /* 上坟的日子不荐请客、出远门，但大事能办的不说「另挑」（盲审三） */) expect(s.indexOf('大事另挑'), x.s).toBeGreaterThan(0);
     }
   });
 

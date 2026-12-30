@@ -39,7 +39,7 @@ const CalMemo = lazy(() => import('./NextThing').then((m) => ({ default: m.CalMe
 const Fest = lazy(() => import('./NextThing').then((m) => ({ default: m.AskFest })));
 /** 立完碑、忌日过后问一次清明、中元（19-G）。记过这类日子的才去取那一块，问没问过在那边认。 */
 export function AskFest({ today }: { today: string }) {
-  const [may] = useState(() => hasNativeBridge() && (readFamily().some((x) => x.kind === 'ji') || comingDates('').some((x) => x.sang && x.date < today && daysTo(today, x.date) <= 7)));
+  const [may] = useState(() => hasNativeBridge() && (readFamily().some((x) => x.kind === 'ji') || comingDates('').some((x) => x.sang && !x.guest && x.date < today && daysTo(today, x.date) <= 7)));
   return may ? <Suspense fallback={null}><Fest today={today} /></Suspense> : null;
 }
 const RemindMe = lazy(() => import('./NextThing').then((m) => ({ default: m.RemindMe })));
@@ -129,7 +129,7 @@ export function PickThis({ typed, event, date, label, swapTo, driveUp, onDone, f
       {!at.length && !fixedHome && holdOn(date, today) && event !== 'kaoshi' && event !== 'qiuyi' && !byCourt(event, label) && !isSang(label) && <p className="pick-small">{held
         ? <>{tidy(`先放着${!held.at ? '，不催你了' : held.now ? '' : `，${dateLabel(held.at).replace(/^\d{4}年/, '')}在「今日」页问你一声${slowHold(event, held.name) && held.asks.length > 2 ? '，往后每月一回' : ''}`}。月历上这天圈着。`)}<button type="button" className="dj-inline" onClick={() => dropHold(held)}>不用问了</button></>
         : <button type="button" className="dj-inline" onClick={async () => holdDay(event, date, name ?? dayName(event, label), today, await import('../services/remind').then((m) => m.workDay()).catch(() => undefined))}>先放着，到时问我</button>}</p>}
-      {held && !at.length && <Suspense fallback={null}><RemindMe kind="picked" how="那天上午手机上也说一声" bare /></Suspense>}
+      {held && !at.length && <Suspense fallback={null}><RemindMe kind="picked" how="到那天上午提醒你一声" bare /></Suspense>}
       {home && <p>{tidyUser(home)}</p>}
       <p role="status">{tidy((it && sos ? '' /* 写在格子底下了 */ : on || !say.includes('倒数') /* 点了「已经办完了」就不再倒数 */ ? (date === today ? say.replace('，「今日」页会倒数', '') : say) : '') || (!on && at.length && !from /* 换日子时页顶已说还定在哪天（r31h-2） */ && !exam /* 考试那张卡下面紧接着就有「已定」那一行 */ ? `${label}已经定了 ${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && !car && it.name !== '返程' && MORE[event] && tidy(/面试$/.test(it.name) ? MORE[event].replace('科目', '面试') : MORE[event])}</p>
       {on && at.length > 1 && <Pins lead="还定了" xs={mine.filter((x) => x !== it)} />}
@@ -161,7 +161,7 @@ export function PickChanges({ event, hide = false }: { event?: EventId; /** 正�
 export function PickedDays({ today, off = false, onPick }: { today: string; /** 正翻着别的日子：那张卡先收着，不挡着那天（r32h） */ off?: boolean; onPick: (e: EventId, date?: string) => void }) {
   const xs = useLine(today);
   const l = lineOf(xs, today);
-  const turn = useTurn(today);
+  const turn = useTurn(today), soon = !!l && daysTo(l.date || today, today) <= 1; // 今天、明天就有事的（明天考试），那件排在换座位前面（盲审三 t14f）
   // 今天、明天要出车的，几点走、避开几点直接写在这一行，不用点开（N12f-2）
   const go1 = l && !l.first.ask /* 走都走了，不再写几点走 */ && daysTo(l.date || today, today) <= 1 && (l.first.key.startsWith('drive|') || l.first.event === 'chuxing') ? goAt(l.date) : undefined;
   const trip = useRemote<string>(go1 ? `go1:${l!.date}|${go1}` : null, () => import('../services/homePlan').then((m) => m.tripHour(l!.date, go1!))).data;
@@ -193,11 +193,12 @@ export function PickedDays({ today, off = false, onPick }: { today: string; /** 
     <>
       {mine && <Suspense fallback={null}>{mine === 'ta' ? <CalTa c={cal!} today={today} /> : <CalMine c={cal!} today={today} plain={mine === 'say'} />}</Suspense>}
       {lost ? <Suspense fallback={null}><CalMemo c={cal!} name={memo} date={day} today={today} back={() => setBack(true)} /></Suspense> : back && <Suspense fallback={null}><CalBirth /></Suspense> /* 记回来了，生日也没了的，接着能填（N29d-2） */}
-      {turn.row}
+      {!soon && turn.row}
       {l && <p className="today-next today-picked">
-        <button type="button" className={l.first.sang ? 'is-sang' : undefined} aria-expanded={plain ? undefined : !!open} onClick={go}><b>{was ? tidyUser(isSecret(was.of!, was.event) ? '你记下的事' : was.of!) : bigN(off && /还有|天后/.test(l.say) ? `从今天算，${l.say}` /* 翻到别的日子，倒数还是从今天起（盲审 s02、s13） */ : l.say)}</b> <small>{tidy(was ? dayShort(was.date) : go1 && !l.first.key.startsWith('drive|') && !car.on ? `${clockOf(go1)}走，照定好的走` /* 票改不了：要避开的钟点只在点开以后说，配着「有票的照原来的点走」（r08h-1）；天天出车的照写避开几点 */ : trip ? trip.replace(/^你 /, '').replace('照常走就行，', '').replace(/点：.*$/, '点') : mid /* 人在国外过除夕的，几点跨年不用点开，比「明天是大年初一」要紧（N34h） */ ? mid : l.soon ? `${l.soon}${l.more > 1 ? `，还有 ${l.more - 1} 件` : ''}` /* 中间的不悄悄略过（r12c-3） */ : l.more > 0 ? `另有 ${l.more} 件` : l.first.todo ? l.first.todo : l.date === today ? '' /* 就是今天，日期上面写着 */ : l.date && dayShort(l.date)) /* 一行放得下：有别的事就不写日子，点开看 */}<span aria-hidden="true"> {plain ? '›' : open ? '▴' : '▾'}</span></small></button>
+        <button type="button" className={l.first.sang ? 'is-sang' : undefined} aria-expanded={plain ? undefined : !!open} onClick={go}><b>{was ? tidyUser(isSecret(was.of!, was.event) ? '你记下的事' : was.of!) : bigN(off && /还有|天后|^[今明后]天/.test(l.say) ? `从今天算，${l.say}` /* 翻到别的日子，倒数还是从今天起（盲审 s02、s13） */ : l.say)}</b> <small>{tidy(was ? dayShort(was.date) : go1 && !l.first.key.startsWith('drive|') && !car.on ? `${clockOf(go1)}走，照定好的走` /* 票改不了：要避开的钟点只在点开以后说，配着「有票的照原来的点走」（r08h-1）；天天出车的照写避开几点 */ : trip ? trip.replace(/^你 /, '').replace('照常走就行，', '').replace(/点：.*$/, '点') : mid /* 人在国外过除夕的，几点跨年不用点开，比「明天是大年初一」要紧（N34h） */ ? mid : l.soon ? `${l.soon}${l.more > 1 ? `，还有 ${l.more - 1} 件` : ''}` /* 中间的不悄悄略过（r12c-3） */ : l.more > 0 ? `另有 ${l.more} 件` : l.first.todo ? l.first.todo : l.date === today ? '' /* 就是今天，日期上面写着 */ : l.date && dayShort(l.date)) /* 一行放得下：有别的事就不写日子，点开看 */}<span aria-hidden="true"> {plain ? '›' : open ? '▴' : '▾'}</span></small></button>
       </p>}
       {open && <Suspense fallback={null}><LineMore items={xs} today={today} done={fin} /></Suspense>}
+      {soon && turn.row}
       <Owed today={today} />
       <OwedGift today={today} />
       {Object.keys(readAsk()).some((k) => k.startsWith('历|每周打电话')) && <Suspense fallback={null}><CallOwed today={today} /></Suspense>}

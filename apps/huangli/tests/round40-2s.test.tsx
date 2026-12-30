@@ -353,7 +353,7 @@ describe('常见的问法、平常话', () => {
     for (const q of w('化解矛盾 他改不了')) expect(searchEvents(q, NOW).none ?? '', q).not.toMatch(/先看标「平」的/);
   });
   it('字面沾边、不是一回事的不误认', () => {
-    expect(searchEvents('我和他合适吗', NOW).link?.href).toBe('#/tuisuan/suyao'); expect(ids(searchEvents('换驾照', NOW))).toEqual([]);
+    { const r = searchEvents('我和他合适吗', NOW); expect([r.link?.href, r.more?.[0].href]).toEqual(['#/tuisuan/hehun', '#/tuisuan/suyao']); } /* 盲审三 t27m-7：问两个人合不合的先到八字合婚，宿曜排第二、还在 */ expect(ids(searchEvents('换驾照', NOW))).toEqual([]);
     const real: [string, EventId | ''][] = [['正月经商', 'xingfan'], ['今天能出行吗', 'chuxing'], ['出远门', 'chuxing'], ['复合地板', 'zhuangxiu'], ['婚姻登记', 'jiaqu'], ['宝宝宴', 'yanke'], ['房贷申请', 'qiyue'], ['开户', ''], ['搬家要几点', 'banjia'], ['本命年结婚', 'jiaqu'], ['孕妇能搬家吗', 'banjia']];
     for (const [q, id] of real) { const got = ids(searchEvents(q, NOW)); if (id) expect(got, q).toContain(id); else expect(got, q).toEqual([]); }
     expect(searchEvents('换手机号', NOW).none ?? '').not.toMatch(/存成一份/);

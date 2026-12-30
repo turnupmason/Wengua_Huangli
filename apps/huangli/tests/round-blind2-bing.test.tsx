@@ -15,10 +15,10 @@ const opts = (month: string): CardOpts => ({ month, today: '2026-12-30', weekend
 const ask = (e: string, m: string, scope = 'now', more = {}) => answerFree('/api/almanac/teaser', new URLSearchParams({ e, m, from: '2026-12-30', scope, ...more }), NOW).body as Teaser;
 
 describe('白天只有几点能用', () => {
-  it('都在 7–21 点里的写明是白天；含清早、夜里的照旧', () => {
+  it('都在 7–21 点里的写明是白天；从清早 5 点算起的写明 5–21 点里', () => {
     expect(dayOnly('只有 11–13 点能用')).toBe('白天只有 11–13 点能用');
     expect(dayOnly('只有 19–21 点能用')).toBe('7–21 点里只有 19–21 点能用');
-    expect(dayOnly('只有 5–7 点能用')).toBe('只有 5–7 点能用');
+    expect(dayOnly('只有 5–7 点能用')).toBe('5–21 点里只有 5–7 点能用'); // 盲审三 t25f-3：夜里那段也标「大吉」，光写「只有」打架
   });
   it('出行「平」又没有好时辰：不再说只有几点能用', () => {
     const j = eventMonth('2027-01', 'chuxing').days.concat(eventMonth('2027-02', 'chuxing').days, eventMonth('2027-03', 'chuxing').days).find((d) => tierOf(d) === '平' && noHourDay(d))!;
@@ -54,7 +54,7 @@ describe('卡上的提醒', () => {
     const y = ask('jiaqu', '2027-05', 'year', { b: '亥', g: '戌', bg: '己亥', gg: '甲戌' });
     expect(y.year?.over?.more?.length ?? 0).toBeGreaterThan(0);
     const rows = cardRows({ ...y, top: 0, flat: 0 } as Teaser, opts('2027-05'));
-    expect(rows.map((x) => `${x.tags.join()}${x.note ?? ''}`).join()).toMatch(/避开老讲究的/);
+    expect(rows.map((x) => `${x.tags.join()}${x.note ?? ''}`).join()).toMatch(/老讲究轻一些的/);
     expect(rows.map((x) => x.note ?? '').join()).toMatch(/更早的.*8月25日/);
   });
   it('家有孕妇安床：说清哪几个月、能等到什么时候', () => {

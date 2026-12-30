@@ -170,7 +170,7 @@ const ASK: Rule[] = [
 ];
 
 /** 年后开工（N02-2）：先说初四到初八照习俗开，不答年前、不答清明。 */
-export const KAIGONG = /(年后|节后|过完年|开年|新年|年初[四五六七八]).{0,2}(开工|开门|开业|开张|开市|开档|复工|营业)|^(开年|开市|开工大吉|开工利是)$/;
+export const KAIGONG = /(年后|节后|过完年|开年|新年|年初[四五六七八]).{0,2}(开工|开门|开业|开张|开市|开档|复工|营业)|^(开年|开市|开工利是)$|^(店里|公司|厂里?|工厂)?开工(大吉|日)?$/;
 /** 年前放假收工（34h-2）：以前搜「放假」给的是出行、宴客、签约。 */
 export const SHOUGONG = /^(年前|过年|春节|年底)?(厂里|厂子|工厂|厂|店里|店铺|公司|工地|工人)?(什么时候|哪天|几号)?(放假收工|收工放假|放假|停工|收工|歇业|停产|封厂|关厂)(哪天|几号|什么时候|好|日子|的日子)*$/;
 /** 问过年的，先到「过年安排」（N05-3）；剩下的话是另一件事（过年搬家、过年回家）的不算。 */
@@ -200,7 +200,7 @@ function nian(q: string, now: Date): Asked | null {
 }
 
 export function askSearch(q: string, now: Date): Asked | null {
-  if (KAIGONG.test(q)) return { say: kaigongSay(iso(now)), go: [GUONIAN], hits: [{ id: 'kaiye', said: '年后开工' }] }; // 初四到初八各是几号上面写了；按钮下那行灰字像链接、点不动，去掉（r34-G）
+  if (KAIGONG.test(q)) return { say: kaigongSay(iso(now)), go: [GUONIAN, { href: '#/pick?e=kaiye', label: '新店头一次开张，另外挑' }], hits: [{ id: 'kaiye', said: '年后开工' }, ...(/^开工$/.test(q) ? (['zhuangxiu', 'dongtu'] as const).map((id) => ({ id, note: '装修开工看「室内装修」；工地破土开工看「破土动工」' })) : [])] }; // 初四到初八各是几号上面写了；按钮下那行灰字像链接、点不动，去掉（r34-G）
   if (SHOUGONG.test(q)) return { say: '厂里、店里年前收工多在尾牙到小年前后，书上没有这一条，不用挑吉日。', go: [GUONIAN], hits: [{ id: 'kaiye', note: '哪天放假收工、哪天请大家吃饭，拜土地公挑几点', said: '放假收工' }] };
   const y = away(q, now) ?? nian(q, now);
   if (y) return y;

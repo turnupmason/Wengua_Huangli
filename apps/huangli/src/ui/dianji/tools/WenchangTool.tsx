@@ -10,9 +10,9 @@ import { ZhDate } from '../../JiaParts';
 import type { Wenchang } from '../../../domain/wenchang';
 import { Answer, More, Todo } from '../answer';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
-import { bornKids, gzFor, isLichunDay, jiaNames, useJia } from '../../../services/jia';
+import { bornKids, gzFor, isLichunDay, jiaNames, meBirth, useJia } from '../../../services/jia';
 import { examDays } from '../../../services/picked';
-import { fetchLeaf, fetchZiliao } from '../../../services/api';
+import { fetchLeaf, fetchOften, fetchZiliao } from '../../../services/api';
 import { holidayDefault } from '../../../services/holidayRegion';
 import { addDays } from '../../../domain/searchDays';
 import { CHONG, dayGz } from '../../../domain/ganzhi';
@@ -31,15 +31,18 @@ const officeDay = async () => { const { isOfficeDay, publishedHoliday } = await 
 // 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
 const calc = late(() => import('../../../domain/wenchang'));
 
+/** 白天有没有能用的时辰：和「选日子」同一处算（server oftenOf 的 none），那边叫人另挑的，这里不推。 */
+const hasHour = async (d: string) => { const [k, r] = (await fetchOften(d, 1, [{ e: 'kaoshi' }, { e: 'ruxue' }])).days[0]?.tiers ?? []; return [!k?.none, !r?.none]; };
 /** 第十轮 p27-1 p35-1 p06-3：文昌日里去掉诸事不宜、以及「选日子」考试面试和入学拜师都凶的日子；只有一样不凶的写明只宜哪一样；那个时辰凶的也不叫人挑。取不到（断网）给 null。 */
 type Good = { days: { date: string; use: string }[]; hour: boolean; /** 第十一轮 r22-5：上面几天都不宜考试面试的，往后找最近一天宜的（'' 一年里都没有）。 */ exam?: string; /** 约面试的头一个文昌日在两周以后的：两周里最近一个「平」的上班日（报告 14：只列 5月21日，不知道近的行不行）。 */ soon?: string };
 export async function okDays(days: string[], zhi: string): Promise<Good | null> {
   try {
     const [office, ...ls] = await Promise.all([officeDay(), ...days.map((d) => fetchLeaf(d))]);
-    const all = ls.filter((l) => !laoJi(l.ji) && !l.ji.includes('诸事不宜')).flatMap((l) => {
-      const [k, r] = [l.tiers?.kaoshi, l.tiers?.ruxue].map((t, i) => !!t && !/凶/.test(t) && (i > 0 || office(l.date)));
+    const all = (await Promise.all(ls.filter((l) => !laoJi(l.ji) && !l.ji.includes('诸事不宜')).map(async (l) => {
+      const yi = [l.tiers?.kaoshi, l.tiers?.ruxue].map((t, i) => !!t && !/凶/.test(t) && (i > 0 || office(l.date)));
+      const hour = yi.includes(true) ? await hasHour(l.date) : [], [k, r] = yi.map((x, i) => x && hour[i]);
       return k || r ? [{ date: l.date, use: k && r ? '' : k ? '考试面试' : '入学拜师' }] : [];
-    });
+    }))).flat();
     // 头三天；三天里没有宜考试（或入学）的，后面有就把那一天补上，两行都有日子
     const ok = all.filter((d, i) => i < 3 || (['考试面试', '入学拜师'] as const).some((u) => all.find((x) => x.use === '' || x.use === u) === d));
     const hs = await Promise.all(ok.map((d) => fetchZiliao(d.date)));
@@ -55,7 +58,7 @@ export async function examDay(days: string[]): Promise<string | undefined> {
     const office = await officeDay();
     for (const d of days.filter(office)) { // 一天天查，查到就停，多半头几个就有
       const l = await fetchLeaf(d);
-      if (!laoJi(l.ji) && !l.ji.includes('诸事不宜') && l.tiers?.kaoshi && !/凶/.test(l.tiers.kaoshi)) return d;
+      if (!laoJi(l.ji) && !l.ji.includes('诸事不宜') && l.tiers?.kaoshi && !/凶/.test(l.tiers.kaoshi) && (await hasHour(d))[0]) return d;
     }
     return '';
   } catch { return undefined; }
@@ -82,9 +85,11 @@ export default function WenchangTool() {
   const k0 = kids.length === 1 ? kids[0] : !kids.length && adults.length === 1 ? adults[0] : undefined;
   // 从「书桌放哪边」来的（?desk=1）多半不是学生：先答书桌，生日存过的打开就出结果，考试的日子收起来（r17h-5）
   const [desk] = useState(() => new URLSearchParams(location.hash.split('?')[1] ?? '').has('desk'));
+  // 定好安床那张卡点来的（desk=me）：卡上已照「你」算出哪边，直接带入（盲审三 t05m-10）
+  const [me] = useState(() => (/[?&]desk=me/.test(location.hash) ? adults.find((x) => x.birth === meBirth(jia)) : undefined));
   // 选日子里定过考试的，日子带过来（N07-F、N29-8）
   const saved = useSaved<F>(), fixed = desk ? undefined : examDays().find((d) => d >= now.date);
-  const [form, setForm] = useDraft<F>('wenchang', saved ?? { who: k0?.name ?? '', birth: k0?.birth ?? (people.length ? '' : lastBirth('kid')?.birth ?? ''), time: k0?.time ?? '', exam: '' }, JSON.stringify(kids), !saved && fixed ? { exam: fixed } : undefined);
+  const [form, setForm] = useDraft<F>('wenchang', saved ?? { who: k0?.name ?? '', birth: k0?.birth ?? (people.length ? '' : lastBirth('kid')?.birth ?? ''), time: k0?.time ?? '', exam: '' }, JSON.stringify(kids), me ? { who: me.name, birth: me.birth, time: me.time ?? '' } : !saved && fixed ? { exam: fixed } : undefined);
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Wenchang | null>(null);
@@ -186,12 +191,12 @@ export default function WenchangTool() {
           // 入学拜师和考试面试各有各的宜忌，分两行写
           const study = days.filter((d) => d.use !== '考试面试').map((d) => d.date), test = [...days.filter((d) => d.use !== '入学拜师').map((d) => d.date), ...(good?.exam ? [good.exam] : [])];
           const list = (xs: string[]) => xs.map((x, i) => md(x, (xs[i - 1] ?? year).slice(0, 4)) + wk(x)).join('、'), dates = (xs: string[]) => tidy(list(xs)); // 跨年的只头一个带年份
-          const NEAR = '更早的几个文昌日，要么是休息日，要么黄历说不宜考试、面试。';
+          const NEAR = '更早的几个文昌日，要么是休息日，要么黄历说不宜考试、面试，要么白天没有合适的时辰。';
           const pick: [string, ReactNode][] = [
             ...(baby || exam /* 几天后就考的，不推大半年后的文昌日（r06-32-6） */ ? [] : good && days.length ? [
-              ['拜师、开课的日子', <>{study.length ? dates(study) : '往后三个月没有合适的'}<small>{tidy('文昌日 12 天一次，黄历说不宜的已经去掉')}</small></>],
-              ['约考试、面试', good.soon ? <>{tidy(md(good.soon, year) + wk(good.soon))}<small>{tidy(`最近能约的上班日：不是文昌日，黄历算「平」。${test.length ? `想等文昌日，最近合适的是${list(test)}。${NEAR}` : ''}`)}</small></> : test.length ? <>{dates(test)}{good.soon !== undefined && <small>{tidy(NEAR)}</small>}</> : !('exam' in good) ? '正在对照黄历…' : <>{good.exam === '' ? '往后近一年的文昌日都不宜' : '往后三个月没有合适的'}，<a className="dj-inline" href="#/pick?e=kaoshi">{withGo('到「选日子」挑')}</a></>],
-            ] as [string, ReactNode][] : [['拜师、开课的日子', good === undefined ? <>正在对照黄历…</> : good === null ? <>没取到，网络可能断了。<button type="button" className="dj-inline" onClick={() => { look(m.zhi); retryAll(); }}>重试</button><small>{tidy('要对照黄历，去掉不宜考试、入学的日子')}</small></> : <>{chong ? '不用挑文昌日' : '这三个月没有合适的'}<small>{tidy(chong ? `逢「${m.zhi}」的日子都冲${kidWord}的属相，哪个月都一样；报到、上课照通知的时间去` : '逢文昌的日子黄历都说不宜考试、入学，不用特意挑；报到、上课照通知的时间去')}</small></>] as [string, ReactNode]]),
+              ['拜师、开课的日子', <>{study.length ? dates(study) : '往后三个月没有合适的'}<small>{tidy('文昌日 12 天一次，黄历说不宜的、白天没有合适时辰的已经去掉')}</small></>],
+              ['约考试、面试', good.soon ? <>{tidy(md(good.soon, year) + wk(good.soon))}<small>{tidy(`最近能约的上班日：不是文昌日，黄历算「平」。${test.length ? `想等文昌日，最近合适的是${list(test)}。${NEAR}` : ''}`)}</small></> : test.length ? <>{dates(test)}{good.soon !== undefined && <small>{tidy(NEAR)}</small>}</> : !('exam' in good) ? '正在对照黄历…' : <>{good.exam === '' ? '往后近一年的文昌日都不合适' : '往后三个月没有合适的'}，<a className="dj-inline" href="#/pick?e=kaoshi">{withGo('到「选日子」挑')}</a></>],
+            ] as [string, ReactNode][] : [['拜师、开课的日子', good === undefined ? <>正在对照黄历…</> : good === null ? <>没取到，网络可能断了。<button type="button" className="dj-inline" onClick={() => { look(m.zhi); retryAll(); }}>重试</button><small>{tidy('要对照黄历，去掉不宜考试、入学的日子')}</small></> : <>{chong ? '不用挑文昌日' : '这三个月没有合适的'}<small>{tidy(chong ? `逢「${m.zhi}」的日子都冲${kidWord}的属相，哪个月都一样；报到、上课照通知的时间去` : '逢文昌的日子，黄历不是说不宜考试、入学，就是白天没有合适的时辰，不用特意挑；报到、上课照通知的时间去')}</small></>] as [string, ReactNode]]),
             // 第十轮 z7-N3：夜里的时辰用不上，不占一行（收在「各部古书怎么说」）；那几天时辰盘上凶的也不列
             ...(good?.hour && !night && !exam /* 考试几点由考场定（盲审 s14） */ ? [['挑时辰', PERIOD[m.zhi]] as [string, ReactNode]] : []),
           ];
@@ -214,7 +219,7 @@ export default function WenchangTool() {
               {!desk && <Todo
                 items={[
                   tidy(put),
-                  ...(days.length && !baby && !exam ? [tidy(`拜师、第一次上课、报名、约面试这类能自己定时间的事，挑上面的日子${good?.hour && !night ? `，${PERIOD[m.zhi]}去办` : '，白天照常的时间去办'}。`)] : []),
+                  ...(days.length && !baby && !exam ? [tidy(`${[study.length && '拜师、第一次上课、报名', (good?.soon || test.length) && '约考试、面试'].filter(Boolean).join('、')}这类能自己定时间的事，挑上面的日子${good?.hour && '辰巳午未申'.includes(m.zhi) /* 傍晚、夜里没人收报名、面试 */ ? `，${PERIOD[m.zhi]}去办` : '，白天照常的时间去办'}。`)] : []),
                   baby ? '' : '考试、面试、上课的时间是别人定的，照常去就好。',
                   tidy(['床头朝哪、哪边别动工，', <a key="j" className="dj-inline" href="#/tuisuan/wojia">看我家九宫格</a>, '。']),
                 ]}
@@ -236,7 +241,7 @@ export default function WenchangTool() {
               <More title="另外几种老说法（一般用不上）">
                 <p>{tidy(`这几样是旧时修房子、动土时才用的：在这一方修整，说是有利功名。现在一般不必照做，了解一下就好。`)}</p>
                 <h4>科名山</h4>
-                <p>{tidy(`《永宁通书》：出生年天干「${res.gan}」属${res.keming}，属${res.keming}的方位就是科名山。`)}</p>
+                <p>{tidy(`《永宁通书》：出生年天干「${res.gan}」属${res.keming}，属${res.keming}的方位就是科名山。书上没写是哪一边。`)}</p>
                 <h4>土曲星、官国星</h4>
                 <p>{tidy(`${exam ? '考试那年' : '今年'}土曲星在${zhiSay(res.tuqu.year)}、官国星在${zhiSay(res.guanguo.year)}；${exam ? '考试那个月' : '这个月'}土曲星在${zhiSay(res.tuqu.month)}、官国星在${zhiSay(res.guanguo.month)}。每年每月都换地方。`)}</p>
               </More>

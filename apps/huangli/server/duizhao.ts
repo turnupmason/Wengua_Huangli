@@ -158,7 +158,9 @@ export function duizhaoOf(date: string, event?: EventId, f: DayFacts = dayFacts(
     // 1.28.0（D-0024 第 1 点，R-YXJ-1R0-001）：《玉匣记》那一栏已用《鳌头通书》专门名单的，逐日表和专门名单合成一票，以专门名单为准
     const one = id === 'aotou' && !!event && AO_SLOT.has(event) && (verdict === '宜' || verdict === '忌');
     if (one) note = `这部书的专门名单已在上面算了一票；逐日表这天${verdict === '宜' ? '说可以' : '说不宜'}，同一部书只算一票，以专门名单为准`;
-    return { id, title: BOOKS[id], short: SHORT[id], grade: null, jishen: b.jishen, xiongshen: b.xiongshen, yi: b.yi, ji: b.ji ?? [], verdict, hits, buyi: !!b.buyi && !(yy && id === 'xieji'), ...(note ? { note } : {}), ...(xi && !xi.named ? { xi: xi.v } : {}), ...(one ? { one: true as const } : {}) };
+    // 同一部书两处说法相反（宜栏写嫁娶、忌栏写结婚）：只给页面说明用，票数照旧从忌
+    const both = verdict === '忌' && !!al && hits.length > 0 && hits.every((h) => b.ji?.includes(h)) ? hit(b.yi, al) : [];
+    return { id, title: BOOKS[id], short: SHORT[id], grade: null, ...(both.length ? { both } : {}), jishen: b.jishen, xiongshen: b.xiongshen, yi: b.yi, ji: b.ji ?? [], verdict, hits, buyi: !!b.buyi && !(yy && id === 'xieji'), ...(note ? { note } : {}), ...(xi && !xi.named ? { xi: xi.v } : {}), ...(one ? { one: true as const } : {}) };
   });
   const gaps = books.filter((b) => b.verdict === '忌').map((b) => `《${b.short}》${b.hits.join('、')}`);
   return { monthNo: f.monthNo, ganzhi: f.ganzhi, mapped: !!al, books, gaps };

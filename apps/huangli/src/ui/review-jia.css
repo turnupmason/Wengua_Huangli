@@ -17,7 +17,7 @@
 .app .alm-jia-save { padding-top: 14px; border-top: 1px solid var(--rule); }
 .app .alm-jia-places { gap: 10px; }
 .app .alm-jia-places + .alm-jia-places { margin-top: 8px; }
-.app details.alm-jia[open] .alm-jia-bar { position: sticky; bottom: 0; z-index: 2; margin-inline: -16px; padding: 10px 16px; background: var(--card); box-shadow: 0 -6px 14px rgb(0 0 0 / .08); }
+.app details.alm-jia[open] .alm-jia-bar { position: sticky; bottom: 0; z-index: 2; margin-inline: -16px; padding: 10px 16px; border-radius: 0 0 12px 12px; background: var(--card); box-shadow: 0 -6px 14px rgb(0 0 0 / .08); }
 @media (max-width: 680px) { .app details.alm-jia[open] .alm-jia-bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 64px); box-shadow: 0 -6px 14px rgb(0 0 0 / .08), 0 12px 0 var(--card); /* 和底栏之间那条缝里不露半截字（盲审 s05） */ } }
 .app .alm-jia-bar .alm-jia-fold { margin-left: auto; }
 /* 设计复审 g2-A6/A7/A8：电脑上「我家」展开后卡片整宽、表单只占左边 640px，右边空一大片，保存条也只盖住左半——卡片跟表单一样宽；
@@ -26,7 +26,7 @@
 @media (max-width: 680px) {
   .app details.alm-jia[open] .alm-jia-bar { flex-wrap: nowrap; gap: 10px; padding-block: 8px; }
   .app details.alm-jia[open] .alm-jia-bar > span { flex: 1 1 auto; min-width: 0; font-size: var(--fs-xs, .8125rem); line-height: 1.4; }
-  .app details.alm-jia[open] .alm-jia-bar > button { flex: none; width: auto; min-width: 0; padding-inline: 18px; }
+  .app details.alm-jia[open] .alm-jia-bar > button { flex: none; width: auto; min-width: 0; min-height: 48px; box-sizing: border-box; padding-inline: 18px; }
   /* 修改或新增时多一颗按钮。提示独占一行，三颗按钮按字数分配宽度，避免将「收起」挤出屏幕。 */
   .app details.alm-jia[open] .alm-jia-bar:has(> button + button) {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr); gap: 6px;
@@ -68,13 +68,13 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-jia-bar .alm-jia-paren { display
 .app .alm-jia-save > button.alm-jia-add:disabled { opacity: .5; cursor: not-allowed; }
 
 /* 复审 g2-25：时辰盘标题右边「每个时辰为什么 ›」，点了在盘下面展开逐时说明 */
-.app .alm-hours > .zl-cap:has(> .alm-hwhy) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 6px; } /* 12px 时「办「搬家入宅」挑哪个时辰」在 375 宽差 2px，开关掉到第二行 */
-.app .alm-hours > .zl-cap > small { flex-basis: 100%; }
-.app .alm-hours > .zl-cap > .alm-hwhy { min-height: 44px; margin-block: -12px; padding: 0 2px; border: 0; background: none; font: 400 var(--fs-sm) var(--sn); letter-spacing: 0; color: var(--mo-2); cursor: pointer; white-space: nowrap; }
-html[data-fs='3'] .app .alm-hours > .zl-cap > .alm-hwhy { flex: 1 0 100%; margin: -6px 0; padding: 0; text-align: left; } /* 超大字放不下同一行：在标题下面起一行 */
-.app :is(.alm-hours > .zl-cap > .alm-hwhy, .pick-sum-next) .go { transition: transform .15s; }
-.app :is(.alm-hours > .zl-cap > .alm-hwhy, .pick-sum-next)[aria-expanded='true'] .go { transform: rotate(90deg); }
-.app .alm-hours > .alm-hwhy-body { margin: 10px 0 4px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.app .alm-hours .zl-cap:has(> .alm-hwhy) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 6px; } /* 12px 时「办「搬家入宅」挑哪个时辰」在 375 宽差 2px，开关掉到第二行 */
+.app .alm-hours .zl-cap > small { flex-basis: 100%; }
+.app .alm-hours .zl-cap > .alm-hwhy { min-height: 44px; margin-block: -12px; padding: 0 2px; border: 0; background: none; font: 400 var(--fs-sm) var(--sn); letter-spacing: 0; color: var(--mo-2); cursor: pointer; white-space: nowrap; }
+html[data-fs='3'] .app .alm-hours .zl-cap > .alm-hwhy { flex: 1 0 100%; margin: -6px 0; padding: 0; text-align: left; } /* 超大字放不下同一行：在标题下面起一行 */
+.app :is(.alm-hours .zl-cap > .alm-hwhy, .pick-sum-next) .go { transition: transform .15s; }
+.app :is(.alm-hours .zl-cap > .alm-hwhy, .pick-sum-next)[aria-expanded='true'] .go { transform: rotate(90deg); }
+.app .alm-hours > .alm-hwhy-body { scroll-margin-top: calc(var(--app-safe-top) + 84px); margin: 10px 0 4px; padding-top: 10px; border-top: 1px solid var(--rule); }
 
 /* 复审 g2-41：「按你家挑时辰」已在时辰区里，是小标题，不再是衬线大标题；「出处」带箭头，看得出能点 */
 .app .alm-hours .alm-xz-hours > p.alm-xz-head { margin: 0 0 4px; font: 600 var(--fs-sm)/1.6 var(--sn); letter-spacing: 0.04em; color: var(--mo-2); }

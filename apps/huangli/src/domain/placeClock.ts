@@ -1,5 +1,5 @@
 /** 办事地和手机不是一个钟点的（人在纽约，给国内爸妈挑搬家）：那边的钟点换成手机上的。照真正那一刻换，夏令时、跨日、差半小时的都对。 */
-import { chosenZone, cityName, eventWhere, offsetMin } from './almanacShared';
+import { chosenZone, cityName, eventWhere, offsetMin, overseas } from './almanacShared';
 
 const iso = (t: number) => new Date(t).toISOString().slice(0, 16);
 const shift = (d: string, n: number) => iso(Date.parse(d) + n * 864e5).slice(0, 10);
@@ -12,12 +12,15 @@ export function toHere(at: string, zone: string): string {
 export const toThere = (at: string, zone: string): string => { const utc = new Date(`${at}:00`).getTime(); return iso(utc + offsetMin(utc, zone) * 6e4); };
 /** 这件事的办事地那天和手机差着钟点，给那边的时区；一样的给空。 */
 export const farZone = (event: string | undefined, date: string): string | undefined => { const z = chosenZone(event ?? ''); return z && toHere(`${date}T12:00`, z) !== `${date}T12:00` ? z : undefined; };
+/** 人在国外、多半回国内办的（婚事、丧事），还没说在哪边办：钟点写明是这边的，旁边给「改按北京时间」（盲审三 t18m-2）。 */
+const HOME_EV = new Set(['jiaqu', 'dinghun', 'anzang', 'chubin', 'rulian', 'libei']);
+export const askWhere = (event: string | undefined): boolean => !!event && HOME_EV.has(event) && overseas() && !chosenZone('') && !eventWhere(event);
 /** 那边怎么叫：「国内今天搬家」。 */
 export const placeName = (zone: string): string => (zone === 'Asia/Shanghai' ? '国内' : cityName(zone));
 /** 句子里的「（9–11 点，上午）」写明是哪里的，再带上这边几点：「（北京时间 9–11 点，上午，这边 3月28日 21–23 点）」。办事地和手机一个钟点的原样给回。 */
 export function bothClocks(say: string, event: string | undefined, date: string): string {
   const zone = farZone(event, date);
-  if (!zone) return eventWhere(event ?? '') === 'local' && farZone('', date) ? say.replace(/（(?=\d+–\d+ 点)/g, '（当地时间 ') : say; // 别的都按北京时间，单这件按手机的
+  if (!zone) return (eventWhere(event ?? '') === 'local' && farZone('', date)) || askWhere(event) ? say.replace(/（(?=\d+–\d+ 点)/g, '（当地时间 ') : say; // 别的都按北京时间，单这件按手机的
   return say.replace(/（((?:前一天 )?(\d+)(?:–| 点到 )(\d+) 点)([^）]*)）/g, (_, there: string, a: string, b: string, more: string) => {
     const from = toHere(`${+b < +a ? shift(date, -1) : date /* 子时从头一晚 23 点起 */}T${a.padStart(2, '0')}:00`, zone), to = toHere(`${date}T${b.padStart(2, '0')}:00`, zone);
     const hm = (t: string) => `${+t.slice(11, 13)}${t.endsWith(':00') ? '' : t.slice(13)}`, d = from.slice(0, 10);

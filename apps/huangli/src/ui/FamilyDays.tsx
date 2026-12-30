@@ -15,13 +15,14 @@ import { stays } from '../services/stays';
 import { CalendarButton } from './AddToCalendar';
 import { CallAgain, CallCal } from './CallCal';
 import { useRemote } from './common';
-import { keepDates, EVT, monthly, QUIET, readKept, useTick } from '../services/picked';
-import { putAsk, readAsk, sangReady } from '../services/homeLine';
+import { keepDates, EVT, monthly, QUIET, readKept, useTick, type KeptDate } from '../services/picked';
+import { moveAnswers, putAsk, readAsk, sangReady, skipLast } from '../services/homeLine';
+import { calIn } from '../services/nextAsk';
 import { readRemind } from '../services/remindStore';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { CrisisHelp } from './CrisisHelp';
-import { fieldHelp, plainDay } from '../domain/fieldHelp';
-import { Heard, Hushed, Say } from './Say';
+import { fieldHelp } from '../domain/fieldHelp';
+import { Heard, Hushed, Say, usePlain } from './Say';
 import { DateBox } from './DateBox';
 import { KeepAgain, KeepNote } from './KeepLine';
 import { scrollBehavior } from './motion';
@@ -81,27 +82,28 @@ function CallRow({ today }: { today: string }) {
 
 /** 填到一半切走，回来接着填（同合婚、起名）；存好、取消了才清。scope 记的是在改哪一个。 */
 const DRAFT = 'jiaride';
+export const KEPT_DRAFT = 'jiaride-gai';
 /** 平常的叫法，不带第几周年：「婆婆的农历生日」「结婚纪念日」。 */
 const callOf = (x: FamilyDay, today: string) => occurrences({ ...x, from: undefined }, today)[0].title;
 
-/** was：点「改」进来的，原来记的先填好。 */
-function AddForm({ today, was, done }: { today: string; was?: HomeEntry; done: (said: string, picked?: boolean, x?: Omit<FamilyDay, 'id'>) => void }) {
+/** was：点「改」进来的，原来记的先填好。kept：改的是「定好的日子」里自己记的那件（每月、只这一回）。 */
+export function AddForm({ today, was, kept, done }: { today: string; was?: HomeEntry; kept?: KeptDate; done: (said: string, picked?: boolean, x?: Omit<FamilyDay, 'id'>, /** 改好以后叫什么 */ name?: string) => void }) {
   const [old] = useState(() => { // 原来那天，农历、公历两种写法都备着：改成过另一种的不用重填
     const md = was && (byLunar(was) ? was : was.from ? lunarMd(was.from) : undefined);
     return { m: md ? String(md.m) : '', d: md ? String(md.d) : '', y: was?.from ? String(lunarOf(was.from).y) : '', date: was?.from ?? '' };
   });
-  const [f, setF] = useDraft(DRAFT, {
-    kind: (was?.kind ?? (wantShen() !== null ? 'god' : wantJi() ? 'ji' : 'birth')) as DayKind,
-    name: was?.name ?? cleanName(wantShen() ?? ''),
+  const [f, setF] = useDraft(kept ? KEPT_DRAFT : DRAFT, {
+    kind: (kept ? 'other' : was?.kind ?? (wantShen() !== null ? 'god' : wantJi() ? 'ji' : 'birth')) as DayKind,
+    name: kept?.name ?? was?.name ?? cleanName(wantShen() ?? ''),
     // 生日过哪种：没点过的照称呼定，长辈农历，别人公历（D-0042 r14-3）；忌日是「记得哪种日期」，都按农历过
     way: (was && isLunar(was.kind) ? (was.solar ? '公历' : '农历') : undefined) as '农历' | '公历' | undefined,
-    ...old,
-    often: '每年' as '每年' | '每月' | '只这一回', // 别的：每月一回的（交房租、还款）、只一回的，记进「定好的日子」
+    ...old, ...(kept ? { date: kept.date } : {}),
+    often: (kept ? (kept.every ? '每月' : '只这一回') : '每年') as '每年' | '每月' | '只这一回', // 别的：每月一回的（交房租、还款）、只一回的，记进「定好的日子」
     lead: was?.kind === 'other' ? was.lead ?? 3 : 0, // 没选过按名字猜
-  }, was?.id);
+  }, kept ? `${kept.name}|${kept.date}` : was?.id);
   const { kind, name, way, m, d, y, date, often, lead } = f, { bad, fail, ok, at } = useBad();
-  const put = (p: Partial<typeof f>) => { setF({ ...f, ...p }); ok(); };
-  const month = kind === 'other' && often !== '每年';
+  const put = (p: Partial<typeof f>) => { setF({ ...f, ...(!f.way && (p.m || p.d) ? { way: '农历' as const } : {}), ...p }); ok(); }; // 先选了农历月日再写名字的，不跳去公历（盲审三 t02m-9）
+  const plain = usePlain(name), month = kind === 'other' && often !== '每年';
   const sos = hushed(kind, name), self = sos && kind === 'ji' && !fieldHelp(name); // 给自己记忌日（mang5b）
   const lunar = isLunar(kind) && ((kind === 'god' ? '农历' : way) ?? (kind === 'ji' || !name.trim() || elderly(cleanName(name)) ? '农历' : '公历')) === '农历';
   const bareMd = !!was && !was.from && !byLunar(was);
@@ -111,9 +113,15 @@ function AddForm({ today, was, done }: { today: string; was?: HomeEntry; done: (
     if (sos) return fail('name', '这句不存。是平常的日子，点上面那颗「照样写」。'); // 电话还在上面（盲测七乙：以前照存在本机，备份里带得出去）
     if (month) {
       if (!/^20\d{2}-\d{2}-\d{2}$/.test(date)) return fail('date', '选一下哪天。');
-      if (often === '只这一回' && date < today) return fail('date', '这天已经过了。每年都要记的，上面选「每年」。');
-      if (!keepDates('next', [...(readKept().next ?? []).filter((k) => k.name !== n), { name: n, date, ...(often === '每月' ? { every: true as const } : {}) }])) return fail('save', NO_SAVE);
+      if (often === '只这一回' && date < today && date !== kept?.date) return fail('date', kept ? '这天已经过了，换一天。' : '这天已经过了。每年都要记的，上面选「每年」。');
+      const had = readKept().next ?? [];
+      if (kept && n !== kept.name && had.some((k) => k.name === n)) return fail('name', '已经记了一个同名的，换个叫法。');
+      const cal = kept && (n !== kept.name || date !== kept.date || (often === '每月') !== !!kept.every) && calIn({ ...kept, date: kept.every ? monthly(kept.date, today) : kept.date });
+      if (!keepDates('next', [...had.filter((k) => (kept ? k.name !== kept.name || k.date !== kept.date : k.name !== n)), { name: n, date, ...(often === '每月' ? { every: true as const } : {}) }])) return fail('save', NO_SAVE);
+      if (kept && n !== kept.name) moveAnswers(kept.name, n);
+      if (often === '每月' && !(kept?.every && date === kept.date)) skipLast(n, date, today);
       const on = often === '每月' ? monthly(date, today) : date;
+      if (kept) return done(`改好了。${often === '每月' ? `每月 ${Number(date.slice(8))} 号，下一回` : ''}${dayOf(on, today)}（${weekOf(on)}）。${cal ? '手机日历里原来那条记得删掉，再加一次。' : ''}`, true, undefined, n);
       return done(`记好了。${n}，${often === '每月' ? `每月 ${Number(date.slice(8))} 号，下一回` : ''}${dayOf(on, today)}（${weekOf(on)}），在「定好的日子」里。`, true);
     }
     let x: Omit<FamilyDay, 'id'>;
@@ -141,11 +149,11 @@ function AddForm({ today, was, done }: { today: string; was?: HomeEntry; done: (
   };
   return (
     <div className="home-form">
-      <div className="home-acts is-five is-three" role="group" aria-label="记哪一种">{KINDS.map(([k, t]) => <button key={k} type="button" aria-pressed={k === (kind === 'other' && name === '在一起' ? 'love' : kind) /* 只亮一个（N17g-12） */} onClick={() => put({ kind: k === 'love' ? 'other' : k, ...(k === 'love' ? { name: '在一起', often: '每年' as const } : name === '在一起' ? { name: '' } : {}) })}>{t}</button>)}</div>
-      <Bad at={at('name')}><Say line={kind === 'other' && !plainDay(name)} max={NAME_MAX} value={name} onValue={(v) => put({ name: v })} note="这句不存。平常的日子，换个叫法就能记。">{(box, help) => <><label><span>{kind === 'god' ? '拜哪位' : isLunar(kind) ? '谁的' : kind === 'other' ? '什么日子' : '谁的（自己的不用写）'}</span><input {...box} placeholder={kind === 'god' ? '如：三山国王' : isLunar(kind) ? '如：奶奶' : month ? (often === '每月' ? '如：交房租、还款' : '如：交论文') : kind === 'other' ? '如：车险到期' : '如：爸妈'} /></label>
+      {!kept && <div className="home-acts is-five is-three" role="group" aria-label="记哪一种">{KINDS.map(([k, t]) => <button key={k} type="button" aria-pressed={k === (kind === 'other' && name === '在一起' ? 'love' : kind) /* 只亮一个（N17g-12） */} onClick={() => put({ kind: k === 'love' ? 'other' : k, ...(k === 'love' ? { name: '在一起', often: '每年' as const } : name === '在一起' ? { name: '' } : {}) })}>{t}</button>)}</div>}
+      <Bad at={at('name')}><Say line={kind === 'other' && !plain} max={NAME_MAX} value={name} onValue={(v) => put({ name: v })} note="这句不存。平常的日子，换个叫法就能记。">{(box, help) => <><label><span>{kind === 'god' ? '拜哪位' : isLunar(kind) ? '谁的' : kind === 'other' ? '什么日子' : '谁的（自己的不用写）'}</span><input {...box} placeholder={kind === 'god' ? '如：三山国王' : isLunar(kind) ? '如：奶奶' : month ? (often === '每月' ? '如：交房租、还款' : '如：交论文') : kind === 'other' ? '如：车险到期' : '如：爸妈'} /></label>
       {self ? <CrisisHelp kind="life" /> : help}</>}</Say></Bad>
       {isLunar(kind) && kind !== 'god' && <div className="home-acts" role="group" aria-label={kind === 'ji' ? '记得哪种日期' : '过哪种生日'}>{(['农历', '公历'] as const).map((w) => <button key={w} type="button" aria-pressed={lunar === (w === '农历')} onClick={() => put({ way: w })}>{kind === 'birth' ? `过${w}` : w === '农历' ? '记得农历' : '只知道公历'}</button>)}</div>}
-      {kind === 'other' && !was && <div className="home-acts" role="group" aria-label="多久一回">{(['每年', '每月', '只这一回'] as const).map((w) => <button key={w} type="button" aria-pressed={often === w} onClick={() => put({ often: w })}>{w}</button>)}</div>}
+      {kind === 'other' && !was && <div className="home-acts" role="group" aria-label="多久一回">{(['每年', '每月', '只这一回'] as const).filter((w) => !kept || w !== '每年').map((w) => <button key={w} type="button" aria-pressed={often === w} onClick={() => put({ often: w })}>{w}</button>)}</div>}
       {kind === 'other' && !month && <div className="home-acts is-five" role="group" aria-label="提前几天说"><small>{tidy('提前几天说')}</small>{LEADS.map((v) => <button key={v} type="button" aria-pressed={(lead || leadOf(name)) === v} onClick={() => put({ lead: v })}>{v} 天</button>)}</div>}
       {lunar ? <>
         <Bad at={at('md')}><LunarMd m={m} d={d} set={(a, b) => put({ m: a, d: b })} /></Bad>
@@ -155,7 +163,7 @@ function AddForm({ today, was, done }: { today: string; was?: HomeEntry; done: (
       {bareMd && !lunar && !date && kind !== 'ji' && <small>{tidy(`现在记的是${was!.m}月${was!.d}日，没写哪一年。日子不改就空着。`)}</small>}
       {kind === 'birth' && !lunar && <small>{tidy('过农历、只知道公历哪天生的，先这样记下，再点开那一行，点「改成过农历」。')}</small>}
       {bad?.k === 'save' && <p role="alert">{tidy(bad.msg)}</p>}
-      <div className="home-acts"><button type="button" className="is-main" onClick={save}>{was ? '保存' : '记下'}</button><button type="button" onClick={() => done('')}>{was ? '不改了' : '取消'}</button></div>
+      <div className="home-acts"><button type="button" className="is-main" onClick={save}>{was || kept ? '保存' : '记下'}</button><button type="button" onClick={() => done('')}>{was || kept ? '不改了' : '取消'}</button></div>
     </div>
   );
 }

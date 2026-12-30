@@ -16,5 +16,5 @@ module.exports = [
   { name: '结果-合婚-生肖相冲', hash, run: (page) => fill(page, '1990-07-01', '1996-10-10', { stage: '准备结婚' }) },
   { name: '结果-合婚-同一天生', hash, run: (page) => fill(page, '1996-03-03', '1996-03-03') },
   { name: '结果-合婚-立春当天', hash, run: (page) => fill(page, '1995-02-04', '1996-02-04', { stage: '准备结婚' }) },
-  { name: '结果-合婚-1930年代', hash, run: (page) => fill(page, '1933-01-20', '1936-12-30', { stage: '已经结婚' }) },
+  { name: '结果-合婚-1930年代', hash, run: (page) => fill(page, '1933-01-20', '1936-12-30', { stage: '已结婚' }) },
 ];

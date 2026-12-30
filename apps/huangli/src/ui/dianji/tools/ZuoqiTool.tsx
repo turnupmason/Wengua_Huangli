@@ -1,5 +1,5 @@
 /** 推算「做七排期」。 */
-import { useState, type ReactNode, useRef } from 'react';
+import { useEffect, useState, type ReactNode, useRef } from 'react';
 import { Say } from '../../Say';
 import { tidy, tidyWords, toldAs } from '../../tidy';
 import { shareCard, copyWords } from '../toolShareLazy';
@@ -24,11 +24,14 @@ late(() => KeepJi.preload()); // 排好以后才摆出来，先在后台下好
 /** 做七排期（D-0021 第 29 条，第四轮 F-36）：填过世的日子，排出头七到七七、百日、周年、三周年（D-0022 第 39 点）；只排日期，不择日、不判吉凶。 */
 export function ZuoqiTool() {
   // 第十轮复测 z9-N4 z9-N6：日课单丧事定稿、上次排过的，过世日存在本机（不放进网址），进来直接排好
-  const [kept] = useState(() => { try { const d = JSON.parse(localStorage.getItem('huangli.zuoqi') ?? '""'); return typeof d === 'string' && inRange(d) && d <= nowParts().date ? d : ''; } catch { return ''; } });
+  // 从替客户出的单子点过来的：[过世日子, 哪家, 刚点过来]；头一次带出来，往后同一个日子也不当成我家的存下来（盲审三 t09m-H2）
+  const [guest] = useState(() => { try { const g = JSON.parse(sessionStorage.getItem('huangli.zuoqi.guest') ?? 'null'); return Array.isArray(g) && typeof g[0] === 'string' && inRange(g[0]) ? { d: g[0] as string, who: String(g[1] ?? ''), now: !!g[2] } : null; } catch { return null; } });
+  useEffect(() => { if (guest) try { sessionStorage.setItem('huangli.zuoqi.guest', JSON.stringify([guest.d, guest.who])); } catch { /* 私密窗口 */ } }, [guest]);
+  const [kept] = useState(() => { if (guest?.now) return guest.d; try { const t = nowParts().date, d = JSON.parse(localStorage.getItem('huangli.zuoqi') ?? '""') || (readFamily().filter((x) => x.kind === 'ji' && x.from && Date.parse(t) - Date.parse(x.from) < 1200 * 864e5).map((x) => x.from!).sort().pop() ?? '') /* 只在家里的日子记过忌日的，不叫人再填一遍（盲审三 t11m-15） */; return typeof d === 'string' && inRange(d) && d <= t ? d : ''; } catch { return ''; } });
   const [date, setDate] = useDraft('zuoqi', useSaved<string>() ?? '', '', kept || undefined);
   // 第八轮二 pick#15（x20-W5、x20-RT4）：称呼（奶奶、外公）选填，印在图上、文字和日历里
   // 记下过的、这次开着填过的，回来称呼还在（N26-10）
-  const [who0, setWho] = useDraft('zuoqi-who', readFamily().find((x) => x.kind === 'ji' && !!kept && x.from === kept)?.name.replace(/^亲人$/, '') ?? '');
+  const [who0, setWho] = useDraft('zuoqi-who', guest?.now ? guest.who : readFamily().find((x) => x.kind === 'ji' && !!kept && x.from === kept)?.name.replace(/^亲人$/, '') ?? '');
   const who = who0.trim();
   const [ran, setRan] = useState<string | null>(null);
   const [res, setRes] = useState<ZuoqiDay[] | null>(null);
@@ -45,7 +48,7 @@ export function ZuoqiTool() {
     setRan(date);
     setShared('');
     setRes(calc.now!.zuoqi(date));
-    try { localStorage.setItem('huangli.zuoqi', JSON.stringify(date)); } catch { /* 存不了就算了 */ } // 第九轮 X11（w6-B2）：选日子祭祀页认出做七那几天（只存本机）
+    if (!guest || guest.d !== date) try { localStorage.setItem('huangli.zuoqi', JSON.stringify(date)); } catch { /* 存不了就算了 */ } // 第九轮 X11（w6-B2）：选日子祭祀页认出做七那几天（只存本机）
   });
   useReplay(run, !!kept);
   const lunar = (d: string) => {
@@ -93,7 +96,7 @@ export function ZuoqiTool() {
                     say={ji ? `忌日按农历过世那天算，每年一次。${ji.note?.split('；')[1] ? `${ji.note.split('；')[1]}。` : ''}头七到三周年都已过，日期列在下面。` : `${passed && next.date !== today ? '可以提前约好家人。' : ''}${qi[6].date >= today ? '过世当天算第一天，每七天一次' : next?.label === '百日' ? '过世当天算第一天，数到第一百天' : '忌日按农历过世那天算，每年一次'}；日子是定的，不必另挑。` /* 过世是哪天，上面收起的那一行写着 */}
                     rows={list.slice(7).map((x) => [x.label, <><a className={x.date < today ? 'dj-inline is-past' : 'dj-inline'} href={pick(x)}>{cnDate(x.date)}</a> <span className="alm-nw">{week(x.date)}</span><small><span className="alm-nw">{lunar(x.date)}</span>{((rest) => (rest ? tidy(`，${rest}`) : null))([x.note?.replace(/^按农历过世那天算；?/, '') /* 2026-12-17：下面「各地的不同算法」已说按农历，只留取月底那半句；周年、三周年各说各的 */, x.date < today && '已过'].filter(Boolean).join('，'))}</small></>] as [string, ReactNode])}
                   />
-                  <KeepJi death={ran} who={who} />
+                  {!(guest && guest.d === ran) && <KeepJi death={ran} who={who} />}
                   <div className="dj-table is-short1 dj-zuoqi">
                     <table>
                       <thead><tr><th>哪一次</th><th>第几天</th><th>公历日期与农历</th></tr></thead>
@@ -113,6 +116,7 @@ export function ZuoqiTool() {
                     items={[
                       ...(next && !passed ? [tidy(next.date === today ? `今天就是${next.label}。` : `下一次是${next.label}：${md(next.date)} ${week(next.date)}，可以提前约好家人。`)] : []),
                       tidy('日子不用另挑；点日期，看那天几点祭拜合适。'), /* 第六轮 I-38：每一次都能点到选日子看那天祭祀拜神 */
+                      ...(zhuang.length ? [tidy('「撞七」是说那天的农历逢初七、十七、廿七，民间的说法，照家里长辈的做法就好。')] : []), // 盲审三 t10f-8：表里有、没解释
                     ]}
                   />
                   <fieldset className="dj-share dj-exports no-print" disabled={ran !== date} aria-label="分享排期">

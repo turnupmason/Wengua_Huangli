@@ -9,7 +9,7 @@ import { digest, homeNow } from './digest';
 import { doneDates, isSmall, withSoon } from './homeLine';
 import { readDrive } from './drive';
 import { elderly, mournYear } from './family';
-import { gzFor, loadStore, meBirth, type Jia, jiaDue } from './jia';
+import { gzFor, loadStore, meBirth, type Jia, jiaDue, overdue } from './jia';
 import { daysTo } from './picked';
 import { dayNo } from '../domain/dayTip';
 import { pickDefaultsFor } from './pickArgs';
@@ -31,10 +31,10 @@ export async function forMeDays(birth: string, from: string, n: number, jia?: Ji
   await withSoon(today, Math.max(0, daysTo(from, today)) + n);
   const h = homeNow(from < today ? from : today); // 补记昨天的（规律页），那天定的事也算
   const lead = meBirth(curJia());
-  const due = jiaDue(curJia(), today);
+  const due = jiaDue(curJia(), today) ?? overdue(curJia(), today)?.birth; // 过了预产期没生的，照临产说（盲审 t12m-10）
   const dr = readDrive(), runs = !!dr.on && !!dr.wd /* 只点开「常跑车的」、一天没选的不算（r03h-2） */, go = runs || !!dr.far;
   const G = (b: string) => ((gz) => (gz ? { gz } : {}))(gzFor(jia ?? curJia(), b)); // 按填的出生时刻算的属相，和选日子同一个
-  const now = (d: string): Now => ({ ...(go ? { go: true as const } : {}), rest: [0, 6].includes(new Date(`${d}T00:00:00Z`).getUTCDay()) || !!h.off?.(d) /* 圣诞节放假，不叫人去汇报（r17-N7） */, late: !!h.preg?.(d) && !!due && daysTo(due, d) >= 0 && daysTo(due, d) <= 28, preg: h.preg?.(d), pack: h.days.some((x) => x.event === 'chuxing' && x.name !== '返程' && d < x.date && daysTo(x.date, d) <= 4), yue: h.yue?.(d), open: !!h.open && d < h.open, shop: !!h.shop && d >= h.shop, again: !!h.again && d < h.again, wed: h.wed, mourn: h.mourn?.(d) /* 含过世一百天以内 */, pay: h.days.some((x) => x.date === d && /付款|还款|房租|房贷|车贷|月供|信用卡|花呗/.test(x.name)), fix: ((x) => (x ? (x.event === 'kaoshi' && d === today && nowClock().h >= 18 ? { ...x, over: true as const } : x) : ((y) => y && { ...y, eve: true as const })(h.days.find((y) => y.event === 'kaoshi' && y.date === plus(d, 1)))))(h.days.find((x) => x.date === d && !memoOf(x) /* 出成绩那天不是去考试（N01-23） */) ?? ((x) => x && (isSmall(x) ? x : { ...x, over: true as const }))(doneDates(today).find((x) => x.date === d && !memoOf(x))) /* 剪完头发、穿完耳洞，出门那格不跟着变（r25e-2、05h-5） */) });
+  const now = (d: string): Now => ({ ...(go ? { go: true as const } : {}), rest: [0, 6].includes(new Date(`${d}T00:00:00Z`).getUTCDay()) || !!h.off?.(d) /* 圣诞节放假，不叫人去汇报（r17-N7） */, late: !!h.preg?.(d) && !!due && daysTo(due, d) <= 28, preg: h.preg?.(d), pack: h.days.some((x) => x.event === 'chuxing' && x.name !== '返程' && d < x.date && daysTo(x.date, d) <= 4), yue: h.yue?.(d), open: !!h.open && d < h.open, shop: !!h.shop && d >= h.shop, again: !!h.again && d < h.again, wed: h.wed, mourn: h.mourn?.(d) /* 含过世一百天以内 */, pay: h.days.some((x) => x.date === d && /付款|还款|房租|房贷|车贷|月供|信用卡|花呗/.test(x.name)), fix: ((x) => (x ? (x.event === 'kaoshi' && d === today && nowClock().h >= 18 ? { ...x, over: true as const } : x) : ((y) => y && { ...y, eve: true as const })(h.days.find((y) => y.event === 'kaoshi' && y.date === plus(d, 1)))))(h.days.find((x) => x.date === d && !memoOf(x) /* 出成绩那天不是去考试（N01-23） */) ?? ((x) => x && (isSmall(x) ? x : { ...x, over: true as const }))(doneDates(today).find((x) => x.date === d && !memoOf(x))) /* 剪完头发、穿完耳洞，出门那格不跟着变（r25e-2、05h-5） */) });
   // 常跑车的，出门那格不劝他去不去，只说几点上路、路上留意什么（N12-4）；钟点和提醒「跑长途避开」同一份
   const car = runs && birth === meBirth(jia ?? curJia()) ? new Map((await digest().catch(() => [])).map((x) => [x.d, leftOf(x.v ?? '', 5) /* 半夜那段不写：小格放不下三段，切掉的正是夜里那段（N12f-1） */])) : undefined;
   const all = await forMeTiers(from, n, jia), rough = new Set(all.filter((x) => /凶/.test(x.tiers.chuxing ?? '')).map((x) => x.date));

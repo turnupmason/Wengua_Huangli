@@ -9,7 +9,7 @@ import { nextSpring } from '../domain/nearBest';
 import { putFollow, readFollow } from './follow';
 import { answerOf, eventState, putAsk,  setAnswer } from './homeLine';
 import { loadStore, placeFrom, readPlace } from './jia';
-import { comingDates, keepDates, readKept, type Coming } from './picked';
+import { comingDates, keepDates, readKept, sameHouse, type Coming } from './picked';
 import { workDays } from './workDays';
 export { WORK, workDays } from './workDays';
 export const setWorkDays = (n: number) => putAsk('工期', String(n));
@@ -46,7 +46,7 @@ export const renoShop = (name: string): boolean => { const s = loadStore(), j = 
 function plan(x: { name: string; date: string }): { steps: RenoStep[]; end: string } {
   const n = workDays(), shop = renoShop(x.name), dian = shopOf(x.name), own = readFollow(), D = (d: string) => workGap(d, x.date);
   // 刚开工就换的入户门、先搬出去住的，不是这条线后头的那几件
-  const pick = (e: EventId) => comingDates(x.date).find((v) => v.event === e && sameShop(x.name, v.name) && answerOf(v) !== 'moved' && D(v.date) >= 0.25 * n);
+  const pick = (e: EventId) => comingDates(x.date).find((v) => v.event === e && sameShop(x.name, v.name) && sameHouse({ event: 'zhuangxiu', date: x.date }, v) && answerOf(v) !== 'moved' && D(v.date) >= 0.25 * n);
   const door = pick('anmen'), stove = shop ? undefined : pick('anzao'), move = pick(shop ? 'kaiye' : 'banjia');
   const mid = [door, stove].flatMap((v) => (v ? [D(v.date)] : []));
   // 自己定得早的，前面几步按比例往前收
@@ -74,8 +74,8 @@ const go = (e: EventId, from: string) => `#/pick?e=${e}&m=${from.slice(0, 7)}&af
 export const renoLine = (x: { name: string; date: string }): RenoStep[] => plan(x).steps;
 /** 估的日子怎么来的，只在还有估的那几步时说。 */
 export const renoGuess = (x: { name: string; date: string }): string => `按${workText(workDays())}工期估的${rest(x.date)[0] < plan(x).end ? '，过年停工不算' : ''}，哪天跟工长对一下，不对就改日子。`;
-/** 装修开工（或定了哪天开工）的，搬家从全弄完那天算起：首页常看、「接着看」、选日子同一处（N24-A）。 */
-export const moveFrom = (today: string): string => ((s) => (s.next ?? s.last ? plan({ name: s.name ?? '', date: (s.next ?? s.last)! }).end : ''))(eventState('zhuangxiu', today));
+/** 装修开工（或定了哪天开工）的，搬家、安床从全弄完那天算起：首页常看、「接着看」、选日子同一处（N24-A）。装的是别处的不算；定了婚礼的，婚床照婚礼前那几天挑。 */
+export const moveFrom = (today: string, e: EventId = 'banjia'): string => (e === 'anchuang' && comingDates(today).some((x) => x.event === 'jiaqu' && x.name !== '领证') ? '' : ((s) => (s.next ?? s.last ? plan({ name: s.name ?? '', date: (s.next ?? s.last)! }).end : ''))(eventState('zhuangxiu', today, (x) => sameHouse(x, { event: e }))));
 /** 装修哪天弄完。 */
 export const renoEnd = (x: { name: string; date: string }): string => plan(x).end;
 /** 正在装的那一处：一直留到搬家（开业）那天；那天还没挑的，留到估的日子后一个月，点了「不用挑了」就收。 */

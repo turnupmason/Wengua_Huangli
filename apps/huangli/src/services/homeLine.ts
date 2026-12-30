@@ -3,7 +3,7 @@
  * 这里不碰历法库：农历那些由 homePlan.ts 按需算好，存在本机，下次打开首帧就有。
  */
 import { useEffect, useState } from 'react';
-import { ASK_DAYS, asks, askSay, CAR, chainOf, doneWord, giftOf, HEAL, isOp, memoOf, SCHOOL, scoreOf, VAX, type Answer } from '../domain/after';
+import { ASK_DAYS, asks, askSay, CAR, chainOf, doneWord, giftOf, HEAL, isOp, memoDone, memoOf, SCHOOL, scoreOf, VAX, type Answer } from '../domain/after';
 import { eventWhere, nianLocal, nowClock, type EventId } from '../domain/almanacShared';
 import { farZone, placeName } from '../domain/placeClock';
 import { birthLine } from '../domain/callHome';
@@ -23,6 +23,7 @@ import { anyKept } from './stays';
 import { addPicked, clearOldCal, comingDates, dayGap, daysTo, dianOf, dropPicked, markCal, namePicked, oldCal, readKept, readPicked, type Coming, keepDates, type KeptDate } from './picked';
 import { ZUOQI_LABELS } from '../domain/zuoqiLabels';
 import { openDates, AFTER, read, dayKey, answerOf } from './answers';
+import { monthly, monthlyBefore } from './lastEvent';
 import { NEXT_ASK, readAsk } from './answers';
 export { openDates, readAsk } from './answers';
 export { dayKey, answerOf } from './answers';
@@ -39,6 +40,24 @@ function put<T>(key: string, k: string, v: T): boolean {
   return true;
 }
 export const setAnswer = (x: { name: string; date: string }, a: Answer) => put(AFTER, dayKey(x), a);
+export const clearAnswer = (x: { name: string; date: string }) => put(AFTER, dayKey(x), undefined);
+/** 每月都记的：这一回点了「交了」的换成下一回；last 刚过去、或刚点过的那回是哪天，paid 点过没有（盲审三 t26m-2）。 */
+export interface MonthRow extends Coming { last?: string; paid?: boolean }
+export const monthRows = (today: string): MonthRow[] => comingDates(today).filter((x) => x.every).map((x) => {
+  const first = x.key.slice(-10);
+  if (answerOf(x)) return { ...x, date: monthly(first, shift(x.date, 1)), last: x.date, paid: true };
+  const last = monthlyBefore(first, today), a = last ? answerOf({ name: x.name, date: last }) : undefined;
+  return last && a !== 'moved' /* 记的时候就过了的，不问 */ ? { ...x, last, paid: !!a } : x;
+});
+/** 每月的、头一回写在以前的：刚记下，不问上一回交了没有。 */
+export const skipLast = (name: string, date: string, today: string) => { const last = monthlyBefore(date, today); if (last && !answerOf({ name, date: last })) setAnswer({ name, date: last }, 'moved'); };
+/** 改了名字，答过的跟着搬过去。 */
+export const moveAnswers = (from: string, to: string) => { for (const [k, a] of Object.entries(read<Answer>(AFTER))) if (k.slice(0, -11) === from) { put(AFTER, k, undefined); put(AFTER, to + k.slice(-11), a); } };
+/** 自己记的只这一回的，过了那天还没说办没办（盲审三 t26m-3）。出成绩、开学这类另有下文，不问。 */
+const unsaid = (x: Coming, today: string): boolean => !!x.mine && !x.every && x.date < today && !answerOf(x) && (!memoOf(x) || !!memoDone(x.name)) && !giftOf(x.name, x.sang) && !chainOf(x.name) /* 酒席、搬家这类首页自己会问 */;
+const UNSAID_DAYS = 30;
+/** 一个月以内的先问；再久的收进「办过的事」，写「过了的」。 */
+export const unsaidDates = (today: string): Coming[] => comingDates('').filter((x) => unsaid(x, today) && daysTo(today, x.date) <= UNSAID_DAYS).reverse();
 /** 存着的原样：两个人的单子，后面跟着「\t谁、哪天」（写法见 domain/tickLink.ts）。跟账号同步的、搬到新日子的照这份。 */
 export const rawTicks = (x: { name: string; date: string }): string[] => { const v = read<string[]>(PREP)[dayKey(x)]; return Array.isArray(v) ? v : []; };
 const plainTick = (t: string) => t.split('\t')[0];
@@ -142,9 +161,9 @@ export function heldDates(today: string): Held[] {
 /** 办过的事，最近的在前；改期的、做七这些不是「办」的不算。how：点过顺不顺利的才有。 */
 export interface DoneItem { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; how?: string; drop: () => void }
 export const doneDates = (today: string): DoneItem[] => comingDates('').flatMap((x): DoneItem[] => {
-  const a = answerOf(x);
-  if ((x.date >= today && !a) || a === 'moved' || (memoOf(x) && !(/^(还款|尾款|首付)$|付款$/.test(x.name) && !x.every) /* 付过的款留个底（r27d-4） */) /* 只是记一下的（对方还钱、出成绩）不是他办的事（N32-14） */ || ZUOQI_LABELS.includes(x.name)) return [];
-  return [{ key: x.key, name: x.name, date: x.date, sang: x.sang, hash: x.hash, event: x.event, drop: x.drop, ...(!x.sang && (a === 'ok' || a === 'bumpy') ? { how: errandOf(x.name, x.event).btn[a === 'ok' ? 0 : 1] /* 他点的那几个字：点「没什么鱼」不记成「有点小插曲」（39i-4） */ } : {}) }];
+  const a = answerOf(x), old = unsaid(x, today);
+  if (x.every || (x.date >= today && !a) || a === 'moved' || (old && daysTo(today, x.date) <= UNSAID_DAYS) || (memoOf(x) && !(x.mine && memoDone(x.name)) && !(/^(还款|尾款|首付)$|付款$/.test(x.name) && !x.every) /* 付过的款留个底（r27d-4） */) /* 只是记一下的（对方还钱、出成绩）不是他办的事（N32-14） */ || ZUOQI_LABELS.includes(x.name)) return [];
+  return [{ key: x.key, name: x.name, date: x.date, sang: x.sang, hash: x.hash, event: x.event, drop: x.drop, ...(old ? { how: '过了的' } : {}), ...(!x.sang && (a === 'ok' || a === 'bumpy') ? { how: errandOf(x.name, x.event).btn[a === 'ok' ? 0 : 1] /* 他点的那几个字：点「没什么鱼」不记成「有点小插曲」（39i-4） */ } : {}) }];
 }).reverse();
 /** 自家办的酒席、谁随了多少还一笔没记的；只写「请客」的多半是约朋友，不算。首页那行、人情账、第二天那条提醒都问它。 */
 export const owesGift = (x: { name: string; date: string; sang?: boolean }): boolean => x.name !== '请客' && !!giftOf(x.name, x.sang) && !giftsOn(x.date);
@@ -170,8 +189,8 @@ const DUE: Partial<Record<EventId, number>> = { titou: 24 };
  * 这件事现在到哪一步，今日页四格、「接着看」、提醒、「我的」都问它，不各算各的。
  * next：已经定了哪天（name 用户的叫法）；last：上回哪天办的；rest：刚办完，先不推荐；due：隔够了，可以说「上次 12月27日」。
  */
-export function eventState(e: EventId, today: string): { next?: string; last?: string; name?: string; rest: boolean; due: boolean; /** 看病、手术不到半个月，理发洗头先放着 */ nurse?: true } {
-  const mine = comingDates('').filter((x) => x.event === e);
+export function eventState(e: EventId, today: string, ok: (x: Coming) => boolean = () => true): { next?: string; last?: string; name?: string; rest: boolean; due: boolean; /** 看病、手术不到半个月，理发洗头先放着 */ nurse?: true } {
+  const mine = comingDates('').filter((x) => x.event === e && ok(x));
   const next = mine.find((x) => x.date >= today && !answerOf(x));
   // 当天就点了「办完了」的也算办过
   const last = mine.filter((x) => (x.date < today ? answerOf(x) !== 'moved' : x.date === today && !!answerOf(x))).pop();

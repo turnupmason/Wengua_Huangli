@@ -113,7 +113,7 @@ describe('R12（pk5 K19 遗留）：日课单委托资料的出生时刻同「�
   });
   it('委托资料的时刻框看不懂的按没填存，框下说一句（同我家）', () => {
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
-    expect(pro).toContain('<TimeField value={t} disabled={!b} onChange={(v) => set({ [`${k}Time`]: v })} />');
+    expect(pro).toContain('<TimeField value={t} disabled={!b} onChange={(v) => set({ [`${k}Time`]: v, ');
     expect(pro).toContain('按没填算；请按 24 小时制填，如 09:30。');
   });
 });

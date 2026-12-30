@@ -29,8 +29,8 @@ const compare = (name, nav) => async (page, { settle }) => {
   if (nav) { await page.getByRole('navigation', { name: '装修工序' }).getByRole('button', { name }).click(); await settle(page); }
   const fold = item(page, name).getByRole('button', { name: '改一下' }); if (await fold.count()) { await fold.click(); await settle(page); }
   const other = item(page, name).getByRole('button', { name: '换一天', exact: true }); if (await other.count()) { await other.click(); await settle(page); } // 定了的只列那一天
-  if (!(await item(page, name).getByRole('button', { name: '比较', exact: true }).count())) await freeWall(page, '没有两日比较');
-  for (let k = 0; k < 2; k++) { await item(page, name).getByRole('button', { name: '比较', exact: true }).first().click(); await page.clock.runFor(400); } // 点过的那颗变成「取消比较」，头一颗就是下一天
+  if (!(await item(page, name).getByRole('button', { name: /^(比较|和.+比)：/ }).count())) await freeWall(page, '没有两日比较');
+  for (let k = 0; k < 2; k++) { await item(page, name).getByRole('button', { name: /^(比较|和.+比)：/ }).first().click(); await page.clock.runFor(400); } // 点过的那颗变成「取消比较」，头一颗就是下一天
   await settle(page);
   if (!(await item(page, name).getByText('两日比较').count())) throw new Error('没出两日比较');
 };

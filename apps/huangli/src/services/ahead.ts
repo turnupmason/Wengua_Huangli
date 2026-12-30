@@ -100,7 +100,9 @@ export async function aheadDay(today: string, e: EventId, jia: Jia, from0 = toda
   const o: CardOpts = { month, today, weekend, ...cardBase(e, from), ...(skip ? { skip } : {}), ...(office ? { office } : {}), ...(e === 'kaoshi' ? { onlyWork: true } : {}) /* 周日没人面试（r30c-1、r22c-2） */ }, d0 = (t.lead ?? t.best)?.date;
   // 这个月没有的、有好日子却不是上班日（周末）的，再问往后一年，和选日子页同一个条件
   if (!t.top || (office && d0 && !office(d0) && !t.office) || (o.guest && d0 && !weekend(d0) && !t.weekend)) t = { ...t, year: (await get('year')).year };
-  return nearBetter(await dodged(t, o, { e, couple, zhu }, (d) => !to || d <= to), o) ?? null;
+  const near = nearBetter(await dodged(t, o, { e, couple, zhu }, (d) => !to || d <= to), o) ?? null, over = t.year?.over, last = near?.best?.d ?? near?.d;
+  // 中间有更早的好日子、因老讲究让开的，首页也说一声，和选日子那张卡一样（盲审三 t24m-3）
+  return near && over && last && over.date < last && over.date !== near.d && /吉/.test(over.tier) ? { ...near, over: { d: over.date, t: over.tier } } : near;
 }
 export interface ShopPlan { /** 还没定的那几步各排哪天 */ days: { e: 'qiyue' | 'zhuangxiu'; date: string; tier: string }[]; /** 排不出、赶不上的，直说 */ late?: string }
 /** 照开业那天倒着排（p34j）：装修按工期往回推，签约在装修前头的上班日；每样挑等级最好的，一样好的挑晚的。已经定了的那步不动。 */

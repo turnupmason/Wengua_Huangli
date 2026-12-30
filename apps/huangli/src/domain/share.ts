@@ -49,7 +49,7 @@ export function banquetLine(hours?: Pick<ZiliaoHour, 'zhi' | 'verdict'>[]): stri
   return slot.length ? `开席不择时：这天${slot.join('、')}的时辰都标凶，古书对开席没有另外的忌，按习惯的时间开席就行；介意的另挑一天` /* 第九轮 S3（v7-T3）：不叫家里人「请师傅再看」 */ : BANQUET_LINE;
 }
 
-/** 第八轮 X7-2（x19）：满月酒、百日宴白天给孩子剃头、拜神的好时辰（开席不择时，这两样照挑），接在开席那句后面。 */
+/** 第八轮 X7-2（x19）：满月酒、百日宴白天拜神的好时辰（开席不择时，拜神照挑），接在开席那句后面。剃头有自己的宜忌，去「剃胎头」看，这里不提：同一天可能正写着不宜剃头（盲审 t13m）。 */
 export function babyDayHours(hours?: (Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'> & Partial<Pick<ZiliaoHour, 'bad' | 'notes'>>)[], ban?: Set<string>, win?: string): string {
   if (!hours?.length) return '';
   const b = bestHours(hours, ban, win);
@@ -58,7 +58,7 @@ export function babyDayHours(hours?: (Pick<ZiliaoHour, 'zhi' | 'verdict' | 'rang
   const hs = byClock(b.hours).slice(0, 2);
   const eve = hs.filter((h) => '戌亥'.includes(h.zhi));
   const day = hs.filter((h) => !eve.includes(h));
-  return `；${eve.length ? '' : '白天'}剃头、拜神${day.length ? `挑${day.map((h) => hourLabel(h)).join('、')}` : ''}${eve.length ? `${day.length ? '；晚上的话' : '挑'}${eve.map((h) => hourLabel(h)).join('、')}` : ''}`;
+  return `；${eve.length ? '' : '白天'}拜神${day.length ? `挑${day.map((h) => hourLabel(h)).join('、')}` : ''}${eve.length ? `${day.length ? '；晚上的话' : '挑'}${eve.map((h) => hourLabel(h)).join('、')}` : ''}`;
 }
 /**
  * 选日子详情里「留意：……」那几条（第六轮根因④：分享文字、分享图与详情取同一份，不再另拼一份漏掉只提醒的项）。
@@ -231,7 +231,7 @@ export function tierLine(j: AlmanacJudgedData, o: { single?: boolean; owners?: R
     const why = s.replace(/^几部书合看本是「.+?」，和.+?很合（.*?）也升不上去；又因/, '').replace(/，(升|降)一等成「.+?」$/, '').replace(/（已经是.+?，不再往下降）$/, '').replace(/，所以最多只算「.+?」$/, '');
     if (/^(交节当天没有能用的时辰|这件事一般办的时段里没有能用的时辰)/.test(why)) { downs.push(noHour || why.replace(/（.*$|，.*$/, '')); continue; }
     // 第八轮 T7.4：几条旧讲究的名目（地贼、朱雀中、入宅周堂……）分享里不列，详情里看
-    const text = why.startsWith(`和${jw}的配合：`) ? xzKinds([...(z.xz?.veto.length ? z.xz.veto : z.xz?.minor ?? [])]) : /^另有 \d+ 条旧书讲究说这天不宜/.test(why) ? '还有几条旧讲究说这天不太好' : why.split('；').map(hunShort).join('、');
+    const text = [jw, '坟山'].some((w) => why.startsWith(`和${w}的配合：`)) ? xzKinds([...(z.xz?.veto.length ? z.xz.veto : z.xz?.minor ?? [])]) : /^另有 \d+ 条旧书讲究说这天不宜/.test(why) ? '还有几条旧讲究说这天不太好' : why.split('；').map(hunShort).join('、');
     const wg = /^逢(往亡|气往亡|归忌)/.test(why);
     // fix16 B3-11（x2）：出行逢归忌的，复制文字也说回程另挑（页面「要留意」已有）
     if (/^逢归忌（/.test(why) && !/搬家|般移|入宅|移徙/.test(why)) back = '；回老家、回程的另挑日子';

@@ -294,7 +294,7 @@ describe('这一批改的', () => {
     expect(r.items.filter((i) => ['属相合婚', '纳音合婚', '吕才九宫合婚', '八字对看', '配婚年表'].includes(i.method)).map((i) => i.verdict)).toEqual(['中', '中', '中', '中', '中']);
     fireEvent.change(screen.getByLabelText('男方出生日期'), { target: { value: '1994-06-15' } });
     fireEvent.change(screen.getByLabelText('女方出生日期'), { target: { value: '1996-03-03' } });
-    fireEvent.click(screen.getByRole('button', { name: '已经结婚' }));
+    fireEvent.click(screen.getByRole('button', { name: '已结婚' }));
     fireEvent.click(screen.getByRole('button', { name: '看结果' }));
     await waitFor(() => expect(document.querySelector('.dj-ans-head')!.textContent).toBe('两人八字平常，没有不合的'), { timeout: 15000 });
     expect(document.querySelector('.dj-ans')!.className).toBe('dj-ans');

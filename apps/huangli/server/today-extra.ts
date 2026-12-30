@@ -170,7 +170,7 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
   sections.push({
     id: 'qinxing',
     title: '七元禽星',
-    now: xiu ? `${xiu.name}值日，${QIN_YAO[xiu.yao].replace(/^.禽：/, '')}${'虚斗室女箕房角张鬼觜胃壁'['子丑寅卯辰巳午未申酉戌亥'.indexOf(f.zhi)] === f.xiu ? `；但${f.zhi}日逢${f.xiu}宿是伏断日，《禽星易见》说诸事不宜` : ''}。` : `${f.xiu}宿值日。`,
+    now: xiu ? `${xiu.name}值日，《鳌头通书》按七曜说：${QIN_YAO[xiu.yao].replace(/^.禽：/, '')}${'虚斗室女箕房角张鬼觜胃壁'['子丑寅卯辰巳午未申酉戌亥'.indexOf(f.zhi)] === f.xiu ? `；但${f.zhi}日逢${f.xiu}宿是伏断日，《禽星易见》说诸事不宜` : ''}。选日子里写的吉凶出自二十八宿歌，是另一套说法。` : `${f.xiu}宿值日。`,
     rows: [
       ['值元', `第${'一二三四五六七'[yuan - 1]}元（这一元的甲子日值${qy.jiazi_xiu}宿）`],
       ['本元四将', Object.entries(qy.si_jiang).map(([k, v]) => `${k}日${v}`).join('、')],

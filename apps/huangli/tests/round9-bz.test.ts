@@ -27,9 +27,9 @@ describe('选日子详情一句只说一次', () => {
     expect(t.replace(meLead, '$1冲$2，别的大事另挑日子；')).toMatch(/^这天冲表姐，别的大事另挑日子；/);
     expect(common).toMatch(/good && meLead\.test\(s\.text\)/);
   });
-  it('x3-T2：单纯的刑、破、害说「不碍大事」；六合又刑的照旧', () => {
-    expect(xphLine(['和王姐（属牛）相害'])).toBe('这天和王姐（属牛）相害，不碍大事');
-    expect(xphLine(['和小美（属蛇）既六合又相刑（按六合算，相刑只提醒）'])).not.toMatch(/不碍大事/);
+  it('x3-T2：单纯的刑、破、害说「影响不大」；六合又刑的照旧', () => {
+    expect(xphLine(['和王姐（属牛）相害'])).toBe('这天和王姐（属牛）相害，影响不大');
+    expect(xphLine(['和小美（属蛇）既六合又相刑（按六合算，相刑只提醒）'])).not.toMatch(/影响不大/);
   });
   it('k12-R4：既六合又相刑并进「✓ 六合」一行；升了又降回来的不再另说「好坏相抵」', () => {
     expect(pick).toMatch(/const hx = heXing\(xz\.good\.map\(p\), xph\)/);

@@ -1,7 +1,7 @@
 /** 桌面小组件「撕历」的小样：照 ios/App/HuangliWidget/Tear.swift 画的今天这一页，不用图片。只在 App 里出（网页放不了小组件）。 */
 import { nowClock } from '../domain/almanacShared';
 import { follow } from '../domain/lang';
-import { lunarMd } from '../domain/familyDays';
+import { lunarOf } from '../domain/lunarLite';
 import { dayCn, MON_CN } from '../domain/lunarNext';
 import { putAsk, readAsk } from '../services/homeLine';
 import { hasNativeBridge } from '../services/platform';
@@ -9,11 +9,11 @@ import { withGo } from './tidy';
 import './tear.css';
 
 export function Tear() {
-  const d = nowClock().day, l = lunarMd(d), up = (s: string) => <span>{[...s].map((c, i) => <i key={i}>{c}</i>)}</span>;
+  const d = nowClock().day, l = lunarOf(d), up = (s: string) => <span>{[...s].map((c, i) => <i key={i}>{c}</i>)}</span>;
   return (
     <span className="tear" aria-hidden="true">
       <b>{Number(d.slice(5, 7))}月</b>
-      <span>{up(follow(`${MON_CN[l.m - 1]}月${dayCn(l.d)}`)) /* 一字一格，先整句转好再拆（繁体写「十一月廿二」） */}<strong>{Number(d.slice(8))}</strong>{up(`星期${'日一二三四五六'[new Date(`${d}T00:00:00Z`).getUTCDay()]}`)}</span>
+      <span>{up(follow(`${l.m < 0 ? '闰' : ''}${MON_CN[Math.abs(l.m) - 1]}月${dayCn(l.d)}`)) /* 一字一格，先整句转好再拆（繁体写「十一月廿二」） */}<strong>{Number(d.slice(8))}</strong>{up(`星期${'日一二三四五六'[new Date(`${d}T00:00:00Z`).getUTCDay()]}`)}</span>
       <em><i>宜</i><i>忌</i></em>
     </span>
   );

@@ -64,7 +64,8 @@ html .app .alm-grid:not(.as-list) > .alm-cell > small[data-three='5'] { font-siz
 .app .alm-grid.as-list .alm-cell > span { grid-column: 2; }
 .app .alm-grid.as-list .alm-cell > small { grid-column: 3; }
 .app .alm-grid.as-list .alm-cell > .alm-mv { grid-column: 4; }
-.app .alm-grid.as-list .alm-cell > .alm-hol { grid-column: 5; }
+.app .alm-grid.as-list .alm-cell > .alm-hol { grid-column: 5; font-size: var(--fs-sm); }
+.app .alm-grid.as-list .alm-cell:not(:has(> :is(.alm-row-lv, .seal, .dot.is-yi, .dot.is-ji))) > .alm-hol { grid-column: 6; justify-self: end; } /* 没有印的那行，「休」靠右和印对齐，不悬在中间（盲审三 t23f） */
 .app .alm-grid.as-list .alm-cell > :is(.alm-row-lv, .seal, .dot) { grid-column: 6; justify-self: end; }
 .app.app .alm-grid.as-list .alm-cell.alm-cell > .alm-row-lv { position: static; width: auto; height: auto; padding: 0 6px; font: 600 1rem/1.5 var(--sn); letter-spacing: 0; transform: none; }
 @media screen and (max-width: 360px) { html[data-fs='3'] .app.app .alm-grid.as-list .alm-cell.alm-cell > .alm-row-lv { padding: 0 4px; font-size: .8rem; } }
@@ -353,6 +354,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 /* 主按钮另起一行，不贴着「最近的好日子是」（横屏、电脑也一样） */
 .app .alm-cal > .alm-calnote.is-empty > button:first-of-type { display: flex; width: fit-content; border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .app .alm-cal > .alm-calnote.is-empty > button:first-of-type + br { display: none; }
+.app .alm-cal > .alm-calnote.is-empty > .alm-nw + button:not(:first-of-type) { margin-left: 8px; } /* 第二颗接在「最近的好日子是」后面，别贴着字（盲审三 t17m-L12） */
 /* 设计复审 g2：没填「我家」时那句金色提示用了粗体，比事项名旁的按钮还抢眼——常规字重 */
 .app .alm-pick > .alm-jia:not([open]) > summary > span { font-weight: 400; }
 /* 复审 g1-54、g1-7：电脑上页头「我家」原在右栏最右，离事项名 800px，› 又在更右——左栏只占事项名和「更换事项」的宽，「我家」紧接着排，› 紧跟在字后 */

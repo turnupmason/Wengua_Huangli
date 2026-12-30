@@ -7,6 +7,7 @@ import { inSpan, type Span } from '../domain/askSpan';
 import { fixedDay, folkGo, goAnyway } from '../domain/calendarShare';
 import { LITTLE } from '../domain/homeSay';
 import { canUse } from '../domain/almanacShared';
+import { dayOnly } from '../domain/rank';
 import { addDays, md, nextTerm } from '../domain/searchDays';
 import { fetchLeaf, fetchOften, fetchWhy, type OftenItem } from '../services/api';
 import { useRemote } from './common';
@@ -50,7 +51,7 @@ export function SpanSay({ span, item, loadKey, doL, zang, ok, none, clash, out, 
   const gone = !one && out !== undefined; // 卡上说这几天一天能办的都没有（钟点过了、白天没有好钟点、冲他），这里照它说
   const top = gone ? 0 : days.filter((d) => /吉/.test(d.tier)).length, flat = gone ? 0 : days.filter((d) => d.tier === '平').length, bad = !top && !flat, worst = days.filter((d) => d.tier === '大凶');
   const w = warn(best), qm = nextTerm(span.from, '清明');
-  const notes = [...w, !zang && qm === best.date && '这天是清明，民间少办喜事', !bad && best.only && !w.some((x) => /点能用/.test(x)) && best.only].filter(Boolean).join('，');
+  const notes = [...w, !zang && qm === best.date && '这天是清明，民间少办喜事', !bad && best.only && !w.some((x) => /点能用/.test(x)) && dayOnly(best.only)].filter(Boolean).join('，');
   const goes = item.e === 'kaoshi'; // 日子多半由对方定的（面试）
   const bestSay = few ? (days.length > 1 && days.every((d) => d.tier === best.tier) ? (days.length < span.days!.length ? '能挑的都差不多，先看' : '都差不多，先看') : '挑一个的话，选') : top && best.tier === '平' ? `最近能${doL}的是` : '先看';
   const go1 = goAnyway(item.e, best.tier, name);

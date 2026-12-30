@@ -59,11 +59,11 @@ describe('一个早上一条', () => {
     expect(wed.title).toBe('领证还有 10 天');
     expect(work('2027-01-23')).toBe('2027-01-23'); // 平常周末不挪
   });
-  it('03-H：钟点是 5–7 点的，前一晚说定闹钟，当天 6 点响，不说「挑」一个快过了的钟点；下午的照早上 8 点', () => {
+  it('03-H：钟点是 5–7 点的，前一晚说定闹钟，当天 5 点响，不说「挑」一个快过了的钟点；下午的照早上 8 点', () => {
     const at = (hour: string) => notices({ picked: true }, NOW, { days: [], picked: [pick({ still: true, hour })] });
     const [eve, day] = at('钟点挑卯时（5–7 点，清早）');
     expect(eve.body).toMatch(/要赶早的今晚先定好闹钟/);
-    expect([day.at, day.body]).toEqual(['2027-01-23T06:00', '不赶，慢慢来。挑好的 5–7 点，这会儿正当时。' /* 当天那句照 domain/errand.ts 一张表 */]);
+    expect([day.at, day.body]).toEqual(['2027-01-23T05:00', '不赶，慢慢来。挑好的 5–7 点，这会儿正当时。' /* 当天那句照 domain/errand.ts 一张表 */]);
     expect(at('钟点挑辰时（7–9 点，早上）')[1].at).toBe('2027-01-23T06:00');
     expect(at('钟点挑未时（13–15 点，下午）')[1].at).toBe('2027-01-23T08:00');
   });

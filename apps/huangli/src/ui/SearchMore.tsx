@@ -1,14 +1,14 @@
 /** 搜索答的那句下面另接的一小块，按需加载：今天是不是这一天（和首页同一份当天的黄历，r25h-5）；把这几天加到日历。 */
-import { nowClock, type AlmanacLeafData } from '../domain/almanacShared';
+import { nowClock, type AlmanacCellData, type AlmanacLeafData } from '../domain/almanacShared';
 import { shareBase } from '../domain/calendarShare';
 import type { EventSearch } from '../domain/eventSearch';
 import { goodHours } from '../domain/goodHours';
 import { zhiRange } from '../domain/hourSay';
 import { bigBad } from '../domain/laoJi';
 import { explainPengzu, explainWangxiang } from '../domain/leafExplain';
-import { starPlain } from '../domain/plain';
+import { leafTags, starPlain } from '../domain/plain';
 import { md } from '../domain/searchDays';
-import { fetchLeaf, fetchZiliao } from '../services/api';
+import { fetchLeaf, fetchMonth, fetchZiliao } from '../services/api';
 import { hoursFor } from '../services/hours';
 import { useJia } from '../services/jia';
 import { CalendarButton } from './AddToCalendar';
@@ -29,12 +29,21 @@ const LEAF: Record<string, (f: AlmanacLeafData, w: string) => string> = {
   wu: (f) => (f.wu ? `${f.wu.n ? `是${f.wu.n}，` : '是'}${f.wu.say.replace(/。$/, '')}` : ''),
   ji: (f, w) => (f.ji.includes(w) ? '就是' : '不是'),
 };
+/** 问哪天是黄道日的：把那几天的黄道日列出来，大事也能挑的另说；和月历上那个点同一份 */
+export function daoSay(days: string[], say: string, cells: AlmanacCellData[]): string {
+  const xs = days.flatMap((d) => cells.find((c) => c.date === d) ?? []).filter((c) => c.huangdao) /* 月历头尾带着邻月的几天，一天只取一格 */, ok = xs.filter((c) => !c.soft && !c.baishi), one = days.length === 1;
+  if (one) return `${say}（${md(days[0]).replace('（', '，')}${!xs.length ? '不是黄道日' : ok.length ? '是黄道日，大事也能挑' : '是黄道日，但能办的事不多，大事另挑'}。`;
+  if (!xs.length) return `${say}没有黄道日了。`;
+  const ms = [...new Set(xs.map((c) => c.date.slice(0, 7)))], all = xs.length < 5 ? xs.map((c) => md(c.date)).join('、') : ms.map((m) => `${Number(m.slice(5))}月${xs.filter((c) => c.date.startsWith(m)).map((c) => Number(c.date.slice(8))).join('、')}日`).join('；');
+  return `${say}的黄道日：${all}。${ok.length === xs.length ? '大事也能挑。' : ok.length ? `其中大事也能挑的是${ok.slice(0, 5).map((c) => md(c.date)).join('、')}${ok.length > 5 ? '等' : ''}；别的几天能办的事不多。` : '不过这几天能办的事不多，大事另挑。'}`;
+}
 /** 不用挑日子的事，他说了哪天、哪几天：答那天顺不顺、几点好；没说的（near）答今天，再给最近顺的几天。宜忌照那天的撕页，不另判。 */
-function DaysSay({ days, say = '', hour, cut, near, pick }: { days: string[]; say?: string; hour?: true; cut?: true; near?: true; pick?: true }) {
-  const [jia] = useJia(), k = `asked:${days.join()}:${say}:${[hour, cut, near, pick]}:${hour ? JSON.stringify(jia) : ''}`, r = useRemote(k, async () => {
+function DaysSay({ days, say = '', hour, cut, near, pick, dao }: { days: string[]; say?: string; hour?: true; cut?: true; near?: true; pick?: true; dao?: true }) {
+  const [jia] = useJia(), k = `asked:${days.join()}:${say}:${[hour, cut, near, pick, dao]}:${hour ? JSON.stringify(jia) : ''}`, r = useRemote(k, async () => {
+    if (dao) return daoSay(days, say, (await Promise.all([...new Set(days.map((d) => d.slice(0, 7)))].map(fetchMonth))).flat());
     const { day, h } = nowClock(), one = near || days.length === 1;
     const [leaves, hs] = await Promise.all([Promise.all(days.map((d) => fetchLeaf(d))), hour && one ? fetchZiliao(days[0]).then((z) => z.hours) : null]); // 冲家里人的钟点不荐，和今日那一行同一份
-    const xs = leaves.map((f, i) => ({ d: days[i], bad: bigBad(f.ji), good: /黄道|可用/.test(f.huangHei) && !bigBad(f.ji) }));
+    const xs = leaves.map((f, i) => ({ d: days[i], bad: bigBad(f.ji), good: leafTags(f)[0].good === true /* 点进去那天写着「能办的事不多」的，不叫人挑（盲审三 t27m-4） */ }));
     const g = hs ? goodHours(hs, new Set(hoursFor(hs, jia).off.map((o) => o.zhi)), days[0] === day ? h : undefined).good.map((x) => zhiRange(x.zhi)) : [];
     const list = (ys: typeof xs) => ys.slice(0, 4).map((x) => md(x.d)).join('、'), good = xs.filter((x) => x.good), bad = xs.filter((x) => x.bad);
     if (one) {
@@ -48,7 +57,7 @@ function DaysSay({ days, say = '', hour, cut, near, pick }: { days: string[]; sa
   });
   return r.dataKey === k && r.data ? <p className="alm-why-note" role="status">{tidy(r.data)}</p> : null;
 }
-export default function SearchMore({ at = '', cal, days, say: when, hour, cut, near, pick }: NonNullable<EventSearch['extra']>) {
+export default function SearchMore({ at = '', cal, days, say: when, hour, cut, near, pick, dao }: NonNullable<EventSearch['extra']>) {
   const day = nowClock().day, [key, want = ''] = at.split(':'), leaf = LEAF[key], d0 = `${Number(day.slice(5, 7))}月${Number(day.slice(8))}日`;
   const k = at ? `term:${at}:${day}` : null, r = useRemote(k, async () => {
     if (leaf) { const t = leaf(await fetchLeaf(day), want); return t && `今天（${d0}）${t}。`; }
@@ -62,7 +71,7 @@ export default function SearchMore({ at = '', cal, days, say: when, hour, cut, n
   }), say = r.dataKey === k ? r.data : ''; // 换了词，不留着上一个词的那句
   return (
     <>
-      {days && <DaysSay days={days} say={when} hour={hour} cut={cut} near={near} pick={pick} />}
+      {days && <DaysSay days={days} say={when} hour={hour} cut={cut} near={near} pick={pick} dao={dao} />}
       {say && <p className="alm-why-note">{tidy(say)}</p>}
       {cal && <div className="pick-meet"><CalendarButton label={cal.label} name={cal.title} days={() => cal.dates.map((d) => ({ title: cal.title, date: d, note: cal.note, url: `${shareBase()}#/today?d=${d}` }))} /></div>}
     </>

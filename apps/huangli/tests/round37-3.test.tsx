@@ -436,7 +436,7 @@ describe('文昌位与考试', () => {
     fireEvent.click(btn(document.body, /复制文字/));
     await waitFor(() => expect(copied.length).toBe(1));
     expect(copied[0]).toContain('考试那天：2027年1月15日（周五）也算文昌日'); expect(copied[0]).not.toContain('文昌日：');
-    cleanup(); fake.ruxue = '吉';
+    cleanup(); fake.ruxue = '吉'; fake.often = '平'; // 白天有能用的时辰
     await run('2004-06-01');
     await waitFor(() => expect(text(document.body)).toMatch(/拜师、开课的日子(\d+年)?\d+月\d+日/));
     fireEvent.click(btn(document.body, /复制文字/));

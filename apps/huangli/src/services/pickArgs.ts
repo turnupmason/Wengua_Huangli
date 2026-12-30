@@ -4,8 +4,8 @@
  * 只算「发给服务器的新人与我家」（couple、zhu）以及选日子页要显示的几样中间结果；不另判吉凶。
  */
 import { type Couple, type EventId, type Zhu } from '../domain/almanacShared';
-import { comingDates } from './picked';
-import { defaultKid, jiaNames, overdue, placeFrom, readPlace, shopHour, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from './jia';
+import { comingDates, placeAt } from './picked';
+import { defaultKid, jiaNames, kidSince, placeFrom, readPlace, shopHour, unborn, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from './jia';
 
 /** 为谁办（1.23.0 B-05）：宝宝的五件事默认按孩子；入学、应试、理发、求医可选自己或某个孩子。 */
 export const KID_EVENTS = new Set<EventId | 'all'>(['manyue', 'bairi', 'titai', 'duanru', 'zuolan']);
@@ -79,7 +79,7 @@ export const engagedOf = (jia: Jia) => { const z = jia.engaged ? zhuOf(jia) : un
 /** 这件事「为谁办」能选的孩子。 */
 /** 第七轮 x9（fix14 K11）：还没出生的孩子只在满月酒、剃胎头（按预产期推满月）里算，别的事不拿来挑日子。 */
 // D-0037 追加：签约不用孩子出面（同分享 BIZ_EV kidOff），「为谁办」只列大人
-export const kidsFor = (jia: Jia, event: EventId | 'all', today: string) => (LIVING_EV.has(event) || event === 'qiyue' ? [] : jia.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && (event === 'manyue' || event === 'bairi' || event === 'titai' || (k.birth <= today && k !== overdue(jia, today))) && (!SCHOOL.has(event) || k.birth <= shiftDay(today, -3 * 365))
+export const kidsFor = (jia: Jia, event: EventId | 'all', today: string) => (LIVING_EV.has(event) || event === 'qiyue' ? [] : jia.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && (BABY_EV.has(event) || !unborn(jia, k, today) || (KID_EVENTS.has(event) && jia.kids!.every((v) => unborn(jia, v, today))) /* 断奶、学坐：家里只有快出生的，照他说「还早」 */) && (!SCHOOL.has(event) || k.birth <= shiftDay(today, -3 * 365))
   // 第八轮 D15（k11）：满月酒、百日宴、剃胎头只列一岁以内的孩子（1998 年生的阿哲不列进「为谁办」）
   && (!BABY_EV.has(event) || k.birth >= shiftDay(today, -365)));
 const BABY_EV = new Set<EventId | 'all'>(['manyue', 'bairi', 'titai']);
@@ -96,8 +96,8 @@ export function tokenIdxOf(t: string | null | undefined, jia: Jia, kids: { birth
   return i >= 0 ? i : null;
 }
 /** 本机记的「为谁办」（第五轮 B-03：这件事没选过，就用上次在别的事里选的）。 */
-/** 第七轮 x19（fix14 K11）：别的事里选的孩子不带过来（看病选了宝宝，理发不该按宝宝算）；带过来的只有大人。 */
-export const readWhoOf = (jia: Jia, ev: EventId | 'all') => readText(`huangli.who:${jia.name ?? ''}:${ev}`, /./) || (FOR_WHO.has(ev) ? ((t) => (t === 'self' || t === '丈夫' || t === '妻子' ? t : null))(readText(`huangli.who:${jia.name ?? ''}:*`, /./)) : null);
+/** 第七轮 x19（fix14 K11）：别的事里选的孩子不带过来（看病选了宝宝，理发不该按宝宝算）；带过来的只有大人；说过自己是哪一位的，替另一位挑的那次也不带（给老伴挑了出门日，自己的理发、签约跟着变，盲审三 t02m-2）。 */
+export const readWhoOf = (jia: Jia, ev: EventId | 'all') => readText(`huangli.who:${jia.name ?? ''}:${ev}`, /./) || (FOR_WHO.has(ev) ? ((t) => (t === 'self' || (t === '丈夫' && jia.self !== '女') || (t === '妻子' && jia.self !== '男') ? t : null))(readText(`huangli.who:${jia.name ?? ''}:*`, /./)) : null);
 
 export interface PickInput {
   event: EventId | 'all';
@@ -146,7 +146,9 @@ export function pickArgs(i: PickInput) {
   const whoAsk = !linkGz && ((KID_EVENTS.has(event) && kids.length > 0) || (FOR_WHO.has(event) && (kids.some((k) => k.birth <= today) || !!otherGz)));
   // 宝宝的事默认满月还没过的（没有就最小的）；入学、应试默认满三岁的孩子里最小的，没有就自己
   const school = kids.map((k, n) => ({ k, n })).filter(({ k }) => k.birth <= shiftDay(today, -3 * 365)).sort((a, b) => (a.k.birth < b.k.birth ? 1 : -1))[0];
-  const kidDefault = KID_EVENTS.has(event) ? defaultKid(kids, today) : KID_FIRST.has(event) ? school?.n ?? -1 : -1;
+  // 断奶、学坐：家里有刚到年纪的（三岁以内）先给他，不先给还没到年纪的小宝宝
+  const ripe = event === 'duanru' || event === 'zuolan' ? kids.map((k, n) => ({ k, n })).filter(({ k }) => kidSince(event, k.birth)![0] <= today && k.birth >= shiftDay(today, -3 * 365)).sort((a, b) => (a.k.birth < b.k.birth ? 1 : -1))[0]?.n : undefined;
+  const kidDefault = ripe !== undefined ? ripe : KID_EVENTS.has(event) ? defaultKid(kids, today) : KID_FIRST.has(event) ? school?.n ?? -1 : -1;
   const whoSel = i.whoSel;
   // 第六轮 B-05：考试、理发、看病这类只看去办的那个人，夫妻家没选过不替用户挑（不默认丈夫），先给通用结论；
   // 第七轮 J14（k6）：「我家」只有一个大人（孩子不算）时没得挑，默认按本人（原来加了孩子就落到通用结论，冲本人的日子常看写「理发 平」）。宝宝的事照旧默认孩子
@@ -179,8 +181,9 @@ export function pickArgs(i: PickInput) {
  * 不带网址参数打开选日子页时，这件事默认按谁判（今日「常看的几件」用）：新人生肖、为谁办、店铺、坟与过世的人都读本机记的，和选日子页打开时一样。
  * 婚嫁没有新人生肖时 couple 为空（选日子页这时也没有结论）。
  */
-export function pickDefaults(event: EventId, jia: Jia, today: string) {
-  return pickDefaultsFor(jia, today)(event);
+/** on：已经定在哪天的，按定的时候选的那处房子算，不跟着眼下选的变。 */
+export function pickDefaults(event: EventId, jia: Jia, today: string, on?: string) {
+  return pickDefaultsFor(jia, today)(event, on);
 }
 
 /** 上回这件事选了替谁看的：首页那一格写上名字（37c-2）；自己的、没选过的给空。 */
@@ -189,6 +192,11 @@ export function forName(event: EventId, jia: Jia, today: string): string {
   const { kid, whoIdx, adultNames } = pickDefaults(event, jia, today);
   return kid ? kid.name || '孩子' : whoIdx === -2 ? adultNames[1] : '';
 }
+/** 宝宝的事默认按哪个孩子、从哪天起推荐；没有孩子的给空。est：还没出生，日子是按预产期估的；late：预产期已经过了，估的也不准。 */
+export function kidStart(event: EventId, jia: Jia, today: string): { from: string; mark: string; est: boolean; late: boolean } | undefined {
+  const { kid } = pickDefaults(event, jia, today), s = kid && kidSince(event, kid.birth);
+  return s && { from: s[0], mark: s[1], est: unborn(jia, kid, today), late: kid.birth <= today && unborn(jia, kid, today) };
+}
 /** 一组宜忌同时判十多件事。只在这一次计算内共用本机设置，下次渲染重新读取，避免沿用旧的一家人。 */
 export function pickDefaultsFor(jia: Jia, today: string) {
   const saved = readCouple();
@@ -196,8 +204,8 @@ export function pickDefaultsFor(jia: Jia, today: string) {
   const places = readPlace();
   const fen = readFen();
   const wangBirth = readWang();
-  return (event: EventId) => {
-    const place = placeFrom(places, jia, event);
+  return (event: EventId, on?: string) => {
+    const place = (on && placeAt(event, on, jia)) ?? placeFrom(places, jia, event);
     return pickArgs({
       event,
       jia,

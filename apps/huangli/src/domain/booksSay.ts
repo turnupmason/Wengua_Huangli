@@ -18,9 +18,11 @@ export const noShousi = (t: string) => (/受死|「死气」/.test(t) ? t.replac
 
 const KZ = '《剋择讲义》';
 const isKz = (w: string) => w.startsWith(KZ);
+/** 「披麻日：《剋择讲义》列为嫁娶忌」「拦路虎日：《剋择讲义》说嫁娶忌」：不改等级，可也不能说它没说到、「没有一部说不好」（盲审三 t16m-4）。按新人生肖推的不算在这里。 */
+const KZ_HUN = /^([^：（属]+)[^：属]*：《剋择讲义》(?:列为嫁娶忌|说嫁娶忌)/;
 /** 给免费预告的那一份：判语只留各书的话（《剋择讲义》的忌和提醒在内），「我家」、新人的升降不带。 */
 export const bookOnly = (j: AlmanacJudgedData): BookJudged => ({
-  level: j.level, ji: j.ji, reasons: j.reasons, cautions: j.cautions.filter(isKz),
+  level: j.level, ji: j.ji, reasons: j.reasons, cautions: j.cautions.filter((c) => isKz(c) || KZ_HUN.test(c)),
   ...(j.zonghe ? { zonghe: { yes: j.zonghe.yes, no: j.zonghe.no, why: j.zonghe.why.filter(isKz), ...(j.zonghe.slot ? { slot: j.zonghe.slot } : {}) } } : {}),
 });
 
@@ -43,8 +45,9 @@ export function kzRow(j: Pick<BookJudged, 'cautions' | 'zonghe'>, lbl = ''): Boo
   const what = sameShu(hits.flatMap((w) => w.replace(/^《剋择讲义》(（[^）]*）)?：(这天)?逢?/, '').replace(/，(不宜|降一等)$/, '')
     // 书上的轻重标注、别的书也这么说，都在括号里，逐部那一栏另有；这里只说逢什么
     .replace(/（[^（）]*(?:（[^（）]*）[^（）]*)*）/g, '').split('；'))).map((x) => x.replace(/^属(.)的人本命三杀(日又相刑)?$/, (_m, a: string, y?: string) => `和属${a}的人不太合${y ? '，又相刑' : ''}`).replace(/^属(.)的(\S+?)本命三杀(日又相刑)?$/, (_m, a: string, who: string, x?: string) => `和${who}的生肖（属${a}）不太合${x ? '，又相刑' : ''}`) /* 第十轮 z7-N4 */)
-    .map((x) => (/^(和|这天|男方|女方)/.test(x) ? x : `逢${x}`)).map((x) => mingSay(x).replace(/^老书说(.+)$/, (_m, t: string) => `${t}（按出生年推的老说法${/求子/.test(t) ? `，只管想要孩子的，${lbl || '别的'}照用` : ''}）`) /* 「命偏冲天嗣」看不懂（N04-12）；说清碍着谁（r12h-3） */).join('；');
-  return { name: KZ, says: hits.length ? 'no' : 'mute', what: hits.length ? what : j.cautions.some((x) => KZ_SU.test(x)) ? '列为俗忌，只算提醒' : j.cautions.some(isKz) ? '没说忌，另有几条小提醒' : '' };
+    .map((x) => (/^(和|这天|男方|女方)/.test(x) ? x : `逢${x}`)).map((x) => mingSay(x).replace(/^老书说(.+)$/, (_m, t: string) => `${t}（按出生年推的老说法${/求子/.test(t) ? `，只管想要孩子的，${lbl || '别的'}照用` : '，这部书就列为忌' /* 「事业不太顺」和「不宜婚嫁」接得上（盲审三 t04f-12） */}）`) /* 「命偏冲天嗣」看不懂（N04-12）；说清碍着谁（r12h-3） */).join('；');
+  const hun = j.cautions.flatMap((x) => KZ_HUN.exec(x)?.[1] ?? []);
+  return { name: KZ, says: hits.length ? 'no' : 'mute', what: hits.length ? what : hun.length ? `列为嫁娶忌（${hun.join('、')}），只算提醒` : j.cautions.some((x) => KZ_SU.test(x)) ? '列为俗忌，只算提醒' : j.cautions.some(isKz) ? '没说忌，另有几条小提醒' : '' };
 }
 
 /** 一部书一行；lbl 是这件事怎么叫（「搬家」）。 */
@@ -70,7 +73,7 @@ export function bookRows(d: AlmanacDuizhao, j: BookJudged, ev: EventId, lbl: str
       if (v !== 'no') return { name, says: v === 'yes' ? 'yes' : 'mute', what: '' };
       if (b.id === 'quxian') return { name, says: 'no', what: /死/.test(b.grade ?? '') ? '说这天不好' /* 「受死」吓人（N20-7），原名在典籍里 */ : `说这天是「${(b.grade ?? '').replace(/（.*/, '')}」，不好` };
       const hits = b.note ? [] : b.hits.map((h) => h.replace(/^干支细判：/, ''));
-      return { name, says: 'no', what: hits.length ? (hits.every((h) => /^(诸事|百事)/.test(h)) ? '说这天诸事不宜' : `说这天忌「${hits.join('、')}」`) : b.note ? noteNoJuan(b.note).replace(/^.*[：；]/, '').replace(/，(算说|从)不宜$/, '') : '' };
+      return { name, says: 'no', what: hits.length ? (hits.every((h) => /^(诸事|百事)/.test(h)) ? '说这天诸事不宜' : `说这天忌「${hits.join('、')}」`) : b.note ? noteNoJuan(b.note).replace(/^.*[：；]/, '').replace(/，(算说|从)不宜$/, '').replace(/^([^「」]+」)/, '「$1') /* 引文从分号截开的，前引号补上（盲审三 t03m-12） */ : '' };
     }),
     kzRow(j, lbl),
   ];
@@ -82,10 +85,10 @@ const counts = (rows: BookRow[]) => ([['yes', '说宜'], ['no', '说忌'], ['mut
 /** 分享里的一句，只在有书说忌时给：「古书里 2 部说宜、4 部说忌、1 部没提」。 */
 export const bookShare = (rows: BookRow[]): string => (rows.some((r) => r.says === 'no') ? `古书里 ${counts(rows)}` : '');
 /** 「8 部书里，5 部说宜、1 部说忌、2 部没提」。 */
-export function bookTally(rows: BookRow[]): string {
+export function bookTally(rows: BookRow[], /** 只领证：不点披麻、接亲这类嫁娶老讲究的名 */ cert = false): string {
   const same = rows.find((r) => r.says === 'same');
   // 第十一轮 r34-6：没有说忌的，先说这一句，不报一串数
-  if (!rows.some((r) => r.says === 'no') && !same?.what) return ((y, su, small) => (y ? `${y} 部书说可以，${su ? '《剋择讲义》列为俗忌，只算提醒' : small ? '没有一部说不宜，只有几条小提醒' /* 下面列着「入宅周堂值离」这类，不说满（盲审二 s24m-8） */ : '没有一部说不好'}；其余没提到这件事` : '几部书都没提到这件事'))(rows.filter((r) => r.says === 'yes').length, rows.some((r) => /^列为俗忌/.test(r.what)), rows.some((r) => /小提醒/.test(r.what)));
+  if (!rows.some((r) => r.says === 'no') && !same?.what) return ((y, su, small) => (y ? `${y} 部书说可以，${su ? `《剋择讲义》${su}` : small ? '没有一部说不宜，只有几条小提醒' /* 下面列着「入宅周堂值离」这类，不说满（盲审二 s24m-8） */ : '没有一部说不好'}；其余没提到这件事` : '几部书都没提到这件事'))(rows.filter((r) => r.says === 'yes').length, cert ? undefined : rows.find((r) => /^列为/.test(r.what))?.what, rows.some((r) => /小提醒|^列为/.test(r.what)));
   return `${rows.length} 部书里，${counts(rows)}${same ? `；另 1 部${same.name}照《协纪》编，${same.what ? `这天却${same.what}` : '说法一样'}` : ''}`;
 }
 /** 说到的书都说可以、等级却只到「平」的，差在哪：选日子和日课单同一句；有书说忌的给空（上面那句已说了是哪部）。 */

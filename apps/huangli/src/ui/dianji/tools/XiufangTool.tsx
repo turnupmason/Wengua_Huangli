@@ -325,6 +325,8 @@ export default function XiufangTool() {
           // 三段好坏、原因都一样的合成一行
           const same = res.picks.length > 1 && new Set(res.picks.map((p) => p.grade + why(p.items, p.grade))).size === 1;
           const halves = mixed && okP.length > 0 && noP.length > 0 && !isZhong && !extraG.length, part = halves && !ming.length;
+          // 四档照《协纪》，不算年五黄，也不看房子坐向；能动的那一边碰上这两样，当场说一声，不写「没有凶神」就完（盲审三 t28m-2）
+          const canDig = !ming.length && (okP.length > 0 || (isZhong && /ji|kong/.test(zg))), huang = canDig && res.zibai.五黄 === gong, sits = canDig && gongShans(gong).includes(ran.shan), xj = (t: string) => (huang ? t.replace(/^(这一方)?没有/, '照《协纪辨方书》，$&') : t);
           const later = stop && !okMonth && !isZhong ? laterOf(res.y, m0, res.picks.filter((p) => !part || !/ji|kong/.test(p.grade)).map((p) => p.shan), ran, today, skip) : '';
           // 整年都不宜（太岁、岁破这类）就说「今年」，不说「这个月」，并写明到哪天为止：这里的一年到立春前一天
           const till = ming.length ? monthSpan(res.y, 12).b : all === 'bu' && !part ? banTo(res.y, ran) : '', headWhen = till ? (thisY ? '今年' : `${res.y}年`) : when;
@@ -334,10 +336,10 @@ export default function XiufangTool() {
             bu: till ? `老书说这一方忌动土、修造，忌到${dayY(till)}。` : '老书说这段日子这一方最忌动土、修造。',
             zhi: okMonth ? '这一方有老书说的「煞」，最省事是换个没有煞的月份再动。' : later ? '这一方有老书说的「煞」，三段好动的月份不一样。' : `这一方有老书说的「煞」，${at}往后一年每个月都有忌；不急的先放一放，急的照下面说的办。`, // 余项 9：没有干净的月份时不再叫人换月份
             // 第十轮复测 p17-N2：三段里有的有吉神照到，总句不说「没有吉神」
-            kong: ((j) => (j.length ? `这一方没有凶神，${j.join('、')}还有吉神照到，挑个好日子就可以动。` : '这一方没有吉神也没有凶神，挑个好日子就可以动。'))(res.picks.filter((p) => p.grade === 'ji').map((p) => fangName(p.shan))),
+            kong: ((j) => xj(j.length ? `这一方没有凶神，${j.join('、')}还有吉神照到，挑个好日子就可以动。` : '这一方没有吉神也没有凶神，挑个好日子就可以动。'))(res.picks.filter((p) => p.grade === 'ji').map((p) => fangName(p.shan))),
             ji: '这一方有吉神照到，老书说宜修造，挑个好日子就可以动。',
           }[all] + (!res.m && thisY && /ji|kong/.test(all) ? `这话管到${dayY(monthSpan(res.y, 12).b)}。` : ''); // 看今年全年的，年底看只剩一个来月（App-12）
-          const head = part ? `${name}：${res.m && !curM ? '' /* 别的月份：日子写在下面一行，大字里不拆成两半 */ : when}${okP.join('、')}能动，${noP.join('、')}先别动` : `${name}：${headWhen}${w.head}`;
+          const head = part ? `${name}：${res.m && !curM ? '' /* 别的月份：日子写在下面一行，大字里不拆成两半 */ : when}${okP.join('、')}能动，${noP.join('、')}${res.picks.some((p) => p.grade === 'bu') ? '先别动' : WORD.zhi.tag /* 和下面那行的标签同一个词（盲审三 t24m-21） */}` : `${name}：${headWhen}${w.head}`;
           const fix = okMonth ? `${okMonth.a.slice(0, 4)}年${cn(okMonth.a)}到${cn(okMonth.b)}${at ? at.slice(0, -1) : '动'}，就没有这些忌${till && okMonth.a > monthSpan(res.y + 1, 1).a ? '；立春以后到那之前，每个月还另有忌' : ''}。` : ''; // 「忌到2月3日」和「4月5日起才行」中间那两个月也要说（App-11）
           return (
             <>
@@ -347,9 +349,11 @@ export default function XiufangTool() {
                 head={head}
                 say={part ? `${res.m && !curM ? `说的是${start}到${end}。` : ''}站在房子正中看，${name}分三段：${noP.join('、')}这时候${all === 'bu' ? '老书说最忌动土' : '有老书说的「煞」'}，另外的没有忌。` : `${say}${mixed && !ming.length ? '这一方左、中、右三段不一样。' : ''}`}
                 rows={[
-                  ...(halves && ming.length ? [['只看年月', `${okP.join('、')}没有忌，${noP.join('、')}有忌`] as [ReactNode, ReactNode]] : ming.length && /ji|kong/.test(all) ? [] : ((seen: Set<string>) => (same ? res.picks.slice(0, 1) : res.picks).map((p): [ReactNode, ReactNode] => [same ? res.picks.map((x) => fangName(x.shan)).join('、') : fangName(p.shan), <><Tag tone={WORD[p.grade].tone}>{WORD[p.grade].tag}</Tag><small>{tidy(why(p.items, p.grade, seen))}</small></>]))(new Set())),
+                  ...(halves && ming.length ? [['只看年月', `${okP.join('、')}没有忌，${noP.join('、')}有忌`] as [ReactNode, ReactNode]] : ming.length && /ji|kong/.test(all) ? [] : ((seen: Set<string>) => (same ? res.picks.slice(0, 1) : res.picks).map((p): [ReactNode, ReactNode] => [same ? res.picks.map((x) => fangName(x.shan)).join('、') : fangName(p.shan), <><Tag tone={WORD[p.grade].tone}>{WORD[p.grade].tag}</Tag><small>{tidy(xj(why(p.items, p.grade, seen)))}</small></>]))(new Set())),
                   ...(isZhong && !(ming.length && /ji|kong/.test(all)) ? [['房子正中', <><Tag tone={WORD[zg].tone}>{WORD[zg].tag}</Tag><small>{tidy(midWhy)}</small></>] as [ReactNode, ReactNode]] : []),
                   ...(extraG.length ? [[`在屋${ran.where}动`, <><Tag tone={WORD[worst(extraG)].tone}>{WORD[worst(extraG)].tag}</Tag><small>{tidy(`${res.extra.filter((e) => e.grade === worst(extraG)).map(plainFirst).join('；')}`) /* 推算 C9：说出原因 */}</small></>] as [ReactNode, ReactNode]] : []),
+                  ...(huang ? [['另有一说', <>{`${res.y}年五黄也到${gong === '中' ? '正中' : '这一边'}`}<small>{tidy('五黄是老书说的凶星，有的书说它到的那一边要避；讲究的，换一年再动')}</small></>] as [ReactNode, ReactNode]] : []),
+                  ...(sits ? [['房子背靠这边', <>还要看大门朝向<small>{tidy(['这里只看方位。你家大门朝', menXiang(ran.shan).dir, '，这一边动工还有朝向的讲究，以', <a key="x" className="dj-inline" href={`#/pick?e=xiufang${span ? `&m=${span.a.slice(0, 7)}` : ''}`}>修房子一方</a>, '里的日子为准'])}</small></>] as [ReactNode, ReactNode]] : []),
                   // 大字结论里已经写了日子的，不再重复一行
                   ...(till ? [['看的时间', <><Keep>{dayY(monthSpan(res.y, 1).a)}到<Zw />{dayY(till)}</Keep><small>{tidy(FROM_CHUN)}</small></>]] as [ReactNode, ReactNode][] : !span || curM ? [['看的时间', span ? <><Keep>{start}到<Zw />{end}</Keep><small>{tidy(`老书叫${monSay(res.m! - 1)}；月份按节气分，不从农历初一起`)}</small></> : <>{`${res.y}年全年`}<small>{tidy(FROM_CHUN)}</small></>]] as [ReactNode, ReactNode][] : []),
                 ]}
@@ -417,7 +421,7 @@ export default function XiufangTool() {
                 </More>
               )}
 
-              {(has(/戊己|大月建|小月建|丙丁独火|月游火|太岁/) || res.other.length > 0) && (
+              {(has(/戊己|大月建|小月建|丙丁独火|月游火|太岁/) || res.other.length > 0 || huang) && (
                 <More title="各书说法不一样的地方">
                   <p>{tidy('上面照官修的《协纪辨方书》；别的书说得不一样的，列在下面，供参考。')}</p>
                   {has(/戊己/) && <p>{tidy('戊己煞（都天）：《协纪辨方书》引《选择宗镜》说戊己方必不可修；这部书的编者说这本是误传，不必忌。')}</p>}
@@ -425,6 +429,7 @@ export default function XiufangTool() {
                   {has(/小月建/) && <p>{tidy('小月建（小儿煞）：《协纪辨方书》引《选择宗镜》说必不可修，指家里有小孩怕犯；这部书的编者认为没有根据。')}</p>}
                   {has(/丙丁独火|月游火/) && <p>{tidy('丙丁独火、月游火：《协纪辨方书》引《选择宗镜》说有制才可修；这部书的编者说只有和年独火或飞大煞落在同一方时才要紧。')}</p>}
                   {has(/太岁/) && <p>{tidy('太岁：《协纪辨方书》引《选择宗镜》说太岁方带戊己、打头火、金神时必不可修，否则要吉星同到才可修；这部书的编者说兴造能缓就缓，不如不动太岁方。')}</p>}
+                  {huang && <p>{tidy(`五黄：${res.y}年到${gongSay(gong)}。上面的四档不算它；有的书说它到的那一方也要避。`)}</p>}
                   {sameSay(res.other.filter((o) => o.hit)).map((o) => (
                     <p key={o.book + o.name}>{tidy(`${o.book}：${o.name}在${placeSay(o.theirs, o.yue)}；《协纪辨方书》推在${placeSay(o.ours, o.yue)}。这一条和你要动的方位有关。${oddSay(o)}`)}</p>
                   ))}

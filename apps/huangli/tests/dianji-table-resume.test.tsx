@@ -11,7 +11,7 @@ describe('大字典籍宽表', () => {
     HTMLElement.prototype.scrollIntoView = vi.fn();
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
       // 表格在屏幕下半部，进度默认落在上方的解说文字。
-      const t = this.matches('[data-line="5"],.dj-table') ? 380 : this.hasAttribute('data-row') ? 425 : 125;
+      const t = this.matches('[data-line="5"],.dj-table') ? 390 : this.hasAttribute('data-row') ? 435 : 125;
       return new DOMRect(0, t, 320, 240);
     });
     vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (this: HTMLElement) {

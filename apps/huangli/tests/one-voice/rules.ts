@@ -78,7 +78,7 @@ export const PAGE: (Root & { on?: Kind[]; test: (p: Page, s: Scene) => Hit[] })[
       const i = Math.max(0, p.lines.findIndex((l) => /^对「/.test(l)));
       const d = p.lines.slice(i);
       const a = d.find((l) => /诸事难成/.test(l) && !/^(接下来|\d+月\d+日（周.）「)/.test(l));
-      const b = a && (/不碍大事/.test(a) ? a : d.find((l) => /^(· )?这天和.*不碍大事/.test(l)));
+      const b = a && (/不碍大事|影响不大/.test(a) ? a : d.find((l) => /^(· )?这天和.*(不碍大事|影响不大)/.test(l)));
       return a && b ? [{ at: p.where, a: ['同一天', cut(a)], b: ['同一天', cut(b)] }] : [];
     } },
   { id: '大凶×相合', say: '大凶、换一天办，同卡又写人和房子「相合」', group: 'C', samples: ['r17-8'], on: ['zuoxiang'],
@@ -96,7 +96,7 @@ export const PAGE: (Root & { on?: Kind[]; test: (p: Page, s: Scene) => Hit[] })[
   { id: '七部×八部', say: '一处说七部古书，一处说八部', group: 'W', samples: ['r27-12', 'r33-7'],
     test: (p) => both(p, /七部(择日)?古书/, /八部/, true).concat(both(p, /七部(择日)?古书/, /部古书/, true)).slice(0, 1) },
   { id: '不算吉日×好彩头', say: '论日：「不算吉日」又「图个好彩头」', group: 'C', samples: ['r09-10'], on: ['riqi'],
-    test: (p) => both(p, /^不算吉日|别的大事另挑日子|^\d+月\d+日：(大事另挑|诸事不宜)/, /好彩头/) },
+    test: (p) => both(p, /^不算吉日|别的大事(另挑日子|看宜忌)|^\d+月\d+日：(大事另挑|诸事不宜)/, /好彩头/) },
   { id: '洗澡不宜×宜沐浴', say: '论日：顶上「洗澡不宜」，下面「宜沐浴」', group: 'C', samples: ['r27-7'], on: ['riqi'],
     test: (p) => both(p, /洗澡.{0,8}不宜/, /^宜.*沐浴/) },
   { id: '忌5件×凶43件', say: '忌栏只列几件，「其余」里却有几十件凶，没说为什么不列', group: 'T', samples: ['r27-8'], on: ['today'],

@@ -30,10 +30,10 @@ export function versus(best: Day, d: Day, name = mdOf(d.date)): string {
 /** 几天比一比的每一行：先说几部书怎么说，再说这天自己的事；大家都有的那条（sharedSpan）上面说过，不重复。 */
 export function eachWhy(d: Day, reason: string, shared: string): string {
   const [y, n] = books(d), own = reason.split('；').filter((x) => !shared || !x.includes(shared.slice(0, 8))).join('；');
-  return [!/部书|古书都|多数书/.test(own) && y + n ? `${y ? `${y} 部书说可以` : '没有书说可以'}${n ? `，${n} 部说不宜` : ''}` : '', own].filter(Boolean).join('；');
+  return [!/部书|古书都|的书更多/.test(own) && y + n ? `${y ? `${y} 部书说可以` : '没有书说可以'}${n ? `，${n} 部说不宜` : ''}` : '', own].filter(Boolean).join('；');
 }
 /** 相对轻的那天：正面冲到自己的，刚说过「最要避开」，不当里面相对好的（N32-10）；大凶的不说「轻一点」（N32-13）。list 已排好先后。 */
-export const lightest = (list: Day[]) => list.find((d) => !d.zonghe?.xz?.veto.length && tierOf(d) !== '大凶');
+export const lightest = (list: Day[]) => list.find((d) => !d.zonghe?.xz?.veto.length && !d.zonghe?.why.some((w) => /^这天冲.*的生肖/.test(w)) /* 只选了生肖的没有 veto：下面写着「不选这天」，上面别推它（盲审三 t04f-3） */ && tierOf(d) !== '大凶');
 /**
  * 「国庆这 7 天都不算好，非办不可的，10月5日（周二）相对轻一点（凶）：5 部书说可以，这天只有 3 部。」
  * list 已排好先后；sel 是点着的那天（没点的给空）；why 是数书数不出差别时的说法；lead：点着的那天自己的原因，上面刚说过的那一段不再说一遍。

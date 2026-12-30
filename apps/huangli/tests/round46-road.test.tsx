@@ -8,7 +8,7 @@ import { oftenOf } from '../server/almanac';
 import { todayZiliao } from '../server/today-extra';
 import { plus } from '../src/domain/familyDays';
 import { goodHours, pickWhy } from '../src/domain/goodHours';
-import { roadHour } from '../src/domain/eventSay';
+import { roadHour, worstOr } from '../src/domain/eventSay';
 import { seasons } from '../src/domain/season';
 import { hoursFor } from '../src/services/hours';
 import { hourSay, roadAt } from '../src/services/homePlan';
@@ -20,7 +20,10 @@ const DAYS = Array.from({ length: 60 }, (_, i) => add(TODAY, i + 1));
 const WHO: Who[] = ['没填', { single: true, birth: '1993-08-16' } as Jia, '一家人'];
 const jiaOf = (w: Who) => (typeof w === 'object' ? w : JIAS[w] ?? ({} as Jia));
 /** 那天要避开的几段：只从这里来。 */
-const vOf = (d: string, w: Who) => { const hs = todayZiliao(d).hours; return goodHours(hs, new Set(hoursFor(hs, jiaOf(w)).off.map((o) => o.zhi))).v; };
+const gOf = (d: string, w: Who) => { const hs = todayZiliao(d).hours; return goodHours(hs, new Set(hoursFor(hs, jiaOf(w)).off.map((o) => o.zhi))); };
+const vOf = (d: string, w: Who) => gOf(d, w).v;
+/** 白天没有好钟点的：盘上有大凶的，先避开那几段（盲审三 t24m-1）。 */
+const rOf = (d: string, w: Who) => { const g = gOf(d, w); return worstOr(g.w, g.v); };
 const spans = (s: string) => [...s.matchAll(/(\d+)–(\d+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
 const cross = (a: string, b: string) => spans(a).some(([p, q]) => spans(b).some(([r, s]) => p < s && r < q));
 /** 屏上还留着旧说法的，一处都不许有。 */
@@ -36,9 +39,9 @@ it('提醒、定好的卡取的钟点：60 天，三种我家轮着，都是时�
     store({ jia: w });
     const v = vOf(d, w), a = pickDefaults('chuxing', jiaOf(w), TODAY);
     const t = oftenOf(d, 1, [{ e: 'chuxing', couple: a.couple, zhu: a.zhu }], undefined, true).days[0].tiers[0];
-    const got = await roadAt(d), say = await hourSay({ event: 'chuxing', name: '出远门', date: d });
+    const got = await roadAt(d, true), say = await hourSay({ event: 'chuxing', name: '出远门', date: d });
     if (got !== v) off.push(`${d} roadAt ${got} 盘 ${v}`);
-    if (/^钟点挑/.test(say) ? cross(say.split('；')[0], v) : /^(避开|几点上路)/.test(say) ? say !== roadHour(v) : !!say && !/不凶，可以用/.test(say)) off.push(`${d} ${t.tier} 提醒「${say}」盘「${v}」`);
+    if (/^钟点挑/.test(say) ? cross(say.split('；')[0], v) : /^((最要)?避开|几点上路)/.test(say) ? say !== roadHour(rOf(d, w)) : !!say && !/不凶，可以用/.test(say)) off.push(`${d} ${t.tier} 提醒「${say}」盘「${v}」`);
   }
   expect(off).toEqual([]);
 }, 600_000);
@@ -48,12 +51,12 @@ it('屏上：没定的、定了的，时辰盘和选日子那张卡逐天说一�
   for (const [i, d] of DAYS.entries()) {
     const w = WHO[i % 3], v = vOf(d, w), member = i % 2 === 0;
     const a = pickDefaults('chuxing', jiaOf(w), TODAY), t = oftenOf(d, 1, [{ e: 'chuxing', couple: a.couple, zhu: a.zhu }]).days[0].tiers[0];
-    const flat = t.tier === '平' && !!t.none, want = roadHour(v);
+    const flat = t.tier === '平' && !!t.none, want = roadHour(rOf(d, w));
     for (const set of [false, true]) {
       const ls = set ? { 'huangli.picked.v1': { chuxing: d } } : {};
       const today = await see(`#/today?d=${d}`, { jia: w, member, ls }), said = row(today);
       if (OLD.test(today.txt)) off.push(`${d} 今日 ${set ? '定了' : '没定'}：${OLD.exec(today.txt)![0]}`);
-      const ok = said.includes(want) || (set && new RegExp(`照常走，挑 \\d+–\\d+ 点${v ? `，避开 ${v}` : ''}`).test(said)) /* 有好钟点的，定了以后挑、避一起说（32k-3） */;
+      const ok = said.includes(want) || (!flat && said.includes(roadHour(v))) || (set && new RegExp(`照常走，挑 \\d+–\\d+ 点${v ? `，避开 ${v}` : ''}`).test(said)) /* 有好钟点的，定了以后挑、避一起说（32k-3） */;
       if ((set || flat || v) && !ok) off.push(`${d} ${t.tier} 时辰盘${set ? '（定了）' : ''}「${said}」应是「${want}」`);
       if (!flat) continue;
       const pick = await see(`#/pick?e=chuxing&m=${d.slice(0, 7)}&d=${d}`, { jia: w, member, ls });

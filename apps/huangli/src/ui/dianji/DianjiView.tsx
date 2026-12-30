@@ -65,8 +65,8 @@ const keepOpened = (id: string, on: boolean) => {
 function BookList({ id, books, full }: { id: string; books: DianjiBook[]; full?: boolean }) {
   // 返回首页时同步读出，内容高度当场就在，App 才滚得回原处
   const [more, setAll] = useState(() => opened().includes(id));
-  const all = more || !!full;
-  const rest = books.length - BOOKS_SHOWN;
+  const all = more || !!full || books.length < 3;
+  const rest = books.length - BOOKS_SHOWN > 1 ? books.length - BOOKS_SHOWN : 0; // 只剩一部的不藏
   return (
     <>
       <ul className={`dj-books${all ? ' is-all' : ''}`}>

@@ -3,7 +3,7 @@
  * 别的（口气像的、有字不认得的）照存照写，底下留一行号码（D-0047 第 267 条起）。限字数也在这里管：判的是他打的整句，不是截剩的半句。认词在 domain/fieldHelp.ts。
  */
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
-import { fieldHelp, loadScore, okay, okayed, settled, tone } from '../domain/fieldHelp';
+import { fieldHelp, loadScore, okay, okayed, plainDay, settled, tone } from '../domain/fieldHelp';
 import { commonAsk, type HelpKind } from '../domain/qiuzhu';
 import { CARD_LEFT, CrisisHelp, HelpLine, Other, PhoneLine, Phones } from './CrisisHelp';
 import { tidy, tidyUser, withGo } from './tidy';
@@ -24,6 +24,12 @@ export function useTone(text: string, skip?: (t: string) => boolean): HelpKind |
     return () => { on = false; };
   }, [got, text]);
   return got === undefined ? (miss ? 'ask' : null) : got;
+}
+/** 一看就是平常事的（fieldHelp.ts plainDay）：底下不摆那行「心里撑不住」。认整句的那张表到了再认一回。 */
+export function usePlain(text: string): boolean {
+  const [, again] = useState(0), plain = plainDay(text);
+  useEffect(() => { let on = true; if (text && !plain) void loadScore().then(() => { if (on) again((n) => n + 1); }); return () => { on = false; }; }, [text, plain]);
+  return plain;
 }
 const NOT_KEPT = '这句不存，也不印、不发出去；这一格照没填的算。';
 /** 一屏几个格子的（日课单的理由），也能只要底下这一块。 */

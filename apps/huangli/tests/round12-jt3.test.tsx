@@ -143,7 +143,7 @@ describe('A-07、新发现 5：总评举例只举按这套我家合看不凶的�
       const s2 = ev === 'kaoshi' && picked.includes('照常去考') ? noKao(s) : s;
       // 第十一轮 D-0039（r32-10）：考试不宜的日子只说照常去和钟点，不接通用说法
       if (ev === 'kaoshi' && picked.includes('照常去考')) { expect(picked).toContain('还能挑日子的点这里'); p.unmount(); continue; }
-      const bare = (t: string) => (p.container.querySelector('.leaf-sum.is-yi') ? t.replace('，别的大事另挑日子', '') : t); // 这件事当天能办的，选日子不接这半句（盲审 s18）
+      const bare = (t: string) => (p.container.querySelector('.leaf-sum.is-yi') ? t.replace(/，别的大事(另挑日子|看宜忌)/, '') : t); // 这件事当天能办的，选日子不接这半句（盲审 s18）
       expect([jia?.name, d, bare(sumOf(picked))]).toEqual([jia?.name, d, bare(conflict ? s2.slice('吉利的一天，'.length) : s2)]);
       p.unmount();
     }

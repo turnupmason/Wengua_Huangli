@@ -70,7 +70,7 @@ export function GuonianView() {
   return (
     <div className="home-days guonian">
       <h1>过年安排</h1>
-      <p>{tidy(left > 0 ? `${g.spring.slice(0, 4)}年大年初一是${mdOf(g.spring)}（${weekOf(g.spring)}），还有 ${left} 天。` : '过年好。元宵以前还有这些日子。')}</p>
+      <p>{tidy(left > 0 ? `${g.spring.slice(0, 4)}年大年初一是${mdOf(g.spring)}（${weekOf(g.spring)}），还有 ${left} 天。` : `过年好。${rows.length > 1 ? '元宵以前还有这些日子。' : ''}`)}</p>
       {sheet && !sheet.off && <AbroadYear x={sheet} today={today} redo={redo} />}
       {q.get('k') === 'far' && today < g.eve && <p>{tidy(eveFar(away))}</p>}
       {top && <section className="home-days is-card"><h2>{tidy(leftSay(top.name, gap(top.date, today), true))}</h2>{list([top])}{top.key.startsWith('xiaonian') && <ZaoPick />}</section>}

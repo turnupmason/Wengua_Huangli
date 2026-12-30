@@ -270,8 +270,15 @@ function Display() {
     const rect = tags?.getBoundingClientRect();
     const bar = tags && document.querySelector('.app-tabbar')?.getBoundingClientRect().top;
     const head = tags && document.querySelector('.app-head')?.getBoundingClientRect().bottom;
+    // 典籍正文：阅读条下面正读的那一句留在原处，不被放大的字推走
+    const edge = () => (document.querySelector('.dj-reading')?.getBoundingClientRect().bottom ?? 0) + 18;
+    const from = edge(), read = [...document.querySelectorAll<HTMLElement>('.dj-reader [data-line]')].filter((x) => x.getBoundingClientRect().top <= from).pop(), was = read?.getBoundingClientRect();
     document.documentElement.dataset.fs = String(i);
     save('huangli.fs', FS[i]);
+    if (read && was && was.height > 0) {
+      const now = read.getBoundingClientRect();
+      window.scrollBy({ top: now.top + ((from - was.top) / was.height) * now.height - edge(), behavior: 'instant' });
+    }
     if (tags && rect && bar && rect.top < bar && rect.bottom > (head ?? 0)) {
       tags.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     }
@@ -283,6 +290,8 @@ function Display() {
   // 点菜单外面就收起
   const wrap = useRef<HTMLSpanElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (open) menu.current?.focus({ preventScroll: true }); }, [open]); // 读屏：框一开就念到（盲审三 t20m）
   const finish = () => {
     setOpen(false);
     trigger.current?.focus({ preventScroll: true });
@@ -312,7 +321,7 @@ function Display() {
         {i > 0 && <span className="app-fs-n" aria-hidden="true">·{FS[i]}</span>}
       </button>
       {open && (
-        <div className="app-fs-menu" role="dialog" aria-modal="true" aria-label="设置">
+        <div ref={menu} tabIndex={-1} style={{ outline: 'none' }} className="app-fs-menu" role="dialog" aria-modal="true" aria-label="设置">
           <p className="is-two">字号</p>
           <span role="group" aria-label="字号" className="app-seg-row">
             {FS.map((t, k) => (
@@ -516,7 +525,7 @@ export function App() {
   const inner = hasNativeBridge() && (inMine || !!jiaFrom || (route.page === 'pro' ? /(?:^|&)(?:c|sample)=/.test(route.query) : 'hash' in route && /^#?\/(?:tuisuan|dianji)\/\w/.test(route.hash)));
   /** 填完「我家」回去：从那页点来的退一步，还停在原来的地方；不是的换过去（盲审 s22：回来落在页底） */
   const leaveJia = (to: string) => { if (`#${from.current}` === to) return history.back(); history.replaceState(null, ''); location.replace(to); };
-  const goUp = () => { if (jiaFrom) return leaveJia(jiaFrom); if (inMine && /^\/(?:today|pick|pro|tuisuan|dianji)(?:\?|$)/.test(from.current)) return void (location.hash = `#${from.current}`); /* 从今日页的设置进来的回今日页（盲审二 s22m-7） */ const el = UP.map((x) => document.querySelector<HTMLElement>(x)).find((x) => x); if (el) el.click(); else location.hash = inMine ? '#/wode' : `#/${tab}`; };
+  const goUp = () => { if (jiaFrom) return leaveJia(jiaFrom); if (route.page === 'tuisuan' && /^\/pick(?:\?|$)/.test(from.current)) return history.back(); /* 从搜索点来的回搜索，字还在（盲审三 t27m-12） */ if (inMine && /^\/(?:today|pick|pro|tuisuan|dianji)(?:\?|$)/.test(from.current)) return void (location.hash = `#${from.current}`); /* 从今日页的设置进来的回今日页（盲审二 s22m-7） */ const el = UP.map((x) => document.querySelector<HTMLElement>(x)).find((x) => x); if (el) el.click(); else location.hash = inMine ? '#/wode' : `#/${tab}`; };
   // iPhone、iPad 网页上头一次存下资料时说一句怎么留住（D-0040 第三节）：首屏出完再下载，下载不到就不说
   const [Tip, setTip] = useState<ComponentType | null>(null);
   useEffect(() => {

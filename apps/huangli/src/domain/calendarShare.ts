@@ -21,7 +21,7 @@ export { BRAND_URL, shareBase };
 export const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 export const byClock = <T extends { zhi: string }>(l: T[]) => [...l].sort((a, b) => ZHI.indexOf(a.zhi) - ZHI.indexOf(b.zhi));
 /** 推荐时辰的说法是「好时辰：…」或「7–21 点没有……」（页面上要接这一句的认这个）。 */
-export const HOURS_LINE = /^(好时辰|今[天晚]还能用|\d+–\d+ 点(?:没有|的时辰都一般|里最好的是次吉|的好时辰都和新人))/;
+export const HOURS_LINE = /^(好时辰|今[天晚]还能用|\d+–\d+ 点(?:没有|的时辰都一般|里最好的是次吉|(?:剩下)?的好时辰都和新人))/;
 /** 清明、冬至、初一十五按节令办的那一句（结论第一行，第五轮 F-02）。 */
 // fix14 K12：做七（头七……三周年）从做七排期点进来的，日子也是定的，和节令同一说法
 export const jieLingOf = (cautions: string[]) => cautions.find((c) => /^这天是\S+：(按节令|做七的日子)/.test(c));
@@ -132,7 +132,7 @@ export const BANQUET_LINE = '开席不择时，按习惯的时间开席就行（
  * 把原句拆成词和时辰，一个写成一个字母（H 开头），读回来一字不差；拆不开的给空，不带。词表只能往后加：旧链接照这个次序读。
  */
 const HOUR_WORDS = ['好时辰：', '不得不这天办的，挑', '的时辰都一般，挑次吉的：', '上午不凶的有', '没有好时辰', '；不凶的有', '，最好赶早：', '；能用的只在时段外：', '；这段时间的时辰都不太好，日子定了的挑凶得轻的，能改的另挑一天', '的好时辰都和新人', '，实在要用这天，可退一步用', '；也和新人', '，介意的另挑一天', '相刑', '相破', '相害', '，大吉）', '，吉）', '，次吉）', '，平）', `，${NOON_NOTE}）`, '）', '、', ' 点', '；交节以后能用的只有',
-  BANQUET_LINE, '开席不择时：这天', '午宴（11–15 点）', '晚宴（17–21 点）', '的时辰都标凶，古书对开席没有另外的忌，按习惯的时间开席就行；介意的另挑一天', '；白天剃头、拜神挑', '；剃头、拜神挑', '；晚上的话', '看病的时辰听医院安排，急病照常去', '里最好的是次吉：'];
+  BANQUET_LINE, '开席不择时：这天', '午宴（11–15 点）', '晚宴（17–21 点）', '的时辰都标凶，古书对开席没有另外的忌，按习惯的时间开席就行；介意的另挑一天', '；白天剃头、拜神挑', '；剃头、拜神挑', '；晚上的话', '看病的时辰听医院安排，急病照常去', '里最好的是次吉：', '；白天拜神挑', '；拜神挑', '剩下'];
 const HOUR_TOKENS: [string, string][] = [...[...ZHI].flatMap((z, i): [string, string][] => ((k) => [[hourLabel({ zhi: z, range: zhiRange(z) }).slice(0, -1), k], [`${z}时后段（`, `_${k}`], [` 以后，${hourTag(z)}）`, `*${k}`]])('abcdefghijkl'[i])), ...HOUR_WORDS.map((w, i): [string, string] => [w, 'ABCDEFGHIJKLMNOPQRSTUVWXYZmnopqrstuvwxyz'[i]]), ['–', '-'], [':', '**'], ...[...'0123456789'].map((d): [string, string] => [d, d])];
 const swap = (t: string, from: 0 | 1): string => {
   let out = '';
@@ -209,7 +209,7 @@ export function hunXiongYears(c: Couple): { who: '新娘' | '新郎'; zhi: strin
   ];
 }
 /** 那天（立春分年）落在新人的婚凶年里：给那一句；不改等级。 */
-export const slowSay = (date: string, c?: Couple) => { const y = shareYear(date); const yz = ZHI[(y - 4) % 12]; return c && (hunXiongYears(c).some((x) => x.zhi === yz) || [c.bride, c.groom].some((z) => z && step(z, 6) === yz) /* 太岁冲新人，合婚那边也算宜缓（r12-N8） */) ? yearSlow(y) : ''; };
+export const slowSay = (date: string, c?: Couple) => { const y = shareYear(date); const yz = ZHI[(y - 4) % 12]; return c && (hunXiongYears(c).some((x) => x.zhi === yz) || [c.bride, c.groom].some((z) => z && step(z, 6) === yz) /* 太岁冲新人，合婚那边也算宜缓（r12-N8） */) ? `${yearSlow(y)}${y < Number(date.slice(0, 4)) ? `（立春前还算${y}年）` : '' /* 看的是 1 月，写着上一年（盲审三 t03m-8） */}` : ''; };
 export const YEAR_SLOW = /婚凶年|新人宜缓|太岁冲(?:新娘|新郎)|太岁冲\S*(?:女方|男方)/;
 /** 冲煞一句（第四轮 E-10：选日子的分享也要写冲哪个属相；E-20：「属猴的亲友当天回避」太硬）。 */
 export const SHA: Record<string, string> = { 申: '南', 子: '南', 辰: '南', 寅: '北', 午: '北', 戌: '北', 巳: '东', 酉: '东', 丑: '东', 亥: '西', 卯: '西', 未: '西' };

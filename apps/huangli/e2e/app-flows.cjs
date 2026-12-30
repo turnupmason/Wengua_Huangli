@@ -19,7 +19,7 @@ const sheet = '.acct-body, .acct-sheet, [role=dialog]';
 const FLOWS = [
   { name: '首次启动-脚本还没到', hash: '', boot: true, must: [/问卦•黄历/], not: [/登录|官网/] },
   { name: '设置菜单', hash: '#/today', run: tap(/^设置/), in: '.app-fs-menu', must: [/深浅色/, /提醒与小组件/, /字号/, /繁體/], not: [/日历提醒/] },
-  { name: '账号-没登录', hash: '#/account', in: sheet, must: [/通过 Google 登录/, /登录问卦/, /通过 Apple 登录/, /邮箱/], not: [/约合|银行卡|Stripe|网页/] },
+  { name: '账号-没登录', hash: '#/account', free: true, in: sheet, must: [/通过 Google 登录/, /登录问卦/, /通过 Apple 登录/, /邮箱/], not: [/约合|银行卡|Stripe|网页/] },
   { name: '开通-没登录', hash: '#/today?join=1', free: true, in: sheet, must: [/开通会员/, /恢复购买/, /已有账号，登录/, /不登录也能开通/, /隐私政策/, /先免费试 7 天，第 8 天起按/, /至少提前 24 小时取消，不收钱/, /比按月付省/, /苹果账户/, /不想续，提前至少 24 小时到 iPhone「设置」里苹果账户的「订阅」取消，就不收钱/, /使用条款/], not: [/Google|约合|银行或卡组织|Stripe|网页版|微信支付|期间取消不收钱|在那之前取消不收钱|登录问卦/] },
   { name: '开通-没登录-去登录', hash: '#/today?join=1', free: true, run: tap(/^已有账号，登录$/), in: sheet, must: [/登录问卦/, /会员跟着账号走/, /通过 Apple 登录/], not: [/比按月付省|先登录，再确认付款/] },
   { name: '开通-从登录单', hash: '#/account', free: true, run: tap(/^不登录，开通会员或恢复购买$/), in: sheet, must: [/我的账号/, /免费版/, /恢复购买/, /\$29\.99 \/ 年/, /已有账号，登录/], not: [/没登录|退出登录|删除账号|网页/] },
@@ -30,11 +30,11 @@ const FLOWS = [
   { name: '开通-登录后-试用过了', hash: '#/today?join=1', signed: true, free: true, native: { trial: false }, in: sheet, must: [/开通会员/, /开通当天按 \$29\.99 \/ 年 扣款/], not: [/登录问卦|免费试 7 天/] },
   { name: '开通-登录后-已是会员', hash: '#/today?join=1', signed: true, native: { member: true }, must: [/看周六/], not: [/登录问卦|开通会员|比按月付省/] }, // 已是会员的不用再开通，自己收起来
   { name: '锁卡-试用那一句', hash: '#/pick?e=qiyue&d=2026-12-29', free: true, ls: ME, run: async (page) => { await page.locator('.pick-benefits > summary').click(); }, in: '.alm-lock', must: [/至少提前 24 小时取消，不收钱/], not: [/在那之前取消不收钱|约合/] },
-  { name: 'Apple 登录-点了取消', hash: '#/account', native: { apple: 'cancel' }, run: tap(/通过 Apple 登录/), in: sheet, must: [/通过 Apple 登录/], not: [/未完成|请重试|失败/] },
-  { name: 'Apple 登录-没成', hash: '#/account', native: { apple: 'fail' }, run: tap(/通过 Apple 登录/), in: sheet, must: [/登录未完成，请重试。/] },
+  { name: 'Apple 登录-点了取消', hash: '#/account', free: true, native: { apple: 'cancel' }, run: tap(/通过 Apple 登录/), in: sheet, must: [/通过 Apple 登录/], not: [/未完成|请重试|失败/] },
+  { name: 'Apple 登录-没成', hash: '#/account', free: true, native: { apple: 'fail' }, run: tap(/通过 Apple 登录/), in: sheet, must: [/登录未完成，请重试。/] },
   { name: '账号-免费-查到价', hash: '#/account', signed: true, free: true, in: sheet, must: [/免费版/, /\$29\.99 \/ 年/, /\$5\.99 \/ 月/, /免费试 7 天/, /恢复购买/, /使用条款/, /隐私政策/, /App Store 处理/, /删除账号/], not: [/约合|银行卡|Stripe|网页|官网已选|开发测试/] },
   { name: '账号-免费-试用过了', hash: '#/account', signed: true, free: true, native: { trial: false }, in: sheet, must: [/开通当天按 \$29\.99 \/ 年 扣款，随时可取消/, /\$5\.99 \/ 月/], not: [/免费试 7 天|先免费试/] },
-  { name: '账号-免费-查不到价', hash: '#/account', signed: true, free: true, native: { offers: 'none' }, in: sheet, must: [/暂不可用/, /重新查价/, /可在 iPhone「设置」里苹果账户的「订阅」里取消/], not: [/免费试 7 天/, /订阅管理页/] },
+  { name: '账号-免费-查不到价', hash: '#/account', signed: true, free: true, native: { offers: 'none' }, in: sheet, must: [/价钱没取到/, /重新查价/, /可在 iPhone「设置」里苹果账户的「订阅」里取消/], not: [/免费试 7 天/, /订阅管理页/] },
   { name: '账号-免费-没连上商店', hash: '#/account', signed: true, free: true, native: { offers: 'fail' }, in: sheet, must: [/重新查价/] },
   { name: '开通-点了取消', hash: '#/account', signed: true, free: true, native: { buy: 'cancel' }, run: tap(/^免费试 7 天$/), in: sheet, must: [/年度会员/], not: [/失败|未完成|没成|出错/] },
   { name: '开通-没成', hash: '#/account', signed: true, free: true, native: { buy: 'fail' }, run: tap(/^免费试 7 天$/), in: sheet, must: [/[\u4e00-\u9fa5]/], not: [/purchase|undefined|Error/] },

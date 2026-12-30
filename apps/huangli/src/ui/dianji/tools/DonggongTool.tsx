@@ -8,15 +8,16 @@ import { useContext, useState, type ReactNode } from 'react';
 import { tidy, Zw } from '../../tidy';
 import { stays } from '../../../services/stays';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
-import { JIAZI, ZHI } from '../../../domain/ganzhi';
+import { JIAZI } from '../../../domain/ganzhi';
 import { lichunYear } from '../../../domain/lichun';
 import { follow } from '../../../domain/lang';
 import { gzFor, leadBirth, useJia, usePlace } from '../../../services/jia';
 import { AlmanacLocked, fetchDonggong } from '../../../services/api';
 import type { DgMonth, DgPart, DgYear, DonggongAnswer } from '../../../../server/donggong';
 import { Answer, More, Todo, type Tone } from '../answer';
-import { ANIMALS, Bad, ShanPick, lastShan, lastBirth, noteBirth, Hint, JIAN_HINT, jianSay, Form, Fetching, Live, Spend, TrialCtx, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, SaveBirth, ShareBar } from '../toolKit';
+import { Bad, ShanPick, lastShan, lastBirth, noteBirth, Hint, JIAN_HINT, jianSay, Form, Fetching, Live, Spend, TrialCtx, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, SaveBirth, ShareBar } from '../toolKit';
 import { BirthInput } from '../../BirthInput';
+import { shuExtra } from '../toolBase';
 import './Donggong.css';
 import './Fang.css';
 
@@ -202,7 +203,7 @@ export default function DonggongTool() {
             {jians.map((j) => <option key={j} value={j}>{jianSay(menXiang(form.shan).dir, jianDir(j))}（坐{form.shan}兼{j[1]}）</option>)}
           </select>
         </label>}
-        <Bad at={at('birth')}><BirthInput label="当家人的生日（选填）" value={form.birth} onChange={(v) => set({ birth: v })} extra={gz ? `，属${ANIMALS[ZHI.indexOf(gz[1])]}` : ''} /></Bad>
+        <Bad at={at('birth')}><BirthInput label="当家人的生日（选填）" value={form.birth} onChange={(v) => set({ birth: v })} extra={shuExtra(form.birth, gz)} /></Bad>
         <Bad at={at('year')}><label>从哪一年看起<input inputMode="numeric" maxLength={4} value={form.year} onChange={(e) => set({ year: e.target.value.replace(/\D/g, '') })} /></label></Bad>
       </Form>
       <Live say={a ? '三年逐月已列出' : ''} />
@@ -249,7 +250,9 @@ export default function DonggongTool() {
           // 每年一句：页面年份行和分享、复制的文字用同一句
           const yearSay = (y: DgYear) => {
             const lvs = flat.filter((x) => x.y === y && x.m.to >= cut).map((x) => x.lv);
-            return y.bad.length || (lvs.length === y.months.length && lvs.every((l) => l === '不宜')) ? '整年不宜动工' : lvs.length > 0 && lvs.every((l) => l === '不宜') ? '剩下的月份都不宜动工' : lvs.length && lvs.filter((l) => l === '不宜').length * 3 >= lvs.length * 2 ? '多半月份不宜，能动的只有几个月' : y.minor.length ? '能动，但整年稍差' : '没有整年的大忌';
+            // 报实数：原来只剩一个月、还是「稍差」的，也写「能动的只有几个月」（盲审三 t24m-10）
+            const oks = [...new Map(flat.filter((x) => x.y === y && x.m.to >= cut && x.lv !== '不宜').map((x) => [x.m.monthGz, x])).values()], few = oks.length === 1 ? `只有${monthName(oks[0].m)}（${md(oks[0].m.from)}起）能动` : `能动的只有 ${oks.length} 个月`;
+            return y.bad.length || (lvs.length === y.months.length && lvs.every((l) => l === '不宜')) ? '整年不宜动工' : lvs.length > 0 && lvs.every((l) => l === '不宜') ? '剩下的月份都不宜动工' : lvs.length && lvs.filter((l) => l === '不宜').length * 3 >= lvs.length * 2 ? `多半月份不宜，${few}${oks.every((x) => x.lv === '稍差') ? `，也${oks.length > 1 ? '都' : ''}稍差` : ''}` : y.minor.length ? '能动，但整年稍差' : '没有整年的大忌';
           };
           // 没有大忌的年份并成一行，不把同一句话说两三遍
           const flatYears = a.years.filter((y) => yearSay(y) === '没有整年的大忌');
@@ -323,7 +326,7 @@ export default function DonggongTool() {
                 </ul>
               </section>
               <More title="每个月为什么这样标">
-                <p>{tidy(`看的是：${where}，坐${a.shan}山（背靠${GONG_FANG[a.gong]}）、向${a.xiang}${SHAN_JIAN[a.shan] ? (ran.jian ? `，${ran.jian}` : '，没选兼向') : ''}；${a.gz ? `当家人${a.gz}年生，属${ANIMALS[ZHI.indexOf(a.gz[1])]}` : '没填当家人生日，不看本命'}。`)}</p>
+                <p>{tidy(`看的是：${where}，坐${a.shan}山（背靠${GONG_FANG[a.gong]}）、向${a.xiang}${SHAN_JIAN[a.shan] ? (ran.jian ? `，${ran.jian}` : '，没选兼向') : ''}；${a.gz ? `当家人${a.gz}年生${shuExtra(ran.birth, a.gz)}` : '没填当家人生日，不看本命'}。`)}</p>
                 <p>{tidy('年、月都按节气算：一年从立春起，二月从惊蛰起……所以每个月从公历 4 号到 8 号前后开始，不是农历初一。')}</p>
                 {a.years.map((y) => {
                   const ms = y.months.filter((m) => m.to >= cut);

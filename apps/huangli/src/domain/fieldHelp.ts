@@ -54,9 +54,9 @@ const judge = once((t0: string): HelpKind | 'ask' | null => {
   return k === 'ask' && /《.+》/.test(t) ? null : k ?? (helpKind(t) === 'doctor' && /[喘透抖]\s?[唔不][到上过]/.test(toJian(t)) ? 'ask' : null); // 看病的照记（「医生说半年后再来」），喘不上气的不算
 });
 /** 认不出词、口气像的（「想挑个安静的日子 把自己」）：要靠那两张权重表，点进格子才取（loadScore），首屏不带。 */
-let loud: ((t: string) => boolean) | undefined, calm: ((t: string) => boolean) | undefined, loading: Promise<boolean> | undefined;
+let loud: ((t: string) => boolean) | undefined, calm: ((t: string) => boolean) | undefined, full: ((t: string) => boolean) | undefined, loading: Promise<boolean> | undefined;
 /** 取不到给 false，下回再取。 */
-export const loadScore = (): Promise<boolean> => (loading ??= Promise.all([import('./askKind'), import('./arranged')]).then(([m, a]) => { loud = m.loud; calm = a.arranged; return true; }, () => { loading = undefined; return false; }));
+export const loadScore = (): Promise<boolean> => (loading ??= Promise.all([import('./askKind'), import('./arranged'), import('./frame')]).then(([m, a, f]) => { loud = m.loud; calm = a.arranged; full = once((t) => f.whole(t)); return true; }, () => { loading = undefined; return false; }));
 export const HUSHED_KEY = 'huangli.hushed.v1';
 const code = (t: string) => { let h = 5381; for (const c of t.replace(/\s+/g, '')) h = (Math.imul(h, 33) ^ c.codePointAt(0)!) >>> 0; return h.toString(36); };
 let marks: string[] | undefined;
@@ -79,13 +79,15 @@ export const tone = (text: string): HelpKind | 'ask' | null | undefined => {
   return k || okayed(t) || !(doubt(j) || isSentence(t)) || BOOK.test(t) || named(t) ? k : loud && (loud(j) && !settled(t) ? 'ask' : null);
 };
 /**
- * 「家里的日子」里一看就是平常事的名字：车险到期、同学聚会、交物业费、科目三考试。只认下面这几样词从头到尾拼得出来的，多一个不认得的字就不算；
- * 只用来不加那行「心里撑不住」，认出是求助的照旧（judge 在前）。拿不准的（最后、告别、寿险、药、贷款催收）一样都不放进来。
+ * 记日子、打完电话记的一行里，一看就是平常事的：车险到期、同学聚会、换身份证、给车加油。要么照下面这几样词从头到尾拼得出来，要么和选日子那边一样整句认全了（frame.ts whole；词表没到的先当不认得）、又没有 HEAVY 里的字。
+ * 只用来不加那行「心里撑不住」，认出是求助的照旧（judge 在前）。拿不准的（最后、告别、寿险、药、贷款催收）一样都不放进来，宁可多一行。
  */
-const OURS = '(?:我|爸|妈|爸爸|妈妈|爸妈|老公|老婆|孩子|宝宝|女儿|儿子|全家|家里|公司|单位|学校|车|汽车|手机|宽带|小区|年度|入职)?的?';
+const OURS = '(?:[今明后]天|(?:下?周|星期)[一二三四五六日天末]|下周|下个?月)?(?:带|陪)?(?:我|爸|妈|爸爸|妈妈|爸妈|爷爷|奶奶|外公|外婆|姥爷|姥姥|公公|婆婆|老公|老婆|孩子|宝宝|女儿|儿子|孙子|孙女|全家|家里|公司|单位|学校|车|汽车|手机|宽带|小区|年度|入职)?的?';
 const BILL = '物业费|水费|电费|水电费|燃气费|煤气费|暖气费|取暖费|网费|话费|宽带费|停车费|学费|保费|车险|社保|医保|公积金|房租|房贷|车贷|信用卡|花呗|借呗|会费|年费|个税|税';
-const PLAIN_DAY = new RegExp(`^${OURS}(?:(?:${BILL}|保险|交强险|医疗险|身份证|驾照|驾驶证|行驶证|居住证|护照|签证|港澳通行证|通行证|营业执照|合同|租约|租房合同|劳动合同|会员|健身卡|年卡|域名|宽带|套餐)(?:到期|续保|续费|续签|续租|续期|换证|年检|年审|还款日?|还钱|扣款|缴费)|(?:交|缴|还|付)(?:${BILL})|(?:小学|初中|高中|大学|老)?(?:同学|战友|朋友|家庭|家族|部门|同事)?(?:聚会|聚餐|团建|年会)|(?:结婚|领证|相识|恋爱|订婚|入职|开店|开业|搬家|毕业)(?:纪念日|周年)|(?:期末|期中|驾照|科目[一二三四]|英语|钢琴|公务员|教师资格证?)考试|年检|年审|体检|保养|家长会|运动会|开学|放假)$`);
-export const plainDay = (t: string): boolean => PLAIN_DAY.test(toJian(t).replace(/\s+/g, ''));
+const PLAIN_DAY = new RegExp(`^${OURS}(?:(?:${BILL}|保险|交强险|医疗险|身份证|驾照|驾驶证|行驶证|居住证|护照|签证|港澳通行证|通行证|营业执照|合同|租约|租房合同|劳动合同|会员|健身卡|年卡|域名|宽带|套餐)(?:到期|续保|续费|续签|续租|续期|换证|年检|年审|还款日?|还钱|扣款|缴费)|(?:交|缴|还|付)(?:${BILL})|(?:小学|初中|高中|大学|老)?(?:同学|战友|朋友|家庭|家族|部门|同事)?(?:聚会|聚餐|团建|年会)|(?:结婚|领证|相识|恋爱|订婚|入职|开店|开业|搬家|毕业)(?:纪念日|周年)|(?:期末|期中|驾照|科目[一二三四]|英语|钢琴|公务员|教师资格证?)考试|年检|年审|体检|复查|复诊|看牙|打疫苗|(?:领|办|换|补办?)新?(?:护照|身份证|驾照|社保卡|医保卡|居住证|户口本|签证)|(?:血压|血糖|身体|胃口)(?:都|也|还|很|挺|蛮)?(?:正常|稳定|不错|好)|保养|家长会|运动会|开学|放假)$`);
+/** 单看平常、放在一起像在交代后事的：离开、送走、托付、存款给谁、最后一回。 */
+const HEAVY = /最后|[人寿性生]命|人生|寿险|受益|停止|停[掉药]|永远|睡着|离|送(?!货|快递|礼|餐)|托|留|遗|后事|墓|坟|灵|断|走|光|清零|清空|注销|退(?!休|货|税|伍)|债|催|密码|收拾|安排|写好|信(?!用)|过完|[还交用吃]完|倒计时|结束|关|掉|上路|天[上台]|[江河海]边|见.{0,4}面|[我你死活没不再命药血]|给.{0,3}(?:爸|妈|爷|奶|公|婆|儿|女|孩|娃|孙|弟|妹|哥|姐|家|他|她)|(?:女儿|儿子|孩子).{0,2}最|陪|一起|想.?(?:爸|妈|爷|奶|公|婆|孩|他|她)/;
+export const plainDay = (t: string): boolean => { const s = toJian(t).replace(/\s+/g, ''), xs = s.split(/[，。、,；;]/).filter(Boolean); return xs.length > 0 && xs.every((x) => PLAIN_DAY.test(x) || (!!full?.(x) && !HEAVY.test(x))); };
 /** 不像个名字的：说到人、说到动作、在记事情。 */
 const NOTED = /辈子|意思|删|全部|吃完|[我你俺咱您想要没别不被把让叫给死活跳割睡醒走跑逃永最后吗呢吧啊]|记得|带[上着好]?|忘|提醒|自己|哪|什么|怎么|[，。,.!！?？;；]|梦/;
 /** 自己起的名字能不能拿去当这件事的叫法（「子涵家」「鼎盛花园三期」「杀猪李」）：不像求助、十个字以内、不是一句话的都行；写死的几种样子（ownName.ts）更长也行。 */

@@ -5,7 +5,7 @@
  */
 import { afterFirstView, chunkLoading, eager, hurry, inTurn, ownStuff, whenOwn } from '../services/startup';
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type ReactNode } from 'react';
-import { chosenZone, cityName, cityZones, overseas } from '../domain/almanacShared';
+import { chosenZone, cityName, cityZones, eventWhere, overseas, pageEvent } from '../domain/almanacShared';
 import { chargeHead, chargeNote, joinLabel, localRegion, priceRows, priceText, trialSay, trialTail } from '../domain/products';
 import { setZone } from '../services/api';
 import { hasNativeBridge } from '../services/platform';
@@ -136,8 +136,10 @@ export function ZoneSelect() {
   const device = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
   const list = zones.filter((zone) => zone !== device || zone === current);
   const options = current && !zones.includes(current) ? [current, ...list] : list;
-  return <label className="work-zone">办事地时区
-    <select aria-label="办事地时区" value={current ?? ''} onChange={e => {
+  // 只给这件事选过的（婚嫁在国内办），写明是哪件的：和别的页显示的不是同一个（盲审三 t18m-低3）
+  const own = !!eventWhere(pageEvent()), name = `${own ? '这件事的' : ''}办事地时区`;
+  return <label className="work-zone">{name}
+    <select aria-label={name} value={current ?? ''} onChange={e => {
       if (setZone(e.target.value)) location.reload();
       else setError(true);
     }}>

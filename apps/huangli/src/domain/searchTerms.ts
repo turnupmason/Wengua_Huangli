@@ -199,6 +199,16 @@ const shu = (z: string) => `属${ANIMAL(z)}的`, shus = (z: string[]) => `${z.ma
 /** 这一年（地支 z）和太岁轻微不合的属相：害、破、刑 */
 export const lightSui = (z: string) => shus([...new Set([SHU_HAI[z], SHU_PO[z], ...(SHU_XING[z] ?? '')])].filter((x) => x !== z && x !== CHONG(z)));
 
+/** 属这个的，在这一年；典籍里问的和选日子搜的同一句 */
+export function oneYear(a: string, y: number): string {
+  const z = ZHI['鼠牛虎兔龙蛇马羊猴鸡狗猪'.indexOf(a)], yz = ZHI[(y + 8) % 12], head = `${y}年是${ANIMAL(yz)}年，`;
+  if (z === yz) return `${head}正是属${a}的本命年，也叫值太岁：老说法劝这一年办大事稳着点，班照上、日子照过。`;
+  if (CHONG(z) === yz) return `${head}和属${a}的正相对，叫冲太岁：老说法劝这一年办大事稳着点，别的照常。`;
+  if ([SHU_HAI[yz], SHU_PO[yz], ...(SHU_XING[yz] ?? '')].includes(z)) return `${head}和属${a}的轻微不合，比本命年、冲太岁轻得多，照常过。`;
+  const i = zi(z), he = [zhiAt(i + 4), zhiAt(i + 8), zhiAt(13 - i)].includes(yz);
+  return `${head}属${a}的不犯太岁${he ? '，和这一年还合得来' : ''}，照常过就好。`;
+}
+
 export const LIB: [RegExp, (w: string, now: Date) => Omit<TermAnswer, 'at' | 'hits'>][] = [
   [/^太岁$/, (_, now) => { const z = yearZhi(iso(now)); return { say: `太岁是老历法里管一年的神，每年换一个方位，今年（${ANIMAL(z)}年）在${SUI[zi(z)]}：那一面别动土、修房，平常住着不用管。属相和这一年一样，或者正相对，就叫「犯太岁」，今年是${shus([z, CHONG(z)])}。`, go: [BENMING, XIUFANG, NIAN_SHEN] }; }],
   [/^(?!阴府|.*(?:方|在哪|位置|出游)).{0,6}太岁.{0,6}$/, (_, now) => { const d = iso(now), z = yearZhi(d), n = zhiAt(zi(z) + 1); return { say: `犯太岁，说的是你的属相和这一年的属相撞上了。今年（${ANIMAL(z)}年）${shu(z)}是本命年，${shu(CHONG(z))}冲太岁，这两样重一些；${lightSui(z)}轻微不合，照常过。${d.slice(5) > '09-30' || d.slice(5) < '02-04' ? `立春（2月4日前后）换成${ANIMAL(n)}年，轮到${shus([n, CHONG(n)])}，${lightSui(n)}轻一些。` : ''}不用怕：大事稳当些就好，讲究的年初去庙里拜一拜，求个心安。`, go: [BENMING, QIFU, NIAN_SHEN] }; }],

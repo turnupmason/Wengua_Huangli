@@ -31,11 +31,11 @@ describe('pro.ts 说法与先后（K、T4、F）', () => {
     expect(s).toMatch(/^冲虎（庚寅、壬寅正冲），煞南，属虎 [\d、]+ 岁者当天宜谨慎$/);
     expect(s.match(/\d+/g)!.map(Number).every((a) => a <= 90)).toBe(true);
   });
-  it('K14-5：四柱只有相刑不说「不可互冲」，只有相冲不说贵人解', () => {
+  it('K14-5：四柱只有相刑不说「最好不互冲」，只有相冲不说贵人解', () => {
     const all = ['2027-03-06', '2027-05-18', '2028-02-21'].flatMap((d) => '子丑寅卯辰巳午未申酉戌亥'.split('').map((z) => siZhuClash(d, `${z}时`))).filter(Boolean);
     expect(all.length).toBeGreaterThan(0);
     for (const x of all) {
-      expect(/相冲/.test(x)).toBe(/不可互冲/.test(x));
+      expect(/相冲/.test(x)).toBe(/最好不互冲/.test(x));
       expect(/[月日时]\S相刑/.test(x)).toBe(/贵人、六合来解/.test(x)); // 巳申写「合中带刑」的不算（N39-11）
       expect(x).not.toMatch(/只提醒/);
     }

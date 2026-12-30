@@ -220,8 +220,17 @@ export function kidMarks(birth: string): [string, string][] {
   d.setUTCDate(d.getUTCDate() + 99);
   return [['满月', manyueDay(birth)], ['百日', d.toISOString().slice(0, 10)], ['周岁', `${Number(birth.slice(0, 4)) + 1}${birth.slice(4).replace('-02-29', '-02-28')}`]];
 }
+const halfYear = (birth: string) => { const d = new Date(`${birth}T12:00:00Z`), day = d.getUTCDate(); d.setUTCMonth(d.getUTCMonth() + 6); if (d.getUTCDate() !== day) d.setUTCDate(0); return d.toISOString().slice(0, 10); };
+/** 宝宝的事从多大起才推荐：[哪天, 那天叫什么]。断奶、学坐、穿耳洞是照顾孩子的常理（盲审 t13m：第 26 天推断奶），不是书上的吉凶，等级不动。 */
+export function kidSince(ev: EventId | 'all', birth: string): [string, string] | undefined {
+  const [man, bai, zhou] = kidMarks(birth);
+  if (ev === 'manyue' || ev === 'titai' || ev === 'titou') return [man[1], '满月'];
+  return ev === 'bairi' ? [bai[1], '百日'] : ev === 'duanru' ? [zhou[1], '周岁'] : ev === 'zuolan' || ev === 'chuaner' ? [halfYear(birth), '半岁'] : undefined;
+}
+/** 同一天生的（双胞胎）并在一起说：名字用「、」连。 */
+export const twinsOne = <T extends { name?: string; birth: string }>(kids: T[]): (T & { name: string })[] => kids.filter((k, i) => kids.findIndex((v) => v.birth === k.birth) === i).map((k) => ({ ...k, name: kids.filter((v) => v.birth === k.birth).map((v) => v.name?.trim() || '宝宝').filter((n, i, all) => all.indexOf(n) === i).join('、') }));
 /** 今天和往后、家里宝宝的这三个日子（p40-7、p15-N2）。 */
-export const kidDays = (j: Jia, today: string) => bornKids(j, today).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today).flatMap((k) => kidMarks(k.birth).filter(([, d]) => d >= today).map(([n, date]) => ({ name: `${k.name?.trim() || '宝宝'}${n}`, date }))).sort((a, b) => a.date.localeCompare(b.date));
+export const kidDays = (j: Jia, today: string) => twinsOne(bornKids(j, today).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today)).flatMap((k) => kidMarks(k.birth).filter(([, d]) => d >= today).map(([n, date]) => ({ name: `${k.name}${n}`, date }))).sort((a, b) => a.date.localeCompare(b.date));
 
 /**
  * 改身份时把本人那一行挪到对的位置（第七轮 C2，x13、x5）：一个人选了「女」、填了自己的生日（称呼、时刻、出生地），
@@ -344,8 +353,12 @@ export function taisuiLight(j: Jia, yearZhi: string, today: string): { name: str
 }
 /** 预产期过了、还没说生了的那个孩子（时刻、男女都没填，六周以内）：不当已出生，不数第几天（盲审 s12）。 */
 export const overdue = <T extends { birth: string; time?: string; sex?: string }>(j: { pregnant?: boolean; kids?: T[] }, today = ymd(new Date())): T | undefined => (j.pregnant ? (j.kids ?? []).find((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today && !k.time && !k.sex && Date.parse(today) - Date.parse(k.birth) <= 42 * 864e5) : undefined);
-/** 去掉上面那个还没生的。 */
-export const bornKids = (j: Jia, today?: string) => { const w = overdue(j, today); return (j.kids ?? []).filter((k) => k !== w); };
+/** 去掉上面那个还没生的（双胞胎同一个预产期，一起去掉）。 */
+export const bornKids = (j: Jia, today?: string) => { const w = overdue(j, today); return (j.kids ?? []).filter((k) => !w || k.birth !== w.birth); };
+/** 还没出生：日子没到，或过了预产期还没说生了。日子都是按预产期估的，各页都问它，不各自拿生日和今天比（盲审 t12m）。 */
+export const unborn = (j: Jia, k: { birth: string }, today: string) => k.birth > today || (!!k.birth && k.birth === overdue(j, today)?.birth);
+/** 过了预产期还没生的那句：过一周起说去医院（盲审 t12m：过了 23 天还说「常有的事」）。 */
+export const lateSay = (days: number) => (days >= 7 ? '满 41 周了，该去医院让医生安排，还没去的今天就联系。' : '按医院约的时间去检查就好。');
 /** 「我家」的预产期：还没出生的孩子里最早的那个生日（today 以后）；没填为空。 */
 export const jiaDue = (j: Pick<Jia, 'kids'>, today = ymd(new Date())) => (j.kids ?? []).map((k) => k.birth).filter((b) => /^\d{4}-\d{2}-\d{2}$/.test(b) && b > today).sort()[0];
 /** 家里有孕妇：「我家」勾了「家有孕妇」才算（D-0021 第 23 点：勾了才显示胎神；第四轮按预产期推的不再用）。 */
@@ -356,8 +369,8 @@ export const expecting = (j: Jia, date?: string) => (date ? pregnantOn(!!j.pregn
  * 今日页宜栏、总评、分享不列满月酒、百日宴这些宝宝的事（通用宜忌照旧；选日子里那几件照常能查）。
  */
 export const noBabyYet = (j: Jia, date: string) => !!zhuFor(j) && !bornKids(j).some((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= date);
-/** 填了宝宝的生日、到这天还没满月（没到百日）：宜栏不列满月酒、剃胎头（百日宴），选日子那几页正说着「没满月，这天不办」（盲审二 s02f-7、s13m-6）。 */
-export const kidTooEarly = (j: Jia, date: string, label: string) => { const need = /^(满月酒|剃胎头)/.test(label) ? 29 : /^百日/.test(label) ? 99 : 0, ks = (j.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth)); return !!need && ks.length > 0 && !ks.some((k) => (Date.parse(date) - Date.parse(k.birth)) / 864e5 >= need); };
+/** 填了宝宝的生日、到这天还没满月（没到百日、周岁、半岁）：宜栏不列满月酒、剃胎头（百日宴、断奶、学坐），选日子那几页正说着「没满月，这天不办」（盲审二 s02f-7、s13m-6）。 */
+export const kidTooEarly = (j: Jia, date: string, label: string) => { const ev: EventId | undefined = /^(满月酒|剃胎头)/.test(label) ? 'manyue' : /^百日/.test(label) ? 'bairi' : /断奶/.test(label) ? 'duanru' : /学坐/.test(label) ? 'zuolan' : undefined, ok = (k: { birth: string }) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth); return !!ev && !!j.kids?.some(ok) && !bornKids(j).some((k) => ok(k) && kidSince(ev, k.birth)![0] <= date); };
 /** 两个人只填了一个人的生日（D-0021 第 23 点）：只按已知的一方算，页面标明「只按一方算」。 */
 export const oneSide = (j: Jia) => !j.single && !!j.birth !== !!j.nvBirth;
 /** 以妻子为主（B-12）。 */

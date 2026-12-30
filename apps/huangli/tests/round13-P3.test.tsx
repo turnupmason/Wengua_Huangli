@@ -321,7 +321,7 @@ describe('接亲钟点（N04-7、N04-8）', () => {
     at('2026-12-29');
     const jia = { birth: '1999-03-10', nvBirth: '2000-04-20', engaged: true }, ls = { 'huangli.couple': { bride: '辰', groom: '卯', brideGz: '庚辰', groomGz: '己卯' } };
     const t = await face('#/pick?e=jiaqu&m=2027-05&d=2027-05-22', { jia, ls });
-    expect(t).toMatch(/接亲只有 15–17 点能用/);
+    expect(t).toMatch(/接亲白天只有 15–17 点能用/ /* 盲审三 t18m：和名单里同一个写法 */);
     expect(t).toMatch(/上午接亲的，照当地习惯定时间，避开冲新人的时辰就行。/);
     expect(await face('#/pick?e=jiaqu&m=2027-05&d=2027-05-24', { jia, ls })).not.toMatch(/上午接亲的/);
   });

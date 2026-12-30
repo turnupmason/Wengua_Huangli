@@ -46,9 +46,9 @@ export function cutBefore(t: Teaser, start: string): Teaser {
   const days = t.days?.filter((d) => d.date >= start), alt = ok(t.alt), lead = ok(t.lead) ?? alt, first = ok(t.best) ?? lead ?? days?.[0], sp = t.spring, yr = t.year;
   const near = ok(t.near), weekend = ok(t.weekend), office = ok(t.office);
   return {
-    ...t, alt, lead, near, weekend, office, least: ok(t.least), best: first && { ...first, ties: 1, before: (first as Teaser['best'])!.before?.filter((d) => d.date >= start) }, top: [first, near, weekend, office].some(good) ? t.top : 0, ...(days ? { days, flat: days.length } : {}),
+    ...t, alt, lead, near, weekend, office, passed: ok(t.passed), least: ok(t.least), best: first && { ...first, ties: 1, before: (first as Teaser['best'])!.before?.filter((d) => d.date >= start) }, top: [first, near, weekend, office].some(good) ? t.top : 0, ...(days ? { days, flat: days.length } : {}),
     ...(sp ? { spring: { before: ok(sp.before) ?? null, after: ok(sp.after) ?? null } } : {}),
-    ...(yr ? { year: { ...yr, near: ok(yr.near), wait: ok(yr.wait), weekend: ok(yr.weekend), office: ok(yr.office), before: ok(yr.before), lead: ok(yr.lead) } } : {}),
+    ...(yr ? { year: { ...yr, near: ok(yr.near), wait: ok(yr.wait), weekend: ok(yr.weekend), office: ok(yr.office), before: ok(yr.before), lead: ok(yr.lead), passed: ok(yr.passed) } } : {}),
   };
 }
 
@@ -62,7 +62,7 @@ export const swapDay = (t: Teaser, o: CardOpts, first: TeaserDay | undefined, d:
 
 /** 点的这天后面、和 top 一样好的：先给「最好的一天」，再给 top；top 在前面的（请客的不论）先周末，要对方上班的先上班日；都在前面的给最好的一天；最好的就是今天，后面差一点的也行，不叫人换到今天。免费、会员同一份。 */
 export const laterDay = (rows: CardRow[], top: { date: string; tier: string }, d: string, o: CardOpts): CardRow | undefined => {
-  const same = rows.filter((c) => c.day.tier === top.tier), late = same.filter((c) => c.day.date > d), of = (xs: CardRow[]) => xs.find((c) => c.tags.some((t) => /^(本|\d+)月最好的一天$/.test(t)));
+  const same = rows.filter((c) => c.day.tier === top.tier), late = same.filter((c) => c.day.date > d), of = (xs: CardRow[]) => xs.find((c) => c.tags.some((t) => /^(?:除了原定那天，)?(本|\d+)月最好的一天$/.test(t)));
   return of(late) ?? (top.date > d && !o.guest ? late.find((c) => c.day.date === top.date) : late.find((c) => (o.office ?? o.weekend)(c.day.date))) ?? late[0] ?? (top.date === o.today ? rows.find((c) => c.day.date !== o.today && good(c.day)) : undefined) ?? of(same);
 };
 
@@ -79,7 +79,7 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
     if (!day || !okDay(day)) return;
     const at = rows.find((r) => r.day.date === day.date);
     if (!at) rows.push({ day, tags: [tag], ...(pre ? { pre } : {}) });
-    else if (!at.tags.includes(tag)) at.tags.push(tag);
+    else if (!at.tags.some((x) => x.endsWith(tag)) /* 「除了原定那天，1月最好的一天」后面不再说一遍 */) at.tags.push(tag);
   };
   const lead = t.lead ?? yr?.lead, before = t.spring?.before ?? yr?.before, near = t.near ?? yr?.near;
   const wks = [t.weekend, yr?.weekend].filter((d) => !d || !o.sang?.(d.date)), wk = wks.find(good) ?? wks[0];
@@ -102,7 +102,7 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
     add(g0, '最近的好日子', '更好的：');
   } else if (sooner(before)) add(before, '年前最好的一天');
   // 后面月份最早的就是最好的那天，只说「最好的一天」；换日子时头一行给这个月最好的那天，和会员列表、按月页同一天（r12d-2）
-  if (o.away && good(t.best)) add(t.best, `${mw}最好的一天`);
+  if (o.away && good(t.best)) add(t.best, o.away.startsWith(o.month) ? `除了原定那天，${mw}最好的一天` : `${mw}最好的一天`);
   else if (!far || lead!.date !== t.best?.date || sooner(before)) add(lead, sooner(before) ? '年后头一个好日子' : [near, t.best, wk].some((d) => sooner(d) && okDay(d) && (far || rank(d!) > rank(lead!)) /* 更早的那天不比它差，不叫「更好的」 */) ? (far && ![near, t.best, wk].some((d) => sooner(d) && okDay(d) && d!.tier === lead!.tier) /* 前面有同一等的，不说「最早」（r12c-1） */ ? `${mw}最早的${lead?.tier}日子` : '更好的一天' /* 「最近」留给更早的那行（N04-10） */) : `${far ? `${mw}最早` : '最近'}的好日子`);
   else add(t.best, `${mw}最好的一天`);
   if (o.pals) add(t.alt, '不冲合伙人的');
@@ -169,19 +169,23 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   // 前面有一天因俗忌让开的，在最近那天下面照实说（r11-B1：7 月页说最近是明年 1 月，8 月页又有好日子）
   const [v, ...vs] = yr?.over && !(o.must && isEve(yr.over.date)) ? [yr.over, ...(yr.over.more ?? [])].filter((d) => d.date.slice(0, 7) !== o.month && !rows.some((r) => r.day.date === d.date)) : [], at = v && !o.kidMark ? rows.find((r) => r.day.date > v.date && good(r.day)) : undefined;
   if (at) at.note = `更早的${yearOf(v!.date, o.today)}${Number(v!.date.slice(5, 7))}月${Number(v!.date.slice(8))}日（${weekOf(v!.date)}）${v!.tier === at.day.tier ? '也' : ''}是${v!.tier}，${!v!.sj ? '也能用' : /闽台/.test(v!.sj) ? MINNAN_ONLY /* 「披麻日」这类名字在「为什么」里（14g-D） */ : `逢${v!.sj.replace(/^农历七月（鬼月）$/, '农历七月，民间多不办喜事').replace(/（[^）]*）/g, '')}，不讲究的也能用`}${((l) => (l.length ? `；${l.join('、')}也逢老讲究，不讲究的照用` : ''))(vs.filter((d) => d.date < at.day.date).slice(0, 2).map((d) => `${Number(d.date.slice(5, 7))}月${Number(d.date.slice(8))}日`))}`;
-  if (at) at.tags = at.tags.map((x) => x.replace(/^(最近的好日子|再往后的好日子)$/, '避开老讲究的，$1')) /* 下面就写着更早的，不能只叫「最近」（盲审二 s25m-4、s03m-4） */;
+  if (at) at.tags = at.tags.map((x) => x.replace(/^(最近的好日子|再往后的好日子)$/, '老讲究轻一些的，$1')) /* 让开的只是更重的那几样，不是一条都没有（盲审三 t24m-2） */ /* 下面就写着更早的，不能只叫「最近」（盲审二 s25m-4、s03m-4） */;
   // 这个月更早的好日子没推的（元旦师傅放假、冲他），说一声：天数里算了它，不说就像漏了（N24g-4）
   // 排在后面、可等级更高的也说（2026-12-25：定了考试的 3月6日上吉让开了，下面只见 3月4日次吉）
   const p = t.passed ?? yr?.passed, top = (t.lead ?? yr?.lead ?? t.best)?.date, pr = p && o.skipWhy?.(p.date) && !rows.some((r) => r.day.date === p.date) ? [rows.find((r) => r.day.date === top), rows[0]].find((r) => r && !r.note) : undefined;
-  if (pr) pr.note = `${p!.date < pr.day.date ? '更早的' : ''}${yearOf(p!.date, o.today)}${Number(p!.date.slice(5, 7))}月${Number(p!.date.slice(8))}日（${weekOf(p!.date)}）${p!.tier === pr.day.tier ? '也' : ''}是${p!.tier}，${o.skipWhy!(p!.date)}`;
+  const goneSay = (r: CardRow, d: { date: string; tier: string }) => `${d.date < r.day.date ? '更早的' : ''}${yearOf(d.date, o.today)}${Number(d.date.slice(5, 7))}月${Number(d.date.slice(8))}日（${weekOf(d.date)}）${d.tier === r.day.tier ? '也' : ''}是${d.tier}，${o.skipWhy!(d.date)}`;
+  if (pr) pr.note = goneSay(pr, p!);
+  // 「最近的周末好日子」前头还有一个周末，因他那天有事没推的，也说（盲审三 t22m-1）
+  const wg = wk?.gone, wr = wg && wg.date !== p?.date && (!o.start || wg.date >= o.start) && o.skipWhy?.(wg.date) ? rows.find((r) => r.day.date === wk!.date && !r.note) : undefined;
+  if (wr) wr.note = goneSay(wr, wg!);
   // 排到头一行了还叫「更好的一天」，上面没有可比的（16g-C）
   if (rows[0]?.tags[0] === '更好的一天' && rows[0].tags.length > 1) rows[0] = { ...rows[0], tags: rows[0].tags.slice(1) };
   // 他说的那几天里没有能办的：离得最近的那天排头一行，和上面那句说的是同一天（第十轮盲测：上面说 1月5日，下面荐 1月23日）
   if (t.out) { const w = rows.find((r) => r.day.date === t.out!.date); return [{ day: w?.day ?? t.out, tags: [`离你说的最近${good(t.out) ? '的好日子' : `，不好不坏，能${o.verb ?? '办'}`}`], ...(w?.note ? { note: w.note } : {}) }, ...rows.filter((r) => r !== w && (!r.pre || /更好/.test(r.pre)))]; }
   // 翻到后面的月份：更早的月份也许就有，只说「2月以后最近的」（N35-4）
-  return now ? rows : rows.map((r) => ({ ...r, tags: r.tags.map((x) => x.replace(/^(避开老讲究的，)?最近/, `$1${mw}起最近`)) }));
+  return now ? rows : rows.map((r) => ({ ...r, tags: r.tags.map((x) => x.replace(/^(老讲究轻一些的，)?最近/, `$1${mw}起最近`)) }));
 }
-const BEST_TAG = /^(本|\d+)月最好的一天$/;
+const BEST_TAG = /^(?:除了原定那天，)?(本|\d+)月最好的一天$/;
 /**
  * 会员的名单里标「12月最好」的那天（stars，一样好的可能几天）不是头一行的，提到第二行，写上名单里的叫法和好在哪；头一行同一等里差在哪（lag）也说一声。
  * 名单标的和服务器给的「最好的一天」不是同一天（合伙人、床位这类只在页面上排）时照名单，只留一个「最好」。
@@ -216,14 +220,14 @@ function nearUp(t: Teaser, o: Pick<CardOpts, 'month' | 'today' | 'office'>): Nea
   return good(lead) && good(near) && near!.date < lead!.date && (o.month === o.today.slice(0, 7) || !t.near /* 那个月没有的，往后最近的那天 */ || near!.date.startsWith(o.month)) && (!o.office || (o.office(near!.date) && o.office(lead!.date))) ? { d: near!.date, t: near!.tier, best: { d: lead!.date, t: lead!.tier } } : undefined;
 }
 /** 白天的好钟点都和新人不太合的：退到几点直接说（r12j-2：「要退一步挑」没说挑哪段）。上面那张卡、下面那天的头一句同一句（N04f-3）。 */
-export const nhSay = (at?: string): string => (at ? `好钟点都和新人不太合，非用这天的退一步挑${/–[1-7] 点/.test(at) ? '天亮前' : ''} ${at}` : '白天的钟点都和新人不太合，要退一步挑');
+export const nhSay = (at?: string): string => (at ? `好钟点都和新人不太合，非用这天的退一步挑${/5–7 点/.test(at) ? '清早' /* 和别处「5–7 点，清早」一个叫法 */ : /–[1-7] 点/.test(at) ? '天亮前' : ''} ${at}` : '白天的钟点都和新人不太合，要退一步挑');
 /** 那天要留意的几句，接在「这是哪一天」后面。哪句说、谁先谁后只在这里定：只有几点能用只说一遍，领证不提接亲（29 批 N02g-3 等）；「三娘煞」「披麻」只在「为什么」里（14g-D）。x 是页面查好的那天的情况。 */
-export function warnSay(d: TeaserDay, x: { ev: string; cert?: boolean; /** 选中那天另查到的「只有几点能用」（L06f-4），那行自己带了钟点的不用 */ only?: string; eve?: boolean; avoid?: string; work?: boolean; bed?: string; pals?: string; hit?: string; sj?: string; /** 看病：填了生日等级变好的，说为什么（10-B） */ up?: string }): string[] {
+export function warnSay(d: TeaserDay, x: { ev: string; cert?: boolean; /** 选中那天另查到的「只有几点能用」（L06f-4），那行自己带了钟点的不用 */ only?: string; eve?: boolean; avoid?: string; work?: boolean; bed?: string; pals?: string; hit?: string; sj?: string; /** 新人的本命日（hunSay ownDaySay） */ own?: string; /** 看病：填了生日等级变好的，说为什么（10-B） */ up?: string }): string[] {
   const late = !x.cert && d.late ? bjLocal(d.late, d.date).replace(/\S时（(\d+–\d+ 点)，[^）]*）/g, '$1') : '';
   return [
     !late && !d.hour && !d.nh && !x.cert && x.only && dayOnly(x.only),
     d.nh && !x.cert && !late && nhSay(d.nhAt),
-    late && `但${dayOnly(onlyBest(late, d.hour, d.date))}` /* 紧跟「最好的一天」：隔着「调休上班」的「但」接不上（N02g-3） */,
+    late && `但${dayOnly(onlyBest(late, d.hour, d.date)).replace(/^\d/, ' $&')}` /* 紧跟「最好的一天」：隔着「调休上班」的「但」接不上（N02g-3） */,
     x.up,
     x.eve && (/^(chuxing|jisi|qifu|saomu|jizao|yanke)$/.test(x.ev) ? '这天除夕' : '这天是除夕，多半都歇了，先问好对方'),
     x.avoid && `逢${x.avoid.slice(0, 3).replace('（', '')}，${x.ev === 'qiuyi' ? '看病打针不碍事' /* N22-8 */ : /^ti(tou|tai)$/.test(x.ev) ? '剃头是小事，照用' : '老说法大事避开'}`,
@@ -232,6 +236,7 @@ export function warnSay(d: TeaserDay, x: { ev: string; cert?: boolean; /** 选�
     x.pals && `冲${x.pals}，都要到场的看不冲的那天`,
     !x.bed && x.hit && `冲${x.hit}${x.ev === 'banjia' ? '，先看主事的人，照用' : ''}`,
     d.qm !== undefined ? `${qingSay(d.qm, d.date.slice(0, 4))}${d.qm ? '' : '，不讲究的照用'}` : !d.sn && x.sj && `逢${x.sj}${/鬼月|中元|寒衣|除夕/.test(x.sj) ? '，老辈人多避开，不讲究的照用' : /^[寅辰]日/.test(x.sj) ? '（老口诀的忌日），急办的照用' : ''}`,
+    x.own,
     d.ck && '逢赤口日，老书说不宜请客摆酒，不讲究的照用',
     d.wg?.length && `逢${d.wg.join('、')}`,
     d.ts && (([, own, at]) => (own ? `胎神当天就在${at}，家有孕妇的避开` : `胎神这个月在${at}、当天不在，家有孕妇的留意`))(/正(在)(.)/.exec(d.ts) ?? ['', '', d.ts.includes('在灶') ? '灶' : '床']) /* 和候选列表同一句；原来叫人去点「为什么」（盲审二 s12m-6） */,
@@ -242,7 +247,7 @@ export function rowSay(r: CardRow, o: CardOpts, warn: string[] = []): string {
   if (r.star) r = { ...r, tags: [r.star, ...r.tags.filter((x) => !/最好的一天$/.test(x))] }; // 「12月最好：」写在日子前面了
   const more = r.tags.slice(1), wk = good(r.day) && !o.office /* 入职、签约这类要上班日办的，周末不是好处 */ && o.weekend(r.day.date) && !o.sang?.(r.day.date) /* 家里忌日的周末不当好处说 */ && !r.tags.some((x) => x.includes('周末'));
   const n = daysTo(r.day.date, o.today), yang = warn.some((x) => x.includes('杨公忌')); // 逢老说法要避开的，不叫「最好」（r05-30-1）
-  return [`${yang ? r.tags[0].replace('最好的一天', '等级最高的一天') : warn.some((x) => /点能用/.test(x)) ? r.tags[0].replace('，照常走', '') /* 后面就说只有几点能用（32i-2） */ : r.tags[0]}${more.length ? `，也是${more.join('、')}` : ''}${wk ? `，${more.length ? '又' : '也'}是周末` : ''}`, ...(n ? [n === 1 ? '就是明天' : `还有\u00a0${n} 天` /* 不换行空格：WebKit 在这里断行会把「有」画两遍 */] : r.tags[0] === '就是今天' ? [] : ['就是今天']) /* 紧跟头一句，不拖在钟点后头（009-1；006-1「挑 13–15 点，还有 3 天」） */, ...warn.map((w) => (o.must && /，[35]–\d+ 点最好$/.test(w) ? `${w}，${/(19|21)–\d+ 点能用/.test(w) ? '嫌天没亮的晚上走' : '赶不上的照车票走'}` /* 冬天六七点还没亮，不说「天亮再走」（r03h-5、r25h-8） */ : w)), ...(r.day.hour && !r.day.late /* 整段和最好的一段已经连着说了 */ && !(n === 0 && Number(/–(\d+)/.exec(r.day.hour)?.[1]) <= (o.h ?? 0)) ? [`挑 ${r.day.hour}${o.must && /^[35]–/.test(r.day.hour) ? '，赶不上的照车票走' : ''}`] : [])].join('，') + (r.note ? `。${r.note}` : '');
+  return [`${yang ? r.tags[0].replace('最好的一天', '等级最高的一天') : warn.some((x) => /点能用/.test(x)) ? r.tags[0].replace('，照常走', '') /* 后面就说只有几点能用（32i-2） */ : r.tags[0]}${more.length ? `，也是${more.join('、')}` : ''}${wk ? `，${more.length ? '又' : '也'}是周末` : ''}`, ...(n ? [n === 1 ? '就是明天' : `还有\u00a0${n} 天` /* 不换行空格：WebKit 在这里断行会把「有」画两遍 */] : r.tags[0] === '就是今天' ? [] : ['就是今天']) /* 紧跟头一句，不拖在钟点后头（009-1；006-1「挑 13–15 点，还有 3 天」） */, ...warn.map((w) => (o.must && /，[35]–\d+ 点最好$/.test(w) ? `${w}，${/(19|21)–\d+ 点能用/.test(w) ? '嫌天没亮的晚上走' : '赶不上的照车票走'}` /* 冬天六七点还没亮，不说「天亮再走」（r03h-5、r25h-8） */ : w)), ...(r.day.hour && !r.day.late /* 整段和最好的一段已经连着说了 */ && !(n === 0 && Number(/–(\d+)/.exec(r.day.hour)?.[1]) <= (o.h ?? 0)) ? [`挑 ${r.day.hour}${o.must && /^[35]–/.test(r.day.hour) ? '，赶不上的照车票走' : ''}`] : [])].join('，').replace(/，(好钟点都和新人[^，]*，[^，]*)(，|$)/, (_x, a: string, b: string) => `。${a}${b && '。'}`) /* 一逗到底六件事，读不过来（盲审三 t24m-23） */ + (r.note ? `。${r.note}` : '');
 }
 /** 标题一句：先说这个月有没有。 */
 export function cardTitle(t0: Pick<Teaser, 'top'> & Partial<Pick<Teaser, 'lead' | 'best' | 'office'>>, o: CardOpts, name: string, cert = false): string {
@@ -258,5 +263,7 @@ export function cardTitle(t0: Pick<Teaser, 'top'> & Partial<Pick<Teaser, 'lead' 
   if (o.start?.startsWith(o.month)) return `${Number(o.start.slice(5, 7))}月${Number(o.start.slice(8))}日起，这个月${t.top ? '还有好日子' : `没有${name}的好日子`}`;
   if (t.top && o.since?.startsWith(o.month)) return `${Number(o.since.slice(5, 7))}月${Number(o.since.slice(8))}日起，这个月有 ${t.top} 天好日子`;
   const away = o.away?.startsWith(o.month);
+  // 只问了一天、那天是「平」：直接答能办，不说「没有好日子」（盲审三 t06f-6）
+  if (!t.top && few && d1 === d2 && t.best?.tier === '平' && !cert) return `${when}能${o.verb}，不算特别好`;
   return t.top ? `${when}${mid || away ? '还' : ''}有 ${t.top} 天好日子` : away ? `${when}没有可换的好日子` : `${when}${mid ? '往后' : ''}没有${name}的好日子`;
 }

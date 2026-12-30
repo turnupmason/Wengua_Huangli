@@ -22,7 +22,8 @@ describe('给妈妈打生日电话（N34i-1）', () => {
   it('伦敦：下午 1 点前打；过了点先发条消息，不再叫他打', () => {
     expect(say(8)).toBe('妈妈生日，下午 1 点前打电话');
     expect(say(12)).toBe('妈妈生日，下午 1 点前打电话');
-    for (const h of [13, 20]) expect(say(h)).toBe('妈妈生日，那边夜里了，先发条消息');
+    expect(say(13)).toBe('妈妈生日，那边夜里了，先发条消息');
+    expect(say(20)).toBe('妈妈生日，那边已经是第二天，发条消息补一句'); // 国内凌晨 4 点，生日过完了（盲审三 t19m-M2）
     expect(lateCall(mom.date, 13, 'Europe/London')!.note).toContain('明天');
   });
   it('纽约：前一晚先打；当天早上还来得及，晚上那边又天亮了', () => {

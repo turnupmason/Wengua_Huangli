@@ -1,8 +1,8 @@
 /** 坐向配日子出结果时要用的说法：和选日子同一套。 */
 import type { AlmanacJudgedData } from '../../../domain/almanacShared';
-import { plainXz, tierTrace, xzOwners } from '../../../domain/plain';
+import { plainXz, tierTrace, xingPoHai, xphLine, xzOwners } from '../../../domain/plain';
 
-export { plainXz, tierTrace, xzOwners };
+export { plainXz, tierTrace, xingPoHai, xphLine, xzOwners };
 export { leadReason } from '../../../domain/decisive';
 export { dayTags } from '../../../domain/rank';
 export { hoursLine, xzShort } from '../../../domain/share';

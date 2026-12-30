@@ -19,7 +19,8 @@ export const farHour = (h: { notes?: string[] }) => !!h.notes?.some((n) => n.sta
  */
 export const farAvoid = (hours: ZiliaoHour[], skip?: { has(zhi: string): boolean }): string[] => hours.filter((h) => farHour(h) && !/凶/.test(h.verdict) && !jieTag(h) && !skip?.has(h.zhi)).map((h) => h.zhi);
 /** 「出远门」那一行：避开哪几个时辰。abroad：人在海外说飞机、火车（r17-10）；must：前面已说「非走不可的」。 */
-export const farRowSay = (v: string) => `避开${v ? ` ${v}，标「凶」的也别挑` : '标「凶」的时辰就行'}。`;
+/** none：今天剩下的时辰个个是凶，没有可避的（盲审三 t01f-4、t02m-11）。 */
+export const farRowSay = (v: string, none = false) => none ? '今天剩下的钟点都不算好，照方便的走，路上慢一点。' : `避开${v ? ` ${v}，标「凶」的也别挑` : '标「凶」的时辰就行'}。`;
 export const isNightHour = (zhi: string) => '亥子丑寅'.includes(zhi);
 /** 交节注意先写办事地钟点，括号里的北京时间不参与时辰显示。 */
 export function jieClock(h: { notes?: string[] }) {
@@ -158,7 +159,7 @@ export function mindOf(h: Pick<ZiliaoHour, 'notes' | 'good'>, ppl?: HourPeople, 
       ...h.notes
         .map((n) => /^刑破害注意：\S时与(.+?)(相刑|相破|相害)（只提醒，不改等级）$/.exec(n))
         .filter((m): m is RegExpExecArray => !!m && !heAlso(h, m[1]))
-        .map((m) => `和${pplText(m[1], ppl, shop)}${m[2]}`),
+        .map((m) => `和${pplText(shop ? m[1] : m[1].replace(/房子坐向（.山）/, '房子朝向') /* 上一格写「和房子朝向相合」，一样东西一个叫法（盲审三 t05m-12） */, ppl, shop)}${m[2]}`),
   ].filter(Boolean) as string[];
   return [...new Set(mind)];
 }
@@ -361,7 +362,7 @@ export function xphFallback<T extends H & { range: string }>(hours: T[], ban: Se
   return { h, kinds: kindsOf([h]), all: kindsOf(hours.filter((x) => win.includes(x.zhi) && isXph(x) && !preJie(x) && R.includes(x.verdict))) };
 }
 // 第九轮 X5（k19-B4、m3-B2、w10-B4）：刑破害不说成「相冲」；退一步的这个时辰页面「不推荐」那行不再列（PickView OtherHours skip），免得「可用卯时」紧接「不推荐：卯时」
-export const xphSay = (x: { h: H & { range: string; notes?: string[] }; kinds: string; all?: string }, win = DEFAULT_WINDOW) => `${windowText(win)}的好时辰都和新人${x.all || x.kinds || '相刑、相破或相害'}，实在要用这天，可退一步用${hourLabel(x.h).replace(/）$/, `；也和新人${x.kinds || '不合'}）`) /* 第九轮回归 N4：不两个括号连着 */}，介意的另挑一天`;
+export const xphSay = (x: { h: H & { range: string; notes?: string[] }; kinds: string; all?: string }, win = DEFAULT_WINDOW) => `${windowText(win)}剩下的好时辰都和新人${x.all || x.kinds || '相刑、相破或相害'}，实在要用这天，可退一步用${hourLabel(x.h).replace(/）$/, `；也和新人${x.kinds || '不合'}）`) /* 第九轮回归 N4：不两个括号连着 */}，介意的另挑一天`;
 /** 跨交节、后段能用的时辰：「亥时后段（22:10 以后，夜里）」（时段词同 server/almanac.ts named，第九轮 RF5）。 */
 export function afterLabel(h: { zhi: string; notes?: string[] }) {
   const clock = jieClock(h);

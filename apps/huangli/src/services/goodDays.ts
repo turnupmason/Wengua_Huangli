@@ -13,6 +13,7 @@ import { guonian } from '../domain/guonian';
 import { LITTLE } from '../domain/homeSay';
 import { weekday } from '../domain/forMe';
 import { isEve, nearBest, yearEnd } from '../domain/nearBest';
+import { dayOnly } from '../domain/rank';
 import { fetchHour, fetchOften, fetchTeaser, fetchZiliao, type OftenItem } from './api';
 import { holidayDefault } from './holidayRegion';
 import { isSecret } from '../domain/secret';
@@ -26,7 +27,7 @@ import { openRounds } from './rounds';
 /** note：那天要一起说的，只有几点能用、逢归忌往亡（和选日子同一句）。top：最近、更好的那天。 */
 export interface GoodDay { date: string; tier: string; note: string; top?: true; /** 那天是忌日、做七：「外婆的忌日」，note 里也写着 */ sang?: string; /** 挑几点「11–13 点」，过年安排才取 */ clock?: string }
 /** 列出来给人看的那一小句：「钟点好挑」「更好的，只有 15–19 点能用」说的是哪天、该怎么办，听不出来。 */
-export const noteSay = (note: string): string => note.replace('最近、钟点好挑的', '白天有好钟点' /* 不说「都行」：下午可能是凶时 */).replace(/更好的，只有 ?([\d–、至 ]+点)能用/, '这天更好，挑 $1').replace('更好的', '这天更好');
+export const noteSay = (note: string): string => note.replace('最近、钟点好挑的', '白天有好钟点' /* 不说「都行」：下午可能是凶时 */).replace(/更好的，只有 ?([\d–、至 ]+点)能用/, '这天更好，挑 $1').replace('更好的', '这天更好').replace(/只有 [\d–、 点]+能用/, dayOnly);
 /** 接口一次最多 8 天，几段同时取；取不到就抛。 */
 export async function goodDays(from: string, n: number, items: OftenItem[], ready: Promise<void> = sangReady(nowClock().day)): Promise<Partial<Record<EventId, GoodDay[]>>> {
   const now = nowClock();

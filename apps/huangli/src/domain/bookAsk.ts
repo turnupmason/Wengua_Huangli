@@ -27,7 +27,7 @@ import { maybeMeet, unsureAway } from './qiuzhu';
 import { fillEve, iso, lunarSay, nextLeap, ymdSay } from './searchDays';
 import { muluAsk } from './muluAsk';
 import { crossed } from './wordCut';
-import { chongSha, cn, doc, libAnswer, lightSui, termAnswer, type Go } from './searchTerms';
+import { chongSha, cn, doc, libAnswer, lightSui, oneYear, termAnswer, type Go } from './searchTerms';
 import { JIANCHU_SAY } from './plain';
 import { CAN, gzYear, heChong, jianCan, PLAIN } from './termCan';
 
@@ -61,15 +61,6 @@ const zhiOf = (y: number) => ZHI[(y + 8) % 12], ani = (y: number) => SHU[(y + 8)
 const suiSay = (y: number) => `${y}年是${ani(y)}年，犯太岁的是${of(zhiOf(y))}（本命年）和${of(CHONG(zhiOf(y)))}（相冲），这两样重一些；${lightSui(zhiOf(y))}轻微不合，照常过。`;
 const WHAT = '一样|拜|属|好不好|好吗|怎么样|如何|运气|运势|运程|财运|顺不顺|顺利吗?|走运|流年|本命年|犯不?犯?|冲|太岁|要?注意|小心|轮到';
 const YEAR_OK = new RegExp(`^(?:${WHAT}|${TOK}|□)*$`);
-/** 属这个的，在这一年 */
-function oneYear(a: string, y: number): string {
-  const z = ZHI[SHU.indexOf(a)], yz = zhiOf(y), head = `${y}年是${ani(y)}年，`;
-  if (z === yz) return `${head}正是属${a}的本命年，也叫值太岁：老说法劝这一年办大事稳着点，班照上、日子照过。`;
-  if (CHONG(z) === yz) return `${head}和属${a}的正相对，叫冲太岁：老说法劝这一年办大事稳着点，别的照常。`;
-  if ([SHU_HAI[yz], SHU_PO[yz], ...(SHU_XING[yz] ?? '')].includes(z)) return `${head}和属${a}的轻微不合，比本命年、冲太岁轻得多，照常过。`;
-  const i = zi(z), he = [zhiAt(i + 4), zhiAt(i + 8), zhiAt(13 - i)].includes(yz);
-  return `${head}属${a}的不犯太岁${he ? '，和这一年还合得来' : ''}，照常过就好。`;
-}
 const NAYIN = '海中金 炉中火 大林木 路旁土 剑锋金 山头火 涧下水 城头土 白蜡金 杨柳木 泉中水 屋上土 霹雳火 松柏木 长流水 沙中金 山下火 平地木 壁上土 金箔金 覆灯火 天河水 大驿土 钗钏金 桑柘木 大溪水 沙中土 天上火 石榴木 大海水'.split(' ');
 
 function years(s: string, now: Date): BookAns | null {

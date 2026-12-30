@@ -8,7 +8,7 @@ import type { DigestDay } from '../domain/digest';
 import { currentLang } from '../domain/lang';
 import { anyOn, eveningAt, TA_RING, type LunarDay, type RemindSet } from '../domain/remind';
 import { apiBase, tzName } from '../services/api';
-import { meBirth, useJia, yearGz, type Jia } from '../services/jia';
+import { gzFor, meBirth, useJia, type Jia } from '../services/jia';
 import { hasNativeBridge } from '../services/platform';
 import { SettingsLink } from './NoNotify';
 import { useTa } from '../services/ta';
@@ -138,9 +138,9 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
   useEffect(() => { if (no) document.querySelector('.remind-warn')?.scrollIntoView({ block: 'center' }); }, [no]);
   const any = anyOn(r), [fang] = useState(!!r.fang); // 进来时开着的，关掉以后那一格不马上收走
   const mine = <Row on={!!r.picked} set={(v) => void change({ picked: v }, v)} title="定好的日子" say="提前 7 天、前一晚 8 点、当天早上各说一次。">
-    {r.picked && <p className="remind-note">{tidy('婚礼、搬家、开业、装修、立碑要早准备，提前 45 天多说一次；理发、约饭只说前一晚和当天。搬完家、做完手术的，过一阵再问一声。')}</p>}
+    {r.picked && <p className="remind-note">{tidy('婚礼、搬家、开业、装修、立碑要早准备，提前 45 天多说一次，定得更早的，单子上没勾的每三周问一回；出远门提前两周多说一次；理发、约饭只说前一晚和当天。搬完家、做完手术的，过一阵再问一声。')}</p>}
     {r.picked && <label className="remind-switch"><span>{tidy('辞职、看病这类，锁屏上不写是什么事')}</span><input type="checkbox" role="switch" checked={!r.full} onChange={(e) => void change({ full: e.target.checked ? undefined : true }, !e.target.checked)} /></label> /* 近视手术不怕人看见的，关掉就写全（10g-A）；和定日卡上那个勾同一个方向，不一正一反（31i-5） */}
-    {r.picked && <p className="remind-note">{tidy(r.full ? '辞职、看病、手术这类也写全，要备什么一起说。桌面和首页上照旧不写；自己勾了「不写是什么事」的，锁屏上也不写。' : '只写「明天有件你记下的事」，点开才看得到是什么。别的事照写名字；哪件也不想写，在那件的卡片上勾「不写是什么事」。')}</p>}
+    {r.picked && <p className="remind-note">{tidy(r.full ? '辞职、看病、手术这类也写全，要备什么一起说。桌面和首页上照旧不写；自己勾了「不写是什么事」的，锁屏上也不写。' : '只写「明天有件你记下的事」，点开才看得到是什么。别的事照写名字；有哪件不想写出来的，在那件的卡片上勾「不写是什么事」。')}</p>}
     <Picks xs={picks} />
   </Row>;
   return (
@@ -281,7 +281,7 @@ function CalFeed({ shen, when }: { shen: string[]; when: When }) {
 function DailyCard({ picks, me }: { picks: Coming[]; me: boolean }) {
   const today = nowClock().day;
   const [was, setWas] = useState(readDailyCal);
-  const put = useRef<DailyCal | undefined>(undefined), [jia] = useJia(), z = yearGz(meBirth(jia))?.[1];
+  const put = useRef<DailyCal | undefined>(undefined), [jia] = useJia(), z = gzFor(jia, meBirth(jia))?.[1];
   if (!me) return ( // 最后那条「点开再放 30 天」点进来，这个网页里没存着的
     <section className="remind-card">
       <h2><span className="alm-nw">每天一句，</span><span className="alm-nw">按你的生日</span></h2>

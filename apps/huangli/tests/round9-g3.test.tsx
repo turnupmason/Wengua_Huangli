@@ -87,7 +87,7 @@ describe('D5 共用说法', () => {
     expect(r.bad).toEqual([]);
     expect(r.lines.length).toBe(1);
   });
-  it('多数书说不宜的大凶日，先说书，不拿「稍有不利」的小讲究打头（x14-B1）', () => {
+  it('说不宜的书更多的大凶日，先说书，不拿「稍有不利」的小讲究打头（x14-B1）', () => {
     const z = { tier: '大凶', yes: [], no: ['玉匣记', '协纪', '董公'], why: ['', '《剋择讲义》：逢六不成、开市周堂值凶，降一等'] } as unknown as AlmanacZonghe;
     const t = downWhy(z);
     expect(t.startsWith('说到的古书都说不宜')).toBe(true);

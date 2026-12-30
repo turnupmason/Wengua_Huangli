@@ -164,10 +164,10 @@ describe('S4 今日分享与页面一致', () => {
   it('v6-T2：只逢诸事不宜，忌一栏不说两遍', () => {
     expect(jiBody({ ji: ['祈福还愿'], jiMore: false, jiNote: '诸事不宜' })).toBe('诸事不宜');
   });
-  it('x19-B2：满月酒剃头时辰白天、晚上分开说', () => {
+  it('x19-B2：满月酒拜神时辰白天、晚上分开说', () => {
     const h = (zhi: string, verdict: ZiliaoHour['verdict']) => ({ zhi, verdict, notes: [], range: '', dao: '', huang: true, yiBy: [], jiBy: [], yi: '', good: [], bad: [], ref: [], other: [] }) as ZiliaoHour;
     const t = babyDayHours([h('巳', '大吉'), h('戌', '大吉')]);
-    expect(t).not.toContain('白天剃头');
+    expect(t).not.toMatch(/白天|剃头/);
     expect(t).toMatch(/挑巳时.*；晚上的话戌时/);
   });
   it('v6-T3：时段外能用的都在清早，说「最好赶早」', () => {

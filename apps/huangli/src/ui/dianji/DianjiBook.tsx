@@ -12,7 +12,7 @@ import { deviceTimeZone } from '../../services/deviceZone';
 import { fetchDianjiDoc, fetchDianjiHead,   searchDianji } from '../../services/knowledge';
 import { LockLine, useRemote } from '../shell';
 import { Labs, LABS, Markdown, signNote, readAt, nextGzDay, type MdLinks, headShow, highlight } from './Markdown';
-import { searchEvents, sure, whole } from '../../domain/eventSearch';
+import { isEvent, searchEvents, sure, whole } from '../../domain/eventSearch';
 import { away } from '../../domain/searchAsk';
 import { askedWord, libAnswer } from '../../domain/searchTerms';
 import { bareWord, bookAsk, longIn, loose, termIn } from '../../domain/bookAsk';
@@ -132,7 +132,7 @@ const BackOr = ({ prev }: { prev: string }) => (useCameFrom(prev) ? <BackFrom pr
 /** 这一篇上次读到哪：进页面时先取下来（阅读条一动就会改写）。读了个开头、快读完的不提。 */
 function Resume({ book, path }: { book: string; path: string }) {
   const [pos] = useState(() => readAt(path));
-  return pos && pos.percent >= 3 && pos.percent <= 97 ? <a className="dj-back" href={docHref(book, path, `&l=${pos.line}`)}><span>{withGo(`上次读到 ${pos.percent}%，接着读`)}</span></a> : null;
+  return pos && pos.percent >= 5 && pos.percent <= 97 ? <a className="dj-back" href={docHref(book, path, `&l=${pos.line}`)}><span>{withGo(`上次读到 ${pos.percent}%，接着读`)}</span></a> : null;
 }
 
 export function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
@@ -226,6 +226,8 @@ const MISS = /^前(任|男友|女友|夫|妻)$|梦[见到](前|去世|过世|已
 /** 老书里换了个叫法的，指过去（r26-B3：搜「年俗」没有，「祀灶」有七十九处）。 */
 const ALSO: [RegExp, string[]][] = [[/^(小年|年俗|[祭祀送谢]灶|灶[神君]|灶王爷?)$/, ['祀灶', '祭灶']], [/^(过年|春节|年初一)$/, ['元旦', '正月初一']], [/^(理发|剪头发|剪发)$/, ['剃头']], [/^.*太岁.+$|^.+太岁$/, ['太岁']], [/^(搬家|乔迁)$/, ['入宅', '移徙']], [/^(结婚|领证|婚礼)$/, ['嫁娶', '婚姻']], [/^(开业|开张)$/, ['开市', '开店']]];
 const alsoOf = (q: string) => (ALSO.find(([re]) => re.test(q.trim()))?.[1] ?? []).filter((w) => w !== q.trim());
+/** 四个字以内的，里头得有一件事的整个叫法；只凭一个字像的（飞宫、游都 → 出行，食神 → 神位，甲子开 → 开业）多半是书里的词，不叫人挑日子。 */
+const saysEvent = (w: string, label: string) => label.includes(w) || /^(?:起造|造葬|移居|安碓|宴会|雕刻|冠笄|受封|造酒|开仓库|乘船|搭?飞机|行嫁)$/.test(w) || [...w].some((_, i) => [2, 3, 4].some((n) => i + n <= w.length && isEvent(w.slice(i, i + n))));
 /** 第三十批：搜的是一件要挑日子的事，指到选日子；古书里的叫法（嫁娶、移徙）先换回平常的说法再认。一个字的不猜（「水」「牙」多半是查梦）。 */
 export function pickOf(q: string): { id: string; label: string; note?: string } | null {
   const t = q.trim();
@@ -234,7 +236,7 @@ export function pickOf(q: string): { id: string; label: string; note?: string } 
   if (/^(?:七[杀煞]|食神|亡神|羊刃|华盖|金舆|五鼠遁|打春牛|开门炮|长明灯|孔明灯|冥婚|灭门(?:大祸)?|披麻[日杀煞]?|三金)$/.test(t)) return null;
   for (const w of [t, ...Object.keys(SEARCH_HINTS).filter((k) => SEARCH_HINTS[k].includes(t))]) {
     const r = searchEvents(w);
-    if (!r.none && r.hits[0]) return r.hits[0];
+    if (!r.none && r.hits[0] && (w.length > 4 || saysEvent(toJian(w).toLowerCase(), r.hits[0].label))) return r.hits[0];
   }
   return null;
 }
@@ -479,13 +481,13 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
       {/* 搜的是书名、书里的名目、认得的平常词的不摆这一行；有字没认出来的、先问过的，带着号码 */}
       {q && !hold && (asked || OLD_WORD.test(raw.trim()) || !(ask || plain || lib || named.length > 0 || gzOf(q) || COMMON_TERMS.includes(q.trim()) || whole(q) || term(q))) && <HelpLine loud />}
       {!hold && !asked && <JieFound q={ask ? raw : q} />}
-      {!sos && ((hints.length > 0 && !none && !(ready?.total === 0 && ready.suggest?.length)) || told.length > 0 || (!hold && (MISS.test(q) || (CALENDAR_ONLY && dreamy && ready?.total === 0))) || named.length > 0 || (pick && !none) || abroad || gzq) && (
+      {!sos && ((hints.length > 0 && !none && !(ready?.total === 0 && ready.suggest?.length)) || told.length > 0 || (!hold && (MISS.test(q) || (CALENDAR_ONLY ? /梦/ : /^(做?梦|昨晚梦)/).test(q))) || named.length > 0 || (pick && !none) || abroad || gzq) && (
         <p className="dj-hint">
           {told.map((n) => <span key={n.say}>{tidyBook(n.say)}{n.go.length > 0 && <span className="dj-goes">{n.go.map((g) => <a key={g.href} href={g.href}>{g.label}<span className="go" aria-hidden="true"> ›</span></a>)}</span>}</span>)}
           {/* 第十轮 p26-N2：搜的是书名，先给这本书（书里不一定写着自己的名字） */}
           {named.length > 0 && <span>打开这本书：{named.map((b) => <a key={b.id} href={`#/dianji/book?b=${b.id}`}>{b.title}</a>)}</span>}
-          {!CALENDAR_ONLY && /^(做?梦|昨晚梦|梦见|梦到)/.test(q) && !MISS.test(q) && <span>{tidy('老书写得重，是古人的说法，不用当真；梦见它不是真要出事。')}</span>}
-          {CALENDAR_ONLY && /梦/.test(q) && !MISS.test(q) && ready?.total === 0 && <span>{tidy('这里没有逐条解梦的书。')}<a href={searchHref({ q: '占梦' })}>古人怎么占梦<span className="go" aria-hidden="true"> ›</span></a></span>}
+          {!CALENDAR_ONLY && /^(做?梦|昨晚梦|梦见|梦到)/.test(q) && !MISS.test(q) && <span>{tidy('老书写得重，是古人的说法，不用当真；梦见它不是真要出事。')}<span className="dj-goes"><a href={`#/tuisuan/jiemeng?${heldQ(q)}`}>到「推算 › 解梦」里查这个梦<span className="go" aria-hidden="true"> ›</span></a></span></span>}
+          {CALENDAR_ONLY && /梦/.test(q) && !MISS.test(q) && <span>{tidy(`这里没有逐条解梦的书。${ready?.total ? '下面是别的书里提到梦的几句。' : ''}`)}<a href={searchHref({ q: '占梦' })}>古人怎么占梦<span className="go" aria-hidden="true"> ›</span></a></span>}
           {MISS.test(q) && <span>{tidy('白天惦着谁，夜里就梦见谁，书里叫「想梦」：忽吉忽凶，好坏都不用当真。')}{!CALENDAR_ONLY && <a href={searchHref({ q: '想梦' })}>看书里怎么说</a>}</span>}
           {abroad && <span>{tidy(abroad.say)}<a href={abroad.go[0].href}>{abroad.go[0].label}<span className="go" aria-hidden="true"> ›</span></a></span>}
           {pick && !none && <span>{told.length === 0 && tidyBook(oldName ? `老书里把「${core}」写作「${oldName}」。` : EVENT_PLAIN[pick.id as EventId] ? `「${/\s/.test(raw.trim()) ? pick.label : core}」说的是${cutAfter(EVENT_PLAIN[pick.id as EventId], '。')[0].replace(/。$/, '')}。` : '')}{pick.id === 'banjia' && !/般移/.test(core) && tidyBook('书里的「般移」「移徙」也是搬家。')}{tidy(['要给', pick.label, '挑日子，到「选日子」看。'])}<br /><a href={`#/pick?e=${pick.id}`}>看哪几天合适<span className="go" aria-hidden="true"> ›</span></a></span>}
@@ -534,7 +536,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
             {!CALENDAR_ONLY && !fb && !ff && !pick && !gzq && !lib && !COMMON_TERMS.includes(q.trim()) && ready.books.some((b) => b.field === 'minsu') && ready.books.some((b) => b.field !== 'minsu') && (
               <div className="dj-dream-links">
                 <a href={searchHref({ q, f: 'minsu' })}>只看梦书（{fieldN('minsu')} 处）</a>
-                <a href={`#/tuisuan/jiemeng?${heldQ(q)}`}>用解梦查「{q}」</a>
+                {(MISS.test(q) || !/^(做?梦|昨晚梦)/.test(q)) /* 别的梦上面已经指过去了 */ && <a href={`#/tuisuan/jiemeng?${heldQ(q)}`}>用解梦查「{q}」</a>}
               </div>
             )}
             {none && (
@@ -629,7 +631,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
               );
             })}
             {pager}
-            {!!ready.locked && !(CALENDAR_ONLY && dreamy && !ready.total) /* 刚说没有解梦的书，不接着叫人开会员去看（盲审 s14f） */ && <LockLine say={`另外 ${ready.locked} 处在会员的篇目里。${FREE_DOCS}，开通会员可读全部。`} />}
+            {!!ready.locked && !(CALENDAR_ONLY && dreamy) /* 刚说没有解梦的书，不接着叫人开会员去看（盲审 s14f） */ && <LockLine say={`另外 ${ready.locked} 处在会员的篇目里。${FREE_DOCS}，开通会员可读全部。`} />}
           </>
         )}
       </Gate>

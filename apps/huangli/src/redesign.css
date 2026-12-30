@@ -209,11 +209,12 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app :is(.alm-jia-cal, .alm-jia-eight, .alm-jia-who, .alm-place-pick) button { border-radius: 10px; color: var(--mo); }
 /* 选中只有一种样子：墨底浅字，前面一个「✓」（D-0046 第 1 条，2026-12-25 全站收成一种）。各页不再另写。不在内的：分段控件、文字页签、日历格、整行的列表、按钮上的字自己会变的（已定此日、已收藏） */
 .app.app.app :is(.alm-jia-cal, .alm-jia-eight, .alm-jia-who, .alm-place-pick, .alm-hol-btns, .alm-year-wk, .pick-tools, .pick-sang, .pick-cert, .home-acts, .remind-chips, .share-looks, .shun-btns, .fm-side, .fm-30 > p, .luo-aims, .dj-dream-parts, .dj-feel, .xl-asks, .dj-guide-tabs, .pro-hours, .pro-items .pro-acts, .wj-when, .acct-social) button[aria-pressed='true'], .app.app.app .dj-only[aria-pressed='true'], .app.app.app .alm-events button.on { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); box-shadow: none; font-weight: 600; }
-.app.app :is(.alm-jia-cal, .alm-jia-eight, .alm-jia-who, .alm-place-pick, .alm-hol-btns, .pick-sang, .home-acts, .remind-chips:not(.is-week), .share-looks, .shun-btns, .fm-side, .fm-30 > p, .luo-aims, .dj-dream-parts, .dj-feel, .xl-asks, .dj-guide-tabs, .pro-hours) button[aria-pressed='true']::before, .app.app .dj-only[aria-pressed='true']::before, .app.app .alm-events button.on::before { content: '✓'; margin-inline-end: .25em; font-weight: 400; } /* 「只看周末」几颗的「✓」写在字里 */
+.app.app :is(.alm-jia-cal, .alm-jia-eight, .alm-jia-who, .alm-place-pick, .alm-hol-btns, .pick-sang, .home-acts, .remind-chips:not(.is-week), .share-looks, .fm-side, .fm-30 > p, .luo-aims, .dj-dream-parts, .dj-feel, .xl-asks, .dj-guide-tabs, .pro-hours) button[aria-pressed='true']::before, .app.app .dj-only[aria-pressed='true']::before, .app.app .alm-events button.on::before { content: '✓'; margin-inline-end: .25em; font-weight: 400; } /* 「只看周末」几颗的「✓」写在字里 */
 /* 填错、没办成的一句话：红字，挨着出错的那一格，那一格红框。取不到资料的整块（灰底带「重试」）、要不要允许通知这类提醒不在内 */
 .app [aria-invalid='true'] { border-color: var(--xiong) !important; box-shadow: 0 0 0 1px var(--xiong); }
 .app.app :is(p, small, span)[role='alert']:not(.alm-state, .alm-wait, .alm-why-note, .remind-warn, .pro-toast) { padding-inline: 0; background: none; box-shadow: none; color: var(--xiong); }
-.app :is(.alm-jia-body input, .alm-jia-body select, .alm-jia-place input) { height: 48px; border-radius: 10px; background: var(--leaf); border-color: var(--rule-2); font-size: var(--fs-md); }
+.app :is(.alm-jia-body input, .alm-jia-body select, .alm-jia-place input, .wj-ask input, .wj-ask select) { height: 48px; border-radius: 10px; background: var(--leaf); border-color: var(--rule-2); font-size: var(--fs-md); }
+.app .alm-jia-compass button { height: 48px; } /* 和左边的度数框一样高 */
 .app :is(.alm-jia-body input, .alm-jia-body select):focus { border-color: var(--mo); box-shadow: 0 0 0 3px var(--zhu-soft); }
 .app .alm-jia-place { background: var(--leaf); border-style: solid; border-color: var(--rule); }
 .app .alm-jia-hint.is-must { color: var(--jin); font-weight: 600; }
@@ -1068,7 +1069,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-rank li .alm-nw { display: inlin
 .app .leaf .leaf-yi-a { color: inherit; text-decoration: underline dotted var(--mo-3) 1px; text-underline-offset: 4px; padding-block: 6px; margin-block: -6px; /* 第十一轮 r29-7：点按范围 */ }
 .app .leaf .leaf-extra { margin: 4px 0 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .app .leaf .leaf-ji-lead.is-big { margin: 4px 10px 0 0; /* 右边和卡片里别的字留一样宽（r35h） */ font-size: var(--fs-md); line-height: 1.5; color: var(--mo); }
-.app-fs-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 4px; }
+.app-fs-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 4px; } /* 两格一排、都靠左：原来一个靠左一个靠右、第三个单掉一行（盲审三 t23f-13） */
 .app .app-fs-menu .app-fs-link { display: flex; align-items: center; min-height: 44px; padding: 0 2px; color: var(--mo); font: var(--fs-md) var(--sn); text-decoration: none; }
 @media (max-width: 680px) { html[data-fs='3'] .app .app-fs-menu { width: min(400px, 100vw - 24px); gap: 3px 6px; } html[data-fs='3'] .app .app-fs-menu > p { margin-top: 0; } html[data-fs='3'] .app .app-fs-menu .app-fs-link { margin-top: -8px; font-size: var(--fs-sm); } } /* 超大字：三个去处照样摆一行，整张一屏放得下，「完成」不盖住哪一行 */
 /* 第十轮复测 p28-10：日期卡的标签点得开；样子照旧（里面还是 span），点按区补到 44 高。今日页、选日子都有，所以放这里 */

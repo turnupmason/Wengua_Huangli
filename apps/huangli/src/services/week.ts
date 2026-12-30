@@ -23,7 +23,7 @@ import { readRemind } from './remindStore';
 import { pickDefaults } from './pickArgs';
 
 export interface WeekRow { date: string; /** 自己的、家里的、节日，要紧的在前 */ own: { name: string; hash: string; /** 那件事挑几点；出车那天几点走、几点歇。跟在名字后面 */ say?: string }[]; say: string; hour?: string; /** 平常办事这天要缓（goodHours.ts holdBiz） */ hold?: true }
-export interface WeekThing { event: EventId; /** 按生日挑的，点开看那天的「今天对你」 */ own?: true; name: string; /** 约人：哪几天先别约 */ slow?: string; days: { date: string; note: string }[]; /** 已经定了哪天、刚办过 */ state?: string }
+export interface WeekThing { event: EventId; /** 按生日挑的，点开看那天的「今天对你」 */ own?: true; name: string; /** 约人：哪几天先别约 */ slow?: string; days: { date: string; note: string }[]; /** 已经定了哪天、刚办过 */ state?: string; /** 有好日子，只是落在除夕到初三，没排（今日那格照标上吉，说清为什么这里没有） */ nian?: true }
 export interface Week { from: string; rows: WeekRow[]; things: WeekThing[]; /** 做七没完：先列每天，理发、约人不劝（N26f-3） */ sad?: true }
 
 /** 周日看的是下周：从明天起。 */
@@ -91,6 +91,7 @@ export async function weekOfDays(today: string, jia: Jia): Promise<Week> {
     const name = mine ? me!.name : NAME[event] ?? showLabel(EVENT_LIST.find((x) => x.id === event)!.label);
     return {
       event, name, ...(mine ? { own: true as const, slow: slowSay(me!.slow.filter((x) => x.d >= from && x.d < to && !(x.d === now.day && now.h >= 20)), now.day) } : {}),
+      ...(!mine && (often[event] ?? []).some((d) => d.date < to && /吉/.test(d.tier ?? '') && yearEnd(event, d.date)) ? { nian: true as const } : {}),
       days: mine ? mine.map((date) => ({ date, note: mine.length > 1 && !mine.every((d) => me!.best.includes(d)) && me!.best.includes(date) ? '更好' : '' })) : topDays((often[event] ?? []).filter((d) => !bigOn(today, d.date, event) && ((d.date < to && !yearEnd(event, d.date)) || d.top)), 3).map((x) => (busyOn(today, x.date) ? { ...x, note: BUSY } : x)) /* 定了别的事的那天照列，写一声（p04-新1、p05-新1：整天跳过，和选日子说两样） */,
       // 定了请客，约人照说哪天合适：是两件事（N19-13、N21-2）
       ...(event === 'yanke' ? {} : st.next && gap(st.next, today) >= 0 ? { state: `next:${st.next}` } : st.rest && st.last && event !== 'chuxing' ? { state: `last:${st.last}:${doneWord(st.name ?? name, event)}` } /* 染的说「刚染过」，和首页常看那格一样（r25f-3） */ : {}),

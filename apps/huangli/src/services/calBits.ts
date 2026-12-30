@@ -29,7 +29,7 @@ async function toldBits(e: EventId, d: string, name: string, w: string | undefin
 }
 const KEYS = ['v', 'hs', 'off', 'wg', 'fm', 'bd', 'j', 'r', 'f', 'fx', 's'];
 /** 发给另一半的那张单子，链接也带上等级、钟点（r12j-3：TA 那边定下来，卡上没有钟点）。和日历那条同一份、同一个签名；签不下来给空，照旧只带日子。 */
-export const tickBits = (e: EventId, d: string, name: string): Promise<Record<string, string>> => toldBits(e, d, name, undefined, pickDefaults(e, loadJia(), nowClock().day).couple).catch(() => ({}));
+export const tickBits = (e: EventId, d: string, name: string): Promise<Record<string, string>> => toldBits(e, d, name, undefined, pickDefaults(e, loadJia(), nowClock().day, d).couple).catch(() => ({}));
 const loadJia = () => { const s = loadStore(); return withAlias(s, s.cur) ?? {}; };
 
 export async function withBits(d: IcsDay): Promise<IcsDay> {
@@ -38,7 +38,7 @@ export async function withBits(d: IcsDay): Promise<IcsDay> {
   const zi = pack([d.title, ev ? d.hours : d.note].filter(Boolean).join('\n')), one = (gz = '', who = '你') => (gz ? { sx: gz[1], ren: who === '你' ? '' : who } : {});
   if (!ev) return { ...d, url: calCarry(d.url, { zi, ...(/[?&]sx=/.test(d.url) ? {} /* 本命页替谁看的，已经写着 */ : one(gzFor(jia, meBirth(jia)), jiaNames(jia)[meSide(jia)])) }) };
   // 选日子的：和放进去时按谁算的同一个人；婚礼、安床这类两个人的，两个属相都带（r12-N5）
-  const { couple, kidGz, zhu } = pickDefaults(ev, jia, nowClock().day);
+  const { couple, kidGz, zhu } = pickDefaults(ev, jia, nowClock().day, new URLSearchParams(d.url.split('?')[1]).get('d') ?? '');
   const z = zhuOf(jia), [g, b] = couple ? [couple.groom, couple.bride] : zhu?.gz && zhu.nv && !jia.single ? [z?.gz?.[1], z?.nv?.[1]] : [];
   const at = new URLSearchParams(d.url.split('?')[1]), w = !(g || b) && kidGz ? kidGz[1] : undefined;
   const bits = await Promise.race([toldBits(ev, at.get('d') ?? '', at.get('lz') ? '领证' : at.get('n') || d.title.replace(/（.*$/, ''), w, couple, zhu).catch((): Record<string, string> => ({})), new Promise<Record<string, string>>((r) => { setTimeout(r, 4000, {}); })]); // 网慢不叫人等：iPhone 上点了以后隔太久，系统不让弹分享

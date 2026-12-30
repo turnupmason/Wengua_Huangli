@@ -3,11 +3,11 @@
  * 挑其中一件，只给前一件之后、后一件之前的。选日子、首页「接着看」、「我的」那家店都从这里问，各处同一个头尾。
  */
 import { dayName, sameShop } from '../domain/countdown';
-import type { EventId } from '../domain/almanacShared';
-import { gap, plus } from '../domain/familyDays';
+import { nowClock, type EventId } from '../domain/almanacShared';
+import { gap, plus, yearOf } from '../domain/familyDays';
 import { fetchOften, type OftenItem } from './api';
 import { answerOf } from './answers';
-import { comingDates, dianOf as shopIn, type Coming } from './picked';
+import { comingDates, dianOf as shopIn, sameHouse, type Coming } from './picked';
 import { renoEnd, renoShop } from './reno';
 
 type Thing = { name: string; event?: EventId };
@@ -27,7 +27,7 @@ export interface Order { /** 前一件，和从哪天起能办 */ lo?: { x: Comi
 export function orderOf(event: EventId, word: string, shop: string, today: string): Order {
   const me: Thing = { event, name: shop ? `${shop}${dayName(event, word)}` : word || dayName(event, '') }, out: Order = {};
   for (const [line, no] of placeOf(me)) {
-    const xs = comingDates(plus(today, -200)).flatMap((x) => (x.guest || !x.event || answerOf(x) === 'moved' ? [] : placeOf(x).filter(([l]) => l === line).map(([, n]) => ({ x, n })))).filter(({ x }) => sameShop(me.name, x.name));
+    const xs = comingDates(plus(today, -200)).flatMap((x) => (x.guest || !x.event || answerOf(x) === 'moved' ? [] : placeOf(x).filter(([l]) => l === line).map(([, n]) => ({ x, n })))).filter(({ x }) => sameShop(me.name, x.name) && sameHouse(x, { event }));
     if (!shopIn(me.name) && new Set(xs.map(({ x }) => shopIn(x.name)).filter(Boolean)).size > 1) continue; // 几家店都在办，没说是哪家
     for (const { x, n } of xs) {
       // 装修是一段日子：开业、搬家等它弄完，装门、安灶在当中
@@ -47,7 +47,7 @@ export async function leftDaysIn(from: string, to: string, item: OftenItem, ok: 
   const parts = await Promise.all(Array.from({ length: Math.ceil(Math.max(0, n) / 8) }, (_, i) => fetchOften(plus(from, i * 8), Math.min(8, n - i * 8), [item])));
   return parts.flatMap((x) => x.days).filter((d) => !/凶/.test(d.tiers[0]!.tier) && !d.tiers[0]!.none && ok(d.date)).map((d) => d.date);
 }
-const day = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+const day = (d: string) => `${yearOf(d, nowClock().day)}${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 /** 选日子页上那一句：前后各是哪天，中间只剩一两天的只写到「只有」，一天也没有的说改哪件。days 没数的（还在问、太长）不说几天。 */
 export function orderSay({ lo, hi }: Order, days?: string[] | null): string {
   if (!hi) return lo ? (lo.x.event === 'zhuangxiu' && lo.from > plus(lo.x.date, 1) ? `${inShop(lo.x.name)} ${day(lo.x.date)}开工，从弄完的${day(lo.from)}列起。` : `${inShop(lo.x.name)}定在${day(lo.x.date)}，从${day(lo.from)}列起。`) : '';

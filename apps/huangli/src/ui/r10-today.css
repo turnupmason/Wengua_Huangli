@@ -124,7 +124,7 @@ html[data-fs='3'] .app .today-page .leaf .today-hero > .today-often-head > butto
 .app .zl-clock li.is-now .zl-ok { max-width: calc(100% + 10px); } /* 现在那一格边框粗，里头窄 */
 @media (max-width: 374px) { html[data-fs='3'] .app .zl-clock li .zl-ok { font-size: 15px; } }
 .app .zl-clock:has(.zl-ok) { row-gap: 1.9rem; }
-.app .zl-clock:has(.is-now .zl-ok) + :not(dl) { margin-top: 1.6rem; } /* 点开那格的说明不压在「避大事」上 */
+.app .zl-clock:has(.is-now .zl-ok) + :not(dl) { margin-top: calc(1.6rem + 8px); } /* 点开那格的说明不压在「避大事」上 */
  /* 上一格底下的「避大事」和下一格顶上的「冲你」不挤在一起 */
 .app .zl-clock:has(br) { grid-auto-rows: auto; } /* 子时多一行「前一天」，只那一排高 */
 .app .zl-clock li { grid-template-columns: minmax(0, 1fr); } /* 名字很长的（冲Christina）收在格子里，不把整格字挤到隔壁 */
@@ -153,7 +153,7 @@ html[data-fs='3'] .app .today-page .leaf .today-hero > .today-often-head > butto
 /* 393 宽「2027年12月22日」差半个像素，年份单掉一行；全年排法一致（r14-N） */
 html:not([data-fs]) .app .today-nav .today-date, html[data-fs='0'] .app .today-nav .today-date { letter-spacing: -.02em; }
 /* 别的年份：年份小字在上，几号周几照旧一行，这一行不变高（r14-N、r24h-P5） */
-.app .today-date .today-y { flex: 0 0 100%; margin: -4px 0; color: var(--mo-2); font: var(--fs-xs)/1.2 var(--sn); }
+.app .today-date .today-y { order: -1; flex: 0 0 100%; margin: 0; /* 年在最上，「明天 1月1日 周五」还是一行（盲审三 t25f-8） */ color: var(--mo-2); font: var(--fs-xs)/1.2 var(--sn); }
 /* 超大字：第一屏只留几号、初几、拜不拜神、今天好不好、对你怎样；干支、黄道黑道的牌、钟点排到下面（N15-6） */
 html[data-fs='3'] .app .today-page .leaf-body > :is(.leaf-gz, .leaf-tags, .leaf-gz-say, .leaf-hours) { order: 1; }
 html[data-fs='3'] .app.app .today-page .leaf-body > .leaf-gz { grid-column: 1 / -1; margin-top: 10px; } /* 排到下面以后左边没有大数字了，顶到左边线 */

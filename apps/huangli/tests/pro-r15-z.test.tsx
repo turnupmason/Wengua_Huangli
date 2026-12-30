@@ -136,7 +136,7 @@ describe('低级的几条（N39-10～13、N40-7～9）', () => {
   });
   it('巳申写合中带刑，别的相刑照旧（N39-11）', () => {
     const say = (h: string) => siZhuClash('2027-08-25', h); // 申月子日
-    expect(say('巳时')).toContain('月申时巳合中带刑');
+    expect(say('巳时')).toContain('月支申、时支巳合中带刑');
     expect(say('巳时')).toContain('巳申是六合，也相刑');
     expect(say('巳时')).not.toMatch(/巳相刑|申相刑/);
     expect(say('卯时')).toContain('日子时卯相刑');

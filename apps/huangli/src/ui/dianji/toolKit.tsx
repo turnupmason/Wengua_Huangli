@@ -196,7 +196,7 @@ export function Form({ title, showTitle, lead, note, write, children, onRun, sta
   }, [open]);
   return (
     <section className={shut ? 'pro-card is-shut' : 'pro-card'}>
-      {shut && <p className="dj-sum"><span>{sum && cutAfter(sum.replace(/\d+月\d+日生/g, (x) => [...x].join('\u2060')) /* 「生」不单独折到下一行 */, '，').map((x, i) => <span key={i} className="dj-ph">{tidyUser(x)}</span>) /* 折行只在逗号后，「女」不和后面的日期拆开 */}</span>{(!used || write) /* 次数用完了，写字的那格仍打得开 */ && <button type="button" className="dj-inline" aria-label={`改${title}`} onClick={() => setOpen(true)}>改</button>}</p>}
+      {shut && <p className="dj-sum"><span>{sum && cutAfter(sum.replace(/\d+月\d+日生/g, (x) => [...x].join('\u2060')) /* 「生」不单独折到下一行 */, '，').map((x, i) => <span key={i} className="dj-ph">{tidyUser(x)}</span>) /* 折行只在逗号后，「女」不和后面的日期拆开 */}</span>{(!used || write) /* 次数用完了，写字的那格仍打得开 */ && <button type="button" className="dj-inline" aria-label={`改${title}`} onClick={() => setOpen(true)}>改</button>}{used && !write && <small>免费次数用完了</small>}</p>}
       {/* 第五轮 L-41：页面 h1 下面直接是这一层，用 h2，读屏不跳级 */}
       {/* 第十轮复测 p32-5：页顶已有一句说明和「怎么用」，这层标题只给读屏，按钮进得了首屏；标题就是问题本身的（解梦、做七）照样露出来 */}
       <h2 ref={head} tabIndex={-1} className={showTitle ? 'dj-h' : 'sr'}>{title}</h2>
@@ -333,7 +333,7 @@ export function Bad({ at, children }: { at?: BadAt; children: ReactNode }) {
   );
 }
 /** 1901-01-01 起：生日、过世的日子、古书论日在本机算，lunar-javascript 从这天起都算得了；选日子的资料从 MIN_DAY 起。 */
-export const RANGE_SAY = '1901到2099年间的日子';
+export const RANGE_SAY = '1901 到 2099年间的日子';
 export const ALMANAC_SAY = `${Number(MIN_DAY.slice(0, 4))}年${Number(MIN_DAY.slice(5, 7))}月${Number(MIN_DAY.slice(8))}日到${Number(MAX_DAY.slice(0, 4))}年${Number(MAX_DAY.slice(5, 7))}月${Number(MAX_DAY.slice(8))}日`;
 
 /** 解释一节；fold 为真时默认收起（推算过程想看再点开，页面不至于满屏是字）。 */

@@ -44,6 +44,7 @@
 @media print { .dj-copy, .dj-signs button { display: none; } }
 /* 搜索点进来的那一条：滚到阅读条下面（和一整段的一样）；表里的一行，「复制这一行」就在它下面，左右滑表时停在左边 */
 .app .dj-md :is(li, tr)[data-row] { scroll-margin-top: calc(var(--app-safe-top) + 120px + var(--dj-r2, 0px)); }
+.dj-copies { display: flex; flex-wrap: wrap; gap: 0 20px; } /* 「这一条」「这一段」挨着的排一行 */
 .dj-tail .dj-copy { position: sticky; left: 0; width: max-content; margin: 0; }
 .app .dj-md .dj-table .dj-tail td:first-child { position: static; max-width: none; padding-block: 0; box-shadow: none; }
 .app .dj-md .dj-table.is-short1 tr.dj-hit td:first-child { background: linear-gradient(var(--zhu-soft), var(--zhu-soft)), var(--card); } /* 行名那一格也标上，原来只标了右边几格 */
@@ -104,6 +105,9 @@ mark.is-to { padding-right: 0 !important; margin-right: 0 !important; border-sta
 /* 手机上节名至少留五六个字：「还有 N 节没展开」贴在条下另起一行。用绝对定位，不改条的高——到了页底才有它，条一长高页就不算到底，会来回跳 */
 @media (max-width: 480px) {
   .dj-reading .dj-rest { position: absolute; inset: 100% 0 auto; background: var(--card); border-block-end: 1px solid var(--rule-2); }
+  .app .dj-reader .dj-doc { padding-bottom: 46px; } /* 给那一行留的空：不盖住下面的「下一篇」。有没有它都留着，页高不变 */
+  .app .dj-reader .dj-pager { margin-top: 0; }
+  .app .dj-reader .dj-md > .dj-sec:last-child { border-bottom: 0; } /* 不和那一行的下边线并成双线 */
   .dj-reading > a { white-space: nowrap; }
 }
 @media (max-width: 359px) { .dj-reading { gap: 4px; } }

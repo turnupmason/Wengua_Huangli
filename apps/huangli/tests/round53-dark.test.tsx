@@ -37,7 +37,7 @@ it('冲你的时辰照等级画、红框，不当「不算」的灰格；吉的�
 
 it('文昌「约考试、面试」只给上班日', async () => {
   vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-24T10:05:00+08:00'));
-  vi.stubGlobal('fetch', vi.fn(async (u: string) => { const url = new URL(String(u), 'http://x'); const a = await handleAlmanacRequest({ method: 'GET', path: url.pathname, params: url.searchParams, authorization: null, json: async () => null } as never, {} as never); return new Response(JSON.stringify(a.body), { status: a.status }); }));
+  vi.stubGlobal('fetch', vi.fn(async (u: string, o?: RequestInit) => { const url = new URL(String(u), 'http://x'); const a = await handleAlmanacRequest({ method: o?.method ?? 'GET', path: url.pathname, params: url.searchParams, authorization: null, json: async () => (o?.body ? JSON.parse(String(o.body)) : null) } as never, {} as never); return new Response(JSON.stringify(a.body), { status: a.status }); }));
   const wk = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay() % 6 === 0;
   const got = await okDays(['2027-01-05', '2027-01-17', '2027-01-23'], '申');
   expect(got!.days.filter((d) => d.use !== '入学拜师' && wk(d.date))).toEqual([]);

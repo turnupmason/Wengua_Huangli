@@ -43,4 +43,6 @@ export const FAR_DAYS = 45;
 /** 是个日子（生日、头七、除夕），不是一件要去做的事：前面能带「是」。「明天是交物业费」「周二是出差」不像话（5.11）。 */
 export const isDay = (name: string): boolean => !/烧七$/.test(name) && /(日|周年|[头一二三四五六七]七|\d ?天|[满弥]月|周岁|诞|寿|节|除夕|小年|送灶|初[一二三四五六七八九十]|十五|十六|腊八|[尾头]牙|元宵|端午|中秋|重阳|冬至|清明|中元|七夕|龙抬头|拜天公|预产期)$/.test(name);
 /** 「搬家还有 12 天」「明天搬家」「今天是头七」；过了的不说明天、今天（06j-1）。 */
-export const leftSay = (name: string, n: number, sang = false) => (n < 0 ? `${name}已经过了` : n <= 1 ? `${n ? '明天' : '今天'}${sang && isDay(name) ? '是' : ''}${name}` : `${name}还有 ${n} 天`);
+/** 当天要办的（立碑、出殡）和做七、忌日撞在一天：「立碑，也是父亲五七」，不写成「是立碑、父亲五七」（盲审三 t11m-14）。 */
+const mixed = (name: string) => { const xs = name.split('、'), act = xs.filter((x) => !isDay(x)), ds = xs.filter(isDay); return act.length && ds.length ? `${act.join('、')}，也是${ds.join('、')}` : ''; };
+export const leftSay = (name: string, n: number, sang = false) => (n >= 0 && n <= 1 && sang && mixed(name) ? `${n ? '明天' : '今天'}${mixed(name)}` : n < 0 ? `${name}已经过了` : n <= 1 ? `${n ? '明天' : '今天'}${sang && isDay(name) ? '是' : ''}${name}` : `${name}还有 ${n} 天`);

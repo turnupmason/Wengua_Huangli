@@ -1,11 +1,12 @@
 import { ZANG_EV } from './calendarShare';
+import { yearOf } from './familyDays';
 /**
  * 一件事往后哪天好，只算这一处（D-0042 第八节，L02-D）：最近的一天，加它后面七天里更好的一天。
  * 常看、最近的好日子、「往后几天」、「这一周」、过年安排、选日子都从这里取，几页说同一天。
  * 理发也只看这一个等级（填了生日的按出生年算过）；《宿曜经》按生日另有一套忌日，和它对不上，不拿来推日子（D-0042 第十节，N03-16）。
  */
 export interface NearDay { d: string; tier?: string; /** 白天没有能用的时辰 */ none?: boolean }
-export interface Near { d: string; t: string; /** 更好的那天；没有就不给 */ best?: { d: string; t: string; /** 不是等级更好，是要上班日办的看这天 */ work?: true; /** 不是等级更好，是过完年的头一个 */ after?: true } }
+export interface Near { d: string; t: string; /** 更好的那天；没有就不给 */ best?: { d: string; t: string; /** 不是等级更好，是要上班日办的看这天 */ work?: true; /** 不是等级更好，是过完年的头一个 */ after?: true }; /** 中间那个更早的好日子，因老讲究让开的 */ over?: { d: string; t: string } }
 const SCORE: Record<string, number> = { 上吉: 2, 次吉: 1 };
 const good = (x: NearDay) => !!SCORE[x.tier ?? ''] && !x.none;
 
@@ -36,7 +37,7 @@ export function nextSpring(today: string, last = 8): string {
 export function kaigongSay(today: string): string {
   const s = nextSpring(today);
   const at = (n: number) => { const d = new Date(Date.parse(s) + (n - 1) * 864e5); return `初${'四五六七八'[n - 4]}${d.getUTCMonth() + 1}月${d.getUTCDate()}日（周${'日一二三四五六'[d.getUTCDay()]}）`; };
-  return `年后开工、开门多在初四到初八，照习俗的日子办就好，不用另挑${s ? `：${[4, 5, 6, 7, 8].map(at).join('、')}` : ''}。`;
+  return `年后开工、开门多在初四到初八，照习俗的日子办就好，不用另挑${s ? `：${yearOf(s, today)}${[4, 5, 6, 7, 8].map(at).join('、')}` : ''}。`;
 }
 /** 本来就是过年办的：约饭宴客、上香、祈福、出远门（回娘家），除夕到初三照推。 */
 const YEAR_OK = new Set(['yanke', 'manyue', 'bairi', 'jisi', 'qifu', 'chuxing']);

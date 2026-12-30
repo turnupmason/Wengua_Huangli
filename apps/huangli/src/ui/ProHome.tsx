@@ -11,7 +11,7 @@ import { saveFile } from '../services/saveFile';
 import type { EntitlementState } from '../services/entitlement';
 import { lazyRetry, useRemote } from './shell';
 import { afterFirstView } from '../services/startup';
-import { comingDates, keepDates,  type Coming } from '../services/picked';
+import { comingDates, dianOf, keepDates,  type Coming } from '../services/picked';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { safariWeb } from '../services/stays';
 import { CLEARED } from '../services/stays';
@@ -23,13 +23,12 @@ export const LI = /过大礼|下聘|聘礼|彩礼|纳采/; // 订婚、过大礼
 /** 选日子里定的这一条，和日课单这一项是不是同一件事 */
 export const sameThing = (it: Pick<KeItemDef, 'id' | 'ruleEvent'>, x: Coming) => !!x.event && x.event === it.ruleEvent && x.name !== '领证' && (it.id === 'nacai' ? LI.test(x.name) : it.id !== 'dinghun' || !LI.test(x.name));
 /** shop：单子抬头写的店名，别家店的不带（34i-2）。 */
-/** 选日子里定过、办过的，自家单子直接带上，不叫人再挑一遍（N24-4）：往后定了的先用，没有就用近两个月办过的；同一件事只带给头一项。丧事日课另有自己的带法。 */
+/** 选日子里定过、办过的，自家单子直接带上，不叫人再挑一遍（N24-4）：往后定了的先用，没有就用近两个月办过的；同一件事只带给头一项。 */
 export function pickedChoices(type: KeTypeId, today: string, shop = ''): Record<string, string> {
-  if (type === 'sangshi') return {};
   const mine = comingDates('').filter((x) => x.event && x.name !== '领证' && (!isShop(type) || sameShop(x.name, `${shop}开业`)) && x.date >= plusDays(today, -60) && (x.date >= today || answerOf(x) !== 'moved'));
   const used = new Set<string>();
   return Object.fromEntries(KE_TYPES[type].items.flatMap((it) => {
-    const xs = mine.filter((x) => sameThing(it, x)), key = it.id === 'nacai' ? 'nacai' : it.ruleEvent!, at = xs.find((x) => x.date >= today) ?? xs[xs.length - 1];
+    const xs = mine.filter((x) => sameThing(it, x) && !(isShop(type) && it.id === 'banjia' && !/入伙|店|铺/.test(x.name) && !dianOf(x.name)) /* 家里搬家不当成店里拜神入伙（盲审三 t16m-8） */), key = it.id === 'nacai' ? 'nacai' : it.ruleEvent!, at = xs.find((x) => x.date >= today) ?? xs[xs.length - 1];
     return at && !used.has(key) ? (used.add(key), [[it.id, at.date]]) : [];
   }));
 }
@@ -61,7 +60,7 @@ export function down(hash: string) {
 /** 页面里的「返回」：是从上一层进来的就退一步（与浏览器返回一致），否则（直接打开的链接）换成上一层。 */
 export function up(hash: string) {
   if ((history.state as { proUp?: string } | null)?.proUp === hash) history.back();
-  else location.replace(hash);
+  else { history.replaceState(null, '', location.href); location.replace(hash); } // 苹果的浏览器换地址时留着旧的滚动位置，上一层会停在页底（盲审三 t22m-9）
 }
 
 // 第八轮 F26（D-0035 A）：首页先问「自己家用／替客户出单」，没选时两个都不勾（home 为 null）
@@ -282,7 +281,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
     const had = fresh === 'kaidian' && okDate(kai) && loadCommissions().find((c) => c.home && isShop(c.type) && c.office.trim() === shop && (c.choices.kaiye?.date === kai || (!!shop && !c.finals.length)));
     if (had && (had.choices.kaiye?.date === kai || update({ ...had, items: [...new Set([...had.items, 'kaiye'])], choices: { ...had.choices, kaiye: { date: kai! } } }))) return location.replace(proHash(had.id));
     const base = newCommission(fresh as KeTypeId, ymd(now).slice(0, 7), now);
-    const got = fresh === 'kaidian' ? pickedChoices('kaidian', ymd(now), shop) : {};
+    const got = fresh === 'kaidian' || fresh === 'sangshi' ? pickedChoices(fresh, ymd(now), shop) : {};
     const choices = Object.fromEntries(KE_TYPES[base.type].items.flatMap((i) => ((d) => (okDate(d) ? [[i.id, { date: d }]] : []))(q.get(i.id) ?? got[i.id])));
     let death: unknown;
     try { death = fresh === 'sangshi' ? JSON.parse(localStorage.getItem('huangli.zuoqi') ?? 'null') : null; } catch { /* 读不到就自己填 */ }

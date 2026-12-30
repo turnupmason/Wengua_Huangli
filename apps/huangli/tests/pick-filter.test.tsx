@@ -92,7 +92,7 @@ it('用户指定的 26 日换事项后仍可查看，次吉不会被说成不合
 it('免费预告只剩平日时明确为可考虑，重复点同一天也能进入结论', async () => {
   const { node, current } = setup('banjia', null, false);
   await waitFor(() => expect(current()).toBe('2027-01-23'), { timeout: WAIT }); // 盲测十一：荐 1月23日就翻到那天，12 月的「平」写在上面
-  expect(node('.alm-teaser.is-flat')?.textContent?.replace(/[\s\u200b\u2060]/g, '')).toMatch(/这个月往后没有更合适的，先看2027年1月。等不及的：12月24日（周四），平/);
+  expect(node('.alm-teaser.is-flat')?.textContent?.replace(/[\s\u200b\u2060]/g, '')).toMatch(/12月往后没有更合适的，先看2027年1月。等不及的：12月24日（周四），平/);
   fireEvent.click(node('[aria-label="上个月"]')!);
   // 第十一轮结论卡：第一行是往后最近的好日子，当月的「平」在第二行，标题先说这个月没有
   await waitFor(() => expect(rowOf(node, '12月24日')).toBeTruthy(), { timeout: WAIT });

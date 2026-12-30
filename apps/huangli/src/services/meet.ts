@@ -34,7 +34,7 @@ const ownBig = (d: string) => { const xs = comingDates('').filter((x) => !answer
 /** 自己有大事、又不是和 TA 一起的那天，先忙的是什么（N17g-2）；不想让人看见的不写名字；婚事、丧事、没有的给空。 */
 export const ownOn = (d: string): string => { const b = ownBig(d); return !b || b.sang || bigDay(d) || /^(dinghun|jiaqu)$/.test(b.event ?? '') ? '' : isSecret(b.name, b.event) ? '你记下的那件事' : b.name; };
 /** 忌日、做七、安葬那天：上香的上香、回去的回去，不劝约人。 */
-export const sangOn = (d: string): boolean => comingDates('').some((x) => x.sang && x.date === d) || readFamily().some((x) => x.kind === 'ji' && [...zuoqiAhead(x, d), ...occurrences(x, d)].some((o) => o.date === d));
+export const sangOn = (d: string): boolean => comingDates('').some((x) => x.sang && !x.guest && x.date === d) || readFamily().some((x) => x.kind === 'ji' && [...zuoqiAhead(x, d), ...occurrences(x, d)].some((o) => o.date === d));
 /** 不劝约人的那天：自己有大事（N25f-4、N17g-2）、家里有丧事忌日、人在外面（连去、回两天，r25d-1；没记返程的，走的那天起四天，35h-3，天天跑车的不算）。首页、这一周、提醒都问它。 */
 export const outOn = (d: string): boolean => {
   const own = comingDates(''), b = ownBig(d), go = own.filter((x) => x.event === 'chuxing');

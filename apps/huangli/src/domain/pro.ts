@@ -142,7 +142,7 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
     version: c.finals.length + 1,
     context: {
       family: c.family, zhuName: c.zhuName, pregnant: c.pregnant, due: c.due, gongqi: c.gongqi,
-      expected: c.type === 'baobao' && !!c.zhuBirth && c.zhuBirth > ymd(now) || undefined,
+      expected: c.type === 'baobao' && !!c.zhuBirth && (c.zhuBirth > ymd(now) || c.due === c.zhuBirth /* 过了预产期还没生的 */) || undefined,
     },
     at: now.toISOString(),
     ruleset,
@@ -209,7 +209,9 @@ export const buyiOn = (c: Pick<Commission, 'home'>, ch: ItemChoice, j: (Pick<Alm
 
 /** 两版定稿内容一样（不看版次与时间）：不再出新版（第三轮 u1、m2）。 */
 // 只是我们换了说法或排法的（layout、名单那句、出殡那句），也不算改动：老稿不因此冒出「改动后定稿第 2 版」
-const cmpOf = (v: FinalVersion) => JSON.stringify({ ...v, version: 0, at: '', layout: undefined, items: v.items.map((i) => ({ ...i, hour: tidyHour(i.hour, i.itemId), zhu: undefined, ...(i.clientReasons ? { clientReasons: i.clientReasons.map(listSay) } : {}) })) }).replaceAll('入座日，冲过世的人），这天不犯日子上的那几条', '入座日），这天都不犯'); // N39-13：只是时辰写法换了，不算改动；四柱由日子、时辰定，旧定稿没存
+// 生日、朝向、新人都单独存着，判语只比等级：我们改了措辞、升了规则集，老稿不因此写成「下面改过」（盲审三 t16m）
+// shortcut: 客户单理由仍逐字比，默认理由大改说法时照 listSay 的做法认旧写法
+const cmpOf = (v: FinalVersion) => JSON.stringify({ ...v, version: 0, at: '', layout: undefined, ruleset: '', timeBasis: '', items: v.items.map((i) => ({ ...i, judged: i.judged && (i.judged.zonghe?.tier ?? i.judged.level), hour: tidyHour(i.hour, i.itemId), zhu: undefined, ...(i.clientReasons ? { clientReasons: i.clientReasons.map(listSay) } : {}) })) }).replaceAll('入座日，冲过世的人），这天不犯日子上的那几条', '入座日），这天都不犯'); // N39-13：只是时辰写法换了，不算改动；四柱由日子、时辰定，旧定稿没存
 export const sameFinal = (a: FinalVersion, b: FinalVersion) => cmpOf(a) === cmpOf(b);
 /**
  * 不取判语也能看出的「和这一版一样」（会员资格还没确认、免费版时用，2026-12-14 交互自查）：用事、日子、时辰、意见、改过的理由与抬头署名都没动。
@@ -310,7 +312,7 @@ export function placeXz(s: string, o: { type: KeTypeId; grave?: boolean; shan?: 
   const yr = o.date ? `${yearGzOf(o.date)}年` : '今年';
   return s
     .replace(/房子(这个朝向|朝向|坐的那一方（大门背后）)(今年)?/g, (_m, _a, y) => (o.shan ? `${where}坐${o.shan}山${door}` : `${where}的坐山`) + (y ? '，今年' : ''))
-    .replace(/今年被这一年的年份五行所克（老书叫「年克山家」）/g, `${yr}年克山家`)
+    .replace(/今年被这一年的年份五行所克（老书叫「年克山家」）/g, `${yr}犯年克山家`)
     .replace(/「年运克」/g, '「年克山家」')
     .replace(/今年/g, yr);
 }
@@ -463,13 +465,18 @@ export function siZhuClash(date: string, hour = '', old = false): string {
     for (let k = i + 1; k < 4; k++) {
       const [a, b] = [zs[i][1], zs[k][1]];
       if ((ZHI.indexOf(a) + 6) % 12 === ZHI.indexOf(b)) out.push(`${names[i]}${a}${names[k]}${b}相冲`);
-      else if (!old && (a + b) === '巳申' || !old && (a + b) === '申巳') out.push(`${names[i]}${a}${names[k]}${b}合中带刑`); // N39-11：巳申是六合，也相刑
+      else if (!old && (a + b) === '巳申' || !old && (a + b) === '申巳') out.push(`${names[i]}支${a}、${names[k]}支${b}合中带刑`); // N39-11：巳申是六合，也相刑
       else if (XING2[a]?.includes(b)) out.push(`${names[i]}${a}${names[k]}${b}相刑`);
     }
   // 第八轮 K14-5（m2-T4、k23-T5）：只有相冲说相冲、只有相刑说相刑，不前后各讲一样
   const chong = out.some((x) => x.endsWith('相冲'));
   const xing = out.some((x) => x.endsWith('相刑'));
-  return out.length ? `四柱之间${out.join('、')}：${[chong && '旧书说择日四柱不可互冲', xing && '相刑旧书说要有贵人、六合来解', out.some((x) => x.endsWith('合中带刑')) && '巳申是六合，也相刑'].filter(Boolean).join('；')}` : '';
+  return out.length ? `四柱之间${out.join('、')}：${[chong && '旧书说四柱最好不互冲，只是提醒，不影响好坏', xing && '相刑旧书说要有贵人、六合来解', out.some((x) => x.endsWith('合中带刑')) && '巳申是六合，也相刑'].filter(Boolean).join('；')}` : '';
+}
+/** 这天的日支和当年的年支相冲：四柱互冲里只看日子就知道的一条，挑日子时就说，不等定了时辰才在核对单上冒出来（盲审三 t07m-4）；等级不改。 */
+export function yearDayChong(date: string): string {
+  const [y, d] = [yearGzOf(date)[1], dayGz(date)[1]];
+  return (ZHI.indexOf(y) + 6) % 12 === ZHI.indexOf(d) ? `年${y}日${d}相冲，旧书说四柱最好不互冲：只是提醒，不影响好坏` : '';
 }
 /** 时辰里手填的钟点（22:30、22点30分）：在这个时辰的两个钟头里才认（子时 23 点起算这一天的，取不了前一天，不认 23 点）。 */
 function clockIn(hour: string, zhi: string): [number, number] | null {
@@ -664,7 +671,9 @@ export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; g
   future.forEach((d, i) => byYear.set(yearGzOf(d.date), [...(byYear.get(yearGzOf(d.date)) ?? []), lists[i]]));
   const perYear = [...byYear.values()].map((ls) => ls[0].filter((x) => ls.every((l) => l.includes(x))));
   // 第八轮 K7-2（m3-B2）：跨立春时每一年都有整年的原因才算整段的原因；只有立春前几天那一年有的，不拿来说整段
-  const all = perYear.every((x) => x.length) ? perYear.flat() : [];
+  // 反过来，立春后那一年占了八成以上的日子、天天都犯的，照实说那一年，不因立春前几天没犯就只说「诸书合看」（盲审三 t09m-M3）
+  const mainYr = perYear[perYear.length - 1], mainN = [...byYear.values()].pop()!.length;
+  const all = perYear.every((x) => x.length) ? perYear.flat() : mainYr.length && mainN >= future.length * 0.8 ? mainYr : [];
   // 第八轮 T4.2（w6-T2）：只看一两个月的，不说「这几个月」
   const nm = new Set(days.map((d) => d.date.slice(0, 7))).size;
   const inSpan = nm === 1 ? '这个月' : nm === 2 ? '这两个月' : '这几个月';
@@ -700,9 +709,12 @@ export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; g
     const after = o.later && o.later >= lc ? (nx.length ? `；${o.nextDown!.year}年（立春起）又犯${nx.join('、')}${o.grave ? '' : '（差一些）'}，最早能办的日子见下面` : (o.nextDown?.why ?? []).some((w) => /今年逢/.test(w)) ? '；最早能办的日子见下面' /* 换年后犯的前面已说过 */ : '；换年后仍有讲究，最早能办的日子见下面') : o.later ? '；最早能办的日子见下面' : yearly ? `；到${yearGzOf(lc)}年立春（${Number(lc.slice(0, 4))}年${md(lc)}）换年后再看，那时可能另有讲究` : '，可以再往后看';
     return `${inSpan}里，${said}：这是整年的讲究，不是这些天本身不好，只是按它挑不出日子${softYr.length ? `；立春后的${softYr.join('、')}年，${items.filter((x) => softYr.some((y) => x.includes(`${y}年`))).map((x) => (head && x.startsWith(head) ? x.slice(head.length) : x)).join('；')}，再加这些天本身的不利，也没挑出来` : ''}${after}。${hourNote}`;
   }
+  // 眼下这一年不犯、换年后犯了整年的：说清为什么要等那么久（t09m-M3 甲山）
+  const lc0 = ((d) => ((y) => (lcOf(y) > d ? lcOf(y) : lcOf(y + 1)))(Number(d.slice(0, 4))))(future[future.length - 1].date);
+  const nxt = o.later && o.nextDown && o.later >= lc0 ? [...new Set(o.nextDown.why.map((w) => /今年逢(.+?)（/.exec(w)?.[1] ?? '').filter(Boolean))].join('、') : '';
   const n = (t: string) => future.filter((d) => d.zonghe?.tier === t).length;
   const parts = (['平', '凶', '大凶'] as const).map((t) => (n(t) ? `${t} ${n(t)} 天` : '')).filter(Boolean);
-  return `${inSpan}诸书合看，没有一天到「次吉」以上（${parts.join('、') || '都不宜'}），可以再往后看。${hourNote}`;
+  return `${inSpan}诸书合看，没有一天到「次吉」以上（${parts.join('、') || '都不宜'}），${nxt ? `${o.nextDown!.year}年（立春起）${o.grave ? '坟' : ''}又逢${nxt}，那一年多半也挑不出，最早能办的日子见下面` : '可以再往后看'}。${hourNote.replace(/^另有/, '其中') /* 上面已数进「平 2 天」里 */}`;
 }
 
 /**
@@ -811,8 +823,8 @@ export function candBound(c: Commission, itemId: string, dateOf: (itemId: string
   // 第八轮 F29（w2-B1、m2-B2）：安门、安灶排在装修后段（开工后过了一半工期）
   // 第九轮 J4（F29 B，v12-B2、z14-B1、z3-B1、w4-B3、v14-B6）：没填工期按约一个月排（安门、安灶在后段、入宅在装完以后）；开店勾了装修同样
   const gq = gongqiOf(c);
-  const dt = gq && ['banjia', 'anchuang', 'anmen', 'anzao'].includes(itemId) && (c.type === 'zhuangxiu' || itemId !== 'anchuang') ? dateOf('dongtu') : undefined;
-  const half = itemId === 'anmen' || itemId === 'anzao';
+  const dt = gq && AFTER_WORK.includes(itemId) && (c.type === 'zhuangxiu' || isShop(c.type)) ? dateOf('dongtu') : undefined;
+  const half = HALF_WORK.includes(itemId);
   const span = half ? Math.round(gq! / 2) : gq!;
   const done = dt ? { date: plusDays(dt, span), strict: false, label: half ? `装修后段（开工后约 ${span} 天${c.gongqi ? '' : '，工期没填按约一个月算'}，${md(plusDays(dt, span))}）` : `装修完工（开工后${yue(gq!)}${c.gongqi ? '' : '，工期没填按这么算'}，${md(plusDays(dt, gq!))}）` } : undefined;
   const prev = done && (!prev0 || done.date > prev0.date) ? done : prev0;
@@ -884,6 +896,12 @@ export function candCap(c: Commission, itemId: string, dateOf: (itemId: string) 
     if (d && c.choices[b]?.custom && mine && !beforeCap(mine, { date: d, strict: !same })) continue;
     // 第八轮二轮 pro#8（K11-1）：自己定的后一项早于这一项的下限（前一件已定的日子），先后已反，不拿来把还没定的这一项卡成 0 天
     if (d && c.choices[b]?.custom && low && !afterBound(d, { date: low.date, strict: low.strict || !same })) continue;
+    // 先定了后一件（开业、入宅），装修开工往前留出工期（盲审三 t07m-1）；留不出来的（来不及、已定得更近、挤到前一件以前）照旧，只提醒
+    const gq = itemId === 'dongtu' && AFTER_WORK.includes(b) ? gongqiOf(c) : undefined, back = d && gq ? plusDays(d, -(HALF_WORK.includes(b) ? Math.round(gq / 2) : gq)) : '';
+    if (back && back >= ymd(new Date()) && (!mine || mine <= back) && afterBound(back, low)) {
+      if (!out || back < out.date) out = { date: back, strict: false, label: `「${KE_TYPES[c.type].items.find((i) => i.id === b)!.label}」（${md(d!)}）前留出工期（${md(back)}）` };
+      continue;
+    }
     if (!d || (out && d > out.date)) continue;
     out = out && d === out.date ? { ...out, strict: out.strict || !same } : { date: d, strict: !same, label: `「${KE_TYPES[c.type].items.find((i) => i.id === b)!.label}」（${md(d)}）` };
   }
@@ -1010,6 +1028,8 @@ export function orderClash(type: KeTypeId, itemId: string, date: string, dateOf:
     return [da === db ? `和${shortLabel(type, other)}同一天（${md(d)}）：${rule}` : `${itemId === a ? '晚于' : '早于'}${shortLabel(type, other)}（${md(d)}）：${rule}`];
   });
 }
+/** 装修开工以后的几件：装完（安门、安灶是装到一半）才能办，都要问工期、都要隔开（盲审三 t07m-1：只勾开业的漏了）。 */
+export const HALF_WORK = ['anmen', 'anzao'], AFTER_WORK = [...HALF_WORK, 'banjia', 'anchuang', 'kaiye'];
 /** 装修工期的选项（天）与说法（第七轮 k7）。 */
 export const GONGQI = [15, 30, 60, 90, 120, 180];
 /** 排期用的装修工期（天）：填了用填的；装修入伙、开店勾了装修开工而没填的，按约一个月（第九轮 J4，F29 B）。 */
@@ -1052,10 +1072,15 @@ export function orderWarnings(type: KeTypeId, dateOf: (itemId: string) => string
     if (late.size) out.splice(at0, 0, { pair: true, ids: [...new Set([...late.values()].flatMap((g) => g.ids))], text: `${KE_TYPES[type].label.replace(/日课$/, '')}一般按${names}的先后：现在${[...late].map(([key, g]) => `${g.bs.join('、')}排在了${key}之前`).join('；')}。` });
   }
   // 第七轮 k7、x12、k10：装修开工后几天就入宅，装不完；没填工期按一个月提醒，填了按工期
-  const [dt, bj0] = [dateOf('dongtu'), dateOf('banjia')];
+  const doneId = isShop(type) && !dateOf('banjia') ? 'kaiye' : 'banjia';
+  const [dt, bj0] = [dateOf('dongtu'), dateOf(doneId)];
   const work = dt && bj0 ? Math.round((Date.parse(bj0) - Date.parse(dt)) / 86400000) : -1;
   if (type === 'zhuangxiu' && work > 0 && work < (gongqi ?? 30))
     out.push({ ids: ['dongtu', 'banjia'], text: `入宅（${md(bj0!)}）离装修开工（${md(dt!)}）只隔 ${work} 天${gongqi ? `，比填的工期（${yue(gongqi)}）短：装得完再入宅` : `：装修一般要一两个月以上，装得完再入宅；在上面「装修大约要多久」填了工期，入宅、安床就从装完以后挑。只是小修小补的不用管`}。` });
+  if (isShop(type) && work > 0 && work < (gongqi ?? 30)) {
+    const what = doneId === 'kaiye' ? '开业' : '入伙';
+    out.push({ ids: ['dongtu', doneId], text: `${what}（${md(bj0!)}）离装修开工（${md(dt!)}）只隔 ${work} 天${gongqi ? `，比填的工期（${yue(gongqi)}）短：装得完再${what}` : `：先算算装不装得完；只是小修小补的，在上面「装修大约要多久」选短一些`}。` });
+  }
   // 第八轮 K2-5（z5-B7）：纳采和安床同一天，提醒一句
   const [nc, ac0] = [dateOf('nacai'), dateOf('anchuang')];
   if (type === 'marriage' && nc && nc === ac0) out.push({ ids: ['nacai', 'anchuang'], text: `纳采（过大礼）和安床定在同一天（${md(nc)}）：一般先过大礼、再安床，按当地习惯同一天办也可以。` });
@@ -1193,7 +1218,7 @@ export function sanitizeImport(c0: Commission): { c: Commission; dropped: string
   check(['zhuBirth', 'nvBirth', 'wangBirth'], realDay, '生日');
   check(['zhuTime', 'nvTime', 'wangTime', 'zhuTz', 'nvTz', 'wangTz'], isStr, '出生时刻、出生地');
   check(['due', 'death'], realDay, '日子');
-  check(['zhuName', 'jiaSet'], isStr, '称呼');
+  check(['zhuName', 'jiaSet', 'mateName', 'fromJia'], isStr, '称呼');
   check(['home', 'nvLead', 'pregnant'], (x) => typeof x === 'boolean', '勾选项');
   check(['sheet'], (x) => x === 'red', '单子样式');
   check(['wangRole'], (x) => x === '亡者' || x === '主祭', '安葬填谁的生日');
@@ -1551,7 +1576,9 @@ export function topicOf(x: string): string {
   const k = /太岁/.test(x) ? '岁' : /相刑|刑\S*的生肖/.test(x) ? '刑' : /冲/.test(x) && !/冲\S（\S\S）煞/.test(x) ? '冲' : '';
   return k ? `${k}:${who}:${shu}` : '';
 }
-export function dedupeLines(lines: [string, string][]): [string, string][] {
+export function dedupeLines(lines0: [string, string][]): [string, string][] {
+  // 歌诀那句「值日的虚宿，老说法不吉」让给专门那句（「虚宿值日，安葬古书说忌」：降成「平」就因为它），不反过来（盲审三 t09m-M5）
+  const lines = lines0.filter(([, x]) => ((m) => !m || !lines0.some(([, y]) => y.includes(`${m[1]}宿值日`) && /忌/.test(y)))(/^值日的(\S)宿，老说法不吉/.exec(x)));
   const rank = (m: string) => (m === '✕' ? 0 : m === '·' ? 1 : 2);
   const best = new Map<string, number>();
   lines.forEach(([m, x], i) => { const k = topicOf(x); if (k && (!best.has(k) || rank(m) < rank(lines[best.get(k)!][0]))) best.set(k, i); });

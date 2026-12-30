@@ -51,13 +51,13 @@ const PERKS = [
   '日课单：挑候选、比较两天、定稿、打印、存成图片',
   // 第八轮 S8：TOOL_COUNT 和推算页 TOOLS 对数（tests/round8-share），常用的放前面
   `推算 ${TOOL_LOCKED} 项不限次数（天天免费的不算在里面）：八字合婚、起名、${CALENDAR_ONLY ? '' : '解梦、小六壬、'}文昌位与考试、出行看日子、本命与流年等`,
-  '婚嫁按双方生肖推算',
+
   '每一天为什么宜、为什么忌，逐条列出原文',
   // fix16 E-24b：各书第一篇白话讲解免费试读，不算会员内容
   '典籍全文、全文检索与数据表',
 ];
 // 第五轮：定稿要会员（出日课页锁卡、官网同一说法），免费的是先填委托资料、打印已定稿的单子；推算试用一句（D-15）
-const FREE_NOTE = `免费照常可用：每日宜忌、冲煞、平常办事的十二时辰、月历；选日子里每一天的等级、这个月哪天最好，最好那天的理由也送你看（别的日子的理由、十二个时辰、全年日子要会员）；日课单的资料可以先填好，已定稿的单子照常能打印；推算里${TOOL_FREE}；典籍里每本书的白话讲解也免费。`;
+const FREE_NOTE = `免费照常可用：每日宜忌、冲煞、平常办事的十二时辰、月历；选日子里每一天的等级、这个月哪天最好，卡片上排头一行的那天，理由也送你看（别的日子的理由、十二个时辰、全年日子要会员）；日课单的资料可以先填好，已定稿的单子照常能打印；推算里${TOOL_FREE}；典籍里每本书的白话讲解也免费。`;
 // 创始人 2026-12-07：黄历页面不出现梅花易数的内容（梅花易数会员照样可用，只是不在这里说）。
 // 第六轮 D-11：「我家」、日课委托只存本机（与使用条款、隐私政策一致），只说会员随账号走。
 // fix16 E-25：日课委托可以导出、导入带到新设备
@@ -83,7 +83,7 @@ export function AccountContent({ reason, user, entitlement, onClose }: Props) {
   const [plan, setPlan] = useState<HuangliProductId>(() => requestedProduct()?.id ?? IDS[0]);
   const [signing, setSigning] = useState(false), [skip, setSkip] = useState(false);
   // iPhone 上不登录也能开通：为开通来的、这台手机没登录就开通过的、在登录单上点了「不登录」的，直接给开通和会员那一屏
-  const guest = isNative() && user === null && !signing && (reason === 'join' || skip || (!!entitlement.detail?.signedIn && entitlement.state === 'member'));
+  const guest = isNative() && user === null && !signing && (reason === 'join' || skip || entitlement.state === 'member' /* 「取消续费在这里」点进来就是（盲审三 t02m-4） */);
   const who = guest ? GUEST_USER : user, part = accountPart({ reason, user: who, entitlement }, signing);
   useAccountPart(who ? undefined /* 登录了的由 Account 报，它还要看付款核对到哪 */ : part);
   const turn = (on: boolean) => { setSigning(on); const box = document.querySelector<HTMLElement>('.acct'), body = box?.querySelector('.acct-body'); box?.focus({ preventScroll: true }); if (body) body.scrollTop = 0; };
@@ -148,7 +148,7 @@ function Plans({ on, pick, money = (id) => planOf(id).price, off = () => false, 
       return (
         <button key={id} type="button" className="acct-plan" aria-pressed={on === id && !gone} disabled={gone || !!wait} onClick={() => pick(id)}>
           <span className="acct-plan-name">{p.label}</span>
-          <span className="acct-plan-price">{gone ? wait || '暂不可用' : tidy(money(id))}</span>
+          <span className="acct-plan-price">{gone ? wait || '价钱没取到' : tidy(money(id))}</span>
           {save && id === IDS[0] && <span className="acct-plan-save">{tidy(`比按月付省 ${save}`)}</span>}
           {local && <span className="acct-plan-sub">{tidy(local.replace(/ \/ .*$/, ''))}</span>}
           {!gone && p.perMonth && money(id) === p.price && <span className="acct-plan-sub">{tidy(p.perMonth)}</span>}
@@ -232,7 +232,7 @@ const TrialSteps = ({ days, calendar }: { days: number; calendar?: boolean }) =>
     <p className="acct-more-h">怎么试、怎么扣</p>
     <ol>{trialSteps(days, isNative()).map((x) => <li key={x}>{stepLine(x)}</li>)}</ol>
     {calendar
-      ? <CalendarButton label="怕忘：把试用到期加到日历" says={`日历会在${DUE_SAY}提醒，还来得及取消。`} name="问卦黄历-试用到期" days={() => [dueDay(after(days))]} />
+      ? <CalendarButton label="怕忘：把试用到期加到日历" says={`点下面加进日历，${DUE_SAY}提醒你，还来得及取消。`} name="问卦黄历-试用到期" days={() => [dueDay(after(days))]} />
       : <p>{tidy(`怕忘的，开通时可以把「试用到期」加到日历，会在${DUE_SAY}提醒。`)}</p>}
   </div>
 );
@@ -479,7 +479,7 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
     if (!member || !x) return;
     deal.current = null;
     const due = detail?.until ? ymd(new Date(detail.until)) : after(x.days), on = `${Number(due.slice(5, 7))}月${Number(due.slice(8))}日`;
-    const text = x.days > 0 ? `已开通，免费试到${on}，之后按 ${x.money} 扣款。不想续，${isNative() ? `最晚${latest(due)}` : `${on}以前`}取消，在「我的」里。` : '已开通。什么时候到期、怎么取消，都在「我的」里。';
+    const text = x.days > 0 ? `已开通，免费试到${on}，之后按 ${x.money} 扣款。不想续，${isNative() ? `最晚${latest(due)}` : `${on}以前`}取消，${isNative() ? `在 ${cancelAt()}里` : '在「我的」里'}。` : '已开通。什么时候到期、怎么取消，都在「我的」里。';
     if (join) window.dispatchEvent(new CustomEvent('huangli:said', { detail: text })); // 为开通来的，这一页跟着就收起（App.tsx）
     else setNote({ text });
   }, [member]);

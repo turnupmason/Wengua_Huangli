@@ -298,11 +298,11 @@ describe('第三轮：显示上的几处（D-0047 第 75–77 条）', () => {
     expect(two).toMatch(/\| # \|/);
     expect(two).toMatch(/\| ?1 ?\|/);
   });
-  it('《协纪》月表附录：推算比对、检查结果整节不显示；各月的「补记」标上月份', () => {
+  it('《协纪》月表附录：推算比对、检查结果整节不显示；各月的「还有几条」标上月份', () => {
     const P = 'knowledge/zeri/B007/20-31-卷二十至三十一-月表.md';
     const out = cleanDoc(readFileSync(resolve('../../docs', P), 'utf8'), {}, P);
-    for (const re of [/推算比对|规则比对|检查结果/, /模块/, /印误归一|规则无需改|校印误/, /^#{1,6} 补记\s*$/m, /与推算「成」不合/]) expect(out).not.toMatch(re);
-    expect(out.match(/^## (?:正|[二三四五六七八九十]|十[一二])月补记$/gm)).toHaveLength(12);
+    for (const re of [/推算比对|规则比对|检查结果/, /模块/, /印误归一|规则无需改|校印误/, /^#{1,6} (?:补记|还有几条)\s*$/m, /与推算「成」不合/]) expect(out).not.toMatch(re);
+    expect(out.match(/^## (?:正|[二三四五六七八九十]|十[一二])月还有几条$/gm)).toHaveLength(12);
     expect(out).not.toMatch(/推算不合|逐格比较|印误|安碓碨/); // 印错的字只记在书的校改记录里，不上页面
     const day = 'knowledge/zeri/B007/32-卷三十二-日表.md'; // 「OCR 校正」一节是录入时的改字表，整节不显示
     expect(cleanDoc(readFileSync(resolve('../../docs', day), 'utf8'), {}, day)).not.toMatch(/印作 \| 改为|77O|页眉，删/);

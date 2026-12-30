@@ -1,5 +1,5 @@
-import { sujiNames, tierOf, type EventId } from '../domain/almanacShared';
-import { FEN_ZUO, hunLax, hunPlain, mildHun } from '../domain/plain';
+import { URGENT_SANG, sujiNames, tierOf, type EventId } from '../domain/almanacShared';
+import { FEN_ZUO, hunLax, hunPlain, mildHun, minnanJi } from '../domain/plain';
 import { dayTags, fewSay } from '../domain/rank';
 import { ZANG_EVENTS } from '../services/pickArgs';
 import type { YearAnswer } from '../services/api';
@@ -33,7 +33,7 @@ export function YearResults({ cert, data, all, days, event, today, label, span, 
   // 2026-12-17：同一等级的说法只在第一行出现，后面的行看右边标签
   const firstV = (xs: Judged[], d: Judged, k: number) => (lateOf(d) || xs.findIndex((x) => tierOf(x) === tierOf(d) && !lateOf(x)) === k ? rowV(d) : '');
   // 第八轮 U2④：分隔的「·」跟前一段走（前面不断行空格），不落在行尾
-  const rowNote = (d: Judged) => [cert ? '' : fewSay(d, days, md) /* 第十轮复测 p13-2：领证不提接亲的时辰 */, ...dayTags(d)].filter(Boolean).join('；') || undefined; // 审图 2026-12-21：几条不同的理由用「；」隔开（原「、」把「另挑一天、中元节」「酉时（…）、忌回家的日子」连成一串） // 第八轮第二轮 pick#17
+  const rowNote = (d: Judged) => [cert ? '' : fewSay(d, days, md) /* 第十轮复测 p13-2：领证不提接亲的时辰 */, ...dayTags(d), !cert && minnanJi(d.cautions) && '闽台通书另有忌' /* 和按月的单子同一标记（盲审三 t03m-5） */].filter(Boolean).join('；') || undefined; // 审图 2026-12-21：几条不同的理由用「；」隔开（原「、」把「另挑一天、中元节」「酉时（…）、忌回家的日子」连成一串） // 第八轮第二轮 pick#17
   const row = (d: { date: string; lunarLabel?: string }, v: string, tier: string, note?: string) => (
     <li key={d.date}>
       <button type="button" onClick={() => onPick(d.date)}>
@@ -92,8 +92,8 @@ export function YearResults({ cert, data, all, days, event, today, label, span, 
       )}
       {tui.length > 0 && (
         <>
-          <h3>{grave ? '丧事不能等：退一步可用的几天' : (event === 'jiaqu' ? '退一步：只犯一条的日子' : '退一步：只犯整年一条的日子')}（等级没有放宽）</h3>
-          <p className="alm-why-note">{tidy([grave ? `${span}一天都没有。下面是不算${FEN_ZUO}整年那几条时不凶、离今天最近的几天；可以先请师傅看能不能调整兼向，调不了的民间常先暂厝，请和师傅商量。` : `${span}一天都没有。下面这些日子只犯了整年的一条${event === 'jiaqu' ? '（或对新人、长辈不利的月份一条）' : ''}，其余都吉（右边是不算这一条时的等级）。`, "实际等级仍是凶，这是退一步的选择，办不办请自己斟酌，或请择日师看。"])}</p>
+          <h3>{grave ? `${URGENT_SANG.has(event) ? '丧事不能等' : '等不了的'}：退一步可用的几天` : (event === 'jiaqu' ? '退一步：只犯一条的日子' : '退一步：只犯整年一条的日子')}（等级没有放宽）</h3>
+          <p className="alm-why-note">{tidy([grave ? `${span}一天都没有。下面是不算${FEN_ZUO}整年那几条时不凶、离今天最近的几天；${URGENT_SANG.has(event) ? '可以先请师傅看能不能调整兼向，调不了的民间常先暂厝，请和师傅商量。' : '不急的往后挑，或照老规矩放在清明、冬至前后办。'}` : `${span}一天都没有。下面这些日子只犯了整年的一条${event === 'jiaqu' ? '（或对新人、长辈不利的月份一条）' : ''}，其余都吉（右边是不算这一条时的等级）。`, "实际等级仍是凶，这是退一步的选择，办不办请自己斟酌，或请择日师看。"])}</p>
           {/* 1.26.0（D-0022 第 6 点）：婚嫁写明是哪一条、有几部书不讲究 */}
           {/* 第九轮 X11（w6-R3）：丧事写的是「离今天最近的几天」，就按日子先后列（俗忌那天在理由里说） */}
           <ul>{(grave ? [...tui].sort((a, b) => (a.date < b.date ? -1 : 1)) : tui).map((d) => row(d, `实际：${tierOf(d)}（不算这${d.zonghe!.unYear!.why.length > 1 ? '几' : '一'}条时${d.zonghe!.unYear!.tier}）`, tierOf(d), oneHead([...d.zonghe!.unYear!.why.map((w) => `${yearWhyPlain(w, grave)}${hunLax(w) ? `（${hunLax(w)}）` : ''}`), ...(grave && sujiNames(d.cautions)[0] ? [`又逢${sujiNames(d.cautions)[0]}`] : [])])))}</ul>

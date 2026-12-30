@@ -42,6 +42,7 @@ export function HourClock({ hours, caption, now, off, chong: chong0, far, go, ta
   return (
     <>
       <p className="zl-cap">{tidy(caption)}</p>
+      {tap && <span className="sr" role="status">{hit ? `${hit.zhi}时，${plainLead(hourLead(hit, off?.has(hit.zhi)))}，说明在十二格下面` : ''}</span> /* 点了哪格，结论念出来（盲审三 t20m-L6） */}
       <ol className={`zl-clock${tap ? ' is-tap' : ''}`} aria-label="十二时辰吉凶">
         {hours.map((h, k) => {
           const at = jieTag(h) && !preOff(h) ? jieClock(h)?.at ?? '' : '', plain = !chong?.has(h.zhi) && !off?.has(h.zhi) && !/凶/.test(h.verdict);
@@ -88,6 +89,8 @@ export function HourClock({ hours, caption, now, off, chong: chong0, far, go, ta
  */
 /** 今日页逐时那句说的是大事：盘上「现在」那格写着「避大事」，点开也这么说（32k-4：一处可出门、一处别用）。选日子那边说的是定好的那件事，照旧。 */
 const plainLead = (s: string, ev?: boolean) => (ev ? s : s.replace(/ 点别用$/, ' 点大事别用，小事照常').replace(/ 点不宜，避开$/, ' 点大事避开，小事照常'));
+/** 凶的时辰写明几部书怎么说：只列一条黑道，看不出酉时为什么比亥时重（盲审三 t30f-3）。 */
+export const votesSay = (h: Pick<ZiliaoHour, 'verdict' | 'yiBy' | 'jiBy'>): string => (h.verdict === '大凶' && h.jiBy.length > 2 && !h.yiBy.length ? `${h.jiBy.join('')}都说忌，没有一部说宜，所以是大凶。` : h.verdict === '凶' && h.jiBy.length && h.yiBy.length ? `${h.jiBy.join('')}说忌，${h.yiBy.join('')}说宜，所以是凶，没到大凶。` : '');
 /** 第十轮 p07-11：选日子里只先摊开推荐的几个时辰，其余一行一个、点开再看；今日页不传 rec，照旧全摊开。 */
 const HourItem = ({ open, head, children }: { open: boolean; head: ReactNode; children: ReactNode }) => (open ? <li>{head}{children}</li> : <li><details className="zl-hfold"><summary>{head}</summary>{children}</details></li>);
 /** name：「你家」项写明是谁（第四轮 C-09；选日子传，今日页没有「我家」不传）。 */
@@ -113,6 +116,7 @@ export function HourList({ hours, name, ppl, shop, rec, off, chong, cut }: { cut
             <details className="zl-hmore">
               <summary>看依据</summary>
               <p className="zl-yi">{tidy(`${h.dao}：${h.yi}`)}</p>
+              {votesSay(h) && <p className="zl-yi">{tidy(votesSay(h))}</p>}
               {(h.good.length > 0 || h.bad.length > 0 || h.notes.length > 0) && (
                 <ul className="zl-marks">{/* 走查 2026-12-20：标签和正文各占一格；原来正文被 tidy 拆成几块，句尾那块掉到下一行顶到标签下面 */}
                   {/* 第六轮回归 C-04：白话相同的只列一次；C 新发现：已写明是谁的不再冠「你家：」 */}

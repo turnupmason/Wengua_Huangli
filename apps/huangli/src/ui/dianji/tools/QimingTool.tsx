@@ -4,7 +4,8 @@ import { openAccount } from '../../AccountFrame';
 import { shareCard, copyWords } from '../toolShareLazy';
 import { CARD_NOTE } from '../../../domain/shareLimit';
 import { shareBase } from '../../../domain/shareBase';
-import { jiaDue, useJia, useJiaStore, isLichunDay } from '../../../services/jia';
+import { bornKids, jiaDue, useJia, useJiaStore, isLichunDay, LICHUN_NOTE, yearGz } from '../../../services/jia';
+import { animalOf } from '../../../domain/animalOf';
 import { SANCAI_RANK, WX5, baziCount, famousOf, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, twins, shengxiaoParts, hkSpell, twPassport, zhuyin, shu81, soundWx, strokesOf, toJian, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../../domain/qiming';
 import type { Solar as SolarType } from 'lunar-javascript';
 import { localRegion } from '../../../domain/products';
@@ -114,14 +115,10 @@ function jieNear(date: string): string {
   const s = near.getSolar();
   return `${s.getMonth()}月${s.getDay()}日交${near.getName()}，在这天以前、以后出生，月柱不一样。`;
 }
+// 和四柱、关煞、「我家」同一个算法：填了时刻的，立春当天交节前仍算上一年（原来只看日期，同一页四柱是乙巳、用字却按属马，盲审三 t28m-1）
 function shengxiaoOf(date: string, time: string): string {
-  if (!date || !inRange(date) || !Solar) return '';
-  const p = split(date, noonOr(date, time));
-  try {
-    return Solar.fromYmdHms(p.y, p.m, p.d, p.hh, p.mm, 0).getLunar().getYearShengXiaoByLiChun() as string;
-  } catch {
-    return '';
-  }
+  const gz = inRange(date) ? yearGz(date, okTime(time) ? time : undefined) : undefined;
+  return gz ? animalOf(gz) : '';
 }
 
 /** 配字的候选字：书中「起名用字」合编表（qiming-peizi.json），按性别取（男孩不取阴柔的字、女孩不取阳刚的字），去掉姓里的字。 */
@@ -177,7 +174,7 @@ export default function QimingTool() {
   const [jia] = useJia();
   const [store] = useJiaStore();
   // 第八轮 P9（w10 z7）：「我家」只有一个已出生的孩子时，生日、性别、时刻直接带入（和小儿关煞一样）；几个孩子的照旧点按钮选
-  const born = (jia.kids ?? []).filter((k) => k.birth && k.birth <= nowParts().date);
+  const born = bornKids(jia, nowParts().date).filter((k) => k.birth && k.birth <= nowParts().date);
   const k0 = born.length === 1 ? born[0] : undefined;
   const savedQm = useSaved<QmForm>();
   const kid = born.length ? undefined : lastBirth('kid');
@@ -639,6 +636,7 @@ export default function QimingTool() {
         )}
         {sxParts.length > 0 && (
           <More title={`按生肖用字（属${sxr}）`}>
+            {isLichunDay(rf.date) && !okTime(rf.time) && <p>{tidy(LICHUN_NOTE('孩子'))}</p>}
             <p>{tidy(["起名书里说属", sxr, "的，宜用含下面这些部件的字："])}</p>
             <ul className="dj-steps">{sxParts.map((p) => <li key={p.book}>{tidy([p.book, "：", p.parts])}</li>)}</ul>
             <p>{tidy('生肖用字只看出生年，可作参考；《宝宝起名实用宝典》的作者也说，应以出生时间的五行为主。')}</p>
@@ -771,6 +769,7 @@ export default function QimingTool() {
         {store.sets.some((x) => x.kids?.some((k) => k.birth)) && <p className="dj-share pro-wide">{tidy(jia.kids?.some((k) => k.birth) ? jia.kids.filter((k) => k.birth).map((k) => <button key={k.name + k.birth} type="button" style={WIDE} onClick={() => set({ date: k.birth, gender: k.sex || form.gender /* 没填性别的，不动他自己选的（r13-B5） */, time: k.time ?? '' })}>用{k.name}的生日{k.sex || k.time ? `（含${[k.sex && '性别', k.time && '时刻'].filter(Boolean).join('、')}）` : ''}</button>) : <button type="button" style={WIDE} disabled>这一套没有填孩子的生日</button>)}</p>}
         <label>出生时刻（选填）<Hint>不清楚可以留空，填了更准。</Hint><DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /><TimeZh t={form.time} /></label>
         <BadTime t={form.time} />
+        {isLichunDay(form.date) && !form.time && <p className="dj-lead pro-wide">{tidy(LICHUN_NOTE('孩子'))}</p>}
         {/* 第十轮 p23-10：跟哥哥姐姐用同一个字、避开长辈的字 */}
         <Bad at={at('want')}><Say max={10} value={form.want ?? ''} onValue={(want) => set({ want })}>{(box, help) => <><label>想要的字（选填）<Hint>如跟姐姐用同一个字；填了几个字的，名字里用到一个就列出来。</Hint><input {...box} placeholder="如：安" /></label>{help}</>}</Say></Bad>
         <Bad at={at('avoid')}><Say max={20} value={form.avoid ?? ''} onValue={(avoid) => set({ avoid })}>{(box, help) => <><label>不要的字（选填）<Hint>如长辈名字里的字。</Hint><input {...box} placeholder="如：伟、芳" /></label>{help}</>}</Say></Bad>

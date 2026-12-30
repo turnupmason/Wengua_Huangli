@@ -15,7 +15,7 @@ import { leftSay } from '../domain/countdown';
 import type { Ask, askToReview } from '../domain/asks';
 import { dailyLeft, openDates, readDailyCal } from '../services/homeLine';
 import type { RemindSet } from '../domain/remind';
-import { bornKids, jiaDue, kidMarks, useJia } from '../services/jia';
+import { bornKids, jiaDue, kidMarks, overdue, twinsOne, useJia } from '../services/jia';
 import { nowClock } from '../domain/almanacShared';
 import { isYa } from '../domain/ya';
 import { hasNativeBridge, NO_NOTIFY } from '../services/platform';
@@ -41,7 +41,7 @@ type Row = [number, number, number, 0 | 1, string];
 export function shenNames(rows: Row[], m: number, d: number): string[] {
   return rows.filter(([sm, sd, to, ten]) => !ten && !to && sm === m && sd === d)
     .flatMap(([, , , , t]) => t.split(/[。，]/)).map((x) => x.replace(/（.*?）/g, '')).filter((x) => /(圣诞|成道)$/.test(x))
-    .map((x) => x.replace(/圣诞$/, '诞') /* 写全「阿弥陀佛诞」，不只写名字（L04-I） */).sort((a, b) => Number(KNOWN.test(b)) - Number(KNOWN.test(a)));
+    .map((x) => x.replace(/圣诞$/, '诞').replace('天妃娘娘', '天妃娘娘（妈祖）') /* 写全「阿弥陀佛诞」，不只写名字（L04-I） */).sort((a, b) => Number(KNOWN.test(b)) - Number(KNOWN.test(a)));
 }
 let shendan: Row[] | null = null;
 /** 这个农历日子是谁的神诞（没取到、没有的给空）。 */
@@ -59,7 +59,7 @@ export function ShenLine({ date, lunarLabel, eve = false }: { date: string; luna
   const [jia] = useJia();
   const kept = `${localStorage.getItem('huangli.remind.v1') ?? ''}${localStorage.getItem('huangli.family.v1') ?? ''}`;
   const mineNow = useRemote(/"gods":\[|"god"/.test(kept) ? `baiday:${date}:${kept}` : null, () => import('../services/bai').then((m) => m.baiToday(date))).data;
-  const names0 = useShen(lunarLabel), names = mineNow?.length ? [...mineNow, ...names0.filter((x) => !mineNow.some((g) => g.includes(x.replace(/诞$/, ''))))] : names0;
+  const names0 = useShen(lunarLabel), names = mineNow?.length ? [...mineNow, ...names0.filter((x) => !mineNow.some((g) => g.includes(KNOWN.exec(x)?.[0] ?? x.replace(/诞$/, ''))) /* 「土地公」和「土地正神」是同一位 */)] : names0;
   const bai = md?.[1] === 1 ? '初一' : md?.[1] === 15 ? '十五' : '';
   // 勾过初一十五、拜的神的，说下一次还有几天（N15-3）；没勾的不取历法库
   const mine = eve ? `${localStorage.getItem('huangli.remind.v1') ?? ''}${localStorage.getItem('huangli.family.v1') ?? ''}` : '';
@@ -89,7 +89,7 @@ export function KidLine({ date, day }: { date: string; day: string }) {
   const [jia] = useJia();
   // 当天请的，上面倒数那行已经说了还有几天（N19-4）；另挑一天请的，满月那天照说（r13-B2）
   const fed = openDates(date).filter((x) => /满月|百日|周岁/.test(x.name)).map((x) => x.date);
-  const says = bornKids(jia, date).map((k) => kidSay(k.name?.trim() || '宝宝', k.birth ?? '', date, day, ISO.test(k.birth ?? '') && kidMarks(k.birth!).some(([, d]) => d >= date && fed.includes(d)))).filter(Boolean);
+  const says = twinsOne(bornKids(jia, date).filter((k) => ISO.test(k.birth ?? ''))).map((k) => kidSay(k.name, k.birth, date, day, kidMarks(k.birth).some(([, d]) => d >= date && fed.includes(d)))).filter(Boolean);
   return says.length ? <>{says.map((t) => <p key={t} className="leaf-extra">{tidy(t)}</p>)}</> : null;
 }
 
@@ -104,7 +104,7 @@ export function PregCheck({ onJia }: { onJia: () => void }) {
 export function DueAsk({ onJia }: { onJia: () => void }) {
   const [jia] = useJia();
   const [no, setNo] = useState(() => !!stored('huangli.askremind.v1').due);
-  if (no || !jia.pregnant || jiaDue(jia, nowClock().day)) return null;
+  if (no || !jia.pregnant || jiaDue(jia, nowClock().day) || overdue(jia, nowClock().day)) return null;
   return <span className="due-ask"><button type="button" className="dj-inline" onClick={onJia}>{withGo('填预产期')}</button><button type="button" className="dj-inline" onClick={() => { void remind().then((m) => m.setAsked('due', 'x')); setNo(true); }}>先不填</button></span>;
 }
 /** 今日页一次只问一件：before 里那几件正问着，这件先让着；答完了才轮到。on 是这件自己想不想问，给的是能不能问。 */

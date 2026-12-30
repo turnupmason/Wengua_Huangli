@@ -1,7 +1,9 @@
 /** 推算各项共用的：日期范围、日期写法、取古书的表、切「哪一套」。 */
 import type { BookTables } from '../../domain/bookDay';
 import { fetchDianjiData } from '../../services/knowledge';
-import { normTime, useJiaStore } from '../../services/jia';
+import { gzOfYear, normTime, useJiaStore } from '../../services/jia';
+import { animalOf } from '../../domain/animalOf';
+import { lunarOf } from '../../domain/lunarLite';
 import { nowClock } from '../../domain/almanacShared';
 import { lazyRetry } from '../shell';
 
@@ -12,6 +14,16 @@ export const cnDate = (d: string) => `${d.slice(0, 4)}年${Number(d.slice(5, 7))
 export const dayCn = (d: string) => (d.slice(0, 4) === nowClock().day.slice(0, 4) ? cnDate(d).slice(5) : cnDate(d));
 /** 摘要条里的生辰：填了时刻的都带上，几个工具一个写法（「2026年3月5日 09:30生」）。 */
 export const bornSum = (date: string, time?: string) => `${cnDate(date)}${normTime(time) ? ` ${time}` : ''}生`;
+
+/** 第十一轮 r24-3：立春换年和正月初一换年算出两个属相的（立春前后出生），说清为什么和平常说的不一样。返回平常说的那个年份。凡是写出「属×」的推算都用这一处（盲审三 t28m-7）。 */
+export const otherYear = (birth: string, gz?: string): number | undefined => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(birth) || !gz || !inRange(birth)) return undefined;
+  const { y } = lunarOf(birth);
+  return gzOfYear(y) === gz ? undefined : y;
+};
+export const lichunSay = (birth: string, gz: string, y: number) => `${gzOfYear(Number(birth.slice(0, 4))) === gz ? '立春后出生，老黄历按立春换年，算新的一年' : '立春前出生，老黄历按立春换年，算上一年'}；平常按正月初一算是属${animalOf(gzOfYear(y))}`;
+/** 生日框后面那半句：「，属马（立春前出生……平常按正月初一算是属羊）」。 */
+export const shuExtra = (birth: string, gz?: string) => { const y = otherYear(birth, gz); return gz ? `，属${animalOf(gz)}${y ? `（${lichunSay(birth, gz, y)}）` : ''}` : ''; };
 
 /** 取过的表。 */
 const tableCache = new Map<string, Promise<BookTables>>();

@@ -79,7 +79,7 @@ describe('「对我」的图和发给 TA 的图（N11g-8、N17g-14）', () => {
 
 describe('合婚：发出去的和屏上同一句大字、同样几条（N17g-8）', () => {
   it('准备结婚、已经结婚：复制文字头一句就是屏上那句，每一条都在屏上找得到', async () => {
-    for (const mode of [/^准备结婚/, /^已经结婚/]) {
+    for (const mode of [/^准备结婚/, /^已结婚/]) {
       const act = async (c: HTMLElement) => { await tap(mode)(c); await fill(['1996-08-12', '1998-03-25'], /^看结果/)(c); };
       const p = await see('#/tuisuan/hehun', { act, tag: `看${mode}` }), txt = p.txt.replace(/\s/g, '');
       const got = (await copyOf('#/tuisuan/hehun', { act, tag: String(mode) })).split('\n');
@@ -197,9 +197,9 @@ describe('替人写好要发的话（N39、N17）', () => {
   const it0 = (itemId: string, label: string, date: string, hour: string) => ({ itemId, label, date, hour }) as never;
   const v = { client: '丁先生、戊女士', items: [it0('nacai', '纳采（过大礼）', '2027-01-23', '巳时（9–11 点，上午）'), it0('anchuang', '安床', '2027-02-17', '午时（11–13 点，中午）'), it0('jiaqu', '嫁娶（迎亲）', '2027-03-04', '')] };
   it('「发给客人」说最近还没办的那天：哪天、几点、办什么', () => {
-    expect(sheetWords('marriage', v, '2027-01-14')).toBe('丁先生、戊女士：下周六（1月23日）上午 9–11 点纳采，2027年3月4日（周四）迎亲，日子都在单子上，东西提前备好。'); // 婚期没定时辰，不说「时辰都在」
+    expect(sheetWords('marriage', v, '2027-01-14')).toBe('丁先生、戊女士：下周六（1月23日）上午 9–11 点纳采，2027年2月17日（周三）中午 11–13 点安床，2027年3月4日（周四）迎亲，日子都在单子上，东西提前备好。'); // 婚期没定时辰，不说「时辰都在」
     expect(sheetWords('marriage', v, '2027-01-21')).toMatch(/^丁先生、戊女士：周六（1月23日）上午 9–11 点纳采/);
-    expect(sheetWords('marriage', v, '2027-01-23')).toBe('丁先生、戊女士：今天（1月23日）上午 9–11 点纳采，2027年3月4日（周四）迎亲，日子都在单子上。');
+    expect(sheetWords('marriage', v, '2027-01-23')).toBe('丁先生、戊女士：今天（1月23日）上午 9–11 点纳采，2027年2月17日（周三）中午 11–13 点安床，2027年3月4日（周四）迎亲，日子都在单子上。');
     expect(sheetWords('kaidian', { client: '', items: [it0('qiyue', '签约交易', '2027-02-20', '未时（13–15 点，下午）'), it0('kaiye', '开业开张', '2027-05-03', '巳时（9–11 点，上午）')] }, '2027-01-14')).toContain('2027年5月3日（周一）上午 9–11 点开业开张'); // 最要紧那件也写，带钟点
     expect(sheetWords('marriage', v, '2027-01-24')).toMatch(/2027年2月17日（周三）中午 11–13 点安床/);
     expect(sheetWords('marriage', v, '2027-03-01')).toMatch(/周四（3月4日）迎亲/); // 没填时辰的不写几点

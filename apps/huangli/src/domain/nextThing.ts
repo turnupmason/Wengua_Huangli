@@ -23,7 +23,7 @@ const LAO = '老习俗';
 const go = (e: EventId, from: string, today: string, n = '') => ({ e, hash: `#/pick?e=${e}&m=${(from > today ? from : today).slice(0, 7)}${from > today ? `&af=${from}` : ''}${n && `&n=${encodeURIComponent(n)}`}` });
 /** date：定的那天；宝宝是生日或预产期。wedding：领证的人已定的婚礼；death：过世那天。 */
 const YING: Step = { name: '迎亲方位、婚床怎么摆', when: '婚礼前', hash: '#/tuisuan/yingqin', note: '接亲往哪边走、上下车朝哪边、床头靠哪面。' };
-export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?: string; death?: string; name?: string; /** 说了不办婚礼 */ noWed?: boolean; /** 「我家」里填了店铺 */ shop?: boolean; /** 已经搬进去、或定了哪天搬 */ moved?: boolean } = {}): Step[] {
+export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?: string; death?: string; name?: string; /** 说了不办婚礼 */ noWed?: boolean; /** 「我家」里填了店铺 */ shop?: boolean; /** 已经搬进去、或定了哪天搬 */ moved?: boolean; /** 过了预产期还没生 */ late?: boolean } = {}): Step[] {
   const year = (what: string): Step => ({ name: `${what}一周年`, when: '满一年', date: yearsOn(date, 1) });
   const huimen = (w?: string): Step => ({ name: '回门', when: '婚礼第三天', ...(w ? { date: plus(w, 2) } : {}), src: LAO, note: '婚礼当天算第一天；也有当天就回的，问问家里长辈。' });
   // 婚床从哪天看起，选日子那页自己算（ahead.ts bedSpan）
@@ -39,7 +39,7 @@ export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?
   if (chain === 'bed') return o.wedding ? [YING, huimen(o.wedding)] : [{ name: '家里别的地方怎么摆', when: '有空就能挪', hash: '#/tuisuan/wojia', note: '不用动工，点了大门朝向就是一张图。' }];
   if (chain === 'wed') return [bed(date), YING, huimen(date), year('结婚')];
   if (chain === 'baby') {
-    const due = date > today;
+    const due = date > today || !!o.late;
     const [man, bai, zhou] = kidMarks(date).map(([, d]) => d);
     const est = due ? '按预产期估的，生了以后改成真实生日。' : '';
     return [
@@ -56,7 +56,7 @@ export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?
       { name: '周岁', when: '满一年', date: zhou, src: LAO, note: '抓周：摆上书、笔、算盘，看孩子先抓哪样。' }];
   }
   if (chain === 'move') return [
-    { name: '安床', when: bedDay('和搬进去'), ...go('anchuang', date, today), src: LAO },
+    { name: '安床', when: bedDay('和搬进去'), ...go('anchuang', plus(date, -7) /* 说了前几天也行，就从前七天列起（盲审三 t30f-4） */, today), src: LAO },
     { name: '水电、物业', when: '搬进去一周左右', date: plus(date, 7), note: '核对过户办好没有：水、电、燃气、宽带；到物业登记车位和门禁。' /* 提前一周的清单里已有「过户」，这里只核对（006-4） */ },
     { name: '暖房', when: '搬进去以后', ...go('yanke', plus(date, 1), today, '暖房'), src: LAO, note: '请亲友来新家坐坐、吃顿饭。' }, year('搬家')];
   if (chain === 'open') return [
@@ -89,7 +89,7 @@ export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?
   const l = zuoqi(o.death);
   const last = l[l.length - 1].date;
   const ji = occurrences({ id: '', kind: 'ji', name: '', ...lunarMd(o.death), from: o.death }, last < today ? today : plus(last, 1))[0];
-  return [...l.map((x) => ({ name: x.label, when: /周年/.test(x.label) ? '按农历算' : `第 ${x.day} 天`, date: x.date, src: LAO, ...(x.note ? { note: `${x.note}。` } : {}) })), stone, { name: '以后每年的忌日', when: '按农历算', date: ji.date, src: LAO, note: `农历${ji.lunar}${ji.note ? `，${ji.note}` : ''}。` }];
+  return [...l.map((x) => ({ name: x.label, when: /周年/.test(x.label) ? '按农历算' : `第 ${x.day} 天`, date: x.date, src: LAO, ...((t) => (t ? { note: `${t}。` } : {}))(/周年/.test(x.label) ? x.note?.replace(/^按农历过世那天算；?/, '') /* 「按农历算」旁边已写 */ : x.note) })), stone, { name: '以后每年的忌日', when: '按农历算', date: ji.date, src: LAO, note: `农历${ji.lunar}${ji.note ? `，${ji.note}` : ''}。` }];
 }
 /** 往后还用得着的：过了的日子不列。 */
 export const stepsAhead = (xs: Step[], today: string) => xs.filter((x) => !x.date || x.date >= today || x.when === '已定');

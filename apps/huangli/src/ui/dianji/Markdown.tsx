@@ -455,9 +455,10 @@ export function cellLines(c: string): string[] {
   const semi = c.length >= 100 || slash.length > 1 ? outer(c, /；/) : [c];
   if (semi.length === 1 && slash.length > 1) return slash;
   if (semi.length < 3 && slash.length === 1) return [c];
-  return semi.map((x) => {
+  const prose = /。/.test(c); // 写成话的（有句号的）留着分号，不然一行行都断在半截；光列名目的照旧不要
+  return semi.map((x, i, all) => {
     const xs = outer(x, / [/／] /), ts = xs.map((y) => y.split(/[ 　]+/));
-    if (xs.length === 1) return name(x);
+    if (xs.length === 1) return `${name(x)}${prose && i < all.length - 1 ? '；' : ''}`;
     return ts.length > 2 && ts[0].length > 3 && ts.every((t) => t.length === ts[0].length) ? ts.map(([a, ...v]) => `**${a}** ${v.map((y) => (y.length === 1 ? `${y}　` : y)).join(' ')}`.trimEnd()).join('<br>') : xs.join('<br>');
   });
 }
@@ -679,7 +680,8 @@ function Toc({ heads, jump, root, shown, path, length, back, from, rest }: {
   const [cur, setCur] = useState<Head>();
   const [part, setPercent] = useState(0);
   const [end, setEnd] = useState<Head | boolean>(false); // 正文末尾露出来了：都展开了才写 100%、节名写最后那一节；还有收着的写还剩几节，不说读完了。记下来「接着读」的仍是真读到的那一行
-  const percent = end && !rest ? 100 : part, now = typeof end === 'object' && !rest ? end : cur;
+  const done = !!end && !rest, percent = done ? 100 : part, now = typeof end === 'object' && !rest ? end : cur;
+  useEffect(() => { const at = done && readAt(path); if (at) try { keepReadAt(path, at.line, 100); } catch { /* 存不了仍可阅读 */ } }, [done, part, path]); // 翻到底就是读完了：下次不再叫人「接着读」
   const btn = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const side = useRef<HTMLElement>(null);
@@ -697,7 +699,7 @@ function Toc({ heads, jump, root, shown, path, length, back, from, rest }: {
       // 浏览器返回会先恢复上一页滚动位置，旧篇章此时还没卸载。
       if (location.hash !== hash || !doc.isConnected) return;
       // 以阅读条的下边为准：跟着眼前最上面那一段走（原来取屏高三分之一，节名比眼前超前两三行）
-      const edge = Math.max(125, (doc.parentElement?.querySelector('.dj-reading')?.getBoundingClientRect().bottom ?? 0) + 14); // 跳过去的标题停在阅读条下 13px，算到了
+      const edge = Math.max(125, (doc.parentElement?.querySelector('.dj-reading')?.getBoundingClientRect().bottom ?? 0) + 18); // 跳过去的标题停在阅读条下 13px（超大字的节名 16px），算到了
       const box = doc.getBoundingClientRect();
       if (!activeTable && box.top > edge) { // 回到篇头以上了：阅读条写回「开头 0%」，不留着刚才读到的那一节。接着读的位置照旧记着
         if (last) { last = 0; setCur(undefined); setPercent(0); setEnd(false); }
@@ -976,7 +978,8 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
     const inside = b.t === 'list' || b.t === 'table';
     const copy = cite && found ? <CopySection hit={b.t === 'table' ? '行' : '条'} text={() => found} cite={(t) => cite(at[1].head, t)} /> : null;
     const body = plain(b, i, inside ? copy : null);
-    return cite && (e || copy) ? <Fragment key={i}>{body}{!inside && copy}{e && <CopySection text={() => sectionText(blocks, e.from, i)} cite={(t) => cite(e.head, t)} />}</Fragment> : body;
+    const whole = cite && e && <CopySection text={() => sectionText(blocks, e.from, i)} cite={(t) => cite(e.head, t)} />;
+    return whole || copy ? <Fragment key={i}>{body}{copy && !inside && whole ? <div className="dj-copies no-print">{copy}{whole}</div> : <>{!inside && copy}{whole}</>}</Fragment> : body;
   };
   const plain = (b: Block, i: number, copy: ReactNode = null): ReactNode => {
           const at = { 'data-line': b.line };

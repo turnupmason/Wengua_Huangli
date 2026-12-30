@@ -240,6 +240,7 @@ export async function search(
           const isHead = /^#{1,6}\s/.test(line), table = line.trim().startsWith('|');
           if (isHead) { heading = plain(line.replace(/^#+\s*/, '')); head = i; }
           if (!res.every((r) => r.test(line))) return;
+          if (dream && !/[梦夢]/.test(b.title + d.title + heading + line)) return; // 问梦的只列讲梦的：不把「水德星」「六蛇」算成梦见水、梦见蛇
           if (!wantDark && DARK.test(line)) return;
           if (i === took) return; // 上面「入宅总论：」那一条已经带上了
           const old = table ? undefined : kept.get(head);

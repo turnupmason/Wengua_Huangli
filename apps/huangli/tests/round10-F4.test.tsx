@@ -21,6 +21,7 @@ const leaf: Record<string, unknown> = {
 vi.mock('../src/services/api', async (orig) => ({
   ...(await orig<typeof import('../src/services/api')>()),
   fetchLeaf: async (d: string) => { if (!leaf[d]) throw new Error('断网'); return { date: d, ...(leaf[d] as object) }; },
+  fetchOften: async (d: string, _n: number, items: unknown[]) => ({ days: [{ date: d, tiers: items.map(() => ({ tier: '平' })) }] }),
   fetchZiliao: async () => ({ hours: [{ zhi: '巳', verdict: '凶' }, { zhi: '午', verdict: '吉' }] }),
 }));
 vi.mock('../src/services/knowledge', async (orig) => ({

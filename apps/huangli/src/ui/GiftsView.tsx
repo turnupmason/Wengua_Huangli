@@ -43,7 +43,7 @@ export function GiftsView() {
     clear(); setMsg(`${editing ? '改好了' : '记下了'}：${name}，${got ? '收' : '送'}${num ? ` ${yuan(num)}` : '了礼'}。`);
   };
   const say = (x: (typeof rows)[number]) => [giftSum(x), x.owe && ((d) => `${yearOf(d, today)}${Number(d.slice(5, 7))}月收的还没回`)(x.list.find(([, g]) => g.in)![1].date)].filter(Boolean).join('，');
-  const was = rows.find((x) => x.who === name)?.list[0][1]; // 名字打出来就看得到上回多少
+  const was = rows.find((x) => x.who === name)?.list.find(([id]) => id !== editing)?.[1]; // 名字打出来就看得到上回多少；正在改的那笔不算上回
   return (
     <div className="home-days guonian">
       <h1>人情账</h1>

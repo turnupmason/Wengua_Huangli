@@ -45,7 +45,7 @@ export async function goodOf(dates: string[], jia: Jia = yueNow(), whyNot?: Map<
     // 填了我家的按我家再问一遍等级，一个月一串，几个月一起问
     const mine = zhuFor(jia) ? (await Promise.all(yms.map((ym) => myDigest(false, all.filter((x) => x.d.startsWith(ym)), true, jia)))).flat() : mineDays(all, () => undefined, homeNow(today));
     return new Set(mine.filter((x) => {
-      const t = talkOn(x, (me && forMe(me, x.d, {})) || undefined, [], false, undefined, false, jia)!, ok = nice(x.yi).some((v) => !/理发|吃饭/.test(v)) && canPush(x, t);
+      const t = talkOn(x, (me && forMe(me, x.d, {}, ((gz) => (gz ? { gz } : {}))(gzFor(jia, me)))) || undefined, [], false, undefined, false, jia)!, ok = nice(x.yi).some((v) => !/理发|吃饭/.test(v)) && canPush(x, t);
       if (!ok) whyNot?.set(x.d, t.hold ? '办事缓一缓' : '没有大事合适办'); // 办事缓一缓：和那天「今天对你」里「办事」那格同一句
       return ok;
     }).map((x) => x.d));

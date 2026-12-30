@@ -12,7 +12,7 @@ import { dayNo, plainTip, type DayTip } from './dayTip';
 export interface Step { do: string; tip: string; est?: true }
 export interface Home {
   /** 忌日、做七、定好的日子。sang：素净的说法。 */
-  days: { name: string; date: string; /** 单按国内时间定、这边差一天的，原来是哪天 */ on?: string; sang?: boolean; event?: EventId; every?: true; /** 替客人定的 */ guest?: true; /** 成绩、结果当天答过的（services/homeLine.ts outOf） */ out?: '出了' | '还没出' }[];
+  days: { name: string; date: string; /** 单按国内时间定、这边差一天的，原来是哪天 */ on?: string; sang?: boolean; event?: EventId; every?: true; /** 自己记的，没填过钟点 */ mine?: true; /** 替客人定的 */ guest?: true; /** 成绩、结果当天答过的（services/homeLine.ts outOf） */ out?: '出了' | '还没出' }[];
   /** 装修中间那几步，正好是哪天（homePlan.ts，N24g-7：明天要去工地，大字叫人挑照片） */
   steps?: ({ date: string } & Step)[];
   /** 家里人的生日：倒数那行已经说了，不另起一句。 */
@@ -112,7 +112,7 @@ export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; 
     // 在自家请客的，他是主人，不叫他「去」（16g-G）
     if (now.event === 'yanke' && !/^约|饭|聚/.test(now.name)) return { t: `定好了${it}`, s: `${day}${it}，${say}` };
     if (now.event && LITTLE.has(now.event)) return { t: `定好了${it}`, s: `${day}定好了${it}，${say}` };
-    return { t: `${it}的日子`, s: `${is}${it}的日子，${now.guest && !over(now, d) ? '单子带上，时辰看准' : say}` }; // 不说「顺顺利利」：同一屏的忌里可能就有这件事（N02-9）
+    return { t: `${it.replace('：', '')}的日子`, s: `${is}${it.replace('：', '')}的日子，${now.guest && !over(now, d) ? '单子带上，时辰看准' : say}` }; // 不说「顺顺利利」：同一屏的忌里可能就有这件事（N02-9）
   }
   const rest = h.rested?.(d);
   if (rest) return { t: rest.slice(-4), s: `${day}${rest}` };

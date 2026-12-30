@@ -2,6 +2,7 @@
 import { fieldHelp } from './fieldHelp';
 import { BOOKS_N, nowClock, ymd, MAX_DAY,      type AlmanacJudgedData, type Couple, type EventId,  type Zhu } from './almanacShared';
 import { shiftMonth } from './selection';
+import { yearOf } from './familyDays';
 import { normTime } from '../services/jia';
 
 
@@ -113,7 +114,7 @@ export const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     items: [
       { id: 'manyue', label: '满月酒', ancient: '宴客', ruleEvent: 'manyue', needs: [], note: '填了宝宝生日，按宝宝的出生年看冲合，从满月那天（出生第 30 天）起挑。' },
       { id: 'titai', label: '剃胎头', ancient: '剃头', ruleEvent: 'titai', needs: [], note: '填了宝宝生日，按宝宝的出生年看冲合，从满月那天起挑，满月逢丁日则提前一天开始看。' },
-      { id: 'bairi', label: '百日', ancient: '宴客', ruleEvent: 'bairi', needs: [], note: '百日宴和满月酒同是请客的喜宴，按满月酒的讲究挑；填了宝宝生日，从出生第 100 天起挑，排在满月之后。' },
+      { id: 'bairi', label: '百日宴', ancient: '宴客', ruleEvent: 'bairi', needs: [], note: '百日宴和满月酒同是请客的喜宴，按满月酒的讲究挑；填了宝宝生日，从出生第 100 天起挑，排在满月之后。' },
     ],
   },
 };
@@ -255,6 +256,10 @@ export interface Commission {
   family?: { name: string; gz: string; rel?: string; kid?: boolean }[];
   /** 装修入伙日课：装修大约要几天（第七轮 k7、x12、k10）；填了，入宅、安床只列装修开工这么多天以后的日子。没填只提醒。 */
   gongqi?: number;
+  /** 从「我家」哪一套带入的、带入那时的生日朝向（ui/ProView.tsx jiaSig）：之后没手改过的，「我家」改了才好说「和定稿时不一样」（盲审三 t20m-B2）。 */
+  fromJia?: string;
+  /** 合伙人只填了称呼、还没选出生年的：先记着，选了出生年才算进 family（盲审三 t07m-9：离开再回来就没了）。 */
+  mateName?: string;
   /** 预产期（第六轮 G-70，从「我家」还没出生的孩子带入或手填）：入宅、安床落在前后一个月内提醒一句，只存本机。 */
   due?: string;
   /** 安葬填的是谁的生日（第六轮 G-27）：亡者或主祭；没选的旧委托印「亡者或主祭」。第七轮 C10：新建的默认「亡者」（不选时本来就按亡者算），客户单印「亡者」。 */
@@ -376,7 +381,7 @@ export const bySoon = (xs: Commission[], today = ymd(new Date())): Commission[] 
 /** 题目已经叫「婚嫁日课」的（没写称呼），下一行不再说一遍（s24m-28）。 */
 export const kindSay = (c: Commission): string => (orderTitle(c).startsWith(KE_TYPES[c.type].label) ? '' : KE_TYPES[c.type].label);
 /** 单子名字里写的是主要那件，最近要办的是别的，补一句（不然看不出为什么排在前面）。 */
-export const soonSay = (c: Commission, today = ymd(new Date())): string => { const x = soonest(c, today); return x && !orderTitle(c).endsWith(`${md(x.d)}${x.it.label.replace(/（.*?）/g, '')}`) ? `最近一件：${md(x.d)}${x.it.label.replace(/（.*?）/g, '')}` : ''; };
+export const soonSay = (c: Commission, today = ymd(new Date())): string => { const x = soonest(c, today); return x && !orderTitle(c).endsWith(`${md(x.d)}${x.it.label.replace(/（.*?）/g, '')}`) ? `最近一件：${yearOf(x.d, today)}${md(x.d)}${x.it.label.replace(/（.*?）/g, '')}` : ''; };
 export type Office = Partial<Pick<Commission, 'office' | 'master' | 'addr' | 'phone'>>;
 /** 上一张替客户出的单子上的馆号、署名、馆址、电话（N39-7）：新单子照着带，在新单子上改了、清了，再下一张就跟着新的。 */
 export function lastOffice(but?: string, list = loadCommissions()): Office {

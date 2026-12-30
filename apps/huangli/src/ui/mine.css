@@ -61,3 +61,9 @@
 .home-rows .mine-go u { text-underline-offset: 3px; }
 .app .mine-list .shun-note { margin: 0; padding-bottom: 14px; }
 .app .remind-page:has(:is(.keep-note, .keep-line)) .mine-list .is-clears small { display: none; } /* 一页只说一次「Safari 会清掉」 */
+/* 自己记的那件底下：上一回交了没有、刚改好的那句、改的那张表，占满一行；上面日子和按钮照旧排 */
+.remind-page .home-rows li:has(> .mine-under) { display: flex; flex-wrap: wrap; }
+.remind-page .home-rows li:has(> .mine-under) > a { flex: 1 0 min-content; }
+.remind-page .home-rows li > .mine-under { flex: 1 0 100%; min-width: 0; }
+.app .remind-page .mine-under small > button { margin-left: 4px; }
+.remind-page .mine-under > .home-form { margin-top: 10px; }

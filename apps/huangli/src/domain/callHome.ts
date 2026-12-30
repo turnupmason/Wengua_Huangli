@@ -33,7 +33,7 @@ export function nextCall(xs: CallFor[], today: string, hour: number, tz?: string
     const h = aheadOf(x.date, tz, hide);
     if (!h && hide >= 0) return [];
     const meal = 18 + h, mid = 24 + h, s = slot(h);
-    const eve = !x.eve ? undefined : meal >= 7 && meal < 23 ? { at: meal, end: 24, clock: `${clock(meal)}以后`, there: '那时国内是除夕傍晚 6 点，正吃年夜饭' } : mid >= 7 && mid < 24 ? { at: mid, end: mid + 2, clock: clock(mid), there: '那时国内正好零点，一起跨年' } : undefined;
+    const eve = !x.eve ? undefined : meal >= 7 && meal < 23 ? { at: meal, end: 24, clock: `${clock(meal)}以后`, there: '那时国内是除夕傍晚 6 点，正吃年夜饭' } : mid >= 7 && mid < 24 ? { at: mid, end: mid + 1 /* 过了那一个钟头就是下一回：到了中午还写「下次…上午 11 点」（盲审三 t19m-M1） */, clock: clock(mid), there: '那时国内正好零点，一起跨年' } : undefined;
     const on = new Date(Date.parse(x.date) + (eve ? 0 : s.n) * 864e5).toISOString().slice(0, 10), md = `${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日`;
     return [{ ...x, on, ...(eve ?? { at: s.at, end: s.end, clock: s.say, there: s.end < 24 ? `${gapSay(h)}，再晚那边就睡了` : `那时国内是${md}早上 8 点，${x.why}` }) }];
   }).filter((x) => x.on > today || (x.on === today && hour < x.end)).sort((a, b) => a.on.localeCompare(b.on) || a.at - b.at)[0];
@@ -43,6 +43,8 @@ export function lateCall(date: string, hour: number, tz?: string): { say: string
   const h = aheadOf(date, tz), dawn = 32 + h;
   if (h >= 0 || hour < 21 + h) return undefined;
   if (dawn <= 21 && hour >= dawn) return { say: '那边天亮了，补个电话', note: '国内已经是第二天早上，昨晚没打的，现在打正好' };
+  // 国内已经过了零点（多伦多除夕中午）：生日刚过，不说「今晚打还赶得上」（盲审三 t19m-M2）
+  if (hour - h >= 24) return { say: '那边已经是第二天，发条消息补一句', note: `国内已经是第二天，生日刚过，先发条消息补一句；想说话的，${dawn <= 21 ? `今天${clock(dawn)}以后` : `明天${slot(h).say}`}打，那边是第二天早上` };
   return { say: '那边夜里了，先发条消息', note: `国内已经夜里了，先发条消息说句生日快乐；想说话的，${dawn <= 21 ? `今天${clock(dawn)}以后` : `明天${slot(h).say}`}打` };
 }
 /** 生日那通电话，当天首页那行怎么写（N34i-1：过了合适的钟点还叫人「下午 1 点前打」）。today 是该打的那天，或者就是生日。 */

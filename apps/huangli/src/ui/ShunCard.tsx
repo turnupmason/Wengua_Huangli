@@ -56,7 +56,8 @@ export function WroteThat({ day }: { day: string }) {
   return x?.n ? <p className="today-note no-print">{tidyUser(`你写的：${x.n.replace(/[。.]$/, '')}，那天${SHUN_WORD[x.v]}`)}</p> : null;
 }
 
-export function ShunCard() {
+/** page：这一页说的是哪天。翻到明天那页问的仍是今天，写上日期，不以为在给明天打分（盲审三 t23f-1、t06f-5）。 */
+export function ShunCard({ page }: { page?: string }) {
   const { day: today, h } = nowClock();
   const [day] = useState(() => askDay(today, h)); // 点的时候跨过五点，不换到另一天
   const all = useShuns();
@@ -66,7 +67,7 @@ export function ShunCard() {
   const [ask] = useState(() => day === today || askYesterday(today));
   const [had] = useState(() => day !== today && !!all[day]); // 昨晚答过的，早上不再问（N34-9），只留看规律那行
   const x = all[day], n = Object.keys(all).length;
-  const name = day === today ? '今天' : '昨天';
+  const name = `${day === today ? '今天' : '昨天'}${page && page !== today ? `（${Number(day.slice(5, 7))}月${Number(day.slice(8))}日）` : ''}`;
   // 正问着「每晚 9 点说一声」「昨天那一课准不准」的，这句先让着；今天点过的照样能改
   const [sad] = useState(() => { const h = homeNow(today); return !!h.sad?.(today) || !!h.sad?.(day); }); // 做七没完、忌日当天和第二天不问（N26-5）
   const may = useAsk('shun', ask && !sad && !x, ['back', 'daily']);
