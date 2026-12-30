@@ -147,7 +147,7 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
     const faq = body.slice(body.indexOf('id="faq"'));
     expect(faq).toContain('完整资料默认只在当前设备');
     expect(faq).toContain('时区标识或与世界标准时间的时差');
-    expect(faq).toContain('勾选「家有孕妇」时，免费选日预告也会发送这个选项');
+    expect(faq).toContain('勾选「家有孕妇」时，免费看每月最好的一天时也会发送这个选项');
     expect(faq).toContain('家人称呼、生肖或生年干支');
     expect(faq).toContain('二维码和链接只带日期和时差');
     expect(faq).toContain('婚嫁等事项可能带双方生肖、父母是否健在的选项');

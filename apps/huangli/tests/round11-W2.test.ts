@@ -76,7 +76,7 @@ describe('官网列的日子和 App 一致', () => {
     expect(year.length).toBeGreaterThan(10);
     expect(h).toContain('2027年开业吉日，全年一览');
     for (const s of said(h, '2026-12')) expect(s).toEqual(app('kaiye', s.date));
-    for (const [i, s] of year.entries()) expect(s.date, String(i)).toBe(free('kaiye', s.date.slice(0, 7)).best?.date);
+    for (const [i, s] of year.entries()) { const f = answerTeaser((k) => ({ m: s.date.slice(0, 7), e: 'kaiye', from: TODAY, scope: 'month' } as Record<string, string>)[k] ?? null, NOW).body as ReturnType<typeof teaserOf>; expect(s.date, String(i)).toBe((f.lead ?? f.best)?.date); } // 同样好的写最早的，同 App 结论卡
     expect(h).toContain('#/pick?e=kaiye&m=2027-04&d=2027-04-05&amp;bk=1">看4月5日');
     expect(h).toContain('只有 13–15 点能用');
   });
@@ -88,13 +88,16 @@ describe('官网列的日子和 App 一致', () => {
       expect(ds, p).toContain(sp.after!.date);
     }
   });
-  it('开工页：右上角去开业；初四到初八先说照习俗、给钟点，等级放后', () => {
+  it('开工页：右上角去开业；初四到初八先说照习俗、给钟点；择日书另看是凶的只在上面说一句，不逐行挂', () => {
     const h = html('kaigong');
     expect(h).toMatch(/class="go" href="\/huangli\/app\/#\/pick\?e=kaiye"/);
     expect(h).not.toContain('#/today');
-    const rows = [...h.matchAll(/<li><a href="[^"]*&d=([\d-]+)"><b class="lab">初(.)<\/b><span class="yd">[^<]*<small class="hrs">([\s\S]*?)<\/small><small>[^<]*另外择日看：(..?)<\/small>/g)].map(([x, d, n, at, tier]) => [x, n, at, tier, d]);
+    const rows = [...h.matchAll(/<li><a href="[^"]*&d=([\d-]+)"><b class="lab">初(.)<\/b><span class="yd">[^<]*<small class="hrs">([\s\S]*?)<\/small>/g)].map(([x, d, n, at]) => [x, n, at, d]);
     expect(rows.map((r) => r[1]).join('')).toBe('四五六七八');
-    for (const [, , at, tier, d] of rows) { expect(at).toMatch(/\d+–\d+ 点/); expect(tier).toBe(app('kaiye', d).tier); }
+    for (const [, , at] of rows) expect(at).toMatch(/\d+–\d+ 点/);
+    expect(rows.every(([, , , d]) => /凶/.test(app('kaiye', d).tier))).toBe(true);
+    expect(h).toContain('单按择日书看，这几天都算不上好日子；照习俗办的不用理会');
+    expect(h).not.toContain('另外择日看');
     expect(h.indexOf('照习俗来')).toBeLessThan(h.indexOf('class="seal'));
   });
   it('提车：和选日子「签约交易」同一套', () => {

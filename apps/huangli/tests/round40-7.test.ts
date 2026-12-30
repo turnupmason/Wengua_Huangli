@@ -11,7 +11,7 @@ import { appPage } from '../server/sharePage';
 import { FUNC, TERMS, typeset } from '../server/typeset';
 import { nextDay, zeriPage } from '../server/zeri';
 import { RATING_BOOKS, TIERS, type AlmanacDuizhao, type AlmanacJudgedData, type EventId } from '../src/domain/almanacShared';
-import { bookRows, bookTally } from '../src/domain/booksSay';
+import { bookRows, bookTallyShort } from '../src/domain/booksSay';
 import { BOOKS } from '../src/domain/dianjiBooks';
 import { toFanFor } from '../src/domain/fanti';
 
@@ -28,10 +28,10 @@ describe('介绍页「从头推一遍」：每一格都是程序算的', () => {
     ([['banjia', '搬家'], ['kaiye', '开业'], ['titou', '理发']] as [EventId, string][]).forEach(([e, label], i) => {
       const day = eventMonth('2027-04', e).days[16] as AlmanacJudgedData;
       const rows = bookRows(duizhaoOf('2027-04-17', e) as AlmanacDuizhao, day, e, label);
-      const says = new Map(rows.map((r) => [r.name.replace(/[《》]/g, ''), r.says]));
+      const says = new Map(rows.map((r) => [r.name.replace(/[《》]/g, ''), r]));
       for (const [, name, stamps] of covers) {
         const stamp = [...stamps.matchAll(/<i class="(\w+)(?: shu)?">([^<]+)<\/i>/g)][i];
-        const want = name === '剋择讲义' ? '复核' : ({ yes: '宜', no: '忌', mute: name === '臞仙肘后神枢' ? '中平' : '没提', same: '宜' } as const)[says.get(name)!];
+        const want = name === '剋择讲义' ? '复核' : { yes: '宜', no: '忌', mute: says.get(name)!.day?.split('，')[0] ?? '没提', same: '同协纪' }[says.get(name)!.says];
         expect(stamp[2], `${label}·${name}`).toBe(want);
         expect(stamp[1]).toBe(({ 宜: 'yi', 忌: 'ji' } as Record<string, string>)[want] ?? 'mu');
       }
@@ -55,11 +55,11 @@ describe('首屏答案卡「几部书说可以」：和点进去看到的同一�
       const app = teaserOf(m, e, undefined, null, undefined, undefined, false, undefined, undefined, 'now');
       const open = app.lead?.books ? app.lead : app.best!;
       const books = open.books!;
-      const tally = bookTally(bookRows(books.duizhao, books.judged, e, ''));
+      const tally = bookTallyShort(bookRows(books.duizhao, books.judged, e, ''));
       expect([site.best!.date, site.lead?.date].includes(open.date), e).toBe(true);
-      expect(site.lead?.date === open.date ? site.lead.say : site.best!.say, e).toBe(tally.split('；')[0]);
+      expect(site.lead?.date === open.date ? site.lead.say : site.best!.say, e).toBe(tally);
       expect(open.say).toBeUndefined();
-      if (site.spring) expect(site.spring.before!.say).toMatch(/^\d 部书/);
+      if (site.spring) expect(site.spring.before!.say).toMatch(/^(?:这天是(?:除夕|大年初一)；)?\d 部书/);
     }
   });
   it('页面把这句单放一行，没有的（结婚、领证、出错）空着', () => {
@@ -143,7 +143,7 @@ describe('按事看吉日目录右边那个日子（7.05）', () => {
     expect(t).toMatch(/3月6日周六次吉/);
   });
   it('最上面几件标题就写着「最近挑哪天」：没有预先算好的也在服务端写出日子、星期和等级，和点进去同一天；北京时间过了零点，昨天的不留', () => {
-    const top = (at: string) => [...zeriPage('/zeri/', false, new Date(at)).html.split('最近挑哪天</h2>')[1].split('</ul>')[0].matchAll(/href="[^"]*\/(\w+)">[^]*?<\/li>/g)].map((m) => [m[1], /class="nw">(\d+月\d+日)<\/span><span class="nw"><span class="desc">(周.|清明|大年初一)<\/span><b class="seal/.exec(m[0])?.slice(1).join('（') + '）'] as const);
+    const top = (at: string) => [...zeriPage('/zeri/', false, new Date(at)).html.split('最近挑哪天</h2>')[1].split('</ul>')[0].matchAll(/href="[^"]*\/(\w+)">[^]*?<\/li>/g)].map((m) => [m[1], /class="nw">(\d+月\d+日)<\/span><span class="nw"><span class="desc">(周.|清明|大年初一)(?:，上班日)?<\/span><b class="seal/.exec(m[0])?.slice(1).join('（') + '）'] as const);
     const before = top('2026-12-27T15:59:00Z'), after = top('2026-12-27T16:01:00Z');
     expect(before).toHaveLength(6);
     for (const [e, d] of before) expect(zeriPage(`/zeri/${e}`, false, new Date('2026-12-27T15:59:00Z')).html.replace(/<[^>]+>/g, ''), e).toContain(d.split('（')[0]);

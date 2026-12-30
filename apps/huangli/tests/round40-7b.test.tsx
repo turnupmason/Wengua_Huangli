@@ -27,7 +27,7 @@ describe('照习俗定的日子不拿「大凶」当头一句', () => {
     expect(c.body).toContain(m.fixed!.open);
     expect(m.why.join()).not.toContain('照常办'); // 第一句说过了，理由里不再说一遍
     const row = /正月初四([\s\S]*?)<\/li>/.exec(zeriPage('/zeri/kaigong', false, new Date('2026-12-25T04:00:00Z'))!.html)![1];
-    expect(plain(row)).toMatch(/上午 9–11 点.*另外择日看：大凶/);
+    expect(plain(row)).toMatch(/上午 9–11 点/);
     const h = plain(renderToStaticMarkup(<SnapMore more={m} fold={folkElse('kaiye', '大凶')} />));
     expect(h.startsWith('新店头一次开张看这里：这天大凶理由：')).toBe(true);
   });

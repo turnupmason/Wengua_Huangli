@@ -644,8 +644,8 @@ function Duizhao({ d, ev, yxjNo, sb, why = '', month = '', more = '', list, rows
   const xj = d.books.find((b) => b.id === 'xieji');
   const saysOf = (b?: { verdict: string | null }) => `说${b?.verdict === '忌' ? '不宜' : '可以'}${lbl}`;
   const tag = (b: AlmanacDuizhao['books'][number], v: string) =>
-    v === 'merged' ? (b.one ? '和上面的专门名单是同一部书' : b.verdict !== xj?.verdict ? `照《协纪辨方书》编，这天却${saysOf(b)}（《协纪》${saysOf(xj)}）` : '和《协纪辨方书》同源') : v === 'yes' ? (b.id === 'quxian' ? '说这天好' : `说可以${lbl}${hitOf(b)}`) : v === 'no' ? (b.id === 'quxian' ? '说这天不好' : `说不宜${lbl}${hitOf(b)}`) /* 走查 2026-12-20：《臞仙》只论日子好坏不点名事，原写「说可以」像漏了事名 */ : b.id === 'quxian' ? '不好不坏' : b.xi ? `细判笼统说${b.xi === '忌' ? '不宜' : '可以'}，没点名${lbl || '这件事'}` : `这天没说到${lbl}`; // 第四轮 A-29；fix14 K1 董公细判：有专篇、只是没说到这天的，不写「没有提到」
-  const quiet = d.books.filter((b, i) => votes[i] !== 'yes' && votes[i] !== 'no' && votes[i] !== 'merged' && !b.grade && !b.note && !b.xi && sb !== `《${b.short}》`);
+    v === 'merged' ? (b.one ? '和上面的专门名单是同一部书' : b.verdict !== xj?.verdict ? `照《协纪辨方书》编，这天却${saysOf(b)}（《协纪》${saysOf(xj)}）` : '和《协纪辨方书》同源') : v === 'yes' ? (b.id === 'quxian' ? '说这天好' : `说可以${lbl}${hitOf(b)}`) : v === 'no' ? (b.id === 'quxian' ? '说这天不好' : `说不宜${lbl}${hitOf(b)}`) /* 走查 2026-12-20：《臞仙》只论日子好坏不点名事，原写「说可以」像漏了事名 */ : b.id === 'quxian' ? '算中吉' : b.zd && !b.xi ? `说这天「${b.zd}」，没点名${lbl || '这件事'}` : b.xi ? `细判笼统说${b.xi === '忌' ? '不宜' : '可以'}，没点名${lbl || '这件事'}` : ((day) => (b.id === 'xieji' && day ? `说这天「${day}」，没点名${lbl || '这件事'}` : `这天没说到${lbl}`))(rows?.find((r) => r.name === '《协纪辨方书》' && r.says === 'mute')?.day); // 第四轮 A-29；fix14 K1 董公细判：有专篇、只是没说到这天的，不写「没有提到」
+  const quiet = d.books.filter((b, i) => votes[i] !== 'yes' && votes[i] !== 'no' && votes[i] !== 'merged' && !b.grade && !b.note && !b.xi && !b.zd && sb !== `《${b.short}》`);
   const kzQuiet = !!rows?.some((r) => r.name === '《剋择讲义》' && r.says !== 'no' && !r.what) && !more;
   return (
     <section className="alm-duizhao">

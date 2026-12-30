@@ -10,13 +10,14 @@ import { EVENT_PLAIN } from '../src/domain/eventPlain';
 import { yearEnd } from '../src/domain/nearBest';
 import { toFanFor } from '../src/domain/fanti';
 import { Solar } from 'lunar-javascript';
-import { oftenOf, teaserOf } from './almanac';
+import { oftenOf, qingOther, teaserOf } from './almanac';
 import { PRICE_SHORT } from '../src/domain/products';
 import { ALIAS, EVENT_TERMS } from '../src/domain/eventSearch';
+import { addDays } from '../src/domain/searchDays';
 import { ONLY_WORK, rowCard } from '../src/domain/pickCard';
 import { goAnyway } from '../src/domain/calendarShare';
 import { cardPath } from './shareCard';
-import { MONTH_TOPICS, SEASON, SLOW_ANSWER, TOP_EVENTS, afterYear, dayCard, dayRow, jizaoCard, judged, lateOf, leadOf, monthOnly, monthPage, monthWindow, nearestGood, officeFirst, seasonPage, soonDay, weddingPage, xiaonianOf, yearCard, yearShown, type SeasonId } from './zeriMonth';
+import { MONTH_TOPICS, SEASON, SLOW_ANSWER, TOP_EVENTS, WORK_FIRST, afterYear, dayCard, dayRow, jizaoCard, judged, lateOf, leadOf, monthOnly, monthPage, monthWindow, nearestGood, officeFirst, overSay, seasonPage, soonDay, weddingPage, workBest, xiaonianOf, yearCard, yearShown, type SeasonId } from './zeriMonth';
 
 const SITE = 'https://wengualabs.com';
 export const BASE = '/huangli/zeri';
@@ -50,7 +51,7 @@ const TIER_CLS: Record<string, string> = { 上吉: 'top', 次吉: 'ji', 平: 'pi
 export const seal = (t: ZongTier) => `<b class="seal ${TIER_CLS[t]}">${t}</b>`;
 /** 人不在东八区的：这页按北京时间，说清北京今天是哪天，一点就到黄历里按当地时间看（2026-12-30 盲审：同一件事两页两个日子，没说是时区）。 */
 /** 标题字（scripts/build-topic-font.py 改名）。 */
-const TOPIC_FONT = '/huangli/app/assets/topic-11cf4fce.woff2';
+const TOPIC_FONT = '/huangli/app/assets/topic-7a7def8a.woff2';
 const ABROAD = `<p class="bj" hidden>这页按北京时间，那边今天是<b></b>。换成你当地的时间，哪天好、什么等级都可能不同。<a href="${APP}#/pick">按我这边的时间看 ›</a></p><script>(function(p){if(new Date().getTimezoneOffset()===-480)return;var d=new Date(Date.now()+288e5),g=document.querySelector('.sn .go');p.querySelector('b').textContent=(d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日';if(g&&/pick/.test(g.href))p.querySelector('a').href=g.href;p.hidden=false})(document.querySelector('.bj'))</script>`;
 /** 题头：墨绿底，和介绍页首屏一家；下面第一张卡压住它的底边。crumbs：走到哪了（最后一项不带网址）。 */
 export const hero = (h1: string, lead: string, crumbs: [string, string?][] = [], more = '') => `<div class="hero"><div class="in">${crumbs.length ? `<nav class="crumb" aria-label="位置">${crumbs.map(([t, u]) => (u ? `<a href="${u}">${esc(t)}</a>` : `<span>${esc(t)}</span>`)).join('<i aria-hidden="true">›</i>')}</nav>` : ''}
@@ -84,7 +85,7 @@ export function zeriPage(path: string, hant: boolean, now = new Date(), preview?
   const [slug, month, more] = id.split('/');
   const topic = more === undefined ? MONTH_TOPICS.find((t) => t.slug === slug) : undefined;
   if (topic && (month !== undefined || monthOnly(topic))) {
-    if (month === undefined) return { status: 302, html: '', to: `${BASE}/${slug}/${today.slice(0, 7)}${lang}` };
+    if (month === undefined) return { status: 302, html: '', to: `${BASE}/${slug}/${addDays(today, 4).slice(0, 7)}${lang}` }; // 月底只剩三四天的，直接看下个月
     if (monthWindow(today).includes(month)) return guard(`${ym(month)}${topic.name}吉日`, `${BASE}/${id}`, topic.ev, hant, () => monthPage(topic, month, today));
     // 过去的月份转到这件事现在的页面，搜索里留着的旧网址不落空
     if (/^\d{4}-(0[1-9]|1[0-2])$/.test(month) && month < today) return { status: 301, html: '', to: `${BASE}/${monthOnly(topic) ? `${slug}/${today.slice(0, 7)}` : slug}${lang}` };
@@ -112,25 +113,36 @@ export function zeriSitemap(now = new Date()): string {
     .map((u) => `<url><loc>${SITE}${u}</loc>${alt(u).map(([l, h]) => `<xhtml:link rel="alternate" hreflang="${l}" href="${SITE}${h}"/>`).join('')}</url>`)
     .join('\n')}\n</urlset>\n`;
 }
+/** 介绍页带 ?lang=zh-Hant 发出去：标题、简介、分享卡的字在服务端就写成繁体（正文由页面自己换）。原来的标题留在 data-jian，点回简体用得上。 */
+export const introFan = (html: string) => {
+  const end = html.indexOf('<style'), fan = toFanFor('');
+  return html.slice(0, end)
+    .replace(/<title>([^<]*)<\/title>/, (_, t: string) => `<title data-jian="${esc(t)}">${fan(t)}</title>`)
+    .replace(/(<meta (?:name|property)="(?:description|og:title|og:description|og:image:alt)" content=")([^"]*)/g, (_, a: string, t: string) => a + fan(t))
+    .replace(/(<link rel="canonical" href="|<meta property="og:url" content=")[^"]*/g, `$1${SITE}/huangli/?lang=zh-Hant`)
+    .replace('content="zh_CN"', 'content="zh_TW"').replace('locale:alternate" content="zh_TW"', 'locale:alternate" content="zh_CN"')
+    // 图直接给繁体那套，不先下一遍简体的
+    + html.slice(end).replace(/<picture>.*?data-fan.*?<\/picture>/g, (x) => x.replace(/(-fan)?(-dark)?\.webp"/g, '-fan$2.webp"'));
+};
 const alt = (u: string): [string, string][] => [['zh-Hans', u], ['zh-Hant', `${u}?lang=zh-Hant`], ['x-default', u]];
 
 /** card：发出去的小图写哪天、什么等级（shareCard.ts，和分享链接同一张）；不给就用总图。 */
-export type Meta = { title: string; desc: string; canon: string; card?: string };
+export type Meta = { title: string; desc: string; canon: string; card?: string; /** 页头「打开黄历」、「按我这边的时间看」带上这一页的月份、领证 */ go?: string };
 
 /**
  * 按事页头一张卡写哪天，和 App 结论卡第一行同一天：等不了的事好日子还远时先给最近能办的；丧事照就近；考试先给上班日；
  * 其余是等级最高里最早的，这个月没有就往后最近的（D-0038 第五节）。previews：从今天所在的月起三个月的免费预告。
  */
-export function answerOf(ev: EventId, today: string, previews: TopicPreview['months']): { date?: string; lab: string; near?: TopicPreview['months'][number]['best']; off?: ReturnType<typeof officeFirst> } {
+export function answerOf(ev: EventId, today: string, previews: TopicPreview['months']): { date?: string; lab: string; near?: TopicPreview['months'][number]['best']; off?: ReturnType<typeof officeFirst>; far?: ReturnType<typeof nearestGood> } {
   const r = previews[0], m0 = today.slice(0, 7), months = [m0, nextMonth(m0), nextMonth(nextMonth(m0))];
   const near = URGENT_SANG.has(ev) ? previews.find((x) => x.best)?.best : undefined;
   if (near) return { date: near.date, lab: '可优先考虑', near };
   const lead = leadOf<{ date: string; tier: ZongTier }>(ev, r), off = officeFirst(ev, m0, today, r.top ? (lead ?? r.best)?.date : undefined /* 这个月只有「平」的：看往后最近的好日子是不是上班日，上书陈情不当头给元旦 */);
   const far = r.top ? undefined : nearestGood(ev, today, (m) => previews[months.indexOf(m)]), soon = soonDay(ev, today, far);
-  const [date, lab] = soon ? [soon, '最近能办的一天'] : off && (!rowCard(ev) || ONLY_WORK.has(ev)) ? [off.date, '要上班日办的，最近的一天']
+  const [date, lab] = soon ? [soon, '最近能办的一天'] : off && (!rowCard(ev) || ONLY_WORK.has(ev)) ? [off.date, '只能上班日办的，最近的一天']
     : lead ? [lead.date, `${afterYear(r.spring, lead.date)}最近的${lead.tier === '上吉' ? '上吉日子' : '好日子'}`]
     : r.top ? [r.best!.date, `${Number(m0.slice(5))}月里最好的一天`] : far ? [far.date, `最近的${far.word}`] : [r.best?.date, '可以考虑的一天'];
-  return { date, lab, off };
+  return { date, lab, off, far };
 }
 /** 没有预先算好的就当场算：从今天所在的月起三个月的免费预告。 */
 const teasers = (ev: EventId, today: string): TopicPreview['months'] => monthWindow(today).slice(0, 3).map((m, i) => teaserOf(m, ev, undefined, i === 0 ? today : null, undefined, undefined, false, today, undefined, 'month'));
@@ -140,12 +152,13 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
   const months = monthWindow(today).slice(0, 3), [m0] = months;
   const mon = (m: string) => `${Number(m.slice(5))}月`;
   const previews = preview?.months ?? teasers(ev, today);
-  const { date, lab, near, off } = answerOf(ev, today, previews);
+  const { date, lab, near, off, far } = answerOf(ev, today, previews), over = far?.over;
   const j = date ? judged(ev, date) : undefined;
   const wg = previews.map((x) => x.best).find((b) => b?.date === date)?.wg;
   const main = j ? dayCard(ev, j, lab, `${pickUrl(ev, j.date.slice(0, 7))}&d=${j.date}`, today, [
     // 丧事按离今天近的排（App 同）；更早的几天也能用，但有俗忌或冲过世的人，写明为什么排后
     near?.before?.length ? `更早还有能用的日子，因为有讲究排在后面：${near.before.map((b) => `<span class="nw">${md(b.date)}</span>，${esc(b.why)}`).join('；')}` : '',
+    over && date === far?.date ? overSay(over) : '',
     wg?.length ? `这一天逢${wg.join('、')}，出门回程的事另挑日子更稳妥` : '',
   ]) : `<section class="card ans"><h2 class="lab">往后一年都没有特别合适的</h2><p>到黄历里看相对好的几天，写明差在哪。</p><p><a class="btn" href="${pickUrl(ev)}">看相对好的几天 ›</a></p></section>`;
 
@@ -175,16 +188,17 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
   const group = EVENT_GROUPS.find((g) => g.label !== '常用' && g.ids.includes(ev));
   const cta = ctaCard(pickUrl(ev), `打开黄历，<span class="nw">挑${esc(name.replace(/（.*/, ''))}的日子</span>`); // 右边有全年一览的，这张卡放左栏，电脑上左边不空一大块
   const sibs = (group?.ids ?? []).filter((x) => x !== ev && !HIDDEN_EVENTS.includes(x));
+  const how = `<section class="plain"><h2>怎么挑出来的</h2>
+<p>${BOOKS_N}择日书逐日合看：说宜的越多、说忌的越少，等级越高；没有一部说宜的，也标「凶」，是没人推荐，不是说犯了什么；<span class="nw">《剋择讲义》</span><span class="nw">专查忌日。</span>${j?.zonghe?.slot ? `这件事《玉匣记》里没有，${j.zonghe.slot === '鳌头通书' /* 本来就在八部里 */ ? '看另外七部' : `加看《${j.zonghe.slot}》`}。` : ''}</p>
+<p>「正好相冲」指天干、地支都相冲相克，冲得最重；也有师傅把天干相同的一起避开。</p>
+<p>这里按北京时间，没有看你家的情况。人在海外的，交节气那几天按当地时间算，日子和等级会有出入。${KID.has(ev) ? '宝宝的事要看宝宝的出生年，到黄历里填上，结果更准。' : '在黄历里填上家人出生年、房子朝向，同一天的等级可能不同。'}${sang ? '丧事不宜久等，能用的日子按离今天近的排在前面。' : ''}</p>
+<p><a class="ml" href="/huangli/#method">方法与依据 ›</a></p>${monthly ? cta : ''}</section>`; // 没有全年一览的放右栏，电脑上右边不空一大块
   const body = `${hero(`${name}，哪天好`, go ? `<b>${go}。</b>${OWN_DAY[ev]}，再看哪天好。` : folk ? `<b>${folk[0]}。</b>${folk[1]}。` : `${esc(sayOf(ev))}。`, [HOME, [name]])}<div class="in two">
 ${xiaonian || main}
 <div class="rt">${xiaonian && quiet(main)}
-${rows && `<section class="card list"><h2>${monthly ? '再看别的日子' : '今天和往后三个月'}</h2><ul class="rows">${rows}</ul>${legend(rows)}</section>`}
-${monthly ? yearCard(monthly, today, Object.fromEntries(months.map((m, i) => [m, previews[i]]))) : ''}</div>
-<section class="plain"><h2>怎么挑出来的</h2>
-<p>${BOOKS_N}择日书逐日合看：说宜的越多、说忌的越少，等级越高；《剋择讲义》<span class="nw">专查忌日。</span>${j?.zonghe?.slot ? `这件事《玉匣记》里没有，${j.zonghe.slot === '鳌头通书' /* 本来就在八部里 */ ? '看另外七部' : `加看《${j.zonghe.slot}》`}。` : ''}</p>
-<p>「正好相冲」指天干、地支都相冲相克，冲得最重；也有师傅把天干相同的一起避开。</p>
-<p>这里按北京时间，没有看你家的情况。人在海外的，交节气那几天按当地时间算，日子和等级会有出入。${KID.has(ev) ? '宝宝的事要看宝宝的出生年，到黄历里填上，结果更准。' : '在黄历里填上家人出生年、房子朝向，同一天的等级可能不同。'}${sang ? '丧事不宜久等，能用的日子按离今天近的排在前面。' : ''}</p>
-<p><a class="ml" href="/huangli/#method">方法与依据 ›</a></p>${monthly ? cta : ''}</section>
+${rows && `<section class="card list"><h2>再看别的日子</h2><ul class="rows">${rows}</ul>${legend(rows)}</section>`}
+${monthly ? yearCard(monthly, today, Object.fromEntries(months.map((m, i) => [m, previews[i]]))) : how}</div>
+${monthly ? how : ''}
 </div>
 <div class="in">
 ${monthly ? '' : cta}
@@ -193,7 +207,7 @@ ${sibs.length ? `<section class="plain"><h2>${esc(group!.label)}类的其他事<
   const last = months[2], span = `${ym(m0)}到${last.slice(0, 4) === m0.slice(0, 4) ? mon(last) : ym(last)}`;
   return { body, meta: {
     title: `${name}吉日：${monthly ? `${yearShown(today)}年每月哪天好` : `${span}哪天好`} · 问卦•黄历`,
-    desc: j ? `${name}，${lab.replace(/^可优先考虑$/, '最近能用的一天').replace('要上班日办的，', '上班日里')}是${j.date.slice(0, 4)}年${md(j.date)}（${wk(j.date)}），${tierOf(j)}${lateOf(ev, j)}。${BOOKS_N}择日书合看，每部书怎么说都写出来，免费看，不用登录。` : `${name}挑日子：${BOOKS_N}择日书合看，免费看每月最好的一天。`,
+    desc: j ? `${name}，${lab.replace(/^可优先考虑$/, '最近能用的一天').replace('只能上班日办的，', '上班日里')}是${j.date.slice(0, 4)}年${md(j.date)}（${wk(j.date)}）${lab.includes(tierOf(j)) ? '' : `，${tierOf(j)}`}${lateOf(ev, j)}。${BOOKS_N}择日书合看，每部书怎么说都写出来，免费看，不用登录。` : `${name}挑日子：${BOOKS_N}择日书合看，免费看每月最好的一天。`,
     canon: `${BASE}/${ev}`, card: j && cardPath(j.date, tierOf(j), ev) } };
 }
 
@@ -203,7 +217,7 @@ export const quiet = (card: string) => card.replace(' ans"', '"');
 export const ctaCard = (href: string, label: string) => `<section class="card cta">
 <h2>想看得更细？</h2>
 <dl><div><dt>免费</dt><dd>每个月最好的一天和每部书怎么说、最近的周末好日子、每天的宜忌。没有广告，不用登录。</dd></div>
-<div><dt>会员</dt><dd>全部候选日和逐日依据；按家人出生年和房子朝向再筛，推荐几点办。<small>${PRICE_SHORT}；每个账号可先免费试用一次，7 天。<a href="/huangli/#price">价格说明 ›</a></small></dd></div></dl>
+<div><dt>会员</dt><dd>全部候选日和逐日依据；按家人出生年和房子朝向再筛，推荐几点办。<small>${PRICE_SHORT}；每个账号可先免费试 7 天，限一次。<a href="/huangli/#price">价格说明 ›</a></small></dd></div></dl>
 <p><a class="btn" href="${href}">${label} ›</a></p>
 </section>`;
 
@@ -228,10 +242,10 @@ function liveDay(ev: EventId, today: string): { date: string; tier: ZongTier } |
   } catch (error) { console.error('zeri index day failed', ev, error); return undefined; }
 }
 const nwMd = (d: string) => `<span class="nw">${md(d)}</span>`;
-/** 目录右边要先说一声的两天：清明、大年初一。 */
+/** 目录右边要先说一声的几天：清明、除夕、大年初一。 */
 function folkDay(date: string): string {
   const [y, m, d] = date.split('-').map(Number), l = Solar.fromYmd(y, m, d).getLunar();
-  return l.getJieQi() === '清明' ? '清明' : l.getMonth() === 1 && l.getDay() === 1 ? '大年初一' : '';
+  return l.getJieQi() === '清明' ? '清明' : l.getMonth() === 1 && l.getDay() === 1 ? '大年初一' : l.next(1).getMonth() === 1 && l.next(1).getDay() === 1 ? '除夕' : '';
 }
 function indexBody(today: string, all?: Record<string, TopicPreview>): string {
   const gs = EVENT_GROUPS.filter((g) => g.label !== '常用');
@@ -239,8 +253,8 @@ function indexBody(today: string, all?: Record<string, TopicPreview>): string {
     // 最上面那几件只写头一句
     const nian = x === 'jizao' && all && xiaonianOf(today)[0], d = nian ? { date: nian.d } : nextDay(x, all?.[x]) ?? (k ? undefined : liveDay(x, today)), say = sayOf(x); // 祭灶照小年，和点进去头一张卡一样
     // 最近能办的只是「平」、三个月里另有好日子的：右边写好日子（和介绍页首屏同一天），「平」写进说明（2026-12-30 盲审：同一件事两页两个答案）
-    const gm = d && 'tier' in d && d.tier === '平' && !URGENT_SANG.has(x) ? all?.[x]?.months.find((m) => m.top) : undefined, far = gm && (leadOf(x, gm as Parameters<typeof leadOf>[1]) ?? gm.best) as { date: string; tier: ZongTier }, at: { date: string; tier?: ZongTier } | undefined = far ?? d;
-    return `<li${k}><a href="${BASE}/${x}"><b class="nm">${esc(labelOf(x))}</b><span class="desc">${x === 'jiaqu' ? '办婚礼或迎亲；只领证的，点「领证」' : far ? `赶时间，${nwMd(d!.date)}也能办（平）` : esc(k ? say : say.split(/[；。]/)[0])}</span>${at ? `<span class="at"><span class="nw">${md(at.date)}</span><span class="nw"><span class="desc">${folkDay(at.date) || wk(at.date)}</span>${at.tier ? seal(at.tier) : '<b class="seal">小年</b>'}</span></span>` : x === 'jiaqu' ? '<span class="at"><span class="desc">按生肖看</span></span>' : ''}</a></li>`;
+    const gm = d && 'tier' in d && d.tier === '平' && !URGENT_SANG.has(x) ? all?.[x]?.months.find((m) => m.top) : undefined, far = (gm && WORK_FIRST.has(x) ? workBest(x, today) : gm && (leadOf(x, gm as Parameters<typeof leadOf>[1]) ?? gm.best)) as { date: string; tier: ZongTier } | undefined, at: { date: string; tier?: ZongTier } | undefined = far ?? d;
+    return `<li${k}><a href="${BASE}/${x}"><b class="nm">${esc(labelOf(x))}</b><span class="desc">${x === 'jiaqu' ? '办婚礼或迎亲；只领证的，点「领证」' : far && !/以后/.test(lateOf(x, judged(x, d!.date))) /* 夜里十点才能用的不算「赶时间也能办」（2026-12-30 盲审） */ ? `赶时间，${nwMd(d!.date)}也能办（平）` : !k && at?.tier && folkDay(at.date) === '清明' && qingOther(x, at.date) ? `介意清明的，用${nwMd(qingOther(x, at.date))}` : esc(k ? say : say.split(/[；。]/)[0])}</span>${at ? `<span class="at"><span class="nw">${md(at.date)}</span><span class="nw"><span class="desc">${folkDay(at.date) || wk(at.date)}${WORK_FIRST.has(x) && !/[六日]/.test(wk(at.date)) ? '，上班日' : ''}</span>${at.tier ? seal(at.tier) : '<b class="seal">小年</b>'}</span></span>` : x === 'jiaqu' ? '<span class="at"><span class="desc">按生肖看</span></span>' : ''}</a></li>`;
   };
   const groups = gs.map((g, i) => {
     const ids = g.ids.filter((x) => !HIDDEN_EVENTS.includes(x));
@@ -266,7 +280,7 @@ const ONLY_WORDS: Record<string, string> = { tiche: '提车 买车 新车 接车
 /** 目录页的搜索与开合（r33-9）：只在本页筛，不发给服务器；没有脚本时不显示搜索框。空格去掉、繁体先换成简体再比；名字对上的排在前面。 */
 const FIND = `(function(){var f=document.querySelector('.find'),q=f.q,o=f.querySelector('p'),g=[].slice.call(document.querySelectorAll('.grp')),was=g.map(function(d){return d.open}),rest=document.querySelectorAll('.jump,.season'),zero=document.getElementById('zero'),M='@@MAP@@';
 function norm(s){return s.toLowerCase().replace(/\\s+/g,'').replace(/[\\u3400-\\u9fff]/g,function(c){for(var i=1;i<M.length;i+=2)if(M[i]===c)return M[i-1];return c})}
-function run(){var v=norm(q.value),n=0;document.documentElement.classList.toggle('finding',!!v);rest.forEach(function(x){x.hidden=!!v});g.forEach(function(d,i){var c=0,top=9;d.querySelectorAll('li').forEach(function(l){var nm=norm(l.querySelector('.nm').textContent),t=norm(l.querySelector('.desc').textContent),s=!v?0:nm.indexOf(v)>=0||v.indexOf(nm)>=0?1:l.dataset.k.split(' ').some(function(w){w=norm(w);return w&&(w.indexOf(v)>=0||(w.length>1&&v.indexOf(w)>=0))})?2:t.indexOf(v)>=0?3:9;l.hidden=s>8;l.style.order=s;if(s<9)c++;if(s<top)top=s});d.hidden=d.id==='only'?!v||!c:!c;d.style.order=top;if('open' in d)d.open=v?!!c:was[i];if(d.id!=='only'||v)n+=c});zero.hidden=!v||!!n;o.textContent=!v?'':n?'找到 '+n+' 件':'没有这个名字，换个说法试试'}
+function run(){var v=norm(q.value),n=0;document.documentElement.classList.toggle('finding',!!v);rest.forEach(function(x){x.hidden=!!v});g.forEach(function(d,i){var c=0,top=9;d.querySelectorAll('li').forEach(function(l){var nm=norm(l.querySelector('.nm').textContent),t=norm(l.querySelector('.desc').textContent),s=!v||nm===v?0:nm.indexOf(v)>=0||v.indexOf(nm)>=0||l.dataset.k.split(' ').some(function(w){return norm(w)===v})?1:l.dataset.k.split(' ').some(function(w){w=norm(w);return w&&(w.indexOf(v)>=0||(w.length>1&&v.indexOf(w)>=0))})?2:t.indexOf(v)>=0?3:9;l.hidden=s>8;l.style.order=s;if(s<9)c++;if(s<top)top=s});d.hidden=d.id==='only'?!v||!c:!c;d.style.order=top;if('open' in d)d.open=v?!!c:was[i];if(d.id!=='only'||v)n+=c});zero.hidden=!v||!!n;o.textContent=!v?'':n?'找到 '+n+' 件':'没有这个名字，换个说法试试'}
 q.addEventListener('input',run);f.addEventListener('submit',function(e){e.preventDefault();q.blur()});document.querySelectorAll('.jump a').forEach(function(a){a.addEventListener('click',function(){document.querySelector(a.hash).open=true})});if(q.value)run()})()`;
 /** 搜索用的简繁对照：只收目录里出现的字，「简繁简繁…」。 */
 let findMap: string | undefined;
@@ -309,17 +323,17 @@ ${alt(self).map(([l, h]) => `<link rel="alternate" hreflang="${l}" href="${SITE}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1d2c28">
 ${hant ? '' : `<link rel="preload" href="${TOPIC_FONT}" as="font" type="font/woff2" crossorigin>\n`}<style>${CSS.replace(/\/\*[^]*?\*\//g, '')}</style>${hant ? FAN : ''}
-<style id="night" media="(prefers-color-scheme: dark)">:root{--xuan:#171f1d;--card:#232e29;--mo:#f1ebdd;--mo-2:#d9d1c0;--mo-3:#bbb3a2;--rule:rgba(237,227,200,.12);--rule-2:rgba(237,227,200,.22);--ji:#83cda1;--xiong:#ff9181;--jin:#c9a86a;--zhu:#f1ebdd;--on:#171f1d}</style>
+<style id="night" media="(prefers-color-scheme: dark)">:root{color-scheme:dark;--xuan:#171f1d;--card:#232e29;--mo:#f1ebdd;--mo-2:#d9d1c0;--mo-3:#bbb3a2;--rule:rgba(237,227,200,.12);--rule-2:rgba(237,227,200,.22);--ji:#83cda1;--xiong:#ff9181;--jin:#c9a86a;--zhu:#f1ebdd;--on:#171f1d}</style>
 <script>try{var t=localStorage.getItem('wengua.web.theme');if(t==='dark'||t==='light')document.getElementById('night').media=t==='dark'?'all':'not all'}catch(e){}${hant ? '' : "try{if(localStorage.getItem('huangli.zt')==='fan'&&!/[?&]lang=/.test(location.search))location.replace(location.pathname+'?lang=zh-Hant'+location.hash)}catch(e){}"}</script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
 <header class="sn"><div class="in">
-${keep(`<a class="brand" href="/huangli/">${LOGO}<b>问卦•黄历</b></a>`)}
+${keep(`<a class="brand" href="/huangli/">${CAL_LOGO}<b>问卦•黄历</b></a>`)}
 <nav class="ln" id="ln" aria-label="主导航">${keep(`<a href="${BASE}/">按事看吉日</a><a href="/huangli/#books">典籍</a><a href="/huangli/#price">价格</a><a href="/huangli/#faq">常见问题</a><a href="/support#almanac">帮助</a><a class="in-menu" href="/about">关于我们</a>`)}</nav>
 @@SWITCH@@
 <button class="ic" id="theme" type="button" aria-label="切换深浅色" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
-<a class="go" href="${ev ? pickUrl(ev as EventId) : APP}">打开黄历</a>
+<a class="go" href="${meta.go ?? (ev ? pickUrl(ev as EventId) : APP)}">打开黄历</a>
 <button class="ic mn" type="button" aria-label="菜单" aria-controls="ln" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div></header>
 <main id="main" tabindex="-1">
@@ -343,11 +357,13 @@ const TOP = `(function(){var d=document,n=d.getElementById('night'),t=d.getEleme
 function dark(){return matchMedia(n.media).matches}function bar(o){m.querySelector('path').setAttribute('d',o?'M6 6l12 12M18 6 6 18':'M4 7h16M4 12h16M4 17h16');m.setAttribute('aria-expanded',String(o));m.setAttribute('aria-label',o?'关上菜单':'菜单');l.classList.toggle('on',o)}function shut(){bar(false)}
 var MOON='M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z',SUN='M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8';function ic(){t.querySelector('path').setAttribute('d',dark()?SUN:MOON);t.setAttribute('aria-label',dark()?'换成浅色':'换成深色')}
 t.hidden=m.hidden=false;ic();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',ic);t.onclick=function(){var x=dark()?'light':'dark';n.media=x==='dark'?'all':'not all';put('wengua.web.theme',x);ic()};
-m.onclick=function(){bar(m.getAttribute('aria-expanded')!=='true')};
+m.onclick=function(e){var o=m.getAttribute('aria-expanded')!=='true';bar(o);if(o&&!e.detail)l.querySelector('a').focus()};
 d.addEventListener('keydown',function(e){if(e.key==='Escape'&&l.classList.contains('on')){shut();m.focus()}});
 ['click','focusin'].forEach(function(k){d.addEventListener(k,function(e){if(!m.contains(e.target)&&(!l.contains(e.target)||(k==='click'&&e.target.closest('a'))))shut()})});
 var z=d.querySelector('[data-z]');z.onclick=function(){put('huangli.zt',z.dataset.z)}})()`;
 /** 公司标志，同介绍页顶栏。 */
+/** 产品标：小日历，和首页产品卡、App 图标同一个；公司标 LOGO 只放页脚。 */
+export const CAL_LOGO = '<svg viewBox="20 18 60 68" aria-hidden="true"><path d="M20 26h13v-8h7v8h20v-8h7v8h13v60H20zM27 37v42h46V37zM35 43h12v6H35zM53 43h12v6H53zM35 56h12v6H35zM53 56h12v6H53zM35 69h12v6H35zM53 69h12v6H53z" fill-rule="evenodd"/></svg>';
 export const LOGO = '<svg viewBox="20 18 60 66" aria-hidden="true"><path d="M20 18h13v7h-6v59h-7zM39 18h41v66h-7V25H39zM35 38h12v6H35zM53 38h12v6H53zM35 51h30v6H35zM35 64h30v6H35z"/></svg>';
 
 /** 等级怎么读：放在头一张列表底下。 */
@@ -358,7 +374,7 @@ export const legend = (rows: string) => `<p class="legend"><span class="nw">${se
 // 绿只给宜、吉，红只给忌、凶。弹性、网格排版的框里不直接放字（server/typeset.ts 会把字拆成几截）。tests/round40-7.test.ts 核字号、圆角。
 // 繁体标题的宋体（iPhone、安卓没有自带的）：和 App 繁体用同一份文件（scripts/build-ui-fonts.py），只写进繁体页，简体页一个字不多；省流量、网慢的不下，条件同介绍页。
 const FAN = `
-<style>@font-face{font-family:'WG Fan';src:url('/huangli/app/assets/fan-600-9abb98b1.woff2') format('woff2');font-weight:600;font-display:swap}
+<style>@font-face{font-family:'WG Fan';src:url('/huangli/app/assets/fan-600-b51f6c13.woff2') format('woff2');font-weight:600;font-display:swap}
 :root:lang(zh-Hant):not([data-local-fonts]){--song:'WenguaDot','Noto Serif TC','Songti TC','Source Han Serif TC','WG Fan','MingLiU','SimSun',serif}</style>
 <script>(function(n){if(n&&(n.saveData||/^(slow-2g|2g)$/.test(n.effectiveType)||n.downlink>0&&n.downlink<=2.5))document.documentElement.dataset.localFonts=''})(navigator.connection)</script>`;
 const CSS = `
@@ -377,7 +393,7 @@ ul,ol{padding:0;list-style:none}
 a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 b{font-weight:600}
 main p a,main small a{text-decoration:underline;text-underline-offset:3px}
-a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--jin);outline-offset:2px;border-radius:4px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--jin);outline-offset:2px;border-radius:4px}
 .sn :focus-visible,.hero :focus-visible,footer :focus-visible{outline-color:var(--gold)}
 a:active,summary:active{opacity:.6}
 [hidden]{display:none!important}
@@ -389,7 +405,7 @@ a:active,summary:active{opacity:.6}
 .in{width:100%;max-width:1200px;margin:0 auto;padding:0 16px}
 .skip{position:absolute;left:16px;top:-60px;z-index:3;padding:10px 16px;border-radius:0 0 10px 10px;background:var(--ya);color:#171f1d}.skip:focus{top:0}main:focus{outline:0}
 
-.sn{position:sticky;top:0;z-index:2;padding-top:env(safe-area-inset-top,0px);border-bottom:1px solid #d8bd8647;background:var(--lu);color:var(--ya)}
+.sn{container:nav/inline-size;position:sticky;top:0;z-index:2;padding-top:env(safe-area-inset-top,0px);border-bottom:1px solid #d8bd8647;background:var(--lu);color:var(--ya)}
 .sn .in{display:flex;align-items:center;gap:4px;min-height:60px}
 .brand{display:flex;align-items:center;gap:8px;min-height:44px;margin-right:auto;white-space:nowrap}
 .brand svg{flex:none;width:22px;height:24px;fill:var(--gold)}
@@ -403,7 +419,7 @@ a:active,summary:active{opacity:.6}
 .ln a{display:flex;align-items:center;min-height:48px;padding:0 8px}
 @media (max-width:959px){.mn{margin-right:-12px}.ln.on{position:absolute;top:100%;left:0;right:0;display:grid;padding:4px 16px 14px;border-bottom:1px solid #d8bd8647;background:var(--lu);color:var(--ya);font-size:16px}.ln a{justify-content:space-between;min-height:50px;padding:0;border-bottom:1px solid #d8bd8620}.ln a::after{content:'›';color:var(--gold);font-size:20px}}
 @media (max-width:374px){.sn .in{gap:0}.go{padding:0 10px}.lang{padding:0 4px;min-width:40px}.brand{gap:6px}.brand b{font-size:17px;letter-spacing:0}}
-.bj{margin-top:12px;color:var(--ya-2)}.bj b{color:var(--ya);white-space:nowrap}
+.bj{margin-top:12px;color:var(--ya-2)}.bj :is(b,a){white-space:nowrap}.bj b{color:var(--ya)}
 
 /* 题头和下面那张卡：墨绿底往下多铺一截，卡压住它的底边 */
 .hero{padding:4px 0 72px;color:var(--ya);background:linear-gradient(160deg,#24362f,var(--lu) 60%)}
@@ -414,6 +430,7 @@ a:active,summary:active{opacity:.6}
 .crumb a{display:inline-block;margin:0 -8px;padding:11.5px 8px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#f1ebdd66}
 .crumb i{font-style:normal}
 h1{font:400 28px/1.3 var(--song);text-wrap:balance}
+p,li,dd,.desc{text-wrap-style:pretty}
 .lead{margin-top:8px;max-width:40em;color:var(--ya-2)}
 h2{font:400 20px/1.4 var(--song);letter-spacing:.04em;text-wrap:balance}
 h3{font:400 17px/1.4 var(--song);letter-spacing:.04em}
@@ -432,7 +449,7 @@ h3{font:400 17px/1.4 var(--song);letter-spacing:.04em}
 .lab{font:400 16px/1.6 var(--sans);letter-spacing:0;color:var(--mo-2)}
 .lab small{font:inherit;color:var(--mo-3)}
 .day{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}
-.d{font:400 28px/1.4 var(--song);font-variant-numeric:lining-nums;white-space:nowrap}
+.d{font:400 28px/1.4 var(--song);font-variant-numeric:lining-nums}
 .d small{font-size:17px}
 .seal{display:inline-block;flex:none;padding:0 8px;border:1px solid currentColor;border-radius:4px;font:600 16px/1.6 var(--sans);letter-spacing:0;white-space:nowrap;color:var(--jin)}
 .seal.ji,.seal.top{color:var(--ji)}.seal.xiong,.seal.worst{color:var(--xiong)}
@@ -447,7 +464,9 @@ h3{font:400 17px/1.4 var(--song);letter-spacing:.04em}
 .qian b{display:block;padding:4px 3px;background:#f3ecd9;box-shadow:inset 0 0 0 1px #f3ecd9,inset 0 0 0 2px #21201a33;color:#211f1a;font:400 16px/1.2 var(--song);text-align:center;white-space:nowrap}
 .qian i{font:normal 13px/1.2 var(--sans);white-space:nowrap}
 .qian :is(.yes,.no) i{align-self:start;width:26px;border-radius:4px;background:#226243;color:#fffdf7;font:normal 17px/1.5 var(--song);text-align:center;box-shadow:0 0 0 1px #fffdf755}
+.qian .yes i.shu{width:auto;padding:5px 3px;font:normal 14px/1.2 var(--song)}
 .qian .no i{background:#9e382c}
+@media (hover:hover){.ml:hover{text-decoration-thickness:2px}}
 .qian .mu b{background:#aeb1a6;box-shadow:none;color:#1b1d1a}
 .qian .nine{grid-template-columns:repeat(9,minmax(0,1fr))}
 .qian p{margin-top:12px}
@@ -542,18 +561,18 @@ blockquote{margin:16px 0 0;padding-left:16px;border-left:2px solid var(--jin);ma
 footer{margin-top:48px;padding:48px 0 24px;background:var(--lu);color:var(--ya-2);font:14px/1.7 var(--sans)}
 footer .in{display:grid;gap:28px}
 .fb{display:flex;align-items:center;gap:10px;margin-bottom:8px;color:var(--ya)}.fb svg{width:22px;height:24px;fill:var(--gold)}.fb b{font:400 18px/1.7 var(--song);letter-spacing:.12em}
-footer nav{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:20px}
+footer nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px}
 footer nav b{display:block;margin-bottom:4px;color:var(--gold)}
-footer a{display:flex;align-items:center;min-height:44px;white-space:nowrap}
+footer a{display:flex;align-items:center;min-height:44px;white-space:nowrap}footer p a{white-space:normal;overflow-wrap:anywhere}
 .fl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;padding-top:20px;border-top:1px solid #d8bd8647;font-size:13px}
-@media (hover:hover){.chips a:hover,.zoo a:hover{border-color:var(--mo-3)}.btn:hover{opacity:.9}.rows a:hover .yd,.events a:hover .nm{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rule-2)}footer a:hover,.lang:hover{color:var(--gold)}}
+@media (hover:hover){.chips a:hover,.zoo a:hover{border-color:var(--mo-3)}.btn:hover,.go:hover{opacity:.9}.rows a:hover .yd,.events a:hover .nm{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rule-2)}footer a:hover,.lang:hover{color:var(--gold)}}
 @media (max-width:344px){.sn .brand svg{display:none}}
 @media (max-width:359px){.d{font-size:24px}.rows .yd{font-size:16px;white-space:nowrap}.rows .yd.none,.rows .yd small{white-space:normal}.qian ol{padding-inline:0}.qian .nine :is(.yes,.no) i{width:22px;font-size:16px;line-height:1.6}.rows a,.rows li>div{grid-template-columns:3.4em minmax(0,1fr) auto;column-gap:8px}}
-@media (max-width:429px){.yr .d{font-size:24px}.yr .d small{font-size:16px}}
+@media (max-width:429px){.yr .d{font-size:28px}.yr .d small{display:block;margin-bottom:-4px;font-size:16px}}
 @media (max-height:420px){.sn{position:static}html{scroll-padding-top:8px}}
 @media (min-width:560px){.btn{display:inline-block;padding-inline:28px}.go2{display:flex;flex-wrap:wrap;align-items:center}.zoo{grid-template-columns:repeat(4,minmax(0,1fr))}.months .chips{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (min-width:720px){.in{padding:0 24px}footer{padding:56px 0 28px}footer .in{grid-template-columns:minmax(0,1fr) auto;gap:28px 48px}footer nav{gap:20px 72px}.fl{grid-column:1/-1}.sn .in{min-height:68px}.log section{display:grid;grid-template-columns:10em minmax(0,1fr);gap:16px}.log li:first-child{margin-top:0}.hero{padding-bottom:88px}.hero:not(:has(.crumb)){padding-top:40px}h1{font-size:44px}.d{font-size:34px}h2{font-size:24px;letter-spacing:0}.lab{letter-spacing:0}.card{padding:24px}.card h2{font-size:20px}.events{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}.card .events li:nth-last-child(2):nth-child(odd){border-bottom:0}.cta dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}}
-@media (max-width:311px){#theme{display:none}.sn .in{padding:0 8px}}@media (max-width:279px){.brand b{display:none}}
+@container nav (max-width:19.5em){.sn #theme{display:none}.sn .in{gap:0;padding:0 8px}.go{padding:0 8px}.lang{padding:0 4px;min-width:40px}}@container nav (max-width:16em){.mn{margin-right:-6px}.brand b{display:none}.sn .brand svg{display:block}}
 @media (min-width:1024px){h1{font-size:48px}}
 @media (min-width:960px){.ln{display:flex}.mn,.ln .in-menu{display:none}.plain .cta{margin-top:24px;color:var(--mo)}.plain .cta dl{grid-template-columns:minmax(0,1fr);gap:12px}.two{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;gap:16px 24px;align-items:start}.rt{grid-column:2;grid-row:1/3}}
 `;

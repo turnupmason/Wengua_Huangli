@@ -159,9 +159,9 @@ describe('介绍页', () => {
     expect(page.match(/class="(?:phone|peek)"/g)).toEqual(['class="phone"']);
     expect(tierOf(eventMonth('2027-01', 'banjia').days[22])).toBe('上吉');
     expect(tierOf(eventMonth('2027-04', 'kaiye').days[4])).toBe('上吉');
-    expect(tierOf(eventMonth('2027-04', 'titou').days[28])).toBe('次吉');
+    expect(tierOf(eventMonth('2027-04', 'titou').days[14])).toBe('上吉');
     expect(page).toContain('这个月 5&nbsp;日是上吉');
-    expect(page).toContain('这个月 29&nbsp;日是次吉');
+    expect(page).toContain('这个月 15&nbsp;日是上吉');
     for (const s of ['没有广告，不用登录', '为什么，用白话告诉你', '每部书怎么说']) expect(page.slice(0, page.indexOf('id="example"'))).toContain(s);
   });
   it('链接都落得到：按月页、更新记录', () => {

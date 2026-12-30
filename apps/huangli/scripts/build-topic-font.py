@@ -18,6 +18,7 @@ chars = '0123456789年月日（周一二三四五六日）宜忌没有这件事'
 class Song(HTMLParser):
     """取出用宋体标题字的那些字：h1–h3 和 zeri.ts 里写了 var(--song) 的几个类；里面的小字、等级章是黑体，不取。"""
     ON, OFF = {'brand', 'd', 'shu', 'yd', 'at', 'nm', 'fb'}, {'seal', 'only', 'none'}
+    VOID = {'meta', 'link', 'img', 'input', 'br', 'path'}
 
     def __init__(self):
         super().__init__()
@@ -31,10 +32,12 @@ class Song(HTMLParser):
             on = True
         if tag == 'small' or cls & self.OFF:
             on = False
-        if tag not in ('meta', 'link', 'img', 'input', 'br', 'path'):
+        if tag not in self.VOID:
             self.stack.append((tag, on))
 
     def handle_endtag(self, tag):
+        if tag in self.VOID:  # <path/> 也会报一次结束：原来一路弹空，标志后面的「问卦•黄历」就没收进来
+            return
         while len(self.stack) > 1 and self.stack.pop()[0] != tag:
             pass
 

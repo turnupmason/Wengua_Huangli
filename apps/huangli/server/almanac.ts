@@ -22,7 +22,7 @@ import { beforeJieOf, stackTips, zongheOf } from './zonghe';
 import { signShare, verifyShare } from './shareSign';
 import { ruleChangeOf } from './ruleChange';
 import { EVENT_LIST, RULESET, SANNIANG_DAYS, YANKE_FEST, yankeFestSay, folkFixedOf, folkFixedSay, LATE_RE, nearFirst, sujiDay, sujiNames, chongWang, NO_SHAN, NO_YXJ, RULESET_TAG, URGENT_SANG, SOON_SANG, guiyueDay, noHourDay, canUse, ruleOf, TIERS, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, MAX_MONTH, MAX_DAY, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacDuizhao, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacZonghe, type Couple, type EventId, type Zhu, type ZongTier, compareTier } from '../src/domain/almanacShared';
-import { bookOnly, bookRows, bookShare, bookTally, type BestBooks } from '../src/domain/booksSay';
+import { bookOnly, bookRows, bookShare, bookTallyShort, type BestBooks } from '../src/domain/booksSay';
 import { EVENTS as YXJ_EVENTS, binlangMonth, coupleChecks, dayFacts, judge, marriageYear, today, type DayFacts, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
 import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
@@ -1098,7 +1098,8 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
   // 介绍页首屏（scope=month）也要（第十轮 p36-N3）
   const cny = event === 'chuxing' ? all.find((d) => d.lunarLabel === '正月初一')?.date : undefined;
   // 官网首屏、按事看吉日只要一句：几部说可以、有没有说不好的，和「每部书怎么说」头一行同一个数
-  const say = (d: AlmanacJudgedData) => (scope === 'month' ? { say: bookTally(bookRows(duizhaoOf(d.date, ruleOf(event)), bookOnly(d), event, '')).split('；')[0] } : {});
+  const nian = (d: AlmanacJudgedData) => (dayFacts(d.date).festival === '除夕' ? '这天是除夕；' : d.lunarLabel === '正月初一' ? '这天是大年初一；' : '');
+  const say = (d: AlmanacJudgedData) => (scope === 'month' ? { say: nian(d) + bookTallyShort(bookRows(duizhaoOf(d.date, ruleOf(event)), bookOnly(d), event, '')) } : {});
   const dt = (d?: AlmanacJudgedData): DayTier | null => (d ? { date: d.date, tier: tierOf(d), ...only(d), ...say(d) } : null);
   const spring = cny && top.length && (!from || from < cny) ? { spring: { before: dt(top.find((d) => d.date < cny)), after: dt(top.find((d) => d.date > cny)) } } : {};
   // D-0038 第 2 条：最好的一天把每部书怎么说都给出来（头一行另是一天的，那天也给；「我家」、新人的升降、几点办都不带）

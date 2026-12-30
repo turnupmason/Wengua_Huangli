@@ -55,6 +55,9 @@ for mo in json.loads((D / "B015-dong-yueri.json").read_text(encoding="utf-8"))["
                 ji = [t for t in ji if t not in ("婚姻", "起造（不载）")]
             dong[(m, gz)] = {"jishen": [], "xiongshen": [], "yi": yi, "ji": ji,
                              "buyi": any("百事" in t or "诸事" in t for t in ji)}
+            # 2026-12-30（官网盲审）：这天的总断照录，只供页面如实写「说这天大凶，没点名这件事」，不记票（D-0010）
+            if lv in DONG_BAD | DONG_GOOD | {"慎用", "平", "小用"}:
+                dong[(m, gz)]["zd"] = lv.replace("（按语）", "") + ("，宜慎" if "宜慎" in (det.get("why") or "") else "")
             # fix14 K1：干支细判原话（「同上」「同甲申」照所指那条展开），只给页面如实说明，不记票（不改等级）
             why = det.get("why") or ""
             keys = list(day["ganzhi"])

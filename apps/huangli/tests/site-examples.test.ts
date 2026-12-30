@@ -94,7 +94,7 @@ it('软件画面的说明和现行结论一致：2027 年 4 月搬家', () => {
   expect(on('平')).toEqual([5, 29]);
   expect(on('次吉')).toEqual([]);
   // 第二张（每部书怎么说）第三十三批换成 4 月 17 日，和「从头推一遍」同一天
-  expect(page).toContain('4 月 17 日搬家的「每部书怎么说」：3 部书说可以，没有一部说不好');
+  expect(page).toContain('4 月 17 日搬家的「每部书怎么说」：3 部书说可以；《董公选择日要览》说这天「次吉，宜慎」，没点名这件事');
   expect(days[16].zonghe?.yes).toHaveLength(3);
   expect(days[16].zonghe?.no).toHaveLength(0);
 });

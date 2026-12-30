@@ -15,7 +15,7 @@ export async function yearRows(event: EventId, today: string, zhu?: Zhu): Promis
   const ms = Array.from({ length: 12 }, (_, i) => `${y}-${String(i + 1).padStart(2, '0')}`).filter((m) => m >= now);
   const got = await Promise.all(ms.map((m) => fetchTeaser(m, event, today /* 和按事页翻月一样从今天问起；从那个月一号问，太远的不答（r33d-1） */, undefined, zhu, false, undefined, 'month')));
   return got.map((t, i) => {
-    const b = t.best, tag = b && [b.late, b.sj?.replace(/（.*?）/g, '')].filter(Boolean).join('，');
+    const b = t.lead ?? t.best /* 同样好的取最早，和按事页那张表、头一行同一天 */, tag = b && [b.late, b.sj?.replace(/（.*?）/g, '')].filter(Boolean).join('，');
     return { good: t.top > 0, line: b ? `${mdOf(b.date)}（${weekOf(b.date)}）${b.tier}${tag ? `，${tag}` : ''}` : `${Number(ms[i].slice(5))}月没有` };
   });
 }
