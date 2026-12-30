@@ -233,7 +233,7 @@ describe('第八轮盲审', () => {
     expect(text(html('xingfan'))).toContain('《协纪》说这天忌「出行」');
   });
   it('结婚写明周末有没有；正月理发、调休上班写一声', () => {
-    expect(text(html('jiaqu/2027-05'))).toContain('这个月的周末没有上吉、次吉的');
+    expect(text(html('jiaqu/2027-05'))).toContain('这个月的周末、放假没有上吉、次吉的');
     expect(text(html('titou'))).toContain('（次吉，正月里）');
     expect(text(html('chunjie-chuxing'))).toMatch(/2月14日（周日）.{0,20}大陆调休上班/);
   });
@@ -324,7 +324,7 @@ describe('第十一轮盲审', () => {
   }, 120000);
   it('领证不拿接亲钟点说「没有」；洗头先说照洗；祭灶不另给当地的好日子', () => {
     const t = text(page('lingzheng/2027-02'));
-    expect(t).toMatch(/女方属猪：平，?接亲没有好钟点/);
+    expect(t).toMatch(/女方属猪：平只登记、不接亲的，照样可以用/);
     expect(t).toContain('只去登记、不接亲的，照样可以用');
     expect(text(page('muyu'))).toContain('平常照洗，不用挑');
     expect(page('jizao')).not.toContain('class="bj" data-e');
@@ -359,7 +359,7 @@ describe('第十二轮盲审', () => {
   });
   it('丧事：每月领头那天逢岁破也写明；周末没有的写清是哪个月', () => {
     expect(text(page('chubin'))).toContain('2月2日（周二）逢岁破');
-    expect(text(page('jiaqu/2027-04'))).toContain('这个月的周末没有上吉、次吉的');
+    expect(text(page('jiaqu/2027-04'))).toContain('这个月的周末、放假没有上吉、次吉的');
   });
   it('按月页有十二生肖那张表，上面按等级各写一行；每部书的小字收进「这些字怎么看」', () => {
     const h = page('lingzheng/2027-02'), top = h.slice(0, h.indexOf('<details class="why"'));
@@ -492,5 +492,38 @@ describe('第十七轮盲审', () => {
     expect(no('xiufang')).not.toContain('请师傅看');
     const say = (d: string) => ziliaoOf('chengfu', dayFacts(d)).some((x) => x.includes('重丧日')); // 子月癸日
     expect([say('2026-12-25'), say('2026-12-24')]).toEqual([true, false]);
+  });
+});
+describe('第十八轮盲审', () => {
+  const text = (h: string) => h.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '');
+  it('装修：三部说可以、没有说忌的，为什么还不到上吉写明', () => {
+    expect(text(html('zhuangxiu'))).toContain('《玉匣记》只有讲动土的一篇，那篇不取这天，所以不给「上吉」');
+  });
+  it('结婚按月：长假、周末能考虑的「平」列出来，格子里也写休息日', () => {
+    const t = text(html('jiaqu/2027-10'));
+    expect(t).toMatch(/别的休息日，可以考虑（平）：10月1日（周五，国庆放假）/);
+    expect(t).toContain('放假有10月1日');
+  });
+  it('调休上班的周六写明；全年一览说清工作日按大陆算', () => {
+    expect(text(html('qiyue'))).toContain('用10月9日（调休上班，次吉）');
+    expect(text(html('maifang'))).toContain('人在海外的，看当地哪天办公');
+  });
+  it('摆酒不挑钟点写一句；满月、百日近几个月多列几天，逢赤口、清明写明', () => {
+    for (const e of ['yanke', 'manyue', 'bairi']) expect(text(html(e)), e).toContain('摆酒不挑钟点');
+    expect(text(html('manyue'))).toMatch(/另有[^。]*4月5日（周一，清明，上吉）/);
+    expect(text(html('manyue'))).toContain('逢赤口日，老讲究忌请客');
+  });
+  it('入宅、安神位互相指过去，给同一天', () => {
+    const both = (e: string) => /两件想同一天办，可以看([^（]+)/.exec(text(html(e)))?.[1];
+    expect(both('banjia')).toBeTruthy();
+    expect(both('chuhuo')).toBe(both('banjia'));
+  });
+  it('祭祀页：除夕、初一、拜天公写日期和钟点', () => {
+    const t = text(html('jisi'));
+    for (const x of [/除夕2月5日（周五）[^›]*13–15 点/, /大年初一2月6日（周六）[^›]*点/, /初九拜天公2月14日（周日）[^›]*点/]) expect(t).toMatch(x);
+  });
+  it('搜得到：离职、招员工、断母乳、interview', () => {
+    const h = html('');
+    for (const w of ['离职', '招员工', '断母乳', 'interview']) expect(h, w).toContain(w);
   });
 });

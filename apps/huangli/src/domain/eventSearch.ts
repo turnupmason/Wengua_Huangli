@@ -517,7 +517,8 @@ export const loveDays = (today: string): [string, string][] => { const now = new
 /** 英文与拼音（第四轮 Q-13）：几个常用词；事项的拼音编号（kaiye、banjia）也认。 */
 /** 第九轮 T9（z3-T2）：拼音先换成汉字再搜，和打汉字同一个结果（原来 tiche 只给签约，提车给签约＋出行）。 */
 const PINYIN: Record<string, string> = { tiche: '提车', kaidian: '开店', jiehun: '结婚', hunli: '婚礼', qiaoqian: '乔迁', lvyou: '旅游', lifa: '理发', banjia: '搬家' };
-const EN: Record<string, EventId> = { ct: 'qiuyi', wedding: 'jiaqu', marry: 'jiaqu', marriage: 'jiaqu', move: 'banjia', moving: 'banjia', 'open house': 'banjia', opening: 'kaiye', open: 'kaiye', travel: 'chuxing', trip: 'chuxing', funeral: 'anzang', haircut: 'titou', /* 第八轮 U12-16 */ cafe: 'kaiye', coffee: 'kaiye', 'coffee shop': 'kaiye', shop: 'kaiye', store: 'kaiye', restaurant: 'kaiye' };
+/** 官网「按事看吉日」的搜索也用这份 */
+export const EN: Record<string, EventId> = { interview: 'kaoshi', exam: 'kaoshi', flight: 'chuxing', 'grand opening': 'kaiye', renovation: 'zhuangxiu', contract: 'qiyue', lease: 'qiyue', engagement: 'dinghun', ct: 'qiuyi', wedding: 'jiaqu', marry: 'jiaqu', marriage: 'jiaqu', move: 'banjia', moving: 'banjia', 'open house': 'banjia', opening: 'kaiye', open: 'kaiye', travel: 'chuxing', trip: 'chuxing', funeral: 'anzang', haircut: 'titou', /* 第八轮 U12-16 */ cafe: 'kaiye', coffee: 'kaiye', 'coffee shop': 'kaiye', shop: 'kaiye', store: 'kaiye', restaurant: 'kaiye' };
 
 /** said：页面上照这个叫法写（「买车（按签约交易）」，第十一轮 r09-8）；婚嫁、丧事不带。 */
 /** 这件本身不用挑日子的，点进去看的是另一件（签租约、头一天开门），不带这个叫法，免得说「没有接客人的好日子」（N18-A）；想挑也行、约好了面谈的照带。 */

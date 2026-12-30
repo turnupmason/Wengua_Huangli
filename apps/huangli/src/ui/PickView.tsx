@@ -1614,9 +1614,16 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const [bk] = useState(() => hashParam('bk') === '1' && !!initial.date);
   useEffect(() => {
     if (!bk) return;
-    let n = 0;
+    let n = 0, seen = 0, last = NaN;
     const stop = () => { clearInterval(t); ['wheel', 'touchmove', 'keydown'].forEach((k) => removeEventListener(k, stop)); };
-    const t = setInterval(() => { if (sideRef.current?.querySelector('.alm-duizhao')) { stop(); toBooks(); } else if (++n > 120) stop(); }, 100);
+    // 上面的理由晚到（考试面试）会把书单往下推：出来以后再盯两秒，被推开了就跟过去
+    const t = setInterval(() => {
+      const el = sideRef.current?.querySelector('.alm-duizhao');
+      if (!el) { if (++n > 120) stop(); return; }
+      const y = Math.round(el.getBoundingClientRect().top + window.scrollY);
+      if (y !== last) { last = y; toBooks(); }
+      if (++seen > 20) stop();
+    }, 100);
     ['wheel', 'touchmove', 'keydown'].forEach((k) => addEventListener(k, stop, { passive: true }));
     return stop;
   }, [bk]); // eslint-disable-line react-hooks/exhaustive-deps

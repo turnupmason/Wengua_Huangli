@@ -624,7 +624,7 @@ function FreeBooks({ books: { judged: j, duizhao, listQuote }, ev, noAsk, up }: 
       <h3 aria-level={2} className="alm-basis-title">这一天的依据</h3>
       {(!up || bookNos(rows)) && <p className="alm-why-note pick-books-say">{tidy(`${up ? '' : `${bookTally(rows)}。`}${bookNos(rows) ? `${bookNos(rows)}。` : ''}`)}</p>}
       <Duizhao said={up} open={ev !== 'qiuyi' /* 看病的不把「受死」摊开（r10-11） */} d={duizhao} rows={rows} list={listQuote} ev={ev} yxjNo={no} sb={sb} why={why ? upOff(plainYxj(why), ev) : ''} />
-      {!noAsk && <LockLine about={doLabel(ev)} say="这一天各部书怎么说免费；十二个时辰哪个好、按家里每个人细算、别的日子的依据，要会员。" />}{/* 丧事页只在页尾一行小字给（D-0039 第 7 条） */}
+      {!noAsk && <LockLine about={doLabel(ev)} say={`这一天各部书怎么说免费；${/^(yanke|manyue|bairi)$/.test(ev ?? '') ? '' /* 摆酒不挑钟点 */ : '十二个时辰哪个好、'}按家里每个人细算、别的日子的依据，要会员。`} />}{/* 丧事页只在页尾一行小字给（D-0039 第 7 条） */}
     </section>
   );
 }
@@ -645,7 +645,9 @@ function Duizhao({ d, ev, yxjNo, sb, why = '', month = '', more = '', list, rows
   const saysOf = (b?: { verdict: string | null }) => `说${b?.verdict === '忌' ? '不宜' : '可以'}${lbl}`;
   const tag = (b: AlmanacDuizhao['books'][number], v: string) =>
     v === 'merged' ? (b.one ? '和上面的专门名单是同一部书' : b.verdict !== xj?.verdict ? `照《协纪辨方书》编，这天却${saysOf(b)}（《协纪》${saysOf(xj)}）` : '和《协纪辨方书》同源') : v === 'yes' ? (b.id === 'quxian' ? '说这天好' : `说可以${lbl}${hitOf(b)}`) : v === 'no' ? (b.id === 'quxian' ? '说这天不好' : `说不宜${lbl}${hitOf(b)}`) /* 走查 2026-12-20：《臞仙》只论日子好坏不点名事，原写「说可以」像漏了事名 */ : b.id === 'quxian' ? '算中吉' : b.zd && !b.xi ? `说这天「${b.zd}」，没点名${lbl || '这件事'}` : b.xi ? `细判笼统说${b.xi === '忌' ? '不宜' : '可以'}，没点名${lbl || '这件事'}` : ((day) => (b.id === 'xieji' && day ? `说这天「${day}」，没点名${lbl || '这件事'}` : `这天没说到${lbl}`))(rows?.find((r) => r.name === '《协纪辨方书》' && r.says === 'mute')?.day); // 第四轮 A-29；fix14 K1 董公细判：有专篇、只是没说到这天的，不写「没有提到」
-  const quiet = d.books.filter((b, i) => votes[i] !== 'yes' && votes[i] !== 'no' && votes[i] !== 'merged' && !b.grade && !b.note && !b.xi && !b.zd && sb !== `《${b.short}》`);
+  /** 没点名这件事、可忌相近的（买房：《协纪》忌立券交易）：单列一行，和官网同一句 */
+  const nearOf = (b: AlmanacDuizhao['books'][number]) => /^忌/.exec(rows?.find((r) => r.name === `《${b.short}》` && r.says === 'mute')?.day ?? '')?.input;
+  const quiet = d.books.filter((b, i) => votes[i] !== 'yes' && votes[i] !== 'no' && votes[i] !== 'merged' && !b.grade && !b.note && !b.xi && !b.zd && sb !== `《${b.short}》` && !nearOf(b));
   const kzQuiet = !!rows?.some((r) => r.name === '《剋择讲义》' && r.says !== 'no' && !r.what) && !more;
   return (
     <section className="alm-duizhao">
@@ -677,7 +679,7 @@ function Duizhao({ d, ev, yxjNo, sb, why = '', month = '', more = '', list, rows
             <p className="alm-row-head">
               <b><BookName t={nm(b)} ev={ev} m={mz} /></b>
               {b.grade && ev !== 'qiuyi' /* 「受死」「天和」这些分档名看病的不看（r10-11），说好说坏右边照写 */ && <span className="alm-tag">{tidy(/死/.test(b.grade) ? '说这天不好' : `列为「${b.grade.replace(/（.*）$/, '')}」`)}</span>}
-              <span className={`alm-tag ${votes[i] === 'no' ? 'is-ji' : votes[i] === 'yes' ? 'is-yi' : ''}`}>{tidy(tag(b, votes[i]))}</span>
+              <span className={`alm-tag ${votes[i] === 'no' ? 'is-ji' : votes[i] === 'yes' ? 'is-yi' : ''}`}>{tidy(nearOf(b) ? `${nearOf(b)}，只提醒` : tag(b, votes[i]))}</span>
             </p>
             {b.note && <p className="alm-src">{tidy(noteNoJuan(b.note).replace(/[^。！？]$/, '$&。'))}</p>}
             {origLines(b).length > 0 && (
