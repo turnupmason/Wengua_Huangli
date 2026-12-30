@@ -100,11 +100,11 @@ export function bookTally(rows: BookRow[], /** 给了就写出《剋择讲义》
   const same = rows.find((r) => r.says === 'same');
   // 第十一轮 r34-6：没有说忌的，先说这一句，不报一串数
   if (!rows.some((r) => r.says === 'no') && !same?.what) {
-    const y = rows.filter((r) => r.says === 'yes').length, kz = rows.some((r) => r.name === KZ && r.day), off = rows.find((r) => r.name !== KZ && r.says === 'mute' && DAY_OFF.test(r.day ?? '')), also = rows.filter((r) => r.also);
+    const y = rows.filter((r) => r.says === 'yes').length, kz = rows.some((r) => r.name === KZ && r.day), offs = rows.filter((r) => r.name !== KZ && r.says === 'mute' && DAY_OFF.test(r.day ?? '')), off = offs.length > 0, also = rows.filter((r) => r.also);
     // 没点名这件事、可说这天不好的，不写「没有说忌的」（2026-12-30 官网盲审：搬家 8 月 11 日上吉，《董公》说这天大凶）；
     // 《剋择讲义》有可制的小忌也一样：领证 2 月 26 日披麻，不写「没有一部说不好」（同日第五轮）
     const small = kz ? `${KZ}有小忌${j ? `（${kzTips(j).join('、')}），不降等级` : ''}` : '';
-    return `${y ? `${y} 部书说可以${off || kz || also.length ? '' : '，没有说忌的'}` : '几部书都没提到这件事'}${off ? `；${off.name}说这天「${off.day}」，没点名这件事` : ''}${also.length ? `；${also.map((r) => r.name).join('')}另说这天${also[0].also}` : ''}${small ? `；${small}` : !off && !also.length && y ? '；其余没提到这件事' : ''}`;
+    return `${y ? `${y} 部书说可以${off || kz || also.length ? '' : '，没有说忌的'}` : '几部书都没提到这件事'}${off ? `；${offs.map((r) => `${r.name}说这天「${r.day}」`).join('、')}，没点名这件事` : ''}${also.length ? `；${also.map((r) => r.name).join('')}另说这天${also[0].also}` : ''}${small ? `；${small}` : !off && !also.length && y ? '；其余没提到这件事' : ''}`;
   }
   return `${rows.length} 部书里，${counts(rows)}${same ? `；另 1 部${same.name}照《协纪》编，${same.what ? `这天却${same.what}` : '说法一样'}` : ''}`;
 }

@@ -56,7 +56,7 @@ describe('按事看吉日专题页', () => {
 
   it('丧事按最近能用排，写明更早的为什么排后', () => {
     const t = text(zeriPage('/zeri/anzang', false, NOW).html);
-    expect(t).toContain('可优先考虑');
+    expect(t).toMatch(/可以考虑\s*，/);
     expect(t).toMatch(/也能用：[ \d]+月/); // 同一行前面已写那天，这里只列别的（原来「能用的日子」把那天又列一遍）
   });
 

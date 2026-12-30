@@ -301,11 +301,11 @@ a:active, summary:active, button:active { opacity: .6; }
 .cmp tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
 .cmp thead th:first-child { display: none; }
 .cmp thead th { padding: 8px 8px 4px 0; word-break: keep-all; text-align: left; font: 600 13px/1.5 var(--sans); color: var(--mo-3); }
-.cmp thead th.us { padding-left: 8px; border-radius: 10px 10px 0 0; background: var(--hong-bg); color: var(--mo); }
+.cmp thead th.us { padding-left: 12px; border-radius: 10px 10px 0 0; background: var(--hong-bg); color: var(--mo); }
 .cmp tbody th { grid-column: 1 / -1; padding: 8px 8px 4px 0; border-top: 1px solid var(--rule); background: linear-gradient(to right, transparent 38.46%, var(--hong-bg) 38.46%); /* 本产品那一列的底色不被项目名断开：前一列占 1/2.6 */ text-align: left; font: 400 17px/1.4 var(--song); letter-spacing: .04em; }
 .cmp td:not(.us) { text-wrap: balance; } /* 右列有不拆的词，Safari 会把逗号甩到行首，不用 */
 .cmp td { padding: 0 8px 8px 0; font: 16px/1.6 var(--sans); color: var(--mo-2); }
-.cmp td.us { padding-left: 8px; background: var(--hong-bg); color: var(--mo); }
+.cmp td.us { padding-left: 12px; background: var(--hong-bg); color: var(--mo); }
 .cmp tbody tr:last-child td.us { border-radius: 0 0 10px 10px; }
 
 /* 软件画面、分享图：手机上横着滑；图、标签、标题、说明四行，三张各自对齐 */
@@ -780,7 +780,7 @@ body { text-spacing-trim: space-all; }
 <section class="sec alt" id="scenes">
   <div class="wrap">
     <h2 class="sec"><span class="nw">家里、店里要办事，</span><span class="nw">先来挑个日子</span></h2>
-    <p class="lead">选日子里共 117&nbsp;件事，分 13&nbsp;类。填上家人生日、大门朝向，会避开相冲的（会员，<span class="nw">可先免费试 7&nbsp;天</span>）。</p>
+    <p class="lead">选日子里共 117&nbsp;件事，分 13&nbsp;类。填上家人生日、大门朝向，会避开相冲的（会员，<span class="nw">可先免费试 7&nbsp;天）。</span></p>
     <ul class="more">
       <li><a href="/huangli/zeri/lingzheng">领证</a></li>
       <li><a href="/huangli/zeri/tiche">提车</a></li>
@@ -1051,12 +1051,12 @@ body { text-spacing-trim: space-all; }
           </ol>
           <h3>等级怎么定</h3>
           <p>八部书逐日合看，一共六票。《剋择讲义》不计票，专查忌日；《协纪》《诹吉》一脉相承，算一票，两书都有说法时，<span class="nw">以《协纪》为准。</span></p>
-          <p>《玉匣记》给搬家、签约这类事列了吉日名单，名单里没有的日子，按它说忌算一票。《臞仙》通篇只评日子，评到上吉（天和、地和、人和，照成化本原序；《玉匣记》引的正相反）算一票宜，评到受死、四废这类凶日算一票忌。《董公》会点名哪件事能办、哪件不能，点了名才算票；只说这天好不好的，原话照写出来，不算票。</p>
-          <p>先数票：说忌的不少于说宜的，先定为「凶」；哪部书都没提到的日子也归在这里，意思是没有书推荐，不是说那天有凶煞。说宜的更多、但有忌票的，先定为「平」；没有忌票的，一两票宜通常是「次吉」，三票以上通常是「上吉」。</p>
+          <p>《玉匣记》给搬家、签约这类事列了吉日名单，名单里没有的日子，按它说忌算一票。《臞仙》通篇只评日子，评到上吉（天和、地和、人和，照成化本原序）算一票宜，评到受死、四废这类凶日算一票忌。《董公》会点名哪件事能办、哪件不能，点了名才算票；只说这天好不好的，原话照写出来，不算票。</p>
+          <p>先数票：说忌的不少于说宜的，先定为「凶」；哪部书都没提到的日子也归在这里，意思是没有书推荐，不是说那天有凶煞。说宜的更多、但有忌票的，先定为「平」；没有忌票的，一两票宜通常是「次吉」，三票以上通常是「上吉」；别的书没单列这件事，点名的那部给了「上吉」、《臞仙》也评「上吉」的，两票就定「上吉」。</p>
           <p>《剋择讲义》按具体事项复核忌日，可能调整等级。遇到大忌，避开当天。俗忌只有这本书提到时降一等，其他书也提到时避开当天。页面上写「小忌」的（书里注明有办法化解），和其他书里的零散讲究一样，一般不降等级，只在同一等级里排在后面；动土、起造、下葬这类事，一天里有两条以上说不宜，降一等。说宜的排在前面。</p>
           <p>其他规则也会影响等级。比如《协纪辨方书》的宜忌等第为「下下」，或没有宜票且至少三票忌，先按「大凶」处理。事项专条、家人资料和可用时辰也可能改变最终等级，请以所选事项当天的说明为准。</p>
           <h3>其余的书做什么</h3>
-          <p>《永吉通书》《选择求真》等补充忌日规则。入殓、出殡还要查其中的专门条目。</p>
+          <p>《永吉通书》《选择求真》等补充忌日规则。入殓、出殡还要查《永吉通书》的专门条目，那两件事它也算一票。</p>
           <p>「今日」里的好时辰、喜神财神方位、年景诗等，各注明出自哪部书。</p>
           <p>给择日师的日课附坐山资料，照录《永吉通书》《剋择讲义》的原表。</p>
           <h3>填了「我家」以后</h3>
@@ -1174,6 +1174,7 @@ var FWL = [];
   if (asked) { var cn = document.querySelector('link[rel=canonical]'); if (cn) cn.href = 'https://wengualabs.com/huangli/?lang=zh-Hant'; }
   set(asked ? 'fan' : saved === 'fan' || saved === 'jian' ? saved : /^zh-(hk|tw|mo|hant)\b/i.test(navigator.language || '') ? 'fan' : 'jian', false);
   btn.addEventListener('click', function () { set(cur === 'fan' ? 'jian' : 'fan', true); });
+  document.addEventListener('click', function (e) { if (asked && !saved && e.target.closest('a[href^="/huangli/app/"]')) try { localStorage.setItem(KEY, 'fan'); } catch (x) { /* 私密窗口 */ } }, true); // 从繁体网址进来的，点进黄历还是繁体
 })();
 // 手机时区在哪个地区：价格的参考币种、首屏「工作日」照哪里的假日，共用（同 src/domain/products.ts fxRegion、US_TZ）；认不出给 ''
 function placeOf() {
