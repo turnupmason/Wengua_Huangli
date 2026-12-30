@@ -617,7 +617,7 @@ h3{font:400 17px/1.4 var(--song);letter-spacing:.04em}
 .card[data-alt]{margin-top:0}
 .ask{margin-top:16px}.hb+.hb{margin-left:10px}.hb{display:inline-flex;margin-bottom:8px;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--gold);border-radius:10px;color:var(--ya)}main p .hb{text-decoration:none}
 .abroad .cnh,.finding .bj{display:none}
-.plain{padding:24px 0 0;color:var(--mo-2)}
+.plain{padding:24px 0 0;color:var(--mo-2)}.plain+.card{margin-top:24px}
 .plain h2{color:var(--mo)}
 .plain p{max-width:46em}
 
