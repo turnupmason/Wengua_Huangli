@@ -59,7 +59,7 @@ describe('按月看吉日', () => {
 
   it('过去的月份转到事项页，太远的、乱写的 404', () => {
     expect(zeriPage('/zeri/kaiye/2026-11', false, NOW)).toMatchObject({ status: 301, to: '/huangli/zeri/kaiye' });
-    expect(zeriPage('/zeri/tiche', false, NOW)).toMatchObject({ status: 302, to: '/huangli/zeri/tiche/2026-12' });
+    expect(zeriPage('/zeri/tiche', false, NOW)).toMatchObject({ status: 302, to: '/huangli/zeri/tiche/2027-03' }); // 去最近有好日子的那个月（第十三轮盲审）
     for (const p of ['kaiye/2028-01', 'kaiye/2027-13', 'kaiye/x', 'banjia/2027-01/x', 'constructor', 'dongtu/2027-01']) expect(zeriPage(`/zeri/${p}`, false, NOW).status, p).toBe(404);
   });
 
@@ -144,7 +144,7 @@ describe('介绍页', () => {
     const t81 = shu81(D('qiming-wuge.json'));
     const wx = new Map((D('qiming-peizi.json').zi as { z: string; wx: string }[]).map((x) => [x.z, x.wx]));
     const n = (z: string) => strokesOf(lib.get(z)!, lib.get(z)!.fan);
-    const names = [...page.matchAll(/<dt>沈(..)<\/dt>/g)].map((m) => m[1]);
+    const names = [...page.matchAll(/<dt>沈(..)<small>/g)].map((m) => m[1]);
     expect(names).toHaveLength(3);
     for (const m of names) {
       expect([...m].some((z) => wx.get(z) === '木'), m).toBe(true);

@@ -30,7 +30,7 @@ describe('数字', () => {
     expect(body).toContain(`约合每月 ${(usd(yearly) / 12).toFixed(2)} 美元`);
     expect(body).toContain(`比按月约省 ${Math.round((1 - usd(yearly) / (usd(monthly) * 12)) * 100)}%`);
     expect(body).toContain(`US$${usd(monthly)} a month or US$${usd(yearly)} a year`);
-    expect(body).toContain(`Each account can try it free for ${monthly.trialDays} days, once.`);
+    expect(body).toContain(`Each account gets one free ${monthly.trialDays}-day trial: you add a payment method first, you are charged on day ${monthly.trialDays + 1}`);
     const ld = JSON.parse(/<script type="application\/ld\+json">\n([^\n]+)\n<\/script>/.exec(page)![1]);
     expect(ld.name).toBe('问卦•黄历');
     expect(ld.offers.map((o: { price: string }) => o.price)).toEqual(['0', String(usd(monthly)), String(usd(yearly))]);

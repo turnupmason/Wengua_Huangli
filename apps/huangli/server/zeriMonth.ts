@@ -325,7 +325,7 @@ function cleanWed(month: string, from: string | null, cert: boolean): [string, n
   return [...n].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0];
 }
 /** 「这天逢披麻日，……；介意的用哪天」。 */
-const wedSuji = (w: { sj?: string; clean?: [string, number] }) => { const [, sj, why] = /^(.*?)(?:（(.*)）)?$/.exec(w.sj ?? '')!; return sj ? `<p class="note">这天逢${sj}，${/不/.test(why ?? '') ? why : '民间有忌讳'}，${w.clean ? `介意的用${md(w.clean[0])}（${w.clean[1]} 个生肖合适）` : '这个月没有不逢的好日子，介意的换个月'}。</p>` : ''; };
+const wedSuji = (w: { sj?: string; clean?: [string, number] }) => { const [, sj, why] = /^(.*?)(?:（(.*)）)?$/.exec(w.sj ?? '')!; return sj ? `<p class="note">这天逢${sj}，${/不/.test(why ?? '') ? why : '民间有忌讳'}，${w.clean && w.clean[1] > 3 ? `介意的用${md(w.clean[0])}（${w.clean[1]} 个生肖合适）` : '这个月没有不逢的好日子，介意的换个月'}。</p>` : ''; };
 function weddingMonthPick(month: string, from: string | null, cert: boolean) {
   const brides = ZODIAC.map((z) => { const r = teaserOf(month, 'jiaqu', { bride: z.zhi }, from, undefined, undefined, false, undefined, undefined, 'month', cert ? office : undefined); return { ...z, best: r.best, weekend: r.weekend }; });
   const n = new Map<string, number>();
@@ -502,7 +502,7 @@ ${ctaCard(pickUrl(ev, start.slice(0, 7)), '打开黄历，看几点合适', ev)}
       body: `${hero(`${s.year}年开工吉日`, '年后哪天开门、几点开门好。', [HOME, [`${s.year}年开工吉日`]])}<div class="in two">
 <div>${rows.length ? `<section class="card list ans"><h2>初四到初八开工，照习俗来</h2>
 <p>民间正月初四到初八开工开市，日子是习俗定的，不用另挑。公司、店里定了哪天就哪天，挑个好时辰开门。${rows.length && rows.every((r) => r.h) ? '这几天大陆都还放假。' : ''}${folkTiers(rows.map((r) => r.t))}</p>
-<ul class="rows">${rows.map((r) => fixedRow('kaiye', r.d, r.n, r.h)).join('')}</ul></section>` : ''}
+<ul class="rows">${rows.map((r) => fixedRow('kaiye', r.d, r.n, rows.every((x) => x.h) ? '' : r.h)).join('')}</ul></section>` : ''}
 ${(rows.length ? quiet : String)(seasonDay(j && !good(tierOf(j)) ? '<span class="nw">不照习俗、想另挑日子的，</span>正月里相对好的一天' : '<span class="nw">不照习俗、想另挑日子的，</span>正月里最好的一天', 'kaiye', j, '正月里没有合适的日子。照习俗那几天开门就行。', rows.length ? '' : today))}
 ${later ? alsoRow('出了正月', 'kaiye', later) : ''}</div>
 <div class="rt">${yearCard(KAIYE, today, {}, s.year, '开工')}
@@ -520,7 +520,7 @@ ${tail('kaiye', 'kaiye', '开业')}`,
   const after = pick(sp?.after) ?? bestIn('chuxing', start, s.to);
   const soon = after && nearestGood('chuxing', today > plus(s.from, 3) ? today : plus(s.from, 3)); // 大家初七初八就返程：更早也合适的一起列（r33c-2）
   const back = `${seasonDay('年后出门、返程', 'chuxing', after, '正月里没有合适的日子。行程定了照常走，挑个好时辰出门。', today)}
-${soon && soon.date < after!.date ? alsoRow('年后最早', 'chuxing', soon) : ''}`;
+${soon && soon.date < after!.date ? alsoRow('年后最早', 'chuxing', soon) : ''}${after && dayFacts(after.date).lunarLabel.endsWith('正月十五') ? `<p class="note">${md(after.date)}是元宵，想在家过完节再走的，挑它后面的日子；行程定了的照常走。</p>` : ''}`;
   return {
     body: `${hero(`${s.year}年正月哪天出行`, '年前回家、年后返程，各看一天。', [HOME, ['正月哪天出行']])}<div class="in two">
 ${today <= eve ? `${seasonDay('年前回家', 'chuxing', before, '年前一个月没有合适的日子。行程定了照常走，挑个好时辰出门。', today)}

@@ -160,7 +160,7 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
       expect(body.replace(/<wbr>/g, '')).toMatch(new RegExp('e=' + id + '"[^>]*>(<b>)?' + label)); // 四个字的格子里有 <wbr>（窄屏、大字时折成两行各两个字），比名字时不算
     }
     for (const [period, label] of [['month', '月付'], ['year', '年付']]) {
-      expect(body, label).toContain(`data-try href="/huangli/app/#/pick?join=1&amp;plan=${period}">免费试 7 天</a>`); // 第十一轮 r32-3、D-0039：按钮改「免费试 7 天」
+      expect(body, label).toContain(`data-try aria-label="免费试 7 天，${period === 'month' ? '月' : '年'}度会员" href="/huangli/app/#/pick?join=1&amp;plan=${period}">免费试 7 天</a>`); // 第十一轮 r32-3、D-0039：按钮改「免费试 7 天」
     }
   });
   it('N-04、N-07、N-08、N-09、N-10、N-11、N-12、N-13 各处说法', () => {
