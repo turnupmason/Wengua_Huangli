@@ -28,19 +28,19 @@ describe('J1：日课单同一张单子只一种叫法', () => {
   });
 });
 
-describe('J4：没填工期按约一个月排（F29 B）', () => {
+describe('J4：没填工期按两个月排（F29 B；盲审五 w57m-13 起和「我的」同一个数）', () => {
   const c = C({ items: ['dongtu', 'anmen', 'anzao', 'banjia', 'anchuang'] });
   const at = (d: Record<string, string>) => (id: string) => d[id];
-  it('装修入伙：安门、安灶从开工后约半个月起，入宅在开工一个月后', () => {
-    expect(gongqiOf(c)).toBe(30);
-    expect(candBound(c, 'anmen', at({ dongtu: '2027-03-06' }))!.date).toBe('2027-03-21');
-    expect(candBound(c, 'banjia', at({ dongtu: '2027-03-06', anmen: '2027-03-21', anzao: '2027-03-22' }))!.date).toBe('2027-04-05');
+  it('装修入伙：安门、安灶从开工后约一个月起，入宅在开工两个月后', () => {
+    expect(gongqiOf(c)).toBe(60);
+    expect(candBound(c, 'anmen', at({ dongtu: '2027-03-06' }))!.date).toBe('2027-04-05');
+    expect(candBound(c, 'banjia', at({ dongtu: '2027-03-06', anmen: '2027-03-21', anzao: '2027-03-22' }))!.date).toBe('2027-05-05');
     expect(gongqiOf({ ...c, gongqi: 90 })).toBe(90);
   });
   it('开店勾了装修同样问工期、安门不在装修开工次日', () => {
     const k = { ...newCommission('kaidian', '2027-01'), items: ['qiyue', 'dongtu', 'anmen', 'banjia', 'kaiye'] } as Commission;
-    expect(gongqiOf(k)).toBe(30);
-    expect(candBound(k, 'anmen', at({ qiyue: '2026-12-30', dongtu: '2027-01-01' }))!.date).toBe('2027-01-16');
+    expect(gongqiOf(k)).toBe(60);
+    expect(candBound(k, 'anmen', at({ qiyue: '2026-12-30', dongtu: '2027-01-01' }))!.date).toBe('2027-01-31');
     expect(gongqiOf({ ...k, items: ['kaiye'] })).toBeUndefined();
   });
   it('安门、安灶同一天进定稿核对', () => {

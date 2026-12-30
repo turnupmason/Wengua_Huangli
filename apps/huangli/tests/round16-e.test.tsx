@@ -221,7 +221,7 @@ describe('E-23～E-27 典籍、开通卡、登录框、合婚分享', () => {
     expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/x === '买房置产' && f\.ji\.includes\('签约交易'\)/);
   });
   it('E-24：一个人不说「你家每个人」；白话讲解不列为会员；付款说明先不写银联（D-0024 第 27 条）', () => {
-    expect(pickSource).toMatch(/jia\.single \? '按你的出生年' : '按我家每个人的出生年'/);
+    expect(pickSource).not.toMatch(/按我家每个人的出生年/); // 免费也按出生年算，不列成会员多给的（盲审五 w39f-2）
     expect(src('src/ui/AccountSheet.tsx')).not.toMatch(/'典籍全文、白话讲解/);
     expect(PAY_NOTE).not.toMatch(/银联/);
     expect(src('../../site/huangli/index.html')).not.toMatch(/银联/);
@@ -229,7 +229,7 @@ describe('E-23～E-27 典籍、开通卡、登录框、合婚分享', () => {
   });
   it('E-25：登录窗说日课委托可导出导入', () => {
     // 第八轮 S9：说清在哪导出（原断言「换设备前先各自导出备份」）
-    expect(src('src/ui/AccountSheet.tsx')).toContain("stays('home', '「我家」和定好的日子')"); // D-0040 第三节：全部资料一个文件，都在「存一份资料」；开关打开后说法跟着变（D-0041）
+    expect(src('src/ui/AccountSheet.tsx')).toContain("stays('home', MINE)"); // D-0040 第三节：全部资料一个文件，都在「存一份资料」；开关打开后说法跟着变（D-0041）
     expect(src('src/ui/AccountSheet.tsx')).toContain('换设备前先存一份：「设置」里点「存一份资料」，日课单在「日课单」页底下存'); // 同一句里「只在这台设备上」说了两遍，合成一遍（2026-12-25）
   });
   it('E-26：书里的几段都没有好日子时，分享给选日子里最近的好日子，不跳到几年后', () => {

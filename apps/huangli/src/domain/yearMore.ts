@@ -13,7 +13,7 @@
 import { Lunar, LunarUtil, Solar } from 'lunar-javascript';
 import { isYang, xing } from './ganzhi';
 import { yearGanzhi, type BookEntry, type BookTables } from './bookDay';
-import { toJian } from './fanti';
+import { toJian } from './jianti';
 
 export const YEAR_MORE_TABLES = ['sources/data/B026-suiming.json', 'sources/data/B031-ncl-j111-taisui-shiernian.json', 'sources/data/B079-suizhan.json'];
 

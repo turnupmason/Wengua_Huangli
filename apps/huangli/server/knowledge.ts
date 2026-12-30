@@ -260,7 +260,7 @@ export async function search(
           const bare = !table && (!isHead || text.split(' ').length > 3) && !/[，。；：、？！]/.test(text);
           const one: (typeof all)[number] & { title?: boolean } = {
             rank: (DARK.test(line) ? 2 : table ? 1 : 0) + (bare ? 3 : 0) /* 光列几个词、没有一句话的排后面（盲审 s15 搜「沐浴」） */ - (res.some((r) => r.test(heading) || r.test(d.title)) ? 2 : 0) - (baby && BABY.test(line) ? 0.5 : 0) - (same ? 10 : 0) - (dream && f.id === 'minsu' ? 5 : 0),
-            hit: { path: d.path, title: d.title, book: b.title, line: i + 1, heading, text: (at ? '…' + text.slice(at, at + HIT_CHARS).replace(/^[，、；：。！？）」』\s]+/, '') /* 第九轮 iOS 终版：截断处开头不留「…；」「…、」 */ : text.slice(0, HIT_CHARS)) + (text.length > at + HIT_CHARS ? '…' : ''), ...(table ? { table } : {}) },
+            hit: { path: d.path, title: d.title, book: b.title, line: i + 1, heading, text: (at ? '……' + text.slice(at, at + HIT_CHARS).replace(/^[，、；：。！？）」』\s]+/, '') /* 第九轮 iOS 终版：截断处开头不留「…；」「…、」 */ : text.slice(0, HIT_CHARS)) + (text.length > at + HIT_CHARS ? '……' : ''), ...(table ? { table } : {}) },
             title: isHead,
           };
           // 先命中小节名的，换成下面那句话（小节名仍在那句话上头）

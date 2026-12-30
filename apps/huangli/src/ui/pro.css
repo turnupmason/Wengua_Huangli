@@ -59,7 +59,7 @@
 }
 
 /* 日课单专用样式随栏目加载。典籍与推算也用到的表单和卡片仍在 app.css。 */
-.pro-page { display: grid; gap: 16px; max-width: 900px; margin: 0 auto; }
+.pro-page { display: grid; gap: 16px; max-width: 1180px; margin: 0 auto; }
 .pro-start { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 .pro-start button { display: grid; gap: 4px; min-height: 72px; padding: 14px 18px; border-radius: 16px; border: 1px solid var(--zhu); background: var(--card); color: var(--zhu); font: 600 var(--fs-lg) var(--hd); text-align: left; cursor: pointer; }
 .pro-start small { font: var(--fs-md) var(--sn); color: var(--mo-2); }
@@ -139,7 +139,8 @@
   font: 11pt/1.6 var(--ps, 'Noto Serif SC', 'Songti SC', 'STSong', serif);
 }
 .print-sheet header { text-align: center; border-bottom: 2px solid #8a2c22; padding-bottom: 8mm; margin-bottom: 6mm; }
-.print-sheet:lang(zh-Hant) { --ps: var(--hd); } /* 繁体单子用繁体宋体：逗号、句号居中，和脚注一个样（盲审二 s16m-22） */
+/* 繁体宋体的「–」两边空一大截（「9 – 11 點」），单借西文字体这一个字（盲审五 w47m-12） */
+.print-sheet:lang(zh-Hant) { --ps: 'WG Dash', var(--hd); } /* 繁体单子用繁体宋体：逗号、句号居中，和脚注一个样（盲审二 s16m-22） */
 .ps-office { margin: 0; font: 600 13pt var(--ps, 'Noto Serif SC', serif); letter-spacing: 0.3em; color: #8a2c22; }
 .print-sheet h1 { margin: 3mm 0 2mm; font: 600 22pt var(--ps, 'Noto Serif SC', serif); letter-spacing: 0.3em; }
 .ps-meta { margin: 0; font: 9.5pt 'Noto Sans SC', sans-serif; color: #444; }
@@ -396,7 +397,6 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .pro-sure { margin: 8px 0; padding: 8px 12px; border: 2px solid var(--zhu, #93372d); border-radius: 12px; font-weight: 600; }
 /* 第六轮 G-65：宽屏委托页放宽，候选两栏 */
 @media (min-width: 1100px) {
-  .pro-page { max-width: 1180px; }
   .pro-cands:has(> li + li + li) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
   .pro-cands > li.is-top { grid-column: 1 / -1; }
   .pro-cands > li { grid-template-rows: 1fr auto; }
@@ -612,6 +612,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .app .pro-page .pro-laters > .pro-later { margin: 0; padding-inline: 8px; }
 .app .pro-page a.pro-later { display: inline-flex; align-items: center; text-decoration: none; }
 /* p17-1：定日后的时辰、下一项 */
+.app .pro-page .pro-hour-head + * { scroll-margin-top: calc(var(--app-safe-top) + 68px + 5rem); }
 .app .pro-page .pro-hour-head { grid-column: 1 / -1; margin: 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo); scroll-margin-top: calc(var(--app-safe-top) + 68px + 5rem); outline: none; }
 .app .pro-page .pro-form .pro-next { grid-column: 1 / -1; min-height: 44px; padding: 0 16px; border: 1px solid var(--zhu-bg); border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 /* 第三十三批 4：推荐卡不套在卡里面；候选、几行点开看的接着排，各隔一条线 */
@@ -868,7 +869,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .pro-at { color: var(--mo-2); }
 .pro-stages .pro-summary .pro-at { display: block; }
 /* 定过稿再打开：最上面一张「已定稿」，资料收成一行 */
-.app .pro-page .pro-ready { display: grid; gap: 14px; }
+.app .pro-page .pro-ready { display: grid; gap: 14px; scroll-margin-top: calc(var(--app-safe-top) + 68px + 5rem); }
 .app .pro-page .pro-ready > * { margin: 0; }
 .app .pro-page .pro-card.is-set { scroll-margin-top: calc(var(--app-safe-top) + 68px + 5rem); outline: none; }
 .app .pro-page .pro-card.is-set > .pro-why { margin-bottom: 0; color: var(--mo-2); font-size: var(--fs-md); }
@@ -880,6 +881,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .ps-paper.is-zoomed { cursor: zoom-out; }
 /* 客户单新排法（layout 2）：四柱、冲、回避各标一行，名目和「农历」「理由」排在同一栏 */
 .ps-part { display: inline-block; max-width: 100%; }
+@media screen and (max-width: 360px) { .pro-print .ps-client .ps-part { display: inline; } } /* 小屏上「煞西，」不单占一行（盲审五 w43f-W6） */
 .print-sheet .ps-office { text-wrap: balance; }
 .pro-print .ps-client .ps-row { position: relative; }
 .pro-print .ps-client .ps-k { position: absolute; right: 100%; width: 3.76em; font-size: 0.85em; line-height: 1.88; color: #7a6a4f; }
@@ -933,3 +935,47 @@ html:is([data-fs='2'], [data-fs='3']) .app .pro-page .alm-pagehead h2.is-long { 
   .pro-print .print-sheet.ps-check.ps-many.ps-tight, .pro-print .print-sheet.ps-check.ps-many.ps-tight .ps-table td { line-height: 1.25; }
   .pro-print .print-sheet.ps-check.ps-many.ps-tight .ps-table :is(th, td) { padding-block: .6mm; }
 }
+/* 核对单（盲审五 w35m-4）：外层表只管抬头和栏名，一件一张里层的表，抬头写哪件、哪天，打印断开时续页再印一遍。手机上照旧一件一张卡 */
+.pro-print .ps-table tr.ps-box > td { padding: 0; border: 0; }
+.pro-print .ps-item .ps-head th { border-top: 0; background: #faf7ef; font-weight: 600; }
+.pro-print .ps-item .ps-hol { font-weight: 400; }
+@media print, screen and (min-width: 601px) {
+  .pro-print .ps-check .ps-table { table-layout: fixed; }
+  .pro-print .ps-check .ps-w-lunar { width: 21%; }
+  .pro-print .ps-check .ps-w-hour { width: 16%; }
+  .pro-print .ps-item > tbody > tr:not(.ps-end) > td:nth-child(-n + 2) { display: none; }
+}
+@media screen and (max-width: 600px) {
+  .pro-print.print-wrap .ps-table tbody tr.ps-box { display: block; margin: 0; border: 0; }
+  .pro-print.print-wrap .ps-table tbody tr.ps-box > td { display: block; padding: 0; border: 0; }
+  .pro-print.print-wrap .ps-table tbody tr.ps-box > td::before { content: none; }
+}
+/* 客户单分两张的（盲审五 w35m-1） */
+@media screen { .pro-print.print-wrap .ps-client + .ps-client { margin-top: 16px; } }
+@media print { .pro-print .ps-client + .ps-client { break-before: page; } }
+.pro-print .ps-client.ps-long { box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+/* 「留意」和「理由」同一栏名目；四件以上的理由接成一段，「留意」仍另起一行 */
+.pro-print .ps-card .ps-table td[data-f="简要理由"]:has(> .ps-row:first-child)::before { content: none; }
+@media print, screen and (min-width: 601px) {
+  .pro-print .ps-card.ps-many .ps-table td[data-f="简要理由"] > p.ps-row { display: block; }
+  .pro-print .ps-card.ps-many .ps-table td[data-f="简要理由"] > p:not(.ps-note) + p.ps-row::before { content: none; }
+}
+/* 做七和先后次序之间（盲审五 w35m-15） */
+.pro-print .ps-end .ps-qi + .ps-small { margin-top: 3mm; }
+/* 推荐卡：日期和等级牌之间留 8px，同下面列表（盲审五 w34m-13） */
+.app .pro-page .alm-rank-row b > .seal { margin-inline-start: 8px; }
+/* 四件以上理由接成一段：开头的《不往左探出半个字（盲审五 w35m-8） */
+@media print, screen and (min-width: 601px) {
+  .pro-print .ps-card.ps-many .ps-table .ps-tuck:first-child > i ~ :is(.pq-0, .alm-nw:has(> .pq-0:first-child)), .pro-print .ps-card.ps-many .ps-table .ps-tuck:first-child > i + .tw > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: 0; }
+}
+/* 带小字说明的勾选框，和下一项隔开，看得出说明是谁的（盲审五 w34m-11） */
+.app .pro-page .pro-form > .pro-check:has(> small) + .pro-check { margin-top: 0; }
+/* 「从签约排起」选中的也带 ✓，同「公历」（盲审五 w34m-15） */
+.app .pro-page .pro-items .pro-acts button[aria-pressed='true']::before { content: '✓ '; }
+/* 打成两张的：从上往下排，不撑满整页（盲审五 w35m-1） */
+.pro-print .ps-card.ps-split .ps-table tbody > tr:not(.ps-end, .ps-tail) { margin-top: 5mm; }
+/* 夜里在屏上看单子，用分享图那种米白，不晃眼；打印照旧白纸（盲审五 w42m-10） */
+@media screen and (prefers-color-scheme: dark) { .pro-print .print-sheet:not(.ps-red), .pro-print .print-sheet.ps-red.is-nobg { background: #fffcf4; } }
+/* 导入预览那格勾选：不当按钮画框，框和字对齐（盲审五 w22m-6） */
+.pro-io .pro-import .pro-check { align-items: center; margin: 4px 0; padding: 0; border: 0; }
+.app .pro-io .pro-import .pro-check > input[type='checkbox'] { align-self: center; margin: 0; }

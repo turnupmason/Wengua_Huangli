@@ -69,7 +69,7 @@ function installPublicDay(date: string, rules = RULESET_TAG) {
     date: new Date(Date.parse(date) + i * 86400000).toISOString().slice(0, 10),
     tiers: [{ tier: '平' }, { tier: '上吉' }],
   }));
-  const data = { date, rules, leaf, z, events: ['chuxing', 'titou'], days };
+  const data = { date, rules, leaf, z, events: ['yanke', 'titou'], days };
   boot.__huangliDay = { url: dateUrl(date), date, snapshot: true, data: Promise.resolve(data) };
   return data;
 }
@@ -81,7 +81,7 @@ it('通用快照按用户的顺序复用日签、时辰与常看，个人与海�
   const network = vi.fn().mockImplementation(async () => Response.json({ date, days: [] }));
   vi.stubGlobal('fetch', network);
   const x = installPublicDay(date);
-  await expect(fetchOften(date, 1, [{ e: 'titou' }, { e: 'chuxing' }])).resolves.toEqual({
+  await expect(fetchOften(date, 1, [{ e: 'titou' }, { e: 'yanke' }])).resolves.toEqual({
     days: [{ date, tiers: [{ tier: '上吉' }, { tier: '平' }] }],
   });
   await expect(fetchLeaf(date)).resolves.toEqual(x.leaf);
@@ -121,22 +121,22 @@ it('首帧可读精确时区的交节、时辰和等级，切换到同偏移的�
   expect(peekLeaf(date)).toEqual(x.leaf);
   expect(peekZiliao(date)).toEqual(z);
   expect(peekTerms(date)).toEqual(terms);
-  expect(peekPublicOften(date, 1, [{ e: 'kaoshi' }, { e: 'chuxing' }])?.days[0].tiers).toEqual([{ tier: '次吉' }, { tier: '凶' }]);
+  expect(peekPublicOften(date, 1, [{ e: 'kaoshi' }, { e: 'yanke' }])?.days[0].tiers).toEqual([{ tier: '次吉' }, { tier: '凶' }]);
   expect(peekPublicOften(date, 2, [{ e: 'kaoshi' }])).toBeNull();
   expect(peekPublicOften(date, 1, [{ e: 'titou', zhu: { gz: '庚午' } }])).toBeNull();
   expect(peekPublicOften(date, 1, [{ e: 'titou', couple: { bride: '子' } }])).toBeNull();
   expect(peekTerms('2027-03-15')).toBeNull();
   setZone('America/Toronto');
-  expect(peekPublicOften(date, 1, [{ e: 'chuxing' }])).toBeNull();
+  expect(peekPublicOften(date, 1, [{ e: 'yanke' }])).toBeNull();
   setZone('America/New_York');
   ny.offset = -300;
   expect(peekZiliao(date)).toBeNull();
-  expect(peekPublicOften(date, 1, [{ e: 'chuxing' }])).toBeNull();
+  expect(peekPublicOften(date, 1, [{ e: 'yanke' }])).toBeNull();
 });
 
 it('请求期间改时区，旧结果只写入发起请求的城市', async () => {
   const date = '2027-03-13';
-  const items = [{ e: 'chuxing' as const }];
+  const items = [{ e: 'yanke' as const }];
   setZone('America/New_York');
   const x = installPublicDay(date);
   const ny = { offset: -300, z: x.z, days: x.days };

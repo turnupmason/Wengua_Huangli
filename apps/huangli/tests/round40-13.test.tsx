@@ -396,7 +396,7 @@ describe('r34：放假收工一张卡；一年到头两组', () => {
   it('一年到头：家里用、开店开厂两组；没定的写该定的那天；过年安排放过的换掉那条，不多响一声', async () => {
     const { roundIcs, roundRows } = await import('../src/services/yearRound');
     at('2027-01-02T10:00');
-    expect(roundRows('home', '2027-01-02').map((r) => r.name)).toEqual(['除夕', '清明', '端午', '中秋', '重阳', '冬至']);
+    expect(roundRows('home', '2027-01-02').map((r) => r.name)).toEqual(['除夕', '清明', '端午', '中元', '中秋', '重阳', '冬至']);
     expect(roundRows('shop', '2027-01-02').map((r) => r.name)).toEqual(['放假收工', '年后开工', '尾牙', '清明', '端午', '中秋送礼']);
     at('2027-01-02T10:00', { 'huangli.kept.v1': { 年后开工: [{ name: '年后开工', date: '2027-02-13', hash: '#/pick?e=kaiye&n=%E5%B9%B4%E5%90%8E%E5%BC%80%E5%B7%A5&d=2027-02-13' }] }, 'huangli.family.v1': [{ id: 'h', kind: 'other', name: '厂房合同到期', m: 6, d: 30 }], 'huangli.nextask.v1': { 历年: '2027' } });
     const xs = await roundIcs('shop'), by = (t: string) => xs.find((x) => x.title.includes(t))!;

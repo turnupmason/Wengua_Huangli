@@ -24,7 +24,7 @@ type Opts = { single?: boolean; owners?: Record<string, string>; jiaWord?: strin
 const cn = (d: string) => dayOf(d, nowClock().day);
 const wk = (d: string) => `周${WEEK[new Date(`${d}T12:00:00Z`).getUTCDay()]}`;
 
-export function MyDays({ fixed, still, days, on = false, setOn, clear, remove, pick, loadKey, load, judge, addRange, min = '', max = '', hour, opts, doWhat, note, banquet, retryText, out, hint, share, ics }: { /** 不用圈的一段：「国庆这 7 天」（N25f-1）；免费的也能看，每天差在哪本来就不收费（D-0039） */ fixed?: string; /** 日子改不了、照常去的那一句（goAnyway，D-0039）；别的事为空 */ still?: string; /** 每一天自己的「加到日历」（第十一轮 r37-5：上面那颗加的是正看着的那天，容易加错） */ ics?: (j: AlmanacJudgedData, /** 只取了前几天的时辰 */ b?: AlmanacBasisAnswer) => Parameters<typeof AddToCalendar>[0]; /** 没填出生年月日时提醒一句（p12-N1） */ hint?: string; /** 发给家里人：称呼照分享的叫法，链接只带这件事（p12-N3） */ share: { opts: Opts; url: string }; /** 圈的都不好时，另给最近的好日子（第十一轮，D-0038 第五节） */ out?: ReactNode;
+export function MyDays({ was, fixed, still, days, on = false, setOn, clear, remove, pick, loadKey, load, judge, addRange, min = '', max = '', hour, opts, doWhat, note, banquet, retryText, out, hint, share, ics }: { /** 圈的时候看的是另一件事：它叫什么 */ was?: string; /** 不用圈的一段：「国庆这 7 天」（N25f-1）；免费的也能看，每天差在哪本来就不收费（D-0039） */ fixed?: string; /** 日子改不了、照常去的那一句（goAnyway，D-0039）；别的事为空 */ still?: string; /** 每一天自己的「加到日历」（第十一轮 r37-5：上面那颗加的是正看着的那天，容易加错） */ ics?: (j: AlmanacJudgedData, /** 只取了前几天的时辰 */ b?: AlmanacBasisAnswer) => Parameters<typeof AddToCalendar>[0]; /** 没填出生年月日时提醒一句（p12-N1） */ hint?: string; /** 发给家里人：称呼照分享的叫法，链接只带这件事（p12-N3） */ share: { opts: Opts; url: string }; /** 圈的都不好时，另给最近的好日子（第十一轮，D-0038 第五节） */ out?: ReactNode;
   days: string[]; on?: boolean; setOn?: (v: boolean) => void; clear?: () => void; remove?: (d: string) => void; pick: (d: string) => void;
   loadKey: string; load: (d: string) => Promise<AlmanacBasisAnswer>; /** 这几天的等级，按月一次取回 */ judge: (ds: string[]) => Promise<AlmanacJudgedData[]>; /** 从哪天到哪天整段圈上 */ addRange?: (a: string, b: string) => void; min?: string; max?: string; hour: Hour; opts: Opts; doWhat: string; note?: (d: string) => string; banquet?: boolean; retryText: (e: unknown) => string;
 }) {
@@ -48,8 +48,8 @@ export function MyDays({ fixed, still, days, on = false, setOn, clear, remove, p
   const shared = fixed ? sharedSpan(list) : '', whyOf = (j: AlmanacJudgedData, o: Opts) => (fixed ? eachWhy(j, dayReason(j, o), shared) : dayReason(j, o));
   const lead = !top ? '' : fixed ? fewCompare(fixed, list, days[0], '', lightest(list) === top ? why(opts).replace(/^同等级里，/, '') : '') : bad
     ? opts.grave ? `${list.length > 1 ? `这几天都不算好，${cn(top.date)}相对好一点` : `${cn(top.date)}不算好`}；丧事不能等的，请和懂行的人、家里长辈商量。` : `${list.length > 1 ? `这几天都不算好日子，${cn(top.date)}相对好一点` : `${cn(top.date)}不算好日子`}。${still ? `${still}，挑下面写的钟点就行` : '只能在这几天里办的，挑下面写的钟点'}。`
-    : list.length < 2 ? '' : /凶/.test(tierOf(list[1])) ? `选${cn(top.date)}，其余的都不算好日子。` : `先选${cn(top.date)}，再选${cn(list[1].date)}。`;
-  const text = () => [`${doWhat}，${fixed ? '' : `圈出来的 ${list.length} 天：`}${lead}${!fixed && why(share.opts) ? `${why(share.opts)}。` : ''}`, ...list.slice(0, TOP).map((j) => `${cn(j.date)}（${wk(j.date)}）${tierOf(j)}：${hourSay(j) && `${hourSay(j)}。`}${whyOf(j, share.opts)}`), ...(list.length > TOP ? [`其余：${list.slice(TOP).map((j) => `${cn(j.date)}${tierOf(j)}`).join('、')}`] : []), share.url].join('\n');
+    : list.length < 2 ? '' : /凶/.test(tierOf(list[1])) ? `选${cn(top.date)}${tierOf(top) === '平' ? '，不好不坏，能用；其余的都不宜。' /* 自己也只是「平」的，不说「其余的不算」（盲审五 w16m-9） */ : '，其余的都不算好日子。'}` : `先选${cn(top.date)}，再选${cn(list[1].date)}。`;
+  const text = () => [`${doWhat}，${fixed ? '' : `圈出来的 ${list.length} 天：`}${lead}${!fixed && why(share.opts) ? `${why(share.opts)}。` : ''}`, ...list.slice(0, TOP).map((j) => `${cn(j.date)}（${wk(j.date)}）${tierOf(j)}：${hourSay(j) && `${hourSay(j)}。`}${whyOf(j, share.opts)}`), ...(list.length > TOP ? [`其余：${list.slice(TOP).map((j) => `${cn(j.date)}${tierOf(j)}`).join('、')}`] : []), share.url.replace(/&m=.*$/, '') + `&m=${top.date.slice(0, 7)}&d=${top.date}` /* 点开就是排头一天的那天，不是一张没圈过的月历（盲审五 w48m-14） */].join('\n');
   return (
     <section className="pick-mine" aria-label={fixed ?? '我只有这几天能办'}>
       {!fixed && <button type="button" className="pick-mine-go" aria-pressed={on} onClick={() => setOn?.(!on)}>{on ? '圈好了' : days.length ? '改圈的日子' : '我只有这几天能办'}</button>}
@@ -63,6 +63,7 @@ export function MyDays({ fixed, still, days, on = false, setOn, clear, remove, p
       {days.length > 0 && (
         <>
           <h3 aria-level={2}>{fixed ? tidy(fixed) : '我只有这几天能办'}{list.length > 1 && <small>{tidy('好的在前')}</small>}</h3>
+          {was && <p className="alm-why-note">{tidy(`这几天是看「${was}」时圈的，这件事也先按它们比；不用了，点下面「全部去掉」。`)}</p> /* 换了事项还带着，不说像冒出来的（盲审五 w33m-2） */}
           {(r.loading || hr.loading) && <p className="alm-why-note" role="status">正在比这几天…</p>}
           {!!(r.error || hr.error) && <p className="alm-why-note" role="alert">{retryText(r.error || hr.error)}<button type="button" className="dj-inline" onClick={r.error ? r.retry : hr.retry}>重试</button></p>}
           {lead && <p className="pick-mine-say">{tidy(`${lead}${!fixed && why(opts) ? `${why(opts)}。` : ''}`)}</p>}

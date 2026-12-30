@@ -11,7 +11,7 @@ beforeAll(async () => { vi.stubGlobal('ResizeObserver', class { observe() {} dis
 const at = (d: string) => vi.setSystemTime(new Date(`${d}T12:15:00+08:00`));
 const KEY = 'huangli.pro.v1';
 const base = { createdAt: '2026-12-23T03:00:04.196Z', office: '某某堂', master: '某师傅', client: '甲先生（虚构）', couple: null, print: { client: true, couple: true }, months: 2, finals: [], choices: {} };
-const KD = { ...base, id: '20261223-0001', type: 'kaidian', from: '2027-03', items: ['qiyue', 'dongtu', 'anmen', 'banjia', 'kaiye'], shan: { shan: '子', jian: '' }, zhuBirth: '1983-05-10' };
+const KD = { ...base, id: '20261223-0001', type: 'kaidian', from: '2027-03', items: ['qiyue', 'dongtu', 'anmen', 'banjia', 'kaiye'], shan: { shan: '子', jian: '' }, zhuBirth: '1983-05-10', gongqi: 30 /* 没答的按两个月排（盲审五），这里比的是先后，照一个月 */ };
 const AZ = { ...base, id: '20270101-0002', type: 'zaozang', from: '2027-01', items: ['anzang'], choices: { anzang: { date: '2027-01-18' } }, fen: { shan: '酉', jian: '' }, wangRole: '亡者' };
 const HL = { ...base, id: '20261225-0003', type: 'marriage', couple: { bride: '巳', groom: '酉', groomGz: '', brideGz: '' }, from: '2027-01', months: 6, items: ['nacai', 'anchuang', 'jiaqu'], choices: { nacai: { date: '2027-01-14' }, anchuang: { date: '2027-01-23' }, jiaqu: { date: '2027-02-21', hour: '午时（11–13 点，中午，宜取 11–12 点）', hourFrom: 'pick' } } };
 let saved = '';
@@ -59,7 +59,7 @@ describe('开店单：前面几件定没定，先后一个样', () => {
   });
   it('签约（第一件，D-0036 第 8 条照旧近的在前）：上吉不折起来，点出是哪天、为什么近的在前', async () => {
     const p = await open(KD, '入伙没定');
-    expect(count(p, 'qiyue')).toMatch(/近的在前[^。]*往后放。3月29日是「上吉」，等得起的可以选它/);
+    expect(count(p, 'qiyue')).toMatch(/近的在前[^。]*往后放。(?:[^。]*。)?3月29日是「上吉」，等得起的可以选它/);
     expect(cards(p, 'qiyue').some((x) => /^上吉 ?2027年3月29日/.test(x))).toBe(true); // 第三十三批：等级章放日期前面
     expect(item(p, 'qiyue').textContent).toContain('后面几件要跟着它往后排，所以从最近的好日子排起');
     const all = await open(KD, '签约全列', async (el) => { await tap(/^看剩下的/)(el); });
@@ -121,7 +121,7 @@ describe('安葬 1月18日坐酉山（N40-13）', () => {
     const only = '白天只有 11–13 点、17–19 点能用';
     expect(cards(p, 'anzang').find((x) => x.includes('2027年1月18日'))).toContain(only);
     const h = item(p, 'anzang').querySelector('.pro-hours')!;
-    expect(linesOf(h)[0]).toContain(`5–11 点没有合适的时辰，${only}`);
+    expect(linesOf(h)[0]).toContain('上午 7–11 点没有吉时，午后有 11–13 点'); // 上午没有、午后有的照实说（盲审五 w51m-1）；酉时另列在下面
     expect(h.textContent).not.toMatch(/没有好时辰|这天没有合适的时辰/);
     expect([...h.querySelectorAll(':scope > ul button')].map((x) => x.textContent![0])).toEqual(['午', '酉']);
     expect(kept().finals[0].items[0].dayHours).toContain(only);

@@ -33,7 +33,7 @@
 .app .fm-side > button { min-height: 44px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: var(--fs-md) var(--sn); }
 .app .fm-ask > button { min-height: 48px; border: 0; border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); }
 .app .fm-ask :is(input, select) { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); font: max(16px, var(--fs-md)) var(--sn); } /* 和「TA 的生日」、家里的日子那几张表同一种框（N04h） */
-.app .fm-ask > button:disabled { opacity: .45; }
+.app .fm-ask > button:disabled { background: none; color: var(--mo-2); box-shadow: inset 0 0 0 1px var(--rule-2); cursor: not-allowed; } /* 还不能点的和「保存」一个样（盲审五 w23f-6） */
 .app .fm-ask > p { margin: 0; font: var(--fs-xs)/1.5 var(--sn); color: var(--mo-2); }
 /* 往前看 */
 .app .fm-ahead { padding: 0; font: var(--fs-md)/1.5 var(--sn); color: var(--mo); text-align: left; }

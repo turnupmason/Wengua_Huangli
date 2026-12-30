@@ -52,7 +52,7 @@ export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?
       { name: '满月酒', when: '满月以后', ...go('manyue', man, today), src: LAO }]),
       ...(!due && today <= man ? [{ name: '起名', when: '还没起的', hash: '#/tuisuan/qiming', note: '办出生证要写名字，先想几个。' }] : []),
       ...(today > plus(bai, 30) ? [] : [{ name: '百日', when: '第 100 天', date: bai, src: LAO },
-      { name: '百日宴', when: '百日前后', ...go('bairi', bai, today), src: LAO }]),
+      { name: '百日宴', when: '满百日起' /* 和选日子一样：从满百日那天挑起（盲审五 w12m-6） */, ...go('bairi', bai, today), src: LAO }]),
       { name: '周岁', when: '满一年', date: zhou, src: LAO, note: '抓周：摆上书、笔、算盘，看孩子先抓哪样。' }];
   }
   if (chain === 'move') return [
@@ -172,7 +172,8 @@ const PREP: [RegExp, Prep, EventId[]?][] = [
   [/(?!)/, { week: ['请谁作见证、在哪吃饭，先定好', '见面礼先挑好'], eve: ['见面礼包好', '再说一声几点到'] }, ['jiebai']],
   [/(?!)/, { week: ['证据、合同、聊天记录打印出来，排好先后', '开庭几点、在哪，和律师对一遍'], eve: ['身份证、传票、材料放一个袋子', '要说的写三句，早点睡'] }, ['susong']],
   [/(?!)/, { week: ['要刻的字写清楚，请人再看一眼', '用什么料、多大，问好价钱'], eve: ['底稿再对一遍，一个字都别错'] }, ['kezhang']],
-  [/(?!)/, { week: ['料子、尺寸先和师傅说好', '家里长辈怎么说，先问一声'], eve: ['地方先收拾出来'] }, ['shoumu', 'shengji', 'caishouyi']],
+  [/(?!)/, { week: ['料子、尺寸先和师傅说好', '跟家里人说一声'], eve: ['地方先收拾出来'] }, ['shoumu', 'caishouyi']],
+  [/(?!)/, { week: ['和墓园、师傅说好哪天动工、做成什么样', '跟家里人说一声'], eve: ['几点到、谁陪着去，再对一遍'] }, ['shengji']],
 ];
 /** 离那天还有 n 天，清单分几段：[标题, 几件, 提前多少天起]；头一段不限多早。 */
 export const stagesOf = (p: Prep): [string, string[], number][] => ([

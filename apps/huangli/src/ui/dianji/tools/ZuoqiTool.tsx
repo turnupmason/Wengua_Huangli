@@ -6,7 +6,7 @@ import { shareCard, copyWords } from '../toolShareLazy';
 import { shareBase } from '../../../domain/shareBase';
 import { SettingsLink } from '../../NoNotify';
 import type { ZuoqiDay } from '../../../domain/zuoqi';
-import { readFamily } from '../../../services/family';
+import { cleanName, putFamily, readFamily } from '../../../services/family';
 import { lazyRetry } from '../../shell';
 import { Answer,  More,    Todo } from '../answer';
 import { nowParts,    Spend, useSaved, useDraft, useReplay,   Form,  useReveal, Live, useBad, Bad, RANGE_SAY, useRun } from '../toolKit';
@@ -31,7 +31,8 @@ export function ZuoqiTool() {
   const [date, setDate] = useDraft('zuoqi', useSaved<string>() ?? '', '', kept || undefined);
   // 第八轮二 pick#15（x20-W5、x20-RT4）：称呼（奶奶、外公）选填，印在图上、文字和日历里
   // 记下过的、这次开着填过的，回来称呼还在（N26-10）
-  const [who0, setWho] = useDraft('zuoqi-who', guest?.now ? guest.who : readFamily().find((x) => x.kind === 'ji' && !!kept && x.from === kept)?.name.replace(/^亲人$/, '') ?? '');
+  const [keptWho] = useState(() => { try { const [d, w] = JSON.parse(localStorage.getItem('huangli.zuoqi.who') ?? '[]') as string[]; return kept && d === kept && typeof w === 'string' ? w : ''; } catch { return ''; } }); // 没点「记下」的，关掉再开称呼也在（盲审五 w51m-4）
+  const [who0, setWho] = useDraft('zuoqi-who', guest?.now ? guest.who : readFamily().find((x) => x.kind === 'ji' && !!kept && x.from === kept)?.name.replace(/^亲人$/, '') || keptWho);
   const who = who0.trim();
   const [ran, setRan] = useState<string | null>(null);
   const [res, setRes] = useState<ZuoqiDay[] | null>(null);
@@ -48,7 +49,7 @@ export function ZuoqiTool() {
     setRan(date);
     setShared('');
     setRes(calc.now!.zuoqi(date));
-    if (!guest || guest.d !== date) try { localStorage.setItem('huangli.zuoqi', JSON.stringify(date)); } catch { /* 存不了就算了 */ } // 第九轮 X11（w6-B2）：选日子祭祀页认出做七那几天（只存本机）
+    if (!guest || guest.d !== date) try { localStorage.setItem('huangli.zuoqi', JSON.stringify(date)); localStorage.setItem('huangli.zuoqi.who', JSON.stringify([date, who])); const had = readFamily().find((x) => x.kind === 'ji' && x.from === date), name = cleanName(who); if (had && name && had.name !== name) putFamily({ ...had, name }); /* 记下以后改了称呼的，一起改 */ } catch { /* 存不了就算了 */ } // 第九轮 X11（w6-B2）：选日子祭祀页认出做七那几天（只存本机）
   });
   useReplay(run, !!kept);
   const lunar = (d: string) => {
@@ -59,9 +60,9 @@ export function ZuoqiTool() {
   const week = (d: string) => `周${'日一二三四五六'[new Date(`${d}T00:00:00Z`).getUTCDay()]}`;
   // 第六轮 I-18（D-0023 第 17 点）：排好的日期能复制、做成图发家族群；带农历
   const lines = (r: ZuoqiDay[]) => r.map((x) => `${x.label}：${cnDate(x.date)} ${week(x.date)}（${lunar(x.date)}）${x.note ? `，${x.note}` : ''}`);
-  // 第九轮 T7（x9-RUI1）：图上一行放得下：和过世同一年的不写年份，括号里不写「农历」两字（大字下已写农历）
+  // 第九轮 T7（x9-RUI1）：图上一行放得下：括号里不写「农历」两字（大字下已写农历）；每行都带年份，不只头七没有（盲审五 w48m-20）
   // 第三十批：「按农历过世那天算」单列一行说一次，周年、三周年各自一行放得下（原来折成两行，行尾剩一个「按」字）
-  const imgLines = (r: ZuoqiDay[]) => [...r.map((x) => `${x.label}：${x.date.slice(0, 4) === ran?.slice(0, 4) ? cnDate(x.date).slice(5) : cnDate(x.date)} ${week(x.date)}（${lunar(x.date).replace(/^农历/, '')}）`), ...(r.some((x) => x.note) ? ['周年、三周年按农历过世那天算'] : []), ...r.filter((x) => x.note?.includes('；')).map((x) => `${x.label}${x.note!.split('；')[1]}`)];
+  const imgLines = (r: ZuoqiDay[]) => [...r.map((x) => `${x.label}：${cnDate(x.date)} ${week(x.date)}（${lunar(x.date).replace(/^农历/, '')}）`), ...(r.some((x) => x.note) ? ['周年、三周年按农历过世那天算'] : []), ...r.filter((x) => x.note?.includes('；')).map((x) => `${x.label}${x.note!.split('；')[1]}`)];
   return (
     <div className="dj-tool">
       <Form title="过世的日子" runLabel="排日期" onRun={run} stale={!!ran && ran !== date} showTitle sum={!!res && !!ran && `${who ? `${who}，` : ''}${cnDate(ran)}过世，${lunar(ran)}` /* 折行只在逗号后：「外公，」不单占一行 */}>

@@ -65,7 +65,7 @@ const load = (): Topic[] => {
     const [head, ...cells] = l.split(' | '), ks = head.trim().split(/ +/), go = ks.filter((k) => k[0] === '>').map((k) => k.slice(1)), ways = ks.filter((k) => !'>=!'.includes(k[0])), no = ks.find((k) => k[0] === '!')?.slice(1);
     const face: Record<string, string> = {};
     for (const c of cells) { const i = c.trim().indexOf(' '), t = c.trim(); for (const f of t.slice(0, i)) face[f] = t.slice(i + 1); }
-    topics.push({ ways: ways.map((w) => { const [a, own] = w.split('!'), not = [own, no].filter(Boolean).join('/'); return { parts: a.split('+').map(re), not: not ? re(not) : undefined }; }), w: ks.find((k) => k[0] === '=')?.slice(1) ?? ways[0].replace(/[+!/].*$|[A-Z?:.*(){}\d,^$]/g, ''), go: (go.length ? go : [base]).map(goOf), face, head });
+    topics.push({ ways: ways.map((w) => { const [a, own] = w.split('!'), not = [own, no].filter(Boolean).join('/'); return { parts: a.split('+').map(re), not: not ? re(not) : undefined }; }), w: ks.find((k) => k[0] === '=')?.slice(1) ?? ways[0].replace(/[+!/].*$|[A-Z?:.*(){}\d,^$]/g, '').split('|')[0] /* 「毒誓|发誓|诅咒」只拿头一个去搜，也不念给读屏 */, go: (go.length ? go : [base]).map(goOf), face, head });
   }
   return topics;
 };

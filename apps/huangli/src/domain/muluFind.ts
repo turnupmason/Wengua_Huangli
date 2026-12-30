@@ -3,7 +3,7 @@
  * 看三样：字对不对得上（少见的字算得重）、换个叫法是不是同一样（SAME）、问的是不是同一面（哪天、送什么、能不能）。
  * 这一包点了搜索才取，首屏不带。
  */
-import { toJian } from './fanti';
+import { toJian } from './jianti';
 import { facesOf, fillDay } from './muluAsk';
 import { SAYS, TITLES } from './muluTitles';
 import { WENDA } from './muluWenda';

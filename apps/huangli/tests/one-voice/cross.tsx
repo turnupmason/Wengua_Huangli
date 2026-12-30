@@ -66,7 +66,7 @@ export function farOf(p: Page) {
   const grid = p.lines.flatMap((l) => (/长途避.*([子丑寅卯辰巳午未申酉戌亥])时\d/.exec(l)?.[1] ?? (/^([子丑寅卯辰巳午未申酉戌亥])时\d.*跑长途避开/.exec(l)?.[1] ?? [])));
   const i = p.lines.findIndex((l) => l === '出远门');
   const t = i < 0 ? '' : p.lines[i + 1] ?? '';
-  const at = [...(t.split(/避开/)[1]?.split(/[。；]/)[0] ?? '').matchAll(/(\d+)–(\d+)/g)].map((m) => [Number(m[1]) % 23, Number(m[2])]);
+  const at = [...t.replace(/最要避开[^；。]*[；。]/g, '') /* 「大凶」的几段，盘上已经标着凶 */.split(/避开/).slice(1).map((x) => x.split(/[。；]/)[0]).join('；').matchAll(/(\d+)–(\d+)/g)].map((m) => [Number(m[1]) % 23, Number(m[2])]);
   const avoid = [...'子丑寅卯辰巳午未申酉戌亥'].filter((_, i) => at.some(([a, b]) => 2 * i >= a && 2 * i < b)); // 写的是钟点「9–11、15–19 点」
   return { grid, text: t, avoid };
 }

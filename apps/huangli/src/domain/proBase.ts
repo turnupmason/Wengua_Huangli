@@ -365,6 +365,8 @@ export function saidOf(c: Commission): Commission {
   };
 }
 /** 几张单子靠它分得开：自家开店的写抬头（店名），别的写给谁，没写给谁的写抬头。 */
+/** 自家开店那张是哪家店：填了店名的照写；以前把店名写在「写给谁」里的也认。 */
+export const shopNameOf = (x: { office: string; client: string }): string => x.office.trim() || (/[店铺馆厂]$/.test(x.client.trim()) ? x.client.trim() : '');
 export const orderWho = (c: Commission): string => (c.home && isShop(c.type) && c.office.trim()) || clientOf(c) || (c.home ? c.office.trim() : '');
 /** 单子的标题（第七轮 C11，x20）：建房安葬日课只勾了安葬的叫「安葬日课」、只勾竖造的叫「建房日课」；其余照日课名。列表里的叫法也用它（盲审四 v05m-6）。 */
 export const sheetTitle = (type: KeTypeId, itemIds: string[]) =>
@@ -413,7 +415,9 @@ export const obj = (x: unknown): Loose | null => (x && typeof x === 'object' && 
 /** 单子列表小字的末一样：定稿第几版；一天都没定的写哪天建的，不和标题的「还没定日子」说两遍（盲审二 s22m-12）。 */
 // 定稿后又换了日子、加减了事，还没再定稿的，说一声（盲审四 v07m-3：外面看还是旧日子，提醒也按旧的）
 export const redated = (c: Commission): boolean => { const f = c.finals[c.finals.length - 1]; return !!f && (f.items.length !== c.items.length || f.items.some((x) => !c.items.includes(x.itemId) || c.choices[x.itemId]?.date !== x.date)); };
-export const stageSay = (c: Commission): string => (c.finals.length ? (redated(c) ? '有改动，还没定稿' : `已定稿第 ${c.finals.length} 版`) : /还没定日子$/.test(orderTitle(c)) && realDay(c.createdAt.slice(0, 10)) ? `${md(ymd(new Date(c.createdAt)))}建的` : '未定稿');
+/** 定稿以后店名、称呼、署名改过：那一版印的还是旧的（盲审五 w53m-7）。 */
+const renamed = (c: Commission): boolean => { const f = c.finals[c.finals.length - 1]; const was = (x: string | undefined, now: string) => x === undefined /* 早先定的稿没记 */ || x === now.trim(); return !!f && !(was(f.office, c.office) && was(f.master, c.master) && (was(f.client, c.client) || f.client === clientOf(c))); };
+export const stageSay = (c: Commission): string => (c.finals.length ? (redated(c) || renamed(c) ? '有改动，还没定稿' : `已定稿第 ${c.finals.length} 版`) : /还没定日子$/.test(orderTitle(c)) && realDay(c.createdAt.slice(0, 10)) ? `${md(ymd(new Date(c.createdAt)))}建的` : '未定稿');
 /** 真有这一天（2026-02-30、乱码都不算）。 */
 export const realDay = (x: unknown) => isStr(x) && /^\d{4}-\d{2}-\d{2}$/.test(x) && Number.isFinite(Date.parse(`${x}T00:00:00Z`)) && new Date(`${x}T00:00:00Z`).toISOString().slice(0, 10) === x;
 

@@ -2,6 +2,7 @@
  * 今天和 TA（D-0043 第七节）：每天一句两人今天合不合适见面，往后哪天约合适。
  * 存了人的紧挨着「今天对你」四格（on 是那块卡说的哪一天，ForMe 里画，N17-5）；没存的在往下一点问一句「加一个人」（TodayView 里画）。两处同一个组件，只画一处。
  */
+import { cutText } from '../domain/cutText';
 import { useEffect, useState } from 'react';
 import { useAsk } from './TodayExtras';
 import { nowClock, ymd } from '../domain/almanacShared';
@@ -99,7 +100,7 @@ export function TaLine({ on }: { on?: string }) {
   const known = ask && !ta ? people(jia, today) : [];
   if (ask) return (<>
     <form className="shun-card ta-form" onSubmit={(e) => { e.preventDefault(); if (ok && putTa({ ...(ta?.birth === birth ? { ...(ta.out ? { out: ta.out } : {}), ...(ta.wd === undefined ? {} : { wd: ta.wd }) } : {}), name: name.trim(), birth, ...(quiet ?? exName(name) ? { quiet: true as const } : {}) })) { setAsk(false); setErr(''); setJust(true); setLook(true); setOpen(true); requestAnimationFrame(() => document.querySelector('.ta-line')?.scrollIntoView?.({ block: 'center' })) /* 填完看得到答案（N11f-7） */; /* 点了「看今天」就把今天说出来（r35d-2） */ } else setErr(ok ? NO_SAVE : '写上怎么称呼和生日。'); }}>
-      {known.length > 0 && <div className="home-acts" role="group" aria-label="存过的人">{known.map(([n, b]) => <button key={b} type="button" onClick={() => { if (putTa({ name: [...n].slice(0, 8).join(''), birth: b })) { setAsk(false); setJust(true); setOpen(true); } }}>{n}</button>)}</div>}
+      {known.length > 0 && <div className="home-acts" role="group" aria-label="存过的人">{known.map(([n, b]) => <button key={b} type="button" onClick={() => { if (putTa({ name: cutText(n, 8), birth: b })) { setAsk(false); setJust(true); setOpen(true); } }}>{n}</button>)}</div>}
       <Say max={8} value={name} onValue={setName}>{(box, help) => <><label><span>怎么称呼</span><input {...box} placeholder="如：对象、妈妈、小林" /></label>{help}</>}</Say>
       <BirthInput label="TA 的生日" value={birth || undefined} onChange={setBirth} example="1998-03-15" />
       <label className="ta-quiet"><input type="checkbox" checked={quiet ?? exName(name)} onChange={(e) => setQuiet(e.target.checked)} /><span>{tidy('只记下生日，不提醒我约 TA')}</span></label>

@@ -3,7 +3,7 @@ import { type Ctx } from './ToolPage';
 import { useState } from 'react';
 import { heldQ } from '../../domain/held';
 import { RISK, term } from '../../domain/askKind';
-import { toJian } from '../../domain/fanti';
+import { toJian } from '../../domain/jianti';
 import { follow } from '../../domain/lang';
 import { helpScore } from '../../domain/qiuzhuScore';
 import { FIELDS, type DianjiBook, type DianjiIndex } from '../../domain/dianji';

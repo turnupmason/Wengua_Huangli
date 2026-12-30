@@ -21,6 +21,9 @@ export const useDays = (birth: string | undefined, from: string, n: number, jia:
   return { days: r.data?.key === key ? r.data?.days : undefined, failed: !!key && !!r.error };
 };
 
+/** 理发的钟点只跟着理发说：和别的事写在一句的（「今天理发、请客吃饭不错」），不让人以为请客也只能那几点（盲审五 w03m-8）。 */
+export const cutSay = (say: string, hr: string) => say.replace(/[^；。]*理发[^；。]*/, (s) => `${s}，${/、/.test(s) ? '理发' : ''}挑 ${hr}`);
+
 /** leaf 是没按我家算的那份（和提醒同一份料），tiers 按我家合看过的（common.tsx mineTiers）。home：家里的情况，不传按现在的。gone：今天好钟点过了的几件，不当宜的说（N36-A）。 */
 export function LeadSay({ leaf, tiers: tiers0, gone, home, onSay }: { leaf: AlmanacLeafData; tiers: AlmanacLeafData['tiers']; gone?: EventId[]; home?: Home; onSay: (t: Talk) => void }) {
   const [jia] = useJia(), today = nowClock().day, d = leaf.date, birth = meBirth(jia);
@@ -40,6 +43,6 @@ export function LeadSay({ leaf, tiers: tiers0, gone, home, onSay }: { leaf: Alma
   const hk = d === today && x.yi.some((v) => /理发/.test(v)) ? `cutclock:${d}:${nowClock().h}:${JSON.stringify(jia)}` /* 带上几点：那几点过了换下一段 */ : null, hq = useRemote(hk, () => import('../services/goodDays').then((m) => m.clockAt('titou', d)));
   // 几点去问到了整句一起出：头一句出现以后不再改口（r32h-5）
   const cut = !!hk && !!t && /理发/.test(t.say), hr = hq.data, held = cut && hq.loading, key = JSON.stringify([t, hr, held]);
-  useEffect(() => { if (t && !held) { keepTalk(t, x, f); const say = cut && hr ? t.say.replace(/[^；。]*理发[^；。]*/, (s) => `${s}，挑 ${hr}`) : t.say; onSay({ ...t, ...(cut && hr ? { cut: hr } : {}), say: d === today ? avoidLeft(say, nowClock().h) : say }); } }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (t && !held) { keepTalk(t, x, f); const say = cut && hr ? cutSay(t.say, hr) : t.say; onSay({ ...t, ...(cut && hr ? { cut: hr } : {}), say: d === today ? avoidLeft(say, nowClock().h) : say }); } }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }

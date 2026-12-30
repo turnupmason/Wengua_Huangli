@@ -149,7 +149,7 @@ async function freeFlow(page, name) {
     // 今日页第二批：「最好」只列白天 7–21 点，有「分享这一天」，「为什么」每个时辰一句话
     await page.waitForSelector('.today-share');
     const bestRow = await page.$$eval('.zl-sum > div', (ds) => ds.map((d) => d.textContent).find((t) => t.startsWith('最好')) ?? '');
-    assert(!/[子丑寅卯亥]/.test(bestRow.slice(2).replace(/一样是「[^」]+」的，.*/, '') /* 交代哪几个好时辰太早太晚的那半句 */), `${name}: 「最好」只列白天时辰 (${bestRow})`);
+    assert(!/[子丑寅卯亥]/.test(bestRow.slice(2).replace(/(?:一样是「[^」]+」的，|[子丑寅卯亥、]+时更好，).*/, '') /* 交代哪几个好时辰太早太晚的那半句 */), `${name}: 「最好」只列白天时辰 (${bestRow})`);
     // 1.27.0 起撕页要按每件事的时段看能不能用（多算一会儿），时辰那一块可能比分享按钮晚到：等它出来再数
     await page.waitForSelector('.zl-hours .zl-say', { state: 'attached' });
     assert((await page.$$('.zl-hours .zl-say')).length === 12, `${name}: 「为什么」12 个时辰各一句`);

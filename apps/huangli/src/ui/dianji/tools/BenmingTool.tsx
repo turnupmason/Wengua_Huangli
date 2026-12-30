@@ -10,7 +10,7 @@ import { CHONG, ZHI, dayGz } from '../../../domain/ganzhi';
 import { addDays } from '../../../domain/searchDays';
 import type { Benming } from '../../../domain/benming';
 import { comingDates } from '../../../services/picked';
-import { bornKids, elderName, fanTaisui, gzOfYear, isLichunDay, jiaNames, LICHUN_NOTE, taisuiLight, toBeijing, useJia, wifeLead, yearGz, type Jia } from '../../../services/jia';
+import { bornKids, elderBorn, elderName, fanTaisui, gzOfYear, isLichunDay, jiaNames, LICHUN_NOTE, taisuiLight, toBeijing, useJia, wifeLead, yearGz, type Jia } from '../../../services/jia';
 import { Answer, More, Tag, Todo, type Tone } from '../answer';
 import './Benming.css';
 import { ANIMALS, Bad, Form, Hint, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, SaveBirth, TimeZh, useRun } from '../toolKit';
@@ -89,12 +89,12 @@ function Plan8({ year, who, spot }: { year: number; who: string; spot: (g: strin
  * 小心的日子，从今天往后列：near 最近三次冲属相的（每 12 天一次），heavy 看的那一年里天干也冲的（一年十天上下，冲得更重）。
  * 过了的不列；看的那一年整个过完了的两样都空（盲审二 s22m-4、s24m-10、s28m-6：原来只列立春以后最重的，说成「也最近」）。
  */
-export function carefulDays(gz: string, r: Pick<Benming, 'jiri' | 'to'>, today: string): { near: string[]; heavy: string[]; /** near 里也是最重的 */ both: string[]; /** 看的那一年一共几天最重的 */ n: number } {
-  if (r.to < today) return { near: [], heavy: [], both: [], n: 0 };
+export function carefulDays(gz: string, r: Pick<Benming, 'jiri' | 'to'>, today: string): { near: string[]; heavy: string[]; /** near 里也是最重的 */ both: string[]; /** 看的那一年一共几天最重的 */ n: number; /** 其中还没到、near 里又没列的 */ left: number } {
+  if (r.to < today) return { near: [], heavy: [], both: [], n: 0, left: 0 };
   const all = r.jiri.filter((j) => j.kind.startsWith('天克')).flatMap((j) => j.dates), gzs = new Set(all.map(dayGz));
   const first = Array.from({ length: 12 }, (_, i) => addDays(today, i)).find((d) => dayGz(d)[1] === CHONG(gz[1]))!;
   const near = [0, 12, 24].map((n) => addDays(first, n));
-  return { near, heavy: all.filter((d) => d >= today).sort().slice(0, 3), both: near.filter((d) => gzs.has(dayGz(d))), n: all.length };
+  return { near, heavy: all.filter((d) => d >= today).sort().slice(0, 3), both: near.filter((d) => gzs.has(dayGz(d))), n: all.length, left: all.filter((d) => d >= today && !near.includes(d)).length };
 }
 
 function peopleOf(j: Jia, today: string): Person[] {
@@ -103,12 +103,12 @@ function peopleOf(j: Jia, today: string): Person[] {
     { name: a, birth: j.birth, time: j.time, tz: j.tz, sex: j.single ? j.sex : '男' },
     ...(j.single ? [] : [{ name: b, birth: j.nvBirth, time: j.nvTime, tz: j.nvTz, sex: '女' as const }]),
     ...bornKids(j, today).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today).map((k) => ({ name: k.name || '孩子', birth: k.birth, time: k.time, sex: k.sex })),
-    ...(j.elders ?? []).filter((e) => e.year >= 1901).map((e) => ({ name: elderName(e, j.elders!), year: e.year, sex: sexOf(elderName(e, j.elders!)) })),
+    ...(j.elders ?? []).filter((e) => e.year >= 1901).map((e) => ({ name: elderName(e, j.elders!), ...(elderBorn(e) ? { birth: elderBorn(e) } : { year: e.year }), sex: sexOf(elderName(e, j.elders!)) })),
   ];
   return all.filter((p) => p.birth || p.year);
 }
 /** 是「我家」里已婚的那两位，或填在长辈里的（爸妈、奶奶）。 */
-export const isMarried = (j: Jia, f: { who: string; birth: string; byear: string }) => (!j.single && !j.engaged && jiaNames(j).includes(f.who) && [j.birth, j.nvBirth].includes(f.birth || undefined)) || (!f.birth && (j.elders ?? []).some((e) => e.year === Number(f.byear) && elderName(e, j.elders!) === f.who));
+export const isMarried = (j: Jia, f: { who: string; birth: string; byear: string }) => (!j.single && !j.engaged && jiaNames(j).includes(f.who) && [j.birth, j.nvBirth].includes(f.birth || undefined)) || ((j.elders ?? []).some((e) => (f.birth ? elderBorn(e) === f.birth : e.year === Number(f.byear)) && elderName(e, j.elders!) === f.who));
 const formOf = (p: Person | undefined, year: string): F => ({ who: p?.name ?? '', birth: p?.birth ?? '', time: p?.time ?? '', tz: p?.tz ?? '', byear: p?.year ? String(p.year) : '', sex: p?.sex ?? '', year });
 
 export default function BenmingTool() {
@@ -242,7 +242,7 @@ export default function BenmingTool() {
                   ...(ts ? [tidy('犯太岁的，老习俗是年初去庙里拜太岁，求个心安。')] : r.star ? [tidy('值年星可以照老规矩点灯祈福，做法在下面。')] : []), // 设计复审 g5-21：不引用控件名「展开」
                 ]}
               />
-              <ShareBar tool="本命与流年" path="benming" big={ts === '值' ? `${r.year}年是${who === '你' ? '我' : who}的本命年` : `${r.year}年：${who === '你' ? '我' : who}${ts === '冲' ? '冲太岁' : light.length ? LIGHT_SAY : '不犯太岁'}`} lines={[...life.map(([k, v]) => `${k}：${v}`), ...(soon.length ? [`大事避开的日子：${(worst.length ? worst : near).map(ymd).join('、')}`] : [])]} />
+              <ShareBar tool="本命与流年" path="benming" big={ts === '值' ? `${r.year}年是${who === '你' ? '我' : who}的本命年` : `${r.year}年：${who === '你' ? '我' : who}${ts === '冲' ? '冲太岁' : light.length ? LIGHT_SAY : '不犯太岁'}`} lines={[...life.map(([k, v]) => `${k}：${v}`), ...(soon.length ? [`大事避开的日子：${(near.length ? near : worst).map((d) => `${ymd(d)}${both.includes(d) ? '（最正）' : ''}`).join('、')}${near.length && cd.left ? `，冲得最正的另有 ${cd.left} 天` : ''}` /* 从最近的列起，说清还有几天（盲审五 w48m-4） */] : [])]} />
               <div className="dj-save no-print"><MonthlyCal z={res.gz[1]} who={who} born={ran} says={`往后 12 个月，每月 1 号晚上说一声：哪天冲${who}，想办事挑哪天${ran.birth ? `，都照${who === '你' ? '这个' : `${who}的`}生日算` : ''}。`} /></div>
               <More title="要动土大修的：家里哪边先别动">
                 <p>{tidy([`${r.year}年${r.nianDe === '中' ? '房子正中这一处' : `家里${noDig}这一边`}别大修、别动土${r.nianDe === '中' ? '' : '；房子朝着这一边无妨'}。别的方位动工前，先到`, <a key="x" className="dj-inline" href="#/tuisuan/xiufang">修房动土方位</a>, `看这一年能不能动（这张图只看${who}的出生年）。`])}</p>

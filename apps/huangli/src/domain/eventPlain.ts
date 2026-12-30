@@ -23,7 +23,7 @@ export const EVENT_PLAIN: Record<EventId, string> = {
   anzao: '安装新灶台或更换炉灶，改造厨房另看「修厨房」',
   anmen: '安装大门、换大门',
   jizao: '祭拜灶神，例如腊月送灶',
-  qiuyi: '看病、就诊以医院安排为准，请勿因择日延误',
+  qiuyi: '看病、就诊。以医院安排为准，别为挑日子耽误',
   titou: '日常剪发。宝宝第一次理发请选「剃胎头」',
   titai: '给满月前后的婴儿剃掉胎发',
   manyue: '孩子满月请亲友吃酒',

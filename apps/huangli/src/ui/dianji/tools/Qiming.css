@@ -40,6 +40,13 @@ html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name { display: grid; 
 html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > span:not(.qm-rank, .qm-acts) { white-space: normal; line-height: 1.3; }
 /* 360 以下：拼音放到名字底下一行，不挤成一个字一行 */
 @media (max-width: 360px) { html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name { grid-template-columns: auto 1fr auto; } html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > b { grid-area: 1 / 2; } html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > span:not(.qm-rank, .qm-acts) { grid-area: 2 / 2 / auto / span 2; padding-bottom: 4px; } html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > .qm-acts { grid-area: 1 / 3; } }
+/* 平板、电脑一行最多两张：三张太窄，拼音压住「细看」、字义冲出卡边（盲审五 w44m-M1） */
+.app .qm-pz { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(340px, 50% - 4px)), 1fr)); }
+/* 复姓：四个字的名字占得宽，拼音也放到名字底下，不断在末一个字（盲审五 w37m-10） */
+html:not([data-fs='2'], [data-fs='3']) .app .qm-pz.is-fu .qm-pz-name { grid-template-columns: auto 1fr auto; }
+html:not([data-fs='2'], [data-fs='3']) .app .qm-pz.is-fu .qm-pz-name > b { grid-area: 1 / 2; }
+html:not([data-fs='2'], [data-fs='3']) .app .qm-pz.is-fu .qm-pz-name > span:not(.qm-rank, .qm-acts) { grid-area: 2 / 2 / auto / span 2; padding-bottom: 4px; }
+html:not([data-fs='2'], [data-fs='3']) .app .qm-pz.is-fu .qm-pz-name > .qm-acts { grid-area: 1 / 3; }
 /* 特大、超大字：第几、名字、两颗按钮一行，拼音在名字下面一行（原来「细看 收藏」自己占一行）；360 以下按钮和拼音一行 */
 @media (max-width: 680px) {
   html:is([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
@@ -52,7 +59,7 @@ html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > span:not(.qm-ra
   html:is([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > span:not(.qm-rank, .qm-acts) { grid-area: 2 / 1 / auto / span 2; }
 }
 .app .qm-pz .qm-pz-name > .qm-acts { display: flex; margin-left: auto; }
-.app .qm-pz .qm-acts > button { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn); white-space: nowrap; }
+.app .qm-pz .qm-acts > button { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn); white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; }
 .app .qm-pz .qm-acts > button[aria-pressed='true'] { background: var(--zhu-soft); font-weight: 600; }
 .app .qm-pz .qm-yi .qm-tags { margin-top: 6px; } /* 标签都另起一行：原来有的跟在字义后面、有的折下去 */
 /* 字义折行时排匀，末行不只剩一个字（「古时对人的美／称」） */
@@ -77,4 +84,4 @@ html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > span:not(.qm-ra
   html:is([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > b:first-child { grid-area: 1 / 1 / auto / span 2; }
   html:is([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > b:first-child ~ span:not(.qm-rank, .qm-acts) { grid-column: 1 / span 2; }
 }
-.app .qm-pz .qm-pz-name > .qm-rank { min-width: 2.6em; } /* 第 1 到第 10 一样宽，名字对齐 */
+.app .qm-pz .qm-pz-name > .qm-rank { min-width: 3em; } /* 第 1 到第 10 一样宽，名字对齐 */

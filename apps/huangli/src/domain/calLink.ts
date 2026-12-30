@@ -2,6 +2,7 @@
  * 手机日历那条的网址自己带得上话（p05h、r24h-2、r12-N5）：没加到主屏幕的，Safari 七天没点过就清掉网页里存的，从日历点回来只能靠网址。
  * 都在 # 后面，不经过服务器：日历那条本来就写着的字（zi）；属相（sx 本人、b 新娘、g 新郎，D-0047 第 115 条）；按生日算出来的等级、钟点，服务器签过名（12i-1，services/calBits.ts toldBits）。生日不带（D-0042 第 113 行）。
  */
+import { cutText } from './cutText';
 import { full } from './shareLink';
 
 const ZHI = /^[子丑寅卯辰巳午未申酉戌亥]$/;
@@ -47,7 +48,7 @@ export interface CalBack { /** 说的是哪天 */ d: string; /** 日历里的标
 export function parseCal(hash: string): CalBack | null {
   const q = new URLSearchParams(hash.split('?')[1] ?? '');
   if (q.get('from') !== 'cal') return null;
-  const [t, ...s] = unpack(q.get('zi') ?? '').split('\n'), d = q.get('d') ?? '', word = (k: string) => [...(q.get(k) ?? '').replace(/[\p{C}<>]/gu, '')].slice(0, 14).join('');
+  const [t, ...s] = unpack(q.get('zi') ?? '').split('\n'), d = q.get('d') ?? '', word = (k: string) => cutText((q.get(k) ?? '').replace(/(?!\u200d\p{Extended_Pictographic})[\p{C}<>]/gu, ''), 14);
   const zhi = (k: string) => (ZHI.test(q.get(k) ?? '') ? q.get(k)! : ''), two: [string, string] = [zhi('g'), zhi('b')];
   return { d: ISO.test(d) ? d : '', t, s: s.join(''), n: word('n'), ta: q.has('ta'), sx: zhi('sx'), ren: word('ren'), ...(two.join('') ? { two } : {}), told: signed(q) };
 }

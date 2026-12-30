@@ -257,8 +257,8 @@ describe('定好的那几天', () => {
   it('那天正好是忌日、做七，点那天就问；定了的叫他先上香；考试看病不劝换，祭祀不说（N37g-1）', async () => {
     const { homeOn } = await import('../src/services/homePlan');
     at('2027-01-10'); put(fam(JI, { kind: 'birth', name: '妈妈', m: 1, d: 25, solar: true }));
-    expect(homeOn('titou', '2027-01-23', '理发', false)).toBe('这天是外婆的忌日，上午要上香，要不要换一天？');
-    expect(homeOn('titou', '2027-01-23', '理发', true)).toBe('这天也是外婆的忌日，上午先上香。想换的点「换一天」。');
+    expect(homeOn('titou', '2027-01-23', '理发', false)).toBe('这天是外婆的忌日，要不要换一天？'); // 没给钟点的不说几点，不写死「上午」（盲审五 w54m-3）
+    expect(homeOn('titou', '2027-01-23', '理发', true)).toBe('这天也是外婆的忌日。想换的点「换一天」。');
     expect(homeOn('kaoshi', '2027-01-23', '考试', true)).toBe('这天也是外婆的忌日。');
     expect(homeOn('jisi', '2027-01-23', '上香', true)).toBe('这天是外婆的忌日，日子是定的，照常办，不用另挑。'); // 第三十一批乙（N26f-4）：刷新、从月历点到这天的也说一声
     expect(homeOn('titou', '2027-01-25', '理发', false)).toMatch(/^这天也是妈妈的(公历)?生日。$/);
@@ -278,7 +278,7 @@ describe('定好的那几天', () => {
     expect((await page('#/pick?e=titou&m=2027-01&d=2027-01-15', '2027-01-10', HOME, { tag: 'ji0' })).txt).toMatch(near);
     expect((await page('#/pick?e=titou&m=2027-01&d=2027-01-15', '2027-01-10', { ...HOME, ...fam(JI) }, { tag: 'ji1' })).txt).not.toMatch(near);
     const p = await page('#/pick?e=titou&m=2027-01&d=2027-01-23', '2027-01-10', { ...HOME, ...fam(JI) });
-    expect(p.txt).toContain('这天是外婆的忌日，上午要上香，要不要换一天？');
+    expect(p.txt).toMatch(/这天是外婆的忌日，(上香、上坟挑 \d+–\d+ 点|上香照家里平常的时间)，要不要换一天？/);
   }, 60_000);
 });
 

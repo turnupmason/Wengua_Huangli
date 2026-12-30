@@ -8,7 +8,7 @@
 
 import { dropDraft, dropErrata, dropTocPages, sourceCell } from './dianjiDraft';
 import { dianjiPlain } from './dianjiPlain';
-import { toJian } from './fanti';
+import { toJian } from './jianti';
 
 /** 含这些字样的句子整句不显示。 */
 export const INTERNAL =
@@ -305,6 +305,7 @@ export function cleanText(s: string, titles: Record<string, string> = {}, strict
     .replace(/\*\*(.+?)\*\*/g, (m, x: string) => (/[。；;]$/.test(x) ? `**${x.slice(0, -1)}**${x.slice(-1)}` : m))
     .replace(/([。；：，]\*\*|\*\*[。；：，]) +(?=[\u4e00-\u9fff「『《（])/g, '$1') // 「**宜与忌。** 某一天」：全角标点后面不再空一格
     .replace(/B\d{3}(?=\s*《)/g, '')
+    .replace(/([\u4e00-\u9fff]) (?=B\d{3}(?!\d))/g, '$1') // 换成书名后，书名号前不留空格
     .replace(/B(\d{3})(?!\d)/g, (_, n) => titles[`B${n}`] ?? '')
     .replace(/[a-z]+(?:-[a-z]+)*@\d+\.\d+\.\d+/g, '')
     .replace(/片段\s*[A-Z]\d+[：:]?/g, '')

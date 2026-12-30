@@ -98,6 +98,10 @@ it('商店结果未知先核账，不循环扣款，商店确认但服务端未�
   v.unmount();
   render(sheet(u));
   expect(screen.queryByRole('button', { name: /月度会员/ })).toBeNull();
+  // 商店说有这笔的，不给「没付过款」：一点就能再付一次；商店改口说没有了，才给（w39f-4）
+  expect(screen.queryByRole('button', { name: '我没有付过款，返回套餐' })).toBeNull();
+  store.restore = vi.fn(async () => false);
+  await click('恢复购买');
   await click('我没有付过款，返回套餐');
   expect(button(/月度会员/)).toBeTruthy();
 });
@@ -189,6 +193,6 @@ it('恢复购买长时间无回应可重试，服务器确认有效才提示成�
   await act(async () => { await vi.advanceTimersByTimeAsync(15001); });
   expect(screen.getByRole('alert').textContent).toContain('检查网络');
   await click('恢复购买');
-  expect(document.body.textContent).toContain('当前账号的会员有效');
+  expect(document.body.textContent).toContain('已恢复，会员开通着');
   expect(screen.queryByRole('alert')).toBeNull();
 });

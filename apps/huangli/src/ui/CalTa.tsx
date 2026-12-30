@@ -2,6 +2,7 @@
  * 从手机日历「周五约学长看电影」点回来，网页里存的都被 Safari 清掉了（p05h）：先把日历里写着的说出来，点一下就能发给 TA；想接着每周看的，一张小表填完（05h-6）。
  * 光打开不往手机里写东西；点了发给 TA、点了记下，才把在一起那天写回来（05h-7：点过一下，Safari 那七天重新算起）。
  */
+import { cutText } from '../domain/cutText';
 import { useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import type { CalBack } from '../domain/calLink';
@@ -37,7 +38,7 @@ function together(from: string, today: string): string {
 }
 
 export function CalTa({ c, today }: { c: CalBack; today: string }) {
-  const name0 = [...c.n].slice(0, 8).join('');
+  const name0 = cutText(c.n, 8);
   const [jia, save] = useJia(), [me] = useState(() => meBirth(jia));
   const nth = Number(/在一起第 (\d+) 天/.exec(c.s)?.[1] ?? 0), since = nth && c.d ? plus(c.d, 1 - nth) : '', far = c.d ? gap(c.d, today) : -1, hund = since ? gap(plus(since, 99), today) : 0;
   const day = far === 0 ? '今天' : far > 7 ? mdOf(c.d) : far > 0 ? weekday(c.d, today) : '';
@@ -55,7 +56,7 @@ export function CalTa({ c, today }: { c: CalBack; today: string }) {
   const put = () => {
     if ((!me && !born(mine)) || !name.trim() || !born(birth)) return setErr(`${!me && !born(mine) ? '你的生日' : !name.trim() ? '怎么称呼 TA' : 'TA 的生日'}还没填好。`);
     moreBack();
-    if (!putTa({ name: [...name.trim()].slice(0, 8).join(''), birth, ...(from ? { mate: true as const } : {}) })) return setErr(NO_SAVE);
+    if (!putTa({ name: cutText(name.trim(), 8), birth, ...(from ? { mate: true as const } : {}) })) return setErr(NO_SAVE);
     if (!me) save({ ...jia, single: jia.single ?? !(jia.kids?.length || jia.engaged), birth: mine });
     together(from, today);
     setDone(true);

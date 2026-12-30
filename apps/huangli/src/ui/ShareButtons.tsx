@@ -39,7 +39,7 @@ export function SharePreview() {
   }, []);
   const shut = () => {
     setShot(null);
-    (back.current as HTMLElement | null)?.focus?.();
+    (back.current as HTMLElement | null)?.focus?.({ preventScroll: true }); // 停在原处，不往回跳（盲审五 w48m-15）
   };
   // 第七轮 x13、x19、k9：浏览器「返回」（iPhone 右滑）先关预览，不留在下一页上挡住按钮；换页（hashchange）也关。
   // 打开时压一条同地址的记录（不发 hashchange，页面不重建），返回就只退掉这一条。

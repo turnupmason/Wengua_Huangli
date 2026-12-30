@@ -45,7 +45,7 @@ describe('繁体下不剩简体字（t17m-4）', () => {
    */
   const OK = '嘞咗喺嫲嘢哋诶嘅揾攞啲啱枱嚟嗰脷瞓揸𣍐攑唞啉攰糍咔噔噼犟腚亖叒叕〇氵艹纟钅宀龥睺麽覩呪顬菓槩鿿瘮繮蟎夲癀炁爲竈厠眞饊仏屓𧕮幺珏瞤砛牀峯羣衞筓尅俢';
   it('源码里的字逐个转过，剩下的都在白名单里', () => {
-    const walk = (p: string): string[] => (statSync(p).isDirectory() ? readdirSync(p).flatMap((x) => walk(`${p}/${x}`)) : /\.tsx?$/.test(p) && !/fanti/.test(p) ? [p] : []);
+    const walk = (p: string): string[] => (statSync(p).isDirectory() ? readdirSync(p).flatMap((x) => walk(`${p}/${x}`)) : /\.tsx?$/.test(p) && !/fanti|jianti/.test(p) ? [p] : []);
     const all = [...walk('src'), ...walk('server')].map((f) => readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1')).join('');
     const tw = toFanFor('tw'), bad = [...new Set(all.match(/\p{Script=Han}/gu))].filter((c) => left(tw(c)) && !OK.includes(tw(c)) && !OK.includes(c));
     expect(bad).toEqual([]);

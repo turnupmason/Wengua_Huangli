@@ -163,7 +163,7 @@ export function DayTool() {
                   score > 0 && heOk.length > 0 && !clash ? '生日、纪念日在这天，图个好彩头。' : '老书说的是办大事，生日、纪念日碰上这天不必在意。',
                 ]}
               />
-              <ShareBar key={ran} tool="古书论日" path="riqi" big={`${cnDate(ran)}：${headSay}`} lines={[heSay && `几部书合起来看：${heSay}`, booksSay.replace(/。$/, '') /* 图上、复制的字各条都不带句号 */, `时令：${hou.plain}`].filter((x): x is string => !!x)} />
+              <ShareBar key={ran} tool="古书论日" path="riqi" big={`${cnDate(ran)}：${headSay}`} lines={[heSay && `几部书合起来看：${heSay}`, `${booksSay.replace(/。$/, '')}${dongV > 0 && heNo.length ? '（这是一部书的说法，以最上面那句为准）' /* 页面上有这句，发出去也带着（盲审五 w58f-9） */ : ''}` /* 图上、复制的字各条都不带句号 */, `时令：${hou.plain}`].filter((x): x is string => !!x)} />
               <More title={`各部古书怎么说`}>
                 <p>{tidy('各书各说各的；最上面的大字是几部书合看以后的，两边不一样时照大字。')}</p>
                 <BookEntries entries={res} />

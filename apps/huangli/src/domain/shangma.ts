@@ -24,7 +24,7 @@ export function shangmaAge(birth: string, date: string): number | null {
 /** 选日子详情那一句（只做寿材；犯了才说）：等级、不能用的理由已由 shangmaFix 写进判语，这里只说岁数怎么算。 */
 export function shangmaSay(event: string, birth: string | undefined, date: string): string {
   if (event !== 'shoumu' || !birth || !shangmaAge(birth, date)) return '';
-  return '上马杀日的岁数按「我家」存的生日在这台手机上算，生日没有上传。';
+  return '岁数按「我家」存的生日在这台手机上算，生日没有上传。';
 }
 
 /**

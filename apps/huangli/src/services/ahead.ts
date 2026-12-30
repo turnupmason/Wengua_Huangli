@@ -128,14 +128,23 @@ export async function shopPlan(open: string, had: { sign?: string; fit?: string 
   let last = plus(had.fit ?? open, -1); // 最晚哪天
   const easy = Array.from({ length: Math.max(0, gap(last, first) + 1) }, (_, i) => plus(last, -i)).find((d) => addWork(d, n) <= open); // 这天开工还来得及
   if (!had.fit && easy && easy > plus(first, had.sign ? 0 : 1)) last = easy;
-  const from = [first, plus(last, -23)].sort()[1], len = gap(last, from) + 1;
   const items = (['qiyue', 'zhuangxiu'] as const).map((e) => ({ e, zhu: pickDefaults(e, jia, today).zhu }));
-  const got = len > 0 ? (await Promise.all(Array.from({ length: Math.ceil(len / 8) }, (_, i) => fetchOften(plus(from, i * 8), Math.min(8, len - i * 8), items)))).flatMap((x) => x.days) : [];
-  const shy = new Set(skipDays('zhuangxiu', from, jia, today, (d) => !!hol(d) && !hol(d)!.work)), RANK = ['上吉', '次吉', '平'];
+  const got: Awaited<ReturnType<typeof fetchOften>>['days'] = [], shy = new Set<string>();
+  /** 从 a 到 b 每天两样各是什么等级。 */
+  const ask2 = async (a: string, b: string) => {
+    got.push(...(await Promise.all(Array.from({ length: Math.ceil((gap(b, a) + 1) / 8) }, (_, i) => fetchOften(plus(a, i * 8), Math.min(8, gap(b, a) + 1 - i * 8), items)))).flatMap((x) => x.days));
+    for (const d of skipDays('zhuangxiu', a, jia, today, (x) => !!hol(x) && !hol(x)!.work) ?? []) shy.add(d);
+  };
+  const RANK = ['上吉', '次吉', '平'];
   const best = (i: 0 | 1, before: string, ok: (d: string) => boolean) => got.filter((d) => d.date < before && RANK.includes(d.tiers[i]!.tier) && !d.tiers[i]!.none && ok(d.date)).sort((a, b) => RANK.indexOf(a.tiers[i]!.tier) - RANK.indexOf(b.tiers[i]!.tier) || b.date.localeCompare(a.date))[0];
   const sign = (before: string) => best(0, before, (d) => isOfficeDay(d, hol(d)));
   const room = (d: string) => !!had.sign || !!sign(d); // 前头还签得了约
-  const fit = had.fit ? undefined : best(1, plus(last, 1), (d) => !shy.has(d) && room(d)) ?? best(1, plus(last, 1), room), deal = had.sign ? undefined : sign(had.fit ?? fit?.date ?? '');
+  const pick = () => { const fit = had.fit ? undefined : best(1, plus(last, 1), (d) => !shy.has(d) && room(d)) ?? best(1, plus(last, 1), room); return { fit, deal: had.sign ? undefined : sign(had.fit ?? fit?.date ?? '') }; };
+  // 赶得上完工的那一段凑不齐的：先往前找，再往后找（装不装得完底下另说），不叫人白改开业那天（盲审五 w07m-1）
+  let fit: typeof got[number] | undefined, deal: typeof fit;
+  const lack = () => (!had.fit && !fit) || (!had.sign && !deal);
+  for (let to = last; lack() && to >= first; to = plus(to, -24)) { await ask2([first, plus(to, -23)].sort()[1]!, to); ({ fit, deal } = pick()); }
+  for (let a = plus(last, 1); lack() && !had.fit && a < open; a = plus(a, 24)) { last = [plus(open, -1), plus(a, 23)].sort()[0]!; await ask2(a, last); ({ fit, deal } = pick()); }
   const days = [...(deal ? [{ e: 'qiyue' as const, date: deal.date, tier: deal.tiers[0]!.tier }] : []), ...(fit ? [{ e: 'zhuangxiu' as const, date: fit.date, tier: fit.tiers[1]!.tier }] : [])];
   const start = had.fit ?? fit?.date, end = start && addWork(start, n);
   return { days, ...((!had.fit && !fit) || (!had.sign && !deal) ? { late: `${say(open)}开业，那以前排不出${had.fit ? '签约' : had.sign ? '装修' : '签约和装修'}的日子，要改开业那天。` } : end && end > open ? { late: `装修按${workText(n)}算赶不上：${say(start)}开工，要到${say(end)}才弄完。跟工长说好 ${gap(open, start)} 天能不能装完，装不完就改开业那天。` } : {}) };

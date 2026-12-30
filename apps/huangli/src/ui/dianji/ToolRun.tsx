@@ -1,12 +1,12 @@
 /** 推算每一项各自成包，打开哪一项只下哪一项；免费那次的说明和那次的结果也在这里管。 */
 import { useEffect, useState, type ComponentType } from 'react';
-import { markToolTried, toolLeft, toolSaved, toolTried, trialNote } from '../../domain/dianji';
+import { dropSaved, markToolTried, toolLeft, toolSaved, toolTried, trialNote } from '../../domain/dianji';
 import { CALENDAR_ONLY } from '../../domain/flags';
 import { useJiaStore } from '../../services/jia';
 import { afterFirstView } from '../../services/startup';
 import { lazyRetry } from '../shell';
 import { tidy } from '../tidy';
-import { SaveTa, TrialCtx, zxOtherSet, type Trial } from './toolKit';
+import { SaveTa, TrialCtx, forgetTyped, zxOtherSet, type Trial } from './toolKit';
 import { SetPick, readyLate } from './toolBase';
 import { readyShare } from './toolShareLazy';
 import './toolResults.css';
@@ -42,6 +42,7 @@ export const readyTools = () => Promise.all([...Object.values(ONES), SaveTa, Set
 export default function Tools({ id, trial, spent }: { id: string; trial?: boolean; spent?: boolean }) {
   const [used, setUsed] = useState(!!spent);
   const [tail, setTail] = useState<HTMLElement | null>(null);
+  const [turn, setTurn] = useState(0); // 清掉以后从头画一遍
   const [saved, setSaved] = useState(() => (spent || toolLeft(id) !== null ? toolSaved(id) : undefined));
   // 第十轮 I-30：同页刚用掉的那次也记下（按哪一套算的），同页切到别的一套时才说得出结果在哪一套
   const [store] = useJiaStore();
@@ -52,9 +53,9 @@ export default function Tools({ id, trial, spent }: { id: string; trial?: boolea
   return (
     <TrialCtx.Provider value={trial ? ctx : null}>
       {trial && used && !below && <p className="alm-state" role="note">{tidy(ctx.note)}</p>}
-      <ToolOf id={id} />
+      <ToolOf key={turn} id={id} />
       {/* 有结果可看的，头一屏先是结果，「用过了」跟开通按钮放在结果后面 */}
-      {trial && below && <p className="alm-state" role="note">{tidy(ctx.note)}</p>}
+      {trial && below && <p className="alm-state" role="note">{tidy(ctx.note)}{!toolLeft(id) && <>{' '}<button type="button" className="dj-inline" onClick={() => { dropSaved(id); forgetTyped(); setSaved(undefined); setTurn((n) => n + 1); }}>清掉填的和结果</button></> /* 免费用完后锁住了，两个人的生日也要清得掉（盲审五 w60m-1） */}</p>}
       {trial && <div ref={setTail} />}
     </TrialCtx.Provider>
   );

@@ -18,7 +18,7 @@ const Call = ({ x, main, three }: { x: { label: string; tel: string }; main: boo
 const FOUR: [HelpKind, string][] = [['lost', '孩子不见了'], ['ill', '有人受伤'], ['harm', '有人打我'], ['life', '不想活了']];
 /** 认错了的，一下换成对的那张（盲测十四甲）。 */
 const ELSE: [HelpKind, string][] = [['bleed', '出血'], ['poison', '中毒'], ['shock', '触电'], ['water', '落水'], ['fume', '煤气'], ['cpr', '没呼吸'], ['life', '心里难受'], ['harm', '被打']];
-export function CrisisHelp({ kind: kind0 = 'life', lead = '', head, last, onGo, go = '是工作、写稿的事，接着查', goNote }: { /** 按钮底下一句：点了会拿这几个字去做什么 */ goNote?: string; /** 是工作、写稿的事（qiuzhu aboutWork），或在查书的：给一条接着查的路 */ onGo?: false | (() => void); go?: string; kind?: HelpKind | 'all'; lead?: string; /** 不急的：先回他的话，电话放最后 */ last?: boolean; /** 先问一声的那种，换个开头 */ head?: string }) {
+export function CrisisHelp({ said, kind: kind0 = 'life', lead = '', head, last, onGo, go = '是工作、写稿的事，接着查', goNote }: { /** 按钮底下一句：点了会拿这几个字去做什么 */ goNote?: string; /** 是工作、写稿的事（qiuzhu aboutWork），或在查书的：给一条接着查的路 */ onGo?: false | (() => void); go?: string; /** 他写的那句，话跟着它说 */ said?: string; kind?: HelpKind | 'all'; lead?: string; /** 不急的：先回他的话，电话放最后 */ last?: boolean; /** 先问一声的那种，换个开头 */ head?: string }) {
   const [at, setAt] = useState<[HelpKind | 'all', HelpKind] | null>(null), is = at?.[0] === kind0 ? at[1] : null /* 换了一句话、换了一类，从头来 */, setIs = (k: HelpKind) => setAt([kind0, k]), kind = is ?? kind0, box = useRef<HTMLDivElement>(null);
   useEffect(() => { if (is) box.current?.scrollIntoView?.({ block: 'start' }); }, [is]); // 换了一张：从头看起
   if (is) { head = undefined; lead = ''; last = false; } // 那句开头、排法是给原来那张的
@@ -29,7 +29,7 @@ export function CrisisHelp({ kind: kind0 = 'life', lead = '', head, last, onGo, 
     <p style={{ margin: 0 }}>{tidy(t.danger)}</p>
     {kind === 'doctor' && <PhoneLine lead="忽然加重了别等" only={/急救/} />}
   </div>)(crisisText(here(), kind));
-  const t = crisisText(here(), kind), tel = t.tel.length > 0 && <p style={{ scrollMargin: ROOM, display: 'flex', flexWrap: 'wrap', gap: 10, margin: 0 }}>{t.tel.map((x, i) => <Call key={x.tel} x={x} main={(kind === 'danger' || !i) && !last && kind !== 'money'} />)}</p>;
+  const t = crisisText(here(), kind, is ? '' : said), tel = t.tel.length > 0 && <p style={{ scrollMargin: ROOM, display: 'flex', flexWrap: 'wrap', gap: 10, margin: 0 }}>{t.tel.map((x, i) => <Call key={x.tel} x={x} main={(kind === 'danger' || !i) && !last && kind !== 'money'} />)}</p>;
   return (
     <div ref={box} className="alm-found" role="alert" style={{ display: 'grid' /* 选日子页收起搜索时 .alm-found 整个藏掉，格子底下的电话跟着没了（盲测七乙） */, scrollMargin: ROOM, gap: 10, margin: '12px 0', padding: 16, border: '1px solid var(--rule-2)', borderRadius: 16, background: 'var(--card)' }}>
       <p style={{ scrollMargin: ROOM, margin: 0, font: '600 var(--fs-xl)/1.5 var(--hd)', textWrap: 'balance' }}>{whole(head ?? t.head)}</p>

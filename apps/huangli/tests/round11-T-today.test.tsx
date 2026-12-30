@@ -71,7 +71,10 @@ describe('跑长途避：盘、文字、「要办事就挑」只有一份名单�
     const clock = [...r.container.querySelectorAll('.zl-clock li')].filter((li) => /跑长途避开/.test(li.textContent!)).map((li) => li.querySelector('b')!.textContent![0]);
     const dd = [...r.container.querySelectorAll('.today-hours dl > div')];
     const row = (dt: RegExp) => dd.filter((x) => dt.test(x.querySelector('dt')!.textContent!)).map((x) => x.querySelector('dd')!.textContent!).join('');
-    expect(zhiOf(row(/出远门/))).toEqual(clock); // 第三十三批：行头已写「出远门」，那句不再重复「出远门的，」
+    const go = row(/出远门/), most = /最要避开 [^；。]*；/.exec(go)?.[0] ?? '';
+    // 「最要避开」的是盘上标「凶」的几格，另说在前头
+    for (const z of zhiOf(most)) expect([...r.container.querySelectorAll('.zl-clock li')].find((li) => li.querySelector('b')!.textContent![0] === z)!.textContent).toMatch(/凶/);
+    expect(zhiOf(go.replace(most, ''))).toEqual(clock); // 第三十三批：行头已写「出远门」，那句不再重复「出远门的，」
     expect(row(/最好/)).not.toMatch(/跑长途/); // 要避开的只在「出远门」那行说（32j-9）
     for (const x of [row(/也可以/), row(/大吉$/)]) {
       const [list, away = ''] = x.split('；跑长途避开');

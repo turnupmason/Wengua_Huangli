@@ -12,7 +12,7 @@ import { dayNo, plainTip, type DayTip } from './dayTip';
 export interface Step { do: string; tip: string; est?: true }
 export interface Home {
   /** 忌日、做七、定好的日子。sang：素净的说法。 */
-  days: { name: string; date: string; /** 单按国内时间定、这边差一天的，原来是哪天 */ on?: string; sang?: boolean; event?: EventId; every?: true; /** 自己记的，没填过钟点 */ mine?: true; /** 替客人定的 */ guest?: true; /** 成绩、结果当天答过的（services/homeLine.ts outOf） */ out?: '出了' | '还没出' }[];
+  days: { name: string; date: string; /** 单按国内时间定、这边差一天的，原来是哪天 */ on?: string; sang?: boolean; event?: EventId; every?: true; /** 自己记的，没填过钟点 */ mine?: true; /** 替客人定的 */ guest?: true; /** 自己家的日课单上定的，挑钟点照哪件事 */ sheet?: EventId; /** 单子上定的钟点 */ hour?: string; /** 成绩、结果当天答过的（services/homeLine.ts outOf） */ out?: '出了' | '还没出' }[];
   /** 装修中间那几步，正好是哪天（homePlan.ts，N24g-7：明天要去工地，大字叫人挑照片） */
   steps?: ({ date: string } & Step)[];
   /** 家里人的生日：倒数那行已经说了，不另起一句。 */

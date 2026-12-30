@@ -22,7 +22,7 @@ const base = process.argv[2] || 'http://127.0.0.1:5198';
         const year = page.locator('.alm-jia-lunar input').first();
         const month = page.getByLabel('农历月', { exact: true }).first();
         const day = page.getByLabel('农历日', { exact: true }).first();
-        const save = page.getByRole('button', { name: '看今天对你', exact: true });
+        const save = page.getByRole('button', { name: '看今天对你怎样', exact: true });
         await year.fill('2023');
         await month.selectOption('-2');
         await day.selectOption('29');

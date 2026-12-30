@@ -45,7 +45,7 @@ it('修坟改葬逢清明：修坟、添土照习俗，迁坟照看等级；等�
 });
 
 it('三月、四月翻到这几页都提清明；五月不提，扫墓十一月起提冬至', () => {
-  expect((['2027-03', '2027-04', '2027-05'] as const).map((m) => graveTerm('libei', m, '2027-03-20')?.[1])).toEqual([QM, QM, undefined]);
+  expect((['2027-03', '2027-04', '2027-05'] as const).map((m) => graveTerm('libei', m, '2027-03-20')?.[1])).toEqual([QM, QM, QM]); // 清明就在半个月后，页面跳到五月也说（盲审五 w54m-2）
   expect(graveTerm('gaizang', '2027-04', '2027-04-20')).toBeUndefined();
   expect(graveTerm('saomu', '2027-11', '2027-03-20')).toEqual(['冬至', DZ]);
   expect(graveTerm('libei', '2027-11', '2027-03-20')).toBeUndefined();

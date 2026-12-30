@@ -100,7 +100,7 @@ export default function YingqinTool() {
             ['迎亲路上', tbFang ? `别迎着${tbFang}走` : '这天哪边都可以', tbFang ? '这天「太白」在这边，老书说迎亲不宜迎着它' : '「太白」这天不在路上，不忌'],
           ];
           // 发出去的只带哪天、方位、要留心的：婚期、婚床、拜堂避开、迎亲路上（备选的喜神方不带；D-0047 第 45 条）
-          const shareLines = [`婚期 ${cnDate(ran.date)}，新娘属${shu}`, ...rows.slice(1).map(([k, v]) => `${k}：${v}`)];
+          const shareLines = rows.slice(1).map(([k, v]) => `${k}：${v}`);
           return (
             <>
               <Spend key={JSON.stringify(ran)} input={ran} />
@@ -119,7 +119,7 @@ export default function YingqinTool() {
                   tidy(['新房里书桌放哪边、哪边别动工，', <a key="j" className="dj-inline" href="#/tuisuan/wojia">看我家九宫格</a>, '。']),
                 ]}
               />
-              <ShareBar key={`s${JSON.stringify(ran)}`} tool="迎亲方位" path="yingqin" big={head1} lines={shareLines} />
+              <ShareBar key={`s${JSON.stringify(ran)}`} tool="迎亲方位" path="yingqin" big={head1} sub={`婚期 ${cnDate(ran.date)}，新娘属${shu}`} /* 图上最多三条，哪天、属什么放大字下面，不被挤掉（盲审五 w48m-7） */ lines={shareLines} />
               <More title="这些方向怎么定出来的">
                 <p>{tidy(`婚期是农历${res.lunarText}，${res.dayGz}日，按节气是${res.season}季。`)}</p>
                 <h4>上车、下车</h4>

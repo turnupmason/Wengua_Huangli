@@ -12,7 +12,6 @@ type Checkout = {
   pending?: Receipt;
   error?: string;
   message?: string;
-  restored?: boolean;
 };
 type Refresh = () => Promise<EntitlementAnswer | null> | void;
 const sessions = new Map<string, Checkout>();
@@ -53,10 +52,7 @@ async function readPurchases() {
 
 export function useCheckout(id: string, member: boolean, refresh: Refresh) {
   const state = useSyncExternalStore(subscribe, () => sessions.get(id) ?? empty, () => empty);
-  const { pending, busy, restored } = state;
-  useEffect(() => {
-    if (restored && !member) update(id, empty);
-  }, [id, member, restored]);
+  const { pending, busy } = state;
   useEffect(() => {
     if (!pending || busy) return;
     if (member) { update(id, empty); return; }
@@ -89,11 +85,12 @@ export function useCheckout(id: string, member: boolean, refresh: Refresh) {
     try {
       const active = await readPurchases();
       const answer = await refresh();
-      if (answer?.status === 'member') return update(id, { restored: true });
+      if (answer?.status === 'member') return update(id, empty);
       if (active) return update(id, { pending: 'restore' });
+      const none = answer?.status === 'free' || isNative() /* App 里刚问过苹果，没有就是没有 */ || store.isTest;
       update(id, {
-        pending: previous?.pending,
-        error: answer?.status === 'free' || isNative() /* App 里刚问过苹果，没有就是没有 */ || store.isTest
+        pending: previous?.pending && none ? 'unknown' /* 商店说没有这笔了：不再写「已收到订阅记录」，也能说没付过、回套餐 */ : previous?.pending,
+        error: none
           ? `没有找到可恢复的购买。${isNative() ? '请换回开通时用的苹果账户再试；当时登录过的，先登录。' : '请换回开通时用的问卦账号再试。'}`
           : '暂时无法核对会员状态，请稍后再试。',
       });

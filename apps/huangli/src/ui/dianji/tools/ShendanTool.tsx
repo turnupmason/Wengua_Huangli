@@ -63,8 +63,6 @@ const nextWhy = (hits: { m: number; next?: true; none?: true }[]) => [...new Set
  * 「观音菩萨圣诞在2027年3月26日（周五）」会被截成「…2027年3月…」，日子正好没了；有冒号的图上在冒号后折行，星期挪到下面第一条。
  */
 const weekSay = (date: string) => cn(date).replace(/.* /, '');
-/** 离今天还有几天；已经过去的不说。 */
-export const awaySay = (date: string, today: string) => { const n = Math.round((Date.parse(date) - Date.parse(today)) / 864e5); return n === 0 ? '就是今天' : n > 0 ? `还有 ${n} 天` : ''; };
 const ymdCn = (date: string) => `${Number(date.slice(0, 4))}年${cn(date).replace(' ', '\u00a0')}`;
 const beidouSay = () => `北斗下降（北斗星君下凡的日子）：每月${daysSay(calc.now!.BEIDOU_MONTHLY)}；八月另加${daysSay(calc.now!.BEIDOU_BAYUE)}。`;
 
@@ -101,7 +99,8 @@ function extras(x: DayInfo): string[] {
 /** 第十一轮 r05-5：只吃初一、十五的和吃十斋的分开说。 */
 const isBig = (d: number) => d === 1 || d === 15;
 const ZHAI_SAY = '只吃初一、十五的，吃这两天就好；吃十斋的，每月有十天。两样都行。';
-const NEXT_SAY = '「神诞」是神佛的生日；「神佛」是成道、降神这类日子；「十斋」只有吃十斋的人才吃素。';
+/** 只解释单子里有的牌。 */
+const nextSay = (tags: string[]) => ['「神诞」是神佛的生日', '「神佛」是成道、降神这类日子', '「十斋」只有吃十斋的人才吃素'].filter((s) => tags.includes(s.slice(1, 3))).join('；');
 const moonOf = (d: DayInfo) => `${d.lunar.leap ? '闰' : ''}${monCn(d.lunar.m)}`;
 /** 接下来的日子：连着几天的同一条（「初八到十五」）只列一次，连着的十斋日也并成一行；从看的那天就开始的不再列。 */
 function nextRows(next: DayInfo[], x0: DayInfo) {
@@ -250,14 +249,14 @@ export default function ShendanTool() {
                     {res.next.some((d) => d.shen.length && d.date >= now.date) /* 都过了的不给加 */ && <CalendarButton label="接下来的神诞加到日历" name="神诞" days={() => [...(x.shen.length && x.date >= now.date ? [x] : []), ...res.next].filter((d) => d.shen.length && d.date >= now.date).map((d) => ({ title: shortNames(d), date: d.date, note: lunarSay(d.lunar) }))} />}
                   </div>
                   {/* D-0047 第 45 条：每样结果都能复制、存图。大字和页面大字同一个结论，日子写全（收的人不一定当天看，不写「今天」）；农历月那一页只是列表，不出 */}
-                  <ShareBar tool="神诞与斋日" path="shendan" big={cai ? `正月初五迎财神：${on}` : named ? `${shortNames(x)}：${on}` : x.zhai ? `${lead ? `${lead}，也是斋日` : '十斋日'}：${on}` : lead ? `${lead}：${on}` : `${on}：没有神诞，也不是斋日`} lines={[`${weekSay(x.date)}，${lunarSay(x.lunar)}`, ...(named && x.zhai ? ['这天也是斋日'] : []), cai ? '民间习俗，《玉匣记》没记' : x.shen.length || x.zhai ? '出自《玉匣记》' : '查的是《玉匣记》记的神佛生日和十斋日', awaySay(x.date, now.date)].filter(Boolean)} />
-                  {res.next.length > 0 && (
+                  <ShareBar tool="神诞与斋日" path="shendan" big={cai ? `正月初五迎财神：${on}` : named ? `${shortNames(x)}：${on}` : x.zhai ? `${lead ? `${lead}，也是斋日` : '十斋日'}：${on}` : lead ? `${lead}：${on}` : `${on}：没有神诞，也不是斋日`} lines={[`${weekSay(x.date)}，${lunarSay(x.lunar)}`, ...(named && x.zhai ? ['这天也是斋日'] : []), cai ? '民间习俗，《玉匣记》没记' : x.shen.length || x.zhai ? '出自《玉匣记》' : '查的是《玉匣记》记的神佛生日和十斋日'].filter(Boolean)} />
+                  {res.next.length > 0 && ((rows, say = nextSay(rows.map((r) => r.tag))) => (
                     <section>
                       <h3 className="dj-h">{x.date < now.date ? '那天以后的日子' : '接下来的日子'}</h3>
-                      <p className="alm-src">{tidy(NEXT_SAY)}</p>
-                      <TagTable caption="接下来的神佛生日和斋日" rows={nextRows(res.next, x)} />
+                      {say && <p className="alm-src">{tidy(`${say}。`)}</p>}
+                      <TagTable caption="接下来的神佛生日和斋日" rows={rows} />
                     </section>
-                  )}
+                  ))(nextRows(res.next, x))}
                   <More title={`${x.yansheng ? '设醮、' : ''}北斗下降等老说法`}>
                     <p>{tidy(`这天的干支是${x.gz}（旧历给每天编的号，六十天一轮）。`)}</p>
                     {x.yansheng && <p>{tidy(`想请道士做法事祈求长寿（旧时叫「建延生醮」）：${x.gz}日${YS_GOOD.includes(x.yansheng) ? '宜做' : '不宜，可另选一天'}。`)}</p>}
@@ -354,7 +353,7 @@ export default function ShendanTool() {
                     // 分享、复制：说最近的那一个日子（页面头一行）；财神头一行是民间的正月初五
                     const cai = /财神/.test(res.q), h = res.hits.find((x) => x.date);
                     const first = cai ? { title: '迎财神', date: calc.now!.jieCaishen(ran.date), lunar: '农历正月初五', src: `民间迎财神的习俗；《玉匣记》另记了 ${res.hits.length} 个财神的日子` } : h && { title: titleOf(h.text, res.q), date: h.date!, lunar: `农历${monCn(h.m)}${h.to ? range(h.d, h.to) : calc.now!.dayCn(h.d)}`, src: '出自《玉匣记》' };
-                    return first && <ShareBar tool="神诞与斋日" path="shendan" big={`${first.title}：${dayCn(first.date)}`} lines={[`${weekSay(first.date)}，${first.lunar}`, first.src, awaySay(first.date, now.date), !cai && who < 2 && res.hits.length > 1 ? `一年有 ${res.hits.length} 个日子，这是最近的一个` : ''].filter(Boolean)} />;
+                    return first && <ShareBar tool="神诞与斋日" path="shendan" big={`${first.title}：${dayCn(first.date)}`} lines={[`${weekSay(first.date)}，${first.lunar}`, first.src, !cai && who < 2 && res.hits.length > 1 ? `一年有 ${res.hits.length} 个日子，这是最近的一个` : ''].filter(Boolean)} />;
                   })()}
                   <More title="公历日子怎么来的">
                     <p>{tidy(`神佛的日子按农历算，每年对应的公历日子不同。上面是从${ran.date === now.date ? '今天' : cn(ran.date).replace(/ .*/, '')}起最近的${nextWhy(res.hits) ? `（农历${res.y}年${nextWhy(res.hits)}，给的是下一年的日子）` : ''}。日子出自《玉匣记》。`)}</p>

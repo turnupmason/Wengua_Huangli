@@ -163,7 +163,7 @@ describe('C2-31、C2-34：自定日的认法', () => {
     // 合并 C1-13：与「这一天在不在候选里」那句同一判定 inRange（afterBound && beforeCap）
     expect(s).toContain("const inRange = (d: Pick<Judged, 'date'>) => afterBound(d.date, bound) && beforeCap(d.date, cap);");
     expect(s).toContain('custom: !good0.some((d) => d.date === v && inRange(d))');
-    expect(s).toContain('if (choice.custom ? inGood && inRange({ date: choice.date }) : !inGood)');
+    expect(s).toContain('ch.custom ? inGood && afterBound(day, boundOf(it)) && beforeCap(day,');
     expect(s).toContain('const inBound = (d: Pick<Judged, \'date\'>) => inRange(d) &&'); // 深色清单 14：不在前后之间的那天不进列表、不进推荐卡，单写一句「你自己定的」
   });
   it('C2-34：资料改了以后候选里没有原定的日子，定稿区说清', () => {
@@ -187,7 +187,7 @@ describe('其余几条（源码）', () => {
   it('C2-17：两日比较也列刑破害', () => expect(s).toContain("...(hx.xph.length ? [['·', xphLine(hx.xph)] as [Mark, string]] : [])"));
   it('C2-22：「只有……以后能用」和「时段里没有能用的时辰」不说两遍', () => expect(s).toContain('!(lateOf(it) && /^(这件事的时段里|交节当天)没有能用的时辰/.test(l))'));
   it('C2-23、C2-24：开业开店只带店铺', () => expect(s).toContain('.filter(([p]) => !isShop(c.type) || p.shop)'));
-  it('C2-25：「当天起」同页首', () => expect(s).toContain("bound!.strict ? `排在「${shortLabel(bound!.label)}」之后` : bound!.date < today ? '从今天起' : (/前 \\d+ 天（[^）]*）$/.test(bound!.label) ? `从「${shortLabel(bound!.label).replace(/前 (\\d+) 天$/, '」前 $1 天起')}` /* 第九轮回归 z6-B4：安床可在入宅前几天 */ : (/是丁日/.test(bound!.label) ? '从满月前一天起' : `从「${shortLabel(bound!.label)}」当天起`)")); // 第九轮 J5
+  it('C2-25：「当天起」同页首', () => expect(s.replace(/ : \/\^装修\(\?:后段\|完工\)[^\n]*?是哪天（盲审五 w16m-11） \*\//, '')).toContain("bound!.strict ? `排在「${shortLabel(bound!.label)}」之后` : bound!.date < today ? '从今天起' : (/前 \\d+ 天（[^）]*）$/.test(bound!.label) ? `从「${shortLabel(bound!.label).replace(/前 (\\d+) 天$/, '」前 $1 天起')}` /* 第九轮回归 z6-B4：安床可在入宅前几天 */ : (/是丁日/.test(bound!.label) ? '从满月前一天起' : `从「${shortLabel(bound!.label)}」当天起`)")); // 第九轮 J5
   // 第三十三批：装修多久在上面资料里填（没填按约一个月），这里直接说从哪天排起，不再每张卡提醒「装修要几个月的，往后挑」
   it('C2-27：开店日课拜神入伙、开张从装修完工以后排，写明是哪天', () => {
     expect(candBound({ ...newCommission('kaidian', '2027-01'), items: ['dongtu', 'banjia', 'kaiye'], gongqi: 60 } as Commission, 'banjia', (id) => (id === 'dongtu' ? '2027-01-08' : undefined))?.label).toBe('装修完工（开工后约 2 个月，3月9日）');

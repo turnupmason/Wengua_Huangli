@@ -18,10 +18,10 @@ beforeAll(async () => { await readyLate(); }, 60_000);
 
 it('本命与流年：最近的冲日和最重的冲日分开列，过了的不列（s22m-4、s24m-10、s28m-6）', () => {
   const a = carefulDays('丙子', benming('丙子', 2026, 1996), '2026-12-30');
-  expect(a).toEqual({ near: ['2027-01-03', '2027-01-15', '2027-01-27'], heavy: ['2027-01-03'], both: ['2027-01-03'], n: benming('丙子', 2026, 1996).jiri.filter((j) => j.kind.startsWith('天克')).flatMap((j) => j.dates).length });
+  expect(a).toEqual({ near: ['2027-01-03', '2027-01-15', '2027-01-27'], heavy: ['2027-01-03'], both: ['2027-01-03'], n: benming('丙子', 2026, 1996).jiri.filter((j) => j.kind.startsWith('天克')).flatMap((j) => j.dates).length, left: a.left });
   const b = carefulDays('丙子', benming('丙子', 2027, 1996), '2026-12-30');
   expect([b.near[0], b.heavy[0]]).toEqual(['2027-01-03', '2027-02-20']); // 最近的不在最重的里头，两样都给
-  expect(carefulDays('丙子', benming('丙子', 2025, 1996), '2026-12-30')).toEqual({ near: [], heavy: [], both: [], n: 0 });
+  expect(carefulDays('丙子', benming('丙子', 2025, 1996), '2026-12-30')).toEqual({ near: [], heavy: [], both: [], n: 0, left: 0 });
 });
 
 describe('合婚：介意时辰的换哪天（s23m-M1）', () => {

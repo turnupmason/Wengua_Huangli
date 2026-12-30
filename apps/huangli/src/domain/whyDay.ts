@@ -42,7 +42,7 @@ export function whyDay(f: Pick<AlmanacLeafData, 'lunarLabel' | 'ganzhi' | 'jianc
   const flat = ([['qiyue', '签约'], ['banjia', '搬家'], ['kaiye', '开业']] as const).filter(([id]) => tiers?.[id] === '平').map(([, l]) => l);
   if (flat.length) out.push(`${flat.join('、')}是「平」：定了的照办，还没定的挑个更好的日子`);
   if (o.off) {
-    const w = f.smallWhy?.titou ?? [], book = w.find((n) => n.startsWith('《')), n = w.find((x) => !x.startsWith('《'));
+    const w = f.smallWhy?.titou ?? [], book = w.find((n) => n.startsWith('《')), n = w.find((x) => !x.startsWith('《') && !/死/.test(x)) /* 「受死」「死气」不写在首页（盲审五 w46m-L7） */;
     const hair = o.hair?.replace(/这天/g, day), same = !!hair && [/破日/, /最末一等/, /冲/, /月忌/].some((re) => re.test(hair) && re.test(out.join('。'))); // 上面刚说过的，不再说一遍
     out.push(!/凶/.test(tiers?.titou ?? '') ? f.ji.includes('理发剃头') ? '理发另说：书上点名忌理发，不急的改天' : o.me ? '理发也一样，不急的改天' /* 没钟点就是因为冲他（盲审 s01） */ : `理发：${day}白天没有合适的时辰` : hair ? (same ? '理发也一样，不急的改天' : `理发另说：${hair}，不急的改天`) : n ? `理发：老书说${day}不宜（叫「${n}」），不急的改天` : `理发：${book ?? '老书'}说${day}不宜`);
   }

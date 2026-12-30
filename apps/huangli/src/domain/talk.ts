@@ -104,7 +104,7 @@ const oneOff = (v: string, d: string) => `${at([v, `${v}最好`, `要${v}的，`
 const EASY = ['不用赶，照平常过', '慢慢来，手头的照做', '不赶进度，一件件来', '照平常过，大主意先放放', '一次只做一件，做完再说', '按自己的步子来', '先把手上的收个尾', '能不赶的就不赶', '手头的做完就好', '日子照过，不添新的事', '慢一点，稳一点', '不急着拍板，先想想', '平平常常过一天', '先顾好手边这件', '少揽点事，轻松点', '照老样子来就好', '不着急，一样样来', '做多少算多少', '步子放慢点，也挺好', '先看看，不急着动', '手上的事，理一理再做'];
 /** 当天的小事是叫人歇着的，或和「缓一缓」的那一格打架，换这几件：不花钱、不约人、不出远门，哪天说都行。只往后添、不挪次序：发出去的链接认第几样（tipNo）。 */
 export const DAY_TIP = ([
-  ['适合拍张照', '路上看到好看的，随手留一张'], ['适合学道新菜', '照着视频做一回，好吃就记下来'], ['适合擦擦屏幕', '手机、眼镜都来一遍，看着清楚'], ['适合写张单子', '这几天要办的，一条条列出来'], ['适合听听老歌', '路上放几首以前常听的，松快点'], ['适合换个壁纸', '挑张喜欢的图，手机上天天看着'], ['适合听段故事', '路上放一集，眼睛也松一松'],
+  ['适合认认花草', '路上见到不认识的，查查叫什么'] /* 不说「拍照」：有的日子「拍照画像」是凶，两处打架（盲审五 w52f-7） */, ['适合学道新菜', '照着视频做一回，好吃就记下来'], ['适合擦擦屏幕', '手机、眼镜都来一遍，看着清楚'], ['适合写张单子', '这几天要办的，一条条列出来'], ['适合听听老歌', '路上放几首以前常听的，松快点'], ['适合换个壁纸', '挑张喜欢的图，手机上天天看着'], ['适合听段故事', '路上放一集，眼睛也松一松'],
   ['适合多喝点水', '杯子放在手边，想起来就来两口'], ['适合看部电影', '收着没看的片子，今天挑一部'], ['适合翻翻旧照', '看看去年这时候，自己在做什么'], ['适合写几行字', '喜欢的一句话，拿笔抄下来'], ['适合伸伸腰', '坐久了站起来，脖子、肩膀也转转'], ['适合抬头看看', '天是什么颜色，云是什么样子'], ['适合记件好事', '遇上什么高兴的，写一句留着'],
   ['适合认个新字', '路上看到念不出的，查一查记下'], ['适合换个铃声', '现在那首听腻了，挑首新的'], ['适合按点吃饭', '别往后拖，热乎的来一顿'], ['适合试个新口味', '平常不吃的菜，今天尝一口'], ['适合认认星星', '晚上出门，找一找最亮的那颗'], ['适合想想下个月', '要做的事，先挑两件写下来'], ['适合猜个谜语', '上网找一个，饭桌上考考大家'],
 ] as const).map(([t, s]) => ({ t, s }));
@@ -148,10 +148,12 @@ const NIAN_MOURN: typeof NIAN = {
 const stop = (s: string) => (/[。？！]$/.test(s) ? s : `${s}。`);
 /** 宜哪几件：首句、提醒、分享同一个说法。plain：他自己三件以上要缓的，只去掉「日子吉利」那半句，后面一字不差。 */
 const goodSay = (d: string, names: string, ji?: boolean, small?: boolean, plain?: boolean) => (ji ? `${plain ? '今天' : at(small && names.split('、').every((v) => SMALL.test(v)) ? JI_SMALL : JI_HEAD, dayNo(d))}${at(JI_DAY, dayNo(d))(names)}` : at(YI, dayNo(d))(names));
+/** 上坟祭祖的日子（同 leafDay 的 grave）：不接「也适合听听老歌」这类小事（盲审五 w54m-9）。 */
+const grave = (x: DigestDay) => /^(清明|中元)/.test(x.e ?? '');
 /** 发给别人看的那句：和首句同一个说法、同样的宜、同一件小事，不带他自己的四格和家里的事；「今天」写成「这天」，收的人可能第二天早上才看（N25g-1）。宜的后面带上小事，都宜请客的几天也不是同一句（N13g-3）。 */
 export function pubSay(x: DigestDay, tip: DigestDay['p'] | { t: string; s: string; k?: string } = x.p): string {
   const yi = nice(x.yi).slice(0, 2).join('、') || (x.k && !x.e ? '理发' : '');
-  return stop(nianOf(x)?.[1] ?? (yi ? `${goodSay(x.d, yi, x.j, x.sm).replace(/今天/g, '这天')}${tip.k && x.yi.includes(tip.k) ? '' : `，也${tip.t}`}` : tipSay(tip)));
+  return stop(nianOf(x)?.[1] ?? (yi ? `${goodSay(x.d, yi, x.j, x.sm).replace(/今天/g, '这天')}${tip.k && x.yi.includes(tip.k) ? '' : `，也${tip.t}`}` : grave(x) ? x.e! : tipSay(tip)));
 }
 /** 只说一件小事：「适合泡壶茶：忙完手头的，坐下慢慢喝。」 */
 export const tipSay = (tip: { t: string; s: string }) => stop(`${tip.t}：${undated(tip.s)}`);
@@ -229,10 +231,11 @@ export function talkOf(x: DigestDay, f: Cell[] | undefined, o: TalkOpt = {}): Ta
   const no = !o.shop && !o.yue && (yi.some((v) => p.t.includes(v) || (v === '理发' && p.t.includes('头发'))) /* 前面说了宜理发，不再「也适合理发」 */ || (TIDY.test(p.t) && !tidyDay(d)) || REST.test(p.t + p.s) || TIP_OF.some(([re, k]) => re.test(p.t + p.s) && (slow(k) || lead?.k === k)));
   const got = no ? (o.sad ? sadTip(d) : week ?? at<{ readonly t: string; readonly s: string }>(DAY_TIP, n)) : p, tip = o.quiet && GAY.test(got.t + got.s) ? sadTip(d) : got;
   const had = parts.length + (slowOnly ? 1 : 0);
-  if ((had - bare < 2 && (!o.trip || bare)) || o.yue || o.shop) put(had === bare ? `今天${tip.t}：${tip.s}` : o.yue && !x.yi.length ? tip.s : `${slowOnly ? '今天' : lead?.slow || /生日$/.test(parts[0]) /* 人日那句没说做什么，「也」接不上 */ ? '' : '也'}${tip.t}`);
+  const sad = grave(x) && !o.yue;
+  if (!sad && ((had - bare < 2 && (!o.trip || bare)) || o.yue || o.shop)) put(had === bare ? `今天${tip.t}：${tip.s}` : o.yue && !x.yi.length ? tip.s : `${slowOnly ? '今天' : lead?.slow || /生日$/.test(parts[0]) /* 人日那句没说做什么，「也」接不上 */ ? '' : '也'}${tip.t}`);
   if (slowOnly) put(led);
   // 末尾一句：按他算一件大事都不宜的，四天说一回；只是出行、开业不宜的不说「大事」（N11g-1：签约页说今天最好，这里叫他别排今天）
   put(!o.yue && !o.fin && !yi.length && n % 4 === 0 && bad && !parts.some((v) => v.includes('大事')) /* 四格那句已经说了大事，不说两遍（p16d-1） */ ? bigOff(d, !!x.ok?.length) : undefined);
-  const t = all && !yi.length ? easy : lead ? (yi.length ? `宜${yi[0]}，${whose}${head}` : `${whose}${head}：${lead.say}`) : x.yi.length ? x.t.replace(x.p.t, tip.t) : tip.t;
-  return end(t, x.yi.length || (x.k && !o.yue) ? undefined : tip.s, { ...mute, tip: { t: tip.t, s: tip.s }, ...(o.mind && x.ji.includes(o.mind) ? { no: oneOff(nice([o.mind])[0] ?? o.mind, d) } : {}), ...(lead ? { k: lead.k, ...(lead.slow ? { slow: true as const } : {}) } : {}) });
+  const t = all && !yi.length ? easy : lead ? (yi.length ? `宜${yi[0]}，${whose}${head}` : `${whose}${head}：${lead.say}`) : x.yi.length ? x.t.replace(x.p.t, tip.t) : sad ? stop(x.e!).slice(0, -1) : tip.t;
+  return end(t, x.yi.length || (x.k && !o.yue) ? undefined : sad ? stop(x.e!).slice(0, -1).replace(/^.*：/, '') : tip.s, { ...mute, tip: { t: tip.t, s: tip.s }, ...(o.mind && x.ji.includes(o.mind) ? { no: oneOff(nice([o.mind])[0] ?? o.mind, d) } : {}), ...(lead ? { k: lead.k, ...(lead.slow ? { slow: true as const } : {}) } : {}) });
 }

@@ -85,13 +85,13 @@ describe('请客、看病、国庆', () => {
   it('请客暖房 1/5：头两行里就有最近能办的周末（16g-C）', async () => {
     at('2027-01-05T21:47');
     const r = await see('#/pick?e=yanke&m=2027-01', { member: false, jia: me('1997-05-20'), tag: 'nk' });
-    expect(r.txt).toMatch(/1月23日（周六）\s*平\n最近能办的周末，还有 18 天/);
+    expect(r.txt).toMatch(/1月23日（周六）\s*平\n最近能办的周末，(?:还有|离今天) 18 天/);
     expect(r.txt.indexOf('1月23日（周六）')).toBeLessThan(r.txt.indexOf('3月21日（周日）'));
   }, 60000);
   it('看病 1 月（近视手术，还没填生日）：说「有几天可考虑」，下面就不问「为什么没有好日子」（10g-F）', async () => {
     at('2026-12-23T20:41');
     const r = await see('#/pick?e=qiuyi&m=2027-01', { member: false, tag: 'kb' });
-    expect(r.txt).toMatch(/老黄历上合适的有 9 天/);
+    expect(r.txt).toMatch(/不好不坏的有 9 天/);
     expect(r.txt).toMatch(/为什么，几部书怎么说/);
     expect(r.txt).not.toMatch(/为什么没有好日子/);
   }, 60000);
@@ -208,7 +208,7 @@ describe('日课单：推荐的那张', () => {
     expect(wedHit({ bad: ['巳时与新娘（属虎）生肖相害，不推荐', '巳时与新娘（属虎）生肖相刑，不推荐'], notes: [] } as never)).toMatch(/新娘相(害、相刑|刑、相害)/);
     at('2026-12-23T10:20');
     const a = await sheet({ ...wed('20261223-0001', 1996, 1998, '2027-09', { jiaqu: { date: '2027-10-04', hour: '酉时（17–19 点，傍晚）' } }), items: ['jiaqu'] } as never, 'h1');
-    expect(a.text('jiaqu')).toMatch(/好时辰都和新人相刑、相破、相害/);
+    expect(a.text('jiaqu')).toMatch(/白天只剩酉时（17–19 点，傍晚）能用，和新人相破，介意的另挑一天[\s\S]*巳时（9–11 点，上午）：和新娘（属虎）的生肖相害、相刑/);
     expect(a.r.txt.replace(/[\u200b\u2060]/g, '')).toMatch(/嫁娶（迎亲）填的酉时，和新郎相破，退一步才用/);
   }, 60000);
 });

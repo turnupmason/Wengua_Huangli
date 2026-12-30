@@ -21,5 +21,5 @@ export function Tear() {
 /** 定好日子的卡上、今日页「我的事」末尾，点过就不再出（r31i-3：藏在提醒页最底下一行灰字里，没人看得到；创始人 2026-12-29：不点设置都找不到）。 */
 export function TearGo() {
   if (!hasNativeBridge() || readAsk().desk) return null;
-  return <a className="tear-go" href="#/tixing?to=desk" onClick={() => putAsk('desk', 'x')}><Tear /><span>{withGo('放一张到桌面，每天自己换页')}</span></a>;
+  return <a className="tear-go" href="#/tixing?to=desk" onClick={() => putAsk('desk', 'x')}><Tear /><span>{withGo('放一张到桌面，每天自\u2060己换页')}</span></a>;
 }

@@ -76,12 +76,7 @@ export function lichunYear(d: string): number {
   const [y, m, day] = d.split('-').map(Number);
   return Solar.fromYmd(y, m, day).getLunar().getYearInGanZhiByLiChun() === JIAZI_YEAR(y) ? y : y - 1;
 }
-/** 第十轮 p05-2：内地登记结婚男满 22、女满 20 周岁；从两人都够的那天起才列婚期。 */
-export function canMarryFrom(md: string, fd: string): string {
-  const a = `${Number(md.slice(0, 4)) + 22}${md.slice(4)}`;
-  const b = `${Number(fd.slice(0, 4)) + 20}${fd.slice(4)}`;
-  return a > b ? a : b;
-}
+export { canMarryFrom } from './familyDays';
 const ANIMAL: Record<string, string> = { 子: '鼠', 丑: '牛', 寅: '虎', 卯: '兔', 辰: '龙', 巳: '蛇', 午: '马', 未: '羊', 申: '猴', 酉: '鸡', 戌: '狗', 亥: '猪' };
 const sx = (z: string) => `属${ANIMAL[z]}（${z}）`;
 const GONG: Record<number, string> = { 1: '坎', 2: '坤', 3: '震', 4: '巽', 5: '中', 6: '乾', 7: '兑', 8: '艮', 9: '离' };

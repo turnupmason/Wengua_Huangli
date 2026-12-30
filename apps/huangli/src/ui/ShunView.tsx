@@ -34,6 +34,7 @@ export function ShunView() {
   const zhi = birth ? gzFor(jia, birth)?.[1] ?? '' : '', says = shunSays(all, zhi), rows = shunRows(all, zhi);
   const wait = busy && Object.values(all).some((x) => !x.s && x.j === undefined); // 记的时候没连上，正在补：先不下结论
   const miss = !wait && rows.some((r) => !r.huang), again = miss && rows.some((r) => !r.huang && r.d >= plus(today, -34)); // 五周以前的补不了（fillSaid），不给空按的「重试」
+  const [calUp] = useState(() => !rows.length); // 进来时一天没记的，格子一直在上面：点了「顺」不插一张卡把它顶下去（盲审五 w46m-L1）
   const old = yearsAgo(all, today);
   const raw = readShuns(), notes = Object.entries(all).filter(([d]) => raw[d]?.n).reverse(); // 像求助的那几句 all 里没有：只写「一句话」，点开才看得到
   const same = useMemo(() => sameNotes(all), [all]);
@@ -45,15 +46,15 @@ export function ShunView() {
         <p>{tidy(`${md(days[0])}到${md(days[days.length - 1])}。漏了的，点那天补上，往前 7 天都行。`) /* 几月写在这里，格子里只写日，不折行（iPhone 实拍 App-82） */}</p>
         <div className="shun-cal" role="group" aria-label="最近五周，点一天看或补记">
           {[...WEEK].map((w) => <span key={w} aria-hidden="true">{w}</span>)}
-          {days.map((d) => {
-            const x = all[d], off = d > today || (!x && d < plus(today, -7)); // 补不了的那几格压暗，不像能点
-            return <button key={d} type="button" disabled={off} aria-pressed={d === at} data-v={x?.v} aria-label={`${md(d)}，${x ? SHUN_WORD[x.v] : d > today ? '还没到' : off ? '没记，过了 7 天补不了' : '没记'}`} onClick={() => { setAt(d); setErr(''); }}><b>{Number(d.slice(8))}</b><small>{x ? SHUN_WORD[x.v] : ''}</small></button>;
+          {days.map((d, i) => {
+            const week = Math.floor(i / 7) * 7, x = all[d], off = d > today || (!x && d < plus(today, -7)); // 补不了的那几格压暗，不像能点
+            return <button key={d} type="button" disabled={off} aria-pressed={d === at} data-v={x?.v} aria-label={`${md(d)}，${x ? SHUN_WORD[x.v] : d > today ? '还没到' : off ? '没记，过了 7 天补不了' : '没记'}`} onClick={() => { setAt(d); setErr(''); }}><b>{Number(d.slice(8))}</b>{days.slice(week, week + 7).some((v) => all[v]) && <small>{x ? SHUN_WORD[x.v] : ''}</small> /* 一整排都没记的，数字在格子正中（盲审五 w38m-L8） */}</button>;
           })}
         </div>
         <div className="shun-ask"><b>{name}{all[at] ? '' : '还没记'}</b>{can ? <ShunButtons day={at} name={name} onErr={setErr} /> : <span>{all[at] ? SHUN_WORD[all[at].v] : tidy('过了 7 天，不补了')}</span>}</div>
         {err && <p role="alert">{tidy(err)}</p>}
         {all[at] && <ShunNote key={at} day={at} />}
-        {all[at] && <div className="home-acts"><button type="button" aria-label={`去掉${Number(at.slice(5, 7))}月${Number(at.slice(8))}日记的`} onClick={() => putShun(at, null)}>去掉这天</button></div>}
+        {all[at] && <div className="home-acts"><button type="button" aria-label={`去掉这天，${md(at)}`} onClick={() => putShun(at, null)}>去掉这天</button></div>}
       </section>
   );
   // 首页问「黄历说见面顺的那几天，你过得怎样」点进来的：第一屏先答（L01h-3），格子放后面；一天没记的先给今天那三颗按钮
@@ -62,7 +63,7 @@ export function ShunView() {
       <h1>过得顺不顺</h1>
       {rows.length < FIRST && <p>{tidy('每天点一下，看看黄历说的和你过的对不对得上。')}</p>}
       {old && <section className="home-days is-card"><h2>{old.n === 1 ? '去年' : `${old.n} 年前`}今天</h2><p>{tidyUser(old.note)}</p></section>}
-      {!rows.length && cal}
+      {calUp && cal}
       {rows.length > 0 && <section className="home-days is-card">
         <h2>你的规律</h2>
         {wait && <p role="status">{tidy('正在看那几天黄历怎么说…')}</p>}
@@ -72,7 +73,7 @@ export function ShunView() {
         <ul className="home-rows">{rows.map((r) => <li key={r.d}><span className="shun-row"><b>{md(r.d)}</b><b>{r.me}</b></span>{(wait || r.huang) && <small>{cutAfter(wait && !all[r.d].s ? '正在取…' : r.huang, '，；').map((x, i) => <span key={i} className="nobr">{tidy(x)}</span>) /* 一样一样折行，不拆成「办事｜顺」 */}</small>}</li>)}</ul>
         {!birth && <p>{tidy(`${askSide(jia) ? '点一下你是丈夫还是妻子' : '填上生日'}，每天才有哪样顺、哪样缓，才对得出准不准。`)}<a href={askSide(jia) ? '#/today' : '#/today?jia=1'}>{askSide(jia) ? '去今日页点' : '填生日'}<span className="go" aria-hidden="true"> ›</span></a></p> /* N03g-1 */}
       </section>}
-      {rows.length > 0 && cal}
+      {!calUp && cal}
       {Object.keys(all).length >= 30 && <Year all={all} today={today} />}
       {notes.length > 0 && <section className="home-days is-card"><h2>写过的</h2>{same.length > 0 && <><h3>差不多的，记过几回</h3><ul className="home-rows">{same.map((g) => <li key={g.days}><span><b>{tidyUser(g.say)}</b><small>{tidy(g.days)}</small></span></li>)}</ul><h3>一天一天的</h3></>}{notes.some(([, x]) => !x.n) && <p><small>{tidy('比较私人的先收起来，怕旁边的人看见；点开就是原话。')}</small></p>}<ul className="home-rows">{notes.slice(0, 60).map(([d, x]) => <li key={d}><span><b>{tidy(`${dayOf(d, today)}，${SHUN_WORD[x.v]}`)}</b>{x.n ? <small>{tidyUser(x.n)}</small> : <Hushed label="一句话" text={raw[d].n!} />}</span></li>)}</ul></section>}
       {((m) => m && <MonthImage m={m} now={today.slice(0, 7)} />)(shunMonth(all, today, zhi))}

@@ -3,12 +3,14 @@
  * 只生成 React 元素，不用 innerHTML（内容不当作 HTML 执行）。没有引入 Markdown 库：知识稿只用这几种写法。
  */
 import { cutAfter } from '../../domain/cutAfter';
+import { BODY_SAY, HARD_SAY, HEAVY, SAID, nowSay } from '../../domain/nowSay';
 import { Fragment, cloneElement, isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { Solar } from 'lunar-javascript';
 import { JIAZI, dayGz } from '../../domain/ganzhi';
 import { TOC_GROUPS } from '../../domain/tocGroups';
-import { currentLang, toJian } from '../../domain/fanti';
+import { toJian } from '../../domain/jianti';
+import { currentLang } from '../../domain/lang';
 import { FoldEnd } from './FoldEnd';
 import { POSITION, headShow, keepReadAt, readAt, readingPosition } from './djRead';
 export { headShow, readAt, readingPosition };
@@ -187,7 +189,7 @@ export const Labs = ({ s }: { s: string }) => <>{s.slice(1, -1).split('】【').
 function inline(text: string, base: string, links: MdLinks, b0?: string, a0 = ''): ReactNode {
   const out: ReactNode[] = [];
   // 第三十批：『…』里是原书的字句，换个颜色，和白话分得开；前面紧挨的开括号、后面紧跟的标点带在一起（隔着标签的话标点收不了，iPhone 还会把「。」单折到下一行）。表格格子里的 <br> 是换行，不照字面印出来
-  const re = /`([^`]+)`|\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|\*([^*\s][^*]*)\*|(<br\s*\/?>)|([（「〔]?『[^『』]+』[）」』》〉】〕，。、；：]*)/g;
+  const re = /`([^`]+)`|\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|\*([^*\s][^*]*)\*|(<br\s*\/?>)|([（「〔]?『[^『』]+』[）」』》〉】〕，。、；：]*)|(问卦•黄历)/g;
   let last = 0;
   let k = 0;
   // 第 i 个字前面、后面看得见的那个字，跳过加粗、代码的记号；一行的开头（整段开头、<br> 后面）没有
@@ -215,7 +217,8 @@ function inline(text: string, base: string, links: MdLinks, b0?: string, a0 = ''
       const ext = /^https?:\/\//.test(href);
       const target = ext ? href : links.resolve(resolvePath(base, href.split('#')[0]));
       out.push(target ? <a key={k++} href={target} {...(ext ? { target: '_blank', rel: 'noreferrer noopener' } : {})}>{body()}</a> : <span key={k++} className="dj-deadlink">{body()}</span>);
-    } else if (m[6] !== undefined) out.push(<br key={k++} />);
+    } else if (m[8]) out.push(<span key={k++} className="nobr">问卦<span className="nm-dot">•</span>黄历</span>); // 宋体里的「•」像「 · 」（盲审五 w23f）
+    else if (m[6] !== undefined) out.push(<br key={k++} />);
     else if (m[7] !== undefined) out.push(<span key={k++} className={`dj-yuan${s.length > 6 && m.index > 0 && (re.lastIndex === text.length || /[。；]$/.test(s)) && /[。；：？！）]$/.test(text.slice(0, m.index).trimEnd()) ? ' is-line' : ''}`}>{s.length < 10 ? <span className="alm-nw">{squeeze(s, p ?? false, n)}</span> : body()}</span>); // 六字以内的整块不拆，同「」
     else out.push(<em key={k++}>{body()}</em>);
     last = re.lastIndex;
@@ -265,7 +268,7 @@ const foldLevel = (blocks: Block[]) => [1, 2, 3, 4].find((l) => blocks.filter((b
 
 /** 折起时写什么：序号加开头半句；那一段自己带着章节号的（「三、命运探索的必备知识」）照用，不另编号。 */
 function cutName(b: Block, k: number): string {
-  const all = plainMd(b.t === 'table' ? b.head.filter(Boolean).join('、') : b.t === 'list' ? b.items[0] : b.t === 'hr' ? '' : b.text).replace(/(?:\n|<br)[\s\S]*/, '').replace(/^(?:[【〔［][^】〕］]*[】〕］]|[\s·—–-]|白话说明|篇旨：)+/, ''), name = /^「([^」]{2,20})」[：。（]/.exec(all)?.[1], t = name ?? all; // 「十神生克」：打头的就是小节名
+  const all = plainMd(b.t === 'table' ? b.head.filter(Boolean).join('、') : b.t === 'list' ? b.items[0] : b.t === 'hr' ? '' : b.text).replace(/(?:\n|<br)[\s\S]*/, '').replace(/^(?:[【〔［][^】〕］]*[】〕］](?!是)|[\s·—–-]|白话说明|篇旨：)+/, ''), name = /^「([^」]{2,20})」[：。（]/.exec(all)?.[1], t = name ?? all; // 「十神生克」：打头的就是小节名
   const own = /^(?:[一二三四五六七八九十]+、|\d+\. ?|第[一二三四五六七八九十]+[章节])\s*[^。；：，！？（(]{2,24}/.exec(t);
   if (own) return own[0].trim();
   let x = /^.{4,16}?(?=[。；：，！？（(]|$)/.exec(t)?.[0] ?? t.slice(0, 14);
@@ -488,6 +491,8 @@ const SHUT = ['knowledge/zeri/B083-择吉术-2-吉日与协纪.md'];
 /** 「全部展开」一次最多再展开几节（第九轮 T8，v9-U3）、多少字（D-0047 第 108 条）。 */
 const OPEN_BATCH = 10;
 const OPEN_CHARS = 120_000;
+/** 「卷三至卷八」「卷三十三、三十四」：折行时一卷不拆成两截 */
+const JUAN = /^卷[一二三四五六七八九十百]+(?:(?:、|至)卷?[一二三四五六七八九十百]+)+$/;
 /** 大表先出前面 cut 行，点「看全部」再出其余。表比屏宽时上方提示可以左右滑。 */
 function Table({ head, rows, il, show, line, cut, onAll, gz, readRow, tail }: { readRow?: number; head: string[]; rows: string[][]; il: (t: string) => ReactNode; /** 排好一格，标出搜的词 */ show: (x: ReactNode) => ReactNode; line: number; cut: number; onAll: () => void; gz?: boolean; /** 跟在第几行下面的一块（「复制这一行」） */ tail?: { row: number; node: ReactNode } }) {
   const shown = rows.slice(0, cut);
@@ -577,7 +582,7 @@ function Table({ head, rows, il, show, line, cut, onAll, gz, readRow, tail }: { 
     if (bits.some((b) => b && GZ_CELL.test(b[2]))) return bits.map((b, k) => (b && GZ_CELL.test(b[2]) ? <span key={k} className="dj-line">{b[1] && <span className="dj-day-name">{show(il(b[1]))}</span>}<span className="dj-day-grid">{gzCell(b[2], il)}</span></span> : <span key={k} className="dj-line">{show(il(b ? b[0] : ''))}</span>));
     const lines = dates ? [c] : cellLines(c);
     if (lines.length > 1) return lines.map((x, k) => <span key={k} className="dj-line">{show(il(x))}</span>);
-    const text = dates ? <span className={days && n === 1 ? 'dj-day-grid' : 'dj-gz-run'}>{dates}</span> : il(c);
+    const text = dates ? <span className={days && n === 1 ? 'dj-day-grid' : 'dj-gz-run'}>{dates}</span> : JUAN.test(c) ? c.match(/至?卷?[一二三四五六七八九十百]+、?/g)!.map((x) => <span key={x} className="nobr">{x}</span>) : il(c);
     return show(shortFirst && n === 0 ? <span className="dj-row-label">{tidyBook(text)}</span> : text);
   };
   return (
@@ -598,7 +603,7 @@ function Table({ head, rows, il, show, line, cut, onAll, gz, readRow, tail }: { 
         <dl className={rows[row].every((c) => [...c].length <= 8) ? 'is-even' /* 都是短字：两栏对半分，不挤在左边（大屏 20） */ : undefined}>{rows[row].map((c, j) => <Fragment key={j}><dt>{show(il(head[j] || `第 ${j + 1} 列`))}</dt><dd>{cell(c, j, rows[row])}</dd></Fragment>)}</dl>
       </div>}
       {/* 逐行读着，原表收起，不把同一张表列两遍（2026-12-25 视觉总监 77） */}
-      <div ref={ref} hidden={wide && row !== null} tabIndex={wide ? 0 : undefined} className={`dj-table${days ? ' is-day-list' : ''}${compact ? ' is-compact' : ''}${shortFirst ? ' is-short1' : ''}${tight ? ' is-tight' : ''}${more ? ' is-more' : ''}${wide ? ' is-wide' : ''}`}>
+      <div ref={ref} hidden={wide && row !== null} tabIndex={wide ? 0 : undefined} className={`dj-table${days ? ' is-day-list' : ''}${compact ? ' is-compact' : ''}${shortFirst ? ' is-short1' : ''}${tight ? ' is-tight' : ''}${more ? ' is-more' : ''}${before ? ' is-before' : ''}${wide ? ' is-wide' : ''}`}>
         <table>
           {/* 第三十批：短字栏的表头不长（七个字以内）就整行排，不跟着栏宽一两个字一折（《星历考原》「方位（地支）」折成六行） */}
           <thead><tr>{head.map((c, j) => <th key={j} scope="col" className={shortCols.has(j) ? `is-short${[...c].length <= 7 ? ' is-fit' : ''}` : longCols.has(j) ? 'is-long' : 'is-mid'}>{show(il(c))}</th>)}</tr></thead>
@@ -632,6 +637,34 @@ export function hitText(blocks: Block[], from: number, to: number, line?: number
   const up = blocks[blocks.indexOf(b) - 1], name = b.t === 'p' && up?.t === 'p' && /^\*\*/.test(up.text) && up.text.length <= 40 && !/^\*\*/.test(b.text) ? `${plainMd(up.text)}\n` : '';
   return b.t === 'list' ? plainMd(b.items[line! - b.line] ?? '') : b.t === 'table' ? (b.rows[line! - b.line - 2] ?? []).map(plainMd).join('　') : b.t === 'code' ? b.text : name + plainMd(b.text);
 }
+/** 解梦、医方里的「夭折」「绝嗣」不是断语，不折 */
+const heavy = (path: string, s: string) => HEAVY.test(plainMd(s)) && !SAID.test(s) && !/B102|yunqi\//.test(path);
+/** 整块收着：一段话里有的；表和列表一半往上是重话的（少的，列表只收那一条，表照出） */
+const mostly = (path: string, b: Block) => { const rows = b.t === 'list' ? b.items : b.t === 'table' ? b.rows.map((r) => r.join(' | ')) : b.t === 'p' || b.t === 'quote' ? [b.text] : []; return rows.length > 0 && rows.filter((x) => heavy(path, x)).length * 2 >= rows.length; };
+/** 收着的那一条打头有名目的（「亡神」）写出来，看得出收的是哪一条 */
+const leadName = (s: string) => { const n = /^\*\*([^*]{1,16}?)[：:]?\*\*/.exec(s)?.[1] ?? ''; return HEAVY.test(n) ? '' : n; };
+/** 吓人话旁边配今天的说法：同一节里同一句只配一次，那一节自己写了提醒的不配。键是第几块，列表记到第几条；孕产、小儿、克夫克妻这些写在那一节开头（item -1） */
+export function nowNotes(blocks: Block[], face = false): Map<number, { item: number; say: string }[]> {
+  const HEAD = [BODY_SAY, HARD_SAY], out = new Map<number, { item: number; say: string }[]>();
+  for (let i = 0, end = 0; i < blocks.length; i = end) {
+    for (end = i + 1; end < blocks.length && blocks[end].t !== 'h'; ) end++;
+    const parts = (b: Block) => (b.t === 'list' ? b.items : b.t === 'table' ? b.rows.map((r) => r.join(' | ')) : b.t === 'hr' ? [] : [b.text]), had = new Set<string>();
+    // 相书的断语：每一节头一处就写一句，从检索跳到中间的看不到书最上头那句（盲审五 w14f）
+    if (face) { const k = blocks.slice(i, end).findIndex((b) => b.t !== 'h' && parts(b).some((x) => FACE.test(x))); if (k >= 0) out.set(i + k, [{ item: 0, say: FACE_SAY }]); }
+    if (blocks.slice(i, end).some((b) => parts(b).some((x) => SAID.test(x)))) continue;
+    // 标题里的话配在它下面第一块旁边（折着的节只画标题）
+    for (let k = i; k < end; k++) parts(blocks[k]).forEach((x, item) => { const h = blocks[k].t === 'h', say = h && /胎神|小[儿兒].{0,4}[关關]煞|[关關]煞.{0,4}小[儿兒]/.test(x) ? BODY_SAY : nowSay(x), top = HEAD.includes(say), to = top ? i + (blocks[i].t === 'h' ? 1 : 0) : h ? k + 1 : k; if (say && to < end && !had.has(say) && !(say === HARD_SAY && (face || had.has(BODY_SAY)))) had.add(say), out.set(to, [...(out.get(to) ?? []), { item: top ? -1 : item, say }]); });
+  }
+  return out;
+}
+const FACE = /死|夭|短命|淫|贱|愚|凶|孤|克[夫妻子父母]|贫|毒|绝嗣/, FACE_SAY = '古人的观念，不必当作对某个人的定论。';
+/** 说得重的先收着，点开才看；检索点进来的、打印时直接打开 */
+function Heavy({ line, name, open, children }: { line?: number; name: string; open: boolean; children: () => ReactNode }) {
+  const [on, setOn] = useState(open);
+  return <details className="dj-heavy" data-line={on ? undefined : line} open={on} onToggle={(e) => { e.stopPropagation(); setOn(e.currentTarget.open); }}><summary>{tidy(`${name ? `${name}：` : ''}旧时用语较重，点开看`)}</summary>{on && children()}</details>;
+}
+const Now = ({ say }: { say: string }) => <p className="dj-now" role="note">{tidy(say)}</p>;
+
 /** 每段最后一块 → 这一段从哪一块起、小标题是什么。 */
 export function sectionEnds(blocks: Block[]): Map<number, { from: number; head: string }> {
   const out = new Map<number, { from: number; head: string }>();
@@ -863,6 +896,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
   const fold = useMemo(() => foldSections(blocks), [blocks]);
   const secs = fold ? blocks.flatMap((_, i) => (fold.owner[i] === i ? [i] : [])) : [];
   const sub = useMemo(() => (fold ? foldSub(blocks, fold) : []), [blocks, fold]);
+  const now = useMemo(() => nowNotes(blocks, /B082/.test(path) /* 相书只这一部 */), [blocks, path]);
   const cuts = useMemo(() => blocks.map((b) => (b.t === 'table' ? headRows(b.rows) : 0)), [blocks]);
   // 打开了的节、节里的小节、看了全部的大表，都按下标记在这一处：返回时照原样，「全部展开」一起打开
   const [open, setOpen] = useState<Set<number>>(() => {
@@ -970,14 +1004,20 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
   const il = (t: string) => inline(t, path, links);
   const show = (x: ReactNode) => highlight(tidyBook(x), terms);
   const hitAt = terms.length && line ? blocks.reduce((k, b, i) => (b.line <= line ? i : k), -1) : -1;
+  const here = (i: number) => !!line && blocks[i].line <= line && (blocks[i + 1]?.line ?? Infinity) > line; // 要跳到的那一行在这一块里
   const one = (b: Block, i: number): ReactNode => {
     const e = ends.get(i);
     const at = i === hitAt && cite ? [...ends].find(([to, x]) => x.from <= i && i <= to) : undefined;
     const found = at && hitText(blocks, at[1].from, at[0], line ?? undefined);
     // 按钮跟在真抄的那一条后面：列表进那一条里头，表格在那一行下面（r26h-3：原来在整张列表底下，抄的却是头一条）
     const inside = b.t === 'list' || b.t === 'table';
-    const copy = cite && found ? <CopySection hit={b.t === 'table' ? '行' : '条'} text={() => found} cite={(t) => cite(at[1].head, t)} /> : null;
-    const body = plain(b, i, inside ? copy : null);
+    // 跳过来时段头那句已滚出屏外：旁边再写一次。表格连表头一起露出来，头几行的不重写
+    const own = i !== hitAt ? '' : /B082/.test(path) ? FACE_SAY : [BODY_SAY, HARD_SAY].find((x) => x === nowSay(hitText(blocks, i, i, line ?? undefined) ?? ''));
+    const near = own && !(b.t === 'table' && [...now].some(([k, xs]) => k <= i && line! - blocks[k].line < 7 && xs.some((x) => x.say === own))) ? <Now say={own} /> : null;
+    const copy = cite && found ? <>{near}<CopySection hit={b.t === 'table' ? '行' : '条'} text={() => found} cite={(t) => cite(at[1].head, t)} /></> : near;
+    const says = now.get(i) ?? [], up = says.filter((x) => x.item < 0 || b.t === 'table' /* 表长，话写在上面 */), down = b.t === 'list' /* 列表的跟在那一条里头 */ ? [] : says.filter((x) => !up.includes(x));
+    const main = mostly(path, b) ? <Heavy key={`${i}${printing}`} line={b.line} name={b.t === 'p' ? leadName(b.text) : ''} open={printing || here(i)}>{() => plain(b, i, inside ? copy : null)}</Heavy> : plain(b, i, inside ? copy : null);
+    const body = says.length ? <Fragment key={i}>{up.map((x) => <Now key={x.say} say={x.say} />)}{main}{down.map((x) => <Now key={x.say} say={x.say} />)}</Fragment> : main;
     const whole = cite && e && <CopySection text={() => sectionText(blocks, e.from, i)} cite={(t) => cite(e.head, t)} />;
     return whole || copy ? <Fragment key={i}>{body}{copy && !inside && whole ? <div className="dj-copies no-print">{copy}{whole}</div> : <>{!inside && copy}{whole}</>}</Fragment> : body;
   };
@@ -993,9 +1033,9 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
             case 'quote':
               return <blockquote key={i} {...at}>{b.text.split('\n').map((s, j) => <Fragment key={j}>{j > 0 && <br />}{show(il(s))}</Fragment>)}</blockquote>;
             case 'list': {
-              const L = b.ordered ? 'ol' : 'ul';
+              const L = b.ordered ? 'ol' : 'ul', whole = mostly(path, b);
               // 缩进的子项不编号；搜索点进来的那一条记上行号，框、焦点、按钮都跟着它
-              return <L key={i} {...at}>{b.items.map((s, j) => { const sub = s.startsWith(SUB), hit = i === hitAt && line === b.line + j; return <li key={j} className={sub ? 'dj-sub' : undefined} data-row={hit ? line : undefined}>{show(il(sub ? s.slice(1) : s))}{hit && copy}</li>; })}</L>;
+              return <L key={i} {...at}>{b.items.map((s, j) => { const sub = s.startsWith(SUB), hit = i === hitAt && line === b.line + j; return <li key={j} className={sub ? 'dj-sub' : undefined} data-row={hit ? line : undefined}>{!whole && heavy(path, s) ? <Heavy key={`${hit || printing}`} name={leadName(sub ? s.slice(1) : s)} open={hit || printing}>{() => show(il(sub ? s.slice(1) : s))}</Heavy> : show(il(sub ? s.slice(1) : s))}{now.get(i)?.map((x) => x.item === j && <Now key={x.say} say={x.say} />)}{hit && copy}</li>; })}</L>;
             }
             case 'table': {
               const hit = !!line && b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line; // 要跳到的那一行在这张表里：整张出
@@ -1032,7 +1072,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
           <p className="dj-fold-all no-print">
             全篇 {secs.length} 节
             {/* 第九轮 T8（v9-U3）：小节多的长篇（《协纪》第二篇展开后五万多像素，WebKit 几次崩）一次只多展开 10 节 */}
-            <button type="button" aria-busy={queue.length > 0} onClick={() => { if (queue.length) return; if (!todo.length) return setOpen(new Set()); setQueue([next.slice(0, 2), next.slice(2)].filter((x) => x.length).map((x) => [...x, ...inner.filter((i) => x.includes(fold.owner[i]))])); }}>{queue.length ? '正在展开…' : !todo.length ? '全部收起' : next.length < todo.length ? `展开 ${next.length} 节` : '全部展开'}</button>
+            <button type="button" aria-busy={queue.length > 0} onClick={() => { if (queue.length) return; if (!todo.length) return setOpen(new Set()); setQueue([next.slice(0, 2), next.slice(2)].filter((x) => x.length).map((x) => [...x, ...inner.filter((i) => x.includes(fold.owner[i]))])); }}>{queue.length ? '正在展开…' : !todo.length ? '全部收起' : next.length < todo.length ? `${next.length > 1 ? '往下' : ''}展开 ${next.length} 节` : '全部展开'}</button>
           </p>
         )}
         {fold

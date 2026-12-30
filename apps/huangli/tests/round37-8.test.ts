@@ -214,7 +214,7 @@ describe('网页上打开看', () => {
       expect([...c.querySelectorAll('button')].some((x) => /^去掉哪一件/.test(txt(x)))).toBe(false);
       fireEvent.click([...c.querySelectorAll('button')].find((x) => /^去掉：交房租/.test(x.getAttribute('aria-label') ?? ''))!); await settle(c);
       const b = [...c.querySelectorAll('button')].find((x) => txt(x) === '以后每月都不记了')!;
-      expect(b.getAttribute('aria-label')).toBe('去掉每月的交房租');
+      expect(b.getAttribute('aria-label')).toBe('以后每月都不记了，交房租');
       fireEvent.click(b); await settle(c);
       expect(JSON.parse(localStorage.getItem('huangli.kept.v1') ?? '{}').next?.some((x: { every?: boolean }) => x.every) ?? false).toBe(false);
       const undo = [...c.ownerDocument.querySelectorAll('button')].find((x) => txt(x) === '撤回')!;

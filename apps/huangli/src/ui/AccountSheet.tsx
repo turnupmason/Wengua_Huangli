@@ -52,13 +52,22 @@ const PERKS = [
   '日课单：挑候选、比较两天、定稿、打印、存成图片',
   // 第八轮 S8：TOOL_COUNT 和推算页 TOOLS 对数（tests/round8-share），常用的放前面
   `推算 ${TOOL_LOCKED} 项不限次数（天天免费的不算在里面）：八字合婚、起名、${CALENDAR_ONLY ? '' : '解梦、小六壬、'}文昌位与考试、出行看日子、本命与流年等`,
-
+  '只有几天能办的，圈出来排先后；再加一两件事，挑同一天都合适的', // 选日子的会员卡上也有这两条，两处说一样的（w39f-11）
+  '「我们家的一年」全年写全：每天几点好、冲到家里谁，能打印', // 免费看最近一两个月（MineView 的 free）
   '每一天为什么宜、为什么忌，逐条列出原文',
   // fix16 E-24b：各书第一篇白话讲解免费试读，不算会员内容
   '典籍各篇、全文检索与数据表；录了原书全文的几部，全文也能读', // 不写「典籍全文」：多数书是逐篇整理，没录全文（盲审四 v21f-4）
 ];
 // 第五轮：定稿要会员（出日课页锁卡、官网同一说法），免费的是先填委托资料、打印已定稿的单子；推算试用一句（D-15）
-const FREE_NOTE = `免费照常可用：每日宜忌、冲煞、平常办事的十二时辰、月历；选日子里每一天的等级、这个月哪天最好，卡片上排头一行的那天，理由也送你看（别的日子的理由、十二个时辰、全年日子要会员）；日课单的资料可以先填好，已定稿的单子照常能打印；推算里${TOOL_FREE}；典籍里每本书的白话讲解也免费。`;
+const FREE_NOTE = [
+  '每日宜忌、冲煞、平常办事的十二时辰、月历',
+  '选日子里每一天的等级、这个月哪天最好；卡片上排头一行的那天，理由也送你看（别的日子的理由、十二个时辰、全年日子要会员）',
+  '日课单的资料可以先填好，已定稿的单子照常能打印',
+  `推算里${TOOL_FREE}`,
+  '「我们家的一年」最近一两个月',
+  '典籍里每本书的白话讲解',
+];
+const Perks = ({ list }: { list: string[] }) => <ul className="acct-perks">{list.map((p) => <li key={p}>{tidy(p)}</li>)}</ul>;
 // 创始人 2026-12-07：黄历页面不出现梅花易数的内容（梅花易数会员照样可用，只是不在这里说）。
 // 第六轮 D-11：「我家」、日课委托只存本机（与使用条款、隐私政策一致），只说会员随账号走。
 // fix16 E-25：日课委托可以导出、导入带到新设备
@@ -66,7 +75,10 @@ const FREE_NOTE = `免费照常可用：每日宜忌、冲煞、平常办事的�
 // 设计复审 g3-30：登录单开头只留会员随账号走一句，本机存储与导出的提醒（S9 的内容不删）挪到单底小字，不把登录按钮往下推
 const SHARED = '会员跟着账号走，换设备登录照样能用。';
 // 2026-12-22（D-0040 第三节、D-0041）：「我家」这些改成一个总的「存一份资料」；存在哪由 stays() 说，打开了「存到账号」的不会还说只在这台
-const localNote = () => `${keptParts().includes('home') ? `${stays('home', '「我家」和定好的日子')}，日课单只在这台设备上` : stays('home', '「我家」、定好的日子和日课单，都')}。换设备前先存一份：「设置」里点「存一份资料」，日课单在「日课单」页底下存。`;
+const MINE = '「我家」、定好的日子、家里的日子';
+/** 存在哪：登录单、我的账号、删账号三处列的是同一份（盲审五）。 */
+const whereKept = () => `${keptParts().includes('home') ? `${stays('home', MINE)}，日课单只在这台设备上` : stays('home', `${MINE}和日课单，都`)}。`;
+const localNote = () => `${whereKept()}换设备前先存一份：「设置」里点「存一份资料」，日课单在「日课单」页底下存。`;
 
 const LeaveAsk = lazyRetry(() => import('./KeepPanel').then((m) => m.LeaveAsk), '退出登录');
 
@@ -95,7 +107,7 @@ export function AccountContent({ reason, user, entitlement, onClose }: Props) {
       {(reason === 'join' || signing) && <button type="button" className="acct-link acct-back" onClick={() => turn(false)}>{reason === 'join' ? '‹ 会员有什么' : '‹ 返回'}</button>}
       {reason === 'join' && !isNative() && <p className="acct-lede">{tidy('先登录，再确认付款；只登录不扣款。')}</p>}
       <SignIn />
-      {isNative() && reason === 'account' && !signing && <p className="acct-row acct-alt"><button type="button" className="acct-link" onClick={() => { setSkip(true); turn(false); }}>不登录，开通会员或恢复购买</button></p>}
+      {isNative() && reason === 'account' && !signing && <p className="acct-row acct-alt"><button type="button" className="acct-ghost" onClick={() => { setSkip(true); turn(false); }}>不登录，开通会员或恢复购买</button></p>}
     </>;
 }
 
@@ -114,7 +126,7 @@ function asked(): { head: string; list: string[] } {
   const [path, q] = location.hash.split('?'), query = new URLSearchParams(q);
   if (path === '#/pick') {
     const label = showLabel(EVENT_LIST.find((x) => x.id === query.get('e'))?.label ?? '');
-    if (label) return { head: `${label}全年的日子，一次看全`, list: [...forEvent, PERKS[1], PERKS[2], PERKS.at(-1)!] }; // 那个月哪几天能用，免费就看得到；PERKS[0] 就是上面三条，不再说一遍
+    if (label) return { head: `${label}全年的日子，一次看全`, list: [...forEvent, PERKS[3], PERKS[1], PERKS[2], PERKS[4], PERKS.at(-1)!] }; // 那个月哪几天能用，免费就看得到；PERKS[0] 就是上面三条，不再说一遍
   }
   const tool = path.startsWith('#/tuisuan/') && TOOLS.find((t) => t.id === path.slice(10));
   const first = (i: number) => [PERKS[i], ...PERKS.filter((_, k) => k !== i)];
@@ -134,13 +146,13 @@ function requestedProduct() {
 /** 超大字：底下那条只留扣款一句和按钮，登录、条款放回能滚的内容里；好处先摆一条，两档价钱才露得出来。 */
 const big = () => document.documentElement.dataset.fs === '3', firstN = () => (big() ? 1 : 3);
 /** 开了能多得什么：一行大字、三条。 */
-function Gains() {
+function Gains({ mine }: { /** 「我的账号」里：不顶大标题，只写「会员有什么」 */ mine?: boolean }) {
   const { head, list } = asked();
-  return <><h3 className="acct-ask">{tidy(head)}</h3><ul className="acct-perks">{list.slice(0, firstN()).map((p) => <li key={p}>{tidy(p)}</li>)}</ul></>;
+  return <>{mine ? <p className="acct-more-h">会员有什么</p> : <h3 className="acct-ask">{tidy(head)}</h3>}<Perks list={list.slice(0, firstN())} /></>;
 }
 const MoreGains = () => {
   const { list } = asked();
-  return <details className="acct-help"><summary>{tidy(`会员还有另外 ${list.length - firstN()} 样`)}</summary><ul className="acct-perks">{list.slice(firstN()).map((p) => <li key={p}>{tidy(p)}</li>)}</ul></details>;
+  return <details className="acct-help"><summary>{tidy(`会员还有另外 ${list.length - firstN()} 样`)}</summary><Perks list={list.slice(firstN())} /></details>;
 };
 /** 两档并排：点哪档就选哪档，不扣钱；开通按底下那一颗。 */
 function Plans({ on, pick, money = (id) => planOf(id).price, off = () => false, wait = '' }: { on: HuangliProductId; pick: (id: HuangliProductId) => void; money?: (id: HuangliProductId) => string; off?: (id: HuangliProductId) => boolean; wait?: string }) {
@@ -161,8 +173,8 @@ function Plans({ on, pick, money = (id) => planOf(id).price, off = () => false, 
   );
 }
 /** 底下一直在的那一条：先试几天、第几天按哪一档扣、什么时候取消不收钱（和上面第三步、使用条款同一个期限），和全页唯一一颗实底的。 */
-const Bar = ({ say, children }: { say: string; children: ReactNode }) => <div className="acct-bar">{say && <p>{tidy(say)}</p>}{children}</div>;
-const chargeSay = (money: string, days: number) => { const m = money.replace(/ /g, '\u00a0').replace('美元', '美\u2060元'); return days > 0 ? `先免费试 ${days} 天，第 ${days + 1} 天起按 ${m} 扣\u2060款；${isNative() ? '至少提前 24 小时取消' : '在那之前取消'}，不收钱。` : `开通当天按 ${m} 扣\u2060款，随时可取消。`; };
+const Bar = ({ say, said, children }: { say: string; /** 刚才那一下怎么样了（已取消，没有扣钱）：单独一行，说在按钮边上：滑到底点的，看不见顶上那句 */ said?: string; children: ReactNode }) => <div className="acct-bar">{said && <p role="status"><b>{tidy(said)}</b></p>}{say && <p>{tidy(say)}</p>}{children}</div>;
+const chargeSay = (money: string, days: number) => { const m = money.replace(/ /g, '\u00a0').replace('美元', '美\u2060元'); return days > 0 ? `先免费试 ${days} 天，第 ${days + 1} 天起按 ${m}扣\u2060款；${isNative() ? '至少提前 24 小时取消' : '在那之前取消'}，不收钱。` : `开通当天按 ${m}扣\u2060款，随时可取消。`; };
 
 /** 网页上未登录、为开通而来：能多得什么、多少钱、怎么试；点了「免费试」才登录（App 里不用登录，见 Account）。 */
 function Pitch({ plan, pick, go }: { plan: HuangliProductId; pick: (id: HuangliProductId) => void; go: () => void }) {
@@ -177,7 +189,7 @@ function Pitch({ plan, pick, go }: { plan: HuangliProductId; pick: (id: HuangliP
         <MoreGains />
         <details className="acct-help">
           <summary>哪些免费、怎么扣款、怎么退款</summary>
-          <p>{tidy(FREE_NOTE)}</p>
+          <Perks list={FREE_NOTE} />
           <p>{tidy(trialNote(isNative()))}</p>
           {approxLocal(planOf(plan).price, FX_REGION) && <p>{tidy(APPROX_NOTE)}</p>}
           <p>{tidy(PAY_NOTE)}</p>
@@ -200,6 +212,8 @@ const refundSay = (native = isNative()) => (native ? 'App Store 购买的退款�
 const after = (n: number) => ymd(new Date(Date.now() + n * 864e5));
 /** App 里最晚哪天取消：和日历那条（dueDay）同一天，比苹果要的 24 小时宽一点。 */
 const latest = (due: string) => ((x) => `${x.getUTCMonth() + 1}月${x.getUTCDate()}日`)(new Date(Date.parse(`${due}T00:00:00Z`) - 2 * 864e5));
+/** 不想续的最晚哪天取消：开通那句提示几秒就没了，「我的账号」里一直写着。 */
+const quitBy = (due: string) => `不想续，${isNative() ? `最晚${latest(due)}` : `${Number(due.slice(5, 7))}月${Number(due.slice(8))}日以前`}取消。`;
 export function trialSteps(days: number, native: boolean, d = after(days)): string[] {
   const on = `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
   return [
@@ -395,7 +409,7 @@ function SignIn() {
       {!sent && step.via !== 'email' && <button className="acct-email-link" type="button" disabled={busy} onClick={() => {
         switchTo({ via: 'email', sent: false });
         requestAnimationFrame(() => document.getElementById('acct-email')?.focus());
-      }}>邮箱登录</button>}
+      }}>{step.via === 'password' ? '改用验证码登录' : '邮箱登录'}</button>}
       <form className="acct-form" onSubmit={submit} onChange={() => note?.at && setNote(null)} noValidate>
         {step.via === 'phone' ? (
           <div className="acct-phone">
@@ -457,6 +471,10 @@ function SignIn() {
 
 const PROVIDER: Record<string, string> = { wechat: '微信登录', apple: '通过 Apple 登录', google: 'Google 账号', email: '邮箱账号', phone: '手机号账号' };
 
+/** 删会员记录、删账号时：手机里填的不动，要说清（盲审五 w21f-1）。 */
+const LEFT = `${MINE}和日课单都还在这台设备上。`;
+const BACK_SAY = '已恢复，会员开通着。';
+
 function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: { user: CloudUser; signIn: () => void; entitlement: Props['entitlement']; onDone: () => void; /** 为开通来的：先说能多得什么，账号放后面 */ join: boolean; plan: HuangliProductId; pick: (id: HuangliProductId) => void }) {
   const { state, detail, refresh } = entitlement, guest = user.anonymous;
   const member = state === 'member';
@@ -482,13 +500,17 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
     if (!member || !x) return;
     deal.current = null;
     const due = detail?.until ? ymd(new Date(detail.until)) : after(x.days), on = `${Number(due.slice(5, 7))}月${Number(due.slice(8))}日`;
-    const text = x.days > 0 ? `已开通，免费试到${on}，之后按 ${x.money} 扣款。不想续，${isNative() ? `最晚${latest(due)}` : `${on}以前`}取消，${isNative() ? `在 ${cancelAt()}里` : '在「我的」里'}。` : '已开通。什么时候到期、怎么取消，都在「我的」里。';
+    const text = x.days > 0 ? `已开通，免费试到${on}，之后按 ${x.money}扣款。${quitBy(due).slice(0, -1)}，${isNative() ? `在 ${cancelAt()}里` : '在「我的」里'}。` : '已开通。什么时候到期、怎么取消，都在「我的」里。';
     if (join) window.dispatchEvent(new CustomEvent('huangli:said', { detail: text })); // 为开通来的，这一页跟着就收起（App.tsx）
     else setNote({ text });
   }, [member]);
   const [manageable, setManageable] = useState(false);
   /** 「恢复购买」在最底下，回话也写在它上面；原来都写在弹层最顶上，点了眼前没动静（第三十三批 6.08）。 */
   const [low, setLow] = useState(false);
+  /** 点过「恢复购买」：认成会员了要说一声；为开通来的，这一页跟着就收起，说在外面。 */
+  const [back, setBack] = useState(false);
+  useEffect(() => { if (member && back && join) window.dispatchEvent(new CustomEvent('huangli:said', { detail: BACK_SAY })); }, [member]);
+  const restore = <button type="button" className={checkout.pending ? 'acct-primary' : 'acct-ghost'} disabled={busy} onClick={() => { setNote(null); setLow(!checkout.pending); setBack(true); void checkout.restore(); }}>恢复购买</button>;
   useEffect(() => {
     let live = true;
     void store.manageable?.().then(m => live && setManageable(m)).catch(() => {});
@@ -547,10 +569,11 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
     if (!guest && !(await sync.turnOff(user.id, true))) return '没连上，还没有删除。请连上网再试。';
     await deleteAccount();
     onDone();
-    window.dispatchEvent(new CustomEvent('huangli:said', { detail: guest ? '会员记录已删除。' : '账号已删除。' }));
+    window.dispatchEvent(new CustomEvent('huangli:said', { detail: `${guest ? '会员记录' : '账号'}已删除。${LEFT}` }));
     return null;
   }, '暂时无法确认删除结果。请先核对账号状态，如有疑问请联系支持。');
 
+  const stop = `开着的订阅不会跟着停，请先到${isNative() ? ' ' : ''}${cancelAt()}里取消。`;
   const name = displayName(user);
   const status =
     state === 'checking'
@@ -559,12 +582,12 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
         ? '会员状态未取到'
         : !member
           ? checkout.pending ? '还没开通，等确认' : '免费版'
-          : `${plan === 'permanent' ? '永久会员' : plan === 'yearly' ? '年度会员' : plan === 'monthly' ? '月度会员' : '会员'}${detail?.until ? `（到${day(detail.until)}）` : ''}`;
+          : `${plan === 'permanent' ? '永久会员' : plan === 'yearly' ? '年度会员' : plan === 'monthly' ? '月度会员' : '已开通'}${detail?.until ? `（到${day(detail.until)}）` : ''}`;
 
   const said = (
     <>
       {checkout.busy && <p className="acct-note" role="status">{checkout.busy === 'buy' ? '正在处理订阅，请勿重复提交。' : '正在核对购买记录…'}</p>}
-      {member && checkout.restored && <p role="status" className="acct-note">{guest ? '已核对，这台手机的会员有效。' : '已核对，当前账号的会员有效。'}</p>}
+      {member && back && !checkout.busy && !checkout.error && <p role="status" className="acct-note">{BACK_SAY}</p>}
       {checkout.error && <p role="alert" className="acct-note is-bad">{stepLine(checkout.error)}</p>}
       {checkout.message && !offer && <p role="status" className="acct-note">{tidy(checkout.message)}</p>}
     </>
@@ -582,14 +605,15 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
 
       <div className={`acct-status is-${state}`}>
         <p className="acct-status-line">
-          {/* 后面的字自己说得清的（免费版、会员状态未取到、只写「会员」）不再加小标 */}
-          {member && status !== '会员' && <span className="acct-badge">会员</span>}
+          {/* 后面的字自己说得清的（免费版、会员状态未取到）不再加小标 */}
+          {member && <span className="acct-badge">会员</span>}
           {status}
         </p>
         {/* 刚开始试用、快到期的：到期日以账号里的为准，再给一次加日历 */}
         {member && plan !== 'permanent' && detail?.until && Date.parse(detail.until) - Date.now() < 10 * 864e5 && Date.parse(detail.until) - Date.now() > 3 * 864e5 /* 再近，前两天那晚 8 点可能已经过了 */ && (
           <CalendarButton label="到期前提醒我（加到日历）" name="问卦黄历-会员到期" days={() => [dueDay(ymd(new Date(detail.until!)), '会员')]} />
         )}
+        {member && plan !== 'permanent' && detail?.source === 'huangli' && detail.until && Date.parse(detail.until) - Date.now() > 2 * 864e5 /* 过了最晚那天的不说 */ && <p className="acct-muted">{tidy(quitBy(ymd(new Date(detail.until))))}</p>}
         {state === 'error' && (
           <p className="acct-muted">
             免费内容照常可用。<button type="button" className="acct-link" onClick={refresh}>重试</button>
@@ -601,14 +625,15 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
   return (
     <div className="acct-me">
       {part === 'me' && card}
-      {part === 'join' && <Gains />}
+      {offer && <Gains mine={part !== 'join'} />}
       {!low && said}
       {!member && checkout.pending && (
         <div className="acct-pending">
           <p className="acct-note" role="status">{tidy(checkout.pending === 'unknown'
             ? '还不知道这笔有没有付成。已经付了款的，点「恢复购买」，不要再付一次。'
             : '已收到订阅记录，正在同步会员状态。请勿重复付款。若仍未开通，请点「恢复购买」。')}</p>
-          <button type="button" className="acct-link" disabled={busy} onClick={checkout.dismiss}>我没有付过款，返回套餐</button>
+          {store.available && restore}
+          {checkout.pending === 'unknown' /* 商店收到过记录的不给这条：一点就回到能再付一次的那页（w39f-4） */ && <button type="button" className="acct-link" disabled={busy} onClick={checkout.dismiss}>我没有付过款，返回套餐</button>}
         </div>
       )}
       {offer && (
@@ -620,10 +645,10 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
           {store.available && !waiting && !none && tryDays <= 0 && <Refund note />}
           {tryDays > 0 && <TrialSteps calendar days={tryDays} />}
           <div className="acct-folds">
-            {join ? <MoreGains /> : <details className="acct-help"><summary>会员有什么</summary><ul className="acct-perks">{PERKS.map((p) => <li key={p}>{tidy(p)}</li>)}</ul></details>}
+            <MoreGains />
             <details className="acct-help">
               <summary>哪些免费、怎么付款</summary>
-              <p>{tidy(FREE_NOTE)}</p>
+              <Perks list={FREE_NOTE} />
               {!isNative() && (!needsOffers || (offers && !missing)) && approxLocal(price('huangli.member.yearly'), FX_REGION) && <p>{tidy(APPROX_NOTE)}</p>}
               <p>{tidy("付款前看一眼：按月还是按年、多少钱、有没有试用、哪天开始扣，都以付款确认页为准。")}</p>
               {!isNative() && <p>{tidy(usd ? PAY_NOTE : '网页版可用银行卡、Apple Pay 或 Google Pay。付款方式和扣款币种以付款确认页为准，暂不支持微信支付和支付宝。')}</p>}
@@ -635,17 +660,18 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
 
       {note && <p className={`acct-note${note.bad ? ' is-bad' : ''}`} role={note.bad ? 'alert' : 'status'}>{tidy(note.text)}</p>}
       {low && said}
+      {member && <details className="acct-help"><summary>会员有什么</summary><Perks list={PERKS} /></details>}
 
       <div className="acct-actions">
-        {store.available && <button type="button" className="acct-ghost" disabled={busy} onClick={() => { setNote(null); setLow(true); void checkout.restore(); }}>恢复购买</button>}
+        {store.available && !(checkout.pending && !member) && restore}
         {/* 付了款但服务器还没认成会员时也要能取消：商店里有订阅就给入口 */}
         {store.manage && (manageable || (!!checkout.pending && !isNative()) || (member && detail?.source === 'huangli' && plan !== 'permanent')) && <button type="button" className="acct-ghost" disabled={busy} onClick={() => void perform(async () => { await store.manage!(); return null; }, '未能打开管理页面，请从原购买渠道管理或取消订阅。')}>管理订阅</button>}
         {guest ? <button type="button" className="acct-ghost" disabled={busy} onClick={signIn}>已有账号，登录</button>
           : <button type="button" className="acct-ghost" disabled={busy} onClick={() => (keptParts().length ? setLeaving(true) : void signOut())}>退出登录</button>}
       </div>
-      {guest && <p className="acct-fine">{tidy(member ? '会员现在只在这台手机上；登录以后跟着账号走，换手机也能用。' : '不登录也能开通，会员就在这台手机上；登录以后跟着账号走，换手机也能用。')}</p>}
+      {guest && <p className="acct-fine">{tidy(`${member ? '' : '不登录也能开通。'}换了设备，用同一个苹果账户点「恢复购买」就有；登录以后跟着账号走，网页上也能用。`)}</p>}
       {leaving && <Suspense fallback={<p className="acct-muted">正在读取…</p>}><LeaveAsk signOut={async () => { await signOutAccount(); onDone(); }} cancel={() => setLeaving(false)} /></Suspense>}
-      <p className="acct-fine">{tidy([`${stays('home', '「我家」和定好的日子')}。`, <a key="a" href="#/cunfen" onClick={(e) => { e.preventDefault(); onDone(); popLayer(() => { location.hash = '#/cunfen'; }); } /* 关弹层要退一条历史，退完再去，不然刚到就被退回来（v22f-1） */}>存一份资料</a>])}</p>
+      <p className="acct-fine">{tidy([whereKept(), <a key="a" href="#/cunfen" onClick={(e) => { e.preventDefault(); onDone(); popLayer(() => { location.hash = '#/cunfen'; }); } /* 关弹层要退一条历史，退完再去，不然刚到就被退回来（v22f-1） */}>存一份资料</a>])}</p>
 
       <BillingHelp />
       <p className="acct-legal">
@@ -653,11 +679,11 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
         <span aria-hidden="true"> · </span>
         <a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a>
         {(!guest || detail?.signedIn) && <><span aria-hidden="true"> · </span>
-        <button type="button" className="acct-link is-danger" onClick={() => setConfirmDelete(true)}>{guest ? (member ? '删除会员记录' : '删除这台手机的记录') /* 只取消过一次付款的，不让人以为买上了 */ : '删除账号'}</button></>}
+        <button type="button" className="acct-link is-danger" onClick={() => setConfirmDelete(true)}>{guest ? '删除会员记录' /* 开没开通都叫这一个，说的就是删的：手机里填的不删（盲审五 w21f-1） */ : '删除账号'}</button></>}
       </p>
       {confirmDelete && (
         <div className="acct-confirm" ref={(el) => { if (el && !el.dataset.seen) { el.dataset.seen = '1'; el.scrollIntoView?.({ block: 'center' }); } }} /* 免费用户底下有开通那一条，不滚上来整块被它盖住 */ role="alertdialog" aria-label={guest ? '删除会员记录' : '删除账号'}>
-          <p>{tidy(guest ? `删除后，服务器上这台手机的会员和购买记录一并删除，无法恢复。开着的订阅请先到${cancelAt()}里取消。` : `删除后，这个问卦账号及其所有记录、购买与会员一并删除，无法恢复。${keptParts().length ? '存到账号的资料也一起删，这台设备上的还在。' : ''}开着的订阅请先到${cancelAt()}里取消。`)}</p>
+          <p>{tidy(guest ? `只删服务器上这台设备的会员和购买记录，删了找不回来。${LEFT}要连这些一起清掉，把这个 App 删掉。${stop}` : `删除后，这个问卦账号及其所有记录、购买与会员一并删除，无法恢复。${keptParts().length ? '存到账号的资料也一起删。' : ''}${LEFT}${stop}`)}</p>
           <p className="acct-row">
             <button type="button" className="acct-danger" disabled={busy} onClick={remove}>确认删除</button>
             <button type="button" className="acct-ghost" onClick={() => setConfirmDelete(false)}>取消</button>
@@ -665,9 +691,9 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
         </div>
       )}
       {offer && (
-        <Bar say={none ? '价钱没取到，连上网再试一次。' : waiting ? '' : `${checkout.message ?? '' /* 说在按钮边上：滑到底点的，看不见顶上那句 */}${chargeSay(price(chosen), tryDays)}`}>
+        <Bar say={none ? '价钱没取到，再试一次。' : waiting ? '' : chargeSay(price(chosen), tryDays)} said={checkout.message}>
           {none ? <button type="button" className="acct-primary" disabled={busy} onClick={() => setAttempt((n) => n + 1)}>重新查价</button>
-            : <button type="button" className="acct-primary" disabled={busy || waiting || !store.available} onClick={() => { setNote(null); setLow(false); deal.current = { money: price(chosen), days: tryDays }; void checkout.buy(chosen); }}>{waiting ? '正在查价…' : tryDays > 0 ? `免费试 ${tryDays} 天` : '开通会员'}</button>}
+            : <button type="button" className="acct-primary" disabled={busy || waiting || !store.available} onClick={() => { setNote(null); setLow(false); setBack(false); deal.current = { money: price(chosen), days: tryDays }; void checkout.buy(chosen); }}>{waiting ? '正在查价…' : tryDays > 0 ? `免费试 ${tryDays} 天` : '开通会员'}</button>}
         </Bar>
       )}
     </div>

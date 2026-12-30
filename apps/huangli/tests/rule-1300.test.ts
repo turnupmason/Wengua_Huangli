@@ -217,7 +217,7 @@ describe('第 6 条：做寿材、修生基按在世的人', () => {
     expect(shangmaAge('1974-06-01', d)).toBe(54);
     expect(shangmaAge('1974-06-01', Lunar.fromYmd(2027, 8, 14).getSolar().toYmd())).toBeNull();
     expect(shangmaAge('2020-06-01', d)).toBeNull();
-    expect(shangmaSay('shoumu', '1974-06-01', d)).toContain('上马杀日');
+    expect(shangmaSay('shoumu', '1974-06-01', d)).toContain('岁数按「我家」');
     expect(shangmaSay('shoumu', '1974-06-01', d)).not.toMatch(/1\.\d+\.\d|R-YXJ|书页/);
     expect(shangmaSay('shengji', '1974-06-01', d)).toBe('');
     // 2025 年闰六月：八月是这一年的第九个月

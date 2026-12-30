@@ -11,6 +11,8 @@ import { animalOf as animal } from '../domain/animalOf';
 import { BirthInput, BirthIssues, BirthPlace, birthTz, DAY_CN, MONTH_CN } from './BirthInput';
 export { BirthInput, BirthPlace };
 import { tidy, tidyUser, withGo } from './tidy';
+import { monthDays, twoShu } from '../domain/lunarLite';
+import { bornSay } from '../domain/familyDays';
 import { stays } from '../services/stays';
 import { backIntoView } from './motion';
 import { Fragment,  useLayoutEffect, useEffect,  useMemo, useRef, useState } from 'react';
@@ -22,7 +24,7 @@ import type { EventId } from '../domain/almanacShared';
 import { EmptyJiaHint } from './EmptyJiaHint';
 import { hasNativeBridge } from '../services/platform';
 import { ymd, chosenZone, cityName,  menXiang, overseas, zhuPlain } from '../domain/almanacShared';
-import { MAX_ELDERS, jiaDue, lateSay, overdue, MAX_SETS,  dropSet, elderName, exportJia, restoreJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, aliasOf, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour,  badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, swapSides, byLunar, DRAFT_KEY, type Bd, type Jia, type JiaStore } from '../services/jia';
+import { MAX_ELDERS, jiaDue, lateSay, overdue, MAX_SETS,  dropSet, elderBorn, elderName, elderYear, exportJia, restoreJia, gzOfYear, partnerLabel, isLichunDay, bjOf, jiaNames, aliasOf, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour,  badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, swapSides, byLunar, DRAFT_KEY, type Bd, type Jia, type JiaStore } from '../services/jia';
 import { setWhereCn, whereCn } from '../services/api';
 import { Say } from './Say';
 import { DateBox } from './DateBox';
@@ -48,7 +50,7 @@ function JiaIO({ editing }: { editing: boolean }) {
     if (r.same) notes.push(`${r.same} 套和这台设备上的一样，没有重复加`);
     if (r.invalidDates) notes.push(`${r.invalidDates} 个生日无效，已略过，请核对后补填`);
     if (r.over) notes.push(`${r.over} 套没加（最多 ${MAX_SETS} 套，先删掉不用的再导入）`);
-    if (r.memoryOnly) notes.push(hasNativeBridge() ? '家庭资料只在这次打开时有效，没存进手机，请保留备份' : '家庭资料只在本页生效，未存入本机，请保留备份');
+    if (r.memoryOnly) notes.push(hasNativeBridge() ? '家庭资料只在这次打开时有效，没存进这台设备，请保留备份' : '家庭资料只在本页生效，未存入本机，请保留备份');
     for (const [key, value, label] of [['huangli.wang', r.wang, '过世的人的生日'], ['huangli.fen', r.fen, '坟的朝向']] as const) {
       if (!value) continue;
       try {
@@ -110,7 +112,7 @@ export function jiaSummary(j: Jia, place = '', noDoors = false, hun = false): st
     at ? (doors.length > 1 ? `按${at.name === '家' ? '家' : nm(at)}挑：${door(at.shan, at.shop)}` : at.name === '家' ? door(at.shan) : `${nm(at)}${door(at.shan, at.shop)}`) : noDoors ? ((z && !hun) || place ? `${place ? `按${place}挑，` : ''}这件事不看房子朝向` : '') : j.noHouse && '不看房子',
     rest.length && `${at ? '另有' : ''}${rest.map((p) => `${nm(p)}${door(p.shan, p.shop)}`).join('、')}`,
     kids.length && `孩子：${kids.join('、')}`,
-    j.elders?.length && `长辈：${j.elders.map((e) => `${elderName(e, j.elders!)}${e.year ? `属${animal(gzOfYear(e.year))}` : ''}`).join('、')}`,
+    j.elders?.length && `长辈：${j.elders.map((e) => `${elderName(e, j.elders!)}${e.year ? `属${animal(gzOfYear(elderYear(e)))}` : ''}`).join('、')}`,
     j.pregnant && '家有孕妇',
   ]
     .filter(Boolean)
@@ -208,6 +210,16 @@ function TimeTz({ who, time, tz, date, onTime, onTz, again }: { who: string; tim
 }
 
 
+
+/** 查日子发给服务器的就这两样（services/api.ts zhuWire）；填之前、填好后写同一句（盲审五 w21f-2）。 */
+const SENT = '出生年的干支（如甲子年）和房子朝向（填了才有）';
+/** 长辈选了闰月、那年也真有这个闰月。 */
+const runOf = (e: NonNullable<Jia['elders']>[number]) => !!e.run && monthDays(e.year, -Number((e.lunar ?? '').split('-')[0])) > 0;
+/** 立春和正月初一之间生的：两样属相都说清（盲审五 w38m-M3）。正好立春那天又没填时刻的，另有一句。 */
+const Shu = ({ j, nv }: { j: Jia; nv?: boolean }) => {
+  const d = nv ? j.nvBirth : j.birth, say = d && !(isLichunDay(d) && !(nv ? j.nvTime : j.time)) && twoShu(d, yearGz(...bjOf(j, nv)));
+  return say ? <small className="alm-jia-small" role="note">{tidy(`${say}。`)}</small> : null;
+};
 
 /** 几套「我家」之间切换（B-11）；今日页也放一个（第四轮 B-38：要去选日子才能切）。只有一套时不显示。 */
 /** onAdd：「我家」卡里也放「＋ 再加一套」（第五轮 B-15：保存后面板收起就找不到）。 */
@@ -486,10 +498,11 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
         // 第九轮 D7（u3-T5）：只有宝宝的事页「先填孩子」（自己家的宝宝）才顺手勾「家有孕妇」；我家里加孩子填预产期不自动勾（表姐家的宝宝也算进自己家）
         if (kidFirst && birth > today) setDraft((d) => ({ ...d, pregnant: true }));
       }} />
+      {kids[i]?.birth && <Shu j={kids[i]} />}
       {kids[i]?.birth > today && <p className="alm-jia-small">{tidy(["这天还没到：", kidFirst && draft.pregnant ? '已勾选「家有孕妇」。' : '还没出生的，可以先填预产期；', "生了以后改成真实生日。", !kidFirst && !draft.pregnant ? '孕妇住在这个家的，上面勾上「家有孕妇」。' : ''])}</p>}
     </>
   );
-  const setElder = (i: number, e: Partial<{ name: string; year: number; lunar: string | undefined }>) => setDraft((d) => ({ ...d, elders: (d.elders ?? []).map((x, j) => (j === i ? { ...x, ...e } : x)) }));
+  const setElder = (i: number, e: Partial<NonNullable<Jia['elders']>[number]>) => setDraft((d) => ({ ...d, elders: (d.elders ?? []).map((x, j) => (j === i ? { ...x, ...e } : x)) }));
   const commit = () => {
     if (missing.length || wrong.length) return;
     const data: Jia = {
@@ -498,7 +511,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
       // 合伙人只跟着店铺存；称呼、出生年都没填的不存（D-0022 第 26 点）
       places: keptPlaces.length ? keptPlaces.map(({ partner, ...p }) => ({ ...p, name: p.name.trim(), ...(p.shop && partner && (partner.name.trim() || partner.year) ? { partner: { name: partner.name.trim() || '合伙人', year: partner.year } } : {}) })) : undefined,
       kids: keptKids.length ? keptKids.map((k) => ({ ...k, name: k.name.trim() || babyWord(k.birth, today) })) : undefined,
-      elders: keptElders.length ? keptElders.map((e) => ({ ...e, lunar: /^\d+-\d+$/.test(e.lunar ?? '') ? e.lunar : undefined, name: e.name.trim() || '长辈' })) : undefined,
+      elders: keptElders.length ? keptElders.map((e) => ({ ...e, lunar: /^\d+-\d+$/.test(e.lunar ?? '') ? e.lunar : undefined, run: runOf(e) || undefined, name: e.name.trim() || '长辈' })) : undefined,
     };
     if (adding) update((s) => putJia({ ...s, cur: s.sets.length }, data));
     else save(data);
@@ -509,7 +522,8 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
     // 收起后把卡片留在眼前，不让页面跳到下面日卡中间（AI 用户 u1）
     if (ref.current) {
       ref.current.open = false;
-      ref.current.scrollIntoView?.({ block: 'nearest' });
+      const head = ref.current.closest('.alm-pick')?.querySelector<HTMLElement>('.alm-picked');
+      (head?.offsetHeight ? head : ref.current).scrollIntoView?.({ block: 'nearest' }); // 选日子页连标题一起露出来（盲审五 w03m-13）
     }
     onSaved?.();
   };
@@ -579,8 +593,8 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
   const girlNow = wed && (mine ? mine === '女' : draft.self === '女'), girlWas = useRef(girlNow);
   if (!(draft.birth && draft.nvBirth)) girlWas.current = girlNow; // 两格都填了，再点「你是哪一方」不换上下，免得以为填丢了
   const girlFirst = girlWas.current;
-  const birth1 = <Fragment key={girlFirst ? 'b' : 'a'}><BirthInput name="birth" label={`${askSide && mine === '男' ? '你' : meR}的生日（建议填）`} value={draft.birth} bd={draft.bd} onChange={(v, l) => setDraft((d) => ({ ...d, birth: v || undefined, ...byLunar(v, l) }))} />{isLichunDay(draft.birth) && time1}</Fragment>;
-  const birth2 = <Fragment key={girlFirst ? 'a' : 'b'}><BirthInput name="nvBirth" label={`${sheR}的生日（建议填，${who === '准备结婚' ? '挑领证、婚礼的日子两个人都要看' : `安床、安灶看${she}的出生年`}）`} value={draft.nvBirth} bd={draft.nvBd} onChange={(v, l) => setDraft((d) => ({ ...d, nvBirth: v || undefined, ...(byLunar(v, l).bd ? { nvBd: '农历' as const } : {}) }))} />{isLichunDay(draft.nvBirth) && time2}</Fragment>;
+  const birth1 = <Fragment key={girlFirst ? 'b' : 'a'}><BirthInput name="birth" label={`${askSide && mine === '男' ? '你' : meR}的生日（建议填）`} value={draft.birth} bd={draft.bd} onChange={(v, l) => setDraft((d) => ({ ...d, birth: v || undefined, ...byLunar(v, l) }))} /><Shu j={draft} />{isLichunDay(draft.birth) && time1}</Fragment>;
+  const birth2 = <Fragment key={girlFirst ? 'a' : 'b'}><BirthInput name="nvBirth" label={`${sheR}的生日（建议填，${who === '准备结婚' ? '挑领证、婚礼的日子两个人都要看' : `安床、安灶看${she}的出生年`}）`} value={draft.nvBirth} bd={draft.nvBd} onChange={(v, l) => setDraft((d) => ({ ...d, nvBirth: v || undefined, ...(byLunar(v, l).bd ? { nvBd: '农历' as const } : {}) }))} /><Shu j={draft} nv />{isLichunDay(draft.nvBirth) && time2}</Fragment>;
   // 第十轮 p16-8：从搬家进来先问新家大门朝哪（存成「另外的地方」里勾了「要搬进的新家」那一处），现在住的收起来
   const moving = event === 'banjia' && !adding;
   const newHome = places.find((p) => p.newHome) ?? places.find((p) => !p.shop && p.name.includes('新'));
@@ -602,7 +616,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
       {/* 点击、键盘激活时就挂载，避免等浏览器异步派发 toggle 才看到表单。脚本直接设置 open 仍由上面的 onToggle 接住。 */}
       <summary onClick={(e) => { setFormMounted(true); if (!open) keepChip(e.currentTarget); }}>
         {/* 第四轮 B-53：起了名的刚保存就显示 */}
-        <b>{tidy(["我家", adding ? '·新的一套（还没保存）' : jia.name && jia.name !== '我家' && (multi || (jia.name !== '我们家' && jia.name !== '我')) /* 第十轮复测 y3-N7：不写「我家·我家」 */ ? `·${jia.name}` : ''])}</b>
+        <b>{tidy(["我家", adding ? '·新的一套（还没保存）' : jia.name && jia.name !== '我家' && (multi || (jia.name !== '我们家' && jia.name !== '我')) /* 第十轮复测 y3-N7：不写「我家·我家」 */ ? (/^我家·/.test(jia.name) ? jia.name.slice(2) /* 「我家·2」不叠成「我家·我家·2」（盲审五 w22m-7） */ : `·${jia.name}`) : ''])}</b>
         {!open && !adding && dirty && !!store.sets[store.cur] ? (
           <span className="alm-jia-must">有改动还没保存：点开保存或放弃</span>
         ) : adding ? (
@@ -617,7 +631,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
         ) : (
           <EmptyJiaHint born={born} need={need} event={event} liteOn={liteOn} open={open} />
         )}
-        <span role="status">{memoryOnly ? (hasNativeBridge() ? '未存入手机，只在这次打开时有效。请在关掉 App 前导出备份。' : '未存入本机，仅本页有效。请在刷新前导出备份。') : saved ? '已保存' : ''}</span>
+        <span role="status" className={saved && !memoryOnly ? 'is-saved' : undefined}>{memoryOnly ? (hasNativeBridge() ? '没存进这台设备，只在这次打开时有效。请在关掉 App 前导出备份。' : '未存入本机，仅本页有效。请在刷新前导出备份。') : saved ? '已保存' : ''}</span>
       </summary>
       {formMounted && <div className="alm-jia-body">
         {jia.shan && !adding && <p className="alm-jia-small"><a href="#/tuisuan/wojia">{withGo('看我家九宫格')}</a></p>}
@@ -625,12 +639,12 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
           <>
             <p className="alm-jia-small">{tidy('只填宝宝生日或预产期即可，大人的生日可以不填。')}</p>
             {kidBirth(0)}
-            <p className="alm-jia-small">{tidy(`${stays('home', '生日')}；查日子时只把出生年的干支发给服务器。分享前看一眼称呼、生肖和家里的情况。`)}</p>
+            <p className="alm-jia-small">{tidy(`${stays('home', '生日')}；查日子时只把${SENT}发给服务器。分享前看一眼称呼、生肖和家里的情况。`)}</p>
           </>
         ) : (
           <>
         {/* 第四轮 B-30：替亲友、客户看的要知道填谁的 */}
-        {liteOn ? <p className="alm-jia-note">{tidy(`只填生日就能看这天冲不冲你。${stays('home', '完整生日')}，联网查黄历时只送出生那年的干支（如甲子年）；你主动分享的图文里可能带称呼和生肖。`)}</p> : <p className="alm-jia-note">{tidy(simple ? '填两位新人的生日就行，填一位也能算。替亲友、客户看的，就填他们的。' /* 第十轮 p11-9 */ : `${folded ? '' : '挑日子看两样：人的出生年、房子大门朝向。'}替亲友、客户看的，就填他们的。`) /* 复审 g2-64：三行缩成一句；哪些事看房子，下面「大门朝向」的说明里有；第四轮 B-30 替人填照说 */}</p>}
+        {liteOn ? <p className="alm-jia-note">{tidy(`只填生日就能看这天冲不冲你。${stays('home', '完整生日')}，查日子时只把${SENT}发给服务器；你主动分享的图文里可能带称呼和生肖。`)}</p> : <p className="alm-jia-note">{tidy(simple ? '填两位新人的生日就行，填一位也能算。替亲友、客户看的，就填他们的。' /* 第十轮 p11-9 */ : `${folded ? '' : '挑日子看两样：人的出生年、房子大门朝向。'}替亲友、客户看的，就填他们的。`) /* 复审 g2-64：三行缩成一句；哪些事看房子，下面「大门朝向」的说明里有；第四轮 B-30 替人填照说 */}</p>}
         {adding && !forWho && (
           <div className="alm-jia-who" role="group" aria-label="这一套给谁看">
             <span className="alm-jia-label">{hint(`这一套是给谁看的？（选了先替你填好称呼，都能再改）`)}</span>
@@ -679,7 +693,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
             <input type="checkbox" name="pregnant" aria-label="家有孕妇" checked={!!draft.pregnant} onChange={(e) => setDraft((d) => ({ ...d, pregnant: e.target.checked || undefined }))} />
             家有孕妇（提醒胎神方位：这天哪里别动土、钉钉子、搬重物）
           </label>
-          {(dueHere || (draft.pregnant && dueAt < 0 && kids.length < 6)) && <DueInput key={formKey} due={dueHere ? kids[dueAt].birth : undefined} today={today} onSet={setDue} />}
+          {(dueHere || ((draft.pregnant || /[?&]yun=1\b/.test(location.hash) /* 搜「预产期」点过来的，那格直接摆着（盲审五 w56m-6） */) && dueAt < 0 && kids.length < 6)) && <DueInput key={formKey} due={dueHere ? kids[dueAt].birth : undefined} today={today} onSet={setDue} />}
           {due1 && <div className="alm-jia-who" role="group" aria-label="生了没有">
             <button type="button" aria-pressed={!notYet} onClick={() => setNotYet(false)}>已经生了</button>
             <button type="button" aria-pressed={notYet} onClick={() => setNotYet(true)}>预产期过了，还没生</button>
@@ -738,16 +752,16 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
             )}
             {elders.map((e, i) => {
               const [lm, ld] = (e.lunar ?? '').split('-');
-              const setLunar = (m: string, d: string) => setElder(i, { lunar: m || d ? `${m}-${d}` : undefined });
+              const setLunar = (m: string, d: string) => setElder(i, { lunar: m || d ? `${Math.abs(Number(m)) || ''}-${d}` : undefined, run: Number(m) < 0 || undefined });
               return (
               <div key={i} className="alm-jia-place">
                 <Say max={8} value={e.name} onValue={(name) => setElder(i, { name })}>{(box, help) => <><input {...box} aria-label="长辈的称呼" placeholder="如：爸爸、婆婆" />{help}</>}</Say>
-                <input aria-label="长辈的出生年（四位数字）" inputMode="numeric" placeholder="出生年，如 1956" maxLength={4} value={e.year || ''} onChange={(x) => setElder(i, { year: Number(x.target.value.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/\D/g, '')) || 0 })} />
-                {e.year >= 1901 && e.year <= thisYear && <small className="alm-jia-small">{tidy(["属", animal(gzOfYear(e.year)), "（立春前出生的算上一年的生肖）"])}</small>}
+                <input aria-label="长辈的出生年（四位数字）" inputMode="numeric" placeholder="农历哪年生，如 1956" maxLength={4} value={e.year || ''} onChange={(x) => setElder(i, { year: Number(x.target.value.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/\D/g, '')) || 0 })} />
+                {e.year >= 1901 && e.year <= thisYear && <small className="alm-jia-small">{tidy(elderBorn(e) ? bornSay(e.year, runOf(e) ? -Number(lm) : Number(lm), Number(ld)) : `属${animal(gzOfYear(e.year))}。立春前后生的会差一年，把农历生日也填上就算得准。`)}</small>}
                 {/* 第十一轮 r37-1：过农历生日的正是长辈 */}
                 <span className="alm-jia-lunar" role="group" aria-label="长辈的农历生日">
-                  <select aria-label="长辈的农历生日，月" value={lm ?? ''} onChange={(x) => setLunar(x.target.value, ld ?? '')}><option value="">农历几月</option>{MONTH_CN.slice(1).map((m, k) => <option key={m} value={k + 1}>{m}月</option>)}</select>
-                  <select aria-label="长辈的农历生日，日" value={ld ?? ''} onChange={(x) => setLunar(lm ?? '', x.target.value)}><option value="">农历初几</option>{Array.from({ length: 30 }, (_, k) => <option key={k} value={k + 1}>{DAY_CN(k + 1)}</option>)}</select>
+                  <select aria-label="长辈的农历生日，月" value={lm && runOf(e) ? `-${lm}` : lm ?? ''} onChange={(x) => setLunar(x.target.value, ld ?? '')}><option value="">几月</option>{MONTH_CN.slice(1).map((m, k) => <Fragment key={m}><option value={k + 1}>{m}月</option>{e.year >= 1901 && e.year <= thisYear && monthDays(e.year, -k - 1) > 0 && <option value={-k - 1}>闰{m}月</option>}</Fragment>)}</select>
+                  <select aria-label="长辈的农历生日，日" value={ld ?? ''} onChange={(x) => setLunar(lm ?? '', x.target.value)}><option value="">初几</option>{Array.from({ length: 30 }, (_, k) => <option key={k} value={k + 1}>{DAY_CN(k + 1)}</option>)}</select>
                 </span>
                 <button type="button" className="alm-jia-clear" onClick={() => setDraft({ ...draft, elders: elders.filter((_, j) => j !== i) })}>删掉这一位</button>
               </div>
@@ -767,7 +781,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
           <button type="button" className="alm-jia-clear alm-jia-fold" onClick={() => { if (ref.current) ref.current.open = false; backIntoView(ref.current); }}>收起</button>
         </div>
         {/* J-09：存在哪、会提交什么放到保存旁边（原在卡片顶上，和「要填什么」连成一大段，超大字号时生日框掉出首屏） */}
-        {!kidFirst && !liteOn && <p className="alm-jia-small">{tidy(`${stays('home', '生日和称呼')}；查日子时只把出生年的干支和房子朝向发给服务器。`)}</p>}
+        {!kidFirst && !liteOn && <p className="alm-jia-small">{tidy(`${stays('home', '生日和称呼')}；查日子时只把${SENT}发给服务器。`)}</p>}
         {kidFirst && <button type="button" className="alm-jia-add" onClick={() => setMore(true)}>更多资料（孩子称呼、家人、房子等）</button>}
         {/* 第四轮 B-34：起名放到后面，老人先填生日；B-52：再加一套就在旁边。今日页的简表只问生日，这些都不摆（2026-12-14） */}
         {!liteOn && <>

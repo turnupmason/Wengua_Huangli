@@ -1,6 +1,7 @@
 /* 家里的日子、接下一件（按需加载，跟着组件走）。字号、颜色用全站变量。 */
 .home-days, .next-thing { display: grid; gap: 10px; color: var(--mo); font: var(--fs-md) / 1.6 var(--sn); }
 .app .home-days:is(.shun-page, .guonian) { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.app .home-days:is(.shun-page, .guonian) > h1 + p { color: var(--mo-2); } /* 页名下的说明和推算、典籍、日课单一个颜色 */
 :is(.home-days, .own-days).is-card { padding: 14px 16px; border: 1px solid var(--rule); border-radius: 16px; background: var(--card); }
 :is(.home-days, .next-thing) :is(h2, h3, p, ul) { margin: 0; }
 :is(.home-days, .next-thing) :is(h2, h3) { font: 600 var(--fs-md) / 1.5 var(--sn); color: var(--mo); }
@@ -8,8 +9,8 @@
 :is(.home-days, .next-thing) small { color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.6; }
 :is(.home-days, .next-thing) ul { padding: 0; list-style: none; }
 .app :is(.home-days, .next-thing) a { display: inline-block; box-sizing: border-box; min-height: 44px; padding-block: calc(22px - 0.8em); color: var(--mo); font-weight: 600; text-decoration-color: var(--mo-3); text-underline-offset: 3px; }
-.app :is(.home-days, .next-thing) p > button.dj-inline { padding-block: calc(22px - 0.8em); }
-.app :is(.home-days, .next-thing) :is(p > span ~ a, p > .dj-inline, p > small a) { margin-block: calc(0.8em - 22px); } /* 接在一句话后面的：点得到的高度不撑开行距（r12h-7：「删好了」那行比上下高一截） */
+.app :is(.home-days, .next-thing) p:not(.pick-small) > button.dj-inline { padding-block: calc(22px - 0.8em); }
+.app :is(.home-days, .next-thing) :is(p > span ~ a, p:not(.pick-small) > .dj-inline, p > small a) { margin-block: calc(0.8em - 22px); } /* 接在一句话后面的：点得到的高度不撑开行距（r12h-7：「删好了」那行比上下高一截） */
 .home-rows li { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; padding: 8px 0; border-top: 1px solid var(--rule); }
 .home-rows li:first-child { border-top: 0; }
 .home-rows li > span { display: grid; min-width: 0; overflow-wrap: anywhere; }
@@ -87,7 +88,7 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .next-more > li:is(:has(> a:only-child), :has(.next-steps:last-child)) + li:has(> a:only-child) { margin-top: -14px; padding-top: 0; } /* 只有一行字的几件，和上面「接下来」几行一样高（32k-7） */
 .next-more > .is-guest + .is-guest { margin-top: -14px; padding-top: 0; } /* 替客户定的一件只有一行，排紧（N39g-5） */
 /* 过年安排（#/guonian）：名字和日期一行，窄屏或大字自动折到下一行。 */
-@media (min-width: 681px) { .app .app-main > .home-days { width: 100%; max-width: 680px; margin-inline: auto; } } /* 电脑上和「提醒」「我的」一样宽，不拉满 */
+@media (min-width: 681px) { .app .app-main > .home-days { width: 100%; max-width: 46rem; margin-inline: auto; } } /* 电脑上和「提醒」「我的」、推算小页一样宽，不拉满（盲审五 w44m-L4） */
 .guonian-day { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 12px; }
 .app .guonian-day a { min-width: 40px; margin-block: calc(0.8em - 22px); } /* 节日名点得到的高度不撑开这一行 */
 /* 古书里的一句：宋体，和我们自己的话分开 */
@@ -102,9 +103,9 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .guonian .home-rows li small > button { flex: none; }
 .app .guonian .home-rows :is(li, small) > button:not(.home-open) { min-height: 34px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; color: var(--mo-2); text-align: center; text-decoration: none; position: relative; }
 .app .guonian .home-rows :is(li, small) > button:not(.home-open)::after { content: ''; position: absolute; inset: -5px -4px; } /* 手指点得准：看着 34 高，点得到 44。整行的（.home-open）没有 position: relative，套上会铺满整张卡，把别的钮全盖住（盲审三 t19m-H1） */
-.gift-list { display: grid; row-gap: 10px; grid-column: 1 / -1; }
+.gift-list { display: grid; row-gap: 10px; grid-column: 1 / -1; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--rule); } /* 合计和明细隔一条线（盲审五 w38m-L14） */
 .app .guonian .home-form > .home-acts:not(:has(> :nth-child(3), > .is-main)) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; } /* 人情账那张表：两样选一样一人一半，「记下」占满一行，和别的表单一样 */
-.guonian .home-form > label > span, .guonian .home-form > .dj-field > label > span { font-weight: 600; }
+.home-form:not(.home-names) > label > span, .home-form > .dj-field > label > span, .home-form > .home-acts.is-five > small { color: var(--mo); font-size: var(--fs-md); font-weight: 600; } /* 几张表的栏名一个样（盲审五 w38m-L7） */
 .guonian .home-rows li small:has(> button) > span { min-width: 0; margin-right: auto; }
 /* 一天一行：日期一栏，几点能用另一栏，长的在自己那栏里折 */
 .guonian .home-rows span:has(> a + small) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
@@ -118,6 +119,7 @@ html[data-fs='3'] .guonian .home-rows a + small { margin: -6px 0 6px; } /* 字�
 .home-rows li:has(> .home-open) { grid-template-columns: minmax(0, 1fr); }
 .app .home-rows .home-open { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 0; color: var(--mo); font: var(--fs-md) / 1.6 var(--sn); text-align: left; text-decoration: none; }
 .home-open > span:first-child { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.home-open > small { flex: none; } /* 「看这天」不折成两行（盲审五 w50m-11） */
 .home-turn { flex: none; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s; }
 .home-open[aria-expanded='true'] > .home-turn { transform: rotate(90deg); }
 /* 样子和准备清单的勾错开：字和别处一样粗细，开关靠右 */
@@ -126,7 +128,7 @@ html[data-fs='3'] .guonian .home-rows a + small { margin: -6px 0 6px; } /* 字�
 .home-more { display: grid; gap: 6px; padding: 4px 0 8px; }
 .home-more .home-acts { align-items: center; gap: 0 16px; }
 .app .home-more .home-acts > .is-quiet { margin-left: -4px; } /* 折到下一行也和左边对齐（32k-7） */
-.app .home-rows .home-more .home-acts button { padding: 0 4px; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm) var(--sn); }
+.app .home-rows .home-more .home-acts button { padding: 0 4px; border: 0; background: none; color: var(--mo); font: var(--fs-sm) var(--sn); text-decoration: underline; } /* 「改」「去掉」要像能点（盲审五 w38m-L15） */
 .app .home-rows .home-more .call-go button:not(.is-quiet) { min-height: 44px; padding: 6px 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) / 1.3 var(--sn); text-decoration: none; } /* 打电话那行最要紧的一颗，看得出能点（盲审 s19） */
 /* 电脑上：几点好、放日历、不写是什么事排成一行，要备的在下面分栏 */
 @media (min-width: 900px) {
@@ -141,6 +143,7 @@ html[data-fs='3'] .guonian .home-rows a + small { margin: -6px 0 6px; } /* 字�
 .pick-set small { font: 600 var(--fs-md) var(--sn); color: var(--mo-2); }
 .next-says { font-weight: 600; }
 .next-on { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
+.app .next-on > a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; } /* 「改」离「关掉」近，点得到 44（盲审五 w45m-10） */
 .next-on small { order: 1; flex: 1 0 100%; } /* 说明另起一整行，不挤成三行窄条（31d-3） */
 .next-quick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; justify-items: start; padding: 6px 12px; border-radius: 10px; background: var(--zhu-soft); }
 .next-quick > * { grid-column: 1 / -1; }
@@ -154,7 +157,8 @@ html[data-fs='3'] .guonian .home-rows a + small { margin: -6px 0 6px; } /* 字�
 .app .home-rows .next-link { padding: 0; }
 .app .next-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) / 1.5 var(--sn); text-align: left; cursor: pointer; }
 .next-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 8px 12px; border-radius: 10px; background: var(--zhu-soft); }
-.next-ask > p { flex: 1 1 12em; margin: 0; }
+.next-ask > p { flex: 1 1 12em; margin: 0; text-align: left; }
+.leaf-body > .next-ask { margin: 8px 0; } /* 日签里夹在日期和标签中间，两头留空（盲审五 w51m-9） */
 .next-ask.home-form { align-items: end; row-gap: 12px; } /* 「记下」「不用」和日期那格底边齐；换到下一行时别贴着上面那格 */
 .remind-card li > .next-thing > .next-ask { margin-top: 8px; }
 .next-ask.home-form > label { flex: 1 1 100%; } /* 日期框占满一行，别的字和它同宽 */
@@ -176,6 +180,7 @@ html[data-fs='3'] .guonian .home-rows a + small { margin: -6px 0 6px; } /* 字�
 .app .guonian > p > .dj-inline { white-space: normal; text-align: start; }
 .home-form.is-bare { padding: 0; background: none; }
 .home-acts.is-five { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.4em, 1fr)); font-size: var(--fs-md); } /* 一样宽，末了不落单一颗 */
+@media (max-width: 359px) { html[data-fs='3'] .home-acts.is-three.is-three { grid-template-columns: repeat(2, 1fr); } } /* 「✓ 生日」两个字不拆开（盲审五 w02m-9） */
 .home-acts.is-three { grid-template-columns: repeat(3, 1fr); } /* 九种排三排：一排五颗时「拜的神」顶着格子边，一排四颗末了落单（r08j-P1） */
 .home-acts.is-five > small { grid-column: 1 / -1; }
 .app .home-acts.is-five button { padding-inline: 2px; }

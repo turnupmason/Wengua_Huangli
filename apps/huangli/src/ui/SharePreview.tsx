@@ -1,6 +1,7 @@
 /** 分享图预览窗里的内容：图、换个样子、换一句、带不带二维码、发或存。点了分享才取，连样式一起，不占首屏（ShareButtons.tsx SharePreview 是外壳）。 */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { deliverPng, lookAt, looksOf, nextOf, noQr, redrawOf, saidOf, setLook, setNoQr, shortOf, tipOf, type Looks } from '../domain/shareDelivery';
+import { PAD } from '../domain/products';
 import { inChat } from '../services/platform';
 import { scrollBehavior } from './motion';
 import { tidy, tidyUser } from './tidy';
@@ -16,9 +17,12 @@ function Pic({ file, alt, hide }: { file: File | null; alt: string; hide?: boole
       r.readAsDataURL(file);
       return () => { r.onload = null; };
     }
-    const u = URL.createObjectURL(file);
-    setUrl(u);
-    return () => URL.revokeObjectURL(u);
+    const u = URL.createObjectURL(file), im = new Image();
+    let on = true;
+    const put = () => { if (on) setUrl(u); };
+    im.src = u;
+    if (im.decode) im.decode().then(put, put); else put(); // 画好了再换上，旧图先留着，弹层不缩一下又长高（盲审五 w46m-L2）
+    return () => { on = false; URL.revokeObjectURL(u); };
   }, [file]);
   return url ? <img src={url} alt={alt} aria-hidden={hide || undefined} /> : <span className="share-pic-wait" />;
 }
@@ -97,17 +101,18 @@ export default function SharePreviewBox({ file, close }: { file: File; close: ()
     const f = await next!.go();
     if (!f) return null;
     const l = open(f).looks;
-    setSrc(f); setLooks(l);
+    setSrc(f); setLooks(l); setTimeout(() => setMsg('换了一句'));
     return tall ? l.long!() : f;
   });
   // 第十轮 p38-6：短版发小红书、朋友圈不被裁；要全的换长图，点了才画
   const swap = async () => {
-    if (tall || long) return setTall(!tall);
+    setMsg(tall ? '已换成短版' : ''); // 读屏听得出换了（盲审五 w20m-3）
+    if (tall || long) { if (!tall) setMsg('已换成长图'); return setTall(!tall); }
     setBusy(true);
     const f = await looks.long!().catch(() => null);
     setBusy(false);
     if (!f) return setMsg('没能画出来，请再点一次');
-    setLong(f); setTall(true);
+    setLong(f); setTall(true); setMsg('已换成长图');
   };
   return (
     <div className="share-preview-box">
@@ -120,8 +125,8 @@ export default function SharePreviewBox({ file, close }: { file: File; close: ()
             {looks.names.map((n, i) => <button key={i} type="button" aria-pressed={i === at} onClick={() => { aim.current = i; pick(i); slide(i, scrollBehavior()); }}>{n}</button>)}
           </div>
         </>
-      ) : <div className="share-one"><Pic file={cur} alt={['要分享的图片', cur && saidOf.get(cur)].filter(Boolean).join('：')} /></div>}
-      <p className="share-preview-tip" role="status">{msg ? tidy(msg) : tidyUser(hold ? `${tipOf.get(src) ?? ''}长按图片，就能发给朋友、存进相册。` : tipOf.get(src) ?? '手机上长按图片也能存。')}{next && <button type="button" className="dj-inline" disabled={busy} onClick={another}>{next.say}</button>}{first.qr && <button type="button" className="dj-inline" disabled={busy} onClick={flipQr}>{noQr() ? '带上二维码' : '不带二维码'}</button>}</p>
+      ) : <div className={`share-one${tall ? ' is-tall' : ''}`}><Pic file={cur} alt={['要分享的图片', cur && saidOf.get(cur)].filter(Boolean).join('：')} /></div>}
+      <p className="share-preview-tip" role="status">{msg ? tidy(msg) : tidyUser(hold ? `${tipOf.get(src) ?? ''}长按图片，就能发给朋友、存进相册。` : tipOf.get(src) ?? `${PAD ? '' : '手机上'}长按图片也能存。`)}{next && <button type="button" className="dj-inline" disabled={busy} onClick={another}>{next.say}</button>}{first.qr && <button type="button" className="dj-inline" disabled={busy} onClick={flipQr}>{noQr() ? '带上二维码' : '不带二维码'}</button>}</p>
       <div className="share-preview-btns">
         {!hold && <button type="button" onClick={deliver} disabled={!cur}>{canShare ? '分享' : '存成图片'}</button>}
         {looks.long && <button type="button" className="is-plain" disabled={busy} onClick={swap}>{tall ? '换短版' : '换长图'}</button>}

@@ -35,7 +35,9 @@ const INK = 'rgba(40, 10, 5, 0.6)';
 /** 竖排标点：换成竖排字形（画布不会自己换）。 */
 const VERT: Record<string, string> = { '，': '︐', '、': '︑', '。': '︒', '：': '︓', '；': '︔', '！': '︕', '？': '︖', '（': '︵', '）': '︶', '「': '﹁', '」': '﹂', '《': '︽', '》': '︾', '—': '︱', '–': '︱', '…': '︙', '·': '・' };
 /** 一段字切成竖排的「格」：汉字一格一字直立；连着的英文、数字（委托号、电话）横躺成一格（第五轮 G-12）。 */
-export const cellsOf = (s: string) => s.match(/[\x21-\x7e]+(?: [\x21-\x7e]+)*|./gu) ?? [];
+/** 表情一个占一格：国旗、肤色、全家福（几个头用 U+200D 连着）不拆开，也不横躺（盲审五 w29m-3）。 */
+export const cellsOf = (s: string) => s.match(/[\x21-\x7e]+(?: [\x21-\x7e]+)*|[\u{1F1E6}-\u{1F1FF}]{2}|.(?:[\uFE0F\u{1F3FB}-\u{1F3FF}]|\u200D.)*/gu) ?? [];
+const lies = (cell: string) => cell.length > 1 && /^[\x21-\x7e]/.test(cell);
 /** 不落栏首的（句读、右括号）与不留栏尾的（左括号）。 */
 const NO_HEAD = new Set([...'。，、：；！？）」》…']);
 const NO_TAIL = new Set([...'（「《']);
@@ -81,7 +83,7 @@ type Col = { segs: Seg[]; piece: boolean; end: boolean };
 const ROOM = H - 2 * M;
 const fontOf = (kind: Kind, f: number) => `${/title|to|head|day/.test(kind) ? 600 : 400} ${f * SCALE[kind]}px ${SERIF}`;
 /** 一格的长：汉字一格一字；英文、数字一串横躺，两头各让一点。 */
-const cellLen = (ctx: CanvasRenderingContext2D, cell: string, size: number) => (cell.length > 1 ? ctx.measureText(cell).width + size * 0.2 : size * 1.08);
+const cellLen = (ctx: CanvasRenderingContext2D, cell: string, size: number) => (lies(cell) ? ctx.measureText(cell).width + size * 0.2 : size * 1.08);
 const segLen = (ctx: CanvasRenderingContext2D, { cells, kind }: Seg, f: number) => {
   if (kind === 'seal') return f * 3;
   ctx.font = fontOf(kind, f);
@@ -192,7 +194,7 @@ export function drawRedSheet(canvas: HTMLCanvasElement, blocks0: RedBlock[], bg 
       ctx.fillStyle = '#000';
       for (const cell of cells) {
         const len = cellLen(ctx, cell, size);
-        if (cell.length > 1) {
+        if (lies(cell)) {
           // 英文、数字一串横躺（顺时针转 90°），读时把头偏过来
           ctx.save();
           ctx.translate(cx, y + len / 2);

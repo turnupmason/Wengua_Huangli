@@ -55,11 +55,11 @@ describe('today#6：通用月忌日理发、洗澡、看病不宜的，说出逢
 describe('G1：做寿材的「寿命建破魁罡年」说白话', () => {
   it('今日页「我家」原因', () => {
     const t = plainXz('寿命建破魁罡年（今年午年逢本命起「黄泉」，《剋择讲义》大忌开生坟、合寿木）', true, false, { 事主: '你' });
-    expect(t).toBe('今年对你来说是老书说的凶年（叫「黄泉」），大忌做寿材、修生基');
+    expect(t).toBe('今年按你的生肖，老书说整年不宜做寿材、修生基');
     expect(t).not.toMatch(/魁罡|建破|《/);
   });
   it('选日子「按生年整年不宜」那句', () => {
-    expect(livingYears('shoumu', '辛未', [2027])).toEqual(['2027年（丁未年）逢老书说的凶年「遊魂」']);
+    expect(livingYears('shoumu', '辛未', [2027])).toEqual(['2027年']);
   });
 });
 

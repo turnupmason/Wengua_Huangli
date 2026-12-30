@@ -4,6 +4,10 @@
 .alm-jia-ok { min-height: 44px; padding: 0 28px; border: 0; border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-lg) var(--sn); cursor: pointer; }
 .alm-jia-ok:disabled { opacity: .45; cursor: default; }
 .alm-jia-places { display: grid; gap: 8px; }
+/* 长辈只有月、日两格：平分整行，「农历初几」不截断（盲审五 w38m-L13） */
+.app .alm-jia-lunar:not(:has(> input)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* 「已保存」不折行、不截断，让左边那句折（盲审五 W42M-02） */
+.app .alm-page details.alm-jia:not([open]) > summary > .is-saved { display: block; flex: none; white-space: nowrap; }
 .alm-jia-partner { display: grid; gap: 6px; }
 .alm-jia-add { justify-self: start; color: var(--zhu); border-color: var(--zhu); }
 .alm-jia-who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

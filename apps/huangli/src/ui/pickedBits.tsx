@@ -1,7 +1,7 @@
 /** 定好的日子里选日子页头一眼就要的几样小的；整张卡在 PickedDays.tsx，画完再取。 */
 import { lazy } from 'react';
 import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
-import { sameErrand } from '../domain/after';
+import { isOwnOne, sameErrand } from '../domain/after';
 import { dateLabel } from '../domain/calendarShare';
 import { yearOf } from '../domain/familyDays';
 import { openDates } from '../services/homeLine';
@@ -24,7 +24,7 @@ export const KID_DAY = new Set<EventId | 'all'>(['ruxue', 'kaoshi']);
 const kidsElse = (who: string) => { const s = loadStore(); return who ? (s.sets[s.cur]?.kids ?? []).map((k) => k.name || '孩子').filter((n) => n !== who && !who.split('、').includes(n)) : []; };
 /** 这件事定了、还没办的几天；办过的不算（D-0042 第八节 4）。领证和婚礼是同一个事项、两件事，分开看。「就定这天」的两颗按钮、选日子顶上那张卡、加到日历都问它。 */
 /** word：这会儿在挑的叫法（过大礼、过户），和记下的那件不是一回事的不算。dian：替哪家店挑的，别家店的不算。 */
-export const openOf = (event: EventId | 'all', cert: boolean, xs: Coming[] = openDates(nowClock().day), word = '', dian = '') => xs.filter((x) => x.event === event && (KID_DAY.has(event) ? (x.name.includes(dian) || !kidsElse(dian).some((n) => x.name.startsWith(n))) : x.name.startsWith(dian)) && sameErrand(word, x.name) && (event !== 'jiaqu' || (x.name === '领证') === cert));
+export const openOf = (event: EventId | 'all', cert: boolean, xs: Coming[] = openDates(nowClock().day), word?: string, dian = '') => xs.filter((x) => x.event === event && (KID_DAY.has(event) ? (x.name.includes(dian) || !kidsElse(dian).some((n) => x.name.startsWith(n))) : x.name.startsWith(dian)) && (word === undefined || (word ? sameErrand(word, x.name) : !isOwnOne(x.name)) /* 挑的是订婚，过大礼那天不算（盲审五 w04f-1） */) && (event !== 'jiaqu' || (x.name === '领证') === cert));
 export const dayShort = (d: string) => dateLabel(d).replace(/^\d{4}年/, yearOf(d, nowClock().day));
 /** 同一件定了几天的（考几门、去程返程、手术复查）：一天一颗，点了去那天。 */
 export const Pins = ({ xs, lead }: { xs: Coming[]; lead: string }) => <div className="pick-pins"><span>{lead}</span><p>{xs.map((x) => <a key={x.key} href={x.hash}>{tidyUser(x.name)} {withGo(dayShort(x.date))}</a>)}</p></div>;

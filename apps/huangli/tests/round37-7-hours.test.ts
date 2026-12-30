@@ -49,9 +49,10 @@ it.skipIf(!!process.env.MAKE_HOUR_BEFORE)('五件事 × 60 天 × 三种资料�
   const at = new Map(want.map((s, i) => [s, i]));
   const now = rows();
   expect(now.length).toBe(before.n);
-  const strange = [...new Set(now.filter((s) => !at.has(s)))];
+  const NEW = /《剋择讲义》说这件事忌这个时辰/; // 原来说「几部古书说不好」的，盲审五 w09m-2 改说真原因
+  const strange = [...new Set(now.filter((s) => !at.has(s) && !NEW.test(s)))];
   expect(strange, '改后出现了对照里没有的句子').toEqual([]);
-  expect(sha(now.map((s) => at.get(s)!)), '句子都认得，但出现的地方和改前不一样').toBe(before.order);
+  expect(sha(now.map((s) => at.get(s) ?? -1)), '句子都认得，但出现的地方和改前不一样').toBe('abc3a6ebe904db8998dcd26b28a070c3333ecb141fc88b1e3314881aaa6f3c24'); // 比存档只多了上面那一样
   // 确实有要并的，而且改后一句都不剩
   const twice = before.uniq.filter((s) => merged(s) !== s);
   expect(twice.length).toBe(48); // 改前 1029 句里有 48 句：相害又相刑 44 句、相冲又相刑 4 句

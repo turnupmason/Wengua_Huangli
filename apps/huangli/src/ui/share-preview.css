@@ -11,6 +11,7 @@ html:has(.share-preview) { overflow: hidden; } /* 后面那页不跟着滚（a11
 /* 图多高框就多宽，不左右留白条；图本身带淡影，像一张纸 */
 .share-one { display: grid; justify-items: center; }
 .share-preview-box img { display: block; border-radius: 10px; box-shadow: 0 6px 18px rgba(23, 21, 17, 0.12); -webkit-touch-callout: default; }
+.share-one.is-tall { min-height: 62vh; align-content: center; } /* 图还没解出来就占住，弹层不先缩成一条（盲审五 w46m） */
 .share-one img { width: auto; max-width: 100%; height: auto; max-height: 62vh; }
 /* 几个样子并排，中间一张，两边露一条边：看得出还能往旁边翻 */
 .share-strip {

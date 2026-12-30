@@ -25,7 +25,7 @@ describe('各地说法', () => {
     expect(ids('囡仔收涎')).toEqual(['manyue']);
   });
   it('过身、走咗：照家里有人过世答', () => { for (const q of ['過身', '婆婆過身', '老豆走咗']) expect(ids(q), q).toContain('chubin'); });
-  it('做忌、做对岁照忌日；送灰寮照火化', () => { for (const q of ['做忌', '做忌辰', '做对岁']) expect(searchEvents(q, now).link?.href, q).toBe('#/tuisuan/zuoqi'); expect(ids('送灰寮')).toEqual(['anzang']); });
+  it('做忌、做对岁照忌日；送灰寮照火化', () => { for (const q of ['做忌', '做忌辰']) expect([searchEvents(q, now).link?.href, searchEvents(q, now).more?.[0]?.href], q).toEqual(['#/wode', '#/tuisuan/zuoqi']) /* 先给每年提醒的（盲审五 w54m-6） */; expect(searchEvents('做对岁', now).link?.href).toBe('#/tuisuan/zuoqi'); expect(ids('送灰寮')).toEqual(['anzang']); });
   it('二次葬、迁坟：拾骨和改葬都给', () => { for (const q of ['二次葬', '迁坟']) expect(ids(q).sort(), q).toEqual(['gaizang', 'shigu']); });
   it('报到、住校两样都列', () => { expect(ids('报到')).toEqual(['ruxue', 'shangren']); expect(ids('住校')).toEqual(['ruxue', 'banjia']); });
   it('看女儿、去女儿家一个答法', () => { for (const q of ['看女儿', '看闺女', '看孙女', '去女儿家', '看望外婆']) expect(ids(q), q).toEqual(['chuxing']); });

@@ -333,16 +333,14 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .today-hours > .zl-whereline { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); }
 @media (min-width: 1000px) { .app .alm-pick.is-folded { row-gap: 8px; }  }
 .app .alm-pick > .alm-couple { margin-top: 12px; }
-/* 走查 2026-12-20（设计复审 g2-A1）：右栏自己滚动时，底边截在半行字上像坏了——还有内容就在底部渐隐 40px，滚到底渐隐消失；
+/* 走查 2026-12-20（设计复审 g2-A1）、盲审五 w44m-L1：右栏自己滚动，没滚到底时底边淡进底色，写「往下滑，还有」；滚到底、内容不满一栏的不出。
    不支持滚动时间线的浏览器照旧（右栏有细滚动条） */
-@property --side-fade { syntax: '<length>'; inherits: false; initial-value: 0px; }
-@keyframes alm-side-fade { from, 96% { --side-fade: 40px; } to { --side-fade: 0px; } }
+.side-more { display: none; }
+@keyframes side-more { from, 95% { opacity: 1; } to { opacity: 0; } }
 @supports (animation-timeline: scroll()) {
-  @media (min-width: 1000px) {
-    .app .alm-page > .alm-side {
-      mask-image: linear-gradient(#000 calc(100% - var(--side-fade)), transparent);
-      animation: alm-side-fade linear both; animation-timeline: scroll(self);
-    }
+  @media screen and (min-width: 1000px) {
+    .app .alm-side > .side-more { display: block; position: sticky; bottom: 0; z-index: 2; height: 0; margin: -8px 0 0; pointer-events: none; opacity: 0; animation: side-more linear both; animation-timeline: scroll(nearest); }
+    .app .side-more > span { display: block; translate: 0 -100%; padding: 40px 0 6px; background: linear-gradient(transparent, var(--xuan) 40px); color: var(--mo-2); font: var(--fs-sm)/1.5 var(--sn); text-align: center; }
   }
 }
 /* 设计复审 g2-A5：整月没有好日子时，「最近是…」「看下个月」「看全年周末」原来各占一行、方角，和下面圆角「换成列表」两种样子；
@@ -367,7 +365,6 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 }
 /* 复审 g1-40：「换成列表」在月份标题行「今天」旁边，同一种描边胶囊 */
 .app .alm-calhead .pick-layout { flex: none; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: var(--fs-md) var(--sn); white-space: nowrap; cursor: pointer; }
-.app .alm-calhead .pick-layout[aria-pressed='true'] { border-color: var(--mo); }
 @media (max-width: 680px) { .app .alm-calhead .pick-layout { padding: 0 10px; font-size: var(--fs-sm); } }
 /* 复审 g1-37：还没选事（选事卡展开）时也一样：「结论依据哪几部古书」紧接在月历下，右栏跨两行，左栏下面不空一大块 */
 @media (min-width: 1000px) {
@@ -382,6 +379,8 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 @media (min-width: 1000px) { .app .alm-pick .alm-notes > :not(summary) { max-width: calc(46em + 30px); } }
 /* 复审 g1-48：预告框句中的日期、「看下个月」是 44px 高的行内块（负外边距被后面的规则清成 0），把第一行撑高——按钮不加上下内边距，点按区交给 ::after 往外扩，不占行高 */
 .app .alm-teaser button.alm-teaser-day { min-height: 0; margin-block: 0; padding-block: 0; line-height: inherit; }
+.app .alm-teaser .dj-inline { position: relative; }
+.app .alm-teaser .dj-inline::after { content: ''; position: absolute; inset: 50% 0 auto; height: 44px; translate: 0 -50%; } /* 「没按生日算，填上再挑一次」点得到 44（盲审五 w45m-8） */
 .app .alm-teaser button.alm-teaser-day::after { inset: -10px -2px; } /* 点按区仍约 44px 高 */
 /* 复审 g2-23：「看『安床』的日子……」一段原裸放在两卡之间，套成和卡同宽的轻提示条 */
 .app .alm-src.alm-tip { margin: 16px 0; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
@@ -471,7 +470,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-cell.is-mine { box-shadow: inset 0 0 0 2px var(--zhu); border-radius: 10px; }
 .app .pick-mine { margin: 12px 0; padding: 12px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--card); font: var(--fs-md)/1.6 var(--sn); color: var(--mo); }
 .app .pick-mine > .pick-mine-go { min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-md)/1.3 var(--sn); cursor: pointer; }
-.app .pick-mine > .pick-mine-go[aria-pressed='true'] { background: var(--zhu-soft); border-color: var(--zhu); }
+.app .pick-mine > .pick-mine-go[aria-pressed='true'] { background: var(--zhu-bg); border-color: var(--zhu-bg); color: var(--on-zhu); } /* 「圈好了」是下一步，不用灰底（盲审五 w44m-L13） */
 .app .pick-mine > small { display: block; margin-top: 6px; color: var(--mo-2); font-size: var(--fs-sm); }
 .app .pick-mine h3 { margin: 12px 0 0; font: 600 var(--fs-md)/1.5 var(--sn); }
 .app .pick-mine h3 small { margin-left: 8px; color: var(--mo-2); font-weight: 400; font-size: var(--fs-sm); }
@@ -552,7 +551,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-verdict .leaf-wayout { margin: 4px 0 0; padding: 0; color: var(--mo); font: var(--fs-md)/1.6 var(--sn); }
 /* ===== 第十轮复测（P 组） ===== */
 /* z9-N2：丧事页不用绿牌、绿字、绿框，整页把「吉」色换成墨色 */
-.app .alm-page[data-sang] { --ji: var(--mo-2); --ji-bg: var(--zhu-soft); --on-ji: var(--card); --xiong: var(--mo); --xiong-bg: var(--zhu-soft); }
+.app .alm-page[data-sang] { --ji: var(--mo-2); --ji-bg: var(--zhu-soft); --on-ji: var(--card); --xiong: var(--mo); --xiong-bg: var(--zhu-soft); --dx: var(--rule-2); --on-dx: var(--mo); /* 大凶也用灰（盲审五 w33m-5） */ }
 /* 时辰盘和月历一样：大吉实心、凶只印字、大凶灰底，不出大红格（009-2 对 009-8） */
 .app .alm-page[data-sang] .dot.is-yi { opacity: .55; } /* 白事页不用红绿，黄道的淡一点，和「大事另挑」的黑点分得开 */
 .app .alm-page[data-sang] .zl-clock li[data-lv='大吉']:not(.is-off) { background: var(--ji); border-color: var(--ji); }
@@ -593,7 +592,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-grid > .pick-early { grid-column: 1 / -1; justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 /* p08-5：月历左右箭头和别的按钮同一种圆角；「加到日历」「分享这天」同一种样子 */
 .app .alm-nav { border-radius: 10px; }
-@media (max-width: 360px) { .app .alm-calhead { column-gap: 0; } .app .alm-calhead > .alm-nav { width: 40px; } } /* 320 宽「今天」掉到下一行 */
+@media (max-width: 360px) { .app .alm-calhead { column-gap: 0; } .app .alm-calhead > .alm-nav { width: 40px; } .app .alm-calhead .alm-ym { gap: 0; margin-right: 0; } } /* 320 宽「今天」掉到下一行 */
 .app :is(.pick-cal-slot, .alm-add-cal) :is(.add-cal > button, .pick-share-go, .leaf-fang) { justify-content: center; text-align: center; min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-md)/1.3 var(--sn); text-decoration: none; }
 /* p23-6：没填宝宝生日，先问 */
 .app .pick-kidask { margin: 4px 0 10px; font: var(--fs-md)/1.6 var(--sn); color: var(--mo); }
@@ -614,6 +613,11 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-pick:has(> .alm-jia[open]) .pick-kidask button { display: none; }
 /* p05-5：搜「表白」给的几点合适 */
 .app .pick-meet { margin: 10px 0; }
+.app .pick-meet > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 10px; padding: 6px 0; border-top: 1px solid var(--rule-2); }
+.app .pick-meet > div > p { flex: 1 1 11em; margin: 0; }
+.app .pick-meet > div > p > a { display: block; padding: 4px 0; }
+.app .pick-meet > div > .add-cal { margin: 0; }
+.app .pick-meet > div > .add-cal:has(small) { flex-basis: 100%; }
 .app .pick-meet p { margin: 0 0 4px; color: var(--mo); font: var(--fs-md)/1.6 var(--sn); }
 @media (max-width: 680px) { .app .alm-pick.is-folded > .alm-jia:not([open], .is-need) { justify-self: end; } }
 /* p03-N2：黄道日但能办的事不多，点画空心 */
@@ -724,11 +728,12 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .pick-sum .alm-least button { min-height: 0; margin: 0 2px; padding: 0; border: 0; border-bottom: 1px solid currentColor; border-radius: 0; background: none; font-size: inherit; }
 .app .alm-year[open] > .alm-year-wk { margin-top: 10px; }
 /* 选日子卡底下那排小字链接：原来写在 next.css，没点开过「接下来」的人看到的是另一个样（e2e/css-order.cjs） */
-.app :is(.pick-this, .pick-fixed) > .pick-small { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
-@media (max-width: 480px) { html:not([data-fs='3']) .app :is(.pick-this, .pick-fixed) > .pick-small:has(> :nth-child(4):last-child) { display: grid; grid-template-columns: minmax(0, max-content) max-content; justify-items: start; gap: 0 24px; } } /* 四个的两个一行，「取消定日」不单掉一行（10i-P2） */
-.app :is(.pick-this, .pick-fixed) > .pick-small :is(a, button) { display: inline-flex; white-space: normal; align-items: center; min-width: 44px; min-height: 44px; margin: 0; padding: 0; color: var(--mo-3); font: var(--fs-sm) var(--sn); }
+.app :is(.pick-this, .pick-fixed, .next-thing) > .pick-small { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
+@media (max-width: 480px) { html:not([data-fs='3']) .app :is(.pick-this, .pick-fixed, .next-thing) > .pick-small:has(> :nth-child(4):last-child) { display: grid; grid-template-columns: minmax(0, max-content) max-content; justify-items: start; gap: 0 24px; } } /* 四个的两个一行，「取消定日」不单掉一行（10i-P2） */
+.app :is(.pick-this, .pick-fixed, .next-thing) > .pick-small :is(a, button) { display: inline-flex; white-space: normal; align-items: center; min-width: 44px; min-height: 44px; margin: 0; padding: 0; color: var(--mo-3); font: var(--fs-sm) var(--sn); }
 /* 搜索框里正在先问一声、在给电话：原来那件事的结论、月历先收着（mang5b） */
-.alm-page:has([data-asking]) > :is(.alm-calwrap, .alm-side, .alm-foot), .alm-pick:has(> [data-asking]) > :not([data-asking]) { display: none !important; }
+.alm-page:has([data-asking]) > :is(.alm-calwrap, .alm-side, .alm-foot), .alm-pick:has(> [data-asking]) > :not([data-asking], .alm-label:has(+ [data-asking])) { display: none !important; }
+.alm-label:has(+ [data-asking='sos']) { visibility: hidden; } /* 框上那行留着位子，打着字输入框不往上跳（盲审五 w32m-7） */
 /* 点「看全年」：单子算好插进来时，浏览器会拿页脚当锚、把页面带到单子末尾 */
 .app:has(.alm-year[open]) { overflow-anchor: none; }
 /* 横过来的平板：旁边那张卡的「就定这天」在屏外，月历下这颗照样摆出来（盲审二 s30m-2） */
@@ -744,3 +749,6 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 /* 全年一栏：日期定宽、都靠左，等级不左右跳（盲审二 s23m-L4） */
 .app .alm-year .d { min-width: 3.9em; justify-items: start; }
 @media (max-width: 680px) { .app .alm-year li button { row-gap: 4px; } } /* 没有等级说明的几行，章和日期之间不像空了一行 */
+/* 红绿色弱也分得开：好日子是圆点，要避的是一小横（盲审五 w45m-3） */
+.app :is(.alm-cell, .alm-legend) .dot.is-ji { width: 8px; height: 3px; border-radius: 1px; }
+.app .alm-legend .dot.is-ji { width: 10px; vertical-align: .22em; }

@@ -210,7 +210,7 @@ describe('A 区选日子、日课单', () => {
   });
   it('新发现 4（rA）：剃胎头「最近能用」卡不写「丧事不能等」（只有丧葬类才写）', () => {
     const src = require('fs').readFileSync(require('path').join(__dirname, '../src/ui/common.tsx'), 'utf8') as string;
-    expect(src).toMatch(/离今天最近、能用的一天（\$\{gentle \? '丧事不能等，' : ''\}按日子先后排/);
+    expect(src).toMatch(/离今天最近、能用的一天'\}（\$\{gentle \? '丧事不能等，' : ''\}按日子先后排/);
     const r = rankMonth(eventMonth('2026-12', 'titai', undefined, { gz: '丙午' }).days as AlmanacJudgedData[], false, undefined, { byDate: true });
     expect(r.byDate).toBe(true);
   });

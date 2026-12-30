@@ -14,7 +14,7 @@ import { FEELS, addDream, feelName, readDreams, writeDreams, type FeelId } from 
 import type { BookItem } from '../../../domain/dreamBook';
 import type { DreamDay, MenglinCheck } from '../../../domain/menglin';
 import { menglin, useMenglin, type Ml } from './useMenglin';
-import { toJian as quickJian } from '../../../domain/fanti';
+import { toJian as quickJian } from '../../../domain/jianti';
 import { expecting,    useJia } from '../../../services/jia';
 import { shareBase } from '../../../domain/shareBase';
 import { daysTo } from '../../../services/picked';

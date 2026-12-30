@@ -90,6 +90,7 @@
 :is(.alm-jia-body, .wj-ask) label { display: grid; gap: 6px; font: var(--fs-md) var(--sn); color: var(--mo-2); }
 .alm-jia-body input, .alm-jia-body select, .wj-ask input, .wj-ask select { height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-lg) var(--sn); min-width: 0; }
 .alm-jia-note, .alm-jia-small { margin: 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
+.app .alm-jia-small.say-over { color: var(--xiong); } /* 打过了头，哪几个字不记（Say.tsx） */
 .alm-jia-compass { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
 .alm-jia-label { grid-column: 1 / -1; font: var(--fs-md) var(--sn); color: var(--mo-2); }
 .alm-jia-compass p { grid-column: 1 / -1; margin: 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
@@ -468,6 +469,8 @@ html[data-fs='3'] .alm-rank-head i { display: table; margin: 0 0 4px; } /* 超�
 .alm-found { display: grid; gap: 8px; margin-bottom: 4px; }
 .alm-hit { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; }
 .alm-hit button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
+.alm-hit.is-many { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; } /* 和下面事项目录同一个格子（盲审五 w32m-10） */
+.alm-hit.is-many button { padding: 2px 4px; line-height: 1.3; }
 .alm-hit > button:only-child { flex: 1 1 100%; }
 .alm-hit button.on { border-color: var(--zhu); color: var(--zhu); font-weight: 600; }
 .alm-hit small { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }

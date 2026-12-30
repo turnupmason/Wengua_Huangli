@@ -36,9 +36,9 @@
 .dj-signs { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 12px 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .dj-signs button, .dj-only { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .dj-only { flex: none; }
-.dj-narrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.dj-narrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .app .dj-narrow .dj-jump { flex: 1 1 13em; min-width: 0; margin-left: 0; padding: 0; }
-@media (min-width: 681px) { .app .dj-narrow { row-gap: 8px; } .app .dj-narrow .dj-jump { flex-basis: 100%; } } /* 宽屏门类摆两三行，那颗钮自己一行靠左，不悬在旁边正中（盲审 s30） */
+@media (min-width: 681px) { .app .dj-narrow .dj-jump { flex-basis: 100%; } } /* 宽屏门类摆两三行，那颗钮自己一行靠左，不悬在旁边正中（盲审 s30） */
 .dj-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: 0 0 8px; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-3); }
 .dj-copy button { min-height: 44px; padding: 0; text-align: left; border: 0; background: none; color: var(--mo-2); font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 @media print { .dj-copy, .dj-signs button { display: none; } }
@@ -50,7 +50,7 @@
 .app .dj-md .dj-table.is-short1 tr.dj-hit td:first-child { background: linear-gradient(var(--zhu-soft), var(--zhu-soft)), var(--card); } /* 行名那一格也标上，原来只标了右边几格 */
 .app .dj-md tr.dj-hit { outline: 0; } /* 整行已经标了底色；外框线被固定的行名那一格挡掉一截，像画坏了 */
 /* 从选日子、梦进来停在搜索框（r21h-P10）；相关词一颗颗换了行，每行都从左边起（r21h-P1） */
-.dj-search-page .dj-search { scroll-margin-top: calc(60px + var(--app-safe-top)); }
+.dj-search-page .dj-search { scroll-margin-top: calc(76px + var(--app-safe-top)); } /* 60 时框的上边被顶栏压掉一点（盲审五 w36m） */
 .app .dj-hint a { margin: 0 8px 0 0; }
 .app div.dj-hint { gap: 8px; }
 .app p.dj-hint a { margin: 6px 8px 2px 0; } /* 按钮不贴着上下两行字（App 实拍 070） */
@@ -229,3 +229,24 @@ mark.is-to { padding-right: 0 !important; margin-right: 0 !important; border-sta
 .dj-records .dj-record { padding: 0 0 14px; font: var(--fs-md)/1.6 var(--sn); }
 .dj-records .dj-sec.dj-hit { background: none; }
 .dj-records .dj-sec.dj-hit > summary { background: var(--zhu-soft); }
+
+/* 盲审五 w36m、w07m、w10f */
+/* 吓人话旁边今天的说法：小一号、左边一道线，看得出不是书里的话 */
+.app .dj-md .dj-now { margin: 6px 0 10px; padding-left: 10px; border-left: 2px solid var(--rule-2); font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
+/* 长表往右滑过以后，行名右边淡出一截：不再齐齐切着半个字 */
+.app .dj-md .dj-table.is-short1.is-before :is(td, th):first-child::after { content: ''; position: absolute; inset: 0 -16px 0 auto; width: 16px; pointer-events: none; background: linear-gradient(to right, var(--card), transparent); }
+.dj-continue:has(+ div > .jie-today) { border-bottom: 0; } /* 两条横线挨着像重复 */
+.app .dj-field h2 { margin-top: 24px; } /* 离上一张卡远、离自己的卡近 */
+.dj-signs > button { margin-inline-start: auto; }
+.dj-by { color: var(--mo-2); } /* 棕色留给节气、提醒 */
+.dj-back:not(.is-back) { text-decoration: underline; text-underline-offset: 4px; }
+.app #dj-total .dj-note { color: inherit; }
+.app .dj-find { border-color: var(--rule-2); }
+.jie-acts:has(> .add-cal) .is-main { border-color: var(--rule-2); background: var(--card); color: var(--mo); } /* 一屏只留一个深底的：加到日历 */
+.app .dj-search-page .dj-dream-links { margin-block: -6px; }
+:is(.dj-page, .dj-reader) .alm-state.is-error { text-wrap: balance; }
+@media (min-width: 1024px) { .app .dj-toc { top: calc(116px + var(--app-safe-top)); max-height: calc(100vh - 136px - var(--app-safe-top)); } } /* iPad 的 App 里页头还要加上状态栏那一截 */
+.app .dj-md .dj-heavy > summary { display: inline-flex; align-items: center; min-height: 44px; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; list-style: none; }
+.app .dj-md .dj-heavy > summary::-webkit-details-marker { display: none; }
+@media print { .app .dj-md .dj-heavy > summary { display: none; } }
+.dj-md .nm-dot { display: inline-flex; justify-content: center; width: .5em; font-family: var(--sn); }

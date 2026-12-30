@@ -122,6 +122,7 @@ describe('J1、J11：月忌日理发、洗澡、看病——月忌不管，这�
   for (const [name, jia, d] of [['x4 小马', X4, '2026-12-13'], ['不填', undefined, '2026-12-31'], ['x15 家姐家', [X15a, X15b], '2026-12-13'], ['x19 以妻子为主', X19, '2026-12-13']] as const) {
     it(`今日页 ${d}（${name}）：总评、忌栏、「换」面板、选日子洗澡详情的撕页同一句`, async () => {
       const r = await today(d, { jia: jia as Jia | Jia[] | undefined, cur: Array.isArray(jia) ? 1 : 0 });
+      fullSum(r); await waitFor(() => expect(r.container.textContent).not.toContain('正在翻书'), { timeout: 20_000 });
       const sum = T(r, '.leaf-sum') + fullSum(r); // D-0042（L01-5）：点「为什么」说原因，不再是整句总评
       const ji = T(r, '.leaf-ji-note');
       expect(sum + ji).not.toContain('洗澡'); // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说
@@ -185,9 +186,10 @@ describe('J3、J13：交节日能用的时辰——今日总评、好时辰、�
   it('2027-01-05（x11、不填、x18）：总评不说理发「照常」，好时辰给出亥时可用的后段；选日子理发「只有 22 时 10 分以后能用」', async () => {
     for (const jia of [X11, undefined, X18]) {
       const r = await today('2027-01-05', { jia });
+      fullSum(r); await waitFor(() => expect(r.container.textContent).not.toContain('正在翻书'), { timeout: 20_000 });
       const sum = T(r, '.leaf-sum') + fullSum(r);
       expect(sum).not.toMatch(/理发[^；。]*照常|小事、日常出门照常/);
-      if (/理发/.test(sum)) expect(sum).toMatch(/理发(：|另说：)[^。]*(没有合适的时辰|不宜|凶日)/); // D-0042（L01-5）：句子里说了理发改天的，点「为什么」说原因；二十九批起不天天说（N13g-4）
+      if (/理发/.test(sum)) expect(sum).toMatch(/理发(：|另说：)[^。]*(没有合适的时辰|不宜|凶日)|这天是.日，冲属[^。]*大事另挑。理发也一样/); // D-0042（L01-5）：句子里说了理发改天的，点「为什么」说原因；二十九批起不天天说（N13g-4）
       expect(T(r, '.leaf-hours')).toMatch(/白天没有推荐的时辰（(北京时间 )?22:10 才交小寒），照原来的时间就行/); // 第八轮 D3、F20：首屏先说结论，交节以后那段在时辰卡里
       expect(T(r, '.today-hours .zl-sum')).toMatch(/交节以后亥时（22:10–23 点，夜里/);
       expect(T(r, '.today-hours .zl-sum')).not.toMatch(/避开[^交]*子、丑/);
@@ -450,6 +452,7 @@ describe('J14（第七轮 k6、主会话收窄）：理发等「为谁办」没�
         const r = await today(d, { jia });
         const chip = [...r.container.querySelectorAll('.today-hero button.is-often')].find((b) => b.textContent?.startsWith('理发'))!.getAttribute('aria-description')!.match(/合看是(上吉|次吉|平|大凶|凶|不宜)/)![1]; // 第十轮：格子里可能是「15日好」，这天的等级在读屏标签里
         tiers.push(chip);
+        fullSum(r); await waitFor(() => expect(r.container.textContent).not.toContain('正在翻书'), { timeout: 20_000 });
         const sum = T(r, '.leaf-sum') + fullSum(r);
         if (/凶/.test(chip)) expect(sum).not.toMatch(/理发[^；。]*照常/);
         const share = await shareOf(r);

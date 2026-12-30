@@ -35,7 +35,7 @@ const RULES: Record<string, Rule> = {
   jia: { part: 'home', ok: ([set, f, id, more], v) => !!set && set.length <= 20 && more === undefined && (
     f === undefined ? v === 1
       : id === undefined ? (JIA_FIELDS as readonly string[]).includes(f) && (text(v, 60) || typeof v === 'boolean')
-        : id.length <= 40 && (f === 'kids' ? obj(v, ['name', 'birth', 'sex', 'time', 'bd']) : f === 'elders' || f === 'partners' ? obj(v, ['name', 'year']) : f === 'places' && obj(v, ['name', 'shan', 'shop', 'newHome'], 60, { partner: ['name', 'year'] }))) },
+        : id.length <= 40 && (f === 'kids' ? obj(v, ['name', 'birth', 'sex', 'time', 'bd']) : f === 'elders' ? obj(v, ['name', 'year', 'lunar', 'run']) /* 填了农历生日的长辈原来整项存不进账号 */ : f === 'partners' ? obj(v, ['name', 'year']) : f === 'places' && obj(v, ['name', 'shan', 'shop', 'newHome'], 60, { partner: ['name', 'year'] }))) },
   /** [事, 日期]：n 叫法，j 按哪一套挑的，a 办完怎么答的，p 要准备的事打了勾的几条。 */
   picked: { part: 'home', ok: (p, v) => {
     if (p.length !== 2 || !/^[a-z0-9]{2,20}$/i.test(p[0]) || p[0] in {} /* 改过的文件写 constructor：按名字取会取到自带的函数 */ || !DAY.test(p[1]) || !v || typeof v !== 'object') return false;

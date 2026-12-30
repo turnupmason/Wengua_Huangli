@@ -162,9 +162,9 @@ const EIGHT = ['北', '东北', '东', '东南', '南', '西南', '西', '西北
 /** 几个方位一起说时，从北起顺着转一圈排。 */
 export const round = (xs: string[]) => EIGHT.filter((d) => xs.includes(d));
 /** 第十轮 p22-7、p17-9：二十四个小格手机上看不进去——先问东西在哪一边，只答这一边；整张图折在下面。 */
-export function AskFang({ ask, spot, none, now, mid, also }: { /** 答完这一句，再添的一句（大门水路：先答开门，再答来水） */ also?: (name: string) => string; /** 房子正中的答案：给了，正中那一格也能点 */ mid?: { tone: Tone; tag: string; say: string }; /** 上面正在看的那一边，按钮上标出来 */ now?: string; ask: string; spot: (c: string) => { tone: Tone; tag: string } | undefined; none?: string }) {
+export function AskFang({ ask, spot, none, now, mid, also, tell = fangSay }: { /** 一方三段不一样时，这一项另有说法的 */ tell?: typeof fangSay; /** 答完这一句，再添的一句（大门水路：先答开门，再答来水） */ also?: (name: string) => string; /** 房子正中的答案：给了，正中那一格也能点 */ mid?: { tone: Tone; tag: string; say: string }; /** 上面正在看的那一边，按钮上标出来 */ now?: string; ask: string; spot: (c: string) => { tone: Tone; tag: string } | undefined; none?: string }) {
   const [at, setAt] = useState('');
-  const r = at === '中' ? mid : at ? fangSay(at, spot, none) : undefined;
+  const r = at === '中' ? mid : at ? tell(at, spot, none) : undefined;
   return (
     <section className="dj-ask no-print">
       <h3 className="dj-h">{tidy(ask)}</h3>

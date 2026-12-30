@@ -1,6 +1,8 @@
 /* scripts/build-ui-fonts.py 从同款思源宋体提取常用字。未收录的字由完整字库补齐。 */
 @font-face { font-family: 'Wengua UI Serif'; font-style: normal; font-weight: 400; font-display: swap; src: url('./fonts/ui-400.woff2') format('woff2'); }
 @font-face { font-family: 'Wengua UI Serif'; font-style: normal; font-weight: 600; font-display: swap; src: url('./fonts/ui-600.woff2') format('woff2'); }
+@font-face { font-family: 'WG Dash'; font-weight: 400 700; src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Georgia'); unicode-range: U+2013; } /* 「9–11 点」的横线：中文宋体里占一整格，两边空（盲审五 w47m-12）；单子、分享图也用 */
+@font-face { font-family: 'WG Dash Sans'; font-weight: 400 700; src: local('Helvetica Neue'), local('HelveticaNeue'), local('Arial'), local('Roboto'); unicode-range: U+2013; }
 @font-face { font-family: 'Wengua Date'; font-weight: 900; font-display: swap; src: url('./fonts/date-digits.woff2') format('woff2'); unicode-range: U+20, U+30-39, U+5B9C, U+5FCC; } /* 大日期、宜忌两个印 */
 /* 问卦•黄历 外壳、今日页、状态提示、出日课与打印。配色沿用原问卦黄历（深绿吉、朱红、米色纸）。 */
 /* WKWebView 重载时可能暂时报告 0。两种来源取大值，不能重复累加。 */
@@ -20,6 +22,8 @@
   --bd: 'Wengua UI Serif', 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'WG Zaozi', serif;
   --sn: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Segoe UI', 'Microsoft YaHei', 'WG Zaozi', sans-serif;
 }
+/* 白天能填的格子，框线和底色至少 3:1（盲审五 w45m-11）；卡片、分隔线照旧细淡 */
+.app :where(input, select, textarea) { --rule-2: rgba(31, 28, 23, 0.5); }
 @media screen and (prefers-color-scheme: dark) {
   .app, .app .alm-page {
     --xuan: #171f1d; --card: #232e29; --leaf: #202a26; --mo: #f1ebdd; --mo-2: #d9d1c0; --mo-3: #bbb3a2; --rule: rgba(237, 227, 200, 0.12); --rule-2: rgba(237, 227, 200, 0.22);
@@ -32,13 +36,13 @@
 }
 /* 弱网避免三个常用字文件与日签争抢带宽。保留原先的宋体回退顺序和繁体字形。 */
 :where(html[data-local-fonts]) .app, :where(html[data-local-fonts]) .app .alm-page {
-  --hd: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'STSong', 'WG Zaozi', serif;
-  --bd: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'WG Zaozi', serif;
+  --hd: 'WG Dash', 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'STSong', 'WG Zaozi', serif;
+  --bd: 'WG Dash', 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'WG Zaozi', serif;
 }
 html[data-local-fonts] .app .app-brand .nm-dot { font-family: var(--hd); }
 /* 繁体用繁体字形的字体（第三轮 K-05） */
 .app:lang(zh-Hant), .app:lang(zh-Hant) .alm-page {
-  --hd: 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'WG Fan', 'Noto Serif SC', 'WG Fan Book', 'MingLiU', 'SimSun', 'WG Zaozi', serif; /* iPhone、安卓没有自带的繁体宋体，靠 serif-fan.css；不用 PMingLiU：它的标点只有半格宽，再收半个字就伸出边线 */
+  --hd: 'WG Dash', 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'WG Fan', 'Noto Serif SC', 'WG Fan Book', 'MingLiU', 'SimSun', 'WG Zaozi', serif; /* iPhone、安卓没有自带的繁体宋体，靠 serif-fan.css；不用 PMingLiU：它的标点只有半格宽，再收半个字就伸出边线 */
   --bd: var(--hd);
   --sn: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'PingFang HK', 'Noto Sans TC', 'Segoe UI', 'Microsoft JhengHei', 'WG Zaozi', sans-serif;
 }
@@ -332,7 +336,7 @@ html[data-fs] .alm-calhead { flex-wrap: wrap; row-gap: 6px; }
 .today-share button { min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--ji); background: var(--ji-bg); color: var(--ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .today-share button.is-plain { background: transparent; }
 .today-share button:disabled { opacity: .45; cursor: default; } /* 第五轮 M-18：内容没取到 */
-.today-share p { flex-basis: 100%; margin: 0; font-size: var(--fs-md); color: var(--mo-2); }
+.today-share p { flex-basis: 100%; margin: 0; font: var(--fs-md)/1.6 var(--sn); /* 今日、选日子同一种字（盲审五 w48m-22） */ color: var(--mo-2); }
 
 /* 今日页小字收进六档、小标签对比度、窄屏冲煞表上下排（第二轮试用第五节，n4） */
 .zl-clock span { color: var(--mo-2); }
@@ -412,9 +416,6 @@ html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-ring { display: none; }
 .app-acct-ico { display: none; }
 @media (max-width: 359px) {
   .app .app-fs-n { display: inline; font-size: var(--fs-xs); }
-  .app-acct:not(.is-in) { width: 44px; padding: 0; justify-content: center; }
-  .app-acct:not(.is-in) .app-acct-ico { display: block; }
-  .app-acct:not(.is-in) .app-acct-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }
 @media (max-width: 560px) {
   html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app-acct:not(.is-in) { width: 44px; padding: 0; justify-content: center; }
@@ -640,6 +641,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 .app .today-hero button.is-often { color: var(--mo); }
 .today-hero button b { margin-left: 4px; padding: 0 5px; border-radius: 4px; background: var(--rule); color: var(--mo-2); font: 600 var(--fs-xs)/1.6 var(--sn); white-space: nowrap; }
 .today-hero button b.is-yi { color: var(--ji); }
+@media (max-width: 359px) { .app .today-hero button.is-often b.is-yi:has(> .alm-nw) { padding: 0; background: none; } } /* 「定 1月23日」两行，绿底顶满格子（盲审五 w43f-W11） */
 .app .today-hero button.today-often-edit { border-style: dashed; color: var(--zhu); }
 .app .today-hero button.more { border-color: transparent; background: transparent; color: var(--zhu); }
 .today-hero button { white-space: nowrap; }
@@ -716,8 +718,8 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 .alm-teaser b { font-size: inherit; }
 .alm-teaser .alm-teaser-day { position: relative; padding: 0; line-height: inherit; vertical-align: baseline; }
 .alm-teaser .alm-teaser-day::after { content: ''; position: absolute; inset: -12px -2px; }
-/* L-07：大字号窄屏「登录」不再只剩小人图标：圆钮里写「登录」两个字（字小一号放得下 44px）；320 宽仍只留图标 */
-@media (min-width: 360px) and (max-width: 560px) {
+/* L-07：大字号窄屏「登录」不再只剩小人图标：圆钮里写「登录」两个字（字小一号放得下 44px）；320 宽也写（盲审五 w02m-5） */
+@media (max-width: 560px) {
   html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app-acct:not(.is-in) .app-acct-ico { display: none; }
   html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app-acct:not(.is-in) .app-acct-t { position: static; width: auto; height: auto; overflow: visible; clip: auto; font-size: 0.75rem; white-space: nowrap; }
 }
@@ -811,7 +813,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(1
   .app .alm-hol-pick { display: block; }
 }
 /* WebKit 的原生下拉框在大字模式会强制收回到 33px，保留原生选择器和键盘操作。 */
-.app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .home-form, .fm-ask, .ta-form, .alm-jia, .alm-couple, .alm-zang) select:not([multiple]) {
+.app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .home-form, .fm-ask, .ta-form, .alm-jia, .alm-couple, .alm-zang, .pick-also) select:not([multiple]) {
   -webkit-appearance: none;
   appearance: none;
   min-height: max(48px, 2.2em);
@@ -825,7 +827,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(1
   background-repeat: no-repeat;
 }
 @media (forced-colors: active) {
-  .app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .home-form, .fm-ask, .ta-form, .alm-jia, .alm-couple, .alm-zang) select:not([multiple]) { appearance: auto; background: none; }
+  .app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .home-form, .fm-ask, .ta-form, .alm-jia, .alm-couple, .alm-zang, .pick-also) select:not([multiple]) { appearance: auto; background: none; }
 }
 /* ---------- 第九轮 修7 U1（F41 B，D-0035）：大、特大、超大字号的手机今日首屏收紧，宜第一行回到底栏以上 ---------- */
 @media (max-width: 680px) {

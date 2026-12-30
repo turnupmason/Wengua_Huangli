@@ -1,7 +1,8 @@
 /** 典籍 › 古书里的××（#/dianji/jie?k=小年）：一个节日或节气，几部书各怎么写，一屏看全、一次抄走（r28：写稿子的要的）。免费，字都在本机。 */
 import { useState, type ReactNode } from 'react';
 import { nowClock } from '../../domain/almanacShared';
-import { currentLang, toJian } from '../../domain/fanti';
+import { toJian } from '../../domain/jianti';
+import { currentLang } from '../../domain/lang';
 import { HOW } from '../../domain/guonian';
 import { mdOf } from '../../domain/familyDays';
 import { daysTo } from '../../services/picked';

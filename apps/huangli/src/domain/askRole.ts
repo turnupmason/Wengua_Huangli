@@ -81,7 +81,7 @@ const FOLK = /过年|春节|年前|年后|回老?家|年货|开工|复工|开门
 const lastOf = (today: string, m: number): string => new Date(Date.UTC(Number(today.slice(0, 4)), m, 0)).toISOString().slice(0, 10);
 /** 「4月31号」「2月29号」（不逢闰年）：没有这一天，说这个月有几天；有这一天的给空 */
 export function noSuchDay(s: string, today: string): string {
-  const m = /^(\d{1,2}|[一二三四五六七八九十]{1,2})月(\d{1,2}|[一二三四五六七八九十]{2,3})[日号]?$/.exec(s), mo = m ? n(m[1]!) : 0; if (!m || mo < 1 || mo > 12) return '';
+  const m = /^(\d{1,2}|[一二三四五六七八九十]{1,2})月(\d{1,2}|[一二三四五六七八九十]{2,3})[日号]?$/.exec(s), mo = m ? n(m[1]!) : 0; if (/^(?:1[3-9]|[2-9]\d)月/.test(s)) return '一年只有 12 个月'; if (!m || mo < 1 || mo > 12) return '';
   const y = Number(today.slice(0, 4)) + Number(mo < Number(today.slice(5, 7))), len = Number(lastOf(`${y}`, mo).slice(8));
   return n(m[2]!) > len ? `${y} 年 ${mo} 月只有 ${len} 天` : '';
 }

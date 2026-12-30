@@ -89,7 +89,7 @@ describe('每部书怎么说（t16m-4、t03m-12）', () => {
   it('只领证的不点披麻的名（创始人早定的领证首屏），也不说「没有一部说不好」', () => {
     const s = bookTally([{ name: '《玉匣记》', says: 'yes', what: '' }, row('2027-05-24')], true);
     expect(s).not.toMatch(/披麻|拦路虎|没有一部说不好/);
-    expect(s).toContain('小提醒');
+    expect(s).toContain('小毛病');
   });
   it('同一部书宜栏、忌栏都写了的，带上宜栏那几个字好说明；算票照旧（t24m-7）', () => {
     const b = basisOf('2027-03-01', 'jiaqu', TIGER).duizhao!.books.find((x) => x.id === 'aotou')!;

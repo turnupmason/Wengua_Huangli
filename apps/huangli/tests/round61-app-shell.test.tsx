@@ -41,7 +41,7 @@ it('公司名、联系、条款：App 里只在「我的」，别页留一句「
 }, 200000);
 
 it('正文里那几处返回只在 App 里收起，网页照旧', () => {
-  const css = readFileSync('src/ui/feel-more.css', 'utf8');
+  const css = readFileSync('src/redesign.css', 'utf8'); // 跟首屏一起到，不闪一下再收
   expect(css).toMatch(/\.native \.app :is\(\.app-back, [^)]*\) \{ display: none; \}/);
 });
 

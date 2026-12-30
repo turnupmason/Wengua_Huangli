@@ -242,7 +242,7 @@ describe('印过的词都搜得到：是什么、今天是不是、典籍里哪�
   }, 120000);
   it('每条都能到书里那一段：书开得开（免费），小标题一个字不差', async () => {
     const at = new Map<string, string>();
-    for (const q of [...PRINTED, ...w('六曜 寒食节 大门对大门 搬家规矩')]) for (const h of hrefs(searchEvents(q, NOW))) { const m = /^#\/dianji\/book\?b=(B\d+)&d=([^&]+)&s=(.+)$/.exec(h); if (m) at.set(`${m[1]}｜${decodeURIComponent(m[2])}｜${decodeURIComponent(m[3])}`, q); }
+    for (const q of [...PRINTED, ...w('六曜 寒食节 大门对大门 搬家规矩')]) for (const h of hrefs(searchEvents(q, NOW))) { const m = /^#\/dianji\/book\?b=(B\d+)&d=([^&]+)&s=([^&]+)/.exec(h); if (m) at.set(`${m[1]}｜${decodeURIComponent(m[2])}｜${decodeURIComponent(m[3])}`, q); }
     expect(at.size).toBeGreaterThan(30);
     for (const [k, q] of at) {
       const [b, d, s] = k.split('｜');

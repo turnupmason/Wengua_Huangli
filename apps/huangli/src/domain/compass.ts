@@ -16,6 +16,11 @@ export const fangOf = (deg: number): Fang => FANG8[Math.round(mod(deg) / 45) % 8
 export const shanOf = (deg: number) => SHAN_RING[Math.round(mod(deg) / 15) % 24];
 /** 大门朝向的度数 → 坐山（背后那一山）。 */
 export const shanFromFacing = (deg: number) => shanOf(deg + 180);
+/** 量的大门度数离两个朝向的界线不到 2 度：给两边的坐山；不压线不给（盲审五 w28m-9：22.4 和 22.5 度结果全变，一句提醒都没有）。 */
+export const edgeOf = (deg: number): [string, string] | undefined => {
+  const [a, b] = [shanFromFacing(deg - 2), shanFromFacing(deg + 2)];
+  return a === b ? undefined : [a, b];
+};
 /** 「正东」「东」「东北」或二十四山的一个字 → 度数。 */
 export function degOf(at: string): number {
   const i = FANG8.findIndex((f) => f === at || f === `正${at}`);

@@ -136,7 +136,7 @@ const USER: CloudUser = { id: 'u', email: 'jia@example.com', phone: null, name: 
 it('开通页标题说这件事会员真多出来的（全年的日子），不拿免费就看得到的「哪几天能用」当卖点（盲审二 s21f-02）；超大字时登录、条款不压在底下那条里，好处先摆一条', () => {
   const head = (hash: string) => { location.hash = hash; const { unmount } = sheet(null, ent('free'), 'join'); const s = document.querySelector('.acct-ask')!.textContent!.replace(/[\u2060\s]/g, ''); unmount(); return s; };
   expect(head('#/pick?e=banjia&m=2027-01')).toBe('搬家入宅全年的日子，一次看全');
-  location.hash = '#/pick?e=banjia'; { const { unmount } = sheet(null, ent('free'), 'join'); expect(document.querySelector('.acct-help summary')!.textContent).toBe('会员还有另外 3 样'); expect(document.body.textContent).not.toContain('选日子：'); unmount(); }
+  location.hash = '#/pick?e=banjia'; { const { unmount } = sheet(null, ent('free'), 'join'); expect(document.querySelector('.acct-help summary')!.textContent).toBe('会员还有另外 5 样'); expect(document.body.textContent).not.toContain('选日子：'); unmount(); }
   location.hash = '';
   document.documentElement.dataset.fs = '3';
   sheet(null, ent('free'), 'join');
@@ -160,13 +160,13 @@ describe('登录（开发预览的本机假账号）', () => {
     expect(document.body.textContent).toContain('退款规则见使用条款');
     // 头一屏不放登录：能多得什么、两档价钱、怎么试，一颗按钮；点了才登录（大屏 2）
     expect(document.body.textContent).toMatch(/比按月付省 41\.89 美元/);
-    expect(document.body.textContent!.replace(/\u00a0/g, ' ').replace(/\u2060/g, '')).toContain('先免费试 7 天，第 8 天起按 29.99 美元 / 年 扣款；在那之前取消，不收钱');
+    expect(document.body.textContent!.replace(/\u00a0/g, ' ').replace(/\u2060/g, '')).toContain('先免费试 7 天，第 8 天起按 29.99 美元 / 年扣款；在那之前取消，不收钱');
     fireEvent.click(screen.getByRole('button', { name: /月度会员/ }));
-    expect(document.body.textContent!.replace(/\u00a0/g, ' ').replace(/\u2060/g, '')).toContain('第 8 天起按 5.99 美元 / 月 扣款');
+    expect(document.body.textContent!.replace(/\u00a0/g, ' ').replace(/\u2060/g, '')).toContain('第 8 天起按 5.99 美元 / 月扣款');
     expect(screen.queryByPlaceholderText('邮箱地址')).toBeNull();
     expect([...document.querySelectorAll('.acct-primary')]).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: '免费试 7 天' }));
-    expect(document.body.textContent).toContain('「我家」、定好的日子和日课单，都只存在这台设备上。换设备前先存一份'); // D-0041：没打开「存到账号」时说只存在这台
+    expect(document.body.textContent).toContain('「我家」、定好的日子、家里的日子和日课单，都只存在这台设备上。换设备前先存一份'); // D-0041：没打开「存到账号」时说只存在这台
     expect(document.body.textContent).not.toContain('记录随账号保存');
     expect(document.body.textContent).not.toContain('换设备也在'); // 第六轮 B-30
     fireEvent.change(screen.getByPlaceholderText('邮箱地址'), { target: { value: 'not-an-email' } });

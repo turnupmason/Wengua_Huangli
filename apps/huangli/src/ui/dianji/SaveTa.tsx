@@ -8,7 +8,7 @@ import { SettingsLink } from '../NoNotify';
 import { readRemind, taOn, turnOn } from '../../services/remindStore';
 import { Say } from '../Say';
 import { tidy, tidyUser } from '../tidy';
-import { NO_SAVE, gapName, putBirth, type Someone } from './toolKit';
+import { NO_SAVE, gapName, known, minor, putBirth, type Someone } from './toolKit';
 
 /**
  * 把对方也存下（N17-4）：恋爱中合婚、宿曜看两人的，结论下问一次；一点就存进「今天和 TA」，自己的生日没存过的一起存。
@@ -32,7 +32,7 @@ export function SaveTa({ me, ta, pair, call }: { me?: Someone; ta?: Someone; pai
     setState('saved');
   };
   if (state === 'saved' && had) return <p className="dj-save no-print" role="status">{tidyUser(gapName(had.quiet ? `好，${had.name}只记着，不提醒。想看哪天，今日页「今天和${had.name}」里点一下。` : `存好了。每天打开今日页，最上面那块就有「今天和${had.name}」：合不合适见，往后哪天约。`))}<a className="dj-inline" href="#/today">去看看</a>{hasNativeBridge() && !had.quiet && (ok === undefined ? !ring && <button type="button" className="dj-inline" onClick={() => void turnOn({ ta: true, birth: true }).then(setOk)}>{tidyUser(gapName(`${had.name}的生日、合适见的日子，到时说一声`))}</button> : <><br />{tidy(ok ? '好，到时说一声。' : NO_NOTIFY)}{!ok && <SettingsLink />}</>)}</p>;
-  if (had || state === 'no' || no() === 'ta' || (no() && !mine) || (other ? !other.birth || (!!mine && self?.birth !== mine) || self?.birth === other.birth : !pair || !!mine)) return null;
+  if (had || state === 'no' || [self, other, ...(pair ?? [])].some((p) => p?.birth && minor(p.birth)) /* 有一方没成年，不催见面 */ || (!mine && self && known(jia, self.birth)) /* 替孩子、长辈看的，不当成自己的存 */ || no() === 'ta' || (no() && !mine) || (other ? !other.birth || (!!mine && self?.birth !== mine) || self?.birth === other.birth : !pair || !!mine)) return null;
   return (
     <section className="dj-save no-print" aria-label="把对方存下">
       <p>{tidyUser(gapName(`存下${name.trim() || call}，每天告诉你们哪天适合见面。`))}</p>

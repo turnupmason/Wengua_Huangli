@@ -2,7 +2,7 @@
 .app .dj-tuisuan > .dj-head { margin-bottom: 8px; }
 .app .dj-tuisuan .dj-tools-h { margin: 0 0 2px; font: 600 var(--fs-lg)/1.5 var(--hd); } /* p08-4：组名和页标题同字体同字重 */
 .app .dj-recent { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 0 14px; margin: 0 0 6px; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
-.app .dj-recent > span { display: flex; flex-wrap: wrap; gap: 0 14px; } /* 折到第二行的和第一个对齐，不缩回「刚用过」底下 */
+.app .dj-recent > span { display: flex; flex-wrap: wrap; gap: 24px 14px; } /* 每个能点的高 48，两行隔开 24 才不叠（盲审五 w28m-10：点第一行的字打开的是第二行那个）；折到第二行的和第一个对齐，不缩回「刚用过」底下 */
 .app .dj-tuisuan .dj-tools a .dj-ph { display: inline-block; }
 .app .dj-tuisuan .dj-tools small { color: var(--mo-2); }
 .app .dj-tuisuan .dj-tools .dj-free { margin-top: 4px; color: var(--mo-3); }
@@ -16,6 +16,12 @@
 .app .dj-tools-fold > summary::after { content: '›'; position: absolute; right: 12px; top: 9px; line-height: 1.2; color: var(--mo-3); font-size: var(--fs-xl); transition: transform .15s; }
 .app .dj-tools-fold[open] > summary::after { transform: rotate(90deg); }
 .app .dj-tools-fold > .dj-tools { margin-top: 8px; }
+@media (min-width: 681px) {
+  .app .dj-tools-fold:not([open]) { grid-column: auto; } /* 合着时和旁边的卡一样大（盲审五 w44m-L6） */
+  .app .dj-tools-fold > summary { min-height: 72px; height: 100%; padding: 14px 36px 14px 16px; border-radius: 16px; align-content: start; gap: 4px; }
+  .app .dj-tools-fold[open] > summary { height: auto; }
+  .app .dj-tools-fold:not([open]) > summary::after { right: 14px; top: 50%; transform: translateY(-50%); }
+}
 .app .dj-table .dj-ph { display: inline-block; max-width: 100%; } /* 窄屏只在「、」「，」后换行 */
 @media (max-width: 680px) {
   .app .dj-tuisuan .dj-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

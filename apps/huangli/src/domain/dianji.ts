@@ -81,6 +81,13 @@ export function markToolTried(id: string, input?: unknown) {
     /* 存不了：只在这一次打开里算 */
   }
 }
+/** 清掉那次填的（合婚两人的生日、孩子的生日）；次数照旧算用过。 */
+export function dropSaved(id: string) {
+  try {
+    const { [id]: _, ...rest } = lastMap();
+    localStorage.setItem(LAST_KEY, JSON.stringify(rest));
+  } catch { /* 存不了的本来也没留下 */ }
+}
 /** 推算首页每项的小标签。 */
 export function freeTag(id: string): string {
   const left = toolLeft(id);
@@ -270,13 +277,13 @@ export const sayHref = (name: string, near: string): string | null => {
   const id = BOOK_NAMES.find(([re]) => re.test(name))?.[1];
   return id ? goBook(id, SAY_IN.find(([b, re]) => b === id && re.test(near))?.[2] ?? '', lineWords(name, near)) : null;
 };
-/** 这一节里写着这几个字的那一行（1 起）：同时有的最好，没有就找写着最后那个的；都没有给空，停在节头。 */
+/** 这一节里写着这几个字的那一行（1 起）：同时有的最好，没有就从最后那个往前找；都没有给空，停在节头。 */
 export function inSection(text: string, head: string, terms: string[]): number | null {
   const L = text.split('\n'), at = L.findIndex((l) => /^#/.test(l) && l.replace(/^#+\s*/, '').trim() === head);
   if (at < 0 || !terms.length) return null;
   const n = L.findIndex((l, i) => i > at && /^#/.test(l)), end = n < 0 ? L.length : n;
   const find = (ok: (l: string) => boolean) => L.findIndex((l, i) => i > at && i < end && ok(l)) + 1;
-  return find((l) => terms.every((t) => l.includes(t))) || find((l) => l.includes(terms.at(-1)!)) || null;
+  return find((l) => l.startsWith(`| ${terms.at(-1)} |`)) /* 表里就叫这个名字的那一行（十二直的「破」） */ || find((l) => terms.every((t) => l.includes(t))) || terms.reduceRight((n, t) => n || find((l) => l.includes(t)), 0) || null;
 }
 
 /** 白话 → 古书常用的说法（检索框下提示，可一键改搜）。 */
@@ -467,7 +474,7 @@ export function guideLinks(index: DianjiIndex | null | undefined) {
     picks: g.picks.flatMap((p) => {
       const b = books.find((x) => x.id === p.book);
       const d = p.doc ? b?.docs.find((x) => x.path === `dianji/${p.book}${p.doc}.md`)?.path : b?.docs[0]?.path;
-      return b && d ? [{ ...p, title: b.title, href: `#/dianji/book?b=${b.id}&d=${encodeURIComponent(d)}&s=${encodeURIComponent(p.section)}` }] : [];
+      return b && d ? [{ ...p, title: b.title.replace(/》时日篇$/, '》') /* 和别的一样写成《书·篇》 */, href: `#/dianji/book?b=${b.id}&d=${encodeURIComponent(d)}&s=${encodeURIComponent(p.section)}` }] : [];
     }),
   })).filter((g) => g.picks.length);
 }

@@ -5,7 +5,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { XIEJI_SMALL } from '../src/domain/dayTip';
-import { toJian } from '../src/domain/fanti';
+import { toJian } from '../src/domain/jianti';
 
 const data = (f: string) => JSON.parse(readFileSync(`../../docs/sources/data/${f}.json`, 'utf8'));
 const J = (x: unknown) => toJian([x].flat().filter(Boolean).join('、')).replace(/昇/g, '升');

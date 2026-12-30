@@ -11,6 +11,7 @@ import { CHONG, dayGz } from '../domain/ganzhi';
 import { isOfficeDay, publishedHoliday } from '../domain/holidayTables';
 import { guonian } from '../domain/guonian';
 import { nextSpring } from '../domain/nearBest';
+import { seasons } from '../domain/season';
 import { zuoqi } from '../domain/zuoqi';
 import { fetchMonth, fetchOften } from '../services/api';
 import { FAMILY_HASH, addFamily, cleanName, useFamily } from '../services/family';
@@ -26,7 +27,7 @@ import { turnOn } from '../services/remindStore';
 import { useRemote } from './common';
 import { DateBox } from './DateBox';
 import { Dropped, type Gone } from './Dropped';
-import { DoneAsk, DoneEarly, NextThing, RemindMe } from './NextThing';
+import { DoneAsk, DoneEarly, NextThing, PrepList, RemindMe } from './NextThing';
 import { cutNw, tidy, tidyUser } from './tidy';
 import './next.css';
 
@@ -67,14 +68,18 @@ export function QiDay({ label, date, today }: { label: string; date: string; tod
   const ji = /忌日$/.test(label); // 家里记的每年的忌日，也走这一页
   // 农历几月初几、第几周年、第几天：和「家里的日子」「做七排期」同一处算
   const occ = fam.flatMap((x) => (ji && x.kind === 'ji' ? occurrences(x, date) : [])).find((o) => o.date === date), qi = from ? zuoqi(from).find((z) => z.date === date) : undefined, left = daysTo(date, today);
-  const sub = [occ?.lunar ? `农历${occ.lunar}` : '', occ?.note ?? '', !ji && qi ? `过世当天算第一天，这是第 ${qi.day} 天` : '', left > 0 ? `还有 ${left} 天` : left ? '' : '就是今天'].filter(Boolean).join('，');
+  const year = label === '周年' ? '满一年' : label === '三周年' ? '满三年' : ''; // 周年按农历算，不报第几天（盲审五 w51m-2）
+  const sub = [occ?.lunar ? `农历${occ.lunar}` : year && `农历${occurrences({ id: '', kind: 'ji', name: '', ...lunarMd(date) }, date)[0].lunar}`, occ?.note ?? '', year, year ? qi?.note?.split('；')[1] ?? '' : !ji && qi ? `过世当天算第一天，这是第 ${qi.day} 天` : '', left > 0 ? `还有 ${left} 天` : left ? '' : '就是今天'].filter(Boolean).join('，');
+  // 碰上清明、中元、冬至这些祭祖的节，也说一声；上坟的节把上坟要带的一起列（盲审五 w54m-8）
+  const fest = seasons(date, true).find((s) => s.date === date && /祭祖|祖先|扫墓/.test(s.what));
   const care = left < 0 ? [] : careOf({ sang: true, title: label, note: occ?.note }, undefined, !left); // 几点上香下面那句说
   return (
     <section className="next-thing own-days is-card is-sang" aria-label={label}>
-      <h3>{tidy(`${mdOf(date)}（${weekOf(date)}）`)}{sub && <small>{tidy(sub)}</small>}</h3>
-      <p>{tidy(ji ? '忌日的日子是定的，照常办，不用另挑。' : '日子按过世那天数，是定的，照常办，不用另挑。')}</p>
+      <h3>{tidy(`${dayOf(date, today)}（${weekOf(date)}）`)}{sub && <small>{tidy(sub)}</small>}</h3>
+      <p>{tidy(ji ? '忌日的日子是定的，照常办，不用另挑。' : year ? '日子按农历过世那天算，是定的，照常办，不用另挑。' : '日子按过世那天数，是定的，照常办，不用另挑。')}{fest && tidy(`这天也是${fest.name}，${fest.what.split('。')[0]}，照习俗当天办就好。`)}</p>
       {care.length > 0 && <p>{tidyUser(`${care.join('。')}。`)}</p>}
       {date >= today && <NextThing name={label} date={date} today={today} event="jisi" sang hash="#/tuisuan/zuoqi" remind={from ? <KeepJi death={from} who="" /> : null} noCal={ji} />}
+      {fest && /扫墓/.test(fest.what) && (left > 0 || (!left && nowClock().h < 18)) && <><h3>{tidy('去上坟的')}</h3><PrepList name="扫墓" event="saomu" date={date} today={today} /></>}
       <div className="go-rows">
         {ji ? <a href={FAMILY_HASH}>家里的日子<span className="go" aria-hidden="true"> ›</span></a> : <a href="#/tuisuan/zuoqi">回做七排期<span className="go" aria-hidden="true"> ›</span></a>}
         {/* 这天另有别的事要看的，不走进死胡同（D-0047 第 89 条） */}
@@ -148,7 +153,7 @@ export function OwnDays({ name, today, calDay = '', span = null, off = null, mis
     <section className="next-thing own-days is-card" aria-label={`${name}挑哪天`}>
       {it && <p className="alm-state" role="status">{tidyUser(`${name}还定在${dayOf(it.date, today)}（${weekOf(it.date)}）。在下面另挑一天，点了「换成」才换。`)}<button type="button" className="dj-inline" onClick={() => { setSel(''); setSwap(false); }}>不换了</button></p> /* 和别的事换日子同一句（34h-1） */}
       {cal && !it && !past && <><p role="status">{tidyUser(`手机日历里定的是${dayOf(cal, today)}（${weekOf(cal)}），这台设备上没有存着。`)}</p><div className="home-acts"><button type="button" className="is-main" onClick={() => save(cal)}>再定一次</button></div></>}
-      <p>{tidy(quit ? `书上没有辞职这一条，哪天提都行。想图个顺，挑个领导不忙的上班日。${[born && '冲你的', bad && '大事都不宜的'].filter(Boolean).join('、').replace(/.$/, '$&去掉了，')}${miss ? `「${miss}」按不上，没管这一条。` : ''}${rows.length ? (inAsk.length ? `${span!.say}有：` : asked.length ? `${span!.say}没有合适的上班日，这两周有：` : '这两周有：') : '正在看这两周…' /* 还没取到时不留一句「有：」下面空着 */}` : shut ? `书上没有放假收工这一条，不分吉凶，看大家哪天走得了。厂里、店里多排在尾牙到小年前后${born ? '，冲你的那天去掉了' : ''}；除夕是${mdOf(eve)}（${weekOf(eve)}）。${rows.length ? '' : '离除夕没几天了，哪天放都行。'}` : good ? `年后开工多在初四到初八，照老习俗开就好。${born ? (hit ? '冲你的那天去掉了，' : '这几天都不冲你，') : ''}先后是这样排的：黄历开市好的在前，同样好的初六、初八在前。` : `年后开工多在初四到初八。黄历上这几天开市都不算好，老店老厂照习俗开就好，初六、初八开的人最多。${born ? (hit ? '冲你的那天去掉了。' : '这几天都不冲你。') : ''}`)}</p>
+      <p>{tidy(quit ? `书上没有辞职这一条，哪天提都行。想图个顺，挑个领导不忙的上班日。${[born && '冲你的', bad && '诸事不宜的'].filter(Boolean).join('、').replace(/.$/, '$&去掉了，')}${miss ? `「${miss}」按不上，没管这一条。` : ''}${rows.length ? (inAsk.length ? `${span!.say}有：` : asked.length ? `${span!.say}没有合适的上班日，这两周有：` : '这两周有：') : '正在看这两周…' /* 还没取到时不留一句「有：」下面空着 */}` : shut ? `书上没有放假收工这一条，不分吉凶，看大家哪天走得了。厂里、店里多排在尾牙到小年前后${born ? '，冲你的那天去掉了' : ''}；除夕是${mdOf(eve)}（${weekOf(eve)}）。${rows.length ? '' : '离除夕没几天了，哪天放都行。'}` : good ? `年后开工多在初四到初八，照老习俗开就好。${born ? (hit ? '冲你的那天去掉了，' : '这几天都不冲你，') : ''}先后是这样排的：黄历开市好的在前，同样好的初六、初八在前。` : `年后开工多在初四到初八。黄历上这几天开市都不算好，老店老厂照习俗开就好，初六、初八开的人最多。${born ? (hit ? '冲你的那天去掉了。' : '这几天都不冲你。') : ''}`)}</p>
       <ul className="home-rows">{rows.map((r, i) => <li key={r.d}>
         <button type="button" className="home-open" aria-pressed={sel === r.d} onClick={() => setSel(r.d)}><span><b>{tidy([r.name, `${dayOf(r.d, today)}（${weekOf(r.d)}）`].filter(Boolean).join('，'))}</b>{(r.more || hrs?.[r.d] || (!quit && !shut && !i) || chongSay(r.d, today)) && <small>{tidy([!quit && !shut && !i && good && '头一个看这天', r.more, hrs?.[r.d], chongSay(r.d, today)].filter(Boolean).join('，'))}</small>}</span><small>看这天</small></button> {/* 整行都点得开（r24i-7） */}
         {sel === r.d && pick}

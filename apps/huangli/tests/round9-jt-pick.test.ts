@@ -45,7 +45,7 @@ describe('A-15：「都赞成」不紧跟「另有小不利」；值日星宿说
 describe('A-08：页头升降与下面逐条对得上', () => {
   it('升一等又降两等，页头写「两处不利各降一等」', () => {
     const s = pickSource;
-    expect(s).toMatch(/本来更好，但另有\$\{CN_NUM\[downs2\]\}处不利/); // 第六轮回归 A-08：往亡、归忌同一天合起来只降一等，不重复数
+    expect(s).toMatch(/是好处；另有\$\{downs2 > 1/); // 第六轮回归 A-08：往亡、归忌同一天合起来只降一等，不重复数
     expect(s).not.toMatch(/又有一处不合降了一等/);
   });
   it('婚嫁当天没有冲合、却有婚凶年降等时，「配合」一行不说「没有要降等的不利」', () => {
@@ -158,7 +158,7 @@ describe('A-31：退一步「不算时次吉」写出靠相合升的一等（核
     // 第八轮二轮 pro#13（回归 K7-5、y2-T1 要修清单 13）：退一步一段不再讲「升一等」，只说实际等级和不算那几条时的等级（tests/round8b-pro2.test.tsx）
     expect(src('ui/ProView.tsx')).not.toMatch(/相合升一等/);
     // 第九轮 J5（k7-B3、n4-T2）：退一步一天一行「这天本身是「次吉」，只因……才算「凶」」，不括号套括号
-    expect(src('ui/ProView.tsx')).toMatch(/这天本身是「\$\{d\.zonghe!\.unYear!\.tier\}」，\$\{whyOf\(d\) \? `只因\$\{whyOf\(d\)[^`]*\}，` : ''\}才算「\$\{tierOf\(d\)\}」/);
+    expect(src('ui/ProView.tsx')).toContain('不算整年那几条是「${d.zonghe!.unYear!.tier}」'); // 盲审五 w09m-M3：连坐山来的几条一起写
   });
 });
 

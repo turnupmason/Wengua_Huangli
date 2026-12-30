@@ -81,7 +81,7 @@ it('大门水路：「五鬼运财」和上面「别开门」相反的，当场�
   const { container } = render(<MenshuiTool />), btn = (t: string) => [...container.querySelectorAll('button')].find((b) => b.textContent!.replace('✓', '').trim() === t)!;
   fireEvent.click(btn('南'));
   fireEvent.submit(container.querySelector('form')!);
-  await vi.waitFor(() => expect(container.textContent).toMatch(/东南、西南：别开门/));
+  await vi.waitFor(() => expect(container.textContent).toMatch(/正东南、正西南：别开门/));
   for (const d of container.querySelectorAll('details')) { d.open = true; fireEvent(d, new Event('toggle')); }
-  expect(container.textContent).toMatch(/就在最上面说「别开门」的那几边，两样说法相反，以最上面为准，别开/);
+  expect(container.textContent).toMatch(/西南偏西、东南偏东，紧挨着最上面说「别开门」的地方，先用罗盘量准，别偏过去/) /* 盲审五：忌的只是正中那一段，点方位说偏东可以开，这里不再说别开 */;
 });

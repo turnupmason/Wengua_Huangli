@@ -37,7 +37,7 @@ export function AbroadYear({ x, today, redo }: { x: Abroad; today: string; /** �
   const todo = live.filter((i) => i !== big && !x.done(i.key)), before = todo.filter((i) => items.indexOf(i) < at), after = todo.filter((i) => items.indexOf(i) >= at), did = items.filter((i) => x.done(i.key));
   const call = eveCall(y.eve), rang = x.done('日历');
   const send = async () => {
-    const text = `${abroadText({ ...y, items: items.filter((i, n) => n >= at && !x.done(i.key)) }, `${HEAD(solo)}，一周做一件`)}\n${shareBase()}#/guonian`, said = copyWords(text); // 微信不收光是字的分享，先复制好
+    const text = `${abroadText({ ...y, items: items.filter((i, n) => n >= at && !x.done(i.key)) }, `${solo ? '不回家过年' /* 发给一起过年的人，不叫「一个人过年」（盲审五 w58f-14） */ : HEAD(false)}，一周做一件`)}\n${shareBase()}#/guonian`, said = copyWords(text); // 微信不收光是字的分享，先复制好
     void navigator.share?.({ text: follow(text) }).catch(() => {});
     setMsg(await said);
   };

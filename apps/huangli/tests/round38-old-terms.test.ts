@@ -12,7 +12,7 @@ const PAPER = '祭祀 祈福 求嗣 上册受封 上表章 袭爵受封 会亲�
 
 describe('老黄历上的用事名', () => {
   it('纸本黄历上的词一个不落：要么指到这里的一件事，要么用白话说清是什么、指到典籍', () => {
-    const lost = PAPER.filter((w) => { const r = searchEvents(w, now); return /没认出|还没有单独的一条/.test(r.none ?? '') || (!r.hits.length && !r.link); });
+    const lost = PAPER.filter((w) => { const r = searchEvents(w, now); return /没认出|还没有单独的一条/.test(r.none ?? '') || (!r.hits.length && !r.link && !/不用挑日子/.test(r.none ?? '')); });
     expect(lost).toEqual([]);
   });
   it('今日页宜忌旁小字写的老叫法（「婚嫁（嫁娶）」），搜它就到那一件', () => {

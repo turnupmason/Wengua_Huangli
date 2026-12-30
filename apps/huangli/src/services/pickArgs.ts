@@ -3,9 +3,10 @@
  * 选日子页和今日「常看的几件」「最近的好日子」共用这一份，同一天同一件事得同一个结论。
  * 只算「发给服务器的新人与我家」（couple、zhu）以及选日子页要显示的几样中间结果；不另判吉凶。
  */
+import { cutText } from '../domain/cutText';
 import { type Couple, type EventId, type Zhu } from '../domain/almanacShared';
 import { comingDates, placeAt } from './picked';
-import { defaultKid, elderName, jiaNames, kidSince, placeFrom, readPlace, shopHour, unborn, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from './jia';
+import { defaultKid, elderName, elderYear, jiaNames, kidSince, placeFrom, readPlace, shopHour, unborn, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from './jia';
 
 /** 为谁办（1.23.0 B-05）：宝宝的五件事默认按孩子；入学、应试、理发、求医可选自己或某个孩子。 */
 export const KID_EVENTS = new Set<EventId | 'all'>(['manyue', 'bairi', 'titai', 'duanru', 'zuolan']);
@@ -69,7 +70,7 @@ export function keepSaid(e: EventId | 'all', q = '', word0 = ''): { said: string
 }
 /** 上一场定的是面试，下一场没说的也按面试（r30-新2）。 */
 export const lastExam = () => (/面试/.test(comingDates('').filter((x) => x.event === 'kaoshi').at(-1)?.name ?? '') ? '面试' : '');
-export const saidOf = (e: EventId | 'all') => ((x) => (x?.e === e && typeof x.w === 'string' ? [...x.w].slice(0, 8).join('') : ''))(readLocal<{ e: string; w: string }>('huangli.said'));
+export const saidOf = (e: EventId | 'all') => ((x) => (x?.e === e && typeof x.w === 'string' ? cutText(x.w, 8) : ''))(readLocal<{ e: string; w: string }>('huangli.said'));
 
 /** 八字合婚最近一次算的两人出生年干支（只有干支，不存生日）。 */
 export const HUN_GZ_KEY = 'huangli.hunGz';
@@ -79,7 +80,7 @@ export const engagedOf = (jia: Jia) => { const z = jia.engaged ? zhuOf(jia) : un
 /** 这件事「为谁办」能选的孩子。 */
 /** 第七轮 x9（fix14 K11）：还没出生的孩子只在满月酒、剃胎头（按预产期推满月）里算，别的事不拿来挑日子。 */
 // D-0037 追加：签约不用孩子出面（同分享 BIZ_EV kidOff），「为谁办」只列大人
-export const kidsFor = (jia: Jia, event: EventId | 'all', today: string): NonNullable<Jia['kids']> => event === 'qiuyi' ? [...kidsOf(jia, event, today), ...(jia.elders ?? []).filter((e) => e.year >= 1901).map((e) => ({ name: elderName(e, jia.elders!), birth: `${e.year}-07-01` }))] /* 看病的多是老人：「我家」里填了哪年生的长辈也选得到（盲审四 v10f-1）；只用到生年 */ : kidsOf(jia, event, today);
+export const kidsFor = (jia: Jia, event: EventId | 'all', today: string): NonNullable<Jia['kids']> => event === 'qiuyi' ? [...kidsOf(jia, event, today), ...(jia.elders ?? []).filter((e) => e.year >= 1901).map((e) => ({ name: elderName(e, jia.elders!), birth: `${elderYear(e)}-07-01` }))] /* 看病的多是老人：「我家」里填了哪年生的长辈也选得到（盲审四 v10f-1）；只用到生年 */ : kidsOf(jia, event, today);
 const kidsOf = (jia: Jia, event: EventId | 'all', today: string) => (LIVING_EV.has(event) || event === 'qiyue' ? [] : jia.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && (BABY_EV.has(event) || !unborn(jia, k, today) || (KID_EVENTS.has(event) && jia.kids!.every((v) => unborn(jia, v, today))) /* 断奶、学坐：家里只有快出生的，照他说「还早」 */) && (!SCHOOL.has(event) || k.birth <= shiftDay(today, -3 * 365))
   // 第八轮 D15（k11）：满月酒、百日宴、剃胎头只列一岁以内的孩子（1998 年生的阿哲不列进「为谁办」）
   && (!BABY_EV.has(event) || k.birth >= shiftDay(today, -365)));

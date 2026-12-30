@@ -38,7 +38,7 @@ export async function carry(max = CARRY_MAX): Promise<{ z: string; left: '' | 's
   if (!hasMine() && !Object.keys(set).length) return { z: '', left: '' };
   // 手机日历还是同一本：放过哪几样一起带过去，不然主屏幕上那份不知道，「每天一句」又说一遍（N34h-3）
   const cal = { put: Object.fromEntries(Object.entries(readAsk()).filter(([k]) => k.startsWith('历'))), daily: readDailyCal(), yue: readYueCal() };
-  const all = { ...JSON.parse(exportAll()) as { items: Record<string, unknown> }, cal };
+  const all = { ...JSON.parse(exportAll()) as { items: Record<string, unknown> }, tm: undefined /* 钟点不带：网址不用每分钟换 */, cal };
   const z = await pack(JSON.stringify({ ...all, set }));
   if (z.length <= max) return { z, left: '' };
   const items = Object.fromEntries(Object.entries(all.items).filter(([id]) => !['asks', 'dreams'].includes(parseId(id)!.key)));

@@ -141,8 +141,8 @@ describe('第三轮 4：只比整页多出一点的横排单收进少一页', ()
     const css = src('src/ui/pro.css'), at = css.indexOf('/* 第三轮 4：只比整页多出一点的横排单');
     expect(at).toBeGreaterThan(0);
     expect(css.slice(0, at)).not.toContain('ps-tight');
-    expect(css.slice(at)).toMatch(/\*\/\s*@media print \{[^@]*\}\s*$/);
-    expect(css.slice(at)).not.toMatch(/font(-size)?\s*:/);
+    const tight = css.slice(at, css.indexOf('\n}', at) + 2); expect(tight).toMatch(/\*\/\s*@media print \{[^@]*\}\s*$/); expect(css.slice(at + tight.length)).not.toContain('ps-tight');
+    expect(tight).not.toMatch(/font(-size)?\s*:/);
   });
   it('单子上的字变了才重量；没有版面的地方（测试里）不量、不挂', () => {
     const pv = src('src/ui/ProView.tsx');

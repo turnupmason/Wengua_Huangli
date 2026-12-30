@@ -2,7 +2,7 @@
  * 拼音、夹英文、粤语、老叫法，先换成普通话的写法，再去认时间、认事（第十轮盲测：「xia ge yue banjia」「next week 想 move」「搬屋得唔得」）。
  * 只换认得的词，认不得的原样留着。求助的话不靠这里认：那边看的是原话。
  */
-import { toJian } from './fanti';
+import { toJian } from './jianti';
 
 /** 拼音：连着写、分开写都认；整段都拆得开才换，拆不开的多半是英文。 */
 export const PY: Record<string, string> = Object.fromEntries((

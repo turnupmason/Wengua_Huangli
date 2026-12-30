@@ -28,12 +28,13 @@ describe('装修开工和开业之间留出工期（t07m-1）', () => {
   beforeEach(() => at('2026-12-30T12:00:00'));
   const c = KD as unknown as Commission;
   it('只勾开业的也从完工后排起；先定开业的，开工往前留；定得太近提醒', () => {
-    expect(candBound(c, 'kaiye', by({ dongtu: '2027-01-14' }))!.date).toBe('2027-02-13');
-    expect(candBound({ ...c, gongqi: 60 }, 'kaiye', by({ dongtu: '2027-01-14' }))!.date).toBe('2027-03-15');
-    expect(candCap(c, 'dongtu', by({ kaiye: '2027-03-15' }))!.date).toBe('2027-02-13');
+    // 没答「装修要多久」的先按两个月排（盲审五），答了照答的
+    expect(candBound(c, 'kaiye', by({ dongtu: '2027-01-14' }))!.date).toBe('2027-03-15');
+    expect(candBound({ ...c, gongqi: 30 }, 'kaiye', by({ dongtu: '2027-01-14' }))!.date).toBe('2027-02-13');
+    expect(candCap({ ...c, gongqi: 30 }, 'dongtu', by({ kaiye: '2027-03-15' }))!.date).toBe('2027-02-13');
     expect(candCap(c, 'dongtu', by({ kaiye: '2027-01-10' }))!.date).toBe('2027-01-10'); // 留不出来的照旧，只提醒
     expect(orderWarnings('kaidian', by({ dongtu: '2027-01-14', kaiye: '2027-01-29' })).map((x) => x.text).join()).toMatch(/开业.*离装修开工.*只隔 15 天/);
-    expect(orderWarnings('kaidian', by({ dongtu: '2027-01-14', kaiye: '2027-02-20' }))).toEqual([]);
+    expect(orderWarnings('kaidian', by({ dongtu: '2027-01-14', kaiye: '2027-02-20' }), false, 30)).toEqual([]);
   });
   it('页面照样问「装修大约要多久」；合伙人只填称呼的留得住，说选了出生年才算', async () => {
     const p = await open({ ...KD, mateName: '老周' }, 't07工期');
@@ -44,10 +45,10 @@ describe('装修开工和开业之间留出工期（t07m-1）', () => {
 });
 
 it('年日相冲：挑日子的卡上就说，写明只是提醒（t07m-4）', async () => {
-  expect(yearDayChong('2027-01-09')).toMatch(/年午日子相冲.*只是提醒/);
+  expect(yearDayChong('2027-01-09')).toMatch(/年支午、日支子相冲.*只是提醒/);
   expect(yearDayChong('2027-01-04')).toBe('');
   at('2026-12-30T12:00:00');
-  expect(item(await open(KD, 't07年日', async (el) => { await settle(el); await rest(el, 'qiyue'); }), 'qiyue').textContent).toMatch(/1月9日.*年午日子相冲/s);
+  expect(item(await open(KD, 't07年日', async (el) => { await settle(el); await rest(el, 'qiyue'); }), 'qiyue').textContent).toMatch(/1月9日.*年支午、日支子相冲/s);
 });
 
 it('傍晚建单，今天的钟点都过了：不排第一，上午照排（t07m-2）', async () => {

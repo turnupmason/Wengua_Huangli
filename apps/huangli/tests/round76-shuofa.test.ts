@@ -103,7 +103,7 @@ describe('前半句是由头，后半句才是要办的', () => {
     expect(bad).toEqual([]);
   }, 120_000);
   it('东西在前、动作在后，中间隔着「想、不要了、捐了」', () => {
-    const O = [['头发', '剪', 'titou'], ['刘海', '剪', 'titou'], ['门口那棵枯树', '挖', 'famu'], ['院里的老树', '砍', 'famu'], ['旧空调', '换', 'anji'], ['油烟机', '换', 'anji'], ['大门', '换', 'anmen'], ['旧灶台', '拆', 'chaiwu'], ['床', '换', 'anchuang'], ['隔断墙', '拆', 'chaiwu'], ['鱼塘', '挖', 'kaitang']];
+    const O = [['头发', '剪', 'titou'], ['刘海', '剪', 'titou'], ['门口那棵枯树', '挖', 'famu'], ['院里的老树', '砍', 'famu'], ['旧空调', '换', 'anji'], ['油烟机', '换', 'anji'], ['大门', '换', 'anmen'], ['旧灶台', '拆', 'chaiwu'], ['床', '换', 'anchuang'], ['隔断墙', '拆', 'zhuangxiu'], ['鱼塘', '挖', 'kaitang']];
     const bad = O.flatMap(([o, v, id]) => ['把O想V了', 'O想V了', '想把OV了', 'O打算V一下 哪天好', 'O准备V 三月哪天', '想把O给V了 哪天合适'].map((f) => f.replace('O', o!).replace('V', v!)).filter((q) => top(q) !== id).map((q) => `${q}→${top(q)}`));
     expect(bad).toEqual([]);
     expect([top('想把头发捐了 哪天剪'), top('把旧空调拆了换个新的'), top('把旧空调拆掉')]).toEqual(['titou', 'anji', '']);

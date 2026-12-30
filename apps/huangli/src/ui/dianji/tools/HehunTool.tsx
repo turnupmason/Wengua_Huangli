@@ -11,7 +11,7 @@ import { CARD_NOTE } from '../../../domain/shareLimit';
 import { MAX_MONTH, noHourDay, sujiDay, tierOf, type Couple, type Zhu } from '../../../domain/almanacShared';
 import { jumpName, onlyHours } from '../../../domain/rank';
 import { readTa } from '../../../services/ta';
-import { normTime, placeFrom, readPlace, toBeijing, useJia, useJiaStore, LICHUN_NOTE, isLichunDay } from '../../../services/jia';
+import { normTime, placeFrom, readPlace, toBeijing, useJia, useJiaStore, LICHUN_NOTE, TZ_OPTIONS, isLichunDay } from '../../../services/jia';
 import { HUN_GZ_KEY, pickArgs } from '../../../services/pickArgs';
 import { fetchOften, fetchTeaser, fetchYear } from '../../../services/api';
 import { shiftMonth, weekOf } from '../../../domain/selection';
@@ -20,10 +20,10 @@ import { hunDownSay } from '../../../domain/hunSay';
 import { holidayDefault } from '../../../services/holidayRegion';
 import { WX5 } from '../../../domain/ganzhi';
 import { BirthInput, BirthPlace, birthTz } from '../../BirthInput';
-import { nowParts, okTime, BadTime, split, ANIMALS, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, TimeZh, SaveBirth, SaveTa, LATE_ZI, useRun } from '../toolKit';
+import { nowParts, okTime, BadTime, split, ANIMALS, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, TimeZh, SaveBirth, SaveTa, minor, minorSay, LATE_ZI, useRun } from '../toolKit';
 import { Answer, More, OpenMore, TagTable, Todo, type Tone } from '../answer';
 import { bornSum, SetPick, cnDate, inRange, late, lichunSay, loadLunar, otherYear } from '../toolBase';
-import { openDates } from '../../../services/answers';
+import { openDates } from '../../../services/picked';
 import { DateBox } from '../../DateBox';
 
 // 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
@@ -156,6 +156,9 @@ const WED_SAY: Record<string, string> = { 上吉: '日子不用再挑，时辰�
 type Stage = '恋爱' | '结婚' | '已婚';
 const STAGES: [Stage, string][] = [['恋爱', '恋爱中'], ['结婚', '准备结婚'], ['已婚', '已结婚' /* 四个字加勾，小屏大字贴到边 */]];
 
+/** 选了海外出生地的，顶上那条也写明（已按当地钟点换算；盲审五 w28m-12）。 */
+const bornAt = (tz?: string) => ((l) => (tz && l ? `（${l.replace(/（.*/, '')}）` : ''))(TZ_OPTIONS.find(([v]) => v === tz)?.[1]);
+
 export default function HehunTool() {
   const [jia] = useJia();
   const [store] = useJiaStore();
@@ -237,7 +240,7 @@ export default function HehunTool() {
     for (const [k, who] of [['md', '男方'], ['fd', '女方']] as const) {
       if (!inRange(f[k])) return fail(k, `${who}出生日期请填 ${RANGE_SAY}。`); // 2100 年也照算的问题（第三轮试用 u5）
       if (f[k] > nowParts().date) return fail(k, `${who}出生日期不能晚于今天，请再看一下填的日子。`); // 第四轮 I-46：直接输入能填到未来
-      if (`${Number(f[k].slice(0, 4)) + 18}${f[k].slice(4)}` > nowParts().date) return fail(k, `${who}还没满 18 岁，合婚等成年以后再看。要是有大人想和孩子谈恋爱、还叫孩子瞒着，告诉家里人或老师。`); // 第四轮 v14f-1：41 岁配 6 岁也说「相合」
+      if (minor(f[k])) return fail(k, minorSay(who, '合婚')); // 第四轮 v14f-1：41 岁配 6 岁也说「相合」
     }
     ok();
     setBusy(true);
@@ -318,7 +321,7 @@ export default function HehunTool() {
   }, []);
   return (
     <div className="dj-tool">
-      <div className="no-print"><Form title="双方生辰" onRun={() => void run()} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} sum={!!res && typeof res === 'object' && ran && `男 ${bornSum(ran.md, ran.mt)}，女 ${bornSum(ran.fd, ran.ft)}${jiaWed || ran.stage !== '' /* 没选过的不替他写「恋爱中」 */ ? `，${STAGES.find(([v]) => v === stageOf(ran))![1]}` : ''}`} note={onlyHere()} /* 设计复审 g4-35：导流句「只知道一方生肖…」挪进说明卡「怎么用」；隐私句是第十轮 P-04「照实写发了什么」，原样保留 */>
+      <div className="no-print"><Form title="双方生辰" onRun={() => void run()} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} sum={!!res && typeof res === 'object' && ran && `男 ${bornSum(ran.md, ran.mt)}${bornAt(ran.mz)}，女 ${bornSum(ran.fd, ran.ft)}${bornAt(ran.fz)}${jiaWed || ran.stage !== '' /* 没选过的不替他写「恋爱中」 */ ? `，${STAGES.find(([v]) => v === stageOf(ran))![1]}` : ''}`} note={onlyHere()} /* 设计复审 g4-35：导流句「只知道一方生肖…」挪进说明卡「怎么用」；隐私句是第十轮 P-04「照实写发了什么」，原样保留 */>
         <p className="alm-place-pick sd-pick pro-wide" role="group" aria-label="两人现在">
           <span>{tidy('两人现在（刚认识的选「恋爱中」）') /* 超大字号「恋爱中」拆在两行：引号里的短词不拆，走 tidy（D-0047 第 40 条） */}</span>
           {STAGES.map(([v, t]) => <button key={v} type="button" disabled={jiaWed} aria-pressed={stage === v && (jiaWed || form.stage !== '' || !!ran /* 没选就算的照恋爱中说，亮出来 */)} onClick={() => { set({ stage: v }); if (ran && res) void run({ ...form, stage: v }); /* 结果出来后才说准备结婚的，点了就换，不用再按一次测算 */ }}>{t}</button>)}
@@ -457,7 +460,7 @@ export default function HehunTool() {
             : !f ? (near ? '最近能办的月份已按两人的生肖和出生年一天天核对；大利月是按女方生肖推的，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看。' : `${p.soon.length && near !== null ? '最近能办的月份和' : ''}按女方生肖推的大利月，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看。`)
             // 第八轮 R1-4（k11、x11、k14、x1）：合婚好不好和婚期是两回事，先说清；只找到一天的照实说；看的那一段和「选日子 › 婚嫁」从这个月看同一段（这个月起 36 个月）
             : f.days.length === 1 ? `按两人的生肖和出生年一天天细看，${since}三年里只找到这一天上吉、次吉：`
-            : f.days.length ? `按两人的生肖和出生年一天天细看，${picked!.calmFirst ? '先挑讲究少的上吉、次吉日子，按日期先后列' : '最近的上吉、次吉日子'}${picked!.same ? `；这几天都逢「${picked!.same}」，是老讲究，不介意就照挑` : ''}${picked!.sameHour ? `；这几天白天的好时辰都和新人${picked!.sameHour}，介意的，点进那天挑别的时辰` : ''}：`
+            : f.days.length ? `按两人的生肖和出生年一天天细看，${picked!.calmFirst ? '先挑讲究少的上吉、次吉日子，按日期先后列' : '最近的上吉、次吉日子'}${hunDark(picked!.shown.at(-1)!) && !hunDark(picked!.shown[0]) ? '，只有天亮前能办的放最后' : ''}${picked!.same ? `；这几天都逢「${picked!.same}」，是老讲究，不介意就照挑` : ''}${picked!.sameHour ? `；这几天白天的好时辰都和新人${picked!.sameHour}，介意的，点进那天挑别的时辰` : ''}：`
             : `合婚看的是两人合不合，婚期另要一天天挑：${since}三年没有上吉、次吉的日子。婚嫁要同时照顾两人的生肖、出生年和对新人不利的月份，都能避开的日子本来就少。${f.flat.length ? '下面是离现在最近的几个「平」日子，不得不办时可以考虑。' : '请到「选日子 › 婚嫁」看退一步的日子。'}`;
           const firstAt = (picked?.shown[0]?.date ?? (f ? undefined : near ?? (near === null ? undefined : p.soonAt[0])) ?? p.bestAt[0] ?? '').slice(0, 7);
           const plan = (
@@ -509,7 +512,7 @@ export default function HehunTool() {
             {!noDays && plan}
             {checking && <p className="dj-lead" role="status">{tidy("正在核对婚期，核对后可分享或打印。")}</p>}
             <div className="dj-share no-print">
-              <button type="button" disabled={checking} onClick={() => shareCard({ tool: '八字合婚', ...out, lines: [...new Set([...when(res), ...out.lines])] /* 图上最多三块，对方最要看的是哪个月能办（r14h-7） */, /* 第七轮 k1（fix14 K9）：分享图也不写等级字眼 */ file: '八字合婚', qr: { url: `${shareBase()}#/tuisuan/hehun`, caption: '扫码自己合一合' } })}>分享图片</button>
+              <button type="button" disabled={checking} onClick={() => shareCard({ tool: '八字合婚', ...out, lines: [...new Set([...when(res), ...(!love && facts.some((x) => x.v === '凶') ? [`要留意的：${facts.filter((x) => x.v === '凶').map((x) => x.label).join('、')}，不用破解`] : []) /* 大字说了几项，写出是哪几项（盲审五 w48m-8） */, ...out.lines])] /* 图上最多三块，对方最要看的是哪个月能办（r14h-7） */, /* 第七轮 k1（fix14 K9）：分享图也不写等级字眼 */ file: '八字合婚', qr: { url: `${shareBase()}#/tuisuan/hehun`, caption: '扫码自己合一合' } })}>分享图片</button>
               <button type="button" disabled={checking} onClick={() => void copyOut()}>复制文字</button>
               <PrintButton disabled={checking}>保存或打印</PrintButton>
               {shared && <span role={toldAs(shared)}>{shared}</span>}

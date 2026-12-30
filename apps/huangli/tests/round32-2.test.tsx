@@ -61,7 +61,7 @@ function Say({ d, on }: { d: string; on: (t: Talk, l: Mine) => void }) { const l
 const sayOf = async (d: string, at: string) => {
   vi.setSystemTime(new Date(at));
   let got: Talk & { share: string; good: (name: string) => boolean } | undefined;
-  const r = render(<Say d={d} on={(t, l) => { got = { ...t, good: (name) => EVENT_LIST.some((e) => nice([showLabel(e.label)])[0] === name && /吉/.test(l.tiers?.[e.id] ?? '')), share: ((tiers) => shareSay({ ...l, tiers }, tiers))({ ...l.all, ...Object.fromEntries(l.gone.map((e) => [e, '平'])) } as Mine['tiers']) /* 和今日页「分享」同一份料 */, say: t.say.replace(/，挑 [\d–、]+ 点/, '') /* 当天理发几点去，是跟在后面补的 */ }; }} />);
+  const r = render(<Say d={d} on={(t, l) => { got = { ...t, good: (name) => EVENT_LIST.some((e) => nice([showLabel(e.label)])[0] === name && /吉/.test(l.tiers?.[e.id] ?? '')), share: ((tiers) => shareSay({ ...l, tiers }, tiers))({ ...l.all, ...Object.fromEntries(l.gone.map((e) => [e, '平'])) } as Mine['tiers']) /* 和今日页「分享」同一份料 */, say: t.say.replace(/，(?:理发)?挑 [\d–、]+ 点/, '') /* 当天理发几点去，是跟在后面补的 */ }; }} />);
   await waitFor(() => expect(got).toBeTruthy(), { timeout: 25_000, interval: 5 });
   r.unmount();
   return got!;

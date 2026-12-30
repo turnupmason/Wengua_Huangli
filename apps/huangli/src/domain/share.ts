@@ -7,7 +7,7 @@ import { dropSaid, say, sayLite } from './say';
 import { afterLabel, bannedHours, clockGap, bestHours, noRec, xphFallback, xphSay, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
 import { bestCaution, dayOnly, dayTags, onlyHours, oneBook } from './rank';
 import { setGo } from './errand';
-import { chongZhi, dateLabel, ZHI, byClock, jieLingOf, fixedDay, fixedOf, folkGo, elseWho, goAnyway, niangName, HEED_CODE, XPH_CODE, noDownSay, heedCodeOf, heedFromCodes, hourCodeOf, BANQUET_LINE, SHA, ZANG_EV, KID_EV, minorWay, spouseWay, sayYear, shareYear, yearSlow, YEAR_SLOW, type DayShareOpts, previewShareText, formatShare } from './calendarShare';
+import { chongZhi, dateLabel, ZHI, byClock, jieLingOf, fixedDay, fixedOf, folkGo, elseWho, goAnyway, niangName, HEED_CODE, XPH_CODE, noDownSay, heedCodeOf, heedFromCodes, noAbove, hourCodeOf, BANQUET_LINE, SHA, ZANG_EV, KID_EV, minorWay, spouseWay, sayYear, shareYear, yearSlow, YEAR_SLOW, type DayShareOpts, previewShareText, formatShare } from './calendarShare';
 export { BANQUET_LINE, elseSay, goAnyway, sayYear, yearSlow, YEAR_SLOW, dateLabel, BRAND_URL, shareBase, byClock, HOURS_LINE, jieLingOf, fixedDay, fixedOf, HEED_CODE, noDownSay, heedFromCodes, shaOf, ZANG_EV, BIZ_EV, minorWay, spouseWay, snapChongLine, chongZhi, YI_NONE, clockSay, shareClock, workClock, type DayShareOpts } from './calendarShare';
 export { utcLabel, type TodayShare, MINE_NOTE, MINE_NOTE_YEAR, yiBody, jieAfterLabel, todayHoursLine, hoursShort, type TodayMore, todayShare, blackDay, jiBody, todayShareText } from './todayShare';
 
@@ -36,7 +36,7 @@ export function hoursLine(hours?: (Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'>
   if (xf) return xphSay(xf, win);
   const u = usableWhenNone(hours, ban, win);
   const lab = (h: (typeof hours)[number]) => `${hourLabel(h).slice(0, -1)}，${h.verdict}）`;
-  const way = u.calm.length ? `；不凶的有${byClock(u.calm).slice(0, 2).map(lab).join('、')}` : u.after.length ? `；交节以后能用的只有${u.after.map(afterLabel).join('、')}` : u.out.length ? (u.out.every((h) => ZHI.indexOf(h.zhi) < ZHI.indexOf((win ?? '辰')[0]) && ZHI.indexOf(h.zhi) >= 3 /* 清早（卯时起）才说赶早，半夜的不算 */) ? `，最好赶早：${byClock(u.out).map(lab).join('、')}` /* 第九轮 S4（v6-T3）：时段外能用的都在清早，说「赶早」，不让「没有好时辰」紧挨「大吉」 */ : `；能用的只在时段外：${byClock(u.out).map(lab).join('、')}`) : '；这段时间的时辰都不太好，日子定了的挑凶得轻的，能改的另挑一天';
+  const way = u.calm.length ? `；不凶的有${byClock(u.calm).slice(0, 2).map(lab).join('、')}` : u.after.length ? `；交节以后能用的只有${[...u.after.map(afterLabel), ...(win === '卯辰巳' ? u.out.filter((h) => '午未申'.includes(h.zhi)).map(lab) : []) /* 午后也算（盲审五 w51m-1） */].join('、')}` : u.out.length ? (u.out.every((h) => ZHI.indexOf(h.zhi) < ZHI.indexOf((win ?? '辰')[0]) && ZHI.indexOf(h.zhi) >= 3 /* 清早（卯时起）才说赶早，半夜的不算 */) ? `，最好赶早：${byClock(u.out).map(lab).join('、')}` /* 第九轮 S4（v6-T3）：时段外能用的都在清早，说「赶早」，不让「没有好时辰」紧挨「大吉」 */ : `；能用的只在时段外：${byClock(u.out).map(lab).join('、')}`) : '；这段时间的时辰都不太好，日子定了的挑凶得轻的，能改的另挑一天';
   return `${span}没有好时辰${way}`;
 } // 第八轮第二轮 z2、R-YXJ-2D0-009 两种说法也认
 /**
@@ -647,11 +647,11 @@ export function dayShareLines(o0: DayShareOpts & { judged: AlmanacJudgedData }):
   const cut = said.filter((x) => !heedText.includes(x.text) && !(zang && term.includes(x))), old = zang ? [] : items.filter((x) => x.text && !x.xz && isOldTip(x.text) && !top.has(x.text));
   return {
     rest: items.filter((x) => bare.includes(x) || (more && (cut.includes(x) || old.includes(x)))).map((x) => sayYear(noDownSay(x.text), o.date)),
-    why: folkBad ? [] : [...why, ...(fixedLine ? [fixedLine] : [])].map(noDownSay).map((x) => sayYear(x, o.date)),
+    why: folkBad ? [] : [...why, ...(fixedLine ? [fixedLine] : [])].map(noDownSay).map((x) => noAbove(sayYear(x, o.date))),
     // 第八轮 S6：「另有 N 条旧俗讲究」和详情折叠同一个认法（isOldTip），页顶已说的不算；S3⑤：闽台通书的说法、按《剋择讲义》看新娘出生年的时辰（推荐的时辰已避开）也不进「要留意」
     // 第八轮 X9-3（k23）：丧事的分享（文字和图同一份），名目（勾绞、土禁、八座冰消、病符……）排到最后，条数多时先收进「另有 N 条」，长辈先看到白话的几条
     // 第八轮二 share#9（x20-W4、X9-3）：丧事分享只说白话——带书名、神煞名目（天兵时、勾绞、土禁、暗建……）的几条不进「要留意」，并进「另有 N 条」
-    heed: sayYear(noDownSay(heedText), o.date),
+    heed: noAbove(sayYear(noDownSay(heedText), o.date)),
     heedCodes: codes.join('.'),
     chong: chongLine(o.judged.ganzhi, { ev: o.ev, ...o.chong, names: o.chong?.names?.filter((n) => !counted.has(n)), ...chongRule(o.judged.cautions, (o.grave && o.jiaWord === '过世的人') || !o.judged.zonghe?.xz?.notes.some((n) => /冲祭主本命/.test(n)) /* 第九轮回归（n3-RT3）：没填过世的人也不出假设句（说了冲主祭的人的照旧） */) }),
     // 第二次回归 C-15（D-0023 补记）：推荐的好时辰不再叫人避开

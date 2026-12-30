@@ -584,6 +584,7 @@ function chunksOf(id: string, { getModuleInfo, getModuleIds }: { getModuleInfo: 
 }
 /** 差不多总是一起要的并成一块，少排几次队。只往大里并（谁引谁的先后不会绕圈）：今日、选日子都要的，日签、详情一起算；典籍和推算一起算；选日子要的，选了事项的那块不另分。 */
 function fold(k: string): string {
+  if (/s/.test(k) && /[pr]/.test(k) && !/[tgj]/.test(k)) return k.includes('p') ? 'tpld' : 'tr'; // 选日子（详情、规则）和那句话都要的几样小东西放进大家都有的那块：单成一小包会被 Rollup 并进选日子整页，那句话就把整页拖来（盲审五）
   if (/s/.test(k) && !/[tpr]/.test(k)) return 's'; // 今日那句话要的单独一块：头一屏就要说，不能拖着求助认词一起来
   const has = (x: string) => k.includes(x), t = has('t'), p = has('p'), r = has('r') && !p, more = t && [...'pld'].some(has), gj = has('g') || has('j');
   return [t && 't', p && 'p', !(r && t) && (more || has('l')) && 'l', r && 'r', !(r && t) && (more || p || r || has('d')) && 'd', gj && 'gj'].filter(Boolean).join('');

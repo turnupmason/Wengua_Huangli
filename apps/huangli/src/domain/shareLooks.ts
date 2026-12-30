@@ -2,11 +2,11 @@
  * 今日图另外两个样子（shareImage.ts todayImageFile 画到才取）：整张一句大字；节日、节气、当月的底色配一扇圆窗小景。
  * 话、宜忌和撕页那张同一处取（shortWords），这里只管排版。
  */
-import { CARD_NOTE, SANS, SERIF, W, drawBrand, drawQr, halves, hang, leadRows, noWidow, qrOf, qrSize, renderPng, roundRect, sealOf, shortLines, briefWhy, shortWords, sideText, wrapRows, type ShareImageContent, type TodayImageContent } from './shareImage';
+import { CARD_NOTE, SANS, SERIF, W, drawBrand, drawQr, halves, hang, leadRows, noWidow, qrOf, qrSize, renderPng, roundRect, sealOf, shortLines, isHourLine, isWhoLine, briefWhy, shortWords, sideText, wrapRows, type ShareImageContent, type TodayImageContent } from './shareImage';
 import { nextOf } from './shareDelivery';
 import { nowClock } from './almanacShared';
 import { MONTHS, SCENES, lunarNo, moonArt, type Scene } from './shareScenes';
-import { follow } from './lang';
+import { currentLang, follow } from './lang';
 import { BRAND_URL } from './share';
 import { SHUN_WORD, type ShunMonth } from './shun';
 
@@ -46,12 +46,12 @@ function foot(ctx: CanvasRenderingContext2D, url: string | undefined, ink: strin
 }
 /** 大字怎么折：一个停顿一行；一行放不下的从中间的顿号、开括号断，还不行按词断成差不多长的两行。whole：1 一行也不许拆，2 只许从顿号、括号断，排不下给空。 */
 export function verse(measure: (s: string) => number, text: string, width: number, whole = 0): string[] {
-  const parts = text.match(/[^，。；：！？]+[，。；：！？]?/g) ?? [text], bare = (s: string) => measure(s.replace(/[，。；：、]$/, '')); // 行尾的标点悬在外面，不占宽
+  const parts = text.match(/[^，。；：！？]+[，。；：！？]?/g) ?? [text], bare = (s: string) => measure(s) - (/[，。；：、]$/.test(s) && currentLang() !== 'fan' ? measure(s.at(-1)!) / 2 : 0); // 行尾的标点只有左半格有墨，右半格悬在外面；繁体的在正中，照整格算（盲审五 w48m-16）
   if (whole === 1) return parts.every((s) => bare(s) <= width) ? parts : [];
   let bad = false;
   const out = parts.flatMap((s) => {
     if (bare(s) <= width) return [s];
-    const cut = [...s.matchAll(/、|.(?=（)/gu)].map((m) => m.index! + 1).filter((i) => bare(s.slice(0, i)) <= width && bare(s.slice(i)) <= width).sort((a, b) => Math.abs(2 * a - s.length) - Math.abs(2 * b - s.length))[0];
+    const cut = [...s.matchAll(/、|.(?=（)/gu)].map((m) => m.index! + 1).filter((i) => i > 3 /* 「搬家、」不单独占一行（盲审五 w48m-16） */ && bare(s.slice(0, i)) <= width && bare(s.slice(i)) <= width).sort((a, b) => Math.abs(2 * a - s.length) - Math.abs(2 * b - s.length))[0];
     if (cut) return [s.slice(0, cut), s.slice(cut)];
     bad = true;
     const n = wrapRows(measure, s, width).length;
@@ -71,13 +71,13 @@ export function drawWord(canvas: HTMLCanvasElement, x: TodayImageContent) {
   bigLead(ctx, shortWords(x).lead);
   foot(ctx, x.qr, ink);
 }
-/** 选日子那张的大字（38i-3）：什么事、哪天、盖的什么章，底下两条小字。 */
+/** 选日子那张的大字（38i-3）：什么事、哪天、盖的什么章，底下两条小字；钟点、按谁算的排在后头也写上（盲审五 w58f-1、2）。 */
 export function drawDayWord(canvas: HTMLCanvasElement, x: ShareImageContent) {
-  const name = x.event.replace(/（已定）$/, ''), fixed = name !== x.event || x.tier === '已定', day = x.date.replace(`${new Date().getFullYear()}年`, '');
-  const [bg, ink] = wordInk(x.date.replace(/^(\d+)年(\d+)月(\d+)日$/, (_, y, m, d) => `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`)), ctx = start(canvas, bg);
+  const name = x.event.replace(/（已定）$/, ''), fixed = name !== x.event || x.tier === '已定', day = x.date.replace(/^\d+年/, ''); // 年份左上角写着（盲审五 w48m-17）
+  const [bg, ink] = !fixed && !x.fixed && /凶/.test(x.tier) ? ['#5a5750', '#f4efe4'] /* 不宜的用灰，小图里也分得出（同一条） */ : wordInk(x.date.replace(/^(\d+)年(\d+)月(\d+)日$/, (_, y, m, d) => `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`)), ctx = start(canvas, bg);
   ctx.fillStyle = ink;
   dateRow(ctx, x, x.lunar.split(' · ')[0].replace(/^农历/, ''));
-  bigLead(ctx, fixed ? `${name}，就定${day}。` : `${name}，${day}，${sealOf(x.tier, x.flatDown, x.late, x).text}。`, [...(x.note ? [x.note] : []), ...shortLines(x.lines, x.fixed ? '' : x.tier).map(briefWhy)].slice(0, 2));
+  bigLead(ctx, fixed ? `${name}，就定${day}。` : `${name}，${day}，${sealOf(x.tier, x.flatDown, x.late, x).text}。`, [...(x.note ? [x.note] : []), ...shortLines(x.lines, x.fixed ? '' : x.tier)].filter((l, i) => i < 2 || isHourLine(l) || isWhoLine(l)).map(briefWhy));
   foot(ctx, x.qr, ink);
 }
 /** 推算那张的大字：工具名、那句结论，底下是自己写的那句。 */
@@ -90,7 +90,7 @@ export function drawToolWord(canvas: HTMLCanvasElement, x: { tool: string; big: 
 /** 中间那句大字；small 是底下的小字，两行放不下的整条不印。 */
 function bigLead(ctx: CanvasRenderingContext2D, lead: string, small: string[] = []) {
   ctx.font = `42px ${SANS}`;
-  const under = small.map((s) => wrapRows((t) => ctx.measureText(t).width, s, R - L)).filter((r) => r.length < 3).flat(), extra = under.length && 30 + under.length * 62;
+  const under = small.map((s) => wrapRows((t) => ctx.measureText(t).width, s, R - L - 21 /* 行尾挤进来的标点不伸出右边 */)).filter((r) => r.length < 3).flat(), extra = under.length && 30 + under.length * 62;
   const top = 190, room = H - 84 - FOOT - 60 - top - extra;
   // 能多大就多大：一个停顿一行、谁也不拆的，字不小于 104 就这么排；只从顿号、括号断的不小于 96；不行再让长的那半句按词拆成两行
   const fit = (from: number, to: number, whole = 0) => { for (let size = from; size >= to; size -= 4) { ctx.font = `900 ${size}px ${SERIF}`; const rows = verse((t) => ctx.measureText(t).width, lead, R - L, whole); if (rows.length && rows.length < 7 && rows.length * size * 1.42 <= room) return { size, rows }; } };

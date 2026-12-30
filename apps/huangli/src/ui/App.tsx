@@ -7,6 +7,7 @@
  *   #/dianji（典籍频道，子路由见 dianji/DianjiView.tsx）
  *   #/tuisuan、#/tuisuan/<工具>（推算频道：合婚、解梦、论日论年、坐向配日子；创始人 2026-12-07 从典籍分出，定名「推算」）
  */
+import { cutText } from '../domain/cutText';
 import { Component, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { isDay, nowClock, showLabel, EVENT_LIST, MAX_MONTH, MIN_MONTH, ZODIAC, type EventId } from '../domain/almanacShared';
 import { loadHelp } from '../domain/helpGate';
@@ -31,6 +32,7 @@ import { afterFirstView, backgroundDelay, inTurn, ownStuff, pageDrawn, readyOwn,
 import { useNow } from '../services/now';
 import { tidy } from './tidy';
 import { useStay } from './stay';
+const cnMonth = (m: string) => `${m.slice(0, 4)}年${Number(m.slice(5))}月`;
 
 const AccountContent = lazyRetry(() => import('./AccountSheet').then((m) => m.AccountContent), '账号');
 const PickView = lazyRetry(async () => {
@@ -188,7 +190,7 @@ export function parseRoute(hash: string, today = nowClock().day): Route {
         ...(q.get('fm') === '1' ? { noFumu: true } : {}),
         ...(isDay(q.get('af')) ? { after: q.get('af')! } : {}),
         ...(/^[a-z]+$/.test(q.get('tf') ?? '') ? { told: q.get('tf')! } : {}),
-        ...(q.get('n') ? { name: [...q.get('n')!].slice(0, 8).join('') } : {}),
+        ...(q.get('n') ? { name: cutText(q.get('n')!, 8) } : {}),
       },
     };
   }
@@ -392,7 +394,7 @@ export function App() {
       setSheet((e as CustomEvent<AccountReason>).detail ?? 'account');
       if (!sheetPushed.current) { pushLayer('acctSheet'); sheetPushed.current = true; }
     };
-    const pop = () => { if (sheetPushed.current) { sheetPushed.current = false; setSheet(null); setStill(false); } };
+    const pop = () => { if (history.state?.looked && typeof history.state.y === 'number') window.scrollTo(0, history.state.y); /* 「看这天」退回来，停在点的地方（盲审五 w25f-4） */ if (sheetPushed.current) { sheetPushed.current = false; setSheet(null); setStill(false); } };
     window.addEventListener('huangli:open-account', on);
     window.addEventListener('popstate', pop);
     return () => (window.removeEventListener('huangli:open-account', on), window.removeEventListener('popstate', pop));
@@ -528,7 +530,9 @@ export function App() {
   const inner = hasNativeBridge() && (inMine || !!jiaFrom || (route.page === 'pro' ? /(?:^|&)(?:c|sample)=/.test(route.query) : 'hash' in route && /^#?\/(?:tuisuan|dianji)\/\w/.test(route.hash)));
   /** 填完「我家」回去：从那页点来的退一步，还停在原来的地方；不是的换过去（盲审 s22：回来落在页底） */
   const leaveJia = (to: string) => { if (`#${from.current}` === to) return history.back(); history.replaceState(null, ''); location.replace(to); };
-  const goUp = () => { if (jiaFrom) return leaveJia(jiaFrom); if (route.page === 'tuisuan' && /^\/pick(?:\?|$)/.test(from.current)) return history.back(); /* 从搜索点来的回搜索，字还在（盲审三 t27m-12） */ if (inMine && /^\/(?:today|pick|pro|tuisuan|dianji)(?:\?|$)/.test(from.current)) return void (location.hash = `#${from.current}`); /* 从今日页的设置进来的回今日页（盲审二 s22m-7） */ const el = UP.map((x) => document.querySelector<HTMLElement>(x)).find((x) => x); if (el) el.click(); else location.hash = inMine ? '#/wode' : `#/${tab}`; };
+  /** 上一页就是要回的那页的，退一步，停在原来翻到的地方，和手势返回一样（盲审五 w46m-1）。 */
+  const upTo = (to: string, go: () => void) => { const at = (h: string) => { try { return decodeURIComponent(h); } catch { return h; } }; return at(to) === at(`#${from.current}`) ? history.back() : go(); };
+  const goUp = () => { if (jiaFrom) return leaveJia(jiaFrom); if (route.page === 'tuisuan' && /^\/pick(?:\?|$)/.test(from.current)) return history.back(); /* 从搜索点来的回搜索，字还在（盲审三 t27m-12） */ if (inMine && /^\/(?:today|pick|pro|tuisuan|dianji)(?:\?|$)/.test(from.current)) return history.back(); /* 从今日页的设置进来的回今日页（盲审二 s22m-7） */ const el = UP.map((x) => document.querySelector<HTMLElement>(x)).find((x) => x); const to = inMine ? '#/wode' : `#/${tab}`; if (el) upTo((el as HTMLAnchorElement).hash ?? '', () => el.click()); else upTo(to, () => { location.hash = to; }); };
   // iPhone、iPad 网页上头一次存下资料时说一句怎么留住（D-0040 第三节）：首屏出完再下载，下载不到就不说
   const [Tip, setTip] = useState<ComponentType | null>(null);
   useEffect(() => {
@@ -572,8 +576,8 @@ export function App() {
         </a>
       </header>
       <main className="app-main" id="main" tabIndex={-1} ref={page}>{left && <Suspense fallback={null}><LeftCard key={left.at} kind={left.kind} note={left.note} onClose={() => setLeft(null)} /></Suspense>}<PageBoundary nav={nav}>
-        {route.page === 'pick' && route.bad && <p className="today-note" role="status">{tidy(["「", route.bad.slice(0, 32), "」查不到，当前显示 ", route.pick.month, "。", RANGE_TEXT])}</p>}
-        {route.page === 'pick' && route.outsideMonth && <p className="today-note" role="status">{tidy(["日期 ", route.outsideMonth, " 不在指定月份内，当前显示 ", route.pick.month, "。"])}</p>}
+        {route.page === 'pick' && route.bad && <p className="today-note" role="status">{tidy(/^\d{4}-\d{2}-\d{2}$/.test(route.bad) && route.bad >= '1901-02-19' && route.bad <= '2099-12-31' ? ['没有「', route.bad, '」这一天，当前显示 ', cnMonth(route.pick.month), '。'] /* 和今日页同一句（盲审五 w29m-低1） */ : ["「", route.bad.slice(0, 32), "」查不到，当前显示 ", cnMonth(route.pick.month), "。", RANGE_TEXT])}</p>}
+        {route.page === 'pick' && route.outsideMonth && <p className="today-note" role="status">{tidy(["日期 ", route.outsideMonth, " 不在指定月份内，当前显示 ", cnMonth(route.pick.month), "。"])}</p>}
         {route.page === 'today' && (
           <Suspense fallback={<Opening name="今日黄历" />}>
             <TodayView key={nav} leaveJia={leaveJia} preparePick={sheet ? undefined : preparePick} member={looksMember(ent.state)} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', d === nowClock().day ? '#/today' : `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />

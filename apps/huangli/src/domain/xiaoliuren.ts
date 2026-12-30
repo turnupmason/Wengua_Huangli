@@ -10,7 +10,7 @@ export { thing } from './pressing';
 import { MON_CN, dayCn } from './lunarNext';
 export { MON_CN, dayCn };
 import { Solar } from 'lunar-javascript';
-import { toJian } from './fanti';
+import { toJian } from './jianti';
 import { GONGS, type Gong } from './gongs';
 import { askKindOf, everyday, gist, IDIOM, plainly, leaning, mandarin, RISK, humdrum, surely, tense as tense0, topicOf, uneasy, type AskKind } from './askKind';
 import { askFrame, easy, HINT, TURN, whole } from './frame';

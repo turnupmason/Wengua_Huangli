@@ -27,7 +27,7 @@ describe('选日子里每件事各换一回', () => {
     store({});
     const label = showLabel(EVENT_LIST.find((x) => x.id === e)!.label), name = dayName(e, label);
     setPicked(e, A); markCal(e, A, '');
-    const r = render(<PickThis event={e} date={B} label={label} />);
+    const r = render(<PickThis event={e} date={B} label={label} from={e === 'kaoshi' ? A : undefined /* 考试没说要换的，当又一门，不给「换成」（盲审五 w55f-1） */} />);
     fireEvent.click([...r.container.querySelectorAll('button')].find((b) => /^换成\d/.test(b.textContent ?? ''))!);
     cleanup();
     expect(now()).toEqual([`${name} ${B}`]);

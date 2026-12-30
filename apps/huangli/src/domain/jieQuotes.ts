@@ -7,7 +7,7 @@ import { Solar } from 'lunar-javascript';
 import './lunarCache';
 import { sanfu } from './dayMore';
 import { lunarToSolar, mdOf, plus, weekOf } from './familyDays';
-import { toJian } from './fanti';
+import { toJian } from './jianti';
 import { HIDDEN_BOOKS } from './flags';
 
 /** 书 → [台账编号, 书名, 原书那一篇（会员）]；没有第三项的，原文就写在免费的讲解篇里。 */

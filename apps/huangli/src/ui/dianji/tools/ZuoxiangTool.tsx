@@ -311,6 +311,8 @@ export function ZuoxiangTool() {
         const evNote = ran.event === 'kaiye' ? '开业的好坏不看朝向，店门朝向只用来挑时辰。' : ran.event === 'zhuangxiu' ? '要破土、打地基的选「破土动工」。' : '';
         const monOf = dayCn(ran.date).replace(/月.*/, '月');
         const nearA = (d: string, bare = false) => <PickLink id="zuoxiang" from="房子朝向配日子" told={zxJia(jia, ran.shan, ran.birth)} className="dj-inline" href={`#/pick?e=${ran.event}&m=${d.slice(0, 7)}&d=${d}`}>{(bare ? md(d).replace(/^\d+年/, '') : md(d)).replace(/[（）]/g, (x) => (x === '（' ? ' ' : '')) /* 链接里不带括号：下划线不拖到括号外的空和后面的标点底下 */}</PickLink>;
+        /** 句子里的日子：后面的逗号、句号跟着链接，不单掉到下一行（盲审五 w37m-6）。 */
+        const nearEnd = (d: string, end: string) => ((c) => (c ? <>{nearA(d)}{tidy(c + end)}</> : <span className="alm-nw">{nearA(d)}{end}</span>))(chong(d));
         // 人和房子一起问的：不合的全在人身上，房子没事也说一声（r17h-4）
         const houseOk = !ZX_NOFACE[ran.event as EventId] && (xz?.veto.length || xz?.minor.length) && ![...(xz?.veto ?? []), ...(xz?.minor ?? []), ...mind].some((x) => /房子|坐向|朝向|大门|五黄/.test(x)) ? '，都在人身上，和房子没有不合' : '';
         const shareDay = dayCn, nr = res.near;
@@ -340,7 +342,7 @@ export function ZuoxiangTool() {
               items={[
                 ...(best.length && (isGood(j) || !res.near) ? (isGood(j) ? [] : [`换成${md(best[0].date)}（${levelText(best[0])}）${best.length > 1 ? '，或下面列的别的日子' : ''}。`])
                   : ran.date.slice(0, 7) < today.slice(0, 7) ? ['这个月已过，请选本月或之后的月份。']
-                  : [<>{tidy(best.length ? `${monOf}剩下的日子最好也只是「平」。` : `${monOf}剩下的日子里没有合适的${res.near ? '。' : '，可以换下个月再看。'}`)}{res.near && <>{res.near.best ? <span className="alm-nw">最近 </span> : `最近${res.near.t === '平' ? '能办的一天' : '的好日子'}是`}{tidy([nearA(res.near.d), chong(res.near.d), ...(res.near.best ? ['，更好的', nearA(res.near.best.d), chong(res.near.best.d)] : []), '。'])}</>}</>]),
+                  : [<>{tidy(best.length ? `${monOf}剩下的日子最好也只是「平」。` : `${monOf}剩下的日子里没有合适的${res.near ? '。' : '，可以换下个月再看。'}`)}{res.near && <>{res.near.best ? <span className="alm-nw">最近 </span> : `最近${res.near.t === '平' ? '能办的一天' : '的好日子'}是`}{nearEnd(res.near.d, res.near.best ? '，' : '。')}{res.near.best && <>更好的{nearEnd(res.near.best.d, '。')}</>}</>}</>]),
                 // 第四轮 I-34：避开的时辰写出钟点（如开业的店避开午时 11–13 点）
                 // 设计复审 g4-50：要避开的比好时辰多时，不列一长串避开的，直说挑哪几个好时辰
                 ...(!good ? [] : avoidH.length && recH.length && recH.length < avoidH.length ? [<>{tidy(`${ran.event === 'kaiye' ? '开门、剪彩这一刻' : ''}挑上面的好时辰最稳妥；另有 ${avoidH.length} 个时辰要避开（${badH.length ? `和${hasBirth ? jw : '房子朝向'}不合的${badSelf.length ? '，加上 ' : ''}` : ''}${badSelf.length ? `${windowText(win)}里本身不好的` : ''}），`)}<OpenMore title="这一天">看是哪几个、为什么</OpenMore>。</>]

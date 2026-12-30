@@ -3,17 +3,17 @@ import { calUrl } from './calUrl';
 export { calUrl };
 import { chosenZone,  overseas,  type EventId, type ZiliaoHour } from './almanacShared';
 import { byClock, goAnyway, shareBase, workClock } from './calendarShare';
-import { amLocal, endedHours, topHour } from './decisive';
+import { amLocal, endedHours, hoursFor, topHour } from './decisive';
 import type { IcsDay } from './ics';
-import { bestHours, hourLabel, jieTag } from './hourSay';
+import { hourLabel, jieTag } from './hourSay';
 
 export function calTimes(date: string, hours: ZiliaoHour[] | undefined, ban: Set<string>, win?: string, ev?: EventId | 'all', set?: boolean): Pick<IcsDay, 'hours' | 'at' | 'note'> {
   if (!hours) return {};
   const gone = endedHours(date, hours); // 看的是今天，已经过了的钟点不再推荐
   // 记在选日子、今日、提醒叫他挑的那一段，写在头一个；别的好时辰跟在后面照钟点排。set：照习俗定的日子，页上从早说到晚（server openAt），取头一段
-  const bs = bestHours(hours.filter((h) => !gone.has(h.zhi)), ban, win).hours, { best } = topHour(ev && ev !== 'all' ? ev : 'jisi', bs, win);
+  const e0 = ev && ev !== 'all' ? ev : 'jisi', bs = hoursFor(e0, hours.filter((h) => !gone.has(h.zhi)), ban, win), { best } = topHour(e0, bs, win);
   if (!best) return {};
-  const hs = set ? byClock(bs) : [best, ...byClock(bs.filter((h) => h !== best))];
+  const hs = set && ev !== 'jisi' /* 祭祀先说最好的一段（盲审五 w30f-2），日历跟着 */ ? byClock(bs) : [best, ...byClock(bs.filter((h) => h !== best))];
   // 跨交节、夜里的，和指定了别处时区的，仍放全天
   const i = '子丑寅卯辰巳午未申酉戌亥'.indexOf(hs[0].zhi), zone = chosenZone(ev && ev !== 'all' ? ev : undefined); // 单给这件事选的办事地，从提醒页加进来也认
   return {

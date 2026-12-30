@@ -5,7 +5,7 @@
 import { alike, POINT, SAME, things, type Half } from './askFit';
 import { bookAsk } from './bookAsk';
 import { kindOf } from './folkAsk';
-import { toJian } from './fanti';
+import { toJian } from './jianti';
 
 export const NEAR = `
   三合属相有哪些 属相从初一还是立春算 两口子同属相好不好 本命年穿什么 本命年能不能结婚 什么叫犯太岁 太岁符戴到什么时候扔 年夜饭要几个菜 除夕为什么要守岁 除夕能不能洗澡 春节为什么贴春联 福字能倒着贴吗

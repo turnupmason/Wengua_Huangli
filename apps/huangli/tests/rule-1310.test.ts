@@ -177,8 +177,8 @@ describe('第 5 条：要生年干支的几条', () => {
   });
   it('日课四柱互冲互刑：定了时辰才说', () => {
     const zi = find((f) => f.zhi === '子');
-    expect(siZhuClash(zi.date, '卯时')).toMatch(/日子时卯相刑/);
-    expect(siZhuClash(zi.date, '午时')).toMatch(/日子时午相冲/);
+    expect(siZhuClash(zi.date, '卯时')).toMatch(/日支子、时支卯相刑/);
+    expect(siZhuClash(zi.date, '午时')).toMatch(/日支子、时支午相冲/);
     expect(siZhuClash(zi.date)).toBe('');
     expect(siZhuClash(zi.date, '辰时')).not.toMatch(/日子时辰/);
   });

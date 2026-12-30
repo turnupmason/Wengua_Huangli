@@ -69,6 +69,12 @@ describe('照开业那天倒着排', () => {
     expect(p.days.map((d) => d.e)).toEqual(['qiyue', 'zhuangxiu']);
     expect(p.days[0]!.date < p.days[1]!.date && p.late === undefined).toBe(true);
   }, 60_000);
+  it('最后二十几天正赶上过年、两样凑不齐的，往后再找，不说排不出（盲审五 w07m-1）', async () => {
+    const p = await shopPlan('2027-04-05', {}, {}, '2026-12-30');
+    expect(p.days.map((d) => d.e)).toEqual(['qiyue', 'zhuangxiu']);
+    expect(p.late ?? '').not.toMatch(/排不出/);
+    expect(p.days[0]!.date < p.days[1]!.date && p.days[1]!.date < '2027-04-05').toBe(true);
+  }, 60_000);
   it('来不及的直说；一天也排不出的叫改开业', async () => {
     const p = await shopPlan('2027-01-11', { sign: '2026-12-30' }, {}, NOW);
     expect(p.days).toEqual([{ e: 'zhuangxiu', date: '2027-01-01', tier: '次吉' }]);

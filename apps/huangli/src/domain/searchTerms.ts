@@ -12,8 +12,12 @@ import { addDays, fillEve, isTianshe, iso, lunarMD, md, nextDays, nextLeap, next
 import { shenPlain } from './shenPlain';
 
 export interface Go { href: string; label: string }
-/** 到书里讲它的那一节（每本书的头一篇，免费能看） */
-export const doc = (book: string, section: string, label: string): Go => ({ href: `#/dianji/book?b=${book}&d=${encodeURIComponent(`dianji/${book}.md`)}&s=${encodeURIComponent(section)}`, label });
+/** 到书里讲它的那一节（每本书的头一篇，免费能看）。写着「讲「X」的那一段」的带上 X，落到写着它的那一行并标黄（dianji.ts inSection；盲审五 w36m），整节都讲 X 的停在节头。h：那一行里的写法，和 X 不一样的才给 */
+export const doc = (book: string, section: string, label: string, h = ''): Go => {
+  const names = /讲「([^」]+)」的那一段/.exec(label)?.[1].split('、') ?? [], own = section.replace(/^[一二三四五六七八九十]+、/, '');
+  const at = [...new Set([...(names.includes(h) ? [] : names.filter((x) => x.length > 1)), h].map((x) => (x.length > 2 ? x.replace(/[日时]$/, '') : x)))].filter((x) => x && (/[、与]/.test(own) || !own.includes(x)));
+  return { href: `#/dianji/book?b=${book}&d=${encodeURIComponent(`dianji/${book}.md`)}&s=${encodeURIComponent(section)}${at.length ? `&h=${encodeURIComponent(at.join(' '))}` : ''}`, label };
+};
 export interface TermAnswer { say: string; /** SearchMore 接着说今天：「项」或「项:要对的那个」 */ at?: string; go: Go[]; hits?: { id: EventId }[]; taishen?: true }
 
 const TODAY: Go = { href: '#/today', label: '看今日宜忌' };
@@ -106,7 +110,7 @@ const far = (now: Date, d: string) => (Date.parse(d) - Date.parse(iso(now)) > 60
 const next = (now: Date, d: string) => (!d ? '' : d === iso(now) ? '今天就是。' : `今天不是，下一个是${far(now, d)}。`);
 const min = (xs: string[]) => xs.filter(Boolean).sort()[0] ?? '';
 export const search = (w: string): Go => ({ href: `#/dianji/search?q=${encodeURIComponent(w)}`, label: `到典籍里查「${w}」` });
-const link = (n: string, b: string, s: string) => (b ? doc(b, s, `典籍里讲「${n}」的那一段`) : search(n));
+const link = (n: string, b: string, s: string, h = '') => (b ? doc(b, s, `典籍里讲「${n}」的那一段`, h) : search(n));
 /** 太岁在哪边：按这一年的地支 */
 const SUI = ['正北', '东北', '东北', '正东', '东南', '东南', '正南', '西南', '西南', '正西', '西北', '西北'];
 /** 这天算哪一年的地支：过了立春才换 */
@@ -129,12 +133,12 @@ export function termAnswer(q: string, now: Date): TermAnswer | null {
   // 只看农历、节气就能算的，当场说今天是不是
   if (/^月忌日?$/.test(w)) return { say: `月忌是每月初五、十四、廿三。老说法这三天不办搬家、结婚、开业这类大事，理发、看病不在内。${next(now, min([5, 14, 23].map((d) => nextLunarDay(now, 0, d))))}`, go: [link('月忌', 'B007', '上朔、反支、四离四绝、月忌'), TODAY] };
   if (/^(?:杨公(?:十三)?忌日?|十三忌)$/.test(w)) return { say: `杨公忌一年十三天，从正月十三起，往后每月早两天。老说法不办搬家、结婚、动土这类大事，平常过日子不管；官修的《协纪辨方书》不认这个说法。${next(now, min(YANG.map(([m, d]) => nextLunarDay(now, m, d))))}`, go: [link('杨公忌', 'B007', '种种伪日'), TODAY] };
-  if (/^(?:四离|四绝|四离四绝|离日|绝日)日?$/.test(w)) return { say: `春分、秋分、夏至、冬至的前一天叫四离，立春、立夏、立秋、立冬的前一天叫四绝。老说法大事避开这八天，上班、近处走动不管。${next(now, liJue(now))}`, go: [link('四离四绝', 'B007', '上朔、反支、四离四绝、月忌'), TODAY] };
+  if (/^(?:四离|四绝|四离四绝|离日|绝日)日?$/.test(w)) return { say: `春分、秋分、夏至、冬至的前一天叫四离，立春、立夏、立秋、立冬的前一天叫四绝。老说法大事避开这八天，上班、近处走动不管。${next(now, liJue(now))}`, go: [link('四离四绝', 'B007', '上朔、反支、四离四绝、月忌', '四离、四绝'), TODAY] };
   if (/^天赦日?$/.test(w)) return { say: `天赦一年只有几天：春天的戊寅日、夏天的甲午日、秋天的戊申日、冬天的甲子日，老书说是最好的吉神之一。${next(now, nextDays(day, 1, isTianshe)[0])}${WHOLE}`, go: [link('天赦', 'B007', '天恩、天赦、天愿'), TODAY] };
-  if (/^(?:三伏|[初中末头二三]伏|入伏|伏天|三伏天|出伏)$/.test(w)) return { say: `夏至后第三个庚日入初伏，第四个庚日入中伏，立秋后头一个庚日入末伏。下一次入伏是${ymdSay(chufu(now))}。`, go: [link('三伏', 'B084', '三伏与寒食'), TODAY] };
+  if (/^(?:三伏|[初中末头二三]伏|入伏|伏天|三伏天|出伏)$/.test(w)) return { say: `夏至后第三个庚日入初伏，第四个庚日入中伏，立秋后头一个庚日入末伏。下一次入伏是${ymdSay(chufu(now))}。`, go: [link('三伏', 'B084', '三伏与寒食', '初伏'), TODAY] };
   if (/^(?:二十四节气|24节气|节气|交节)$/.test(w)) { const n = TERMS.map((t) => [nextTerm(day, t), t]).sort((a, b) => a[0].localeCompare(b[0]))[0]; return { say: `一年二十四个节气，记太阳走到哪儿；黄历换月看节气，不看农历初一。${n[0] === day ? `今天就是${n[1]}。` : `下一个是${n[1]}，${far(now, n[0])}。`}`, go: [link('二十四节气', 'B081', '二十四节气'), TODAY] }; }
   if (TERMS.includes(w) && w !== '清明' && w !== '冬至') { const d = nextTerm(day, w); return { say: `${w}是二十四节气之一，${d === day ? '今天就是。' : `下一次是${ymdSay(d)}。`}`, go: [{ href: `#/today?d=${d}`, label: `看${md(d)}的宜忌` }, link('二十四节气', 'B081', '二十四节气')] }; }
-  if (/^(?:旬空|旬中空亡|空亡|空亡时|落空亡)$/.test(w)) return { say: `旬空是一天里「落空」的两个时辰，老说法办喜事、上任、盖房、出远门要挑开，别的事不管。今天是${xun(dayGz(day)).kong.map((z) => `${z}时（${cn(z)}）`).join('和')}。`, go: [link('旬空', 'B007', '五不遇、九丑、旬空、截路空亡'), TODAY] };
+  if (/^(?:旬空|旬中空亡|空亡|空亡时|落空亡)$/.test(w)) return { say: `旬空是一天里「落空」的两个时辰，老说法办喜事、上任、盖房、出远门要挑开，别的事不管。今天是${xun(dayGz(day)).kong.map((z) => `${z}时（${cn(z)}）`).join('和')}。`, go: [link('旬空', 'B007', '五不遇、九丑、旬空、截路空亡', '旬中空亡'), TODAY] };
   if (/^(?:时破|破时|日破时)$/.test(w)) return { say: `时破是和这天相冲的那个时辰，办事避开它。今天是${CHONG(dayGz(day)[1])}时（${cn(CHONG(dayGz(day)[1]))}）。`, go: [TODAY] };
   if (/^喜神(?:方位?|在哪边?)?$/.test(w)) { const at = ({ 甲: '东北', 己: '东北', 乙: '西北', 庚: '西北', 丙: '西南', 辛: '西南', 丁: '正南', 壬: '正南', 戊: '东南', 癸: '东南' } as Record<string, string>)[dayGz(day)[0]]; return { say: `今天喜神在${at}。喜神管喜事：迎亲、出门，头几步朝那边走，图个好意头。`, go: [FANG, link('喜神', 'B008', '天乙贵人与喜神')] }; }
   const z = yearZhi(day);
@@ -159,11 +163,11 @@ export function termAnswer(q: string, now: Date): TermAnswer | null {
   if (/^宜忌?$|^忌$|^用事$/.test(w)) return { say: '「宜」是这天合适办的，「忌」是要避开的，说的都是专门挑日子的事；上班、平常过日子照常。', go: [TODAY] };
   // 建除单说一个字：「成日」「破日」
   const jc = /^([建除满平定执破危成收开闭])日$/.exec(w)?.[1];
-  if (jc) return { say: `「${jc}日」是建除十二日里的一天：${JIANCHU_SAY[jc]}。${WHOLE}`, at: `jianchu:${jc}`, go: [link('建除', 'B081', '三、十二直择吉术'), TODAY] };
+  if (jc) return { say: `「${jc}日」是建除十二日里的一天：${JIANCHU_SAY[jc]}。${WHOLE}`, at: `jianchu:${jc}`, go: [link('建除', 'B081', '三、十二直择吉术', jc), TODAY] };
   if (/^(?:冲[鼠牛虎兔龙蛇马羊猴鸡狗猪])?(?:煞[东南西北]|[东南西北]煞)?$/.test(w)) { const r = row(INDEX.get('冲煞')!, w); return { ...r, say: chongSha(w) ?? r.say }; }
   if (NAYIN.test(w)) return { ...row(INDEX.get('纳音')!, w), say: `「${w.replace(/命$/, '')}」是纳音里的一个：六十甲子两个一组，各配一个五行名。古人拿它看年、月、日属哪一行。` };
   if (XIU.test(w)) return { ...row(INDEX.get('二十八宿')!, w), say: `${w.length > 1 ? `「${w}」是二十八宿里的一宿，二十八天轮到一次。` : ''}${row(INDEX.get('二十八宿')!, w).say}`, at: `xiu:${w}` };
-  if (HUANG.includes(w) || HEI.includes(w)) return { say: `「${w}」是${HUANG.includes(w) ? '黄道六神之一，当值的日子、时辰算吉' : '黑道六神之一，当值的日子、时辰办大事差一些；平常过日子不用管'}。`, at: `shen:${w === '玄武' ? '元武' : w}`, go: [link('黄道、黑道', 'B081', '六、黄道吉日'), TODAY] };
+  if (HUANG.includes(w) || HEI.includes(w)) return { say: `「${w}」是${HUANG.includes(w) ? '黄道六神之一，当值的日子、时辰算吉' : '黑道六神之一，当值的日子、时辰办大事差一些；平常过日子不用管'}。`, at: `shen:${w === '玄武' ? '元武' : w}`, go: [link('黄道、黑道', 'B081', '六、黄道吉日', w), TODAY] };
   const gz = /^([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥])日?$/.exec(w)?.[1];
   if (gz && JIAZI.includes(gz)) return { say: `「${gz}」是六十甲子里的一个，六十天轮到一回。${next(now, nextDays(day, 1, (g) => g === gz)[0])}`, go: [link('六十甲子', 'B081', '六十甲子与纳音'), TODAY] };
   if (/^[甲乙丙丁戊己庚辛壬癸]日$|^[子丑寅卯辰巳午未申酉戌亥]日$/.test(w)) return { say: `${GAN.includes(w[0]) ? `「${w}」每十天一回` : `「${w}」每十二天一回，是老历法里地支轮到「${w[0]}」的那天`}。${next(now, nextDays(day, 1, (g) => g.includes(w[0]))[0])}`, go: [link('六十甲子', 'B081', '六十甲子与纳音'), TODAY] };
@@ -183,7 +187,7 @@ export function termAnswer(q: string, now: Date): TermAnswer | null {
 /** 平常话里另有意思的，不当神名答 */
 const SHEN_OFF = ['天后', '小时'];
 function row([, name, say, at, book, section]: (typeof ROWS)[number], w: string): TermAnswer {
-  return { say, ...(at ? { at } : {}), go: [link(name || w, book, section), at === 'fangwei' ? FANG : /五黄|二黑|飞星|九宫/.test(w) ? XIUFANG : TODAY], ...(section === '胎神' ? { taishen: true as const } : {}) };
+  return { say, ...(at ? { at } : {}), go: [link(name || w, book, section, /^jianchu:./.test(at) ? at.slice(8) : w.length > 1 ? w : ''), at === 'fangwei' ? FANG : /五黄|二黑|飞星|九宫/.test(w) ? XIUFANG : TODAY], ...(section === '胎神' ? { taishen: true as const } : {}) };
 }
 
 /** 典籍的检索框另答的几样：选日子那边由 searchAsk.ts、commonAsk.ts 答，去处不同（常问的话六丙，低·典籍）。说法都在注明的那一节里。 */
@@ -225,18 +229,18 @@ export const LIB: [RegExp, (w: string, now: Date) => Omit<TermAnswer, 'at' | 'hi
   [/^(?:看)?风水$|^阳宅$|^藏风得水$/, () => ({ say: '「风水」说的是挑住处、挑坟地的老讲究。老书一句话：得水为上，藏风次之，就是近水、背风。房子好不好这里不评；书桌、床头放哪边，今年哪一面别动工，可以查。', go: [T('wojia', '书桌、床头放哪边'), XIUFANG, link('风水', 'B049', '三、风水：藏风与得水')] })],
   // 《中华择吉》之外的通行说法，同 commonAsk.ts「黄历、通书、通胜，是一回事吗」
   [/^老?[黄皇]历$|^通书$|^历书$/, () => ({ say: '黄历就是旧时的历书：一天一页，写着农历、节气，和这天合适办什么、该避开什么。从前由朝廷颁发，叫「皇历」；民间自己编的多叫「通书」，粤港叫「通胜」。', go: [TODAY, { href: '#/pick', label: '挑个办事的日子' }] })],
-  [/^(?:今[天日])?(?:财神|财位)(?:方位?|位置|在哪.*|朝哪.*)?$/, (_, now) => ({ say: `今天财神在${caiFang(iso(now))}。老辈人出门先朝那边走几步，坐下来面朝那边，图个好意头。方位跟着日子换，明天${caiFang(addDays(iso(now), 1)) === caiFang(iso(now)) ? '也' : ''}在${caiFang(addDays(iso(now), 1))}。`, go: [FANG, link('方位', 'B018', '方位诸神')] })],
+  [/^(?:今[天日])?(?:财神|财位)(?:方位?|位置|在哪.*|朝哪.*)?$/, (_, now) => ({ say: `今天财神在${caiFang(iso(now))}。老辈人出门先朝那边走几步，坐下来面朝那边，图个好意头。方位跟着日子换，明天${caiFang(addDays(iso(now), 1)) === caiFang(iso(now)) ? '也' : ''}在${caiFang(addDays(iso(now), 1))}。`, go: [FANG, link('方位', 'B018', '方位诸神', '财神')] })],
   [/^冬至$|^清明$|^立春$/, (w, now) => { const d = nextTerm(iso(now), w); return { say: `${w}是二十四节气之一，${d === iso(now) ? '今天就是' : `下一次是${ymdSay(d)}`}。${w === '冬至' ? '这天白天最短，民间有祭祖的老习俗，数九也从这天数起。' : w === '立春' ? '择日的书从这天起算新的一年，属相也从这天换；民间过了年初一才算。' : '也是扫墓祭祖的日子，当天去就好，不用另挑。'}`, go: [{ href: `#/today?d=${d}`, label: `看${md(d)}的宜忌` }, link('二十四节气', 'B081', '二十四节气')] }; }],
   [/^黄道吉日$/, () => ({ say: '十二位神轮流当值，一天一位，其中六位是吉神，轮到他们的日子就叫黄道吉日。这只是许多讲究里的一条：哪天好，还要看办什么事。', go: [{ href: '#/pick', label: '说一件事，看哪天好' }, link('黄道吉日', 'B081', '六、黄道吉日')] })],
-  [/^(?:生肖|属相)?六冲$/, () => ({ say: '十二属相两两相对，叫六冲：鼠和马、牛和羊、虎和猴、兔和鸡、龙和狗、蛇和猪。日子冲到自己的属相，大事另挑一天；平常过日子不用管。', go: [HEHUN, link('冲', 'B081', '刑、冲、害、化、合')] })],
+  [/^(?:生肖|属相)?六冲$/, () => ({ say: '十二属相两两相对，叫六冲：鼠和马、牛和羊、虎和猴、兔和鸡、龙和狗、蛇和猪。日子冲到自己的属相，大事另挑一天；平常过日子不用管。', go: [HEHUN, link('冲', 'B081', '刑、冲、害、化、合', '六冲')] })],
   [/^(?:生肖|属相)?(?:三合|六合)局?$/, (w) => ({ say: `${w.includes('三合') ? '三合是三个一组，合得来的属相：猴鼠龙、蛇鸡牛、虎马狗、猪兔羊。' : '六合是两个一对，合得来的属相：鼠和牛、虎和猪、兔和狗、龙和鸡、蛇和猴、马和羊。'}日子和自己的属相相合，办事顺一些。`, go: [HEHUN, link('三合、六合', 'B008', '三合、五合、六合')] })],
-  [/^(?:相|六)害$|^相穿$/, () => ({ say: '属相之间合不来的一种，比相冲轻：鼠和羊、牛和马、虎和蛇、兔和龙、猴和猪、鸡和狗，一共六对。', go: [HEHUN, link('害', 'B081', '刑、冲、害、化、合')] })],
-  [/^(?:相|三|自)刑$/, () => ({ say: '属相之间合不来的一种，比相冲轻：鼠和兔；虎、蛇、猴；牛、狗、羊；龙、马、鸡、猪各和自己，叫自刑。', go: [HEHUN, link('刑', 'B081', '刑、冲、害、化、合')] })],
+  [/^(?:相|六)害$|^相穿$/, () => ({ say: '属相之间合不来的一种，比相冲轻：鼠和羊、牛和马、虎和蛇、兔和龙、猴和猪、鸡和狗，一共六对。', go: [HEHUN, link('害', 'B081', '刑、冲、害、化、合', '六害')] })],
+  [/^(?:相|三|自)刑$/, () => ({ say: '属相之间合不来的一种，比相冲轻：鼠和兔；虎、蛇、猴；牛、狗、羊；龙、马、鸡、猪各和自己，叫自刑。', go: [HEHUN, link('刑', 'B081', '刑、冲、害、化、合', '三刑')] })],
   [/^(?:好时辰|吉时|时辰吉凶)$/, (_, now) => ({ say: `一天十二个时辰，一个时辰两个钟头，有好有差，天天不一样。今天哪几个好，今日页「今天哪个时辰好」里写着。`, go: [{ href: '#/today', label: '看今天的好时辰' }, ...termAnswer('五不遇', now)!.go.slice(0, 1).map((x) => ({ ...x, label: '典籍里讲不顺的时辰那一段' }))] })],
   [/^农历$|^阴历$/, () => ({ say: '农历照月亮排月：初一看不见月亮，十五前后月圆。一年比公历少十来天，隔两三年添一个闰月。黄历上的月份另照节气换，不看初一。', go: [TODAY, link('闰月', 'B084', '闰月')] })],
   [/^奇门$|^奇门遁甲$/, () => ({ say: '奇门遁甲是古时候排盘挑时辰、挑方位的一套办法，和一天一页的黄历是两回事。这里只收书，不排盘。', go: [{ href: '#/dianji/book?b=B046', label: '打开《奇门遁甲统宗》' }] })],
   [/^八卦$/, () => ({ say: '乾、坤、震、巽、坎、离、艮、兑，八个卦各管一个方位、一种五行。黄历里说房子朝向、九星在哪一边，用的就是它。', go: [link('八卦', 'B008', '八卦与五行'), T('wojia', '书桌、床头放哪边')] })],
-  [/^河图(?:洛书)?$|^洛书$/, () => ({ say: '两张传下来的老图，用数字排方位。看今年哪一面别动工的九星，就是照洛书的次序一格一格走的。', go: [link('河图洛书', 'B007', '河图洛书、九宫与二十八宿'), XIUFANG] })],
+  [/^河图(?:洛书)?$|^洛书$/, () => ({ say: '两张传下来的老图，用数字排方位。看今年哪一面别动工的九星，就是照洛书的次序一格一格走的。', go: [link('河图洛书', 'B007', '河图洛书、九宫与二十八宿', '河图'), XIUFANG] })],
   [/^红鸾$|^天喜$|^红鸾天喜$|^红鸾星动?$/, () => ({ say: '红鸾、天喜是老书按出生年排的两颗喜星，说的都是婚事。看看就好，姻缘还看人。', go: [HEHUN, link('红鸾、天喜', 'B050', '天喜、红鸾')] })],
   [/^合婚$|^合八字$/, () => ({ say: '合婚就是把两个人的生日放在一起，看老书上合不合。几部书的讲究不一样，《协纪辨方书》说其中有些来历不明，不必当真。', go: [HEHUN, link('合婚', 'B007', '合婚之说')] })],
   [/^(?:二十四山|坐山|坐向|朝向|罗盘|罗经)$/, () => ({ say: '罗盘把一圈分成二十四份，每份叫一「山」，用来说房子、坟地背靠哪边、面朝哪边：背靠的叫「坐」，面朝的叫「向」。动工、下葬要拿它配日子。', go: [T('zuoxiang', '房子朝向配日子'), link('二十四山', 'B008', '二十四方位与节气方位')] })],
@@ -302,8 +306,10 @@ const book = (id: string, name: string): Go => ({ href: `#/dianji/book?b=${id}`,
 const without = (w: string, near: string, ...go: Go[]) => ({ say: `典籍里没收《${w}》这本。${near}`, go });
 /** 「本命年要注意什么」「看风水的书」：问法剥掉，剩下的词认得才算（known）；认不得的给空，照原话办。 */
 const ASKING = /(?:需?要|该|得)?(?:注意|讲究|准备|看|忌讳?|避开?)(?:点|些)?(?:什么|啥|哪些)$|(?:要|该|得)?(?:怎么|咋|如何)(?:办|化解?|破解?|过|挑|选)(?:才好|好)?$|(?:都|是)?有(?:什么|啥|哪些)(?:讲究|说法|忌讳|规矩|影响|用)$|(?:能不能|可不可以|是不是|会不会).{0,8}$|是谁$|的(?:书|古书|典籍|古籍)$/;
+/** 「请老师看看搬家」「搬家看看」：请人看看的客气话去掉（盲审五 w36m：整句说没找到，单搜「搬家」却有一百多处） */
+const LOOK = '(?:看看|看一?下|查查|查一?下|问问|问一?下|说说|讲讲)', SEE = new RegExp(`^(?:请|麻烦|劳烦|我?想|您|你|老师|师傅|大师|先生|帮忙|帮我|帮|给我)*${LOOK}|${LOOK}$`);
 export function askedWord(q: string, known: (w: string) => boolean): string {
-  const w = q.replace(/[？?。！!，,\s]/g, '').replace(/^(?:请问|想问|想知道)/, ''), c = w.replace(ASKING, '').replace(/^.*为什么要?/, '');
+  const w = q.replace(/[？?。！!，,\s]/g, '').replace(/^(?:请问|想问|想知道)/, ''), c = w.replace(ASKING, '').replace(/^.*为什么要?/, '').replace(SEE, '');
   return c !== w && c.length > 1 ? [c.replace(/^(?:看|讲|说|关于)/, ''), c].find(known) ?? '' : '';
 }
 /** 典籍里搜一个常见的词：先看上面这几样，再看首页老词那张表。q：转成简体、去了书名号的。 */

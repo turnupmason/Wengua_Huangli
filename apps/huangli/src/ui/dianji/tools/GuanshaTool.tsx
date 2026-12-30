@@ -196,7 +196,7 @@ export default function GuanshaTool() {
                 ...(grown ? [] : ['这些和孩子的健康无关；身体不舒服，去看医生。']), // 填的是大人的生日就不说这句（同上面第九轮 T7）
               ]}
             />
-            <ShareBar key={`s${JSON.stringify(ran)}`} tool="小儿关煞" path="guansha" big={head} lines={shareLines} note="旧时民俗，和孩子的健康无关" />
+            <ShareBar key={`s${JSON.stringify(ran)}`} tool="小儿关煞" path="guansha" {...(head.endsWith('；填上出生时刻才看得全') ? { big: `按出生日期看，${who}没犯关`, sub: '没填出生时刻，还没看全' } : { big: head }) /* 原来大字放不下，截掉的正是这半句（盲审五 w58f-4） */} lines={shareLines} note="旧时民俗，和孩子的健康无关" />
             <More title="两部古书怎么说">
               {hits.length > 0 && <p>{tidy('上面的叮嘱，书里写了的照书说，没写的是照这个关的名字说的。')}</p>}
               {hits.some((r) => TOPIC[r.key]) && <p>{tidy('下面是书里的旧名字，有的听着吓人，只是从前的叫法。')}</p>}

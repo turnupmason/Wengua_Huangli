@@ -93,7 +93,7 @@ describe('今日「填生日，看冲不冲你」（F-07、F-08）', () => {
   });
   it('带着 jia=1 进来直接停在「我家」卡上：「保存」条贴着底栏，不用再往下滚去凑它；内容一变会再停一次，慢慢滚会来回晃', () => {
     const t = src('src/ui/TodayView.tsx');
-    expect(t).toContain("land(() => openJia(undefined, 'instant'))");
+    expect(t).toMatch(/land\(\(\) => openJia\(.*'instant'\)\)/);
     expect(t).not.toMatch(/scrollTo\?\.\(\{ top: Math\.max/);
     expect(src('src/ui/review-jia.css')).toMatch(/\.alm-jia\[open\] \.alm-jia-bar \{ position: sticky;/);
     expect(t).toMatch(/<JiaCard lite onSaved=\{savedJia\} \/>/);

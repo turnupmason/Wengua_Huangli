@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { mdOf, weekOf } from '../domain/familyDays';
-import { hourLead } from '../domain/goodHours';
 import { useJia } from '../services/jia';
 import { permission, turnOn, useRemind } from '../services/remind';
 import { NoNotify } from './NoNotify';
@@ -33,12 +32,13 @@ export function WeekView() {
       {!w ? (r.error ? <p className="alm-state is-error" role="alert">{tidy('这几天没取到，可能是网络不好。')}<button type="button" onClick={r.retry}>重试</button></p> : <p role="status">正在排…</p>) : <>
         {!w.sad && things}
         <section className="home-days is-card">
-          <h2 className="shun-head">每天<small>{tidy('钟点是平常办事用的')}</small></h2>
+          <h2 className="shun-head">每天<small>{tidy(`钟点是平常办事用的${w.rows.some((d) => d.chong) ? '；写着冲谁的，平常事照常' : ''}`)}</small></h2>
           <ul className="home-rows">{w.rows.map((d) => (
             <li key={d.date}><span>
-              <span className="shun-day"><a href={`#/today?d=${d.date}`}>{tidy(`${weekOf(d.date)} ${mdOf(d.date)}`)}</a>{d.hour && !d.own.some((x) => /七$|百日|忌日|周年/.test(x.name) && !/(在一起|结婚|领证|搬家|开业).*周年/.test(x.name)) /* 上香另有钟点，点进去看（盲审 s11） */ && <small>{tidy(whole(d.hold ? `${hourLead(true)} ${d.hour}` : /^\d/.test(d.hour) ? `好钟点 ${d.hour}` /* 只有数字的看不出是什么（盲审三 t23f-14） */ : d.hour))}</small>}{!d.hour && d.say && !d.own.length && !/点/.test(d.say) && <small>{tidy('没有特别好的钟点')}</small> /* 只空着，不知是没有还是漏了（盲审三 t22m） */}</span>
+              <span className="shun-day"><a href={`#/today?d=${d.date}`}>{tidy(`${weekOf(d.date)} ${mdOf(d.date)}`)}</a>{d.hour && !d.own.some((x) => /七$|百日|忌日|周年/.test(x.name) && !/(在一起|结婚|领证|搬家|开业).*周年/.test(x.name)) /* 上香另有钟点，点进去看（盲审 s11） */ && <small>{tidy(whole(/^\d/.test(d.hour) ? `好钟点 ${d.hour}` /* 只有数字的看不出是什么（盲审三 t23f-14）；一律这一个叫法，不和「要办事就挑」轮着出（盲审五 w25f） */ : d.hour))}</small>}{!d.hour && d.say && !d.own.length && !/点/.test(d.say) && <small>{tidy('没有特别好的钟点')}</small> /* 只空着，不知是没有还是漏了（盲审三 t22m） */}</span>
               {d.own.map((x) => <span key={x.name}><b><a href={x.hash}>{tidyUser(x.name)}</a></b>{x.say && <>　<Phrases s={whole(x.say)} /></>}</span>)}
               {d.say && <span>{tidy(d.say)}</span>}
+              {d.chong && <small>{tidyUser(d.chong)}</small>}
               {!d.say && !d.hour && !d.own.length && <span>{tidy('没有特别好的钟点，平常事照办。')}</span>}
             </span></li>
           ))}</ul>
@@ -64,7 +64,7 @@ function Thing({ t }: { t: WeekThing }) {
       {k ? <span>{tidy(k === 'next' ? `已经定了${mdOf(d)}（${weekOf(d)}）` : `${mdOf(d)}${did}`)}</span>
         : t.days.length ? <span className="shun-picks">{t.days.slice(0, 3).map((x) => <span key={x.date}><a href={t.own ? `#/today?d=${x.date}` : `#/pick?e=${t.event}&m=${x.date.slice(0, 7)}&d=${x.date}`}><Nw>{`${weekOf(x.date)} ${mdOf(x.date)}`}</Nw></a>{x.note && <small>{tidy(whole(noteSay(x.note)))}</small>}</span>)}{t.slow && <span className="shun-slow">{tidy(t.slow)}</span>}</span>
           : t.event === 'yanke' ? <span>{tidy(t.slow === '这几天不急着约' ? `${t.slow}。` : `哪天都行，${t.slow || '大家有空就好'}。`)}</span> /* 吃顿饭不用等日子（r02-F） */
-          : <span>{tidy(t.nian ? '除夕到初三先不排，' /* 盲审三 t19m-M3 */ : '这几天没有特别合适的，')}<a href={`#/pick?e=${t.event}`}>往后看看<span className="go" aria-hidden="true"> ›</span></a></span>}
+          : <span>{tidyUser(t.heal ? `${t.heal}后先养着，这几天没排；哪天能洗头问医院。` /* 不说「没有合适的」：选日子那天写着上吉（盲审五 w10f-6） */ : t.nian ? '除夕到初三先不排，' /* 盲审三 t19m-M3 */ : '这几天没有特别合适的，')}<a href={`#/pick?e=${t.event}`}>往后看看<span className="go" aria-hidden="true"> ›</span></a></span>}
     </span></li>
   );
 }

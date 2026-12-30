@@ -4,6 +4,7 @@
  */
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { fieldHelp, loadScore, okay, okayed, plainDay, settled, tone } from '../domain/fieldHelp';
+import { cutText } from '../domain/cutText';
 import { commonAsk, type HelpKind } from '../domain/qiuzhu';
 import { CARD_LEFT, CrisisHelp, HelpLine, Other, PhoneLine, Phones } from './CrisisHelp';
 import { tidy, tidyUser, withGo } from './tidy';
@@ -80,13 +81,13 @@ export function Say({ value, onValue, max = 300, plain = '', keep, skip, note, l
 }) {
   const [, seen1] = useState(0), [typed, setTyped] = useState<{ t: string; out: string } | null>(null); // 屏上的和交出去的不一样时才有；外面换了值就作废
   const text = typed && typed.out === value ? typed.t : value, box = useRef<HTMLElement>(null), soft = useRef<HTMLDivElement>(null);
-  const put = (t: string) => { const out = keep ? t : !skip?.(t) && fieldHelp(t) ? plain : t.slice(0, max); setTyped(out === t ? null : { t, out }); onValue(out); };
+  const put = (t: string) => { const out = keep ? t : !skip?.(t) && fieldHelp(t) ? plain : cutText(t, max); setTyped(out === t ? null : { t, out }); onValue(out); };
   const Help = row ? SayRow : SayHelp, k0 = useTone(text, skip), near = k0 === 'ask' && text.trim().length > 3, k = k0 === 'ask' ? null : k0;
   useEffect(() => { if (near) seen(soft.current); }, [near]);
   const told = note ?? (plain ? `这句不存，也不发出去，那里写「${plain}」。平常的话，换个说法就能写。` : NOT_KEPT), said = useCardStays(text, box, told);
   return <>{children({ value: text, maxLength: 300, onChange: (e) => { box.current = e.target; said.current = skip?.(e.target.value) ? '' : e.target.value; put(e.target.value); }, onFocus: () => { void loadScore(); }, onBlur: () => { if (!k) setTyped(null); [60, 500].forEach((ms) => setTimeout(() => seen(soft.current), ms)); /* 「记下了」那行插在上面、键盘收走，把号码顶到底栏后面的 */ } }, <>
-    {k ? <div ref={soft} style={{ display: 'contents' }}><Help k={k as HelpKind} onPlain={() => { okay(text); okay(text.slice(0, max)); put(text); seen1((n) => n + 1); }} note={told} /></div> : text.trim().length > 3 && !skip?.(text) && (near ? <div ref={soft}><HelpLine loud /></div> : (ASKS.test(text) && !settled(text) && !commonAsk(text)) || okayed(text) /* 点错了也看得见号码 */ ? <HelpLine loud /> : line && <HelpLine />)}
-    {!k && max < 300 && text.length >= max && <small className="alm-jia-small" role="note">{tidy(`最多 ${max} 个字${text.length > max ? '，后面的不记' : ''}`)}</small>}
+    {k ? <div ref={soft} style={{ display: 'contents' }}><Help k={k as HelpKind} onPlain={() => { okay(text); okay(cutText(text, max)); put(text); seen1((n) => n + 1); }} note={told} /></div> : text.trim().length > 3 && !skip?.(text) && (near ? <div ref={soft}><HelpLine loud /></div> : (ASKS.test(text) && !settled(text) && !commonAsk(text)) || okayed(text) /* 点错了也看得见号码 */ ? <HelpLine loud /> : line && <HelpLine />)}
+    {!k && max < 300 && text.length >= max && <small className={`alm-jia-small${text.length > max ? ' say-over' : ''}`} role="note">{tidyUser(`最多 ${max} 个字${text.length > max ? `${/\p{Extended_Pictographic}/u.test(text) ? '，一个表情算好几个' : ''}，后面的「${((r) => ((t) => `${t}${t === r ? '' : '…'}`)(cutText(r, 12)))(text.slice(cutText(text, max).length))}」不记` /* 写明丢的是哪几个字（盲审五 w38m-M1） */ : ''}`)}</small>}
   </>)}</>;
 }
 /** 只收日期、数字的格子：写进来的是求助的话，也在底下给电话。 */

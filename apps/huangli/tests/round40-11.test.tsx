@@ -242,7 +242,7 @@ describe('第二轮四处', () => {
       const t = drawn((k) => drawDayShort(k, { ...c, qr: base.qr })).all;
       if (shortLines(c.lines, c.fixed ? '' : c.tier).indexOf(w) > 2 || !t.includes(briefWhy(w).slice(-5)) || (/平|凶/.test(c.tier) && !c.fixed && !t.includes('备选：'))) bad.push(`${d.date} ${ev} ${c.tier} ${briefWhy(w)}`);
     }
-    expect(n).toBeGreaterThan(60); expect(bad).toEqual([]);
+    expect(n).toBeGreaterThan(60); expect(bad.join('；')).toBe('');
   }, 60_000);
   it('母亲节、父亲节：图和页面问同一处；记着忌日、一年里送走过人的只留节日名', async () => {
     expect(['2027-05-09', '2027-06-20', '2027-05-02', '2027-12-25', '2027-02-14'].map(westOf)).toEqual(['母亲节', '父亲节', '', '圣诞节', '情人节']);
@@ -270,7 +270,7 @@ describe('日子别人定的（考试、面试、看病、手术、体检、打�
         expect(got.all, at).toContain('照定好的时间去'); expect(got.all, at).toContain(eve); expect(got.all, at).not.toMatch(BAN);
         expect(got.all.includes('照常去'), at).toBe(!good); expect(got.all, at).not.toContain('照常办'); expect(wrong(got), at).toEqual([]);
       }
-      const t = shareText(o); if (!good) expect(t.split('\n')[0], at).toMatch(/，照常去$/); expect(t.split('\n')[1], at).toBe('照定好的时间去'); expect(t, at).toContain(eve); expect(t, at).not.toMatch(BAN);
+      const t = shareText(o); if (!good) expect(t.split('\n')[0], at).toMatch(/，照常去$/); expect(t.split('\n')[1], at).toBe(ev === 'qiuyi' ? '哪天做听医生的，照定好的时间去' : '照定好的时间去'); expect(t, at).toContain(eve); expect(t, at).not.toMatch(BAN);
       if (j.date > '2027-01-06') continue;
       for (const free of ['凶', '平', undefined]) expect(shareText({ date: j.date, eventLabel: name, ev, previewTier: free, leaf: leafAnswer(j.date), out: '1月8日更好' } as never), at).not.toMatch(BAN);
       const go = name === '面试' ? '?go=m' : name === '开庭' ? '?go=t' : '', h = appPage(new URL(`https://x.y/s/${ev}/${j.date}${go}`))!.html, card = h.slice(0, h.indexOf('<body')) + /<h1>[\s\S]*?<a class="btn"/.exec(h)![0];

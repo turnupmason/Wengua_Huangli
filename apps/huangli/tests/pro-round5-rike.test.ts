@@ -50,9 +50,10 @@ describe('装修入伙日课', () => {
   it('排反了提醒（相邻已定的两项比，同一天不算反；没定的跳过）', () => {
     const ok = { dongtu: '2027-03-01', anmen: '2027-03-01', anzao: '2027-04-20', banjia: '2027-04-20', anchuang: '2027-04-22' };
     // 第八轮 F29、K11-2（w2-B1）：没填工期、安门和装修开工同一天，提醒一句（先后不算反）
-    expect(orderWarnings('zhuangxiu', at(ok)).map((x) => x.ids)).toEqual([['dongtu', 'anmen']]);
+    // 没答工期的按两个月算（盲审五）：入宅离开工 50 天，也提醒
+    expect(orderWarnings('zhuangxiu', at(ok)).map((x) => x.ids)).toEqual([['dongtu', 'banjia'], ['dongtu', 'anmen']]);
     expect(orderWarnings('zhuangxiu', at(ok), false, 30)).toEqual([]);
-    const w = orderWarnings('zhuangxiu', at({ ...ok, anmen: '2027-02-20' }));
+    const w = orderWarnings('zhuangxiu', at({ ...ok, anmen: '2027-02-20' }), false, 30);
     expect(w.map((x) => x.ids)).toEqual([['dongtu', 'anmen']]);
     expect(w[0].text).toContain('安门（装大门）（2月20日）排在了装修开工（3月1日）之前');
     expect(orderWarnings('zhuangxiu', at({ dongtu: '2027-05-01', banjia: '2027-04-20' })).map((x) => x.ids)).toEqual([['dongtu', 'banjia']]);

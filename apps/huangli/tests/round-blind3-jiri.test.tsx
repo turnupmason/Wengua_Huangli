@@ -65,16 +65,16 @@ describe('每月的事点「交了」（t26m-2）', () => {
   it('点了还在：写哪天的交了、下回哪天，能撤回', () => {
     next({ name: '还房贷', date: '2026-12-31', every: true });
     mine(); expect(row('还房贷')).toMatch(/12月31日（周四），明天，每月都记/);
-    tap('还房贷12月31日交了');
+    tap('交了，还房贷12月31日');
     expect(row('还房贷')).toMatch(/1月31日（周日），.*每月都记.*12月31日的，交了撤回/);
     expect(openDates('2026-12-30')).toHaveLength(0); // 首页、提醒不再倒数这一回
-    tap('12月31日的还房贷，撤回');
-    expect(row('还房贷')).toMatch(/12月31日（周四），明天/); expect(btn('还房贷12月31日交了')).toBeTruthy();
+    tap('撤回，12月31日的还房贷');
+    expect(row('还房贷')).toMatch(/12月31日（周四），明天/); expect(btn('交了，还房贷12月31日')).toBeTruthy();
   });
   it('过了那天没点的：看得出上个月那回，补一下就好', () => {
     next({ name: '交房租', date: '2026-12-05', every: true }); setAnswer({ name: '交房租', date: '2026-12-05' }, 'seen'); at('2027-01-06');
     mine(); expect(row('交房租')).toMatch(/2月5日.*1月5日的，交了没有？/);
-    tap('1月5日的交房租，交了'); expect(row('交房租')).toMatch(/1月5日的，交了撤回/);
+    tap('交了，1月5日的交房租'); expect(row('交房租')).toMatch(/1月5日的，交了撤回/);
   });
   it('刚记的、头一回写在以前的，不一记下就问', () => {
     render(<FamilyDays />); tap('＋记一个日子'); tap('别的'); tap('每月'); type('什么日子', '还车贷'); type('头一回哪天', '2026-12-10'); tap('记下');
@@ -93,12 +93,12 @@ describe('只这一回的（t26m-3）', () => {
   it('过了那天先问，不直接写成办过了；办了的记进去，能撤回', () => {
     at('2027-01-13'); mine();
     expect(row('换身份证')).toMatch(/1月12日（周二），办了没有？/); expect(doneDates('2027-01-13')).toEqual([]);
-    tap('换身份证办了');
+    tap('办了，换身份证');
     expect(text()).toMatch(/换身份证，办了。撤回/); expect(doneDates('2027-01-13').map((x) => x.name)).toEqual(['换身份证']);
     tap('撤回'); expect(doneDates('2027-01-13')).toEqual([]); expect(row('换身份证')).toMatch(/办了没有？/);
   });
   it('没办的改一天，接着倒数', () => {
-    at('2027-01-13'); mine(); tap('换身份证还没，改一天');
+    at('2027-01-13'); mine(); tap('还没，改一天，换身份证');
     type('哪天', '2027-01-10'); tap('保存'); expect(text()).toMatch(/这天已经过了，换一天。/);
     type('哪天', '2027-01-20'); tap('保存');
     expect(text()).toMatch(/改好了。1月20日（周三）。/); expect(unsaidDates('2027-01-13')).toEqual([]); expect(readKept().next).toEqual([{ name: '换身份证', date: '2027-01-20' }]);

@@ -10,15 +10,15 @@ import { ZhDate } from '../../JiaParts';
 import type { Wenchang } from '../../../domain/wenchang';
 import { Answer, More, Todo } from '../answer';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
-import { bornKids, gzFor, isLichunDay, jiaNames, meBirth, useJia, type Jia } from '../../../services/jia';
-import { examDays } from '../../../services/picked';
+import { bornKids, gzFor, isLichunDay, jiaNames, meBirth, useJia, yearGz, type Jia } from '../../../services/jia';
+import { comingDates } from '../../../services/picked';
 import { fetchLeaf, fetchOften, fetchZiliao } from '../../../services/api';
 import { holidayDefault } from '../../../services/holidayRegion';
 import { addDays } from '../../../domain/searchDays';
 import { CHONG, dayGz } from '../../../domain/ganzhi';
 import { laoJi } from '../../../domain/laoJi';
 import { PERIOD } from '../../../domain/hourSay';
-import { Bad, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth, shiSay, useRun } from '../toolKit';
+import { Bad, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth, TimeZh, shiSay, useRun } from '../toolKit';
 import { PickLink } from '../../PickLink';
 import { BirthInput } from '../../BirthInput';
 import { DateBox } from '../../DateBox';
@@ -89,9 +89,11 @@ export default function WenchangTool() {
   // 定好安床那张卡点来的（desk=me）：卡上已照「你」算出哪边，直接带入（盲审三 t05m-10）
   const [me] = useState(() => (/[?&]desk=me/.test(location.hash) ? adults.find((x) => x.birth === meBirth(jia)) : undefined));
   // 选日子里定过考试的，日子带过来（N07-F、N29-8）
-  const saved = useSaved<F>(), fixed = desk ? undefined : examDays().find((d) => d >= now.date);
+  const saved = useSaved<F>(), fixed = desk ? undefined : comingDates(now.date).find((x) => x.event === 'kaoshi' && !/面试|见工/.test(x.name))?.date; // 面试不当考试带进来（盲审五 w55f-4）
   const [form, setForm] = useDraft<F>('wenchang', saved ?? { who: k0?.name ?? '', birth: k0?.birth ?? (people.length ? '' : lastBirth('kid')?.birth ?? ''), time: k0?.time ?? '', exam: '' }, JSON.stringify(kids), me ? { who: me.name, birth: me.birth, time: me.time ?? '' } : !saved && fixed ? { exam: fixed } : undefined);
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
+  /** 立春那天生的，在这里填了时刻就按填的算（盲审五 w28m-11：原来叫人跑去「我家」填） */
+  const gzOf = (f: F) => (isLichunDay(f.birth) && f.time && !people.some((x) => x.birth === f.birth && x.time === f.time) ? yearGz(f.birth, f.time) : gzFor(jia, f.birth));
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Wenchang | null>(null);
   const [good, setGood] = useState<Good | null | undefined>();
@@ -119,7 +121,7 @@ export default function WenchangTool() {
     ok();
     setRan(form);
     noteBirth(form);
-    const gz = gzFor(jia, form.birth)!;
+    const gz = gzOf(form)!;
     const r = calc.now!.wenchang(gz, now.date, form.exam || undefined);
     setRes(r);
     setGood(undefined);
@@ -140,7 +142,7 @@ export default function WenchangTool() {
       if (first && first <= addDays(now.date, 14)) return;
       const exam = first ? undefined : await examDay(calc.now!.nextZhiDays(z, now.date, 28).slice(8));
       const d = await import('../../../services/ahead') /* 带历法库，用到再下 */.then((m) => m.soonFlat(now.date, 'kaoshi', jia)).catch(() => '');
-      const soon = d && CHONG(dayGz(d)[1]) !== gzFor(jia, form.birth)?.[1] ? d : '';
+      const soon = d && CHONG(dayGz(d)[1]) !== gzOf(form)?.[1] ? d : '';
       if (latest.current === key) setGood({ ...x, ...(first ? {} : { exam }), soon });
     });
   };
@@ -166,6 +168,7 @@ export default function WenchangTool() {
           </div>
         )}
         <Bad at={at('birth')}><BirthInput label={!desk ? (pickWho && !kids.length ? '考试的人的生日' : '学生生日') : pickWho ? '生日' : '用桌子的人的生日'} value={form.birth} onChange={(v) => set({ birth: v, who: '', time: '' })} /></Bad>
+        {isLichunDay(form.birth) && <label>出生时刻（选填）<DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /><TimeZh t={form.time} /></label>}
         {(!desk || form.exam) && <Bad at={at('exam')}><label>考试日子（选填）<DateBox type="date" value={form.exam} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ exam: e.target.value })} /><ZhDate value={form.exam} /></label></Bad>}
       </Form>
       <Live say={res ? '文昌方位已列出' : ''} />
@@ -174,9 +177,9 @@ export default function WenchangTool() {
           const m = calc.now!.mainZhi(res);
           const by = (book: string) => res.wenchang.find((x) => x.books.includes(book))!.zhis;
           const days = good?.days ?? [];
-          const chong = CHONG(gzFor(jia, ran.birth)![1]) === m.zhi;
+          const chong = CHONG(gzOf(ran)![1]) === m.zhi;
           // 去选日子按这一位算：家里的带上是谁，手填的把生日带过去
-          const forW = kids.some((k) => k.birth === ran.birth) ? gzFor(jia, ran.birth)! : jia.single ? '' : ran.birth === jia.nvBirth ? '妻子' : ran.birth === jia.birth ? '丈夫' : '', w = forW && `&w=${encodeURIComponent(forW)}`;
+          const forW = kids.some((k) => k.birth === ran.birth) ? gzOf(ran)! : jia.single ? '' : ran.birth === jia.nvBirth ? '妻子' : ran.birth === jia.birth ? '丈夫' : '', w = forW && `&w=${encodeURIComponent(forW)}`;
           const told: Jia = forW || (jia.single && ran.birth === jia.birth) ? jia : { single: true, birth: ran.birth, time: ran.time || undefined, nanName: who };
           const year = now.date.slice(0, 4);
           const exam = res.exam;
@@ -218,7 +221,7 @@ export default function WenchangTool() {
                 ]}
               />
               {ran.birth > now.date && <p className="dj-scope">{tidy(`孩子还没出生，按预产期（${ran.birth.slice(0, 4)}年）算；${/-0[12]-/.test(ran.birth) ? '立春前后出生属相会差一年，' : ''}生了以后按真实生日再看一次。`)}</p>}
-              {isLichunDay(ran.birth) && !ran.time && <p className="dj-scope">{tidy(`${who}生在立春那天，属相要看几点出生，现按立春后算；在「我家」填上出生时刻会更准。`)}</p>}
+              {isLichunDay(ran.birth) && !ran.time && <p className="dj-scope">{tidy(`${who}生在立春那天，属相要看几点出生，现按立春后算；点最上面的「改」，填上出生时刻会更准。`)}</p>}
               {adult && <SaveBirth me={ran} />}
               {!desk && <Todo
                 items={[

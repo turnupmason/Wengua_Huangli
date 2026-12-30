@@ -249,7 +249,7 @@ describe('P8 文昌位', () => {
   });
   it('成年考生自己填：不叫「孩子」（k16-B3 z1-T4）', async () => {
     const t = await go('2003-08-15');
-    expect(t).not.toMatch(/孩子/);
+    expect(t.replace(/孩子的(?=[^\n]{0,40})/, '') /* 底下「存进我家：自己、孩子的」那颗钮不算 */).not.toMatch(/孩子/);
     expect(t).toMatch(/考生|自己/);
   });
 });

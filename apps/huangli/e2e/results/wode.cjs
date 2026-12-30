@@ -44,7 +44,7 @@ module.exports = [
   } },
   { name: '结果-我的-每月的事不记了能撤回', hash: '#/wode', ls: { ...SEED.TWO, 'huangli.kept.v1': { next: [{ name: '交房租', date: '2026-12-31', every: true }] } }, run: async (page, { settle }) => {
     await page.getByRole('button', { name: /^去掉：交房租/ }).click(); await settle(page);
-    await page.getByRole('button', { name: '去掉每月的交房租' }).click(); await page.clock.runFor(400);
+    await page.getByRole('button', { name: '以后每月都不记了，交房租' }).click(); await page.clock.runFor(400);
     must(!/交房租/.test(await text(page, 'main section')), '点了还在');
     await page.getByRole('button', { name: '撤回' }).click(); await settle(page);
     must(/交房租[\s\S]{0,30}每月都记/.test(await text(page)), '撤回以后没回来');

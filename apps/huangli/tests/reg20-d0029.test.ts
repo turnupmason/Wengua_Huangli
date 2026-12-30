@@ -38,10 +38,10 @@ describe('H1 做寿材上马杀日在前端统一封顶凶', () => {
     expect(fixed.every((x, i) => ['凶', '大凶'].includes(tierOf(x)) || tierOf(x) === tierOf(days[i]))).toBe(true);
   });
   it('白话按「我家」的称呼说，等级说明说最多只算凶；详情另一句只说生日没上传', () => {
-    expect(plainXz('上马杀日（36岁，辛未年生）', true, true, { 未: '你' })).toBe('这天是你（36 岁）的上马杀日，《剋择讲义》说大忌做寿材，不能用');
+    expect(plainXz('上马杀日（36岁，辛未年生）', true, true, { 未: '你' })).toBe('这天按你的岁数（36 岁），老书说不宜做寿材，不能用' /* 盲审五 w11m-2：名目收进依据 */);
     const d = shangmaFix(days, '1991-06-06', '辛未').find((x) => x.date === '2026-12-18')!;
-    expect(tierTrace(d, { single: true, owners: { 未: '你' } }).text).toMatch(/上马杀日.*最多只算「凶」/);
-    expect(shangmaSay('shoumu', '1991-06-06', '2026-12-18')).toMatch(/^上马杀日的岁数按「我家」存的生日在这台手机上算，生日没有上传/);
+    expect(tierTrace(d, { single: true, owners: { 未: '你' } }).text).toMatch(/老书说不宜做寿材.*最多只算「凶」/);
+    expect(shangmaSay('shoumu', '1991-06-06', '2026-12-18')).toMatch(/^岁数按「我家」存的生日在这台手机上算，生日没有上传/);
     expect(shangmaSay('shengji', '1991-06-06', '2026-12-18')).toBe('');
   });
   it('分享签名：sm=1 只许把做寿材压到凶，不许抬，也不许别的事', async () => {
@@ -73,7 +73,7 @@ describe('M3 做寿材、修生基整年不宜的年份（与服务器同一算�
       }
   });
   it('辛未生：2027 遊魂、2028 上马杀年', () => {
-    expect(livingYears('shoumu', '辛未', [2026, 2027, 2028, 2029])).toEqual(['2027年（丁未年）逢老书说的凶年「遊魂」', '2028年（戊申年）逢上马杀年'] /* 第八轮三 G1：去术语 */);
+    expect(livingYears('shoumu', '辛未', [2026, 2027, 2028, 2029])).toEqual(['2027年', '2028年'] /* 盲审五 w11m-2：名目收进依据 */);
   });
 });
 

@@ -11,7 +11,7 @@ export function toldOf(q: string): Told | null {
   const hs = [...(p.get('hs') ?? '')].filter((z) => '子丑寅卯辰巳午未申酉戌亥'.includes(z)).slice(0, 3);
   return {
     q, tier, off: Number(p.get('off') ?? NaN),
-    hour: hs.length ? `钟点挑${hs.map((zhi) => hourLabel({ zhi, range: zhiRange(zhi) })).join('、')}` : '',
+    hour: hs.length ? `钟点挑${hs.map((zhi) => hourLabel({ zhi, range: zhiRange(zhi) }).replace(/^(午时.*)）$/, p.get('e') === 'jiaqu' ? '$1，宜取 11–12 点）' : '$&') /* 同发的人那张卡 */).join('、')}` : '',
     by: b && g ? `按两人${born ? '生日' : '生肖'}算过` : b || g ? `按${b ? '新娘' : '新郎'}的生肖算过` : !j ? '' : born ? '按生日算过' : `按家里人的生日${j === '2' ? '和房子朝向' : ''}算过`,
   };
 }

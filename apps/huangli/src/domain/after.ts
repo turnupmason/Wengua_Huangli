@@ -102,8 +102,8 @@ export const linkName = (...xs: (string | undefined)[]) => xs.find((w) => !!w &&
 /** 「接下来」里带着自己的叫法去挑的（网址 n=）：页面、倒数、日历都照它叫（16g-D：点的是暖房，出来叫约饭摆酒）。 */
 export const STEP_NAME: Record<string, string> = { 挪床: 'anchuang', 换床: 'anchuang' /* 自己家里挪一挪，不叫「安床」，像是结婚铺新床（r17j-3） */, 头一次出远门: 'chuxing', 暖房: 'yanke', 装门: 'anmen' /* 装修那条线上叫装门，定下来也叫装门 */ };
 /** 都归签约那一类、却是几件事的：退租、提车、租房。两边认得出又不是一样的，各记各的（盲审四 v06f-1：定退租把签租约冲掉了）。 */
-const kindOf = (n: string) => (/退租|退房|解约/.test(n) ? '退' : CAR.test(n) ? '车' : /租/.test(n) ? '租' : '');
-export const sameErrand = (word: string, name: string) => !word || word === name || (!isOwnOne(word) && !isOwnOne(name) && (kindOf(word) !== '退') === (kindOf(name) !== '退') && (!kindOf(word) || !kindOf(name) || kindOf(word) === kindOf(name)));
+const kindOf = (n: string) => (/退租|退房|解约/.test(n) ? '退' : CAR.test(n) ? '车' : /租/.test(n) ? '租' : /面试|见工/.test(n) && !/考试/.test(n) ? '面' : '');
+export const sameErrand = (word: string, name: string) => !word || word === name || (!isOwnOne(word) && !isOwnOne(name) && ['退', '面' /* 面试和考试各记各的（盲审五 w55f-1） */].every((k) => (kindOf(word) === k) === (kindOf(name) === k)) && (!kindOf(word) || !kindOf(name) || kindOf(word) === kindOf(name)));
 export const finWord = (name: string) => (/^(求子|求嗣|祈福|还愿)|[去到].*[庙寺观宫]|上香/.test(name) ? '去过了' : /装修$/.test(name) ? '开工了' : /理发|剪/.test(name) ? '剪完了' : /染发|烫发|做头发/.test(name) ? '做完了' : CAR.test(name) ? '提到了' : '办完了');
 /** done:日期：那天点了「已经办完了」，还没说顺不顺利，接着问三天（16-G）。 */
 export type Answer = 'ok' | 'bumpy' | 'moved' | 'seen' | `done:${string}`;

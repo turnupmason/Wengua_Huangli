@@ -20,6 +20,8 @@ export function noneWhy(ds: AlmanacJudgedData[], filled = '生日、朝向'): st
   // 第十一轮 r19-1：坐向整年犯的忌，天天都有，先说这条
   const shan = ds.map((d) => (d.zonghe?.xz?.veto ?? []).flatMap((v) => /^房子坐向（\S+山）今年(?:逢|犯)?坐?([^（；，]+)/.exec(v)?.[1] ?? []));
   if (shan.every((x) => x.length)) return `${ds[0].zonghe?.xz?.cls === '葬事' ? '坟' : '房子'}的坐向今年犯了整年的忌，叫${[...new Set(shan.flat())].map((x) => `「${x}」`).join('')}，每天都算不好`;
+  // 做寿材、修生基按那位的出生年整年不宜的：头一句说整年，不叫人一个月一个月往后翻（盲审五 w11m-9）
+  if (ds.every((d) => (d.zonghe?.xz?.veto ?? []).some((v) => /^(寿命建破魁罡|上马杀)年（/.test(v)))) return `按填的出生年，老书说${[...new Set(ds.map((d) => Number(d.date.slice(0, 4)) - (d.date.slice(5) < '02-04' ? 1 : 0)))].join('年、')}年整年不宜做这件事，所以每天都算不好`;
   const none = ds.filter((d) => bads(d).some((x) => x.includes('诸事不宜')));
   const jia = ds.filter((d) => !none.includes(d) && jiaMove(d) < 0);
   // 婚嫁按新娘生肖查的行嫁月：整月一样的那一条最该先说

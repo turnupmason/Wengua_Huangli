@@ -125,6 +125,11 @@ describe('存在本机、发给家人', () => {
     const d = Array.from({ length: 12 }, (_, i) => plus(TODAY, i)).find((x) => dayGz(x)[1] === '申')!;
     expect(chongSay(d, TODAY)).toBe('这天冲属虎的奶奶，不用换日子，讲究的办事那会儿避一避');
     expect(chongSay(plus(d, 1), TODAY)).toBe('');
+    // 冲到办事的自己、寿星，不说「不用换日子」（盲审五 w18m-1、2）
+    const near = Array.from({ length: 12 }, (_, i) => plus('2027-01-16', i)).find((x) => dayGz(x)[1] === '申')!; // 生日（腊月二十，1月27日）前后一个月里请客，才当是给奶奶办的
+    expect(chongSay(near, TODAY, false, false, 'yanke')).toBe('这天冲寿星（属虎的奶奶），改得了的另挑一天更好');
+    jia({ single: true, birth: '1998-05-03', elders: [{ name: '奶奶', year: 1950 }] });
+    expect(chongSay(d, TODAY, false, false, 'kaiye')).toMatch(/你.*改得了的另挑一天/);
   });
 });
 

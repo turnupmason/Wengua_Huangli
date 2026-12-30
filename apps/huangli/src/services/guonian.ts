@@ -1,7 +1,7 @@
 /** 过年安排要问服务器的两样：每天的好时辰（和每天一句同一处算）、年前哪几天宜理发、搬家、出远门（和常看、选日子同一处算，按「我家」）。 */
 import type { EventId } from '../domain/almanacShared';
 import { shareBase } from '../domain/shareBase';
-import { eveHome } from '../domain/callHome';
+import { EVE_LATE, eveHome, eveLate } from '../domain/callHome';
 import { gap, offNewYear, plus } from '../domain/familyDays';
 import { rowSay, type Guonian } from '../domain/guonian';
 import type { IcsDay } from '../domain/ics';
@@ -9,7 +9,9 @@ import { EVE_FAR, eveFar, type Season } from '../domain/season';
 import { nianLocal, nowClock } from '../domain/almanacShared';
 import { leftOf } from '../domain/drive';
 import { clockAt, goodDays, noteSay, topDays, type GoodDay } from './goodDays';
-import { homeNow } from './digest';
+import { fetchOften } from './api';
+import { dayGz } from '../domain/ganzhi';
+import { hitsZhi, homeNow } from './digest';
 import { mournYear } from './family';
 import { eventState, healing, justCut, readAsk, readDailyCal } from './homeLine';
 import type { Jia } from './jia';
@@ -45,10 +47,11 @@ export const beforeTop = (e: EventId, xs: GoodDay[]) => topDays(xs, e === 'titou
 /** 那天旁边写的一小句：「最近的，挑 11–13 点」。钟点没取到的只说白天有。 */
 export const beforeSay = (d: GoodDay): string => (d.clock ? [d.note && d.note !== '最近、钟点好挑的' && noteSay(d.note), `挑 ${d.clock}`].filter(Boolean).join('，') : noteSay(d.note || '最近、钟点好挑的'));
 /** 今天到除夕，三件事各有哪几天是上吉、次吉（services/goodDays.ts）；取不到就抛，页面写暂时查不到。 */
-export const beforeDays = async (today: string, eve: string, jia: Jia): Promise<Partial<Record<EventId, GoodDay[]>> & { /** 年前没有好日子的，年后头一个是哪天 */ after?: Partial<Record<EventId, string>>; /** 那天还在初一到初五的，初六起再给一个 */ later?: Partial<Record<EventId, string>>; /** 今天合适的，还剩哪几点 */ now?: Partial<Record<EventId, string>> }> => {
+export const beforeDays = async (today: string, eve: string, jia: Jia): Promise<Partial<Record<EventId, GoodDay[]>> & { /** 年前没有好日子的，年后头一个是哪天 */ after?: Partial<Record<EventId, string>>; /** 那天还在初一到初五的，初六起再给一个 */ later?: Partial<Record<EventId, string>>; /** 年前没有好日子，可除夕当天能走（只因为冲「你」没列）：旁边写的那句 */ eveGo?: string; /** 今天合适的，还剩哪几点 */ now?: Partial<Record<EventId, string>> }> => {
   const cut = justCut(today), all = await goodDays(today, gap(eve, today) + 1, BEFORE.map(([e]) => { const a = pickDefaults(e, jia, today); return { e, couple: a.couple, zhu: a.zhu }; }));
   // 做七的日子、手术后养着的那半个月不列（N26g-3、10g-C）；忌日照列，旁边写一声
-  const left = await Promise.all(BEFORE.filter(([e]) => all[e]?.some((x) => x.date === today)).map(async ([e]) => [e, leftOf(await clockAt(e, today), nowClock().h)] as const));
+  // 今天只有几点能用的，照那句写，和「这一周」、选日子一样（盲审五 w46m-M6）
+  const left = await Promise.all(BEFORE.filter(([e]) => all[e]?.some((x) => x.date === today && !/\d 点/.test(x.note))).map(async ([e]) => [e, leftOf(await clockAt(e, today), nowClock().h)] as const));
   // 每天挑几点：和选日子点开那天同一个钟点；那天已经写着只有几点能用的不另取
   const list = Object.fromEntries(BEFORE.map(([e]) => [e, all[e]?.filter((x) => !(x.sang && !/忌日$/.test(x.sang)) && !(e === 'titou' && (healing(x.date) || (cut && gap(x.date, cut) < 21))))])) as Partial<Record<EventId, GoodDay[]>>;
   const clocks = Promise.all(BEFORE.flatMap(([e]) => beforeTop(e, list[e] ?? []).filter((x) => !/\d 点/.test(x.note)).map(async (x) => { const h = await clockAt(e, x.date); if (h) x.clock = h; })));
@@ -59,7 +62,9 @@ export const beforeDays = async (today: string, eve: string, jia: Jia): Promise<
     const d = await aheadOf(e, plus(eve, e === 'banjia' ? 6 : 1)); // 初一到初五搬家公司不上班，家里也不兴搬
     return [e, d, d && gap(d, eve) < 6 ? await aheadOf(e, plus(eve, 6)) : ''] as const; // 「年后最近的是2月6日」就是大年初一，多半走不开（099-3）
   }));
+  // 选日子没选「为谁办」时照列除夕（赶着回家的走那天），这里不能说得像没有（盲审五 w24m-1）；同一个接口、同一套入参
+  const eveGo = all.chuxing && !all.chuxing.length && today < eve ? await fetchOften(eve, 1, [{ e: 'chuxing', ...(({ couple, zhu }) => ({ couple, zhu }))(pickDefaults('chuxing', jia, today)) }]).then((r) => ((t) => (t && /吉/.test(t.tier) && !t.none ? `是${t.tier}，${eveLate(eve) ? EVE_LATE : '赶着回家的选这天'}${t.only ? `，${noteSay(t.only)}` : ''}${dayGz(eve)[1] === hitsZhi('chuxing', today) ? '；只是冲你，介意的让开' : ''}` : ''))(r.days[0]?.tiers[0]), () => '') : '';
   await clocks;
   const of = (i: 1 | 2) => Object.fromEntries(after.flatMap((x) => (x[i] ? [[x[0], x[i]]] : [])));
-  return { after: of(1), later: of(2), now: Object.fromEntries(left.flatMap(([e, h]) => (h ? [[e, `今天还剩 ${h}`]] : []))), ...list };
+  return { eveGo, after: of(1), later: of(2), now: Object.fromEntries(left.flatMap(([e, h]) => (h ? [[e, `今天还剩 ${h}`]] : []))), ...list };
 };

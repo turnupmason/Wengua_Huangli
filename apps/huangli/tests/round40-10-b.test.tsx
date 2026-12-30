@@ -133,8 +133,8 @@ it('写过名字的：已定卡、换日子、取消、发出去的字都是同�
   expect(x.txt).toMatch(/旺角店开业 ?1月23日 ?取消了/);
   const m = { 'huangli.picked.v1': { kaoshi: ['2027-01-08'] }, 'huangli.picked.info.v1': { 'kaoshi|2027-01-08': { a: '2026-12-24', n: '某某公司面试' } } };
   expect((await see('#/pick?e=kaoshi&m=2027-01&d=2027-01-08', { ls: m, tag: '哪家', act: async (c) => { await tap(/^取消定日$/)(c); await tap(/^不去了$/)(c); } })).txt).toMatch(/还有别家的，面试约在哪天/);
-  // 没点「换一天」、直接去另一天换的，哪家公司也跟着走（L01h-1，合并时丢过）
-  let info = ''; await see('#/pick?e=kaoshi&m=2027-01&d=2027-01-20', { ls: m, tag: '直接换', act: async (c) => { await tap(/^换成\d/)(c); await waitFor(() => expect(localStorage.getItem('huangli.picked.v1')).toMatch(/2027-01-20/)); info = localStorage.getItem('huangli.picked.info.v1')!; } });
+  // 点「换一天」换的，哪家公司也跟着走（L01h-1，合并时丢过）；没说要换的不给「换成」，多半是又一家（盲审五 w55f-1）
+  let info = ''; await see('#/pick?e=kaoshi&m=2027-01&d=2027-01-20&huan=2027-01-08', { ls: m, tag: '直接换', act: async (c) => { await tap(/^换成\d/)(c); await waitFor(() => expect(localStorage.getItem('huangli.picked.v1')).toMatch(/2027-01-20/)); info = localStorage.getItem('huangli.picked.info.v1')!; } });
   expect(JSON.parse(info)['kaoshi|2027-01-20'].n).toBe('某某公司面试');
 }, 120000);
 

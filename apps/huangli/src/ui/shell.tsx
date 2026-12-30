@@ -130,14 +130,15 @@ export function LockLine({ say, about }: { say: string; /** 哪件事：丧事�
 const zones = cityZones();
 export function ZoneSelect() {
   const [error, setError] = useState(false);
-  const current = chosenZone();
+  const page = pageEvent() === 'chuxing' ? '' : pageEvent(); // 出门一律照手机所在地，这里改的是别的事（盲审五 w18m-4）
+  const current = chosenZone(page);
   // 不同浏览器列出的 IANA 别名可能不同，要保留已保存的有效值。
   // 第八轮 D11：和「跟随设备」同一处的不再列第二次（吉隆坡出现两次）；已存的不在常用表里的照留一项
   const device = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
   const list = zones.filter((zone) => zone !== device || zone === current);
   const options = current && !zones.includes(current) ? [current, ...list] : list;
   // 只给这件事选过的（婚嫁在国内办），写明是哪件的：和别的页显示的不是同一个（盲审三 t18m-低3）
-  const own = !!eventWhere(pageEvent()), name = `${own ? '这件事的' : ''}办事地时区`;
+  const own = !!eventWhere(page), name = `${own ? '这件事的' : ''}办事地时区`;
   return <label className="work-zone">{name}
     <select aria-label={name} value={current ?? ''} onChange={e => {
       if (setZone(e.target.value)) location.reload();
@@ -146,7 +147,7 @@ export function ZoneSelect() {
       <option value="">跟随设备（{cityName(Intl.DateTimeFormat().resolvedOptions().timeZone || '本地')}）</option>
       {options.map(zone => <option key={zone} value={zone}>{zones.includes(zone) ? cityName(zone) : '已选的时区'}</option>)}
     </select>
-    {!current && !overseas() && !/Hong_Kong|Macau|Taipei/.test(device) && <span className="zone-cn">{tidy('西藏、新疆也按北京时间，手表几点就看几点。') /* N18-6、N18-C */}</span>}
+    {!current && !overseas() && !/Hong_Kong|Macau|Taipei/.test(device) && <span className="zone-cn">{tidy('西藏、新疆也按北京时间，')}<span className="alm-nw">手表几点就看几点。</span>{/* N18-6、N18-C */}</span>}
     {error && <span role="alert">未能保存，仍用原时区。请检查本机存储设置。</span>}
   </label>;
 }
@@ -210,7 +211,7 @@ export function late<P extends object>(load: () => Promise<ComponentType<P>>, wa
   whenOwn(R.preload);
   return Late;
 }
-export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>>, name?: string, wait?: ReactNode) {
+export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>>, name?: string, wait?: ReactNode | ((p: P, error: ReactNode) => ReactNode)) {
   // 预取、实际挂载和多个实例共享同一次请求。失败不缓存，重试只重取这个模块。
   let ready: ComponentType<P> | null = null;
   let pending: Promise<void> | undefined;
@@ -256,6 +257,7 @@ export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>
   function Retry(props: P) {
     const { Component: R, error } = useChunk();
     if (R) return <R {...props} />;
+    if (typeof wait === 'function') return wait(props as P, error);
     return error ?? wait ?? <Opening name={name ?? '页面'} />;
   }
   Retry.useChunk = useChunk;

@@ -9,7 +9,7 @@
  * AI 录入整理；创始人 2026-12-06 授权默认审定。只列书上的日子，不判吉凶。
  */
 import { Lunar, LunarMonth, Solar } from 'lunar-javascript';
-import { toJian } from './fanti';
+import { toJian } from './jianti';
 import { SHENDAN, YISUAN, YANSHENG } from './shendanData';
 
 /** 准提十斋日；月小（二十九天）末三日用廿七、廿八、廿九。 */

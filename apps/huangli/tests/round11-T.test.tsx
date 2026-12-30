@@ -153,9 +153,9 @@ describe('把生日存进「我家」（p36-7）', () => {
   };
   it('点「存」才存，存完就不问', async () => {
     const c = await suyao();
-    expect(c.querySelector('.dj-save')!.textContent).toContain('把这个生日存进「我家」？每天说冲不冲');
+    expect(c.querySelector('.dj-save')!.textContent).toContain('点一下就存进「我家」，每天说冲不冲');
     expect(jia()?.birth).toBeUndefined();
-    fireEvent.click(screen.getByRole('button', { name: '保存' }));
+    fireEvent.click(screen.getByRole('button', { name: '我自己的' }));
     expect(jia()).toMatchObject({ single: true, birth: '1998-05-06' });
     cleanup();
     expect((await suyao()).querySelector('.dj-save')).toBeNull();

@@ -84,7 +84,7 @@ describe('人情账', () => {
     expect(text()).toContain('记下了：二姨，收800元。'); expect(document.querySelector('[role="alert"]')).toBeNull();
     expect(byWho(readGifts()).length).toBe(2);
     cleanup(); render(<GiftsView />); expect(box('谁').value).toBe('');
-    tap('看阿强的'); tap('改2019年3月18日白事'); expect(box('谁').value).toBe('阿强');
+    tap('细看，阿强的'); tap('改2019年3月18日白事'); expect(box('谁').value).toBe('阿强');
     tap('删掉阿强 2019年3月18日白事');
     expect([box('谁').value, byWho(readGifts()).map((x) => x.who).join()]).toEqual(['', '二姨']);
     type('多少元', '3'); tap('记下'); expect(box('谁').getAttribute('aria-invalid')).toBe('true');

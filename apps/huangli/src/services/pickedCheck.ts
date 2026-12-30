@@ -10,6 +10,7 @@ import { say } from '../domain/say';
 import { fetchOften, fetchTeaser, fetchWhy } from './api';
 import { holidayDefault } from './holidayRegion';
 import { gzFor, leadBirth, loadStore, meBirth, type Jia, type JiaStore } from './jia';
+import type { Couple } from '../domain/almanacShared';
 import { pickDefaults } from './pickArgs';
 import { EVT, HELD, INFO, badSay, canBad, comingDates, daysTo, infos, readPicked, toldAt, useTick, type Coming, type Info } from './picked';
 
@@ -49,7 +50,10 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
     const told = toldAt(event, date), info = infos()[`${event}|${date}`], was = told ? { ...info, t: told.tier } : info;
     // 给爸妈家定的日子，切回「我家」看时仍按爸妈家对
     const jia = store.sets.find((x) => was?.j && x.name === was.j) ?? store.sets[store.cur] ?? {}, alone = jia.single && !jia.kids?.length;
-    const { couple, zhu } = pickDefaults(event, jia, today, date);
+    const { couple: couple0, zhu } = pickDefaults(event, jia, today, date);
+    // 定的时候是哪两位新人就按哪两位对：后来替别人看婚期换了生肖，不拿那一对来重算（盲审五 w28m-6）；只是补上另一位的，照新的算
+    const pair = event === 'jiaqu' && !jia.engaged && was?.s ? (JSON.parse(was.s) as [Couple | null])[0] : null;
+    const couple = pair && couple0 && ((pair.groom && pair.groom !== couple0.groom) || (pair.bride && pair.bride !== couple0.bride)) ? pair : couple0;
     if (event === 'jiaqu' && !couple) return; // 没选新人生肖的没有等级
     // 照对方链接定下、这台手机上又没有两人（家里人）生日的：等级就是他那边那一等，不拿粗看的去比
     if (told && !(couple ? couple.brideGz && couple.groomGz : zhu?.gz || zhu?.nv)) return;
@@ -57,10 +61,11 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
     if (!to) return;
     nowTier.set(`${event}|${date}`, to);
     const s = JSON.stringify([couple, zhu?.gz, zhu?.nv, zhu?.shan, zhu?.wang, zhu?.fen]);
+    const bare = !couple && !zhu?.gz && !zhu?.nv, wiped = '生日删掉以后，改按通用的看'; // 刚删了生日，不说「按出生年算」（盲审三 t25f-1、盲审五 w22m-5）
     // 填了生日以后，前面冒出一样好、更好的一天，照实告诉他（p13-L1：定了 5月24日，存完生日 3月4日也行，没人说）
     if (was?.t && was.s && was.s !== s && !(was.v && was.v < today) && EARLIER.has(event) && daysTo(date, today) > 30) {
       const y = (await fetchTeaser(today.slice(0, 7), event, today, couple, zhu, false, undefined, 'year', /领证|过户|上牌/.test(name) ? holidayDefault() || 'x' : undefined /* 春节放假的上班日也不算（p13c-1） */, undefined, springSkip('', today, 184)).catch(() => null))?.year, near = y?.lead ?? y?.near; // 和翻到那个月时卡上头一行同一天（r12d-2）
-      if (near && daysTo(date, near.date) > 30 /* 早一个月以上才值得说；同一个月里的，点「换一天」就荐 */ && TIER.indexOf(near.tier) <= TIER.indexOf(to)) return void out.push({ event, date, name, from: was.t, to, worse: false, why: '', say: `${TIER.indexOf(to) > TIER.indexOf(was.t) ? `${name} ${md(date)}从${was.t}变成${to}，照用也行。` : '' /* 降了先说降了（r12-2） */}按${alone ? '你的' : '家里人的'}出生年算，${md(near.date)}也是${near.tier}，比定的${md(date)}早 ${daysTo(date, near.date)} 天。不想换的，照原来的办。`, hash: `#/pick?e=${event}&m=${near.date.slice(0, 7)}&d=${near.date}&look=1`, swap: '' });
+      if (near && daysTo(date, near.date) > 30 /* 早一个月以上才值得说；同一个月里的，点「换一天」就荐 */ && TIER.indexOf(near.tier) <= TIER.indexOf(to)) return void out.push({ event, date, name, from: was.t, to, worse: false, why: '', say: `${TIER.indexOf(to) > TIER.indexOf(was.t) ? `${name} ${md(date)}${bare ? `：${wiped}，` : ''}从${was.t}变成${to}，照用也行。` : '' /* 降了先说降了（r12-2） */}${bare ? '' : `按${alone ? '你的' : '家里人的'}出生年算，`}${md(near.date)}${near.tier === to ? '也' : ''}是${near.tier}，比定的${md(date)}早 ${daysTo(date, near.date)} 天。不想换的，照原来的办。`, hash: `#/pick?e=${event}&m=${near.date.slice(0, 7)}&d=${near.date}&look=1`, swap: '' });
     }
     if (!was?.t || was.t === to || HELD.has(event) /* 复查前一晚不弹「从平变成大凶，换一天」：同一屏正说听医院的、照常去 */) return void (seen[`${event}|${date}`] = { t: to, s, ...(jia.name ? { j: jia.name } : {}) });
     const worse = TIER.indexOf(to) > TIER.indexOf(was.t);
@@ -83,7 +88,7 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
       const owners = xzOwners(zhu, jia.single);
       return !x && worse && j?.zonghe?.why.some((w) => w.includes('没有能用的时辰')) && was.s !== s ? graveSay ? `避开和${graveSay}不合的时辰以后，白天没有能用的了` : `${door ? chongHour(undefined, zhu!.shan) : ''}${born && alone ? chongHour(gzFor(jia, meBirth(jia))) : ''}避开和${[door && '房子朝向', born && (alone ? '你' : '家里人')].filter(Boolean).join('、')}不合的时辰以后，白天没有能用的了` : x ? ((t) => (event === 'jiaqu' && /女方|男方/.test(x) && !/新[娘郎]|你|妻|丈夫/.test(t) ? `按${/女方/.test(x) ? '新娘' : '新郎'}的出生年推，${t}` /* 问的就是谁的生日（r12-N3） */ : t))(softSay(plainXz(x, jia.single, xz!.cls === '葬事', owners))) : worse && j ? softSay(dayReason(j, { single: jia.single, owners })) : '';
     }).catch(() => '');
-    out.push({ event, date, name, from: was.t, to, worse, why, say: `${name} ${md(date)}：${was.s === s ? '重新算过' : graveSay ? `${filled.length ? '填了' : '去掉'}${graveSay}以后` : born && !door && !couple && !zhu?.gz && !zhu?.nv ? '生日删掉以后，改按通用的看' /* 刚删了生日，还说「按你的生日重算」是反话（盲审三 t25f-1） */ : `按${[door && '大门朝向', born && (alone ? '你的生日' : '家里人')].filter(Boolean).join('和')}重算`}，从${was.t}变成${to}。`, hash: `#/pick?e=${event}&m=${date.slice(0, 7)}&d=${date}&why=1`, swap: `#/pick?e=${event}&m=${date.slice(0, 7)}&huan=${date}` });
+    out.push({ event, date, name, from: was.t, to, worse, why, say: `${name} ${md(date)}：${was.s === s ? '重新算过' : graveSay ? `${filled.length ? '填了' : '去掉'}${graveSay}以后` : born && !door && bare ? wiped : `按${[door && '大门朝向', born && (alone ? '你的生日' : '家里人')].filter(Boolean).join('和')}重算`}，从${was.t}变成${to}。`, hash: `#/pick?e=${event}&m=${date.slice(0, 7)}&d=${date}&why=1`, swap: `#/pick?e=${event}&m=${date.slice(0, 7)}&huan=${date}` });
   }));
   if (Object.keys(seen).length) {
     const all = infos();

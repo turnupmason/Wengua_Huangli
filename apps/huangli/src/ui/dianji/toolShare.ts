@@ -2,7 +2,7 @@
  * 推算工具（合婚、解梦、起名）的分享：竖版图片（1080 宽 PNG，高随内容，版式同「把这一天告诉家人」）与复制文字。
  * 第三轮试用 n1 y1 n2：推算结果要能做成图发给家人。只画已算出的结果，不另加判断，不出内部用语。
  */
-import { follow } from '../../domain/lang';
+import { currentLang, follow } from '../../domain/lang';
 import { cardLine } from './cardLine';
 import { haptic } from '../../services/haptic';
 import { dateLabel } from '../../domain/calendarShare';
@@ -57,7 +57,7 @@ export function wrapRows(measure: (s: string) => number, text: string, width: nu
 export { CARD_NOTE } from '../../domain/shareImage';
 export { cardLine };
 /** 连着的两个标点挤掉半个字的空（「怕。「水」」「」，」），和页面上一样；切成几段，每段前收回半个字。 */
-export const squeezed = (s: string) => s.replace(/([，。、；：」』）》](?=[，。、；：！？「『（《」』）》])|[「『（《](?=[「『（《]))/g, '$1\u0000').split('\u0000');
+export const squeezed = (s: string) => currentLang() === 'fan' ? [s] /* 繁体的标点在格子正中，收半个字会叠上 */ : s.replace(/([，。、；：」』）》](?=[，。、；：！？「『（《」』）》])|[「『（《](?=[「『（《]))/g, '$1\u0000').split('\u0000');
 /** 大字两行从哪个字起换行：「左耳鸣：……；右耳鸣：……」两边各带冒号的在分号后（f30-5：原来在头一个冒号后断成「左耳鸣：｜留心不顺的事；右耳鸣：大吉」）；其余在冒号后。没有返回 0。 */
 export const bigCut = (big: string) => { const semi = big.indexOf('；') + 1; return semi && big.slice(0, semi).includes('：') && big.slice(semi).includes('：') ? semi : big.indexOf('：') + 1; };
 /** 冒号（或上面说的分号）前后各占一行时大字用多大：84 放不下就小一号，最小 64；再放不下返回 0，照老办法（结论两行、前半截放小字）。 */
@@ -99,7 +99,9 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   const y0 = PAD + BAND, foot = footH(!!qrOf(x.qr?.url));
   const say = x.lines.map(cardLine);
   ctx.font = ROW.font;
-  const rows = x.list ? say.map((l) => wrapRows(m, l, ROW.width, 10)) : []; // 末行孤字 wrapRows 里已管
+  // 一行一个日子的：等级对齐成一列（盲审五 w48m-18）
+  const dayOf = (l: string) => /^\d+月\d+日（周.）(?=上吉|次吉|平|凶|大凶)/.exec(l)?.[0] ?? '', col = Math.max(0, ...(x.list ? say : []).map((l) => m(dayOf(l))));
+  const rows = x.list ? say.map((l) => wrapRows(m, l, ROW.width - (dayOf(l) ? col - m(dayOf(l)) : 0), 10)) : []; // 末行孤字 wrapRows 里已管
   // 三块话：先量，放得下才印
   type Block = { label: string; rows: string[]; h: number };
   const block = (l: string, k = 1): Block => { const [label, body] = partOf(l); ctx.font = `600 ${Math.round(BODY * k)}px ${SERIF}`; const r = wrapRows(m, body, IR - IL, 99) /* 不截：放不下的整块不印 */; return { label, rows: r, h: ((label ? 90 : 38) + (r.length - 1) * LINE + 10) * k }; };
@@ -135,7 +137,7 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   if (headH) rule(ctx, top);
   // 行首的开括号顶到左边线
   const line = (r: string, x0: number, yy: number, px: number) => write(r, x0 - (/^[「『（《]/.test(r) ? px / 2 : 0), yy, px, main);
-  if (x.list) paintRows(ctx, rows, top + 84, (r, x0, yy) => line(r, x0, yy, 38));
+  if (x.list) paintRows(ctx, rows, top + 84, (r, x0, yy) => { const d = dayOf(r); if (d) line(d, x0, yy, 38); line(r.slice(d.length), x0 + (d ? col : 0), yy, 38); });
   y = top + free;
   blocks.forEach((b, i) => {
     if (i) { ctx.fillStyle = RULE; ctx.fillRect(IL, y - GAP / 2 - 1, IR - IL, 2); }
@@ -158,7 +160,7 @@ export async function shareCard(x: ToolCard) {
   const id = /^#\/tuisuan\/([a-z]+)/.exec(location.hash)?.[1];
   const now = new Date();
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  x = { ...x, qr: x.qr ?? (id ? { url: `${shareBase()}#/tuisuan/${id}`, caption: x.sang ? '扫码打开这一页' : '扫码自己算一算' } : undefined), sub: x.sub ?? (/今天|今日/.test(`${x.big}${x.lines.join('')}`) ? dateLabel(today) : undefined) };
+  x = { ...x, qr: x.qr ?? (id ? { url: `${shareBase()}#/tuisuan/${id}`, caption: x.sang ? '扫码自己排一份' /* 不带过世的日子，扫开是空表（盲审五 w48m-6） */ : '扫码自己算一算' } : undefined), sub: x.sub ?? (/今天|今日/.test(`${x.big}${x.lines.join('')}`) ? dateLabel(today) : undefined) };
   const file = await toolCardFile(x);
   return file ? showPreview(file) : '';
 }

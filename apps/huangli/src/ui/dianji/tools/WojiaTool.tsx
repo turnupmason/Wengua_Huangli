@@ -97,15 +97,15 @@ function CellMore({ c, w, home, year, told, onClose }: { told: Jia; c: Cell; w: 
   const items = c.parts.flatMap((p) => p.items), has = (g: string) => c.parts.some((p) => p.grade === g);
   const dig = c.says.find((s) => s.key === 'no' || s.key === 'ok');
   const fine: [string, string] = ['#/tuisuan/xiufang', '修房动土方位里看得更细'];
-  const pick = (d: string): [string, string] => [`#/pick?e=dongtu&m=${d.slice(0, 7)}`, '去挑破土动工的日子'];
+  const pick = (d: string): [string, string][] => [[`#/pick?e=zhuangxiu&m=${d.slice(0, 7)}`, '屋里砸墙、装修：去挑室内装修的日子'], [`#/pick?e=dongtu&m=${d.slice(0, 7)}`, '挖土、打地基：去挑破土动工的日子']]; // 两件事两个去处（盲审五 w57m-1）
   const src = [...new Map(c.says.flatMap((s) => s.src).map((x) => [x.text, x])).values()];
   return (
     <>
       <header><h3>{here}</h3><button type="button" className="dj-inline" onClick={onClose}>收起</button></header>
       {!c.says.length && <p className="wj-one">{tidy('书桌、床头、坐向，书上都没说到这边，照常住。')}</p>}
       {c.says.filter((s) => s !== dig).map((s) => <One told={told} key={s.key} bad={s.no} s={{ ...s, go: GO[s.key] && [GO[s.key]!] }} />)}
-      {dig?.key === 'no' && <One told={told} bad s={{ ...dig, why: `${c.parts[0].say || calc.now!.why(items, has('bu') ? 'bu' : 'zhi').replace(/，名字在下面.*$/, '') /* 这一页没有那一栏 */}。${wait}`, go: free ? [pick(free.a), fine] : [fine] }} />}
-      {dig?.key === 'ok' && <One told={told} s={{ ...dig, why: `${c.parts[0].say || calc.now!.why(items, has('ji') ? 'ji' : 'kong')}。`, go: [pick(w.a)] }} />}
+      {dig?.key === 'no' && <One told={told} bad s={{ ...dig, why: `${c.parts[0].say || calc.now!.why(items, has('bu') ? 'bu' : 'zhi').replace(/，名字在下面.*$/, '') /* 这一页没有那一栏 */}。${wait}`, go: free ? [...pick(free.a), fine] : [fine] }} />}
+      {dig?.key === 'ok' && <One told={told} s={{ ...dig, why: `${c.parts[0].say || calc.now!.why(items, has('ji') ? 'ji' : 'kong')}。`, go: pick(w.a) }} />}
       {!w.rent && c.dig === 'part' && !c.ming.length && <One told={told} s={{ short: '动工要分着看', say: `${calc.now!.partSay(c)}。`, why: '罗盘上一边分三段，这个月三段不一样。平常住着没事，打孔、挂画、装柜子照常做。', go: [fine] }} />}
       {!w.rent && c.dig !== 'no' && c.ming.length > 0 && <One told={told} bad s={{ short: '动工避开', say: `只看年月，${c.dig === 'ok' ? '这边' : c.parts.filter((p) => calc.now!.canDig(p.grade)).map((p) => p.name).join('、')}没有忌；可是${c.ming.join('、')}的出生年这一年落在这边（书上叫「年的」），到${day(w.yearEnd, year)}别在这边大修、动土。大门朝着这边没关系，打孔、挂画、装柜子照常做。`, why: `出自《造命宗镜集》《永吉通书》。${wait}`, go: [['#/tuisuan/benming', '看本命与流年']] }} />}
       {src.length > 0 && (

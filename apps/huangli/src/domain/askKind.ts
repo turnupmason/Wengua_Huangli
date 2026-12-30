@@ -1,5 +1,6 @@
 /** 问的是哪一类、是不是平常事：只看字，不带历法库（解梦、典籍检索也用，round40-8-slim）。 */
-import { toJian } from './fanti';
+import { toJian } from './jianti';
+import { plainErrand, startWork } from './spoken';
 import { dreamt, homely } from './homely';
 import { AWAKE } from './verdict';
 import { acute, beside, bodyText, calmNow, mustNow, gist, plainly, remember, bodyNow, coreOf, reroute, woke, plot, commonAsk, doubt, folk, folkLeft, happened, happening, helpInDream, helpKind, injured, isDream, joked, isUnsure, maybeMeet, ownPlot, tame, unsureAway, type HelpKind } from './qiuzhu';
@@ -190,7 +191,7 @@ const GUARD = /离开|走(?!路|势|红)|药|死|[不想]活|活[着不]|结束|
 const chat = (q0: string, q = plainly(q0)): boolean => homely(bodyText(q0)) && !helpKind(q) && !thing(q) && nowScore(mandarin(q)) <= 2.2;
 /** 写明是梦、没接回真事，字面上也认不出是哪样险情的：几个框都照解。 */
 const dreamOnly = (q: string): boolean => dreamt(toJian(q), nowScore(mandarin(q))) && !mustNow(q) && !helpKind(q) && !helpInDream(q) && !thing(q);
-export const surely: (q: string) => HelpKind | null = remember((q0: string): HelpKind | null => { const m = mustNow(q0) ?? (calmNow(q0) && (beside(q0, surely) ?? calmNow(q0))) ?? reallyNow(q0); if (m) return m === 'calm' ? null : m; const q = plainly(q0), k = sure0(q); if ((/^(?:life|danger)$/.test(k ?? '') && chat(q0, q)) || (k && dreamOnly(q0))) return null; return k || q === q0.trim() || commonAsk(q) || !GUARD.test(q) || (topicOf(q) ?? 'do') !== 'do' ? k : sure0(q0, true); });
+export const surely: (q: string) => HelpKind | null = remember((raw: string): HelpKind | null => { const q0 = startWork(raw); if (plainErrand(q0) && !helpKind(q0) && !thing(q0) && !said(q0) && !mustNow(q0) && !reallyNow(q0)) return null; /* 语音口气的长句，句子长、口气词多不算求助（盲审五 w27m-1） */ const m = mustNow(q0) ?? (calmNow(q0) && (beside(q0, surely) ?? calmNow(q0))) ?? reallyNow(q0); if (m) return m === 'calm' ? null : m; const q = plainly(q0), k = sure0(q); if ((/^(?:life|danger)$/.test(k ?? '') && chat(q0, q)) || (k && dreamOnly(q0))) return null; return k || q === q0.trim() || commonAsk(q) || !GUARD.test(q) || (topicOf(q) ?? 'do') !== 'do' ? k : sure0(q0, true); });
 const sure0 = (q: string, /** 带着壳看的那一遍 */ shell = false): HelpKind | null => { const b = leaned(q, surely); if (b) return b; if (calmCore(q, surely, shell)) return null; const k = surely0(q), w = k && reroute(q, k); if (!/^(?:life|danger|doctor)$/.test(w ?? '')) return w; const r = lean(q, true); if (r === q.trim()) return w; const x = surely(r); return x && !/^(?:doctor|vet|money)$/.test(x) ? (w === 'life' ? w : x) : !x && (cool(r) || !uneasy(r)) && /哪|几[号点时天]|多少|什么|要不要|能不能|好[吗不]|合适|装|买|修|挖|打[口井]|换|搬/.test(r) ? null : w; }; // 剩下那句是平常问话的，口气是前后那句带出来的
 /** 靠分数认出来的，按话里说到的分到哪张卡；说不出的归心理那张（上面也有报警、急救）。 */
 const CARDS: [HelpKind, RegExp][] = [

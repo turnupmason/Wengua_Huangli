@@ -1,6 +1,7 @@
 /* 「我的」（#/wode）。卡片用 remind.css，日子一行用 next.css。 */
-.app .mine-acct { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 60px; padding: 10px 19px 10px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); color: var(--mo); font: var(--fs-md) / 1.5 var(--sn); text-align: left; cursor: pointer; }
+.app .mine-acct { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 60px; padding: 14px 19px 14px 16px; border: 1px solid var(--rule); border-radius: 16px; background: var(--card); color: var(--mo); font: var(--fs-md) / 1.5 var(--sn); text-align: left; cursor: pointer; }
 .mine-acct > span:first-child { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.mine-acct > [aria-hidden] { color: var(--mo-3); }
 .mine-acct small, .mine-page :is(.mine-list, .mine-year) small { color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.6; }
 .mine-list { display: grid; margin: 0; padding: 0; list-style: none; font: var(--fs-md) / 1.6 var(--sn); }
 .app .mine-list :is(a, .mine-open) { position: relative; display: grid; align-content: center; min-height: 58px; padding: 8px 24px 8px 0; box-sizing: border-box; text-decoration: none; overflow-wrap: anywhere; }

@@ -30,7 +30,7 @@ describe('提新车当天（N02f-3、g29 问话写两遍）', () => {
     const h = el.querySelector('.next-more li h3');
     expect(Z(h?.textContent)).toBe('今天提新车，顺利吗？'); // 读屏还听得到
     expect(h?.className).toBe('sr'); // 眼睛看到的只有上面那一行
-    expect([...el.querySelectorAll('.next-more li:first-child button')].map((b) => b.textContent)).toEqual(['顺利', '有点小插曲', '改期了']);
+    expect([...el.querySelectorAll('.next-more li:first-child button')].map((b) => b.textContent)).toEqual(['顺利', '有点小插曲', '改期了', '点错了，还没办']);
   }, 90000);
 });
 

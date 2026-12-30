@@ -111,8 +111,10 @@ export function CalendarButton({ label = '加到日历，前一晚提醒', wait 
       const ok = !!said && !calBad(said), one = list.length === 1 ? pickOf(list[0].url) : undefined;
       // 不想让旁人看见的，放好了当场说一声（D-0047 第 118 条）
       const mum = ok && list.some((d) => !d.every && offLock(bare(d), pickOf(d.url).ev?.id)) ? '锁屏上不写是什么事。' : '';
-      if (ok && one?.ev) calSaid.set(`${one.ev.id}|${one.d}`, said + mum);
-      setMsg((ok ? warn : '') + said + mum + (ok && list.some(back) ? '以后从日历那条点进来，这件事都在。' : '') + (ok && one ? keepFromUrl(list[0].url, list[0].title.replace(/（.*$/, '')) : ''));
+      const kept = ok && one ? keepFromUrl(list[0].url, list[0].title.replace(/（.*$/, '')) : '';
+      // 一放就定下、换了一屏：那屏顶上要接着说放进去了，也说这天定下了（盲审五 w33m-1、w42m-1）
+      if (ok && one?.ev) calSaid.set(`${one.ev.id}|${one.d}`, said + mum + (/^「今日」页也/.test(kept) ? '这天也定下了，「今日」页会倒数。' : ''));
+      setMsg((ok ? warn : '') + said + mum + (ok && list.some(back) ? '以后从日历那条点进来，这件事都在。' : '') + kept);
       if (ok) for (const x of list) { const { ev, d } = pickOf(x.url); if (ev) markCal(ev.id, d, x.hours ?? ''); if (x.mark) putAsk(x.mark, nowClock().day); }
       if (ok) { did.current = Date.now(); setPut(true); done?.(); }
     } catch {

@@ -13,7 +13,10 @@ import { land } from '../stay';
 import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone, cityName, isDay } from '../../domain/almanacShared';
 import { hourTag } from '../../domain/hourLabels';
 import { Direction, useLabelNote } from '../JiaParts';
-import { leadBirth, normTime, putBirth, useJia, wifeLead, type Jia, type Someone } from '../../services/jia';
+import { MAX_ELDERS, elderBorn, leadBirth, normTime, putBirth, useJia, wifeLead, type Jia, type Someone } from '../../services/jia';
+import { readFamily } from '../../services/family';
+import { readTa } from '../../services/ta';
+import { lunarOf } from '../../domain/lunarLite';
 import { shareCard, copyWords } from './toolShareLazy';
 import { CARD_NOTE } from '../../domain/shareLimit';
 import { cardLine } from './cardLine';
@@ -98,9 +101,10 @@ export const useSaved = <T,>() => {
   const [back] = useState(() => (cameBack() ? seen.get(routeId()) : undefined));
   return (useContext(TrialCtx)?.saved ?? back) as T | undefined;
 };
+export function forgetTyped() { drafts.clear(); seen.clear(); typed.me = typed.kid = undefined; }
 // 草稿只留在当前标签页的内存中，切换账号时清除。试用回看始终用当时的输入，不自动提交草稿。
 export const drafts = new Map<string, { value: unknown; scope: string }>();
-if (typeof window !== 'undefined') window.addEventListener('huangli:auth-changed', () => { drafts.clear(); seen.clear(); typed.me = typed.kid = undefined; });
+if (typeof window !== 'undefined') window.addEventListener('huangli:auth-changed', forgetTyped);
 /** 「我家」没填时，在一项推算里填过的生日，打开别的推算先带上（第十轮复测 p17-10）。满十八岁算大人的，没满算孩子的。只记在内存里，关了页面、换了账号就没有。 */
 type Typed = { birth: string; time?: string; sex?: '男' | '女' | '' };
 const typed: { me?: Typed; kid?: Typed } = {};
@@ -199,7 +203,7 @@ export function Form({ title, showTitle, lead, note, write, children, onRun, sta
   }, [open]);
   return (
     <section className={shut ? 'pro-card is-shut' : 'pro-card'}>
-      {shut && <p className="dj-sum"><span>{sum && cutAfter(sum.replace(/\d+月\d+日生/g, (x) => [...x].join('\u2060')) /* 「生」不单独折到下一行 */, '，').map((x, i) => <span key={i} className="dj-ph">{tidyUser(x)}</span>) /* 折行只在逗号后，「女」不和后面的日期拆开 */}</span>{(!used || write) /* 次数用完了，写字的那格仍打得开 */ && <button type="button" className="dj-inline" aria-label={`改${title}`} onClick={() => setOpen(true)}>改</button>}{used && !write && <small>免费次数用完了</small>}</p>}
+      {shut && <p className="dj-sum"><span>{sum && cutAfter(sum.replace(/\d+月\d+日生/g, (x) => [...x].join('\u2060')) /* 「生」不单独折到下一行 */, '，').map((x, i) => <span key={i} className="dj-ph">{tidyUser(x)}</span>) /* 折行只在逗号后，「女」不和后面的日期拆开 */}</span>{(!used || write) /* 次数用完了，写字的那格仍打得开 */ && <button type="button" className="dj-inline" aria-label={`改${title}`} onClick={() => setOpen(true)}>改</button>}{used && !write && <><small>免费已用完</small><button type="button" className="dj-inline" onClick={() => openAccount('join')}>{joinLabel(title)}</button></>}</p>}
       {/* 第五轮 L-41：页面 h1 下面直接是这一层，用 h2，读屏不跳级 */}
       {/* 第十轮复测 p32-5：页顶已有一句说明和「怎么用」，这层标题只给读屏，按钮进得了首屏；标题就是问题本身的（解梦、做七）照样露出来 */}
       <h2 ref={head} tabIndex={-1} className={showTitle ? 'dj-h' : 'sr'}>{title}</h2>
@@ -305,15 +309,17 @@ export function useBad() {
     at: (k: string) => (bad?.k === k ? bad : undefined),
   };
 }
-export function Bad({ at, children }: { at?: BadAt; children: ReactNode }) {
+/** children 给函数的，错话由它摆（八个方位那组：摆在按钮上面，不隔着「更细」掉到底栏后面）。 */
+export function Bad({ at, children }: { at?: BadAt; children: ReactNode | ((err: ReactNode) => ReactNode) }) {
   const id = useId();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // BirthInput 等现成的栏不收 aria 属性，直接标在里面的输入框上
     const box = ref.current?.querySelector<HTMLElement>('input:not([type=checkbox]), select, textarea');
-    // 第十轮 p17-10：大门朝向改成八个按钮，输入框收在没展开的「更细」里，标在第一颗按钮上才滚得过去
-    const el = box?.closest('details:not([open])') ? ref.current?.querySelector<HTMLElement>('button') : box;
+    // 第十轮 p17-10：大门朝向是八个按钮，标在整组上才滚得过去；不标头一颗（「北」单独加粗，像已经选中，盲审五 w43f-W3）
+    const eight = ref.current?.querySelector<HTMLElement>('.alm-jia-eight'), el = eight ?? box;
     if (!el) return;
+    if (eight) eight.tabIndex = -1;
     const ids = (el.getAttribute('aria-describedby') ?? '').split(' ').filter((x) => x && x !== id);
     if (at) {
       el.setAttribute('aria-invalid', 'true');
@@ -325,13 +331,14 @@ export function Bad({ at, children }: { at?: BadAt; children: ReactNode }) {
       // iPhone 上程序聚焦下拉框、日期时间框会直接弹出选择轮，盖住下面这句错话（2026-12-14 模拟器核对）：触屏上这几种只翻过去、标红，不聚焦
       const pops = el instanceof HTMLSelectElement || /^(date|time|datetime-local|month)$/.test((el as HTMLInputElement).type ?? '');
       if (!(pops && window.matchMedia?.('(pointer: coarse)').matches)) el.focus({ preventScroll: true });
+      else { const g = document.getElementById(id)!; g.tabIndex = -1; g.style.outline = 'none'; g.focus({ preventScroll: true }); } // 读屏跟到这一格下的红字，选择轮不弹；外面那层是 display: contents，聚焦不上（盲审五 w20m-9）
       el.scrollIntoView?.({ block: 'center', behavior: 'instant' });
     }
   }, [at?.msg, at?.n, id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const err = at && <p id={id} className="dj-lead pro-wide is-error dj-field-err" role="alert">{tidy(at.msg)}</p>;
   return (
     <div ref={ref} className="dj-field">
-      {children}
-      {at && <p id={id} className="dj-lead pro-wide is-error dj-field-err" role="alert">{tidy(at.msg)}</p>}
+      {typeof children === 'function' ? children(err) : <>{children}{err}</>}
     </div>
   );
 }
@@ -360,6 +367,23 @@ export function Explain({ title, children, fold }: { title: string; children: Re
 /** 「不用」记在本机，以后哪一项都不再问。 */
 export const NO_SAVE = 'huangli.noSaveBirth';
 export { putBirth, type Someone };
+/** 还没满 18 岁；两个人的推算同一个判断、同一句话（合婚第四轮 v14f-1，宿曜盲审五 w14f-5）。 */
+export const minor = (b: string) => `${Number(b.slice(0, 4)) + 18}${b.slice(4)}` > nowParts().date;
+export const minorSay = (who: string, what: string) => `${who}还没满 18 岁，${what}等成年以后再看。要是有大人想和孩子谈恋爱、还叫孩子瞒着，告诉家里人或老师。`;
+/** 这个生日家里已经有人用了：孩子、长辈（只填了年的比年）、「家里的日子」、TA、过世的人（盲审五 w12m-1：宝宝的生日被存成了妈妈自己的）。 */
+export const known = (jia: Jia, b: string) => [...(jia.kids ?? []).map((k) => k.birth), ...readFamily().map((x) => x.from), readTa()?.birth].includes(b)
+  || (jia.elders ?? []).some((e) => (elderBorn(e) || String(e.year)) === (elderBorn(e) ? b : b.slice(0, 4)))
+  || (() => { try { return localStorage.getItem('huangli.wang') === JSON.stringify(b); } catch { return false; } })();
+/** 手填的一个生日存成谁：先问清是谁的。小孩子的不问是不是自己，中年往上的不问是不是孩子。 */
+const whose = (jia: Jia, me: Someone): [string, () => Jia][] => {
+  const age = Number(nowParts().date.slice(0, 4)) - Number(me.birth.slice(0, 4)), time = me.time || undefined;
+  const two = !me.sex && !(jia.single ?? !(jia.kids?.length || jia.engaged)); // 填了孩子、准备结婚的有两个位子，不知道男女就会放错
+  return [
+    ...(age < 12 ? [] : two ? (['男', '女'] as const).map((sex): [string, () => Jia] => [`我自己的（${sex}）`, () => putBirth(jia, { ...me, sex })]) : [['我自己的', () => putBirth(jia, me)] as [string, () => Jia]]),
+    ...(age < 40 && (jia.kids ?? []).length < 6 ? [['孩子的', () => ({ ...jia, kids: [...(jia.kids ?? []), { name: '', birth: me.birth, time, sex: me.sex || undefined }] })] as [string, () => Jia]] : []),
+    ...(age >= 40 && (jia.elders ?? []).length < MAX_ELDERS ? [['长辈的', () => { const l = lunarOf(me.birth); return { ...jia, elders: [...(jia.elders ?? []), { name: '长辈', year: l.y, lunar: `${Math.abs(l.m)}-${l.d}`, ...(l.m < 0 ? { run: true } : {}) }] }; }] as [string, () => Jia]] : []),
+  ];
+};
 /**
  * 第十轮 p36-7：手填了自己的生日、「我家」还没填的，结论下问一句要不要存；点了才存，点「不用」以后不再问。
  * me：一个人；pair：合婚的男女两人（couple：准备结婚、已婚的一起存；恋爱中的问哪位是自己）。
@@ -371,13 +395,13 @@ export function SaveBirth({ me, pair, couple }: { me?: Someone; pair?: [Someone,
   });
   const put = (j: Jia) => { save(j); setState('saved'); };
   if (state === 'saved') return <p className="dj-save no-print" role="status">{tidy([`已存进「我家」，${stays('home')}。去`, <a key="a" className="dj-inline" href="#/today">今日</a>, '看冲不冲。'])}</p>;
-  if (state === 'no' || jia.birth || jia.nvBirth || !(me?.birth || pair)) return null;
-  const opts: [string, () => Jia][] = me ? [['保存', () => putBirth(jia, me)]]
+  if (state === 'no' || jia.birth || jia.nvBirth || !(me?.birth || pair) || (pair ?? [me!]).some((p) => p.birth < '1901-01-01' || p.birth > nowParts().date || known(jia, p.birth))) return null;
+  const opts: [string, () => Jia][] = me ? whose(jia, me)
     : couple ? [['存两人的', () => ({ ...jia, single: undefined, engaged: couple === '准备结婚' || undefined, birth: pair![0].birth, time: pair![0].time || undefined, tz: pair![0].tz || undefined, nvBirth: pair![1].birth, nvTime: pair![1].time || undefined, nvTz: pair![1].tz || undefined })]]
     : [['我是男方', () => putBirth(jia, { ...pair![0], sex: '男' })], ['我是女方', () => putBirth(jia, { ...pair![1], sex: '女' })]];
   return (
     <section className="dj-save no-print" aria-label="存进「我家」">
-      <p>{tidy(`把${couple ? '两人的生日' : pair ? '自己的生日' : '这个生日'}存进「我家」？每天说冲不冲。`)}</p>
+      <p>{tidy(couple ? '这是你们俩自己的生日吗？是就存进「我家」，每天说冲不冲。' : pair ? '把自己的生日存进「我家」？每天说冲不冲。' : '这是谁的生日？点一下就存进「我家」，每天说冲不冲。')}</p>
       <div className="dj-share">
         {opts.map(([t, j]) => <button key={t} type="button" onClick={() => put(j())}>{t}</button>)}
         <button type="button" onClick={() => { try { localStorage.setItem(NO_SAVE, '1'); } catch { /* 存不了：只是这次不问 */ } setState('no'); }}>不用</button>
@@ -438,15 +462,16 @@ export function ShanPick({ at, value, onChange, hint = '', optional }: { at?: Ba
     onChange(s);
   };
   return (
-    <Bad at={at}>
+    <Bad at={at}>{(err) => (
       <div className="dj-face pro-wide">
         <b>房子大门朝向{optional && '（选填）'}</b>
         <Hint>{`${hint}站在大门口往外看，门对着哪边就点哪边；住公寓的看自家入户门，不是楼门，也不是窗。`}</Hint>
+        {err}
         <Direction value={value} onChange={pick} allowNone={optional} none={optional && !value} />
         {/* 与选好后出现的「已选」行等高，避免下面几格突然下移；没填报错时换成红字那一行，选填的「不知道朝向」那颗已经亮着，不另说 */}
         {!value && !at && !optional && <p className="alm-jia-small">还没选大门朝向</p>}
       </div>
-    </Bad>
+    )}</Bad>
   );
 }
 /** 兼向选项（推算 C11）：「门朝南、略偏东」，不写「门往南偏东偏一点」。 */

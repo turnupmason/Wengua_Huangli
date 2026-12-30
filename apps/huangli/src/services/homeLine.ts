@@ -20,12 +20,13 @@ import { jiaDue, kidMarks, loadStore, overdue } from './jia';
 import { hasNativeBridge } from './platform';
 import { afterFirstView, eager, inTurn } from './startup';
 import { anyKept } from './stays';
-import { addPicked, clearOldCal, comingDates, dayGap, daysTo, dianOf, dropPicked, markCal, namePicked, oldCal, readKept, readPicked, type Coming, keepDates, type KeptDate } from './picked';
+import { addPicked, clearOldCal, comingDates, dayGap, daysTo, dianOf, dropPicked, markCal, namePicked, oldCal, readKept, readPicked, type Coming, keepDates, openDates, type KeptDate } from './picked';
 import { ZUOQI_LABELS } from '../domain/zuoqiLabels';
-import { openDates, AFTER, read, dayKey, answerOf } from './answers';
+import { AFTER, read, dayKey, answerOf } from './answers';
 import { monthly, monthlyBefore } from './lastEvent';
 import { NEXT_ASK, readAsk } from './answers';
-export { openDates, readAsk } from './answers';
+export { readAsk } from './answers';
+export { openDates } from './picked';
 export { dayKey, answerOf } from './answers';
 
 export const AFTER_EVT = 'huangli:after';
@@ -161,12 +162,14 @@ export function heldDates(today: string): Held[] {
     return [{ event, date, name: v.n, hash: `#/pick?e=${event}&m=${date.slice(0, 7)}&d=${date}${event !== 'jiaqu' ? '' : cert ? '&lz=1' : '&lz=0'}`, at: now ? past : all.find((d) => d > today), now, asks: all.filter((d) => d >= today) }];
   }).sort((a, b) => a.date.localeCompare(b.date));
 }
+/** 这件事自己的「今天」：办事地和这一页不同的，照它那边算（盲审五 w18m-4：人还没出门就问「昨天回国，路上顺利吗」）。 */
+const itsDay = (event: string | undefined, today: string): string => shift(today, dayGap(event, today));
 /** 办过的事，最近的在前；改期的、做七这些不是「办」的不算。how：点过顺不顺利的才有。 */
-export interface DoneItem { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; how?: string; drop: () => void }
+export interface DoneItem { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; how?: string; /** 首页问过、一直没答的：没说办了没有 */ late?: true; drop: () => void }
 export const doneDates = (today: string): DoneItem[] => comingDates('').flatMap((x): DoneItem[] => {
   const a = answerOf(x), old = unsaid(x, today);
-  if (x.every || (x.date >= today && !a) || a === 'moved' || (old && daysTo(today, x.date) <= UNSAID_DAYS) || (memoOf(x) && !(x.mine && memoDone(x.name)) && !(/^(还款|尾款|首付)$|付款$/.test(x.name) && !x.every) /* 付过的款留个底（r27d-4） */) /* 只是记一下的（对方还钱、出成绩）不是他办的事（N32-14） */ || ZUOQI_LABELS.includes(x.name)) return [];
-  return [{ key: x.key, name: x.name, date: x.date, sang: x.sang, hash: x.hash, event: x.event, drop: x.drop, ...(old ? { how: '过了的' } : {}), ...(!x.sang && (a === 'ok' || a === 'bumpy') ? { how: errandOf(x.name, x.event).btn[a === 'ok' ? 0 : 1] /* 他点的那几个字：点「没什么鱼」不记成「有点小插曲」（39i-4） */ } : {}) }];
+  if (x.every || (x.date >= itsDay(x.event, today) && !a) || a === 'moved' || (old && daysTo(today, x.date) <= UNSAID_DAYS) || (memoOf(x) && !(x.mine && memoDone(x.name)) && !(/^(还款|尾款|首付)$|付款$/.test(x.name) && !x.every) /* 付过的款留个底（r27d-4） */) /* 只是记一下的（对方还钱、出成绩）不是他办的事（N32-14） */ || ZUOQI_LABELS.includes(x.name)) return [];
+  return [{ key: x.key, name: x.name, date: x.date, sang: x.sang, hash: x.hash, event: x.event, drop: x.drop, ...(old ? { how: '过了的' } : {}), ...(!a && !x.sang && !old && x.date < today && asks(x.name, x.event) && !(x.event === 'chuxing' && readDrive().on) ? { late: true as const } : {}), ...(!x.sang && (a === 'ok' || a === 'bumpy') ? { how: errandOf(x.name, x.event).btn[a === 'ok' ? 0 : 1] /* 他点的那几个字：点「没什么鱼」不记成「有点小插曲」（39i-4） */ } : {}) }];
 }).reverse();
 /** 自家办的酒席、谁随了多少还一笔没记的；只写「请客」的多半是约朋友，不算。首页那行、人情账、第二天那条提醒都问它。 */
 export const owesGift = (x: { name: string; date: string; sang?: boolean }): boolean => x.name !== '请客' && !!giftOf(x.name, x.sang) && !giftsOn(x.date);
@@ -182,6 +185,12 @@ export function markDone(x: { name: string; date: string; event?: EventId }, on:
   return setAnswer({ name: x.name, date: x.event ? on : x.date }, a);
 }
 
+/** 点错了、其实还没办：退回定着的那天，照旧倒数（盲审五 w02m-2）。 */
+export function undoDone(x: { name: string; date: string; event?: EventId }, on: string): void {
+  if (x.event && on !== x.date && addPicked(x.event, x.date, x.name)) dropPicked(x.event, on);
+  clearAnswer({ name: x.name, date: x.event ? on : x.date });
+}
+
 /** 办完多少天以内不再推荐（30 天验收 r02-1、L03-4、r10-5：刚剪完两天又催，手术做完还「接着看看病」）。没列的多是一回的事，当 90 天。 */
 const REST: Partial<Record<EventId, number>> = { titou: 21, muyu: 0, jisi: 0, qifu: 0, chuxing: 7, yanke: 7, qiyue: 30 /* 和搬家一起办的，别一个「办过了」一个又推（16-I） */, kaoshi: 30 };
 /** 这件事办完多少天以内不推下一天。 */
@@ -193,10 +202,11 @@ const DUE: Partial<Record<EventId, number>> = { titou: 24 };
  * next：已经定了哪天（name 用户的叫法）；last：上回哪天办的；rest：刚办完，先不推荐；due：隔够了，可以说「上次 12月27日」。
  */
 export function eventState(e: EventId, today: string, ok: (x: Coming) => boolean = () => true): { next?: string; last?: string; name?: string; rest: boolean; due: boolean; /** 看病、手术不到半个月，理发洗头先放着 */ nurse?: true } {
+  const day = itsDay(e, today);
   const mine = comingDates('').filter((x) => x.event === e && ok(x));
-  const next = mine.find((x) => x.date >= today && !answerOf(x));
+  const next = mine.find((x) => x.date >= day && !answerOf(x));
   // 当天就点了「办完了」的也算办过
-  const last = mine.filter((x) => (x.date < today ? answerOf(x) !== 'moved' : x.date === today && !!answerOf(x))).pop();
+  const last = mine.filter((x) => (x.date < day ? answerOf(x) !== 'moved' : x.date === day && !!answerOf(x))).pop();
   const ago = last ? daysTo(today, last.date) : Infinity;
   const nurse = !next && (e === 'titou' || e === 'muyu') && healing(today) ? true as const : undefined;
   return { next: next?.date, last: last?.date, name: (next ?? last)?.name, rest: nurse || (!next && ago < (e === 'chuxing' && readDrive().on ? 0 /* 常跑车的天天要看（N12-8） */ : quietDays(e))), due: !nurse && !next && !!DUE[e] && ago >= DUE[e]! && ago <= 90, ...(nurse ? { nurse } : {}) };
@@ -240,15 +250,18 @@ export const putYueCal = (x: YueCal) => { try { localStorage.setItem(YUE_CAL, JS
 export const yueLacks = (date: string, today: string): YueCal | undefined => { const c = readYueCal(), m = date.slice(0, 7); return c && m > today.slice(0, 7) && m <= c.to && openDates(today).some((x) => x.date === date && !c.picks.includes(dayKey(x))) ? c : undefined; };
 /** 今天以后还响几回；负数是说完了。 */
 export const dailyLeft = (x: DailyCal, today: string) => daysTo(x.to, today) - (x.eve ? 1 : 0);
+/** 点「昨天出远门，顺利吗？」那条提醒进来的，问的是哪天的事：隔多久点都照问（盲审五 w19m-2）；地址换掉以后还记得。 */
+let askedOn = '';
 /** 办完了还没答的（往前看 7 天），刚办完的在前；点过「已经办完了」、没说顺不顺利就走开的，从点的那天起接着问三天（16-G）。 */
-export const askList = (today: string): Coming[] => comingDates('').filter((x) => {
-  const a = answerOf(x);
-  return x.date <= today && asks(x.name, x.event) && !(x.event === 'chuxing' && readDrive().on) /* 常跑车的，过了自己算办完（N12-3） */ && (a ? a.startsWith('done:') && daysTo(today, a.slice(5)) < 3 : (x.date < today || (isOver(x) && x.event !== 'chuxing' /* 人还在外头 */ && !x.sang)) && daysTo(today, x.date) <= ASK_DAYS);
+export const askList = (today: string): Coming[] => (askedOn = /[?&]ask=1&on=(\d{4}-\d\d-\d\d)/.exec(globalThis.location?.hash ?? '')?.[1] ?? askedOn, comingDates('')).filter((x) => {
+  const a = answerOf(x), tap = x.date === askedOn;
+  const day = itsDay(x.event, today);
+  return x.date <= day && asks(x.name, x.event) && (tap || !(x.event === 'chuxing' && readDrive().on)) /* 常跑车的，过了自己算办完（N12-3） */ && (a ? a.startsWith('done:') && daysTo(today, a.slice(5)) < 3 : (x.date < day || (isOver(x) && x.event !== 'chuxing' /* 人还在外头 */ && !x.sang)) && (tap || daysTo(today, x.date) <= ASK_DAYS));
 }).reverse();
 /** 就是今天的事，办得差不多的钟点过了（errand.ts overAt）：首页当晚就问一句（05h-1：最想说「成了」的就是当晚），不再叫他照定好的时间来。 */
 export const isOver = (x: { name: string; date: string; event?: string; /** 首页挪过一天的，原来是哪天 */ on?: string }): boolean => ((n, d) => (d === n.day && n.h >= overAt(x.name, x.event)) || (d < n.day && !!dayGap(x.event, nowClock().day)) /* 单按国内时间定的，那边已经过了那天 */)(nowClock(undefined, x.event), x.on ?? x.date);
 /** 单按国内时间定的，今天、明天照那边说：「国内明天搬家」。 */
-const thereSay = (x: Coming, today: string): string | undefined => { const n = daysTo(x.date, today) - dayGap(x.event, today), z = x.event && n >= 0 && n <= 1 && eventWhere(x.event) ? farZone(x.event, x.date) : undefined; return z && `${placeName(z)}${leftSay(x.name, n, x.sang)}`; };
+const thereSay = (x: Coming, today: string): string | undefined => { const g = dayGap(x.event, today), n = daysTo(x.date, today) - g, z = x.event && eventWhere(x.event) ? farZone(x.event, x.date) : undefined; return n < 0 || n > 1 || (!z && !g) ? undefined : `${z ? placeName(z) : '当地' /* 整页按北京、出门照人在的地方（盲审五 w18m-4） */}${leftSay(x.name, n, x.sang)}`; };
 /** 顺手问的一句：头一回没理的，隔三天再问一次，一共两次（D-0047 第 126 条）；点了不用的不再问。id 存在 nextask 里：头一回哪天，第二回哪天前面加「2|」。 */
 export const twice = (id: string, today: string): boolean => { const v = readAsk()[id]; return !v || (v !== 'x' && (v.startsWith('2|') ? v.slice(2) === today : v === today || daysTo(today, v) >= 3)); };
 export const sawTwice = (id: string, today: string) => { const v = readAsk()[id]; if (!v) putAsk(id, today); else if (v !== 'x' && !v.startsWith('2|') && v !== today && daysTo(today, v) >= 3) putAsk(id, `2|${today}`); };

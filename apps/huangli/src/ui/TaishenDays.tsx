@@ -6,6 +6,7 @@ import { dayGz } from '../domain/ganzhi';
 import { day as DAY, month as MONTH } from '../../server/data/B050-taishen.json';
 import { lunarOf } from '../domain/lunarLite';
 import { taishenFang } from '../domain/taishen';
+import { jiaDue, useJia } from '../services/jia';
 import { tidy } from './tidy';
 import { nowClock } from '../domain/almanacShared';
 import './TaishenDays.css';
@@ -24,8 +25,8 @@ export function placeOf(zhan: string): string[] {
 export function taishenRoom(date: string): { place: string; bed: boolean; inside: string; month: boolean } {
   const t = (DAY as Record<string, { zhan: string; fang: string }>)[dayGz(date)];
   const inside = /^房内(.+)$/.exec(t.fang)?.[1] ?? '', at = Object.values(MONTH)[Math.abs(lunarOf(date).m) - 1]; // 正月到十二月排着，闰月照本月
-  const old = placeOf(t.zhan), now = old.filter((x) => !/石磨|鸡窝/.test(x)); // 如今家里没有的不列，和今日页一样写屋里哪边（盲审 s12）
-  return { place: [...(now.length || inside ? now : old), ...(inside ? [taishenFang(t.fang)] : [])].join('、'), bed: t.zhan.includes('床'), inside, month: at.includes('床') };
+  const old = placeOf(t.zhan), now = old.filter((x) => !/石磨|鸡窝|仓库/.test(x)); // 如今家里没有的不列，和今日页一样写屋里哪边（盲审 s12）；只剩这几样的写「屋外」，和安床详情、今日页同一说法（盲审五 w56m-8）
+  return { place: [...now, ...(inside ? [taishenFang(t.fang)] : [])].join('、') || '屋外', bed: t.zhan.includes('床'), inside, month: at.includes('床') };
 }
 const WEEK = '日一二三四五六';
 export default function TaishenDays({ from }: { from?: string }) {
@@ -37,6 +38,8 @@ export default function TaishenDays({ from }: { from?: string }) {
   const days2 = Array.from({ length: 75 }, (_, i) => new Date(base + i * 864e5).toISOString().slice(0, 10)), md = (d: string) => `${+d.slice(5, 7)}月${+d.slice(8)}日`;
   const bed = days.some((d) => taishenRoom(d).month) ? days2.find((d) => d > days.find((x) => taishenRoom(x).month)! && !taishenRoom(d).month && !taishenRoom(d).bed) : undefined;
   const next = days.some(free) ? undefined : Array.from({ length: 60 }, (_, i) => new Date(base + (i + 14) * 864e5).toISOString().slice(0, 10)).find(free);
+  // 过了预产期就不按孕妇说了（和安床详情同一条，第八轮 R4-2）：要等的日子不排到预产期以后（盲审五 w56m-9）
+  const [j] = useJia(), due = j.pregnant ? jiaDue(j, days[0]) : undefined, past = due ? `过了${md(due)}（预产期）` : '';
   return (
     <div className="ts-days">
       <table>
@@ -55,7 +58,7 @@ export default function TaishenDays({ from }: { from?: string }) {
           })}
         </tbody>
       </table>
-      <p className="alm-why-note">{tidy(`${next ? `这两周卧室每天都有讲究：能等的，${md(next)}起卧室可以动；等不了的，打孔、钉钉子避开写着的那一边` : '约师傅打孔、钉钉子、挪家具，挑卧室「可以动」的日子'}。${bed ? `${((d) => (d === days[0] ? '这个月' : `${md(d)}起`))(days.find((d) => taishenRoom(d).month)!)}胎神也在床，拆床、挪床等到${md(bed)}。` : ''}旧时说法，没有医学依据，孕期身体上的事听医生的。`)}</p>
+      <p className="alm-why-note">{tidy(`${next ? `这两周卧室每天都有讲究：能等的，${due && next > due ? past : `${md(next)}起`}卧室可以动；等不了的，打孔、钉钉子避开写着的那一边` : '约师傅打孔、钉钉子、挪家具，挑卧室「可以动」的日子'}。${bed ? `${((d) => (d === days[0] ? '这个月' : `${md(d)}起`))(days.find((d) => taishenRoom(d).month)!)}胎神也在床，拆床、挪床等到${due && bed > due ? `预产期（${md(due)}）以后` : md(bed)}。` : ''}旧时说法，没有医学依据，孕期身体上的事听医生的。`)}</p>
     </div>
   );
 }

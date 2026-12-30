@@ -260,9 +260,10 @@ export default function XiufangTool() {
           {yOk && form.m && <Hint tail={ready ? tidy(`：${spanDates(monthSpan(yNum, Number(form.m)), yNum, true).join('到')}。`) : <>。<span style={{ visibility: 'hidden' }}>{`${yNum}年12月7日到${yNum + 1}年1月4日`}</span></>}>{`这个月老书叫${monSay(Number(form.m) - 1)}；老书的月份按节气分，不从农历初一起`}</Hint> /* 起止要等资料：先占着地方，到了不把下面推开；没到时这句也说完整（盲审四 v24m-6） */}
         </label>
         {/* 和大门朝向一样在九宫格上点；知道得更细的再从 24 个方向里挑 */}
-        <Bad at={at('fang')}><div className="dj-face pro-wide">
+        <Bad at={at('fang')}>{(err) => <div className="dj-face pro-wide">
           <b>要动工的方位</b>
           <Hint>站在房子正中，看要动工的地方在哪一边，点一下。</Hint>
+          {err}
           <div className="alm-jia-eight" role="group" aria-label="要动工的方位">
             {EIGHT.map((d) => <button key={d} type="button" aria-pressed={!atMid && !!form.fang && (gongPicked(form.fang) ? GONG_DIR[GONG.indexOf(gongPicked(form.fang) as never)] : dirOf(form.fang)) === d} onClick={() => pickFang(`${GONG[GONG_DIR.indexOf(d as never)]}宫`)}>{d}</button>)}
             <button type="button" className="mid" aria-pressed={atMid} onClick={() => pickFang('中')}>房子正中</button>
@@ -277,7 +278,7 @@ export default function XiufangTool() {
               </select>
             </label>
           </details>
-        </div></Bad>
+        </div>}</Bad>
         <details className="dj-about pro-wide" open={!!form.where && form.where !== '中' || !!at('shan') || undefined}><summary><span className="tw">{tidy(form.shan ? `再细一点（选填）：大门朝${menXiang(form.shan).dir}，屋前还是屋后` : '再细一点（选填）：大门朝向，屋前还是屋后')}</span></summary>
         {places.length > 1 /* 设计复审 g5：只有一处时表单已按它填好，不再显示只有一颗的「哪一处」 */ && (
           <p className="alm-place-pick pro-wide">
@@ -321,6 +322,10 @@ export default function XiufangTool() {
           // 第十轮 p14-8：不宜动、有煞时给自己做得到的办法——往后一年里哪个月这一方能动；同一时段屋里哪几边能动
           const m0 = res.m ?? (thisY ? now.m : 0), okMonth = stop ? nextOk(res.y, m0, ran, skip) : undefined;
           const okFang = GONG_DIR.filter((d, i) => gongShans(GONG[i]).every((s) => /ji|kong/.test(gradeOf(items.get(s) ?? []))) && !mingOf(res.y, GONG[i]).length && !name.startsWith(d));
+          // 能动的地方列全：整边的、房子正中、只有一段能动的（盲审五 w57m-3）；房子背靠的一边，日子另看
+          const okAll = [...okFang.map((d) => `${d}边`), ...(!isZhong && /ji|kong/.test(zg) && !mingOf(res.y, '中').length ? ['房子正中'] : [])];
+          const okPart = GONG_DIR.flatMap((d, i) => (okFang.includes(d) || name.startsWith(d) || name.startsWith(`正${d}`) || mingOf(res.y, GONG[i]).length ? [] : gongShans(GONG[i]).filter((s) => /ji|kong/.test(gradeOf(items.get(s) ?? []))).map(fangName)));
+          const back = ran.shan ? dirOf(ran.shan) : '', backOk = !!back && (okFang.includes(back) || okPart.some((x) => gongShans(GONG[GONG_DIR.indexOf(back as never)]).map(fangName).includes(x)));
           // 三段不一样：大字直接说哪段能动、哪段先别动
           const okP = res.picks.filter((p) => /ji|kong/.test(p.grade)).map((p) => fangName(p.shan));
           const noP = res.picks.filter((p) => !/ji|kong/.test(p.grade)).map((p) => fangName(p.shan));
@@ -334,12 +339,13 @@ export default function XiufangTool() {
           const till = ming.length ? monthSpan(res.y, 12).b : all === 'bu' && !part ? banTo(res.y, ran) : '', headWhen = till ? (thisY ? '今年' : `${res.y}年`) : when;
           const at = ran.where === '前' || ran.where === '后' ? `在屋${ran.where}动，` : ''; // 只在屋前、屋后有忌的，写明说的是哪里
           const mingSay = ming.length ? `${ming.join('、')}的出生年${headWhen}落在这边（书上叫「年的」），到${dayY(till)}别在这边大修、动土。` : '';
+          const dayOf = sits ? '方位上可以动；这边是房子背靠的一边，哪天动以下面「修房子一方」里的日子为准。' : '方位上可以动，哪天动另挑日子。'; // 方位好不等于有日子：朝南的房子动北边，「修房子一方」大半年没有好日子（盲审五 w57m-2）
           const say = ming.length ? `${halves ? `只看年月，${okP.join('、')}没有忌；可是` : /ji|kong/.test(all) ? '只看年月，这一方没有忌；可是' : '老书说这段日子这一方忌动土、修造；'}${mingSay}` : {
             bu: till ? `老书说这一方忌动土、修造，忌到${dayY(till)}。` : '老书说这段日子这一方最忌动土、修造。',
             zhi: okMonth ? '这一方有老书说的「煞」，最省事是换个没有煞的月份再动。' : later ? '这一方有老书说的「煞」，三段好动的月份不一样。' : `这一方有老书说的「煞」，${at}往后一年每个月都有忌；不急的先放一放，急的照下面说的办。`, // 余项 9：没有干净的月份时不再叫人换月份
             // 第十轮复测 p17-N2：三段里有的有吉神照到，总句不说「没有吉神」
-            kong: ((j) => xj(j.length ? `这一方没有凶神，${j.join('、')}还有吉神照到，挑个好日子就可以动。` : '这一方没有吉神也没有凶神，挑个好日子就可以动。'))(res.picks.filter((p) => p.grade === 'ji').map((p) => fangName(p.shan))),
-            ji: '这一方有吉神照到，老书说宜修造，挑个好日子就可以动。',
+            kong: ((j) => xj(j.length ? `这一方没有凶神，${j.join('、')}还有吉神照到，${dayOf}` : `这一方没有吉神也没有凶神，${dayOf}`))(res.picks.filter((p) => p.grade === 'ji').map((p) => fangName(p.shan))),
+            ji: `这一方有吉神照到，老书说宜修造；${dayOf}`,
           }[all] + (!res.m && thisY && /ji|kong/.test(all) ? `这话管到${dayY(monthSpan(res.y, 12).b)}。` : ''); // 看今年全年的，年底看只剩一个来月（App-12）
           const head = part ? `${name}：${res.m && !curM ? '' /* 别的月份：日子写在下面一行，大字里不拆成两半 */ : when}${okP.join('、')}能动，${noP.join('、')}${res.picks.some((p) => p.grade === 'bu') ? '先别动' : WORD.zhi.tag /* 和下面那行的标签同一个词（盲审三 t24m-21） */}` : `${name}：${headWhen}${w.head}`;
           const fix = okMonth ? `${okMonth.a.slice(0, 4)}年${cn(okMonth.a)}到${cn(okMonth.b)}${at ? at.slice(0, -1) : '动'}，就没有这些忌${till && okMonth.a > monthSpan(res.y + 1, 1).a ? '；立春以后到那之前，每个月还另有忌' : ''}。` : ''; // 「忌到2月3日」和「4月5日起才行」中间那两个月也要说（App-11）
@@ -364,12 +370,12 @@ export default function XiufangTool() {
                 items={[
                   ...(stop ? [
                     fix || later || (part ? `${noP.join('、')}往后一年里每个月都有忌，能不动就先不动。` : `${at || '这一方'}往后一年里每个月都有忌，能不动就先不动。`),
-                    ...(okFang.length ? [`${when}屋里能动的是${okFang.join('、')}边，急着修的先修${okFang.length > 1 ? "这几边" : "这一边"}。`] : []),
+                    ...(okAll.length + okPart.length ? [`${when}屋里别的能动的地方：${[okAll.join('、'), okPart.length && `${okAll.length ? '另外' : ''}${okPart.join('、')}这${okPart.length > 1 ? '几' : '一'}段也行`].filter(Boolean).join('；')}。急着修的可以先修这些地方，哪天动另挑日子${backOk ? `；${back}边是房子背靠的一边，以「修房子一方」里的日子为准` : ''}。`] : []),
                     tidy([allPick.some((i) => i.kind === 'zhi' && zhiFa(i.name)) ? <>这时候非动这一方不可的，先看<OpenMore title="书上说的化解">书上说的化解办法</OpenMore>，再到</> : '这时候非动这一方不可的，到', <a key="p" className="dj-inline" href="#/pro">日课单</a>, '排好日子，给师傅核对。']),
                   ] : []),
-                  '只是打孔、挂画、装柜子、换灯、刷墙，不算动土，照常做。',
+                  '只是打孔、挂画、装柜子、换灯，不算动土，照常做。刷墙也不用看方位；想挑日子的，装修里顺带刷的看「室内装修」，单独刷的看「泥壁粉刷」。' /* 刷墙那一页有「大凶」的日子，这里原来只说「照常做」（盲审五 w57m-6） */,
                   ...(expecting(jia, nowParts().date) ? ['家里有孕妇：打孔、钉钉子避开当天胎神那一处就行，在哪边看「今日」页的「胎神」；是老讲究，没有医学依据。'] : []),
-                  tidy(["哪天动土，", <PickLink id="xiufang" from="修房动土方位" told={told} className="dj-inline" href={`#/pick?e=dongtu${span ? `&m=${span.a.slice(0, 7)}` : ''}`}>去挑破土动工的日子</PickLink>, "。"]), /* 设计复审 g5-19：链接说去做什么，不写界面路径 */
+                  tidy(['屋里砸墙、装修，', <PickLink key="zx" id="xiufang" from="修房动土方位" told={told} className="dj-inline" href={`#/pick?e=zhuangxiu${span ? `&m=${span.a.slice(0, 7)}` : ''}`}>去挑室内装修的日子</PickLink>, '；挖土、打地基，' /* 原来只有破土动工一个去处，砸墙的人白等几个月（盲审五 w57m-1） */, <PickLink key="dt" id="xiufang" from="修房动土方位" told={told} className="dj-inline" href={`#/pick?e=dongtu${span ? `&m=${span.a.slice(0, 7)}` : ''}`}>去挑破土动工的日子</PickLink>, "。"]), /* 设计复审 g5-19：链接说去做什么，不写界面路径 */
                   tidy(['不动工也想摆顺的，', <a key="j" className="dj-inline" href="#/tuisuan/wojia">看我家九宫格</a>, '。']),
                 ]}
               />
@@ -383,7 +389,7 @@ export default function XiufangTool() {
                 />
                 <ul className="fz-key k3">
                   <li><Tag tone="ji">宜动</Tag><span>{tidy("有吉神照到（吉方），书上说宜修")}</span></li>
-                  <li><Tag tone="ji" className="xf-kong">可以动</Tag><span>{tidy("没有吉神也没有凶神，挑个好日子就行")}</span></li>
+                  <li><Tag tone="ji" className="xf-kong">可以动</Tag><span>{tidy("没有吉神也没有凶神，哪天动另挑日子")}</span></li>
                   <li><Tag tone="ping">少动</Tag><span>{tidy("有老书说的「煞」：能不动就不动，非动不可的，看下面「书上说的化解办法」")}</span></li>
                   <li><Tag tone="xiong">别动</Tag><span>{tidy("书上最忌的，换个月份或明年再说")}</span></li>
                 </ul>

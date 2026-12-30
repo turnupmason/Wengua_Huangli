@@ -7,6 +7,7 @@ import { menshui, menMain, jianOptions, xiangOf, type Menshui } from '../../../d
 import { round, fangSay, Answer, AskFang, GONG8, More, PlanGrid, Tag,  Todo, type Tone } from '../answer';
 import { Spend, useSaved, useDraft, useReplay,   Form,  useReveal, Live, useBad,   Hint, ShanPick, lastShan,   JIAN_HINT, jianSay,  ShareBar } from '../toolKit';
 import { nwList } from './nwList';
+import './Fang.css';
 
 // ================= 起名 =================
 /** 起名（与解梦的繁转简）用的字库、五格、读音等表：只取一个紧凑包，解开后与原表同形（第三轮试用 M-08：原来 11 个原始表约 1.7MB）。 */
@@ -17,6 +18,8 @@ const fangs = (t: string | null | undefined) => (t ? [...t].map((c) => (SHAN_RIN
 /** 只说方向（「东南、西南」），不出山名。 */
 const posOf = (s: string) => menXiang(xiangOf(s)).dir;
 const poss = (cs: string[] | string) => [...cs].filter((c) => SHAN_RING.includes(c)).map(posOf).join('、');
+/** 忌门的只是一方里的一段：写「正东南」，不写成整个东南（盲审五 w37m-1：大字说东南别开，点东南又说多半可以开）。 */
+const exact = (cs: string[]) => cs.map(posOf).map((d) => (d.includes('偏') ? d : `正${d}`)).join('、');
 /** 《永吉通书》坐山表原话里的山名逐个标方向；「入宅门震天巽生离延」说成白话；「黄泉煞宜」照「忌」说（和 menMain 一样当忌方算）。 */
 const j8Say = (t: string | null) => (t ?? '').replace('入宅门震天巽生离延', '入宅的门宜在东、东南、南').replace('黄泉煞宜', '黄泉煞忌').replace(new RegExp(`[${SHAN_RING.join('')}]+`, 'g'), (m) => fangs(m));
 
@@ -82,20 +85,22 @@ export function MenshuiTool() {
           // 一方里有忌门忌水的就不算「水从哪来好」（原来「不宜来水：南」「水从哪来好：南」两句打架）
           const goodG = round(GONG8.filter(([n, t]) => n && ![...t].some((c) => main.hq.includes(c) || main.sha.includes(c)) && [...t].filter((c) => main.good.includes(c)).length >= 2).map(([n]) => n)).map((n) => { const no = [...GONG8.find((x) => x[0] === n)![1]].find((c) => !main.good.includes(c)); return no ? `${n}（${posOf(no).replace(n, '') || '正中'}除外）` : n; /* 只写「南」，点南又说「正中不太好」（盲审三 t28m-5） */ });
           const w = res.wugui, clash = [...w.men].filter((c) => GONG8.some(([, t]) => t.includes(c) && [...t].some((x) => main.hq.includes(x))));
-          const menNote = clash.length ? `其中${poss(clash.join(''))}，就在最上面说「别开门」的那${new Set(clash.map((c) => GONG8.findIndex(([, t]) => t.includes(c)))).size > 1 ? '几' : '一'}边，两样说法相反，以最上面为准，别开。` : ''; // 盲审四 v28m-7
+          const same = clash.filter((c) => main.hq.includes(c)), by = clash.filter((c) => !main.hq.includes(c));
+          const menNote = `${same.length ? `其中${exact(same)}，最上面说「别开门」，两样说法相反，以最上面为准，别开。` : ''}${by.length ? `其中${exact(by)}，紧挨着最上面说「别开门」的地方，先用罗盘量准，别偏过去。` : ''}`; // 盲审四 v28m-7
           const doorSpot = (c: string): { tone: Tone; tag: string } => (main.hq.includes(c) ? { tone: 'xiong', tag: '门水都忌' } : main.sha.includes(c) ? { tone: 'xiong', tag: '忌来水' } : main.good.includes(c) ? { tone: 'ji', tag: '来水吉' } : { tone: 'ping', tag: '来水凶' } /* 辅星卦八方各配一颗星，不吉就是凶：原来写「没有特别讲究」，和下面那张表打架（盲审二 s28m-5） */);
           // 问的是门，先答门能不能开，再答水和路从这边来好不好（s28m-15）
           const openSpot = (c: string): { tone: Tone; tag: string } => (main.hq.includes(c) ? { tone: 'xiong', tag: '别开' } : { tone: 'ji', tag: '可以开' });
           const comeSay = (d: string) => ((x) => `河、路从这边来：${/整块/.test(x.say) ? `${x.tag}。` : x.say.replace(/^.*?，/, '')}`)(fangSay(d, (c) => ({ tone: 'ping', tag: main.hq.includes(c) || main.sha.includes(c) ? '忌' : main.good.includes(c) ? '好' : '不太好' })));
           // 大门「西偏北」、忌的是「西北」：字面像同一边，说一声不是
-          const dir = menXiang(res.shan).dir, near = poss(main.hq).split('、').find((p) => p.length === 2 && dir.includes('偏') && !dir.startsWith(p) && [...p].every((c) => dir.includes(c)));
+          const dir = menXiang(res.shan).dir, near = poss(main.hq).split('、').find((p) => !p.includes('偏') && (dir.startsWith(`${p}偏`) /* 自家门就在那一边的旁边一段（盲审五 w28m-3） */ || (p.length === 2 && dir.includes('偏') && [...p].every((c) => dir.includes(c)))));
           const j8 = hq.j8?.filter((x) => x && !/黄泉宜/.test(x)) ?? [];
           return (
             <>
               <Spend key={`spend:${JSON.stringify(ran)}`} input={ran} />
-              <Answer /* 设计复审 g4：方位讲究不是这天的吉凶，用默认的金色条，红色只留给九宫格里的「门水都忌」 */
-                head={`${poss(main.hq)}：别开门，排水口也别朝这边`}
-                say={`${where}大门朝${menXiang(res.shan).dir}（古书叫坐${res.shan}山）。门指大门、院门；排水口指阳台、院子往外排水的口，不是水龙头。${near ? `你家大门是${dir}，和${near}不同，照常用。` : ''}`}
+              <Answer /* 设计复审 g4：方位讲究不是这天的吉凶，用金色条，红色只留给九宫格里的「门水都忌」 */
+                tone="ping"
+                head={`${exact(main.hq)}：别开门，排水口也别朝这边`}
+                say={`${where}大门朝${menXiang(res.shan).dir}（古书叫坐${res.shan}山）。门指大门、院门；排水口指阳台、院子往外排水的口，不是水龙头。${near ? `你家大门是${dir}，和正${near}不同，照常用。` : ''}`}
                 rows={[
                   ['怕路和河冲来', <>{nwList(poss(main.sha).split('、'))}<small>{tidy(`${['', '这一方', '这两方'][poss(main.sha).split('、').length] ?? '这几方'}不宜有路、河冲着来，也不宜有高楼压着`)}</small></>],
                   ['路和河从哪边来好', <>{goodG.length ? nwList(goodG) : '见「整张方位图」里标「来水吉」的格子'}<small>{tidy(goodG.length ? '河、沟、路从这几方来，书上说好' : '河、沟、路从这些格子的方向来，书上说好')}</small></>],
@@ -109,15 +114,15 @@ export function MenshuiTool() {
                   ...(res.jian && !res.jian.ok ? ['门已经这样偏的，照常住，不必为它改门；还没装的，装正就好。'] : []), // 余项 9
                 ]}
               />
-              <ShareBar key={JSON.stringify(ran)} tool="大门与水路方位" path="menshui" big={`${poss(main.hq)}：别开门` /* 大字是结论（页面头一句的前半），不是题目 */} lines={[`说的是大门朝${menXiang(res.shan).dir}的房子，排水口也别朝这边`, `怕路和河冲来：${poss(main.sha)}`, ...(goodG.length ? [`路和河从这几方来好：${goodG.join('、')}`] : []), ...(res.jian ? [`门偏一点（坐${res.shan}兼${res.jian.with}）：${res.jian.ok ? '这样偏可以' : '最好别这样偏'}`] : [])]} />
-              <AskFang ask="门（或排水口）在哪一边？" spot={openSpot} also={comeSay} />
+              <ShareBar key={JSON.stringify(ran)} tool="大门与水路方位" path="menshui" big={`${exact(main.hq)}：别开门` /* 大字是结论（页面头一句的前半），不是题目 */} lines={[`说的是大门朝${menXiang(res.shan).dir}的房子，排水口也别朝这边`, `怕路和河冲来：${poss(main.sha)}`, ...(goodG.length ? [`路和河从这几方来好：${goodG.join('、')}`] : []), ...(res.jian ? [`门偏一点（坐${res.shan}兼${res.jian.with}）：${res.jian.ok ? '这样偏可以' : '最好别这样偏'}`] : [])]} />
+              <AskFang ask="门（或排水口）在哪一边？" spot={openSpot} also={comeSay} tell={(d, spot) => { const r = fangSay(d, spot), no = /([^：，；]+)：别开/.exec(r.say)?.[1]; return no && r.tone === 'ji' ? { ...r, tone: 'xiong', tag: `${no}别开` } : r; }} />
               <More title="整张方位图">
                 <PlanGrid
                   caption={`大门朝${menXiang(res.shan).dir}时各方位的讲究`}
                   center={<>房子正中<br />大门朝<span className="alm-nw">{menXiang(res.shan).dir}</span></>}
                   spot={doorSpot}
                 />
-                {/* .fz-key 在 tools/Fang.css（安灶、修房各工具也用，Tools.tsx 静态引入它们，样式全站有效） */}
+                {/* .fz-key 在 tools/Fang.css（安灶、修房各工具也用） */}
                 <ul className="fz-key">
                   <li><Tag tone="xiong">门水都忌</Tag><span>{tidy("不开门，也不往这边排水")}</span></li>
                   <li><Tag tone="xiong">忌来水</Tag><span>{tidy("不宜有河、路冲着这边来")}</span></li>

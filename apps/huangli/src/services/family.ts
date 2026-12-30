@@ -3,10 +3,11 @@
  * 记多少个都免费。发给家人的资料放在链接 # 后面，不经过服务器；只带称呼、月日，生日另带属相（两边算「周末提前过」才说同一天，30 天验收 L04-1），不带年份。
  */
 import { useEffect, useState } from 'react';
+import { cutText } from '../domain/cutText';
 import type { DayKind, FamilyDay } from '../domain/familyDays';
 import { fieldHelp } from '../domain/helpGate';
 import { shareBase } from '../domain/shareBase';
-import { gzOfYear, loadStore, yearGz } from './jia';
+import { elderYear, gzOfYear, loadStore, yearGz } from './jia';
 
 const KEY = 'huangli.family.v1';
 export const FAMILY_EVT = 'huangli:family';
@@ -29,7 +30,7 @@ const goodZhi = (z: unknown): z is string => typeof z === 'string' && z.length =
 export const elderly = (name: string) => !/老婆/.test(name) && /爷|奶|姥|公公|婆|外公|阿公|家公|太公|爸|妈|父|母|爹|^我?娘$|岳|叔|伯|姑(?!娘)|姨|舅|婶|丈人|老人/.test(name);
 
 /** 称呼当纯文字：去掉换行、控制符、改变书写方向的符号和分隔号，限长。 */
-export const cleanName = (s: string) => [...s.replace(/[\p{C};,<>]/gu, '').trim()].slice(0, NAME_MAX).join('');
+export const cleanName = (s: string) => cutText(s.replace(/(?!\u200d\p{Extended_Pictographic})[\p{C};,<>]/gu /* 一家人那种表情靠 U+200D 连着，去掉就散成四个头 */, '').trim(), NAME_MAX);
 const goodMd = (k: DayKind, m: number, d: number, solar?: boolean) => Number.isInteger(m) && Number.isInteger(d) && m >= 1 && m <= 12 && d >= 1 && d <= (lunarKind(k) && !solar ? 30 : [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]);
 /** 生日、忌日一定要写是谁的；周年可以不写。 */
 const goodName = (k: DayKind, name: string) => !!name || !(lunarKind(k) || k === 'other');
@@ -93,7 +94,7 @@ export function zhiOf(x: Pick<FamilyDay, 'kind' | 'name' | 'from' | 'zhi'>): str
   if (x.from) return yearGz(x.from)?.[1] ?? '';
   const s = loadStore();
   const e = (s.sets[s.cur]?.elders ?? []).find((v) => v.name?.trim() === x.name);
-  return e?.year ? gzOfYear(e.year)[1] : '';
+  return e?.year ? gzOfYear(elderYear(e))[1] : '';
 }
 
 type Sent = Pick<FamilyDay, 'kind' | 'name' | 'm' | 'd' | 'solar' | 'zhi'>;

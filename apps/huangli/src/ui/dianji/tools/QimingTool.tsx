@@ -407,7 +407,7 @@ export default function QimingTool() {
     };
     const pzList = pz.length ? (
       <>
-        <ul className="qm-pz">
+        <ul className={fu > 1 ? 'qm-pz is-fu' : 'qm-pz'}>
           {shown.map((p, i) => <li key={p.ming} data-ming={p.show}>{nameRow(p, pz.length > 1 && `第 ${i + 1}`)}</li>)}
         </ul>
         {left > 0 ? (
@@ -422,7 +422,7 @@ export default function QimingTool() {
     /** 双胞胎：一对一张卡，两个名字上下放。 */
     const pairList = ran.pairs?.length ? (
       <>
-        <ul className="qm-pz">
+        <ul className={fu > 1 ? 'qm-pz is-fu' : 'qm-pz'}>
           {ran.pairs.slice(0, (page + 1) * 6).map((x, i) => (
             <li key={x.a.ming + x.b.ming} className="qm-pair">
               <p className="dj-basis">{tidy(`第 ${i + 1} 对，都带「${x.zi}」`)}</p>
@@ -502,7 +502,7 @@ export default function QimingTool() {
         {mineFav && (
           <div className="dj-share no-print">
             <button type="button" aria-pressed={isFav(mineFav.name)} onClick={() => toggleFav(mineFav.name, () => mineFav, rf.gender as '男' | '女' | '')}>{isFav(mineFav.name) ? '已收藏' : '收藏'}</button>
-            <button type="button" onClick={() => shareCard({ tool: '起名', big: mineFav.name, sub: mineFav.mark, lines: [...mineFav.zis.filter((z) => z.yi).map((z) => `${z.z}：${z.yi}`), `总的看：${head.split('：')[1]}`] /* 发给家里人先看字义；怎么算的在页面上和复制的字里 */, file: `起名-${mineFav.name}`, qr: { url: friendUrl(), caption: '扫码也试一个' } })}>分享图片</button>
+            <button type="button" onClick={() => shareCard({ tool: '起名', big: mineFav.name, sub: mineFav.mark, lines: [...mineFav.zis.filter((z) => z.yi).map((z) => `${z.z}：${z.yi}`), `总的看：${head.split('：')[1]}${/可斟酌$/.test(head) ? `，在${[(bad > 0 || sancaiBad) && '笔画', putonghua && yin.length > 0 && '读音', yong.length > 0 && '用字'].filter(Boolean).join('、')}上` : ''}`] /* 发给家里人先看字义；怎么算的在页面上和复制的字里 */, file: `起名-${mineFav.name}`, qr: { url: friendUrl(), caption: '扫码也试一个' } })}>分享图片</button>
             <button type="button" onClick={async () => setShared(await copyWords([`起名：${mineFav.name}（${mineFav.mark}）`, verdict, `人格 ${mineFav.ren}、地格 ${mineFav.di}、总格 ${mineFav.zong}，三才${mineFav.sancai}`, `（${CARD_NOTE}）` /* 和分享图底同一句 */, friendUrl()].join('\n')))}>复制文字</button>
             {shared && <span role={toldAs(shared)}>{shared}</span>}
           </div>
@@ -720,7 +720,7 @@ export default function QimingTool() {
             </div>
             <div className="dj-share no-print">
               <button type="button" onClick={() => shareCard({ tool: '起名 · 收藏的名字', list: true, big: fav.map((f) => f.name).join('  '), lines: fav.map((f) => `${f.name}（${f.mark}）：人格 ${f.ren}、地格 ${f.di}、总格 ${f.zong}，三才${f.sancai}${f.zis.some((z) => z.yi) ? `；${f.zis.filter((z) => z.yi).map((z) => `${z.z}：${z.yi}`).join('，')}` : ''}`), file: '起名-收藏', qr: { url: friendUrl(), caption: '扫码也试一个' } })}>分享图片</button>
-              <button type="button" onClick={async () => setFavCopied(await copyWords(['起名 · 收藏的名字', ...fav.map((f) => `${f.name}（${f.mark}）：人格 ${f.ren}、地格 ${f.di}、总格 ${f.zong}，三才${f.sancai}`), `（${CARD_NOTE}）` /* 和分享图底同一句 */, friendUrl()].join('\n')))}>复制文字</button>
+              <button type="button" onClick={async () => setFavCopied(await copyWords(['起名 · 收藏的名字', ...fav.map((f) => `${f.name}（${f.mark}）：人格 ${f.ren}、地格 ${f.di}、总格 ${f.zong}，三才${f.sancai}${f.zis.some((z) => z.yi) ? `；${f.zis.filter((z) => z.yi).map((z) => `${z.z}：${z.yi}`).join('，')}` : ''}` /* 字义和图上一样带着（盲审五 w58f-15） */), `（${CARD_NOTE}）` /* 和分享图底同一句 */, friendUrl()].join('\n')))}>复制文字</button>
               {favCopied && <span role="status">{favCopied}</span>}
             </div>
             <KeepNote line />
@@ -737,7 +737,7 @@ export default function QimingTool() {
         busy={busy}
         busyLabel={ready ? undefined : '正在取字…'}
         stale={stale}
-        sum={ran && data !== 'net' && (ran.form.ming ? `看「${ran.form.xing}${ran.form.ming}」` : [`${ran.form.xing}姓`, { 男: '男孩', 女: '女孩', 都: '不分男女', ...TWIN_SAY }[ran.form.gender], ran.form.len === '1' && '单名', ran.form.want && `想要「${ran.form.want}」`, ran.form.date && (ran.form.date > nowParts().date ? `预产期${cnDate(ran.form.date)}` : bornSum(ran.form.date, ran.form.time))].filter(Boolean).join('，'))}
+        sum={ran && data !== 'net' && (ran.form.ming ? `看「${ran.form.xing}${ran.form.ming}」` : [`${ran.form.xing}姓`, { 男: '男孩', 女: '女孩', 都: '不分男女', ...TWIN_SAY }[ran.form.gender], ran.form.len === '1' && '单名', ran.form.want && `想要「${ran.form.want}」`, ran.form.avoid && `不要「${ran.form.avoid}」`, ran.form.date && (ran.form.date > nowParts().date ? `预产期${cnDate(ran.form.date)}` : bornSum(ran.form.date, ran.form.time))].filter(Boolean).join('，'))}
         note={onlyHere('姓名和生日', '收藏的名字')}
       >
         <Bad at={at('xing')}><Say max={6} value={form.xing} onValue={(xing) => set({ xing })}>{(box, help) => <><label>姓<input {...box} placeholder="如：张、欧阳" /></label>{help}</>}</Say></Bad>

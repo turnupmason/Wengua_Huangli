@@ -182,7 +182,7 @@ describe('家里的日子', () => {
     expect(btn(/^爷爷的忌日/).getAttribute('aria-expanded')).toBe('true');
     expect(text()).toMatch(/老习俗：备好香、水果、清茶/);
     fireEvent.click(btn(/^你的生日/));
-    fireEvent.click(btn('你的生日改成过农历'));
+    fireEvent.click(btn('改成过农历，你的生日'));
     expect(store().bd).toBe('农历');
     expect(text()).toMatch(/你的农历生日/);
   });

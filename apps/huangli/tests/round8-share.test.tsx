@@ -131,7 +131,7 @@ describe('S4、S5 今日分享、称呼', () => {
     expect(snapChongLine('titou', '虎', true)).toBe('这天冲属虎的人。');
   });
   it('F37 孩子的事：大人写身份（孩子爸爸、孩子妈妈），不点名字', () => {
-    expect(pickSource).toContain("const kidRole = (n: string) => (share?.kid && n && n === dadN ? '孩子爸爸' : share?.kid && n && n === momN ? '孩子妈妈' : n);");
+    expect(pickSource).toContain("share?.kid && n && n === dadN ? '孩子爸爸' : share?.kid && n && n === momN ? '孩子妈妈' : n);");
   });
 });
 

@@ -6,7 +6,7 @@
  * 这里只管在用户写的梦里找条目，排先后；显示在 ui/dianji/Tools.tsx 的解梦工具。
  */
 import { STOP } from './dream';
-import { toJian } from './fanti';
+import { toJian } from './jianti';
 
 export type MlJx = '吉' | '凶' | '平' | '看情形';
 export interface MenglinEntry {

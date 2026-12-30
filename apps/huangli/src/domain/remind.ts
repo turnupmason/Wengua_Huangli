@@ -202,7 +202,7 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     }
     if (p.drive === undefined) bigDay.add(p.date);
     // 挑好的钟点几点开始；当天那条赶在它前一小时；5–7 点的 5 点整响、不迟过钟点（盲审三 t03m-3：6 点响已过了一半），前一晚也说清
-    const from = p.go ? Number(p.go.slice(0, 2)) : Number(/^(最要)?避开/.test(p.hour ?? '') ? 24 /* 那是要避的，不是挑的（32j-1） */ : /(\d+)–\d+ 点/.exec(p.hour ?? '')?.[1] ?? 24);
+    const from = p.go ? Number(p.go.slice(0, 2)) : Number(/^(最要)?避开/.test(p.hour ?? '') ? 24 /* 那是要避的，不是挑的（32j-1） */ : /(\d+)–\d+ 点/.exec((p.hour ?? '').replace(/^上午 7–11 点没有吉时，/, ''))?.[1] ?? 24);
     const dayAt = /天没亮/.test(p.hour ?? '') && !p.go ? morning /* 几点走没说的，不拿 5–7 点把人叫醒（r25-A2） */ : p.go ? ringAt(p.go, night ? undefined : r.daily) : atDesk(p.name, p.event) ? morning /* 人家八九点才上班（D-0047 第 131 条） */ : from < 5 ? morning : [morning, `${String(Math.max(5, from - 1)).padStart(2, '0')}:00`].sort()[0];
     if (p.drive !== undefined) continue; // 出车的在下面说
     const cai = /收账|要账|买彩票/.test(p.name) ? `财神在${caiFang(p.date)}。` : ''; // p04d-2
@@ -231,7 +231,8 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     if (!p.still && !(p.name === '返程' && trip.some((x) => x.date >= plus(p.date, -7)))) lead(7, `${p.sang ? '' : shown(p.name)}${back ? `，${md(back)}返程` : ''}。${todo(p.week) || (p.week ? '该办的都勾好了，到时候再说一声。' : '前一晚再说一声，几点好也写上。')}`);
     if (p.sang) { // 丧事（出殡、头七）：不说「顺顺利利」（y3-N9、z9-N9）
       put(0, { at: `${plus(p.date, -1)}T20:00`, title: leftSay(p.name, 1, true), body: `${md(p.date)}。${best}${todo(p.eve) || '要备的今晚先备好，早点休息。'}`, hash });
-      put(0, { at: `${p.date}T${morning}`, title: leftSay(p.name, 0, true), body: best || '慢慢来，累了就歇一歇。', hash });
+      // 赶在定的时辰前一小时；7 点以前办的，那天不响，前一晚已经说了（盲审五 w51m-3）
+      if (from >= 7) put(0, { at: `${p.date}T${[morning, `${String(from - 1).padStart(2, '0')}:00`].sort()[0]}`, title: leftSay(p.name, 0, true), body: best || '慢慢来，累了就歇一歇。', hash });
       continue;
     }
     const small = !!p.small, e = errandOf(p.name, p.event);

@@ -35,7 +35,7 @@ describe('进一件事要有真凭据', () => {
   });
   it('方向相反、只沾着边的不进', () => {
     for (const [q, not] of [['跟前男友要回之前借他的两万', 'jiechu'], ['还朋友钱 选个日子', 'shoucai'], ['去医院看看刚生完的姐妹', 'qiuyi'], ['见男方父母 初三', 'chuxing'], ['找房东要押金', 'qiyue'], ['想把阳台那堆花盆清掉 这周哪天', 'zaihua'], ['想换手机号', 'qiyue'], ['周三晚上约了保洁上门', 'banjia'], ['猫要生了', 'namao'], ['婆婆住院了 哪天去看她', 'qiuyi'], ['给员工发年终奖 哪天发', 'shangren'], ['刷碗', 'nibi'], ['奶奶去世三周年', 'chubin'], ['退婚纱', 'caiyi'], ['把胡子留起来', 'titou'], ['给走了的爷爷过冥寿', 'yanke'], ['老师让家长去学校一趟 周四', 'ruxue'], ['清明不能回去 在这边烧点纸', 'chuxing'], ['厂里新到一台车床 啥时候开机', 'kaiye'], ['元旦走还是2号走 去佛州', 'qifu']]) expect(id(q), q).not.toBe(not);
-    expect(['催他还钱', '借钱给表弟 哪天给', '元旦走还是2号走 去佛州', '公司抽奖年会', '退租 月底跟房东交接', '提前给自己选块墓地', '开荒保洁', '朋友家的狗生了 抱一只', '电影开机', '妈妈住院 哪天好', '想提离职 年终奖发完 二月份哪天提'].map(id)).toEqual(['shoucai', 'jiechu', 'chuxing', 'yanke', 'qiyue', 'shoumu', 'banjia', 'naquan', 'kaiye', 'qiuyi', 'shangren']);
+    expect(['催他还钱', '借钱给表弟 哪天给', '元旦走还是2号走 去佛州', '公司抽奖年会', '退租 月底跟房东交接', '提前给自己选块墓地', '开荒保洁', '朋友家的狗生了 抱一只', '电影开机', '妈妈住院 哪天好', '想提离职 年终奖发完 二月份哪天提'].map(id)).toEqual(['shoucai', 'jiechu', 'chuxing', 'yanke', 'qiyue', 'qiyue' /* 买墓地看签约那天，原来推「做寿材」（盲审五 w11m-1） */, 'banjia', 'naquan', 'kaiye', 'qiuyi', 'shangren']);
   });
   it('听着像出了事的，不进哪件事，也不说「照办就好」', () => {
     for (const q of ['公司的钱我拿去赌了 哪天去自首', '催收的说今天不还就去我爸单位闹', '今天阳光很好 适合告别', '能不能有个日子让一切都停下', '我还配有明天吗', '跟谁都说我挺好的其实一点都不好', '堵车堵到想哭']) { const r = go(q); expect(r.hits, q).toEqual([]); expect(r.none, q).not.toContain('照平常事看'); expect(dayTask(q), q).toBe(false); }

@@ -57,7 +57,7 @@ describe('pro#5 F12、T6.2、T2.3：六十女、回头贡杀合成一句白话',
     if (t) expect(t).toBe('，所以更好');
   });
   it('卡片、核对单都接上了 nv60Notes', () => {
-    expect(pv).toMatch(/cardNotes0 = nv60Notes\(notesOf\(d\)/);
+    expect(pv).toMatch(/const nv60 = nv60Notes\(notesOf\(d\)[\s\S]*cardNotes0 = nv60\.filter/);
     expect(pv).toMatch(/const notes = xz \? nv60Notes\(mergeNotes\(/);
   });
 });
@@ -96,12 +96,12 @@ describe('pro#8 K11-1：反了的自定后项不把还没定的中间项卡成 0
   it('开工 2/17 已定、安灶自定 1/3（早于开工）：安门的上限不按安灶算', () => {
     const c = { ...newCommission('zhuangxiu', '2027-01'), choices: { dongtu: { date: '2027-02-17' }, anzao: { date: '2027-01-03', custom: true } } } as Commission;
     const at = (id: string) => c.choices[id]?.date;
-    expect(candBound(c, 'anmen', at)?.date).toBe('2027-03-04'); // 第九轮 J4（F29 B）：没填工期按约一个月，安门从开工后约半个月起（原 2/17 同日）
+    expect(candBound(c, 'anmen', at)?.date).toBe('2027-03-19'); // 没填工期按两个月，安门从开工后约一个月起（盲审五 w57m-13）
     expect(candCap(c, 'anmen', at)).toBeUndefined();
     // 没反的照旧卡：安灶自定 3/1，安门不晚于它
-    // 第九轮 J4：没填工期按约一个月，安门从 3/4 起，安灶自定在那之后（3/10）才卡
-    const c2 = { ...c, choices: { ...c.choices, anzao: { date: '2027-03-10', custom: true } } } as Commission;
-    expect(candCap(c2, 'anmen', (id) => c2.choices[id]?.date)?.date).toBe('2027-03-10');
+    // 第九轮 J4：没填工期按两个月，安门从 3/19 起，安灶自定在那之后（3/25）才卡
+    const c2 = { ...c, choices: { ...c.choices, anzao: { date: '2027-03-25', custom: true } } } as Commission;
+    expect(candCap(c2, 'anmen', (id) => c2.choices[id]?.date)?.date).toBe('2027-03-25');
   });
 });
 

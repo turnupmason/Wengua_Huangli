@@ -16,7 +16,7 @@ const card = (k: string): 2 | 3 => (/^(?:doctor|vet|money)$/.test(k) ? 2 : 3);
 export const BOXES = ['典籍', '选日子', '小六壬', '解梦'] as const;
 const book = (q: string): number => {
   const k = helpInBook(q) ?? (helpKind(q) && !(q.trim().length > 5 && thing(q)) ? null : surely(q)); if (k) return card(k);
-  const r = readAsk(q, []); if (r.hold || OLD_WORD.test(q.trim())) return 2;
+  const r = readAsk(q, []); if (r.hold || /信得过的人/.test(r.ask?.say ?? '') || OLD_WORD.test(q.trim())) return 2;
   return r.ask || r.plain || r.lib || r.named.length || whole(q) || term(q) || COMMON_TERMS.includes(r.q.trim()) ? 0 : 2;
 };
 const days = (q: string): number => {

@@ -22,7 +22,7 @@ export const farAvoid = (hours: ZiliaoHour[], skip?: { has(zhi: string): boolean
 export const beforeDawn = (v: string) => ` ${v}`.replace(/^ 23–(\d+)(?=、)/, (_, b: string) => `${+b > 5 ? '早上' : '凌晨'} ${b} 点以前`);
 /** 「出远门」那一行：避开哪几个时辰。abroad：人在海外说飞机、火车（r17-10）；must：前面已说「非走不可的」。 */
 /** none：今天剩下的时辰个个是凶，没有可避的（盲审三 t01f-4、t02m-11）。 */
-export const farRowSay = (v: string, none = false) => none ? '今天剩下的钟点都不算好，照方便的走，路上慢一点。' : `避开${v ? `${beforeDawn(v)}，标「凶」的也别挑` : '标「凶」的时辰就行'}。`;
+export const farRowSay = (v: string, none = false, w = '' /* 白天「大凶」的几段：和选日子那张卡一样点出来 */) => none ? '今天剩下的钟点都不算好，照方便的走，路上慢一点。' : `${w ? `最要避开 ${w}；` : ''}避开${v ? `${beforeDawn(v)}，标「凶」的也别挑` : '标「凶」的时辰就行'}。`;
 export const isNightHour = (zhi: string) => '亥子丑寅'.includes(zhi);
 /** 交节注意先写办事地钟点，括号里的北京时间不参与时辰显示。 */
 export function jieClock(h: { notes?: string[] }) {
@@ -65,6 +65,12 @@ const BAD: [RegExp, string][] = [
   [/^时破/, '和这天相冲'],
   [/^五不遇/, '和这天相克'],
   [/^交节前/, '还没交节，按上个月算这天不宜'],
+  // 直接压到「凶」的几条（server/shichen.ts b5）：说真原因，不说成「几部古书说不好」（盲审五 w09m-2）
+  [/^这个时辰（\S+）的纳音克坟的坐山/, '时辰的纳音（五行）克坟的坐山，新安葬不用'],
+  [/^这个时辰（\S+）是坟坐向的八煞/, '这个时辰是坟的坐山的八煞，不用'],
+  [/^这个时辰（\S+）是房子坐向的八煞/, '这个时辰是房子朝向的八煞，不用'],
+  [/^天罡四杀时/, '按过世的人的出生年，这个坐山的坟忌这个时辰'],
+  [/^(天兵时|地兵时|雷兵时|截路空（|天狗下食时)/, '《剋择讲义》说这件事忌这个时辰'],
   // 安床的是女主人，不都是新娘（第四轮 C-13）
   [/^你家：女命/, '对女方不利'],
   [/^你家：\S时冲新[郎娘]的生肖/, '和新人的生肖相冲'],
@@ -347,6 +353,15 @@ export function usableWhenNone<T extends H & { range?: string }>(hours: T[], ban
   const out = hours.filter((h) => !win.includes(h.zhi) && ok(h) && !preJie(h) && ['大吉', '吉', '次吉'].includes(h.verdict));
   const after = hours.filter((h) => ok(h) && jieTag(h).startsWith('跨交节') && ['大吉', '吉', '次吉'].includes(h.verdict));
   return { calm, out, after };
+}
+/** 出殡、安葬先挑上午（1.26.0）：上午没有吉时、午后有的照实说，不说「白天没有吉时」（盲审五 w51m-1）；日课单、选日子同一句。别的事给空。 */
+export function noonSay(hours: (H & { range: string })[], ban: Set<string> = new Set(), win = DEFAULT_WINDOW): string {
+  if (win !== '卯辰巳') return '';
+  const good = hours.filter((h) => !ban.has(h.zhi) && !preJie(h) && !noRec(h) && /吉/.test(h.verdict)), has = (z: string) => good.some((h) => h.zhi === z);
+  const pm = [...'午未申'].map((z) => (has(z) ? z : ' ')).join('').trim();
+  if (!pm || has('辰') || has('巳')) return '';
+  const half = usableWhenNone(hours, ban, win).after.find((h) => '辰巳'.includes(h.zhi));
+  return `上午${half ? `只有${afterLabel(half)}可以用` : ' 7–11 点没有吉时'}，午后有 ${pm.split(/ +/).map(windowText).join('、')}`;
 }
 /**
  * 创始人 2026-12-18（D-0035 追加，R-YXJ-2D0-009）：婚嫁时段里能推荐的、不凶的都没有，只剩和新人相刑、相破、相害（F19 不推荐）的时辰时，

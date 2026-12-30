@@ -48,7 +48,7 @@ describe('第十一轮：搜索也认「想知道什么」', () => {
       const r = searchEvents(q, NOW11);
       expect(r.hits.map((h) => h.id), q).toEqual(['dinghun']);
       expect(r.hits[0].note, q).toContain('男方把聘礼送到女方家，在订婚以后、婚礼以前');
-      expect(r.link, q).toEqual({ href: '#/pro?new=marriage', label: '几件一起排：订婚、过大礼、安床、婚礼' });
+      expect(r.link, q).toEqual({ href: '#/pro?new=marriage&ding=1', label: '几件一起排：订婚、过大礼、安床、婚礼' });
     }
     expect(searchEvents('订婚', NOW11).link).toBeUndefined();
   });

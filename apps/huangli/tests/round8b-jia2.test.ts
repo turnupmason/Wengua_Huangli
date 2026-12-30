@@ -34,9 +34,9 @@ describe('today#1（N1）、Kelly：做寿材专用的理由不拿来说别的�
     const a = plainXz(mine.xzWhyBy!.shoumu![0], true, false, o);
     const b = plainXz(mine.xzWhyBy!.shoumu![1], true, false, o);
     const c = plainXz('寿命建破魁罡年（今年午年逢本命起「黄泉」，《剋择讲义》大忌开生坟、合寿木）', true, false, o);
-    expect(a).toBe('今年小美的岁数逢「上马杀」，老书说大忌做寿材');
-    expect(b).toBe('这天犯做寿材的老忌讳（和小美的出生年相冲、箭刃），只一部老书这样说，所以差一些');
-    expect(c).toBe('今年对小美来说是老书说的凶年（叫「黄泉」），大忌做寿材、修生基'); // 第八轮三 G1：去术语
+    expect(a).toBe('今年按小美的岁数，老书说整年不宜做寿材');
+    expect(b).toBe('这天和小美的出生年不合，是做寿材、修生基的老忌讳（相冲、箭刃），只一部老书这样说，所以差一些');
+    expect(c).toBe('今年按小美的生肖，老书说整年不宜做寿材、修生基'); // 第八轮三 G1：去术语
     for (const t of [a, b, c]) expect(t).not.toMatch(BOOK);
   });
   it('今日页「我家」那一行列事用 showLabel（同顶上「做寿材」，today#8 N2）', () => {

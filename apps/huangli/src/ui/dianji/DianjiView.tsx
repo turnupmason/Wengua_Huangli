@@ -10,9 +10,10 @@
 import { H1, ToolPage, homeAt, type Ctx } from './ToolPage';
 import { TOOLS, TOOL_GROUPS, TOOL_TOP } from './toolList';
 export { TOOLS, TOOL_GROUPS, TOOL_TOP };
-import { tidy,  tidyUser, squeeze,  Zw } from '../tidy';
+import { tidy, tidyBook, tidyUser, squeeze,  Zw } from '../tidy';
 import { scrollBehavior } from '../motion';
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { qOf } from '../../domain/held';
 import { HelpLine } from '../CrisisHelp';
 import { aboutShort, guideLinks,  ORIGINAL_BOOKS,  freeTag,  TRIAL_TOOLS,  recentTools,  type DianjiBook,  type DianjiIndex } from '../../domain/dianji';
@@ -82,6 +83,7 @@ function BookList({ id, books, full }: { id: string; books: DianjiBook[]; full?:
         ))}
       </ul>
       {books.length > 1 && !all && <button type="button" className={`pro-back dj-more-books${rest > 0 ? '' : ' is-narrow-only'}`} onClick={() => (setAll(true), keepOpened(id, true))}>展开其余<span className="dj-rest-wide">{`\u00a0${rest}\u00a0`}</span><span className="dj-rest-narrow">{`\u00a0${books.length - 1}\u00a0`}</span>部</button> /* 审图 2026-12-21：按钮是弹性排版，数字两边的普通空格被吃掉成「展开其余17部」 */}
+      {more && !full && books.length > 2 && <button type="button" className={`pro-back dj-more-books${rest > 0 ? '' : ' is-narrow-only'}`} onClick={(e) => { const sec = e.currentTarget.closest('section'); flushSync(() => setAll(false)); keepOpened(id, false); sec?.scrollIntoView({ block: 'nearest' }); }}>收起</button>}
     </>
   );
 }
@@ -97,7 +99,7 @@ function ContinueReading({ index }: { index: DianjiIndex }) {
   return (
     <a className="dj-continue" href={docHref(book.id, pos.path, `&l=${pos.line}`)}>
       <b>继续阅读</b>
-      <span>{book.title}{doc && doc.title !== book.title && `：${doc.title}`}</span>
+      <span>{tidyBook(`${book.title}${doc && doc.title !== book.title ? `：${doc.title}` : ''}`)}</span>
       <small>{pos.percent > 0 ? tidy([pos.percent, "% ›"]) : '›'}</small>
     </a>
   );
@@ -265,7 +267,7 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
     <div className="dj-page dj-tuisuan">
       <header className="dj-head">
         <H1 name="推算" />
-        <p className="pro-intro">{tidy(`照古书的老方法算一件具体的事，结论用白话说。${full ? '' : '每一项都能免费用，次数写在各项下面。' /* f30-5：原来把二十项的次数念一遍，三行；每张卡片上已经各写了 */}`)}</p>
+        <p className="pro-intro">{tidy(`照古书的老方法算一件具体的事，结论用白话说。${full ? '' : '每一项都能免费用，次数写在下面。' /* f30-5：原来把二十项的次数念一遍，三行；每张卡片上已经各写了 */}`)}</p>
       </header>
       {recent.length > 0 && <p className="dj-recent">刚用过<span>{recent.map((t) => <a key={t.id} className="dj-inline" href={`#/tuisuan/${t.id}`}>{t.label}</a>)}</span></p>}
       {group('top', '常用', top)}

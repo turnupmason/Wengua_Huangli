@@ -17,6 +17,8 @@
   .app .pick-which label .zh-in > input { min-width: 0; padding-right: 10px; }
   .app .pick-which label small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+/* 点了「圈好了」停在这一行，不被顶栏盖住（盲审五 w50m-4） */
+.app .pick-mine h3 { scroll-margin-top: calc(var(--app-safe-top) + 76px); }
 /* 考试、面试：没定以前，先问哪天的那张卡（2026-12-24） */
 .app .pick-exam { scroll-margin-top: calc(var(--app-safe-top) + 64px); margin: 12px 0; padding: 14px 16px; border: 1px solid var(--rule-2); border-radius: 16px; background: var(--card); color: var(--mo); font: var(--fs-md)/1.6 var(--sn); }
 .app .pick-exam > * { margin: 0; }

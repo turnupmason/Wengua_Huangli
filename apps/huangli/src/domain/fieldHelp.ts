@@ -6,8 +6,8 @@
  */
 import { plugHelp } from './helpGate';
 import { PLAINLY, aboutWork, acute, bodyNow, apartFrom, doubt, helpInBook, helpKind, isDream, isSentence, isUnsure, joked, meant, noteKind, once, type HelpKind } from './qiuzhu';
-import { toJian } from './fanti';
-import { goodName } from './ownName';
+import { toJian } from './jianti';
+import { goodName, PLACE as PLACE_NAMES } from './ownName';
 
 /** 说到自己、说到他、分两截的，再像名字也照认。 */
 const ABOUT = /我|俺|咱|[他她它佢]|想(?!象)|被|在(?!线)|困[在住]|哪|几[号点天]|边日|[\s，。,.!！?？](?=.*[\u4e00-\u9fff])/;
@@ -19,8 +19,11 @@ const TITLE = '(?:主任|医生|大夫|护士长?|医师|药师|老师|律师|�
 const PERSON = new RegExp(`^(?:[\\u4e00-\\u9fff0-9]{1,10}(?:科|部|处|室|所|队|院|局|站|店|馆|行|社|组|厂|铺|堂|中心|公司|集团|学校|大学|小区|平台|热线|调度))?(?:${SUR}[\\u4e00-\\u9fff]{0,2}${TITLE}|[小老阿]?[\\u4e00-\\u9fff]?${TITLE}|[小老阿](?![公婆孩三人家师妈爸])[\\u4e00-\\u9fff]|某某?|${SUR}[\\u4e00-\\u9fff]{1,2})$`);
 const CALLED = new RegExp(`^(?:[\\u4e00-\\u9fff]{1,5}的|(?:(?![打杀砍捅掐抢骗锁关逼拖绑揍踢追跟找叫送等陪])[\\u4e00-\\u9fff]){1,4})(?:[小老阿](?![公婆孩三人家师妈爸])[\\u4e00-\\u9fff]|[\\u4e00-\\u9fff]{0,2}${TITLE})$|^(?:(?![做变成])[\\u4e00-\\u9fff]){0,3}(?:恩人|鬼)$`), DEAR = /^最?[疼爱]我的[\u4e00-\u9fff]{1,3}$/;
 const LATIN = /^(?:(?:mrs?|ms|dr|miss)\.? )?[A-Z][a-zA-Z'’-]+(?: [A-Z][a-zA-Z'’-]+){0,2}$/, CRY = /\b(?:me|my|i|im|help|die|dying|kill|dead|death|end|save|sorry|hurt|sad|suicide|please|want|stop|no|sos|goodbye|bye)\b/i;
+/** 一串姓、一串称呼连着写的（「欧阳司马诸葛慕容上官一家」「爷爷奶奶和弟弟妹妹们」），再长也是名字，不是一句话（盲审五 w29m-5） */
+const CLAN = new RegExp(`^(?:欧阳|司马|诸葛|慕容|上官|皇甫|令狐|端木|百里|东方|公孙|司徒|司空|夏侯|尉迟|长孙|宇文|轩辕|南宫|独孤|西门|东郭|澹台|申屠|钟离|闻人|赫连|呼延|${SUR}|爸爸?|妈妈?|爷爷|奶奶|外公|外婆|姥爷|姥姥|公公|婆婆|哥哥?|姐姐?|弟弟?|妹妹?|叔叔|阿姨|舅舅|姑姑|先生|女士|小姐|亲戚|朋友|全家|一家|[人家们和跟与及、])+$`);
 const named = (t: string): boolean => {
   const s = toJian(t).replace(/(?:开业|开张)$/, ''), k = noteKind(t);
+  if (CLAN.test(s.replace(/[\p{Extended_Pictographic}\u200d\ufe0f\s]|[\u{1f3fb}-\u{1f3ff}]/gu, ''))) return true;
   if (DEAR.test(s) || (LATIN.test(t) && !CRY.test(t))) return true;
   if (ABOUT.test(s) || /^(?:走[丢失]|失[踪联])了?的/.test(s)) return false;
   return (FIRM.test(s) && !GONE.test(s)) || (PLACE.test(s) && !TELLS.test(s)) || (k !== 'life' && (PERSON.test(s) || CALLED.test(s)));
@@ -72,10 +75,13 @@ export const fieldHelp = (text: string | undefined): HelpKind | null => {
 };
 /** 每一条都是交代那天怎么安排的（arranged.ts），口气再像也不算，底下也不留电话。表没到时先当不是。 */
 export const settled = (t: string): boolean => !!calm && parts(t).every(calm);
+/** 叮嘱人别去搬抬的「动手」，不是打人（盲审五 w35m-3「孕妇当天不要动手搬抬」）。 */
+const LIFT = /(?:不要|不用|不宜|别)(?:自己)?动手(?=[搬抬提扛挪拎])/g;
 /** 正在打的一句：连口气一起判，'ask' 是只在底下留一行号码。undefined 是要看口气、表还没到；几个字、没有重字眼的不用看。 */
 export const tone = (text: string): HelpKind | 'ask' | null | undefined => {
-  const t = text.trim(), j = joked(t), k = fieldHelp(t) ?? (okayed(t) ? null : judge(t)), many = parts(t);
+  const t = text.trim(), j = joked(t).replace(LIFT, '不要'), k = fieldHelp(t) ?? (okayed(t) ? null : judge(t)), many = parts(t);
   if (!k && !okayed(t) && many.length > 1 && loud) { const hit = many.map((x) => tone(x)).find(Boolean); if (hit) return hit; if (!/[我俺咱]/.test(t) && many.some(settled)) return null; }
+  if (!k && t.search(LIFT) >= 0 && !/[我他她]|打|怕|敢|不想|撑/.test(toJian(t))) return null;
   return k || okayed(t) || !(doubt(j) || isSentence(t)) || BOOK.test(t) || named(t) || household(t) ? k : loud && (loud(j) && !settled(t) ? 'ask' : null);
 };
 /**
@@ -94,7 +100,10 @@ const HEAVY = /最后|[人寿性生]命|人生|寿险|受益|停止|停[掉药]|
 const KIN = '(?:爸|妈|爸爸|妈妈|爸妈|父母|老爸|老妈|爷爷|奶奶|外公|外婆|姥爷|姥姥|老爷子|老太太|老人家?|公公|婆婆|公婆|岳父|岳母|丈母娘|老公|老婆|爱人|对象|孩子们?|小孩|宝宝|娃|女儿|闺女|儿子|孙子|孙女|外孙女?|老大|老二|哥哥?|姐姐?|弟弟?|妹妹?|朋友|闺蜜|同学|同事|家里人|家人|全家人?|一家人)';
 const SMALL = '(?:无偿)?献血|体检|看牙|洗牙|补牙|配眼镜|打针|打预防针|打疫苗|报名|报个?班|报(?:兴趣|补习|暑假|寒假)班|开家长会|家长会|上课|上(?:兴趣|补习)班|学(?:游泳|钢琴|画画|跳舞|开车|车|英语)|看(?:场|个)?电影|看(?:演唱会|展|球赛|画展)|走亲戚|走人户|串门|拜年|吃火锅|吃饭|吃烧烤|吃喜酒|喝喜酒|吃席|聚餐|逛(?:街|公园|超市|商场|庙会|灯会)|剪头发?|理发|剃头|烫头发?|洗澡|剪指甲|做饭|包饺子|买菜|买(?:件|双|个)?(?:新?衣服|新?鞋子?|书包|校服|文具|奶粉|尿不湿|年货|蛋糕|玩具|手机)|交学费|大扫除|擦玻璃|打扫卫生|洗(?:被子|床单|窗帘|车)|换(?:床单|灯泡|窗帘|轮胎)|修(?:空调|洗衣机|车|水管)|拍(?:全家福|照片?|证件照)|过(?:大|六十大|七十大|八十大)?寿|过(?:周岁)?生日|办满月酒|去?旅游|去?旅行|爬山|钓鱼|露营|野餐|游泳|打球|跑步|跳广场舞|取快递|寄快递|拿快递|加油|保养车|搬新家|装空调|量血压|开会|出差|面试|考试';
 const CHORES = new RegExp(`^(?:[今明后]天|周末|(?:下?周|星期)[一二三四五六日天]|哪天)?(?:(?:我|我们|咱|咱们|俺|我家)?${KIN}?)?(?:想|要|准备|打算)?去?(?:(?:带|陪|给|帮|和|跟)(?:我|我家|咱)?${KIN})?(?:一起)?(?:想|要)?(?:回|去|到医院|去(?:超市|商场|菜市场|医院|学校))?(?:${SMALL})(?:哪天好|好不好)?$|^(?:我|我们|咱们?|俺们?)?(?:家里?|屋头|屋里|全家|一家人?)+(?:哪天|想|要|准备|打算)*搬(?:起)?走(?:哪天好|好不好)?$`);
-export const household = (t: string): boolean => [CHORES, PLAINLY].some((r) => r.test(toJian(t).replace(/\s+/g, '')));
+/** 在哪座城买房、租店、搬去住：地名拿去打分会算成口气重（盲审五 w36m-1「我想在上海买房子」）。整句只有这几样才算。 */
+const CITY = `(?:${PLACE_NAMES.join('|')})(?:[\\u4e00-\\u9fff]{1,3}[区县镇市]?)?`;
+const SETTLE = new RegExp(`^(?:我|我们|咱们?|俺们?)?(?:想|要|准备|打算)*(?:(?:在|去|到)${CITY})?(?:买|租|卖|看|换|找)(?:一?[套个间辆])?(?:新|二手|学区)?(?:房子?|车子?|店面|铺面|商铺|铺子)$|^(?:我|我们|咱们?|俺们?)?(?:想|要|准备|打算)*搬[到去]${CITY}(?:去?住|生活)?$`);
+export const household = (t: string): boolean => [CHORES, PLAINLY, SETTLE].some((r) => r.test(toJian(t).replace(/\s+/g, '')));
 export const plainDay = (t: string): boolean => { const s = toJian(t).replace(/\s+/g, ''), xs = s.split(/[，。、,；;]/).filter(Boolean); return xs.length > 0 && xs.every((x) => PLAIN_DAY.test(x) || household(x) || (!!full?.(x) && !HEAVY.test(x))); };
 /** 不像个名字的：说到人、说到动作、在记事情。 */
 const NOTED = /辈子|意思|删|全部|吃完|[我你俺咱您想要没别不被把让叫给死活跳割睡醒走跑逃永最后吗呢吧啊]|记得|带[上着好]?|忘|提醒|自己|哪|什么|怎么|[，。,.!！?？;；]|梦/;

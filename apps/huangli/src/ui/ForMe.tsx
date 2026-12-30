@@ -142,12 +142,12 @@ export function AskBirth({ day = '今天', onDone, onClose, lost }: { /** 看的
   const put = () => { save(single ? { ...jia, single, birth, ...bd } : { ...jia, self, ...(self === '女' ? { nvBirth: birth, ...(bd.bd ? { nvBd: bd.bd } : {}) } : { birth, ...bd }) }); onDone(); };
   return (
     <section ref={(el) => { if (el && onClose && !el.dataset.f) { el.dataset.f = '1'; el.focus({ preventScroll: true }); } } /* 点「填生日」打开的，读屏停到这里（r29-新3） */} tabIndex={-1} className="leaf-extra leaf-foryou" aria-label={`${day}对你`}>
-      <div className="fm-head"><b>{day}对你</b>{onClose && <button type="button" onClick={onClose}>收起</button>}</div>
+      <div className="fm-head"><b>{day}对你怎样</b>{onClose && <button type="button" onClick={onClose}>收起</button>}</div>
         <form className="fm-ask" onSubmit={(e) => { e.preventDefault(); if (ok) put(); }}>
           {lost && <LostSay />}
           {!single && !jia.self && <div className="fm-side" role="group" aria-label="你是哪一位">{realNames(jia).map((n, i) => { const x = i ? '女' : '男'; return <button key={x} type="button" aria-pressed={self === x} onClick={() => setSelf(x)}>我是{n}</button>; })}</div>}
           <BirthInput label="你的生日" value={birth || undefined} bd={bd.bd} onChange={(v, l) => { setBirth(v); setBd(byLunar(v, l)); }} example="1998-03-15" />
-          <button type="submit" disabled={!ok}>看{day}对你</button>
+          <button type="submit" disabled={!ok}>看{day}对你怎样</button>
           <p>{tidy(`${stays('home', '生日')}，这里不发给服务器。`)}</p>
           {!lost && <LostSay />}
         </form>

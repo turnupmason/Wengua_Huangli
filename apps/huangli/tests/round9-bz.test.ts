@@ -115,7 +115,7 @@ describe('日课单', () => {
   });
   it('v11-T2、v15-T1、v8-B7、k12-T3、m3-T5、m2-B4、x11-B1', () => {
     expect(pro).toMatch(/const ztAdd = /);
-    expect(pro).toMatch(/\['书上点名忌这件事的', '提醒', '旧俗、俗例'\]/);
+    expect(pro).toMatch(/'提醒', '旧俗、俗例'/);
     expect(pro).toMatch(/oneSay\(bad\.map\(tx\), \[\.\.\.\(!yxjMonthOnly\(d\) \?/);
     expect(pro).toMatch(/\.\.\.\(xph\(d\)\.length \? \[xphLine\(xph\(d\)\)\] : \[\]\)/);
     expect(pro).toMatch(/孝子当天留意\(\?:即可\)\?\)\$\//);

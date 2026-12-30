@@ -5,8 +5,10 @@
  */
 import { weekOf } from './selection';
 import { callHome, lateCall } from './callHome';
-import { lunarOf, lunarToSolar, termOn } from './lunarLite';
+import { dayCn, lunarOf, lunarToSolar, MON_CN, termOn, twoShu } from './lunarLite';
+import { animalOf } from './animalOf';
 import { CHONG, dayGz } from './ganzhi';
+import { birthGz } from './lichun';
 import { nextLunar } from './lunarNext';
 import { zuoqi } from './zuoqi';
 
@@ -29,6 +31,12 @@ export const offNewYear = (d: string) => (d.endsWith('-01-01') ? plus(d, 1) : d)
 export const gap = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse(b)) / DAY);
 export { weekOf };
 export const mdOf = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+/** 填的农历年月日换成公历说一遍，生日带属相；腊月的容易把公历年填进来，直接说该填几（盲审四 v22f、盲审五 w38m-M2、M3）。m 负的是闰月。 */
+export function bornSay(y: number, m: number, d: number, did: '出生' | '过世' = '出生'): string {
+  const b = lunarToSolar(y, m, d), birth = did === '出生', shu = birth ? twoShu(b) : '';
+  const prev = b.startsWith(`${y}`) ? '' : lunarToSolar(y - 1, Math.abs(m), d);
+  return `农历${y}年${m < 0 ? '闰' : ''}${MON_CN[Math.abs(m) - 1]}月${dayCn(d)}，公历是${b.slice(0, 4)}年${mdOf(b)}${shu ? `。${shu}` : birth ? `，属${animalOf(birthGz(b)!)}` : ''}。${shu ? '' : prev.startsWith(`${y}`) ? `要是公历${y}年${mdOf(prev)}${did}的，这里填 ${y - 1}。` : '对不上的，年份改一下。'}`;
+}
 /** 日子写不写年份，全站只这一条（D-0047 第 154 条）：跨了年、又在两个月以外才写。「婚礼已定 5月15日」看不出是哪年（r12-N7）；岁末说「1月3日」谁都不会看错。往前也一样：上个月办的不写，前年的写。 */
 export const yearOf = (d: string, today: string) => (Math.abs(gap(d, today)) > 60 && d.slice(0, 4) !== today.slice(0, 4) ? `${d.slice(0, 4)}年` : '');
 /** 同一张单子里有一行要写年份，明年的就都写，不一行有一行没有。 */
@@ -155,13 +163,20 @@ export function careOf(x: { sang?: boolean; birth?: boolean; god?: boolean; near
   if (x.god) return ['香烛果品前一晚备好'];
   if (!x.sang) return [];
   const qi = QI[/([二三四五六七])七$/.exec(x.title)?.[1] ?? ''];
-  return [`老习俗：${qi ?? '备好香、水果、清茶，做几样生前爱吃的菜，在家上香供饭，也有去坟上看看的'}`, ...(hour ? [xiangSay(hour)] : on && hour === '' ? ['上香照家里平常的时间'] : []), ...(!on && (/(^|，)(一|三)周年/.test(x.note ?? '') || /百日$/.test(x.title)) ? ['有的地方要请亲戚来，办不办、备什么，先问家里长辈'] : [])];
+  return [`老习俗：${qi ?? '备好香、水果、清茶，做几样生前爱吃的菜，在家上香供饭，也有去坟上看看的'}`, ...(hour || (on && hour === '') ? [xiangSay(hour)] : []), ...(!on && (/(^|，)(一|三)周年/.test(x.note ?? '') || /百日$/.test(x.title)) ? ['有的地方要请亲戚来，办不办、备什么，先问家里长辈'] : [])];
 }
-/** 上香、上坟挑几点。填过坟的朝向、那个钟点正和它相冲的（立碑页叫人避开的同一段），只说上香（盲审三 t11m-5）。 */
+/** 上香、上坟挑几点，到处只有这一句（sangHours 给的钟点；空的是那天没有好钟点）。填过坟的朝向、那个钟点正和它相冲的（立碑页叫人避开的同一段），只说上香（盲审三 t11m-5）。 */
 export function xiangSay(hour: string, fen?: string): string {
+  if (!hour) return '上香照家里平常的时间';
   if (fen === undefined) try { fen = localStorage.getItem('huangli.fen') ?? ''; } catch { fen = ''; }
   const i = '壬子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥'.indexOf(fen || '？'), h = /^(\d+)–/.exec(hour)?.[1];
   return i >= 0 && h && CHONG('子丑寅卯辰巳午未申酉戌亥'[i >> 1]) === '子丑寅卯辰巳午未申酉戌亥'[((Number(h) + 1) >> 1) % 12] ? `上香挑 ${hour}；上坟避开这段，和坟的朝向相冲` : `上香、上坟挑 ${hour}`;
 }
 /** 提前几天说：平常 3 天；有周末可以提前过的，周四就说，来得及约人。 */
 export const tellOn = (date: string, early?: { date: string }, lead = 3) => [plus(date, -lead), ...(early ? [plus(early.date, -2)] : [])].sort()[0];
+/** 第十轮 p05-2：内地登记结婚男满 22、女满 20 周岁；从两人都够的那天起才列婚期。 */
+export function canMarryFrom(md: string, fd: string): string {
+  const a = `${Number(md.slice(0, 4)) + 22}${md.slice(4)}`;
+  const b = `${Number(fd.slice(0, 4)) + 20}${fd.slice(4)}`;
+  return a > b ? a : b;
+}

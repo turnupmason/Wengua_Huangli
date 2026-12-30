@@ -27,7 +27,9 @@
 .app .go-rows > [aria-expanded='true'] .go { rotate: 90deg; }
 
 /* 每页的大标题：一样的字号、字重，和下面卡片左边对齐 */
-.app :is(.remind-page, .home-days) > h1 { margin: 4px 0 0; padding: 0; font: 600 var(--fs-2xl)/1.3 var(--hd); letter-spacing: 0.04em; color: var(--mo); }
+/* 平板、电脑上内容不满一屏时，页脚落在最底下（盲审五 w44m-L14） */
+@media screen and (min-width: 681px) { .app .app-main { min-height: calc(100vh - var(--app-safe-top) - var(--head-h) - 5.2rem); min-height: calc(100svh - var(--app-safe-top) - var(--head-h) - 5.2rem); } }
+.app :is(.remind-page, .home-days) > h1 { margin: 2px 0 0; padding: 0; font: 600 var(--fs-2xl)/1.3 var(--hd); letter-spacing: 0.04em; color: var(--mo); }
 
 /* 新来的：填生日那句是这一页最要紧的一步，给一整条 */
 .app .today-page .leaf-body .leaf-chong-top.is-fill > button:not(.leaf-chong-edit) { position: relative; width: 100%; min-height: 44px; margin: 6px 0 0; padding: 6px 30px 6px 12px; font: inherit; border-radius: 10px; background: var(--zhu-soft); text-align: left; text-decoration: none; }

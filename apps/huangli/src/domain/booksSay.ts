@@ -81,14 +81,16 @@ export function bookRows(d: AlmanacDuizhao, j: BookJudged, ev: EventId, lbl: str
   return ev === 'qiuyi' ? rows.map((r) => (/死|丧|亡|绝/.test(r.what) ? { ...r, what: '说这天不好' } : r)) : rows;
 }
 
-const counts = (rows: BookRow[]) => ([['yes', '说宜'], ['no', '说忌'], ['mute', '没提']] as const).map(([s, w]) => [rows.filter((r) => r.says === s).length, w] as const).filter(([n]) => n).map(([n, w]) => `${n} 部${w}`).join('、');
+/** 写了忌、只当提醒的那部单数，不算进「没提」（盲审五 w03m-6）。 */
+const onlyTip = (r: BookRow) => r.says === 'mute' && /^列为/.test(r.what);
+const counts = (rows: BookRow[]) => ([['yes', '说宜'], ['no', '说忌'], ['tip', '说有忌但只算提醒'], ['mute', '没提']] as const).map(([s, w]) => [rows.filter((r) => (onlyTip(r) ? 'tip' : r.says) === s).length, w] as const).filter(([n]) => n).map(([n, w]) => `${n} 部${w}`).join('、');
 /** 分享里的一句，只在有书说忌时给：「古书里 2 部说宜、4 部说忌、1 部没提」。 */
 export const bookShare = (rows: BookRow[]): string => (rows.some((r) => r.says === 'no') ? `古书里 ${counts(rows)}` : '');
 /** 「8 部书里，5 部说宜、1 部说忌、2 部没提」。 */
 export function bookTally(rows: BookRow[], /** 只领证：不点披麻、接亲这类嫁娶老讲究的名 */ cert = false): string {
   const same = rows.find((r) => r.says === 'same');
   // 第十一轮 r34-6：没有说忌的，先说这一句，不报一串数
-  if (!rows.some((r) => r.says === 'no') && !same?.what) return ((y, su, small) => (y ? `${y} 部书说可以，${su ? `《剋择讲义》${su}` : small ? '没有一部说不宜，只有几条小提醒' /* 下面列着「入宅周堂值离」这类，不说满（盲审二 s24m-8） */ : '没有一部说不好'}；其余没提到这件事` : '几部书都没提到这件事'))(rows.filter((r) => r.says === 'yes').length, cert ? undefined : rows.find((r) => /^列为/.test(r.what))?.what, rows.some((r) => /小提醒|^列为/.test(r.what)));
+  if (!rows.some((r) => r.says === 'no') && !same?.what) return ((y, su, small) => (y ? `${y} 部书说可以，${su ? `《剋择讲义》${su}` : small ? '没有一部把整天算作不宜，只挑出几条小毛病' /* 下面列着「入宅周堂值离」这类，不说满（盲审二 s24m-8） */ : '没有一部说不好'}；其余没提到这件事` : '几部书都没提到这件事'))(rows.filter((r) => r.says === 'yes').length, cert ? undefined : rows.find((r) => /^列为/.test(r.what))?.what, rows.some((r) => /小提醒|^列为/.test(r.what)));
   return `${rows.length} 部书里，${counts(rows)}${same ? `；另 1 部${same.name}照《协纪》编，${same.what ? `这天却${same.what}` : '说法一样'}` : ''}`;
 }
 /** 说到的书都说可以、等级却只到「平」的，差在哪：选日子和日课单同一句；有书说忌的给空（上面那句已说了是哪部）。 */

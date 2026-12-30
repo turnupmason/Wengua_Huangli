@@ -3,11 +3,11 @@ import { CALENDAR_ONLY } from './flags';
 import { CONSUL, join, TEL, type CrisisText, type HelpKind, type HelpRegion } from './helpTel';
 
 /** 求助文字；region 是人在哪里（helpRegion）。认不出地区的写「先打当地报警电话」，不猜号码，另给一颗领事保护热线（mang5b：每个地方至少有一个能拨的）。 */
-export function crisisText(region: HelpRegion | '', kind: HelpKind | 'all' = 'life'): CrisisText {
-  const x = text(region, kind);
+export function crisisText(region: HelpRegion | '', kind: HelpKind | 'all' = 'life', /** 他写的那句：没说到上吊、摔下来的，不讲那几句（盲审五 w10f-2 搜「昏迷」） */ said = ''): CrisisText {
+  const x = text(region, kind, said);
   return region || x.tel.some((y) => y.tel === CONSUL.tel) ? x : { ...x, danger: `${x.danger}拿中国护照的，也可以打上面这个热线，24 小时有人接。`, tel: join([...x.tel, CONSUL]) };
 }
-function text(region: HelpRegion | '', kind: HelpKind | 'all' = 'life'): CrisisText {
+function text(region: HelpRegion | '', kind: HelpKind | 'all' = 'life', said = ''): CrisisText {
   const t = region ? TEL[region] : null, local = !t, fire = t ? t.fire ?? { label: '火警', tel: t.sick.tel } : undefined;
   const call = local ? '马上打当地急救电话。' : '马上打急救电话。';
   switch (kind) {
@@ -72,12 +72,21 @@ function text(region: HelpRegion | '', kind: HelpKind | 'all' = 'life'): CrisisT
       danger: `${local ? '打当地的急救电话。' : ''}东西出来了，也去医院看一看。鱼刺卡着、喘气说话都正常的，别硬咽，去医院取。`,
       tel: join([t?.sick]),
     };
-    case 'lost': return {
+    case 'lost': { // 「离家出走」也可能是想走的孩子自己搜的（盲审五 w14f-6）；说的是别人、已经走了的，照旧先报警
+      const who = !/离家出走/.test(said) || /孩子|女儿|儿子|闺女|娃|弟|妹|哥|姐|他|她|同学|朋友|孙|学生|老人|老公|老婆|爸|妈|爷|奶|外公|外婆|了/.test(said) ? '' : /想|要|打算|准备|我/.test(said) ? 'me' : 'both', talk = t?.youth ? '打青少年热线' : t?.mind ? '打心理热线' : '打当地的求助电话';
+      const stay = `先别走。去信得过的亲戚、老师、同学爸妈那里，跟他说发生了什么；也可以${talk}，有人听你说。`;
+      if (who) return {
+        head: who === 'me' ? '先别走，先让自己安全。' : '先保证人安全。',
+        near: who === 'me' ? stay.replace('先别走。', '') : `是你自己想走的：${stay}`,
+        danger: `${who === 'me' ? '' : `家里有人走了、找不到的：现在就${local ? '打当地的报警电话' : '报警'}，不用等 24 小时，带上照片，说清穿什么衣服、最后在哪儿看见的。`}已经在外头的，待在人多、亮着灯的地方，别跟不认识的人、网友走。家里有人打你、欺负你，那不是你的错，可以报警。`,
+        tel: join([t?.youth, t?.mind, t?.cop]),
+      };
+      return {
       head: '现在就报警，不用等 24 小时。',
       near: '带上照片，说清穿什么衣服，最后几点、在哪儿看见的。留一个人在家等，别的人去他常去的地方找；请物业、商场、车站看监控、广播。',
       danger: local ? '打当地的报警电话。' : '留了字条、说过不想活的，跟警察说清楚，会先找。找到以后，看看有没有受伤、着凉，不放心就去医院。',
       tel: join([t?.cop, t?.sick, t?.mind]),
-    };
+      }; }
     case 'job': return {
       head: '先别走，先查清楚。',
       near: '熟人介绍、工资高得出奇、包吃住、叫你先交证件或路费的，多半是骗，去了就出不来。问清公司全名、地址、合同和工作签证，自己找电话去核对，别用他给的号码。护照、身份证不交给别人，先跟家里人说。',
@@ -108,12 +117,15 @@ function text(region: HelpRegion | '', kind: HelpKind | 'all' = 'life'): CrisisT
       danger: `${local ? '打当地的急救、火警电话。' : ''}头晕、恶心、没力气就是中毒了，看着没事也要去医院查。人缓过来了，别让他一个人待着；心里难受，${t?.mind ? '打热线' : '打当地的心理援助热线'}，有人听你说。`,
       tel: join([t?.sick, t?.mind, fire]),
     };
-    case 'cpr': return {
-      head: '马上打急救电话。',
-      near: '叫不醒、没有呼吸的，放平，照电话里教的马上按压胸口，别停，等救护车来。还吊着的，先托住他的身子往上抬，再松开脖子上的东西。从高处掉下来的，别挪动他。',
-      danger: `${local ? '打当地的急救电话。' : ''}缓过来了也要去医院查，别让他一个人待着。心里难受，${t?.mind ? '打热线' : '打当地的心理援助热线'}，有人听你说。`,
-      tel: join([t?.sick, t?.mind]),
-    };
+    case 'cpr': {
+      const all = !said, hung = all || /吊|绳|缢|勒/.test(said), fell = all || /跳|坠|摔|跌|掉|楼|高处|桥|撞/.test(said), own = hung || fell || /药|割|遗|想不开|[不没].{0,2}[想活]|自[己杀尽残]|锁|关|酒|炭/.test(said);
+      return {
+        head: '马上打急救电话。',
+        near: `叫不醒、没有呼吸的，或者只是一口一口倒气的，放平，照电话里教的马上按压胸口，别停，等救护车来。还在好好喘气的，别喂水喂药，照电话里教的让他侧躺，一直看着他还喘不喘气。${hung ? '还吊着的，先托住他的身子往上抬，再松开脖子上的东西。' : ''}${fell ? '从高处掉下来的，别挪动他。' : '摔着头、脖子的，别挪动他。'}`,
+        danger: `${local ? '打当地的急救电话。' : ''}缓过来了也要去医院查，别让他一个人待着。${own ? `心里难受，${t?.mind ? '打热线' : '打当地的心理援助热线'}，有人听你说。` : '人已经在医院的，听医生的。'}`,
+        tel: join(own ? [t?.sick, t?.mind] : [t?.sick]),
+      };
+    }
     case 'water': return {
       head: '先喊人，马上打急救电话。',
       near: '别自己跳下去，会水的也别急着下。大声喊人，把绳子、竿子、救生圈、空桶扔给他；眼睛盯住他在哪里，跟电话那头说清地方。',

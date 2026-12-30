@@ -121,7 +121,7 @@ describe('登出、注销', () => {
     set('huangli.dev-account', DEV); const v = render(<KeepView />); await turnOn(); v.unmount(); sheet();
     mode = 'net';
     fireEvent.click(screen.getByRole('button', { name: '删除账号' }));
-    expect(screen.getByRole('alertdialog', { name: '删除账号' }).textContent).toMatch(/存到账号的资料也一起删，这台设备上的还在/);
+    expect(screen.getByRole('alertdialog', { name: '删除账号' }).textContent).toMatch(/存到账号的资料也一起删。/);
     fireEvent.click(screen.getByRole('button', { name: '确认删除' }));
     await screen.findByText(whole(/没连上，还没有删除/));
     expect(localStorage.getItem('huangli.dev-account')).not.toBeNull();

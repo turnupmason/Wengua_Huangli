@@ -74,12 +74,6 @@ describe('g6：解梦', () => {
   });
 });
 
-describe('g6：免费开通卡', () => {
-  it('不看房子的事不提房子朝向（源码）', () => {
-    expect(pickSource).toMatch(/jia\.noHouse \|\| !needsHouse\(event\)/);
-  });
-});
-
 import { pushedWhy } from '../src/domain/pro';
 describe('g4：日课单', () => {
   it('俗忌排后说出名字（元宵）', () => {

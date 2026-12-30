@@ -2,6 +2,8 @@
  * 农历月日、分至四立清明按表算（1901–2100 年）：第一眼就要用的（哪天逢杨公忌、家里的日子、过年安排）不带整个历法库（压缩后 62 KB）。
  * 表由 scripts/build-startup-calendar.ts 从历法库生成，tests/startup-calendar.test.ts 逐日核对。
  */
+import { animalOf } from './animalOf';
+import { birthGz } from './lichun';
 import { first, months, terms } from './lunarTable.json';
 
 const DAY = 864e5, FROM = 1900;
@@ -25,6 +27,12 @@ export function lunarOf(date: string): { y: number; m: number; d: number } {
   let d = n - year(y)[0];
   for (const [m, len] of year(y)[1]) { if (d < len) return { y, m, d: d + 1 }; d -= len; }
   throw new Error('农历日期错误');
+}
+/** 立春和正月初一之间生的，按立春算的属相和平常说的差一个：两样都说清，别叫人去改对的年份（盲审五 w38m-M3）；一样的给空。 */
+export function twoShu(date: string, gz = birthGz(date)): string {
+  if (!gz) return '';
+  const a = animalOf(gz), b = '鼠牛虎兔龙蛇马羊猴鸡狗猪'[(lunarOf(date).y - 4) % 12];
+  return a === b ? '' : `按立春算属${a}，平常说属${b}，年份没填错`;
 }
 /** 农历那个月有几天；没有这个闰月的给 0。 */
 export const monthDays = (y: number, m: number): number => year(y)[1].find(([k]) => k === m)?.[1] ?? 0;

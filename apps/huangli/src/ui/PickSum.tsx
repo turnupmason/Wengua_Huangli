@@ -11,7 +11,7 @@ const RANK = ['上吉', '次吉', '平'];
 export function moreSay(rows: SumRow[], more: SumRow[]): string {
   const rk = (r: SumRow) => (RANK.indexOf(r.tier) + 4) % 4 /* 凶的排最后 */, top = Math.min(...rows.map(rk));
   const up = more.filter((r) => rk(r) < top || (rk(r) === top && r.say.includes('最好的'))), xs = up.length ? up : more;
-  return `${xs.slice(0, 2).sort((x, y) => x.date.localeCompare(y.date)) /* 念着顺，不倒着排（盲审三 t01f-13、t25f-15） */.map((r) => r.day.split('（')[0]).join('、')}${xs.length > 2 ? `等 ${xs.length} 天` : ''}${up.length ? '更好' : '也行'}，为什么`;
+  return `${xs.slice(0, 2).sort((x, y) => x.date.localeCompare(y.date)) /* 念着顺，不倒着排（盲审三 t01f-13、t25f-15） */.map((r) => r.day.split('（')[0]).map((d, i, a) => (/年/.test(a.join('')) && xs.slice(0, 2).every((r) => r.date.slice(0, 4) === xs[0].date.slice(0, 4)) ? `${i ? '' : /\d+年/.exec(a.join(' '))![0]}${d.replace(/^\d+年/, '')}` : d)) /* 同一年的只写一回，不一个带一个不带（盲审五 w01f-3） */.join('、')}${xs.length > 2 ? `等 ${xs.length} 天` : ''}${up.length ? '更好' : '也行'}，为什么`;
 }
 export function PickSum({ title, note, good, rows, more, wait, say, list, go, next, foot, tail, none, fold, shut, children }: { title: string; /** 标题旁边的小字 */ note?: string; good: boolean; rows: SumRow[]; more: SumRow[]; /** 第一行还在往后找，先占着位置 */ wait?: ReactNode; /** 只有一天可说时，第二格写这句 */ say: string; /** 能用的几天，一颗一天 */ list?: ReactNode; go: (d: string) => void; next?: ReactNode; foot: ReactNode; /** 小字下面另起一行的入口（国庆这几天挨个比） */ tail?: ReactNode; /** 为什么这个月没有：上面那格（say）已写着的，折起来的里头不再说一遍 */ none?: string; /** 折起来的里头没有几部书可看时，写实在有的 */ fold?: string; /** 看病的照旧收着：一眼看到「诸事不宜」不合适 */ shut?: boolean; children: ReactNode }) {
   const row = (r: SumRow, first = false, [day, wk] = r.day.split('（')) => (

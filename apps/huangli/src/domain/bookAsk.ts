@@ -14,13 +14,13 @@ import { cutAfter } from './cutAfter';
 import { bookIdOf, searchNotes } from './dianji';
 import { EVENT_PLAIN } from './eventPlain';
 import { OLD_TERMS, searchEvents } from './eventSearch';
-import { toJian } from './fanti';
+import { toJian } from './jianti';
 import { CALENDAR_ONLY } from './flags';
 import { CHONG, JIAZI, SHU_HAI, SHU_PO, SHU_XING, ZHI, dayGz, ke, sheng, zhiAt, zi } from './ganzhi';
 import { chunCount, nearYear } from './guaNian';
 import { lichunDay, lichunYear } from './lichun';
 import { canThen, festDay, folkAsk, longAsk, spec, normAsk } from './folkAsk';
-import { askSearch } from './searchAsk';
+import { askSearch, softly, soothe } from './searchAsk';
 import { commonSearch } from './searchCommon';
 import { ASKS } from './nearAsk';
 import { maybeMeet, unsureAway } from './qiuzhu';
@@ -319,8 +319,8 @@ const ROOM: [RegExp, string][] = [[/供.{0,3}(?:神|佛|祖|菩萨|关公)|神�
 const eventOf = (s: string): EventId | undefined => { const w = new RegExp(ACT).exec(s.replace(/办?喜事/, '结婚'))?.[0]; const r = w ? searchEvents(w) : null; return r && !r.none ? r.hits[0]?.id : undefined; };
 
 // ── 剥问法 ──
-/** 一句里的每一小截（带着问法的不算），长的在前 */
-const subs = (t: string) => { const out: string[] = []; for (let n = Math.min(t.length, 9); n > 0; n--) for (let i = 0; i + n <= t.length; i++) { const w = t.slice(i, i + n); if (!crossed(t, i, n) && !/□|什|怎|如何|哪|是|吗|呢|的|了$|^(?!会亲友)[有能会可说讲]|[有能可说讲看]$/.test(w)) out.push(w); } return out; };
+/** 一句里的每一小截（带着问法的不算，「买房子好不好」不切成「子好不好」），长的在前 */
+const subs = (t: string) => { const out: string[] = []; for (let n = Math.min(t.length, 9); n > 0; n--) for (let i = 0; i + n <= t.length; i++) { const w = t.slice(i, i + n); if (!crossed(t, i, n) && !/□|什|怎|如何|哪|是|吗|呢|的|了$|^(?!会亲友)[有能会可说讲]|[有能可说讲看]$|好不好$/.test(w)) out.push(w); } return out; };
 /** 一个词自己的那句话 */
 function word(w: string, now: Date, src: Src, q = '是什么'): BookAns | null {
   if (w.length < 2 && !'冲煞宜忌'.includes(w) && !(/[甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥]/.test(w) && new RegExp(`^(?:什么是|什么叫)?${w}(?:$|是|什么|怎么回事|代表|指)`).test(q))) return null;
@@ -402,7 +402,7 @@ function peel(s: string, now: Date, src: Src, doubt: boolean): BookAns | null {
 
 /** raw：打进去的原话。答得出的给一句话、去处和要拿去书里找的词；拿不准的给空。求助的话由外面先挡（qiuzhu.ts）。 */
 export function bookAsk(raw: string, now: Date, src: Src, half: Half = []): BookAns | null {
-  const a = answer(raw, now, src, half); if (a || unsureAway(raw) || maybeMeet(raw)) return a;
+  const j = toJian(raw.trim()).replace(/[？?！!。]+$/, ''), kind = soothe(j, now), a = kind ? { say: kind.say, go: kind.go, w: j, sure: 9 } : answer(raw, now, src, half) ?? (j.length < 7 ? ((x) => x && { say: x.say, go: x.go, w: j })(softly(j, now)) : null); if (a || unsureAway(raw) || maybeMeet(raw)) return a;
   // 一句里隔着写了两件事、整句答不出的（「观音生日是农历几号 有三个？」）：拆开，答得出的那几截照答
   const bits = raw.split(/[\s，,。？?！!；;]+/).filter((x) => x.length > 3); if (!bits.length || !bits.every((x) => ASKS.test(x) && !/梦/.test(x)) /* 截截都是问话才拆：前半截在说事的（「爷爷喊不应，时辰能不能改」）不挑后半截答 */ || bits[0].length >= raw.trim().length - 1) return null;
   const got = bits.map((x) => answer(x.replace(/^(?:顺便|另外|还有|再)?(?:问一?下|请问)?/, ''), now, src)).filter((x): x is BookAns => !!x).filter((x, i, l) => l.findIndex((y) => y.say === x.say) === i).slice(0, 2);

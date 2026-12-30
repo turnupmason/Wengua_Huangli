@@ -16,7 +16,7 @@ export function PublicBasis({ checking, entError, what, sang, children }: Status
     <section className="alm-basis">
       <h3 className="alm-basis-title">这一天的依据</h3>
       {/* 会员资格查不到时不放开通卡（第四轮 D-25：已是会员的人看了心里一紧） */}
-      {checking ? <p className="alm-why-note" role="status">正在确认会员资格…</p> : entError ? <p className="alm-why-note">{tidy('会员资格暂时查不到；查到后，这一天每一条宜忌的依据会在这里列出。')}</p> : <LockLine about={what} say={`${general}这天各书怎么说、哪个时辰好、每一条出自哪部书，要会员；每天的宜忌、冲煞免费。`} />}
+      {checking ? <p className="alm-why-note" role="status">正在确认会员资格…</p> : entError ? <p className="alm-why-note">{tidy('会员资格暂时查不到；查到后，这一天每一条宜忌的依据会在这里列出。')}</p> : <LockLine about={what} say={what ? `${general}这天各书怎么说、哪个时辰好、每一条出自哪部书，要会员；每天的宜忌、冲煞免费。` : '挑了哪件事，这天各部书怎么说、几点办，要会员。这天的宜忌、冲煞、十二时辰免费，在「今日」翻到这天就能看。' /* 今日页免费的，不说成要会员（盲审五 w49f-2） */} />}
       {children}
     </section>
   );

@@ -71,6 +71,8 @@ export function BirthInput({ label, value, onChange, required, name, bd, note, e
     setLib(L);
     setLunar(true);
   };
+  // 上回按农历填的，再打开还是农历（盲审五 w13m-D4）
+  useEffect(() => { if (bd === '农历' && value) void toLunar(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // 切回农历、放弃修改或换一套时，始终以当前公历值为准。编辑到一半没有公历值时保留输入。
   useLayoutEffect(() => {
     if (!lunar || !lib) return;

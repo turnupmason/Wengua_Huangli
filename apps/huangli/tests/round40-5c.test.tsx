@@ -176,7 +176,7 @@ it('「我的」：没到日子的给「换一天」，点了去换那一天；�
   const p = await open('2026-12-29T10:00', '#/wode', { 'huangli.picked.v1': { kaoshi: ['2027-01-01'], banjia: ['2026-12-29'] }, 'huangli.picked.info.v1': { 'kaoshi|2027-01-01': { n: '高数考试' } } }, async (c) => {
     expect(words(c, '高数考试')).toEqual(['换一天', '去掉']);
     expect(words(c, '搬家')).toEqual(['办完了', '去掉']);
-    fireEvent.click([...c.querySelectorAll('button')].find((b) => /高数考试.*换一天/.test(b.getAttribute('aria-label') ?? ''))!);
+    fireEvent.click([...c.querySelectorAll('button')].find((b) => /^换一天，高数考试/.test(b.getAttribute('aria-label') ?? ''))!);
     hash = location.hash;
   });
   expect(hash).toBe('#/pick?e=kaoshi&m=2027-01&huan=2027-01-01');

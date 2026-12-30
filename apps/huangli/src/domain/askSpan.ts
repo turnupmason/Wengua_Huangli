@@ -8,6 +8,7 @@ import { askWho } from './askWho';
 import { pastDay } from './deathDays';
 import { carry, halves, settle } from './askTurn';
 import { pauses } from './plainTalk';
+import { yearDay } from './yearDay';
 import { addDays, lunarMD, nextTerm, TERMS } from './searchDays';
 import { both, fewDays, FEST, LUNAR, inSpan, NUM, mdShort, n, PART, spanIn, splitParts, tidyQ, UNMET, WD, wd, wkn, wkSay, type Off, type Span } from './spanParts';
 export { askHour, bits, inSpan, type Hours, type Off, type Span } from './spanParts';
@@ -195,7 +196,17 @@ function either(t: string, today: string, r: Read): Read {
 }
 const withOff = (a: Off | null, b: Off): Off => (!a ? b : { ok: (d) => a.ok(d) && b.ok(d), say: `${a.say}、${b.say}`, list: both(a.list, b.list) });
 let memo: { q: string; today: string; r: Read } | undefined;
-export function read(q0: string, today: string): Read {
+/** 「查一下下个月」说的是下个月；没有 13 月、去年已经过了的，不悄悄换成别的日子；没写「号」的中文数字写明按公历算（盲审五 w27m-3、10、14、15，w49f-1） */
+const BAD = /(?:^|[^\d])((?:1[3-9]|[2-9]\d)月(?:\d{1,2}[号日]?)?)(?!\d)|((?:去年|前年)(?:的?(?:\d{1,2}|正|冬|腊|[一二三四五六七八九十]{1,2})月(?:初[一二三四五六七八九十]|[\d一二三四五六七八九十廿]{1,3}[号日]?)?))|((?:1[89]\d\d|20\d\d)年(?:农历)?(?:\d{1,2}|正|冬|腊|[一二三四五六七八九十]{1,2})月(?:初[一二三四五六七八九十]|[\d一二三四五六七八九十廿]{1,3}[号日]?)?)/;
+export function read(raw: string, today: string): Read {
+  const q0 = raw.replace(/一下[，,\s]*(?=下(?:下|个|礼拜|星期|周))/g, '，'), bad = BAD.exec(q0), past = bad?.[3];
+  const no = bad && (!past || Number(past.slice(0, 4)) < Number(today.slice(0, 4)) || (Number(past.slice(0, 4)) === Number(today.slice(0, 4)) && !yearDay(past, noonOf(today))?.say.includes('点下面看') && !!yearDay(past, noonOf(today)))) && !BORN.test(q0) && !GONE.test(q0) ? bad[1] ?? bad[2] ?? past! : '';
+  if (no) { const r = read0(q0.replace(no, ''), today); return { ...r, lost: r.lost || no }; }
+  const r = read0(q0, today), s = r.span;
+  return s && s.from === s.to && /^(?:[二三四五六七八九十]|十[一二]|一)月(?:二?十[一二三四五六七八九]?|[一二三四五六七八九])$/.test(s.say) && s.say.replace(/月.*/, '') !== s.say.replace(/.*月/, '') && s.say !== '八月十五' ? { ...r, span: { ...s, say: `${s.say}（按公历）` } } : r;
+}
+const noonOf = (d: string) => new Date(`${d}T12:00:00`);
+function read0(q0: string, today: string): Read {
   if (memo?.q === q0 && memo.today === today) return memo.r;
   // 属相、哪年生的先拿出来（「96年的」不是哪一年办），剩下的再认时间
   const s0 = placed(settle(q0, today)), w = askWho(pauses(s0), today), q1 = w.off ? w.rest : s0, t1 = pauses(q1), [t3, away] = named(tidyDates(afterFest(t1), today), today), t2 = lastAsk(t3), r2 = either(t2, today, read1(t2 === t1 ? q1 : t2, today)), r1 = away ? { ...r2, off: withOff(r2.off, away) } : r2, r0 = !r1.span ? r1 : { ...r1, span: { ...r1.span, say: r1.span.say.replace(/^[个的了呢吧]+|[的呢吧]+$/g, '') || r1.span.say } } /* 念出来的不带半截字 */, r: Read = !w.off ? r0 : { ...r0, off: withOff(r0.off, w.off) };

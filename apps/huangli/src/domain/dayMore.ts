@@ -13,7 +13,7 @@
 import { Solar } from 'lunar-javascript';
 import { type BookEntry, type BookTables } from './bookDay';
 import { phaseOn } from './moon';
-import { toJian } from './fanti';
+import { toJian } from './jianti';
 
 export const DAY_MORE_TABLES = ['sources/data/B020-yueling.json'];
 

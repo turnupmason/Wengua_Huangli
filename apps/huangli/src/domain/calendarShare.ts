@@ -161,13 +161,15 @@ export const noDownSay = (t: string) => say(t
   .replace(/（(?:这天)?已(?:经)?是「?[^」，（）]+」?，不再往下降）/g, '')
   .replace(/，(?:这天)?已(?:经)?是「?[^」，（）]+」?，不再往下降/g, '')
   .replace(/，不再往下降/g, ''));
+/** 「和上面的黄道黑道是两套说法」：图上、字里没有「上面」（盲审五 w48m-9）。 */
+export const noAbove = (x: string) => x.replace(/（和上面的黄道黑道是两套说法）|；和上面的黄道黑道是两套说法/g, '');
 /** 落地页：照链接里的短码写回「要留意」（couple 用链接里的新人生肖写「新娘（属兔）」）；认不出的码不写。 */
 /** _tier：链接带的等级（原来用来写「已是「凶」，不再往下降」；2026-12-17 分享不再说这句，留着参数不改调用处）。 */
 /** up：按分享人家里的情况总的升了（链接 v 好于 v0，第九轮回归 k1-B2）——不利的几条照列，不说「所以差一些」。 */
 export function heedFromCodes(h: string, couple: { bride?: string; groom?: string } = {}, tier = '', up = false): string[] {
   return h.split('.').flatMap((c) => {
-    if (HEED_CODE[c]) return [noDownSay(nianSay(HEED_CODE[c]))];
-    if (HEED_MORE[c]) return [HEED_MORE[c]];
+    if (HEED_CODE[c]) return [noAbove(noDownSay(nianSay(HEED_CODE[c])))];
+    if (HEED_MORE[c]) return [noAbove(HEED_MORE[c])];
     if (c[0] === 'H') return [swap(c.slice(1), 1)].filter(Boolean);
     for (const [re, f] of HEED_FORM) { const m = re.exec(c), z = m && /^i/.test(c) ? (m[1] === 'b' ? couple.bride : couple.groom) : '子'; if (m && z && ZHI.includes(z)) return [f(m, () => '鼠牛虎兔龙蛇马羊猴鸡狗猪'[ZHI.indexOf(z)])]; }
     const late = /^J(\d{1,2})(\d{2})$/.exec(c);
@@ -213,7 +215,7 @@ export function hunXiongYears(c: Couple): { who: '新娘' | '新郎'; zhi: strin
   ];
 }
 /** 那天（立春分年）落在新人的婚凶年里：给那一句；不改等级。 */
-export const slowSay = (date: string, c?: Couple) => { const y = shareYear(date); const yz = ZHI[(y - 4) % 12]; return c && (hunXiongYears(c).some((x) => x.zhi === yz) || [c.bride, c.groom].some((z) => z && step(z, 6) === yz) /* 太岁冲新人，合婚那边也算宜缓（r12-N8） */) ? `${yearSlow(y)}${y < Number(date.slice(0, 4)) ? `（立春前还算${y}年）` : '' /* 看的是 1 月，写着上一年（盲审三 t03m-8） */}` : ''; };
+export const slowSay = (date: string, c?: Couple) => { const y = shareYear(date); const yz = ZHI[(y - 4) % 12], hun = !!c && hunXiongYears(c).some((x) => x.zhi === yz), sui = hun ? '' : c?.groom && step(c.groom, 6) === yz ? '新郎' : c?.bride && step(c.bride, 6) === yz ? '新娘' : ''; /* 太岁冲新人，合婚那边也算宜缓（r12-N8）；写明是这一条，合婚提示里「宜缓」另列的是别的年份（盲审五 w03m-7） */ return hun || sui ? `${yearSlow(y).replace('宜缓', sui ? `宜缓（太岁冲${sui}）` : '宜缓')}${y < Number(date.slice(0, 4)) ? `（立春前还算${y}年）` : '' /* 看的是 1 月，写着上一年（盲审三 t03m-8） */}` : ''; };
 export const YEAR_SLOW = /婚凶年|新人宜缓|太岁冲(?:新娘|新郎)|太岁冲\S*(?:女方|男方)/;
 /** 冲煞一句（第四轮 E-10：选日子的分享也要写冲哪个属相；E-20：「属猴的亲友当天回避」太硬）。 */
 export const SHA: Record<string, string> = { 申: '南', 子: '南', 辰: '南', 寅: '北', 午: '北', 戌: '北', 巳: '东', 酉: '东', 丑: '东', 亥: '西', 卯: '西', 未: '西' };

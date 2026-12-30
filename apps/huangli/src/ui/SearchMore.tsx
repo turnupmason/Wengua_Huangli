@@ -48,14 +48,14 @@ function DaysSay({ days, say = '', hour, cut, near, pick, dao }: { days: string[
     const list = (ys: typeof xs) => ys.slice(0, 4).map((x) => md(x.d)).join('、'), good = xs.filter((x) => x.good), bad = xs.filter((x) => x.bad);
     if (one) {
       const x = xs[0], d = md(x.d), next = near ? good.filter((y) => y !== x).slice(0, 3) : [];
-      return `${near ? `今天（${d.replace(/（.*/, '')}）` : say.replace(/[号日]?$/, '日') === d.replace(/（.*/, '') ? `${d}：` : `${say}是${d}：`}${x.bad ? `老黄历说这天大事不宜，${near ? '这种小事照办' : '小事照办，日子定了的也照办；想图个顺，前后错开一天' /* 接亲、出海也走这一行，不说成小事 */}。` : x.good ? '是黄道日，顺，照办就好。' : '平平常常，照办就好。'}${hour ? (g.length ? `钟点挑 ${g.join('、')}。` : days[0] === day ? '今天好的钟点已经过了，照你方便。' : '钟点照你方便。') : ''}${next.length ? `往后想图个顺，最近的是${list(next)}。` : ''}`;
+      return `${near ? `今天（${d.replace(/（.*/, '')}）` : say.replace(/^\d{4}年/, '').replace(/[号日]?$/, '日') === d.replace(/（.*/, '') ? `${/^\d{4}年/.exec(say)?.[0] ?? ''}${d}：` : `${say}是${d}：`}${x.bad ? `老黄历说这天大事不宜，${near ? '这种小事照办' : '小事照办，日子定了的也照办' /* 接亲、出海也走这一行，不说成小事；前后那天多半也不宜，不叫人错开（盲审五 w52f-1） */}。` : x.good ? '是黄道日，顺，照办就好。' : '平平常常，照办就好。'}${hour ? (g.length ? `钟点挑 ${g.join('、')}。` : days[0] === day ? '今天好的钟点已经过了，照你方便。' : '钟点照你方便。') : ''}${next.length ? `往后想图个顺，最近的是${list(next)}。` : ''}`;
     }
     const lead = `${say}${cut ? '，先看头两周' : ''}：`, but = bad.length ? `${list(bad)}${bad.length > 4 ? '这几天' : ''}老黄历说大事不宜，能错开就错开` : '';
     if (pick && xs.length < 5) return `你问的${xs.map((x) => `${md(x.d)}${x.bad ? '老黄历说大事不宜' : x.good ? '是黄道日，顺' : '平平常常'}`).join('；')}。${good.length ? `就挑${md(good[0].d)}。` : '哪天方便哪天去。'}`;
-    if (good.length) return `${lead}想图个顺，挑${list(good)}${but && `；${but}`}。`;
+    if (good.length) return `${lead}想图个顺，挑${list(good)}。${but && `\n${but}。`}`; // 好的、要错开的各一段（盲审五 w32m-2）
     return `${lead}${bad.length === xs.length ? '老黄历说这几天大事都不宜，平常小事照办，不急的往后放一放' : but ? `没有特别顺的。${but}，别的日子平平常常，照办就好` : '没有特别顺的，哪天都平平常常，照办就好'}。`;
   });
-  return r.dataKey === k && r.data ? <p className="alm-why-note" role="status">{r.data.split(/(\d+月\d+日（周.）)/).map((t, i) => { const d = i % 2 ? days.find((x) => md(x) === t) : ''; return d ? <a key={i} href={`#/today?d=${d}`}>{t}</a> : tidy(t); }) /* 说到的日子点得过去（v02m-9） */}</p> : null;
+  return r.dataKey === k && r.data ? <>{r.data.split('\n').map((l, n) => <p key={l} className="alm-why-note" role="status" style={n ? { marginTop: 0 } : undefined}>{l.split(/(\d+月\d+日（周.）[、。，；]?)/).map((t, i) => { const d = i % 2 ? days.find((x) => md(x) === t.replace(/[、。，；]$/, '')) : ''; return d ? <span key={i} className="alm-nw"><a href={`#/today?d=${d}`}>{md(d)}</a>{/[、。，；]$/.exec(t)?.[0]}</span> : tidy(t); }) /* 说到的日子点得过去（v02m-9）；顿号跟着日期，不掉到行首 */}</p>)}</> : null;
 }
 export default function SearchMore({ at = '', cal, days, say: when, hour, cut, near, pick, dao }: NonNullable<EventSearch['extra']>) {
   const day = nowClock().day, [key, want = ''] = at.split(':'), leaf = LEAF[key], d0 = `${Number(day.slice(5, 7))}月${Number(day.slice(8))}日`;

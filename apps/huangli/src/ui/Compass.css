@@ -9,8 +9,8 @@
 .luo-aims { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; width: 100%; }
 .luo-aims button { min-height: 44px; padding: 4px 8px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md)/1.4 var(--sn); cursor: pointer; }
 
-.luo-dial { position: relative; overflow: hidden; width: min(100%, 332px); padding-top: 16px; transition: opacity .2s; } /* 裁掉方框转过来时伸出去的四个角，不然框里能滚的长度跟着盘变 */
-.luo-dial.is-off { opacity: .45; }
+.luo-dial { position: relative; overflow: hidden; width: min(100%, 332px); padding-top: 16px; transition: opacity .2s; container-type: inline-size; } /* 裁掉方框转过来时伸出去的四个角，不然框里能滚的长度跟着盘变 */
+.luo-dial.is-off { opacity: .7; }
 .luo-dial svg { display: block; width: 100%; aspect-ratio: 1; will-change: transform; }
 .luo-dial text { text-anchor: middle; dominant-baseline: central; font-family: 'Wengua Compass', var(--hd); }
 .luo-ptr { position: absolute; top: 0; left: 50%; width: 18px; height: 13px; margin-left: -9px; background: var(--jin); clip-path: polygon(0 0, 100% 0, 50% 100%); }
@@ -35,8 +35,8 @@
 .luo-dial.is-hit .luo-now path { fill: var(--gold); }
 
 .luo-mid { position: absolute; inset: 16px 0 0; display: grid; place-content: center; pointer-events: none; }
-.luo-mid b { font: 600 var(--fs-2xl)/1.3 var(--hd); color: var(--mo); }
-.luo-mid span { font: var(--fs-md)/1.4 var(--hd); color: var(--mo-2); font-variant-numeric: tabular-nums; }
+.luo-mid b { font: 600 min(var(--fs-2xl), 9.5cqw)/1.3 var(--hd); color: var(--mo); } /* 跟着盘缩：字号大时不压到「东南」「西南」（盲审五 w02m-8） */
+.luo-mid span { font: min(var(--fs-md), 5.6cqw)/1.4 var(--hd); color: var(--mo-2); font-variant-numeric: tabular-nums; }
 
 /* 矮屏放不下整个盘时，这几行贴着框底，盘的下半截从后面滚上来：要转多少、「就是这个朝向」一直看得见 */
 .luo-foot { position: sticky; bottom: 0; display: grid; gap: 12px; width: 100%; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); background: var(--card); }
@@ -55,7 +55,9 @@
   .luo-tip { min-height: 0; }
 }
 @media (max-height: 640px) and (orientation: portrait) {
-  html[data-fs='3'] .luo-dial { width: clamp(220px, 100dvh - 384px, 288px); } /* 底下的字大了，盘让一点，下沿不被盖住 */
+  html[data-fs='3'] .luo-dial { width: clamp(180px, 100dvh - 366px, 288px); } /* 底下的字大了，盘让一点，下沿不被盖住 */
+  html[data-fs='3'] .luo-say { min-height: 0; font-size: var(--fs-md); line-height: 1.35; }
+  html[data-fs='3'] .luo .luo-tip { font-size: var(--fs-xs); line-height: 1.35; }
 }
 /* 手机横着拿：盘在左，字在右 */
 @media (orientation: landscape) and (max-height: 500px) {

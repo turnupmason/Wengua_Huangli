@@ -102,12 +102,13 @@
 .acct-help[open] summary::after { transform: rotate(90deg); }
 .acct-fine a { white-space: nowrap; }
 /* 只是「免费版」三个字的，不画成像能点的框 */
-.app .acct-status.is-free:not(:has(.acct-badge, button)) { padding: 0; border: 0; background: none; }
+.app .acct-status:is(.is-free, .is-member):not(:has(.acct-badge, button)) { padding: 0; border: 0; background: none; }
 .app .acct-status.is-free .acct-status-line { font-weight: 400; color: var(--mo-3); }
 .acct-help p { margin: 0 0 10px !important; }
 .acct-help a { display: inline-block; max-width: 100%; color: var(--mo); text-decoration: underline; text-underline-offset: 3px; }
 .acct-help .acct-email { display: flex; align-items: center; min-height: 44px; width: fit-content; font-size: var(--fs-sm); }
-.acct-pending .acct-link { text-align: left; }
+.acct-pending .acct-link { padding: 0; text-align: left; }
+.acct-pending .acct-primary { margin-top: 10px; }
 @media (max-width: 480px) {
   html:is([data-fs='2'], [data-fs='3']) .acct-plans { grid-template-columns: minmax(0, 1fr); }
 }
@@ -119,6 +120,8 @@
 .acct-steps .add-cal { margin-top: 8px; }
 .app .acct-steps .add-cal > button { background: none; border-color: var(--rule-2); color: var(--mo); }
 .acct-more-h { margin: 0 0 8px !important; font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
+.acct-status ~ .acct-more-h { margin-top: 14px !important; }
+.acct-more-h + .acct-perks { margin-top: 0; }
 .app .acct-form > #acct-said.is-bad { margin-top: 0 !important; padding-block: 0; } /* 紧跟在填错的那一格下面 */
 .acct-help .acct-perks { margin: 0 0 10px; }
 /* 开通：头一眼是能多得什么、两档价钱、怎么试；一颗实底的按钮一直在底下 */
@@ -135,7 +138,7 @@
 .acct-pitch, .acct-me { display: flow-root; }
 .acct-back { margin-top: -6px; padding: 0; text-decoration: none; }
 .acct-bar { position: sticky; bottom: calc(-1 * (env(safe-area-inset-bottom, 0px) + 20px)); z-index: 1; margin: 18px -20px calc(-1 * (env(safe-area-inset-bottom, 0px) + 20px)); padding: 10px 20px calc(env(safe-area-inset-bottom, 0px) + 6px); border-top: 1px solid var(--rule-2); background: var(--card); }
-.acct-bar > p:first-child { margin-bottom: 8px; color: var(--mo); font: var(--fs-sm)/1.5 var(--sn); text-align: center; }
+.acct-bar > p:not(.acct-foot) { margin-bottom: 8px; color: var(--mo); font: var(--fs-sm)/1.5 var(--sn); text-align: center; }
 .acct-bar > .acct-primary:last-child { margin-bottom: 8px; }
 .acct-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; }
 .acct-foot > * { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo-2); font: var(--fs-xs) var(--sn); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

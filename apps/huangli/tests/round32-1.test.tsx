@@ -55,7 +55,7 @@ describe('今日的图和字：只看那一天（N25g-1、N13g-1、N13g-3）', (
     at('2027-01-23T21:30');
     const a = await copyOf('#/tuisuan/suyao', { act: fill(['1999-06-18', '', '2027-01-23'], /^看本命宿/), tag: '宿曜' }), b = await copyOf('#/tuisuan/chuxing', { act: fill(['2027-01-23'], /^看出行/), tag: '出行' });
     expect(a).toMatch(/\n1月23日：/);
-    expect(b).toMatch(/\n1月23日：/);
+    expect(b).toMatch(/\n(?:2027年)?1月23日：/);
     expect(a + b).not.toMatch(/今天|明天/);
   }, 180_000);
 });

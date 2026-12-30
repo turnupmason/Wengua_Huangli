@@ -11,7 +11,6 @@ export { animalOf, hint, oftenItems, useOften, eventLabel, NO_HOUR_SAY, noHourSa
 import { byCourt } from '../domain/errand';
 import { fullMoonDays } from '../domain/fullMoonDays';
 import { Suspense, createContext, useContext, useEffect,  useReducer, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { comingDates } from '../services/picked';
 import { cityName, overseas, chosenZone, eventWhere, pageEvent, setEventWhere, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
 import { OWN, STEP_NAME } from '../domain/after';
 import { keepShown, keptShown } from '../domain/shownQ';
@@ -22,7 +21,7 @@ import { endR, NwFit, sayPage, squeeze, tidy, tidyUser, withGo } from './tidy';
 import { backIntoView } from './motion';
 import { fetchLeaf,   peekTerms, peekLeaf,  setWhereCn, whereCn } from '../services/api';
 import { CERT, KID_EVENTS } from '../services/pickArgs';
-import { chongFamily, partnerLabel, familyGz, gzOfYear, jiaNames, setWho, useJia, useJiaStore, zhuFor, type Jia } from '../services/jia';
+import { chongFamily, partnerLabel, familyGz, gzOfYear, jiaNames, setWho, useJia, useJiaStore, zhuFor, leadBirth, type Jia } from '../services/jia';
 import { minorWay, spouseWay } from '../domain/calendarShare';
 import { cutEarly, goneToday, onlyNow } from '../domain/decisive';
 import { YANKE_FEST, folkFixedOf, localDay, tierWord } from '../domain/almanacShared';
@@ -229,6 +228,8 @@ const SearchMore = lazyRetry(() => import('./SearchMore').then((m) => m.default)
 
 /** marked：多选时已选上的几件（今日「常看 → 编辑」），标成选中、读屏报「已选」。 */
 /** 没认出是哪件事的（「2027年是寡妇年吗」）：老实说没找到，给几件近的。sos：口气像求助的，不从原话里猜，号码直接摆出来（D-0047 第 267 条起）。 */
+/** 括号里的词不拆：放不下就整个折到下一行（盲审五 w32m-5「安神位（移／香火）」）。 */
+const whole = (l: string) => { const i = l.indexOf('（'); return i > 0 ? <>{l.slice(0, i)}<span className="alm-nw">{l.slice(i)}</span></> : l; };
 const SAD_WORD = /死(?!也|活)|没了|走了|不在了|断气|咽气/; // 「死也不去」「死活不肯」不是有人过世
 const SAYS = ['下个月哪天搬家', '周末剪头发好不好', '年前哪天请客'];
 function Missed({ q, near, sos, top, onPick, onSay }: { q: string; near: EventId[]; sos: boolean; /** 口气重的、瞒着人走的：号码在最上头 */ top: boolean; onPick: (id: EventId) => void; /** 换一句再搜；空的：回到全部事项 */ onSay: (q: string) => void }) {
@@ -237,9 +238,9 @@ function Missed({ q, near, sos, top, onPick, onSay }: { q: string; near: EventId
     {top && <HelpLine loud />}
     <p className="alm-why-note">{tidyUser(`没找到「${q.trim()}」。`)}{tidy(sad ? '换个说法再搜。' : '要挑日子的，点一件，或者换个说法再搜：')}</p>
     {sos && !top && <HelpLine loud />}
-    {!sad && <div className="alm-events">{[...new Set([...(sos ? [] : near.slice(0, 4)), ...EVENT_GROUPS[0].ids])].slice(0, 8).map((id) => <button key={id} type="button" title={EVENT_PLAIN[id]} onClick={() => onPick(id)}>{showLabel(EVENT_LIST.find((e) => e.id === id)!.label)}</button>)}</div>}
+    {!sad && <div className="alm-events">{[...new Set([...(sos ? [] : near.slice(0, 4)), ...EVENT_GROUPS[0].ids])].slice(0, 8).map((id) => <button key={id} type="button" title={EVENT_PLAIN[id]} onClick={() => onPick(id)}>{whole(showLabel(EVENT_LIST.find((e) => e.id === id)!.label))}</button>)}</div>}
     {!sad && <p className="alm-why-note">{tidy('可以照这样说：')}{SAYS.map((x) => <button key={x} type="button" className="dj-inline" onClick={() => onSay(x)}>{x}</button>)}</p>}
-    <p className="alm-why-note"><button type="button" className="dj-inline" onClick={() => onSay('')}>看全部事项 ›</button></p>
+    <p className="alm-why-note"><button type="button" className="dj-inline" onClick={() => onSay('')}>看事项目录 ›</button></p>
     {!sos && <HelpLine bare />}
   </div>;
 }
@@ -261,7 +262,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
   const [failed, setFailed] = useState(false);
   const [attempt, retrySearch] = useReducer((n: number) => n + 1, 0);
   const searching = !collapsed && !!search && !!q.trim();
-  const known = useHelp(), wordy = q.trim().length > 3 || !known; // 求助的认词还没到：两三个字的也先摆号码
+  const [jiaNow] = useJia(), known = useHelp(), wordy = q.trim().length > 3 || !known; // 求助的认词还没到：两三个字的也先摆号码
   useEffect(() => {
     if (!searching || dictionary) return;
     let live = true;
@@ -278,7 +279,8 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
   // 收起时保留搜索词和当前分组，不创建隐藏的按钮，也不把迟到的加载状态读给用户。
   // 第十一轮 r28-3：轻生一类的话只给求助办法，不等词典、不给任何事项和占问
   const gone = !!dictionary?.died(q) /* 「奶奶不在了」「我妈昨天没了」：是家里有人过世，照丧事答，不弹求助卡 */;
-  const kind0 = searching && !gone ? dictionary?.surely(q) ?? helpKind(q) : null, kind = kind0 === 'debt' && !(q.trim().length > 5 && dictionary?.pressing(q)) ? helpInBook(q) /* 只写一个词的照常搜 */ : kind0;
+  const own = !!dictionary?.ownReady(q) /* 老人给自己备寿材、修坟：求助照留，事也给（盲审五 w11m-1） */, ward = !!dictionary?.ward(q) || !!dictionary?.born(q) /* 人已经在医院、孩子已经生下来（盲审五 w10f-3、w12m-2） */;
+  const kind0 = searching && !gone && !ward ? dictionary?.surely(q) ?? helpKind(q) : null, kind = kind0 === 'debt' && !(q.trim().length > 5 && dictionary?.pressing(q)) ? helpInBook(q) /* 只写一个词的照常搜 */ : kind0;
   const [things, setThings] = useState(''), [still, setStill] = useState('');
   const crisis = things !== q && !!kind && !['doctor', 'vet', 'money'].includes(kind); // 急症先叫去医院，和小六壬同一段（r28i-3）；约好的检查、借钱照常搜得到对应的事
   const found = searching && dictionary ? dictionary.searchEvents(q) : null;
@@ -287,9 +289,9 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
   // 话里有轻生的意思、只是还不到出卡那条线的：认得几个字也不推日子（「想把药都吃了」推「看看病的日子」）
   useEffect(() => { if (!searching) return; const t = setTimeout(() => setStill(q), 600); return () => clearTimeout(t); }, [q, searching]);
   const has = !!found?.hits.length && !none; // 认得出是哪件事
-  const plot = gone || !!dictionary?.ownPlot(q); // 老人提前给自己备寿坟：照答，号码摆在上面
+  const plot = gone || own || !!dictionary?.ownPlot(q); // 老人提前给自己备寿坟：照答，号码摆在上面
   const heavy = searching && !crisis && things !== q && isUnsure(q) && !plot;
-  const unsure = searching && !crisis && things !== q && (heavy || (q.trim().length > 3 && !!found && (!found.hits.length || none.startsWith('没认出')) && !plot && !!dictionary?.VAGUE.test(none) /* 单个名词、乱打的：没有要办的事，不拿「还没有单独的一条」搪塞 */) || (q.trim().length > 3 && !!dictionary && !has && !isDream(q) && !dictionary.sure(q) && !dictionary.errand(q) && !dictionary.hears(q) && !dictionary.homely(q, found!) && !dictionary.answered(q, found!) && !dictionary.dayTask(q)) || (!!dictionary && !plot && !isDream(q) && dictionary.gloomy(q)) /* 口气很重的，认得出是哪件事也不荐日子 */);
+  const unsure = searching && !crisis && things !== q && (heavy || (!!found && !found.hits.length && none.startsWith('没认出')) /* 三个字以内的也一样说（盲审五 w32m-6） */ || (q.trim().length > 3 && !!found && (!found.hits.length || none.startsWith('没认出')) && !plot && !!dictionary?.VAGUE.test(none) /* 单个名词、乱打的：没有要办的事，不拿「还没有单独的一条」搪塞 */) || (q.trim().length > 3 && !!dictionary && !has && !isDream(q) && !dictionary.sure(q) && !dictionary.errand(q) && !dictionary.hears(q) && !dictionary.homely(q, found!) && !dictionary.answered(q, found!) && !dictionary.dayTask(q)) || (!!dictionary && !plot && !isDream(q) && dictionary.gloomy(q)) /* 口气很重的，认得出是哪件事也不荐日子 */);
   // 说得出要办什么、只是口气急或认不出是哪件的：照平常事答，号码该醒目的照旧摆在最上头
   const plain = unsure && !heavy && !!dictionary?.doable(q), lost = unsure && !plain;
   const sos = heavy || !dictionary || dictionary.uneasy(q) || dictionary.torn(q) || dictionary.loud(q);
@@ -304,9 +306,9 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
     if (!bar || !on) return;
     const l = on.offsetLeft - bar.offsetLeft;
     if (l < bar.scrollLeft + 24 || l + on.offsetWidth > bar.scrollLeft + bar.clientWidth - 32) bar.scrollLeft = l - 40;
-  }, [group]);
+  }, [group, collapsed /* 收着再打开的也滚到（盲审五 w32m-4） */]);
   useEffect(() => onNone?.(none), [none]); // eslint-disable-line react-hooks/exhaustive-deps
-  const hitName = (h: { id?: string; label: string; said?: string }) => (h.said && (OWN[h.said] || STEP_NAME[h.said] || h.said === '领证' || h.said === '借给别人') ? h.said : h.id === 'jiaqu' && CERT.test(q) ? '领证' /* p13c-4 */ : h.label); // 辞职不叫「上任入职」（N20-1）
+  const hitName = (h: { id?: string; label: string; said?: string }) => (h.said && (OWN[h.said] || STEP_NAME[h.said] || h.said === '领证' || h.said === '借给别人' || h.said === '买墓地') ? h.said : h.id === 'jiaqu' && CERT.test(q) ? '领证' /* p13c-4 */ : h.label); // 辞职不叫「上任入职」（N20-1）
   const onPick: typeof onPick0 = (...x) => { onTyped?.(q.trim() ? apartFrom(q) || (!dictionary || dictionary.loud(q) ? '' : dictionary.whole(q) ? null : false) : null); onPick0(...x); };
   const choose = (id: EventId) => { const said = found?.hits.find((h) => h.id === id)?.said; const part = (e: EventId) => (found && dictionary ? dictionary.partFor(e, q, found) : q); onPick(id, part(id), said, { w: found?.w && found.hits[0]?.id === id && found.w.length < 9 ? found.w : '', also: (found?.also ?? []).filter((h) => h.id !== id).map((h) => ({ ...h, q: part(h.id) })) }); if (!sos && found?.hits.some((h) => h.id === id)) keepShown(q); /* 照这个词找到的，返回时词还在；求助的话不留 */ setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
   // 回车就是选第一件；只是相近的、另有去处的，停到结果上让人自己挑（第十一轮 r29-9）
@@ -317,16 +319,26 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
   if (collapsed) return null;
   const ask1 = crisis || lost || (searching && !dictionary && !failed && wordy) /* 还在看的也先收着：求助的话认出来以前，不和当天宜忌同屏（盲测七乙） */; // 正在问、在给电话：底下原来那件事的吉凶、月历先收着（pick.css data-asking，mang5b）
   // 别的去处，一行一个；没有那一条的，最近的那件排在它们前头，末一行是全部事项
-  const links = [found?.link, ...(found?.more ?? [])].filter((l, i, a) => l && a.findIndex((v) => v?.href === l.href) === i); // 同一个去处只留一行，换个词也不留下上一回的（N21f-6）
+  const links = [found?.link, ...(found?.more ?? [])].filter((l, i, a) => l && !(l.label === '到「我家」填生日' && leadBirth(jiaNow)) /* 填过的不叫他再填（盲审五 w32m-14） */ && a.findIndex((v) => v?.href === l.href) === i); // 同一个去处只留一行，换个词也不留下上一回的（N21f-6）
+  const hitBtns = found && <>
+    <p className={`alm-hit ${found.hits.length > 1 && !found.maybe ? 'is-many' : ''}`}>
+      {found.hits.map((h) => (
+        <button key={h.id} type="button" role={radio ? 'radio' : undefined} aria-checked={radio ? h.id === value : undefined} aria-pressed={marked ? isOn(h.id) : undefined} className={`${isOn(h.id) ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => choose(h.id)}>
+          {found.maybe ? `要是问「${hitName(h)}」，点这里 ›` : found.hits.length === 1 && !marked ? <>{withGo(byCourt(h.id, h.said) ? `记下哪天${h.said}` : `${hitName(h).startsWith('看') ? '挑' : '看'}${hitName(h)}的日子`)}</> /* 第十一轮 r01-10：只有一个框时写清点了去哪 */ : whole(hitName(h))}
+        </button>
+      ))}
+    </p>
+    {[...new Set(found.hits.map((h) => h.note).filter(Boolean))].map((n) => n!.includes('点到那天会告诉你') ? <Suspense key={n} fallback={<p className="alm-why-note">{tidy(n!)}</p>}><GuiNote text={n!} /></Suspense> : <p key={n} className="alm-why-note">{tidy(n?.split(/(「[^「」]{7}」)/g).map((part, i) => i % 2 ? <span key={i} className="alm-nw">{part}</span> : part)) /* 六个字以内的引号 tidy 自己整块不拆，连着的标点也收得对（「嫁娶」：后面不多出半格）；这里只补七个字的 */}</p>)}
+  </>;
   const goes = (links.length > 0 || none) && <div className="go-rows">
     {links.map((l) => l && <a key={l.href} href={l.href}>{tidy(l.label)}<span className="go" aria-hidden="true"> ›</span></a>)}
     {none && <button type="button" onClick={() => {
       setQ('');
       requestAnimationFrame(() => searchBox.current?.closest('.alm-search')?.parentElement?.querySelector<HTMLButtonElement>('.alm-groups button[aria-pressed=true]')?.focus());
-    }}>{none.includes('照平常事看') ? '想挑大日子，点一件' : '看全部事项'}<span className="go" aria-hidden="true"> ›</span></button>}
+    }}>{none.includes('照平常事看') ? '想挑大日子，点一件' : '看事项目录'}<span className="go" aria-hidden="true"> ›</span></button>}
   </div>;
   return (
-    <div data-asking={ask1 || undefined} style={{ display: 'contents' }}>
+    <div data-asking={ask1 ? (crisis ? 'sos' : 'ask') : undefined} style={{ display: 'contents' }}>
       {search && (
         <p className="alm-search">
           <input ref={searchBox} type="search" enterKeyHint="search" /* Feel 晚一步才到，一开页就点的也要对 */ value={q} onFocus={() => { if (!dictionary && !failed && navigator.onLine) void loadSearch().catch(() => {}); }} onChange={(e) => { setQ(e.target.value); if (!e.target.value) keepShown(''); }} onKeyDown={(e) => {
@@ -340,7 +352,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
         </p>
       )}
       {searching && !crisis && !dictionary && failed && <p className="alm-why-note" role="alert">搜索暂时不可用，联网后会自动重试。也可以从下面的分组选择。 <button type="button" className="dj-inline" onClick={() => { searchBox.current?.focus(); retrySearch(); }}>重试搜索</button></p>}
-      {crisis ? <HelpCard kind={kind!} lead={kind === 'ill' ? '这种事不用看日子。' : ''} onGo={(aboutWork(q) || !!dictionary?.soft(q, kind)) && (() => setThings(q))} go={aboutWork(q) ? undefined : '没有危险，接着挑日子'} /> : sick ? <HelpCard kind="doctor" /> : lost && (heavy || still === q) ? <Missed key={q} q={q} sos={sos} top={heavy} near={found?.hits.map((h) => h.id as EventId) ?? []} onPick={(id) => { setQ(''); keepShown(''); onPick(id); land(() => document.querySelector('.alm-picked')?.scrollIntoView?.({ block: 'start', behavior: 'instant' })); }} onSay={(x) => { setQ(x); keepShown(''); searchBox.current?.focus({ preventScroll: true }); }} /> : lost ? <p className="alm-why-note" role="status">正在看…</p> : searching && !dictionary && !failed ? <><p className="alm-why-note" role="status">正在看…</p>{(still === q || (!known && q.trim().length > 2)) /* 认词还没到，三个字起不等手停，号码先摆上 */ && wordy && <HelpLine loud={!known} />}</> : searching && !dictionary && wordy ? <HelpLine loud /> /* 没连上网，认不出是哪件：号码先摆着 */ : found ? (
+      {crisis ? <><HelpCard kind={kind!} lead={kind === 'ill' ? '这种事不用看日子。' : ''} said={q} onGo={(aboutWork(q) || own || !!dictionary?.soft(q, kind)) && (() => setThings(q))} go={aboutWork(q) ? undefined : '没有危险，接着挑日子'} />{own && <div className="alm-found">{hitBtns}</div>}</> : sick ? <HelpCard kind="doctor" /> : lost && (heavy || still === q) ? <Missed key={q} q={q} sos={sos} top={heavy} near={found?.hits.map((h) => h.id as EventId) ?? []} onPick={(id) => { setQ(''); keepShown(''); onPick(id); land(() => document.querySelector('.alm-picked')?.scrollIntoView?.({ block: 'start', behavior: 'instant' })); }} onSay={(x) => { setQ(x); keepShown(''); searchBox.current?.focus({ preventScroll: true }); }} /> : lost ? <p className="alm-why-note" role="status">正在看…</p> : searching && !dictionary && !failed ? <><p className="alm-why-note" role="status">正在看…</p>{(still === q || (!known && q.trim().length > 2)) /* 认词还没到，三个字起不等手停，号码先摆上 */ && wordy && <HelpLine loud={!known} />}</> : searching && !dictionary && wordy ? <HelpLine loud /> /* 没连上网，认不出是哪件：号码先摆着 */ : found ? (
         <div className="alm-found" role={radio ? 'radiogroup' : undefined} aria-label={`搜「${q.trim()}」找到的事`}>
           {((plot && !gone) /* 说家里有人过世的，和搜「过世」一样直接答 */ || (plain && sos) || (things === q && !aboutWork(q))) && <HelpLine loud />}
           {/* fix16 E-02、E-03k：下面另列的链接也算进去；给了相近几件的不说「没有找到」 */}
@@ -351,16 +363,9 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
           {found.meet && <Suspense fallback={null}><MeetHours q={q} name={typeof found.meet === 'string' ? found.meet : q.trim().length <= 6 ? q.trim() : '见面'} /></Suspense> /* 第十轮复测 p05-5 */}
           {!found.none && !found.tail && goes}
           {found.taishen && <Suspense fallback={null}><TaishenDays /></Suspense>}
-          <p className="alm-hit">
-            {found.hits.map((h) => (
-              <button key={h.id} type="button" role={radio ? 'radio' : undefined} aria-checked={radio ? h.id === value : undefined} aria-pressed={marked ? isOn(h.id) : undefined} className={`${isOn(h.id) ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => choose(h.id)}>
-                {found.maybe ? `要是问「${hitName(h)}」，点这里 ›` : found.hits.length === 1 && !marked ? <>{withGo(byCourt(h.id, h.said) ? `记下哪天${h.said}` : `${hitName(h).startsWith('看') ? '挑' : '看'}${hitName(h)}的日子`)}</> /* 第十一轮 r01-10：只有一个框时写清点了去哪 */ : hitName(h)}
-              </button>
-            ))}
-          </p>
-          {[...new Set(found.hits.map((h) => h.note).filter(Boolean))].map((n) => n!.includes('点到那天会告诉你') ? <Suspense key={n} fallback={<p className="alm-why-note">{tidy(n!)}</p>}><GuiNote text={n!} /></Suspense> : <p key={n} className="alm-why-note">{tidy(n?.split(/(「[^「」]{7}」)/g).map((part, i) => i % 2 ? <span key={i} className="alm-nw">{part}</span> : part)) /* 六个字以内的引号 tidy 自己整块不拆，连着的标点也收得对（「嫁娶」：后面不多出半格）；这里只补七个字的 */}</p>)}
+          {hitBtns}
           {(found.none || found.tail) && goes}
-          {!plot && !(plain && sos) && !(things === q && !aboutWork(q)) && (found.none || !found.hits.length || q.trim().length > 3) && (plain || !!apartFrom(q) || things === q || /急救电话|报警/.test(found.none ?? '') || !dictionary?.whole(q)) && ((loud) => <HelpLine from={apartFrom(q)} loud={loud} bare={!loud} />)(!!apartFrom(q) || things === q || /急救电话|报警|信得过的人|看看医生/.test(found.none ?? '') || !dictionary || (!found.known && dictionary.loud(q))) /* 有一个字没认出来，就带着号码：漏了也看得见（盲测九甲） */}
+          {!plot && !(plain && sos) && !(things === q && !aboutWork(q)) && (found.none || !found.hits.length || q.trim().length > 3) && (plain || !!apartFrom(q) || things === q || /急救电话|报警|自己心里难受/.test(found.none ?? '') || !dictionary?.whole(q)) && ((loud) => <HelpLine from={apartFrom(q)} loud={loud} bare={!loud} />)(!!apartFrom(q) || things === q || /急救电话|报警|信得过的人|看看医生/.test(found.none ?? '') || !dictionary || (!found.known && dictionary.loud(q))) /* 有一个字没认出来，就带着号码：漏了也看得见（盲测九甲） */}
         </div>
       ) : (
       <>
@@ -380,7 +385,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
               el.focus();
             }
           } : undefined} type="button" title={EVENT_PLAIN[id]} role={radio ? 'radio' : undefined} aria-checked={radio ? id === value : undefined} aria-pressed={marked ? isOn(id) : undefined} className={`${isOn(id) ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => onPick(id)}>
-            {labelOf(id)}
+            {whole(labelOf(id))}
           </button>
         ))}
         {!marked && EVENT_GROUPS[group].label === '婚嫁家庭' && <button type="button" className={locked ? 'is-locked' : undefined} onClick={() => onPick('jiaqu', '领证', '领证')}>领证</button> /* 原来只搜得到（盲审三 t04f-9） */}
@@ -524,7 +529,9 @@ export function coupleWay(t: string, jia: Jia, me = '你'): string {
   const lead = lead0 === '你' ? me : lead0;
   const other = jia.single ? '' : lead === nan ? nv : lead === nv ? nan : '';
   const chose = !jia.engaged || !!jia.lead;
-  return other && lead ? t.replace(`${other}不主事，留意即可`, chose ? `以${lead}为主，${other}当天留意` : `${other}当天留意`).replace(new RegExp(`(正冲${other}（[^）]*）)：当天留意即可`), chose ? `$1：${other}自己去办的大事另挑，家里以${lead}为主的事照常` : `$1：${other}自己去办的大事另挑`) : t;
+  // 两位都冲到的，不说「家里以X为主的事照常」：前半句刚说 X 的大事另挑（盲审五 w31m-1）
+  const both = !!lead && t.split('；').some((s) => [`冲${lead}（`, `冲${lead}、`, `、${lead}（`, `、${lead}、`].some((x) => s.split('：')[0].includes(x)));
+  return other && lead ? t.replace(`${other}不主事，留意即可`, chose ? `以${lead}为主，${other}当天留意` : `${other}当天留意`).replace(new RegExp(`(正冲${other}（[^）]*）)：当天留意即可`), chose && !both ? `$1：${other}自己去办的大事另挑，家里以${lead}为主的事照常` : `$1：${other}自己去办的大事另挑`) : t;
 }
 /** 第九轮 D2（z13-T2、z15-T3、v1-T3）：一个人用时不说「小蔡主事的事」（主事读着像家里大事），说「大事这天不太合适」「大事另挑日子」。 */
 export const oneSay = (t: string, jia: Pick<Jia, 'single'>) => (jia.single ? t.replace(/：[^：；（）]+?(?:主事|办)的(大)?事/g, '：大事') : t);
@@ -596,7 +603,7 @@ export function TzDiffNote({ text, lead = '', events = [pageEvent()] }: { text: 
   return (
     <p className="alm-why-note zl-local">
       {squeeze(`${lead}${text}。`)}
-      <button type="button" className="zl-where" onClick={() => reloadIf(setEventWhere(events, 'cn'))}>在国内办？{events.length > 1 ? '这几件事' : thisOne(events[0])}按北京时间<span className="go" aria-hidden="true"> ›</span></button>
+      {((xs) => xs.length > 0 && <button type="button" className="zl-where" onClick={() => reloadIf(setEventWhere(xs, 'cn'))}>在国内办？{xs.length > 1 ? '这几件事' : '这件事'}按北京时间<span className="go" aria-hidden="true"> ›</span></button>)(events.filter((e) => e !== 'chuxing'))}
     </p>
   );
 }
@@ -605,13 +612,11 @@ export function EventZoneNote({ events, names }: { events: string[]; names: stri
   if (!events.length || chosenZone('') === 'Asia/Shanghai' || !overseas()) return null;
   return <p className="alm-why-note zl-local">{tidy(`${names}按北京时间算，别的照你这边的钟点。`)}<button type="button" className="zl-where" onClick={() => reloadIf(setEventWhere(events, null))}>改回你这边的钟点<span className="go" aria-hidden="true"> ›</span></button></p>;
 }
-/** 出远门定了去程又定了返程的，两趟一起改，按钮上说清（v18m-2） */
-const thisOne = (e: string) => (e === 'chuxing' && comingDates('').filter((x) => x.event === 'chuxing').length > 1 ? '去程、返程都' : '这件事');
 /** 点完「按北京时间」整页重开，停回定日卡的（时辰表收着，WhereLine 不在）：卡上说一声改好了（v18m-5）。 */
 export function ZonedSay({ event }: { event: string }) {
   const [done] = useState(() => { try { return sessionStorage.getItem(ZONED) === '1'; } catch { return false; } });
   useEffect(() => { if (done) try { sessionStorage.removeItem(ZONED); } catch { /* 读得到就删得掉 */ } }, [done]);
-  return done ? <p className="pick-said" role="status">{tidy(`改好了，${thisOne(event)}现在按${eventWhere(event) === 'cn' ? '北京时间' : '你这边的钟点'}算。`)}</p> : null;
+  return done ? <p className="pick-said" role="status">{tidy(`改好了，这件事现在按${eventWhere(event) === 'cn' ? '北京时间' : '你这边的钟点'}算。`)}</p> : null;
 }
 /** 人在海外：时辰按哪里的钟点排（第六轮回归 O-02）。切换后整页重开，时辰、交节前后都重算。D-0024 第 25 点：改的是当前这一套「我家」。 */
 /** 第十一轮 r12-3：在选日子里换的只管这一件事；在今日页换的是全部，写明「以后全部」，旁边能退回。 */
@@ -625,11 +630,12 @@ export function WhereLine() {
   // 刚改过、整页重开的：停回这一行，说一声改好了（盲审 s19）
   const [done] = useState(() => { try { return sessionStorage.getItem(ZONED) === '1'; } catch { return false; } }), me = useRef<HTMLParagraphElement>(null);
   useEffect(() => { if (!done) return; try { sessionStorage.removeItem(ZONED); } catch { /* 读得到就删得掉 */ } land(() => me.current?.scrollIntoView?.({ block: 'center' })); }, [done]);
+  if (ev === 'chuxing') return <p className="zl-local zl-whereline">{tidy('出门的时辰按你所在地的钟点排。')}</p>; // 不给改按北京时间（盲审五 w18m-4）
   return (
     <p ref={me} className="zl-local zl-whereline" role={done ? 'status' : undefined}>
       {done && <b>改好了。</b>}
       {set}{cn ? `${ev ? '这件事' : '现在全部'}按办事地（北京时间）排，交节前后也按北京时间算。` : zone ? `时辰和交节按${cityName(zone)}时间排。` : '时辰按你所在地的钟点排。' /* 第十轮 p09-11、p18-11：电脑上看写「手机所在地」不对 */}
-      <button type="button" className="zl-where" onClick={swap}>{cn ? (ev ? '这件事改按当地钟点 ›' : '改回当地钟点 ›') : ev ? `在国内办？${thisOne(ev)}按北京时间 ›` : '以后全部按北京时间 ›'}</button>
+      <button type="button" className="zl-where" onClick={swap}>{cn ? (ev ? '这件事改按当地钟点 ›' : '改回当地钟点 ›') : ev ? '在国内办？这件事按北京时间 ›' : '以后全部按北京时间 ›'}</button>
     </p>
   );
 }
@@ -694,7 +700,7 @@ export function RankCard({ skip, poor, flaw, rank, label, scope, onPick, owners,
             <b>{kind === 'best' && rank.byDate ? <>{endR(md(d.date))}<em className="seal" data-lv={tierOf(d)}>{tierOf(d)}</em></> : tidy(md(d.date))}</b>
             {kind === 'best' && !/宴客|满月|百日|求医|看病|领证/.test(label) && onlyHours(d) && <span className="alm-rank-lead">{tidy(`这天${dayOnly(onlyBest(onlyHours(d), d.best)).replace(/^\d/, ' $&')}。`)}</span>}
             <span>{tidy(sayPage(say(kind === 'best' ? bestWhy(d, { owners, single, jiaWord }) : worstWhy(d), d.date)))}</span>
-            {kind === 'best' && rank.byDate && <span className="alm-rank-lead">{tidy([...(after ? [] : [`${scope}办`, <NwFit key="l">{`「${label}」`}</NwFit>]), near?.text(d) ?? `离今天最近、能用的一天（${gentle ? '丧事不能等，' : ''}按日子先后排；等级是「${tierOf(d)}」）`, '。', soonerSay(d.date)])}</span>}
+            {kind === 'best' && rank.byDate && <span className="alm-rank-lead">{tidy([...(after ? [] : [`${scope}办`, <NwFit key="l">{`「${label}」`}</NwFit>]), near?.text(d) ?? `${farOff(d.date) ? '这段日子里最早能用的一天' : '离今天最近、能用的一天'}（${gentle ? '丧事不能等，' : ''}按日子先后排；等级是「${tierOf(d)}」）`, '。', soonerSay(d.date)])}</span>}
             {/* 好处在前，最重的一条留意在后（第三轮 A-12）；分享图仍只放好话 */}
             {/* 第六轮 F-17：同级里书少的为什么排前，一句话写在卡上 */}
             {kind === 'best' && rank.lead && <span className="alm-rank-lead">{tidy(`${sayPage(rank.lead)}。`)}</span>}

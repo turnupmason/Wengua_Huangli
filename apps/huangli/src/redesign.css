@@ -356,6 +356,7 @@ html:not([data-ptr]) .app .today-date:has(input:focus) { outline: 2px solid var(
 /* 特大字：候选清单叠成一栏时，日期和星期并排靠左，与下面的文字对齐 */
 @media (max-width: 680px) {
   html[data-fs='3'] .app .alm-list .d { justify-content: start; grid-auto-flow: column; align-items: baseline; gap: 8px; }
+  html[data-fs='3'] .app .alm-year .d { grid-auto-flow: row; min-width: 5.2em; } /* 全年表日期后面就是等级章，「10/18」不压在章底下（盲审五 w45m-1） */
 }
 @media (min-width: 681px) {
   html:is([data-fs='2'], [data-fs='3']) .app .alm-list button { grid-template-columns: minmax(max-content, 3em) minmax(0, 1fr); }
@@ -591,6 +592,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 
 .work-zone { display: grid; gap: 6px; min-width: 0; color: var(--mo-2); font: 600 var(--fs-sm)/1.5 var(--sn); }
 /* Aa 面板里和「字号」「字形」两个小标题同色、同缩进（字往里 2px，下拉框宽度不动） */
+html:is([data-fs='2'], [data-fs='3']) .app .app-fs-menu .work-zone { grid-template-columns: minmax(0, 1fr); } /* 大字时名字在上、框占整行，「跟随设备（北京）」写得全（盲审五 w45m-6） */
 .app .app-fs-menu .work-zone { align-items: center; text-indent: 2px; color: var(--mo-3); }
 @media (min-width: 360px) { .app-fs-menu .work-zone { grid-template-columns: auto 1fr; } } /* 名字和框摆一行，和上面几项一样名字都在左边：393×690、375 宽不用滚 */
 @supports (grid-template-columns: subgrid) { html:not([data-fs='2'], [data-fs='3']) .app .app-fs-menu .work-zone { grid-template-columns: subgrid; } } /* 框的左边和上面几排对齐 */
@@ -599,7 +601,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 .app .app-fs-menu .work-zone select { text-indent: 0; }
 .app .app-fs-menu .zone-cn { padding: 0 2px; text-indent: 0; font-weight: 400; }
 .work-zone small { font: 400 var(--fs-sm)/1.4 var(--sn); overflow-wrap: anywhere; }
-.work-zone select { width: 100%; min-width: 0; min-height: 44px; padding: 0 8px; border: 1px solid var(--mo-3); border-radius: 10px; background: var(--card); color: var(--mo); font: max(16px, 1rem) var(--sn); }
+.work-zone select { width: 100%; min-width: 0; min-height: 44px; padding: 0 8px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: max(16px, 1rem) var(--sn); }
 .zone-settings summary { cursor: pointer; color: var(--mo); padding: 10px 0; font: var(--fs-md)/1.5 var(--sn); }
 .app .app-fs-menu { max-height: calc(100dvh - 76px - var(--app-safe-top)); overflow: auto; }
 .app .app-seg-row button { min-height: 44px; }
@@ -620,7 +622,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 .app .alm-pick { font-family: var(--sn); } /* 没写字体的（清空、换手机那句）不跟着整页变宋体 */
 .app .alm-search:has(button) { display: flex; align-items: center; gap: 8px; }
 .app .alm-search input { min-width: 0; font-size: max(16px, 1rem); }
-.app .alm-search button { min-width: 48px; min-height: 44px; }
+.app .alm-search button { min-width: 48px; min-height: 44px; padding: 0; text-align: right; }
 .app .alm-groups button { min-height: 44px; }
 .app .alm-side .leaf-day { font-size: clamp(60px, 18vw, 80px); }
 /* 第九轮 U6（ios17-14、w6-UI1、z6-U1）：不再 balance——Safari 把整段总评、「通用说法」小字排到卡片六七成宽，右边空一大块 */
@@ -662,8 +664,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 /* ---------- 界面会话 2026-12-12：今日卡片对齐、大字号顶栏 ---------- */
 /* 「黄道日·吉利」「成日」两个标签：手机今日卡片里其他内容都靠左，标签也靠左 */
 @media (max-width: 680px) { .app .today-page .leaf-tags { justify-content: flex-start; } }
-/* J-05：大字号窄屏「登录」：圆钮装不下两个字，放宽，字照常大小（320 宽仍只留图标）；圆角和旁边「设置」一样 10（第十轮复测 p08-N3） */
-@media (min-width: 360px) and (max-width: 560px) {
+/* J-05：大字号窄屏「登录」：圆钮装不下两个字，放宽，字照常大小；圆角和旁边「设置」一样 10（第十轮复测 p08-N3） */
+@media (max-width: 560px) {
   html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .app-acct:not(.is-in) { width: auto; min-width: 44px; padding: 0 12px; border-radius: 10px; }
   html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .app-acct:not(.is-in) .app-acct-t { font-size: var(--fs-sm); }
 }
@@ -853,7 +855,7 @@ html { text-spacing-trim: space-all; }
 .app .alm-list .alm-year-wk { max-width: 100%; min-width: 0; }
 .app .alm-list .alm-year-wk button { max-width: 100%; white-space: normal; text-align: center; text-wrap: balance; padding-block: 5px; }
 @media screen and (max-width: 370px) {
-  html:is([data-fs='0'], [data-fs='1']) .app .alm-list li button { grid-template-columns: 3em minmax(0, 1fr); }
+  html:is([data-fs='0'], [data-fs='1']) .app .alm-list li button { grid-template-columns: minmax(3em, max-content) minmax(0, 1fr); } /* 「10/30」不贴着等级章（盲审五 w50m-12） */
   html:is([data-fs='0'], [data-fs='1']) .app .alm-list li .seals { grid-column: 2; grid-auto-flow: column; justify-content: start; align-items: center; }
 }
 
@@ -1070,8 +1072,16 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-rank li .alm-nw { display: inlin
 /* 第十轮复测 p04-N3、p13-N6：宜忌的词能点；这几条原来只在今日页的样式里，直接打开选日子时变成浏览器默认的蓝下划线 */
 .app .leaf .leaf-yi-a { color: inherit; text-decoration: underline dotted var(--mo-3) 1px; text-underline-offset: 4px; padding-block: 6px; margin-block: -6px; /* 第十一轮 r29-7：点按范围 */ }
 .app .leaf .leaf-extra { margin: 4px 0 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
+/* 宜忌一行一件，整行都点得到，不容易点到上下那件（盲审五 w25f-8） */
+.app .leaf-yiji li:has(> .leaf-yi-a) { position: relative; }
+.app .leaf-yiji .leaf-yi-a::after { content: ''; position: absolute; inset-inline: 0; top: min(0px, (1lh - 44px) / 2); height: max(44px, 1lh); }
 .app .leaf .leaf-ji-lead.is-big { margin: 4px 10px 0 0; /* 右边和卡片里别的字留一样宽（r35h） */ font-size: var(--fs-md); line-height: 1.5; color: var(--mo); }
+/* App 里面几页，正文里的返回收起，只留顶栏那颗；放在这里跟首屏一起到，不先露一下（盲审五 w46m-L5） */
+.native .app :is(.app-back, .dj-page > .dj-crumb, .dj-book > .is-back, .dj-tool-back, .alm-pagehead > .pro-back, .print-tools > button:first-child, .pro-print-end > button:first-child) { display: none; }
 .app-fs-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 4px; } /* 两格一排、都靠左：原来一个靠左一个靠右、第三个单掉一行（盲审三 t23f-13） */
+html:not([data-fs='2'], [data-fs='3']) .app-fs-links { display: flex; flex-wrap: wrap; gap: 0 10px; }
+html:not([data-fs='2'], [data-fs='3']) .app .app-fs-menu .app-fs-links > .app-fs-link { padding: 0; font-size: var(--fs-sm); } /* 放得下就三样一行，「告诉我们」不单掉一行（盲审五 w46m-L15） */
+@media (max-width: 359px) { html:is([data-fs='2'], [data-fs='3']) .app-fs-links { grid-template-columns: 1fr; } } /* 「提醒与小组件」不掉一个字（盲审五 w43f-W4） */
 .app .app-fs-menu .app-fs-link { display: flex; align-items: center; min-height: 44px; padding: 0 2px; color: var(--mo); font: var(--fs-md) var(--sn); text-decoration: none; }
 @media (max-width: 680px) { html[data-fs='3'] .app .app-fs-menu { width: min(400px, 100vw - 24px); gap: 3px 6px; } html[data-fs='3'] .app .app-fs-menu > p { margin-top: 0; } html[data-fs='3'] .app .app-fs-menu .app-fs-link { margin-top: -8px; font-size: var(--fs-sm); } } /* 超大字：三个去处照样摆一行，整张一屏放得下，「完成」不盖住哪一行 */
 /* 第十轮复测 p28-10：日期卡的标签点得开；样子照旧（里面还是 span），点按区补到 44 高。今日页、选日子都有，所以放这里 */

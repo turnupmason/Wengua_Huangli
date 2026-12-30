@@ -29,6 +29,7 @@ const FEST: Record<Round, [key: string, name: string, ahead: number, prep: strin
   home: [
     ['qingming', '清明', 10, '哪天去扫墓、谁一起去先说好，路远的先买票'],
     ['duanwu', '端午', 7, '粽子订好或糯米、粽叶买好，回家的先看票'],
+    ['zhongyuan', '中元', 5, '家里十四还是十五祭祖，先说好；香烛、纸钱、供品买齐'],
     ['zhongqiu', '中秋', 14, '月饼、给长辈的礼先订，寄的提前一周发'],
     ['chongyang', '重阳', 5, '给家里老人打个电话，约哪天吃饭'],
     ['dongzhi', '冬至', 3, '饺子、汤圆备好，拜祖先的东西买齐'],

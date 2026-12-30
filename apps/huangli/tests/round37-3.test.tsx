@@ -121,11 +121,12 @@ describe('神诞与斋日', () => {
     };
     const copy = async (c: HTMLElement) => { copied.length = 0; expect(btn(c, /分享图片/)).toBeTruthy(); fireEvent.click(btn(c, /复制文字/)); await waitFor(() => expect(copied).toHaveLength(1)); return copied[0].split('\n'); };
     // 这一天：2027-03-26 是农历二月十九，观音菩萨圣诞；今天是 2026-12-24，隔 92 天、跨年
-    expect((await copy(await open(/这一天/, '2027-03-26'))).slice(0, 5)).toEqual(['神诞与斋日（问卦•黄历）', '观音菩萨圣诞：2027年3月26日', '周五，农历二月十九', '出自《玉匣记》', '还有 92 天']);
+    expect((await copy(await open(/这一天/, '2027-03-26'))).slice(0, 4)).toEqual(['神诞与斋日（问卦•黄历）', '观音菩萨圣诞：2027年3月26日', '周五，农历二月十九', '出自《玉匣记》']);
     cleanup();
     // 今年的不写年份；十斋日（冬月十八）说是十斋日
     const zhai = await copy(await open(/这一天/, '2026-12-26'));
-    expect(zhai.slice(1, 5)).toEqual(['十斋日：12月26日', '周六，农历冬月十八', '出自《玉匣记》', '还有 2 天']);
+    expect(zhai.slice(1, 4)).toEqual(['十斋日：12月26日', '周六，农历冬月十八', '出自《玉匣记》']);
+    expect(zhai.join()).not.toMatch(/还有 \d+ 天/); // 发出去的隔天就不准，只写日期（盲审五 w48m-20）
     cleanup();
     // 正月初五：和「找财神」说同一件事
     const wu = await open(/这一天/, '2027-02-10'); // 正月初五
@@ -134,7 +135,7 @@ describe('神诞与斋日', () => {
     cleanup();
     // 找神佛：关公最近的是五月十三，书上那句是「关圣帝君降神」，名目叫「降神日」（和提醒、日历订阅同一个，D-0047 第 55 条）
     const g = await copy(await open(/找神佛/, '2026-12-24', '关公'));
-    expect(g.slice(1, 6)).toEqual(['关圣帝君降神日：2027年6月17日', '周四，农历五月十三', '出自《玉匣记》', '还有 175 天', '一年有 2 个日子，这是最近的一个']);
+    expect(g.slice(1, 5)).toEqual(['关圣帝君降神日：2027年6月17日', '周四，农历五月十三', '出自《玉匣记》', '一年有 2 个日子，这是最近的一个']);
     cleanup();
     // 财神：头一行是民间的正月初五，照实说不出自书
     const cai = await copy(await open(/找神佛/, '2026-12-24', '财神'));
@@ -421,7 +422,7 @@ describe('文昌位与考试', () => {
     return text(c);
   };
   it('「我家」里海外出生的大人：生年按换成北京时间以后的，和本命、今日页同一个（纽约 1984-02-04 10:30 是北京 23:30，立春 23:18 已过）', async () => {
-    expect(root('src/ui/dianji/tools/WenchangTool.tsx')).toMatch(/gzFor\(jia, form\.birth\)/); expect(root('src/ui/dianji/tools/WenchangTool.tsx')).not.toMatch(/yearGz|bjOf/); // 用全站那一个算法，不另写一份
+    expect(root('src/ui/dianji/tools/WenchangTool.tsx')).toMatch(/gzFor\(jia, f\.birth\)/); expect(root('src/ui/dianji/tools/WenchangTool.tsx')).not.toMatch(/bjOf/); // 家里人用全站那一个算法；yearGz 只给不在「我家」、又填了时刻的立春日生人
     expect(mainZhi(wenchang('甲子', '2026-12-24')).zhi).toBe('巳'); expect(mainZhi(wenchang('癸亥', '2026-12-24')).zhi).toBe('卯');
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', single: true, sex: '男', nanName: '甲先生', birth: '1984-02-04', time: '10:30', tz: 'America/New_York' }] }));
     const { container: c } = render(<WenchangTool />);

@@ -30,7 +30,7 @@ export const zhisIn = (span = ''): string[] => { const [, a, b] = /(\d+)–(\d+)
 export const nightHours = (hours: Hour[], off: { has(zhi: string): boolean } | undefined, h: number, short = false): string => {
   if (h < 23 && h >= 5) return '';
   const now = ZHI[Math.floor(((h + 1) % 24) / 2)], xs = hours.filter((x) => '子丑寅卯'.includes(x.zhi) && x.verdict === '大吉' && !off?.has(x.zhi) && !jieTag(x) && !(h < 5 && hourGone(x.zhi, h))).map((x) => x.zhi), rest = spanSay(xs.filter((z) => z !== now));
-  if (short) return xs.includes(now) ? `这会儿${now}时大吉` : rest && `夜里 ${rest}大吉`;
+  if (short) return xs.includes(now) ? `这会儿${now}时大吉` : rest && `${xs.every((z) => z === '卯') ? '清早' /* 5–7 点说「夜里」会当成今夜（盲审五 w31m-6） */ : '夜里'} ${rest}大吉`;
   return xs.includes(now) ? `这会儿${now}时大吉${rest && `，${rest}也好`}` : rest && `夜里忙着的，${rest}也行`;
 };
 
@@ -87,8 +87,12 @@ export function goodHours<T extends Hour>(all: T[], off?: { has(zhi: string): bo
 /** 盘上一样好的不止这几个，为什么只挑这几个（A旧44：五个大吉只推巳时）：不在白天的、跑长途要避的各说一声（避开几点只在「出远门」那行说，32j-9）；没有别的给空。 */
 export const pickWhy = (g: GoodHours, all: Hour[], off?: { has(zhi: string): boolean }, h?: number): string => {
   const rest = g.good.length ? all.filter((x) => x.verdict === g.level && !g.good.some((y) => y.zhi === x.zhi) && !off?.has(x.zhi) && !jieTag(x) && !hourGone(x.zhi, h)) : [];
+  // 盘上还有更高一等的（除夕傍晚推戌时次吉，亥时写着大吉）：说一声是太早、太晚（盲审五 w31m-5）
+  const up = g.good.length ? all.filter((x) => (x.verdict === '大吉' || x.verdict === '吉') && x.verdict !== g.level && g.level !== '大吉' && !off?.has(x.zhi) && !jieTag(x) && !hourGone(x.zhi, h) && !isDayHour(x.zhi)).map((x) => x.zhi) : [];
+  const early = up.filter((z) => '子丑寅卯'.includes(z)), late = up.filter((z) => !early.includes(z)), more = [early.length && `${early.join('、')}时更好，就是太早`, late.length && `${late.join('、')}时更好，就是太晚`].filter(Boolean).join('；');
   const say = (at: (zhi: string) => boolean, why: string) => { const zs = rest.filter((x) => at(x.zhi)).map((x) => x.zhi); return zs.length ? [`${zs.join('、')}时${why}`] : []; };
-  return rest.length ? `一样是「${g.level}」的，${[...say((z) => '子丑寅卯'.includes(z), '太早'), ...say((z) => !isDayHour(z) && !'子丑寅卯'.includes(z), '太晚'), ...say(isDayHour, '走远路要避开')].join('，')}，所以先挑${g.good.length > 1 ? '这几个' : '这个'}` : '';
+  const same = rest.length ? `一样是「${g.level}」的，${[...say((z) => '子丑寅卯'.includes(z), '太早'), ...say((z) => !isDayHour(z) && !'子丑寅卯'.includes(z), '太晚'), ...say(isDayHour, '走远路要避开')].join('，')}，所以先挑${g.good.length > 1 ? '这几个' : '这个'}` : '';
+  return [more, same].filter(Boolean).join('；');
 };
 /** 白天的只剩一个傍晚的，夜里还有更好的：句尾补一句，免得和盘上的「大吉」对不上（r28j-7）。23 点以后的算明天，不提。 */
 export const nightMore = (g: GoodHours, all: Hour[], off?: { has(zhi: string): boolean }): string => {

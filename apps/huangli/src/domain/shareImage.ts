@@ -4,7 +4,7 @@
 import { CARD_NOTE, NOTE_MAX } from './shareLimit';
 export { NOTE_MAX } from './shareLimit';
 import { EVENT_LIST, YANKE_FEST, tierOf, tierWord, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
-import { follow } from './lang';
+import { currentLang, follow } from './lang';
 import { sayLite, whoSay } from './say';
 import { PLAIN_DAY } from './plain';
 import { HOURS_LINE, tierPlain, BRAND_URL, shareClock, dateLabel, dayShareLines, goShare, noMore, fixedOf, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
@@ -293,7 +293,7 @@ export function shareImageContent(opts: DayShareOpts & { eventLabel: string; jud
 export function sealOf(tier: string, flatDown = false, _late = '', o: { noHour?: string; sang?: boolean; fixed?: string; elseWho?: string; soft?: boolean } = {}): { text: string; color: string; sub: string; /** 上吉实底，次吉空心：和页面的等级牌同一套 */ hollow?: boolean } {
   // fix14 K12（x9）：头七、冬至这类日子定了的，不盖「不宜」，写「照常办」，等级写明是给另外择日的
   if (!/[吉平凶]/.test(tier)) return { text: tier, color: INK2, sub: '' }; // 免费的：已定、照习俗，不写等级
-  if (o.fixed) return { text: /^考试/.test(o.fixed) ? '照常去' /* 自己挑日子考的（fixedOf），也和页面同一个说法 */ : '照常办', color: INK2, sub: `${o.fixed}；${o.elseWho ?? elseWho('')}：${tier}` };
+  if (o.fixed) return { text: /^考试/.test(o.fixed) ? '照常去' /* 自己挑日子考的（fixedOf），也和页面同一个说法 */ : '照常办', color: INK2, sub: /^行程/.test(o.fixed) ? `定了照常走；还能挑日子的：${tier}` /* 「行程定了的；另外择日办的：平」要读两三遍（盲审五 w58f-13） */ : `${o.fixed}；${o.elseWho ?? elseWho('')}：${tier}` };
   // fix14 K23（k13）：印章只按等级盖（本月最好的一天印「留意」客户当成警告）；交节以后才能用这类提醒照旧在正文「要留意」里（第五轮 F-01 不丢，只说一次）
   // 第六轮 E-25：丧事发到家族群里不用「好日子」章，素色写「可以办」
   if (o.sang && (tier === '上吉' || tier === '次吉')) return { text: '可以办', color: SANG, sub: `等级：${tier}`, hollow: tier === '次吉' };
@@ -304,8 +304,14 @@ export function sealOf(tier: string, flatDown = false, _late = '', o: { noHour?:
 
 export const W = 1080;
 
-export const SERIF = `'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif`;
-export const SANS = `'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif`;
+// 「9–11 点」的横线用西文的，不占一整格；繁体用繁体的字，标点居中，和屏上一样（app.css --hd、--sn；盲审五 w47m-7）。画之前按当时的语言挑（renderPng）。
+export let SERIF = '', SANS = '';
+const isFan = () => currentLang() === 'fan';
+const faces = () => {
+  SERIF = isFan() ? `'WG Dash', 'Noto Serif TC', 'Songti TC', 'WG Fan', 'Noto Serif SC', 'Songti SC', serif` : `'WG Dash', 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif`;
+  SANS = isFan() ? `'WG Dash Sans', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif` : `'WG Dash Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif`;
+};
+faces();
 // 改版配色：墨黑做品牌与边框，绿只给吉、红只给凶（和页面一致）
 const RED = '#b8261a';
 const GREEN = '#276a3f';
@@ -437,7 +443,7 @@ export function noWidow(rows: string[], text?: string): string[] {
 /** 靠左排的一行，行首是开括号、开引号的往左挪半个字：全角开括号的墨在右半格，不挪看着像缩进了半个字（和页面上、推算的图 toolShare.ts 同一个做法）。 */
 export const hang = (ctx: Pick<CanvasRenderingContext2D, 'measureText'>, r: string) => (/^[「『（《〈]/.test(r) ? ctx.measureText(r[0]).width / 2 : 0);
 /** 居中的一行，末尾是标点的（「2026年安灶：」）：标点右半格是空的，不算进宽里，不然整行看着偏左。返回那半格。 */
-export const tailHalf = (ctx: Pick<CanvasRenderingContext2D, 'measureText'>, r: string) => (/[，。；：、]$/.test(r) ? ctx.measureText(r.at(-1)!).width / 2 : 0);
+export const tailHalf = (ctx: Pick<CanvasRenderingContext2D, 'measureText'>, r: string) => (/[，。；：、]$/.test(r) && !isFan() /* 繁体的标点在格子正中 */ ? ctx.measureText(r.at(-1)!).width / 2 : 0);
 /** 靠左的一段折行：正好一个分号、两边各放得下一行的，从分号断（「……没有一部说不好；｜其余没提到这件事」）；逗号后头只剩一两个字挂在行尾的（「可以出嫁，但｜比「大利月」差一些」）挪到下一行，和后面的话在一起。 */
 export function fold(measure: (s: string) => number, text: string, width: number): string[] {
   const two = measure(text) > width ? /^([^；]+；)([^；]+)$/.exec(text)?.slice(1) : undefined;
@@ -489,7 +495,7 @@ function paintSeal(ctx: CanvasRenderingContext2D, cx: number, cy: number, sw: nu
   ctx.restore();
 }
 /** 一条一条的话：菱形小点压着左边线，字从同一条线起，行首的开括号顶出去半个字。ys 是头一行的底，返回下一条的底。paint 另有画法的（推算的图：「上吉」用绿字）。 */
-export const ROW = { font: `38px ${SANS}`, indent: 40, step: 56, gap: 22, width: IR - IL - 40 };
+export const ROW = { get font() { return `38px ${SANS}`; }, indent: 40, step: 56, gap: 22, width: IR - IL - 40 };
 export function paintRows(ctx: CanvasRenderingContext2D, items: string[][], y: number, paint = (r: string, x: number, yy: number) => ctx.fillText(r, x - hang(ctx, r), yy)) {
   ctx.textAlign = 'left';
   for (const rows of items) {
@@ -757,16 +763,26 @@ export function drawTodayShort(canvas: HTMLCanvasElement, x: TodayImageContent) 
 }
 /** 平、不宜那天为什么：升降一句、没有能用的时辰、冲到新人的（免费）。冲属什么的那行天天都有，不算。 */
 const WHY_DOWN = /^(?!要留意|开席).*(没有(能用的|好)时辰|所以(差一些|不宜)|好坏相抵|出发可以)|^这天冲[^；]*（属.）$/;
+/** 要紧的留意（清明、中元这类日子，白天只有几点能用）：短图也写，只留这几句（盲审五 w07m-4：合伙人只看短图）。 */
+const mustSay = (lines: string[]): string => {
+  const x = lines.find((l) => l.startsWith('要留意：'))?.slice(4).split(/；(?![^（]*）)/).map((t) => t.replace(/（[^（）]*）/g, '').replace(/。$/, '')).filter((t) => /清明|中元|鬼月|寒衣|除夕|只有 ?\d/.test(t)) ?? [];
+  return x.length ? `要留意：${x.slice(0, 2).join('；')}` : '';
+};
+/** 几点能用、按谁的生肖算的：撕页、大字也得带着，不能只剩一个「好日子」（盲审五 w58f-1、2）。 */
+export const isHourLine = (x: string): boolean => HOURS_LINE.test(x) || /^(不得不这天|(?:白天)?只有|接亲|书上挑|看病的时辰|好钟点都和新人)|开席|^要留意：.*只有 ?\d/.test(x);
+export const isWhoLine = (x: string): boolean => /^按.+算的$|^[男女]方属|^还没按/.test(x);
 /** 短版先写哪几条：几点办、为什么差一些、婚期的备选、几部书怎么说、要留意；平、不宜的，为什么和换哪天写在最前。还有空的，按长图的次序往下填。 */
-export function shortLines(lines: string[], tier = ''): string[] {
+export function shortLines(lines0: string[], tier = ''): string[] {
+  const must = mustSay(lines0), lines = must ? [must, ...lines0.filter((x) => !x.startsWith('要留意：'))] : lines0;
   const why = (x: string) => WHY_DOWN.test(x), alt = (x: string) => /^(还没按|备选|换到)/.test(x) /* 发给人看的，没按生肖算要说在前头；婚期另有一天可换（N04-8） */, swap = (x: string) => /^(备选|换到|更好的)/.test(x);
-  const hour = (x: string) => HOURS_LINE.test(x) || /^(不得不这天|只有|接亲|书上挑|看病的时辰)|开席/.test(x), am = (x: string) => x.startsWith('上午接亲') /* 只有下午钟点的，紧跟着说（N04-13） */;
+  const hour = isHourLine, am = (x: string) => x.startsWith('上午接亲') /* 只有下午钟点的，紧跟着说（N04-13） */;
   const book = (x: string) => /部古?书|部说[宜忌]/.test(x) && !x.startsWith('要留意');
-  return [(x: string) => /^照定好的/.test(x), (x: string) => x.startsWith('前一晚：'), ...(/平|凶/.test(tier) ? [lines.some(why) ? why : book /* 没降过、本来就是书上说不宜的 */, swap] : []), hour, am, why, alt, book, (x: string) => x.startsWith('要留意')]
+  return [(x: string) => /照定好的时间去$/.test(x), (x: string) => x.startsWith('前一晚：'), ...(/平|凶/.test(tier) ? [lines.some(why) ? why : book /* 没降过、本来就是书上说不宜的 */, swap] : []), (x: string) => !!must && x === must, hour, am, why, isWhoLine, alt, book, (x: string) => x.startsWith('要留意')]
     .flatMap((ok) => lines.find(ok) ?? []).concat(lines).filter((x, i, all) => all.indexOf(x) === i);
 }
 /** 短图上「为什么」那条太长的（连着四五样，一条就占满）：只留前头写得下的几样，整样整样地去，不截半句；没有能用的时辰先说。全的在长图、页面上。 */
 export function briefWhy(l: string): string {
+  if (l.startsWith('开席不择时')) return l.replace(/（[^（）]*）/g, ''); // 省一行给「为什么差一些」
   const m = [...l].length > 40 && WHY_DOWN.test(l) && /^(.*)，(所以(?:差一些|不宜)|好坏相抵|出发可以)/.exec(l);
   if (!m) return l;
   const [first, ...rest] = m[1].split(/；(?![^（]*）)/).sort((x, y) => Number(y.includes('没有能用的时辰')) - Number(x.includes('没有能用的时辰')));
@@ -796,13 +812,17 @@ export function drawDayShort(canvas: HTMLCanvasElement, x: ShareImageContent) {
   ctx.fillStyle = INK2;
   // 章下那句长的（「古书说可以，但这天前后都没有能用的时辰」）在这儿挤不下：只写等级（日子别人定的，只写是谁定的），整句在长图里
   ctx.fillText(x.noHour /* 下面头一条就是它 */ || ctx.measureText(seal.sub).width > IR - IL - 330 ? x.fixed || `等级：${x.tier}` : seal.sub, IL, yTop + 132, IR - IL - 330);
-  const y0 = paintHero(ctx, yTop + 160, { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz, jie: jie.join('、') });
+  // 自己加的那行跟着标题，不和古书的理由排在一起（同长图；盲审五 w48m-11）
+  ctx.font = `600 40px ${SANS}`; ctx.fillStyle = accent;
+  const noteRows = x.note ? wrap(ctx, x.note, IR - IL, 2) : [];
+  noteRows.forEach((r, i) => ctx.fillText(r, IL, yTop + 200 + i * 56));
+  const y0 = paintHero(ctx, yTop + 160 + noteRows.length * 60, { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz, jie: jie.join('、') });
   const yFoot = h - PAD - footH(!!qrOf(x.qr));
   // 能放几行放几行；放不下的整条不印，不截半句
   ctx.font = ROW.font;
   const room = yFoot - y0 - 72;
   const items: string[][] = [];
-  for (const l of [...(x.note ? [x.note] : []), ...shortLines(x.lines, x.fixed ? '' : x.tier)]) { const r = wrap(ctx, briefWhy(l), ROW.width, 8); if (rowsH([...items, r]) <= room) items.push(r); }
+  for (const l of shortLines(x.lines, x.fixed ? '' : x.tier)) { const r = wrap(ctx, briefWhy(l), ROW.width, 8); if (rowsH([...items, r]) <= room) items.push(r); }
   paintRows(ctx, items, y0 + (yFoot - y0 - rowsH(items)) / 2 + 45);
   paintFooter(ctx, h, { qr: qrOf(x.qr), caption: '扫码打开这一天', accent });
 }
@@ -825,6 +845,7 @@ export async function renderPng(draw: (c: HTMLCanvasElement) => void, name: stri
     ctx.measureText = (s) => measure(conv(s));
     draw(canvas);
   };
+  faces();
   // 宋体按字分片下载：先空画一遍记下用到的字，把这些字的字形取来再真画（不然图上的字退成别的字体）
   const seen = new Map<string, string>();
   sawQr = false;
@@ -919,7 +940,12 @@ export function drawSheetImage(canvas: HTMLCanvasElement, s: SheetPic, plain = f
     for (const it of s.items) block([it.what, it.day, it.hour], () => it.rows.filter(([, lines]) => lines.length).forEach(([k, lines], n) => {
       if (n) y += 10;
       const from = y; say(k, font(34), 52, '#7a6a4f', X + P, KEY); y = from;
-      for (const t of lines) say(t, font(35), 52, '#222', X + P + KEY, R - X - 2 * P - KEY);
+      for (const t of lines) { // 一条折成几行的，后面几行和字对齐，不退到小圆点底下（盲审五 w48m-21）
+        const li = t.startsWith('· '); ctx.font = font(35);
+        const x = X + P + KEY, d = li ? ctx.measureText('· ').width : 0;
+        if (li && on) { ctx.fillStyle = '#222'; ctx.textAlign = 'left'; ctx.fillText('·', x, y); }
+        say(li ? t.slice(2) : t, font(35), 52, '#222', x + d, R - X - 2 * P - KEY - d);
+      }
     }));
     if (s.more) {
       const [head, ...days] = s.more, full = R - X - 2 * P, half = full / 2;
@@ -930,7 +956,7 @@ export function drawSheetImage(canvas: HTMLCanvasElement, s: SheetPic, plain = f
     y += 4; rule(); y += 26;
     const from = y, side = s.seal ? 160 : 0, w = R - X - (side && side + 32);
     say(s.master, font(38, true), 60, '#111', X, w);
-    say(s.shop, font(34), 52, '#333', X, w);
+    for (const t of s.shop.split('　')) say(t, font(34), 52, '#333', X, w); // 馆址、电话各起一行，「电话：」不和号码拆开（盲审五 w35m-9）
     say(s.day, font(34), 52, '#333', X, w);
     if (side) { // 盖章处：浅浅一方「印」，同单子
       const end = y; box(plain ? '#aaa' : '#cfa49e', R - side, from, side, side);

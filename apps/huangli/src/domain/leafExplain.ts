@@ -78,7 +78,7 @@ export function explainZibai(zibai: string): string {
   const star = zibai.match(/[一二三四五六七八九][白黑碧绿黄赤紫]/)?.[0] ?? '';
   const good = ['一白', '六白', '八白', '九紫'].includes(star);
   const bad = ['二黑', '三碧', '五黄', '七赤'].includes(star);
-  return `九颗星轮流值日，这天轮到「${star}」。按日家紫白的说法，一白、六白、八白、九紫为吉，二黑、三碧、五黄、七赤为凶，四绿书上没说好坏。${good ? '这天值吉星。' : bad ? '这天值凶星，大事少办。' : ''}`;
+  return `九颗星轮流值日，这天轮到「${star}」。按日家紫白的说法，一白、六白、八白、九紫为吉，二黑、三碧、五黄、七赤为凶，四绿书上没说好坏。${good ? '这天值吉星。' : bad ? '这天值凶星。单看这一样的说法，不改这天的等级。' : ''}`;
 }
 
 /** 旺相：日干五行在当月的强弱（旺、相、休、囚、死）。 */
@@ -87,12 +87,12 @@ const STATE: Record<string, string> = {
   相: '得到当月之气的生扶，力量较强',
   休: '力量泄给了当月，弱下来，处在「休」',
   囚: '去克当月之气，反被困住，力量较弱',
-  死: '被当月之气所克，力量最弱',
+  死: '被当月之气所克，力量最弱（古书把最弱叫「死」）',
 };
 const GAN_WX: Record<string, string> = { 甲: '木', 乙: '木', 丙: '火', 丁: '火', 戊: '土', 己: '土', 庚: '金', 辛: '金', 壬: '水', 癸: '水' };
 export function explainWangxiang(wangxiang: string): string {
   const m = wangxiang.match(/^(.)日(.)于(.)月/);
   if (!m) return '';
   const [, gan, st, monthZhi] = m;
-  return `看这天的天干在这个月强不强：「${gan}」属${GAN_WX[gan]}，在${monthZhi}月${STATE[st] ?? ''}。旺、相的日子做事更有力，休、囚、死的日子宜守不宜进。`;
+  return `看这天的天干在这个月强不强：「${gan}」属${GAN_WX[gan]}，在${monthZhi}月${STATE[st] ?? ''}。旺、相的日子做事更有力，休、囚、死的日子差一点。单看天干的老说法，不改这天的等级。`;
 }

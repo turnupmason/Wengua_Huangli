@@ -35,6 +35,25 @@ function place(el: HTMLElement, undo: boolean): boolean {
   return undo || (!other && clear(it.getBoundingClientRect()));
 }
 
+/**
+ * 点完按钮没了、灰了，焦点就掉回页首，听读屏的以为没按上（盲审五 w20m-1、3）：送到原处补上来的那块；页面自己管了焦点的不动。
+ * 去掉一样东西的，送到「撤回」上：焦点在里面，那一条不自己收。只有键盘、读屏、说话点的（detail 是 0，或焦点本来就在这颗上）才送，手指点的不动。
+ */
+function keepSpot(el: HTMLElement, off: boolean) {
+  const chain: [Element, number][] = [];
+  for (let c: Element = el; c.parentElement && c !== document.body; c = c.parentElement) chain.push([c.parentElement, [...c.parentElement.children].indexOf(c)]);
+  for (const ms of [80, 700]) setTimeout(() => { // 700：现取的那块后到
+    const a = document.activeElement;
+    if (a && a !== document.body && a !== el && a !== el.closest('[role=dialog]')) return;
+    if (el.isConnected && !(el as HTMLButtonElement).disabled && !el.closest('[inert]') && el.checkVisibility?.() !== false) return a === el ? undefined : el.focus({ preventScroll: true });
+    const undo = off ? document.querySelector<HTMLElement>('.feel-box .feel-pill button') : null;
+    const up = chain.find(([p]) => p.isConnected), to = undo ?? (up && ((up[0].children[Math.min(up[1], up[0].children.length - 1)] ?? up[0]) as HTMLElement));
+    if (!to || to.matches('main, body, #root')) return;
+    if (!to.matches('button:not(:disabled), a[href], input, select, textarea, [tabindex]')) to.tabIndex = -1;
+    to.focus({ preventScroll: true });
+  }, ms);
+}
+
 export function Feel() {
   const [gone, setGone] = useState<{ say: string; /** 撤不回来（后来又改过）给 false */ undo?: () => boolean; /** 又动了同一样东西：旧的「撤回」收掉（r21h-1） */ stale?: () => boolean } | null>(null);
   const [back, setBack] = useState<{ y: number; at: string } | null>(null);
@@ -60,17 +79,24 @@ export function Feel() {
       const el = (e.target as Element | null)?.closest?.<HTMLElement>('button, a, summary');
       if (!el || el.hasAttribute('download')) return; // 下载文件时程序自己点的那个链接挂在页尾，不是人点的：照它滚就滑到最底（38i-2）
       tapped = Date.now();
+      const byKey = !e.detail || document.activeElement === el;
+      if (el.textContent === '重试') { // 又没连上的，字和按钮都不变，像没点着（盲审五 w46m-2）
+        el.dataset.retry = '';
+        setTimeout(() => { delete el.dataset.retry; if (el.isConnected && el.textContent === '重试') setGone({ say: '还没连上，过一会儿再试' }); }, 1500);
+      }
       if (el.matches('.app-tabbar a, .app-tabs a')) { if (el.getAttribute('href') === (location.hash || '#/today')) window.scrollTo({ top: 0, behavior: calm() ? 'instant' : 'smooth' }); return; }
-      const label = el.getAttribute('aria-label') || (el.textContent === '取消定日' ? '取消定日' : ''), off = /^([去删]掉|取消定日|还清)/.test(label) && !el.closest('.today-often'); // 「取消定日」和「去掉」一样：点了就没，要能撤回
+      const label = el.getAttribute('aria-label') || (el.textContent === '取消定日' ? '取消定日' : ''), off = /^([去删]掉|取消定日|还清|以后每月都不记)/.test(label) && !el.closest('.today-often'); // 「取消定日」和「去掉」一样：点了就没，要能撤回
+      if (byKey && el.matches('button')) keepSpot(el, off);
       const was = mine(), y = scrollY, at = page();
       own = false;
       setTimeout(() => {
+        if (typeof localStorage === 'undefined') return; // 页面已经拆了（只在测试里碰到）
         const now = mine(), keys = [...new Set([...Object.keys(was), ...Object.keys(now)])].filter((k) => was[k] !== now[k]);
         if (!keys.length) return;
         if (!off) { if (keys.some((k) => kindOfKey(k) === 'mine') && !el.matches(SELECT)) haptic('ok'); return; }
         haptic('off');
         const stale = () => keys.some((k) => (localStorage.getItem(k) ?? undefined) !== now[k]);
-        setGone({ say: `已${label}`, stale, undo: () => {
+        setGone({ say: label.startsWith('以后') ? label : `已${label}`, stale, undo: () => {
           // 整份写回：这几秒里又改过的，写回去会把后来改的也盖掉，不撤
           if (stale()) return false;
           for (const k of keys) if (was[k] === undefined) localStorage.removeItem(k); else localStorage.setItem(k, was[k]);

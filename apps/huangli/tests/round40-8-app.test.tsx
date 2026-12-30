@@ -51,7 +51,7 @@ describe('8.04 半夜一直开着、从后台过了一天再回来', () => {
     const r = await open('#/today', '2026-12-31T10:00:00');
     fireEvent.click(r.getByRole('button', { name: '后一天' /* 下面还有一行「明天 周五：…」 */ }));
     expect(location.hash).toBe('#/today?d=2027-01-01');
-    fireEvent.click(r.getByRole('button', { name: '回到今天' }));
+    fireEvent.click(r.getByRole('button', { name: '回今天' }));
     expect(document.activeElement?.tagName).toBe('H1'); // 8.09：按钮没了，焦点不丢
     expect([day(r), location.hash]).toEqual(['31', '#/today']);
   });

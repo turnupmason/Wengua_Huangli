@@ -4,7 +4,7 @@
  */
 import { EVENT_GROUPS, type EventId } from './almanacShared';
 import { askDays } from './askSpan';
-import { toJian } from './fanti';
+import { toJian } from './jianti';
 import { lichunDay, lichunYear } from './lichun';
 import { addDays, iso, md } from './searchDays';
 import { oneYear, type Go } from './searchTerms';

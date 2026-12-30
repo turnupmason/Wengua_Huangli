@@ -348,7 +348,8 @@ export const zoneOfWhere = (w: string) => (w === 'cn' ? 'Asia/Shanghai' : w === 
  */
 const EVENT_WHERE = 'huangli.where.event.v1';
 const eventWheres = (): Record<string, unknown> => { try { const x: unknown = JSON.parse(localStorage.getItem(EVENT_WHERE) ?? '{}'); return x && typeof x === 'object' ? x as Record<string, unknown> : {}; } catch { return {}; } };
-export const eventWhere = (e: string): 'cn' | 'local' | undefined => { const v = e ? eventWheres()[e] : undefined; return v === 'cn' || v === 'local' ? v : undefined; };
+/** 出门、回国、返程的钟点是人在出发地的钟点，一律照手机所在地，不跟着办事地改（盲审五 w18m-4：在温哥华填的 10:30 被当成北京 10:30，临走那天说成「昨天回国」）。 */
+export const eventWhere = (e: string): 'cn' | 'local' | undefined => { if (e === 'chuxing') return chosenZone('') ? 'local' : undefined; const v = e ? eventWheres()[e] : undefined; return v === 'cn' || v === 'local' ? v : undefined; };
 /** v 为 null：不单选，跟着全部走。存不了返回 false。 */
 export function setEventWhere(events: string[], v: 'cn' | 'local' | null): boolean {
   try { localStorage.setItem(EVENT_WHERE, JSON.stringify({ ...eventWheres(), ...Object.fromEntries(events.map((e) => [e, v ?? undefined])) })); return true; } catch { return false; }

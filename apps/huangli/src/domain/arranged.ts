@@ -3,7 +3,7 @@
  * 口气那张表多是从求助和闲聊学来的，这类短句一多就看走眼。安排的话有它的样子：不说「我」、不问、不说已经怎样了、不说心情，也没有危险的字；
  * 几样都没有才算，有一样就照旧看口气。
  */
-import { toJian } from './fanti';
+import { toJian } from './jianti';
 import { doubt, helpKind, isUnsure, maybeMeet } from './qiuzhu';
 import { MOOD, RISK } from './askKind';
 import { RITE, TOLD } from './fieldHelp';

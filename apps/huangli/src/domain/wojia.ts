@@ -188,7 +188,7 @@ export function wojia(home: Home, ym: Ym): Wojia {
     const dig = !parts.some((p) => canDig(p.grade)) ? 'no' : parts.every((p) => canDig(p.grade)) ? 'ok' : 'part';
     const ming = mingOf(people, y, g);
     if (dig === 'no' && !rent) says.push({ key: 'no', no: true, short: '动工避开', say: `要砸墙、挖地、大修，先避开${side}。平常住着没事，打孔、挂画、装柜子照常做。`, src: digSrc(parts.flatMap((p) => p.items)) });
-    if (dig === 'ok' && !ming.length && !rent) says.push({ key: 'ok', short: '动工可以', say: `这个月要砸墙、大修，${side}没有忌，挑个好日子就能动。`, src: [SRC.ok] });
+    if (dig === 'ok' && !ming.length && !rent) says.push({ key: 'ok', short: '动工可以', say: `这个月要砸墙、大修，${side}没有忌，方位上能动，哪天动另挑日子。`, src: [SRC.ok] });
     const mark = rent || dig === 'no' ? undefined : ming.length ? { short: '动工避开', no: true as const } : dig === 'part' ? { short: '动工要分着看' } : undefined;
     return { gong: g, dir, says, parts, dig, ming, ...(mark && { mark }) };
   };
