@@ -377,7 +377,7 @@ function zoo(t: MonthTopic, month: string, from: string | null): string {
     if (at.m !== month) { month = at.m; bs = at.w.brides; which = ym(month); }
   }
   return `<section class="card list" id="zoo"><h2><span class="nw">选${she}的生肖，</span><span class="nw">看${which}最好的一天</span></h2><p>点进去再选上${he}的生肖，会避开冲到两个人的日子。${bs.some((b) => !b.best) ? `书上按${she}的生肖排宜嫁的月份，写着没有的，换个月看${cert ? '；急着办的，照常去领' : ''}。` : ''}</p>
-<ul class="zoo">${bs.map((b) => `<li>${b.best ? `<a href="${topicUrl(t, month)}&b=${encodeURIComponent(b.zhi)}">` : '<div>'}<b class="nm">${she}属${b.animal}</b><span class="desc">${b.best ? `${nw(md(b.best.date))} ${nw(wk(b.best.date))}</span>${seal(b.best.tier)}</a>` : `${cert ? '没有上吉、次吉' : `${which === '这个月' ? '这个月' : '那个月'}没有`}</span></div>`}</li>`).join('')}</ul></section>`;
+<ul class="zoo">${bs.map((b) => `<li>${b.best ? `<a href="${topicUrl(t, month)}&b=${encodeURIComponent(b.zhi)}">` : '<div>'}<b class="nm">${she}属${b.animal}</b><span class="desc">${b.best ? `${nw(md(b.best.date))} ${nw(wk(b.best.date))}</span>${seal(b.best.tier)}</a>` : `${cert ? '没有上吉、<br>次吉' : `${which === '这个月' ? '这个月' : '那个月'}没有`}</span></div>`}</li>`).join('')}</ul></section>`;
 }
 function weddingMonth(t: MonthTopic, month: string, from: string | null, today: string): Main {
   const cert = !!t.cert, she = cert ? '女方' : '新娘', w = weddingPick(month, from, cert), all = w.good?.length ?? 0, talk = w.date ? talkOf(month, w, MOON) : [], fit = (w.good ?? []).filter((z) => !talk.includes(z));
