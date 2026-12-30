@@ -60,10 +60,10 @@ describe('按事、按月专页不前后打架', () => {
       if (said) expect(Number(said[1])).toBe((h.match(/class="yes"/g) ?? []).length);
     }
   });
-  it('后头说「差在」的，前头不写「没有一部说不好」', () => {
+  it('后头说「差在」的，前头不写「没有说忌的」', () => {
     const hs = ['jiaqu/2027-06', 'jiaqu/2027-09', 'lingzheng/2027-06', 'chuxing/2027-04', 'zaizhong', 'fuzang'].map((p) => plain(page(p)));
     expect(hs.some((h) => h.includes('部书说可以') && h.includes('；差在'))).toBe(true);
-    for (const h of hs) expect(h).not.toMatch(/没有一部说不好[^。]*差在/);
+    for (const h of hs) expect(h).not.toMatch(/没有说忌的[^。]*差在/);
   });
   it('有一天是照习俗定的，题头先说照办；说到的每一天，按事判断也都认', () => {
     const DAYS: [EventId, RegExp, string[]][] = [

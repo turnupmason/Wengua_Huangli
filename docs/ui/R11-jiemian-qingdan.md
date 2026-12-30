@@ -375,3 +375,4 @@
 | 按事看吉日 | 新顶栏（手机三横线菜单）、搜索、三栏页脚，标题电脑上 44px | `server/zeri.ts`、`server/zeriMonth.ts` |
 | 选日子 | 地址带 `bk=1` 时直接停在「每部书怎么说」 | `ui/PickView.tsx` |
 | 分享图 | 日期旁写明是哪件事 | `server/shareCard.ts` |
+| 选日子「每部书怎么说」 | 《剋择讲义》有小忌的，那一行和收起时的一句都写「有小忌」；没点名的书照写它的总评（第三至第五轮） | `src/domain/booksSay.ts` |

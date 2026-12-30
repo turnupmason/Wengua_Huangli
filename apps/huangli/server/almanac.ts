@@ -943,7 +943,7 @@ export const qingOther = (event: EventId, date: string) => (event === 'jiaqu' ? 
  */
 /** full：这个月＋没有好日子时往后 12 个月（旧客户端）；now：只到这个月；year：只要往后 12 个月那几个数；month：介绍页、专题页，不带各书的话。 */
 export type TeaserScope = 'full' | 'now' | 'year' | 'month';
-type DayTier = { date: string; tier: ZongTier; /** 「3 部书说可以，没有一部说不好」，scope=month 才给（介绍页首屏、按事看吉日） */ say?: string };
+type DayTier = { date: string; tier: ZongTier; /** 「3 部书说可以，没有说忌的」，scope=month 才给（介绍页首屏、按事看吉日） */ say?: string };
 /** 最近的那天；qm：正逢清明时，下一个不逢俗忌的好日子（没有给空）；late：只有几点能用（同 best.late）。 */
 type NearDay = DayTier & { qm?: string; late?: string; hour?: string; nh?: true; nhAt?: string; sn?: string; sj?: string };
 /** 逢几样俗忌的，先说处处都讲究的（鬼月），只有闽台通书才避的放后（r11-B6：只取头一样，鬼月就没说）。 */
@@ -1087,7 +1087,7 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
   const wk = [...(good.length > flat ? pickable.filter((d) => tierOf(d) !== '平') : pickable)].sort((a, b) => (a.date < b.date ? -1 : 1)).find((d) => isWeekend(d.date) && !skip?.has(d.date));
   // 回归 rg2 Q1、v10-B5：免费那一句也说这天逢的俗忌（元宵、大年初一、辰日……），和会员卡同一认法；入殓、出殡几天内照用的给 soon
   const sjOf = (d: AlmanacJudgedData) => sjName(d.cautions);
-  const only = (d: AlmanacJudgedData) => (work ? {} /* 领证不说接亲的钟点（r14-5） */ : cut?.hour ? { hour: cut.hour(d.date) } : ((x, h) => (x ? { late: x, ...(bestIn(x, h.hour) ? { hour: h.hour } : {}) /* 整段里哪段最好一起给（N09f-5） */ } : h))(lateSay(d, event), hourAt(event, d.date, d.cautions, zhu, couple, tz))); // 点了名的好日子只有几点能用的，都写明
+  const only = (d: AlmanacJudgedData) => (work && (event === 'jiaqu' || scope !== 'month' /* 介绍页首屏的面试、签约照写几点能用 */) ? {} /* 领证不说接亲的钟点（r14-5） */ : cut?.hour ? { hour: cut.hour(d.date) } : ((x, h) => (x ? { late: x, ...(bestIn(x, h.hour) ? { hour: h.hour } : {}) /* 整段里哪段最好一起给（N09f-5） */ } : h))(lateSay(d, event), hourAt(event, d.date, d.cautions, zhu, couple, tz))); // 点了名的好日子只有几点能用的，都写明
   const near = kidNear && top[0] && kidNear.date !== top[0].date ? { near: { date: kidNear.date, tier: tierOf(kidNear), ...only(kidNear) /* 只有几点能用的也写（r23e-4） */ } } : {};
   const weekend = wk && wk.date !== top[0]?.date && wk.date !== kidNear?.date /* 第八轮二 share#3：「满月后最近的好日子」已是这天，不说第二遍 */ ? { weekend: { date: wk.date, tier: tierOf(wk), ...only(wk), ...(sjOf(wk) ? { sj: sjOf(wk) } : {}) } } : {};
   // 第十二轮回归 j1-4：丧事「最近能用」跳过的更早几天（俗忌、冲过世的人），免费也说为什么排后（同会员列表）

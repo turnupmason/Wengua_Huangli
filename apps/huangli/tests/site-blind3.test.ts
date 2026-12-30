@@ -2,20 +2,20 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { duizhaoOf } from '../server/duizhao';
-import { answerTeaser } from '../server/almanac';
-import { bookRows } from '../src/domain/booksSay';
+import { answerTeaser, publicTopicMonth, type teaserOf } from '../server/almanac';
+import { bookRows, bookTally, bookOnly } from '../src/domain/booksSay';
 import { judged } from '../server/zeriMonth';
-import { introFan, zeriPage } from '../server/zeri';
+import { answerAt, introFan, zeriPage, type TopicPreview } from '../server/zeri';
 
 const html = (p: string) => zeriPage(`/zeri/${p}`, false, new Date('2026-12-30T04:00:00Z')).html;
 
 describe('没点名这件事的书，照写它给这天的总评', () => {
-  it('《董公》总断不好的，不说「没有一部说不好」；《臞仙》天宁地宁人宁照书上写中吉', () => {
+  it('《董公》总断不好的，不说「没有说忌的」；《臞仙》天宁地宁人宁照书上写中吉', () => {
     const h = html('banjia/2027-08'); // 8 月 11 日壬戌：搬家上吉，《董公》七月壬戌大凶
     expect(h).toContain('董公选择日要览</b><i class="shu">大凶</i>');
     expect(h).toContain('臞仙肘后神枢</b><i class="shu">中吉</i>');
     expect(h).toContain('《董公选择日要览》说这天「大凶」，没点名这件事');
-    expect(h).not.toContain('没有一部说不好');
+    expect(h).not.toContain('没有说忌的');
   });
   it('总评只照写不记票：点了名的不带总评', () => {
     const dong = (d: string, e: 'banjia') => duizhaoOf(d, e).books.find((b) => b.id === 'dong')!;
@@ -28,8 +28,9 @@ it('领证、结婚按月页：列了要避开的属相，就不说「其他属�
   for (const p of ['lingzheng/2027-05', 'jiaqu/2027-01']) expect(html(p), p).not.toContain('影响小');
 });
 it('总表、按月页：除夕、正月初一写出来；夜里十点才能用的不当「赶时间也能办」', () => {
-  expect(html('banjia/2027-02')).toContain('正月初一，一般不搬家');
-  expect(html('')).not.toMatch(/赶时间，[^（]*1月5日/);
+  expect(html('jiaqu/2027-02')).toContain('没有');
+  expect(html('banjia/2027-02').replace(/<[^>]+>/g, '')).toContain('介意的用2月20日（平）'); // 和 App 同一天，大年初一写明介意的用哪天（第五轮）
+  expect(html('')).not.toMatch(/赶时间，(1月5日也能办|[^（]*22:10)/); // 出行 1 月 5 日夜里才有吉时，写「也能走」，不写成能办事
 });
 it('介绍页繁体网址：标题、简介、分享卡在服务端就是繁体，正文不动', () => {
   const src = readFileSync('../../site/huangli/index.html', 'utf8'), out = introFan(src);
@@ -45,10 +46,10 @@ it('介绍页繁体网址：标题、简介、分享卡在服务端就是繁体�
 
 describe('第四轮盲审', () => {
   const now = new Date('2026-12-30T04:00:00Z');
-  it('新娘属相：行嫁月、相害的另放「有老讲究的」，不和「合适的」混在一起', () => {
+  it('新娘属相：行嫁月、相害的另放「老书另有讲究的」，不和「合适的」混在一起', () => {
     const h = html('jiaqu/2027-01');
     expect(h).toContain('合适的');
-    expect(h).toContain('有老讲究');
+    expect(h).toContain('老书另有讲究');
   });
   it('正好相冲的出生年按农历年算，不写还没到的年份', () => {
     for (const p of ['banjia/2027-04', 'kaiye', 'lingzheng/2027-02']) expect(html(p), p).not.toMatch(/2028\s*年(?:出)?生/);
@@ -74,4 +75,55 @@ it('官网两类页的内嵌脚本都解析得通（行尾注释吞掉括号，�
     expect(js.length, name).toBeGreaterThan(0);
     for (const x of js) expect(() => new Function(x), name).not.toThrow();
   }
+});
+
+describe('第五轮盲审', () => {
+  const text = (h: string) => h.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+  it('一件事一个日子：总表、事项页头一张卡同一天；赶时间的「平」另起一行', () => {
+    const t = '2026-12-30', evs = ['chuxing', 'qiyue', 'yangzi', 'banjia', 'kaiye', 'kaoshi', 'zhuangxiu', 'maifang'] as const, all: Record<string, TopicPreview> = {};
+    for (const e of evs) { const r = ['2026-12', '2027-01', '2027-02'].map((m) => publicTopicMonth(m, e)(t)), months = r.map((x) => x.preview); all[e] = { day: r[0].day!, months, ans: answerAt(e, t, months) }; }
+    const idx = zeriPage('/zeri/', false, new Date('2026-12-30T04:00:00Z'), undefined, all).html;
+    for (const e of evs) {
+      const li = text(new RegExp(`<a href="/huangli/zeri/${e}">[\\s\\S]*?</a>`).exec(idx)![0]), at = li.match(/\d+月\d+日/g)!.at(-1)!;
+      const h = zeriPage(`/zeri/${e}`, false, new Date('2026-12-30T04:00:00Z'), all[e]).html, top = /\d+月\d+日/.exec(text(h.slice(h.indexOf('class="d"'))))![0];
+      expect(at === top || text(h).includes(`上班日${at}`), `${e} ${at} ${top}`).toBe(true);
+      expect(li, e).not.toMatch(/1月1日周五，上班日/);
+    }
+    expect(text(zeriPage('/zeri/chuxing', false, new Date('2026-12-30T04:00:00Z'), all.chuxing).html)).toMatch(/1月5日（周二）不好不坏，照常走/);
+  });
+  it('介绍页首屏和事项页：八件事一整年里哪天看都是同一个日子', () => {
+    // 首屏的取法（site/huangli/index.html ask）：这个月有就用这个月的，没有问 scope=year；面试、签约取工作日
+    expect(readFileSync('../../site/huangli/index.html', 'utf8')).toMatch(/d = region \? y\.office : y\.lead \|\| y\.near/);
+    const ask = (e: string, d: string, o: Record<string, string>) => { const p: Record<string, string> = { e, m: d.slice(0, 7), from: d, ...o }; return (answerTeaser((k) => p[k] ?? null, new Date(`${d}T04:00:00Z`)) as unknown as { body: ReturnType<typeof teaserOf> }).body; };
+    for (const d of ['2026-12-30', '2027-01-20', '2027-03-25', '2027-06-10', '2027-07-16', '2027-09-17', '2027-11-10']) for (const e of ['banjia', 'kaiye', 'qiyue', 'kaoshi', 'chuxing', 'zhuangxiu', 'titou'] as const) {
+      const W = e === 'qiyue' || e === 'kaoshi', m0 = ask(e, d, { scope: 'month', ...(W ? { wd: 'cn' } : {}) }) as { top: number; lead?: { date: string }; best?: { date: string } }, y = m0.top ? undefined : ask(e, d, { scope: 'year', ...(W ? { wo: 'cn' } : {}) }).year;
+      const hero = m0.top ? (m0.lead ?? m0.best)!.date : (W ? y!.office : y!.lead ?? y!.near)?.date;
+      const z = answerAt(e, d, [0, 1, 2].map((k) => { const x = new Date(Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1 + k, 1)).toISOString().slice(0, 7); return publicTopicMonth(x, e)(d).preview; }));
+      expect(hero, `${d} ${e}`).toBe(z?.off?.date ?? z?.date);
+    }
+  });
+  it('《剋择讲义》有小忌的写出是哪几样，不写「没有说忌的」「没提」', () => {
+    const j = judged('banjia', '2027-01-23'), rows = bookRows(duizhaoOf(j.date, 'banjia'), bookOnly(j), 'banjia', '');
+    expect(rows.at(-1)!.day).toBe('有小忌');
+    expect(bookTally(rows, j)).toContain('《剋择讲义》有小忌（地贼日、朱雀中、入宅周堂值「离」），不降等级');
+    expect(bookTally(rows)).not.toContain('没有说忌的');
+  });
+  it('参宿对葬事、婚姻不吉：丧事页不拿它夸日子；冲的是过世的人、宝宝，不列大人的出生年', () => {
+    const chu = text(html('chubin'));
+    expect(chu).not.toMatch(/参宿，古书说吉利/);
+    expect(chu).toContain('过世的人属');
+    expect(chu).not.toContain('出生的正好相冲');
+    expect(text(html('manyue'))).toMatch(/宝宝属.的，换一天好/);
+  });
+  it('只因白天没有好钟点的属相：领证照算，接亲单列，不说成「冲到」', () => {
+    const lz = text(html('lingzheng/2027-02'));
+    expect(/要避开的女方：属([^可要白老]*)/.exec(lz)![1]).toBe('兔、马');
+    expect(text(html('jiaqu/2027-01'))).toContain('白天没有好钟点的新娘：属鸡');
+  });
+  it('首屏的面试、签约写明几点能用', async () => {
+    const p: Record<string, string> = { e: 'kaoshi', m: '2027-03', from: '2027-03-01', wd: 'cn', scope: 'month' };
+    const r = answerTeaser((k) => p[k] ?? null, new Date('2027-03-01T04:00:00Z')) as { body: { best: { date: string; late?: string } } };
+    expect(judged('kaoshi', r.body.best.date)).toBeTruthy();
+    expect(r.body.best.late).toMatch(/点能用/);
+  });
 });

@@ -11,7 +11,7 @@ const page = readFileSync(resolve(__dirname, '../../../site/huangli/index.html')
 
 it('黄历官网的事项总数、示例链接及票数与选日结果一致', () => {
   // 第三十三批：计票的表换成八本书封（逐本和程序对的在 round40-7.test.ts）
-  expect(page).toContain('《剋择讲义》不计票，只复核忌日。');
+  expect(page).toContain('《剋择讲义》不计票，只复核忌日');
   expect(page).toContain(`选日子里共 ${PICK_COUNT} 件事`);
   for (const [event, yes, no] of [['banjia', 3, 0], ['kaiye', 3, 1], ['titou', 1, 1]] as const) {
     const day = eventMonth('2027-04', event).days[16];
@@ -46,7 +46,7 @@ it('首屏画面、海外那段、日课单样张写的日期、等级、时辰�
   expect(at()).toBe('好时辰：未时（13–15 点，下午）');
   expect(at(-15 * 60)).toBe(at());
   expect(hero).toContain('平常办事挑未时，下午 13 到 15 点');
-  expect(page).toMatch(/办大事的好时辰是当地钟表上的下午 <span class="nw">13–15 点；<\/span>那时北京已是第二天清早 <span class="nw">4–6 点。<\/span>/); // 句号收进不拆的那一块，免得折到行首
+  expect(page).toMatch(/平常办事的好时辰是当地钟表上的下午 <span class="nw">13–15 点；<\/span>那时北京已是第二天清早 <span class="nw">4–6 点。<\/span>/); // 句号收进不拆的那一块，免得折到行首
   const bj = (h: number) => new Date(Date.parse(`${D}T${h}:00:00-07:00`)).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', day: 'numeric', hour: 'numeric', hour12: false });
   expect(bj(13)).toMatch(/18日 0?4/);
   expect(bj(15)).toMatch(/18日 0?6/);

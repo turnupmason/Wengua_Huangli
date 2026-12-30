@@ -5,7 +5,7 @@ import { see, setup } from './one-voice/kit';
 
 beforeAll(async () => { await setup(); vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} }); });
 const flat = (el: Element | null | undefined) => (el?.textContent ?? '').replace(/[\s\u200b\u2060]/g, '');
-const TALLY = /\d部书里|\d部书说可以，没有一部说不好|几部书都没提到/g;
+const TALLY = /\d部书里|\d部书说可以，没有说忌的|几部书都没提到/g;
 const FAR = /可以办|可考虑|比上吉差|好在|差在|能用的时辰|冲/;
 const CASES = [['titou', ''], ['banjia', '&m=2027-02'], ['anzang', ''], ['anzang', '&m=2027-01'], ['qiyue', ''], ['kaiye', '&m=2027-05'], ['dongtu', '&m=2027-05']] as const;
 const open = (e: string, m: string, member: boolean, act?: (el: HTMLElement) => Promise<void>) => see(`#/pick?e=${e}${m}`, { member, tag: `yiju${e}${m}${act ? '点' : ''}`, act });

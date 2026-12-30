@@ -436,7 +436,7 @@ export function noWidow(rows: string[], text?: string): string[] {
 export const hang = (ctx: Pick<CanvasRenderingContext2D, 'measureText'>, r: string) => (/^[「『（《〈]/.test(r) ? ctx.measureText(r[0]).width / 2 : 0);
 /** 居中的一行，末尾是标点的（「2026年安灶：」）：标点右半格是空的，不算进宽里，不然整行看着偏左。返回那半格。 */
 export const tailHalf = (ctx: Pick<CanvasRenderingContext2D, 'measureText'>, r: string) => (/[，。；：、]$/.test(r) ? ctx.measureText(r.at(-1)!).width / 2 : 0);
-/** 靠左的一段折行：正好一个分号、两边各放得下一行的，从分号断（「……没有一部说不好；｜其余没提到这件事」）；逗号后头只剩一两个字挂在行尾的（「可以出嫁，但｜比「大利月」差一些」）挪到下一行，和后面的话在一起。 */
+/** 靠左的一段折行：正好一个分号、两边各放得下一行的，从分号断（「……没有说忌的；｜其余没提到这件事」）；逗号后头只剩一两个字挂在行尾的（「可以出嫁，但｜比「大利月」差一些」）挪到下一行，和后面的话在一起。 */
 export function fold(measure: (s: string) => number, text: string, width: number): string[] {
   const two = measure(text) > width ? /^([^；]+；)([^；]+)$/.exec(text)?.slice(1) : undefined;
   if (two?.every((r) => measure(r) <= width)) return two;
