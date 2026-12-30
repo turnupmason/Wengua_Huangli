@@ -132,7 +132,7 @@ const measure = () => {
   for (const e of document.querySelectorAll('.w, .zh, .pq-l, .pq-r')) if (/flex|grid/.test(getComputedStyle(e.parentElement).display)) out.pair.push(`弹性容器里直接放了字：${say(e.parentElement)}`);
   // 从头推一遍（第三十三批）：一、二两步并排时两张图顶底都齐；八本书封排成一排八本或两排四本；题签和「没提」「宜」不压在一起
   const [r1, r2] = document.querySelectorAll('.ri, .ye');
-  if (beside(r1, r2) && (Math.abs(box(r1).top - box(r2).top) > 1 || Math.abs(box(r1).bottom - box(r2).bottom) > 1)) out.pair.push('「先认日子」「再翻书」两张图不齐');
+  if (beside(r1, r2) && (Math.abs(box(r1).top - box(r2).top) > 1 || Math.abs(box(r1).bottom - box(r2).bottom) > 1)) out.pair.push('「先认日子」「翻书，先看一部」两张图不齐');
   const books = [...document.querySelectorAll('.tomes > li')], shelf = new Set(books.map((x) => Math.round(box(x).top))).size;
   if (document.querySelector('#why') && (books.length !== 8 || shelf !== (innerWidth >= 720 ? 1 : 2))) out.pair.push(`八本书封排成了 ${shelf} 排`);
   for (const t of document.querySelectorAll('.tome')) { const q = box(t.querySelector('b')), i = [...t.querySelectorAll('i')].find(seen); if (!i || q.bottom > box(t).bottom - 2 || (box(i).left < q.right - 1 && box(i).top < q.bottom)) out.pair.push(`书封 ${t.textContent} 题签和说法压在一起，或出了封面`); }
