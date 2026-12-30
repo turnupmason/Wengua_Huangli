@@ -81,7 +81,7 @@ for weight in (400, 600):
     for page in ('src/serif-fan.css', 'server/zeri.ts', '../../site/huangli/index.html'):
         t = Path(page).read_text('utf8')
         t, n = re.subn(rf'fan-{weight}-[0-9a-f]{{8}}\.woff2', dest.name, t)
-        assert n == 1 or page.startswith('server') and weight == 400, page  # 专页正文是黑体，只用标题那份
+        assert n == 1 or not page.startswith('src') and weight == 400, page  # 专页、介绍页正文是黑体，只用标题那份
         Path(page).write_text(t, 'utf8', newline='\n')
     print(dest.name, len(want), dest.stat().st_size)
 

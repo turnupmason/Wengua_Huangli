@@ -1,4 +1,4 @@
-"""从官网现有的两份 Noto Serif SC 字体提取介绍页用字。
+"""从官网现有的 Noto Serif SC 标题字体提取介绍页用字（正文 2026-12-30 起用系统黑体，不再下载正文宋体）。
 在 apps/huangli 运行 python scripts/build-intro-fonts.py <官网 fonts 目录>。
 需要 fonttools[woff] 和可供 Node 加载的 Playwright Chromium。产物跟随介绍页一起部署。
 做完再跑 python scripts/build-ui-fonts.py：繁体那份的字照这里收的字转。
@@ -17,12 +17,12 @@ from serif_subset import make_serif
 out = Path('../../site/huangli')
 page = out / 'index.html'
 source = Path(sys.argv[1])
-# 展开所有可选段落，切换三个示例，按实际 CSS 字族分别收集标题和正文字形。
+# 展开所有可选段落，切换三个示例，按实际 CSS 字族收集标题字形。
 collect = r"""
 const { chromium } = require('playwright');
 (async () => {
   const browser = await chromium.launch();
-  const text = { heading: '', body: '' };
+  const text = { heading: '' };
   try {
     for (const width of [390, 1280]) {
       const p = await browser.newPage({ locale: 'zh-CN', viewport: { width, height: 844 } });
@@ -33,13 +33,12 @@ const { chromium } = require('playwright');
         if (btn) await btn.click();
         const parts = await p.evaluate(() => {
           const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-          const parts = { heading: '', body: '' };
+          const parts = { heading: '' };
           for (let n; (n = walker.nextNode());) {
             const el = n.parentElement;
             if (!el || el.closest('script,style')) continue;
             const f = getComputedStyle(el).fontFamily;
             if (f.includes('WenguaSerifHeading')) parts.heading += n.data;
-            else if (f.includes('WenguaSerif')) parts.body += n.data;
           }
           return parts;
         });
@@ -67,7 +66,7 @@ for kind, text in chars.items():
     # 官网那两份缺些低频字（「沈筠馨」的「筠」「媛」「楠」「泉州」的「州」），一个词里夹一个黑体：从项目锁定的同款字体补上
     lack = {ord(c) for c in text if '\u4e00' <= c <= '\u9fff'} - font.getBestCmap().keys()
     if lack:
-        extra = make_serif(Path('node_modules/@fontsource/noto-serif-sc'), 600 if kind == 'heading' else 400, lack)
+        extra = make_serif(Path('node_modules/@fontsource/noto-serif-sc'), 600, lack)
         for code, name in extra.getBestCmap().items():
             font['glyf'][name] = extra['glyf'][name]
             font['hmtx'][name] = extra['hmtx'][name]

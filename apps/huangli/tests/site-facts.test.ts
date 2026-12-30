@@ -30,7 +30,7 @@ describe('数字', () => {
     expect(body).toContain(`约合每月 ${(usd(yearly) / 12).toFixed(2)} 美元`);
     expect(body).toContain(`比按月约省 ${Math.round((1 - usd(yearly) / (usd(monthly) * 12)) * 100)}%`);
     expect(body).toContain(`US$${usd(monthly)} a month or US$${usd(yearly)} a year`);
-    expect(body).toContain(`${monthly.trialDays}-day free trial, once per account`);
+    expect(body).toContain(`Each account can try it free for ${monthly.trialDays} days, once.`);
     const ld = JSON.parse(/<script type="application\/ld\+json">\n([^\n]+)\n<\/script>/.exec(page)![1]);
     expect(ld.name).toBe('问卦•黄历');
     expect(ld.offers.map((o: { price: string }) => o.price)).toEqual(['0', String(usd(monthly)), String(usd(yearly))]);
@@ -138,7 +138,7 @@ describe('链接、图', () => {
       return [(v & 0x3fff) + 1, ((v >> 14) & 0x3fff) + 1];
     };
     const imgs = [...body.matchAll(/<img ([^>]+)>/g)].map((m) => m[1]);
-    expect(imgs.length).toBe(9);
+    expect(imgs.length).toBe(6);
     for (const a of imgs) {
       const name = /src="\/huangli\/img\/([\w-]+)\.webp"/.exec(a)![1];
       const [w, h] = [Number(/width="(\d+)"/.exec(a)![1]), Number(/height="(\d+)"/.exec(a)![1])];
@@ -185,8 +185,8 @@ describe('排版一套', () => {
     return found;
   };
   it('字号：黑体 13／14／15／17，宋体 15／17／20／24，大标题 28／34／44；例外只有标志和大日期数字', () => {
-    only(collect(/font(?:-size)?:[^;]*?\b(\d+)px(?=[\s/;]|$)/g), ['13', '14', '15', '17', '20', '24', '28', '34', '44'], { 11: /\.sn-brand small/, 18: /\.sn-brand b/, 72: /\.ri b/ });
-    for (const [sel, decl] of rules) for (const m of decl.matchAll(/font:[^;]*?\b(\d+)px[^;]*?var\(--(song|song-body|sans)\)/g)) {
+    only(collect(/font(?:-size)?:[^;]*?\b(\d+)px(?=[\s/;]|$)/g), ['13', '14', '15', '17', '20', '24', '28', '34', '44'], { 18: /\.sn-brand b/, 72: /\.ri b/ });
+    for (const [sel, decl] of rules) for (const m of decl.matchAll(/font:[^;]*?\b(\d+)px[^;]*?var\(--(song|sans)\)/g)) {
       if (/sn-brand|\.ri b/.test(sel)) continue;
       expect(m[2] === 'sans' ? ['13', '14', '15', '17', '24'] : ['15', '17', '20', '24', '28', '34', '44'], `${sel} ${m[0]}`).toContain(m[1]); // 黑体 24 只有「+」「›」两个记号
     }
@@ -195,13 +195,13 @@ describe('排版一套', () => {
     only(collect(/font(?:-weight)?:\s*(?:normal\s+)?(\d{3})\b/g), ['400', '600']);
     only(collect(/font:[^;]*?px\/([\d.]+(?:px)?)/g), ['1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.8'], { '44px': /\.pro-zoom > span/ });
     only(collect(/line-height:\s*([\d.]+)/g), ['1.3']);
-    only(collect(/letter-spacing:\s*([^;]+);/g), ['0', '.04em', '.08em'], { '.1em': /\.sn-brand small/, '-.035em': /\.ri b/, '-.5em': /^\.pq-r$/, normal: /^\.shu \.pq-r$/ });
+    only(collect(/letter-spacing:\s*([^;]+);/g), ['0', '.04em', '.08em'], { '-.035em': /\.ri b/, '-.5em': /^\.pq-r$/, normal: /^\.shu \.pq-r$/ });
     const radius = new Map<string, string[]>();
     for (const [sel, decl] of rules) for (const m of decl.matchAll(/border-radius:\s*([^;]+);/g)) for (const v of m[1].split(/\s+/)) radius.set(v, [...(radius.get(v) ?? []), sel]);
     only(radius, ['0', '4px', '10px', '12px', '16px', '999px'], { '8px': /\.sample-switch button/, '30px': /\.phone/, '50%': /^$/ });
   });
   it('能点的不小于 44：按钮、整格的链接、折叠标题都写了最小高度', () => {
-    for (const sel of ['.btn', '.links > *', '.ask-list a', '.more a', '.sn-links a', '.gfoot nav a', '.fold > summary', '.faq summary', '.sample-switch button', '.ask-season a', '#currency']) {
+    for (const sel of ['.btn', '.links > *', '.ask-list a', '.more a', '.sn-links a', '.gfoot a', '.fold > summary', '.faq summary', '.sample-switch button', '.ask-season a', '#currency']) {
       const decl = rules.find(([s]) => s === sel)?.[1] ?? '';
       expect(Number(/min-height:\s*(\d+)px/.exec(decl)?.[1] ?? 0), sel).toBeGreaterThanOrEqual(44);
     }

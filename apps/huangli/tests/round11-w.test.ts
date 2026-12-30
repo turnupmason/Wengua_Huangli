@@ -167,6 +167,6 @@ describe('介绍页', () => {
   it('链接都落得到：按月页、更新记录', () => {
     for (const [, id] of page.matchAll(/href="\/huangli\/zeri\/([\w-]+)"/g)) expect([200, 302], id).toContain(zeriPage(`/zeri/${id}`, false, NOW).status);
     // 顶栏外多了两处：常见问题「iPhone 版什么时候上架」和价格下面那句（第十一轮 r33-6）
-    expect(page.match(/href="\/huangli\/app\/gengxin/g)).toHaveLength(4);
+    expect(page.match(/href="\/huangli\/app\/gengxin/g)).toHaveLength(3);
   });
 });

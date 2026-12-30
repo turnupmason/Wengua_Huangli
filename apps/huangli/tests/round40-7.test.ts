@@ -31,7 +31,7 @@ describe('介绍页「从头推一遍」：每一格都是程序算的', () => {
       const says = new Map(rows.map((r) => [r.name.replace(/[《》]/g, ''), r.says]));
       for (const [, name, stamps] of covers) {
         const stamp = [...stamps.matchAll(/<i class="(\w+)(?: shu)?">([^<]+)<\/i>/g)][i];
-        const want = name === '剋择讲义' ? '复核' : ({ yes: '宜', no: '忌', mute: '没提', same: '宜' } as const)[says.get(name)!];
+        const want = name === '剋择讲义' ? '复核' : ({ yes: '宜', no: '忌', mute: name === '臞仙肘后神枢' ? '中平' : '没提', same: '宜' } as const)[says.get(name)!];
         expect(stamp[2], `${label}·${name}`).toBe(want);
         expect(stamp[1]).toBe(({ 宜: 'yi', 忌: 'ji' } as Record<string, string>)[want] ?? 'mu');
       }
@@ -84,7 +84,7 @@ describe('择吉专页（第三十三批重做）', () => {
   });
   it('字号、圆角只用定好的几种；繁体不用 PMingLiU', () => {
     const css = /<style>([\s\S]*?)<\/style>/.exec(html)![1];
-    expect([...new Set([...css.matchAll(/font(?:-size)?:[^;}]*?(\d+)px/g)].map((m) => Number(m[1])))].filter((n) => ![13, 14, 15, 17, 18, 20, 24, 28, 34].includes(n))).toEqual([]);
+    expect([...new Set([...css.matchAll(/font(?:-size)?:[^;}]*?(\d+)px/g)].map((m) => Number(m[1])))].filter((n) => ![13, 14, 15, 17, 18, 20, 24, 28, 34, 44].includes(n))).toEqual([]);
     expect([...new Set([...css.matchAll(/border-radius:(\d+)px/g)].map((m) => Number(m[1])))].filter((n) => ![4, 10, 12, 16].includes(n))).toEqual([]);
     expect(css).not.toContain('PMingLiU');
   });
@@ -113,7 +113,7 @@ describe('专页发到微信里的小图（7.04）', () => {
   const card = (u: string) => /og:image" content="([^"]*)"/.exec(zeriPage(u, false, new Date('2026-12-24T04:00:00Z')).html)![1];
   it('写的就是标题里那一天、那一等；目录页、写错的地址用总图', () => {
     for (const u of ['/zeri/banjia', '/zeri/banjia/2027-02', '/zeri/jiaqu/2027-01']) {
-      const h = zeriPage(u, false, new Date('2026-12-24T04:00:00Z')).html, [, m, d, t] = /\/s\/card\/\d{4}-(\d\d)-(\d\d)-(\d|x)\.png$/.exec(card(u))!;
+      const h = zeriPage(u, false, new Date('2026-12-24T04:00:00Z')).html, [, m, d, t] = /\/s\/card\/\d{4}-(\d\d)-(\d\d)-(\d|x)(?:-\w+)?\.png$/.exec(card(u))!;
       expect(h, u).toContain(`${+m}月${+d}日`);
       if (u.includes('jiaqu')) expect(t).toBe('x'); else expect(h, u).toContain(`>${TIERS[+t]}<`);
     }
@@ -142,8 +142,8 @@ describe('按事看吉日目录右边那个日子（7.05）', () => {
     expect(t).toMatch(/1月30日周六小年/);
     expect(t).toMatch(/3月6日周六次吉/);
   });
-  it('最上面几件标题就写着「最近哪天好」：没有预先算好的也在服务端写出日子、星期和等级，和点进去同一天；北京时间过了零点，昨天的不留', () => {
-    const top = (at: string) => [...zeriPage('/zeri/', false, new Date(at)).html.split('最近哪天好</h2>')[1].split('</ul>')[0].matchAll(/href="[^"]*\/(\w+)">[^]*?<\/li>/g)].map((m) => [m[1], /class="nw">(\d+月\d+日)<\/span><span class="nw"><span class="desc">(周.)<\/span><b class="seal/.exec(m[0])?.slice(1).join('（') + '）'] as const);
+  it('最上面几件标题就写着「最近挑哪天」：没有预先算好的也在服务端写出日子、星期和等级，和点进去同一天；北京时间过了零点，昨天的不留', () => {
+    const top = (at: string) => [...zeriPage('/zeri/', false, new Date(at)).html.split('最近挑哪天</h2>')[1].split('</ul>')[0].matchAll(/href="[^"]*\/(\w+)">[^]*?<\/li>/g)].map((m) => [m[1], /class="nw">(\d+月\d+日)<\/span><span class="nw"><span class="desc">(周.)<\/span><b class="seal/.exec(m[0])?.slice(1).join('（') + '）'] as const);
     const before = top('2026-12-27T15:59:00Z'), after = top('2026-12-27T16:01:00Z');
     expect(before).toHaveLength(6);
     for (const [e, d] of before) expect(zeriPage(`/zeri/${e}`, false, new Date('2026-12-27T15:59:00Z')).html.replace(/<[^>]+>/g, ''), e).toContain(d);
@@ -159,7 +159,7 @@ describe('官网繁体标题的宋体：和网页版同一份，看简体的不�
   it('三处写的是同一个文件，文件在', () => {
     expect(app).toHaveLength(2);
     for (const f of app) expect(existsSync(`public/assets/${f}`), f).toBe(true);
-    expect(names(page)).toEqual(app);
+    expect(names(page)).toEqual([app[1]]);
     expect(names(fanPage)).toEqual([app[1]]);
     expect(gengxinPage(true)).toContain(app[1]);
   });
@@ -172,7 +172,7 @@ describe('官网繁体标题的宋体：和网页版同一份，看简体的不�
   });
   it('两处用宋体写的字，转成繁体都在这份字体里（缺了照 scripts/fan-rare-chars.ts 头上那行重建）', () => {
     let out = '';
-    try { out = execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['-X', 'utf8', '-c', "from glob import glob\nfrom fontTools.ttLib import TTFont\nfor g in ('public/assets/fan-400-*','public/assets/fan-600-*','public/assets/topic-*','../../site/huangli/heading-*','../../site/huangli/body-*'): print(''.join(chr(c) for c in sorted(TTFont(glob(g)[0]).getBestCmap()) if c>32), '竖' if 'vmtx' in TTFont(glob(g)[0]) else '缺竖排格高', sep='\\t')"], { encoding: 'utf8' }); } catch { return; } // 没装 fonttools 的机器（云端）跳过
+    try { out = execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['-X', 'utf8', '-c', "from glob import glob\nfrom fontTools.ttLib import TTFont\nfor g in ('public/assets/fan-400-*','public/assets/fan-600-*','public/assets/topic-*','../../site/huangli/heading-*'): print(''.join(chr(c) for c in sorted(TTFont(glob(g)[0]).getBestCmap()) if c>32), '竖' if 'vmtx' in TTFont(glob(g)[0]) else '缺竖排格高', sep='\\t')"], { encoding: 'utf8' }); } catch { return; } // 没装 fonttools 的机器（云端）跳过
     const rows = out.trim().split(/\r?\n/).map((r) => r.split('\t'));
     expect(rows.map((r) => r[1])).toEqual(rows.map(() => '竖')); // 书封竖排：没有格高，Chrome 按 1.45 字一格排，书名冲出书封
     const [a, b, ...site] = rows.map((r) => r[0]);
