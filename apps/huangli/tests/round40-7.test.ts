@@ -122,7 +122,7 @@ describe('专页发到微信里的小图（7.04）', () => {
 });
 
 describe('过节那天分享「今日」（7.07，走查 r38h）', () => {
-  const title = (d: string) => /<title>([^<]*?) · 问卦/.exec(appPage(new URL(`https://x/s/today/${d}`))!.html)![1].split('黄历：')[1];
+  const title = (d: string) => /<title>([^<]*?)｜问卦/.exec(appPage(new URL(`https://x/s/today/${d}`))!.html)![1].split('黄历：')[1];
   it('标题先说节日，不拿「大事另挑日子」去发；平常日子照旧', () => {
     expect(title('2026-12-25')).toBe('圣诞节，和家里人、朋友聚一聚');
     expect(title('2027-02-06')).toBe('大年初一，拜年、派红包，见面说句吉利话'); // 和今日页首句同一句（1b27881e 起）

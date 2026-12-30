@@ -91,7 +91,7 @@ describe('分享链接', () => {
   });
   it('分享人按自己家算的等级不同：标题不写等级，也不照抄网址', () => {
     const h = open('/s/banjia/2027-01-23?v=%E5%87%B6')!.html;
-    expect(h).toContain('og:title" content="2027年1月23日（周六）搬家 ·');
+    expect(h).toContain('og:title" content="2027年1月23日（周六）搬家｜');
     expect(open('/s/banjia/2027-01-23?v=%3Cscript%3Ealert(1)%3C/script%3E')!.html).not.toContain('alert(1)');
   });
   it('不对的日期、不认识的事回首页', () => {

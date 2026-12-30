@@ -132,7 +132,7 @@ export function zeriPage(path: string, hant: boolean, now = new Date(), preview?
     if (/^\d{4}-(0[1-9]|1[0-2])$/.test(month) && month < today) return { status: 301, html: '', to: `${BASE}/${monthOnly(topic) ? `${slug}/${today.slice(0, 7)}` : slug}${lang}` };
   }
   const ev = SHOWN.find((e) => e.id === id)?.id;
-  if (!ev) return { status: 404, html: page(notFoundBody(), { title: '没有这一页 · 问卦•黄历', desc: '网址可能写错了，或者这件事不在选日子的列表里。', canon: `${BASE}/` }, '', hant, true) };
+  if (!ev) return { status: 404, html: page(notFoundBody(), { title: '没有这一页｜问卦•黄历', desc: '网址可能写错了，或者这件事不在选日子的列表里。', canon: `${BASE}/` }, '', hant, true) };
   return guard(labelOf(ev), `${BASE}/${ev}`, ev, hant, () => (ev === 'jiaqu' ? weddingPage(today, wed) : eventPage(ev, today, preview)));
 }
 function guard(name0: string, url: string, ev: EventId, hant: boolean, render: () => { body: string; meta: Meta }): ZeriPage {
@@ -143,7 +143,7 @@ function guard(name0: string, url: string, ev: EventId, hant: boolean, render: (
     console.error('zeri render failed', url, error);
     const name = esc(name0);
     const body = `${hero(name0, '', [HOME, [name0]])}<div class="in"><section class="card"><p>暂时没能算出这几个月的日子，请稍后重试。</p><p class="go2"><a class="btn" href="${url}">重试</a><a class="ml" href="${pickUrl(ev)}">进入黄历查看${name}的日子 ›</a></p></section></div>`;
-    return { status: 503, html: page(body, { title: `${name} · 问卦•黄历`, desc: '暂时无法计算', canon: url }, ev, hant, true) };
+    return { status: 503, html: page(body, { title: `${name}｜问卦•黄历`, desc: '暂时无法计算', canon: url }, ev, hant, true) };
   }
 }
 
@@ -255,7 +255,7 @@ ${sibs.length ? `<section class="plain"><h2>${esc(group!.label)}类的其他事<
 </div>`;
   const last = months[2], span = `${ym(m0)}到${last.slice(0, 4) === m0.slice(0, 4) ? mon(last) : ym(last)}`;
   return { body, meta: {
-    title: `${name}吉日：${monthly ? `${yearShown(today)}年每月哪天好` : j && j.date.slice(0, 7) > last ? '最近哪天好' : `${span}哪天好`} · 问卦•黄历`,
+    title: `${name}吉日：${monthly ? `${yearShown(today)}年每月哪天好` : j && j.date.slice(0, 7) > last ? '最近哪天好' : `${span}哪天好`}｜问卦•黄历`,
     desc: j ? `${name}，${lab.replace(/^可(?:优先|以)考虑$/, '最近能用的一天')}是${j.date.slice(0, 4)}年${md(j.date)}（${wk(j.date)}）${lab.includes(tierOf(j)) ? '' : `，${tierOf(j)}`}${lateOf(ev, j)}。${BOOKS_N}择日书合看，每部书怎么说都写出来，免费看，不用登录。` : `${name}挑日子：${BOOKS_N}择日书合看，免费看每月最好的一天。`,
     canon: `${BASE}/${ev}`, card: j && cardPath(j.date, tierOf(j), ev) } };
 }
@@ -271,7 +271,7 @@ export const ctaCard = (href: string, label: string, ev?: EventId) => `<section 
 </section>`;
 
 function indexMeta(): Meta {
-  return { title: `按事看吉日：${PICK_COUNT} 件事哪天好 · 问卦•黄历`, desc: `结婚、搬家、开业、安葬等 ${PICK_COUNT} 件事，${BOOKS_N}择日书合看，免费看每月最好的一天。`, canon: `${BASE}/` };
+  return { title: `按事看吉日：${PICK_COUNT} 件事哪天好｜问卦•黄历`, desc: `结婚、搬家、开业、安葬等 ${PICK_COUNT} 件事，${BOOKS_N}择日书合看，免费看每月最好的一天。`, canon: `${BASE}/` };
 }
 /** 这件事是什么，照 App 的说明；出处、「宜成、开日」「三合入墓」这些行话到黄历里看。 */
 const sayOf = (ev: EventId) => EVENT_PLAIN[ev].replace(/（(《|旧书说).*$|，日子照裁衣看.*$/, '');

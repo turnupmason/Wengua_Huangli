@@ -254,7 +254,7 @@ ${togetherCard(t.cert ? 'jiaqu' : t.as ? 'jisi' /* 提车不接开店 */ : t.ev)
 ${t.ev === 'jiaqu' && wed ? wedYearCard(t, win, wed, month) : `<section class="plain"><h2>换个月看${t.name}</h2>${monthGrid(t.slug, win, month)}${monthOnly(t) || t.ev === 'jiaqu' ? '' : `<p><a class="ml" href="${parent}#year">全年一览，一次看完 ›</a></p>`}</section>`}
 <section class="plain"><h2>${ym(month)}办别的事</h2>${chips(MONTH_TOPICS.filter((x) => x !== t).map((x) => [x.name, `${BASE}/${x.slug}/${month}`]))}<p><a class="ml" href="${BASE}/">全部事情 ›</a></p></section>
 </div>`;
-  return { body: t.ev === 'jiaqu' ? body : body.replace('<p class="bj"', `<p class="bj" data-e="${t.ev}" data-m="${month}"`), meta: { title: `${ym(month)}${t.name}吉日：${main.title} · 问卦•黄历`, desc: main.desc, canon: url(month), card: main.card, go: topicUrl(t, month) } };
+  return { body: t.ev === 'jiaqu' ? body : body.replace('<p class="bj"', `<p class="bj" data-e="${t.ev}" data-m="${month}"`), meta: { title: `${ym(month)}${t.name}吉日：${main.title}｜问卦•黄历`, desc: main.desc, canon: url(month), card: main.card, go: topicUrl(t, month) } };
 }
 
 /** ans：头一张卡；html：右栏（手机上接在它下面）。 */
@@ -447,7 +447,7 @@ ${wed ? wedYearCard(t, win, wed) : `<section class="plain"><h2>按月看结婚�
 ${ctaCard(pickUrl('jiaqu'), '打开黄历，挑结婚的日子')}
 <section class="plain"><h2>${sibs.label}类的其他事</h2>${chips(sibs.ids.filter((x) => x !== 'jiaqu' && !HIDDEN_EVENTS.includes(x)).map((x) => [showLabel(EVENT_LIST.find((e) => e.id === x)!.label), `${BASE}/${x}`]))}<p><a class="ml" href="${BASE}/">全部事情 ›</a></p></section>
 </div>`;
-  return { body, meta: { title: '结婚吉日怎么挑：按两人生肖看好日子 · 问卦•黄历', desc: `结婚挑日子：先看这个月和下个月哪天适合的生肖最多，再选两人生肖看每月最好的一天，免费。${BOOKS_N}择日书一起看，每天写明理由。`, canon: `${BASE}/jiaqu` } };
+  return { body, meta: { title: '结婚吉日怎么挑：按两人生肖看好日子｜问卦•黄历', desc: `结婚挑日子：先看这个月和下个月哪天适合的生肖最多，再选两人生肖看每月最好的一天，免费。${BOOKS_N}择日书一起看，每天写明理由。`, canon: `${BASE}/jiaqu` } };
 }
 
 export const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
@@ -509,7 +509,7 @@ ${later ? alsoRow('出了正月', 'kaiye', later) : ''}</div>
 <section class="card"><h2>这里的「开工」指什么</h2><p>年后上班、店铺开门，古书叫「开市」，按「开业」这件事看。装修开工看<a href="${BASE}/zhuangxiu">室内装修</a>，工地破土看<a href="${BASE}/dongtu">破土动工</a>。</p></section></div>
 </div>
 ${tail('kaiye', 'kaiye', '开业')}`,
-      meta: { title: `${s.year}年开工吉日：${rows.length ? '初四到初八几点开门，' : ''}全年哪天开业好 · 问卦•黄历`, desc: `${s.year}年春节后哪天开工好？${rows.length ? '初四到初八照习俗开门，逐天写明几点好。' : ''}${j ? `另挑日子的，正月里${good(tierOf(j)) ? '最好' : '相对好'}的是${day(j.date)}，${tierOf(j)}。` : ''}全年十二个月哪天开业好，也列在一张表里。`, canon: `${BASE}/kaigong` },
+      meta: { title: `${s.year}年开工吉日：${rows.length ? '初四到初八几点开门，' : ''}全年哪天开业好｜问卦•黄历`, desc: `${s.year}年春节后哪天开工好？${rows.length ? '初四到初八照习俗开门，逐天写明几点好。' : ''}${j ? `另挑日子的，正月里${good(tierOf(j)) ? '最好' : '相对好'}的是${day(j.date)}，${tierOf(j)}。` : ''}全年十二个月哪天开业好，也列在一张表里。`, canon: `${BASE}/kaigong` },
     };
   }
   const eve = plus(s.from, -1);
@@ -529,6 +529,6 @@ ${today <= eve ? `${seasonDay('年前回家', 'chuxing', before, '年前一个�
 <p><a class="ml" href="${APP}#/today?d=${start}">查出发那天几点好 ›</a></p></section>
 </div>
 ${tail('chuxing', 'chuxing', '出行')}`,
-    meta: { title: `${s.year}年正月哪天出行好：年前回家、年后返程各一天 · 问卦•黄历`, desc: `${s.year}年春节出行：${before ? `年前${md(before.date)}${wk(before.date)}，${tierOf(before)}` : ''}${before && after ? '；' : ''}${after ? `年后${md(after.date)}${wk(after.date)}，${tierOf(after)}` : ''}。${BOOKS_N}择日书一起看，写明理由；行程定了的，看几点出门好。`, canon: `${BASE}/chunjie-chuxing` },
+    meta: { title: `${s.year}年正月哪天出行好：年前回家、年后返程各一天｜问卦•黄历`, desc: `${s.year}年春节出行：${before ? `年前${md(before.date)}${wk(before.date)}，${tierOf(before)}` : ''}${before && after ? '；' : ''}${after ? `年后${md(after.date)}${wk(after.date)}，${tierOf(after)}` : ''}。${BOOKS_N}择日书一起看，写明理由；行程定了的，看几点出门好。`, canon: `${BASE}/chunjie-chuxing` },
   };
 }

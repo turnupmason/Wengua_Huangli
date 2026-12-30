@@ -961,7 +961,7 @@ body { text-spacing-trim: space-all; }
       <a href="/huangli/app/#/dianji/book?b=B101"><b>《解梦灵书》 ›</b>清代刻本，日本京都大学藏。每页上面是图，中间是择日表，下面是七言断语。</a>
     </div>
     <!-- 部数照 App 的书目（src/domain/dianjiBooks.ts），tests/site-count.test.ts 现算 -->
-    <details class="fold shelf-box" data-fold open>
+    <details class="fold shelf-box" id="shumu" data-fold open>
     <summary><h3 class="tools-h">分哪几类，各有哪些书</h3></summary>
     <dl class="shelf">
       <div><dt>择日通书 20&nbsp;部</dt><dd>《钦定协纪辨方书》《玉匣记》《鳌头通书大全》《诹吉便览》<span class="nw">《造命宗镜集》等</span></dd></div>
@@ -1037,7 +1037,8 @@ body { text-spacing-trim: space-all; }
     <p class="note">网页版用银行卡、Apple Pay 或 Google Pay 付款，暂时不能用微信支付、支付宝。免费试用每个账号一次；哪天开始扣款，付款页会写明；扣款后一般不退剩余天数。「我的账号」在「我的」里，点「管理订阅」就能取消。怕忘，开通时可以把「试用到期」加到日历。</p>
     <details class="fold note fx-d"><summary><span>怎么付、怎么取消、<span class="nw">退款和收据</span></span></summary>
       <p>网页版用银行卡（信用卡、借记卡）或 Apple Pay、Google Pay 付款，按美元扣款；具体<span class="nw">哪些卡能付，</span>以付款页和发卡行为准；暂时不能用微信支付、支付宝。</p>
-      <p>可到「我的」›「我的账号」›「管理订阅」里取消。扣款后，已开始的这一期一般不退剩余天数；重复扣、误扣，或因我们的原因用不了的，30&nbsp;天内写信到 support@wengualabs.com，核实后原路退。退款规则见<a class="ul" href="/terms#almanac">使用条款</a>。</p>
+      <p>可到「我的」›「我的账号」›「管理订阅」里取消；试用期里取消不收钱，剩下几天还能不能用，以取消时页面写的日期为准。扣款后，已开始的这一期一般不退剩余天数；重复扣、误扣，或因我们的原因用不了的，30&nbsp;天内写信到 support@wengualabs.com，核实后原路退。退款规则见<a class="ul" href="/terms#almanac">使用条款</a>。</p>
+      <p>网页上买的，月付、年付不能直接换：先取消现在这一档，用到这一期结束，再开另一档。如需另加税费，付款确认页会写明，<span class="nw">以那里的总额为准。</span></p>
       <p>网页付款后，收据会发到你付款时填的邮箱，要报销的留着；在 App Store 买的，收据<span class="nw">由 Apple 发。</span></p>
       <p>黄历与<span class="nw">问卦•梅花易数</span>用同一个问卦账号。梅花易数的会员可直接使用黄历会员功能；黄历会员只含黄历，不含梅花易数的断语。</p>
     </details>
@@ -1129,8 +1130,8 @@ try { if (localStorage.getItem('huangli.trial.used') === '1') document.querySele
 // 字表只收本页用到的字和词，由 apps/huangli/tests/site-fanti.test.ts 从 App 的 src/domain/fanti.ts 生成：
 // 改了本页文字后跑 MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts 重做；没重做的话这个测试会失败。
 // <fanti>
-var FJ = '问黄历领证开业试个内么课单价见题帮关于们这说听谁择书摆别为话诉办结签约发装过后门选没广录几点费里样来给认农节气对记讲头换论变传东晋许协纪诹览庆编鳌枢权学会凤义继计复宁评两贼级响写着张虑聪钟冲动时员与据当矶减师阳统国间纸处余坏筛荐买针标钱绿还摊梦类车订宝满愿扫营杂项财务丧坟寿殡殓图种户带条馆号较并档岁数语横竖红电资设备机导盖连网账浏丢苹词经腊码鸣诞斋宫读笔画欢虚构属栋总树温体详亲儿边报从适顺该辈现烫喷鹊残册页万祯陈删辑线丰阴灵断钦镜训运风诠诀罗转绍检区细货币汇马镑随续银暂阅准误实规则邮销软吗参栏够术释劝妇显钉旧医请询称识隐维链双载脑将组屡补专脉废归调终蚁灭诗长克烧驹栈闭应产仅浅络进饭远压脚';
-var FF = '問黃曆領證開業試個內麼課單價見題幫關於們這說聽誰擇書擺別為話訴辦結簽約發裝過後門選沒廣錄幾點費裡樣來給認農節氣對記講頭換論變傳東晉許協紀諏覽慶編鰲樞權學會鳳義繼計復寧評兩賊級響寫著張慮聰鐘沖動時員與據當磯減師陽統國間紙處餘壞篩薦買針標錢綠還攤夢類車訂寶滿願掃營雜項財務喪墳壽殯殮圖種戶帶條館號較並檔歲數語橫豎紅電資設備機導蓋連網帳瀏丟蘋詞經臘碼鳴誕齋宮讀筆畫歡虛構屬棟總樹溫體詳親兒邊報從適順該輩現燙噴鵲殘冊頁萬禎陳刪輯線豐陰靈斷欽鏡訓運風詮訣羅轉紹檢區細貨幣匯馬鎊隨續銀暫閱準誤實規則郵銷軟嗎參欄夠術釋勸婦顯釘舊醫請詢稱識隱維鏈雙載腦將組屢補專脈廢歸調終蟻滅詩長剋燒駒棧閉應產僅淺絡進飯遠壓腳';
+var FJ = '问黄历领证开业试个内么课单价见题帮关于们这说听谁择书摆别为话诉办结签约发装过后门选没广录几点费里样来给认农节气对记讲头换论变传东晋许协纪诹览庆编鳌枢权学会凤义继计复宁评两贼级响写着张虑聪钟冲动时员与据当矶减师阳统国间纸处余坏筛荐买针标钱绿还摊梦类车订宝满愿扫营杂项财务丧坟寿殡殓图种户带条馆号较并档岁数语横竖红电资设备机导盖连网账浏丢苹词经腊码鸣诞斋宫读笔画欢虚构属栋总树温体详亲儿边报从适顺该辈现烫喷鹊残册页万祯陈删辑线丰阴灵断钦镜训运风诠诀罗转绍检区细货币汇马镑随续银暂阅准误实规则税确额邮销软吗参栏够术释劝妇显钉旧医请询称识隐维链双载脑将组屡补专脉废归调终蚁灭诗长克烧驹栈闭应产仅浅络进饭远压脚';
+var FF = '問黃曆領證開業試個內麼課單價見題幫關於們這說聽誰擇書擺別為話訴辦結簽約發裝過後門選沒廣錄幾點費裡樣來給認農節氣對記講頭換論變傳東晉許協紀諏覽慶編鰲樞權學會鳳義繼計復寧評兩賊級響寫著張慮聰鐘沖動時員與據當磯減師陽統國間紙處餘壞篩薦買針標錢綠還攤夢類車訂寶滿願掃營雜項財務喪墳壽殯殮圖種戶帶條館號較並檔歲數語橫豎紅電資設備機導蓋連網帳瀏丟蘋詞經臘碼鳴誕齋宮讀筆畫歡虛構屬棟總樹溫體詳親兒邊報從適順該輩現燙噴鵲殘冊頁萬禎陳刪輯線豐陰靈斷欽鏡訓運風詮訣羅轉紹檢區細貨幣匯馬鎊隨續銀暫閱準誤實規則稅確額郵銷軟嗎參欄夠術釋勸婦顯釘舊醫請詢稱識隱維鏈雙載腦將組屢補專脈廢歸調終蟻滅詩長剋燒駒棧閉應產僅淺絡進飯遠壓腳';
 var FW = '理发 理髮 登录 登入 复核 複核 钟表 鐘錶 周年 週年 三周 三週 打印 列印 委托 委託 设备 裝置 导出 匯出 导入 匯入 一周 一週 反复 反覆 周末 週末 重复 重複 邮箱 電郵 默认 預設 链接 連結 注明 註明 合伙 合夥 周日 週日 周一 週一 周二 週二 周三 週三 周四 週四 周五 週五 周六 週六 服务器 伺服器';
 function toFan(s) {
   var o = '', i, w, k, c, n;
@@ -1539,9 +1540,9 @@ document.querySelectorAll('details[data-fold]').forEach(function (d) { d.open = 
 // 带着锚点进来的：上面几段折起以后位置变了，再对一次
 if (location.hash.length > 1) { var to = document.getElementById(location.hash.slice(1)); if (to) setTimeout(function () { to.scrollIntoView(); }, 0); }
 // 分享或刷新方法链接时也要展开，保留浏览器默认滚动。
-if (/^#(method|baishi)$/.test(location.hash)) reveal(location.hash);
+if (/^#(method|baishi|shumu)$/.test(location.hash)) reveal(location.hash);
 window.addEventListener('hashchange', function () {
-  if (/^#(method|baishi)$/.test(location.hash)) reveal(location.hash);
+  if (/^#(method|baishi|shumu)$/.test(location.hash)) reveal(location.hash);
 });
 </script>
 <script>/* 词不从中间断（第三轮，办法同 App 分享图的 words()）：浏览器自带的分词（Intl.Segmenter）认得的词、下面词表里它不认得的行话和书名、

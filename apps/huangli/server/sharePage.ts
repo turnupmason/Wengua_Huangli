@@ -42,7 +42,7 @@ ${name && (tier || !title.includes('：')) ? '' : `<p class="yi">${esc(title.spl
 <p>${esc(desc)}</p>
 <p><a class="btn" href="${esc(APP + path)}">看这天怎么样 ›</a></p>
 <p><a href="/huangli/zeri/${ev ? ev.id : ''}${hant ? '?lang=zh-Hant' : ''}">${name ? `${name}还有哪几天好` : '搬家、开业、理发，最近哪天好'} ›</a></p>`;
-  const html = landing(`${title} · 问卦•黄历`, desc, `s/${kind}/${date}`, path, hant, `${SITE}${APP}${cardPath(date, tier)}`, body);
+  const html = landing(`${title}｜问卦•黄历`, desc, `s/${kind}/${date}`, path, hant, `${SITE}${APP}${cardPath(date, tier)}`, body);
   return { status: 200, html: hant ? toFanFor('')(html) : html };
 }
 
