@@ -945,7 +945,8 @@ export const qingOther = (event: EventId, date: string) => (event === 'jiaqu' ? 
 export type TeaserScope = 'full' | 'now' | 'year' | 'month';
 type DayTier = { date: string; tier: ZongTier; /** 「3 部书说可以，没有说忌的」，scope=month 才给（介绍页首屏、按事看吉日） */ say?: string };
 /** 最近的那天；qm：正逢清明时，下一个不逢俗忌的好日子（没有给空）；late：只有几点能用（同 best.late）。 */
-type NearDay = DayTier & { qm?: string; late?: string; hour?: string; nh?: true; nhAt?: string; sn?: string; sj?: string };
+const qmOf = (d?: DayTier) => ({ qm: d?.date ?? '', ...(d ? { qmt: d.tier } : {}) });
+type NearDay = DayTier & { qm?: string; /** 上面那天的等级 */ qmt?: ZongTier; late?: string; hour?: string; nh?: true; nhAt?: string; sn?: string; sj?: string };
 /** 逢几样俗忌的，先说处处都讲究的（鬼月），只有闽台通书才避的放后（r11-B6：只取头一样，鬼月就没说）。 */
 const sjName = (c: string[]): string | undefined => ((xs) => xs.find((x) => !/闽台通书/.test(x)) ?? xs[0])(sujiNames(c));
 /** 三娘煞是农历几日；只管婚嫁、订婚。 */
@@ -1003,7 +1004,7 @@ export function yearCount(month: string, event: EventId, couple?: Couple, from?:
   // 让开的里头有上吉、给的只是次吉的，说那天上吉（先说更早更好的那天，不说头一个）
   const overs = near && near.tier !== '平' && !work && !inOrder ? yd.filter((d) => d.date < near.date && t(d) && (d.sj || d.jump) && !skip?.has(d.date)) : [], over = (near?.tier === '次吉' ? overs.find((d) => d.tier === '上吉') : undefined) ?? overs[0], overSj = over && sjName(judgeAs(event, over.date, couple).cautions);
   // 第五轮 D-14：好日子（上吉、次吉）最近的月份另给，免得「最近的在 1 月」指的是「可以考虑」的日子
-  return { top: yd.length - yf, flat: yf, first: yd[0]?.date.slice(0, 7) ?? null, firstTop: yd.find(t)?.date.slice(0, 7) ?? null, ...(near ? { near: { date: near.date, tier: near.tier, ...late(near), ...taboo(near), ...(near.qm && !work ? { qm: yd.find((d) => d.date > near.date && t(d) && !d.sj && !d.qm)?.date ?? '' } : {}) } as NearDay } : {}), ...(wait ? { wait: { date: wait.date, tier: wait.tier, ...late(wait), ...taboo(wait) } as NearDay } : {}), ...(gone ? { passed: { date: gone.date, tier: gone.tier } } : {}), ...(over && overSj ? { over: { date: over.date, tier: over.tier, sj: overSj } } : {}), ...(weekend ? { weekend: { ...weekend, ...late(weekend), ...taboo(weekend) } } : {}), ...(officeDay ? { office: { ...officeDay, ...late(officeDay) } } : {}) };
+  return { top: yd.length - yf, flat: yf, first: yd[0]?.date.slice(0, 7) ?? null, firstTop: yd.find(t)?.date.slice(0, 7) ?? null, ...(near ? { near: { date: near.date, tier: near.tier, ...late(near), ...taboo(near), ...(near.qm && !work ? qmOf(yd.find((d) => d.date > near.date && t(d) && !d.sj && !d.qm)) : {}) } as NearDay } : {}), ...(wait ? { wait: { date: wait.date, tier: wait.tier, ...late(wait), ...taboo(wait) } as NearDay } : {}), ...(gone ? { passed: { date: gone.date, tier: gone.tier } } : {}), ...(over && overSj ? { over: { date: over.date, tier: over.tier, sj: overSj } } : {}), ...(weekend ? { weekend: { ...weekend, ...late(weekend), ...taboo(weekend) } } : {}), ...(officeDay ? { office: { ...officeDay, ...late(officeDay) } } : {}) };
 }
 /** 周六、周日；大陆调休上班的不算（第九轮 X11）。 */
 const isWeekend = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay() % 6 === 0 && !holidayOf(d, 'cn')?.work;
@@ -1125,7 +1126,7 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
       ...(d.tzDiff ? { tzDiff: d.tzDiff } : {}),
       ...(sn ? { sn } : {}),
       ...(sjOf(d) ? { sj: sjOf(d) } : {}),
-      ...(qingDay(d) && !work ? { qm: yearCount(month, event, couple, addDays(d.date, 1), zhu, tz, undefined, undefined, undefined, undefined, undefined, undefined, cut)?.near?.date ?? '' } : {}),
+      ...(qingDay(d) && !work ? qmOf(yearCount(month, event, couple, addDays(d.date, 1), zhu, tz, undefined, undefined, undefined, undefined, undefined, undefined, cut)?.near) : {}),
     };
   };
   if (!top.length) return { top: 0, flat: 0, part, ...(scope === 'full' ? { year: yearCount(month, event, couple, from, zhu, tz, work, undefined, undefined, undefined, undefined, undefined, cut) } : {}), ...(sangDays.length ? { sang: sangDays } : {}), ...dayOf };

@@ -34,6 +34,8 @@ const FOLK_DAY: Partial<Record<EventId, [string, string]>> = {
   libei: ['清明立碑、修坟，照习俗办就好', '别的时候立碑的，看下面哪天好'],
 };
 const WEEK = '日一二三四五六';
+/** 往后最近的清明：来看扫墓的多半想先知道是哪天（第九轮盲审）。 */
+const qingmingOf = (today: string) => { const y = Number(today.slice(0, 4)) + (today.slice(5) > '04-06' ? 1 : 0), d = ['04', '05', '06'].map((x) => `${y}-04-${x}`).find((x) => folkDay(x) === '清明')!; return `${y}年清明是${md(d)}（${wk(d)}）`; };
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const labelOf = (e: EventId) => showLabel(EVENT_LIST.find((x) => x.id === e)!.label);
@@ -50,11 +52,11 @@ export const beijingToday = (now: Date) => new Date(now.getTime() + 8 * 3600e3).
 const TIER_CLS: Record<string, string> = { 上吉: 'top', 次吉: 'ji', 平: 'ping', 凶: 'xiong', 大凶: 'worst' };
 export const seal = (t: ZongTier) => `<b class="seal ${TIER_CLS[t]}">${t}</b>`;
 /** 标题字（scripts/build-topic-font.py 改名）。 */
-const TOPIC_FONT = '/huangli/app/assets/topic-4aaea5c2.woff2';
+const TOPIC_FONT = '/huangli/app/assets/topic-fe560198.woff2';
 /** 人不在东八区的：这页按北京时间，说清北京今天是哪天，一点就到黄历里按当地时间看（2026-12-30 盲审：同一件事两页两个日子，没说是时区）。 */
 const ABROAD = `<p class="bj" hidden>这页按北京时间，那边今天是<b></b>。<span class="say">换成你当地的时间，哪天好、什么等级、几点能用都可能不同。</span><a href="${APP}#/pick">按我这边的时间看 ›</a></p><script>(function(p){if(new Date().getTimezoneOffset()===-480)return;var d=new Date(Date.now()+288e5),g=document.querySelector('.sn .go');p.querySelector('b').textContent=(d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日';if(g&&/pick/.test(g.href))p.querySelector('a').href=g.href;p.hidden=false;
 var e=p.dataset.e,t=new Date(),z=function(n){return(n<10?'0':'')+n},f=t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate());if(!e||!window.Intl)return;
-(function(){var nm=new Date(t.getFullYear(),t.getMonth()+1,1),u='&e='+e+'&from='+f+'&tzn='+encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone);function g(q,m){return fetch('${APP}api/almanac/teaser?m='+(m||f.slice(0,7))+u+q).then(function(r){return r.ok?r.json():{}})}g((p.dataset.wd||'')+'&scope=month').then(function(x){return(p.dataset.sang===''?x.best:x.top&&(x.lead||x.best))||(p.dataset.sang===''?g('&scope=month',nm.getFullYear()+'-'+z(nm.getMonth()+1)).then(function(x){return x.best}):g((p.dataset.wd||'').replace('wd','wo')+'&scope=year').then(function(x){var y=x.year||{};return p.dataset.wd?y.office:y.lead||y.near}))}).then(function(b){if(!b)return;var a=p.querySelector('a'),d=b.date.split('-');var s=p.querySelector('.say'),n=document.createElement('span');n.className='nw';s.textContent='按你当地时间，最近'+(p.dataset.sang===''?'能用的日子':b.tier==='平'?'的一天':b.tier==='上吉'?'的上吉日子':'的好日子')+'是 ';n.textContent=(+d[1])+'月'+(+d[2])+'日（'+'周日|周一|周二|周三|周四|周五|周六'.split('|')[new Date(b.date+'T00:00:00Z').getUTCDay()]+'）';s.append(n,(b.tier==='上吉'&&p.dataset.sang!==''?'':'，'+b.tier)+(b.late?'，'+b.late:'')+'。');a.href='${APP}#/pick?e='+e+'&m='+b.date.slice(0,7)+'&d='+b.date;a.textContent='看这天 ›'}).catch(function(){})})()})(document.querySelector('.bj'))</script>`;
+(function(){var nm=new Date(t.getFullYear(),t.getMonth()+1,1),u='&e='+e+'&from='+f+'&tzn='+encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone);function g(q,m){return fetch('${APP}api/almanac/teaser?m='+(m||f.slice(0,7))+u+q).then(function(r){return r.ok?r.json():{}})}g((p.dataset.wd||'')+'&scope=month').then(function(x){return(p.dataset.sang===''?x.best:x.top&&(x.lead||x.best))||(p.dataset.sang===''?g('&scope=month',nm.getFullYear()+'-'+z(nm.getMonth()+1)).then(function(x){return x.best}):g((p.dataset.wd||'').replace('wd','wo')+'&scope=year').then(function(x){var y=x.year||{};return p.dataset.wd?y.office:y.lead||y.near}))}).then(function(b){if(!b)return;var a=p.querySelector('a'),d=b.date.split('-');var s=p.querySelector('.say'),n=document.createElement('span');n.className='nw';s.textContent='按你当地时间，最近'+(p.dataset.sang===''?'能用的日子':b.tier==='平'?'的一天':b.tier==='上吉'?'的上吉日子':'的好日子')+'是 ';n.textContent=(+d[1])+'月'+(+d[2])+'日（'+'周日|周一|周二|周三|周四|周五|周六'.split('|')[new Date(b.date+'T00:00:00Z').getUTCDay()]+'）';s.append(n,(b.tier==='上吉'&&p.dataset.sang!==''?'':'，'+b.tier)+(b.qm!=null?'，那天清明':'')+(b.late?'，'+b.late:'')+'。');a.href='${APP}#/pick?e='+e+'&m='+b.date.slice(0,7)+'&d='+b.date;a.textContent='看这天 ›'}).catch(function(){})})()})(document.querySelector('.bj'))</script>`;
 /** 题头：墨绿底，和介绍页首屏一家；下面第一张卡压住它的底边。crumbs：走到哪了（最后一项不带网址）。 */
 export const hero = (h1: string, lead: string, crumbs: [string, string?][] = [], more = '') => `<div class="hero"><div class="in">${crumbs.length ? `<nav class="crumb" aria-label="位置">${crumbs.map(([t, u]) => (u ? `<a href="${u}">${esc(t)}</a>` : `<span>${esc(t)}</span>`)).join('<i aria-hidden="true">›</i>')}</nav>` : ''}
 <h1>${esc(h1)}</h1>${lead && `<p class="lead">${lead}</p>`}${more}${ABROAD}</div></div>
@@ -158,10 +160,13 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
   const { date, lab, near, off, far, soon } = answerOf(ev, today, previews), over = far?.over;
   const j = date ? judged(ev, date) : undefined;
   const wg = previews.map((x) => x.best).find((b) => b?.date === date)?.wg;
+  // 头一张卡只给工作日的（考试面试）：更早那个周末也写出来，和介绍页首屏同一句（第九轮盲审）
+  const any = ev === 'kaoshi' && date ? previews.map((x) => x.best).find((b) => !!b && /吉/.test(b.tier) && b.date < date) : undefined;
   const main = j ? dayCard(ev, j, lab, `${pickUrl(ev, j.date.slice(0, 7))}&d=${j.date}`, today, [
     // 丧事按离今天近的排（App 同）；更早的几天也能用，但有俗忌或冲过世的人，写明为什么排后
     near?.before?.length ? `更早还有能用的日子，因为有讲究排在后面：${near.before.map((b) => `<span class="nw">${md(b.date)}</span>，${esc(b.why)}`).join('；')}` : '',
-    over && date === far?.date ? overSay(over) : '',
+    over && date === far?.date ? overSay(over, tierOf(j!)) : '',
+    any ? `不限工作日的，更早还有<span class="nw">${md(any.date)}（${wk(any.date)}，${any.tier}）</span>` : '',
     wg?.length ? `这一天逢${wg.join('、')}，出门回程的事另挑日子更稳妥` : '',
   ]) : `<section class="card ans"><h2 class="lab">往后一年都没有特别合适的</h2><p>到黄历里看相对好的几天，写明差在哪。</p><p><a class="btn" href="${pickUrl(ev)}">看相对好的几天 ›</a></p></section>`;
 
@@ -196,7 +201,7 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
 <p>「正好相冲」指天干、地支都相冲相克，冲得最重；也有师傅把天干相同的一起避开。</p>
 <p>这里按北京时间，没有看你家的情况。人在海外的，交节气那几天按当地时间算，日子和等级会有出入。${KID.has(ev) ? '宝宝的事要看宝宝的出生年，到黄历里填上，结果更准。' : '在黄历里填上家人出生年、房子朝向，同一天的等级可能不同。'}${sang ? '丧事不宜久等，能用的日子按离今天近的排在前面。' : ''}</p>
 <p><a class="ml" href="/huangli/#method">方法与依据 ›</a></p>${monthly ? cta : ''}</section>`; // 没有全年一览的放右栏，电脑上右边不空一大块
-  const body = `${hero(`${name}，哪天好`, go ? `<b>${go}。</b>${OWN_DAY[ev]}，再看哪天好。` : folk ? `<b>${folk[0]}。</b>${folk[1]}。` : `${esc(sayOf(ev))}。`, [HOME, [name]]).replace('<p class="bj"', `<p class="bj" data-e="${ev}"${WORK_FIRST.has(ev) && (!rowCard(ev) || ONLY_WORK.has(ev)) /* 和头一张卡同一个条件（answerOf） */ ? ' data-wd="&amp;wd=x"' : ''}${URGENT_SANG.has(ev) ? ' data-sang' : ''}`)}<div class="in two">
+  const body = `${hero(`${name}，哪天好`, go ? `<b>${go}。</b>${OWN_DAY[ev]}，再看哪天好。` : folk ? `<b>${folk[0]}。</b>${/^(saomu|libei)$/.test(ev) ? `${qingmingOf(today)}。` : ''}${folk[1]}。` : `${esc(sayOf(ev))}。`, [HOME, [name]]).replace('<p class="bj"', `<p class="bj" data-e="${ev}"${WORK_FIRST.has(ev) && (!rowCard(ev) || ONLY_WORK.has(ev)) /* 和头一张卡同一个条件（answerOf） */ ? ' data-wd="&amp;wd=x"' : ''}${URGENT_SANG.has(ev) ? ' data-sang' : ''}`)}<div class="in two">
 ${xiaonian ? `<div>${xiaonian}
 ${quiet(main)}</div>` : main}
 <div class="rt">
@@ -261,7 +266,7 @@ function indexBody(today: string, all?: Record<string, TopicPreview>): string {
     // 最上面那几件只写头一句
     const nian = x === 'jizao' && all && xiaonianOf(today)[0], d = nian ? { date: nian.d } : nextDay(x, all?.[x]) ?? (k ? undefined : liveDay(x, today)), say = sayOf(x); // 祭灶照小年，和点进去头一张卡一样
     const at: { date: string; tier?: ZongTier; soon?: unknown } | undefined = d;
-    return `<li${k}><a href="${BASE}/${x}"><b class="nm">${esc(labelOf(x))}</b><span class="desc">${x === 'jiaqu' ? '办婚礼或迎亲；只领证的，点「领证」' : typeof at?.soon === 'string' /* 丧事预告里另有一个数字的 soon */ ? `赶时间，${nwMd(at.soon)}${x === 'chuxing' ? '照常走' : '也能办'}（平）` : !k && at?.tier && folkDay(at.date) === '清明' && qingOther(x, at.date) ? `介意清明的，用${nwMd(qingOther(x, at.date))}` : esc(k ? say : say.split(/[；。]/)[0])}</span>${at ? `<span class="at"><span class="nw">${md(at.date)}</span><span class="nw"><span class="desc">${folkDay(at.date) || wk(at.date)}${WORK_FIRST.has(x) && office(at.date) ? '，工作日' : ''}</span>${at.tier ? seal(at.tier) : '<b class="seal">小年</b>'}</span></span>` : x === 'jiaqu' ? '<span class="at"><span class="desc">按生肖看</span></span>' : ''}</a></li>`;
+    return `<li${k}><a href="${BASE}/${x}"><b class="nm">${x === 'jiaqu' ? '结婚（婚嫁）' /* 点进去叫「结婚」 */ : esc(labelOf(x))}</b><span class="desc">${x === 'jiaqu' ? '办婚礼或迎亲；只领证的，点「领证」' : typeof at?.soon === 'string' /* 丧事预告里另有一个数字的 soon */ ? `赶时间，${nwMd(at.soon)}${x === 'chuxing' ? '照常走' : '也能办'}（平）` : !k && at?.tier && folkDay(at.date) === '清明' && qingOther(x, at.date) ? `介意清明的，用${nwMd(qingOther(x, at.date))}（${tierOf(judged(x, qingOther(x, at.date)))}）` : esc(k ? say : say.split(/[；。]/)[0])}</span>${at ? `<span class="at"><span class="nw">${md(at.date)}</span><span class="nw"><span class="desc">${folkDay(at.date) || wk(at.date)}${WORK_FIRST.has(x) && office(at.date) ? '，工作日' : ''}</span>${at.tier ? seal(at.tier) : '<b class="seal">小年</b>'}</span></span>` : x === 'jiaqu' ? '<span class="at"><span class="desc">按生肖看</span></span>' : ''}</a></li>`;
   };
   const groups = gs.map((g, i) => {
     const ids = g.ids.filter((x) => !HIDDEN_EVENTS.includes(x));
@@ -274,21 +279,23 @@ function indexBody(today: string, all?: Record<string, TopicPreview>): string {
 <h2>过年前后</h2>${chips(Object.entries(SEASON).map(([s, l]) => [l, `${BASE}/${s}`]))}<h2>按月看</h2>${chips(MONTH_TOPICS.map((t) => [t.name, `${BASE}/${t.slug}/${next}`]))}</section>
 <nav class="jump" aria-label="按类别跳转"><ul class="chips">${gs.map((g, i) => `<li><a href="#g${i}">${esc(g.label)}</a></li>`).join('')}</ul></nav>
 ${groups.join('\n')}
-<section class="grp" id="only" hidden><ul class="events">${MONTH_TOPICS.filter(monthOnly).map((t) => `<li data-k="${esc(ONLY_WORDS[t.slug])}"><a href="${BASE}/${t.slug}/${next}"><b class="nm">${esc(t.name)}</b><span class="desc">${esc(`看${Number(next.slice(5))}月哪天好，也能换别的月份`)}</span></a></li>`).join('')}</ul></section>
+<section class="grp" id="only" hidden><ul class="events">${MONTH_TOPICS.filter(monthOnly).map((t) => `<li data-k="${esc(ONLY_WORDS[t.slug])}"><a href="${BASE}/${t.slug}/${next}"><b class="nm">${esc(t.name)}</b><span class="desc">${esc(`看${Number(next.slice(5))}月哪天好，也能换别的月份`)}</span></a></li>`).join('')}${Object.entries(SEASON).map(([s, l]) => `<li data-k="${SEASON_WORDS[s as SeasonId]}"><a href="${BASE}/${s}"><b class="nm">${l}</b><span class="desc">${s === 'kaigong' ? '年后哪天开工、几点开门' : '年前回家、年后返程各看一天'}</span></a></li>`).join('')}</ul></section>
 <section class="card" id="zero" hidden><h2>没有这个名字</h2><p>换个说法再搜，比如「搬家」「开业」「理发」。也可以先看这几件：</p>${chips([...TOP_EVENTS.map((x): [string, string] => [labelOf(x), `${BASE}/${x}`])])}<p><a class="ml" href="${pickUrl('' as EventId).split('?')[0]}">到黄历里搜 ›</a></p></section>
 </div>
 <script>${FIND.replace('@@N@@', String(gs.length))}</script>`;
 }
 const COLD = /营造工序|修坟寿材|农事|畜牧/;
 /** 搜索认的现代说法：和选日子的搜索同一份对照表（乔迁、提车、面试……）。 */
-const wordsOf = (id: EventId) => [...new Set([...EVENT_GROUPS.filter((g) => g.label !== '常用' && g.ids.includes(id)).map((g) => g.label) /* 「丧葬」这类组名也搜得到 */, ...(id === 'yanke' ? ['祝寿', '过寿', '寿宴', '过生日', '生日宴'] : id === 'kaiye' ? ['开网店', '开业大吉'] : id === 'dinghun' ? ['相亲', '见家长', '提亲'] : id === 'jiaqu' ? ['嫁娶'] : id === 'qiyue' ? ['签字'] : id === 'banjia' ? ['移居'] : id === 'qiusi' ? ['备孕', '生孩子'] : /^na(quan|mao)$/.test(id) ? ['宠物', '养宠物'] : id === 'jizao' ? ['小年'] : id === 'chuxing' ? ['过年出行', '春节出行'] : []), ...(EVENT_TERMS[id] ?? []), ...ALIAS.filter((a) => a.to.includes(id)).flatMap((a) => a.words)])].filter((w) => id !== 'chubin' || w !== '下葬' /* 下葬先看安葬 */).join(' ');
+const wordsOf = (id: EventId) => [...new Set([...EVENT_GROUPS.filter((g) => g.label !== '常用' && g.ids.includes(id)).map((g) => g.label) /* 「丧葬」这类组名也搜得到 */, ...(id === 'yanke' ? ['升学宴', '祝寿', '过寿', '寿宴', '过生日', '生日宴'] : id === 'kaiye' ? ['开网店', '开小店', '开业大吉'] : id === 'dinghun' ? ['相亲', '见家长', '提亲'] : id === 'jiaqu' ? ['嫁娶'] : id === 'qiyue' ? ['签字'] : id === 'banjia' ? ['移居'] : id === 'qiusi' ? ['备孕', '生孩子'] : /^na(quan|mao)$/.test(id) ? ['宠物', '养宠物'] : id === 'jizao' ? ['小年'] : id === 'chuxing' ? ['过年出行', '春节出行'] : id === 'zhuangxiu' ? ['贴砖', '打柜子'] : id === 'maiqin' ? ['养鸡', '养鸭']  : []), ...(EVENT_TERMS[id] ?? []), ...ALIAS.filter((a) => a.to.includes(id)).flatMap((a) => (a.to[0] === id ? a.words : a.words.map((w) => `~${w}`) /* 顺带指过来的，排在正主后面 */))])].filter((w) => id !== 'chubin' || w !== '下葬' /* 下葬先看安葬 */).join(' ');
 /** 只有按月页的两件（提车、领证）：目录里不占一行，搜得到。 */
-const ONLY_WORDS: Record<string, string> = { tiche: '提车 买车 新车 接车 交车 车', lingzheng: '领证 登记 结婚登记 扯证 民政局' };
+const ONLY_WORDS: Record<string, string> = { tiche: '提车 买车 新车 接车 交车 车', lingzheng: '领证 登记 结婚登记 扯证 民政局 注册 注册结婚 结婚注册' };
+/** 过年前后那两页：平时在「常看的」那张卡里，一搜就收起来，另放一份搜得到（第九轮盲审）。 */
+const SEASON_WORDS: Record<SeasonId, string> = { kaigong: '开工 年后开工 初八开工 复工 开年 开门 年后开门 开市', 'chunjie-chuxing': '正月出行 春节出行 过年出行 年后返程 返程 年前回家 回家过年 春运 年后出门' };
 /** 目录页的搜索与开合（r33-9）：只在本页筛，不发给服务器；没有脚本时不显示搜索框。空格去掉、繁体先换成简体再比；名字对上的排在前面。 */
 const FIND = `(function(){var f=document.querySelector('.find'),q=f.q,o=f.querySelector('p'),g=[].slice.call(document.querySelectorAll('.grp')),was=g.map(function(d){return d.open}),rest=document.querySelectorAll('.jump,.season'),zero=document.getElementById('zero'),M='@@MAP@@';
 function norm(s){return s.toLowerCase().replace(/\\s+/g,'').replace(/[\\u3400-\\u9fff]/g,function(c){for(var i=1;i<M.length;i+=2)if(M[i]===c)return M[i-1];return c})}
-function run(){var v=norm(q.value),n=0;document.documentElement.classList.toggle('finding',!!v);rest.forEach(function(x){x.hidden=!!v});g.forEach(function(d,i){var c=0,top=9;d.querySelectorAll('li').forEach(function(l){var nm=norm(l.querySelector('.nm').textContent),t=norm(l.querySelector('.desc').textContent),s=!v||nm===v?0:nm.indexOf(v)>=0||v.indexOf(nm)>=0?1:l.dataset.k.split(' ').some(function(w){return norm(w)===v})?2:l.dataset.k.split(' ').some(function(w){w=norm(w);return w&&(w.indexOf(v)>=0||(w.length>1&&v.indexOf(w)>=0))})?3:t.indexOf(v)>=0?4:9;l.hidden=s>8;l.style.order=s;if(s<9)c++;if(s<top)top=s});d.hidden=d.id==='only'?!v||!c:!c;d.style.order=top*2-(d.id==='only');if('open' in d)d.open=v?!!c:was[i];if(d.id!=='only'||v)n+=c});zero.hidden=!v||!!n;o.textContent=!v?'':n?'找到 '+n+' 件':'没有这个名字，换个说法试试'}
-q.addEventListener('input',run);f.addEventListener('submit',function(e){e.preventDefault();q.blur()});document.querySelectorAll('.jump a').forEach(function(a){a.addEventListener('click',function(){document.querySelector(a.hash).open=true})});if(q.value)run()})()`;
+function run(){var v=norm(q.value),n=0;document.documentElement.classList.toggle('finding',!!v);rest.forEach(function(x){x.hidden=!!v});g.forEach(function(d,i){var c=0,top=9;d.querySelectorAll('li').forEach(function(l){var nm=norm(l.querySelector('.nm').textContent),t=norm(l.querySelector('.desc').textContent),s=!v||nm===v?0:nm.indexOf(v)>=0||v.indexOf(nm)>=0?1:l.dataset.k.split(' ').some(function(w){return norm(w)===v})?2:l.dataset.k.split(' ').some(function(w){return norm(w)==='~'+v})?3:l.dataset.k.split(' ').some(function(w){w=norm(w);return w&&w[0]!=='~'&&(w.indexOf(v)>=0||(w.length>1&&v.indexOf(w)>=0))})?4:l.dataset.k.split(' ').some(function(w){w=norm(w).replace('~','');return w&&(w.indexOf(v)>=0||(w.length>1&&v.indexOf(w)>=0))})?5:t.indexOf(v)>=0?6:9;l.hidden=s>8;l.style.order=s;if(s<9)c++;if(s<top)top=s});d.hidden=d.id==='only'?!v||!c:!c;d.style.order=top*2-(d.id==='only');if('open' in d)d.open=v?!!c:was[i];if(d.id!=='only'||v)n+=c});zero.hidden=!v||!!n;o.textContent=!v?'':n?'找到 '+n+' 件':'没有这个名字，换个说法试试'}
+q.addEventListener('input',run);f.addEventListener('submit',function(e){e.preventDefault();q.blur()});document.querySelectorAll('.jump a').forEach(function(a){a.addEventListener('click',function(){document.querySelector(a.hash).open=true})});var h=document.getElementById(location.hash.slice(1));if(h&&'open' in h)h.open=true;if(q.value)run()})()`;
 /** 搜索用的简繁对照：只收目录里出现的字，「简繁简繁…」。 */
 let findMap: string | undefined;
 const FIND_MAP = () => (findMap ??= (() => {
@@ -305,7 +312,7 @@ function notFoundBody(today: string): string {
 
 /** 面包屑照页面上那一条写给搜索引擎，不另立一份。 */
 const crumbLd = (body: string) => {
-  const xs = [...(/<nav class="crumb"[^>]*>(.*?)<\/nav>/.exec(body)?.[1] ?? '').matchAll(/<(?:a href="([^"]+)"|span)>([^<]+)</g)];
+  const xs = [...(/<nav class="crumb"[^>]*>(.*?)<\/nav>/.exec(body)?.[1] ?? '').matchAll(/<(?:a href="([^"]+)"|span)>([^<]+)</g)].filter(([, u], i, l) => u || i === l.length - 1); // 中间没有网址的一级（领证、提车）不写：缺 item 会报错
   return xs.length ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: xs.map(([, u, name], i) => ({ '@type': 'ListItem', position: i + 1, name, ...(u ? { item: SITE + u } : {}) })) })}</script>\n` : '';
 };
 export function page(body: string, meta: Meta, ev: string, hant: boolean, noindex = false): string {
@@ -337,7 +344,7 @@ ${noindex ? '' : crumbLd(body)}<link rel="icon" href="/huangli/img/icon.svg" typ
 <meta name="theme-color" content="#1d2c28">
 ${hant ? '' : `<link rel="preload" href="${TOPIC_FONT}" as="font" type="font/woff2" crossorigin>\n`}<style>${CSS.replace(/\/\*[^]*?\*\//g, '')}</style>${hant ? FAN : ''}
 <style id="night" media="(prefers-color-scheme: dark)">:root{color-scheme:dark;--xuan:#171f1d;--card:#232e29;--mo:#f1ebdd;--mo-2:#d9d1c0;--mo-3:#bbb3a2;--rule:rgba(237,227,200,.12);--rule-2:rgba(237,227,200,.22);--ji:#83cda1;--xiong:#ff9181;--jin:#c9a86a;--zhu:#f1ebdd;--on:#171f1d}</style>
-<script>try{var t=localStorage.getItem('wengua.web.theme');if(t==='dark'||t==='light')document.getElementById('night').media=t==='dark'?'all':'not all'}catch(e){}${hant ? '' : "try{if(localStorage.getItem('huangli.zt')==='fan'&&!/[?&]lang=/.test(location.search))location.replace(location.pathname+'?lang=zh-Hant'+location.hash)}catch(e){}"}</script>
+<script>try{var t=localStorage.getItem('wengua.web.theme');if(t==='dark'||t==='light')document.getElementById('night').media=t==='dark'?'all':'not all'}catch(e){}${hant ? '' : "try{var z=localStorage.getItem('huangli.zt');if((z==='fan'||!z&&/^zh-(hk|tw|mo|hant)\\b/i.test(navigator.language||''))&&!/[?&]lang=/.test(location.search))location.replace(location.pathname+'?lang=zh-Hant'+location.hash)}catch(e){}"}</script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -531,6 +538,7 @@ main p a.btn{text-decoration:none}
 .fit{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
 .fit div{display:contents}
 .fit dt{color:var(--mo-2);white-space:nowrap}
+.why summary{padding:10px 0;color:var(--mo-2);cursor:pointer}.why p{margin:0 0 12px;color:var(--mo-2)}
 /* 窄屏上下排：左边那句最长的把生肖挤成一字一行（2026-12-30 官网盲审） */
 @media (max-width:479px){.fit{display:block}.fit div{display:block;margin-bottom:6px}.fit dt,.fit dd{display:inline;white-space:normal}}
 
@@ -582,7 +590,7 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px}
 footer nav b{display:block;margin-bottom:4px;color:var(--gold)}
 footer a{display:flex;align-items:center;min-height:44px;white-space:nowrap}footer p a{white-space:normal;overflow-wrap:anywhere}
 .fl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;padding-top:20px;border-top:1px solid #d8bd8647;font-size:13px}
-@media (hover:hover){.chips a:hover,.zoo a:hover{border-color:var(--mo-3)}.btn:hover,.go:hover{opacity:.9}.btn:active,.go:active{opacity:.6}.ln a:hover{color:var(--gold)}.rows a:hover .yd,.events a:hover .nm{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rule-2)}footer a:hover,.lang:hover{color:var(--gold)}}
+@media (hover:hover){.chips a:hover,.zoo a:hover{border-color:var(--mo-3)}.btn:hover,.go:hover{opacity:.9}.sn .lang:hover,.sn button:hover{color:var(--gold)}.btn:active,.go:active{opacity:.6}.ln a:hover{color:var(--gold)}.rows a:hover .yd,.events a:hover .nm{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rule-2)}footer a:hover,.lang:hover{color:var(--gold)}}
 @media (max-width:344px){.sn .brand svg{display:none}}
 @media (max-width:359px){.d{font-size:24px}.rows .yd{font-size:16px;white-space:nowrap}.rows .yd.none,.rows .yd small{white-space:normal}.qian ol{padding-inline:0}.qian .nine :is(.yes,.no) i{width:22px;font-size:16px;line-height:1.6}.rows a,.rows li>div{grid-template-columns:4em minmax(0,1fr) auto;column-gap:8px}}
 @media (max-width:429px){.yr .d{font-size:28px}.yr .d small{display:block;margin-bottom:-4px;font-size:16px}}
@@ -591,5 +599,6 @@ footer a{display:flex;align-items:center;min-height:44px;white-space:nowrap}foot
 @media (min-width:720px){.in{padding:0 24px}footer{padding:56px 0 28px}footer .in{grid-template-columns:minmax(0,1fr) auto;gap:28px 48px}footer nav{gap:20px 72px}.fl{grid-column:1/-1}.sn .in{min-height:68px}.log section{display:grid;grid-template-columns:10em minmax(0,1fr);gap:16px}.log li:first-child{margin-top:0}.hero{padding-bottom:88px}.hero:not(:has(.crumb)){padding-top:40px}h1{font-size:44px}.d{font-size:34px}h2{font-size:24px;letter-spacing:0}.lab{letter-spacing:0}.card{padding:24px}.card h2{font-size:20px}.events{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}.card .events li:nth-last-child(2):nth-child(odd){border-bottom:0}.cta dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}}
 @container nav (max-width:19.5em){.sn #theme{display:none}.sn .in{gap:0;padding:0 8px}.go{padding:0 8px}.lang{padding:0 4px;min-width:40px}}@container nav (max-width:16em){.mn{margin-right:-6px}.brand b{display:none}.sn .brand svg{display:block}}
 @media (min-width:1024px){h1{font-size:48px}}
-@media (min-width:960px){.ln{display:flex}.mn,.ln .in-menu{display:none}.plain .cta{margin-top:24px;color:var(--mo)}.plain .cta dl{grid-template-columns:minmax(0,1fr);gap:12px}.two{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;gap:16px 24px;align-items:start}.rt{grid-column:2;grid-row:1/3}}
+@media (min-width:960px){.ln{display:flex}.mn,.ln .in-menu{display:none}.plain .cta{margin-top:24px;color:var(--mo)}.plain .cta dl{grid-template-columns:minmax(0,1fr);gap:12px}.two{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;gap:16px 24px;align-items:start}.rt{grid-column:2;grid-row:1/3}/* 左右两栏各自往下排：第二行只补头一张卡比生肖表高出来的那一截 */.two.qu{grid-template-rows:minmax(min-content,0px) auto 1fr}.qu>.card,.qu>.rt{margin-top:0}.qu>.ans{grid-row:1/3}.qu>.bk{grid-area:3/1}.qu .rt{grid-row:2/4}}
+.bk .qian{margin-top:0;padding-top:0;border-top:0}
 `;

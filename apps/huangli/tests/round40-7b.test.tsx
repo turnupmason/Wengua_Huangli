@@ -55,7 +55,7 @@ describe('按事、按月专页不前后打架', () => {
   it('题签有几封就写几部，盖的「宜」和「几部书说可以」一样多', () => {
     for (const e of ['chuchong', 'banjia', 'rulian']) {
       const h = /<div class="qian">[\s\S]*?<\/div>/.exec(page(e))![0], n = (h.match(/<li/g) ?? []).length;
-      expect(plain(h)).toContain(`${'八九'[n - 8]}部书怎么说这一天`);
+      expect(plain(h)).toContain(n > 8 ? '八部书加上《' : '八部书怎么说这一天');
       const said = /(\d+) 部书说可以/.exec(plain(h));
       if (said) expect(Number(said[1])).toBe((h.match(/class="yes"/g) ?? []).length);
     }
