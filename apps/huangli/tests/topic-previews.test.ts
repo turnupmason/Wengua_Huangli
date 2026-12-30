@@ -82,7 +82,7 @@ describe('公开专题快照', () => {
     const bad = await serveTopic(url('missing'), assets);
     expect(bad.status).toBe(404);
     expect(bad.headers.get('cache-control')).toBe('no-store');
-    expect(assets.fetch).toHaveBeenCalledOnce(); // 只有目录那一次
+    expect(assets.fetch).toHaveBeenCalledTimes(2); // 目录一次，婚嫁取打包时算好的全年表一次
   });
   it('缓存写入在后台执行，不阻塞页面；命中后不再渲染', async () => {
     let done!: () => void;

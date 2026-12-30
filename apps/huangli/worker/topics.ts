@@ -1,10 +1,11 @@
 import { RULESET_TAG, TIERS } from '../src/domain/almanacShared';
 import { typeset } from '../server/typeset';
+import type { WedYear } from '../server/zeriMonth';
 import { beijingToday, nextMonth, topicEvents, zeriPage, type TopicPreview } from '../server/zeri';
 
 type Assets = { fetch(input: Request | string): Promise<Response> };
 type Context = { waitUntil(task: Promise<unknown>): void };
-type DailyTopics = { date: string; rules: string; events: Record<string, TopicPreview> };
+type DailyTopics = { date: string; rules: string; events: Record<string, TopicPreview>; wed?: WedYear };
 const eligible = new Set<string>(topicEvents);
 // 只保留一份已解析的公开数据，不在请求间传递未完成的网络请求。
 let last: { source: Assets; data: DailyTopics } | undefined;
@@ -48,7 +49,7 @@ export async function serveTopic(url: URL, source: Assets, ctx?: Context): Promi
   if (url.pathname === '/zeri') return Response.redirect(url.origin + '/huangli/zeri/' + (hant ? '?lang=zh-Hant' : ''), 301);
   const now = new Date();
   const today = beijingToday(now);
-  const key = new Request(url.origin + url.pathname + '?v=11&lang=' + (hant ? 'hant' : 'hans') + '&d=' + today + '&rules=' + encodeURIComponent(RULESET_TAG));
+  const key = new Request(url.origin + url.pathname + '?v=12&lang=' + (hant ? 'hant' : 'hans') + '&d=' + today + '&rules=' + encodeURIComponent(RULESET_TAG));
   const cache = (globalThis as unknown as { caches?: { default: Cache } }).caches?.default;
   const hit = await cache?.match(key).catch(error => {
     console.warn('zeri cache read failed', error);
@@ -57,11 +58,11 @@ export async function serveTopic(url: URL, source: Assets, ctx?: Context): Promi
   if (hit) return hit;
 
   const id = url.pathname.slice('/zeri/'.length).replace(/\/$/, '');
-  const events = !id || eligible.has(id) ? (await readDay(source, today))?.events : undefined;
+  const wedding = /^(jiaqu|lingzheng)(\/|$)/.test(id), file = !id || wedding || eligible.has(id) ? await readDay(source, today) : undefined, events = wedding ? undefined : file?.events, wed = file?.wed;
   const preview = validTopic(events?.[id], today) ? events![id] : undefined;
   // 目录页每件事右边写最近哪天好；坏的那几条不写，别的照写
   const all = events && !id ? Object.fromEntries(Object.entries(events).filter(([, p]) => validTopic(p, today))) : undefined;
-  let result = zeriPage(url.pathname, hant, now, preview, all);
+  let result = zeriPage(url.pathname, hant, now, preview, all, wed);
   // 即使预计算文件中某一条损坏，也只让这一页回到实时计算。
   if (preview && result.status !== 200) result = zeriPage(url.pathname, hant, now);
   const { status, html, to } = result;

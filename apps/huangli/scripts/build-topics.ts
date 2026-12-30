@@ -2,6 +2,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { publicTopicMonth } from '../server/almanac';
 import { answerAt, beijingToday, nextMonth, topicEvents, type TopicPreview } from '../server/zeri';
+import { monthWindow, wedMonth, type WedYear } from '../server/zeriMonth';
 import { RULESET_TAG } from '../src/domain/almanacShared';
 
 const start = Date.now();
@@ -9,6 +10,7 @@ const days = Array.from({ length: 135 }, (_, i) => ({
   date: beijingToday(new Date(start + i * 86400000)),
   rules: RULESET_TAG,
   events: {} as Record<string, TopicPreview>,
+  wed: {} as WedYear,
 }));
 for (const id of topicEvents) {
   // 同一事项连续 135 天共用不足八个月的计算。换事项后立即释放逐日判定。
@@ -24,6 +26,13 @@ for (const id of topicEvents) {
     const months = rows.map(r => r.preview), ans = answerAt(id, date, months); // 目录和按事页同一天
     events[id] = { day, months, ...(ans ? { ans } : {}) };
   }
+}
+// 结婚、领证每个月看哪天：一个月要比十二个生肖，约一秒，打包时算好（页面上当场算十二个月太慢）
+const wedAll = new Map<string, WedYear[string]>();
+for (const row of days) for (const m of monthWindow(row.date)) for (const cert of [false, true]) {
+  const k = `${m}${cert ? 'c' : ''}`;
+  if (!wedAll.has(k)) wedAll.set(k, wedMonth(m, cert));
+  row.wed[k] = wedAll.get(k)!;
 }
 const dir = 'dist/kb/zeri';
 mkdirSync(dir, { recursive: true });

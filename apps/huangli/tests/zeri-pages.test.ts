@@ -47,10 +47,9 @@ describe('按事看吉日专题页', () => {
   it('婚嫁先给不分生肖的日子，再引到 App 选两人生肖', () => {
     const t = text(zeriPage('/zeri/jiaqu', false, NOW).html);
     // 十二月剩下的日子没有合适的，头一张直接给一月 23 日；第二张接着给二月，不重复同一天（第三十三批 7.05）
-    expect(t).toMatch(/2026年12月剩下的日子 ?没有上吉、次吉的日子 ?。往后最近的好日子：.*2027年 ?1月23日（周六）.*上吉的新娘： ?属.*要避开的新娘： ?属.*要避开的新郎： ?属/);
+    expect(t).toMatch(/2026年12月剩下的日子 ?没有上吉、次吉的日子 ?。往后最近的好日子：.*2027年 ?1月23日（周六）.*新娘属[^：]+： ?上吉.*新娘属[^：]+： ?别用这天.*新郎属[^：]+： ?别用这天/);
     expect(t).toContain('2027年2月先看这天');
     expect(t.match(/1月23日（周六）/g)).toHaveLength(1);
-    expect(t).toContain('选上两人的生肖，看得更准');
     expect(t).toMatch(/只知道一方也 ?能先看/);
   });
 
@@ -73,7 +72,7 @@ describe('按事看吉日专题页', () => {
   it('目录页列出全部可选的事；隐藏的、不认识的回 404 且不收录', () => {
     const { status, html } = zeriPage('/zeri/', false, NOW);
     expect(status).toBe(200);
-    expect((html.match(/<li data-k="[^"]*"><a href="\/huangli\/zeri\/(?!kaigong)[a-z]+"/g) ?? []).length).toBe(PICK_COUNT); // 最上面常看的几件另列，不带搜索词
+    expect((html.match(/<li data-k="[^"]*"><a href="\/huangli\/zeri\/(?!kaigong|lingzheng)[a-z]+"/g) ?? []).length).toBe(PICK_COUNT); // 最上面常看的几件另列，不带搜索词
     for (const bad of ['/zeri/jiaoniu', '/zeri/nope']) {
       const r = zeriPage(bad, false, NOW);
       expect(r.status).toBe(404);
