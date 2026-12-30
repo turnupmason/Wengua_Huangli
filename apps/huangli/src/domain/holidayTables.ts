@@ -231,7 +231,7 @@ interface Conversions {
   qingming: (year: number) => string;
 }
 /** 节日当天才叫「元旦」，假期里别的日子叫「元旦假期」（第十四轮 10-N、N07-5：1 月 1 日的首页写「明天周六，元旦」）。 */
-const holName = (name: string, today: boolean) => (today ? name : `${name === '春节' ? name : name.replace(/节$/, '')}假期`);
+const holName = (name: string, today: boolean) => (today ? name : `${/^(春节|劳动节)$/.test(name) /* 「劳动假期」不成话 */ ? name : name.replace(/节$/, '')}假期`);
 function yearTable(y: number, region: HolidayRegion, calendar?: Conversions): Map<string, Holiday> {
   const out = new Map<string, Holiday>();
   if (y < FIRST_YEAR || y > 2099) return out;

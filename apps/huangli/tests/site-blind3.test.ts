@@ -2,9 +2,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { duizhaoOf } from '../server/duizhao';
-import { answerTeaser, publicTopicMonth, type teaserOf } from '../server/almanac';
+import { answerTeaser, eventMonth, publicTopicMonth, type teaserOf } from '../server/almanac';
+import { ZODIAC } from '../src/domain/almanacShared';
 import { bookRows, bookTally, bookOnly } from '../src/domain/booksSay';
-import { judged } from '../server/zeriMonth';
+import { judged, weddingPick } from '../server/zeriMonth';
 import { typeset } from '../server/typeset';
 import { answerAt, introFan, zeriPage, type TopicPreview } from '../server/zeri';
 
@@ -145,7 +146,7 @@ describe('第六轮盲审', () => {
   it('扫墓逢寅日说一声；买房、养狗写明《协纪》忌的那样怎么办；两票就上吉的写明为什么', () => {
     expect(text(html('saomu'))).toMatch(/《协纪》说这天忌「祭祀」，老口诀也说寅日不宜祭拜，说的是祭祀，没单说扫墓：介意的用1月\d+日（[上次]吉）/);
     expect(html('maifang')).toMatch(/当天要签合同、交定金的，另看<a class="ml" href="\/huangli\/zeri\/qiyue">/);
-    expect(text(html('naquan'))).toContain('忌「纳畜」，就是领牲口进门：介意的另挑');
+    expect(text(html('naquan'))).toContain('忌「纳畜」，说的是领牲口进门，没点名猫狗：介意的另挑');
     expect(text(html('baochu'))).toContain('两票就定上吉');
     expect(text(html('banjia'))).not.toContain('两票就定上吉');
   });
@@ -177,7 +178,7 @@ describe('第七轮盲审', () => {
     new Function(js)(); await new Promise((r) => setTimeout(r, 20));
     const p = document.querySelector<HTMLElement>('.bj')!;
     expect(p.hidden).toBe(false);
-    expect(p.textContent).toMatch(/^这页按北京时间，那边今天是\d+月\d+日。按你当地时间，最近的上吉日子是 4月5日（周一），只有 7–9 点能用。在当地办，看这天；替国内家人办，看下面那张卡。看这天 ›$/);
+    expect(p.textContent).toMatch(/^这页按北京时间，北京今天是\d+月\d+日。按你当地时间，最近的上吉日子是 4月5日（周一），只有 7–9 点能用。在当地办，看这天；替国内家人办，看下面那张卡。看这天 ›$/);
     tz.mockRestore(); vi.unstubAllGlobals();
   });
   it('海外那句和头一张卡同一天：同在一个时区时逐件一样（安葬、收养、受封原来不同）', async () => {
@@ -294,11 +295,45 @@ describe('第十轮盲审', () => {
   it('只有《剋择讲义》一部提的写出书名；两票定上吉再降的写明', () => {
     const t = text(page('anling'));
     expect(t).toContain('《剋择讲义》说这天逢「大重日」，只有它提，降一等');
-    expect(t).toContain('两票就定上吉，再降成次吉');
+    expect(t).toMatch(/两票本来定上吉；.*只有它提，降一等，成了次吉/);
     expect(t).not.toContain('老通书说这天逢');
   });
   it('最近的好日子要等几个月的，先给一个近的；别的月的工作日写明是几月', () => {
     expect(text(page('kaiye'))).toMatch(/早一点1月11日（周一）[^。]*平/);
     expect(text(page('tiche/2027-07'))).toContain('8月工作日8月3日');
+  });
+});
+
+describe('第十一轮盲审', () => {
+  const now = new Date('2026-12-30T04:00:00Z');
+  const page = (p: string) => zeriPage(`/zeri/${p}`, false, now).html;
+  const text = (h: string) => h.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+  it('婚嫁卡：比几部书合看低一等的生肖，个个写出原因（属鼠 2 月 21 日漏过）', async () => {
+    for (let k = 1; k <= 12; k++) {
+      const m = `2027-${String(k).padStart(2, '0')}`, w = weddingPick(m, null), why = /各生肖为什么不一样<\/summary>([\s\S]*?)<\/details>/.exec(page(`jiaqu/${m}`))?.[1] ?? '';
+      const told = [...text(why).matchAll(/属([^的]+)的新娘[^。]*降(?:成|一等)/g)].flatMap((x) => x[1].split('、'));
+      for (const z of w.good ?? []) {
+        const d = eventMonth(m, 'jiaqu', { bride: z }).days.find((x) => x.date === w.date)!;
+        if (d.zonghe!.base !== d.zonghe!.tier) expect(told, `${w.date} ${z}`).toContain(ZODIAC.find((x) => x.zhi === z)!.animal);
+      }
+    }
+  }, 120000);
+  it('领证不拿接亲钟点说「没有」；洗头先说照洗；祭灶不另给当地的好日子', () => {
+    const t = text(page('lingzheng/2027-02'));
+    expect(t).toContain('只算「平」的女方（接亲没有好钟点）：属猪');
+    expect(t).toContain('只去登记，几点去都行，这条可以不管');
+    expect(text(page('muyu'))).toContain('平常照洗，不用挑');
+    expect(page('jizao')).not.toContain('class="bj" data-e');
+    expect(page('banjia')).toContain('class="bj" data-e');
+  });
+  it('「为什么日子少」照实说「平」「凶」怎么来；《臞仙》两头都算票', () => {
+    const t = text(page('banjia/2026-12'));
+    expect(t).toContain('没有一部说宜的也标「凶」');
+    expect(t).not.toContain('多半只标');
+    expect(text(page('banjia'))).toContain('评到凶日算一票忌');
+  });
+  it('签约全年一览：最好那天逢长假的写放假，另给上班日', () => {
+    expect(text(page('qiyue'))).toContain('5月3日（周一）放假，工作日用5月21日');
+    expect(page('qiyue/2027-05')).not.toContain('劳动假期');
   });
 });
