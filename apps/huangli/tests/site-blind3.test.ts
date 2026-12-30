@@ -337,3 +337,24 @@ describe('第十一轮盲审', () => {
     expect(page('qiyue/2027-05')).not.toContain('劳动假期');
   });
 });
+
+describe('第十二轮盲审', () => {
+  const now = new Date('2026-12-30T04:00:00Z');
+  const page = (p: string) => zeriPage(`/zeri/${p}`, false, now).html;
+  const text = (h: string) => h.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+  it('婚嫁卡：要避开的生肖个个写出原因，不用笼统话', () => {
+    for (const [m, cert] of [...Array.from({ length: 12 }, (_, i): [string, boolean] => [`2027-${String(i + 1).padStart(2, '0')}`, false]), ['2027-02', true] as [string, boolean]]) {
+      const w = weddingPick(m, null, cert), t = text(page(`${cert ? 'lingzheng' : 'jiaqu'}/${m}`)), say = /要避开的：(属[^。]*)。/.exec(t)?.[1] ?? '';
+      if (!w.good?.length) continue; // 换到别的月份的，那个月自己也查
+      for (const z of [...w.bad, ...w.groomBad]) expect(say, `${m} ${z}`).toContain(`属${ZODIAC.find((x) => x.zhi === z)!.animal}的`);
+      expect(say).not.toContain('几部书合看不宜');
+    }
+  }, 120000);
+  it('领证：排不出接亲钟点的，生肖格照那天写「平」，点得进去的说法和卡片一致', () => {
+    expect(text(page('lingzheng/2027-02'))).toContain('女方属猪2月26日周五平');
+  });
+  it('丧事：每月领头那天逢岁破也写明；周末没有的写清是哪个月', () => {
+    expect(text(page('chubin'))).toContain('2月2日（周二）逢岁破');
+    expect(text(page('jiaqu/2027-04'))).toContain('5月的周末没有');
+  });
+});
