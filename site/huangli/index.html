@@ -37,10 +37,10 @@
    圆角 4 等级章、10 按钮与小格、12 卡内块、16 卡、999 标签；页边 16（宽屏 24），卡内 16（字从 33 起）；按钮高 44 字 16，主按钮高 52 字 17；能点的都不小于 44。
    例外只有四处：顶栏标志（和公司站同一个）、示例卡的大日期数字、分段选择内层圆角 8、首屏手机外框。
    先按手机写，再往宽处展开。简繁切换、段尾不剩孤字、标点挤压见页尾脚本。 */
-@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-fc61025d80.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-172a7faf28.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 @font-face { font-family: 'WenguaDot'; src: url('/huangli/app/intro/dot-e3b7af52bf.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+2022; } /* 产品名中间的「•」各处一样大（docs/site/make-dot-font.py） */
 /* 繁体的宋体，和网页版繁体用同一份（scripts/build-ui-fonts.py 改名）；只写在繁体的字体里，看简体的不下 */
-@font-face { font-family: 'WG Fan'; src: url('/huangli/app/assets/fan-600-cad690a6.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'WG Fan'; src: url('/huangli/app/assets/fan-600-030ae116.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 :root {
   --xuan: #f8f5ec; --xuan-2: #f1ebdd; --card: #fffdf7; --mo: #211f1a; --mo-2: #4a453c; --mo-3: #665f52; --rule: rgba(31, 28, 23, .1); --rule-2: rgba(31, 28, 23, .18);
   --ji: #226243; --xiong: #9e382c; --jin: #805713; --zhu-2: #1d2c28; --on-zhu: #f8f5ec; --hong-bg: rgba(31, 28, 23, .05);
@@ -344,7 +344,7 @@ section.sec :is(.more a, .baishi, .feat, .plan) { background: var(--card); }
 .names dt { color: var(--mo); font: 400 17px/1.4 var(--song); letter-spacing: .04em; }
 .names small { display: block; font: 13px/1.5 var(--sans); letter-spacing: 0; color: var(--mo-3); }
 .got { padding: 0; list-style: none; } .got li { padding: 8px 0; border-top: 1px solid var(--rule); } .got b { display: block; color: var(--mo); }
-.hero-note .quiet { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #d8bd8680; }
+.hero-note .quiet + .quiet { margin-left: 16px; } .hero-note .quiet { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #d8bd8680; }
 p.lead > .ml { margin-block: -9px; } /* 句子里的链接：点得到 44 高，不撑开行距 */
 .keeps span > .ml { display: flex; width: fit-content; }
 .feat .btn { margin-top: 16px; }
@@ -375,6 +375,8 @@ p.lead > .ml { margin-block: -9px; } /* 句子里的链接：点得到 44 高，
 .pro li { padding: 12px 0; border-top: 1px solid var(--rule); font: 16px/1.6 var(--sans); color: var(--mo-2); }
 .pro li b { color: var(--mo); font-weight: 600; }
 .pro figure { justify-self: center; width: min(100%, 440px); } @media (min-width: 1024px) { .pro figure { justify-self: end; } }
+.pro.sheets { grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; } .pro.sheets figure { justify-self: stretch; width: 100%; } .pro.sheets .shot { height: auto; aspect-ratio: 794 / 1124; object-fit: cover; object-position: top; filter: none; } .sheets-w { margin-top: 32px; } @media (min-width: 1024px) { .sheets-w { display: grid; grid-template-columns: minmax(0, 1fr) 704px; gap: 40px; margin-top: 48px; } .pro.sheets { margin-top: 0; } }
+@media (max-width: 479px) { .pro.sheets .pro-zoom > span { right: 8px; bottom: 8px; padding: 0 10px; font-size: 14px; } }
 .pro-zoom { position: relative; display: block; }
 .pro .shot { width: 100%; border-radius: 12px; border: 1px solid var(--rule-2); filter: saturate(.62) brightness(1.04); } /* 整张都给看，点开看大图；红降一档，不刺眼 */
 .pro-zoom > span { position: absolute; right: 12px; bottom: 12px; padding: 0 16px; border-radius: 10px; background: var(--ya); color: #171f1d; font: 600 16px/44px var(--sans); }
@@ -666,7 +668,7 @@ body { text-spacing-trim: space-all; }
         <a class="btn" href="/huangli/app/">今日黄历</a>
       </div>
       <p class="hero-note">共 117&nbsp;件事可选。没有广告，不用登录；<span class="nw">每月最好那天，</span><span class="nw">几点能用、</span><span class="nw">每部书怎么说都免费看。</span></p>
-      <p class="hero-note"><a class="quiet" href="#baishi">家里办白事，看这里 ›</a></p>
+      <p class="hero-note"><a class="quiet" href="#baishi">家里办白事，看这里 ›</a> <a class="quiet" href="#price">会员多少钱 ›</a></p>
     </div>
     <figure class="shots">
       <picture><source media="(prefers-color-scheme: dark)" srcset="/huangli/img/hero-dark.webp"><img class="phone" data-fan src="/huangli/img/hero.webp" width="390" height="800" fetchpriority="high" decoding="async" alt="问卦•黄历「今日」页：2027 年 4 月 17 日，周六，农历三月十一，黄道日。先用一句话说结论：这天日子吉利，要请客吃饭、出远门的可以办，理发改天；平常办事挑未时，下午 13 到 15 点。下面分宜、忌两栏，宜搬家入宅、出行远行、宴客开席，忌理发、乘船出行"></picture>
@@ -808,17 +810,17 @@ body { text-spacing-trim: space-all; }
     <ul class="more">
       <li><a href="/huangli/zeri/lingzheng">领证</a></li>
       <li><a href="/huangli/zeri/tiche">提车</a></li>
-      <li><a href="/huangli/app/#/pick?e=dinghun">订婚</a></li>
-      <li><a href="/huangli/app/#/pick?e=anchuang">安床</a></li>
-      <li><a href="/huangli/app/#/pick?e=manyue">宝宝<wbr>满月</a></li>
-      <li><a href="/huangli/app/#/pick?e=bairi">百日宴</a></li>
-      <li><a href="/huangli/app/#/pick?e=ruxue">入学<wbr>拜师</a></li>
-      <li><a href="/huangli/app/#/pick?e=anmen">安门</a></li>
+      <li><a href="/huangli/zeri/dinghun">订婚</a></li>
+      <li><a href="/huangli/zeri/anchuang">安床</a></li>
+      <li><a href="/huangli/zeri/manyue">宝宝<wbr>满月</a></li>
+      <li><a href="/huangli/zeri/bairi">百日宴</a></li>
+      <li><a href="/huangli/zeri/ruxue">入学<wbr>拜师</a></li>
+      <li><a href="/huangli/zeri/anmen">安门</a></li>
       <li><a href="/huangli/zeri/kaigong">年后<wbr>开工</a></li>
-      <li><a href="/huangli/app/#/pick?e=dongtu">破土<wbr>动工</a></li>
-      <li><a href="/huangli/app/#/pick?e=shangliang">上梁</a></li>
-      <li><a href="/huangli/app/#/pick?e=qifu">祈福<wbr>还愿</a></li>
-      <li><a href="/huangli/app/#/pick?e=saomu">扫墓<wbr>祭墓</a></li>
+      <li><a href="/huangli/zeri/dongtu">破土<wbr>动工</a></li>
+      <li><a href="/huangli/zeri/shoucai">收账</a></li>
+      <li><a href="/huangli/zeri/qifu">祈福<wbr>还愿</a></li>
+      <li><a href="/huangli/zeri/saomu">扫墓<wbr>祭墓</a></li>
       <li><a href="#cal">初一<wbr>十五</a></li>
       <li><a href="#baishi">白事</a></li>
       <li><a href="/huangli/zeri/">全部</a></li>
@@ -829,6 +831,7 @@ body { text-spacing-trim: space-all; }
       <summary><h3 class="h3"><span class="nw">家里办白事</span></h3><span class="fold-hint">出殡、做七</span></summary>
       <p>入殓、出殡、安葬可以分别挑日子。头七到七七、百日、周年和三周年是哪天，填上过世的日子就能排出来。</p>
       <p class="links"><a href="/huangli/app/#/pick?e=rulian">入殓哪天、几点 ›</a><a href="/huangli/app/#/pick?e=chubin">挑出殡的日子 ›</a><a href="/huangli/app/#/pick?e=anzang">挑安葬的日子 ›</a><a href="/huangli/app/#/tuisuan/zuoqi">算做七的日期 ›</a><a href="/huangli/app/#/pro?new=sangshi">几件事一起排 ›</a></p>
+      <p class="links"><a href="/huangli/zeri/chengfu">成服 ›</a><a href="/huangli/zeri/chuling">除灵 ›</a><a href="/huangli/zeri/anling">安灵 ›</a><a href="/huangli/zeri/libei">立碑 ›</a><a href="/huangli/zeri/gaizang">修坟改葬 ›</a></p>
     </details>
   </div>
 </section>
@@ -850,9 +853,18 @@ body { text-spacing-trim: space-all; }
           <li><b>挑日子、定稿要会员</b>；先填好资料、打印已定稿的单子免费。</li>
         </ul>
         </details>
-        <div class="go"><a class="btn zhu" href="/huangli/app/#/pro?new=zhuangxiu">排装修到入住</a><a class="btn" href="/huangli/app/#/pro?new=kaidian">排开店日子</a><a class="ml" href="/huangli/app/#/pro?mode=family">自己家排别的 ›</a><a class="ml" href="/huangli/app/#/pro?sample=marriage">看一张婚嫁样单 ›</a><a class="ml" href="/huangli/app/#/pro">择日师出单 ›</a></div>
+        <div class="go"><a class="btn zhu" href="/huangli/app/#/pro?new=zhuangxiu">排装修到入住</a><a class="btn" href="/huangli/app/#/pro?new=kaidian">排开店日子</a><a class="ml" href="/huangli/app/#/pro?mode=family">自己家排别的 ›</a><a class="ml" href="/huangli/app/#/pro?sample=marriage">看一张婚嫁样单 ›</a></div>
       </div>
       <figure><a class="pro-zoom" href="/huangli/img/pro-lg.webp"><img class="shot" data-fan src="/huangli/img/pro.webp" width="794" height="1123" loading="lazy" decoding="async" alt="装修入伙日课单，竖排红单：装修开工 2027 年 2 月 17 日、安门 3 月 6 日、安灶 4 月 2 日、入宅和安床 4 月 17 日，各写时辰、冲煞与理由（示例）"><span>点开放大 ›</span></a><figcaption>示例：五件事印在一张纸上。这张是家用版；替客户出的单另印馆号、择日师署名，留盖章处。</figcaption></figure>
+    </div>
+    <div class="sheets-w">
+    <div><h3 class="tools-h">替客户出的单，长这样</h3>
+    <p class="say">客户拿到的是日子、时辰、冲煞和理由；等级和每部书的说法，留在自己的核对单上。</p>
+    <p><a class="ml" href="/huangli/app/#/pro">择日师出单 ›</a></p></div>
+    <div class="pro sheets">
+      <figure><a class="pro-zoom" href="/huangli/img/sheet-client.webp"><img class="shot" data-fan src="/huangli/img/sheet-client.webp" width="794" height="1124" loading="lazy" decoding="async" alt="丧事日课单，白底：某某堂出，致甲先生；成服、出殡、安葬各写日期、四柱、冲煞、谁要回避和理由，下面列头七到七七，末尾有择日师署名、馆址、电话和盖章处（示例，虚构）"><span>点开放大 ›</span></a><figcaption>给客户的：印馆号、署名，留盖章处。有安葬的用白底，喜事可用红单</figcaption></figure>
+      <figure><a class="pro-zoom" href="/huangli/img/sheet-master.webp"><img class="shot" data-fan src="/huangli/img/sheet-master.webp" width="794" height="2343" loading="lazy" decoding="async" alt="同一张日课的核对单：每件事一行，写四柱、冲煞、时辰和每一条依据与所忌，打勾打叉（示例，虚构）"><span>点开放大 ›</span></a><figcaption>自己留的核对单：等级、每部书的依据与所忌、时辰为什么这样挑，都在上面</figcaption></figure>
+    </div>
     </div>
   </div>
 </section>
@@ -893,11 +905,11 @@ body { text-spacing-trim: space-all; }
       <div class="names">
         <p>比如姓沈的男孩，2026&nbsp;年 12&nbsp;月 1&nbsp;日生（虚构）。年月日三柱，明面上没有木，所以每个名字里都放一个属木的字：</p>
         <dl>
-          <div><dt>沈祺栋<small>shěn qí dòng</small></dt><dd>祺是吉祥；栋是栋梁之材<small>祺 13&nbsp;画属金，栋 12&nbsp;画属木；<span class="nw">人格 21、地格 25、总格 33，都是吉数</span></small></dd></div>
-          <div><dt>沈煜林<small>shěn yù lín</small></dt><dd>煜是照耀；林是树林，茂盛<small>煜 13&nbsp;画属火，林 8&nbsp;画属木；<span class="nw">人格 21、地格 21、总格 29，都是吉数</span></small></dd></div>
-          <div><dt>沈煦杭<small>shěn xù háng</small></dt><dd>煦是温暖；杭是渡河，也是杭州<small>煦 13&nbsp;画属火，杭 8&nbsp;画属木；<span class="nw">人格 21、地格 21、总格 29，都是吉数</span></small></dd></div>
+          <div><dt>沈祺栋<small>shěn qí dòng</small></dt><dd>祺是吉祥；栋是栋梁之材<small>祺 13&nbsp;画，属金；栋 12&nbsp;画，属木；<span class="nw">人格 21、地格 25、总格 33，都是吉数</span></small></dd></div>
+          <div><dt>沈煜林<small>shěn yù lín</small></dt><dd>煜是照耀；林是树林，茂盛<small>煜 13&nbsp;画，属火；林 8&nbsp;画，属木；<span class="nw">人格 21、地格 21、总格 29，都是吉数</span></small></dd></div>
+          <div><dt>沈煦杭<small>shěn xù háng</small></dt><dd>煦是温暖；杭是渡河，也是杭州<small>煦 13&nbsp;画，属火；杭 8&nbsp;画，属木；<span class="nw">人格 21、地格 21、总格 29，都是吉数</span></small></dd></div>
         </dl>
-        <p>人格是姓和名头一个字的笔画相加，地格是名字两个字相加，总格是全名相加；笔画按繁体字算，「沈」是 8&nbsp;画。</p>
+        <p>人格是姓和名头一个字的笔画相加，地格是名字两个字相加，总格是全名相加；笔画照《康熙字典》的部首算：三点水当「水」，算 4&nbsp;画，所以「沈」是 8&nbsp;画，不是平常数的 7&nbsp;画。</p>
         <p>用字出自《易经与起名》《起名指南》，笔画按<span class="nw">《五行起名详解》算。</span></p>
       </div>
       <a class="btn" href="/huangli/app/#/tuisuan/qiming">去起名</a>
@@ -960,12 +972,12 @@ body { text-spacing-trim: space-all; }
     <!-- 底本、年份、残缺照 App 的书目（src/domain/dianjiBooks.ts 的 era、edition），tests/site-count.test.ts 核；不写「人工手抄」「全书都有」：是对着影像录入的，有八部手上不全。五百多万字：npm run build 后数 dist/kb/book 里古籍各篇的汉字（2026-12-29 为 510 万，当代书另 96 万） -->
     <h3 class="tools-h rare-h">平常不容易见到的几部</h3>
     <div class="tools rare">
-      <a href="/huangli/app/#/dianji/book?b=B102"><b>《梦林玄解》 ›</b>明崇祯九年（1636）刻本，三十四卷。明陈士元增删、何栋如重辑，两千多页逐页录完。</a>
-      <a href="/huangli/app/#/dianji/book?b=B079"><b>《臞仙肘后神枢》 ›</b>明成化八年（1472）刻本，有残缺。宁王朱权编的择日书。</a>
+      <a href="/huangli/app/#/dianji/book?b=B102"><b>《梦林玄解》 ›</b>明崇祯九年（1636）刻本，三十四卷。旧题晋葛洪原本、宋邵雍纂辑，明陈士元增删、何栋如重辑；连卷首一卷，两千多页逐页录完。</a>
+      <a href="/huangli/app/#/dianji/book?b=B079"><b>《臞仙肘后神枢》 ›</b>明成化八年（1472）余庆书堂刻本，有残缺。宁王朱权编的择日书。</a>
       <a href="/huangli/app/#/dianji/book?b=B098"><b>《三台通书正宗》 ›</b>明万历二十六年（1598）序，崇祯十年（1637）重刻本，中国国家图书馆藏，收了第一册。吴图南编。</a>
       <a href="/huangli/app/#/dianji/book?b=B066"><b>《诹吉便览》 ›</b>清代线装刻本，咸丰十年（1860）以后印。俞荣宽照《协纪》编的速查本，八部择日书之一。</a>
-      <a href="/huangli/app/#/dianji/book?b=B072"><b>《簠簋内传》 ›</b>日本刻本，现有上册。题安倍晴明，讲日本阴阳道怎么挑日子。</a>
-      <a href="/huangli/app/#/dianji/book?b=B101"><b>《解梦灵书》 ›</b>清代刻本，日本京都大学藏。两卷：卷一上面是图，中间是择日表，下面是七言断语；卷二讲占梦、杂占。</a>
+      <a href="/huangli/app/#/dianji/book?b=B072"><b>《簠簋内传》 ›</b>日本中世的书，用的是日本刻本，现有上册。题安倍晴明，讲日本阴阳道怎么挑日子。</a>
+      <a href="/huangli/app/#/dianji/book?b=B101"><b>《解梦灵书》 ›</b>清代留耕堂刻本，日本京都大学藏。两卷：卷一上面是图，中间是择日表，下面是七言断语；卷二讲占梦、杂占。</a>
     </div>
     <ul class="say got">
       <li><b>能读原书字句的 9&nbsp;部</b>《梦林玄解》（三十四卷都在，个别缺叶、认不清的字照实标出）《周公解梦》《解梦灵书》《黄帝内经·素问》《造命千金歌》《四民月令》《地母经》《宿曜经》，还有《武经总要》的一册残卷。</li>
@@ -976,12 +988,12 @@ body { text-spacing-trim: space-all; }
     <details class="fold shelf-box" id="shumu" data-fold open>
     <summary><h3 class="tools-h">分哪几类，各有哪些书</h3></summary>
     <dl class="shelf">
-      <div><dt>择日通书 20&nbsp;部</dt><dd>《钦定协纪辨方书》《玉匣记》《鳌头通书大全》《诹吉便览》<span class="nw">《造命宗镜集》等</span></dd></div>
-      <div><dt>天文历算 6&nbsp;部</dt><dd>《周髀算经》《淮南子·天文训》《开元占经》<span class="nw">《大统历志》等</span></dd></div>
-      <div><dt>六壬、奇门 6&nbsp;部</dt><dd>《六壬大全》《大六壬指南》<span class="nw">《奇门遁甲统宗》等</span></dd></div>
-      <div><dt>运气、岁时、民俗、解梦 10&nbsp;部</dt><dd>《地母经》《四民月令》（辑本）《梦林玄解》<span class="nw">《周公解梦》等</span></dd></div>
-      <div><dt>八字、合婚、风水等 11&nbsp;部</dt><dd>《滴天髓》《子平真诠》《地理五诀》<span class="nw">《罗经解定》等</span></dd></div>
-      <div><dt>起名 5&nbsp;部</dt><dd>《五行起名详解》《易经与起名》《起名指南》等，都是当代的书</dd></div>
+      <div><dt>择日通书 20&nbsp;部</dt><dd>《钦定协纪辨方书》《御定星历考原》《玉匣记》《鳌头通书大全》《象吉通书》《永宁通书》《崇正辟谬永吉通书》《三台通书正宗》《诹吉便览》《臞仙肘后神枢》《董公选择日要览》《精订选择求真》《造命宗镜集》《造命千金歌》《天元乌兔经》《选择》《剋择讲义》；当代的《中华择吉》《择吉术》《择吉通书》</dd></div>
+      <div><dt>天文历算 6&nbsp;部</dt><dd>《周髀算经》《淮南子·天文训》《开元占经》《宿曜经》《大统历志》《七政推步》</dd></div>
+      <div><dt>六壬、奇门 6&nbsp;部</dt><dd>《神枢经》《六壬大全》《大六壬指南》《武经总要》《奇门遁甲统宗》《御定奇门宝鉴》</dd></div>
+      <div><dt>运气、岁时、民俗、解梦 10&nbsp;部</dt><dd>《黄帝内经·素问》《备急千金要方》《遵生八笺》《四民月令》（辑本）《地母经》《周公解梦》《梦林玄解》《解梦灵书》《枕中记》；当代的《解梦大全》</dd></div>
+      <div><dt>八字、合婚、风水等 11&nbsp;部</dt><dd>《滴天髓》《子平真诠》《地理五诀》《地理正宗》《地理正义铅弹子砂水要诀》《罗经解定》《禽星易见》《玉管照神局》《道门定制》《簠簋内传》；当代的《八字合婚》</dd></div>
+      <div><dt>起名 5&nbsp;部</dt><dd>《五行起名详解》《姓名判断术批判》《宝宝起名实用宝典》《易经与起名》《起名指南》，都是当代的书</dd></div>
     </dl>
     </details>
     <p class="say">每部书的介绍和第一篇（白话讲解）免费看，<span class="nw">其余篇目和全文检索要会员。</span></p>
@@ -1001,7 +1013,7 @@ body { text-spacing-trim: space-all; }
       <div class="plan">
         <h3 class="h3">免费版</h3>
         <p class="p">0&nbsp;美元</p>
-        <p class="per">不用登录，每天的宜忌、每月最好的一天</p>
+        <p class="per">不用登录：点哪天都能看等级，每月最好的一天写全理由</p>
         <details class="fold" data-mfold open>
           <summary>免费版包含什么？</summary>
           <ul>
@@ -1018,7 +1030,7 @@ body { text-spacing-trim: space-all; }
       </div>
       <div class="plan hl">
         <h3 class="h3">会员</h3>
-        <p class="p">29.99&nbsp;美元 <small>/ 年，或 5.99&nbsp;美元 / 月</small></p>
+        <p class="p"><span class="nw">29.99&nbsp;美元 <small>/ 年，</small></span><small>或 5.99&nbsp;美元 / 月</small></p>
         <p class="per">免费版的全部，再加上下面这些，月付、年付一样。只为办一件事，按月付，办完取消；家里一年要挑几回，按年划算。</p>
         <details class="fold" open>
           <summary>会员包含什么？</summary>
@@ -1067,19 +1079,20 @@ body { text-spacing-trim: space-all; }
       <details><summary><span>分享给别人时，会带上家人的资料吗？</span></summary><p>图片和文字可能写有家人称呼、生肖或生年干支，发送前请先核对。「今日」的二维码和链接只带日期和时差。选日链接还会带上事项和选日结果，婚嫁等事项可能带双方生肖、父母是否健在的选项。</p></details>
       <details><summary><span>支持哪些设备？需要下载吗？</span></summary><p>不用下载。网页版手机、电脑都能用，安卓手机也用网页版。iPhone 版将先在美区 App Store 上架，其他地区的 Apple 账号装不到，请用网页版。iPhone 版上架后，另有桌面小组件和手机本机的提醒。</p></details>
       <details><summary><span>iPhone 版什么时候上架？</span></summary><p>还没上架，上架那天会写在<span class="nw"><a class="ul" href="/huangli/app/gengxin">更新记录</a>里。</span>现在就能用：在 Safari 里打开黄历，点「分享」再点「添加到主屏幕」，桌面上就有图标，点开<span class="nw">就是黄历。</span></p></details>
+      <details><summary><span>公司、店铺能用吗？<span class="nw">几家店要买几份？</span></span></summary><p>能。会员可以看你自己公司、店铺的事，几家店都用一份会员，不按店数收费。账号是你自己和家人用的，请不要给店员登录；定好的日子发图、发链接给他们看就行，对方不用登录。</p></details>
       <details><summary><span>我已经是<span class="nw">问卦•梅花易数</span><span class="nw">会员了，</span><span class="nw">还要再买吗？</span></span></summary><p>不用。梅花易数会员用同一个问卦账号登录（右上角「我的」›「登录」），黄历会员功能直接可用。反过来，只买黄历会员的，不含梅花易数的断语。</p></details>
       <details id="method"><summary><span>方法与依据</span></summary>
         <div class="method">
           <h3>哪八部书</h3>
           <ol class="books8">
             <li><b>《玉匣记》</b>题许真君，传为东晋，后世屡有增补。上卷用文和堂藏版的影印本，下卷据今人整理本</li>
-            <li><b>《钦定协纪辨方书》</b>清乾隆四年（1739）奉敕编，六年（1741）成书；官修的择日总典。用四库全书本原文，2012&nbsp;年排印</li>
+            <li><b>《钦定协纪辨方书》</b>清乾隆四年（1739）奉敕编，六年（1741）成书；官修的择日总典。用四库全书本原文，中医古籍出版社 2012&nbsp;年排印</li>
             <li><b>《诹吉便览》</b>俞荣宽编，清嘉庆二年（1797）序，照《协纪》编的速查本。用咸丰十年（1860）以后印的刻本</li>
-            <li><b>《鳌头通书》</b>明代，熊宗立原著、熊秉懋增补；就是典籍里的《鳌头通书大全》。用 2001&nbsp;年排印本</li>
+            <li><b>《鳌头通书》</b>明代，熊宗立原著、熊秉懋增补；就是典籍里的《鳌头通书大全》。用台湾武陵出版社 2001&nbsp;年排印本，钟义明校</li>
             <li><b>《臞仙肘后神枢》</b>明初编，成化八年（1472）刊，宁王朱权著。用的就是这个刻本，有残缺</li>
             <li><b>《董公选择日要览》</b>相传出自董公，清嘉庆二十二年（1817）序本。用的是今人录入的电子本</li>
-            <li><b>《历学会通》</b>清初，薛凤祚著；用其中的「中法选择」，今人点校本；收在典籍的《选择》里</li>
-            <li><b>《剋择讲义》</b>近代传本，出自泉州洪潮和继成堂一系。用今人的注解本</li>
+            <li><b>《历学会通》</b>清初，薛凤祚著；用其中的「中法选择」，华龄出版社 2008&nbsp;年郑同点校本；收在典籍的《选择》里</li>
+            <li><b>《剋择讲义》</b>近代传本，出自泉州洪潮和继成堂一系。用天星居士注解本，进源书局排印</li>
           </ol>
           <h3>等级怎么定</h3>
           <p>八部书逐日合看，一共六票。《剋择讲义》不计票，专查忌日；《协纪》《诹吉》一脉相承，算一票，两书都有说法时，<span class="nw">以《协纪》为准。</span></p>
@@ -1088,6 +1101,7 @@ body { text-spacing-trim: space-all; }
           <p>先数票：说忌的不少于说宜的，先定为「凶」；哪部书都没提到的日子也归在这里，意思是没有书推荐，不是说那天有凶煞。说宜的更多、但有忌票的，先定为「平」；没有忌票的，一两票宜通常是「次吉」，三票以上通常是「上吉」；别的书没单列这件事，点名的那部给了「上吉」、《臞仙》也评「上吉」的，两票就定「上吉」。</p>
           <p>《剋择讲义》按具体事项复核忌日，可能调整等级。遇到大忌，当天最高只定「凶」。俗忌只有这本书提到时降一等，其他书也提到时，同样最高只定「凶」。值日的星宿不吉，一般只提醒；安葬、附葬逢房、虚、昴、星四宿降一等。页面上写「小忌」的（书里注明有办法化解），和其他书里的零散讲究一样，一般不降等级，只在同一等级里排在后面；动土、起造、下葬这类事，一天里有两条以上说不宜，降一等。</p>
           <p>其他规则也会影响等级。比如《协纪辨方书》的宜忌等第为「下下」，或没有宜票且至少三票忌，先按「大凶」处理。事项专条、家人资料和可用时辰也可能改变最终等级，请以所选事项当天的说明为准。</p>
+          <p>几个常听说的忌日：杨公忌日降一等，《协纪》不认这个说法，所以理发、看病、考试这类日常事只提醒；四离、四绝（春分、秋分、夏至、冬至和四个立字节气的前一天），《玉匣记》只忌出行、上任、嫁娶、搬迁这几样，按它记一票忌；伏断日、金神七煞只提醒，不降等级。</p>
           <h3>其余的书做什么</h3>
           <p>《永吉通书》《选择求真》等补充忌日规则。入殓、出殡还要查《永吉通书》的专门条目，那两件事它也算一票；除白蚁灭鼠，《选择求真》也算一票。</p>
           <p>「今日」里的好时辰、喜神财神方位、年景诗等，各注明出自哪部书。</p>
@@ -1115,8 +1129,8 @@ body { text-spacing-trim: space-all; }
   <details class="wrap fold en" id="en">
     <summary><h2 class="h3">In English</h2></summary>
     <p>Wengua Almanac (问卦•黄历) helps you pick a good day for the things that matter: moving house, a wedding, opening a shop, a job interview, even a haircut. It reads eight Chinese date-selection books side by side and tells you, in plain Chinese, which days work, which to skip, and why. Every verdict names the book it comes from.</p>
-    <p>Days are rated on five levels: 上吉 (best), 次吉 (good), 平 (neutral), 凶 (avoid) and 大凶 (strongly avoid). There are also 21 other tools, from dream meanings to baby names, a library of 58 classic texts, and a one-page schedule you can print, for a wedding or a move.</p>
-    <p>No ads and no sign-in. The daily almanac is free, and you can tap any day to see how it rates for your occasion; for the best day of each month you also get what every book says and which hours work. Membership is US$5.99 a month or US$29.99 a year. Each account gets one free 7-day trial: you add a payment method first, you are charged on day 8 unless you cancel before then, and the plan renews automatically until you cancel. Membership adds what every book says and all twelve two-hour periods for every other day, checks based on your family’s birth years and your home’s facing direction, unlimited use of the other tools, the rest of the classic texts, and finished date reports.</p>
+    <p>Days are rated on five levels: 上吉 (best), 次吉 (good), 平 (neutral), 凶 (avoid) and 大凶 (strongly avoid). There are also 21 other tools, from dream meanings to baby names, a library of 58 classic texts, and a one-page date report you can print, for a wedding, a move or a funeral. Filling in the report is free; choosing its dates and finalizing it need membership.</p>
+    <p>No ads, and no sign-in unless you buy membership on the web. The daily almanac is free, and you can tap any day to see how it rates for your occasion; for the best day of each month you also get what every book says and which hours work. Of the 21 tools, 6 are always free; you also get 3 dream lookups and 1 Xiao Liu Ren (小六壬) reading a day, and one free try of each of the other 13. Membership is US$5.99 a month or US$29.99 a year. Each account gets one free 7-day trial: you add a payment method first, you are charged on day 8 unless you cancel before then, and the plan renews automatically until you cancel. Membership adds what every book says and all twelve two-hour periods for every other day, checks based on your family’s birth years and your home’s facing direction, unlimited use of the other tools, the rest of the classic texts, and finished date reports.</p>
     <p>Hours follow local time wherever you are. The app is in Chinese, Simplified or Traditional. It runs in any browser today; the iPhone app is coming soon, on the US App Store first.</p>
     <p class="links"><a href="/huangli/app/">Open the almanac (in Chinese) ›</a><a href="/huangli/zeri/banjia">Next good day to move (in Chinese) ›</a><a href="/about#en">About Wengua Labs ›</a><a href="/support#english">Help ›</a><a href="/terms#english">Terms ›</a><a href="/privacy#english">Privacy ›</a></p>
   </details>
@@ -1141,9 +1155,9 @@ try { if (localStorage.getItem('huangli.trial.used') === '1') document.querySele
 // 字表只收本页用到的字和词，由 apps/huangli/tests/site-fanti.test.ts 从 App 的 src/domain/fanti.ts 生成：
 // 改了本页文字后跑 MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts 重做；没重做的话这个测试会失败。
 // <fanti>
-var FJ = '问黄历领证开业试个内么课单价见题帮关于们这说听谁择书摆别为话诉办结签约发装过后门选没广录几点费里样来给认农节气对记讲头换论变许传东晋协纪诹览庆编鳌枢权学会凤义继计复宁评两贼级响写着张虑聪钟冲动时员与据当矶减师阳统国间纸处余坏筛荐买针标钱绿属梦类还车订宝满愿扫营杂项财务丧坟寿殡殓图种户带进条馆号较并档岁数语横竖红电资设备机导盖连网账浏请苹词经腊码鸣诞斋宫读笔画欢虚构栋总树温体详亲儿边报从适顺该辈现丢烫喷鹊残册页万祯陈删辑吴线丰荣宽阴灵断叶实转钦镜训运风诠诀罗绍检区细货币汇马镑划随续银暂阅准误规则税确额邮销软吗参栏够术释劝妇显钉旧医询称识隐维链双载脑将组屡补库专脉废归调终蚁灭诗长克绞烧驹栈闭应产仅浅络饭远压脚';
-var FF = '問黃曆領證開業試個內麼課單價見題幫關於們這說聽誰擇書擺別為話訴辦結簽約發裝過後門選沒廣錄幾點費裡樣來給認農節氣對記講頭換論變許傳東晉協紀諏覽慶編鰲樞權學會鳳義繼計復寧評兩賊級響寫著張慮聰鐘沖動時員與據當磯減師陽統國間紙處餘壞篩薦買針標錢綠屬夢類還車訂寶滿願掃營雜項財務喪墳壽殯殮圖種戶帶進條館號較並檔歲數語橫豎紅電資設備機導蓋連網帳瀏請蘋詞經臘碼鳴誕齋宮讀筆畫歡虛構棟總樹溫體詳親兒邊報從適順該輩現丟燙噴鵲殘冊頁萬禎陳刪輯吳線豐榮寬陰靈斷葉實轉欽鏡訓運風詮訣羅紹檢區細貨幣匯馬鎊劃隨續銀暫閱準誤規則稅確額郵銷軟嗎參欄夠術釋勸婦顯釘舊醫詢稱識隱維鏈雙載腦將組屢補庫專脈廢歸調終蟻滅詩長剋絞燒駒棧閉應產僅淺絡飯遠壓腳';
-var FW = '理发 理髮 登录 登入 复核 複核 钟表 鐘錶 周年 週年 三周 三週 打印 列印 委托 委託 设备 裝置 导出 匯出 导入 匯入 一周 一週 反复 反覆 周末 週末 重复 重複 邮箱 電郵 默认 預設 链接 連結 注解 註解 注明 註明 合伙 合夥 周日 週日 周一 週一 周二 週二 周三 週三 周四 週四 周五 週五 周六 週六 服务器 伺服器';
+var FJ = '问黄历领证开业试个内么课单价见题帮关于们这说听谁择书摆别为话诉办结签约发装过后门选没广录几点费里会员钱样来给认农节气对记讲头换论变许传东晋协纪诹览庆编鳌枢权学凤义继计复宁评两贼级响写着张虑聪钟冲动时与据当矶减师阳统国间纸处余坏筛荐买针标绿属梦类还车订宝满账愿扫营杂项财务丧坟寿殡殓灵图种户带进条馆号较并档岁数语横竖红电资设备机导盖长连网浏请苹词经腊码鸣诞斋宫读笔画欢虚构栋总树温详亲儿边报从适顺该辈现丢烫喷鹊残册页万祯旧辑陈删吴线丰荣宽阴断叶实转钦谬镜乌华术训鉴运笺风诠诀铅弹罗绍检区细货币汇马镑划随续银暂阅体准误规则税确额邮销软吗参栏够释劝妇显钉医询称识隐维链双载脑将组铺屡补库湾龄郑专脉废归调终杨离绝迁蚁灭诗克绞烧驹栈闭应产仅浅络饭远压脚';
+var FF = '問黃曆領證開業試個內麼課單價見題幫關於們這說聽誰擇書擺別為話訴辦結簽約發裝過後門選沒廣錄幾點費裡會員錢樣來給認農節氣對記講頭換論變許傳東晉協紀諏覽慶編鰲樞權學鳳義繼計復寧評兩賊級響寫著張慮聰鐘沖動時與據當磯減師陽統國間紙處餘壞篩薦買針標綠屬夢類還車訂寶滿帳願掃營雜項財務喪墳壽殯殮靈圖種戶帶進條館號較並檔歲數語橫豎紅電資設備機導蓋長連網瀏請蘋詞經臘碼鳴誕齋宮讀筆畫歡虛構棟總樹溫詳親兒邊報從適順該輩現丟燙噴鵲殘冊頁萬禎舊輯陳刪吳線豐榮寬陰斷葉實轉欽謬鏡烏華術訓鑑運箋風詮訣鉛彈羅紹檢區細貨幣匯馬鎊劃隨續銀暫閱體準誤規則稅確額郵銷軟嗎參欄夠釋勸婦顯釘醫詢稱識隱維鏈雙載腦將組鋪屢補庫灣齡鄭專脈廢歸調終楊離絕遷蟻滅詩剋絞燒駒棧閉應產僅淺絡飯遠壓腳';
+var FW = '理发 理髮 登录 登入 复核 複核 钟表 鐘錶 周年 週年 三周 三週 打印 列印 委托 委託 设备 裝置 导出 匯出 导入 匯入 一周 一週 反复 反覆 周末 週末 重复 重複 邮箱 電郵 默认 預設 链接 連結 注解 註解 注明 註明 合伙 合夥 周日 週日 周一 週一 周二 週二 周三 週三 周四 週四 周五 週五 周六 週六 回避 迴避 服务器 伺服器 钟义明 鍾義明';
 function toFan(s) {
   var o = '', i, w, k, c, n;
   for (i = 0; i < s.length; ) {
@@ -1495,14 +1509,14 @@ window.addEventListener('pageshow', function (event) {
 showEstimate();
 // 日课单在本页放大，照原来的大小拖着看；不支持弹层的浏览器照旧打开图片
 (function () {
-  var box = document.querySelector('.zoom'), link = document.querySelector('.pro-zoom'), small = link.querySelector('img'), big = box.querySelector('img');
-  link.addEventListener('click', function (e) {
-    link.href = small.src.replace(/pro(-fan)?\.webp/, 'pro-lg$1.webp');
+  var box = document.querySelector('.zoom'), big = box.querySelector('img');
+  [].forEach.call(document.querySelectorAll('.pro-zoom'), function (link) { link.addEventListener('click', function (e) {
+    var small = link.querySelector('img'), red = /\/pro(-fan)?\.webp/.test(small.src); link.href = small.src.replace(/pro(-fan)?\.webp/, 'pro-lg$1.webp');
     if (!box.showModal || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault(); big.src = link.href; big.alt = small.alt; box.showModal(); if (e.detail) box.focus();
     try { history.pushState(Object.assign({}, history.state, { zoom: 1 }), ''); } catch (x) { /* 写不了历史：返回照旧离开 */ }
-    var pan = box.querySelector('.zoom-pan'); big.decode().catch(function () {}).then(function () { pan.scrollLeft = pan.scrollWidth; }); // 竖排从右边读起
-  });
+    var pan = box.querySelector('.zoom-pan'); big.decode().catch(function () {}).then(function () { pan.scrollTop = 0; pan.scrollLeft = red ? pan.scrollWidth : 0; }); // 竖排从右边读起，横排从左边
+  }); });
   box.addEventListener('click', function (e) { if (e.target === box || e.target.closest('button')) box.close(); });
   box.addEventListener('close', function () { if (history.state && history.state.zoom) history.back(); });
   window.addEventListener('popstate', function () { if (box.open && !(history.state && history.state.zoom)) box.close(); }); // 手机上按「返回」先关图
@@ -1571,7 +1585,7 @@ window.addEventListener('hashchange', function () {
   var T = '([\\u3400-\\u9fff])[不没]\\1|是好是坏|「[^「」]{1,6}」|《[^《》]{1,8}》|\\d{1,2}[ \\u00a0]?月[ \\u00a0]?\\d{1,2}[ \\u00a0]?日|\\d[\\d.,:–—-]*[ \\u00a0]?[\\u3400-\\u9fff]|\\d+[–—]\\d+|[甲乙丙丁戊己庚辛壬癸](?:[子丑寅卯辰巳午未申酉戌亥][年月日时]?|日)|(?:[这那哪某每各][一几两]?|[一二两三四五六七八九十百几头])[部个件天年月日条项张本种类票等位次处篇屏样家边卷岁七方]' +
     '|摆在一起看|按你当地时间|钦定协纪辨方书|协纪辨方书|协纪|玉匣记|鳌头通书|鳌头|诹吉便览|诹吉|臞仙肘后神枢|臞仙|董公|历学会通|剋择讲义|剋择|地母经|宿曜经|宿曜|造命宗镜集|周髀算经|开元占经|梦林玄解|滴天髓|罗经解定|择日通书|通书|小六壬|六壬|奇门|许真君|熊宗立|朱权|薛凤祚|洪潮和|沈筠馨|沈桐萱|沈楠媛|问卦|梅花易数|易数|微信|腊八|小年' +
     '|黄历|宜忌|上吉|次吉|大凶|小凶|大忌|小忌|入宅|合婚|领证|日课单|日课|冲煞|出殡|入殓|扣款|续费|账号|签约|提车|出处|古书|老书|合看|安床|安门|安灶|百日宴|营造|眼跳|神诞|斋日|详解|修房|动土|丧事|白事|筛日|选日|定日|生年|剃头|天贼|拜师|上梁|还愿|丧葬|修坟|寿材|做七|迎亲|属相|婚床|小儿关煞|关煞|太岁|流年|节令|月相|年景|兆头|择日师|择日|馆号|留档|四柱|判语|红单|竖排|横排|写明|约合|为准|说宜|说忌|忌票|吉时|怪梦|建房|开店|起房|纸本|序本|速查本|存成|点开|出单|定出|正冲|朝向|本命宿|文昌位|满月酒|剃胎头|嫁娶|纳采' +
-    '|搬家|安葬|装修|开业|婚嫁|结婚|解梦|典籍|宝宝|白话|日子|时辰|什么|可用|选填|一样|会员|首篇|月历|说法|我们家|你家|人话|书目|月费|年费|月付|年付|月度|年度|包月|包年|本月|年年|天数|神名|定为|标为|传为';
+    '|搬家|安葬|装修|开业|婚嫁|结婚|解梦|典籍|宝宝|白话|日子|时辰|什么|可用|选填|一样|会员|首篇|月历|说法|我们家|你家|人话|书目|月费|年费|月付|年付|月度|年度|包月|包年|本月|年年|天数|神名|定为|标为|传为|黄道日';
   // 虚字：分词切出来的单字里，不是这些字的两三个挨在一起，多半是它不认得的一个词（神名、胎神、扣钱、逐卷），也并成一块
   var F = '的了是和与在也都就还或而及把被对给从到向往按照比跟让叫用有没不别这那哪每各某几一二两三四五六七八九十百千个只先再又才很更最太等时里上下中内外前后看查选挑算填点写说读去来要能会可好多少大小你我他她它们谁吗呢吧为以且所将着请做共事人书日月年天家版';
   var seg = window.Intl && Intl.Segmenter ? new Intl.Segmenter('zh', { granularity: 'word' }) : null, rx = {};

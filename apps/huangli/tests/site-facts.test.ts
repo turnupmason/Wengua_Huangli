@@ -120,7 +120,7 @@ describe('链接、图', () => {
     for (const [, id] of body.matchAll(/href="#([\w-]+)"/g)) expect(ids.has(id), id).toBe(true);
     const can = new Set(EVENT_LIST.map((e) => e.id).filter((e) => !HIDDEN_EVENTS.includes(e)));
     const asked = [...body.matchAll(/#\/pick\?e=(\w+)/g)].map((m) => m[1]);
-    expect(asked.length).toBeGreaterThan(20);
+    expect(asked.length).toBeGreaterThan(10); // 2026-12-30 起多数事直接指到「按事看吉日」那一页
     for (const e of asked) expect(can.has(e as never), e).toBe(true);
     // 顶栏的次序同各节的次序
     const nav = [...body.slice(0, body.indexOf('</nav>')).matchAll(/<a href="#(\w+)"/g)].map((m) => m[1]);
@@ -138,7 +138,7 @@ describe('链接、图', () => {
       return [(v & 0x3fff) + 1, ((v >> 14) & 0x3fff) + 1];
     };
     const imgs = [...body.matchAll(/<img ([^>]+)>/g)].map((m) => m[1]).filter((a) => a.includes('src=')); // 看大图那个空框点开才填
-    expect(imgs.length).toBe(6);
+    expect(imgs.length).toBe(8); // 2026-12-30 加客户单、核对单两张样张
     for (const a of imgs) {
       const name = /src="\/huangli\/img\/([\w-]+)\.webp"/.exec(a)![1];
       const [w, h] = [Number(/width="(\d+)"/.exec(a)![1]), Number(/height="(\d+)"/.exec(a)![1])];

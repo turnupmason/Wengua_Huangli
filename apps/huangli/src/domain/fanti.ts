@@ -317,7 +317,7 @@ function keepIn(all: string, at: number, s: string, conv: (x: string) => string,
  * 输入框里的字另见 text()（提示语照转）。
  */
 export const KEEP = '[data-nofan], pre, script, style, [contenteditable]';
-const ATTRS = ['placeholder', 'title', 'aria-label', 'aria-description', 'alt', 'data-k']; // data-k：打印单窄屏卡片的栏名（第四轮 G-33）
+const ATTRS = ['placeholder', 'title', 'aria-label', 'aria-description', 'alt']; // data-k 是样式认栏目用的，不转：转了以后繁体的客户单排版全散（2026-12-30）
 /** 节点 → { 文字或属性名: [React 写的原字, 我们显示的字] } */
 const memo = new WeakMap<Node, Map<string, [string, string]>>();
 
