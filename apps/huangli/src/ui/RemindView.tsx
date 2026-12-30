@@ -138,7 +138,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
   useEffect(() => { if (no) document.querySelector('.remind-warn')?.scrollIntoView({ block: 'center' }); }, [no]);
   const any = anyOn(r), [fang] = useState(!!r.fang); // 进来时开着的，关掉以后那一格不马上收走
   const mine = <Row on={!!r.picked} set={(v) => void change({ picked: v }, v)} title="定好的日子" say="提前 7 天、前一晚 8 点、当天早上各说一次。">
-    {r.picked && <p className="remind-note">{tidy('婚礼、搬家、开业、装修、立碑要早准备，提前 45 天多说一次，定得更早的，单子上没勾的每三周问一回；出远门提前两周多说一次；理发、约饭只说前一晚和当天。搬完家、做完手术的，过一阵再问一声。')}</p>}
+    {r.picked && <details className="remind-other"><summary>哪些会多说几次</summary><p className="remind-note">{tidy('婚礼、搬家、开业、装修、立碑要早准备，提前 45 天多说一次，定得更早的，单子上没勾的每三周问一回；出远门提前两周多说一次；理发、约饭只说前一晚和当天；每月都记的说前一晚和当天，还款的早几天说。搬完家、做完手术的，过一阵再问一声。')}</p></details>}
     {r.picked && <label className="remind-switch"><span>{tidy('辞职、看病这类，锁屏上不写是什么事')}</span><input type="checkbox" role="switch" checked={!r.full} onChange={(e) => void change({ full: e.target.checked ? undefined : true }, !e.target.checked)} /></label> /* 近视手术不怕人看见的，关掉就写全（10g-A）；和定日卡上那个勾同一个方向，不一正一反（31i-5） */}
     {r.picked && <p className="remind-note">{tidy(r.full ? '辞职、看病、手术这类也写全，要备什么一起说。桌面和首页上照旧不写；自己勾了「不写是什么事」的，锁屏上也不写。' : '只写「明天有件你记下的事」，点开才看得到是什么。别的事照写名字；有哪件不想写出来的，在那件的卡片上勾「不写是什么事」。')}</p>}
     <Picks xs={picks} />
@@ -175,6 +175,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
       </Row>],
       ['fest', <Row on={!!r.fest} set={(v) => void change({ fest: v }, v)} title="过节" say="小年、除夕、清明、端午、中秋、冬至这些，提前 3 天说一声照老规矩做什么。">
         {r.fest && <><p className="remind-note">{tidy('腊八、小年、除夕前一晚再说一次；正月初九拜天公，前一晚说。除夕前一个多月、腊八过后、腊月十九各说一次过年安排。')}</p><ZaoPick /></>}
+        {!r.fest && !!r.call && r.call >= nowClock().day && <label className="remind-switch"><span>{tidy(`${shortIn([{ date: r.call }])(r.call)}给家里打电话，到点说一声`)}</span><input type="checkbox" role="switch" checked onChange={() => void change({ call: undefined }, false)} /></label> /* 在过年安排里开的，这里要看得见、关得掉（盲审四 v19m-9） */}
       </Row>],
       ['week', <Row on={!!r.week} set={(v) => void change({ week: v }, v)} title="下周怎么安排" say="周日晚上 7 点说一声：下周家里有什么日子、哪几天吉利。都没有就不响。">
         <p className="remind-note"><a href="#/zhou">先看这一周<span className="go" aria-hidden="true"> ›</span></a></p>

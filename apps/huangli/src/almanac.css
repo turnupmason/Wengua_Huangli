@@ -95,12 +95,14 @@
 .alm-jia-compass p { grid-column: 1 / -1; margin: 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .alm-jia-compass button, .alm-jia-clear { height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
 .alm-jia-clear { justify-self: start; }
+.alm-jia-ask > span { display: block; margin-bottom: 8px; }
+.alm-jia-ask .alm-jia-clear + .alm-jia-clear { margin-left: 10px; }
 .leaf-mine { margin: 0; padding: 10px 16px; border-top: 1px dashed var(--rule-2); font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 /* 「填上生日」：跟全站的文字按钮一个样（朱色、粗、下划线），不是浏览器默认的蓝链接 */
 .leaf-mine :is(a, .leaf-mine-go) { padding: 12px 2px; margin: 0 -2px; border: 0; background: none; color: var(--zhu); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .alm-couple .alm-src { grid-column: 1 / -1; margin: 0; }
 .alm-elders { grid-column: 1 / -1; font: var(--fs-md) var(--sn); color: var(--mo-2); }
-.alm-elders summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.alm-elders summary { min-height: 44px; padding-block: 8px; display: flex; align-items: center; cursor: pointer; }
 .alm-couple .alm-elders label { display: flex; gap: 10px; min-height: 44px; padding-block: calc((44px - 1lh) / 2); color: var(--mo); }
 @media (max-width: 999px) {
   /* 手机上十五件事一眼全看见（2026-12-03：横向滑动时用户找不到要看的事）。 */
@@ -131,7 +133,8 @@
 .alm-cal { padding: 16px 14px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--rule); box-shadow: 0 18px 40px -30px rgba(31, 28, 23, 0.35); }
 .alm-calhead { display: flex; align-items: center; gap: 6px; }
 .alm-nav { width: 36px; height: 36px; flex: none; border-radius: 50%; border: 1px solid var(--rule-2); background: none; color: var(--mo); font-size: var(--fs-xl); line-height: 1; cursor: pointer; }
-@media (hover: hover) { .alm-nav:hover { border-color: var(--zhu); color: var(--zhu); } }
+.alm-nav:disabled { opacity: .35; cursor: default; }
+@media (hover: hover) { .alm-nav:hover:enabled { border-color: var(--zhu); color: var(--zhu); } }
 .alm-ym { display: flex; align-items: center; gap: 2px; margin: 0 4px; }
 .alm-ym select, .alm-ymsel::after {
   appearance: none; -webkit-appearance: none; height: 44px; padding: 0 20px 0 6px; border: 0; border-radius: 10px; background: transparent; color: var(--mo); cursor: pointer;
@@ -305,8 +308,6 @@ html[data-fs='3'] .alm-rank-head i { display: table; margin: 0 0 4px; } /* 超�
 .alm-why-all { margin-top: 4px; font-size: var(--fs-md); }
 .alm-why-all summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; list-style: none; color: var(--jin); font: 600 var(--fs-sm) var(--sn); }
 .alm-why-all summary::-webkit-details-marker { display: none; }
-.alm-why-all summary::before { content: '▸ '; }
-.alm-why-all[open] summary::before { content: '▾ '; }
 .alm-why-note { color: var(--mo-3); font: var(--fs-md)/1.6 var(--sn); }
 .alm-why-note.alm-taishen { color: var(--mo); }
 .alm-basis-title { margin: 0 0 4px; font: 600 var(--fs-lg)/1.4 var(--hd); letter-spacing: 0.08em; color: var(--mo); }
@@ -345,6 +346,7 @@ html[data-fs='3'] .alm-rank-head i { display: table; margin: 0 0 4px; } /* 超�
 /* 320 宽：上月、下月、今天都保持 44px，放不下时「今天」折到下一行 */
 @media (max-width: 359px) {
   .alm-calhead { flex-wrap: wrap; gap: 2px; row-gap: 6px; }
+  .alm-ym { gap: 4px; margin-right: 4px; } /* 小三角不贴着后一个字、后一颗钮 */
   .alm-ym select, .alm-ymsel::after { padding: 0 16px 0 4px; letter-spacing: 0; }
   .alm-today-btn { padding: 0 8px; font-size: var(--fs-sm); }
 }
@@ -416,7 +418,7 @@ html[data-fs='3'] .alm-rank-head i { display: table; margin: 0 0 4px; } /* 超�
 .alm-snap button { min-height: 44px; margin-top: 4px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--ji); background: none; color: var(--ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 /* 合婚提示、整年降级：中性信息块，不用整块红色警告（F-27、F-10） */
 .alm-infoline { margin: 10px 0 0; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo-2); font: var(--fs-md)/1.6 var(--sn); }
-.alm-infoline summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--mo); font-weight: 600; }
+.alm-infoline summary { min-height: 44px; padding-block: 8px; display: flex; align-items: center; cursor: pointer; color: var(--mo); font-weight: 600; }
 .alm-infoline p { margin: 4px 0 0; }
 .alm-yeardown { border-left: 4px solid var(--jin); }
 .alm-yeardown b { color: var(--mo); }

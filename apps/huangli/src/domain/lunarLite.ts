@@ -39,8 +39,12 @@ export function lunarToSolar(y: number, m: number, d: number): string {
 export const MON_CN = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'];
 export const dayCn = (d: number) => (d <= 10 ? `初${'一二三四五六七八九十'[d - 1]}` : d < 20 ? `十${'一二三四五六七八九'[d - 11]}` : d === 20 ? '二十' : d < 30 ? `廿${'一二三四五六七八九'[d - 21]}` : '三十');
 /** 节气名，和这个节气在表里最早是几月几日。 */
-const TERMS: [string, string][] = [['立春', '02-03'], ['春分', '03-19'], ['清明', '04-04'], ['立夏', '05-04'], ['夏至', '06-20'], ['立秋', '08-06'], ['秋分', '09-22'], ['立冬', '11-06'], ['冬至', '12-21']];
+const TERMS: [string, string][] = [['立春', '02-03'], ['春分', '03-19'], ['清明', '04-04'], ['立夏', '05-04'], ['夏至', '06-20'], ['立秋', '08-06'], ['秋分', '09-22'], ['立冬', '11-06'], ['冬至', '12-21'],
+  ['小寒', '01-04'], ['惊蛰', '03-04'], ['芒种', '06-04'], ['小暑', '07-05'], ['白露', '09-06'], ['寒露', '10-07'], ['大雪', '12-06']];
+const BIG = 9; // 前九个是分、至、四立、清明
 /** 公历这一年的分、至、四立、清明是哪天。 */
 export const termDay = (y: number, name: string): string => { const i = TERMS.findIndex(([t]) => t === name); return iso(num(`${y}-${TERMS[i][1]}`) + Number(terms[(y - FROM) * TERMS.length + i] ?? 0)); };
 /** 这天交的是不是分、至、四立、清明；别的节气给空。 */
-export const termOn = (date: string): string => TERMS.find(([t]) => termDay(Number(date.slice(0, 4)), t) === date)?.[0] ?? '';
+export const termOn = (date: string): string => TERMS.slice(0, BIG).find(([t]) => termDay(Number(date.slice(0, 4)), t) === date)?.[0] ?? '';
+/** 这天交的是哪个「节」（换月的十二个，不算中气）；不交节给空。 */
+export const jieOn = (date: string): string => TERMS.find(([t]) => !/[分至]$/.test(t) && termDay(Number(date.slice(0, 4)), t) === date)?.[0] ?? '';

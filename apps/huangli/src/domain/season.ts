@@ -5,7 +5,7 @@
  */
 import { lunarOf, termDay } from './lunarLite';
 import { leftSay } from './countdown';
-import { gap, lunarToSolar } from './familyDays';
+import { gap, lunarToSolar, mdOf, plus } from './familyDays';
 
 /** hour：几点好这一句的开头；空的＝这天的事本来就有定时候，what 里写了。 */
 export interface Season { key: string; name: string; date: string; what: string; hour: string; /** 白天没有好钟点时照习俗说的 */ usual?: string; /** 家里有白事的头一年，换过说法了（inMourning） */ mourn?: true }
@@ -23,7 +23,7 @@ const ROWS: Row[] = [
   ['chuwu', '正月初五', [1, 5], '北方叫「破五」，吃饺子；南方多在这天迎财神、开市。', '迎财神、开门'],
   ['chuqi', '正月初七，人日', [1, 7], '旧说是人的生日，有吃七样菜做的「七宝羹」的习俗。', ''],
   ['kaigong', '正月初八', [1, 8], '年后开工、开市多在初四到初八，照习俗的日子办就好，不用另挑；新店头一次开张的才另挑日子。', '开门'],
-  ['chujiu', '正月初九，拜天公', [1, 9], '玉皇诞，福建、台湾、南洋的福建人多在初八夜到初九子时摆供祭拜。', ''],
+  ['chujiu', '正月初九，拜天公', [1, 9], '玉皇诞，福建、台湾、南洋的福建人多在前一晚 11 点以后开始拜，就是{前一天}夜里。', ''],
   ['yuanxiao', '元宵', [1, 15], '赏花灯、猜灯谜、吃元宵（汤圆）。'],
   ['longtaitou', '二月二，龙抬头', [2, 2], '北方有理发、吃春饼的习俗。'], // 钟点是那天平常办事的，理发几点、宜不宜看理发页（盲审三 t22m-2、t17m-5）
   ['qingming', '清明', '清明', '扫墓祭祖、踏青。', '上坟'],
@@ -47,7 +47,7 @@ export function seasons(today: string, all = false, zao?: '23' | '24'): Season[]
   };
   return ROWS.filter(([key]) => (all || !QUIET.has(key)) && !(zao && key === (zao === '24' ? 'xiaonian' : 'xiaonian2')))
     .map((x): Row => (zao && x[0].startsWith('xiaonian') ? ['xiaonian', '小年，送灶', x[2], ROWS.find(([k]) => k === 'xiaonian')![3].replace(zao === '23' ? /，广东叫「谢灶」|北方多在[^。]*。/g : /北方多在[^。]*。/, ''), x[4]] : x))
-    .map(([key, name, at, what, hour = '办事' /* 不带「出门」：出远门避开几点另有一句（32j-1） */, usual]) => ({ key, name, what, hour, ...(usual ? { usual } : {}), date: [0, 1].map((k) => on(at, k)).find((x) => x >= today)! })).sort((a, b) => a.date.localeCompare(b.date));
+    .map(([key, name, at, what, hour = '办事' /* 不带「出门」：出远门避开几点另有一句（32j-1） */, usual]) => ({ key, name, what, hour, ...(usual ? { usual } : {}), date: [0, 1].map((k) => on(at, k)).find((x) => x >= today)! })).map((s) => ({ ...s, what: s.what.replace('{前一天}', mdOf(plus(s.date, -1))) }) /* 拜天公：是哪天夜里 */).sort((a, b) => a.date.localeCompare(b.date));
 }
 /**
  * 这天的事几点好，一句，不带句号；过年安排、我们家的一年、提醒、首页倒数都用这一句。h：那天的好时辰「9–11、19–21 点」，取不到就不说。

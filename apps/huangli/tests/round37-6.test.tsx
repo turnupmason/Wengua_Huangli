@@ -453,7 +453,7 @@ describe('行首的开括号顶到左边线、时辰名不拆（line-start 三�
     expect(code.textContent).toBe('七元大败煞（「大不宜」「凶曜不须为」）');
     expect([...code.querySelectorAll('.pq-l')].map((x) => x.textContent)).toContain('（');
     expect(view).toContain('{tidy(prev.title, 6, true)');
-    expect(view).toContain('{tidy(next.title, 6, true)}');
+    expect(view).toContain('{tidy(`${next.title} ›`, 6, true)}');
   });
   it('检索页：总数那句、相关词那句、书名、表格摘要都过折行和标点的那一道；摘要里的时辰名不拆', () => {
     expect(view).toContain('{tidyUser(`「${q}」${fb || ff ?');
@@ -601,7 +601,7 @@ describe('第四轮：抄哪条、停在哪、搜不到给什么（30 天重走�
   it('从梦来的搜不到，给梦里常见的，不给嫁娶、动土；到了停在搜索框，不滚过它', () => {
     expect(DREAM_TERMS.map(([a]) => a)).toEqual(['水', '蛇', '牙齿', '考试', '过世的人']);
     expect(view).toMatch(/const dreamy = \/梦\/\.test\(q\) \|\| ff === 'minsu';/);
-    expect(view).toMatch(/const pick = ff === 'minsu' (?:\|\| \w+ )*\? null : pickOf\(q\);/);
+    expect(view).toMatch(/const pick0 = ff === 'minsu' (?:\|\| \w+ )*\? null : pickOf\(q\);/);
     expect(view).toMatch(/querySelector\('\.dj-search'\)\?\.scrollIntoView/);
     expect(view).not.toMatch(/dj-total'\);\s*total\?\.scrollIntoView/);
     expect(view).toMatch(/className="dj-note alm-nw">第 /); // 「第 1 / 10 页」不拆

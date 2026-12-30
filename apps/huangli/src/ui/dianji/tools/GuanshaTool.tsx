@@ -6,8 +6,7 @@
 import { onlyHere } from '../../../services/stays';
 import { Fragment, useState, type ReactNode } from 'react';
 import { Bits, tidy } from '../../tidy';
-import { PERIOD } from '../../../domain/hourSay';
-import { ANIMALS, Bad, BadTime, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, LATE_ZI, useRun } from '../toolKit';
+import { ANIMALS, Bad, BadTime, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, LATE_ZI, shiSay, useRun } from '../toolKit';
 import { BirthInput } from '../../BirthInput';
 import { Answer, More, TagTable, Todo } from '../answer';
 import { bornKids, normTime, overdue, useJia } from '../../../services/jia';
@@ -22,7 +21,7 @@ const calc = late(() => import('../../../domain/guansha'));
 type F = { date: string; time: string; name: string };
 type Res = { bz: Bz; rows: ReturnType<typeof guansha> };
 const BOOK = { a: '《鳌头通书》', q: '《臞仙肘后神枢》' } as const;
-const hours = (z: string) => [...z].map((c) => PERIOD[c]).join('、');
+const hours = (z: string) => [...z].map((c) => shiSay(c)).join('、');
 /** 书里缺字印作「□」（如「□胸关」），页面上不显示这个方框。 */
 const nm = (label: string) => label.replace(/□/g, '');
 const short = (label: string) => nm(label).replace(/（.*）$/, '');
@@ -173,7 +172,7 @@ export default function GuanshaTool() {
               // 设计复审 g5-38：卡里原唯一一行是「出生时刻 没填」，看不到是哪个关——先列关名，没填时刻的提示放最后、灰字
               rows={[
                 ...(topics.length > 1 ? [['说的是', real ? <><Bits>{real}</Bits>{vagueSay && <small>{tidy(vagueSay)}</small>}</> : vagueSay] as [ReactNode, ReactNode]] : []),
-                res.bz.tZhi ? ['出生时刻', <>{tidy(PERIOD[res.bz.tZhi])}<small>{tidy("大多数关看生在哪个时辰")}</small></>] : ['出生时刻', <small>{tidy("没填；大多数关看生在哪个时辰，填上才看得全")}</small>],
+                res.bz.tZhi ? ['出生时刻', <>{tidy(shiSay(res.bz.tZhi))}<small>{tidy("大多数关看生在哪个时辰")}</small></>] : ['出生时刻', <small>{tidy("没填；大多数关看生在哪个时辰，填上才看得全")}</small>],
               ]}
             />
             {hits.length > 0 && (

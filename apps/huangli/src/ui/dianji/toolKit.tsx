@@ -11,8 +11,9 @@ import { stays } from '../../services/stays';
 import { lazyRetry, retryAll, useNetOnce } from '../shell';
 import { land } from '../stay';
 import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone, cityName, isDay } from '../../domain/almanacShared';
+import { hourTag } from '../../domain/hourLabels';
 import { Direction, useLabelNote } from '../JiaParts';
-import { normTime, putBirth, useJia, type Jia, type Someone } from '../../services/jia';
+import { leadBirth, normTime, putBirth, useJia, wifeLead, type Jia, type Someone } from '../../services/jia';
 import { shareCard, copyWords } from './toolShareLazy';
 import { CARD_NOTE } from '../../domain/shareLimit';
 import { cardLine } from './cardLine';
@@ -59,6 +60,8 @@ export const split = (date: string, time: string) => {
 /** 夜里 23 点后出生的归哪天：合婚、起名、小儿关煞同一句（f30-1）。 */
 export const LATE_ZI = '23 点以后出生的（夜里的子时），日子按当天、时辰按子时看；也有老先生算作第二天。';
 export const ZHI_HOUR: Record<string, string> = { 子: '23–1 点', 丑: '1–3 点', 寅: '3–5 点', 卯: '5–7 点', 辰: '7–9 点', 巳: '9–11 点', 午: '11–13 点', 未: '13–15 点', 申: '15–17 点', 酉: '17–19 点', 戌: '19–21 点', 亥: '21–23 点' };
+/** 「子时（23–1 点，半夜）」：不说哪一天的，用这个；domain/hourSay.ts PERIOD 的「前一天 23 点」说的是挑好的某一天，写在生时上会看成早一天（盲审四 v12m-5）。 */
+export const shiSay = (z: string) => `${z}时（${ZHI_HOUR[z]}，${hourTag(z)}）`;
 export const ANIMALS = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
 
 /**
@@ -278,7 +281,7 @@ export function useReveal(key: unknown) {
       land(() => {
         const sum = el.closest('.dj-tool')?.querySelector<HTMLElement>(el.querySelector('.dj-nohit') /* 没看懂、要他改字的：停在输入框 */ ? '.pro-card' : '.is-shut') ?? el;
         sum.style.scrollMarginTop = el.style.scrollMarginTop;
-        sum.scrollIntoView({ block: 'start', behavior: 'instant' });
+        sum.scrollIntoView?.({ block: 'start', behavior: 'instant' });
       });
     });
     return () => cancelAnimationFrame(frame);
@@ -450,3 +453,17 @@ export function ShanPick({ at, value, onChange, hint = '', optional }: { at?: Ba
 export const jianSay = (main: string, p: string) => (main.includes('偏') ? `门朝${main}、略偏向${p.length === 1 ? `正${p}` : p.replace(/偏.*$/, '')}` : `门朝${main}、略偏${p.split('偏')[1] ?? p}`);
 /** 坐向那次是按别的一套算的。 */
 export const zxOtherSet = (saved: unknown, jia: Jia) => { const s = (saved as { set?: string } | undefined)?.set; return s !== undefined && s !== (jia.name ?? ''); };
+
+/** 坐向工具里手填了和「我家」这一套主事人不同的生日。 */
+export const typedBirth = (jia: Jia, birth: string) => !!birth && birth !== (leadBirth(jia) ?? '');
+/** 坐向工具按一个人称呼：「我家」选了一个人，或还没填大人的生日（第六轮 I-03）。 */
+export const soloOf = (jia: Jia) => !!jia.single || (!jia.birth && !jia.nvBirth);
+/** 坐向、哪年哪月动工按谁、哪处房子算的那一套；去选日子也带这一套。 */
+export const zxJia = (jia: Jia, shan: string, birth: string): Jia => {
+  const k = wifeLead(jia) ? (['nvBirth', 'nvTime'] as const) : (['birth', 'time'] as const);
+  // 第六轮 I-03：「我家」没填大人的生日（新用户直接在这里填自己的生日），就是「你」一个人，不假设有丈夫、妻子
+  const solo = soloOf(jia);
+  // 第九轮回归（v14-B2）：手填的生日和这一套主事人的不同，是另一个人（多半是自己）——按「你」一个人算，不套这一套的称呼、不带配偶
+  if (typedBirth(jia, birth)) return { single: true, birth, shan, ...(jia.single ? { sex: jia.sex } : {}) }; // 一个人那一套改生日：性别照这一套（单身女性的出生年同时当女命）
+  return { ...jia, [k[0]]: birth || undefined, [k[1]]: birth === jia[k[0]] ? jia[k[1]] : undefined, shan, noHouse: undefined, places: undefined, ...(solo ? { single: true } : {}) };
+};

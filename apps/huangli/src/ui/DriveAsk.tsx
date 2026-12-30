@@ -4,6 +4,7 @@ import { nowClock } from '../domain/almanacShared';
 import { cutAfter } from '../domain/cutAfter';
 import { clockOf, ringAt } from '../domain/drive';
 import { mdOf, weekOf } from '../domain/familyDays';
+import { farZone, placeName } from '../domain/placeClock';
 import { eveningAt } from '../domain/hourLabels';
 import { askDrive, driveDays, goAt, putDrive, useDrive } from '../services/drive';
 import { putAsk, readAsk } from '../services/homeLine';
@@ -24,9 +25,10 @@ import './remind.css';
 export function GoClock({ date }: { date: string }) {
   const x = useDrive(), [jia] = useJia(), [err, setErr] = useState('');
   const at = goAt(date, x) ?? '', say = useRemote<string>(at ? `go:${date}|${at}|${JSON.stringify(jia)}` : null, () => tripHour(date, at)).data;
+  const z = farZone('chuxing', date); // 按国内时间的，填的是国内几点（v18m-2）
   return (
     <div className="home-form">
-      <label><span>{comingDates('').some((t) => t.event === 'chuxing' && t.date === date && /返程|回程/.test(t.name)) ? '我几点往回走（选填）' /* 返程是从外地走（r25h-7） */ : x.on ? '这天几点出家门（选填）' : '我几点出家门（选填）' /* 出家门还是起飞说清楚（r08-N5） */}</span><DateBox type="time" value={at} onChange={(e) => { const { [date]: _, ...rest } = x.go ?? {}; setErr(putDrive({ go: { ...rest, ...(e.target.value ? { [date]: e.target.value } : {}) } }) ? '' : NO_SAVE); }} /></label>
+      <label><span>{z ? `${placeName(z)}几点出门（填${placeName(z)}的钟点，选填）` : comingDates('').some((t) => t.event === 'chuxing' && t.date === date && /返程|回程/.test(t.name)) ? '我几点往回走（选填）' /* 返程是从外地走（r25h-7） */ : x.on ? '这天几点出家门（选填）' : '我几点出家门（选填）' /* 出家门还是起飞说清楚（r08-N5） */}</span><DateBox type="time" value={at} onChange={(e) => { const { [date]: _, ...rest } = x.go ?? {}; setErr(putDrive({ go: { ...rest, ...(e.target.value ? { [date]: e.target.value } : {}) } }) ? '' : NO_SAVE); }} /></label>
       {(err || (at && say)) && <p role={err ? 'alert' : 'status'}>{tidy(err || `${say}。`)}</p>}
     </div>
   );

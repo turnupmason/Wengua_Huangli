@@ -6,7 +6,7 @@ import { dayName, sameShop } from '../domain/countdown';
 import { nowClock, type EventId } from '../domain/almanacShared';
 import { gap, plus, yearOf } from '../domain/familyDays';
 import { fetchOften, type OftenItem } from './api';
-import { answerOf } from './answers';
+import { answerOf, openDates } from './answers';
 import { comingDates, dianOf as shopIn, sameHouse, type Coming } from './picked';
 import { renoEnd, renoShop } from './reno';
 
@@ -17,7 +17,7 @@ const placeOf = ({ name: n, event: e }: Thing): [line: string, no: number][] =>
   : e === 'jiaqu' ? (n === '领证' ? [['证', 1]] : [['婚', 3], ['证', 2]])
   : e === 'xiezhen' ? (/婚/.test(n) ? [['证', 1]] : [])
   : e === 'qiyue' ? (!/签(约|合同|租约)$/.test(n) ? [] : shopIn(n) ? [['店', 1]] : /房|租/.test(n) ? [['家', 1]] : [])
-  : e === 'maifang' ? [['家', 1]] : e === 'dongtu' ? [['家', 2]] : e === 'shangliang' ? [['家', 3]]
+  : e === 'maifang' ? [['家', 1]] : e === 'dongtu' ? [['家', 2]] : e === 'dingsang' ? [['家', 2.3]] : e === 'zhuqiang' ? [['家', 2.7]] : e === 'xietu' ? [['家', 5.5]] /* 盲审四 v05m-4 */ : e === 'shuzhu' ? [['家', 2.5]] : e === 'shangliang' ? [['家', 3]] : e === 'gaiwu' ? [['家', 3.5]]
   : e === 'zhuangxiu' ? [shopIn(n) || renoShop(n) ? ['店', 2] : ['家', 4]]
   : e === 'anmen' ? [shopIn(n) ? ['店', 3] : ['家', 5]] : e === 'anzao' ? [['家', 5]]
   : e === 'kaiye' ? (/开工|收工|年后|复工/.test(n) ? [] : [['店', 4]])
@@ -38,6 +38,9 @@ export function orderOf(event: EventId, word: string, shop: string, today: strin
   }
   return out;
 }
+/** 换了日子以后落到它后面去的那几件：本该在前头的订婚、过大礼、动土、签约，婚礼前铺的床（盲审四 v03m-1）。先办婚礼后领证的多，不说。 */
+export const lateNow = (me: Thing & { date: string }, today: string): Coming[] => openDates(today).filter((x) => x.event && !x.guest && x.date > me.date && x.event !== me.event && sameShop(me.name, x.name) && sameHouse(x, me)
+  && ((me.event === 'jiaqu' && me.name !== '领证' && x.event === 'anchuang') || placeOf(me).some(([l, n]) => l !== '证' && Math.floor(n) !== 5 && placeOf(x).some(([l2, n2]) => l2 === l && n2 < n && n2 !== 5))));
 /** 「旺角店开业」在这家店里只叫「开业」。 */
 export const inShop = (name: string): string => name.slice(shopIn(name).length);
 /** 夹在中间的不到三星期，数一数还剩哪几天能办（凶的、没有钟点的不算）；太长的不数，给空。 */

@@ -1,7 +1,7 @@
 /** 「今天顺不顺」（D-0043 第三节）：两下记完，漏了不催。下午五点以前问昨天，以后问今天。 */
 import { useState } from 'react';
 import { useAsk } from './TodayExtras';
-import { nowClock } from '../domain/almanacShared';
+import { chosenZone, cityName, nowClock, ymd } from '../domain/almanacShared';
 import { cutSaid, fieldHelp } from '../domain/fieldHelp';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { again, askDay, NOTE_MAX, noteHint, sameNote, sameSay, SHUN_WORD, shunSays, shunTitle, type Shun } from '../domain/shun';
@@ -67,7 +67,7 @@ export function ShunCard({ page }: { page?: string }) {
   const [ask] = useState(() => day === today || askYesterday(today));
   const [had] = useState(() => day !== today && !!all[day]); // 昨晚答过的，早上不再问（N34-9），只留看规律那行
   const x = all[day], n = Object.keys(all).length;
-  const name = `${day === today ? '今天' : '昨天'}${page && page !== today ? `（${Number(day.slice(5, 7))}月${Number(day.slice(8))}日）` : ''}`;
+  const name = `${today === ymd(new Date()) ? '' : cityName(chosenZone('') ?? '') /* 办事地选了别处，屏上不留两个「今天」（盲审四 v19m-4） */}${day === today ? '今天' : '昨天'}${page && page !== today ? `（${Number(day.slice(5, 7))}月${Number(day.slice(8))}日）` : ''}`;
   // 正问着「每晚 9 点说一声」「昨天那一课准不准」的，这句先让着；今天点过的照样能改
   const [sad] = useState(() => { const h = homeNow(today); return !!h.sad?.(today) || !!h.sad?.(day); }); // 做七没完、忌日当天和第二天不问（N26-5）
   const may = useAsk('shun', ask && !sad && !x, ['back', 'daily']);

@@ -207,7 +207,7 @@ describe('这一批改的', () => {
     expect(t).toMatch(/对上了\s5\s个/);
     expect(t).toContain('书里说可以不算的');
     expect(t).toContain('鸡飞关：按生日有这一关，书里说夜里出生的无妨，不算在内。');
-    expect(t).toContain('《鳌头通书》「鸡飞关」生时逢子时（前一天 23 点到 1 点，半夜）。书里还说，夜里出生的无妨。所以不算在内。'); // 原文照旧点得开
+    expect(t).toContain('《鳌头通书》「鸡飞关」生时逢子时（23–1 点，半夜）。书里还说，夜里出生的无妨。所以不算在内。'); // 原文照旧点得开
     expect([...document.querySelectorAll('.dj-result table tr')].find((r) => r.textContent!.startsWith('鸡飞关'))!.textContent).toBe('鸡飞关不算在内不犯');
     expect(t).toContain('借汉朝名将李广射箭作比；三、六、九、十二岁这几年多留心磕碰书里叫「李广将军箭」；出自《鳌头通书》；书里说八字里有相冲才算；这个生辰午子相冲');
     expect(t).toContain(LATE_ZI);

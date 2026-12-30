@@ -244,9 +244,26 @@ describe('房子朝向配日子：这个月没有的，当场给往后最近的�
     expect(result()).toContain(near.best ? `最近${md(near.d)}` : `最近的好日子是${md(near.d)}`);
     expect(result()).toContain('这天有三处不合，都在人身上，和房子没有不合');
   });
+  it('光看房子是「平」、把人算上才成「凶」的，照实说，不说「合得来，是这天本身不好」（v28m 中3）', async () => {
+    jia({ single: true, birth: '1971-03-08', shan: '子' });
+    open('zuoxiang');
+    fireEvent.change(screen.getByLabelText('要办的事'), { target: { value: 'xiuzao' } });
+    fireEvent.change(document.querySelectorAll('input[type=date]')[1], { target: { value: '2028-05-15' } });
+    await press('看结果');
+    await until(/2028年5月15日：凶/);
+    expect(result()).toMatch(/和房子朝向相合，和.{1,3}没有相合，这个月还相冲。光看房子是「平」，把.{1,3}也算上就是「凶」/);
+    expect(result()).not.toContain('是这天本身不好');
+  });
 });
 
 describe('出行（p04-N6）', () => {
+  it('8 点走正赶上 7–11 点，午时又是凶时：叫人过了 13 点再走（v28m-4）', async () => {
+    open('chuxing');
+    fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: '2027-01-02' } });
+    fireEvent.change(document.querySelector('input[type=time]')!, { target: { value: '08:00' } });
+    await press('看出行');
+    await waitFor(() => expect(result()).toMatch(/过了 ?13 ?点再走/), { timeout: 15000 });
+  });
   it('一打开就填好今天，直接点就出结果', async () => {
     open('chuxing');
     await press('看出行');

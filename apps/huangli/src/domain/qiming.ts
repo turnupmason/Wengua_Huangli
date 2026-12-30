@@ -331,16 +331,22 @@ export function parsePinyin(syl: string): [string, string, number] {
 const rhymeCore = (f: string) => (f.length > 1 && 'iuü'.includes(f[0]) ? f.slice(1) : f);
 
 /** 连姓念出来不好听的词（第十一轮 r13-7「沈凡」听着像「审犯」）。shortcut: 手挑的常见词，不是全表；有人再报再加。 */
-const BAD_SOUND: [string, [string, string, number][]][] = '审犯:shen3 fan4|犯人:fan4 ren2|犯法:fan4 fa3|饭桶:fan4 tong3|饭渣:fan4 zha1|肚子疼:du4 zi3 teng2|死人:si3 ren2|失败:shi1 bai4|失身:shi1 shen1|阳痿:yang2 wei3|猥琐:wei3 suo3|糊涂:hu2 tu2|笨蛋:ben4 dan4|傻子:sha3 zi3|骗子:pian4 zi3|流产:liu2 chan3|流氓:liu2 mang2|流血:liu2 xue4|无耻:wu2 chi3|无能:wu2 neng2|无用:wu2 yong4|妖精:yao1 jing1|猪头:zhu1 tou2|猪肉:zhu1 rou4|猪食:zhu1 shi2|狗屎:gou3 shi3|变态:bian4 tai4|倒霉:dao3 mei2|没命:mei2 ming4|没钱:mei2 qian2|没用:mei2 yong4|没戏:mei2 xi4|霉运:mei2 yun4|黑心:hei1 xin1|坏蛋:huai4 dan4|祸害:huo4 hai4|欠债:qian4 zhai4|赔钱:pei2 qian2|输光:shu1 guang1|牢饭:lao2 fan4|假货:jia3 huo4|假药:jia3 yao4|假正经:jia3 zheng4 jing1|贪污:tan1 wu1|胖子:pang4 zi3|聋子:long2 zi3|疯子:feng1 zi3|小三:xiao3 san1|收尸:shou1 shi1|完蛋:wan2 dan4|完了:wan2 le5|魔鬼:mo2 gui3|残废:can2 fei4|残疾:can2 ji2|烂人:lan4 ren2|土匪:tu3 fei3|尸体:shi1 ti3|白痴:bai2 chi1|白费:bai2 fei4|负心:fu4 xin1|下流:xia4 liu2|下贱:xia4 jian4|禽兽:qin2 shou4|送终:song4 zhong1|送死:song4 si3|废人:fei4 ren2|废物:fei4 wu4|阴险:yin1 xian3|愚蠢:yu2 chun3|神经病:shen2 jing1 bing4|屎尿:shi3 niao4|史前:shi3 qian2'
-  .split('|').map((x) => [x.split(':')[0], x.split(':')[1].split(' ').map(parsePinyin)]);
+const BAD_SOUND: [string, [string, string, number][], boolean][] = [...'审犯:shen3 fan4|犯人:fan4 ren2|犯法:fan4 fa3|饭桶:fan4 tong3|饭渣:fan4 zha1|肚子疼:du4 zi3 teng2|死人:si3 ren2|失败:shi1 bai4|失身:shi1 shen1|阳痿:yang2 wei3|猥琐:wei3 suo3|糊涂:hu2 tu2|笨蛋:ben4 dan4|傻子:sha3 zi3|骗子:pian4 zi3|流产:liu2 chan3|流氓:liu2 mang2|流血:liu2 xue4|无耻:wu2 chi3|无能:wu2 neng2|无用:wu2 yong4|妖精:yao1 jing1|猪头:zhu1 tou2|猪肉:zhu1 rou4|猪食:zhu1 shi2|狗屎:gou3 shi3|变态:bian4 tai4|倒霉:dao3 mei2|没命:mei2 ming4|没钱:mei2 qian2|没用:mei2 yong4|没戏:mei2 xi4|霉运:mei2 yun4|黑心:hei1 xin1|坏蛋:huai4 dan4|祸害:huo4 hai4|欠债:qian4 zhai4|赔钱:pei2 qian2|输光:shu1 guang1|牢饭:lao2 fan4|假货:jia3 huo4|假药:jia3 yao4|假正经:jia3 zheng4 jing1|贪污:tan1 wu1|胖子:pang4 zi3|聋子:long2 zi3|疯子:feng1 zi3|小三:xiao3 san1|收尸:shou1 shi1|完蛋:wan2 dan4|完了:wan2 le5|魔鬼:mo2 gui3|残废:can2 fei4|残疾:can2 ji2|烂人:lan4 ren2|土匪:tu3 fei3|尸体:shi1 ti3|白痴:bai2 chi1|白费:bai2 fei4|负心:fu4 xin1|下流:xia4 liu2|下贱:xia4 jian4|禽兽:qin2 shou4|送终:song4 zhong1|送死:song4 si3|废人:fei4 ren2|废物:fei4 wu4|阴险:yin1 xian3|愚蠢:yu2 chun3|神经病:shen2 jing1 bing4|屎尿:shi3 niao4|史前:shi3 qian2'
+  .split('|').map((x) => [x, false] as const), ...'屎真香:shi3 zhen1 xiang1|猪一群:zhu1 yi4 qun2|卫生巾:wei4 sheng1 jin1|神经病:shen3 jing1 bing4|狐狸精:hu2 li2 jing1|犯贱:fan4 jian4|好贱:hao3 jian4|真贱:zhen1 jian4|真丑:zhen1 chou3|真讨厌:zhen1 tao3 yan4|来月经:lai4 yue4 jing1|脚后跟:jiao3 hou4 gen1|戴绿帽:dai4 lv4 mao4|猪大肠:zhu1 da4 chang2|猪八戒:zhu1 ba1 jie4|猪脑:zhu1 nao3|马桶:ma3 tong3|马屁:ma3 pi4|梅毒:mei2 du2|艾滋:ai4 zi1|避孕套:bi4 yun4 tao4|膀胱:pang2 guang1|包皮:bao1 pi2|高潮:gao1 chao2|不雅的词:yin1 jing1|不雅的词:yin1 mao2|阴谋:yin1 mou2|妓女:ji4 nv3|狐臭:hu2 chou4|胡闹:hu2 nao4|胡说:hu2 shuo1|牛粪:niu2 fen4|狗蛋:gou3 dan4|赔本:pei2 ben3|赖账:lai4 zhang4|赖皮:lai4 pi2|上吊:shang4 diao4|上当:shang4 dang4|毛病:mao2 bing4|没救:mei2 jiu4|胃疼:wei4 teng2|报废:bao4 fei4|白骨精:bai2 gu3 jing1|瘟神:wen1 shen2' // 盲审四 v14f-6：报来的「史珍香、朱逸群、魏生津、沈京冰」，连同常被拿来取笑的一起补
+  .split('|').map((x) => [x, x.split(' ').length === 2] as const)].map(([x, exact]) => [x.split(':')[0], x.split(':')[1].split(' ').map(parsePinyin), exact]);
 /** 连姓念，听着像哪个不好听的词：声母、韵母都一样，头一个字声调也一样。 */
 export function badSound(syls: string[], fu: number): { at: number; n: number; word: string } | null {
   const P = syls.map(parsePinyin);
-  for (let a = fu - 1; a < P.length; a++) for (const [word, W] of BAD_SOUND) {
-    if (a + W.length <= P.length && W.every((x, i) => x[0] === P[a + i][0] && x[1] === P[a + i][1] && (i > 0 || x[2] === P[a][2]))) return { at: a, n: W.length, word };
+  for (let a = fu - 1; a < P.length; a++) for (const [word, W, exact] of BAD_SOUND) {
+    if (a + W.length <= P.length && W.every((x, i) => x[0] === P[a + i][0] && x[1] === P[a + i][1] && ((i > 0 && !exact /* 后补的两个字的词，声调要全一样：高超不算「高潮」，毛秉文不算「毛病」 */) || x[2] === P[a + i][2]))) return { at: a, n: W.length, word };
   }
   return null;
 }
+
+/** 整个名字念出来就有谐音（史珍香）。只占前两个字的（郝建华）留在读音提示里说，不当头一句。 */
+export const hasXieyin = (hints: string[], name: string) => hints.some((x) => x.startsWith(`「${name}」连着念`) || x.startsWith('读音容易让人联想到「'));
+/** n 条要留意的，数得出来就照实说几处（盲审四 v14f-3）。 */
+export const heedN = (n: number) => (n === 1 ? '有一处可斟酌' : n === 2 ? '有两处可斟酌' : '有几处可斟酌');
 
 /** 读音提示（fu＝姓的字数）。 */
 export function yinyunHints(hanzi: string, syls: string[], fu: number, yy: YinyunData): string[] {
@@ -464,7 +470,7 @@ export function buHow(bu: string[], zis: { z: string; wx: string | null }[], w: 
  * 填了名字时的一句总评（第三轮试用 y1：「你的名字总体好不好」没有一句结论）。
  * 只把下面各节的结果串起来：人格、地格、总格吉不吉，三才等级，读音、用字有没有毛病，八字缺的补没补上。不另下判断。
  */
-export function nameVerdict(o: { grades: Grade[]; sancai?: string; yin: number; yong: number; que: string[]; bu: string[] }): string {
+export function nameVerdict(o: { grades: Grade[]; sancai?: string; yin: number; yong: number; /** 连姓念有谐音 */ xie?: boolean; que: string[]; bu: string[] }): string {
   const bad = o.grades.filter((g) => g === '凶').length;
   // fix16 E-13：没有凶数、只是三才凶的，结论直说「三才凶」，不先说「没有凶数」又说凶
   const sancaiOnly = !bad && (o.sancai ?? '').includes('凶');
@@ -476,7 +482,7 @@ export function nameVerdict(o: { grades: Grade[]; sancai?: string; yin: number; 
     o.que.length ? (o.bu.length === o.que.length ? `出生时间里缺的${o.que.join('、')}补上了` : o.bu.length ? `出生时间里缺的补上了${o.bu.join('、')}` : `出生时间里缺的${o.que.join('、')}没补上`) : '',
   ].filter(Boolean);
   // 先给一句结论（第四轮 I-58：「总的来看」只是罗列）
-  const sum = bad ? '笔画上有书里说不吉的地方' : sancaiOnly ? `人格、地格、总格本身都不凶，只是三才配起来书里说${o.sancai}` : o.yin || o.yong ? '大体不错，有一两处可以再斟酌' : '整体不错';
+  const sum = o.xie ? '念出来有谐音，再想想' : bad ? '笔画上有书里说不吉的地方' : sancaiOnly ? `人格、地格、总格本身都不凶，只是三才配起来书里说${o.sancai}` : o.yin || o.yong ? `大体不错，${heedN(o.yin + o.yong)}` : '整体不错';
   // 第六轮 I-19：先说凶数、三才凶，后面又说五格不必当真，读着打架；有凶的时候在同一句结论里说清这套算法的分量
   const tail = bad || sancaiOnly ? '凶数、三才是近代从日本传来的五格算法，不是古法，书里也说不必为此改名；名字好不好，主要还在意思、读音和字形。' : '笔画算法只作参考，名字好不好，主要还在意思、读音和字形。';
   return `${sum}：${parts.join('，')}。${tail}`;

@@ -51,7 +51,7 @@ describe('跑长途避：盘、文字、「要办事就挑」只有一份名单�
       const r = render(<HourClock hours={hours} far={new Set(far)} caption="" />);
       const clock = [...r.container.querySelectorAll('.zl-clock li')].filter((li) => /跑长途避开/.test(li.textContent!)).map((li) => li.querySelector('b')!.textContent![0]);
       cleanup();
-      const row = zhiOf(farRowSay(spanSay(far)));
+      const row = zhiOf(farRowSay(spanSay(far)).replace(/(?:早上|凌晨) (\d+) 点以前/, '23–$1'));
       if (clock.join() !== row.join()) off.push(`${d} 盘${clock} 文字${row}`);
       // 首屏先推盘上不带「避」的；最好那一等全带「避」的照样推（D-0045）
       const { pick } = todayHoursPick(hours);

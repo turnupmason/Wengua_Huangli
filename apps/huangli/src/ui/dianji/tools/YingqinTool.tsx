@@ -107,7 +107,7 @@ export default function YingqinTool() {
               <Answer
                 tone="ji"
                 head={head1}
-                say={`接亲那天，婚车停好后，新娘面朝${res.jiao}上车、下车，老讲究图个吉利${both(res.jiao)}。只管人面朝哪边，婚车往哪边开都行。`}
+                say={`接亲那天，婚车停好后，新娘面朝${res.jiao}上车、下车，老讲究图个吉利${both(res.jiao)}。这里说的是人上下车面朝哪边；${tbFang ? '婚车路上避开哪边，看下面「迎亲路上」' : '婚车往哪边开都行'}。`}
                 rows={rows.map(([k, v, sub]) => [k, <>{v}<small>{tidy(sub)}</small></>])}
               />
               <Todo

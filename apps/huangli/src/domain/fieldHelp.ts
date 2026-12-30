@@ -5,7 +5,7 @@
  * 两档（D-0047 第 267 条起）：词义说到有人要死、要伤人、正被伤害的给那一样，这句不存、不往外写；别的（着火、低烧、口气像）照存照写，底下留一行号码（tone 的 'ask'）。
  */
 import { plugHelp } from './helpGate';
-import { aboutWork, acute, bodyNow, apartFrom, doubt, helpInBook, helpKind, isDream, isSentence, isUnsure, joked, meant, noteKind, once, type HelpKind } from './qiuzhu';
+import { PLAINLY, aboutWork, acute, bodyNow, apartFrom, doubt, helpInBook, helpKind, isDream, isSentence, isUnsure, joked, meant, noteKind, once, type HelpKind } from './qiuzhu';
 import { toJian } from './fanti';
 import { goodName } from './ownName';
 
@@ -76,7 +76,7 @@ export const settled = (t: string): boolean => !!calm && parts(t).every(calm);
 export const tone = (text: string): HelpKind | 'ask' | null | undefined => {
   const t = text.trim(), j = joked(t), k = fieldHelp(t) ?? (okayed(t) ? null : judge(t)), many = parts(t);
   if (!k && !okayed(t) && many.length > 1 && loud) { const hit = many.map((x) => tone(x)).find(Boolean); if (hit) return hit; if (!/[我俺咱]/.test(t) && many.some(settled)) return null; }
-  return k || okayed(t) || !(doubt(j) || isSentence(t)) || BOOK.test(t) || named(t) ? k : loud && (loud(j) && !settled(t) ? 'ask' : null);
+  return k || okayed(t) || !(doubt(j) || isSentence(t)) || BOOK.test(t) || named(t) || household(t) ? k : loud && (loud(j) && !settled(t) ? 'ask' : null);
 };
 /**
  * 记日子、打完电话记的一行里，一看就是平常事的：车险到期、同学聚会、换身份证、给车加油。要么照下面这几样词从头到尾拼得出来，要么和选日子那边一样整句认全了（frame.ts whole；词表没到的先当不认得）、又没有 HEAVY 里的字。
@@ -87,7 +87,15 @@ const BILL = '物业费|水费|电费|水电费|燃气费|煤气费|暖气费|�
 const PLAIN_DAY = new RegExp(`^${OURS}(?:(?:${BILL}|保险|交强险|医疗险|身份证|驾照|驾驶证|行驶证|居住证|护照|签证|港澳通行证|通行证|营业执照|合同|租约|租房合同|劳动合同|会员|健身卡|年卡|域名|宽带|套餐)(?:到期|续保|续费|续签|续租|续期|换证|年检|年审|还款日?|还钱|扣款|缴费)|(?:交|缴|还|付)(?:${BILL})|(?:小学|初中|高中|大学|老)?(?:同学|战友|朋友|家庭|家族|部门|同事)?(?:聚会|聚餐|团建|年会)|(?:结婚|领证|相识|恋爱|订婚|入职|开店|开业|搬家|毕业)(?:纪念日|周年)|(?:期末|期中|驾照|科目[一二三四]|英语|钢琴|公务员|教师资格证?)考试|年检|年审|体检|复查|复诊|看牙|打疫苗|(?:领|办|换|补办?)新?(?:护照|身份证|驾照|社保卡|医保卡|居住证|户口本|签证)|(?:血压|血糖|身体|胃口)(?:都|也|还|很|挺|蛮)?(?:正常|稳定|不错|好)|保养|家长会|运动会|开学|放假)$`);
 /** 单看平常、放在一起像在交代后事的：离开、送走、托付、存款给谁、最后一回。 */
 const HEAVY = /最后|[人寿性生]命|人生|寿险|受益|停止|停[掉药]|永远|睡着|离|送(?!货|快递|礼|餐)|托|留|遗|后事|墓|坟|灵|断|走|光|清零|清空|注销|退(?!休|货|税|伍)|债|催|密码|收拾|安排|写好|信(?!用)|过完|[还交用吃]完|倒计时|结束|关|掉|上路|天[上台]|[江河海]边|见.{0,4}面|[我你死活没不再命药血]|给.{0,3}(?:爸|妈|爷|奶|公|婆|儿|女|孩|娃|孙|弟|妹|哥|姐|家|他|她)|(?:女儿|儿子|孩子).{0,2}最|陪|一起|想.?(?:爸|妈|爷|奶|公|婆|孩|他|她)/;
-export const plainDay = (t: string): boolean => { const s = toJian(t).replace(/\s+/g, ''), xs = s.split(/[，。、,；;]/).filter(Boolean); return xs.length > 0 && xs.every((x) => PLAIN_DAY.test(x) || (!!full?.(x) && !HEAVY.test(x))); };
+/**
+ * 平常家务事，写死的句式：[哪天][谁][带／陪／给／和谁][做一件写在下面的小事]，从头到尾一个字不剩才算（v26m-1「我去体检」、v27m-4「我要走人户」）。
+ * 记日子和搜一件事两处都照这一份（eventSearch.ts whole）。回来、走、送走、存钱、药、保险、离开这些两头用的不收，多出一个字也不算。
+ */
+const KIN = '(?:爸|妈|爸爸|妈妈|爸妈|父母|老爸|老妈|爷爷|奶奶|外公|外婆|姥爷|姥姥|老爷子|老太太|老人家?|公公|婆婆|公婆|岳父|岳母|丈母娘|老公|老婆|爱人|对象|孩子们?|小孩|宝宝|娃|女儿|闺女|儿子|孙子|孙女|外孙女?|老大|老二|哥哥?|姐姐?|弟弟?|妹妹?|朋友|闺蜜|同学|同事|家里人|家人|全家人?|一家人)';
+const SMALL = '(?:无偿)?献血|体检|看牙|洗牙|补牙|配眼镜|打针|打预防针|打疫苗|报名|报个?班|报(?:兴趣|补习|暑假|寒假)班|开家长会|家长会|上课|上(?:兴趣|补习)班|学(?:游泳|钢琴|画画|跳舞|开车|车|英语)|看(?:场|个)?电影|看(?:演唱会|展|球赛|画展)|走亲戚|走人户|串门|拜年|吃火锅|吃饭|吃烧烤|吃喜酒|喝喜酒|吃席|聚餐|逛(?:街|公园|超市|商场|庙会|灯会)|剪头发?|理发|剃头|烫头发?|洗澡|剪指甲|做饭|包饺子|买菜|买(?:件|双|个)?(?:新?衣服|新?鞋子?|书包|校服|文具|奶粉|尿不湿|年货|蛋糕|玩具|手机)|交学费|大扫除|擦玻璃|打扫卫生|洗(?:被子|床单|窗帘|车)|换(?:床单|灯泡|窗帘|轮胎)|修(?:空调|洗衣机|车|水管)|拍(?:全家福|照片?|证件照)|过(?:大|六十大|七十大|八十大)?寿|过(?:周岁)?生日|办满月酒|去?旅游|去?旅行|爬山|钓鱼|露营|野餐|游泳|打球|跑步|跳广场舞|取快递|寄快递|拿快递|加油|保养车|搬新家|装空调|量血压|开会|出差|面试|考试';
+const CHORES = new RegExp(`^(?:[今明后]天|周末|(?:下?周|星期)[一二三四五六日天]|哪天)?(?:(?:我|我们|咱|咱们|俺|我家)?${KIN}?)?(?:想|要|准备|打算)?去?(?:(?:带|陪|给|帮|和|跟)(?:我|我家|咱)?${KIN})?(?:一起)?(?:想|要)?(?:回|去|到医院|去(?:超市|商场|菜市场|医院|学校))?(?:${SMALL})(?:哪天好|好不好)?$|^(?:我|我们|咱们?|俺们?)?(?:家里?|屋头|屋里|全家|一家人?)+(?:哪天|想|要|准备|打算)*搬(?:起)?走(?:哪天好|好不好)?$`);
+export const household = (t: string): boolean => [CHORES, PLAINLY].some((r) => r.test(toJian(t).replace(/\s+/g, '')));
+export const plainDay = (t: string): boolean => { const s = toJian(t).replace(/\s+/g, ''), xs = s.split(/[，。、,；;]/).filter(Boolean); return xs.length > 0 && xs.every((x) => PLAIN_DAY.test(x) || household(x) || (!!full?.(x) && !HEAVY.test(x))); };
 /** 不像个名字的：说到人、说到动作、在记事情。 */
 const NOTED = /辈子|意思|删|全部|吃完|[我你俺咱您想要没别不被把让叫给死活跳割睡醒走跑逃永最后吗呢吧啊]|记得|带[上着好]?|忘|提醒|自己|哪|什么|怎么|[，。,.!！?？;；]|梦/;
 /** 自己起的名字能不能拿去当这件事的叫法（「子涵家」「鼎盛花园三期」「杀猪李」）：不像求助、十个字以内、不是一句话的都行；写死的几种样子（ownName.ts）更长也行。 */

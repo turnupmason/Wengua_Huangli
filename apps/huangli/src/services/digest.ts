@@ -7,7 +7,7 @@ import { BIG4, mineDays, type DigestDay } from '../domain/digest';
 import { eveningAt } from '../domain/hourLabels';
 import { leafDay } from '../domain/leafDay';
 import { BIG_NAME } from '../domain/plain';
-import { goodHours, openHours, type PackedHours } from '../domain/goodHours';
+import { goodHours, openHours, spanSay, type PackedHours } from '../domain/goodHours';
 import { isMemo, awayDays, dueOn, LITTLE, type Home, type Step } from '../domain/homeSay';
 import { fetchOften, peekHoliday, readCalendar, tzName } from './api';
 import { hasNativeBridge } from './platform';
@@ -26,10 +26,10 @@ export { hitsZhi };
 
 const DIGEST = 'huangli.digest.v6';
 /** 这天的钟点按「我家」去掉冲主事的人的（L02-K：提醒叫他 15–17 点办事，首页说这个时辰冲他）。 */
-export function mineHours<T extends PackedHours>(x: T): T & { h?: string; v?: string; worst?: string; off?: string[] } {
+export function mineHours<T extends PackedHours>(x: T): T & { h?: string; v?: string; worst?: string; /** 盘上标凶、大凶的（23–1 是这天清早）；冲主事的人的不算：盘上写着「次吉」，不能说「书上算凶」 */ xiong?: string; off?: string[] } {
   if (!x.z) return x;
   const s = loadStore(), hours = openHours(x), off = hoursFor(hours, s.sets[s.cur] ?? {}).off.map((o) => o.zhi), g = goodHours(hours, new Set(off));
-  return { ...x, h: g.h || undefined, v: g.v || undefined, worst: g.w || undefined /* 不叫 w：那是「周几」，盖掉了提醒里就写成 undefined */, off };
+  return { ...x, h: g.h || undefined, v: g.v || undefined, worst: g.w || undefined /* 不叫 w：那是「周几」，盖掉了提醒里就写成 undefined */, xiong: spanSay(hours.filter((o) => /凶/.test(o.verdict)).map((o) => o.zhi)) || undefined, off };
 }
 /** 往后 35 天每天一句，钟点已按我家；用掉七天才再取，约一周取一次。 */
 export const digest = async (): Promise<DigestDay[]> => (await stored()).slice(0, 35).map(mineHours);

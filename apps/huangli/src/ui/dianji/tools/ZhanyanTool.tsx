@@ -5,8 +5,7 @@ import { useState } from 'react';
 import { tidy } from '../../tidy';
 import { SIGNS, calmOf, dayRow, keptNote, signLabel, toneOf, zhanyan, type Zhan } from '../../../domain/zhanyan';
 import { Answer, More, Todo, phrases, type Tone } from '../answer';
-import { PERIOD } from '../../../domain/hourSay';
-import { Bad, Form, Live, ShareBar, Spend, phoneNow, useBad, useDraft, useReplay, useReveal, useSaved, useUsedBooks, ZHI_HOUR } from '../toolKit';
+import { Bad, Form, Live, ShareBar, Spend, phoneNow, useBad, useDraft, useReplay, useReveal, useSaved, useUsedBooks, ZHI_HOUR, shiSay } from '../toolKit';
 
 type F = { sign: string; zhi: string };
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
@@ -48,7 +47,7 @@ export default function ZhanyanTool() {
         </label></Bad>
         <label>什么时候（时辰）
           <select value={form.zhi} onChange={(e) => setForm({ ...form, zhi: e.target.value })}>
-            {[...ZHI].map((z) => <option key={z} value={z}>{PERIOD[z]}</option>)}
+            {[...ZHI].map((z) => <option key={z} value={z}>{shiSay(z)}</option>)}
           </select>
         </label>
       </Form>
@@ -81,13 +80,13 @@ export default function ZhanyanTool() {
                   ...(BODY.includes(res.key) ? ['身上这些感觉多半是累了、睡得少，早点休息；老是不停或不舒服，去看医生。'] : []),
                 ]}
               />
-              <ShareBar tool="眼跳耳鸣占" path="zhanyan" big={head} lines={[`${PERIOD[res.zhi]}，${verdict}`, '老话听听就好']} />
+              <ShareBar tool="眼跳耳鸣占" path="zhanyan" big={head} lines={[`${shiSay(res.zhi)}，${verdict}`, '老话听听就好']} />
               <More title="十二个时辰的原话">
                 <div className="dj-table is-short1 is-time">
                   <table>
                     <caption className="sr">《玉匣记》{res.key}十二时辰</caption>
                     <thead><tr><th>时辰</th><th>{tidy('《玉匣记》')}</th></tr></thead>
-                    <tbody>{dayRow(res.key).map(([z, t]) => <tr key={z} aria-current={z === res.zhi ? 'true' : undefined}><td>{z === res.zhi ? <b>{z}时</b> : `${z}时`}<span className="dj-cell-src">{/（(.+)，/.exec(PERIOD[z])?.[1] /* 时辰、钟点分两行，右边的原话才放得宽 */}</span></td><td>{phrases(t.replace('．', '，'))}</td></tr>)}</tbody>
+                    <tbody>{dayRow(res.key).map(([z, t]) => <tr key={z} aria-current={z === res.zhi ? 'true' : undefined}><td>{z === res.zhi ? <b>{z}时</b> : `${z}时`}<span className="dj-cell-src">{/（(.+)，/.exec(shiSay(z))?.[1] /* 时辰、钟点分两行，右边的原话才放得宽 */}</span></td><td>{phrases(t.replace('．', '，'))}</td></tr>)}</tbody>
                   </table>
                 </div>
                 <p>{tidy('书上的「主」是「预示」的意思，如「主有客至」是说会有客人来。')}</p>

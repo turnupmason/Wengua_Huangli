@@ -6,7 +6,7 @@ import { CARD_NOTE } from '../../../domain/shareLimit';
 import { shareBase } from '../../../domain/shareBase';
 import { bornKids, jiaDue, useJia, useJiaStore, isLichunDay, LICHUN_NOTE, yearGz } from '../../../services/jia';
 import { animalOf } from '../../../domain/animalOf';
-import { SANCAI_RANK, WX5, baziCount, famousOf, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, twins, shengxiaoParts, hkSpell, twPassport, zhuyin, shu81, soundWx, strokesOf, toJian, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../../domain/qiming';
+import { SANCAI_RANK, WX5, baziCount, famousOf, buSay, buWx, goodCombos, gradeOf, hasXieyin, heedN, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, twins, shengxiaoParts, hkSpell, twPassport, zhuyin, shu81, soundWx, strokesOf, toJian, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../../domain/qiming';
 import type { Solar as SolarType } from 'lunar-javascript';
 import { localRegion } from '../../../domain/products';
 import { KeepNote, nowParts, okTime, BadTime, split, TrialCtx, Spend, lastBirth, noteBirth, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, Hint, TimeZh, LATE_ZI, friendLink } from '../toolKit';
@@ -175,7 +175,8 @@ export default function QimingTool() {
   const [store] = useJiaStore();
   // 第八轮 P9（w10 z7）：「我家」只有一个已出生的孩子时，生日、性别、时刻直接带入（和小儿关煞一样）；几个孩子的照旧点按钮选
   const born = bornKids(jia, nowParts().date).filter((k) => k.birth && k.birth <= nowParts().date);
-  const k0 = born.length === 1 ? born[0] : undefined;
+  const fresh = born.filter((k) => Date.parse(nowParts().date) - Date.parse(k.birth) < 100 * 864e5); // 家里几个孩子，刚生的只有一个：要起名的就是他（盲审四 v12m-4）
+  const k0 = born.length === 1 ? born[0] : fresh.length === 1 ? fresh[0] : undefined;
   const savedQm = useSaved<QmForm>();
   const kid = born.length ? undefined : lastBirth('kid');
   const [form, setForm] = useDraft<QmForm>('qiming', savedQm ?? { xing: '', ming: '', gender: (k0 ? k0.sex : kid?.sex) ?? '', len: '2', date: (k0 ?? kid)?.birth ?? '', time: (k0 ?? kid)?.time ?? '' }, jia.name);
@@ -365,7 +366,7 @@ export default function QimingTool() {
     const sc = w ? sancaiOf(w, data.sancai) : null;
     const partial = !!bazi && !bazi.withTime;
     const describe = (text: string) => birthWording(text, partial);
-    const verdict = w ? describe(nameVerdict({ grades: [w.ren, w.di, w.zong].map(grade), sancai: sc?.grade, yin: putonghua ? yin.length : 0, yong: yong.length, que, bu })) : '';
+    const verdict = w ? describe(nameVerdict({ grades: [w.ren, w.di, w.zong].map(grade), sancai: sc?.grade, yin: putonghua ? yin.length : 0, yong: yong.length, xie: putonghua && hasXieyin(yin, rf.xing + rf.ming), que, bu })) : '';
     const mineFav = hasMing && w ? favOf(data, rf.xing, rf.ming, py.num, py.mark, que, partial) : null;
     live = hasMing ? `${rf.xing}${rf.ming}：${verdict}` : ran.pairs ? `已配出 ${ran.pairs.length} 对名字` : pz.length ? `已配出 ${pz.length} 个名字` : '没有配出名字';
     const isFav = (name: string) => fav.some((x) => x.name === name);
@@ -467,7 +468,7 @@ export default function QimingTool() {
     const plainOk = (bad > 0 || sancaiBad) && !(putonghua && yin.length) && !yong.length;
     const nw = ran.noWant;
     const head = hasMing
-      ? `${rf.xing}${rf.ming}：${!w ? `「${missing.join('、')}」宜换常用字` : bad || sancaiBad ? (plainOk ? '读着顺口、用字没问题' /* 第十轮 p08-16：没有硬伤先说好，笔画放后面 */ : '有几处可斟酌') : (putonghua && yin.length) || yong.length ? '大体不错，有一两处可斟酌' : '整体不错'}`
+      ? `${rf.xing}${rf.ming}：${!w ? `「${missing.join('、')}」宜换常用字` : putonghua && hasXieyin(yin, rf.xing + rf.ming) ? '念出来有谐音，再想想' : bad || sancaiBad ? (plainOk ? '读着顺口、用字没问题' /* 第十轮 p08-16：没有硬伤先说好，笔画放后面 */ : '有几处可斟酌') : (putonghua && yin.length) || yong.length ? `大体不错，${heedN((putonghua ? yin.length : 0) + yong.length)}` : '整体不错'}`
       : ran.pairs?.length ? `${rf.xing}姓${TWIN_SAY[ran.form.gender]}：配好 ${ran.pairs.length} 对名字` : ran.pairs && !missingXing.length ? `${rf.xing}姓${TWIN_SAY[ran.form.gender]}：没有配出成对的` : pz.length ? `${rf.xing}姓${rf.gender ? `${rf.gender}孩` : ''}：配好 ${pz.length} 个名字` : nw?.left ? `带「${nw.zi}」字的没有配上` : missingXing.length ? `「${missingXing.join('、')}」姓：笔画查不到` : `${rf.xing}姓${rf.len === '1' ? '单名' : '两字名'}：暂时没有合适的`;
     const sayNo = nw?.left ? `不是没有名字：笔画、读音合适的名字里，没有带「${nw.zi}」字的。去掉「${nw.zi}」，能配出 ${nw.left} 个。一定要用这个字的，把想好的名字整个填在「名」里，看读音和字义。` : missingXing.length ? `「${missingXing.join('、')}」${theseZi(missingXing.length)}的笔画查不到，配不了名字；可以先按读音、字义自己挑。` : `这个姓配${rf.len === '1' ? '单名' : '两个字的名字'}，找不到三才不凶、读音又顺的${rf.len === '1' ? '，可以改成两个字的名字再试' : '；可以改成单名再试，或者填上自己喜欢的名字，看读音和字义'}。`;
     const yinRow = mute.length ? <>看不了<small>{tidy(`「${mute.join('、')}」的读音查不到，连起来顺不顺口不好说`)}</small></> /* 读音都没有，不说「顺口」（iPhone 实拍 App-42）；只是笔画查不到的照常评（f33-23） */ : <>{yin.length ? <span className="dj-heed">可斟酌</span> /* 和合婚「要留意」同一个提醒色：说的是要留心，不用平常的字色 */ : '顺口'}{yin.length > 0 && <small>{tidy([yin.join('。'), !putonghua && '（按普通话说的；用粤语、闽南语叫名字的，不必因此改名）'])}</small>}</>;
@@ -617,7 +618,7 @@ export default function QimingTool() {
                 <p>{tidy(`三才是把祖上（天格）、本人（人格）、前运（地格）的五行连起来看，相生的顺、相克的不顺；《五行起名详解》《宝宝起名实用宝典》认为它不如人格、地格、总格要紧。按${sc.src}${sc.say ? `，书中说：${sc.say}` : ''}。${sc.alt ? `${sc.alt}。` : ''}`)}</p>
               </>
             )}
-            <p>{tidy('笔画按起名书的规矩：用繁体字，偏旁按本字算（如「氵」按「水」算 4 画、「艹」按「艸」算 6 画），一到十按数目算。字的五行按《易经与起名》；这部书没收的字按《五行起名详解》，先看偏旁，偏旁定不了再看读音。《易经与起名》大体按读音（声母）定五行，和常见网站按偏旁、字义定的常不一样：比如「李」常说属木（木子李），按读音算作火。')}</p>
+            <p>{tidy('笔画按起名书的规矩：用繁体字，偏旁按本字算，如「氵」按「水」算 4 画、「艹」按「艸」算 6 画；一到十按数目算。字的五行按《易经与起名》；这部书没收的字按《五行起名详解》，先看偏旁，偏旁定不了再看读音。《易经与起名》大体按读音（声母）定五行，和常见网站按偏旁、字义定的常不一样：比如「李」常说属木（木子李），按读音算作火。')}</p>
           </More>
         )}
         {bazi && (

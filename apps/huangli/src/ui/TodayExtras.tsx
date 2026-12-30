@@ -89,7 +89,7 @@ export function KidLine({ date, day }: { date: string; day: string }) {
   const [jia] = useJia();
   // 当天请的，上面倒数那行已经说了还有几天（N19-4）；另挑一天请的，满月那天照说（r13-B2）
   const fed = openDates(date).filter((x) => /满月|百日|周岁/.test(x.name)).map((x) => x.date);
-  const says = twinsOne(bornKids(jia, date).filter((k) => ISO.test(k.birth ?? ''))).map((k) => kidSay(k.name, k.birth, date, day, kidMarks(k.birth).some(([, d]) => d >= date && fed.includes(d)))).filter(Boolean);
+  const says = twinsOne(bornKids(jia, date).filter((k) => ISO.test(k.birth ?? ''))).map((k) => kidSay(k.name, k.birth, date, day, day === '这天' /* 翻到别的日子，不和上面从今天起的倒数打架（盲审四 v12m-2） */ || kidMarks(k.birth).some(([, d]) => d >= date && fed.includes(d)))).filter(Boolean);
   return says.length ? <>{says.map((t) => <p key={t} className="leaf-extra">{tidy(t)}</p>)}</> : null;
 }
 

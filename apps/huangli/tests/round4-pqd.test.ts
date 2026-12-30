@@ -42,7 +42,7 @@ describe('Q 区别名只对到现有事项', () => {
     // 第十一轮 S 组：「转运」先给本命年那页，再指去祈福
     expect(askSearch('转运', new Date('2026-12-22T00:00:00Z'))?.go.map((g) => g.href)).toEqual([expect.stringContaining('benming'), '#/pick?e=qifu&m=2027-02']);
     expect(ids('下葬')).toEqual(['anzang', 'chubin']);
-    expect(ids('迁坟')).toEqual(['gaizang']);
+    expect(ids('迁坟')).toEqual(['gaizang', 'shigu']);
     expect(ids('守孝')).toEqual(['chengfu']);
     expect(ids('移徙')).toEqual(['banjia']);
     expect(ids('出远门')).toEqual(['chuxing']);
@@ -66,8 +66,8 @@ describe('Q 区别名只对到现有事项', () => {
   it('Q-14、Q-16：搜不到给最接近的几件，口气统一；Q-13 英文提示只支持中文；Q-17 起名指到推算', () => {
     // 第五轮 Q-01～Q-04：只共一个字的不猜，直说没有
     const r = searchEvents('种植园');
-    expect(r.none).toMatch(/^「种植园」(?:还没有单独的一条|老书没单列)/) /* 第十轮 p04-4：不说「不硬猜」；第十一轮 r28-9：不说冷话 */;
-    expect(r.hits.map((h) => h.id)).toEqual([]); // 第十二次盲测：没有真凭据的，不列「最近的一件」（原第十四轮 N18-2）
+    expect(r.none).toMatch(/^没认出「种植园」是哪件事。换个说法再搜，或者点一件最像的/); // 第四轮盲审 v27m：认不出就老实说，不说照平常事
+    expect(r.hits.map((h) => h.id)).toContain('zaizhong'); expect(r.hits.length).toBeLessThan(4); // v27m：给两三件最像的点
     // D-0023 第 23 点：表白改给今日与出行两个出口（见 round9-jia-search）
     expect(searchEvents('表白').link?.href).toBe('#/today');
     expect(searchEvents('wedding').hits.map((h) => h.id)).toEqual(['jiaqu']);

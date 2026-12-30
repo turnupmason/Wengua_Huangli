@@ -18,6 +18,7 @@ import { anyKept, ios } from '../services/stays';
 import { monthly, setLastEvent } from '../services/lastEvent';
 import { fetchLeaf, fetchMonth, RANGE_TEXT } from '../services/api';
 import { looksMember, useEntitlement } from '../services/entitlement';
+import { ToldJia } from './toldJia';
 import { AccountFrame, dimBar, ON_SITE, type AccountReason } from './AccountFrame';
 import { LEGAL } from '../services/cloud';
 import type { Left } from './CrisisHelp';
@@ -186,6 +187,7 @@ export function parseRoute(hash: string, today = nowClock().day): Route {
         ...(q.get('wg') === '1' ? { noWengGu: true } : {}),
         ...(q.get('fm') === '1' ? { noFumu: true } : {}),
         ...(isDay(q.get('af')) ? { after: q.get('af')! } : {}),
+        ...(/^[a-z]+$/.test(q.get('tf') ?? '') ? { told: q.get('tf')! } : {}),
         ...(q.get('n') ? { name: [...q.get('n')!].slice(0, 8).join('') } : {}),
       },
     };
@@ -209,6 +211,7 @@ export function pickHash(r: PickRoute): string {
   if (r.noFumu) q.set('fm', '1');
   if (r.after) q.set('af', r.after);
   if (r.name) q.set('n', r.name);
+  if (r.told) q.set('tf', r.told);
   return `#/pick?${q.toString()}`;
 }
 
@@ -449,7 +452,7 @@ export function App() {
         void fetchMonth(next.pick.month).catch(() => {});
       }
       const account = joinAsked();
-      if (!account && next.page === 'pick' && next.pick.date && history.state?.pickFocus && e.oldURL.includes('#/pick?')) {
+      if (!account && next.page === 'pick' && next.pick.date && next.pick.event !== 'all' /* 回到挑事项那页，停在离开时的地方，不滚到月历去（盲审四 v25f-3） */ && history.state?.pickFocus && e.oldURL.includes('#/pick?')) {
         next.pick.restoreFocus = true;
       }
       const y = history.state?.y, toY = typeof y === 'number' && y > 0;
@@ -578,7 +581,7 @@ export function App() {
         )}
         {route.page === 'pick' && (
           <Suspense fallback={<Opening name="选日子" />}>
-            <PickView key={nav} entitlement={ent.state} onRetryEntitlement={retryAll} initial={route.pick} onRoute={(r) => { if (r.event !== 'all') setLastEvent(r.event, r.month); if (joinAsked() !== 'join') quietly(pickHash(r)); }} />
+            <ToldJia key={nav} id={route.pick.told}><PickView entitlement={ent.state} onRetryEntitlement={retryAll} initial={route.pick} onRoute={(r) => { if (r.event !== 'all') setLastEvent(r.event, r.month); if (joinAsked() !== 'join') quietly(pickHash(r)); }} /></ToldJia>
           </Suspense>
         )}
         {route.page === 'pro' && (

@@ -10,7 +10,7 @@
 import { animalOf as animal } from '../domain/animalOf';
 import { BirthInput, BirthIssues, BirthPlace, birthTz, DAY_CN, MONTH_CN } from './BirthInput';
 export { BirthInput, BirthPlace };
-import { tidy, withGo } from './tidy';
+import { tidy, tidyUser, withGo } from './tidy';
 import { stays } from '../services/stays';
 import { backIntoView } from './motion';
 import { Fragment,  useLayoutEffect, useEffect,  useMemo, useRef, useState } from 'react';
@@ -130,6 +130,8 @@ export { jiaReady } from '../services/jia';
  */
 /** 预产期最晚填到一年后。 */
 /** 有资料时第一次画出来就展开；之后开合由用户（原来 open 绑在资料上：删掉最后一个孩子，整段在手指下收起）。 */
+/** 没填称呼的：三岁以上不叫「宝宝」（盲审四 v13m-13）。 */
+const babyWord = (birth: string | undefined, today: string) => (birth && birth <= shiftDay(today, -3 * 366) ? '孩子' : '宝宝');
 const openOnce = (on: boolean) => (el: HTMLDetailsElement | null) => { if (el && on && !el.dataset.seen) el.open = true; if (el) el.dataset.seen = '1'; };
 // 按本机日历校验生日，和 jiaDue 一致。闰日的下一年没有 2 月 29 日。
 const dueMax = (today: string) => `${Number(today.slice(0, 4)) + 1}${today.endsWith('-02-29') ? '-02-28' : today.slice(4)}`;
@@ -191,7 +193,7 @@ function TimeTz({ who, time, tz, date, onTime, onTz, again }: { who: string; tim
   // 2026-12-21 新用户试用：多数人用不上，两个人各摆两格把表撑到四屏；收起来，立春那天出生、填过的直接打开
   return (
     <details className="alm-jia-fine" open={isLichunDay(date) || !!time || !!tz || undefined}>
-      <summary>{tidy(`${who}的出生时刻、出生地（选填；在海外出生或立春那天出生的才用得上）`)}</summary>
+      <summary>{tidy(`${who}的出生时刻、出生地（选填；不在大陆出生或立春那天出生的才用得上）`)}</summary>
       <label>
         <span>{hint(`${who}的出生时刻（选填）`)}</span>
         <DateBox type="time" aria-label={`${who}的出生时刻`} value={time ?? ''} onChange={(e) => onTime(e.target.value)} />
@@ -476,7 +478,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
   const [notYet, setNotYet] = useState(false), due1 = maybe ? overdue(eff, today)?.birth : undefined, isBorn = maybe && !(notYet && due1);
   const kidBirth = (i: number) => (
     <>
-      <BirthInput label={`${kids[i]?.name.trim() || '宝宝'}的生日`} example={`${new Date().getFullYear() - 5}-09-12`} value={kids[i]?.birth || undefined} bd={kids[i]?.bd} onChange={(birth, lunar) => {
+      <BirthInput label={`${kids[i]?.name.trim() || babyWord(kids[i]?.birth, today)}的生日`} example={`${new Date().getFullYear() - 5}-09-12`} value={kids[i]?.birth || undefined} bd={kids[i]?.bd} onChange={(birth, lunar) => {
         const bd = byLunar(birth, lunar);
         setKidRow(true);
         if (kids[i]) setKid(i, { birth, ...bd });
@@ -495,7 +497,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
       ...(isBorn ? { pregnant: undefined } : {}),
       // 合伙人只跟着店铺存；称呼、出生年都没填的不存（D-0022 第 26 点）
       places: keptPlaces.length ? keptPlaces.map(({ partner, ...p }) => ({ ...p, name: p.name.trim(), ...(p.shop && partner && (partner.name.trim() || partner.year) ? { partner: { name: partner.name.trim() || '合伙人', year: partner.year } } : {}) })) : undefined,
-      kids: keptKids.length ? keptKids.map((k) => ({ ...k, name: k.name.trim() || '宝宝' })) : undefined,
+      kids: keptKids.length ? keptKids.map((k) => ({ ...k, name: k.name.trim() || babyWord(k.birth, today) })) : undefined,
       elders: keptElders.length ? keptElders.map((e) => ({ ...e, lunar: /^\d+-\d+$/.test(e.lunar ?? '') ? e.lunar : undefined, name: e.name.trim() || '长辈' })) : undefined,
     };
     if (adding) update((s) => putJia({ ...s, cur: s.sets.length }, data));
@@ -686,7 +688,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
           {isBorn && <p className="alm-jia-small" role="status">{tidy('恭喜！存下后记成孩子的生日，「家有孕妇」替你去掉。')}</p>}
           {kids.map((k, i) => (dueHere && i === dueAt ? null : (
             <div key={i} className="alm-jia-place">
-              <Say max={8} value={k.name} onValue={(name) => (setKidRow(true), setKid(i, { name }))}>{(box, help) => <><input {...box} aria-label="孩子的称呼（可不填）" placeholder="称呼可不填，不填就叫「宝宝」" />{help}</>}</Say>
+              <Say max={8} value={k.name} onValue={(name) => (setKidRow(true), setKid(i, { name }))}>{(box, help) => <><input {...box} aria-label="孩子的称呼（可不填）" placeholder="称呼，可不填" />{help}</>}</Say>
               {kidBirth(i)}
               {/* 第五轮 B-18：性别、出生时刻选填，起名时一起带入 */}
               <label className="alm-jia-small">
@@ -704,7 +706,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
           {kids.length < 6 && <button type="button" className="alm-jia-add" onClick={() => setDraft({ ...draft, kids: [...kids, { name: '', birth: '' }] })}>＋ 加一个孩子</button>}
         </div>
         <details className="alm-jia-fine" ref={openOnce(!!(elders.length || draft.noWengGu || draft.noFumu))}>
-          <summary><span>{tidy(`更多：称呼、${wed ? '' : '性别、'}出生时刻、${houseOut ? '' : '房子朝向、'}`)}<span className="alm-nw">长辈生日</span>（都是选填）</span></summary>
+          <summary><span>{tidy(`更多：称呼、${wed ? '' : '性别、'}出生时刻、${houseOut ? '' : '房子朝向、'}`)}<span className="alm-nw">长辈生日</span>{tidy('（都是选填）', 6, true)}</span></summary>
           {nameBlock}
           {!wed && (
             <div className="alm-jia-who" role="group" aria-label="性别">
@@ -792,8 +794,8 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
           {store.sets.length < MAX_SETS && !adding && (!store.sets[store.cur] || dirty ? <span className="alm-jia-small">{tidy('先保存这一套，才能再加一套。')}</span> : <span className="alm-jia-small">{tidy('可以帮爸妈、子女、朋友、客户各存一套。') /* 复审 g2-61（创始人 2026-12-21）：按钮只写「再加一套」，说明挪到小字 */}</span>)}
           {!!store.sets[store.cur] && !adding &&
             (askDel ? (
-              <span role="alert">
-                {multi ? `删掉「${jia.name}」这一套？` : '删掉我家资料？'}删了找不回来。
+              <span role="alert" className="alm-jia-ask">
+                <span>{tidyUser(multi ? `删掉「${jia.name}」这一套？没存过一份的，删了找不回来。` : '删掉我家资料？没存过一份的，删了找不回来。')}<a className="dj-inline" href="#/cunfen">{withGo('先存一份')}</a></span>
                 <button type="button" className="alm-jia-clear" onClick={() => { update((s) => dropSet(s, s.cur)); setAskDel(false); }}>确定删掉</button>
                 <button type="button" className="alm-jia-clear" onClick={() => setAskDel(false)}>不删</button>
               </span>

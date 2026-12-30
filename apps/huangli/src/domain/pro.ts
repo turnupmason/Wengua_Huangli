@@ -11,7 +11,7 @@
  * 数据只存在本机（localStorage），不上传；示例与测试只用虚构资料。
  */
 import { jieClock, jieHm } from './jiaojie';
-import { NOON_NOTE, noonNote, bestHours, hourTag, isNightHour, orderHours, zhiRange } from './hourSay';
+import { NOON_NOTE, noonNote, bestHours, hourTag, isNightHour, orderHours, zhiRange, hourWindow, windowText, PERIOD } from './hourSay';
 import { LunarMonth, Solar } from 'lunar-javascript';
 import { nowClock, ymd, MAX_DAY, LATE_RE, RULESET_TAG, SHAN_RING, chongWang, sujiDay, sujiNames, nearFirst, jumpBand, noHourDay, TIERS, TIME_BASIS, ZODIAC, isGood, tierOf, menXiang, type AlmanacJudgedData, type Couple,  type ZiliaoHour, type Zhu, type ZongTier } from './almanacShared';
 import { shiftMonth } from './selection';
@@ -25,7 +25,8 @@ import { manyueDay,  partnerLabel, toBeijing } from '../services/jia';
 import { zhengOf } from './leafExplain';
 import { BIZ_EV } from './share';
 import { shareYear, yearSlow } from './calendarShare';
-import { type KeTypeId, isShop, isZhai, type Shan, type KeItemDef, KE_TYPES, type ItemChoice, type FinalItem, type FinalVersion, type Commission, md, plusDays, fixTimes, ymOk, dayOk, readCommissions, writeCommissions, loadCommissions, clientOf, orderTitle, bySoon, kindSay, soonSay, stageSay, isStr, type Loose, obj, realDay, isBlank } from './proBase';
+import { type KeTypeId, isShop, isZhai, type Shan, type KeItemDef, KE_TYPES, type ItemChoice, type FinalItem, type FinalVersion, type Commission, md, plusDays, fixTimes, ymOk, dayOk, readCommissions, writeCommissions, loadCommissions, clientOf, orderTitle, bySoon, kindSay, soonSay, stageSay, sheetTitle, isStr, type Loose, obj, realDay, isBlank } from './proBase';
+export { sheetTitle, redated } from './proBase';
 export { type KeTypeId, isShop, isZhai, type Shan, type KeItemDef, type KeTypeDef, KE_TYPES, OPTIONAL, NEW_TYPES, type ItemChoice, type FinalItem, type FinalVersion, type Commission, newCommission, plusDays, fixTimes, fixDays, loadCommissions, clientOf, saidOf, orderWho, orderTitle, bySoon, soonSay, lastOffice, MANY_COMMISSIONS, saveCommission, exportText, isBlank, deleteCommission } from './proBase';
 /** 几件事有先后、后一件的候选只列前一件定的日子之后的（第五轮裁决 37，G-07）：装修入伙、开店按 KE_TYPES 的次序两两都比。 */
 const SEQ = new Set<KeTypeId>(['zhuangxiu', 'kaidian', 'kaiye', 'sangshi']);
@@ -39,6 +40,12 @@ export const BUYI = '此日另有不宜，经师傅权衡选定';
 // fix16 C2-04：家用版不用「经权衡选定」这种择日师口气
 export const BUYI_HOME = '这天另有不宜，商量后仍定这天';
 export const buyiText = (home?: boolean) => (home ? BUYI_HOME : BUYI);
+/** 只因这件事的钟点里没有能用的时辰才算「平」的（盲审四 v20m-2）：家用版照实说，不写成逢了哪个凶神。别的情形给空。勾选框和单子同一句。 */
+export function noHourBuyi(j: Pick<AlmanacJudgedData, 'level' | 'zonghe'> | null, event: string | undefined, hour?: string, shop = false): string {
+  if (!j?.zonghe || tierOf(j) !== '平' || !j.zonghe.why.some((w) => w.startsWith('这件事的时段里没有能用的时辰'))) return '';
+  const win = hourWindow(event, shop), t = hour ? proTime(hour) : null, when = t && !win.includes(t.zhi) ? /，([^，）]+)）/.exec(PERIOD[t.zhi])?.[1] : '';
+  return `${windowText(win)}没有合适的时辰，商量后${when ? `定在${when}` : '仍定这天'}${j.zonghe.no.length ? '' : `；${plainVotes(j.zonghe)}`}`;
+}
 /** 单子上意见一栏的名称：职业版「师傅意见」，家用版「备注」（第五轮 G-01）。 */
 export const noteName = (home?: boolean) => (home ? '备注' : '师傅意见');
 export const SHAN_24 = [...'壬子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥'];
@@ -816,17 +823,18 @@ export function babyDays(c: Pick<Commission, 'zhuBirth' | 'zhuTime' | 'zhuTz'>):
  * 候选的下限：前一件定的日子（prevBound）；宝宝日课满月酒、剃胎头另不早于满月那天，百日不早于出生第 100 天（同选日子「满月前的日子不推荐」；
  * 第六轮 G-11：百日早于第 100 天的不列）。
  */
-export function candBound(c: Commission, itemId: string, dateOf: (itemId: string) => string | undefined): { date: string; strict: boolean; label: string } | undefined {
+/** guess：装修开工还没定时，后面几件先按哪天开工往后排（盲审四 v07m-1：装修推 1月14日，下面的开业却推 1月11日）。 */
+export function candBound(c: Commission, itemId: string, dateOf: (itemId: string) => string | undefined, guess?: string): { date: string; strict: boolean; label: string } | undefined {
   // 婚期已定、回头再换的：照资料里的月份全列，不被前面按它排的纳采、安床卡住（早于它们的另有「先后反了」提醒；盲审 s08）
   const prev0 = c.type === 'marriage' && itemId === 'jiaqu' && dateOf('jiaqu') ? undefined : prevBound(c.type, itemId, dateOf);
   // 第七轮 k7、x12、k10：装修入伙填了工期的，入宅、安床从装完以后挑
   // 第八轮 F29（w2-B1、m2-B2）：安门、安灶排在装修后段（开工后过了一半工期）
   // 第九轮 J4（F29 B，v12-B2、z14-B1、z3-B1、w4-B3、v14-B6）：没填工期按约一个月排（安门、安灶在后段、入宅在装完以后）；开店勾了装修同样
   const gq = gongqiOf(c);
-  const dt = gq && AFTER_WORK.includes(itemId) && (c.type === 'zhuangxiu' || isShop(c.type)) ? dateOf('dongtu') : undefined;
+  const dt = gq && AFTER_WORK.includes(itemId) && (c.type === 'zhuangxiu' || isShop(c.type)) ? dateOf('dongtu') ?? (dateOf(itemId) ? undefined : guess) : undefined;
   const half = HALF_WORK.includes(itemId);
   const span = half ? Math.round(gq! / 2) : gq!;
-  const done = dt ? { date: plusDays(dt, span), strict: false, label: half ? `装修后段（开工后约 ${span} 天${c.gongqi ? '' : '，工期没填按约一个月算'}，${md(plusDays(dt, span))}）` : `装修完工（开工后${yue(gq!)}${c.gongqi ? '' : '，工期没填按这么算'}，${md(plusDays(dt, gq!))}）` } : undefined;
+  const done = dt ? { date: plusDays(dt, span), strict: false, label: !dateOf('dongtu') ? `装修${half ? '后段' : '完工'}（装修还没定，先按最早${md(dt)}开工、装${yue(gq!)}算，${md(plusDays(dt, span))}）` : half ? `装修后段（开工后约 ${span} 天${c.gongqi ? '' : '，工期没填按约一个月算'}，${md(plusDays(dt, span))}）` : `装修完工（开工后${yue(gq!)}${c.gongqi ? '' : '，工期没填按这么算'}，${md(plusDays(dt, gq!))}）` } : undefined;
   const prev = done && (!prev0 || done.date > prev0.date) ? done : prev0;
   const bb = c.type === 'baobao' ? babyDays(c) : null;
   // 第七轮 R6（n3）：剃胎头满月逢丁，按《选择》前移一天，那一天也列（同选日子 dingShift）
@@ -838,8 +846,9 @@ export function candBound(c: Commission, itemId: string, dateOf: (itemId: string
  * 免费版几件事各给一天，照先后排（第十一轮 r16-9：安床写在入宅后面，日子却早一个月）。best 是「选日子」免费预告的那一天（D-0038）；
  * 婚嫁先看婚期，别的件往前找；不合先后的换相邻的月份，都不合就给 after（排在哪一件前后），不硬给一个反的日子。
  */
-export type FreePick<T> = { day?: T; after?: string };
-export async function freePlan<T extends { date: string }>(c: Commission, today: string, items: KeItemDef[], months: string[], best: (it: KeItemDef, month: string, from: string) => Promise<T | null | undefined>): Promise<Record<string, FreePick<T>>> {
+export type FreePick<T> = { day?: T; after?: string; /** 只在这一件之后挑的：卡上写明 */ behind?: string };
+/** 只在所选的几个月里挑，和会员那张卡同一个范围；同一段里先比等级（原来头一个月有就用，或一路找到范围外的除夕；盲审四 v21f-1）。 */
+export async function freePlan<T extends { date: string; tier?: string }>(c: Commission, today: string, items: KeItemDef[], months: string[], best: (it: KeItemDef, month: string, from: string) => Promise<T | null | undefined>): Promise<Record<string, FreePick<T>>> {
   const got: Record<string, FreePick<T>> = {};
   const dateOf = (id: string) => (c.items.includes(id) ? got[id]?.day?.date ?? c.choices[id]?.date : undefined);
   for (const it of [...items].sort((a, b) => (c.type === 'marriage' ? Number(b.id === 'jiaqu') - Number(a.id === 'jiaqu') : 0))) {
@@ -848,14 +857,21 @@ export async function freePlan<T extends { date: string }>(c: Commission, today:
     const back = c.type === 'marriage' && it.id !== 'jiaqu' && !!cap;
     const [lo, now] = [low?.date.slice(0, 7) ?? '', today.slice(0, 7)];
     const start = lo > (months[0] ?? now) ? lo : months[0] ?? now;
-    const ms = Array.from({ length: back ? 3 : months.length }, (_, i) => shiftMonth(back ? cap!.date.slice(0, 7) : start, back ? -i : i)).filter((m) => m >= now && m >= lo && m <= MAX_DAY.slice(0, 7));
+    // 前一件自己定了日子的，会员那边月份跟着往后挪，这里也一样；前一件只是免费给的那天，不挪
+    const kept = c.type === 'baobao' || candBound(c, it.id, (id) => (c.items.includes(id) ? c.choices[id]?.date : undefined), got.dongtu?.day?.date /* 装修没定时会员那边也先按最早开工往后排 */), end = kept || back ? MAX_DAY.slice(0, 7) : months[months.length - 1] ?? now;
+    const near = back || c.type === 'baobao' || (isShop(c.type) && it === items[0]);
+    const rank = (d: T) => (!d.tier || c.type === 'sangshi' ? 0 : ((n) => (near ? Number(n > 1) : n))(TIERS.indexOf(d.tier as ZongTier)));
+    const ms = Array.from({ length: back ? 3 : months.length }, (_, i) => shiftMonth(back ? cap!.date.slice(0, 7) : start, back ? -i : i)).filter((m) => m >= now && m >= lo && m <= end && m <= MAX_DAY.slice(0, 7));
     const from = c.type === 'baobao' && low && low.date > today ? low.date : today;
     const gap = it.id === 'nacai' || it.id === 'dinghun' ? dateOf('jiaqu') : undefined;
     got[it.id] = {};
-    for (const m of ms) {
-      const d = await best(it, m, from);
-      if (!d) continue;
-      if (afterBound(d.date, low) && beforeCap(d.date, cap) && (!gap || d.date <= plusDays(gap, -WED_GAP))) { got[it.id] = { day: d }; break; }
+    if (!ms.length && low) got[it.id] = { after: `${low.label}之后` };
+    let behind = false;
+    // 那个月最好的一天排在前一件之前：同一个月里从前一件那天起再问一次
+    const ask = async (m: string) => { const d = await best(it, m, from), d2 = d && low && !afterBound(d.date, low) ? await best(it, m, low.strict ? plusDays(low.date, 1) : low.date).catch(() => null) /* 免费的预告有几件事不能从后面的日子问起，答不了就看下个月 */ : null; if (d2) behind = true; return d2 ?? d; };
+    const days = (await Promise.all(ms.map(ask))).filter((d): d is NonNullable<typeof d> => !!d);
+    for (const d of days.map((d, i) => ({ d, i })).sort((a, b) => rank(a.d) - rank(b.d) || a.i - b.i).map((x) => x.d)) {
+      if (afterBound(d.date, low) && beforeCap(d.date, cap) && (!gap || d.date <= plusDays(gap, -WED_GAP))) { got[it.id] = { day: d, ...(behind && low ? { behind: low.label } : {}) }; break; }
       got[it.id] = { after: cap && !beforeCap(d.date, cap) ? `${cap.label}之前` : low && !afterBound(d.date, low) ? `${low.label}之后` : '婚期之前' };
     }
   }
@@ -886,8 +902,9 @@ export const BABY_SPAN = 30;
  * 候选的上限：排在它后面、已定的几项里最早的那一天（第六轮 G-72：先定了后面的，前面的不再列在它之后的日子）；
  * 宝宝日课满月酒、剃胎头最多到满月后 30 天，百日最多到第 100 天后 30 天（D-0023 第 15 点）。已定的那天另算。
  */
-export function candCap(c: Commission, itemId: string, dateOf: (itemId: string) => string | undefined): { date: string; strict: boolean; label: string } | undefined {
-  let out: { date: string; strict: boolean; label: string } | undefined;
+/** of：装修开工往前留工期的，是哪一件截住的（label 写的是最晚哪天开工）。 */
+export function candCap(c: Commission, itemId: string, dateOf: (itemId: string) => string | undefined): { date: string; strict: boolean; label: string; of?: string } | undefined {
+  let out: { date: string; strict: boolean; label: string; of?: string } | undefined;
   const low = candBound(c, itemId, dateOf);
   for (const [a, b, same] of pairsOf(c.type)) {
     const d = a === itemId ? dateOf(b) : undefined;
@@ -899,7 +916,7 @@ export function candCap(c: Commission, itemId: string, dateOf: (itemId: string) 
     // 先定了后一件（开业、入宅），装修开工往前留出工期（盲审三 t07m-1）；留不出来的（来不及、已定得更近、挤到前一件以前）照旧，只提醒
     const gq = itemId === 'dongtu' && AFTER_WORK.includes(b) ? gongqiOf(c) : undefined, back = d && gq ? plusDays(d, -(HALF_WORK.includes(b) ? Math.round(gq / 2) : gq)) : '';
     if (back && back >= ymd(new Date()) && (!mine || mine <= back) && afterBound(back, low)) {
-      if (!out || back < out.date) out = { date: back, strict: false, label: `「${KE_TYPES[c.type].items.find((i) => i.id === b)!.label}」（${md(d!)}）前留出工期（${md(back)}）` };
+      if (!out || back < out.date) { const of = `「${KE_TYPES[c.type].items.find((i) => i.id === b)!.label.replace(/（.*?）/g, '')}」`; out = { date: back, strict: false, of, label: `${md(back)}（再晚就赶不上${md(d!)}的${of}）` }; }
       continue;
     }
     if (!d || (out && d > out.date)) continue;
@@ -1417,11 +1434,11 @@ export function withDayHours(c: Commission, of: (itemId: string) => string, wher
  * 朝向整年的讲究（岁破、三煞、年克、阴府）合成一句（第六轮 F-43；第七轮 k12：核对单也合成，不逐条列）。raw：服务器 xz.veto、xz.minor 原文。
  * 没有整年的讲究给空。place：坟、店、房子（婚嫁不写）。
  */
-export function yearXzLine(raw: string[], place: string): string {
+export function yearXzLine(raw: string[], place: string, door = false): string {
   const ys = raw.filter((x) => /今年逢/.test(x));
   if (!ys.length) return '';
   const names = [...new Set(ys.map((x) => (/今年逢(.+?)（/.exec(x)?.[1] ?? '').replace('年克山家', '年运克').replace('坐三煞', '三煞')))].filter(Boolean).join('、');
-  const act = place === '坟' ? '下葬、修坟' : '动工'; // 第七轮 R15（w6）：坟说下葬
+  const act = place === '坟' ? '下葬、修坟' : door ? '破土、装门' /* 室内装修不看朝向，安门那句不说「动工」（盲审四 v08m-3） */ : '动工'; // 第七轮 R15（w6）：坟说下葬
   // 第十二轮回归 j2-1：乾亥酉丁四山的年克冬至起换用新山运（D-0025 第 2 条追加），只有年克这一条的不说「整年」
   const jin = /房子坐向（([乾亥酉丁])山）今年逢年克/.exec(ys.join('\n'));
   if (jin && ys.every((x) => /今年逢年克/.test(x))) return `${place}的朝向这一段逢年运克（坐${jin[1]}山的年克按冬至前后分开算，不是整年），这段时间${act}都受影响，不是这天本身不好`;
@@ -1522,16 +1539,13 @@ export function chongNamedLine(c: Commission, itemId: string, date: string, ganz
   const ps: [string, string][] = [...chongWho(c, itemId, ganzhi).map((w, i): [string, string] => [w, peopleOf(c, itemId).filter(([, g]) => (ZHI12.indexOf(g[1]) + 6) % 12 === ZHI12.indexOf(ganzhi[1]))[i]?.[1] ?? '']), ...(home ? chongFamilyOf(fc, ganzhi).map((w, i): [string, string] => [w, famGz[i] ?? '']) : [])]; // 第八轮 D15-7：签约、开业不提孩子
   const zs = zhengOf(ganzhi);
   const zheng = ps.filter(([, g]) => zs.includes(g)).map(([w]) => w);
-  const soft = ps.filter(([, g]) => !zs.includes(g)).map(([w]) => w);
-  return `${chongLine(date)}${zheng.length ? `；正冲${zheng.map((w) => w.replace(/）$/, '，天克地冲）')).join('、')}，介意的可以另挑` : ''}${soft.length ? `；${soft.join('、')}当天也留意` : ''}`;
+  const soft0 = ps.filter(([, g]) => !zs.includes(g)).map(([w]) => w), dead = soft0.filter((w) => /^亡者（/.test(w)), soft = soft0.filter((w) => !dead.includes(w)); // 不叫过世的人「当天也留意」（盲审四 v09m-3）
+  return `${chongLine(date)}${dead.length ? `；和${dead.join('、')}相冲` : ''}${zheng.length ? `；正冲${zheng.map((w) => w.replace(/）$/, '，天克地冲）')).join('、')}，介意的可以另挑` : ''}${soft.length ? `；${soft.join('、')}当天也留意` : ''}`;
 }
 /** 这一位（生年干支）是不是被这天天克地冲（正冲）：第九轮 J7，候选卡与单子同一判法。 */
 export const zhengChong = (dayGz: string, gz?: string) => !!gz && zhengOf(dayGz).includes(gz);
 /** 升等的相合是和谁（第七轮 C8，x16）：相主扶山的吉项里写「坐向」的是坐山（坟、房子、店门），其余是人；没填生日时只有坐山能合，不说成「和主事人」。 */
 export const upWhoOf = (good: string[], person: string, place: string) => [good.some((g) => !/坐向/.test(g)) && person, good.some((g) => /坐向/.test(g)) && place].filter(Boolean).join('、');
-/** 单子的标题（第七轮 C11，x20）：建房安葬日课只勾了安葬的叫「安葬日课」、只勾竖造的叫「建房日课」；其余照日课名。 */
-export const sheetTitle = (type: KeTypeId, itemIds: string[]) =>
-  type === 'zaozang' && itemIds.length && itemIds.every((x) => x === 'anzang') ? '安葬日课' : type === 'zaozang' && itemIds.length && itemIds.every((x) => x === 'shuzao') ? '建房日课' : KE_TYPES[type].label;
 /** 存图的文件名（第六轮 G-63）：红单另标；家用版不带委托编号，用抬头和版次。 */
 export const sheetFile = (c: Pick<Commission, 'id' | 'type'>, v: Pick<FinalVersion, 'office' | 'version' | 'home'> & Partial<Pick<FinalVersion, 'items'>>, red: '' | '红单' | '竖排单') =>
   `${v.home ? `${v.office ? `${v.office}-` : ''}${sheetTitle(c.type, v.items?.map((x) => x.itemId) ?? [])}` : `${sheetTitle(c.type, v.items?.map((x) => x.itemId) ?? [])}-${c.id}`}${red ? `-${red}` : ''}${v.home ? `-第${v.version}版` : ''}.png`.replace(/[\\/:*?"<>|]/g, '');

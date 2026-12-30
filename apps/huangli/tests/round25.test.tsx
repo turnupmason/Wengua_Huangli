@@ -108,7 +108,8 @@ describe('第六批重走', () => {
     const w = JSON.parse(widgetJson([leafDay(leaf)], '2027-01-24')) as { days: { ji: string[] }[] };
     expect(w.days[0].ji.join()).toMatch(/理发/);
     localStorage.setItem('huangli.kept.v1', JSON.stringify({ next: [{ name: '付款', date: '2027-01-08' }, { name: '对方还钱', date: '2027-01-09' }] }));
-    expect(doneDates('2027-01-24').map((x) => x.name)).toEqual(['付款']);
+    expect(doneDates('2027-01-24')).toEqual([]); // 一个月以内的首页先问办了没有
+    expect(doneDates('2027-02-24').map((x) => x.name)).toEqual(['付款']);
   });
   it('「面试能自己挑哪天的」点了要有下文：最近那天是周日，往后找到上班日（r22e-1）', async () => {
     vi.setSystemTime(new Date('2026-12-23T13:22:00+08:00'));

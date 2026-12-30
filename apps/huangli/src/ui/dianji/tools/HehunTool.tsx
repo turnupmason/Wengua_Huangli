@@ -9,7 +9,7 @@ import { fetchDianjiData } from '../../../services/knowledge';
 import { shareCard, copyWords } from '../toolShareLazy';
 import { CARD_NOTE } from '../../../domain/shareLimit';
 import { MAX_MONTH, noHourDay, sujiDay, tierOf, type Couple, type Zhu } from '../../../domain/almanacShared';
-import { onlyHours } from '../../../domain/rank';
+import { jumpName, onlyHours } from '../../../domain/rank';
 import { readTa } from '../../../services/ta';
 import { normTime, placeFrom, readPlace, toBeijing, useJia, useJiaStore, LICHUN_NOTE, isLichunDay } from '../../../services/jia';
 import { HUN_GZ_KEY, pickArgs } from '../../../services/pickArgs';
@@ -63,7 +63,7 @@ const HUN_ENOUGH = 4;
 /** 这天婚嫁的老讲究，合婚清单里先提一句。 */
 export const hunHeed = (x: Parameters<typeof tierOf>[0] & { cautions?: string[] }): string => {
   const s = JSON.stringify([x.zonghe, x.cautions]);
-  return [((m) => m && `这个月对${m[1]}不利`)(/这个月[^"]{0,12}对(新[郎娘])/.exec(s)), /披麻/.test(s) && '逢披麻日'].filter(Boolean).join('、');
+  return [((m) => m && `这个月对${m[1]}不利`)(/这个月[^"]{0,12}对(新[郎娘](?:的父母)?)/.exec(s)), /披麻/.test(s) && '逢披麻日', ((j) => j && `逢${j}`)(jumpName(x)) /* 赤狗日、元宵，选日子里写着「先选别的」（盲审四 v03m-5） */].filter(Boolean).join('、');
 };
 /** 选日子那天写「N 点的好时辰都和新人相害……」（few 以「＃」开头）的，取出是哪一种不合。 */
 export const hunHour = (few?: string) => /^＃.*?的好时辰都和新人(.+?)，实在/.exec(few ?? '')?.[1];
@@ -87,7 +87,7 @@ export function hunPick(f: HunFound): { shown: HunNear[]; rest: HunNear[]; same:
   const rank = (x: HunNear) => (hunDark(x) ? 3 : monthHeed(x) ? 2 : x.hour ? 1 : 0);
   const use = new Set([0, 1, 2, 3].flatMap((k) => list.filter((x) => rank(x) === k)).slice(0, HUN_ENOUGH));
   const shown = list.filter((x) => use.has(x)).sort((a, b) => Number(hunDark(a)) - Number(hunDark(b)));
-  const says = new Set(shown.map((x) => /这个月对新[郎娘]不利/.exec(x.heed ?? '')?.[0] ?? ''));
+  const says = new Set(shown.map((x) => /这个月对新[郎娘](?:的父母)?不利/.exec(x.heed ?? '')?.[0] ?? ''));
   return { shown, rest: list.filter((x) => !use.has(x)).slice(0, 8), same: shown.length > 1 && says.size === 1 ? [...says][0] : '', sameHour: shown.length > 1 && shown.every((x) => x.hour) ? [...new Set(shown.flatMap((x) => x.hour!.split('、')))].join('、') : '', calmFirst: shown.some((x, i) => x !== list[i]) };
 }
 /** 列的日子落在合婚书说不宜的年份：页面先说一次，分享图、复制文字带同一句（第十轮复测 p38-N2）。 */
@@ -151,7 +151,7 @@ const jieYear = (d: string) => { const y = Number(d.slice(0, 4)); return jieMont
 const addYears = (m: string, k: number) => `${Number(m.slice(0, 4)) + k}${m.slice(4)}`;
 
 /** 定好的那天是这一等，跟着说怎么办；还没取到等级时不说。 */
-const WED_SAY: Record<string, string> = { 上吉: '不用再挑', 次吉: '照用也行', 平: '照办也行，想更好的再挑一天', 凶: '还能改的话换一天', 大凶: '还能改的话换一天' };
+const WED_SAY: Record<string, string> = { 上吉: '日子不用再挑，时辰再看看' /* 好日子也有好钟点都和新人不合的（盲审四 v04f-5） */, 次吉: '照用也行', 平: '照办也行，想更好的再挑一天', 凶: '还能改的话换一天', 大凶: '还能改的话换一天' };
 /** 两人现在到哪一步（第十轮 p05-4）。 */
 type Stage = '恋爱' | '结婚' | '已婚';
 const STAGES: [Stage, string][] = [['恋爱', '恋爱中'], ['结婚', '准备结婚'], ['已婚', '已结婚' /* 四个字加勾，小屏大字贴到边 */]];
@@ -237,6 +237,7 @@ export default function HehunTool() {
     for (const [k, who] of [['md', '男方'], ['fd', '女方']] as const) {
       if (!inRange(f[k])) return fail(k, `${who}出生日期请填 ${RANGE_SAY}。`); // 2100 年也照算的问题（第三轮试用 u5）
       if (f[k] > nowParts().date) return fail(k, `${who}出生日期不能晚于今天，请再看一下填的日子。`); // 第四轮 I-46：直接输入能填到未来
+      if (`${Number(f[k].slice(0, 4)) + 18}${f[k].slice(4)}` > nowParts().date) return fail(k, `${who}还没满 18 岁，合婚等成年以后再看。要是有大人想和孩子谈恋爱、还叫孩子瞒着，告诉家里人或老师。`); // 第四轮 v14f-1：41 岁配 6 岁也说「相合」
     }
     ok();
     setBusy(true);
@@ -463,7 +464,7 @@ export default function HehunTool() {
             <section className="dj-plan">
               <h3 className="dj-h">宜婚的日子</h3>
               {late && <p className="dj-lead">{tidy(`内地登记结婚要男满 22、女满 20 周岁，你们从${cnDate(start)}起才够，日子从那天往后列；在别的地方登记，按当地规定。`)}</p>}
-              {!checking && downHit.length > 0 && <p className="dj-lead hh-down">{tidy(`${hunDownSay(downHit)}，照下面挑就好。`)}</p>}
+              {!checking && downHit.length > 0 && <p className="dj-lead hh-down">{tidy(`${hunDownSay(downHit)}${!wed ? '，照下面挑就好' : hunDown(p, [wed]).length ? '' : '。年从立春算起，你们定的那天不在内' /* 刚说完不用再挑，紧跟着像在说他们（盲审四 v04f-3） */}。`)}</p>}
               {planHead && <p className="dj-lead" role="status">{tidy(planHead)}</p>}
               {shown.length > 0 && <div hidden={checking}><TagTable caption="宜婚的日子" rows={shown} /></div>}
               {failed && <p className="dj-lead" role="alert">婚期未能核对，分享时不列婚期。<button type="button" onClick={() => { setFound(undefined); setAttempt((k) => k + 1); setShared(''); }}>重新核对</button></p>}
@@ -498,7 +499,7 @@ export default function HehunTool() {
                 // 第十轮余项 9：有「要留意」的，先说怎么办（老书自己说单凭一项不能下结论）
                 ...(n('凶') ? [tidy(`标「要留意」的不用破解：老书也说单凭一项不能说不合。${married ? '已经结婚的，照常过日子。' : love ? '照常相处就好。' : '想结婚照常结，婚期挑个好日子就行。'}`)] : []),
                 ...(love ? [<>{tidy('先处着，合得来最要紧。到谈婚事时，')}<button type="button" className="dj-inline" onClick={() => { const f = { ...form, stage: '结婚' as Stage }; setForm(f); void run(f); }}>按准备结婚看，列出宜婚的日子</button></>] : []),
-                ...(wed && !married && !love ? [<>{tidy(`你们的婚礼定在${cnDate(wed)}，${p.bestMonths.includes(jieMonth(wed)) ? '正好在大利月里' : p.okMonths.includes(jieMonth(wed)) ? '月份合适' : '不在大利月里，这是老讲究，不讲究的照常办'}${WED_SAY[wedTier] ? `；按你们两人的生日，这天是${wedTier}，${WED_SAY[wedTier]}` : ''}。`)}{/凶/.test(wedTier) && <><a className="dj-inline" href={`#/pick?e=jiaqu&m=${wed.slice(0, 7)}&huan=${wed}`}>换一天</a>　</>}<a className="dj-inline" href={`#/pick?e=jiaqu&m=${wed.slice(0, 7)}&d=${wed}`}>{withGo('看那天的时辰')}</a></>] : []) /* 定过的先说定的那天（N04f-4） */,
+                ...(wed && !married && !love ? [<>{tidy(`你们的婚礼定在${cnDate(wed)}，${p.bestMonths.includes(jieMonth(wed)) ? '正好在大利月里' : p.okMonths.includes(jieMonth(wed)) ? '月份合适' : '不在大利月里，这是老讲究，不讲究的照常办'}${WED_SAY[wedTier] ? `；按你们两人的生日，这天是${wedTier}，${WED_SAY[wedTier]}` : ''}。`)}{/凶/.test(wedTier) && <><a className="dj-inline" href={`#/pick?e=jiaqu&m=${wed.slice(0, 7)}&huan=${wed}${hunQuery(res, ran)}`}>换一天</a>　</>}<a className="dj-inline" href={`#/pick?e=jiaqu&m=${wed.slice(0, 7)}&d=${wed}${hunQuery(res, ran)}`}>{withGo('看那天的时辰')}</a></>] : []) /* 定过的先说定的那天（N04f-4） */,
                 ...(married || love || wed ? [] : [<>{tidy(f ? '先看下面宜婚的日子，再到' : near || (p.soon.length && near !== null) ? '先看下面最近能办的月份和大利月，再到' : '先看下面的大利月，再到')}<a className="dj-inline" href={`#/pick?e=jiaqu${firstAt ? `&m=${firstAt}` : ''}${hunQuery(res, ran)}`}>选日子 › 婚嫁</a>{tidy(f ? '看那一天的时辰和讲究。' : '挑具体哪一天。')}</>]),
                 // 通读 A89：没填出生时刻那句在下面「两人五行各有几个」里说一次
                 ...(love || married ? [] : [tidy('只去领证的，在「选日子 › 婚嫁」里点「只是去领证」，只列工作日。')]),

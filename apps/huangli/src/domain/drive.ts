@@ -39,15 +39,20 @@ export const inOnly = (at: string, only: string): boolean => [...only.matchAll(/
 /** 23 点以后走的，算第二天的子时：看第二天那张盘清早那一段避不避（next 第二天要避开的），写成当晚的钟点；别的照当天的。 */
 export const lateBad = (at: string, v: string | undefined, next?: string): string | undefined => { if (at < '23:00' || next === undefined) return v; const z = spans(next).find(([a]) => a < 0); return z ? `23–${z[1] + 24} 点` : ''; };
 /** 「我 6 点走」那个钟点怎样。at「06:00」；bad 要避开的「5–7、15–19 点」；best 挑好的那段「…（15–17 点，下午）」。不带句号。bad 给 undefined 是还没算到那天。 */
-export function goSay(at: string, bad: string | undefined, best = '', car = false): string {
+export function goSay(at: string, bad: string | undefined, best = '', car = false, /** 盘上标凶的几段（services/digest.ts mineHours） */ xiong = ''): string {
   const h = clockH(at), clock = clockOf(at);
   const inside = (xs: number[][]) => xs.find(([a, b]) => h >= a && h < b);
   const no = inside(spans(bad)), yes = inside(spans(best));
-  if (no) return `你 ${clock}走，正赶上要避开的 ${span(cut(no, h))} 点：${car ? '挪不了的照走，头一段慢一点；' /* 常跑车的不说票（N12f-7） */ : '有票的照原来的点走，头一段慢一点；自己开车'}不赶的，过了 ${no[1] % 24} 点再走`; // 不叫人推迟：21:30 的飞机，过了 19 点才出门就误机（r08-31-1）
+  // 叫人等到几点再走，先看那个钟点自己能不能走：后面紧跟着避开的、标凶的，一直等到过完（盲审四 v28m-4：过了 11 点再走，午时又是凶时）
+  const out = (e: number): number => { const s = [...spans(bad), ...spans(xiong)].find(([a, b]) => e >= a && e < b); return s ? out(s[1]) : e; };
+  const end = no ? out(no[1]) : 0;
+  if (no) return `你 ${clock}走，正赶上要避开的 ${span(cut(no, h))} 点：${car ? '挪不了的照走，头一段慢一点；' /* 常跑车的不说票（N12f-7） */ : '有票的照原来的点走，头一段慢一点；自己开车'}不赶的，${end <= 21 ? `过了 ${end} 点再走` : '换个钟点'}`; // 不叫人推迟：21:30 的飞机，过了 19 点才出门就误机（r08-31-1）
   if (yes) return `你 ${clock}走，正在好钟点里`;
   if (bad === undefined) return `你 ${clock}走，近了再说要不要避开`;
+  // 避开的几段里本来不列标凶的，盘上写着「大凶」，这里不能说照常走就行（盲审四 v02m-1）
+  if (inside(spans(xiong))) return `你 ${clock}走，这段钟点书上算凶：${car ? '挪不了的照走，头一段慢一点' : `票定了的照走，头一段慢一点；没定的${((x) => (x ? `改到 ${x}` : '换个钟点'))(/\d+–\d+ 点/.exec(best)?.[0])}`}`;
   const next = spans(bad).filter(([a]) => a > h).sort((a, b) => a[0] - b[0])[0];
-  return `你 ${clock}走，照常走就行${next ? `，${span(next)} 点找地方歇一歇` : ''}`;
+  return `你 ${clock}走，照常走就行${next ? `，${car ? '' : '开车的 ' /* 坐飞机、坐车的没法找地方歇（盲审四 v18m-7） */}${span(next)} 点找地方歇一歇` : ''}`;
 }
 /** 一趟一行：「6 点走，不算好走，9–11 点歇」（N12 要什么、N12g-4）。at 没填的只写避开几点；v 没取到的不写钟点。 */
 export function tripLine(at: string | undefined, v: string | undefined, t?: Trip): string {

@@ -252,7 +252,7 @@ describe('32h 人在国外的，下次给家里打电话', () => {
     expect((await soonDays('2027-04-05')).filter((v) => /妈妈/.test(v.name)).map((v) => [v.name, v.date])).toEqual([['给妈妈打生日电话', '2027-04-13']]);
     go('America/Los_Angeles', '2027-04-14T10:00:00', MOM);
     expect((await soonDays('2027-04-14')).filter((v) => /妈妈/.test(v.name)).map((v) => v.name)).toEqual(['妈妈的农历生日']);
-    expect(lineOf(lineItems('2027-04-14', await soonDays('2027-04-14')), '2027-04-14')?.say).toMatch(/^妈妈生日，那边夜里了/); // 这边上午，国内已是半夜（N34i-1）
+    expect(lineOf(lineItems('2027-04-14', await soonDays('2027-04-14')), '2027-04-14')?.say).toMatch(/^妈妈生日，那边已经是第二天/); // 这边上午 10 点，国内已是 15 日凌晨（N34i-1；第三轮改的说法）
     putAsk('call', 'x');
     expect(callNext('2027-04-14')).toBeUndefined();
     for (const tz of ['Asia/Shanghai', 'Asia/Tokyo', 'Asia/Singapore']) { go(tz, '2027-01-06T10:00:00', MOM); expect(callNext('2027-01-06'), tz).toBeUndefined(); }

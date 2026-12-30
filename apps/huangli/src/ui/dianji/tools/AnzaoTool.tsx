@@ -6,7 +6,7 @@ import { onlyHere } from '../../../services/stays';
 import { useState } from 'react';
 import { tidy } from '../../tidy';
 import { CompassGo } from '../../CompassGo';
-import { gzOfYear, usePlace, useJia, yearGz } from '../../../services/jia';
+import { gzOfYear, usePlace, useJia, yearGz, type Jia } from '../../../services/jia';
 import { menXiang } from '../../../domain/almanacShared';
 import { xiangOf } from '../../../domain/menshui';
 import { JING_SHEN, TAIWEI, anzao, jingFang, type Anzao } from '../../../domain/anzao';
@@ -14,8 +14,8 @@ import { round, Answer, AskFang, GONG8, More, PlanGrid, Tag, Todo, type Tone } f
 import { JIAZI, dayGz } from '../../../domain/ganzhi';
 import { lichunDay, lichunYear as zaoYear } from '../../../domain/lichun'; // 灶口朝哪边跟着立春年走
 import { readLocal } from '../../../services/pickArgs';
-import { PERIOD } from '../../../domain/hourSay';
-import { ANIMALS, Bad, ShanPick, lastShan, Hint, Form, nowParts, Live, Spend, useBad, useDraft, useReplay, useReveal, useSaved, ShareBar } from '../toolKit';
+import { ANIMALS, Bad, ShanPick, lastShan, Hint, Form, nowParts, Live, Spend, useBad, useDraft, useReplay, useReveal, useSaved, ShareBar, shiSay } from '../toolKit';
+import { PickLink } from '../../PickLink';
 import './Fang.css';
 
 type F = { shan: string; place: string; nv: string; year: string };
@@ -92,6 +92,8 @@ export default function AnzaoTool() {
   };
   useReplay(run);
   const z = res?.zhu;
+  // 女主人只填了年份：按那年年中算，出生年一样（shortcut: 月日是凑的，选日子以后要用到月日时，这里改成填生日）
+  const told: Jia = { ...(ran && ran.nv !== nv0 && ran.nv ? { ...(jia.single ? {} : jia), nvBirth: `${ran.nv}-07-01`, nvTime: undefined, nvTz: undefined } : jia), shan: ran?.shan, noHouse: undefined, places: undefined };
   return (
     <div className="dj-tool">
       <Form
@@ -162,7 +164,7 @@ export default function AnzaoTool() {
                 items={[
                   '灶已经装在不宜那一边的，照常做饭；等下次翻修厨房，再挪到宜的一边。', // 余项 9：结果不好也有出路
                   ke && ran.year !== String(zaoYear(ke)) ? `日课单里安灶定在${cnY(ke)}，灶口要按${zaoYear(ke)}年的看：点最上面的「改」，年份填${zaoYear(ke)}。` : `灶口朝哪边每年轮换：不在${ran.year}年装的，点最上面的「改」，换成装灶那一年再看。`,
-                  <>哪天安灶，<a className="dj-inline" href="#/pick?e=anzao">去挑安灶的日子</a>{z ? '，避开上面那几天。' : '。'}</> /* 设计复审 g5-19：链接说去做什么，不写「选日子 › 安灶」界面路径 */,
+                  <>哪天安灶，<PickLink id="anzao" from="安灶方位" told={told} className="dj-inline" href="#/pick?e=anzao">去挑安灶的日子</PickLink>{z ? '，避开上面那几天。' : '。'}</> /* 设计复审 g5-19：链接说去做什么，不写「选日子 › 安灶」界面路径 */,
                 ]}
               />
               <ShareBar key={`s${JSON.stringify(ran)}`} tool="安灶方位" path="anzao" big={`${ran.year}年安灶：灶口朝${kou}`} lines={[`大门朝${menXiang(res.shan).dir}，灶口朝${kou}管到${cnY(addDay(lichunDay(res.year + 1), -1))}`, sayGood ? `灶宜放在：${goodG.join('、')}` : `宜放的方位：${words(goodOnly)}`, ...(sayGood ? [`避开的方位：${avoidG.join('、')}`] : []), ((ds) => `避开的日子：${ds.length > 3 ? `${ds.slice(0, 3).join('、')}等 ${avoid.length} 天` : ds.join('、')}`)(cnDays(avoid, nowParts().date)) /* 图上一条最多两行（D-0047 第 53 条）：日子多的只列头三段，说明一共几天，全的在页面上 */]} />
@@ -186,9 +188,9 @@ export default function AnzaoTool() {
                 <More title="为什么避开这几天（女主人）">
                   <p>{tidy(`古书说灶以女主人（管做饭的人）为主。女主人${z.gz}年生，属${ANIMALS[ZHI.indexOf(z.gz[1])]}。`)}</p>
                   <p>{tidy(`《剋择讲义》：按她的出生年推出「食神」（管饮食的吉星，书里叫遁真食神），是${z.dun}；和它相冲的${z.chong}日不安灶。往后三次${z.chong}日：${cnDays([0, 60, 120].map((n) => addDay(from, ((JIAZI.indexOf(z.chong) - JIAZI.indexOf(dayGz(from)) + 60) % 60) + n)), nowParts().date).join('、')}（每 60 天一次）。`)}</p>
-                  <p>{tidy(`书上又说，冲她生肖的日子、时辰也不用：${z.zhiChong}日（生肖属${ANIMALS[ZHI.indexOf(z.zhiChong)]}的日子）、${PERIOD[z.zhiChong]}。`)}</p>
+                  <p>{tidy(`书上又说，冲她生肖的日子、时辰也不用：${z.zhiChong}日（生肖属${ANIMALS[ZHI.indexOf(z.zhiChong)]}的日子）、${shiSay(z.zhiChong)}。`)}</p>
                   {/* 2026-12-17：《宗镜》说的好日子正好是冲她生肖的日子时，说清听哪一说（原来上面说避开、这里说好，前后打架） */}
-                  <p>{tidy(z.lu === z.zhiChong ? `《造命宗镜集》另说逢${z.lu}日、${z.lu}时安灶好；可${z.lu}正好冲她的生肖，两说相反，这里按避开算，稳妥些。` : `《造命宗镜集》另说逢${z.lu}日、${PERIOD[z.lu]}安灶好，挑日子时可以优先。`)}</p>
+                  <p>{tidy(z.lu === z.zhiChong ? `《造命宗镜集》另说逢${z.lu}日、${z.lu}时安灶好；可${z.lu}正好冲她的生肖，两说相反，这里按避开算，稳妥些。` : `《造命宗镜集》另说逢${z.lu}日、${shiSay(z.lu)}安灶好，挑日子时可以优先。`)}</p>
                   <p>{tidy(`两部书都说安灶不用${TAIWEI.join('、')}这五种日子（每 60 天各轮到一次）。`)}</p>
                 </More>
               )}

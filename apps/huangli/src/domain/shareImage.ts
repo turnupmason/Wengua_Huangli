@@ -8,6 +8,7 @@ import { follow } from './lang';
 import { sayLite, whoSay } from './say';
 import { PLAIN_DAY } from './plain';
 import { HOURS_LINE, tierPlain, BRAND_URL, shareClock, dateLabel, dayShareLines, goShare, noMore, fixedOf, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
+import { elseWho } from './calendarShare';
 import { bigNo, calmDay } from './todayShare';
 import { lateHead } from './rank';
 import qrcode from 'qrcode-generator';
@@ -258,7 +259,7 @@ export interface ShareImageContent {
   /** 丧事（第六轮 E-25）：素色，不盖红章「好日子」。 */
   sang?: boolean;
   /** 日子定了的（冬至、清明、头七……，fix14 K12）：「这天是头七」，印章写「照常办」。 */
-  fixed?: string; soft?: boolean;
+  fixed?: string; /** 等级是给谁看的（calendarShare elseWho） */ elseWho?: string; soft?: boolean;
 }
 /**
  * 图上那行字超长时怎么截（第八轮 X9，k4：截成「…（虛構」少右括号）：按字截到 NOTE_MAX，截断处落在括号里的，连那半个括号一起去掉，末尾加省略号（输入框下已提示超字）。
@@ -285,14 +286,14 @@ export function shareImageContent(opts: DayShareOpts & { eventLabel: string; jud
   const lines = [coupleLine, opts.placeLine, ...s.why, noMore(s.heed) && `要留意：${noMore(s.heed)}`, s.chong, s.hours, s.fang, s.taishen, ...(opts.notes ?? [])].filter((x): x is string => !!x).map((l) => whoSay(sayLite(l), opts.who));
   // 第六轮 E-30：交节当天前后都没有能用的时辰而只到「平」的，印章下直说，不写「古书都说可以」
   const noHour = noHourSay(j); // 第六轮回归新发现 6：和升降一句、「要留意」同一句
-  return { clock: shareClock(date, s.hours), date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL, note: opts.note ? cutNote(opts.note) : undefined, flatDown: tierOf(j) === '平' && !!j.zonghe && !j.zonghe.no.length, ...(noHour ? { noHour } : {}), ...(opts.grave ? { sang: true } : {}), ...(fixedOf(opts.ev, j) ? { fixed: fixedOf(opts.ev, j) } : {}) /* D-0037 Q7 B：考试、面试也盖「照常办」 */, ...(lateHead(j.cautions) ? { late: lateHead(j.cautions) } : {}), ...(tierWord(tierOf(j), opts.ev) !== tierOf(j) ? { soft: true } : {}) };
+  return { clock: shareClock(date, s.hours), date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL, note: opts.note ? cutNote(opts.note) : undefined, flatDown: tierOf(j) === '平' && !!j.zonghe && !j.zonghe.no.length, ...(noHour ? { noHour } : {}), ...(opts.grave ? { sang: true } : {}), ...(fixedOf(opts.ev, j) ? { fixed: fixedOf(opts.ev, j), elseWho: elseWho(opts.ev) } : {}) /* D-0037 Q7 B：考试、面试也盖「照常办」 */, ...(lateHead(j.cautions) ? { late: lateHead(j.cautions) } : {}), ...(tierWord(tierOf(j), opts.ev) !== tierOf(j) ? { soft: true } : {}) };
 }
 
 /** 印章（第三轮 E-04）：好日子写「好日子」（「次吉」不喜庆），等级小字写在章下；「平」不用红章；凶日写「不宜」。 */
-export function sealOf(tier: string, flatDown = false, _late = '', o: { noHour?: string; sang?: boolean; fixed?: string; soft?: boolean } = {}): { text: string; color: string; sub: string; /** 上吉实底，次吉空心：和页面的等级牌同一套 */ hollow?: boolean } {
+export function sealOf(tier: string, flatDown = false, _late = '', o: { noHour?: string; sang?: boolean; fixed?: string; elseWho?: string; soft?: boolean } = {}): { text: string; color: string; sub: string; /** 上吉实底，次吉空心：和页面的等级牌同一套 */ hollow?: boolean } {
   // fix14 K12（x9）：头七、冬至这类日子定了的，不盖「不宜」，写「照常办」，等级写明是给另外择日的
   if (!/[吉平凶]/.test(tier)) return { text: tier, color: INK2, sub: '' }; // 免费的：已定、照习俗，不写等级
-  if (o.fixed) return { text: /^考试/.test(o.fixed) ? '照常去' /* 自己挑日子考的（fixedOf），也和页面同一个说法 */ : '照常办', color: INK2, sub: `${o.fixed}；另外择日办的：${tier}` };
+  if (o.fixed) return { text: /^考试/.test(o.fixed) ? '照常去' /* 自己挑日子考的（fixedOf），也和页面同一个说法 */ : '照常办', color: INK2, sub: `${o.fixed}；${o.elseWho ?? elseWho('')}：${tier}` };
   // fix14 K23（k13）：印章只按等级盖（本月最好的一天印「留意」客户当成警告）；交节以后才能用这类提醒照旧在正文「要留意」里（第五轮 F-01 不丢，只说一次）
   // 第六轮 E-25：丧事发到家族群里不用「好日子」章，素色写「可以办」
   if (o.sang && (tier === '上吉' || tier === '次吉')) return { text: '可以办', color: SANG, sub: `等级：${tier}`, hollow: tier === '次吉' };
@@ -839,10 +840,11 @@ export async function renderPng(draw: (c: HTMLCanvasElement) => void, name: stri
   if (hasQr) redrawOf.set(file, () => renderPng(draw, name, conv));
   return file;
 }
-export async function sharePng(draw: (c: HTMLCanvasElement) => void, name: string, say = '', conv = follow): Promise<'shown' | 'shared' | 'saved' | 'fail' | ''> {
+export async function sharePng(draw: (c: HTMLCanvasElement) => void, name: string, say = '', conv = follow, /** 念给读屏的人听的字 */ said = ''): Promise<'shown' | 'shared' | 'saved' | 'fail' | ''> {
   const file = await renderPng(draw, name, conv);
   if (!file) return '';
   if (say) tipOf.set(file, say);
+  if (said) saidOf.set(file, said);
   return showPreview(file);
 }
 
@@ -952,5 +954,5 @@ export function drawSheetImage(canvas: HTMLCanvasElement, s: SheetPic, plain = f
 export async function shareSheetImage(s: SheetPic, name: string, plain = false, say = ''): Promise<void> {
   const fan = <T,>(x: T): T => (typeof x === 'string' ? follow(x) : Array.isArray(x) ? x.map(fan) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, fan(v)])) : x) as T;
   const f = fan(s); // 整句先转好再折行：折了行、字间空开以后，认不出哪几个字是客人的名字
-  await sharePng((c) => drawSheetImage(c, f, plain), follow(name), say, (x) => x); // 第五轮 E-42：繁体下档名也繁体
+  await sharePng((c) => drawSheetImage(c, f, plain), follow(name), say, (x) => x, [f.office, f.title, f.to, ...f.meta, ...f.items.flatMap((i) => [i.what, i.day, i.hour, ...i.rows.flatMap(([, ls]) => ls)]), ...(f.more ?? []), f.master, f.shop, f.day].filter(Boolean).join('。') /* 念给读屏的人听（盲审四 v20m-8） */); // 第五轮 E-42：繁体下档名也繁体
 }

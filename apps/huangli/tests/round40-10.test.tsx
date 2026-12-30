@@ -39,7 +39,7 @@ describe('1 发给对方的链接，两台手机一个说法（r12h-1）', () =>
     US();
     const hash = '#/pick?e=jiaqu&m=2027-05&d=2027-05-15', ls = { ...picked('jiaqu', '2027-05-15'), ...none };
     const mine = await see(hash, { jia: daniel, ls, tag: '他这边' });
-    expect(mine.txt).toContain(`${HOUR}。上午接亲的，照当地习惯定时间。`);
+    expect(mine.txt).toContain(`${HOUR.replace('（', '（当地时间 ')}。上午接亲的，照当地习惯定时间。`); // 人在海外的写明是当地时间
     out = land(await copyOf(hash, { jia: daniel, ls }));
     const q = new URLSearchParams(out.hash.split('?')[1]);
     expect([q.get('v'), q.get('hs'), q.get('bd'), q.get('fx'), q.get('b'), q.get('g')]).toEqual(['次吉', '酉', '1', '1', '丑', '亥']);
@@ -148,7 +148,7 @@ describe('3、4 取消定日以后接一句（N32、N32-22）', () => {
     T();
     const p = await see(H, { ...o, tag: '取消', act: then() }), k = p.face.indexOf('借出钱款 2月20日取消了');
     expect(p.face.slice(k, k + 5)).toEqual(['借出钱款 2月20日取消了', '手机日历里那条还会响，记得删掉。', '不借了，还是换一天？', '换一天', '不借了']);
-    expect(p.txt).not.toMatch(/会员多看什么|免费试 7 天|天好日子|去看 ›/);
+    expect(p.txt).not.toMatch(/会员多看什么|免费试 7 天|(?<!另有 \d )天好日子|去看 ›/);
   }, 90000);
   it('「不借了」给一样对得上的：年前红包、随礼', async () => {
     T();

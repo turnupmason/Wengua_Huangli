@@ -168,7 +168,7 @@ describe('A-32 未改，维持 F-72（D-0022）：最好一天按等级叫', () 
     // 2026-12-17 第六批：「「最吉」是这一段里……」讲标签怎么起名，不再给用户看；标签本身照旧
     // fix14 K20（k12）：按远近排的（宝宝的事、丧事）第一天叫「最近能用」，「最吉／本月最好」只给等级排第一的那天
     expect(pickSource).toContain("const starWord = atWin ? '工作日里最好' : `${mWord}最好`;"); // 结论卡和名单同一处取（D-0047 第 257 条）
-    expect(pickSource).toMatch(/<em className="seal is-best">\{tierOf\(f\) === '上吉' \? '最吉' : atWin \? starWord : filtering \? '筛选内最好' : zang \? '优先考虑' : starWord\}<\/em> : bestDates\.has\(f\.date\) && rank\.byDate && <em className="seal is-best">\{urgent \? urgentRank\.tag : kidFrom \? `离\$\{kidMark\}最近` : '最近能用'\}<\/em>/);
+    expect(pickSource).toMatch(/<em className="seal is-best">\{tierOf\(f\) === '上吉' \? '最吉' : atWin \? starWord : filtering \? '筛选内最好' : zang \? '优先考虑' : starWord\}<\/em> : bestDates\.has\(f\.date\) && rank\.byDate && <em className="seal is-best">\{urgent \? urgentRank\.tag : kidFrom \? kidTag : '最近能用'\}<\/em>/);
     expect(src('ui/ProView.tsx')).toMatch(/const bestSeal = rank\.best\.length \? \(rank\.byDate \? nearTag : tierOf\(rank\.best\[0\]\) === '上吉' && !tight \? '最吉' : poorBest \|\| tight \|\| tierOf\(rank\.best\[0\]\) === '平' \? '相对好一点' : '最好'\)/);
   });
 });
@@ -178,7 +178,7 @@ describe('A-35：满日「黑道」与「正宜满日」一句说完', () => {
     const { heidaoFor } = await import('../src/ui/ProView');
     const out = heidaoFor({ reasons: ['满日，正合所宜'], jianchu: '满' })('按《玉匣记》建除口诀，满、平、收、建这类日子也叫「黑道」（与常说的黄道黑道不是一回事），只影响《玉匣记》这一部书');
     expect(out).toBe('（「满」日在建除里叫「黑道」，但这件事正宜满日，不碍事）'); // 第八轮 T4.5（k6-T4）：不说「正取」
-    expect(src('ui/ProView.tsx')).toMatch(/cau\.main\.map\(heidaoFor\(j, genericHei\(j\)\)\)/);
+    expect(src('ui/ProView.tsx')).toMatch(/xs\.map\(heidaoFor\(j, genericHei\(j\)\)\)/);
   });
 });
 

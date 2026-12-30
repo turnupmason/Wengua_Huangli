@@ -183,8 +183,8 @@ export interface ForMe { date: string; birth: string; /** 按出生时刻算好�
 const WEEK = '日一二三四五六';
 
 /** 家里的情况：只换那半句，词和出处不动（D-0042 第二节第 3 条；domain/homeSay.ts 同一套口径）。 */
-export interface Now { /** 本人的生年干支（按填的出生时刻算好的）；没给按生日当天算 */ gz?: string; /** 每天那句带上好不好走的：黄历不忌出行，出门那格不说缓 */ go?: true; /** 周末：不叫人找领导、去汇报（r31-30-7） */ rest?: boolean; /** 预产期前四周 */ late?: boolean; /** 四天内要出门 */ pack?: boolean; /** 怀着孩子 */ preg?: boolean; /** 孩子没满月 */ yue?: boolean; /** 定了开业还没到 */ open?: boolean; /** 开了业的 */ shop?: boolean; /** 定了年后开工、复工的 */ again?: boolean; /** 成了家 */ wed?: boolean;
-  /** 这天定好的那件事（入职、考试、手术、搬家、领证、丧事、忌日） */ fix?: { name: string; event?: EventId; sang?: boolean; /** 当天办完了、考完了 */ over?: true; /** 第二天才考（r06-32-3、N29d-4） */ eve?: true }; /** 忌日前后七天 */ mourn?: boolean;
+export interface Now { /** 本人的生年干支（按填的出生时刻算好的）；没给按生日当天算 */ gz?: string; /** 每天那句带上好不好走的：黄历不忌出行，出门那格不说缓 */ go?: true; /** 周末：不叫人找领导、去汇报（r31-30-7） */ rest?: boolean; /** 预产期前四周 */ late?: boolean; /** 四天内要出门 */ pack?: boolean; /** 怀着孩子 */ preg?: boolean; /** 孩子没满月 */ yue?: boolean; /** 看的是丈夫：坐月子、快生的是另一半 */ dad?: boolean; /** 定了开业还没到 */ open?: boolean; /** 开了业的 */ shop?: boolean; /** 定了年后开工、复工的 */ again?: boolean; /** 成了家 */ wed?: boolean;
+  /** 这天定好的那件事（入职、考试、手术、搬家、领证、丧事、忌日） */ fix?: { name: string; event?: EventId; sang?: boolean; /** 当天办完了、考完了 */ over?: true; /** 第二天才考（r06-32-3、N29d-4） */ eve?: true; /** 去考的是孩子 */ kid?: true }; /** 忌日前后七天 */ mourn?: boolean;
   /** 这天记着要付款、还款 */ pay?: boolean;
   /** 两位里的另一位：先说的那位今天那几句，另一位同一天不重（N04-9） */ not?: string[] }
 /** 坐月子（42 天）：在家带孩子、坐月子能照做的，顺不顺都说得通。 */
@@ -201,6 +201,10 @@ const LATE_SAY: Record<Kind, string[]> = {
   qian: ['待产要用的，缺了就补', '宝宝缺的记下来买', '大件先放一放', '日常开销照旧', '尿布先买小包', '住院要带的钱、卡备好', '不急用的先不买', '产褥垫、湿巾备一包', '小衣服两三套就够', '奶粉先不囤', '婴儿车不急着买', '医院缴费，先问清', '月子用的，列个单子', '家里有的，先用着', '亲友能给的，先问问', '住院押金，先备着', '买的东西，留着小票', '吃的按医生说的买', '常用的，放手边', '别熬夜抢券', '贵的，先问生过的人', '纸巾、水备一箱', '宝宝的盆，买一个', '家里的菜，请人送来', '玩具以后再买', '请人帮忙的，谈好价', '用得上的才买', '小票放一个信封'],
   men: ['附近走走，叫人陪着', '不往远处去', '累了就坐下歇歇', '出门带上手机、证件', '产检照约好的去', '在家歇着就好', '慢慢走，别赶', '去医院多久，算一下', '叫车的软件，先存好', '不一个人走远路', '人多的地方先不去', '上下楼，扶着栏杆', '鞋底要防滑的', '坐久了，起来走两步', '楼下晒晒太阳', '不提重的，叫人拿', '出门告诉家里一声', '走累了就往回走', '坐车系好安全带', '雨天就在家', '要取的，让人捎回来', '产检早点出门', '路上不赶时间', '常去的地方也叫人陪', '傍晚走一小圈', '带瓶水，走走停停', '医保卡随身带着', '天冷，多穿一件'],
 };
+/** 坐月子、快生的是妻子：看的是丈夫，话换成照应她的（盲审四 v22f-7）；没列的两个人都说得通。 */
+const DAD: Record<string, string> = { '让家里人抱一会儿': '宝宝你来抱一会儿', '想清静的，手机调静音': '她睡着，手机调静音', '想哭就哭，说出来好些': '她心里闷，多听她说', '睡不好，跟家里人说': '她没睡好，你来带一会儿', '喂奶的事，问问护士': '喂奶的事，陪她问护士', '心里闷的，找人聊聊': '多问一句，她累不累', '夸夸搭手的人': '夸夸她，辛苦了', '想吃什么，跟家里说': '问问她想吃什么', '要办的列单子，交家里人': '要办的列单子，你来跑', '能交给家里人的就交': '家里的事，多揽一点', '事情先放放，歇着要紧': '别的先放放，家里要紧', '家务让别人先做': '家务你先做', '换下的衣服让人洗': '换下的衣服，你来洗', '产后复查，先约好': '她的复查，先约好', '复查的日子记一下': '她复查的日子记一下', '自己的饭，按点吃': '她的饭，按点端上', '药按医生说的吃': '她的药，提醒按时吃', '喝口热水，坐一会儿': '给她倒杯热水', '窗帘拉上，睡一觉': '窗帘拉上，让她睡一觉', '要买的让家里人带': '要买的，顺路带回来', '买东西的事交给家里人': '买东西的事，你来跑', '月子餐照自己口味来': '月子餐照她的口味来', '礼金，让家里人记着': '礼金，你来记一笔', '要跑的，让家里人去': '要跑的，你去跑', '要取的，让人捎回来': '要取的，顺路取回来', '没事在家陪宝宝': '没事早点回家', '在家待着就好': '办完事早点回家', '在家歇着，不往外跑': '不往远处跑', '屋里慢慢走两步': '扶她屋里走两步', '快递让人拿上来': '快递你去拿', '要复查的，叫人陪着': '她去复查，你陪着', '出门的事，出月子再说': '出远门，出月子再说', '楼下的事交给家里人': '楼下的事，你去办', '去医院，让人送': '去医院，你来送', '楼道里走几步就好': '陪她楼道里走几步', '外头风大，先不去': '外头风大，多穿一件', '打针那天，叫人陪着': '打针那天，你陪着去', '买菜的事，交给家里人': '买菜的事，你去办', '今天就在家，挺好': '早点回家，挺好', '起床前，先坐一会儿': '她起床，扶一把', '有人陪着就好': '多陪陪她', '想静静的，不用见客': '她想静静，先不请客', '家里人学学换尿布': '学学换尿布', '怕的事，说出来好些': '她怕什么，听她说说', '累了就说，别硬撑': '她累了，你多做点', '想吃什么，就说': '问问她想吃啥', '和家里人慢慢走走': '陪她慢慢走走', '夜里不舒服，就叫人': '夜里手机别静音', '胎动数一数，记下来': '胎动，陪她数一数', '不弯腰，东西叫人拿': '低处的东西，你来拿', '脚肿了，垫高歇歇': '她脚肿了，帮着垫高', '呼吸的法子，练一练': '呼吸的法子，陪她练', '拖鞋换双防滑的': '她的拖鞋，换防滑的', '附近走走，叫人陪着': '陪她附近走走', '累了就坐下歇歇': '她累了，坐下歇歇', '产检照约好的去': '产检，陪她去', '在家歇着就好': '办完事就回家', '慢慢走，别赶': '陪她走，别赶', '不一个人走远路': '别让她一个人走远', '人多的地方先不去': '人多处，先不带她去', '上下楼，扶着栏杆': '上下楼，扶着她', '鞋底要防滑的': '她的鞋，要防滑的', '楼下晒晒太阳': '陪她楼下晒晒太阳', '不提重的，叫人拿': '重的，你来提', '常去的地方也叫人陪': '常去的地方也陪着', '傍晚走一小圈': '傍晚陪她走一圈', '医保卡随身带着': '她的医保卡带着' };
+/** 在家照应那几池：坐月子的、快生的。 */
+const HOME_SAY = Object.fromEntries((['ren', 'shi', 'qian', 'men'] as const).map((k) => [k, { yue: [YUE_SAY[k], YUE_SAY[k].map((s) => DAD[s] ?? s)], late: [LATE_SAY[k], LATE_SAY[k].map((s) => DAD[s] ?? s)] }])) as Record<Kind, Record<'yue' | 'late', [string[], string[]]>>;
 /** 要开店的、开了业的：逢单日办事、花钱轮着往店里说（逢双日首句说店里的，homeSay.ts shopDay）；五句轮一圈二十天（L06-H）。 */
 type ShopSay = Record<'shi' | 'qian', string[]>;
 const OPEN_SAY: ShopSay = {
@@ -226,7 +230,7 @@ const JOB = /领导|上级|汇报|报销/;
  * 定好的那件事当天：四格跟着它说，不说「不凑热闹」「出门缓一缓」这类反话（N01-9、N01-15）。
  * 次序照 KINDS：和人、办事、花钱、出门；没列的事用「别的」。
  */
-const FIX_SAY: Partial<Record<EventId | '面试' | '面试完' | '考完' | '考前' | '丧' | '歇着' | '别的', [string, string, string, string]>> = {
+const FIX_SAY: Partial<Record<EventId | '面试' | '面试完' | '考完' | '考前' | '陪考' | '陪考前' | '陪考完' | '丧' | '歇着' | '别的', [string, string, string, string]>> = {
   shangren: ['新同事，先打个招呼', '头一天，先听先记', '日常开销照旧', '早点出门，不用赶'],
   kaoshi: ['有话考完再聊', '照复习的来，沉住气', '日常开销照旧', '早点出门，证件带好'],
   考前: ['约人的事，考完再说', '再过一遍，早点睡', '只买明天要用的', '怎么去再查一眼'],
@@ -234,6 +238,10 @@ const FIX_SAY: Partial<Record<EventId | '面试' | '面试完' | '考完' | '考
   考完: ['找人说说话，松口气', '考完先放下，不对答案', '吃顿好的', '回去路上慢一点'],
   面试完: ['找人说说话，松口气', '面完先放下，等消息就好', '吃顿好的', '回去路上慢一点'],
   面试: ['进门先打声招呼', '照准备好的说', '日常开销照旧', '早点出门，证件带好'],
+  // 孩子去考，话对家长说（盲审四 v13m-9）
+  陪考: ['少问两句，让孩子静一静', '东西替孩子再看一眼', '日常开销照旧', '早点送到，剩下的交给孩子'],
+  陪考前: ['今晚家里安静点', '东西陪孩子过一遍，早点睡', '只买明天要用的', '怎么去再查一眼'],
+  陪考完: ['夸一句，不问考得怎样', '不对答案，让孩子歇歇', '吃顿好的', '回去路上慢一点'],
   歇着: ['有家里人陪着就好', '别的事先放放', '该花的照花', '在家歇着，不急着出门'],
   qiuyi: ['叫家里人陪着去', '别的事先放放', '该花的照花', '照约的点去，不用赶'],
   banjia: ['叫上人搭把手', '一件件搬，不着急', '搬家要用的照买', '照约好的时间走'],
@@ -252,8 +260,7 @@ const HEAVY = /修|装家具|搬|柜|储物|仓|床铺|跳舞|鼓|换个盆/;
 /** 家里这情况说不得的：周末、开店的不说找领导，忌日前后不说热闹，怀着不说修搬，成了家不说约会。 */
 const unfit = (say: string, h: Now) => ((h.open || h.shop || h.again || h.rest) && JOB.test(say)) || (h.mourn && GAY.test(say)) || (h.preg && HEAVY.test(say)) || (h.wed && /约会|见家长/.test(say));
 function byHome(k: Kind, w: number, say: string, no: number, h: Now, plain: string): string {
-  if (h.yue) return at(YUE_SAY[k], no);
-  if (h.late) return at(LATE_SAY[k], no);
+  if (h.yue || h.late) return at(HOME_SAY[k][h.yue ? 'yue' : 'late'][h.dad ? 1 : 0], no + (h.not ? 7 : 0)) /* 两位同一天不说同一句 */;
   if (h.pack && k === 'men') return at(PACK_SAY, no);
   if (h.mourn && GAY.test(say)) return GAY.test(plain) ? at(PLAIN[k].filter((x) => !GAY.test(x)), no) : plain; // 补的那句也可能是「出去吃一顿」；「两种说法：黄历宜请客」也不说
   if (say.startsWith('两')) return say;
@@ -272,7 +279,7 @@ export function forMe(birth: string, date: string, t: Tiers, h: Now = {}): ForMe
   const little = h.fix?.event && FIX_LITTLE[h.fix.event];
   const rest = !!h.fix?.over && isCare(h.fix.name, h.fix.event) && !VAX.test(h.fix.name); // 手术、看病办完了：首句说「好好歇着」，四格也跟着歇（r10h-3）
   const over = !!h.fix?.over && !h.fix.sang && !little && h.fix.event !== 'kaoshi' && !rest; // 当天点了「办完了」：词跟早上一样，话换回平常的
-  const fix = h.fix && !little && !over && ((h.fix.sang ? FIX_SAY.丧 : h.fix.eve ? (/面试|见工/.test(h.fix.name) ? FIX_SAY.考前!.map((s) => s.replace('考完', '面完')) as [string, string, string, string] : FIX_SAY.考前) : rest ? FIX_SAY.歇着 : h.fix.over ? (/面试|见工/.test(h.fix.name) ? FIX_SAY.面试完 : FIX_SAY.考完) : /面试/.test(h.fix.name) ? FIX_SAY.面试 : h.fix.event && FIX_SAY[h.fix.event]) || FIX_SAY.别的);
+  const fix = h.fix && !little && !over && ((h.fix.sang ? FIX_SAY.丧 : h.fix.kid && h.fix.event === 'kaoshi' ? FIX_SAY[h.fix.eve ? '陪考前' : h.fix.over ? '陪考完' : '陪考'] : h.fix.eve ? (/面试|见工/.test(h.fix.name) ? FIX_SAY.考前!.map((s) => s.replace('考完', '面完')) as [string, string, string, string] : FIX_SAY.考前) : rest ? FIX_SAY.歇着 : h.fix.over ? (/面试|见工/.test(h.fix.name) ? FIX_SAY.面试完 : FIX_SAY.考完) : /面试/.test(h.fix.name) ? FIX_SAY.面试 : h.fix.event && FIX_SAY[h.fix.event]) || FIX_SAY.别的);
   const me = personOf(birth);
   const d = dayFor(me.xiu, date);
   const no = Math.round(Date.parse(date) / 864e5);
@@ -354,7 +361,7 @@ export function forMe(birth: string, date: string, t: Tiers, h: Now = {}): ForMe
   // 备的那句（N03f-3）：同一个词那一池里隔半个月的一句，前后半个月都轮不到它；家里说不得的、花钱缓那天叫人买的、另一位今天说了的不要
   const j = no + (h.not ? 7 : 0) + 15, noBuy = items[2].word === '缓一缓';
   for (const x of items) if (x.word !== '照常' && !held.has(x.kind)) {
-    const pool = h.yue ? YUE_SAY[x.kind] : h.late ? LATE_SAY[x.kind] : h.pack && x.kind === 'men' ? PACK_SAY : (x.word === '顺' ? SHUN : HUAN)[x.kind];
+    const pool = h.yue || h.late ? HOME_SAY[x.kind][h.yue ? 'yue' : 'late'][h.dad ? 1 : 0] : h.pack && x.kind === 'men' ? PACK_SAY : (x.word === '顺' ? SHUN : HUAN)[x.kind];
     const alt = Array.from({ length: 5 }, (_, n) => at(pool, j + n)).find((s) => shortSay(s) !== shortSay(x.say) && (h.yue || h.late || !(unfit(s, h) || (young && GROWN.test(s)))) && !(noBuy && x.kind !== 'qian' && BUY.test(s)) && !h.not?.includes(shortSay(s)));
     if (alt) x.alt = alt;
   }

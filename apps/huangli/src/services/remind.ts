@@ -10,7 +10,7 @@ import { follow } from '../domain/lang';
 import { anyOn, MAX_NOTICES, notices, yaName, type RemindSet } from '../domain/remind';
 import { isYa } from '../domain/ya';
 import type { Talk } from '../domain/talk';
-import { dayOf, plus } from '../domain/familyDays';
+import { dayOf, mdOf, plus } from '../domain/familyDays';
 import { weekNotes } from '../domain/weekNote';
 import { duoNotes } from '../domain/duo';
 import { bigDay, farElder, meetOf, meetTa, outOn } from './meet';
@@ -26,7 +26,7 @@ import { hasNativeBridge } from './platform';
 import { coy, hush, HUSH, hushed, offLock } from '../domain/secret';
 import { closeTa, type Ta } from './ta';
 import { farOn, farTalks, myTalks, readTalks, saveTalks, taiOf } from './talk';
-import { avoidSay } from '../domain/drive';
+import { avoidSay, clockOf } from '../domain/drive';
 import { everyDrive } from './drive';
 
 /** 手机没让发通知时照实说的一句：字在 platform.ts，这里照旧给出去。 */
@@ -158,7 +158,7 @@ export const ringsOf = async (name: string, date: string): Promise<string[]> => 
 export async function nextUp(r: RemindSet): Promise<string> {
   const xs = await planOf(r.daily ? r : { ...r, daily: '08:00' }, true);
   const x = r.daily ? xs[0] : xs.find((v) => v.daily) ?? xs[0];
-  return x ? `${x.title}。${x.body}` : '';
+  return x ? `${mdOf(x.at.slice(0, 10))}${clockOf(x.at.slice(11, 16)).replace(/^\d/, ' $&')}：${x.title}。${x.body}` : ''; // 写明哪天响：晚上看的是明天那条，光写周四像日期错了（盲审四 v23m-Q2）
 }
 
 /** 放假的那天换成放假前最后一个上班日（r14-A：大年初二叫人去问民政局）；没标假日的、平常周末不动。 */

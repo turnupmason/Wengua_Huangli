@@ -58,7 +58,7 @@ export function bookRows(d: AlmanacDuizhao, j: BookJudged, ev: EventId, lbl: str
   const why = no1 ? yxjNoWhy(j) : undefined;
   const list: BookRow = {
     name: `《${slot ?? '玉匣记'}》`, says: NO_YXJ.has(ev) ? 'mute' : no1 ? 'no' : 'yes',
-    what: NO_YXJ.has(ev) ? '' : no1 ? (why && !why.includes('不在《') ? plainYxj(why).replace(/，《玉匣记》(?=「)/, '，').replace(/（已算进等级[^）]*）/, '') : `没把这天列进${lbl}的吉日，按不宜算`) : '',
+    what: NO_YXJ.has(ev) ? '' : no1 ? (why && !why.includes('不在《') ? plainYxj(why).replace(/，《玉匣记》(?=「)/, '，').replace(/（已算进等级[^）]*）/, '') : '没把这天列进吉日，按不宜算') : '',
   };
   const rows: BookRow[] = [
     ...(slot ? [{ name: '《玉匣记》', says: 'mute' as const, what: '' }] : []),

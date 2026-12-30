@@ -95,7 +95,7 @@ describe('双胞胎、叫法', () => {
     at('2026-12-30'); put(twins);
     render(<BabyDays today="2026-12-30" />);
     expect(document.body.textContent!.replace(/[\u200b\u2060]/g, '').match(/大宝、小宝的日子/g)).toHaveLength(1);
-    expect(screen.getAllByText('起名')).toHaveLength(1);
+    expect(screen.getAllByText('起名', { selector: 'b' })).toHaveLength(1);
   });
   it('日课单里叫「百日宴」，和正日子「百日」分开；老单子也这么认', () => {
     expect(KE_TYPES.baobao.items.map((i) => i.label)).toContain('百日宴');

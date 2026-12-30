@@ -89,7 +89,7 @@
 .pro-cands > li { display: grid; align-content: start; gap: 2px; padding: 14px 0; border-top: 1px solid var(--rule); }
 .pro-cands > li.on:not(.is-top) { padding: 12px; border: 0; border-radius: 12px; background: linear-gradient(var(--mo), var(--mo)) 0 0 / 3px 100% no-repeat var(--zhu-soft); } /* 定好的一天不用绿（绿只给宜、吉；这天可能只是「平」） */
 .pro-cands > li.is-top { padding-top: 0; border-top: 0; } /* 接在推荐的那张下面：日期、等级上面写了 */
-.pro-d { display: grid; gap: 2px; min-width: 0; }
+.pro-d { display: grid; align-content: start; gap: 2px; min-width: 0; } /* 并排两张卡一高一矮时，标题都贴着上面 */
 .pro-dh { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
 .pro-d b { font: 600 var(--fs-lg)/1.5 var(--bd); }
 .pro-d small { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
@@ -149,6 +149,7 @@
 .ps-table { width: 100%; border-collapse: collapse; }
 .ps-table th, .ps-table td { border: 1px solid #999; padding: 3mm 1.8mm; vertical-align: top; text-align: left; }
 .ps-table th { background: #f3eee2; font-weight: 600; white-space: nowrap; }
+.ps-table th:last-child { white-space: normal; } /* 家用核对单那格抬头字多，不折会把整张撑到 814px，A4 去边只有 703px（盲审四 v16m） */
 .ps-table tr { break-inside: avoid; page-break-inside: avoid; }
 .ps-table td p { margin: 0; }
 .ps-note:not(:first-child) { margin-top: 2mm !important; } /* 只有意见没有理由的，和左边栏名齐头（s09m-9） */
@@ -595,6 +596,9 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 @media (min-width: 681px) { /* p18-12：生日、时刻两个框底边对齐；人的资料后面的格子另起一行 */
   .app .pro-page .pro-form > .pro-pair > :nth-child(-n+2) { align-self: end; }
   .app .pro-page .pro-form > .pro-pair + label:not(.pro-check) { grid-column-start: 1; }
+  /* 两人并排、一位的标签多一行说明时，两组的生日框、出生地框各自对齐（盲审四 v08m-6） */
+  .app .pro-page .pro-form > .pro-pair:has(> :nth-child(3)):not(:has(> :nth-child(4))) { grid-row: span 2; grid-template-rows: subgrid; }
+  .app .pro-page .pro-form > .pro-pair:has(> :nth-child(3)):not(:has(> :nth-child(4))) > :nth-child(3) { align-self: end; }
 }
 /* p17-11：丧事单列一块 */
 .app .pro-page .pro-start-sep { grid-column: 1 / -1; margin: 0; padding: 18px 16px 6px; border-top: 1px solid var(--rule-2); font: 600 var(--fs-sm) var(--sn); color: var(--mo-3); }
@@ -650,7 +654,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .app .pro-page button.pro-later.is-quiet { border-color: var(--rule-2); color: var(--mo-2); font-weight: 400; }
 /* 定稿以后的几颗（到时提醒、放进日历、导出、接着排做七）：一样宽、一样高、一样的框（报告 D） */
 .app .pro-page :is(.pro-after :is(.pro-later, .home-acts button:not(.is-quiet), .add-cal > button), .pro-export) { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin: 0; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-md)/1.5 var(--sn); text-decoration: none; }
-#pro-review > :is(.alm-lock, .pro-final) + .pro-export { margin-top: 12px; }
+#pro-review > :is(.alm-lock, .pro-final, .pro-after) + .pro-export { margin-top: 12px; }
 /* v12-N5：没选时辰的几件，各给一颗回去选的按钮 */
 .pro-nohour button { min-height: 44px; margin: 8px 8px 0 0; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
 /* p19-2：成服照礼办 */

@@ -1,11 +1,11 @@
 // 今日页「接着看」推哪天：和点进去「选日子」那张卡同一份预告，不另算（D-0042 r14-2：只领证的只推上班日，推的那天没过之前不变）
-import { nowClock, type EventId } from '../domain/almanacShared';
+import { nowClock, sujiDay, type EventId } from '../domain/almanacShared';
 import { gap, occurrences, plus } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import type { Near } from '../domain/nearBest';
 import { ZANG_EV } from '../domain/calendarShare';
 import { cardBase, cardRows, cutBefore, nearBetter, type CardOpts } from '../domain/pickCard';
-import { fetchOften, fetchTeaser, type OftenItem, type Teaser } from './api';
+import { fetchOften, fetchTeaser, fetchWhy, type OftenItem, type Teaser } from './api';
 import { springSkip, yearEnd } from '../domain/nearBest';
 import { readFamily } from './family';
 import { holidayDefault } from './holidayRegion';
@@ -77,6 +77,21 @@ export async function dodged(t: Teaser, o: CardOpts, item: OftenItem, ok: (d: st
   const days = (await fetchOften(plus(a.date, 1), 7, [item]).catch(() => null))?.days ?? [];
   const xs = days.filter(({ date, tiers: [d] }) => d && RANK.includes(d.tier) && RANK.indexOf(d.tier) <= RANK.indexOf(a.tier) && (!d.none || (o.must && d.tier === '平')) && !o.avoid!(date) && !o.skip?.includes(date) && !yearEnd('', date) && (!o.office || o.office(date) || !o.office(a.date)) && ok(date)), x = xs[0]; // 白天没有好钟点的「平」也算，先给近的（D-0047 第 197、228 条）
   return x ? { ...t, dodge: { date: x.date, tier: x.tiers[0].tier, ...(x.tiers[0].only ? { late: x.tiers[0].only } : {}) } } : t;
+}
+/**
+ * 「最近」「换到」：点的那天 d 前后两边都看，给出的 out 和 d 之间不许还有一样好（word 写「最近」「更好」的，是任何一个好日子）、这家人也能用的（盲审四 v25f-1：点 25 日叫人换到 2 日，26 日就是次吉）。
+ * 一样远的给后面那天；没有更近的给空。ok：另有的条件（几号以前、上不上班、杨公忌）。免费、会员同一份。
+ */
+export async function closer(d: string, out: { date: string; tier: string }, item: OftenItem, any: boolean, from: string, today: string, jia: Jia, place: string | undefined, off: (d: string) => boolean, ok: (d: string) => boolean): Promise<{ date: string; tier: string } | null> {
+  const far = Math.abs(gap(out.date, d)), max = any && out.tier !== '平' ? 1 : RANK.indexOf(out.tier), low = [from, plus(d, -32)].sort()[1];
+  const skip = new Set(withPals(skipDays(item.e, low, jia, today, off), item.e, low, jia, place));
+  for (let k = 0; k < 4 && k * 8 < far; k++) {
+    const back = [plus(d, -8 * k - 8), low].sort()[1], n = gap(plus(d, -8 * k), back);
+    const days = (await Promise.all([n > 0 ? fetchOften(back, n, [item]) : null, fetchOften(plus(d, 8 * k + 1), 8, [item])])).flatMap((x) => x?.days ?? []);
+    const xs = days.map((x) => ({ date: x.date, tier: x.tiers[0].tier, none: x.tiers[0].none, n: Math.abs(gap(x.date, d)) })).filter((x) => RANK.includes(x.tier) && RANK.indexOf(x.tier) <= max && (!x.none || (item.e === 'chuxing' && x.tier === '平')) && (x.n < far || (x.n === far && x.date > out.date)) && !skip.has(x.date) && ok(x.date)).sort((a, b) => a.n - b.n || b.date.localeCompare(a.date));
+    for (const x of xs) if (!sujiDay((await fetchWhy(x.date, item))?.cautions)) return { date: x.date, tier: x.tier }; // 逢元宵、鬼月这类的让开，和卡上同一条
+  }
+  return null;
 }
 export async function aheadDay(today: string, e: EventId, jia: Jia, from0 = today, ask: typeof fetchTeaser = fetchTeaser, any = false): Promise<Near | null> {
   if (WHICH_DAY[e] && !any) return null;

@@ -23,13 +23,13 @@ const years = Object.fromEntries(Array.from({ length: 38 }, (_, i) => 2023 + i).
   return [y, [Lunar.fromYmd(y, 1, 1).getSolar().toYmd(), Math.max(0, -Math.min(...ms.map((m: { getMonth(): number; getDayCount(): number }) => m.getMonth()))), ms.map((m: { getMonth(): number; getDayCount(): number }) => m.getDayCount() - 29).join('')]];
 }));
 writeFileSync('src/domain/lunarYears.json', JSON.stringify(years) + '\n');
-// 整张农历表（src/domain/lunarLite.ts 用）：months 每年四个 36 进制字，低 13 位是各月大小，再往上是闰几月；terms 每年九个节气比最早那天晚几天。
+// 整张农历表（src/domain/lunarLite.ts 用）：months 每年四个 36 进制字，低 13 位是各月大小，再往上是闰几月；terms 每年十六个节气（分、至、十二节）比最早那天晚几天。
 const span = Array.from({ length: 202 }, (_, i) => 1900 + i);
 const months = span.map((y) => {
   const ms = LunarYear.fromYear(y).getMonthsInYear() as { getMonth(): number; getDayCount(): number }[];
   return (ms.reduce((v, m, i) => v | ((m.getDayCount() - 29) << i), 0) | (Math.max(0, ...ms.map((m) => -m.getMonth())) << 13)).toString(36).padStart(4, '0');
 }).join('');
-const FIRST = { 立春: '02-03', 春分: '03-19', 清明: '04-04', 立夏: '05-04', 夏至: '06-20', 立秋: '08-06', 秋分: '09-22', 立冬: '11-06', 冬至: '12-21' };
+const FIRST = { 立春: '02-03', 春分: '03-19', 清明: '04-04', 立夏: '05-04', 夏至: '06-20', 立秋: '08-06', 秋分: '09-22', 立冬: '11-06', 冬至: '12-21', 小寒: '01-04', 惊蛰: '03-04', 芒种: '06-04', 小暑: '07-05', 白露: '09-06', 寒露: '10-07', 大雪: '12-06' };
 const terms = span.map((y) => {
   const t = Solar.fromYmd(y, 6, 1).getLunar().getJieQiTable();
   return Object.entries(FIRST).map(([n, md]) => {

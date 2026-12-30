@@ -184,7 +184,10 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-books a { display: grid; gap: 4px; height: 100%; padding: 14px 16px; /* 2026-12-17：和推算卡片同样的内边距 */ border-radius: 12px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); text-decoration: none; }
 @media (hover: hover) { .dj-books a:hover { border-color: var(--mo-3); } }
 .dj-book > .dj-head h1 { text-indent: -0.5em; }
-.dj-books b { font: 600 var(--fs-lg)/1.4 var(--hd); text-indent: -0.5em; }/* 书名都以「《」起头，全角书名号左半是空白：悬出半格，书名与下面作者行左缘对齐 */
+.dj-books b { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font: 600 var(--fs-lg)/1.4 var(--hd); text-indent: -0.5em; }
+.dj-books b > i { font-style: normal; }
+.dj-books .dj-tag { margin-left: 0; } /* 书名长、标签掉到第二行时和书名对齐 */
+/* 书名都以「《」起头，全角书名号左半是空白：悬出半格，书名与下面作者行左缘对齐 */
 .dj-books span:not(.alm-nw, .tw, .pq-r, .pq-l) { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
 /* 专门的术数与天文书：默认收起（DianjiView DEEP_FIELDS） */
 .dj-deep > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-height: 44px; padding: 10px 0; cursor: pointer; font: 600 var(--fs-xl) var(--hd); color: var(--mo); }
@@ -436,6 +439,7 @@ details.dj-fold[open] > summary::after { content: '收起'; }
 /* 桌面与 iPad（≥681）：版心收到约 40 个字。字号收进全站六档（12/13/15/17/20/24）：正文 17、表格 15（第三轮 L-05） */
 @media (min-width: 681px) {
   .dj-md { max-width: 40em; font-size: var(--fs-lg); line-height: 1.8; }
+  .dj-reading { max-width: calc(40 * var(--fs-lg)); } /* 和正文同宽：平板上原来横线通栏、字只到八成（盲审 v15m） */
   .dj-md h2 { font-size: var(--fs-2xl); } .dj-md h3 { font-size: var(--fs-xl); } .dj-md h4, .dj-md h5, .dj-md h6 { font-size: var(--fs-lg); }
 }
 

@@ -8,6 +8,7 @@ import { nowClock } from '../domain/almanacShared';
 import { askFrom, askLater, askScore, LATER_DAYS, markAsk, readAsks, sameAsk, type Ask } from '../domain/asks';
 import { chainOf, finWord, giftHash, giftOf, memoDone, memoOf } from '../domain/after';
 import { joinLabel } from '../domain/products';
+import { dateLabel } from '../domain/calendarShare';
 import { dayOf, dropLabel, mdOf, plus, yearOf, yearsIn } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import { moonDays } from '../domain/lunarNext';
@@ -91,7 +92,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
   const shops = shopRows(today), inShop = new Set(shops.flatMap((s) => [...s.steps.flatMap((v) => v.xs), ...s.memos, ...s.follows].map((x) => x.key)));
   // 先露最近三件，其余的、「去掉」、装修进度点开再看（226～230：一页八九屏，同一个搬家出现三次）
   const [open1, setAll] = useState(() => /[?&](d|reno)=/.test(location.hash));
-  const mine = picks.filter((x) => !inShop.has(x.key)), follows = followRows(today).filter((x) => !x.reno && !inShop.has(x.key)).length, n = shops.length + mine.length + held.length, one = n + follows < 2 && !shops.length && !renoNow(today) /* 只有一件：「去掉」直接摆着，不用先点开再收起（App 实拍 73） */, all = open1 || one, cap = all ? undefined : 3;
+  const mine = picks.filter((x) => !inShop.has(x.key)), follows = followRows(today).filter((x) => !x.reno && !inShop.has(x.key)).length, n = shops.length + mine.length + held.length, one = n + follows <= 3 && !shops.length && !renoNow(today) /* 三件以内全摆着，「去掉」也在，不用先点开再收起（App 实拍 73、盲审四 v03m-13） */, all = open1 || one, cap = all ? undefined : 3;
   const firm = mine.slice(0, all ? undefined : Math.max(0, 3 - shops.length)), kept = held.slice(0, all ? undefined : Math.max(0, 3 - shops.length - mine.length));
   const yr = yearsIn([...picks, ...late, ...held, ...shops.flatMap((s) => s.memos), ...followRows(today).filter((x) => !x.reno)].map((x) => x.date), today);
   const rest = `${n + follows > 3 || follows ? `看全部 ${n + follows} 件` : '去掉哪一件'}`;
@@ -104,7 +105,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
   const fix = (x: Coming, label = '改') => keptOf(x) && <button type="button" aria-expanded={edit === x.key} aria-label={label === '改' ? `改${x.name}` : `${x.name}${label}`} onClick={() => { drafts.delete(KEPT_DRAFT); setNote(undefined); setEdit(edit === x.key ? '' : x.key); }}>{label}</button>;
   const form = (x: Coming) => ((k) => edit === x.key && k && <AddForm key={x.key} today={today} kept={k} done={(say, _p, _x, name) => { drafts.delete(KEPT_DRAFT); setEdit(''); setNote(say && name ? { name, say } : undefined); }} />)(keptOf(x));
   const noteAt = (name: string) => note?.name === name && <p className="home-said" role="status">{tidyUser(note.say)}{note.undo && <button type="button" className="dj-inline" onClick={() => { note.undo!(); setNote(undefined); }}>撤回</button>}</p>;
-  const acts = (x: Coming) => <span className="mine-acts">{x.event && (x.date > today /* 还没到的先给「换一天」；提前办完的，点进那天有「已经办完了」（D-0047 第 158 条） */ ? <button type="button" aria-label={`${x.name}${dayOf(x.date, today)}，换一天`} onClick={() => { location.hash = `#/pick?e=${x.event}&m=${x.date.slice(0, 7)}&huan=${x.date}`; }}>换一天</button> : <button type="button" aria-label={`${x.name}${dayOf(x.date, today)}已经${finWord(x.name)}`} onClick={() => setFin(x)}>{finWord(x.name)}</button>)}{!x.event && !x.sang && doneSay(x) && daysTo(x.date, today) <= Math.min(30, memoOf(x)?.at[0] ?? 0) && <button type="button" aria-label={`${x.name}${dayOf(x.date, today)}${doneSay(x)}`} onClick={() => answer(x, doneSay(x))}>{doneSay(x)}</button>}{fix(x)}{!x.event && !x.sang && !hasNativeBridge() && outOf(x, today) !== '出了' && <CalendarButton label={calIn(x) ? '已加到日历，再加一次' /* r04f-10；每月都记的放过一回就算（N01g-2） */ : '加到日历'} name={x.name} days={() => [memoIcs(x)]} />}{sure === x.key ? <><button type="button" aria-label={`去掉每月的${x.name}`} onClick={() => { setSure(''); x.drop(); }}>以后每月都不记了</button><button type="button" onClick={() => setSure('')}>留着</button></> : all && <button type="button" className="is-drop" aria-label={dropLabel(x.name, x.date, today)} onClick={x.every ? () => setSure(x.key) : x.drop}>去掉</button>}</span>;
+  const acts = (x: Coming) => <span className="mine-acts">{x.event && (x.date > today /* 还没到的先给「换一天」；提前办完的，点进那天有「已经办完了」（D-0047 第 158 条） */ ? <button type="button" aria-label={`${x.name}${dayOf(x.date, today)}，换一天`} onClick={() => { location.hash = `#/pick?e=${x.event}&m=${x.date.slice(0, 7)}&huan=${x.date}`; }}>换一天</button> : <button type="button" aria-label={`${x.name}${dayOf(x.date, today)}已经${finWord(x.name)}`} onClick={() => setFin(x)}>{finWord(x.name)}</button>)}{!x.event && !x.every && answerOf(x) && doneSay(x) ? <button type="button" aria-label={`${x.name}，撤回`} onClick={() => clearAnswer(x)}>撤回</button> /* 今日页点错了，这里撤得回（盲审四 v26m-L2） */ : !x.event && !x.sang && doneSay(x) && daysTo(x.date, today) <= Math.min(30, memoOf(x)?.at[0] ?? 0) && <button type="button" aria-label={`${x.name}${dayOf(x.date, today)}${doneSay(x)}`} onClick={() => answer(x, doneSay(x))}>{doneSay(x)}</button>}{fix(x)}{!x.event && !x.sang && !hasNativeBridge() && outOf(x, today) !== '出了' && <CalendarButton label={calIn(x) ? '已加到日历，再加一次' /* r04f-10；每月都记的放过一回就算（N01g-2） */ : '加到日历'} name={x.name} days={() => [memoIcs(x)]} />}{sure === x.key ? <><button type="button" aria-label={`去掉每月的${x.name}`} onClick={() => { setSure(''); x.drop(); }}>以后每月都不记了</button><button type="button" onClick={() => setSure('')}>留着</button></> : all && <button type="button" className="is-drop" aria-label={dropLabel(x.name, x.date, today)} onClick={x.every ? () => setSure(x.key) : x.drop}>去掉</button>}</span>;
   const [jia] = useJia(), bad = useBadPicks();
   const asks = CALENDAR_ONLY ? [] : readAsks(); // App 首版没有小六壬、解梦
   const dreams = CALENDAR_ONLY ? [] : readDreams();
@@ -116,7 +117,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
     <div className="remind-page mine-page">
       <h1>我的</h1>
       <button type="button" className="mine-acct" onClick={(e) => { e.currentTarget.focus(); openAccount(); }}>
-        <span><b>{user ? tidyUser(displayName(user)) : state === 'member' ? '会员' : hasNativeBridge() ? '账号与会员' : '登录'}</b><small>{tidy(user ? { checking: '正在确认会员', free: '免费版', member: '会员', error: '会员状态没取到，点开重试' }[state] : state === 'member' ? '已经开通。取消续费、恢复购买在这里；登录一下，换一台也能用。' /* 页脚写着「现在是会员」，这里不再说「登录一下就接上」 */ : hasNativeBridge() ? '不登录也能用；登录、开通、恢复购买都在这里。' : '不登录也能用；开过会员的，登录一下就接上。')}</small></span><span aria-hidden="true">›</span>
+        <span><b>{user ? tidyUser(displayName(user)) : state === 'member' ? '会员' : hasNativeBridge() ? '账号与会员' : '登录'}</b><small>{tidy(user ? { checking: '正在确认会员', free: '免费版', member: '会员', error: '会员状态没取到，点开重试' }[state] : state === 'member' ? '已经开通。取消续费、恢复购买在这里；登录一下，换手机也能用。' /* 页脚写着「现在是会员」，这里不再说「登录一下就接上」 */ : hasNativeBridge() ? '不登录也能用；登录、开通、恢复购买都在这里。' : '不登录也能用；开过会员的，登录一下就接上。')}</small></span><span aria-hidden="true">›</span>
       </button>
 
       {!ready && <section className="remind-card"><ul className="mine-list">{home}</ul></section> /* 还没填的放最上面：原来在最底下，新来的翻三屏才看到 */}
@@ -145,7 +146,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
             </li>
           ))}{firm.map((x) => (
             <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
-              <a href={x.hash}><b>{tidyUser(x.name)}</b><small><Nw>{`${yr(x.date)}${rowDate(x.date)}，`}</Nw>{tidy(`${x.event === 'kaoshi' && x.date === today && nowClock().h >= 18 ? '考完了' /* N07d-2 */ : dueSay(x, today)}${x.every ? '，每月都记' : ''}`)}</small>{bad.has(`${x.event}|${x.date}`) && <small className="is-heed">{tidy(bad.get(`${x.event}|${x.date}`)!)}</small>}</a>
+              <a href={x.hash}><b>{tidyUser(x.name)}</b><small><Nw>{`${yr(x.date)}${rowDate(x.date)}，`}</Nw>{tidy(`${x.event === 'kaoshi' && x.date === today && nowClock().h >= 18 ? '考完了' /* N07d-2 */ : x.mine && !x.every && answerOf(x) && doneSay(x) ? doneSay(x) : dueSay(x, today)}${x.every ? '，每月都记' : ''}`)}</small>{bad.has(`${x.event}|${x.date}`) && <small className="is-heed">{tidy(bad.get(`${x.event}|${x.date}`)!)}</small>}</a>
               {x.raw && !fieldHelp(x.raw) && !bad.has(`${x.event}|${x.date}`) && <small>{tidyUser(`你写的：${x.raw}`)}</small> /* 不和吉凶写在一起（mang5b） */}
               {acts(x)}
               {((x.last && doneSay(x)) || edit === x.key || (x.mine && note?.name === x.name)) && <div className="mine-under">{x.last && doneSay(x) && <small role={x.paid ? 'status' : undefined}>{tidy(`${mdOf(x.last)}的，${x.paid ? doneSay(x) : `${doneSay(x)}没有？`}`)}<button type="button" className="dj-inline" aria-label={`${mdOf(x.last)}的${x.name}，${x.paid ? '撤回' : doneSay(x)}`} onClick={() => (x.paid ? clearAnswer : (v: { name: string; date: string }) => setAnswer(v, 'seen'))({ name: x.name, date: x.last! })}>{x.paid ? '撤回' : doneSay(x)}</button></small>}{x.mine && noteAt(x.name)}{form(x)}</div>}
@@ -366,7 +367,9 @@ function YearCard({ today, state, retry }: { today: string; state: EntitlementSt
   useComing(today);
   const [jia] = useJia();
   const [t, setT] = useState<Awaited<ReturnType<typeof yearHours>> | null>(null);
-  const [on, setOn] = useState(false);
+  const here = /[?&]nian=1/.test(location.hash) /* 搜「打印」点来的，直接打开这张表 */, box = useRef<HTMLElement>(null);
+  const [on, setOn] = useState(here);
+  useEffect(() => { if (here) land(() => box.current?.scrollIntoView?.({ block: 'start' })); }, []);
   const [tried, setTried] = useState(false); // 点过重试：正在问的时候说正在重试，还是没连上的说一声（原来写着「点开重试」，点了却是开通会员那张，没再问）
   useEffect(() => { if (!on) return; let live = true; void yearHours(today, jia).then((x) => { if (live) setT(x); }, () => { if (live) setT({ hours: {}, picks: {} }); }); return () => { live = false; }; }, [today, jia, on]);
   const months = homeYear(today, jia, t?.hours, t?.picks);
@@ -377,16 +380,16 @@ function YearCard({ today, state, retry }: { today: string; state: EntitlementSt
   const open = state === 'member';
   // 先收着：定好的、家里的近几天上面两张卡已经列了，这里点开看全年（226～230）；会员一点就是全年，十二个月一个排法（C85）
   if (!on) return (
-    <section className="remind-card mine-year">
+    <section ref={box} className="remind-card mine-year">
       <h2>我们家的一年</h2>
       <p className="remind-note">{tidy(`从今天到${monthName(yearEnd(today).slice(0, 7), today)}，家里的日子、过节、定好的事排在一张表上，一共 ${months.reduce((n, m) => n + m.rows.length, 0)} 件。`)}</p>
       <div className="home-acts"><button type="button" className="is-more" onClick={() => setOn(true)}>{withGo('看这一年')}</button></div>
     </section>
   );
   return (
-    <section className="remind-card mine-year">
+    <section ref={box} className="remind-card mine-year">
       <h2>我们家的一年</h2>
-      <p className="remind-note">{tidy(`从今天到${monthName(yearEnd(today).slice(0, 7), today)}，家里的日子、过节、定好的事排在一张表上：哪天过、几点好、冲到家里谁。${monthly(today).length ? '每月都记的，只列下一回。' : ''}`)}</p>
+      <p className="remind-note">{tidy(`从${dateLabel(today)}到${monthName(yearEnd(today).slice(0, 7), today)}，家里的日子、过节、定好的事排在一张表上：哪天过、几点好、冲到家里谁。${monthly(today).length ? '每月都记的，只列下一回。' : ''}`)}</p>
       {ts.length > 0 && <p className="mine-ts">{tidyUser(`${ts.join('；')}。`)}<small>{tidy('老说法，做事稳当些就好。')}</small></p>}
       <div className="mine-months">{(open ? months : months.slice(0, free)).map((m) => <Month key={m.ym} m={m} today={today} />)}</div>
       {!open && months.length > free && (
@@ -411,7 +414,7 @@ function Month({ m, today }: { m: YearMonth; today: string }) {
         <li key={r.date + r.title + i} className={r.sang ? 'is-sang' : r.kind === 'fest' ? 'is-fest' : undefined}>
           <a href={`#/today?d=${r.date}`}>{tidy(rowDate(r.date))}</a>
           <span><b>{tidyUser(r.title)}</b>{r.lunar && <small>{tidy(`农历${r.lunar}`)}</small>}
-            {[...r.says, r.hour].filter(Boolean).map((s) => <small key={s}>{s!.split(/(?=（)/).map((x, k) => <Fragment key={k}>{k ? <Zw /> : null}{k && x.length < 13 ? <Nw>{x}</Nw> : tidyUser(x)}</Fragment>) /* 「巳时（9–11 点，上午）」整块不拆，窄栏里「钟点挑」后面就空出半行：放不下时在括号前折 */}</small>)}</span>
+            {[...r.says, r.hour].filter(Boolean).map((s) => <small key={s}>{s!.split(/(?=（[^）]*点)/ /* 只拆带钟点的括号：「（廿三）」跟着前面的字走（盲审四 v13m-14） */).map((x, k) => <Fragment key={k}>{k ? <Zw /> : null}{k && x.length < 13 ? <Nw>{x}</Nw> : tidyUser(x)}</Fragment>) /* 「巳时（9–11 点，上午）」整块不拆，窄栏里「钟点挑」后面就空出半行：放不下时在括号前折 */}</small>)}</span>
         </li>
       ))}</ul>
     </section>

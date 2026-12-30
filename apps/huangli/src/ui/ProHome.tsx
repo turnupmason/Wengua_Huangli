@@ -108,7 +108,7 @@ export function ImportPanel({ list, onDone, word }: { word: string; list: Commis
     if (!preview || !pro) return;
     const result = pro.importText(preview, new Set(replace))!;
     const fixed = preview.rows.filter((r) => r.fixed && r.file && (r.status === '新增' || replace.includes(r.file.id))).length;
-    setMessage(result.ok ? `导入 ${result.added} 份，其中覆盖 ${replace.length} 份，跳过 ${result.skipped + result.bad} 份。${result.added && fixed ? `其中 ${fixed} 份有看不懂的资料，已略去，打开后请补填。` : ''}` :
+    setMessage(result.ok ? `导入 ${result.added} 份${[replace.length && `其中盖掉本机的 ${replace.length} 份`, result.skipped + result.bad && `没导入 ${result.skipped + result.bad} 份`].filter(Boolean).map((x) => `，${x}`).join('')}。${result.added && fixed ? `其中 ${fixed} 份有看不懂的资料，已略去，打开后请补填。` : ''}` :
       'changed' in result ? '本机的单子有变化，没有导入。请重新选文件核对。' : '无法读写本机的单子，没有导入。请检查存储空间和权限。');
     setPreview(null);
     onDone(loadCommissions());
@@ -128,22 +128,22 @@ export function ImportPanel({ list, onDone, word }: { word: string; list: Commis
       {message && <p role="status">{tidy(message)}</p>}
       {preview && <div className="pro-import">
         <h4>导入预览</h4>
-        <p role="status">{tidy(["新增 ", count('新增'), " 份，重复 ", count('重复'), " 份，冲突 ", count('冲突'), " 份，格式有误 ", count('跳过'), " 份。将导入 ", total, " 份，跳过 ", preview.rows.length - total, " 份。"])}</p>
+        <p role="status">{tidy(`${([['新增', '新的'], ['重复', '本机已经有的'], ['冲突', '和本机不一样的'], ['跳过', '格式有误的']] as const).filter(([k]) => count(k)).map(([k, w]) => `${w} ${count(k)} 份`).join('，')}。会导入 ${total} 份。`)}</p>
         <ol>
           {preview.rows.map(({ status, file, local, reason, fixed }, i) => <li key={i}>
-            <b>{tidy(status)}</b> {file && `${orderTitle(file)}（编号 ${file.id}）`} {reason}
+            <b>{tidy(status === '冲突' ? '和本机不一样' : status)}</b> {file && `${orderTitle(file)}（编号 ${file.id}）`} {reason}
             {fixed && <small className="pro-warn">{tidy(["看不懂、导入时略去：", fixed.join('、')])}</small>}
             {status === '冲突' && local && file && <>
               <div>本机：{clientOf(local) || '未填称呼'}，定稿 {local.finals.length} 版</div>
               <div>文件：{clientOf(file) || '未填称呼'}，定稿 {file.finals.length} 版</div>
               <div>{tidy(['不同的地方：', pro!.importDiff(local, file).join('；')])}</div>
-              {local.finals.length > file.finals.length && <p className="pro-warn">{tidy("本机的定稿版本更多，覆盖会丢掉这些定稿。")}</p>}
-              <label className="pro-check"><input type="checkbox" checked={replace.includes(file.id)} onChange={(e) => setReplace(e.target.checked ? [...replace, file.id] : replace.filter((id) => id !== file.id))} />覆盖本机 {file.id}</label>
+              {local.finals.length > file.finals.length && <p className="pro-warn">{tidy("本机的定稿版本更多，盖掉就没有这些定稿了。")}</p>}
+              <label className="pro-check"><input type="checkbox" checked={replace.includes(file.id)} onChange={(e) => setReplace(e.target.checked ? [...replace, file.id] : replace.filter((id) => id !== file.id))} />用文件里的盖掉本机的</label>
             </>}
           </li>)}
         </ol>
         {replace.length > 0 && <p className="pro-warn" role="alert">{tidy("将替换勾选的整份单子，包括草稿和全部定稿。建议先导出本机备份。")}</p>}
-        <button type="button" disabled={!total} onClick={confirm}>确认导入 {total} 份{replace.length ? `（含覆盖 ${replace.length} 份）` : ''}</button>
+        <button type="button" disabled={!total} onClick={confirm}>确认导入 {total} 份{replace.length ? `（含盖掉本机的 ${replace.length} 份）` : ''}</button>
         <button type="button" onClick={() => { setPreview(null); setMessage('已取消，未导入。'); }}>取消</button>
       </div>}
     </section>
@@ -339,7 +339,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
         </p>
       )}
       {/* 小白通读第三轮：先说日课单是什么、分几步做；已经有单子的不再讲一遍 */}
-      {!has && <p className="pro-intro">{tidyWords('结婚、搬家、开店，都要分好几步办。一步挑一天，写成一张单子，打印或发给家人。办丧事的在最下面。')}</p>}
+      {!has && <p className="pro-intro">{tidyWords('结婚、搬家、开店，都要分好几步办。一步挑一天，写成一张单子，打印或发给家人。丧事日课在最下面。')}</p>}
       {!has && sampleLink}
       {/* 第十轮 p17-N4：第二次来多半是看旧单子，有就排在新建上面 */}
       {has && (
@@ -372,8 +372,8 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
       {askType && (
         <div ref={askPanel} id="pro-ask-mode" className="pro-delask" role="alert" tabIndex={-1}
           onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); cancelAsk(); } }}>
-          <p>{tidy(['新建「', KE_TYPES[askType].label, '」：这张单子是自己家用，还是替客户出单？'])}</p>
-          <button type="button" onClick={() => { setStartHome(true); start(askType, true); }}>自己家用</button>
+          <p>{tidy(['新建「', KE_TYPES[askType].label, `」：这张单子是${isShop(askType) ? '自己用' : '自己家用'}，还是替客户出单？`])}</p>
+          <button type="button" onClick={() => { setStartHome(true); start(askType, true); }}>{isShop(askType) ? '自己用' : '自己家用'}</button>
           <button type="button" onClick={() => { setStartHome(false); start(askType, false); }}>替客户出单</button>
           <button type="button" onClick={cancelAsk}>取消</button>
         </div>

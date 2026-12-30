@@ -15,8 +15,8 @@ const solid = (e: Element, x: number, y: number) => {
 /** 横着每 40 点看一处：一颗钮最窄 44 点，只看五处会从中间漏过去（「去掉」那一列）。 */
 const steps = (w: number) => { const n = Math.max(4, Math.ceil(w / 40)); return Array.from({ length: n + 1 }, (_, i) => i / n); };
 export const bare = (r: DOMRect) => !steps(r.width).some((w) => [0, 0.5, 1].some((h) => { const x = r.left + r.width * w, y = r.top + r.height * h; return document.elementsFromPoint?.(x, y).some((e) => solid(e, x, y)); }));
-/** 底下有字：盖住哪怕半行也不出（App 实拍 129-1、134-1：垫着渐隐，把卡里的钟点盖没了）。 */
-const words = (r: DOMRect) => steps(r.width).some((w) => [0, 0.5, 1].some((h) => document.elementsFromPoint?.(r.left + r.width * w, r.top + r.height * h).some((e) => !e.closest(MINE) && [...e.childNodes].some((n) => {
+/** 底下有字：盖住哪怕半行也不出（App 实拍 129-1、134-1：垫着渐隐，把卡里的钟点盖没了）。一行小字高 18 点上下、一个词宽 30 点上下，看得比钮密，不然从中间漏过去（盲审四收尾：盖住「二十八宿值日」）。 */
+const words = (r: DOMRect) => steps(r.width * 2).some((w) => [0, 0.25, 0.5, 0.75, 1].some((h) => document.elementsFromPoint?.(r.left + r.width * w, r.top + r.height * h).some((e) => !e.closest(MINE) && [...e.childNodes].some((n) => {
   if (n.nodeType !== 3 || !n.nodeValue!.trim()) return false;
   const t = document.createRange(); t.selectNodeContents(n);
   return [...t.getClientRects()].some((k) => k.left < r.right && k.right > r.left && k.top < r.bottom && k.bottom > r.top);

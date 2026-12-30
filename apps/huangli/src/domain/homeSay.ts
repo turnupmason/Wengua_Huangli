@@ -73,6 +73,11 @@ const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 /** 记日子的（忌日、头七、百日、三周年），不是「办」的事。 */
 export const isMemo = (x: { name: string; sang?: boolean; event?: EventId }) => !!x.sang && !x.event && /忌日|七$|百日|周年|对年/.test(x.name);
+/** 自己随手记的一件，没从选日子里定过：那天冲你、大事另挑、几点好照常说，不当「定好了、照办」（盲审四 v26m-M2）。 */
+export const isJot = (x?: { name: string; sang?: boolean; event?: EventId; mine?: true }): boolean => !!x?.mine && !x.event && !x.sang;
+const JOT_BIG: [RegExp, EventId, string][] = [[/签.{0,6}(合同|约|字)|过户|买房|购房/, 'qiyue', '签约'], [/搬家|入宅|入伙/, 'banjia', '搬家'], [/开业|开张/, 'kaiye', '开业'], [/装修|动工/, 'zhuangxiu', '装修'], [/订婚|定亲/, 'dinghun', '订婚']];
+/** 随手记的，看名字认得出是哪件大事的：照那件事的结论说。到期、周年不算。 */
+export const jotBig = (x?: Parameters<typeof isJot>[0]) => (isJot(x) && !/到期|周年|纪念|酒/.test(x!.name) ? JOT_BIG.find(([re]) => re.test(x!.name)) : undefined);
 /** 定的是一件小事：当天提一声就够，提醒也不提前 7 天说。 */
 export const LITTLE = new Set<EventId>(['titou', 'muyu', 'yanke', 'caiyi', 'xiezhen']);
 

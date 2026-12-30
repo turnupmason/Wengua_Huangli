@@ -33,7 +33,7 @@ html:is(.acct-open, :has(.acct-backdrop)) { overflow: hidden; }
 }
 @media (min-width: 640px) {
   .acct-backdrop { align-items: center; padding: 24px; }
-  .acct { width: 440px; max-height: min(760px, calc(100dvh - 48px)); border-radius: 16px; }
+  .acct { width: 440px; max-height: min(760px, calc(100dvh - 48px)); border-radius: 16px; overflow: hidden; } /* 底部那条钉住的方角收进圆角里 */
 }
 @media (max-width: 639px) { .acct { border-width: 1px 0 0; box-shadow: 0 200px 0 var(--card); } } /* 单子的底色一直铺到屏幕底；两边的线、往上的影到 Safari 的栏那里会断成一道边，不要 */
 @keyframes acct-fade { from { opacity: 0; } }

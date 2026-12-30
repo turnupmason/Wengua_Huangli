@@ -34,7 +34,7 @@ table = Path('src/domain/fanti.ts').read_text('utf8')
 shape, own = (dict(re.findall(r"(\S): '(\S)'", re.search(rf"const {name}\b[^{{]*\{{(.*?)\}}", table, re.S).group(1))) for name in ('SHAPE', 'CHAR'))
 word = re.search(r'const WORDS = `(.*?)`', table, re.S).group(1).split()
 trad = {a: shape.get(b, b) for a, b in zip(jian, fan)} | own
-to_fan = lambda s: {trad.get(c, c) for c in s} | {c for a, b in zip(word[::2], word[1::2]) if set(a) <= s for c in b}
+to_fan = lambda s: {trad.get(c, c) for c in s} | {c for a, b in zip(word[::2], word[1::2]) if set(a) <= s for c in b} - {'裌'}  # 「夹复」只在古书正文里有，标题用不到，字源里也没有这个字
 rare = lambda weight: [Path(f'scripts/fan-rare-{weight}.woff2')]
 widget |= to_fan(widget)
 make_serif(source, 600, {ord(c) for c in widget}, None, rare(600)).save('ios/App/HuangliWidget/serif-600.ttf')

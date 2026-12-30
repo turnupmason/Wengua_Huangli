@@ -14,12 +14,13 @@ import { menXiang } from '../../../domain/almanacShared';
 import { joinLabel } from '../../../domain/products';
 import type { Cell, Home, JieMonth, Key, Say, Wojia } from '../../../domain/wojia';
 import { addDays as plus } from '../../../domain/searchDays';
-import { expecting, gzFor, homesOf, useJia } from '../../../services/jia';
+import { expecting, gzFor, homesOf, putBirth, useJia, type Jia } from '../../../services/jia';
 import { NO_NOTIFY, hasNativeBridge } from '../../../services/platform';
 import { turnOn, useRemind } from '../../../services/remindStore';
 import { stays } from '../../../services/stays';
 import { GONG8, More } from '../answer';
 import { Fetching, Live, SaveBirth, Spend, TrialCtx, keepShan, lastBirth, lastShan, noteBirth, nowParts } from '../toolKit';
+import { PickLink } from '../../PickLink';
 import { copyWords } from '../toolShareLazy';
 import { late } from '../toolBase';
 import { lazyRetry } from '../../shell';
@@ -76,18 +77,19 @@ function Plan({ w, old, shan, open, onOpen }: { w: Wojia; /** 刚换月：上个
   );
 }
 
+const WJ = { id: 'wojia', from: '我家九宫格' };
 /** 一句话展开：怎么用、怎么来的、接着去哪。 */
-const One = ({ s, bad }: { s: Pick<Say, 'short' | 'say' | 'why'> & { go?: [string, string][] }; bad?: boolean }) => (
+const One = ({ s, bad, told }: { told: Jia; s: Pick<Say, 'short' | 'say' | 'why'> & { go?: [string, string][] }; bad?: boolean }) => (
   <div className="wj-one">
     <h4 className={bad ? 'is-no' : undefined}>{tidyUser(s.short)}</h4>
     <p>{tidyUser(s.say)}</p>
     {s.why && <p className="wj-why">{tidyUser(s.why)}</p>}
-    {!!s.go?.length && <p className="wj-go">{s.go.map(([href, label]) => <a key={href} className="dj-inline" href={href}>{withGo(label)}</a>)}</p>}
+    {!!s.go?.length && <p className="wj-go">{s.go.map(([href, label]) => (href.startsWith('#/pick') ? <PickLink key={href} {...WJ} told={told} className="dj-inline" href={href}>{withGo(label)}</PickLink> : <a key={href} className="dj-inline" href={href}>{withGo(label)}</a>))}</p>}
   </div>
 );
 
 /** 点开的一格。 */
-function CellMore({ c, w, home, year, onClose }: { c: Cell; w: Wojia; home: Home; year: string; onClose: () => void }) {
+function CellMore({ c, w, home, year, told, onClose }: { told: Jia; c: Cell; w: Wojia; home: Home; year: string; onClose: () => void }) {
   const mid = c.gong === '中', here = mid ? '房子正中' : `${c.dir}边`;
   const stop = c.dig === 'no' || c.ming.length > 0, free = useMemo(() => (stop ? calc.now!.nextFree(home, w, c.gong) : undefined), [c, w, home]);
   const later = useMemo(() => (stop && !free && !mid ? calc.now!.laterOf(w.y, w.m, c.parts.map((p) => p.shan!), { shan: '', where: '' }, `${year}-01-01`, (y) => calc.now!.mingOf(home.people ?? [], y, c.gong).length > 0) : ''), [c, w, home, free]);
@@ -101,11 +103,11 @@ function CellMore({ c, w, home, year, onClose }: { c: Cell; w: Wojia; home: Home
     <>
       <header><h3>{here}</h3><button type="button" className="dj-inline" onClick={onClose}>收起</button></header>
       {!c.says.length && <p className="wj-one">{tidy('书桌、床头、坐向，书上都没说到这边，照常住。')}</p>}
-      {c.says.filter((s) => s !== dig).map((s) => <One key={s.key} bad={s.no} s={{ ...s, go: GO[s.key] && [GO[s.key]!] }} />)}
-      {dig?.key === 'no' && <One bad s={{ ...dig, why: `${c.parts[0].say || calc.now!.why(items, has('bu') ? 'bu' : 'zhi').replace(/，名字在下面.*$/, '') /* 这一页没有那一栏 */}。${wait}`, go: free ? [pick(free.a), fine] : [fine] }} />}
-      {dig?.key === 'ok' && <One s={{ ...dig, why: `${c.parts[0].say || calc.now!.why(items, has('ji') ? 'ji' : 'kong')}。`, go: [pick(w.a)] }} />}
-      {!w.rent && c.dig === 'part' && !c.ming.length && <One s={{ short: '动工要分着看', say: `${calc.now!.partSay(c)}。`, why: '罗盘上一边分三段，这个月三段不一样。平常住着没事，打孔、挂画、装柜子照常做。', go: [fine] }} />}
-      {!w.rent && c.dig !== 'no' && c.ming.length > 0 && <One bad s={{ short: '动工避开', say: `只看年月，${c.dig === 'ok' ? '这边' : c.parts.filter((p) => calc.now!.canDig(p.grade)).map((p) => p.name).join('、')}没有忌；可是${c.ming.join('、')}的出生年这一年落在这边（书上叫「年的」），到${day(w.yearEnd, year)}别在这边大修、动土。大门朝着这边没关系，打孔、挂画、装柜子照常做。`, why: `出自《造命宗镜集》《永吉通书》。${wait}`, go: [['#/tuisuan/benming', '看本命与流年']] }} />}
+      {c.says.filter((s) => s !== dig).map((s) => <One told={told} key={s.key} bad={s.no} s={{ ...s, go: GO[s.key] && [GO[s.key]!] }} />)}
+      {dig?.key === 'no' && <One told={told} bad s={{ ...dig, why: `${c.parts[0].say || calc.now!.why(items, has('bu') ? 'bu' : 'zhi').replace(/，名字在下面.*$/, '') /* 这一页没有那一栏 */}。${wait}`, go: free ? [pick(free.a), fine] : [fine] }} />}
+      {dig?.key === 'ok' && <One told={told} s={{ ...dig, why: `${c.parts[0].say || calc.now!.why(items, has('ji') ? 'ji' : 'kong')}。`, go: [pick(w.a)] }} />}
+      {!w.rent && c.dig === 'part' && !c.ming.length && <One told={told} s={{ short: '动工要分着看', say: `${calc.now!.partSay(c)}。`, why: '罗盘上一边分三段，这个月三段不一样。平常住着没事，打孔、挂画、装柜子照常做。', go: [fine] }} />}
+      {!w.rent && c.dig !== 'no' && c.ming.length > 0 && <One told={told} bad s={{ short: '动工避开', say: `只看年月，${c.dig === 'ok' ? '这边' : c.parts.filter((p) => calc.now!.canDig(p.grade)).map((p) => p.name).join('、')}没有忌；可是${c.ming.join('、')}的出生年这一年落在这边（书上叫「年的」），到${day(w.yearEnd, year)}别在这边大修、动土。大门朝着这边没关系，打孔、挂画、装柜子照常做。`, why: `出自《造命宗镜集》《永吉通书》。${wait}`, go: [['#/tuisuan/benming', '看本命与流年']] }} />}
       {src.length > 0 && (
         <More title={`书上原话（${src.length} 条）`}>
           <ul className="dj-list">{src.map((x) => <li key={x.text}>{tidy(`${x.book}${x.juan}：${x.text}`)}</li>)}</ul>
@@ -155,6 +157,7 @@ export default function WojiaTool() {
   useEffect(() => { if (shan && ready) { calc.now!.putWojia(); setHouse(calc.now!.readWojia() ?? {}); } }, [!shan, ready]);
   const own = useMemo(() => (shan && ready ? calc.now!.homeOf(jia, shan, today, spot) : undefined), [jia, shan, today, ready, spot, mine]);
   const home = useMemo<Home | undefined>(() => (own && !own.people!.length && birth && birth <= today ? { ...own, people: [{ name: '你', gz: gzFor(jia, birth)! }] } : own), [own, birth, today, jia]);
+  const told: Jia = { ...(own && !own.people!.length && birth && birth <= today ? putBirth(jia, { birth }) : jia), ...(shan ? { shan, noHouse: undefined, places: undefined } : {}) };
   const m0 = home && calc.now!.jieMonthOf(today);
   const [last, now, w, next] = useMemo(() => (home && m0 ? [k - 1, 0, k, 1].map((i) => calc.now!.wojia(home, calc.now!.stepMonth(m0, i))) : []), [home, m0?.a, k]); // eslint-disable-line react-hooks/exhaustive-deps
   const cell = w?.cells.find((c) => c.gong === open), justMoved = !!w && !k && today <= plus(w.a, 6); // 换月头一个星期
@@ -205,10 +208,10 @@ export default function WojiaTool() {
           {k > 1 && <p className="wj-far" role="status">{tidy(`正在看${span(w, year)}。`)}<button type="button" className="dj-inline" onClick={() => show(0)}>回到这个月</button></p>}
           {/* 第 15 组的罗盘「拿罗盘对一下」放在这一行 */}
           <Plan w={w} old={justMoved ? last : undefined} shan={shan} open={open} onOpen={setOpen} />
-          <p className="wj-note">{tidy(`大门朝${doorOf(shan)}。图是上北下南，人站在房子正中看；点一格看怎么用。${justMoved ? '实线框是这个月新换的，虚线框是原来的。' : ''}${home.people!.length ? '' : `书桌放哪边要看生日，${wantKeep ? '先选好存不存，' : ''}在下面填了，图上就标出来。`}`)}{!asking && <button type="button" className="dj-inline" onClick={() => { setAsk(true); requestAnimationFrame(() => askBox.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() })); }}>改大门朝向</button>}</p>
-          <div className="alm-place-pick wj-own" role="group" aria-label="这房子是租的还是自己的">这房子是：{([['zu', '租的'], ['own', '自己的']] as const).map(([v, t]) => <button key={v} type="button" aria-pressed={mine === v} onClick={() => { calc.now!.putWojia(spot, v); setHouse({ ...house, [spot]: v }); }}>{t}</button>)}{!mine && <small>{tidy('自己的，图上多标哪边先别动工。')}</small>}</div>
+          <p className="wj-note">{tidy(`大门朝${doorOf(shan)}。图是上北下南，人站在房子正中看；点一格看怎么用。${justMoved ? '实线框是这个月新换的，虚线框是原来的。' : ''}${home.people!.length ? '' : `在下面填了生日，图上会标出书桌放哪边${wantKeep ? '（先选存不存）' : ''}。`}`)}{!asking && <button type="button" className="dj-inline" onClick={() => { setAsk(true); requestAnimationFrame(() => askBox.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() })); }}>改大门朝向</button>}</p>
+          <div className="alm-place-pick wj-own" role="group" aria-label="这房子是租的还是自己的">这房子是：{([['zu', '租的'], ['own', '自己的']] as const).map(([v, t]) => <button key={v} type="button" aria-pressed={mine === v} onClick={() => { calc.now!.putWojia(spot, v); setHouse({ ...house, [spot]: v }); }}>{t}</button>)}{!mine && <small>{tidy('自己的房子，图上还会标出哪边先别动工。')}</small>}</div>
           <section id="wj-more" className="wj-more" ref={more} hidden={!cell} aria-label={cell ? `${calc.now!.full(cell.dir)}，怎么用` : undefined}>
-            {cell && <CellMore c={cell} w={w} home={home} year={year} onClose={() => setOpen('')} />}
+            {cell && <CellMore told={told} c={cell} w={w} home={home} year={year} onClose={() => setOpen('')} />}
           </section>
 
           {wantKeep && (
@@ -248,7 +251,7 @@ export default function WojiaTool() {
             <section>
               <h3 className="dj-h">挪床的好年份</h3>
               <p className="wj-p">{tidy([`到${day(w.yearEnd, year)}为止，`, tidyUser(w.move.who), `的「${w.move.star}」${STAR[w.move.star]}在${w.move.dir}${{ back: '，正是房子背靠的那边', door: '，正是大门朝的那边', mid: '' }[w.move.at]}。《协纪辨方书》说这样的年份安床、搬家都大吉。`])}</p>
-              <p className="wj-go"><a className="dj-inline" href={w.bed ? NUO : '#/pick?e=anchuang' /* 办婚事的是铺新床 */}>{withGo(`去挑${w.bed ? '挪' : '安'}床的日子`)}</a></p>
+              <p className="wj-go"><PickLink {...WJ} told={told} className="dj-inline" href={w.bed ? NUO : '#/pick?e=anchuang' /* 办婚事的是铺新床 */}>{withGo(`去挑${w.bed ? '挪' : '安'}床的日子`)}</PickLink></p>
             </section>
           )}
           {expecting(jia, today) && <p className="wj-p">{tidy('家里有孕妇：打孔、钉钉子避开当天胎神那一处就行，在哪边看「今日」页的「胎神」；是老讲究，没有医学依据。')}</p>}

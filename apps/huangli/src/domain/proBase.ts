@@ -66,8 +66,8 @@ export const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     id: 'zaozang',
     label: '建房安葬日课', // 第五轮裁决 38（G-67）：原名「造葬日课」听着像丧事，自建房的人不会点
     items: [
-      // 第六轮 G-58：自建房上梁的一眼找得到
-      { id: 'shuzao', label: '竖造（起房、上梁）', ancient: '竖造', ruleEvent: 'xiuzao', needs: ['shan'], note: `候选依${BOOKS_N}古书合看（《玉匣记》看《起造吉日》一篇，《剋择讲义》专查忌日）；选了坐山、填了主事人生日后再筛：岁破、坐三煞到山不宜，月建冲山不宜，日冲山稍有不利。另列《永吉通书》卷八该山本月竖造吉日与《剋择讲义》该山诸杀，供对照。` },
+      // 上梁另有「上梁」一件、吉日也另有一篇，这里按《起造吉日》看，不写「上梁」（盲审四 v05m-3：同一天一吉一凶）
+      { id: 'shuzao', label: '竖造（起房）', ancient: '竖造', ruleEvent: 'xiuzao', needs: ['shan'], note: `候选依${BOOKS_N}古书合看（《玉匣记》看《起造吉日》一篇，《剋择讲义》专查忌日）；选了坐山、填了主事人生日后再筛：岁破、坐三煞到山不宜，月建冲山不宜，日冲山稍有不利。另列《永吉通书》卷八该山本月竖造吉日与《剋择讲义》该山诸杀，供对照。` },
       { id: 'anzang', label: '安葬', ancient: '安葬', ruleEvent: 'anzang', needs: ['shan'], note: '候选依《安葬吉日》等古书合看；选了坟的坐山后，按坐山筛：岁破、坐三煞到山不宜，月建冲山不宜，日冲山稍有不利；填了亡者或主祭者生日，另避天克地冲。另列《永吉通书》卷八该山本月安葬吉日与《剋择讲义》该山诸杀，供对照。' },
     ],
   },
@@ -366,20 +366,23 @@ export function saidOf(c: Commission): Commission {
 }
 /** 几张单子靠它分得开：自家开店的写抬头（店名），别的写给谁，没写给谁的写抬头。 */
 export const orderWho = (c: Commission): string => (c.home && isShop(c.type) && c.office.trim()) || clientOf(c) || (c.home ? c.office.trim() : '');
+/** 单子的标题（第七轮 C11，x20）：建房安葬日课只勾了安葬的叫「安葬日课」、只勾竖造的叫「建房日课」；其余照日课名。列表里的叫法也用它（盲审四 v05m-6）。 */
+export const sheetTitle = (type: KeTypeId, itemIds: string[]) =>
+  type === 'zaozang' && itemIds.length && itemIds.every((x) => x === 'anzang') ? '安葬日课' : type === 'zaozang' && itemIds.length && itemIds.every((x) => x === 'shuzao') ? '建房日课' : KE_TYPES[type].label;
 /** 单子叫什么（N39-9）：写客人和哪天办；主要那件没定的说别的已定的那件，都没定就说还没定。 */
 export function orderTitle(c: Commission): string {
   const ids = c.items.filter((id) => c.choices[id]?.date);
   const id = ids.includes(MAIN_ITEM[c.type]) ? MAIN_ITEM[c.type] : ids.sort((a, b) => c.choices[b].date!.localeCompare(c.choices[a].date!))[0];
   const it = KE_TYPES[c.type].items.find((i) => i.id === id);
   const d = it && c.choices[it.id].date!;
-  return `${orderWho(c) || c.zhuName || KE_TYPES[c.type].label}，${d ? `${Number(d.slice(0, 4))}年${md(d)}${it.label.replace(/（.*?）/g, '')}` : '还没定日子'}`;
+  return `${orderWho(c) || c.zhuName || sheetTitle(c.type, c.items)}，${d ? `${Number(d.slice(0, 4))}年${md(d)}${it.label.replace(/（.*?）/g, '')}` : '还没定日子'}`;
 }
 /** 这张单子里今天起最近要办的那一件。 */
 export const soonest = (c: Commission, today: string) => KE_TYPES[c.type].items.flatMap((it) => { const d = c.items.includes(it.id) && c.choices[it.id]?.date; return d && d >= today ? [{ it, d }] : []; }).sort((a, b) => a.d.localeCompare(b.d))[0];
 /** 最近要办的排前（N39g-3：后天就要纳采的那张沉在最底下），没有要办的照原来的次序接在后面。 */
 export const bySoon = (xs: Commission[], today = ymd(new Date())): Commission[] => [...xs].sort((a, b) => (soonest(a, today)?.d ?? '9').localeCompare(soonest(b, today)?.d ?? '9'));
 /** 题目已经叫「婚嫁日课」的（没写称呼），下一行不再说一遍（s24m-28）。 */
-export const kindSay = (c: Commission): string => (orderTitle(c).startsWith(KE_TYPES[c.type].label) ? '' : KE_TYPES[c.type].label);
+export const kindSay = (c: Commission): string => ((k) => (orderTitle(c).startsWith(k) ? '' : k))(sheetTitle(c.type, c.items));
 /** 单子名字里写的是主要那件，最近要办的是别的，补一句（不然看不出为什么排在前面）。 */
 export const soonSay = (c: Commission, today = ymd(new Date())): string => { const x = soonest(c, today); return x && !orderTitle(c).endsWith(`${md(x.d)}${x.it.label.replace(/（.*?）/g, '')}`) ? `最近一件：${yearOf(x.d, today)}${md(x.d)}${x.it.label.replace(/（.*?）/g, '')}` : ''; };
 export type Office = Partial<Pick<Commission, 'office' | 'master' | 'addr' | 'phone'>>;
@@ -408,7 +411,9 @@ export const isStr = (x: unknown) => typeof x === 'string';
 export type Loose = Record<string, unknown>;
 export const obj = (x: unknown): Loose | null => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Loose) : null);
 /** 单子列表小字的末一样：定稿第几版；一天都没定的写哪天建的，不和标题的「还没定日子」说两遍（盲审二 s22m-12）。 */
-export const stageSay = (c: Commission): string => (c.finals.length ? `已定稿第 ${c.finals.length} 版` : /还没定日子$/.test(orderTitle(c)) && realDay(c.createdAt.slice(0, 10)) ? `${md(ymd(new Date(c.createdAt)))}建的` : '未定稿');
+// 定稿后又换了日子、加减了事，还没再定稿的，说一声（盲审四 v07m-3：外面看还是旧日子，提醒也按旧的）
+export const redated = (c: Commission): boolean => { const f = c.finals[c.finals.length - 1]; return !!f && (f.items.length !== c.items.length || f.items.some((x) => !c.items.includes(x.itemId) || c.choices[x.itemId]?.date !== x.date)); };
+export const stageSay = (c: Commission): string => (c.finals.length ? (redated(c) ? '有改动，还没定稿' : `已定稿第 ${c.finals.length} 版`) : /还没定日子$/.test(orderTitle(c)) && realDay(c.createdAt.slice(0, 10)) ? `${md(ymd(new Date(c.createdAt)))}建的` : '未定稿');
 /** 真有这一天（2026-02-30、乱码都不算）。 */
 export const realDay = (x: unknown) => isStr(x) && /^\d{4}-\d{2}-\d{2}$/.test(x) && Number.isFinite(Date.parse(`${x}T00:00:00Z`)) && new Date(`${x}T00:00:00Z`).toISOString().slice(0, 10) === x;
 

@@ -8,14 +8,15 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 import { splitDecls } from '../scripts/splitDecls';
 
 // 名字：[要的几块（源文件）, 压缩后最多几 KB, 最多几个文件]。2026-12-28 实量：283/11、259/7、293/10、310/12、316/14
+// 2026-12-30 盲审第四轮零零碎碎加了 1–2%（逐块比过上一版，没有整块带进来的），上限各放 2–6 KB
 const CAPS: Record<string, [string[], number, number]> = {
-  今日: [['ui/todayPage.ts'], 288, 11],
-  今日那句话: [['ui/todayPage.ts', 'ui/LeadSay.tsx'], 372, 17],
-  选日子: [['ui/pickPage.ts'], 264, 9],
-  选日子某件事: [['ui/pickPage.ts', 'ui/pickRulesReal.ts'], 300, 12],
+  今日: [['ui/todayPage.ts'], 290, 11],
+  今日那句话: [['ui/todayPage.ts', 'ui/LeadSay.tsx'], 376, 17],
+  选日子: [['ui/pickPage.ts'], 270, 9],
+  选日子某件事: [['ui/pickPage.ts', 'ui/pickRulesReal.ts'], 306, 12],
   // 典籍、解梦的搜索框带着求助认词，词还在加，上限留得宽些（线上那版这两页是 436 KB；2026-12-28 加「身上正在发生什么」认卡，两页 340→360）
-  典籍: [['ui/dianji/ToolPage.tsx', 'ui/dianji/DianjiView.tsx'], 360, 16],
-  解梦: [['ui/dianji/ToolPage.tsx', 'ui/dianji/tools/DreamTool.tsx'], 360, 19],
+  典籍: [['ui/dianji/ToolPage.tsx', 'ui/dianji/DianjiView.tsx'], 366, 16],
+  解梦: [['ui/dianji/ToolPage.tsx', 'ui/dianji/tools/DreamTool.tsx'], 366, 19],
 };
 /** 今日、选日子的第一眼绝不能带的：农历库、求助认词。 */
 const NEVER = /lunar-javascript|\/domain\/(?:qiuzhu|fieldHelp)\.ts/;

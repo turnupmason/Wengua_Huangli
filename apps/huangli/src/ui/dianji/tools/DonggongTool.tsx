@@ -15,7 +15,8 @@ import { gzFor, leadBirth, useJia, usePlace } from '../../../services/jia';
 import { AlmanacLocked, fetchDonggong } from '../../../services/api';
 import type { DgMonth, DgPart, DgYear, DonggongAnswer } from '../../../../server/donggong';
 import { Answer, More, Todo, type Tone } from '../answer';
-import { Bad, ShanPick, lastShan, lastBirth, noteBirth, Hint, JIAN_HINT, jianSay, Form, Fetching, Live, Spend, TrialCtx, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, SaveBirth, ShareBar } from '../toolKit';
+import { Bad, ShanPick, lastShan, lastBirth, noteBirth, Hint, JIAN_HINT, jianSay, Form, Fetching, Live, Spend, TrialCtx, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, SaveBirth, ShareBar, zxJia } from '../toolKit';
+import { PickLink } from '../../PickLink';
 import { BirthInput } from '../../BirthInput';
 import { shuExtra } from '../toolBase';
 import './Donggong.css';
@@ -177,8 +178,8 @@ export default function DonggongTool() {
     <div className="dj-tool">
       <Form
         lead={/* 第十一轮 r20-5：先分清做的是哪一样，只装修的人不必填这张表 */ <ul className="dj-list">
-        <li>{tidy(['只装修屋里（刷墙、换地板、换门窗、装修店面）：不用看这一页，', <a key="z" className="dj-inline" href={`#/pick?e=zhuangxiu&m=${now.date.slice(0, 7)}`}>去挑室内装修的日子</a>, '。'])}</li>
-        <li>{tidy(['打地基、挖土、砌墙、修院子：', <a key="t" className="dj-inline" href={`#/pick?e=dongtu&m=${now.date.slice(0, 7)}`}>去挑破土动工的日子</a>, '。'])}</li>
+        <li>{tidy(['只装修屋里（刷墙、换地板、换门窗、装修店面）：不用看这一页，', <PickLink id="donggong" from="哪年哪月动工" told={ran ? zxJia(jia, ran.shan, ran.birth) : jia} key="z" className="dj-inline" href={`#/pick?e=zhuangxiu&m=${now.date.slice(0, 7)}`}>去挑室内装修的日子</PickLink>, '。'])}</li>
+        <li>{tidy(['打地基、挖土、砌墙、修院子：', <PickLink id="donggong" from="哪年哪月动工" told={ran ? zxJia(jia, ran.shan, ran.birth) : jia} key="t" className="dj-inline" href={`#/pick?e=dongtu&m=${now.date.slice(0, 7)}`}>去挑破土动工的日子</PickLink>, '。'])}</li>
         <li>{tidy('盖房、翻建、立柱上梁：在下面填，看哪年哪月合适。')}</li>
         </ul>}
         title="房子朝向和当家人" /* 第九轮 T7 表单标题（合主线后取主线；复审 g5-4 只要求不和 H1 同字） */
@@ -289,7 +290,7 @@ export default function DonggongTool() {
                   // 第十轮 p22-11：没有「好」「平」月时不再叫人挑「好」「平」
                   ...(jianTip ? ['没选门偏哪边（兼向），这里只按正向看。门要是往三煞那边偏，那一年就不宜动工；拿罗盘量一下，在上面点「改」选好再看。'] : []),
                   !w0 ? '这三年都先不开工；能等的，过后再来看。等不了的，到「日课单」排好日子，给师傅核对。' : count('好') + count('平') ? `开工、上梁这类大事，放在下面标${(['好', '平'] as const).filter((l) => count(l)).map((l) => `「${l}」`).join('')}的月份；标「不宜」的月份不开工。` : '开工、上梁放在下面标「稍差」的月份，不算大忌；标「不宜」的月份不开工。',
-                  tidy(["月份定了，再看具体哪一天：", <a className="dj-inline" href={`#/pick?e=xiuzao&m=${(w0 && w0 > today ? w0 : today).slice(0, 7)}${w0 ? `&d=${w0}` : ''}`}>去挑修造起房的日子</a>, "。"]), /* 设计复审 g5-19：链接说去做什么 */
+                  tidy(["月份定了，再看具体哪一天：", <PickLink id="donggong" from="哪年哪月动工" told={zxJia(jia, ran.shan, ran.birth)} className="dj-inline" href={`#/pick?e=xiuzao&m=${(w0 && w0 > today ? w0 : today).slice(0, 7)}${w0 ? `&d=${w0}` : ''}`}>去挑修造起房的日子</PickLink>, "。"]), /* 设计复审 g5-19：链接说去做什么 */
                   ...(count('好') + count('平') && up.some((x) => x.lv === '稍差') ? [`标「稍差」的月份不算大忌，实在要用也可以；能等的，用${(['好', '平'] as const).filter((l) => count(l)).map((l) => `「${l}」`).join('')}的月份更稳。`] : []),
                 ]}
               />
@@ -334,7 +335,7 @@ export default function DonggongTool() {
                   return (
                     <div key={y.yearGz}>
                       <h4>{tidy(`${y.from.slice(0, 4)}年（${y.yearGz}年）`)}</h4>
-                      <p>{tidy(y.bad.length ? `整年：不宜动工，逢${plain(y.bad, seen)}。` : y.minor.length ? `整年：稍差，${plain(y.minor, seen)}。` : '整年：没有大忌。')}</p>
+                      <p>{tidy(y.bad.length ? `整年：不宜动工，逢${plain(y.bad, seen)}。` : y.minor.length ? `整年：${yearSay(y) === '整年不宜动工' ? '不宜动工' : '稍差'}，${plain(y.minor, seen)}。` : '整年：没有大忌。')}</p>
                       <ul className="dj-list">
                         {/* 2026-12-17 创始人：同一个原因连着几个月不再一月一行重复（「逢三煞……」列十二遍），连着的合成一行 */}
                         {ms.reduce<{ a: DgMonth; b: DgMonth; t: string }[]>((acc, m) => {

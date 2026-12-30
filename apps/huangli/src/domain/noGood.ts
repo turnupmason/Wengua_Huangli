@@ -14,8 +14,8 @@ export function badNames(ds: Pick<AlmanacJudgedData, 'zonghe'>[]): string[] {
   }
   return [...m].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => k);
 }
-/** 「余下的 10 天里，4 天古书写明「诸事不宜」，2 天和填的生日、朝向不合，其余的也各有不利」。ds 只放不算好日子的那几天。 */
-export function noneWhy(ds: AlmanacJudgedData[]): string {
+/** 「余下的 10 天里，4 天古书写明「诸事不宜」，2 天和填的生日、朝向不合，其余的也各有不利」。ds 只放不算好日子的那几天；filled：他填了哪样，只说那样（盲审四 v09m-6）。 */
+export function noneWhy(ds: AlmanacJudgedData[], filled = '生日、朝向'): string {
   if (!ds.length) return '';
   // 第十一轮 r19-1：坐向整年犯的忌，天天都有，先说这条
   const shan = ds.map((d) => (d.zonghe?.xz?.veto ?? []).flatMap((v) => /^房子坐向（\S+山）今年(?:逢|犯)?坐?([^（；，]+)/.exec(v)?.[1] ?? []));
@@ -25,7 +25,7 @@ export function noneWhy(ds: AlmanacJudgedData[]): string {
   // 婚嫁按新娘生肖查的行嫁月：整月一样的那一条最该先说
   const month = badNames(ds).includes(MONTH_OFF);
   const rest = ds.length - none.length - jia.length;
-  const parts = [none.length ? `${none.length} 天古书写明「诸事不宜」` : '', jia.length ? `${jia.length} 天和填的生日、朝向不合` : ''].filter(Boolean);
+  const parts = [none.length ? `${none.length} 天古书写明「诸事不宜」` : '', jia.length ? `${jia.length} 天和填的${filled}不合` : ''].filter(Boolean);
   return `${month ? `${MONTH_OFF}；` : ''}${parts.length ? `${ds.length} 天里，${parts.join('，')}${rest ? '，其余的也各有不利' : ''}` : ds.length === 1 ? '只剩一天了，也不宜' : '每天都各有不利'}`;
 }
 /** 冲本人生肖的那天：同样不好的里头，别拿它当「比别的好些」（N18-J）。 */

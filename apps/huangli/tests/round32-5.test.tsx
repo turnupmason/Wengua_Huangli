@@ -91,7 +91,7 @@ describe('请客、看病、国庆', () => {
   it('看病 1 月（近视手术，还没填生日）：说「有几天可考虑」，下面就不问「为什么没有好日子」（10g-F）', async () => {
     at('2026-12-23T20:41');
     const r = await see('#/pick?e=qiuyi&m=2027-01', { member: false, tag: 'kb' });
-    expect(r.txt).toMatch(/能去看病的有 9 天/);
+    expect(r.txt).toMatch(/老黄历上合适的有 9 天/);
     expect(r.txt).toMatch(/为什么，几部书怎么说/);
     expect(r.txt).not.toMatch(/为什么没有好日子/);
   }, 60000);
@@ -485,6 +485,6 @@ describe('看得见、点得着（N19-3、N11g-11、N17-9、N13-7）', () => {
     for (let i = 0; i < 60; i++) for (const f of [{ y: 2002, m: 11, d: 5 }, { y: 1994, m: 5, d: 20 }, { y: 1998, m: 3, d: 25 }]) for (const x of hehun({ y: 1988 + (i % 15), m: 1 + (i * 5) % 12, d: 1 + (i * 7) % 28 }, f, tables, 2026, '2026-12-24').items) { n++; seen.add(JSON.stringify(x)); }
     expect(n).toBeGreaterThan(1000);
     expect([...seen].join()).not.toMatch(/平常偏好/);
-    expect([...seen].join()).toMatch(/小的相合，比平常好一点/);
+    expect([...seen].join()).toMatch(/小的相合，算平常/);
   });
 });

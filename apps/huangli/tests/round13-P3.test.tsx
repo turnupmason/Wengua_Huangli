@@ -185,7 +185,7 @@ describe('首页「接着看」和点进去的卡（16-K、N01-11、N02-1）', (
       const h = (await aheadDay(day, e, jia))!;
       const t = await face(`#/pick?e=${e}&m=${day.slice(0, 7)}`, { tag: day, jia });
       const title = t.split('\n').find((x) => /的?好日子/.test(x) && /这个月/.test(x)) ?? '';
-      if (h.best && !h.best.work && h.t !== '平') { two++; expect(title, `${e} ${day}`).not.toBe(''); expect(t, `${e} ${day}`).toMatch(new RegExp(`${card(h.best.d).replace(/[（）]/g, '.')}|${card(h.best.d).replace(/（.*/, '')}(?:除夕也是${h.best.t}|(?:、|等)[^\\n]*也行|也行)`)); } // 除夕那天收在头一行下面说「赶着回家的，2月5日除夕也是上吉」； 第三十三批：标题不再念日子，两天各占卡上一行
+      if (h.best && !h.best.work && h.t !== '平') { two++; expect(title, `${e} ${day}`).not.toBe(''); expect(t, `${e} ${day}`).toMatch(new RegExp(`${card(h.best.d).replace(/[（）]/g, '.')}|${card(h.best.d).replace(/（.*/, '')}(?:除夕也是${h.best.t}|(?:、|等)[^\\n]*也行|也行|更好)`)); } // 除夕那天收在头一行下面说「赶着回家的，2月5日除夕也是上吉」； 第三十三批：标题不再念日子，两天各占卡上一行
       expect(t, `${e} ${day} ${h.d}`).toContain(card(h.d));
       if (e === 'shangren' || (e === 'qiyue' && !h.best?.work /* 另写了上班日 */)) expect(new Date(h.d).getUTCDay() % 6, `${e} ${day} ${h.d}`).not.toBe(0);
     }

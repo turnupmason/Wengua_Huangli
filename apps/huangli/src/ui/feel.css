@@ -30,7 +30,7 @@
 .app :is(.remind-page, .home-days) > h1 { margin: 4px 0 0; padding: 0; font: 600 var(--fs-2xl)/1.3 var(--hd); letter-spacing: 0.04em; color: var(--mo); }
 
 /* 新来的：填生日那句是这一页最要紧的一步，给一整条 */
-.app .today-page .leaf-body .leaf-chong-top.is-fill > button:not(.leaf-chong-edit) { position: relative; width: 100%; min-height: 44px; margin: 6px 0 0; padding: 0 30px 0 12px; font: inherit; border-radius: 10px; background: var(--zhu-soft); text-align: left; text-decoration: none; }
+.app .today-page .leaf-body .leaf-chong-top.is-fill > button:not(.leaf-chong-edit) { position: relative; width: 100%; min-height: 44px; margin: 6px 0 0; padding: 6px 30px 6px 12px; font: inherit; border-radius: 10px; background: var(--zhu-soft); text-align: left; text-decoration: none; }
 .app .leaf-chong-top.is-fill > button .go { position: absolute; right: 13px; top: 50%; translate: 0 -50%; }
 .app .today-page .leaf-body .leaf-back { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 8px; margin: 10px 0 9px; font: var(--fs-xs)/1.5 var(--sn); color: var(--mo-2); text-align: left; }
 .app .leaf-back :is(a, button) { position: relative; min-height: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-decoration: none; }
@@ -79,6 +79,11 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .leaf-back .is-wide { displ
 .app .app-fs-menu { box-shadow: 0 18px 40px -16px rgba(31, 28, 23, 0.45), 0 0 0 100vmax rgba(31, 28, 23, 0.3); transform-origin: 80% 0; animation: panel-in 0.18s cubic-bezier(0.2, 0.8, 0.3, 1); }
 .app .app-aa[aria-expanded='true'] { color: var(--mo); font-weight: 600; background: var(--zhu-soft); }
 @keyframes panel-in { from { opacity: 0; scale: 0.96; } }
+/* 手机上折叠标题折成两行时，字不贴着上下的线（盲审四 v23m-L3；一行的高度不变） */
+@media screen and (max-width: 680px) {
+  .app :is(.alm-zang-fen, .alm-jia-fine, .alm-foot, .dj-fold, .dj-tintro-more, .alm-xz-hours details, .keep-more, .nian-more, .pro-why-fold, .pro-minnan, .pro-more) > summary { padding-block: 8px; }
+}
+@media (max-width: 680px), (pointer: coarse) { html:has(.app-fs-menu) { overflow: hidden; } } /* 设置开着，后面那页不跟着滚 */
 .app:has(.app-fs-menu) .app-tabbar { z-index: 19; } /* 比顶栏低一层：设置打开时底栏跟整页一起暗，不像还能点 */
 @media (prefers-reduced-motion: reduce) { .app .app-fs-menu { animation: none; } }
 

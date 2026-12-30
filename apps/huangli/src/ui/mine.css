@@ -32,11 +32,11 @@
 @media (max-width: 359px) { html:is([data-fs='2'], [data-fs='3']) .mine-rest { grid-template-columns: minmax(0, 1fr); gap: 0; } html:is([data-fs='2'], [data-fs='3']) .mine-rest dt { margin-top: 8px; } } /* 往后几个月也一样：月份在上、事情用整宽，不挤成一格几个字 */
 @media (max-width: 479px) { html[data-fs='3'] .mine-rest { grid-template-columns: minmax(0, 1fr); gap: 0; } html[data-fs='3'] .mine-rest dt { margin-top: 8px; } } /* 平常宽的手机开超大字也一样：四个「某某的生日」不挤成竖条 */
 @media print {
-  .mine-page > :not(.mine-year) { display: none; }
+  .app .mine-page > :not(.mine-year) { display: none !important; } /* 「过年安排，除夕还有几天」那条自己写了 display，压得过去（盲审四 v30f-1） */
   .app .remind-page.mine-page { max-width: none; padding: 0; }
   .mine-year { border: 0; padding: 0; }
   .mine-months { display: block; columns: 2; column-gap: 10mm; }
-  .mine-months > section { break-inside: avoid; margin-bottom: 4mm; }
+  .mine-months > section { break-inside: avoid; padding-bottom: 4mm; } /* 用 margin 会剩在下一栏顶上，两栏不齐（盲审四 v30f-3） */
   .mine-year li > a { min-height: 0; color: #000; text-decoration: none; }
   .mine-page .mine-year :is(li, small, p) { color: #000; }
 }

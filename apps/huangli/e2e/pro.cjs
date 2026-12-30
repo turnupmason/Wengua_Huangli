@@ -102,6 +102,8 @@ async function freePro(page, ctx) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: 'Asia/Shanghai' });
   await ctx.clock.install({ time: new Date(`${TODAY}T10:05:00+08:00`) }); // 「今天」钉住（同 e2e/screens.cjs），钟照常走
   const page = await ctx.newPage();
+  // 两下至少隔 0.4 秒：同一处 0.35 秒内的第二下 App 不算（ui/Feel.tsx 防手快连点），真人也点不了这么快
+  for (const proto of [Object.getPrototypeOf(page.locator('main')), Object.getPrototypeOf(page)]) { const click = proto.click; proto.click = async function (...a) { await page.waitForTimeout(400); return click.apply(this, a); }; }
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   if (mode === 'free') {
@@ -138,7 +140,7 @@ async function freePro(page, ctx) {
   const aCount = await anchuang.locator('.pro-cands li').count();
   assert(aCount > 1, `安床 2028-03 候选 ${aCount} 天`);
   await anchuang.locator('.pro-cands li').nth(0).getByRole('button', { name: '比较' }).click();
-  await anchuang.locator('.pro-cands li').nth(1).getByRole('button', { name: /^和.+比$/ }).click();
+  await anchuang.locator('.pro-cands li').nth(1).getByRole('button', { name: /^和.+比/ }).click();
   const cmp = await anchuang.locator('.pro-cmp').textContent();
   assert(cmp.includes('同日对「嫁娶（迎亲）」'), '比较表列出同日对嫁娶的结论');
   const [c1, c2] = await Promise.all([0, 1].map((i) => anchuang.locator('.pro-cmp td').nth(i).boundingBox()));
@@ -349,7 +351,7 @@ async function freePro(page, ctx) {
   assert((await page.locator('.pro-list li').count()) === nList && (await page.textContent('.pro-io')).includes(`导入 ${nList} 份`), `导入后 ${nList} 份委托齐全`);
   await page.locator('.pro-io input[type=file]').setInputFiles(file);
   await page.waitForSelector('.pro-import');
-  assert((await page.textContent('.pro-import')).includes(`重复 ${nList} 份`) && await page.getByRole('button', { name: /确认导入/ }).isDisabled(), '重复文件无需覆盖');
+  assert((await page.textContent('.pro-import')).includes(`本机已经有的 ${nList} 份`) && await page.getByRole('button', { name: /确认导入/ }).isDisabled(), '重复文件无需覆盖');
   await page.locator('.pro-import').getByText('取消').click();
   assert((await page.locator('.pro-list li').count()) === nList, '再导入一次：本机已有同号的不覆盖，不重复');
   // G-01：师傅自定候选以外的日子（所看月份以外也行）：照样看判语，须写意见，单子标「师傅自定」；G-32 竖排红单
@@ -410,7 +412,7 @@ async function freePro(page, ctx) {
   assert(!(await page.textContent('.pro-start')).includes('造葬日课'), '委托列表不再叫「造葬日课」');
   await newKe(page, 'text=新建：建房安葬日课');
   assert(!(await page.isChecked('label:has-text("竖造") input')), '新建建房安葬日课不默认勾竖造（第四轮 G-32）');
-  await page.check('label:has-text("竖造（起房、上梁）") input');
+  await page.check('label:has-text("竖造（起房）") input');
   await page.check('label.pro-check:has-text("安葬") input');
   await field(page, '房子坐山').selectOption('子');
   await field(page, '坟背靠的方向').selectOption('卯');
@@ -517,7 +519,7 @@ async function freePro(page, ctx) {
   const ac8 = card(page, '安床');
   await ac8.locator('.pro-cands li').nth(1).waitFor();
   await ac8.locator('.pro-cands li').nth(0).getByRole('button', { name: '比较' }).click();
-  await ac8.locator('.pro-cands li').nth(1).getByRole('button', { name: /^和.+比$/ }).click();
+  await ac8.locator('.pro-cands li').nth(1).getByRole('button', { name: /^和.+比/ }).click();
   await ac8.locator('.pro-cmp').waitFor();
   await ac8.locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
   await card(page, '纳采').locator('label:has-text("师傅自定日期") input').fill('2027-03-03');
@@ -525,7 +527,7 @@ async function freePro(page, ctx) {
   const jq8 = card(page, '嫁娶');
   if ((await jq8.locator('.pro-cands li').count()) > 1) {
     await jq8.locator('.pro-cands li').nth(0).getByRole('button', { name: '比较' }).click();
-    await jq8.locator('.pro-cands li').nth(1).getByRole('button', { name: /^和.+比$/ }).click();
+    await jq8.locator('.pro-cands li').nth(1).getByRole('button', { name: /^和.+比/ }).click();
     const chg = card(page, '纳采').getByRole('button', { name: '换一天', exact: true }); if (await chg.count()) await chg.click();
     await card(page, '纳采').locator('.pro-cands li').last().getByRole('button', { name: '定为此日' }).click().catch(() => {});
     await page.waitForTimeout(2500);

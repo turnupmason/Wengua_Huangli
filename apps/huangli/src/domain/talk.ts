@@ -29,7 +29,7 @@ export interface Lead { k: Kind; slow: boolean; head: string; say: string }
  */
 export interface Talk { d: string; /** 今天说宜理发的，首句写的那几点「13–15 点」：首屏那行、时辰盘都照它，不各算各的（r12j-1、r17j-2）。只有首页的首句带（LeadSay） */ cut?: string; /** 月忌、杨公忌、诸事不宜：通知里数「大事换一天」说过几回用（remind.ts bigDays） */ bad?: true; k?: Kind; slow?: true; say: string; brief: string; t: string; yi?: string; mute?: true; tip?: { t: string; s: string }; /** 平常办事这天要缓（goodHours.ts holdBiz） */ hold?: true; /** 他这几天在挑日子的那件事，这天忌栏正点着它：「签约另挑日子」。只给晚上那条用（r35h-1） */ no?: string; /** 这句说的是家里的事（定好的日子、忌日） */ own?: true; /** 去掉胎神那句剩下的：今日页日期下面已经写着胎神，首句不再说一遍 */ rest?: string; /** 常跑车的，这天出远门是凶（drive.ts roadSay） */ road?: Trip['road']; key: string; /** 首页真说过的那句，收短了（shun.ts saidShort），补记「顺不顺」时照抄 */ said?: string; /** 那天首页那四格（shun.ts cellCode） */ f?: string; /** shortcut: 第二十九批起没有人给这两样了（每天那句只写避开几点），等 domain/remind.ts「要走的，…好些」那半句一起删 */ next?: string; soon?: string }
 /** shop：开店的隔天说一件店里的事（homeSay.ts shopDay，L06-C）；who：这天冲主事的谁；name：四格说的不是拿手机的本人时，是谁；tai：家有孕妇，这天胎神在哪；best：四件全缓的那天，小事放哪天更顺「1月2日（周六）」（forMe.ts slowTo）。 */
-export interface TalkOpt { /** 从日历「小心的日子」、立春那条点进来：首句先说它 */ heed?: string; /** 不满二十五岁（forMe.ts isYoung） */ young?: boolean; /** 常做的那件事（services/rounds.ts hobbyOf），周末的小事照它说 */ hobby?: Hobby; /** 这几天在挑日子、还没定的那件事，黄历上的叫法 */ mind?: string; /** 家里有白事的头一年 */ mourn?: boolean; /** 这天轮到哪一格打头（leadPlan）；null 这天不拿四格打头，不给就当场挑一格 */ plan?: Plan | null; preg?: boolean; /** 大事当天已经办完的，不说「大事换一天」（N30f-1） */ fin?: boolean; /** 做七没完 */ sad?: boolean; /** 忌日前后：周末那件、年轻人那件也不劝热闹 */ quiet?: boolean; yue?: boolean; far?: boolean; shop?: boolean; who?: string; name?: string; tai?: string; best?: string; /** 常出门的，今天出远门行不行那一句，有它就不再说那件小事（F5）（domain/drive.ts） */ trip?: string; road?: Trip['road'] }
+export interface TalkOpt { /** 从日历「小心的日子」、立春那条点进来：首句先说它 */ heed?: string; /** 不满二十五岁（forMe.ts isYoung） */ young?: boolean; /** 常做的那件事（services/rounds.ts hobbyOf），周末的小事照它说 */ hobby?: Hobby; /** 这几天在挑日子、还没定的那件事，黄历上的叫法 */ mind?: string; /** 家里有白事的头一年 */ mourn?: boolean; /** 这天轮到哪一格打头（leadPlan）；null 这天不拿四格打头，不给就当场挑一格 */ plan?: Plan | null; preg?: boolean; /** 这天是随手记的一件（homeSay.ts isJot） */ jot?: boolean; /** 大事当天已经办完的，不说「大事换一天」（N30f-1） */ fin?: boolean; /** 做七没完 */ sad?: boolean; /** 忌日前后：周末那件、年轻人那件也不劝热闹 */ quiet?: boolean; yue?: boolean; far?: boolean; shop?: boolean; who?: string; name?: string; tai?: string; best?: string; /** 常出门的，今天出远门行不行那一句，有它就不再说那件小事（F5）（domain/drive.ts） */ trip?: string; road?: Trip['road'] }
 
 /** 照日子的次序轮着说：二十一种以上的，二十天里不会碰上同一种。 */
 const at = <T,>(xs: readonly T[], n: number): T => xs[((n % xs.length) + xs.length) % xs.length];
@@ -179,6 +179,7 @@ export function talkOf(x: DigestDay, f: Cell[] | undefined, o: TalkOpt = {}): Ta
   if (x.own) { // 家里的事在前，过年也一样（N26-1：外婆七七碰上除夕）；有白事的只提除夕，不说拜年、红包
     put(x.s.replace(/，早点(睡|歇着)(?=。|$)/, '').replace(/。$/, ''));
     if (year) put(x.own !== 'sang' ? year[o.yue ? 3 : 1] : x.n === '除夕' ? '今天也是除夕，一家人吃顿团年饭' : undefined);
+    if (o.jot && !year) put(o.who ? `今天冲${o.who}，大事换一天` : x.bad || x.b === '破' ? '大事另挑日子' : undefined); // 随手记的一件，不把该提醒的盖掉（盲审四 v26m-M2）
     // 小组件「宜」那行也说这件事该怎么办，不叫他手术当天去拍照（10g-E）
     const how = x.s.replace(/。$/, '').split('，').slice(1).filter((v) => !/^(恭喜|日子定好了|别忘了去)$/.test(v)).join('，');
     return end(x.t, how || undefined, { own: true, mute: true });

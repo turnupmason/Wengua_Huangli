@@ -13,9 +13,10 @@ import { SpanSay } from '../src/ui/SpanSay';
 const first = (q: string) => { const r = searchEvents(q); return r.none ? `? ${r.none}` : r.hits[0]?.id; };
 describe('回车进对的事', () => {
   it.each([
-    ['装修开工', 'zhuangxiu'], ['装修开工选个好日子', 'zhuangxiu'], ['开工装修', 'zhuangxiu'], ['新房装修', 'zhuangxiu'], ['新房开工', 'zhuangxiu'], ['开工', 'kaiye'],
+    ['装修开工', 'zhuangxiu'], ['装修开工选个好日子', 'zhuangxiu'], ['开工装修', 'zhuangxiu'], ['新房装修', 'zhuangxiu'], ['新房开工', 'zhuangxiu'],
     ['领结婚证', 'jiaqu'], ['领结婚证选个好日子', 'jiaqu'], ['扯证', 'jiaqu'], ['借钱给朋友', 'jiechu'],
   ])('%s → %s', (q, id) => { expect(first(q)).toBe(id); });
+  it('只搜「开工」：先说年后开工照习俗，也列开业、装修、破土三件', () => { expect(searchEvents('开工').hits.map((h) => h.id)).toEqual(['kaiye', 'zhuangxiu', 'dongtu']); });
   it('领结婚证都算「只是去领证」，办婚礼的不算', () => {
     for (const q of ['领结婚证', '领证', '领个证', '扯证', '登记结婚', '領結婚證']) expect(CERT.test(q), q).toBe(true);
     for (const q of ['结婚', '婚礼', '办婚宴']) expect(CERT.test(q), q).toBe(false);

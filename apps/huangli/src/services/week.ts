@@ -90,7 +90,7 @@ export async function weekOfDays(today: string, jia: Jia): Promise<Week> {
     const up = mine0?.find((d) => d > today && me!.best.includes(d)), mine = mine0 && (mine0.length > 3 && up && !mine0.slice(0, 3).includes(up) ? [...mine0.slice(0, 2), up] : mine0.slice(0, 3));
     const name = mine ? me!.name : NAME[event] ?? showLabel(EVENT_LIST.find((x) => x.id === event)!.label);
     return {
-      event, name, ...(mine ? { own: true as const, slow: slowSay(me!.slow.filter((x) => x.d >= from && x.d < to && !(x.d === now.day && now.h >= 20)), now.day) } : {}),
+      event, name, ...(mine ? { own: true as const, slow: [((ds) => ds.length > 0 && `${ds.map((d) => weekOf(d)).join('、')}有要紧的事，没排`)(me!.days.filter((d) => d >= from && d < to && bigOn(today, d) && own.some((x) => x.date === d))) /* 合适却没列，说一声（盲审四 v06f-6） */, slowSay(me!.slow.filter((x) => x.d >= from && x.d < to && !(x.d === now.day && now.h >= 20)), now.day)].filter(Boolean).join('，') } : {}),
       ...(!mine && (often[event] ?? []).some((d) => d.date < to && /吉/.test(d.tier ?? '') && yearEnd(event, d.date)) ? { nian: true as const } : {}),
       days: mine ? mine.map((date) => ({ date, note: mine.length > 1 && !mine.every((d) => me!.best.includes(d)) && me!.best.includes(date) ? '更好' : '' })) : topDays((often[event] ?? []).filter((d) => !bigOn(today, d.date, event) && ((d.date < to && !yearEnd(event, d.date)) || d.top)), 3).map((x) => (busyOn(today, x.date) ? { ...x, note: BUSY } : x)) /* 定了别的事的那天照列，写一声（p04-新1、p05-新1：整天跳过，和选日子说两样） */,
       // 定了请客，约人照说哪天合适：是两件事（N19-13、N21-2）

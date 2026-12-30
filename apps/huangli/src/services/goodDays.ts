@@ -6,6 +6,7 @@ import { EVENT_LIST, nianOff, nowClock, showLabel, type EventId } from '../domai
 import { dayName } from '../domain/countdown';
 import { AGAIN } from '../domain/after';
 import { goneToday } from '../domain/decisive';
+import { leftOf } from '../domain/drive';
 import { atDesk, shown } from '../domain/errand';
 import { lunarMd, mdOf, plus, weekOf } from '../domain/familyDays';
 import { dayGz } from '../domain/ganzhi';
@@ -41,7 +42,7 @@ export async function goodDays(from: string, n: number, items: OftenItem[], read
     return [e, good.map((d): GoodDay => {
       const mark = d.d === x?.best?.d ? '更好的' : d.d !== x?.d ? '' : !x.best ? '' : good.some((v) => v.d < d.d && v.only) ? '最近、钟点好挑的' /* 前头列着一天更近、只有清早能用的（34i-7） */ : '最近的';
       const sang = sangOn(now.day, d.d);
-      return { date: d.d, tier: d.tier, ...(mark ? { top: true } : {}), ...(sang ? { sang } : {}), note: [mark, sang, hair && healing(d.d) && '先养着', isEve(d.d) && (hair && nianOff() /* 不放春节假的地方，那天是平常日子（N34g-5、N36h-5） */ ? '除夕，店多半早关' : '除夕'), d.only, d.wg && `逢${d.wg}`].filter(Boolean).join('，') };
+      return { date: d.d, tier: d.tier, ...(mark ? { top: true } : {}), ...(sang ? { sang } : {}), note: [mark, sang, hair && healing(d.d) && '先养着', isEve(d.d) && (hair && nianOff() /* 不放春节假的地方，那天是平常日子（N34g-5、N36h-5） */ ? '除夕，店多半早关' : '除夕'), d.d === now.day && d.only ? ((v) => (v && leftOf(d.only!, 0) !== v ? `今天还剩 ${v}` : d.only))(leftOf(d.only, now.h)) /* 过了的钟点不再推，和过年安排一句（盲审四 v28m-8） */ : d.only, d.wg && `逢${d.wg}`].filter(Boolean).join('，') };
     })];
   }));
 }

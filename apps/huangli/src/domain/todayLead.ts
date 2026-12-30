@@ -43,5 +43,8 @@ export function leadLine(t: Pick<Talk, 'say' | 'mute'>, f: Pick<AlmanacLeafData,
   const said = onDay(o.fest && t.say.startsWith(o.fest) ? t.say.slice(o.fest.length) : t.say, day), say = day !== '明天' && f.date > nowClock().day ? memoAhead(said) : said;
   // 翻到家里人生日那天：顶上那行从今天倒数，不一定轮到他，这里说一声（盲审三 t19m-L2）
   const born = day === '这天' ? o.home?.born?.find((x) => x.date === f.date)?.name : '';
-  return (born ? `${day}是${born}。` : '') + (t.mute ? say /* 除夕到初三只说过年的事，和通知一样（D-0044） */ : `${say}${bigLine(f, yi.filter((l) => !o.gone?.some((e) => EVENT_LIST.some((x) => x.id === e && x.label === l))) /* 钟点过了的不算今天还宜，和通知一样 */, tiers && o.gone?.length ? { ...tiers, ...Object.fromEntries(o.gone.map((e) => [e, '平' as const])) } : tiers, say, o)}`);
+  const late = bigLine(f, yi.filter((l) => !o.gone?.some((e) => EVENT_LIST.some((x) => x.id === e && x.label === l))) /* 钟点过了的不算今天还宜，和通知一样 */, tiers && o.gone?.length ? { ...tiers, ...Object.fromEntries(o.gone.map((e) => [e, '平' as const])) } : tiers, say, o);
+  // 只是钟点过了，日子还是那个日子：白天不说「大事另挑」的，晚上也不说（盲审四 v29m-3）
+  const big = /^大事/.test(late) && !/大事/.test(bigLine(f, yi, tiers, say, { ...o, h: 0 })) ? late.replace(/^大事[^；。]*/, `${day}办大事的好钟点过了`) : late;
+  return (born ? `${day}是${born}。` : '') + (t.mute ? say /* 除夕到初三只说过年的事，和通知一样（D-0044） */ : `${say}${big}`);
 }

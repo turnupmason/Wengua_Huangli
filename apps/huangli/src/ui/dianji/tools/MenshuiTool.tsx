@@ -81,7 +81,8 @@ export function MenshuiTool() {
           const where = ran.place && ran.place !== '家' ? `「${ran.place}」` : '这所房子';
           // 一方里有忌门忌水的就不算「水从哪来好」（原来「不宜来水：南」「水从哪来好：南」两句打架）
           const goodG = round(GONG8.filter(([n, t]) => n && ![...t].some((c) => main.hq.includes(c) || main.sha.includes(c)) && [...t].filter((c) => main.good.includes(c)).length >= 2).map(([n]) => n)).map((n) => { const no = [...GONG8.find((x) => x[0] === n)![1]].find((c) => !main.good.includes(c)); return no ? `${n}（${posOf(no).replace(n, '') || '正中'}除外）` : n; /* 只写「南」，点南又说「正中不太好」（盲审三 t28m-5） */ });
-          const w = res.wugui;
+          const w = res.wugui, clash = [...w.men].filter((c) => GONG8.some(([, t]) => t.includes(c) && [...t].some((x) => main.hq.includes(x))));
+          const menNote = clash.length ? `其中${poss(clash.join(''))}，就在最上面说「别开门」的那${new Set(clash.map((c) => GONG8.findIndex(([, t]) => t.includes(c)))).size > 1 ? '几' : '一'}边，两样说法相反，以最上面为准，别开。` : ''; // 盲审四 v28m-7
           const doorSpot = (c: string): { tone: Tone; tag: string } => (main.hq.includes(c) ? { tone: 'xiong', tag: '门水都忌' } : main.sha.includes(c) ? { tone: 'xiong', tag: '忌来水' } : main.good.includes(c) ? { tone: 'ji', tag: '来水吉' } : { tone: 'ping', tag: '来水凶' } /* 辅星卦八方各配一颗星，不吉就是凶：原来写「没有特别讲究」，和下面那张表打架（盲审二 s28m-5） */);
           // 问的是门，先答门能不能开，再答水和路从这边来好不好（s28m-15）
           const openSpot = (c: string): { tone: Tone; tag: string } => (main.hq.includes(c) ? { tone: 'xiong', tag: '别开' } : { tone: 'ji', tag: '可以开' });
@@ -132,13 +133,13 @@ export function MenshuiTool() {
                 <p>{tidy('屋后的山脉、高地从哪边一路延伸过来。在上面「屋后山势从哪边来」里选。')}</p>
                 <h4>{tidy(ran.place && ran.place !== '家' ? `「${ran.place}」` : '这所房子')}</h4>
                 <p>{tidy(!w.long
-                  ? `大门朝${menXiang(res.shan).dir}，屋后山势从${fangs(w.needLong)}来，就合这一法；门或进出的路开在${fangs(w.men)}。`
+                  ? `大门朝${menXiang(res.shan).dir}，屋后山势从${fangs(w.needLong)}来，就合这一法；门或进出的路开在${fangs(w.men)}。${menNote}`
                   : w.linmen
-                    ? `合这一法：屋后山势从${fangOf(w.long)}来，大门朝${menXiang(res.shan).dir}。门或进出的路开在${fangs(w.men)}。`
+                    ? `合这一法：屋后山势从${fangOf(w.long)}来，大门朝${menXiang(res.shan).dir}。门或进出的路开在${fangs(w.men)}。${menNote}`
                     : `不合这一法：屋后山势从${fangOf(w.long)}来的，要大门朝${poss(w.xiangOk)}才合；${where}大门朝${menXiang(res.shan).dir}，不合。`)}</p>
                 <h4>怎么用</h4>
                 <p>{tidy(w.long && w.linmen
-                  ? `装修改门、开侧门、修院子的路时，往${poss(w.men)}开。这几方有河、水沟流进来也好，只是水不宜从这几方流出去。坟地不论门，看这几方有没有水流来。这一法和最上面「别开门」说得相反的地方，以最上面为准。`
+                  ? `装修改门、开侧门、修院子的路时，往${poss(w.men)}开。这几方有河、水沟流进来也好，只是水不宜从这几方流出去。坟地不论门，看这几方有没有水流来。`
                   : '照上面开门、放水的讲究就好，不必为它改门。')}</p>
                 <h4>什么时候不用看</h4>
                 <p>{tidy('城里的楼房、小区，背后没有山势，不用看这一条；老书说这类房子只看房子本身的格局。')}</p>

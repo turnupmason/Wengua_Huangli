@@ -84,7 +84,7 @@ const tasks = {
     }
     check('L-01、L-06(没滑动时)', bad.length === 0, bad.join('；') || '六种情况刚打开都没有浮在正文上的浮条；跳到候选在日历上方那一句里');
     const { ctx, page } = await open('webkit', E16, { 'huangli.jia.v2': JIA_FAM });
-    await page.goto(M + '/#/pick?e=banjia&m=2027-01');
+    await page.goto(M + '/#/pick?e=titou&m=2027-01'); // 好日子多于一天才有这个入口
     await page.locator('.alm-calnote-go button.dj-inline').waitFor({ timeout: 20000 });
     await wait(4000); await page.click('.alm-calnote-go button.dj-inline');
     const inView = await page.waitForFunction(() => { const r = (document.getElementById('candidates') ?? document.querySelector('.alm-rank')) /* 填了我家，候选并进这一张 */?.getBoundingClientRect(); return !!r && r.top < innerHeight && r.bottom > 0; }, null, { timeout: 8000 }).then(() => true, () => false);
@@ -159,7 +159,7 @@ const tasks = {
       await field('看几个月').selectOption('3');
       for (const t of ['纳采', '安床', '嫁娶']) {
         await card(t).locator('.pro-cands li').first().waitFor({ timeout: 20000 });
-        await card(t).locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
+        await wait(400); await card(t).locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click(); // 0.35 秒内同一处的第二下不算（ui/Feel.tsx）
       }
       await page.waitForFunction(() => document.querySelector('label.pro-sure input') || document.querySelector('#pro-review .pro-final')?.disabled === false); const sure = page.locator('label.pro-sure input').first();
       if (await sure.count()) await sure.check();
@@ -243,11 +243,11 @@ const tasks = {
     await page.goto(F + '/#/pick?e=titou');
     await page.locator('.alm-teaser .pick-sum-row').first().waitFor({ timeout: 20000 });
     await page.locator('.alm-teaser', { hasText: '周末' }).waitFor({ timeout: 10000 }).catch(() => {}); // 周末那一行后到
-    const t = await txt(page, '.alm-teaser');
+    const t = await txt(page, '.alm-teaser:has(.pick-sum-row)'); // 上面还可能有一张「这个月没有合适的」
     check('D-12', !/你家大人/.test(t) && /已按你的出生年算/.test(t), t.match(/已按[^，。]*算/)?.[0] ?? '（没有「已按…算」）');
     check('D-09', /周末/.test(t), (t.match(/[^。]*周末[^。]*。/) ?? ['（没提周末）'])[0]);
     const m = await page.evaluate(() => {
-      const p = document.querySelector('.alm-teaser');
+      const p = document.querySelector('.alm-teaser:has(.pick-sum-row)');
       const fsz = (el) => parseFloat(getComputedStyle(el).fontSize);
       const b = p.querySelector('b');
       const day = p.querySelector('.pick-sum-row');
@@ -356,7 +356,7 @@ const tasks = {
     await card('纳采').locator('.pro-cands li').first().waitFor({ timeout: 20000 });
     for (const t of ['纳采', '安床', '嫁娶']) {
       await card(t).locator('.pro-cands li').first().waitFor({ timeout: 20000 });
-      await card(t).locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
+      await wait(400); await card(t).locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click(); // 0.35 秒内同一处的第二下不算（ui/Feel.tsx）
     }
     await card('纳采').locator('textarea[id^="pro-note-"]').fill('师傅补充：女方家另择吉时（示例）。' + '此处为测试缩字用的长段说明文字，'.repeat(12)); // L-23：内容多、要缩字（定了日子才有补充意见框）
     await wait(1500); const sure = page.locator('label.pro-sure input, label:has-text("已核对，仍按现在的日子定稿") input').first();

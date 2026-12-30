@@ -290,8 +290,6 @@ ul.zl-explain li + li { margin-top: 4px; }
 }
 
 .zl-hmore summary, .alm-orig summary, .alm-rank-rule summary { color: var(--jin); font-weight: 600; }
-.zl-hmore > summary::before, .alm-orig summary::before, .alm-more summary::before { content: '▸ '; }
-.zl-hmore[open] > summary::before, .alm-orig[open] summary::before, .alm-more[open] summary::before { content: '▾ '; }
 .zl-hmore summary::-webkit-details-marker, .alm-orig summary::-webkit-details-marker, .alm-more summary::-webkit-details-marker { display: none; }
 .zl-hmore summary, .alm-orig summary, .alm-more summary { list-style: none; }
 
@@ -469,7 +467,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 .app ::placeholder { color: var(--mo-3); opacity: 1; } /* 占位字全站一个深浅，和日期框里的「年 月 日」一样 */
 /* L-36：「日历标假日」胶囊 */
 .alm-hol-btns { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
-.alm-hol-btns button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo-2); font: var(--fs-sm) var(--sn); cursor: pointer; }
+.alm-hol-btns button { min-height: 44px; padding: 6px 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo-2); font: var(--fs-sm) var(--sn); cursor: pointer; }
 /* L-23：候选列表里的等级小框字大一点 */
 .alm-list .seal { font-size: var(--fs-md); padding: 1px 8px; }
 /* H-29：选日子详情里的胎神提醒 */
@@ -672,7 +670,8 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 .leaf-week-fest { font-weight: 600; color: var(--zhu); }
 .leaf-xiang { grid-column: 1 / -1; margin: 6px 0 0; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
 .leaf-foot-why { display: inline; }
-.leaf-foot-why > summary { display: inline; padding: 12px 6px; margin-right: -6px; /* 行内上下内边距不改排版，只把点按区撑到约 41px */ color: var(--jin); font: var(--fs-sm) var(--sn); cursor: pointer; list-style: none; }
+.leaf-foot-why::before { content: ' '; word-spacing: .25em; } /* 和前面的字隔开用空格：折到下一行时自己没了，左边不缩进 */
+.leaf-foot-why > summary { display: inline; padding: 12px 6px; margin-inline: -6px; /* 行内上下内边距不改排版，只把点按区撑到约 41px */ color: var(--jin); font: var(--fs-sm) var(--sn); cursor: pointer; list-style: none; }
 .leaf-foot-why > summary::-webkit-details-marker { display: none; }
 /* 展开后仍可再次点按、用回车或空格收起，焦点保留在原处。 */
 .leaf-foot-why[open] > summary { text-decoration: underline; text-underline-offset: .2em; }

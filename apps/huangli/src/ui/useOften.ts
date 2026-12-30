@@ -2,9 +2,10 @@
 import { useMemo } from 'react';
 import { nowClock, type EventId } from '../domain/almanacShared';
 import { fetchOften, peekKeptOften, peekOften, peekPublicOften, type OftenAnswer, type OftenItem } from '../services/api';
-import { useJia, type Jia } from '../services/jia';
+import { type Jia } from '../services/jia';
 import { pickDefaultsFor } from '../services/pickArgs';
 import { useRemote } from './shell';
+import { useSeenJia } from './toldJia';
 
 /** 这几件事按「我家」该怎么问（为谁办、哪一对）；没选新人生肖的结婚没有结论，不问。 */
 /** on：只问这一天的，这天定了的按定的时候那处房子算。 */
@@ -16,8 +17,9 @@ export function oftenItems(jia: Jia, today: string, ids: EventId[], on?: string)
     return e === 'jiaqu' && !a.couple ? [] : [{ e, couple: a.couple, zhu: a.zhu }];
   });
 }
-export function useOften(date: string, ids: EventId[], n = 8) {
-  const [jia] = useJia();
+/** who：不按存着的「我家」、按这一份算（推算里刚填、还没存的生日）。 */
+export function useOften(date: string, ids: EventId[], n = 8, who?: Jia) {
+  const [mine] = useSeenJia(), jia = who ?? mine;
   const today = nowClock().day;
   const items = oftenItems(jia, today, ids, n === 1 ? date : undefined);
   const key = items.length ? `often:${date}:${n}:${JSON.stringify(items)}` : null;

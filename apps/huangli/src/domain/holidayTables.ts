@@ -49,9 +49,13 @@
  *    - 英国 2026–2029：gov.uk「UK bank holidays」（www.gov.uk/bank-holidays.json，2026-12-23 网上读），只收英格兰和威尔士；苏格兰、北爱尔兰另有几天，不收。
  *      2027-12-27、28 与 2028-01-03 这类是逢周末顺延的，写「补假」。
  *
+ * 7. 澳门（第四轮盲审 v16m-1），照官方表逐日录：gov.mo「公众假期」2026 年页（www.gov.mo/en/?p=357381，有日期与节日名）、
+ *    2027 年页（www.gov.mo/en/public-holidays/year-2027/map，只有日期格，节日名照 2026 年同一批节日对上），2026-12-30 网上读，两年各 20 天。
+ *    页上另列的「公务员补假」「豁免上班」只给公务员，不收。2028 年起还没看到公布，不推。
+ *
  * 本文件只查日期表。未公布年份的农历换算由 holidays.ts 按需注入。
  */
-export const REGIONS = ['cn', 'hk', 'tw', 'sg', 'my', 'jp', 'uk', 'us', 'ca', 'ca-on', 'ca-bc'] as const;
+export const REGIONS = ['cn', 'hk', 'mo', 'tw', 'sg', 'my', 'jp', 'uk', 'us', 'ca', 'ca-on', 'ca-bc'] as const;
 export type HolidayRegion = typeof REGIONS[number];
 /** name：假日名；work：调休上班（只大陆有）；guess：按法定规则推的（调休、补假未公布）。 */
 export interface Holiday { name: string; work?: true; guess?: true }
@@ -96,6 +100,18 @@ const TW_PUBLISHED: Record<number, [string, string, string, string?][]> = {
     ['01-01', '01-03', '开国纪念日', '01-01'], ['02-04', '02-10', '春节', '02-06'], ['02-27', '03-01', '和平纪念日', '02-28'], ['04-03', '04-06', '儿童节、清明节', '04-04,04-05'], ['04-30', '05-02', '劳动节', '05-01'],
     ['06-09', '06-09', '端午节'], ['09-15', '09-15', '中秋节'], ['09-28', '09-28', '孔子诞辰纪念日'], ['10-09', '10-11', '国庆日', '10-10'], ['10-23', '10-25', '台湾光复暨金门古宁头大捷纪念日', '10-25'],
     ['12-24', '12-26', '行宪纪念日', '12-25'], ['12-31', '12-31', '开国纪念日补假'],
+  ],
+};
+
+/** 澳门已公布的公众假期：每年 20 天，逢周末不顺延（见文件头第 7 条）。 */
+const MO_PUBLISHED: Record<number, [string, string][]> = {
+  2026: [
+    ['01-01', '元旦'], ['02-17', '农历正月初一'], ['02-18', '农历正月初二'], ['02-19', '农历正月初三'], ['04-03', '耶稣受难日'], ['04-04', '复活节前日'], ['04-05', '清明节'], ['05-01', '劳动节'], ['05-24', '佛诞节'], ['06-19', '端午节'],
+    ['09-26', '中秋节翌日'], ['10-01', '国庆日'], ['10-02', '国庆日翌日'], ['10-18', '重阳节'], ['11-02', '追思节'], ['12-08', '圣母无原罪瞻礼'], ['12-20', '澳门特别行政区成立纪念日'], ['12-22', '冬至'], ['12-24', '圣诞节前日'], ['12-25', '圣诞节'],
+  ],
+  2027: [
+    ['01-01', '元旦'], ['02-06', '农历正月初一'], ['02-07', '农历正月初二'], ['02-08', '农历正月初三'], ['03-26', '耶稣受难日'], ['03-27', '复活节前日'], ['04-05', '清明节'], ['05-01', '劳动节'], ['05-13', '佛诞节'], ['06-09', '端午节'],
+    ['09-16', '中秋节翌日'], ['10-01', '国庆日'], ['10-02', '国庆日翌日'], ['10-08', '重阳节'], ['11-02', '追思节'], ['12-08', '圣母无原罪瞻礼'], ['12-20', '澳门特别行政区成立纪念日'], ['12-22', '冬至'], ['12-24', '圣诞节前日'], ['12-25', '圣诞节'],
   ],
 };
 
@@ -168,9 +184,9 @@ const UK_PUBLISHED: Record<number, [string, string][]> = {
   2029: [['01-01', '元旦'], ['03-30', '耶稣受难日'], ['04-02', '复活节星期一'], ['05-07', '五月初银行假日'], ['05-28', '春季银行假日'], ['08-27', '夏季银行假日'], ['12-25', '圣诞节'], ['12-26', '节礼日']],
 };
 /** 只照官方公告录、不推算的地区。 */
-const LISTED: Partial<Record<HolidayRegion, Record<number, [string, string][]>>> = { sg: SG_PUBLISHED, my: MY_PUBLISHED, jp: JP_PUBLISHED, uk: UK_PUBLISHED };
+const LISTED: Partial<Record<HolidayRegion, Record<number, [string, string][]>>> = { mo: MO_PUBLISHED, sg: SG_PUBLISHED, my: MY_PUBLISHED, jp: JP_PUBLISHED, uk: UK_PUBLISHED };
 /** 台湾、新加坡、马来西亚从哪一年起有收录（更早的年份是没收，不是官方没公告）。 */
-export const listedFrom = (region: 'tw' | 'sg' | 'my' | 'jp' | 'uk'): number => Math.min(...Object.keys(region === 'tw' ? TW_PUBLISHED : LISTED[region]!).map(Number));
+export const listedFrom = (region: 'mo' | 'tw' | 'sg' | 'my' | 'jp' | 'uk'): number => Math.min(...Object.keys(region === 'tw' ? TW_PUBLISHED : LISTED[region]!).map(Number));
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const addDays = (ymd: string, n: number) => { const [y, m, d] = ymd.split('-').map(Number); const t = new Date(Date.UTC(y, m - 1, d + n)); return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`; };
@@ -333,13 +349,13 @@ export const partialHoliday = (h: Holiday) => /，部分州$/.test(h.name);
 export function holidayLine(h: Holiday, region: HolidayRegion): string {
   if (h.work) return '调休上班';
   const n = h.name.replace(/，部分州$/, '');
-  return partialHoliday(h) ? `${n}，部分州放假` : `${n}${/假期$/.test(n) ? '' : region === 'hk' ? '，公众假期' : region === 'us' || region === 'ca' ? '，联邦假日' : '，放假'}`;
+  return partialHoliday(h) ? `${n}，部分州放假` : `${n}${/假期$/.test(n) ? '' : region === 'hk' || region === 'mo' ? '，公众假期' : region === 'us' || region === 'ca' ? '，联邦假日' : '，放假'}`;
 }
 const SHORT: Record<string, string> = {
   联邦直辖区日: '直辖区', 可兰经降世日: '可兰经', 最高元首诞辰: '元首诞', 屠妖节: '屠妖节', 大宝森节: '大宝森',
   // fix16 F-12（U-8）：截前三个字读不通的（「行宪纪」「开国纪」「农历新」「耶稣受」「香港特」），用通行的简称
   农历新年: '新年', 耶稣受难节: '受难节', 耶稣受难日: '受难日', 香港特别行政区成立纪念日: '回归', 台湾光复暨金门古宁头大捷纪念日: '光复',
-  孔子诞辰纪念日: '孔诞', 一月一日: '元旦', 马来西亚日: '大马日', 斋月开始: '斋月', 回历元旦: '回历年', 马丁·路德·金纪念日: '金恩日',
+  孔子诞辰纪念日: '孔诞', 复活节前日: '复活假', 圣诞节前日: '平安夜', 圣母无原罪瞻礼: '圣母日', 澳门特别行政区成立纪念日: '回归', 一月一日: '元旦', 马来西亚日: '大马日', 斋月开始: '斋月', 回历元旦: '回历年', 马丁·路德·金纪念日: '金恩日',
   阵亡将士纪念日: '国殇', 退伍军人节: '退伍', 六月节: '六月节', 复活节星期一: '复活假', 圣诞节后第一个平日: '圣诞',
   // fix16 B2（加拿大）；维多利亚日按 F-12 不截半截（原「维多利」），用别名「女王日」
   维多利亚日: '女王日', 加拿大国庆日: '国庆', 真相与和解日: '和解日', 国殇纪念日: '国殇日', 家庭日: '家庭日', 卑诗日: '卑诗日',
@@ -352,7 +368,7 @@ export function holidayShort(h: Holiday): string {
   if (/连假$/.test(h.name)) return '连假';
   if (/补假$/.test(h.name)) return '补假';
   if (/假期$/.test(h.name)) return '假期';
-  const n = h.name.replace(/，部分州$/, '').replace(/（.*$/, '').split('、')[0].replace(/(补假|翌日)$/, '').replace(/^农历年(初.)$/, '年$1');
+  const n = h.name.replace(/，部分州$/, '').replace(/（.*$/, '').split('、')[0].replace(/(补假|翌日)$/, '').replace(/^农历(?:年|正月)(初.)$/, '年$1');
   // 「春节」只剩两个字的不去「节」（k11：格子只一个「春」字）；「××纪念日」留前两个字
   if (FULL.has(n)) return n;
   return (SHORT[n] ?? n.replace(/纪念日$/, '').replace(/^(..+)[节日]$/, '$1')).slice(0, 3);

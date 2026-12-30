@@ -81,10 +81,11 @@ export function GuonianView() {
         {zao < 0 ? list(main) : <>{list(main.slice(0, zao + 1))}<ZaoPick />{list(main.slice(zao + 1), true)}</>}
         {main.length < rest.length && <Fold label="国内才用得上的几天">{list(rest.filter((s) => HOME.has(s.key)))}</Fold>}
         <p><small>{tidy('做什么照各地老习俗；摆什么、先拜谁，收进来的古书大多没写。和你家不一样的，照你家的老规矩来。')}</small></p>
-        {(({ off }) => off.length > 0 && <p><small>{tidyUser(`上面的钟点避开了${off.map((o) => `冲${o.who}的${o.zhi}时`).join('、')}。`)}</small></p>)(hoursFor([...'子丑寅卯辰巳午未申酉戌亥'].map((zhi) => ({ zhi })), jia)) /* 和没填这位的手机上写的不一样，说清为什么（App 实拍 19） */}
+        {(({ off }) => off.length > 0 && <p><small>{tidyUser(`这张表的钟点避开了${off.map((o) => `冲${o.who}的${o.zhi}时`).join('、')}${today < g.eve && gap(g.eve, today) < 40 ? '；最上面年前办事的钟点另算，没照这个避' /* 盲审四 v13m-2 */ : ''}。`)}</small></p>)(hoursFor([...'子丑寅卯辰巳午未申酉戌亥'].map((zhi) => ({ zhi })), jia)) /* 和没填这位的手机上写的不一样，说清为什么（App 实拍 19） */}
         <p><a href="#/renqing">{withGo(`${mourn ? '人情' : '红包'}记一笔：谁送了、我回了多少`)}</a></p>
         <div className="home-two">
         <div className="home-acts"><button type="button" className="is-main" onClick={() => void send()}>发给家人</button><button type="button" onClick={() => void image()}>存成图片</button></div>
+        {!had && !(sheet && !sheet.off) && !mourn && gap(g.eve, today) > 35 && <p><small>{tidy('加到日历的比上面多一条：除夕前一个多月，提醒你开始准备。')}</small></p> /* 盲审四 v30f-低4 */}
         {had ? <p><small>{tidy('都加到日历了。')}</small><button type="button" className="dj-inline" onClick={() => setHad(false)}>再加一次</button></p> : <CalendarButton label="一次加到日历" name="过年安排" done={() => { putAsk('历年', g.spring.slice(0, 4)); }} days={async () => {
           // 点得快、钟点还没取到的，等一等再出文件，不然「拜土地公挑 7–9 点」就漏了。shortcut: 最多等 2.5 秒，再慢就不带钟点；文件漏钟点还有人提再改成先问
           const all = got.data ?? await Promise.race([dayHours(rows.map((s) => s.date)).catch(() => ({})), new Promise<Record<string, string | undefined>>((ok) => setTimeout(() => ok({}), 2500))]);

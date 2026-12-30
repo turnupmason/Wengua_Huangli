@@ -36,7 +36,7 @@ export function WeekView() {
           <h2 className="shun-head">每天<small>{tidy('钟点是平常办事用的')}</small></h2>
           <ul className="home-rows">{w.rows.map((d) => (
             <li key={d.date}><span>
-              <span className="shun-day"><a href={`#/today?d=${d.date}`}>{tidy(`${weekOf(d.date)} ${mdOf(d.date)}`)}</a>{d.hour && !d.own.some((x) => /[七]$|百日|周年|忌日/.test(x.name)) /* 上香另有钟点，点进去看（盲审 s11） */ && <small>{tidy(whole(d.hold ? `${hourLead(true)} ${d.hour}` : /^\d/.test(d.hour) ? `好钟点 ${d.hour}` /* 只有数字的看不出是什么（盲审三 t23f-14） */ : d.hour))}</small>}{!d.hour && d.say && !d.own.length && !/点/.test(d.say) && <small>{tidy('没有特别好的钟点')}</small> /* 只空着，不知是没有还是漏了（盲审三 t22m） */}</span>
+              <span className="shun-day"><a href={`#/today?d=${d.date}`}>{tidy(`${weekOf(d.date)} ${mdOf(d.date)}`)}</a>{d.hour && !d.own.some((x) => /七$|百日|忌日|周年/.test(x.name) && !/(在一起|结婚|领证|搬家|开业).*周年/.test(x.name)) /* 上香另有钟点，点进去看（盲审 s11） */ && <small>{tidy(whole(d.hold ? `${hourLead(true)} ${d.hour}` : /^\d/.test(d.hour) ? `好钟点 ${d.hour}` /* 只有数字的看不出是什么（盲审三 t23f-14） */ : d.hour))}</small>}{!d.hour && d.say && !d.own.length && !/点/.test(d.say) && <small>{tidy('没有特别好的钟点')}</small> /* 只空着，不知是没有还是漏了（盲审三 t22m） */}</span>
               {d.own.map((x) => <span key={x.name}><b><a href={x.hash}>{tidyUser(x.name)}</a></b>{x.say && <>　<Phrases s={whole(x.say)} /></>}</span>)}
               {d.say && <span>{tidy(d.say)}</span>}
               {!d.say && !d.hour && !d.own.length && <span>{tidy('没有特别好的钟点，平常事照办。')}</span>}

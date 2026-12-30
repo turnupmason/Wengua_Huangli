@@ -12,7 +12,7 @@ export const YI_PLAIN: Record<string, string> = { 嫁娶: '结婚', 入宅: '入
 export const YI_COMMON = ['嫁娶', '入宅', '移徙', '出行', '开市', '交易', '立券交易', '动土', '修造', '安床', '会亲友', '祭祀', '祈福', '求医疗病', '沐浴', '裁衣', '纳财', '栽种', '扫舍宇'];
 import { JIAZI, jiaziIndex, zi } from './ganzhi';
 // 地母经白话、五运六气的一句话与「今日」页同一份（server/today-explain.ts 是纯数据，不含服务器代码）
-import { DIMU_BAIHUA, LIUQI, WUYUN, dimuText } from '../../server/today-explain';
+import { DIMU_BAIHUA, LIUQI, WUYUN, dimuNote, dimuText } from '../../server/today-explain';
 
 /** fold：吓人的旧说默认收起，text 里「：」前是收起时露出的一句（fix16 E-16）。 */
 export interface BookLine { label: string; text: string; fold?: true }
@@ -268,6 +268,7 @@ export function bookYear(y: number, tables: BookTables): BookEntry[] {
       lines: [
         { label: '诗', text: dimuText(dm.shi) },
         { label: '卜辞', text: dimuText(dm.bu) },
+        ...((n) => (n ? [{ label: '用字', text: n }] : []))(dimuNote(dm.shi + dm.bu)),
         // 2026-12-18：只说这一年诗里真有的古地名、「天虫」（原来每年同一句「鲁、楚、吴」）
         ...((t) => ((ps) => (ps.length || t.includes('天虫') ? [{ label: '说明', text: `${ps.length ? `诗里的${ps.join('、')}是古代地名` : ''}${ps.length && t.includes('天虫') ? '，' : ''}${t.includes('天虫') ? '「天虫」就是蚕' : ''}。` }] : []))(['鲁', '卫', '魏', '楚', '吴', '越', '齐', '晋', '秦', '燕', '赵', '韩', '宋', '郑', '蜀', '荆', '梁', '江东'].filter((x) => t.includes(x))))(`${dimuText(dm.shi)}${dimuText(dm.bu)}`),
       ],

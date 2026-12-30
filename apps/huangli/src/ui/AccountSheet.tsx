@@ -6,6 +6,7 @@
  *
  * 任何页面要打开它：openAccount('join')（例如会员锁上的「开通会员」）。
  */
+import { popLayer } from './layer';
 import './AccountContent.css';
 import { Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { EVENT_LIST, PICK_COUNT, showLabel, ymd } from '../domain/almanacShared';
@@ -54,7 +55,7 @@ const PERKS = [
 
   '每一天为什么宜、为什么忌，逐条列出原文',
   // fix16 E-24b：各书第一篇白话讲解免费试读，不算会员内容
-  '典籍全文、全文检索与数据表',
+  '典籍各篇、全文检索与数据表；录了原书全文的几部，全文也能读', // 不写「典籍全文」：多数书是逐篇整理，没录全文（盲审四 v21f-4）
 ];
 // 第五轮：定稿要会员（出日课页锁卡、官网同一说法），免费的是先填委托资料、打印已定稿的单子；推算试用一句（D-15）
 const FREE_NOTE = `免费照常可用：每日宜忌、冲煞、平常办事的十二时辰、月历；选日子里每一天的等级、这个月哪天最好，卡片上排头一行的那天，理由也送你看（别的日子的理由、十二个时辰、全年日子要会员）；日课单的资料可以先填好，已定稿的单子照常能打印；推算里${TOOL_FREE}；典籍里每本书的白话讲解也免费。`;
@@ -98,6 +99,7 @@ export function AccountContent({ reason, user, entitlement, onClose }: Props) {
     </>;
 }
 
+const NO_CODE = () => (navigator.onLine === false ? '没连上网，验证码没发出去，连上再点一次。' : '验证码没发出去，请稍后再试。');
 /** 没登录就开通的：会员在这台手机上，界面里不当成一个账号。 */
 const GUEST_USER: CloudUser = { id: 'guest', email: null, phone: null, name: '没登录', avatar: null, anonymous: true, provider: 'guest' };
 const IDS = ['huangli.member.yearly', 'huangli.member.monthly'] as const;
@@ -112,11 +114,12 @@ function asked(): { head: string; list: string[] } {
   const [path, q] = location.hash.split('?'), query = new URLSearchParams(q);
   if (path === '#/pick') {
     const label = showLabel(EVENT_LIST.find((x) => x.id === query.get('e'))?.label ?? '');
-    if (label) return { head: `${label}全年的日子，一次看全`, list: [...forEvent, PERKS[1], PERKS[2], PERKS[5]] }; // 那个月哪几天能用，免费就看得到；PERKS[0] 就是上面三条，不再说一遍
+    if (label) return { head: `${label}全年的日子，一次看全`, list: [...forEvent, PERKS[1], PERKS[2], PERKS.at(-1)!] }; // 那个月哪几天能用，免费就看得到；PERKS[0] 就是上面三条，不再说一遍
   }
   const tool = path.startsWith('#/tuisuan/') && TOOLS.find((t) => t.id === path.slice(10));
   const first = (i: number) => [PERKS[i], ...PERKS.filter((_, k) => k !== i)];
   if (tool) return { head: tool.id === 'wojia' ? '看我家九宫格往后一年' : `${tool.label}想看几次看几次`, list: first(2) };
+  if (path.startsWith('#/dianji')) return { head: '每一部书，每一篇都能读', list: first(PERKS.length - 1) };
   if (path === '#/pro') return { head: '定稿、打印你的日课单', list: first(1) };
   return { head: '哪天好、几\u2060点\u2060办，一次看全', list: PERKS };
 }
@@ -330,7 +333,7 @@ function SignIn() {
           setStep({ via: 'email', sent: true });
           setWait(60);
           return '验证码已发到这个邮箱，请查收。';
-        }, '验证码没发出去，请稍后再试。');
+        }, NO_CODE());
       if (code.length !== 6) return setNote({ text: '请填六位验证码。', bad: true, at: 'code' });
       return run(async () => (await verifyEmailCode(email, code), null), '验证码不对或已过期，请重新获取。');
     }
@@ -341,7 +344,7 @@ function SignIn() {
         setStep({ via: 'phone', sent: true });
         setWait(60);
         return '验证码已用短信发到这个号码，请查收。';
-      }, '验证码没发出去，请稍后再试。');
+      }, NO_CODE());
     if (code.length !== 6) return setNote({ text: '请填六位验证码。', bad: true, at: 'code' });
     return run(async () => (await verifyPhoneCode(e164, code), null), '验证码不对或已过期，请重新获取。');
   };
@@ -351,7 +354,7 @@ function SignIn() {
       setWait(60);
       setCode('');
       return '已重新发送。';
-    }, '验证码没发出去，请稍后再试。');
+    }, NO_CODE());
   const switchTo = (s: Step) => {
     setStep(s);
     setCode('');
@@ -563,7 +566,7 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
       {checkout.busy && <p className="acct-note" role="status">{checkout.busy === 'buy' ? '正在处理订阅，请勿重复提交。' : '正在核对购买记录…'}</p>}
       {member && checkout.restored && <p role="status" className="acct-note">{guest ? '已核对，这台手机的会员有效。' : '已核对，当前账号的会员有效。'}</p>}
       {checkout.error && <p role="alert" className="acct-note is-bad">{stepLine(checkout.error)}</p>}
-      {checkout.message && <p role="status" className="acct-note">{tidy(checkout.message)}</p>}
+      {checkout.message && !offer && <p role="status" className="acct-note">{tidy(checkout.message)}</p>}
     </>
   );
 
@@ -640,9 +643,9 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
         {guest ? <button type="button" className="acct-ghost" disabled={busy} onClick={signIn}>已有账号，登录</button>
           : <button type="button" className="acct-ghost" disabled={busy} onClick={() => (keptParts().length ? setLeaving(true) : void signOut())}>退出登录</button>}
       </div>
-      {guest && <p className="acct-fine">{tidy('不登录也能开通，会员就在这台手机上；登录以后跟着账号走，换手机也能用。')}</p>}
+      {guest && <p className="acct-fine">{tidy(member ? '会员现在只在这台手机上；登录以后跟着账号走，换手机也能用。' : '不登录也能开通，会员就在这台手机上；登录以后跟着账号走，换手机也能用。')}</p>}
       {leaving && <Suspense fallback={<p className="acct-muted">正在读取…</p>}><LeaveAsk signOut={async () => { await signOutAccount(); onDone(); }} cancel={() => setLeaving(false)} /></Suspense>}
-      <p className="acct-fine">{tidy([`${stays('home', '「我家」和定好的日子')}。`, <a key="a" href="#/cunfen" onClick={() => onDone()}>存一份资料</a>])}</p>
+      <p className="acct-fine">{tidy([`${stays('home', '「我家」和定好的日子')}。`, <a key="a" href="#/cunfen" onClick={(e) => { e.preventDefault(); onDone(); popLayer(() => { location.hash = '#/cunfen'; }); } /* 关弹层要退一条历史，退完再去，不然刚到就被退回来（v22f-1） */}>存一份资料</a>])}</p>
 
       <BillingHelp />
       <p className="acct-legal">
@@ -650,7 +653,7 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
         <span aria-hidden="true"> · </span>
         <a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a>
         {(!guest || detail?.signedIn) && <><span aria-hidden="true"> · </span>
-        <button type="button" className="acct-link is-danger" onClick={() => setConfirmDelete(true)}>{guest ? '删除会员记录' : '删除账号'}</button></>}
+        <button type="button" className="acct-link is-danger" onClick={() => setConfirmDelete(true)}>{guest ? (member ? '删除会员记录' : '删除这台手机的记录') /* 只取消过一次付款的，不让人以为买上了 */ : '删除账号'}</button></>}
       </p>
       {confirmDelete && (
         <div className="acct-confirm" ref={(el) => { if (el && !el.dataset.seen) { el.dataset.seen = '1'; el.scrollIntoView?.({ block: 'center' }); } }} /* 免费用户底下有开通那一条，不滚上来整块被它盖住 */ role="alertdialog" aria-label={guest ? '删除会员记录' : '删除账号'}>
@@ -662,7 +665,7 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
         </div>
       )}
       {offer && (
-        <Bar say={none ? '价钱没取到，连上网再试一次。' : waiting ? '' : chargeSay(price(chosen), tryDays)}>
+        <Bar say={none ? '价钱没取到，连上网再试一次。' : waiting ? '' : `${checkout.message ?? '' /* 说在按钮边上：滑到底点的，看不见顶上那句 */}${chargeSay(price(chosen), tryDays)}`}>
           {none ? <button type="button" className="acct-primary" disabled={busy} onClick={() => setAttempt((n) => n + 1)}>重新查价</button>
             : <button type="button" className="acct-primary" disabled={busy || waiting || !store.available} onClick={() => { setNote(null); setLow(false); deal.current = { money: price(chosen), days: tryDays }; void checkout.buy(chosen); }}>{waiting ? '正在查价…' : tryDays > 0 ? `免费试 ${tryDays} 天` : '开通会员'}</button>}
         </Bar>

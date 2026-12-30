@@ -103,7 +103,7 @@ describe('丙 4、17：搜得到', () => {
   it('做生意的、家里常说的 60 个说法，都不空', () => {
     const qs = '接客人 待客 迎客 民宿 接机 接人 开门 开门营业 进货 发货 盘点 盘店 转让店面 续租 收租 退租 谈生意 谈合作 见客户 催款 要账 收款 付定金 摆摊 夜市 直播 开直播 上架 拍照 招人 面试 辞职 离职 提离职 入职 跳槽 换工作 发工资 开年开工 复工 老厂开工 老店开门 装灶 换灶 砌灶 搬进去 住进去 装门 换锁 装空调 修车 提车 体检 打疫苗 剪头发 染头发 约饭 请客 周岁 回娘家 领证'.split(' ');
     expect(qs.length).toBeGreaterThanOrEqual(60);
-    expect(qs.filter((q) => { const r = searchEvents(q, new Date('2026-12-23T02:00:00Z')); return !r.hits.length && (!r.none || /还没有单独的一条/.test(r.none)); })).toEqual([]);
+    expect(qs.filter((q) => { const r = searchEvents(q, new Date('2026-12-23T02:00:00Z')); return !r.hits.length && (!r.none || /没认出|还没有单独的一条/.test(r.none)); })).toEqual([]);
     for (const q of ['装灶', '换灶', '砌灶']) expect(searchEvents(q).hits[0].id, q).toBe('anzao');
     for (const q of ['搬进去', '住进去']) expect(searchEvents(q).hits[0].id, q).toBe('banjia');
   });

@@ -62,7 +62,7 @@ export function AccountFrame({ reason, user, entitlement, onClose, still, childr
       // 登录方式和会员状态会改变可用控件，不能缓存上一次的首尾。
       const items = Array.from(box.current.querySelectorAll<HTMLElement>(
         'a[href], button, input, textarea, select, iframe, summary, [tabindex]'
-      )).filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && el.getClientRects().length);
+      )).filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && el.getClientRects().length && !el.closest('details:not([open]) > :not(summary)') /* 收着的折叠里也量得到大小，焦点进不去，Tab 就卡在那行（v20m-3） */);
       if (!items.length) return;
       // WebKit 的默认 Tab 顺序可能略过链接，尤其是 details 中刚展开的入口。
       const i = items.indexOf(document.activeElement as HTMLElement);

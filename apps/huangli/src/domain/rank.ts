@@ -3,14 +3,19 @@
  * 排法就是综合评级（规则集 1.13.0 起，docs/decisions/0008-zonghe.md；1.14.0 起六票合看，0010-zonghe-liujia.md）：
  * 先比等级，同级再逐项比较排序键。这里只挑出排第一和排最后的日子，并说清理由与「为什么不是其他日子」。
  */
+import { kzRow, type BookJudged } from './booksSay';
 import { shyDay } from './familyDays';
 import { nowClock, BOOKS_N, nianSay, LATE_RE, TIERS, chongWang, sujiDay, sujiNames, compareTier, compareZonghe, isGood, jumpBand, jumpDay, nearFirst, shuBackOf, sujiAltOf, noHourDay, tierOf, type AlmanacJudgedData } from './almanacShared';
 import { zhengOf } from './leafExplain';
 import { guijiSay, hunPlain, MINNAN_ONLY, MINNAN_TAIL, minnanJi, noDownFix, oneNoDown, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, slotBook, tierTrace, tierWhy } from './plain';
 
 /** 第八轮 X5-3（z5）：说到的书只有一部（下面「每部书怎么说」写「1 部说可以」）时，不说「古书都说可以」，说「只有《某书》说到，说可以」（同日课单）。 */
-export const oneBook = (z: Pick<AlmanacJudgedData['zonghe'] & object, 'yes' | 'no' | 'slot'> | undefined, t: string) =>
-  z && z.yes.length === 1 && !z.no.length ? t.replace(/古书都说可以/, `只有${slotBook(z, z.yes[0])}说到，说可以`) : t;
+export const oneBook = (z: Pick<AlmanacJudgedData['zonghe'] & object, 'yes' | 'no' | 'slot'> | undefined, t: string, j?: Pick<BookJudged, 'cautions' | 'zonghe'>) => kzToo(z && z.yes.length === 1 && !z.no.length ? t.replace(/古书都说可以/, `只有${slotBook(z, z.yes[0])}说到，说可以`) : t, j);
+/** 《剋择讲义》列为嫁娶忌、俗忌的（只算提醒）：和上面绿卡 bookTally 一个说法，不接着说「都说可以」（盲审四 v23m-M1）。 */
+const kzToo = (t: string, j?: Pick<BookJudged, 'cautions' | 'zonghe'>) => {
+  const w = j ? kzRow(j).what : '';
+  return /^列为/.test(w) ? t.replace(/说到的 (\d+) 部古书都说可以(；小讲究见下面)?/, `$1 部书说可以，《剋择讲义》${w}`).replace(/只有(《[^》]+》)说到，说可以(；小讲究见下面)?/, `$1说可以，《剋择讲义》${w}`).replace(/古书都说可以/, '多数古书说可以') : t;
+};
 /** 综合排序键各项的白话（与 server/zonghe.ts 的 key 同序）。 */
 // 1.25.0（D-0021 第 7、8 点）：排序键前面加了两项——月忌、往亡、归忌排后；说到的书都赞成排前
 // 1.26.0（D-0022 第 1、8、9 点）：第一项再加交节以后才能用、俗忌（节令喜事、鬼月、闽台通书忌等）
@@ -95,9 +100,9 @@ export function bestWhy(d: AlmanacJudgedData, opts: { owners?: Record<string, st
     const [up, dn] = [of('升'), of('降')];
     const base = tierTrace(d, opts).base;
     const held = !base || TIERS.indexOf(tierOf(d)) <= TIERS.indexOf(base as (typeof TIERS)[number]);
-    return `「${d.zonghe.tier}」：${[oneBook(d.zonghe, plainLead(d.zonghe, d.zonghe.tier)), ...plainGood, held ? `好在${up[0]}，抵得过${((n) => (n ? `「${n}」这点小不利` : '这天的小不利'))(/「([^」]{1,6})」/.exec(dn[0] ?? '')?.[1])}` : `虽然${up[0]}，但${dn.map((x) => x.replace(/^和[^；：。]{1,12}的配合：/, '') /* 不然后面又冒出一个「不过」（s09m-7） */).join('；')}`].join('；')}。`;
+    return `「${d.zonghe.tier}」：${[oneBook(d.zonghe, plainLead(d.zonghe, d.zonghe.tier), d), ...plainGood, held ? `好在${up[0]}，抵得过${((n) => (n ? `「${n}」这点小不利` : '这天的小不利'))(/「([^」]{1,6})」/.exec(dn[0] ?? '')?.[1])}` : `虽然${up[0]}，但${dn.map((x) => x.replace(/^和[^；：。]{1,12}的配合：/, '') /* 不然后面又冒出一个「不过」（s09m-7） */).join('；')}`].join('；')}。`;
   }
-  return `「${d.zonghe.tier}」：${[oneBook(d.zonghe, plainLead(d.zonghe, d.zonghe.tier)), ...plainGood, ...plainSteps0].join('；')}。`;
+  return `「${d.zonghe.tier}」：${[oneBook(d.zonghe, plainLead(d.zonghe, d.zonghe.tier), d), ...plainGood, ...plainSteps0].join('；')}。`;
 }
 /** 交节当天能用的时辰只剩交节以后一两个、或一个都没有（server/almanac.ts jieCaution）：给那一句的开头，如「这天没有能用的时辰」；没有给空（第五轮 F-01）。 */
 /** 第八轮第二轮 pick#17（X3-2）：不是交节日、时段里能用的时辰只剩一两个（服务器 few），列表、最吉卡注一句。 */
@@ -124,6 +129,8 @@ export function fewSay<T extends AlmanacJudgedData & { few?: string }>(d: T, poo
   return `${isGood(d) && tierOf(d) !== '平' ? '日子好，只是' : ''}${hourAltSay(fewTag(d), x, md)}${skip ? `；${md(skip.date).replace(/（[^）]*）$/, '')}更近、钟点也好，只是另有老讲究` : ''}`;
 }
 /** 出门逢「平」、白天一个能用的时辰都没有的（多半赶上交节）：到处都说「照常走，几点上路都行」（eventSay roadHour），不再接「只有夜里能用」「没有能用的时辰」「交节前不推荐」（盲审二 s28m-1、s22m-1、s19m-3）。 */
+/** 上面那种日子，交节以后有能用的：「讲究时辰的，只有北京时间 22:10 以后能挑」；列表、全年、时辰盘同一句（盲审四 v24m-1、v30f-2）。没有给空。 */
+export const roadLate = (cautions: string[]) => ((t) => (/以后能用$/.test(t) ? `讲究时辰的，${t.replace(/能用$/, '能挑')}` : ''))(lateHead(cautions));
 export const roadFlat = (d: { cautions?: string[]; zonghe?: { tier: string } }, ev?: string) => ev === 'chuxing' && d.zonghe?.tier === '平' && noHourDay({ cautions: d.cautions ?? [] });
 /**
  * 第十一轮 r20-6：好日子一天只有一两个时辰能用时的短话「只有 13–15 点能用」，和等级写在一起（各页、分享、按月网页都用这一句）。
@@ -277,7 +284,7 @@ export function worstWhy(d: AlmanacJudgedData): string {
   // 第二次回归 F 新 2：已是凶、大凶，降不下去的不说「降一等」
   const head = p ? `「${d.zonghe!.tier}」：${[p.summary, ...oneNoDown(p.bad.filter((x) => !x.startsWith('排序参考')).map(noDownFix(d)))].join('；')}。` : d.level;
   // 只说《玉匣记》最主要的一条；和上面重复的（月破、破日）不再说一遍（第三轮 F-18、F-19）；月忌、杨公忌对这件事不算的不说（回归 A-03）
-  const ji = d.ji.filter((j) => !j.includes('不在《') && !d.zonghe?.why.some((w) => w.startsWith(`${j}：`))).map(plainYxj).filter((x) => !(/破日|月破|「破」日/.test(x) && /破日|月破|「破」日|诸事不宜/.test(head)));
+  const ji = d.ji.filter((j) => !j.includes('不在《') && !d.zonghe?.why.some((w) => w.startsWith(`${j}：`))).map(plainYxj).filter((x) => !(/破日|月破|「破」日/.test(x) && /破日|月破|「破」日|诸事不宜/.test(head)) && !(/杨公忌|月忌/.test(x) && head.includes(/杨公忌|月忌/.exec(x)![0])) /* 上面说过逢杨公忌（盲审四 v24m-9） */);
   return `${head}${!ji.length ? '' : ji[0].includes('《') ? `${ji[0]}。` /* 已写明哪部书（没有《玉匣记》专篇的看《鳌头》等），不再冠「《玉匣记》说」 */ : `${listBookOf(d)}说不宜：${ji[0]}。`}`;
 }
 

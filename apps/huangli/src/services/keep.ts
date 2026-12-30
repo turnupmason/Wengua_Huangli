@@ -38,7 +38,7 @@ export const STORE_KEYS: Record<string, 'mine' | 'near' | 'device' | 'pro' | 'ca
   'huangli.kept.v1': 'near', 'huangli.callnote.v1': 'near', 'huangli.donenote.v1': 'near' /* 办过的事每回写的那句：只存这台设备（D-0047 第 132 条） */,
   // 定好、办完以后顺手问的那一句（四周后剪发、哪天出成绩）问过了没有
   'huangli.nextask.v1': 'device', 'huangli.round.v1': 'near', 'huangli.sx': 'near' /* 从日历点进来带的属相，只记到关页 */,
-  'huangli.jia.draft': 'near', 'huangli.zoned': 'near', 'huangli.last.v1': 'near', 'huangli.who:*': 'near', 'huangli.shareNote.*': 'near', 'huangli.often.nokid': 'near',
+  'huangli.jia.draft': 'near', 'huangli.zoned': 'near', 'huangli.told': 'near' /* 推算里填的人带进选日子（toldJia.tsx），关页就没 */, 'huangli.last.v1': 'near', 'huangli.who:*': 'near', 'huangli.shareNote.*': 'near', 'huangli.often.nokid': 'near',
   'huangli.toolTrial.last': 'near', 'huangli.toolRecent': 'near', 'huangli.lastShan': 'near', 'huangli.wojia': 'near', 'huangli.lingzheng': 'near', 'huangli.said': 'near', 'huangli.hushed.v1': 'near' /* 判过像求助的那几句的短码（domain/fieldHelp.ts） */, 'huangli.guansha.last': 'near', 'huangli.suyao.last': 'near',
   'huangli.pro.v1': 'pro',
   'huangli.checkout.v1': 'device' /* 没弄清付成没有的那笔：清资料也留着，免得再付一次 */,
@@ -296,7 +296,7 @@ export function writeLocalItems(patch: Vals): string[] {
 
 /** 「我家：我家、爸妈家」「定好的日子 3 个」……一行一样，没有的不列。 */
 /** 只有一套、又没起别的名字的，不写成「我家：我家」。 */
-const jiaLine = (xs: string[]) => (xs.length === 1 && xs[0] === '我家' ? '我家的资料' : `我家：${xs.join('、')}`);
+const jiaLine = (xs: string[]) => (xs.length === 1 && /^我家?$/.test(xs[0]) ? '我家的资料' : `我家：${xs.join('、')}`);
 export function describe(vals: Iterable<[string, unknown]>): string[] {
   const by = new Map<string, string[][]>();
   // 和「我的」一样分开数：办过了的不算「定好的日子」（30 天验收 r16-10）
@@ -355,7 +355,7 @@ const isKept = (v: unknown) => own(v) && JSON.stringify(v).length <= 20000 && Ob
 const ASK = 'huangli.nextask.v1';
 /** 丢了不心疼的：光有这几样不催人存、不算「又添了几样」。 */
 const LIGHT = new Set(['huangli.often', 'huangli.place', ASK]);
-const readMore = (k: string): unknown => { try { const v = json(k); if (k === ASK) return own(v) && v['工期'] !== undefined ? { 工期: v['工期'] } : null; if (k !== KEPT || !own(v)) return v; const mine = Object.entries(v).filter(([g]) => !/^(pro:|zuoqi$)/.test(g)); return mine.length ? Object.fromEntries(mine) : null; } catch { return null; } };
+const readMore = (k: string): unknown => { try { const v = json(k); if (k === ASK) return own(v) && v['工期'] !== undefined ? { 工期: v['工期'] } : null; if ((own(v) && !Object.keys(v).length) || (Array.isArray(v) && !v.length && k !== 'huangli.often')) return null; /* 记过又全删了的，不算还有东西（v22f-2） */ if (k !== KEPT || !own(v)) return v; const mine = Object.entries(v).filter(([g]) => !/^(pro:|zuoqi$)/.test(g)); return mine.length ? Object.fromEntries(mine) : null; } catch { return null; } };
 /** 这一样叫什么；内容坏了叫不出名字的，照存、说「其他记下的」。 */
 const sayMore = (k: string, v: unknown) => { const t = MORE[k][0]; return typeof t === 'string' ? t : MORE[k][1](v) ? t(v) : '其他记下的'; };
 type Kept = Record<string, { name: string; date: string }[]>;

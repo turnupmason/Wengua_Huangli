@@ -11,7 +11,7 @@ import DIMU from './data/B064-dimujing.json';
 import ZHUYUE from './data/B079-zhuyue.json';
 import TAISHEN from './data/B050-taishen.json';
 import { dayFacts, nianZibai, riZibai } from './yuxiaji';
-import { DIMU_BAIHUA, LIUQI, QIN_YAO, WUYUN, ZIBAI_MEANING, dimuText, toJian } from './today-explain';
+import { DIMU_BAIHUA, LIUQI, QIN_YAO, WUYUN, ZIBAI_MEANING, dimuNote, dimuText, toJian } from './today-explain';
 import { shichenOf } from './shichen';
 import { duizhaoOf } from './duizhao';
 import { stepFang } from '../src/domain/chuxing';
@@ -94,7 +94,7 @@ export const JIESU: Record<string, string> = {
   元宵节: '正月十五，赏花灯、猜灯谜、吃元宵（汤圆）。南洋叫「十五暝」，有未婚女子抛柑求姻缘的习俗。',
   // 第四轮 H-26（n5）：初五、初九也写
   隔开日: '正月初五俗称「破五」，北方吃饺子；南方多在这天迎财神、开市。',
-  天日: '正月初九玉皇诞，福建、台湾、南洋的福建人「拜天公」，多在初八夜到初九子时摆供祭拜，是正月里最隆重的一拜。',
+  天日: '正月初九玉皇诞，福建、台湾、南洋的福建人「拜天公」，多在前一晚 11 点以后开始拜，就是{前一天}夜里，是正月里最隆重的一拜。',
   龙头节: '二月初二「龙抬头」，北方有理发、吃春饼的习俗，说是讨个好彩头。',
   寒食节: '旧俗这天不生火、吃冷食，后来多和清明合在一起过。',
   端午节: '吃粽子、挂艾草菖蒲、赛龙舟。',
@@ -119,7 +119,7 @@ export function jiesuOf(date: string): [string, string][] {
   const [y, m, d] = date.split('-').map(Number);
   const l = Solar.fromYmd(y, m, d).getLunar();
   const names: string[] = [...l.getFestivals(), ...l.getOtherFestivals(), l.getJieQi(), ...Solar.fromYmd(y, m, d).getFestivals().filter((n: string) => n === '圣诞节')];
-  const out: [string, string][] = [...new Set(names)].filter((n) => JIESU[n]).map((n) => [({ 龙头节: '龙抬头', 隔开日: '破五', 天日: '拜天公' } as Record<string, string>)[n] ?? n, JIESU[n]]);
+  const out: [string, string][] = [...new Set(names)].filter((n) => JIESU[n]).map((n) => [({ 龙头节: '龙抬头', 隔开日: '破五', 天日: '拜天公' } as Record<string, string>)[n] ?? n, JIESU[n].replace('{前一天}', ((p) => `${p.getMonth()}月${p.getDay()}日`)(Solar.fromYmd(y, m, d).next(-1)))]);
   // fix16 A16（k8）：腊月廿三北方小年（lunar-javascript 只在廿四标「祭灶日」）
   if (l.getMonth() === 12 && l.getDay() === 23) out.push(['北方小年', '北方旧俗腊月廿三祭灶、送灶君上天，叫「小年」；南方多在廿四。']);
   // 第五轮 H-38：正月初三赤狗日（选日子喜事里已有提醒，今日页也说）
@@ -307,7 +307,7 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
     now: DIMU_BAIHUA[f.yearGanzhi],
     rows: [['诗', dimuText(dm.shi)], ['卜', dimuText(dm.bu)]],
     src: '《太岁地母经》（通书所载六十甲子本）；原书繁体，这里转为简体',
-    note: undefined,
+    note: dimuNote(dm.shi + dm.bu),
   });
 
   // 6 五运六气（运气年与六步按注家通说以大寒为界）

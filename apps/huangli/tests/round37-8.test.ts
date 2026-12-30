@@ -4,6 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { dayFacts } from '../server/yuxiaji';
 import { feedAnswer } from '../server/ical';
 import { folkFixedOf } from '../src/domain/almanacShared';
+import { clockOf } from '../src/domain/drive';
 import { bigSay, HOURS_SAID, yaName } from '../src/domain/remind';
 import { askSearch } from '../src/domain/searchAsk';
 import { isYa } from '../src/domain/ya';
@@ -28,6 +29,8 @@ const local = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).t
 const bare = (s: string) => s.replace(/[\s\u00a0\u2060\u200b]/g, '');
 const put = (o: Record<string, unknown>) => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); };
 /** 手机里排着的，按响的先后。 */
+/** 预览头上写的是哪天几点响（盲审四 v23m-Q2）。 */
+const atSay = (at: string) => `${+at.slice(5, 7)}月${+at.slice(8, 10)}日${clockOf(at.slice(11, 16))}：`;
 const rings = () => [...phone.notices].sort((a, b) => a.schedule.at.getTime() - b.schedule.at.getTime()).map((x) => ({ at: local(x.schedule.at), title: x.title, body: x.body, daily: !!x.extra.daily }));
 
 // 丁未年（2027-02-06 起，没有闰月）、戊申年（2028-01-26 起，闰五月）：各从除夕看一整年
@@ -106,7 +109,7 @@ describe('提醒页「下一条会是这样」＝真排进手机的头一条（D
     await syncRemind();
     const [first] = rings();
     expect(first, name).toBeTruthy();
-    expect(peek).toBe(bare(`下一条会是这样${first.title}。${first.body}`));
+    expect(peek).toBe(bare(`下一条会是这样${atSay(first.at)}${first.title}。${first.body}`));
     if (must) expect(`${first.title}。${first.body}`).toMatch(must);
   }, 120_000);
   it('没开每天一句的：写「开了以后是这样」，给的是开了以后真排的头一条每天一句', async () => {
@@ -118,7 +121,7 @@ describe('提醒页「下一条会是这样」＝真排进手机的头一条（D
     const { syncRemind } = await import('../src/services/remind');
     await syncRemind();
     const first = rings().find((x) => x.daily)!;
-    expect(peek).toBe(bare(`开了以后是这样${first.title}。${first.body}`));
+    expect(peek).toBe(bare(`开了以后是这样${atSay(first.at)}${first.title}。${first.body}`));
   }, 120_000);
 });
 

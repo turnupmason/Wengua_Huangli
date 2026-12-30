@@ -67,6 +67,9 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
     // 只补了大门朝向才变的，不说「按你的生日重算」（盲审二 s20f-M1）
     const old = was.s && was.s !== s ? (JSON.parse(was.s) as (string | null)[]) : undefined;
     let door = !!old && !!zhu?.shan && old[3] !== zhu.shan, born = !!old && !(door && JSON.stringify(old.map((x, i) => (i === 3 ? zhu!.shan : x))) === s);
+    // 丧事按坟的方向、过世的人看：刚填的、去掉的是哪样照说（盲审四 v11m-3：填了坟的方向，写成「生日删掉以后」）
+    const graveCh = old ? ([[4, zhu?.wang, '过世的人的生日'], [5, zhu?.fen, '坟的方向']] as const).filter(([i, v]) => (old[i] ?? '') !== (v ?? '')) : [], filled = graveCh.filter(([, v]) => v);
+    const graveSay = (filled.length ? filled : graveCh).map(([, , w]) => w).join('和');
     if (!worse && was.v && was.v < today) return void (seen[`${event}|${date}`] = { t: to, s, v: undefined });
     // 先后补了朝向和生日：各单独换上算一回，真让它变的才写（盲审三 t20m-B1：朝向变的，说成生日）
     if (door && born) {
@@ -78,9 +81,9 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
       const xz = j?.zonghe?.xz;
       const x = worse ? xz?.veto[0] ?? xz?.minor[0] : xz?.good[0];
       const owners = xzOwners(zhu, jia.single);
-      return !x && worse && j?.zonghe?.why.some((w) => w.includes('没有能用的时辰')) && was.s !== s ? `${door ? chongHour(undefined, zhu!.shan) : ''}${born && alone ? chongHour(gzFor(jia, meBirth(jia))) : ''}避开和${[door && '房子朝向', born && (alone ? '你' : '家里人')].filter(Boolean).join('、')}不合的时辰以后，白天没有能用的了` : x ? ((t) => (event === 'jiaqu' && /女方|男方/.test(x) && !/新[娘郎]|你|妻|丈夫/.test(t) ? `按${/女方/.test(x) ? '新娘' : '新郎'}的出生年推，${t}` /* 问的就是谁的生日（r12-N3） */ : t))(softSay(plainXz(x, jia.single, xz!.cls === '葬事', owners))) : worse && j ? softSay(dayReason(j, { single: jia.single, owners })) : '';
+      return !x && worse && j?.zonghe?.why.some((w) => w.includes('没有能用的时辰')) && was.s !== s ? graveSay ? `避开和${graveSay}不合的时辰以后，白天没有能用的了` : `${door ? chongHour(undefined, zhu!.shan) : ''}${born && alone ? chongHour(gzFor(jia, meBirth(jia))) : ''}避开和${[door && '房子朝向', born && (alone ? '你' : '家里人')].filter(Boolean).join('、')}不合的时辰以后，白天没有能用的了` : x ? ((t) => (event === 'jiaqu' && /女方|男方/.test(x) && !/新[娘郎]|你|妻|丈夫/.test(t) ? `按${/女方/.test(x) ? '新娘' : '新郎'}的出生年推，${t}` /* 问的就是谁的生日（r12-N3） */ : t))(softSay(plainXz(x, jia.single, xz!.cls === '葬事', owners))) : worse && j ? softSay(dayReason(j, { single: jia.single, owners })) : '';
     }).catch(() => '');
-    out.push({ event, date, name, from: was.t, to, worse, why, say: `${name} ${md(date)}：${was.s === s ? '重新算过' : born && !door && !couple && !zhu?.gz && !zhu?.nv ? '生日删掉以后，改按通用的看' /* 刚删了生日，还说「按你的生日重算」是反话（盲审三 t25f-1） */ : `按${[door && '大门朝向', born && (alone ? '你的生日' : '家里人')].filter(Boolean).join('和')}重算`}，从${was.t}变成${to}。`, hash: `#/pick?e=${event}&m=${date.slice(0, 7)}&d=${date}&why=1`, swap: `#/pick?e=${event}&m=${date.slice(0, 7)}&huan=${date}` });
+    out.push({ event, date, name, from: was.t, to, worse, why, say: `${name} ${md(date)}：${was.s === s ? '重新算过' : graveSay ? `${filled.length ? '填了' : '去掉'}${graveSay}以后` : born && !door && !couple && !zhu?.gz && !zhu?.nv ? '生日删掉以后，改按通用的看' /* 刚删了生日，还说「按你的生日重算」是反话（盲审三 t25f-1） */ : `按${[door && '大门朝向', born && (alone ? '你的生日' : '家里人')].filter(Boolean).join('和')}重算`}，从${was.t}变成${to}。`, hash: `#/pick?e=${event}&m=${date.slice(0, 7)}&d=${date}&why=1`, swap: `#/pick?e=${event}&m=${date.slice(0, 7)}&huan=${date}` });
   }));
   if (Object.keys(seen).length) {
     const all = infos();

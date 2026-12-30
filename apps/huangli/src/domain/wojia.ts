@@ -225,6 +225,10 @@ export function changes(a: Wojia, b: Wojia): string[] {
   if (b.rent) return out;
   const [no0, no, ok0, ok] = [digOf(a, 'no'), digOf(b, 'no'), digOf(a, 'ok'), digOf(b, 'ok')];
   const dig = ([[no.filter((d) => !no0.includes(d)), '开始要避'], [ok.filter((d) => !ok0.includes(d)), '可以动了'], [no0.filter((d) => !no.includes(d) && !ok.includes(d)), '有的地方能动了']] as const).filter(([d]) => d.length).map(([d, s]) => `${d.join('、')}${s === '有的地方能动了' && d.length > 1 ? '这几边，' : ''}${s}`);
+  // 整边还说不上「要避」「可以动」，只是里头几个方位变了的，也说一声（盲审四 v28m-6：东南偏东从能动变成少动，漏了）
+  const told = [no.filter((d) => !no0.includes(d)), ok.filter((d) => !ok0.includes(d)), no0.filter((d) => !no.includes(d))].flat();
+  const part = (now: boolean) => b.cells.flatMap((c) => (c.gong === '中' || c.ming.length || told.includes(c.dir) ? [] : c.parts.filter((p, i) => canDig(p.grade) === now && canDig(a.cells.find((x) => x.gong === c.gong)!.parts[i].grade) !== now).map((p) => p.name)));
+  for (const [xs, s] of [[part(false), '先别动了'], [part(true), '能动了']] as const) if (xs.length) dig.push(`${xs.join('、')}${s}`);
   out.push(dig.length ? `动工：${dig.join('；')}。` : '动工：要避的几边没变。');
   return out;
 }

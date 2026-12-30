@@ -28,9 +28,13 @@ export const jieLingOf = (cautions: string[]) => cautions.find((c) => /^这天�
 /** 日子定了的（节令、做七）：「这天是冬至」「这天是头七」；不是的为空（分享第一行、印章用）。 */
 export const fixedDay = (cautions: string[]) => /^(这天是\S+?)：/.exec(jieLingOf(cautions) ?? '')?.[1] ?? '';
 /** 日子照习俗定的，第一句这么说（D-0039：先说照办，等级放后）。day＝fixedDay 去掉「这天是」。专页、落地页、朋友那张卡、选日子页同一句。 */
-export const folkGo = (ev: string | undefined, day: string) => (({ kaiye: '照习俗开工就好', jizao: '照习俗祭灶就好', jisi: /牙/.test(day) ? '照习俗做牙就好' : '照习俗祭拜就好', saomu: '照习俗扫墓就好', qifu: '照习俗上香就好', libei: '照习俗立碑、修坟就好', yanke: '一家人聚餐，照常办就好' } as Record<string, string>)[ev ?? ''] ?? '照常办就好');
+export const folkGo = (ev: string | undefined, day: string) => (({ kaiye: '照习俗开工就好', jizao: '照习俗祭灶就好', jisi: /牙/.test(day) ? '照习俗做牙就好' : '照习俗祭拜就好', saomu: '照习俗扫墓就好', qifu: '照习俗上香就好', libei: '照习俗立碑、修坟就好', gaizang: '照习俗修坟、添土就好', yanke: '一家人聚餐，照常办就好' } as Record<string, string>)[ev ?? ''] ?? '照常办就好');
 /** 上面那句后面的一行：等级是给谁看的。 */
-export const folkElse = (ev: string | undefined, tier: string) => `${ev === 'kaiye' ? '新店头一次开张' : '想另外择日的'}看这里：这天${tier}`;
+export const folkElse = (ev: string | undefined, tier: string) => `${ev === 'kaiye' ? '新店头一次开张' : ev === 'gaizang' ? '要迁坟的' : '想另外择日的'}看这里：这天${tier}`;
+/** 图上、文字里那句等级是给谁看的（同 folkElse）。 */
+export const elseWho = (ev: string | undefined) => (ev === 'gaizang' ? '要迁坟的' : '另外择日办的');
+/** 不急的丧事（坟早就在了），最近的日子在半年以后：清明当天就能办的说清明；迁坟、拾骨、寿材没有这个说法，不说（盲审四 v11m-1）。 */
+export const graveWait = (ev: string) => `不急的往后挑${({ gaizang: '；只修坟、添土的，清明当天就能办，不用另挑', libei: '，或照老规矩清明当天立，不用另挑', saomu: '，或照老规矩清明、冬至当天去，不用另挑' } as Record<string, string>)[ev] ?? ''}。`;
 /** D-0037 Q7 B：考试、面试的日子是别人定的——不是好日子时分享第一行、印章也先说照常去（等级放后，不改等级）；节令、做七照 fixedDay。 */
 export const fixedOf = (ev: string | undefined, j: Pick<AlmanacJudgedData, 'cautions' | 'level' | 'zonghe'>) => fixedDay(j.cautions) || (goAnyway(ev) && !isGood(j) ? goAnyway(ev).split('，')[0] : '');
 /** D-0039：考试、看病、已买票的出行，日子改不了——不宜的日子第一句只说照常去（会员接钟点），等级放第二行灰字；各页、分享同一句。别的事给空。tier：给了这天的等级，出行逢凶先说不算好（D-0042，r03-8）；入职也是公司定的（D-0042 第八节 5）。 */

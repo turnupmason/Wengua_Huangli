@@ -65,12 +65,12 @@ describe('换了说法、排法，老稿不动', () => {
 });
 
 describe('不在候选里的，不当推荐', () => {
-  it('入宅定在安床以后：只写「你自己定的」，推荐卡给的那天都在安床以前', async () => {
+  it('入宅定在安床以后：只写晚于哪件，推荐卡给的那天都在安床以前', async () => {
     const c = base('zhuangxiu', ['anzao', 'banjia', 'anchuang'], { shan: { shan: '乾', jian: '' }, zhuBirth: '1988-02-04', nvBirth: '1990-11-20', months: 6, choices: { anzao: { date: '2027-03-06' }, banjia: { date: '2027-04-02' }, anchuang: { date: '2027-03-27' } } });
     const p = await open(c, '入宅晚于安床', true, async (el) => { [...el.querySelectorAll<HTMLButtonElement>('.pro-stages .pro-summary button')].find((b) => /入宅/.test(b.textContent!))!.click(); }, tap(/^换一天$/));
     const card = p.el.querySelector('#pro-item-banjia')!;
     expect(flat(card.querySelector('.alm-rank'))).not.toContain('4月2日');
-    expect(flat(card)).toContain('你自己定的，晚于「安床」（3月27日）');
+    expect(flat(card)).toContain('别的日子改过以后，这天晚于「安床」（3月27日）') /* 从候选里点的，不说自己定的（盲审四 v07m-6） */;
   });
 });
 

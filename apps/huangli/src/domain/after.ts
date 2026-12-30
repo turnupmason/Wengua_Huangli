@@ -41,11 +41,11 @@ export const memoEve = (s: string, bare = false): string => {
 export const memoAhead = (s: string): string => MEMO.reduce((t, [, , say, , day]) => (day ? t.replace(`，${day}`, `，${say}`) : t), s);
 /** 「记一下」的那天办完了，按钮怎么写（N38f-2）；出成绩、开学另有下文，不给。 */
 export const memoDone = (name: string): string => (/验收/.test(name) ? '验过了' : /成绩$|结果$|开学|对方还钱/.test(name) ? '' : /付款|还款|尾款|首付|房租|房贷|车贷|月供|信用卡|花呗|水电|学费|物业/.test(name) ? '交了' : /工资/.test(name) ? '到账了' : memoOf({ name }) ? '办好了' : '');
-const CHAIN: [RegExp, Chain][] = [[/领证/, 'cert'], [/^(订婚|定亲|文定|提亲|过大礼|下聘|送聘礼|彩礼|纳采)/, 'engage'], [/^(安床|挪床|换床)$/, 'bed'], [/^(婚礼|结婚|嫁娶)/, 'wed'], [/搬家|入宅|(?<!拜神)入伙/, 'move'] /* 店里拜神入伙不是搬家：不问身份证地址、不算搬家周年（盲审三 t07m-12） */, [/^(开业|开张|开市)|开业$/, 'open'], [/(提|买).*车$|新车$|^二手车$|^上牌/, 'car'], [/^买房/, 'house'], [/^签(约|合同)|(签约|合同)$/, 'deal'], [/^装修/, 'reno'], [/^辞职$/, 'quit'], [/安葬|出殡|附葬/, 'sang']];
+const CHAIN: [RegExp, Chain][] = [[/领证/, 'cert'], [/^(订婚|定亲|文定|提亲|过大礼|下聘|送聘礼|彩礼|纳采)/, 'engage'], [/^(安床|挪床|换床)$/, 'bed'], [/^(婚礼|结婚|嫁娶)/, 'wed'], [/搬家|入宅|^(?!.*拜神入伙).*入伙/, 'move'] /* 店里拜神入伙不是搬家：不问身份证地址、不算搬家周年（盲审三 t07m-12） */, [/^(开业|开张|开市)|开业$/, 'open'], [/(提|买).*车$|新车$|^二手车$|^上牌/, 'car'], [/^买房/, 'house'], [/^签(约|合同)|(签约|合同)$/, 'deal'], [/^装修/, 'reno'], [/^辞职$/, 'quit'], [/安葬|出殡|附葬/, 'sang']];
 /** 自己起了名字的（旺角店开业、爸妈家搬家），叫法认不出就照事项的平常叫法认；event 不给就只认叫法。 */
 const PLAIN: Partial<Record<string, string>> = { jiaqu: '婚礼', dinghun: '订婚', banjia: '搬家', kaiye: '开业', zhuangxiu: '装修', maifang: '买房', manyue: '满月酒', bairi: '百日宴', titai: '剃胎头' };
 const known = <T,>(name: string, event: string | undefined, f: (n: string) => T | undefined): T | undefined => f(name) ?? (event && PLAIN[event] ? f(PLAIN[event]!) : undefined);
-export const chainOf = (name: string, event?: string): Chain | undefined => known(name, event, (n) => CHAIN.find(([re]) => re.test(n))?.[1]);
+export const chainOf = (name: string, event?: string): Chain | undefined => /宿舍|寝室/.test(name) ? undefined /* 临时住处，没有安床、过户、暖房（盲审四 v01f-2） */ : known(name, event, (n) => CHAIN.find(([re]) => re.test(n))?.[1]);
 /** 书上没有、也不拿别的事来评等级的：各有自己的一页（ui/OwnDays.tsx），定下来不带事项（N20-1、N21-1）。值是从哪件事点进来的。 */
 export const OWN: Record<string, 'shangren' | 'kaiye'> = { 辞职: 'shangren', 年后开工: 'kaiye', 放假收工: 'kaiye' };
 /** 打针不是病：不叫人养着，自己一套话（N22-2、N22-3）。 */
@@ -101,7 +101,9 @@ export const isOwnOne = (word: string) => OWN_ONE.test(word);
 export const linkName = (...xs: (string | undefined)[]) => xs.find((w) => !!w && (isOwnOne(w) || /^(染发|烫发|做头发|剪头发|钓鱼|露营|爬山|徒步|旅游|自驾|滑雪|出差|回家|回老家|约饭|聚餐|请客|提新车|提车|买车|拍婚纱照)$/.test(w)));
 /** 「接下来」里带着自己的叫法去挑的（网址 n=）：页面、倒数、日历都照它叫（16g-D：点的是暖房，出来叫约饭摆酒）。 */
 export const STEP_NAME: Record<string, string> = { 挪床: 'anchuang', 换床: 'anchuang' /* 自己家里挪一挪，不叫「安床」，像是结婚铺新床（r17j-3） */, 头一次出远门: 'chuxing', 暖房: 'yanke', 装门: 'anmen' /* 装修那条线上叫装门，定下来也叫装门 */ };
-export const sameErrand = (word: string, name: string) => !word || word === name || (!isOwnOne(word) && !isOwnOne(name));
+/** 都归签约那一类、却是几件事的：退租、提车、租房。两边认得出又不是一样的，各记各的（盲审四 v06f-1：定退租把签租约冲掉了）。 */
+const kindOf = (n: string) => (/退租|退房|解约/.test(n) ? '退' : CAR.test(n) ? '车' : /租/.test(n) ? '租' : '');
+export const sameErrand = (word: string, name: string) => !word || word === name || (!isOwnOne(word) && !isOwnOne(name) && (kindOf(word) !== '退') === (kindOf(name) !== '退') && (!kindOf(word) || !kindOf(name) || kindOf(word) === kindOf(name)));
 export const finWord = (name: string) => (/^(求子|求嗣|祈福|还愿)|[去到].*[庙寺观宫]|上香/.test(name) ? '去过了' : /装修$/.test(name) ? '开工了' : /理发|剪/.test(name) ? '剪完了' : /染发|烫发|做头发/.test(name) ? '做完了' : CAR.test(name) ? '提到了' : '办完了');
 /** done:日期：那天点了「已经办完了」，还没说顺不顺利，接着问三天（16-G）。 */
 export type Answer = 'ok' | 'bumpy' | 'moved' | 'seen' | `done:${string}`;

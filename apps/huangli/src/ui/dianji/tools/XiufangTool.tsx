@@ -10,12 +10,13 @@ import { menXiang } from '../../../domain/almanacShared';
 import { tidy, Zw } from '../../tidy';
 import { CompassGo, canCompass } from '../../CompassGo';
 import { shanOf } from '../../../domain/compass';
-import { expecting, gzFor, useJia, usePlace } from '../../../services/jia';
+import { expecting, gzFor, leadBirth, putBirth, useJia, usePlace, type Jia } from '../../../services/jia';
 import { dayGz } from '../../../domain/ganzhi';
 import { follow } from '../../../domain/lang';
 import { CHUYOU, GONG, GONG_DIR, GRADE_SAY, SH24, chuyouOf, dirOf, gongOf, gongShans, gradeOf, xiufang, zhiFa, type Grade, type Item, type Where, type Xiufang } from '../../../domain/xiufang';
 import { Answer, AskFang, More, OpenMore, PlanGrid, Tag, Todo, type Tone } from '../answer';
 import { Bad, ShanPick, lastBirth, lastShan, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, Hint, ShareBar, useRun } from '../toolKit';
+import { PickLink } from '../../PickLink';
 import './Fang.css';
 import { late, loadLunar } from '../toolBase';
 
@@ -256,7 +257,7 @@ export default function XiufangTool() {
               return <option key={name} value={String(i + 1)}>{s ? `${monSay(i)}（${cn(s.a)}到${cn(s.b)}）` : monSay(i)}</option>;
             })}
           </select>
-          {yOk && form.m && <Hint tail={<span style={ready ? undefined : { visibility: 'hidden' }}>{tidy(`${ready ? spanDates(monthSpan(yNum, Number(form.m)), yNum, true).join('到') : `${yNum}年12月7日到${yNum + 1}年1月4日`}。`)}</span>}>{`这个月老书叫${monSay(Number(form.m) - 1)}；老书的月份按节气分，不从农历初一起：`}</Hint> /* 起止要等资料：先占着地方，到了不把下面推开 */}
+          {yOk && form.m && <Hint tail={ready ? tidy(`：${spanDates(monthSpan(yNum, Number(form.m)), yNum, true).join('到')}。`) : <>。<span style={{ visibility: 'hidden' }}>{`${yNum}年12月7日到${yNum + 1}年1月4日`}</span></>}>{`这个月老书叫${monSay(Number(form.m) - 1)}；老书的月份按节气分，不从农历初一起`}</Hint> /* 起止要等资料：先占着地方，到了不把下面推开；没到时这句也说完整（盲审四 v24m-6） */}
         </label>
         {/* 和大门朝向一样在九宫格上点；知道得更细的再从 24 个方向里挑 */}
         <Bad at={at('fang')}><div className="dj-face pro-wide">
@@ -308,6 +309,7 @@ export default function XiufangTool() {
           // 家里大人的出生年这一年落在哪一边（「年的」）：和「我家九宫格」「本命与流年」同一个算法，三处说法一样
           const folk = calc.now!.familyOf(jia, today), typed = lastBirth('me')?.birth;
           if (!folk.some((p) => !p.kid) && typed) folk.push({ name: '你', gz: gzFor(jia, typed)! });
+          const told: Jia = { ...(typed && !leadBirth(jia) ? putBirth(jia, { birth: typed }) : jia), ...(ran.shan ? { shan: ran.shan, noHouse: undefined, places: undefined } : {}) };
           const mingOf = (y: number, g: string) => calc.now!.mingOf(folk, y, g);
           const gong = res.picks.length ? gongOf(res.picks[0].shan) : '中', ming = mingOf(res.y, gong), skip = (y: number) => mingOf(y, gong).length > 0;
           const stop = ming.length > 0 || all === 'bu' || all === 'zhi', w = WORD[ming.length ? 'bu' : all];
@@ -353,7 +355,7 @@ export default function XiufangTool() {
                   ...(isZhong && !(ming.length && /ji|kong/.test(all)) ? [['房子正中', <><Tag tone={WORD[zg].tone}>{WORD[zg].tag}</Tag><small>{tidy(midWhy)}</small></>] as [ReactNode, ReactNode]] : []),
                   ...(extraG.length ? [[`在屋${ran.where}动`, <><Tag tone={WORD[worst(extraG)].tone}>{WORD[worst(extraG)].tag}</Tag><small>{tidy(`${res.extra.filter((e) => e.grade === worst(extraG)).map(plainFirst).join('；')}`) /* 推算 C9：说出原因 */}</small></>] as [ReactNode, ReactNode]] : []),
                   ...(huang ? [['另有一说', <>{`${res.y}年五黄也到${gong === '中' ? '正中' : '这一边'}`}<small>{tidy('五黄是老书说的凶星，有的书说它到的那一边要避；讲究的，换一年再动')}</small></>] as [ReactNode, ReactNode]] : []),
-                  ...(sits ? [['房子背靠这边', <>还要看大门朝向<small>{tidy(['这里只看方位。你家大门朝', menXiang(ran.shan).dir, '，这一边动工还有朝向的讲究，以', <a key="x" className="dj-inline" href={`#/pick?e=xiufang${span ? `&m=${span.a.slice(0, 7)}` : ''}`}>修房子一方</a>, '里的日子为准'])}</small></>] as [ReactNode, ReactNode]] : []),
+                  ...(sits ? [['房子背靠这边', <>还要看大门朝向<small>{tidy(['这里只看方位。你家大门朝', menXiang(ran.shan).dir, '，这一边动工还有朝向的讲究，以', <PickLink id="xiufang" from="修房动土方位" told={told} key="x" className="dj-inline" href={`#/pick?e=xiufang${span ? `&m=${span.a.slice(0, 7)}` : ''}`}>修房子一方</PickLink>, '里的日子为准'])}</small></>] as [ReactNode, ReactNode]] : []),
                   // 大字结论里已经写了日子的，不再重复一行
                   ...(till ? [['看的时间', <><Keep>{dayY(monthSpan(res.y, 1).a)}到<Zw />{dayY(till)}</Keep><small>{tidy(FROM_CHUN)}</small></>]] as [ReactNode, ReactNode][] : !span || curM ? [['看的时间', span ? <><Keep>{start}到<Zw />{end}</Keep><small>{tidy(`老书叫${monSay(res.m! - 1)}；月份按节气分，不从农历初一起`)}</small></> : <>{`${res.y}年全年`}<small>{tidy(FROM_CHUN)}</small></>]] as [ReactNode, ReactNode][] : []),
                 ]}
@@ -367,7 +369,7 @@ export default function XiufangTool() {
                   ] : []),
                   '只是打孔、挂画、装柜子、换灯、刷墙，不算动土，照常做。',
                   ...(expecting(jia, nowParts().date) ? ['家里有孕妇：打孔、钉钉子避开当天胎神那一处就行，在哪边看「今日」页的「胎神」；是老讲究，没有医学依据。'] : []),
-                  tidy(["哪天动土，", <a className="dj-inline" href={`#/pick?e=dongtu${span ? `&m=${span.a.slice(0, 7)}` : ''}`}>去挑破土动工的日子</a>, "。"]), /* 设计复审 g5-19：链接说去做什么，不写界面路径 */
+                  tidy(["哪天动土，", <PickLink id="xiufang" from="修房动土方位" told={told} className="dj-inline" href={`#/pick?e=dongtu${span ? `&m=${span.a.slice(0, 7)}` : ''}`}>去挑破土动工的日子</PickLink>, "。"]), /* 设计复审 g5-19：链接说去做什么，不写界面路径 */
                   tidy(['不动工也想摆顺的，', <a key="j" className="dj-inline" href="#/tuisuan/wojia">看我家九宫格</a>, '。']),
                 ]}
               />

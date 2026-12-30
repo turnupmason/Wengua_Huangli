@@ -178,7 +178,7 @@ describe('今日页（组件）', () => {
     const r = await page('2026-12-22', { free: true, jia: JIAS.只填宝宝, often: ['chuxing', 'titou', 'qiyue', 'kaoshi'] });
     await waitFor(() => { expect(r.container.querySelectorAll('.today-quick .is-often b').length).toBe(5); /* 四件＋满月；考试另起一行 */ expect(T(r, '.today-quick .is-often b')).not.toMatch(/…/); }, { timeout: 8000 });
     const chips = [...r.container.querySelectorAll('.today-quick .is-often')].map((b) => b.textContent!);
-    expect(chips[0]).toBe('满月1月8日');
+    expect(chips[0]).toBe('满月1月8日起') // 盲审四：那天才满月，不是那天去办;
     expect(chips.join('|')).not.toMatch(/大凶|未满月|看别天/);
     expect(chips.at(-1)).toMatch(/^考试.*照常考$/); // 那一格自己写了，下面不再另说一句
     expect(chips.filter((c) => /\d日 ?(上吉|次吉|平)$|半年内没有$/.test(c)).length, chips.join('|')).toBeGreaterThanOrEqual(3);

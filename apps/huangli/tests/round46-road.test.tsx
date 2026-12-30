@@ -54,7 +54,7 @@ it('屏上：没定的、定了的，时辰盘和选日子那张卡逐天说一�
     const flat = t.tier === '平' && !!t.none, want = roadHour(rOf(d, w));
     for (const set of [false, true]) {
       const ls = set ? { 'huangli.picked.v1': { chuxing: d } } : {};
-      const today = await see(`#/today?d=${d}`, { jia: w, member, ls }), said = row(today);
+      const today = await see(`#/today?d=${d}`, { jia: w, member, ls }), said = row(today).replace(/避开(?:早上|凌晨) (\d+) 点以前/, '避开 23–$1') /* 盲审四 v18m-6：盘底下把 23–3 写成「凌晨 3 点以前」，说的是同几段 */;
       if (OLD.test(today.txt)) off.push(`${d} 今日 ${set ? '定了' : '没定'}：${OLD.exec(today.txt)![0]}`);
       const ok = said.includes(want) || (!flat && said.includes(roadHour(v))) || (set && new RegExp(`照常走，挑 \\d+–\\d+ 点${v ? `，避开 ${v}` : ''}`).test(said)) /* 有好钟点的，定了以后挑、避一起说（32k-3） */;
       if ((set || flat || v) && !ok) off.push(`${d} ${t.tier} 时辰盘${set ? '（定了）' : ''}「${said}」应是「${want}」`);

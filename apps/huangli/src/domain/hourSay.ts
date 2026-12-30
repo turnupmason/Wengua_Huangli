@@ -18,9 +18,11 @@ export const farHour = (h: { notes?: string[] }) => !!h.notes?.some((n) => n.sta
  * 盘上的标、「出远门」一行、「最好」「也可以」的提醒、首屏那句都取它。标「凶」的、交节前的、冲主事人的（skip），盘上另有写法，不进名单。
  */
 export const farAvoid = (hours: ZiliaoHour[], skip?: { has(zhi: string): boolean }): string[] => hours.filter((h) => farHour(h) && !/凶/.test(h.verdict) && !jieTag(h) && !skip?.has(h.zhi)).map((h) => h.zhi);
+/** 接在「避开」后面：「23–7、21–23 点」看不懂，头一段说「早上 7 点以前」（盲审四 v18m-6）；后面还是数字的留一个空格。 */
+export const beforeDawn = (v: string) => ` ${v}`.replace(/^ 23–(\d+)(?=、)/, (_, b: string) => `${+b > 5 ? '早上' : '凌晨'} ${b} 点以前`);
 /** 「出远门」那一行：避开哪几个时辰。abroad：人在海外说飞机、火车（r17-10）；must：前面已说「非走不可的」。 */
 /** none：今天剩下的时辰个个是凶，没有可避的（盲审三 t01f-4、t02m-11）。 */
-export const farRowSay = (v: string, none = false) => none ? '今天剩下的钟点都不算好，照方便的走，路上慢一点。' : `避开${v ? ` ${v}，标「凶」的也别挑` : '标「凶」的时辰就行'}。`;
+export const farRowSay = (v: string, none = false) => none ? '今天剩下的钟点都不算好，照方便的走，路上慢一点。' : `避开${v ? `${beforeDawn(v)}，标「凶」的也别挑` : '标「凶」的时辰就行'}。`;
 export const isNightHour = (zhi: string) => '亥子丑寅'.includes(zhi);
 /** 交节注意先写办事地钟点，括号里的北京时间不参与时辰显示。 */
 export function jieClock(h: { notes?: string[] }) {

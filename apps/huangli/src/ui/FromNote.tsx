@@ -1,5 +1,5 @@
 /**
- * 从提醒点进「我的」的两样：手术后该约复查了，约了哪天（10g-B）；搬完家那几样一样样勾（16g-A）。没从提醒进来的，没记、没勾完的也一直在。
+ * 从提醒点进「我的」的两样：手术后问一声复查约了没有（10g-B）；搬完家那几样一样样勾（16g-A）。没从提醒进来的，没记、没勾完的也一直在。
  */
 import { useState } from 'react';
 import { chainOf } from '../domain/after';
@@ -39,10 +39,10 @@ function Fu({ x, today }: { x: Coming; today: string }) {
   const save = (ok: boolean, v: { name: string; date: string }) => (ok ? setSet(v) : setErr(NO_SAVE));
   const later = { name: FU_LATER, date: plus(today, 3) };
   return (
-    <section className="remind-card next-thing" aria-label="该约复查了">
-      <h2>{tidyUser(`${x.name}过去 ${daysTo(today, x.date)} 天了，`)}<Zw /><span className="alm-nw">该约复查了</span></h2>
+    <section className="remind-card next-thing" aria-label="约复查">
+      <h2>{tidyUser(`${x.name}过去 ${daysTo(today, x.date)} 天了，`)}<Zw /><span className="alm-nw">复查约了没有</span></h2>
       <div className="next-ask home-form">
-        <label><span>{tidy('约了哪天？记一下')}</span><DateBox type="date" min={today} value={d} onChange={(e) => setD(e.target.value)} /></label>
+        <label><span>{tidy('医院约了哪天，记一下')}</span><DateBox type="date" min={today} value={d} onChange={(e) => setD(e.target.value)} /></label>
         {err && <p role="alert">{tidy(err)}</p>}
         <div className="home-acts"><button type="button" disabled={!d || d < today} onClick={() => save(fixDay('qiuyi', d, '复查'), { name: '复查', date: d })}>记下</button><button type="button" onClick={() => save(keepDates('next', [...(readKept().next ?? []).filter((k) => k.name !== FU_LATER), { ...later, hash: `#/wode?fu=${x.date}` }]), later)}>过三天再说</button><button type="button" className="is-quiet" onClick={() => { putAsk(`复查|${x.date}`, 'x'); setNo(true); }}>不用复查</button></div>
       </div>

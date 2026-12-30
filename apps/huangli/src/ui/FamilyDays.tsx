@@ -3,13 +3,14 @@
  * 只存在这台设备，记多少个都免费。带历法库，按需加载。
  */
 import { useEffect, useRef, useState } from 'react';
-import { nowClock } from '../domain/almanacShared';
+import { nowClock, ymd } from '../domain/almanacShared';
 import { byLunar, careOf, dayOf, gap, isLunar, mdOf, yearsIn, LEADS, leadOf, lunarMd, lunarToSolar, occurrences, weekOf, type DayKind, type FamilyDay } from '../domain/familyDays';
 import { NAME_MAX, FAMILY_HASH, addFamily, cleanName, dropFamily, elderly, familyLink, hushed, putFamily, quietFamily, readFamily, sharedDays, useFamily, zhiOf } from '../services/family';
 import { callIcs, callNext, callSay, callWhen, chongSay, familyAll, familyIcs, homeDays, loadYan, sangHours, type HomeEntry } from '../services/homePlan';
-import { lunarOf } from '../domain/lunarLite';
+import { animalOf } from '../domain/animalOf';
+import { dayCn, lunarOf, MON_CN } from '../domain/lunarLite';
 import { follow } from '../domain/lang';
-import { jiaKept, useJia } from '../services/jia';
+import { jiaKept, manyueDay, useJia } from '../services/jia';
 import { putTa, useTa } from '../services/ta';
 import { stays } from '../services/stays';
 import { CalendarButton } from './AddToCalendar';
@@ -50,7 +51,9 @@ function Row({ x, today, yr, act, at = '', said }: { yr: (d: string) => string; 
   const [tap, setTap] = useState<boolean>();
   const open = tap ?? at === o.date;
   const hour = useRemote<string>(open && o.sang ? `home:${o.date}` : null, () => sangHours([o.date]).then((h) => { if (h[o.date] === undefined) throw new Error('net'); return h[o.date]!; }));
-  const says = open ? [...careOf(o, hour.data ?? undefined, o.date === today, nowClock().h), chongSay(o.date, today, false, true)].filter(Boolean) : [];
+  // 才出生的宝宝，先到的是满月，不是一年后的生日（盲审四 v02m-4）
+  const moon = x.kind === 'birth' && x.from && x.from.length === 10 && x.from <= today && today <= manyueDay(x.from) ? `${mdOf(manyueDay(x.from))}（${weekOf(manyueDay(x.from))}）满月，出生当天算第 1 天` : '';
+  const says = open ? [moon, ...careOf(o, hour.data ?? undefined, o.date === today, new Date().getHours()), chongSay(o.date, today, false, true)].filter(Boolean) : [];
   return (
     <li className={o.sang ? 'is-sang' : undefined} data-at={o.date}>
       <button type="button" className="home-open" aria-expanded={open} onClick={() => setTap(!open)}>
@@ -106,6 +109,7 @@ export function AddForm({ today, was, kept, done }: { today: string; was?: HomeE
   const plain = usePlain(name), month = kind === 'other' && often !== '每年';
   const sos = hushed(kind, name), self = sos && kind === 'ji' && !fieldHelp(name); // 给自己记忌日（mang5b）
   const lunar = isLunar(kind) && ((kind === 'god' ? '农历' : way) ?? (kind === 'ji' || !name.trim() || elderly(cleanName(name)) ? '农历' : '公历')) === '农历';
+  const born = lunar && kind === 'birth' && m && d && /^(19|20)\d{2}$/.test(y) && Number(y) <= Number(today.slice(0, 4)) ? lunarToSolar(Number(y), Number(m), Number(d)) : '';
   const bareMd = !!was && !was.from && !byLunar(was);
   const save = () => {
     const n = cleanName(name);
@@ -157,7 +161,8 @@ export function AddForm({ today, was, kept, done }: { today: string; was?: HomeE
       {kind === 'other' && !month && <div className="home-acts is-five" role="group" aria-label="提前几天说"><small>{tidy('提前几天说')}</small>{LEADS.map((v) => <button key={v} type="button" aria-pressed={(lead || leadOf(name)) === v} onClick={() => put({ lead: v })}>{v} 天</button>)}</div>}
       {lunar ? <>
         <Bad at={at('md')}><LunarMd m={m} d={d} set={(a, b) => put({ m: a, d: b })} /></Bad>
-        <Bad at={at('y')}>{kind !== 'god' && <label><span>{tidy(kind === 'ji' ? '哪一年过世（选填，算第几周年）' : '哪一年出生（选填，看哪天冲寿星）')}</span><input inputMode="numeric" maxLength={4} placeholder="如：1950" value={y} onChange={(e) => put({ y: e.target.value.trim() })} /></label>}<Heard text={y} /></Bad>
+        <Bad at={at('y')}>{kind !== 'god' && <label><span>{tidy(kind === 'ji' ? '哪一年过世（选填，算第几周年）' : '农历哪一年出生（选填，看哪天冲寿星）')}</span><input inputMode="numeric" maxLength={4} placeholder="如：1950" value={y} onChange={(e) => put({ y: e.target.value.trim() })} /></label>}<Heard text={y} /></Bad>
+        {kind === 'birth' && <small role="status">{tidy(born ? `农历${y}年${MON_CN[Number(m) - 1]}月${dayCn(Number(d))}，公历是${born.slice(0, 4)}年${mdOf(born)}，属${animalOf(` ${zhiOf({ kind: 'birth', name: '', from: born })}`)}。对不上的，年份改一下。` : '腊月生的，农历年多半比身份证上早一年。')}</small> /* 盲审四 v22f：填农历年还是证上的年，差一个属相 */}
         <small>{tidy(kind === 'god' ? '照当地庙里说的日子记。前一晚 8 点提醒你备香烛果品。' : '闰月的按平月记。')}</small>
       </> : <Bad at={at('date')}><label><span>{kind === 'ji' ? tidy('公历哪天过世，替你换成农历') : kind === 'birth' ? '公历哪天出生' : month ? (often === '每月' ? '头一回哪天' : '哪天') : '公历哪天'}</span><DateBox type="date" max={kind === 'other' ? undefined : today} value={date} onChange={(e) => put({ date: e.target.value })} /></label></Bad>}
       {bareMd && !lunar && !date && kind !== 'ji' && <small>{tidy(`现在记的是${was!.m}月${was!.d}日，没写哪一年。日子不改就空着。`)}</small>}
@@ -170,8 +175,8 @@ export function AddForm({ today, was, kept, done }: { today: string; was?: HomeE
 
 /** 发给家人：选哪几个、家里人怎么叫（「我家」里的「你」「妻子」别人看不懂），做成一条链接。 */
 function Share({ list: all, today, close }: { list: HomeEntry[]; today: string; close: () => void }) {
-  // 忌日和自己写的（车险、在一起）是私事，默认不勾，要发的自己勾上（227-5）；别的只勾最近的几个，一多就要一个个去掉（App 实拍 38）
-  const [near] = useState(() => all.filter((x) => x.kind !== 'ji' && x.kind !== 'other').map((x) => [homeDays([x], today)[0].date, x.id]).sort().slice(0, SHARE_FIRST).map(([, id]) => id));
+  // 忌日、自己写的（车险、在一起）、「今天和 TA」存的那位是私事，默认不勾，要发的自己勾上（227-5、盲审四 v14f-8）；别的只勾最近的几个，一多就要一个个去掉（App 实拍 38）
+  const [near] = useState(() => all.filter((x) => x.kind !== 'ji' && x.kind !== 'other' && !x.ta).map((x) => [homeDays([x], today)[0].date, x.id]).sort().slice(0, SHARE_FIRST).map(([, id]) => id));
   const list = [...near.flatMap((id) => all.filter((x) => x.id === id)), ...all.filter((x) => !near.includes(x.id))]; // 勾上的排前面
   const [off, setOff] = useState(() => all.filter((x) => !near.includes(x.id)).map((x) => x.id));
   const [tried, setTried] = useState(false), box0 = useRef<HTMLDivElement>(null); // 点过「发给家人」还缺称呼的，才标红
@@ -229,7 +234,7 @@ const wantJi = () => /[?&]ji=1/.test(location.hash);
 const wantShen = () => new URLSearchParams(location.hash.split('?')[1] ?? '').get('shen');
 const askedDay = () => /[?&]d=(\d{4}-\d{2}-\d{2})/.exec(location.hash)?.[1] ?? '';
 export function FamilyDays() {
-  const today = nowClock().day;
+  const today = ymd(new Date()); // 家里人的日子照手机上的今天，不跟着办事地走（盲审四 v19m-3）
   useFamily();
   useTa();
   const [jia, setJia] = useJia();
@@ -246,9 +251,9 @@ export function FamilyDays() {
   // 填到一半切走的，回来还开着；点「自己记一个」过来的从新的记起。正在改的那一个没了，草稿也不要
   const [edit, setEdit] = useState<HomeEntry | undefined>(() => { if (wantJi() || wantShen() !== null) drafts.delete(DRAFT); const id = drafts.get(DRAFT)?.scope, x = id ? readFamily().find((v) => v.id === id) : undefined; if (id && !x) drafts.delete(DRAFT); return x; });
   const [open, setOpen] = useState<'' | 'add' | 'share'>(wantJi() || wantShen() !== null || drafts.has(DRAFT) ? 'add' : '');
-  const start = (x?: HomeEntry) => { drafts.delete(DRAFT); setEdit(x); setOpen('add'); say(''); };
+  const start = (x?: HomeEntry) => { drafts.delete(DRAFT); setEdit(x); setOpen('add'); say(''); requestAnimationFrame(() => box.current?.querySelector<HTMLElement>('.home-form button, .home-form input')?.focus({ preventScroll: true })) /* 按钮换成了表，焦点别掉空（盲审四 v20m） */; };
   const box = useRef<HTMLElement>(null);
-  useEffect(() => { if (wantJi() || wantShen() !== null) land(() => box.current?.scrollIntoView?.({ block: 'start' })); }, []);
+  useEffect(() => { if (wantJi() || wantShen() !== null || /[?&]home=1/.test(location.hash) /* 今日页「家里的日子」点来的 */) land(() => box.current?.scrollIntoView?.({ block: 'start' })); }, []);
   const [said, setSaid] = useState('');
   const [on, setOn] = useState(''); // 说的是哪一行；空的写在按钮底下
   const say = (s: string, id = '') => { setSaid(s); setOn(id); };
@@ -256,7 +261,7 @@ export function FamilyDays() {
   // 表收起来，画面会停到下面别的卡上：回到刚记的那一行（N37g-2、N17g-12）
   useEffect(() => { if (said) sayAt.current?.scrollIntoView?.({ behavior: scrollBehavior(), block: 'center' }); }, [said, on]);
   const [picked, setPicked] = useState(false);
-  useEffect(() => { void sangReady(today); }, [today, readFamily().length]); // 记完直接去选日子的，那边已经知道了
+  useEffect(() => { void sangReady(nowClock().day); }, [today, readFamily().length]); // 记完直接去选日子的，那边已经知道了
   const dated = familyAll(today, jia).map((x) => ({ x, at: homeDays([x], today)[0].date })).sort((a, b) => a.at.localeCompare(b.at)), list = dated.map(({ x }) => x), yr = yearsIn(dated.map((x) => x.at), today);
   // 放过的不再放第二份（37c-4）；网页也一样，新记的说清还没放进去（r36f-2）
   const [had, setHad] = useState(() => (readAsk()['历家'] ?? '').split('|'));

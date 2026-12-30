@@ -185,7 +185,7 @@ describe('P7、P8', () => {
     // 第七轮 R17（fix15 pr6）：坐山整年逢岁破、三煞的，核对句中间另说整年的讲究
     const pv = src('ui/ProView.tsx');
     // 第八轮 K7-7（k9-B2）：这天另有月破、正冲的先说当天的，整年的讲究放后面
-    const i = pv.indexOf("是自己定的日子，${dayBad.length || yl ? '合起来算' : '几部古书合看'}是「${tierOf(j)}」${dayBad.length") /* 冲主事人等是「我家」算的，不说「几部古书」（s09m-2） */;
+    const i = pv.indexOf("是自己定的日子，${day || yl ? '合起来算' : '几部古书合看'}是「${tierOf(j)}」${own") /* 冲主事人等是「我家」算的，不说「几部古书」（s09m-2） */;
     expect(i).toBeGreaterThan(0);
     expect(pv.slice(i, i + 400)).toContain('最好换一天');
   });

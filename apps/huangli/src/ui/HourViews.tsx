@@ -4,7 +4,7 @@ import { chosenZone, overseas, type ZiliaoHour } from '../domain/almanacShared';
 import { plainXz } from '../domain/plain';
 import { say } from '../domain/say';
 import { onDesk } from '../services/deviceZone';
-import { useJia } from '../services/jia';
+import { useSeenJia } from './toldJia';
 import { WhereLine, ZoneSelect } from './common';
 import { tidy } from './tidy';
 import { hourLead, hourWhy, jieClock, jieTag, pplText, type HourPeople, type XzName } from '../domain/hourSay';
@@ -46,6 +46,7 @@ export function HourClock({ hours, caption, now, off, chong: chong0, far, go, ta
       <ol className={`zl-clock${tap ? ' is-tap' : ''}`} aria-label="十二时辰吉凶">
         {hours.map((h, k) => {
           const at = jieTag(h) && !preOff(h) ? jieClock(h)?.at ?? '' : '', plain = !chong?.has(h.zhi) && !off?.has(h.zhi) && !/凶/.test(h.verdict);
+          const word = chong?.has(h.zhi) && !preOff(h) && !/凶/.test(h.verdict) ? cut?.includes(h.zhi) ? '可理发' : '避开' : off?.has(h.zhi) && !preOff(h) ? '不推荐' /* 第十轮 p11-5、p12-7、p07-5：这件事不推荐的，格子降色、不再写「大吉」 */ : preOff(h) ? '不算' /* 格里只说不算；按上个月排的等级（D-0035 F20）点开这格就有（004-2：又不算又大吉，看不懂） */ : h.verdict;
           const from = plain && /^\d+:\d\d$/.test(at) ? at : ''; // 跨交节、后半段能用的，钟点直接从交节写起，不另贴标签把整排撑高
           return (
           <li key={h.zhi} data-on={h.zhi === on || undefined} onClick={tap ? () => setOn(h.zhi === on ? '' : h.zhi) : undefined} data-lv={preOff(h) ? '平' : hitMe(h) && !/凶/.test(h.verdict) ? '凶' : h.verdict} className={`${hitMe(h) ? 'is-chong ' : ''}${verdictClass(preOff(h) || (cut?.includes(h.zhi) && chong?.has(h.zhi)) ? '平' : h.verdict)}${h.zhi === now ? ' is-now' : ''}${now && k < nowAt ? ' is-gone' : ''}${jieTag(h) && !preOff(h) && !from && h.zhi !== now && h.zhi !== go ? ' is-pre' : ''}${preOff(h) || (off?.has(h.zhi) && !jieTag(h) && !hitMe(h)) ? ' is-off' : ''}`} aria-current={h.zhi === now ? 'time' : undefined}>
@@ -59,7 +60,7 @@ export function HourClock({ hours, caption, now, off, chong: chong0, far, go, ta
             <span style={from ? { letterSpacing: '-.04em' } : undefined}>{from ? `${from} 起` : h.zhi === '子' ? <>前一天<br />23–1</> /* 一行装不下格子，压到丑时上 */ : h.range.replace(/ ?点/, '')}</span>
             {/* 第六轮 C-20 原写「不用」；第八轮 F20（创始人选 B）：交节前的格子写按上个月重判出来的等级（服务器已按旧月算），仍灰着、不进推荐 */}
             {/* 第九轮 D4（w1-B2）：冲到家里人的时辰格里不再写「大吉」，写「避开」 */}
-            <em>{chong?.has(h.zhi) && !preOff(h) && !/凶/.test(h.verdict) ? cut?.includes(h.zhi) ? '可理发' : '避开' : off?.has(h.zhi) && !preOff(h) ? '不推荐' /* 第十轮 p11-5、p12-7、p07-5：这件事不推荐的，格子降色、不再写「大吉」 */ : preOff(h) ? '不算' /* 格里只说不算；按上个月排的等级（D-0035 F20）点开这格就有（004-2：又不算又大吉，看不懂） */ : h.verdict}</em>
+            <em>{word}</em>
             {/* 第九轮 U6（x11-B3）：上面的小签只给眼睛看，读屏、复制在本格最后读「（冲你）」，不再像是上一格的 */}
             {/* 第十一轮 r03-7：夜里打开「现在」那格是红底「大凶」，要出门的人发怵；D-0042（r03-3）：标了跑长途避的也写 */}
             {h.zhi === now && chong?.has(h.zhi) && <small className="zl-ok is-heed">{chongTag(chong.get(h.zhi)!)}</small> /* 「冲你」不被「现在」盖掉（N10-2） */}
@@ -68,7 +69,7 @@ export function HourClock({ hours, caption, now, off, chong: chong0, far, go, ta
             {h.zhi === go && !(h.zhi === now && /凶/.test(h.verdict)) && !!far?.has(h.zhi) && <small className="zl-ok">照常走</small> /* 盘上大吉、下面又说要避开，这格给个准话（r08-32-6） */}
             {farTag(h) && <span className="sr">（跑长途避开）</span>}
             {h.zhi !== now && (jieTag(h) || chong?.has(h.zhi)) && <span className="sr">（{jieTag(h) ? (preOff(h) ? '交节前' : chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : off?.has(h.zhi) ? '不推荐' : /凶/.test(h.verdict) ? '跨交节' : `${jieClock(h)?.at ?? '交节'} 后可用`) : chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : '不推荐'}）</span>}
-            {tap && <button type="button" className="zl-tap" aria-expanded={h.zhi === on} aria-label={`${h.zhi}时${now && k < nowAt ? '，已过' : ''}，看原因`} /> /* 盖住整格，点了冒到上面那个 onClick；读屏、键盘也开得了（盲审 s20） */}
+            {tap && <button type="button" className="zl-tap" aria-expanded={h.zhi === on} aria-label={`${h.zhi}时，${word}${now && k < nowAt ? '，已过' : ''}，看原因`} /> /* 盖住整格，点了冒到上面那个 onClick；读屏、键盘也开得了（盲审 s20） */}
           </li>
           );
         })}
@@ -97,7 +98,7 @@ const HourItem = ({ open, head, children }: { open: boolean; head: ReactNode; ch
 /** rec：推荐的几个时辰（第二次回归 C-15：推荐了就不再写「介意的可避开」）。 */
 /** chong：冲到家里谁（今日页传）：和格子上的「避开」同一句，不再写「很好」。 */
 export function HourList({ hours, name, ppl, shop, rec, off, chong, cut }: { cut?: string[]; chong?: Map<string, string>; hours: ZiliaoHour[]; name?: XzName; ppl?: HourPeople; shop?: string; rec?: Set<string>; /** 这件事不推荐的时辰，和时辰格子同一份。 */ off?: Set<string> }) {
-  const [jia] = useJia(), shun = (h: ZiliaoHour) => !preOff(h) && !!chong?.has(h.zhi) && !/凶/.test(h.verdict);
+  const [jia] = useSeenJia(), shun = (h: ZiliaoHour) => !preOff(h) && !!chong?.has(h.zhi) && !/凶/.test(h.verdict);
   return (
     <ol className="zl-hours">
       {hours.map((h) => {

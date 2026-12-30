@@ -11,6 +11,7 @@ export { animalOf, hint, oftenItems, useOften, eventLabel, NO_HOUR_SAY, noHourSa
 import { byCourt } from '../domain/errand';
 import { fullMoonDays } from '../domain/fullMoonDays';
 import { Suspense, createContext, useContext, useEffect,  useReducer, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { comingDates } from '../services/picked';
 import { cityName, overseas, chosenZone, eventWhere, pageEvent, setEventWhere, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
 import { OWN, STEP_NAME } from '../domain/after';
 import { keepShown, keptShown } from '../domain/shownQ';
@@ -107,9 +108,9 @@ export function useYiTier(date: string | null, onPick: (e: EventId, date: string
 /** 撕页上要按这位算等级的几件：宜栏每一项（第七轮 J9：原来只取前 12 项，后面的收蜂割蜜、建牛栏按通用等级算，免费、会员总评举的宜事不一样），再加常说的小事、大事。 */
 export const leafIds = (leaf: AlmanacLeafData): EventId[] => [...new Set([...yiOrder(leaf.yi).flatMap((l) => EVENT_LIST.find((e) => e.label === l)?.id ?? []), ...SMALL_IDS, ...BIG_IDS])];
 // 选日历的日签、宜栏与复制由详情区共用同一份数据，避免三处各自订阅和重排月历。
-export function useLeafTiers(leaf: AlmanacLeafData | null, date: string | null, onPick: (e: EventId, date: string) => void, skip?: EventId | 'all') {
+export function useLeafTiers(leaf: AlmanacLeafData | null, date: string | null, onPick: (e: EventId, date: string) => void, skip?: EventId | 'all', who?: Jia) {
   const yiIds = date && leaf?.date === date ? yiOrder(leaf.yi).map((l) => EVENT_LIST.find((e) => e.label === l)?.id).filter((x): x is EventId => !!x) : [];
-  const o = useOften(date ?? '', date && leaf?.date === date ? leafIds(leaf) : [], 1);
+  const o = useOften(date ?? '', date && leaf?.date === date ? leafIds(leaf) : [], 1, who);
   const at = (label: string, sk?: EventId | 'all') => {
     const id = EVENT_LIST.find((e) => e.label === label)?.id;
     const t = id && id !== sk && o.tierOn(id);
@@ -128,10 +129,10 @@ export function useLeafTiers(leaf: AlmanacLeafData | null, date: string | null, 
 export const mineTiers = (f: Pick<AlmanacLeafData, 'tiers' | 'yi'>, at: (label: string) => { tier: string } | undefined) =>
   ({ ...f.tiers, ...Object.fromEntries([...f.yi, ...TIER_LABELS].flatMap((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; const t = at(l)?.tier; return id && t ? [[id, t]] : []; })) }) as NonNullable<AlmanacLeafData['tiers']>;
 /** 别的页要说「黄历这天怎么样」时用（all 是没按我家算的那份，当天的小事照它挑，和首页同一件）：撕页，等级已换成按我家算的（和今日页、选日子同一个判定）；没取到给 null。more：宜栏、常说的大事小事以外还要按我家算的几件。 */
-export function useMyLeaf(date: string | null, more: EventId[] = []): (AlmanacLeafData & { all: AlmanacLeafData['tiers']; gone: EventId[] }) | null {
+export function useMyLeaf(date: string | null, more: EventId[] = [], who?: Jia): (AlmanacLeafData & { all: AlmanacLeafData['tiers']; gone: EventId[] }) | null {
   const leaf = useLeaf(date).data;
-  const at = useLeafTiers(leaf, date, () => {});
-  const o = useOften(date ?? '', date ? more : [], 1);
+  const at = useLeafTiers(leaf, date, () => {}, undefined, who);
+  const o = useOften(date ?? '', date ? more : [], 1, who);
   if (!leaf || leaf.date !== date || !at.ready || o.loading) return null;
   const tiers = mineTiers(leaf, at);
   for (const e of more) { const t = o.tierOn(e)?.tier; if (t) tiers[e] = t as NonNullable<typeof tiers[EventId]>; }
@@ -165,12 +166,12 @@ export const CHUXING_LEAD = '能改期的挑个好日子；日子定了的，挑
 export const FIXED_BAD = '；日子已定改不了的，挑个好时辰';
 // 第六轮回归 C-11：看病不说「挑个好时辰」（D-0023 第 24 点：看病听医院安排，不必择时）
 // 第七轮 J2：凶、大凶日不说「日子定了就照常去」（D-0023 第 13 点：正冲古书说最要避开），说「日子已定改不了的」再挑时辰
-export const tierSay = (t: string, ev?: EventId | 'all') => ((ev === 'manyue' || ev === 'bairi') && /凶/.test(t) ? '不适合摆酒，家里自己过照常' /* 和上面那句同一个说法（r13-B3） */ : tierWord(t, ev) !== t ? (ev === 'yanke' ? '摆酒席改天，平常约饭照常' : '改天就行') /* r02-5 */ : ev === 'qiuyi' && /吉/.test(t) ? `${t === '上吉' ? '老黄历上的好日子' : '老黄历上也是好日子，比上吉差一点'}；哪天做听医生的` : ev && FIXED_DAY.has(ev) ? VERDICT[t]?.replace('，另挑日子', ev === 'qiuyi' ? '，看病听医院安排，急病照常去' : FIXED_BAD) : VERDICT[t]) ?? '';
+export const tierSay = (t: string, ev?: EventId | 'all') => ((ev === 'manyue' || ev === 'bairi') && /凶/.test(t) ? '不适合摆酒，家里自己过照常' /* 和上面那句同一个说法（r13-B3） */ : tierWord(t, ev) !== t ? (ev === 'yanke' ? '摆酒席改天，平常约饭照常' : '改天就行') /* r02-5 */ : ev === 'qiuyi' && /吉/.test(t) ? `${t === '上吉' ? '老黄历上的好日子' : '老黄历上也是好日子，比上吉差一点'}；哪天做听医生的` : ev === 'ruxue' && /凶/.test(t) ? '不宜；学校定的日子照常去，拜师、报班能自己挑的换一天' /* 搜「开学」那边说照学校的，这里不叫人另挑（盲审四 v13m-6） */ : ev && FIXED_DAY.has(ev) ? VERDICT[t]?.replace('，另挑日子', ev === 'qiuyi' ? '，看病听医院安排，急病照常去' : FIXED_BAD) : VERDICT[t]) ?? '';
 /** 第十一轮 r20-6：好日子只有一两个时辰能用的，和等级写在同一句（「可以办，但只有 13–15 点能用」）；免费、会员同一句。 */
-export const goodSay = (tier: string, only: string, ev?: EventId | 'all') => (only && !/凶/.test(tier) ? `${tier === '平' ? '可考虑' : '可以办'}${only.startsWith('钟点挑') ? '；' : '，但'}${dayOnly(only)}` : tierSay(tier, ev));
+export const goodSay = (tier: string, only: string, ev?: EventId | 'all') => (only && !/凶/.test(tier) ? ev === 'chuxing' && /^只有 [\d–、 点]+能用(，.+最好)?$/.test(only) ? `${tier === '平' ? '可考虑' : '可以办'}，挑 ${only.slice(3).replace('能用', '').replace(/、/g, '或 ')}` /* 「但 5–21 点里只有…」绕（盲审四 v30f-8） */ : `${tier === '平' ? '可考虑' : '可以办'}${only.startsWith('钟点挑') ? '；' : '，但'}${dayOnly(only).replace(/^\d/, ' $&')}` : tierSay(tier, ev));
 /** 回归 A-33：这件事的时段里没有能用的时辰的「平」，不说「可考虑」。 */
 export const verdictOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'> & { cautions?: string[]; few?: string; date?: string; till?: number; best?: string }, ev?: EventId | 'all', /** 出远门避开几点（homePlan roadAt） */ road?: string) =>
-  tierOf(j) === '平' && (noHourDay({ cautions: j.cautions ?? [] }) || !!j.zonghe?.why?.some((w) => w.startsWith('这件事的时段里没有能用的时辰'))) ? noHourSay(ev, road) : ev && ev !== 'all' && !/凶/.test(tierOf(j)) && onlyNow(ev, j, onlyHours(j, ev)) ? goodSay(tierOf(j), onlyBest(onlyNow(ev, j, onlyHours(j, ev)), j.best, j.date), ev) : /^＃.*的好时辰都和新人/.test(j.few ?? '') && !/凶/.test(tierOf(j)) ? `${tierOf(j) === '平' ? '可考虑' : '可以办'}，但白天剩下的好时辰都和新人不合` /* 盲审 s04：和「只有 17–19 点能用」的日子比，看着反而省事 */ : tierOf(j) === '平' && j.zonghe && !j.zonghe.no.length ? '可考虑，有些小不利'
+  tierOf(j) === '平' && (noHourDay({ cautions: j.cautions ?? [] }) || !!j.zonghe?.why?.some((w) => w.startsWith('这件事的时段里没有能用的时辰'))) ? noHourSay(ev, road) : ev && ev !== 'all' && !/凶/.test(tierOf(j)) && onlyNow(ev, j, onlyHours(j, ev)) ? goodSay(tierOf(j), onlyBest(onlyNow(ev, j, onlyHours(j, ev)), j.best, j.date), ev) : /^＃.*的好时辰都和新人/.test(j.few ?? '') && !/凶/.test(tierOf(j)) ? `${tierOf(j) === '平' ? '可考虑' : '可以办'}，但白天的好钟点都和新人不合` /* 盲审 s04：和「只有 17–19 点能用」的日子比，看着反而省事 */ : tierOf(j) === '平' && j.zonghe && !j.zonghe.no.length ? '可考虑，有些小不利'
     // 第七轮 J2（x16 B4）：日子定死的事凶日又没有能用的时辰，不叫人「挑个好时辰」
     : ev && ev !== 'qiuyi' && FIXED_DAY.has(ev) && /凶/.test(tierOf(j)) && noHourDay({ cautions: j.cautions ?? [] }) ? `${VERDICT[tierOf(j)].replace('，另挑日子', '')}；时段里也没有能用的时辰，能改就改一天` : tierSay(tierOf(j), ev);
 /**
@@ -183,7 +184,7 @@ export function jielingOf(event: EventId | 'all', jd?: Pick<AlmanacJudgedData, '
   if (!jd && f && event === 'yanke' && YANKE_FEST.has(f.festival)) return f.festival;
   // D-0037 Q7 B：小年祭灶、正月初四到初八开市（免费按撕页的农历认，同 server folkNotes）
   if (!jd && f && (event === 'jizao' || event === 'kaiye')) return f.lunarLabel === '腊月廿三' || f.lunarLabel === '腊月廿四' ? folkFixedOf(event, 12, f.lunarLabel.endsWith('三') ? 23 : 24) : /^正月初[四五六七八]$/.test(f.lunarLabel) ? folkFixedOf(event, 1, 4 + '四五六七八'.indexOf(f.lunarLabel.slice(-1))) : '';
-  if (!jd && event === 'libei') return f?.jieqi === '清明' ? '清明' : '';
+  if (!jd && (event === 'libei' || event === 'gaizang')) return f?.jieqi === '清明' ? '清明' : '';
   if (jd || !f || !['saomu', 'jisi', 'qifu'].includes(event)) return '';
   const day = /初一$/.test(f.lunarLabel) ? '农历初一' : /十五$/.test(f.lunarLabel) ? '农历十五' : '';
   if (event === 'qifu') return day;
@@ -228,7 +229,7 @@ const SearchMore = lazyRetry(() => import('./SearchMore').then((m) => m.default)
 
 /** marked：多选时已选上的几件（今日「常看 → 编辑」），标成选中、读屏报「已选」。 */
 /** 没认出是哪件事的（「2027年是寡妇年吗」）：老实说没找到，给几件近的。sos：口气像求助的，不从原话里猜，号码直接摆出来（D-0047 第 267 条起）。 */
-const SAD_WORD = /死|没了|走了|不在了|断气|咽气/;
+const SAD_WORD = /死(?!也|活)|没了|走了|不在了|断气|咽气/; // 「死也不去」「死活不肯」不是有人过世
 const SAYS = ['下个月哪天搬家', '周末剪头发好不好', '年前哪天请客'];
 function Missed({ q, near, sos, top, onPick, onSay }: { q: string; near: EventId[]; sos: boolean; /** 口气重的、瞒着人走的：号码在最上头 */ top: boolean; onPick: (id: EventId) => void; /** 换一句再搜；空的：回到全部事项 */ onSay: (q: string) => void }) {
   const sad = SAD_WORD.test(q); // 话里有「死」「没了」：不递婚嫁、开业这类喜事
@@ -288,13 +289,13 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
   const has = !!found?.hits.length && !none; // 认得出是哪件事
   const plot = gone || !!dictionary?.ownPlot(q); // 老人提前给自己备寿坟：照答，号码摆在上面
   const heavy = searching && !crisis && things !== q && isUnsure(q) && !plot;
-  const unsure = searching && !crisis && things !== q && (heavy || (q.trim().length > 3 && !!found && !found.hits.length && !plot && !!dictionary?.VAGUE.test(none) /* 单个名词、乱打的：没有要办的事，不拿「还没有单独的一条」搪塞 */) || (q.trim().length > 3 && !!dictionary && !has && !isDream(q) && !dictionary.sure(q) && !dictionary.errand(q) && !dictionary.hears(q) && !dictionary.homely(q, found!) && !dictionary.answered(q, found!) && !dictionary.dayTask(q)) || (!!dictionary && !plot && !isDream(q) && dictionary.gloomy(q)) /* 口气很重的，认得出是哪件事也不荐日子 */);
+  const unsure = searching && !crisis && things !== q && (heavy || (q.trim().length > 3 && !!found && (!found.hits.length || none.startsWith('没认出')) && !plot && !!dictionary?.VAGUE.test(none) /* 单个名词、乱打的：没有要办的事，不拿「还没有单独的一条」搪塞 */) || (q.trim().length > 3 && !!dictionary && !has && !isDream(q) && !dictionary.sure(q) && !dictionary.errand(q) && !dictionary.hears(q) && !dictionary.homely(q, found!) && !dictionary.answered(q, found!) && !dictionary.dayTask(q)) || (!!dictionary && !plot && !isDream(q) && dictionary.gloomy(q)) /* 口气很重的，认得出是哪件事也不荐日子 */);
   // 说得出要办什么、只是口气急或认不出是哪件的：照平常事答，号码该醒目的照旧摆在最上头
   const plain = unsure && !heavy && !!dictionary?.doable(q), lost = unsure && !plain;
   const sos = heavy || !dictionary || dictionary.uneasy(q) || dictionary.torn(q) || dictionary.loud(q);
   const asking = crisis || lost, toTool = !!found?.link?.href.startsWith('#/tuisuan'); // 去推算看一眼再返回，打的字还在（盲审三 t27m-12）
   const sick = !!found && !heavy && !gone && things !== q && found.hits.every((h) => h.id === 'qiuyi') && (none.startsWith('身体的事别等') || (lost && kind === 'doctor' && !dictionary?.gloomy(q))); // 有人病着、烧着：先叫去看医生，不摆理发、婚嫁（盲审三 t27m-8）
-  useEffect(() => { if (!searching) return; keepShown(asking || toTool ? q : ''); }, [searching, asking, toTool, q]);
+  useEffect(() => { if (!searching) return; keepShown(asking || toTool || q === keptShown() ? q : ''); }, [searching, asking, toTool, q]);
 
   // 选着的那一类排在后面的（婚嫁、出行），进来就滚到眼前
   const groupsBar = useRef<HTMLDivElement>(null);
@@ -307,7 +308,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
   useEffect(() => onNone?.(none), [none]); // eslint-disable-line react-hooks/exhaustive-deps
   const hitName = (h: { id?: string; label: string; said?: string }) => (h.said && (OWN[h.said] || STEP_NAME[h.said] || h.said === '领证' || h.said === '借给别人') ? h.said : h.id === 'jiaqu' && CERT.test(q) ? '领证' /* p13c-4 */ : h.label); // 辞职不叫「上任入职」（N20-1）
   const onPick: typeof onPick0 = (...x) => { onTyped?.(q.trim() ? apartFrom(q) || (!dictionary || dictionary.loud(q) ? '' : dictionary.whole(q) ? null : false) : null); onPick0(...x); };
-  const choose = (id: EventId) => { const said = found?.hits.find((h) => h.id === id)?.said; const part = (e: EventId) => (found && dictionary ? dictionary.partFor(e, q, found) : q); onPick(id, part(id), said, { w: found?.w && found.hits[0]?.id === id && found.w.length < 9 ? found.w : '', also: (found?.also ?? []).filter((h) => h.id !== id).map((h) => ({ ...h, q: part(h.id) })) }); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
+  const choose = (id: EventId) => { const said = found?.hits.find((h) => h.id === id)?.said; const part = (e: EventId) => (found && dictionary ? dictionary.partFor(e, q, found) : q); onPick(id, part(id), said, { w: found?.w && found.hits[0]?.id === id && found.w.length < 9 ? found.w : '', also: (found?.also ?? []).filter((h) => h.id !== id).map((h) => ({ ...h, q: part(h.id) })) }); if (!sos && found?.hits.some((h) => h.id === id)) keepShown(q); /* 照这个词找到的，返回时词还在；求助的话不留 */ setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
   // 回车就是选第一件；只是相近的、另有去处的，停到结果上让人自己挑（第十一轮 r29-9）
   const enter = (r: NonNullable<typeof found>) => (r.hits.length && !r.none ? choose(r.hits[0].id) : searchBox.current?.closest('.alm-search')?.parentElement?.querySelector<HTMLElement>('.alm-found :is(.alm-hit button, .go-rows a, .go-rows button)')?.focus({ preventScroll: true }) /* 答案长的，去处在第二屏：滚过去就看不到答案了 */ /* 电话那行不算去处：回车落在 110 上，再按一下就拨出去了 */);
   // 还在「正在看…」就按了回车的，记下，一看好就接着走；改了字就不算（301 句新测第 22 条）
@@ -346,7 +347,6 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
           <p className="sr" role="status">{tidy(!found.hits.length ? (found.link ? `可以看「${found.link.label.replace(/^看/, '')}」` : found.none ?? '没有找到') : `${found.none ? `${found.maybe ? '照平常事答，另' : ''}有 ${found.hits.length} 件相近的` : `找到 ${found.hits.length} 件`}${found.link ? `，另有「${found.link.label}」` : ''}`)}</p>
           {/* 没找到时先说一句，下面再给字面最接近的几件（第四轮 Q-14） */}
           {found.none && <p className="alm-why-note">{tidy(found.none)}</p>}
-          {!found.hits.length && /没单列|还没有单独的一条/.test(found.none ?? '') && !(plain && sos) && !SAD_WORD.test(q) && <p className="alm-why-note">{tidy('换种说法试试，比如「搬家」「开业」。')}</p>}
           {found.extra && <Suspense fallback={null}><SearchMore {...found.extra} /></Suspense>}
           {found.meet && <Suspense fallback={null}><MeetHours q={q} name={typeof found.meet === 'string' ? found.meet : q.trim().length <= 6 ? q.trim() : '见面'} /></Suspense> /* 第十轮复测 p05-5 */}
           {!found.none && !found.tail && goes}
@@ -596,7 +596,7 @@ export function TzDiffNote({ text, lead = '', events = [pageEvent()] }: { text: 
   return (
     <p className="alm-why-note zl-local">
       {squeeze(`${lead}${text}。`)}
-      <button type="button" className="zl-where" onClick={() => reloadIf(setEventWhere(events, 'cn'))}>在国内办？{events.length > 1 ? '这几件事' : '这件事'}按北京时间<span className="go" aria-hidden="true"> ›</span></button>
+      <button type="button" className="zl-where" onClick={() => reloadIf(setEventWhere(events, 'cn'))}>在国内办？{events.length > 1 ? '这几件事' : thisOne(events[0])}按北京时间<span className="go" aria-hidden="true"> ›</span></button>
     </p>
   );
 }
@@ -604,6 +604,14 @@ export function TzDiffNote({ text, lead = '', events = [pageEvent()] }: { text: 
 export function EventZoneNote({ events, names }: { events: string[]; names: string }) {
   if (!events.length || chosenZone('') === 'Asia/Shanghai' || !overseas()) return null;
   return <p className="alm-why-note zl-local">{tidy(`${names}按北京时间算，别的照你这边的钟点。`)}<button type="button" className="zl-where" onClick={() => reloadIf(setEventWhere(events, null))}>改回你这边的钟点<span className="go" aria-hidden="true"> ›</span></button></p>;
+}
+/** 出远门定了去程又定了返程的，两趟一起改，按钮上说清（v18m-2） */
+const thisOne = (e: string) => (e === 'chuxing' && comingDates('').filter((x) => x.event === 'chuxing').length > 1 ? '去程、返程都' : '这件事');
+/** 点完「按北京时间」整页重开，停回定日卡的（时辰表收着，WhereLine 不在）：卡上说一声改好了（v18m-5）。 */
+export function ZonedSay({ event }: { event: string }) {
+  const [done] = useState(() => { try { return sessionStorage.getItem(ZONED) === '1'; } catch { return false; } });
+  useEffect(() => { if (done) try { sessionStorage.removeItem(ZONED); } catch { /* 读得到就删得掉 */ } }, [done]);
+  return done ? <p className="pick-said" role="status">{tidy(`改好了，${thisOne(event)}现在按${eventWhere(event) === 'cn' ? '北京时间' : '你这边的钟点'}算。`)}</p> : null;
 }
 /** 人在海外：时辰按哪里的钟点排（第六轮回归 O-02）。切换后整页重开，时辰、交节前后都重算。D-0024 第 25 点：改的是当前这一套「我家」。 */
 /** 第十一轮 r12-3：在选日子里换的只管这一件事；在今日页换的是全部，写明「以后全部」，旁边能退回。 */
@@ -621,7 +629,7 @@ export function WhereLine() {
     <p ref={me} className="zl-local zl-whereline" role={done ? 'status' : undefined}>
       {done && <b>改好了。</b>}
       {set}{cn ? `${ev ? '这件事' : '现在全部'}按办事地（北京时间）排，交节前后也按北京时间算。` : zone ? `时辰和交节按${cityName(zone)}时间排。` : '时辰按你所在地的钟点排。' /* 第十轮 p09-11、p18-11：电脑上看写「手机所在地」不对 */}
-      <button type="button" className="zl-where" onClick={swap}>{cn ? (ev ? '这件事改按当地钟点 ›' : '改回当地钟点 ›') : ev ? '在国内办？这件事按北京时间 ›' : '以后全部按北京时间 ›'}</button>
+      <button type="button" className="zl-where" onClick={swap}>{cn ? (ev ? '这件事改按当地钟点 ›' : '改回当地钟点 ›') : ev ? `在国内办？${thisOne(ev)}按北京时间 ›` : '以后全部按北京时间 ›'}</button>
     </p>
   );
 }
@@ -650,7 +658,7 @@ export const noKao = (t: string) => t.replace(/、考试|考试、/g, '').replac
 const WG_TAIL = /出行、搬家碰上古书说忌出远门、忌搬家的日子（往亡、气往亡）或忌远行回家、搬家的日子（归忌），嫁娶碰上往亡、气往亡的，已直接降一等。$/;
 export const rankRuleFor = (t: string, label: string) => t
   .replace('这件事一般办的时段里一个能用的时辰都没有的（不限交节当天），最多算「平」，不当最好的一天，也不列进「可考虑」。', '当天办这件事的时段里一个好时辰都没有的，不算好日子，也不列进「可考虑」。')
-  .replace(/一个好时辰都没有的，不算好日子，也不列进「可考虑」。/, (x) => (/婚嫁|嫁娶|订婚/.test(label) ? '一个能用的时辰都没有的，不算好日子，也不列进「可考虑」；好时辰只是和新人相刑、相害的照列，写明退到哪个钟点。' : x)) // 盲审三 t24m-5：8月25日照列，和这句对不上
+  .replace(/一个好时辰都没有的，不算好日子，也不列进「可考虑」。/, (x) => /出行|出远门/.test(label) ? '一个好时辰都没有的，不算好日子；出门照常走，仍列在「可考虑」里。' /* D-0045：照常走的也算（盲审四 v24m-2） */ : (/婚嫁|嫁娶|订婚/.test(label) ? '一个能用的时辰都没有的，不算好日子，也不列进「可考虑」；好时辰只是和新人相刑、相害的照列，写明退到哪个钟点。' : x)) // 盲审三 t24m-5：8月25日照列，和这句对不上
   .replace('；家有孕妇的，这个月胎神在床的安床。', /安床/.test(label) ? '；家有孕妇的，这个月胎神在床的安床。' : '。')
   // 走查 2026-12-20：搬家页不列嫁娶忌、丧事忌，婚嫁页不列丧事忌
   .replace('、闽台通书另列的嫁娶忌', /婚嫁|嫁娶/.test(label) ? '、闽台通书另列的嫁娶忌' : '')
@@ -684,7 +692,7 @@ export function RankCard({ skip, poor, flaw, rank, label, scope, onPick, owners,
         {days.map((d) => (
           <button key={d.date} type="button" onClick={() => onPick(d.date)}>
             <b>{kind === 'best' && rank.byDate ? <>{endR(md(d.date))}<em className="seal" data-lv={tierOf(d)}>{tierOf(d)}</em></> : tidy(md(d.date))}</b>
-            {kind === 'best' && !/宴客|满月|百日|求医|看病|领证/.test(label) && onlyHours(d) && <span className="alm-rank-lead">{tidy(`这天${dayOnly(onlyBest(onlyHours(d), d.best))}。`)}</span>}
+            {kind === 'best' && !/宴客|满月|百日|求医|看病|领证/.test(label) && onlyHours(d) && <span className="alm-rank-lead">{tidy(`这天${dayOnly(onlyBest(onlyHours(d), d.best)).replace(/^\d/, ' $&')}。`)}</span>}
             <span>{tidy(sayPage(say(kind === 'best' ? bestWhy(d, { owners, single, jiaWord }) : worstWhy(d), d.date)))}</span>
             {kind === 'best' && rank.byDate && <span className="alm-rank-lead">{tidy([...(after ? [] : [`${scope}办`, <NwFit key="l">{`「${label}」`}</NwFit>]), near?.text(d) ?? `离今天最近、能用的一天（${gentle ? '丧事不能等，' : ''}按日子先后排；等级是「${tierOf(d)}」）`, '。', soonerSay(d.date)])}</span>}
             {/* 好处在前，最重的一条留意在后（第三轮 A-12）；分享图仍只放好话 */}

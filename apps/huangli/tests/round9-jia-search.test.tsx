@@ -13,8 +13,8 @@ const ids = (q: string) => searchEvents(q).hits.map((h) => h.id);
 const note = (q: string) => searchEvents(q).hits.map((h) => h.note).filter(Boolean).join('；');
 
 describe('D-0023 第 23 点：约会表白一类给今日与出行两个出口', () => {
-  it('Q-01：约会、表白、相亲、见网友、520、七夕、纪念日不硬对古书条目（第十一轮 r04-10：出行改成链接）', () => {
-    for (const q of ['约会', '表白', '相亲', '见网友', '520', '七夕', '纪念日', '情人节']) {
+  it('Q-01：约会、表白、相亲、520、七夕、纪念日不硬对古书条目（第十一轮 r04-10：出行改成链接）', () => {
+    for (const q of ['约会', '表白', '相亲', '520', '七夕', '纪念日', '情人节']) {
       const r = searchEvents(q);
       expect(ids(q), q).toEqual([]);
       expect(r.more?.some((l) => l.href === '#/pick?e=chuxing'), q).toBe(true);

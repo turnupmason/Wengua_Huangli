@@ -1,7 +1,7 @@
 // 过年安排（D-0042 第六节）：日子落在公历哪天、什么时候给入口、和今日页节俗栏同一说法
 import { describe, expect, it } from 'vitest';
 import { guonian, guonianNext, guonianText, rowSay } from '../src/domain/guonian';
-import { JIESU } from '../server/today-extra';
+import { JIESU, jiesuOf } from '../server/today-extra';
 
 describe('过年安排', () => {
   it('2027 年：初一 2月6日，除夕 2月5日，腊八到元宵按先后', () => {
@@ -35,8 +35,8 @@ describe('过年安排', () => {
     const by = Object.fromEntries(guonian('2026-12-22').rows.map((x) => [x.key, x.what]));
     expect(by.chusan).toContain('台湾、闽南习俗这天不出门拜年访客、不办喜事');
     expect(JIESU.人日).toContain(by.chuqi.replace(/。$/, ''));
-    expect(JIESU.天日).toContain('多在初八夜到初九子时摆供祭拜');
-    expect(by.chujiu).toContain('多在初八夜到初九子时摆供祭拜');
+    expect(jiesuOf('2027-02-14').find(([n]) => n === '拜天公')![1]).toContain('多在前一晚 11 点以后开始拜，就是2月13日夜里');
+    expect(by.chujiu).toMatch(/多在前一晚 11 点以后开始拜，就是\d+月\d+日夜里/);
   });
   it('有定时候的不写钟点；发给家人的每天一行', () => {
     const g = guonian('2026-12-22');

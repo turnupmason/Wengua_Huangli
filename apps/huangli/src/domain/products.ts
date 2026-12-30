@@ -30,7 +30,8 @@ export const PRICE_SHORT = `${YEARLY.price}（${YEARLY.perMonth}）或 ${MONTHLY
 // 第十一轮 r34-1、D-0039：照实写要先填付款方式、哪天起扣（RevenueCat 网页付款与 App Store 都要先填；到期前不另发邮件提醒 7 天的试用）
 export const TRIAL_NOTE = `符合条件的账号可先免费试用 ${YEARLY.trialDays} 天，每个账号限一次。要先填付款方式，第 ${YEARLY.trialDays + 1} 天起扣款，在那之前取消不收钱。试用资格与首次扣款日以付款确认页为准。`;
 /** 在哪取消苹果的订阅，App 里各处同一个叫法。 */
-export const APPLE_SUBS = 'iPhone「设置」里苹果账户的「订阅」';
+const PAD = typeof navigator !== 'undefined' && (/iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 0)); // iPad 自称 Macintosh
+export const APPLE_SUBS = `${PAD ? 'iPad' : 'iPhone'}「设置」里苹果账户的「订阅」`;
 /** App 里（苹果内购）的试用一句（D-0047 第 80 条）：苹果在到期前 24 小时内就扣下一期，照它的规矩写「至少提前 24 小时」和在哪取消。网页版一个字不动，还是 TRIAL_NOTE。 */
 export const TRIAL_NOTE_APP = `符合条件的账号可先免费试用 ${YEARLY.trialDays} 天，每个苹果账户限一次。用苹果账户付款，第 ${YEARLY.trialDays + 1} 天起扣款；试用结束前至少 24 小时取消不收钱，在 ${APPLE_SUBS}里取消。试用资格与首次扣款日以付款确认页为准。`;
 /** 锁卡、开通卡、丧事页脚的试用一句都从这里出：App 一句，网页一句。 */

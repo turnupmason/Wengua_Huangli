@@ -21,7 +21,9 @@ describe('U2：该整块的不拆（排版结果以 Playwright WebKit 逐字量�
     expect(src('src/ui/PickView.tsx')).toContain('<span key={d.date} className="alm-nw">{`${Number(d.date.slice(5, 7))}月${Number(d.date.slice(8))}日`}</span>');
   });
   it('满月框「第 1 天」「第 30 天」不拆（y1-T1）；「点这里填」句尾不单留「填」（ios17pm-4）', () => {
-    expect(src('src/ui/PickView.tsx')).toContain('出生当天算<span className="alm-nw">第 1 天</span>，这是<span className="alm-nw">第 {event === \'bairi\'');
+    expect(src('src/ui/PickView.tsx')).toContain("出生当天算第 1 天，这是第 ${event === 'bairi'"); // 整句一起过 tidy（盲审四 v22f-8）
+    const { container } = render(<p>{tidy('（出生当天算第 1 天，这是第 30 天）')}</p>);
+    expect([...container.querySelectorAll('span')].map((x) => x.textContent!.replace(/[\u2060\u00a0]/g, ' ').replace(/ +/g, ' ')).join('|')).toMatch(/第 1 天[\s\S]*第 30 天/);
     expect(src('src/ui/EmptyJiaHint.tsx')).toContain('<span className="alm-jia-go alm-nw">{t}</span>'); // 复审 g2-8：「点这里填」标链接色且整块不拆 // 合主线 17–19 轮：这句挪到 EmptyJiaHint（选日首屏折叠栏与表单共用）
   });
   it('「点开填（…）」走 tidy，开括号不挂行尾', () => {

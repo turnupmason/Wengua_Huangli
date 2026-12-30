@@ -310,11 +310,11 @@ describe('页面：从日历、从提醒点进来', () => {
     expect(x.txt).toMatch(/搬家 7 天了，这几样办了没有\n水、电、燃气过户\n宽带移过来/);
     expect(JSON.stringify(kept)).toContain('水、电、燃气过户');
   }, 60_000);
-  it('手术后一个月那条，落在「该约复查了，约了哪天？」；说了过三天的，首页先不催（10g-B）', async () => {
+  it('手术后一个月那条，落在「复查约了没有」；说了过三天的，首页先不催（10g-B）', async () => {
     const ls = { ...ME, 'huangli.picked.v1': { qiuyi: ['2027-01-12'] }, 'huangli.picked.info.v1': { 'qiuyi|2027-01-12': { n: '近视手术', a: '2026-12-22' } }, 'huangli.after.v1': { '近视手术|2027-01-12': 'ok' } };
     const [n] = (await plan('2027-02-05T12:00', ls, { picked: true })).filter((x) => /过去一个月/.test(x.title));
     let kept: unknown;
-    const x = await go('2027-02-11T10:02', n.hash, ls, (c) => { const b = [...c.querySelectorAll('button')].find((v) => v.textContent === '过三天再说')!; expect(c.textContent).toMatch(/近视手术过去 30 天了，该约复查了/); fireEvent.click(b); kept = read('huangli.kept.v1'); });
+    const x = await go('2027-02-11T10:02', n.hash, ls, (c) => { const b = [...c.querySelectorAll('button')].find((v) => v.textContent === '过三天再说')!; expect(c.textContent).toMatch(/近视手术过去 30 天了，复查约了没有/); fireEvent.click(b); kept = read('huangli.kept.v1'); });
     expect(x.txt).toMatch(/记下了，2月14日（周日）再说一声/);
     const line = /你记下的事，后面还有一样要记/;
     expect((await go('2027-02-12T10:02', '#/today', ls)).txt).toMatch(line);

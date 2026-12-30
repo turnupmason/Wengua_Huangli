@@ -171,7 +171,7 @@ describe('大门朝南那户（1991年生，一个人住）两张图', () => {
     expect(monthSay(jan)).toBe('坐着办事朝西，睡觉头朝西；动工避开北、东、南、西、西北'); // 东：出生年落在这边
     expect(at(jan, '东').mark).toEqual({ short: '动工避开', no: true });
     expect(at(jan, '西南').mark).toEqual({ short: '动工要分着看' });
-    expect(changes(dec, jan)).toEqual(['坐着办事：从朝东南换成朝西。', '动工：南开始要避；西南有的地方能动了。']);
+    expect(changes(dec, jan)).toEqual(['坐着办事：从朝东南换成朝西。', '动工：南开始要避；西南有的地方能动了；东南偏东先别动了。']);
     expect(partSay(at(jan, '西南'))).toBe('正西南、西南偏西能动，西南偏南先别动');
   });
   it('2027 年 2月4日–3月5日：换了坐着朝、睡觉头朝，挪床是好年份', () => {

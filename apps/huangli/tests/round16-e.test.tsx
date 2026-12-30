@@ -44,7 +44,7 @@ describe('E-01～E-04 搜一件事', () => {
     fireEvent.change(box, { target: { value: '搬家好日子' } });
     expect(screen.getByRole('status').textContent).toMatch(/^找到 1 件/); // 第三十三批：「好日子」是问法，去掉以后就是「搬家」，不算相近
     fireEvent.change(box, { target: { value: '种植园' } });
-    await vi.waitFor(() => expect(screen.getAllByRole('status')[0].textContent).toMatch(/^可以看「今日宜忌」/)); // 第十二次盲测：没有真凭据的不列成「相近的」
+    await vi.waitFor(() => expect(screen.getAllByRole('status')[0].textContent).toMatch(/^有 [1-3] 件相近的，另有「看今日宜忌」/)); // 第四轮盲审 v27m（主会话定）：认不出的直说没认出，再给两三件最像的点；原先一件不给（第十二次盲测）
     expect(ids('搬家好日子')).toEqual(['banjia']);
     expect(searchEvents('退休').none).not.toMatch(/^没有找到/);
   });
@@ -169,7 +169,8 @@ describe('E-12～E-22 推算、起名', () => {
   });
   it('E-17a、E-18、E-19：朝向配日子与选日子同口径', () => {
     const t = toolsSrc();
-    expect(t).toMatch(/const best = ahead\.filter\(\(d\) => !noHourDay\(d\)\)/);
+    expect(t).toMatch(/const best = ahead\.filter\(\(d\) => canPick\(d, /); // canPick 里有 !noHourDay
+    expect(t).toMatch(/const canPick = .*!noHourDay\(d\)/);
     expect(t).toMatch(/\.\.\.\(hl && good \? \[\['好时辰'/); // 第十轮 p22-4 v10-N7：不宜的日子不再列好时辰，只说换一天
     expect(t).toMatch(/trial && best\.length >= 3 && <p className="dj-scope">\{tidy\("免费列最好的三天，会员最多列五天，都按日期先后排/);
   });

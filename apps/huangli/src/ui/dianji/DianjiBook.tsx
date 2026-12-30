@@ -160,7 +160,7 @@ export function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
       <header className="dj-head">
         <H1 name={b.title}>{b.title}</H1>{/* 门类上面那行位置里已有 */}
         {/* p26-1：有没有原文，头一眼就说 */}
-        <p className="dj-kind"><small className={`dj-tag${ORIGINAL_BOOKS[b.id] ? ' is-free' : ''}`}>{ORIGINAL_BOOKS[b.id] ? '有原文' : '白话讲解'}</small>{tidy(ORIGINAL_BOOKS[b.id] ?? WHITE_ONLY)}{locked && b.docs.length > 1 && tidy('讲解免费读；别的篇目先给看开头几行，全文要会员。')}{fieldOf(b.field)?.health && !b.about.includes(HEALTH_LINE) && <span className="alm-nw">{HEALTH_LINE}。</span>}</p>
+        <p className="dj-kind"><small className={`dj-tag${ORIGINAL_BOOKS[b.id] ? ' is-free' : ''}`}>{ORIGINAL_BOOKS[b.id] ? '有原文' : '白话讲解'}</small>{tidy(ORIGINAL_BOOKS[b.id] ?? WHITE_ONLY)}{locked && b.docs.length > 1 && tidy('讲解免费读；别的篇目先给看开头几行，看完整篇要会员。')}{fieldOf(b.field)?.health && !b.about.includes(HEALTH_LINE) && <span className="alm-nw">{HEALTH_LINE}。</span>}</p>
       </header>
       <section className="pro-card dj-summary">
         <h2>这本书</h2>
@@ -211,7 +211,7 @@ export function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
             <nav className="dj-pager" aria-label="上一篇、下一篇">
               {/* 设计复审 g4-24：一行「下一篇：原书要义 ›」，放在正文列里（dianjiPages.css），不落到右半边分两行 */}
               {prev && <a href={docHref(b.id, prev.path)} rel="prev"><small>‹ 上一篇：</small>{tidy(prev.title, 6, true) /* 篇名里的开括号折到行首时顶到左边线 */}</a>}
-              {next && <a href={docHref(b.id, next.path)} rel="next" className="is-next"><small>下一篇：</small>{tidy(next.title, 6, true)}<small> ›</small></a>}
+              {next && <a href={docHref(b.id, next.path)} rel="next" className="is-next"><small>下一篇：</small>{tidy(`${next.title} ›`, 6, true)}</a>}
             </nav>
           )}
         </article>
@@ -306,6 +306,8 @@ export function readAsk(raw0: string, all: DianjiBook[], now = new Date()): Retu
 }
 /** 带逗号、没有一个今天口语字的，是抄来的原句：照整句去书里找，不挑里头一个词换掉（盲审 s15：「雨水中，地气上腾」被换成「雨水」）。 */
 export const isQuote = (raw: string) => /^[^，。；]{3,12}[，。；][^，。；]{3,12}/.test(raw) && !ASKS.test(raw) && !/[的了吗呢吧嘛啊我你他她它们这那哪啥什么怎样要想能会不没有在给把和跟年月日天号]/.test(toJian(raw));
+/** 抄来的文言句子（有「之、亦、矣」这类字，不带生死苦楚的话）：直接去书里找，不先问是不是要帮忙（盲审 v15m：「人生之适，亦如是矣」是《枕中记》的原句）。 */
+const isWenyan = (raw: string) => isQuote(raw) && /[之亦矣焉哉乎]/.test(raw) && !/[死亡绝灭亡命苦痛悲哀恨累休尽自]/.test(toJian(raw));
 function read(raw: string, all: DianjiBook[], now: Date) {
   const half: Half = [], src = { books: all, tools: TOOLS }, twin = raw && !sosIn(raw) && !unsureAway(raw) && !maybeMeet(raw) ? twinOf(raw) : undefined;
   // 「今年小年是二十三还是二十四，我们南方的」：后头交代自己是哪儿人的，去掉再认一遍
@@ -324,7 +326,7 @@ function read(raw: string, all: DianjiBook[], now: Date) {
   // 认得的词直接答、直接搜；认不得的平常话照样去找。口气像求助的整句，没说「我在查书」以前不发到服务器，本机答得出的照答（D-0047 第 267 条起）
   const plain = plainAsk(raw); // 没认出来、也没有一点求助样子的：照样去书里找，找不到就老实说没找到（盲测九乙）
   const known = !!ask || word !== raw || /梦/.test(q) || !!lib || named.length > 0 || !!gzOf(q) || COMMON_TERMS.includes(q.trim()) || sure(q) || term(q) || plain;
-  return { ask, half, q, core, named, lib, known, plain, hold: q !== '' && !ask && ((!known && uneasy(raw)) || (raw.length > 3 && (unsureAway(raw) || maybeMeet(raw)))) };
+  return { ask, half, q, core, named, lib, known, plain, hold: q !== '' && !ask && !(isWenyan(raw) && !helpKind(raw)) && ((!known && uneasy(raw)) || (raw.length > 3 && (unsureAway(raw) || maybeMeet(raw)))) };
 }
 /** 没答到点上、拿别的顶的那几种话头：不算答话 */
 const VAGUE = /^(?:问的这一点没有现成的答案|没有一条正好说到这一点|先答「|「.*」，收进来的古书没写)/;
@@ -441,7 +443,9 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   if (!told.length && !hold && !asked && named.length === 1) told.push({ say: `${named[0].title}：${cutAfter(named[0].about, '。')[0]}`, go: [] });
   const abroad = hold ? null : away(q, new Date()); // 在国外过年、一个人过年的，指到那张单子（N34）
   const vague = waiting || (judged && !(days && fitsPick(q, days))); // 整句问的、不是问哪天好的，不拿一件事叫人去挑日子
-  const pick = ff === 'minsu' || abroad || hold || asked || ask || vague ? null : pickOf(q); // 梦见考试的，不叫人挑考试的日子
+  const pick0 = ff === 'minsu' || abroad || hold || asked || ask || vague ? null : pickOf(q); // 梦见考试的，不叫人挑考试的日子
+  /** 搜的是书里的一整句（「蚕丝白如雪」），一字不差找得到就不叫人挑日子；还在找的先不说，免得说了又收回 */
+  const line = q.length > 4 && !/哪|几|日子|什么时候/.test(q) && (ready ? ready.hits.some((h) => toJian(h.text).includes(toJian(q))) : !error), pick = line ? null : pick0;
   const fits = pick && fitsPick(q, pick); // 问的那样东西和那件事对得上，才指去挑日子
   /** 整句问的、真没有的那一屏：老实说一句，给最多三条相近的问句。问哪天好的不算，挑日子就是答案 */
   const lost = ready?.total === 0 && isAsk(q) && !hold && !asked && !told.length && !maybe.length && !nope && !waiting && !named.length && !abroad && !gzOf(q) && !dreamy && !(fits && /哪[一几]?[天日]|日子|几号|什么时候/.test(q));
@@ -477,7 +481,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         <SearchBox initial={raw} />
         {!ready?.total && <p className="dj-note">{tidy('繁体、简体都能搜到。')}</p>}
       </header>
-      {sos ? <CrisisHelp kind={sos} go="我在查书，接着找" goNote={SENDS} onGo={() => setBook(raw)} /> : hold && <>{!lib && !named.length && <p className="pro-intro">{tidyUser(`没找到「${raw}」。`)}</p>}<HelpLine loud /><Other onClick={() => setBook(raw)}>我在查书，接着找</Other><p style={{ margin: 0 }}><small>{tidy(SENDS)}</small></p></>}
+      {sos ? <CrisisHelp kind={sos} go="我在查书，接着找" goNote={SENDS} onGo={() => setBook(raw)} /> : hold && <>{!lib && !named.length && <p className="pro-intro">{tidyUser(`还没去书里找「${raw}」。`)}</p>}<HelpLine loud /><Other onClick={() => setBook(raw)}>我在查书，接着找</Other><p style={{ margin: 0 }}><small>{tidy(SENDS)}</small></p></>}
       {/* 搜的是书名、书里的名目、认得的平常词的不摆这一行；有字没认出来的、先问过的，带着号码 */}
       {q && !hold && (asked || OLD_WORD.test(raw.trim()) || !(ask || plain || lib || named.length > 0 || gzOf(q) || COMMON_TERMS.includes(q.trim()) || whole(q) || term(q))) && <HelpLine loud />}
       {!hold && !asked && <JieFound q={ask ? raw : q} />}
@@ -503,6 +507,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
           })}
         </p>
       )}
+      {q && !sos && !hold && /病|求医|针灸|服药/.test(toJian(q)) && !told.some((n) => n.say.includes('医生')) && <p className="pro-intro">{tidy('身体上的事听医生的，书里只是古人的说法。')}</p>}
       {maybe.length > 0 && (
         <section className="dj-none">
           <h2>你想问的是不是</h2>
@@ -610,6 +615,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
               return (
                 <section key={name} className="pro-card dj-hits">
                   <h3 aria-level={2}>{squeeze(name) /* 打头的书名号顶到左边线 */}</h3>
+                  {b?.field === 'xiangshu' && <p className="dj-note">{tidy('古人的观念，不必当作对某个人的定论。')}</p>}{/* 从这里直接落到书中间，看不到开头那句（盲审 v14f） */}
                   <ul>
                     {hits.map((h, k) => (
                       <li key={h.path + h.line}>

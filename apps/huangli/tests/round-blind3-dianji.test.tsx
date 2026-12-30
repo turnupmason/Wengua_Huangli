@@ -101,11 +101,11 @@ it('九宫格没填生日：图下说清书桌要看生日；存不存那句还�
   const { container: c } = render(<WojiaTool />);
   const b = (re: RegExp) => [...c.querySelectorAll('button')].find((x) => re.test(x.textContent ?? ''))!;
   act(() => b(/^南$/).click());
-  await waitFor(() => expect(c.querySelector('.wj-note')?.textContent).toContain('书桌放哪边要看生日，先选好存不存，在下面填了'));
+  await waitFor(() => expect(c.querySelector('.wj-note')?.textContent).toContain('在下面填了生日，图上会标出书桌放哪边（先选存不存）'));
   expect(c.querySelector('.wj-birth')).toBeNull();
   act(() => b(/^不用$/).click());
   await waitFor(() => expect(c.querySelector('.wj-birth')).not.toBeNull());
-  expect(c.querySelector('.wj-note')?.textContent).toContain('书桌放哪边要看生日，在下面填了');
+  expect(c.querySelector('.wj-note')?.textContent).toContain('图上会标出书桌放哪边。');
 }, 60_000);
 
 it('搜「梦见水」只数真在说梦的几句，不把水德星算进来；不是问梦的照旧', async () => {

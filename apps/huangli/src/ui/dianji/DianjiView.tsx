@@ -73,7 +73,7 @@ function BookList({ id, books, full }: { id: string; books: DianjiBook[]; full?:
         {(all || rest <= 0 ? books : books.slice(0, BOOKS_SHOWN)).map((b) => (
           <li key={b.id}>
             <a href={`#/dianji/book?b=${b.id}`}>
-              <b>{tidy(b.title)}{ORIGINAL_BOOKS[b.id] ? <small className="dj-tag is-free">有原文</small> : <small className="dj-tag">白话讲解</small>}</b>
+              <b><i>{tidy(b.title)}</i>{ORIGINAL_BOOKS[b.id] ? <small className="dj-tag is-free">有原文</small> : <small className="dj-tag">白话讲解</small>}</b>
               {/* 小白通读第三轮：作者、年代分两块排，折行时行尾不留「·」 */}
               <small className="dj-by">{b.author === '不详' ? '作者不详' : b.author}<span className="sr">，</span><span className="dj-era">{b.era.length <= 16 ? <span className="alm-nw">{b.era}</span> /* 第二十轮 M6：年代整块不拆行 */ : tidy(b.era, 6)}</span></small>
               <span>{tidy(aboutShort(b.about))}</span>
@@ -98,7 +98,7 @@ function ContinueReading({ index }: { index: DianjiIndex }) {
     <a className="dj-continue" href={docHref(book.id, pos.path, `&l=${pos.line}`)}>
       <b>继续阅读</b>
       <span>{book.title}{doc && doc.title !== book.title && `：${doc.title}`}</span>
-      <small>{tidy([pos.percent, "% ›"])}</small>
+      <small>{pos.percent > 0 ? tidy([pos.percent, "% ›"]) : '›'}</small>
     </a>
   );
 }

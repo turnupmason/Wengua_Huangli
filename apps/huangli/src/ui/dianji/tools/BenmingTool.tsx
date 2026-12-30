@@ -9,10 +9,12 @@ import { onlyHere } from '../../../services/stays';
 import { CHONG, ZHI, dayGz } from '../../../domain/ganzhi';
 import { addDays } from '../../../domain/searchDays';
 import type { Benming } from '../../../domain/benming';
+import { comingDates } from '../../../services/picked';
 import { bornKids, elderName, fanTaisui, gzOfYear, isLichunDay, jiaNames, LICHUN_NOTE, taisuiLight, toBeijing, useJia, wifeLead, yearGz, type Jia } from '../../../services/jia';
 import { Answer, More, Tag, Todo, type Tone } from '../answer';
 import './Benming.css';
 import { ANIMALS, Bad, Form, Hint, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, SaveBirth, TimeZh, useRun } from '../toolKit';
+import { PickLink } from '../../PickLink';
 import { BirthInput } from '../../BirthInput';
 import { DateBox } from '../../DateBox';
 import { shareBase } from '../../../domain/shareBase';
@@ -193,7 +195,9 @@ export default function BenmingTool() {
       <div ref={box} tabIndex={-1} className="dj-result bm-result">
         {r && res && ran && (() => {
           const ts = heavy[0]?.kind;
-          const { near, heavy: worst, both, n: worstN } = carefulDays(res.gz, r, now.date), soon = [...new Set([...near, ...worst])].sort();
+          const cd = carefulDays(res.gz, r, now.date), { both, n: worstN } = cd;
+          // 那天定了看病、手术的不点名：手术听医院的，不叫人对着那天发慌（盲审四 v10f-3）
+          const yi = new Set(comingDates('').filter((x) => x.event === 'qiuyi').map((x) => x.date)), [near, worst] = [cd.near, cd.heavy].map((l) => l.filter((d) => !yi.has(d))), soon = [...new Set([...near, ...worst])].sort();
           const zhenGong = new Set(r.zhen.map((z) => z.gong));
           const noDig = fangShort(r.nianDe);
           // 立春前的几天已在下一个公历年，带上年份
@@ -211,6 +215,8 @@ export default function BenmingTool() {
           // 第三十批：孩子、八十以上的老人不提「结婚」
           const big = wed ? '搬家、动工、结婚' : '搬家、动工';
           const bigOf = who === '你' ? big : adult ? `${who}要办的${big}` : `家里${big}`; // 孩子、老人不自己搬家动工（「小明要办的搬家」）
+          // 家里的人照「我家」；手填的、只填了年份的带过去（年份按年中算，出生年一样）
+          const told: Jia = ran.birth && [jia.birth, jia.nvBirth].includes(ran.birth) ? jia : { ...res.one, elders: undefined, birth: ran.birth || `${ran.byear}-07-01`, ...(ran.sex ? { sex: ran.sex } : {}) };
           const wedM = r.from.slice(0, 7) > now.date.slice(0, 7) ? r.from.slice(0, 7) : now.date.slice(0, 7);
           return (
             <>
@@ -222,9 +228,9 @@ export default function BenmingTool() {
                 rows={[
                   ['太岁', ts ? tidy(ts === '值' ? `${shu(res.gz)}的人逢${shu(r.yearGz)}年，也叫「值太岁」` : `${shu(res.gz)}和${shu(r.yearGz)}年正好相冲`) : light.length ? <>轻微不合<small>{tidy(`${shu(res.gz)}和${shu(r.yearGz)}年民间算「相${light[0].kind}」（也叫${light[0].kind}太岁），比值太岁、冲太岁轻`) /* 第八轮 P10（k22 x6）：和今日页同一说法 */}</small></> : <>不犯<small>{tidy('不值、不冲，也不刑、害、破')}</small></>],
                   ['这一年怎么过', r.star ? <>{life.map(([k, v]) => <span key={k} style={{ display: 'block' }}>{tidy(`${k}：${v}`)}</span>)}<small>{tidy(`这年值年的是${starSay(r.star.name)}（九颗星轮着值年${oy ? `；这一格按岁数排，岁数从正月初一算，虚岁 ${r.age}` : ''}）`)}</small></> : !ran.sex ? <><span className="alm-place-pick sd-pick bm-sex">{(['男', '女'] as const).map((s) => <button key={s} type="button" onClick={() => { const f = { ...ran, sex: s }; setForm(f); run(f); } /* 第十一轮 p04-N7：漏选男女的在结果里直接点，不拦（第十轮 p06-N5），也不用回到表单再算一次 */}>{s}</button>)}</span><small>{tidy('点一下，多看这一年要留意什么')}</small></> : <>书里没说<small>{tidy(r.age !== null && r.age < 11 ? '值年星从 11 岁起排' : '值年星排到 99 岁')}</small></>],
-                  ...(wed ? [['想结婚的', <>可以办，挑好日子就行<small>{tidy(`${ts === '冲' ? '老说法里冲太岁的年份可以缓一缓，介意的往后放一年；' : ''}${r.star && calc.now!.WED_NOTE[r.star.name] ? `${calc.now!.WED_NOTE[r.star.name]}；` : ''}避开下面几天，`)}<a className="dj-inline" href={`#/pick?e=jiaqu&m=${wedM}`}>{withGo('去挑结婚的日子')}</a></small></>] as [string, ReactNode]] : []),
+                  ...(wed ? [['想结婚的', <>可以办，挑好日子就行<small>{tidy(`${ts === '冲' ? '老说法里冲太岁的年份可以缓一缓，介意的往后放一年；' : ''}${r.star && calc.now!.WED_NOTE[r.star.name] ? `${calc.now!.WED_NOTE[r.star.name]}；` : ''}避开下面几天，`)}<PickLink id="benming" from="本命与流年" told={told} className="dj-inline" href={`#/pick?e=jiaqu&m=${wedM}`}>{withGo('去挑结婚的日子')}</PickLink></small></>] as [string, ReactNode]] : []),
                   // 第八轮 P10（z1-B5）：天克地冲正、反两种各 60 天轮一次，合在一起不是每 60 天一次
-                  ['小心的日子', !soon.length ? `${r.year}年已经过完了` : <><span style={{ display: 'block' }}>{tidy(`最近的：${near.map((d) => `${ymd(d)}${both.includes(d) ? '（最重）' : ''}`).join('、')}`)}</span><span style={{ display: 'block' }}>{tidy(worst.length ? `${both.some((d) => d < r.from) ? '立春以后' : ''}冲得最重的：${worst.map(ymd).join('、')}` : `冲得最重的几天，${r.year}年的都过了`)}</span><small>{tidy(`每 12 天有一天冲${who}的属相；最重的是连天干也冲的，${r.year}年有 ${worstN} 天。${bigOf}避开，平常照过`)}</small><CalendarButton label="这几天加到日历" name={`${who === '你' ? '' : who}小心的日子`} days={() => { const url = (d: string) => `${shareBase()}#/today?d=${d}&sx=${encodeURIComponent(res.gz[1])}${who === '你' ? '' : `&ren=${encodeURIComponent(who)}`}&from=cal`, sp = calc.now!.springOf(res.gz[1], calc.now!.springYear(now.date), who); return [...soon.map((d) => ({ title: `小心的日子：${who === '你' ? '' : adult ? who : '家里'}别办${big}`, date: d, note: `这天冲${who}（属${animalOf(res.gz)}）。`, url: url(d) })), { title: sp.title, date: sp.date, note: sp.note, morning: true as const, url: url(sp.date) }]; }} /></>],
+                  ['大事避开的日子', !soon.length ? `${r.year}年已经过完了` : <><span style={{ display: 'block' }}>{tidy(`最近的：${near.map((d) => `${ymd(d)}${both.includes(d) ? '（最正）' : ''}`).join('、')}`)}</span><span style={{ display: 'block' }}>{tidy(worst.length ? `${both.some((d) => d < r.from) ? '立春以后' : ''}冲得最正的：${worst.map(ymd).join('、')}` : `冲得最正的几天，${r.year}年的都过了`)}</span><small>{tidy(`每 12 天有一天冲${who}的属相；冲得最正的是连天干也冲的，${r.year}年有 ${worstN} 天。${bigOf}避开，平常照过；看病、手术听医院的，照常去`)}</small><CalendarButton label="这几天加到日历" name={`${who === '你' ? '' : who}小心的日子`} days={() => { const url = (d: string) => `${shareBase()}#/today?d=${d}&sx=${encodeURIComponent(res.gz[1])}${who === '你' ? '' : `&ren=${encodeURIComponent(who)}`}&from=cal`, sp = calc.now!.springOf(res.gz[1], calc.now!.springYear(now.date), who); return [...soon.map((d) => ({ title: `小心的日子：${who === '你' ? '' : adult ? who : '家里'}别办${big}`, date: d, note: `这天冲${who}（属${animalOf(res.gz)}）。`, url: url(d) })), { title: sp.title, date: sp.date, note: sp.note, morning: true as const, url: url(sp.date) }]; }} /></>],
                 ]}
               />
               {altSay && <p className="dj-scope">{tidyUser(altSay)}</p>}
@@ -236,7 +242,7 @@ export default function BenmingTool() {
                   ...(ts ? [tidy('犯太岁的，老习俗是年初去庙里拜太岁，求个心安。')] : r.star ? [tidy('值年星可以照老规矩点灯祈福，做法在下面。')] : []), // 设计复审 g5-21：不引用控件名「展开」
                 ]}
               />
-              <ShareBar tool="本命与流年" path="benming" big={ts === '值' ? `${r.year}年是${who === '你' ? '我' : who}的本命年` : `${r.year}年：${who === '你' ? '我' : who}${ts === '冲' ? '冲太岁' : light.length ? LIGHT_SAY : '不犯太岁'}`} lines={[...life.map(([k, v]) => `${k}：${v}`), ...(soon.length ? [`小心的日子：${(worst.length ? worst : near).map(ymd).join('、')}`] : [])]} />
+              <ShareBar tool="本命与流年" path="benming" big={ts === '值' ? `${r.year}年是${who === '你' ? '我' : who}的本命年` : `${r.year}年：${who === '你' ? '我' : who}${ts === '冲' ? '冲太岁' : light.length ? LIGHT_SAY : '不犯太岁'}`} lines={[...life.map(([k, v]) => `${k}：${v}`), ...(soon.length ? [`大事避开的日子：${(worst.length ? worst : near).map(ymd).join('、')}`] : [])]} />
               <div className="dj-save no-print"><MonthlyCal z={res.gz[1]} who={who} born={ran} says={`往后 12 个月，每月 1 号晚上说一声：哪天冲${who}，想办事挑哪天${ran.birth ? `，都照${who === '你' ? '这个' : `${who}的`}生日算` : ''}。`} /></div>
               <More title="要动土大修的：家里哪边先别动">
                 <p>{tidy([`${r.year}年${r.nianDe === '中' ? '房子正中这一处' : `家里${noDig}这一边`}别大修、别动土${r.nianDe === '中' ? '' : '；房子朝着这一边无妨'}。别的方位动工前，先到`, <a key="x" className="dj-inline" href="#/tuisuan/xiufang">修房动土方位</a>, `看这一年能不能动（这张图只看${who}的出生年）。`])}</p>
@@ -287,7 +293,7 @@ export default function BenmingTool() {
                   </table>
                 </div>
               </More>
-              <More title="这一年全部要小心的日子">
+              <More title="这一年全部要避开的日子">
                 <p>{tidy(`这一年里（立春到下一年立春前），干支和${who}的生年相同或相冲的几种日子，每 60 天轮一次${r.jiri.some((j) => j.dates.some((d) => d < now.date)) ? '；过了的不列' : ''}：`)}</p>
                 {/* 第三十批：原来一条里日期、名目、说明挤成一段；改成小标题＋说明＋日期，和上面「太岁、值年星」同一种写法 */}
                 {r.jiri.map((j) => <Fragment key={j.kind}><h4>{tidy(`${j.gz}日（${j.kind.replace('（反）', '')}）`)}</h4><p>{tidy(JIRI_SAY(who)[j.kind])}</p><p>{tidy(((ds) => (ds.length ? `${ds.map(ymd).join('、')}。` : '这一年的都过了。'))(j.dates.filter((d) => d >= now.date)))}</p></Fragment>)}

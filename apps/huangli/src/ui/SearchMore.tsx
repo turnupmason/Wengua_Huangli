@@ -55,7 +55,7 @@ function DaysSay({ days, say = '', hour, cut, near, pick, dao }: { days: string[
     if (good.length) return `${lead}想图个顺，挑${list(good)}${but && `；${but}`}。`;
     return `${lead}${bad.length === xs.length ? '老黄历说这几天大事都不宜，平常小事照办，不急的往后放一放' : but ? `没有特别顺的。${but}，别的日子平平常常，照办就好` : '没有特别顺的，哪天都平平常常，照办就好'}。`;
   });
-  return r.dataKey === k && r.data ? <p className="alm-why-note" role="status">{tidy(r.data)}</p> : null;
+  return r.dataKey === k && r.data ? <p className="alm-why-note" role="status">{r.data.split(/(\d+月\d+日（周.）)/).map((t, i) => { const d = i % 2 ? days.find((x) => md(x) === t) : ''; return d ? <a key={i} href={`#/today?d=${d}`}>{t}</a> : tidy(t); }) /* 说到的日子点得过去（v02m-9） */}</p> : null;
 }
 export default function SearchMore({ at = '', cal, days, say: when, hour, cut, near, pick, dao }: NonNullable<EventSearch['extra']>) {
   const day = nowClock().day, [key, want = ''] = at.split(':'), leaf = LEAF[key], d0 = `${Number(day.slice(5, 7))}月${Number(day.slice(8))}日`;

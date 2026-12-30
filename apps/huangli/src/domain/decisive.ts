@@ -5,7 +5,7 @@
 import { compareZonghe, isGood, noHourDay, nowClock, sujiDay, tierOf, TIERS, type AlmanacJudgedData } from './almanacShared';
 import { downWhy, hunLax, mildHun, MONTH_OFF, noDownFix, noInlaw, SPAN, plainBooks, plainXz, plainYxj, plainZonghe, slotBook, softJi, tierTrace, WED_MONTH } from './plain';
 export { noInlaw };
-import { wgSay } from './rank';
+import { oneBook, wgSay } from './rank';
 import { ROAD_ANY } from './eventSay';
 import { AT_WINDOW, isQing } from './altDay';
 import { FLAT } from './calendarShare';
@@ -109,7 +109,7 @@ function reasonOf(j: AlmanacJudgedData, o: Opts): string {
     return first ? `${first}；${r}` : r.replace(/^另有 (\d+) 条旧书讲究说这天不宜/, '有 $1 条旧讲究说这天不太好');
   }
   if (!z) return '';
-  if (isGood(j)) return rowWhy(j, o) || plainBooks(z, z.tier);
+  if (isGood(j)) return oneBook(z, rowWhy(j, o) || plainBooks(z, z.tier), j);
   // 凶的只说两样：几部书怎么说、《玉匣记》点名的那一条（月忌、杨公忌对这件事不算忌的不拿来说）；同一个忌不说第二遍
   const down = downWhy(z, { ...o, ji: j.ji })?.split('；又')[0];
   return [down, named || (down === plainBooks(z, z.tier) ? lowWhy(z) : '')].filter((x): x is string => !!x).map(softMonth).join('；').replace(/（已算进等级[^）]*）/g, '');
@@ -204,7 +204,7 @@ export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'c
   if (ev === 'chuxing' && (!had || !calm || /夜|晚|凌晨/.test(hourLabel(calm)))) return { t: '', say: `${none}，${ROAD_ANY}` };
   if (calm) return { t: '', say: had ? use(`${hourLabel(calm)}，不凶`) : `${none}，${hourLabel(calm)}不凶，可以用` };
   const x = xphFallback(left, ban, win, bannedHours(j?.cautions));
-  if (x) return { t: '', say: `白天剩下的吉时都和新人${x.all || x.kinds || '不合'}，要用这天可以退一步用${hourLabel(x.h)}` };
+  if (x) return { t: '', say: `白天的好钟点都和新人${x.all || x.kinds || '不合'}，要用这天可以退一步用${hourLabel(x.h)}` };
   if (u.after[0]) return { t: '', say: use(afterLabel(u.after[0])) };
   if (ev === 'titou') return { t: '', say: u.out.some((h) => h.zhi === '辰') ? '只有 7–9 点能用，店没开门的按开门时间去' /* 和定之前的卡同一句（onlyNow） */ : '按店里开门的时间去就行' }; // 只剩店没开门的钟点，不说（L03-6）
   const out = orderHours(ev === 'qiyue' ? u.out.filter((h) => '辰戌'.includes(h.zhi)) : u.out)[0];

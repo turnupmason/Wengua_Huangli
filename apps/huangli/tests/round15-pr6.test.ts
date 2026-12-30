@@ -81,7 +81,7 @@ describe('R7（m2 k23 u3）：丧事说法按过世的人', () => {
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
     const pick = pickSource;
     // 第八轮收尾接线组 R10：丧事日课的出殡（zhu.wang 只给葬事）也去假设句，核对单没选亡者／主祭的旧委托按亡者算（原断言「grave && !!zhu?.wang」「event === 'anzang' && !!zhu?.wang」「grave && v.wangRole === '亡者' && !!v.wangGz」）
-    expect(pro).toContain("raw.filter((x) => !isOld(x)), !!zhu?.wang /* 第八轮 R10"); // 第八轮 F12：另带女方在这份委托里的称呼（六十女那句白话）
+    expect(pro).toContain("raw.filter((x) => !isOldSay(x)), !!zhu?.wang /* 第八轮 R10"); // 第八轮 F12：另带女方在这份委托里的称呼（六十女那句白话）
     expect(pro).toContain("tsCauDup(x, d)), !!zhu?.wang, "); // 第八轮 F12：另带女方称呼
     expect(pro).toContain("tsCauDup(x, j)), (grave || c.type === 'sangshi') && v.wangRole !== '主祭' && !!v.wangGz, "); // 第八轮 F12
     expect(pick).toContain('还没按过世的人的生日${fen || FEN_NO_EV.has(event) ? \'\' : \'、坟的坐山\'}算：填了，结果可能会变。');
@@ -92,7 +92,7 @@ describe('R7（m2 k23 u3）：丧事说法按过世的人', () => {
 describe('R11（k23）：安葬选坟的坐山后，原来选的仍能用就留着', () => {
   it('坐山改了同填过世的人一样按「event」重挑（留在仍能用的那天），丧事另点出最近能用的一天', () => {
     const pick = pickSource;
-    expect(pick).toContain("jumpWhy.current = '已按坟背靠的方向重新挑好'; setAutoPick('event');");
+    expect(pick).toContain("'已按坟背靠的方向重新挑好' : '不按坟的方向看了'; setAutoPick('event');");
     expect(pick).toContain('；可优先考虑${md(rank.best[0].date)}，见下面');
   });
 });
@@ -175,7 +175,7 @@ describe('R17（w2）：自定凶、大凶日进「定稿前请再核对」，�
   it('核对一句带上整年的讲究（yearXzLine），坟说下葬', () => {
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
     // 第八轮 K7-7：当天的不利先说，整年的讲究（yearXzLine，veto、minor 合看）放后面
-    expect(pro).toMatch(/是自己定的日子，\$\{dayBad\.length \|\| yl \? '合起来算' : '几部古书合看'\}是「\$\{tierOf\(j\)\}」\$\{dayBad\.length/);
+    expect(pro).toMatch(/是自己定的日子，\$\{day \|\| yl \? '合起来算' : '几部古书合看'\}是「\$\{tierOf\(j\)\}」\$\{own/);
     expect(pro).toContain("yearXzLine(xzAll(j), it.id === 'anzang' ? '坟'");
   });
 });

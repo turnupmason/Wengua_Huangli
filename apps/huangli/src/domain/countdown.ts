@@ -45,4 +45,4 @@ export const isDay = (name: string): boolean => !/烧七$/.test(name) && /(日|�
 /** 「搬家还有 12 天」「明天搬家」「今天是头七」；过了的不说明天、今天（06j-1）。 */
 /** 当天要办的（立碑、出殡）和做七、忌日撞在一天：「立碑，也是父亲五七」，不写成「是立碑、父亲五七」（盲审三 t11m-14）。 */
 const mixed = (name: string) => { const xs = name.split('、'), act = xs.filter((x) => !isDay(x)), ds = xs.filter(isDay); return act.length && ds.length ? `${act.join('、')}，也是${ds.join('、')}` : ''; };
-export const leftSay = (name: string, n: number, sang = false) => (n >= 0 && n <= 1 && sang && mixed(name) ? `${n ? '明天' : '今天'}${mixed(name)}` : n < 0 ? `${name}已经过了` : n <= 1 ? `${n ? '明天' : '今天'}${sang && isDay(name) ? '是' : ''}${name}` : `${name}还有 ${n} 天`);
+export const leftSay = (name: string, n: number, sang = false) => (n >= 0 && n <= 1 && sang && mixed(name) ? `${n ? '明天' : '今天'}${mixed(name)}` : n < 0 ? `${name}已经过了` : n <= 1 && sang && /^.{1,3}的.{2}/.test(name) && !isDay(name) ? `${name}，${n ? '明天' : '今天'}到日子` /* 「明天存的茅台」像明天才存（盲审四 v26m-L6） */ : n <= 1 ? `${n ? '明天' : '今天'}${sang && isDay(name) ? '是' : ''}${name}` : `${name}还有 ${n} 天`);

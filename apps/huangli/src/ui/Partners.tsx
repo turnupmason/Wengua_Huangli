@@ -6,7 +6,7 @@ import { tidy } from './tidy';
 
 const MAX = 3;
 /** 开业、签约、动工的合伙人（D-0039，r20-1）：填出生年就行，只存这台设备；冲到谁只提醒，同等级里没冲到的排前，等级不变。 */
-export function Partners({ jia, save }: { jia: Jia; save: (j: Jia) => void }) {
+export function Partners({ jia, save, home }: { jia: Jia; save: (j: Jia) => void; home?: boolean }) {
   const list = jia.partners ?? [];
   const [name, setName] = useState('');
   const [year, setYear] = useState('');
@@ -15,7 +15,7 @@ export function Partners({ jia, save }: { jia: Jia; save: (j: Jia) => void }) {
   const put = (partners: typeof list) => save({ ...jia, partners: partners.length ? partners : undefined });
   return (
     <details className="alm-infoline">
-      <summary><span>{tidy(list.length ? `合伙人：${list.map((p) => `${partnerLabel(p.name).replace(/^合伙人(?=.)/, '')}（属${animalOf(gzOfYear(p.year))}）`).join('、')}` : '有合伙人？填出生年，看哪天冲到他')}</span></summary>
+      <summary><span>{tidy(list.length ? `合伙人：${list.map((p) => `${partnerLabel(p.name).replace(/^合伙人(?=.)/, '')}（属${animalOf(gzOfYear(p.year))}）`).join('、')}` : home ? '还有谁一起办？填出生年，看哪天冲到他' : '有合伙人？填出生年，看哪天冲到他')}</span></summary>
       {list.map((p, i) => (
         <p key={i} className="alm-src">{tidy(`${partnerLabel(p.name)}，${p.year}年生，属${animalOf(gzOfYear(p.year))}`)} <button type="button" className="dj-inline" aria-label={`去掉${partnerLabel(p.name)}`} onClick={() => put(list.filter((_, k) => k !== i))}>去掉</button></p>
       ))}

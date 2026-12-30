@@ -43,7 +43,7 @@ export function homeAsk(said: string, now: Date): HomeAns | null {
   if (illAll(q) && IS_WELL.test(q) && (IS_WHEN.test(q) || /[吗么嘛]$|能不能|会不会/.test(q)) && (IS_SICK.test(q) || IS_KIN.test(q)) && (!PICK_DAY.test(q) || HEAL.test(q)) && !DOWN.test(q.replace(/[好能会]不[好能会]/g, '')))
     return { none: '哪天能好，黄历算不出来，听医生的，好好养着。想挑哪天去看病、复查，点下面。', hits: [{ id: 'qiuyi' }] };
   if (sickAll(q) && IS_SICK.test(q) && /怎么办|咋办|怎么弄|咋弄/.test(q)) return { none: SEE_DOCTOR, hits: [] };
-  if (/合不合|合得来|(?<!不)合适|般配|配不配/.test(q) && /[和跟与同俩]|两个?人|两口子|我们|咱们|八字|属相|生肖/.test(q) && pairAll(q)) return { none: '两个人合不合，填两人的生日就有。只是老书上的说法，日子怎么过还看两个人。', hits: [], link: HEHUN, more: [SUYAO] };
+  if (/合不合|合得来|(?:^|[^不])合适|般配|配不配/.test(q) && /[和跟与同俩]|两个?人|两口子|我们|咱们|八字|属相|生肖/.test(q) && pairAll(q)) return { none: '两个人合不合，填两人的生日就有。只是老书上的说法，日子怎么过还看两个人。', hits: [], link: HEHUN, more: [SUYAO] };
   // 吵架：不推约会的日子，也不怪风水。问哪天和好、挨了打的不在这里
   if (/吵架|吵嘴|拌嘴|斗嘴/.test(q) && rowAll(q)) return { none: '吵架不看日子，也不怪风水。先都歇一歇，等气消了再坐下来说。', hits: [] };
   // 属什么的问一年：答犯不犯太岁；年底问今年的，说清还剩几天，把明年也说了

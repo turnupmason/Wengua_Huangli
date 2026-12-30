@@ -36,7 +36,7 @@ function place(el: HTMLElement, undo: boolean): boolean {
 }
 
 export function Feel() {
-  const [gone, setGone] = useState<{ say: string; /** 撤不回来（后来又改过）给 false */ undo?: () => boolean; keys?: string[] } | null>(null);
+  const [gone, setGone] = useState<{ say: string; /** 撤不回来（后来又改过）给 false */ undo?: () => boolean; /** 又动了同一样东西：旧的「撤回」收掉（r21h-1） */ stale?: () => boolean } | null>(null);
   const [back, setBack] = useState<{ y: number; at: string } | null>(null);
 
   useEffect(() => {
@@ -67,12 +67,12 @@ export function Feel() {
       setTimeout(() => {
         const now = mine(), keys = [...new Set([...Object.keys(was), ...Object.keys(now)])].filter((k) => was[k] !== now[k]);
         if (!keys.length) return;
-        // 又动了同一样东西（取消以后定了新的一天）：旧的「撤回」收掉，点了会把新定的冲掉（r21h-1）
-        if (!off) { setGone((g) => (g?.keys?.some((k) => keys.includes(k)) ? null : g)); if (keys.some((k) => kindOfKey(k) === 'mine') && !el.matches(SELECT)) haptic('ok'); return; }
+        if (!off) { if (keys.some((k) => kindOfKey(k) === 'mine') && !el.matches(SELECT)) haptic('ok'); return; }
         haptic('off');
-        setGone({ say: `已${label}`, keys, undo: () => {
+        const stale = () => keys.some((k) => (localStorage.getItem(k) ?? undefined) !== now[k]);
+        setGone({ say: `已${label}`, stale, undo: () => {
           // 整份写回：这几秒里又改过的，写回去会把后来改的也盖掉，不撤
-          if (keys.some((k) => (localStorage.getItem(k) ?? undefined) !== now[k])) return false;
+          if (stale()) return false;
           for (const k of keys) if (was[k] === undefined) localStorage.removeItem(k); else localStorage.setItem(k, was[k]);
           for (const x of EVTS) window.dispatchEvent(new Event(x));
           return true;
@@ -142,6 +142,7 @@ export function Feel() {
     const off = () => (gone ? setGone(null) : setBack(null));
     const slide = () => { slid = Date.now(); el.classList.remove('is-on'); if (!gone && Math.abs(scrollY - back!.y) < innerHeight * 0.5) off(); /* 自己滑回去了 */ };
     const t = setInterval(() => {
+      if (gone?.stale?.()) return off();
       if (!gone && page() !== back!.at) return off(); // 慢机器上换页那一下可能早过了这里开始听，记着是哪一页点的再比
       const on = Date.now() - slid > 250 && place(el, !!gone);
       el.classList.toggle('is-on', on);

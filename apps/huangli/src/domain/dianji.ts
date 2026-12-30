@@ -451,11 +451,11 @@ export const DIANJI_GUIDES: { id: string; label: string; picks: DianjiGuidePick[
   },
   {
     id: 'nianqing',
-    label: '阴阳师、面相、桃花',
+    label: '阴阳师、面相、属相',
     picks: [
       { book: 'B072', section: '这部书是什么', why: '题安倍晴明的日本阴阳道历注，阴阳师故事里的那一套' },
       { book: 'B082', section: '卷上二：陈抟先生风鉴——形神气色的总纲', why: '古人看面相先看什么：形、神、气、色' },
-      { book: 'B080', section: '桃花', why: '命里的桃花怎么看，墙内墙外各指什么' },
+      { book: 'B080', section: '流行合婚法之三：属相合婚', why: '哪两个属相老话说合、哪两个说冲，作者又怎么看' },
     ],
   },
 ];

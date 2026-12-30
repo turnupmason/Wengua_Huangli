@@ -24,7 +24,7 @@ const ids = (r: EventSearch) => r.hits.map((h) => h.id);
 const hrefs = (r: EventSearch) => [r.link, ...(r.more ?? [])].filter(Boolean).map((l) => l!.href);
 const text = (r: EventSearch) => [r.none, ...r.hits.map((h) => h.note), ...[r.link, ...(r.more ?? [])].map((l) => l?.label)].filter(Boolean).join('｜');
 /** 没对上时的那几句 */
-const VAGUE = /还没有单独的一条|没有找到|可能是下面这几件/;
+const VAGUE = /没认出|还没有单独的一条|没有找到|可能是下面这几件/;
 /** 拿来凑数的三件 */
 const FILL: EventId[] = ['chuxing', 'yanke', 'qiyue'];
 const w = (s: string) => s.trim().split(/\s+/);

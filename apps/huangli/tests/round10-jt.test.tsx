@@ -114,7 +114,7 @@ describe('新发现 1（rH）、H-32、H-34、新发现 4（rH）：按你家另
 describe('A-04、新发现 3（rH）：出远门一行', () => {
   it('12/26 往亡：说不宜出远门并点出往亡；12/18 归忌：说回家、回程另挑；「只管出远门」只一次', async () => {
     let r = await page('2026-12-26');
-    await waitFor(() => expect(T(r, '.today-hours')).toMatch(/不宜出远门（[^）]*往亡/), { timeout: 5000 });
+    await waitFor(() => expect(T(r, '.today-hours')).toMatch(/不宜出远门（[^）]*）；逢往亡/), { timeout: 5000 });
     expect(count(T(r, '.today-hours'), '只管出远门')).toBeLessThanOrEqual(1);
     r.unmount();
     r = await page('2026-12-18');
@@ -137,7 +137,7 @@ describe('H-01、H-26', () => {
     const r = await page('2026-12-09', { jia: { name: '我们家', birth: '1990-05-02', nvBirth: '1992-08-09', lead: '丈夫', kids: [{ name: '宝宝', birth: '2026-11-29' }] } });
     // 第七轮 J7：宝宝满月也带等级
     // fix16 A02：12/09 宝宝还没满月（满月 12/27），标「未满月」不标等级（选日子写「还没满月…这天不办」）；首颗写「满月」
-    expect(r.container.querySelector('.today-hero .today-quick > div > button')?.textContent).toBe('满月28日'); // 第十轮复测 p15-N1：写哪天满月
+    expect(r.container.querySelector('.today-hero .today-quick > div > button')?.textContent).toBe('满月28日起'); // 第十轮复测 p15-N1：写哪天满月；「起」：那天才满月，不是说那天就合适（盲审四 v18m-4）
   });
 });
 

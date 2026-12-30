@@ -68,7 +68,7 @@ export { lunarToSolar };
 export interface Occ { date: string; title: string; lunar?: string; note?: string; n?: number }
 const WORD: Record<DayKind, string> = { birth: '农历生日', ji: '忌日', wed: '结婚', cert: '领证', move: '搬家', open: '开业', other: '', god: '圣诞' };
 /** 「三山国王圣诞」；自己写了「天公生」「妈祖诞」的不再加；正月初五的财神，民间叫「迎财神」（书里的财神圣诞是另一天）。 */
-const godTitle = (n: string, x?: { m: number; d: number }) => (x?.m === 1 && x.d === 5 && /财神/.test(n) ? '迎财神' : /[诞生]$|生日$/.test(n) ? n : `${n}圣诞`);
+const godTitle = (n: string, x?: { m: number; d: number }) => (x?.m === 1 && x.d === 5 && /财神/.test(n) ? '迎财神' : x?.m === 12 && /灶/.test(n) ? `拜${n}` /* 腊月送灶不是生日（盲审四 v26m-L1） */ : /[诞生]$|生日$/.test(n) ? n : `${n}圣诞`);
 /** 自己把「生日」「结婚纪念日」也写进名字里的，不重说一遍（「结婚结婚纪念日」）。 */
 const bare = (x: FamilyDay) => x.name.replace(x.kind === 'birth' ? /的?(农历|公历)?生日$/ : x.kind === 'ji' ? /的?忌日$/ : x.kind === 'other' ? /$^/ : new RegExp(`(${WORD[x.kind]})?(纪念日|周年)?$`), '');
 /** 只写「在一起」是半句话，叫「在一起纪念日」；名单、发给家人、日历同一个叫法。 */

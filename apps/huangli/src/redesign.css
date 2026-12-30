@@ -242,6 +242,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .alm-jia-eight button.none[aria-pressed='false'] { color: var(--mo-2); }
 /* 走查 2026-12-22：新版 Safari、Chrome 把折叠框的内容另包一层，写在折叠框上的 gap 不管用（出生地标签和上面的说明贴在一起），改成每块自己的上边距 */
 .app .alm-jia-fine[open] { gap: 0; }
+.app button.dj-inline + .alm-jia-fine { margin-top: 8px; } /* 「用手机量大门朝向」的下划线不贴着横线 */
 .app .alm-jia-fine.alm-jia-fine > :not(summary) { margin-top: 18px; }
 /* 勾选框全站一个样（单选圈在 pro.css .pro-edition 里）：系统在深色里把空框画成一块纯黑，像已经涂上（2026-12-24 真 iPhone 截图） */
 .app input[type='checkbox']:not([role='switch']) { appearance: none; display: inline-grid; place-content: center; flex: none; width: 22px; height: 22px; margin: 0; padding: 0; border: 1.5px solid var(--mo-3); border-radius: 6px; background: none; }
@@ -263,7 +264,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 
 /* ---------- 所有「点开看」：墨色、右侧 ›，打开转 90°；赭色只留给提醒（原来一半赭一半朱） ---------- */
 .app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .zone-settings) > summary {
-  list-style: none; display: flex; align-items: center; gap: 0; min-height: 44px; cursor: pointer; /* 2026-12-17：标题文字分成几块时中间不留空（「另外 3 天 为什么」） */
+  list-style: none; display: flex; align-items: center; gap: 0; min-height: 44px; padding-block: 8px; cursor: pointer; /* 2026-12-17：标题文字分成几块时中间不留空（「另外 3 天 为什么」）；上下留白：折成两行时字不贴线（盲审四 v23m-L3） */
   color: var(--mo); font: 400 var(--fs-md)/1.5 var(--sn);
 }
 .app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .alm-infoline, .dj-tool-head > details, .zone-settings) > summary::-webkit-details-marker { display: none; }
@@ -273,13 +274,14 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .alm-infoline, .dj-tool-head > details, .zone-settings)[open] > summary::after { transform: rotate(90deg); }
 .app .alm-rank > :is(.alm-rank-behind, .alm-rank-rule) { border-top: 1px solid var(--rule); }
 .app .alm-rank-sep { display: none; }
+.app summary.alm-basis-title { letter-spacing: 0; } /* 和上下几行同一种字距 */
 @media (prefers-reduced-motion: reduce) { .app summary::after { transition: none; } }
 
 /* ---------- 候选清单：等级章一律端正方角；「最吉」是绿字小标，不再是斜放的赭章；日期数字墨色（只有上吉行是绿） ---------- */
 .app .seal { transform: none; border-radius: 4px; }
 .app .seal.is-best { background: none; border: 0; padding: 0; color: var(--ji); font: 600 var(--fs-sm)/1.4 var(--sn); }
 .app .seal.is-best::before { content: '★ '; }
-.app .alm-list .seals { display: grid; justify-items: end; gap: 4px; }
+.app .alm-list .seals { display: grid; justify-items: end; gap: 4px 8px; }
 .app .alm-list .d b { color: var(--mo); }
 .app .alm-list li:has(.seal.is-top) .d b { color: var(--ji); }
 .app .alm-list .t .v { font: 600 var(--fs-md)/1.5 var(--sn); color: var(--mo); }
@@ -297,12 +299,11 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
   .app .leaf-foot > div { grid-template-columns: 1fr; gap: 4px; }
   .app .leaf-foot dt { font-weight: 600; color: var(--mo-2); }
 }
-.app .leaf-foot-more > summary { padding: 0 19px 0 16px; }
+.app .leaf-foot-more > summary { padding-inline: 16px 19px; }
 .app .zone-settings > summary { padding-right: 0; } /* 和上下几行的 › 一条竖线（盲审二 s23m-L2） */
 .app .today-hours > .zone-settings { border-top: 1px solid var(--rule); }
-.app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more) > summary::before { content: none; }
 .app :is(.alm-listquote, .alm-why-note, .pick-fixed-books, .alm-basis details:not([class])) > summary {
-  list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; color: var(--mo); font: 400 var(--fs-md)/1.5 var(--sn);
+  list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding-block: 8px; cursor: pointer; color: var(--mo); font: 400 var(--fs-md)/1.5 var(--sn);
 }
 .app :is(.alm-listquote, .alm-why-note, .pick-fixed-books, .alm-basis details:not([class])) > summary::-webkit-details-marker { display: none; }
 .app :is(.alm-listquote, .alm-why-note, .pick-fixed-books, .alm-basis details:not([class])) > summary::after { content: '›'; margin-left: auto; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s; }
@@ -343,7 +344,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 html[data-ptr] .app :is(button, a, summary):focus-visible { outline: none !important; }
 .app :is(button, a, select, input, summary, textarea):focus-visible, .app .alm-grid .alm-cell:focus-visible, .app .alm-events button:focus-visible { outline: 2px solid var(--mo); outline-offset: 2px; }
 .app .alm-search input:focus-visible { outline: 2px solid var(--mo); }
-.app .today-date:has(input:focus-visible) { outline: 2px solid var(--mo); outline-offset: 2px; } /* 第十一轮键盘走查：日期框是透明盖在上面的，框画在外层 */
+.app :is(.alm-jia, .alm-pick, .today-often-pick) :is(input, select, button, summary) { scroll-margin-block: calc(var(--app-safe-top) + 84px) 104px; } /* 按 Tab 走进去的格子，不藏在贴底的「保存」后面（v20m-5） */
+html:not([data-ptr]) .app .today-date:has(input:focus) { outline: 2px solid var(--mo); outline-offset: 2px; } /* 第十一轮键盘走查：日期框是透明盖在上面的，框画在外层 */
 
 /* 委托页头：「‹ 全部委托」放到标题上方当返回，不折行；委托号不拆开 */
 .app .alm-pagehead:has(> .pro-back) { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
@@ -765,7 +767,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 .app :is(.pro-final, .alm-jia-ok, .acct-primary, .dj-run button):disabled { opacity: 1; background: var(--rule); color: var(--mo-3); box-shadow: none; }
 
 /* 展开记号统一（同上面那组）：「会员可看逐日等级…」原来露浏览器自带的 ▶，「关于某事，先看这几句」用前置小 ▸；改成右侧「›」、展开转 90°，字体不动 */
-.app :is(.pick-benefits, .alm-notes) > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding-block: 0; }
+.app :is(.pick-benefits, .alm-notes) > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding-block: 8px; }
 .app :is(.pick-benefits, .alm-notes) > summary::-webkit-details-marker { display: none; }
 .app .alm-notes > summary::before { content: none; }
 .app :is(.pick-benefits, .alm-notes) > summary::after { content: '›'; margin-left: auto; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s; }
