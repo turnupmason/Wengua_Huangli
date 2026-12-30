@@ -36,3 +36,19 @@ it('介绍页典籍部数与书目一致', async () => {
   // 门类都算进去了（新加门类要在介绍页归一类）
   expect(new Set(all.map((b) => b.field))).toEqual(new Set(['zeri', 'tianwen', 'liuren', 'qimen', 'yunqi', 'suishi', 'minsu', 'qiming', 'bazi', 'fengshui', 'qinxing', 'xiangshu', 'daojiao', 'riben']));
 });
+
+/** 2026-12-29：介绍页「平常不容易见到的几部」写的底本，照书目的 era、edition，不许写得比书目多。 */
+it('介绍页列的稀见底本与书目一致', async () => {
+  const { BOOKS } = await import('../src/domain/dianjiBooks');
+  const html = readFileSync(resolve('../../site/huangli/index.html'), 'utf8');
+  const rows = [.../<div class="tools rare">([\s\S]*?)<\/div>/.exec(html)![1].matchAll(/\?b=(B\d+)"><b>(《[^》]+》)[^<]*<\/b>([^<]*)</g)];
+  expect(rows).toHaveLength(6);
+  const must: Record<string, string[]> = { B102: ['崇祯', '1636', '三十四卷'], B079: ['成化八年（1472）', '残', '朱权'], B098: ['崇祯十年（1637）', '国家图书馆藏', '第一册'], B099: ['上海图书馆藏抄本', '残册', '北宋'], B031: ['唐代', '清'], B101: ['清', '京都大学', '七言'] };
+  for (const [, id, title, say] of rows) {
+    const b = BOOKS[id];
+    expect(b.title).toBe(title);
+    for (const w of must[id]) { expect(say, `${id} 介绍页`).toContain(w); expect(b.era + b.edition + b.author + b.about, `${id} 书目`).toContain(w); }
+  }
+  expect(BOOKS.B031.about).toContain('卷三十一至六十九缺');
+  expect(html.replace(/<!--[\s\S]*?-->/g, '')).not.toMatch(/手抄/);
+});
