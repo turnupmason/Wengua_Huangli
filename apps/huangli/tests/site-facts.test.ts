@@ -72,7 +72,7 @@ describe('每个结论都有出处', () => {
     expect(text(/<blockquote class="shu">(.*?)<\/blockquote>/.exec(body)![1])).toBe(rule.section + quote.replace(/[，。、：\s]/g, '').replace(rule.section!, ''));
     const gz = dayFacts('2027-04-17').ganzhi;
     expect(body).toContain(`<mark>${gz}</mark>`);
-    expect(text(body)).toContain(`列了 ${quote.match(/[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]/g)!.length} 个日子，${gz}在里头`);
+    expect(text(body)).toContain(`列了 ${quote.match(/[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]/g)!.length} 个好日子，${gz}在里头`);
     expect(rule.listQuote).toContain(gz);
   });
   it('八部书：名字、次序同评级用的那八部；年代照典籍书目', () => {
