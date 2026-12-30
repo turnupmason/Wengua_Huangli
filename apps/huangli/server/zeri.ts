@@ -53,7 +53,7 @@ export const beijingToday = (now: Date) => new Date(now.getTime() + 8 * 3600e3).
 const TIER_CLS: Record<string, string> = { 上吉: 'top', 次吉: 'ji', 平: 'ping', 凶: 'xiong', 大凶: 'worst' };
 export const seal = (t: ZongTier) => `<b class="seal ${TIER_CLS[t]}">${t}</b>`;
 /** 标题字（scripts/build-topic-font.py 改名）。 */
-const TOPIC_FONT = '/huangli/app/assets/topic-575df0c3.woff2';
+const TOPIC_FONT = '/huangli/app/assets/topic-c3ce9c7b.woff2';
 /** 人不在东八区的：这页按北京时间，说清北京今天是哪天，一点就到黄历里按当地时间看（2026-12-30 盲审：同一件事两页两个日子，没说是时区）。 */
 const ABROAD = `<p class="bj" hidden>这页按北京时间，北京今天是<b></b>。<span class="say">换成你当地的时间，哪天好、什么等级、几点能用都可能不同。</span><a href="${APP}#/pick">按我这边的时间看 ›</a></p><script>(function(p){if(new Date().getTimezoneOffset()===-480)return;var d=new Date(Date.now()+288e5),g=document.querySelector('.sn .go');p.querySelector('b').textContent=(d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日';if(g&&/pick/.test(g.href))p.querySelector('a').href=g.href;p.hidden=false;
 var e=p.dataset.e,t=new Date(),z=function(n){return(n<10?'0':'')+n},f=t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate());if(!e||!window.Intl)return;
@@ -380,6 +380,7 @@ var MOON='M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z',SUN='M12 8a4 4 0 1 0 0 
 t.hidden=m.hidden=false;ic();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',ic);t.onclick=function(){var x=dark()?'light':'dark';n.media=x==='dark'?'all':'not all';put('wengua.web.theme',x);ic()};
 m.onclick=function(e){var o=m.getAttribute('aria-expanded')!=='true';bar(o);if(o&&!e.detail)l.querySelector('a').focus()};
 d.addEventListener('keydown',function(e){if(e.key==='Escape'&&l.classList.contains('on')){shut();m.focus()}});
+d.addEventListener('pointerdown',function(e){if(!l.classList.contains('on')||m.contains(e.target)||l.contains(e.target))return;shut();var f=function(x){x.preventDefault();x.stopPropagation()};d.addEventListener('click',f,{capture:true,once:true});setTimeout(function(){d.removeEventListener('click',f,true)},400)}); /* 点菜单外面，第一下只关菜单，不点到底下的链接 */
 ['click','focusin'].forEach(function(k){d.addEventListener(k,function(e){if(!m.contains(e.target)&&(!l.contains(e.target)||(k==='click'&&e.target.closest('a'))))shut()})});
 var z=d.querySelector('[data-z]');z.onclick=z.onauxclick=function(){put('huangli.zt',z.dataset.z)};if(d.documentElement.lang==='zh-Hant')d.addEventListener('click',function(e){var a=e.target.closest('a[href^="${APP}"]');try{if(a&&!localStorage.getItem('huangli.zt'))put('huangli.zt','fan')}catch(x){}},true) /* 看繁体的人点进黄历，还是繁体 */})()`;
 /** 公司标志，同介绍页顶栏。 */

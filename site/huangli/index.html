@@ -482,6 +482,7 @@ body { text-spacing-trim: space-all; }
 }
 @media (min-width: 560px) { .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 720px) {
+  .hero h1 { font-size: 44px; }
   .lead { text-wrap: balance; } /* 宽屏上导语只两三行：各行差不多长，末行不剩两三个字 */
   .wrap, .sn-in { padding: 0 24px; }
   section.sec { padding: 72px 0; }
@@ -991,7 +992,7 @@ body { text-spacing-trim: space-all; }
         <p class="per">免费版的全部，再加上下面这些。<span class="nw">月付、年付一样。</span></p>
         <details class="fold" data-mfold open>
           <summary>会员包含什么？</summary>
-          <ul><li>117&nbsp;件事按事选日，每天写明依据</li><li>按「我家」生年、房子朝向加判，推荐时辰</li><li class="wide">推算 21&nbsp;项都不限次数（有几项平时就免费）：八字合婚、起名、解梦、小六壬、出行、文昌位、本命与流年、修房动土方位、哪年哪月动工、大门与水路方位等</li><li>婚嫁按两人的生肖，看整月每一天</li><li>「今天对你」往后每一天</li><li>日课单的筛日、两日比较、定日与定稿</li><li>我们家的一年：全年家里的生日、忌日、过节和定好的事，带钟点，能打印<small>最近的月份免费看</small></li><li class="wide">典籍其余篇目（各书第二篇起）与全文检索<small>每本书的白话讲解免费看</small></li></ul>
+          <ul><li>117&nbsp;件事按事选日，每天写明依据</li><li>按「我家」生年、房子朝向加判，推荐时辰</li><li class="wide">推算不限次数：天天免费的 6&nbsp;项以外，其余 15&nbsp;项也随便用：八字合婚、起名、解梦、小六壬、出行、文昌位、本命与流年、修房动土方位、哪年哪月动工、大门与水路方位等</li><li>婚嫁按两人的生肖，看整月每一天</li><li>「今天对你」往后每一天</li><li>日课单的筛日、两日比较、定日与定稿</li><li>我们家的一年：全年家里的生日、忌日、过节和定好的事，带钟点，能打印<small>最近的月份免费看</small></li><li class="wide">典籍其余篇目（各书第二篇起）与全文检索<small>每本书的白话讲解免费看</small></li></ul>
         </details>
         <div class="opts">
           <div class="opt">
@@ -1482,6 +1483,13 @@ function dismiss(e) {
 }
 document.addEventListener('click', dismiss);
 document.addEventListener('focusin', dismiss);
+document.addEventListener('pointerdown', function (e) { // 点菜单外面，第一下只关菜单，不点到底下的链接
+  if (menu.getAttribute('aria-expanded') !== 'true' || menu.contains(e.target) || sections.contains(e.target)) return;
+  closeMenu();
+  function eat(x) { x.preventDefault(); x.stopPropagation(); }
+  document.addEventListener('click', eat, { capture: true, once: true });
+  setTimeout(function () { document.removeEventListener('click', eat, true); }, 400);
+});
 // 目录和正文的同页链接按相同方式处理，焦点随用户移到目标。
 function reveal(hash) {
   var target = document.getElementById(hash.slice(1));

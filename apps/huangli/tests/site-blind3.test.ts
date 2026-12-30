@@ -282,7 +282,7 @@ describe('第十轮盲审', () => {
   const text = (h: string) => h.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
   it('日子卡写日干支、建除，黄道写哪一神', () => {
     const t = text(page('banjia'));
-    expect(t).toContain('农历腊月十六（壬寅日，除日），冲猴');
+    expect(t).toContain('农历腊月十六（壬寅日，除日，金匮黄道），冲猴');
     expect(t).toContain('好在黄道日（金匮）');
   });
   it('婚嫁算「平」的生肖写出原因；相害的写明等级没改；几点能用只写一次', () => {
@@ -310,8 +310,8 @@ describe('第十一轮盲审', () => {
   const text = (h: string) => h.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
   it('婚嫁卡：比几部书合看低一等的生肖，个个写出原因（属鼠 2 月 21 日漏过）', async () => {
     for (let k = 1; k <= 12; k++) {
-      const m = `2027-${String(k).padStart(2, '0')}`, w = weddingPick(m, null), why = /各生肖为什么不一样<\/summary>([\s\S]*?)<\/details>/.exec(page(`jiaqu/${m}`))?.[1] ?? '';
-      const told = [...text(why).matchAll(/属([^的]+)的新娘[^。]*降(?:成|一等)/g)].flatMap((x) => x[1].split('、'));
+      const m = `2027-${String(k).padStart(2, '0')}`, w = weddingPick(m, null), why = /这天各生肖什么等级、为什么<\/summary>([\s\S]*?)<\/details>/.exec(page(`jiaqu/${m}`))?.[1] ?? '';
+      const told = [...text(why.replace(/<dl[\s\S]*?<\/dl>/g, '')).matchAll(/属([^的]+)的新娘[^。]*降(?:成|一等)/g)].flatMap((x) => x[1].split('、'));
       for (const z of w.good ?? []) {
         const d = eventMonth(m, 'jiaqu', { bride: z }).days.find((x) => x.date === w.date)!;
         if (d.zonghe!.base !== d.zonghe!.tier) expect(told, `${w.date} ${z}`).toContain(ZODIAC.find((x) => x.zhi === z)!.animal);
@@ -356,5 +356,13 @@ describe('第十二轮盲审', () => {
   it('丧事：每月领头那天逢岁破也写明；周末没有的写清是哪个月', () => {
     expect(text(page('chubin'))).toContain('2月2日（周二）逢岁破');
     expect(text(page('jiaqu/2027-04'))).toContain('5月的周末没有');
+  });
+  it('按月页有十二生肖那张表，上面不再把好生肖列一遍；每部书的小字收进「这些字怎么看」', () => {
+    const h = page('lingzheng/2027-02'), top = h.slice(0, h.indexOf('<details class="why"'));
+    expect(text(top)).toContain('要避开的女方');
+    expect(text(top)).not.toContain('次吉的女方');
+    expect(text(h)).toContain('次吉的女方');
+    expect(page('banjia')).toContain('<summary>这些字怎么看</summary>');
+    expect(text(page('gaiwu'))).toContain('这天冲当年太岁（岁破）');
   });
 });
