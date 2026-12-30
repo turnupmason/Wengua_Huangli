@@ -144,7 +144,9 @@ describe('按事看吉日目录右边那个日子（7.05）', () => {
   });
   it('最上面几件标题就写着「最近挑哪天」：没有预先算好的也在服务端写出日子、星期和等级，和点进去同一天；北京时间过了零点，昨天的不留', () => {
     const top = (at: string) => [...zeriPage('/zeri/', false, new Date(at)).html.split('最近挑哪天</h2>')[1].split('</ul>')[0].matchAll(/href="[^"]*\/(\w+)">[^]*?<\/li>/g)].map((m) => [m[1], /class="nw">(\d+月\d+日)<\/span><span class="nw"><span class="desc">(周.|清明|大年初一)(?:，工作日)?<\/span><b class="seal/.exec(m[0])?.slice(1).join('（') + '）'] as const);
-    const before = top('2026-12-27T15:59:00Z'), after = top('2026-12-27T16:01:00Z');
+    const dated = (at: string) => top(at).filter(([e]) => e !== 'jiaqu'); // 结婚、领证要看生肖，不给一个日子（第十二轮盲审加的两行）
+    const before = dated('2026-12-27T15:59:00Z'), after = dated('2026-12-27T16:01:00Z');
+    expect(zeriPage('/zeri/', false).html.split('最近挑哪天</h2>')[1].split('</ul>')[0].match(/按生肖看 ›/g)).toHaveLength(2);
     expect(before).toHaveLength(6);
     for (const [e, d] of before) expect(zeriPage(`/zeri/${e}`, false, new Date('2026-12-27T15:59:00Z')).html.replace(/<[^>]+>/g, ''), e).toContain(d.split('（')[0]);
     expect(before.find(([e]) => e === 'titou')![1]).toBe('12月27日（周日）');
