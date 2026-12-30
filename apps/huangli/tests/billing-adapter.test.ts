@@ -7,9 +7,11 @@ const rc = vi.hoisted(() => ({
   getCustomerInfo: vi.fn(),
   purchase: vi.fn(),
 }));
-vi.mock('../src/services/cloud', () => ({
+const me = vi.hoisted(() => ({ id: 'demo', email: 'demo@example.test' }));
+vi.mock('../src/services/cloud', async (orig) => ({
+  ...(await orig<object>()),
   CLOUD: { revenueCatWebKey: 'demo' }, webStoreReady: () => true, accountsReady: () => true,
-  supabase: async () => ({ auth: { getSession: async () => ({ data: { session: { user: { id: 'demo', email: 'demo@example.test' } } } }) } }),
+  supabase: async () => ({ auth: { getSession: async () => ({ data: { session: { user: me } } }) } }),
 }));
 vi.mock('@revenuecat/purchases-js', () => ({
   Purchases: { configure: () => rc }, ErrorCode: { UserCancelledError: 1234 },
@@ -24,6 +26,13 @@ beforeEach(() => {
   rc.getCustomerInfo.mockResolvedValue({ entitlements: { active: {} }, activeSubscriptions: new Set() });
 });
 afterEach(() => { vi.clearAllMocks(); vi.restoreAllMocks(); });
+it('微信账号的假邮箱不交给付款页，由它自己问', async () => {
+  await shop.buy(yearly);
+  expect(rc.purchase.mock.calls[0][0]).toMatchObject({ customerEmail: 'demo@example.test' });
+  me.email = `wx_${'0'.repeat(40)}@wechat.wengualabs.com`;
+  try { await shop.buy(yearly); } finally { me.email = 'demo@example.test'; }
+  expect(rc.purchase.mock.calls[1][0]).not.toHaveProperty('customerEmail');
+});
 it('同一次查询提供两个周期的币种和试用天数，购买使用对应的黄历套餐', async () => {
   expect(await shop.offers!()).toEqual({ [monthly]: { currency: 'CNY', price: '¥28', trialDays: 7 }, [yearly]: { currency: 'CNY', price: '¥248', trialDays: 0 } });
   expect(rc.getOfferings).toHaveBeenCalledOnce();

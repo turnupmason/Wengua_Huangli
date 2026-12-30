@@ -6,7 +6,7 @@
  * 不调用梅花易数的 claim-purchases（它只管权益 member）。只卖包月、包年（D-0007）。
  */
 import type { Package, Purchases } from '@revenuecat/purchases-js';
-import { CLOUD, accountsReady, supabase, webStoreReady } from './cloud';
+import { CLOUD, accountsReady, realEmail, supabase, webStoreReady } from './cloud';
 import type { PurchasesPackage } from '@revenuecat/purchases-capacitor';
 import { isNative } from './native';
 
@@ -89,7 +89,7 @@ async function ready(): Promise<{ purchases: Purchases; email: string | null }> 
   const { Purchases } = await import('@revenuecat/purchases-js');
   if (!rc) rc = Purchases.configure({ apiKey: CLOUD.revenueCatWebKey, appUserId: u.id });
   else if (rc.getAppUserId() !== u.id) await rc.changeUser(u.id);
-  return { purchases: rc, email: u.email ?? null };
+  return { purchases: rc, email: realEmail(u.email) /* 没有真邮箱的，付款页自己会问 */ };
 }
 
 /** 只看黄历的 Offering：梅花易数的 Offering（current）里是梅花易数会员，绝不能在这里卖出去。 */

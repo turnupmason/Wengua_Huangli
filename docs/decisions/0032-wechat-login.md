@@ -9,7 +9,7 @@
 1. App（iOS，iPhone 与 iPad）用腾讯官方微信 SDK 2.1.0（`ios/App/WechatSDK/`，按官方地址与校验值拉取，SDK 文件不进 Git）拿一次性 code。
 2. 服务器 `POST /api/auth/wechat`（`server/wechat.ts`）用 AppSecret 向微信换 unionid，在共用 Supabase 里找到或新建账号，回一次性登录凭据；App 用 `verifyOtp` 换成正常会话。会员、「我家」等照旧按 Supabase 用户 id。
 3. 一个微信号（unionid）一个账号：账号邮箱由 unionid 推出（`wx_<哈希>@wechat.wengualabs.com`，不收信、不显示），不另建对照表。以后梅花易数接微信登录照同一规则，同一个人还是同一个账号。
-4. 只在装了微信、且 App 填了 AppID 的 iPhone 上显示「微信登录」，排在「通过 Apple 登录」前面；Apple 登录照旧保留（App Store 4.8）。网页版暂不做（要另建「网站应用」扫码登录）。
+4. 只在装了微信、且 App 填了 AppID 的 iPhone 上显示「微信登录」，排在「通过 Apple 登录」前面；Apple 登录照旧保留（App Store 4.8）。网页版暂不做（要另建「网站应用」扫码登录；2026-12-29 已做，见 D-0049）。
 
 ## 与 D-0005 的关系
 

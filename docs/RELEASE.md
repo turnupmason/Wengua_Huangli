@@ -16,6 +16,7 @@
 | R10 | 生产数据库迁移（如需黄历专用表） | 目前不需要 | — |
 | R11 | 黄历 Worker 设密钥 `SHARE_SIGNING_KEY`（随机长串，`npx wrangler secret put SHARE_SIGNING_KEY`）：选日子分享链接的签名（D-0022 第 33 点，`server/shareSign.ts`）。不设时分享链接不带签名，收件人打开只引导自己查、不显示等级；换密钥后旧链接核对不上 | R2 | **2026-12-09 已设**（只存在 Cloudflare） |
 | R12 | 放出「存到账号」（D-0041）：①隐私政策改好上线（**2026-12-29 已上线**，官网 PR #26）；②Cloudflare 后台给 `wengua-huangli` 设密钥 `SUPABASE_SERVICE_ROLE_KEY`（Supabase → Project Settings → API；微信登录也用它），**必须先设**：隐私政策写了在梅花易数那边注销的，黄历资料几天内自动删，不设要等一年；③`apps/huangli/wrangler.jsonc` 里去掉 `durable_objects`、`migrations` 两行的注释，同一次把 `KEEP_ON` 改成 `"1"`，合主线自动部署（建过以后后台退不回之前的版本，所以开之前不建，2026-12-22）；④真账号在两台设备上走一遍：存、合、删、注销。Durable Object 随部署自己建好，不用在后台建东西 | 创始人点头；R2 | **2026-12-29 放开**：①②③已做；④创始人 2026-12-29 用测试账号在两台设备上走过：「都可以」 |
+| R13 | 放出网页版微信扫码登录（D-0049）：①微信开放平台网站应用审核通过；②`WECHAT_WEB_APP_ID`（wrangler.jsonc）与 `VITE_WECHAT_WEB_APP_ID`（.env.site）填同一个 AppID；③Worker 设密钥 `WECHAT_WEB_APP_SECRET`；④隐私政策、使用条款写上微信登录（原仓库） | 创始人后台 | 代码已做，编号空着时不出现按钮 |
 
 「存到账号」要留意的（R12）：
 - 要停就把 `KEEP_ON` 改回 `""`：不再存取，用户仍删得掉自己的。**不要删 `wrangler.jsonc` 的 `durable_objects`、`migrations`**，也不要改类名 `Keep`，那等于删掉所有人存的资料。

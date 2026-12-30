@@ -642,8 +642,8 @@ export function forgetMemberAlmanac() {
   }
 }
 
-/** 微信登录：App 拿到的一次性 code 交服务器（server/wechat.ts），换一次性登录凭据。 */
-export const wechatTokenHash = (code: string) => postFree<{ tokenHash: string }>('/api/auth/wechat', { code });
+/** 微信登录：微信给的一次性 code 交服务器（server/wechat.ts），换一次性登录凭据。web：网页扫码来的。 */
+export const wechatTokenHash = (code: string, web = false) => postFree<{ tokenHash: string }>('/api/auth/wechat', web ? { code, web } : { code });
 
 /** 核对分享、免费试算这类偶尔问一次的，最多等这么久（D-0047 第 46 条）。 */
 const LONGEST = 25000;
