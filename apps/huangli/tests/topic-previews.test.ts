@@ -10,7 +10,7 @@ import { nextMonth, zeriPage } from '../server/zeri';
 import { serveTopic } from '../worker/topics';
 
 afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); vi.unstubAllGlobals(); });
-function data(date: string, id: 'banjia' | 'anzang' | 'manyue') {
+function data(date: string, id: 'banjia' | 'anzang' | 'manyue' | 'chubin') {
   const m = date.slice(0, 7);
   const rows = [m, nextMonth(m), nextMonth(nextMonth(m))].map(month => publicTopicMonth(month, id)(date));
   return { date, rules: RULESET_TAG, events: { [id]: { day: rows[0].day!, months: rows.map(r => r.preview) } } };
@@ -21,7 +21,7 @@ const clock = (iso: string) => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setS
 describe('公开专题快照', () => {
   it.each([['banjia', '2026-12-31'], ['anzang', '2027-01-31'], ['manyue', '2028-02-29']] as const)('%s 在 %s 跨月与实时版一致，切繁体不重复读', async (id, date) => {
     clock(date + 'T22:30:00+08:00');
-    const row = data(date, id);
+    const row = data(date, id); if (id === 'anzang') Object.assign(row.events, data(date, 'chubin').events); // 出殡、安葬对着看
     const assets = { fetch: vi.fn(async () => Response.json(row)) };
     const expected = [false, true].map(hant => typeset(zeriPage('/zeri/' + id, hant).html)); // 出页时才排字（第三十三批）
     const compute = vi.spyOn(almanac, 'teaserOf');

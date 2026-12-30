@@ -954,7 +954,7 @@ const snOf = (event: EventId, lunar?: string) => (ruleOf(event) === 'jiaqu' || r
 /** 点了名的那一天要一起说的：几点后才能用、冲谁、往亡归忌、逢什么俗忌、清明另挑哪天、胎神、按当地钟点差在哪。 */
 type DayMore = DayTier & { late?: string; hour?: string; nh?: true; /** 都不太合时退到哪一段：「11–13 点」 */ nhAt?: string; chong?: string; wg?: string[]; up?: true; ts?: string; tzDiff?: { bj: ZongTier; hours: string }; sn?: string; sj?: string; qm?: string; books?: BestBooks };
 /** 点了名的那天挑几点（「9–11 点」），和选中那天、前一晚提醒同一处算（D-0042：免费预告也写钟点）；开席、看病、考试不挑。 */
-const hourAt = (event: EventId, date: string, cautions: string[], zhu?: Zhu, couple?: Couple, tz?: Tz): { hour?: string; nh?: true; nhAt?: string } => {
+export const hourAt = (event: EventId, date: string, cautions: string[], zhu?: Zhu, couple?: Couple, tz?: Tz): { hour?: string; nh?: true; nhAt?: string } => {
   if (NO_HOUR.has(event) || ZANG_EV.has(event)) return {};
   const { t, say } = hourUse(event, { cautions }, shichenOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple, tz?.(date) ?? 0, event).hours, couple);
   return t ? { hour: /（(\S+ 点)/.exec(t)?.[1] ?? t } : (event === 'jiaqu' || /都和新人/.test(say) /* 订婚、过大礼也先说（r11e-2） */) && couple ? { nh: true, ...((x) => (x ? { nhAt: x[1] } : {}))(/退一步用\S时（(\S+ 点)/.exec(say)) /* 定了那张卡写的就是这一段（r12j-2） */ } /* 白天没有好钟点，定之前就说（r11-B7） */ : {};

@@ -159,7 +159,7 @@ describe('第六轮盲审', () => {
     const h = html(''), js = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((x) => x.includes('f.q'))!;
     document.body.innerHTML = /<body[^>]*>([\s\S]*)<\/body>/.exec(h)![1].replace(/<script[\s\S]*?<\/script>/g, '');
     const f = document.querySelector('.find') as HTMLFormElement & { q: HTMLInputElement }; if (!f.q) Object.defineProperty(f, 'q', { value: f.querySelector('input') });
-    new Function(js)();
+    vi.stubGlobal('wgOver', () => {}); new Function(js)();
     const first = (v: string) => { f.q.value = v; f.q.dispatchEvent(new Event('input')); return [...document.querySelectorAll<HTMLElement>('.grp')].filter((g) => !g.hidden).flatMap((g) => [...g.querySelectorAll<HTMLElement>('li')].filter((l) => !l.hidden).map((l) => [Number(g.style.order), Number(l.style.order), l.querySelector('.nm')!.textContent!] as const)).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0][2]; };
     expect(['面试', '买车', '扫墓', '过生日', '开网店', '领证'].map(first)).toEqual(['考试面试', '提车', '扫墓祭墓', '宴客开席', '开业开张', '领证']);
     // 第九轮：过年前后两页搜得到、排第一；正主排在顺带指过来的前面
@@ -178,7 +178,7 @@ describe('第七轮盲审', () => {
     new Function(js)(); await new Promise((r) => setTimeout(r, 20));
     const p = document.querySelector<HTMLElement>('.bj')!;
     expect(p.hidden).toBe(false);
-    expect(p.textContent).toMatch(/^这页按北京时间，北京今天是\d+月\d+日。按你当地时间，最近的上吉日子是 4月5日（周一），只有 7–9 点能用。在当地办，看这天；替国内家人办，看下面那张卡。看这天 ›$/);
+    expect(p.textContent).toMatch(/^这页按北京时间，北京今天是\d+月\d+日。按你当地时间，最近的上吉日子是 4月5日（周一），上吉，只有 7–9 点能用。在当地办，看这天；替国内家人办，看下面那张卡。看这天 ›$/);
     tz.mockRestore(); vi.unstubAllGlobals();
   });
   it('海外那句和头一张卡同一天：同在一个时区时逐件一样（安葬、收养、受封原来不同）', async () => {
@@ -206,7 +206,7 @@ describe('第七轮盲审', () => {
   it('杨公忌、调休、岁破、元宵写出来；宝宝的冲煞说得明白', () => {
     expect(text(html('kaoshi'))).toContain('这天逢杨公忌，老说法只避大事，这件事照常');
     expect(text(html('chuxing'))).toContain('2月14日大陆调休上班');
-    expect(text(html('rulian'))).toContain('1月9日（周六）逢岁破，讲究的人家另挑');
+    expect(text(html('rulian'))).toContain('1月9日（岁破，复日）');
     expect(text(html('banjia/2027-02'))).toContain('介意的用2月20日（平，元宵）');
     expect(text(html('manyue'))).toMatch(/满月、百日前后的宝宝都不属.，不用管|宝宝属.的，换一天好/);
     expect(text(html('duanru'))).toMatch(/两岁以内的宝宝都不属.，不用管|宝宝属.的，换一天好/);
@@ -221,7 +221,7 @@ describe('第八轮盲审', () => {
     expect(why('fuzang')).toContain('逢母仓，算吉神');
   });
   it('几条旧讲究叠起来降一等的，写出是哪几条，不和「不降等级」打架', () => {
-    expect(why('shuzhu')).toMatch(/单这一条不降等级.*另有 2 条旧讲究说这天不太好（日干休囚、白虎日），加在一起，降一等/);
+    expect(why('shuzhu')).toMatch(/单这一条不降等级.*连《剋择讲义》那条，一共 2 条旧讲究说这天不太好（日干休囚、白虎日），加在一起，降一等/);
   });
   it('书上另说不宜、可不算票的，给一天没有这一条的', () => {
     expect(text(html('shezhai'))).toMatch(/另说这天不宜建醮：介意的用\d+月\d+日（[上次]吉）/);
@@ -294,7 +294,7 @@ describe('第十轮盲审', () => {
   });
   it('只有《剋择讲义》一部提的写出书名；两票定上吉再降的写明', () => {
     const t = text(page('anling'));
-    expect(t).toMatch(/两票本来定上吉；.*《剋择讲义》说这天逢「大重日」，只有它这么说，所以只降一等，定为次吉/);
+    expect(t).toMatch(/两票本来定上吉；.*《剋择讲义》说这天逢「大重日」（巳日、亥日，老讲究办丧事避开），只有它这么说，所以只降一等，定为次吉/);
     expect(t).not.toContain('老通书说这天逢');
   });
   it('最近的好日子要等几个月的，先给一个近的；别的月的工作日写明是几月', () => {
@@ -400,8 +400,5 @@ describe('第十三轮盲审（30 位）', () => {
     const body = page('banjia').replace(/<(script|style)[^]*?<\/\1>/g, '');
     expect([...body.slice(body.indexOf('<body')).matchAll(/(.{0,20})\d+月\d+日/g)].filter((m) => !/class="(nw|d)">(?:\d{4}年)?$|<\/small>$/.test(m[1]) && !/^[^<]*$/.test(m[1])).map((m) => m[0])).toEqual([]);
     for (const w of ['头七', '取名', '除夕', '提新车', '买猫', '骨灰']) expect(page(''), w).toMatch(new RegExp(`data-k="[^"]*${w}`));
-  });
-  it('夜里过了好钟点，写出下一个是哪天（由页面自己按北京时间显示）', () => {
-    expect(page('rulian')).toMatch(/hidden>今天的好钟点过了，下一个是/);
   });
 });

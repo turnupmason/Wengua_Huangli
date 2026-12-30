@@ -61,7 +61,7 @@ export async function serveTopic(url: URL, source: Assets, ctx?: Context): Promi
   const wedding = /^(jiaqu|lingzheng)(\/|$)/.test(id), file = !id || wedding || eligible.has(id) ? await readDay(source, today) : undefined, events = wedding ? undefined : file?.events, wed = file?.wed;
   const preview = validTopic(events?.[id], today) ? events![id] : undefined;
   // 目录页每件事右边写最近哪天好；坏的那几条不写，别的照写
-  const all = events && !id ? Object.fromEntries(Object.entries(events).filter(([, p]) => validTopic(p, today))) : undefined;
+  const all = events && (!id || /^(anzang|chubin)$/.test(id) /* 两样都能用的日子，对着看 */) ? Object.fromEntries(Object.entries(events).filter(([, p]) => validTopic(p, today))) : undefined;
   let result = zeriPage(url.pathname, hant, now, preview, all, wed);
   // 即使预计算文件中某一条损坏，也只让这一页回到实时计算。
   if (preview && result.status !== 200) result = zeriPage(url.pathname, hant, now);
