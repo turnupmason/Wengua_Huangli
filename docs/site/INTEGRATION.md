@@ -176,7 +176,7 @@
 
 ### 官网三处小毛病（第三十三批，2026-12-25 只读看了线上和 `origin/main@b44e0e17b`；等创始人点头，由谁在原仓库改另定）
 
-> 2026-12-29 核过线上：1、2、3 都已改好（点是 0.26 字，首页图已换）；「顺手一处」的标题在 [Wengua_Meihua PR #29](https://github.com/turnupmason/Wengua_Meihua/pull/29)，等创始人点头。
+> 2026-12-29 核过线上：1、2、3 都已改好（点是 0.26 字，首页图已换）；「顺手一处」的标题在 [Wengua_Meihua PR #29](https://github.com/turnupmason/Wengua_Meihua/pull/29)，已上线（2026-12-29）。
 
 | 哪里 | 现在怎样 | 改哪个文件、改成什么 |
 |---|---|---|
