@@ -320,6 +320,15 @@ describe('第二十八轮盲审 j21、j22、j23', () => {
       expect(off(d), `${ev} ${d}`).toBe(false);
     }
   });
+  it('学坐、断奶也让开冲这阵子宝宝的日子；列到的写明', () => {
+    for (const ev of ['zuolan', 'duanru'] as EventId[]) expect(kidSkip(ev, '2027-01-01', 90).length, ev).toBeGreaterThan(0);
+    expect(page('zuolan')).toMatch(/2月26日（上吉，冲这阵子的宝宝）/);
+    expect(page('duanru')).toContain('宝宝正好属这个的，换一天');
+  });
+  it('开业逢清明：大字旁边写，介意的用哪天紧跟着', () => {
+    expect(page('kaiye/2027-04')).toMatch(/4月5日（周一）上吉逢清明[^。]{0,20}这天是清明[^。]*介意的用5月24日/);
+    expect(page('kaiye/2027-04').match(/这天是清明/g)).toHaveLength(1);
+  });
   it('「更早的那天也是」只用在同一等级', () => {
     for (const ev of ['anzao', 'zhuanglian', 'anmen', 'xiuchu']) { const m = /<b class="seal[^>]*>(上吉|次吉|平)<\/b>/.exec(html(ev))![1], x = /更早的.{0,14}也是「(..?)」/.exec(page(ev))?.[1]; if (x) expect(x, ev).toBe(m); }
   });

@@ -50,9 +50,9 @@ export function yearEnd(e: string, d: string): boolean {
 }
 /** 除夕到初三不当「最好」「最近」推（N18-G），和首页同一条；选日子的预告、会员的排行用它让开。 */
 export const springSkip = (e: string, from: string, n: number) => Array.from({ length: n }, (_, i) => new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)).filter((d) => yearEnd(e, d));
-/** 满月酒、百日宴、剃胎头：没填宝宝生日，也算得出这阵子办的宝宝多大、属什么；冲到这个属相的那天不推（2026-12-31 官网盲审：10 月 1 日冲羊，那阵子满月的全属羊）。 */
+/** 满月酒、百日宴、剃胎头、学坐、断奶：没填宝宝生日，也算得出这阵子办的宝宝多大、属什么；冲到这个属相的那天不推（2026-12-31 官网盲审：10 月 1 日冲羊，那阵子满月的全属羊）。 */
 const yearFrom = (d: string) => Number(d.slice(0, 4)) - (d.slice(5) < '02-04' ? 1 : 0); // 立春只差一天，多大本来就是约数，不为它把立春时刻表带进首屏
-const KID_AGE: Record<string, [number, number]> = { manyue: [28, 45], bairi: [95, 115], titai: [28, 115] };
+const KID_AGE: Record<string, [number, number]> = { manyue: [28, 45], bairi: [95, 115], titai: [28, 115], zuolan: [150, 270], duanru: [180, 540] };
 export const kidSkip = (e: string, from: string, n: number): string[] => (KID_AGE[e] ? Array.from({ length: n }, (_, i) => new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)).filter((d) => KID_AGE[e].some((age) => zhiAt(yearFrom(new Date(Date.parse(d) - age * 864e5).toISOString().slice(0, 10)) - 4) === CHONG(dayGz(d)[1]))) : []);
 /** 请工人到家里来做的几件：放假约不到人、邻居在家，那几天不当头一个推，和室内装修一样（第二十八轮盲审 j22：修厨房推了正月初四）。只动先后，等级不变。 */
 export const HOME_WORK: ReadonlySet<string> = new Set(['zhuangxiu', 'anmen', 'xiuchu', 'zuoce', 'nibi', 'chaiwu']);
