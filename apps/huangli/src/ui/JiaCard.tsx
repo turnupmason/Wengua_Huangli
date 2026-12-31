@@ -755,7 +755,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
           <button type="button" className="alm-jia-clear alm-jia-fold" onClick={() => { if (ref.current) ref.current.open = false; backIntoView(ref.current); }}>收起</button>
         </div>
         {/* J-09：存在哪、会提交什么放到保存旁边（原在卡片顶上，和「要填什么」连成一大段，超大字号时生日框掉出首屏） */}
-        {!kidFirst && !liteOn && <p className="alm-jia-small">{tidy(`${stays('home', '生日和称呼')}；查日子时只把出生年的干支和房子朝向发给服务器。`)}</p>}
+        {!kidFirst && !liteOn && <p className="alm-jia-small">{tidy(`${stays('home', '生日和称呼')}；查日子时只把出生年的干支和房子朝向发给服务器${draft.pregnant ? '；看安床、安灶、搬家时，还会发家有孕妇这一项和预产期' : ''}。`)}</p>}
         {kidFirst && <button type="button" className="alm-jia-add" onClick={() => setMore(true)}>更多资料（孩子称呼、家人、房子等）</button>}
         {/* 第四轮 B-34：起名放到后面，老人先填生日；B-52：再加一套就在旁边。今日页的简表只问生日，这些都不摆（2026-12-14） */}
         {!liteOn && <>

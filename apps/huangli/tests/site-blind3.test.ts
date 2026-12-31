@@ -527,3 +527,20 @@ describe('第十八轮盲审', () => {
     for (const w of ['离职', '招员工', '断母乳', 'interview']) expect(h, w).toContain(w);
   });
 });
+
+describe('第十九轮盲审', () => {
+  it('修墓、旧房改造搜得到，领到修坟改葬、室内装修', () => {
+    const li = (id: string) => new RegExp(`<li data-k="([^"]*)"[^>]*><a href="/huangli/zeri/${id}"`).exec(html(''))![1].split(' ');
+    for (const w of ['修墓', '修祖坟', '修墓地']) expect(li('gaizang')).toContain(w);
+    for (const w of ['旧房改造', '老房改造']) expect(li('zhuangxiu')).toContain(w);
+  });
+  it('只去登记的不看钟点，不解释「只有几点能用」', () => {
+    expect(html('lingzheng/2027-02')).toContain('怎么说');
+    expect(html('lingzheng/2027-02')).not.toContain('写「只有几点能用」');
+  });
+  it('介绍页写明：预产期会发给服务器；日子已定的，那天也免费给一个钟点', () => {
+    const p = readFileSync('../../site/huangli/index.html', 'utf8');
+    expect(p).toContain('会发送这个选项和填了的预产期');
+    expect(p).toContain('日子已经定了、改不了的：点那天，也给一个合用的钟点');
+  });
+});

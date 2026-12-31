@@ -147,7 +147,7 @@ describe('链接、图', () => {
         expect(existsSync(resolve(dir, 'img', `${f}.webp`)), f).toBe(true);
         const [rw, rh] = size(`${f}.webp`);
         expect(Math.abs(rw / rh - w / h), f).toBeLessThan(f.includes('fan') ? 0.02 : 0.005); // 繁体那张高度会差几个像素
-        expect(rw, f).toBeLessThanOrEqual(800); // 页面上最宽显示 390，两倍屏够了
+        expect(rw, f).toBeLessThanOrEqual(f.startsWith('la') ? 900 : 800); // 页面上最宽显示 390（时辰盘 440），两倍屏够了
       }
       expect(a).toMatch(/alt="[^"]{12,}"/);
       expect(a.includes('loading="lazy"'), name).toBe(name !== 'hero');

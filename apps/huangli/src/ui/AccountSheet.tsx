@@ -105,7 +105,7 @@ const planOf = (id: HuangliProductId) => HUANGLI_PRODUCTS.find((x) => x.id === i
 const forEvent = [
   '一次列出全年能办的日子，标好等级、排好先后', // 第十轮 p30-3：月历本来就逐日看得到，会员多的是这张全年单子
   '每一天哪部书说宜、哪部说忌，原话摆给你看',
-  '当天几点办好；填了我家，再按家里人的生肖筛一遍',
+  '十二个时辰哪个好；填了我家，再按家里人的生肖筛一遍',
 ];
 /** 第一行说他刚才想看的那件事，那件事能多得什么也排最前。 */
 const lastDay = (y: number, m: number) => ymd(new Date(y, m, 0));

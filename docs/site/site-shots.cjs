@@ -40,11 +40,12 @@ const PRO = [{ id: 'site', type: 'zhuangxiu', createdAt: '2026-12-22T00:00:00.00
   const b = await chromium.launch();
   for (const zt of ['jian', 'fan']) for (const scheme of ['light', 'dark']) for (const [name, url, now, tz, h, prep, box] of SHOTS) {
     if ((ONLY && !ONLY.includes(name)) || (name === 'today' && (zt === 'fan' || scheme === 'dark'))) continue;
-    const c = await b.newContext({ viewport: { width: 390, height: h }, deviceScaleFactor: 2, colorScheme: scheme, locale: 'zh-CN', timezoneId: tz });
+    const c = await b.newContext({ viewport: { width: 390, height: h }, deviceScaleFactor: name === 'la' ? 2.56 : 2 /* 页面上放到 440 宽 */, colorScheme: scheme, locale: 'zh-CN', timezoneId: tz });
     await c.addInitScript((z) => { try { localStorage.setItem('huangli.zt', z); } catch { /* 私密窗口 */ } }, zt);
     const p = await c.newPage();
     await p.clock.setFixedTime(new Date(now));
     await p.goto(B + url); await p.waitForTimeout(6000);
+    if (zt === 'fan') await p.addStyleTag({ content: ".today-hours h2, .zl-clock b { font-family: 'Noto Serif SC' !important }" }); // Windows 没有 iPhone 上的 Songti TC，会掉成黑体（第十九轮盲审）
     if (prep) await prep(p);
     await p.waitForTimeout(800);
     const clip = box && await p.evaluate(box);

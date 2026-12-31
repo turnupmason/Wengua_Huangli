@@ -280,6 +280,23 @@ describe('关掉、登出、换账号、共用电脑', () => {
     expect(await turnOn('ann', ['home'], seen)).toBe('look');
     expect(days()).toEqual(['2027-01-03']);
   });
+  it('预产期不进账号：早先存上去的收回，本机的留着；到了那天才当孩子存', async () => {
+    const due = '2027-05-20', kid = idOf('jia', '我家', 'kids', due), row = { name: '老二', birth: due };
+    putStore({ cur: 0, sets: [{ name: '我家', birth: '1990-01-01', pregnant: true, kids: [row] }] } as never);
+    await on();
+    expect(sentBodies.join() + JSON.stringify(inCloud())).not.toContain(due);
+    expect(inCloud()[idOf('jia', '我家', 'birth')].v).toBe('1990-01-01');
+    // 改之前的版本存过的
+    const s = loadState()!, doc = JSON.parse(cloud.box('ann').data.get('home')!);
+    doc.items[kid] = { v: row, t: clock }; cloud.box('ann').data.set('home', JSON.stringify(doc));
+    localStorage.setItem('huangli.keep.v1', JSON.stringify({ ...s, base: { ...s.base, [kid]: ['old', clock, 0] } }));
+    later(); await settle();
+    expect(inCloud()[kid]?.v ?? null).toBeNull();
+    expect(loadStore().sets[0].kids).toEqual([row]);
+    later(Date.parse('2027-05-21T00:00:00Z') - clock); await settle();
+    expect(inCloud()[kid].v).toEqual(row);
+    expect(loadStore().sets[0].kids).toEqual([row]);
+  });
   it('只勾第一项：问过的事和梦不上传', async () => {
     set('huangli.dreams', [{ q: '梦见下雨', date: '2026-12-21', head: 'x' }]); pick('2027-01-03'); await on(['home']); await settle();
     expect(sentBodies.join()).not.toMatch(/下雨/);
