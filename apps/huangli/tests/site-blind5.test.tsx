@@ -433,6 +433,6 @@ describe('第二十九轮盲审（k16）：找得到、回得去', () => {
   it('开工、过年出行两页回得到那件事和全部；书桌、方位搜得到', () => {
     expect(html('/zeri/kaigong')).toMatch(/href="\/huangli\/zeri\/kaiye">/); expect(html('/zeri/chunjie-chuxing')).toMatch(/href="\/huangli\/zeri\/chuxing">/);
     for (const p of ['/zeri/kaigong', '/zeri/chunjie-chuxing']) expect(html(p)).toContain('全部 117 件事');
-    const all = html('/zeri/'); for (const w of ['文昌位', '风水', '方位']) expect(all).toContain(w);
+    const all = html('/zeri/'); for (const [w, to] of [['文昌', 'wenchang'], ['风水', 'wojia'], ['大门朝向', 'menshui'], ['眼皮跳', 'zhanyan'], ['关煞', 'guansha']]) expect(all, w).toMatch(new RegExp(`#/tuisuan/${to}"[^\\n]*?`)), expect(all, w).toContain(w);
   });
 });

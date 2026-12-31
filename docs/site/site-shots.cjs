@@ -26,7 +26,7 @@ const SHOTS = [
   ['app-mine', '/#/pick?e=banjia&m=2027-04&d=2027-04-02', '2026-12-30T10:05:00+08:00', 'Asia/Shanghai', 800, async (p) => {
     await p.evaluate(() => localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', birth: '1987-06-15', single: true }] })));
     await p.reload(); await p.waitForTimeout(6000);
-    await p.evaluate(() => { const e = [...document.querySelectorAll('.alm-basis-title')].find((x) => /每部[书書]怎/.test(x.textContent)); scrollTo(0, e.getBoundingClientRect().top + scrollY - 78); });
+    await p.evaluate(() => { const e = [...document.querySelectorAll('main *')].filter((x) => /^(?=.*[为為]什[么麼]是「次吉」)(?=.*空亡)/s.test(x.textContent)).pop(); scrollTo(0, e.getBoundingClientRect().top + scrollY - 124); /* 等级和降等的缘故都要在图里（第二十九轮盲审 k17） */ });
   }],
   ['app-dream', '/#/tuisuan/jiemeng?q=' + encodeURIComponent('梦见掉牙'), '2026-12-24T06:30:00+08:00', 'Asia/Shanghai', 800, async (p) => {
     await p.click('form.pro-form button[type=submit]'); await p.waitForSelector('.dj-ans'); await scrollTo_('.dj-ans', 90)(p);
