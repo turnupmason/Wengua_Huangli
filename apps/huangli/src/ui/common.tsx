@@ -255,7 +255,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
   const focusMore = useRef(false);
   const compact = useNarrow() && group === 0 && !allOn && EVENT_GROUPS[0].ids.length > 9 && !EVENT_GROUPS[0].ids.slice(8).some(isOn);
   const ids = EVENT_GROUPS[group].ids;
-  const [q, setQ] = useState(() => (search ? keptShown() : ''));
+  const [q, setQ] = useState(() => (search ? keptShown() || (new URLSearchParams(location.hash.split('?')[1] ?? '').get('zhao') ?? '').slice(0, 30) /* 官网「按事看吉日」没搜到，带着字过来接着搜 */ : ''));
   const searchBox = useRef<HTMLInputElement>(null);
   const labelOf = (id: EventId) => showLabel(EVENT_LIST.find((e) => e.id === id)!.label);
   const [dictionary, setDictionary] = useState<Awaited<ReturnType<typeof loadSearch>>>();

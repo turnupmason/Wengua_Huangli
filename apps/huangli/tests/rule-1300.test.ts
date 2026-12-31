@@ -259,7 +259,7 @@ describe('第 7 条：核查报告第 1 节其余各行', () => {
     const big = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10)).find((x) => dayFacts(x).lunarMonthDays === 30 && dayFacts(x).lunarDay === 4)!;
     expect(judge('anmen', big).ji.join('')).toContain('半吉');
     expect(EVENT_PLAIN.zhuangxiu).toContain('只修房子一角');
-    expect(EVENT_PLAIN.xiufang).toContain('那一方的神煞');
+    expect(EVENT_PLAIN.xiufang).toContain('哪一方今年能动');
     expect(has(b5('anmen', '2026-01-02').tips, '门前台阶')).toBe(true);
     expect(has(judge('kaigou', '2026-03-10').cautions, '放水')).toBe(true);
     expect(has(judge('anzao', '2026-03-10').cautions, '燃气灶')).toBe(true);

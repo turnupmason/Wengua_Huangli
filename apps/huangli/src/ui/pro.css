@@ -275,6 +275,11 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
   .pro-print.print-wrap .ps-table tbody td[data-k="农历"] { grid-column: 1 / -1; }
   .pro-print.print-wrap .ps-table tbody td:last-child { grid-column: 1 / -1; border-bottom: 0; }
   .pro-print.print-wrap .ps-table tbody td::before { content: attr(data-k); display: block; font-size: 8.5pt; color: #666; }
+  :lang(zh-Hant) .pro-print.print-wrap .ps-table tbody td[data-k="公历"]::before { content: '公曆'; }
+  :lang(zh-Hant) .pro-print.print-wrap .ps-table tbody td[data-k="农历"]::before { content: '農曆'; }
+  :lang(zh-Hant) .pro-print.print-wrap .ps-table tbody td[data-k="时辰"]::before { content: '時辰'; }
+  :lang(zh-Hant) .pro-print.print-wrap .ps-table tbody td[data-k="简要理由"]::before { content: '簡要理由'; }
+  :lang(zh-Hant) .pro-print.print-wrap .ps-table tbody td[data-k="依据与所忌"]::before { content: '依據與所忌'; }
 }
 
 .print-sheet { overflow-wrap: anywhere; }
@@ -742,6 +747,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .pro-print .ps-card .ps-table tbody td[data-k="时辰"] { grid-area: 1 / 3; padding-inline: 0 4mm; text-align: end; }
 .pro-print .ps-card .ps-table tbody td::before { content: none; }
 .pro-print .ps-card .ps-table tbody td:is([data-k="农历"], [data-k="简要理由"]:not(:empty))::before { content: '农历'; position: absolute; left: 4mm; font-size: 0.85em; line-height: 1.88; color: #7a6a4f; }
+:lang(zh-Hant) .pro-print .ps-card .ps-table tbody td[data-k="农历"]::before { content: '農曆'; }
 .pro-print .ps-card .ps-table tbody td[data-k="简要理由"]:not(:empty)::before { content: '理由'; }
 .pro-print .ps-card .ps-table tbody td:empty { display: none; }
 /* 两件以内：事名一条，日子和时辰放大另起一行 */

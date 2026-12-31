@@ -10,7 +10,7 @@ import { nextMonth, zeriPage } from '../server/zeri';
 import { serveTopic } from '../worker/topics';
 
 afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); vi.unstubAllGlobals(); });
-function data(date: string, id: 'banjia' | 'anzang' | 'manyue') {
+function data(date: string, id: 'banjia' | 'anzang' | 'manyue' | 'chubin') {
   const m = date.slice(0, 7);
   const rows = [m, nextMonth(m), nextMonth(nextMonth(m))].map(month => publicTopicMonth(month, id)(date));
   return { date, rules: RULESET_TAG, events: { [id]: { day: rows[0].day!, months: rows.map(r => r.preview) } } };
@@ -21,7 +21,7 @@ const clock = (iso: string) => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setS
 describe('公开专题快照', () => {
   it.each([['banjia', '2026-12-31'], ['anzang', '2027-01-31'], ['manyue', '2028-02-29']] as const)('%s 在 %s 跨月与实时版一致，切繁体不重复读', async (id, date) => {
     clock(date + 'T22:30:00+08:00');
-    const row = data(date, id);
+    const row = data(date, id); if (id === 'anzang') Object.assign(row.events, data(date, 'chubin').events); // 出殡、安葬对着看
     const assets = { fetch: vi.fn(async () => Response.json(row)) };
     const expected = [false, true].map(hant => typeset(zeriPage('/zeri/' + id, hant).html)); // 出页时才排字（第三十三批）
     const compute = vi.spyOn(almanac, 'teaserOf');
@@ -33,7 +33,8 @@ describe('公开专题快照', () => {
     expect(assets.fetch).toHaveBeenCalledOnce();
     // 第十一轮 W-9（D-0038 第五节）：三个月里靠后的月份没有好日子，要往后找最近的一天；快照里的三个月仍不重算
     const last = nextMonth(nextMonth(date.slice(0, 7)));
-    expect(compute.mock.calls.filter(([m]) => m <= last)).toHaveLength(0);
+    // 第十五轮：按钮说不说「看原话」要核那天免不免费（bookFree，约 5 毫秒），每页只算那一个月
+    expect(compute.mock.calls.filter(([m]) => m <= last)).toHaveLength(2);
   });
 
   it('北京午夜后重新取新日，资源错日、缺失、版本不符或不是数据都回到实时计算', async () => {
@@ -58,7 +59,7 @@ describe('公开专题快照', () => {
       expect((await r.text()) === target).toBe(true);
     }
     expect(assets.fetch).toHaveBeenCalledTimes(2);
-    expect(computed.mock.calls.filter(([m]) => m <= '2027-03')).toHaveLength(7 * 3); // 之后的月份只在找最近好日子时算
+    expect(computed.mock.calls.filter(([m]) => m <= '2027-03')).toHaveLength(7 * (3 + 1)); // 三个月，加 bookFree 那一次；之后的月份只在找最近好日子时算
   });
   it('目录读快照，每件事写最近哪天好；坏掉的那条不写，别的照写（第三十三批 7.05）', async () => {
     clock('2026-12-31T12:00:00+08:00');
@@ -66,7 +67,7 @@ describe('公开专题快照', () => {
     const events = { ...row.events, banjia: { ...banjia, ans: { date: '2027-01-23', tier: '上吉' } }, qiyue: banjia, anzang: { ...anzang, months: [] } };
     const best = row.events.manyue.months.find((x) => x.top)!, day = (best.lead ?? best.best)!;
     const h = await (await serveTopic(url(''), { fetch: async () => Response.json({ ...row, events }) })).text();
-    const at = (id: string) => new RegExp(`<li data-k="[^"]*"><a href="/huangli/zeri/${id}"[\\s\\S]*?</a>`).exec(h)![0].replace(/<[^>]+>/g, ' ');
+    const at = (id: string) => new RegExp(`<li data-k="[^"]*"[^>]*><a href="/huangli/zeri/${id}"[\\s\\S]*?</a>`).exec(h)![0].replace(/<[^>]+>/g, ' ');
     expect(at('manyue')).toMatch(new RegExp(`${Number(day.date.slice(5, 7))}月${Number(day.date.slice(8))}日 +周. +${day.tier}`));
     expect(at('banjia')).toMatch(/1月23日 +周六 +上吉/); // 要整年算过才知道的，照快照里存好的那天
     expect(at('qiyue')).not.toMatch(/\d月/); // 没存的不猜
@@ -82,7 +83,7 @@ describe('公开专题快照', () => {
     const bad = await serveTopic(url('missing'), assets);
     expect(bad.status).toBe(404);
     expect(bad.headers.get('cache-control')).toBe('no-store');
-    expect(assets.fetch).toHaveBeenCalledOnce(); // 只有目录那一次
+    expect(assets.fetch).toHaveBeenCalledTimes(2); // 目录一次，婚嫁取打包时算好的全年表一次
   });
   it('缓存写入在后台执行，不阻塞页面；命中后不再渲染', async () => {
     let done!: () => void;

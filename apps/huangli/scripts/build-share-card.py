@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 from serif_subset import make_serif
 
 EVENTS = Path('src/domain/almanacShared.ts').read_text('utf8')
-NAMES = ''.join(re.findall(r"\{ id: '\w+', label: '([^']+)' \}", EVENTS) + re.findall(r"'([^']+)'", re.search(r'SHOW_LABEL[^=]*= \{(.*?)\};', EVENTS, re.S)[1]))  # 按事页的图写事名
+NAMES = ''.join(re.findall(r"\{ id: '\w+', label: '([^']+)' \}", EVENTS) + re.findall(r"'([^']+)'", re.search(r'SHOW_LABEL[^=]*= \{(.*?)\};', EVENTS, re.S)[1]) + ['领证'])  # 按事页的图写事名
 BIG, SUB, TIER, WORD = '0123456789月日', ''.join(sorted(set('0123456789年周一二三四五六日' + re.sub(r'[（）\s]', '', NAMES)))), '上吉次平凶大', ['问卦•黄历', '看这一天的黄历']
 want = {ord(c) for c in ''.join([BIG, SUB, TIER, *WORD])}
 tmp = Path(tempfile.mkdtemp()) / 'serif.ttf'

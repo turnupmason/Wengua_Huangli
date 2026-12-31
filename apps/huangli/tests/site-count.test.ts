@@ -20,10 +20,8 @@ it('介绍页典籍部数与书目一致', async () => {
   const html = readFileSync(resolve('../../site/huangli/index.html'), 'utf8').replace(/&nbsp;/g, ' ');
   const all = Object.values(BOOKS);
   const n = (fields: string[]) => all.filter((b) => fields.includes(b.field)).length;
-  const CN = '零一二三四五六七八九';
-  const cn = (x: number) => (x >= 20 ? CN[Math.floor(x / 10)] : '') + (x >= 10 ? '十' : '') + (x % 10 ? CN[x % 10] : '');
-  expect(html).toContain(`<span class="nw">${cn(all.length)}部典籍，</span>`); // 2026-12-24 典籍单独成一节，标题里写
-  expect(html).toContain(`「典籍」里收了${cn(all.length)}部`);
+  expect(html).toContain(`<span class="nw">${all.length} 部典籍，</span>`); // 2026-12-24 典籍单独成一节，标题里写
+  expect(html).toContain(`「典籍」里收了 ${all.length} 部`);
   expect(html).toContain(`${all.length} 部典籍可读`);
   expect(html).toContain(`择日通书 ${n(['zeri'])} 部`);
   expect(html).toContain(`天文历算 ${n(['tianwen'])} 部`);
@@ -32,10 +30,10 @@ it('介绍页典籍部数与书目一致', async () => {
   expect(html).toContain(`起名 ${n(['qiming'])} 部`);
   expect(html).toContain(`八字、合婚、风水等 ${n(['bazi', 'fengshui', 'qinxing', 'xiangshu', 'daojiao', 'riben'])} 部`);
   const modern = all.filter((b) => b.era.startsWith('当代')).length;
-  expect(html).toContain(`古籍 ${all.length - modern} 部逐卷整理`);
-  expect(html).toContain(`当代著作 ${modern} 部只转述要点`);
   const { ORIGINAL_BOOKS } = await import('../src/domain/dianji');
-  expect(html).toContain(`能读原书字句的有 ${Object.keys(ORIGINAL_BOOKS).length} 部`);
+  expect(html).toContain(`其余 ${all.length - modern - Object.keys(ORIGINAL_BOOKS).length} 部古籍`);
+  expect(html).toContain(`当代著作 ${modern} 部</b>只转述要点`);
+  expect(html).toContain(`能读原书字句的 ${Object.keys(ORIGINAL_BOOKS).length} 部`);
   // 门类都算进去了（新加门类要在介绍页归一类）
   expect(new Set(all.map((b) => b.field))).toEqual(new Set(['zeri', 'tianwen', 'liuren', 'qimen', 'yunqi', 'suishi', 'minsu', 'qiming', 'bazi', 'fengshui', 'qinxing', 'xiangshu', 'daojiao', 'riben']));
 });
@@ -46,7 +44,7 @@ it('介绍页列的稀见底本与书目一致', async () => {
   const html = readFileSync(resolve('../../site/huangli/index.html'), 'utf8');
   const rows = [.../<div class="tools rare">([\s\S]*?)<\/div>/.exec(html)![1].matchAll(/\?b=(B\d+)"><b>(《[^》]+》)[^<]*<\/b>([^<]*)</g)];
   expect(rows).toHaveLength(6);
-  const must: Record<string, string[]> = { B102: ['崇祯', '1636', '三十四卷'], B079: ['成化八年（1472）', '残', '朱权'], B098: ['崇祯十年（1637）', '国家图书馆藏', '第一册'], B066: ['线装刻本', '咸丰十年（1860）', '编', '速查本'], B072: ['日本刻本', '上册', '安倍晴明'], B101: ['清', '京都大学', '七言'] };
+  const must: Record<string, string[]> = { B102: ['崇祯', '1636', '三十四卷'], B079: ['成化八年（1472）', '朱权'], B098: ['崇祯十年（1637）', '国家图书馆藏', '第一册'], B066: ['线装刻本', '咸丰十年（1860）', '编', '速查本'], B072: ['日本刻本', '上册', '安倍晴明'], B101: ['清', '京都大学', '七言'] };
   for (const [, id, title, say] of rows) {
     const b = BOOKS[id];
     expect(b.title).toBe(title);

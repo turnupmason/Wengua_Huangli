@@ -216,11 +216,11 @@ export const EVENT_GROUPS: { label: string; ids: EventId[] }[] = [
   { label: '宝宝', ids: ['manyue', 'bairi', 'titai', 'duanru', 'chuaner', 'zuolan'] },
   { label: '居家营造', ids: ['banjia', 'maifang', 'dongtu', 'xiuzao', 'shangliang', 'anmen', 'anzao', 'xiuchu', 'zuoce', 'chuanjing', 'cangku', 'kaitang'] },
   { label: '营造工序', ids: ['pingji', 'jiama', 'dingsang', 'shuzhu', 'gaiwu', 'zhuqiang', 'kaigou', 'xietu'] },
-  { label: '装修杂项', ids: ['zhuangxiu', 'xiufang', 'chuhuo', 'chaiwu', 'zaochuang', 'nibi', 'caihua', 'andui', 'anji', 'xiuqiao'] },
+  { label: '装修杂项', ids: ['zhuangxiu', 'xiufang', 'chaiwu', 'zaochuang', 'nibi', 'caihua', 'andui', 'anji', 'xiuqiao'] },
   { label: '事业财务', ids: ['kaiye', 'qiyue', 'shoucai', 'jiechu', 'shangren', 'xingfan', 'shoufeng', 'shangshu', 'susong', 'kezhang'] },
   { label: '出行学业', ids: ['chuxing', 'xingchuan', 'ruxue', 'kaoshi', 'xueyi', 'zaochuan', 'diaoyu'] },
   { label: '生活', ids: ['caiyi', 'titou', 'qiuyi', 'namao', 'naquan', 'xiezhen', 'ranbu', 'zaojiu', 'hejiang', 'chuchong', 'muyu', 'yanke'] },
-  { label: '祭祀', ids: ['qifu', 'jizao', 'jisi', 'saomu', 'suxiang', 'kaiguang', 'shezhai'] },
+  { label: '祭祀', ids: ['qifu', 'jizao', 'jisi', 'chuhuo', 'saomu', 'suxiang', 'kaiguang', 'shezhai'] },
   // 1.30.0：丧葬加了灵屋两件、附葬祖坟，一组超过 12 个，修坟与给在世的人做的寿材、生基另成一组（两组都算丧事，src/domain/plain.ts isSang、PickView SANG）
   { label: '丧葬', ids: ['rulian', 'chubin', 'anzang', 'pochou', 'chengfu', 'chuling', 'anling', 'hulingcuo', 'rulingcuo', 'fuzang', 'libei', 'shigu'] },
   { label: '修坟寿材', ids: ['gaizang', 'shoumu', 'shengji', 'caishouyi'] },
@@ -669,7 +669,9 @@ export function sanniangSay(lunarLabel: string | undefined, ev: string | null | 
  * 只改先后、不改等级：同级排后；丧事按离今天最近排时，有别的日子就不当「最近能用」第一张。
  * D-0037 Q1：清明、法定假日只同级排后、卡上提醒一句，不进跨档（server jumpOf 的 JUMP_RE 不含清明；跨档只管赤狗、初一、元宵、除夕）。
  */
-export const sujiDay = (cautions: string[] = []) => cautions.some((c) => /^民间习俗：|^寅日：彭祖百忌/.test(c) || /《剋择讲义》列为(大忌|嫁娶忌)/.test(c) || /女逢\S日凶——.*闽台通书口径/.test(c));
+export const sujiDay = (cautions: string[] = []) => cautions.some((c) => /^民间习俗：|^寅日：彭祖百忌/.test(c) || /《剋择讲义》列为(大忌|嫁娶忌)/.test(c) || /女逢\S日凶——.*闽台通书口径/.test(c) || /说不宜建醮（/.test(c) /* 设斋建醮，《臞仙》点名说这天不宜：同级先给别的日子（第十五轮盲审） */);
+/** 丧事逢巳、亥的重日，《剋择讲义》说办丧事避开：等级不动，和辰日一样往后放（第十五轮盲审）。 */
+export const chongRi = (d: Pick<AlmanacJudgedData, 'zonghe'>) => !!d.zonghe?.why?.some((w) => w.includes('大重日'));
 /** 鬼月、中元（第八轮 R8：日课单鬼月的日子不标「最好」；server zongOf 婚嫁、开业鬼月再排后一位，同一认法）。 */
 export const guiyueDay = (cautions: string[] = []) => cautions.some((c) => /^民间习俗：(七月十五|农历七月)/.test(c));
 /** 这天碰上的俗忌叫什么（fix14 K2：x20、x9、x3、k8、k14，月份说明不再一律写「如春节、鬼月」）；和 sujiDay 同一份认法。 */
@@ -705,7 +707,7 @@ const addDay = (d: string, n: number) => { const x = new Date(`${d}T12:00:00Z`);
  *  不是丧事的（日课单按前一件挑、上吉次吉算一档）照旧：一档里有别的日子就让。 */
 export function nearFirst<T extends Pick<AlmanacJudgedData, 'date' | 'cautions' | 'zonghe' | 'soon'>>(days: T[], today = localDay(), sang = true): T[] {
   const near = [...days].sort((a, b) => (a.date < b.date ? -1 : 1));
-  const ok = (d: T) => !chongWang(d) && (!sujiDay(d.cautions) || (!!d.soon && d.date >= today && d.date < addDay(today, d.soon)));
+  const ok = (d: T) => !chongWang(d) && !(sang && chongRi(d)) && (!sujiDay(d.cautions) || (!!d.soon && d.date >= today && d.date < addDay(today, d.soon)));
   const ti = (d: T) => (d.zonghe ? TIERS.indexOf(d.zonghe.tier) : 0);
   const i = near.findIndex((d, j) => !chongWang(d) && (ok(d) || (sang && !near.some((e, k) => k > j && ok(e) && ti(e) <= ti(d)))));
   return i > 0 ? [near[i], ...near.slice(0, i), ...near.slice(i + 1)] : near;

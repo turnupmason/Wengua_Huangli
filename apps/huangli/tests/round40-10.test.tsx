@@ -44,7 +44,7 @@ describe('1 发给对方的链接，两台手机一个说法（r12h-1）', () =>
     const q = new URLSearchParams(out.hash.split('?')[1]);
     expect([q.get('v'), q.get('hs'), q.get('bd'), q.get('fx'), q.get('b'), q.get('g')]).toEqual(['次吉', '酉', '1', '1', '丑', '亥']);
     expect(decodeURIComponent(out.href + out.hash)).not.toMatch(/1995|1997|06-?18|11-?02|乙亥|丁丑/);
-    expect(out.title).toBe('2027年5月15日（周六）结婚：已定 · 问卦•黄历');
+    expect(out.title).toBe('2027年5月15日（周六）结婚：已定｜问卦•黄历');
     expect(out.title + out.desc).not.toMatch(/平|不宜|凶|更好/);
   }, 90000);
   it('她在国内点开，手机上什么都没填：先看到同一个结论，不荐「更好的一天」', async () => {

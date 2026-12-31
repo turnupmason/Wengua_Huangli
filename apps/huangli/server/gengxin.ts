@@ -81,5 +81,5 @@ export function gengxinPage(hant: boolean): string {
 <div class="logos"><img src="/huangli/app/icon-192.png" width="72" height="72" alt="问卦•黄历的标志"><a class="ml" href="/huangli/app/icon-512.png" download>下载大图</a><a class="ml" href="/huangli/img/icon.svg" download>下载矢量图</a></div>
 <h3>软件画面，点图下载</h3>
 <ul class="shots">${SHOTS.map(([f, t]) => `<li><a href="/huangli/img/${f}${fan}.webp" download><img src="/huangli/img/${f}${fan}.webp" width="390" height="800" loading="lazy" alt="「${t}」的画面">${t}</a></li>`).join('')}</ul></section></div>`;
-  return page(body, { title: '更新记录与媒体素材 · 问卦•黄历', desc: '问卦•黄历最近改了什么，一条一句说清；底下有标志、软件画面和一段可以直接引用的介绍。', canon: '/huangli/app/gengxin' }, '', hant);
+  return page(body, { title: '更新记录与媒体素材｜问卦•黄历', desc: '问卦•黄历最近改了什么，一条一句说清；底下有标志、软件画面和一段可以直接引用的介绍。', canon: '/huangli/app/gengxin' }, '', hant);
 }

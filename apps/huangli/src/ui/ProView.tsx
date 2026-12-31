@@ -2527,6 +2527,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
   // 第五轮 G-71：单子上也标假日（和候选卡同一个设置）
   const holMod = useRemote(holRegion() ? 'holidays' : null, () => import('../domain/holidays')).data;
   const holName = (d: string) => {
+    if (sample) return ''; // 样单不跟着看的人那边标假日（在美国看会印「劳工节」）
     const h = holMod ? holMod.holidayOf(d, holRegion() as HolidayRegion) : null;
     // fix16 C1-21：有安葬的白事单只写节名，不印「放假」
     // 第八轮 K14-9（w10-B2）：丧事单不挂节日名（除夕放假叫「春节」，印在安葬单上不对）
@@ -2582,7 +2583,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
   const redQi = (v.zuoqi ?? []).map((x) => `${x.label}　${cnNums(dateLabel(x.date))}`); // 竖排里隔一格：「头七　二〇二六年……」，连着写成「头七二〇二六年」分不清
   const mid = Number(v.ruleset.split('.')[1] ?? 0);
   // 第十二轮回归 j2-3：1.29.0 起《剋择讲义》三级也改等级，算进依据（八部）
-  const basis = `依据：${mid >= 29 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》《剋择讲义》八部择日书合看' : mid >= 14 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》七部古书综合' : mid >= 13 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》五部古书综合' : '许真君《玉匣记》'}。冲煞后的岁数是虚岁，按办事那年（立春换年）算。${kind === 'client' ? `${whereSay}择日为传统民俗参考。` : `${v.where ? whereSay : ''}${v.timeBasis.replace(TIME_BASIS.civilDate, '')}`}`;
+  const basis = `依据：${mid >= 29 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》《剋择讲义》八部择日书合看' : mid >= 14 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》七部古书综合' : mid >= 13 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》五部古书综合' : '许真君《玉匣记》'}。冲煞后的岁数是虚岁，按办事那年（立春换年）算。${kind === 'client' ? `${whereSay}择日为传统民俗，仅供参考。` : `${v.where ? whereSay : ''}${v.timeBasis.replace(TIME_BASIS.civilDate, '')}`}`;
   // 第八轮 K3-2（w8-B5）：「某年某月某日择」按这一版办事地的日子（北京已过零点就印北京那天）
   const atDay = ((p) => `${p.year}-${p.month}-${p.day}`)(Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(v.at)).map((x) => [x.type, x.value])));
   const day = `${Number(atDay.slice(0, 4))}年${Number(atDay.slice(5, 7))}月${Number(atDay.slice(8, 10))}日`;
@@ -2620,7 +2621,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
   const songqin = (it: FinalVersion['items'][number]) => { const m = v.print.songqin && /^送亲的人：按新娘的生肖（属(\S)）算，属(\S+?)的不去送亲/.exec(it.judged?.cautions.find((x) => x.startsWith('送亲的人：')) ?? ''); return m ? `送亲：属${m[2]}的亲友不去（老规矩，按新娘属${m[1]}算）` : ''; };
   const ztClient = (it: FinalVersion['items'][number]) => [/^周堂值[翁姑]/.test(zt(it)) && zt(it), songqin(it)].filter(Boolean).join('；');
   // 1.29.0（D-0025 第 18 点）：当天回避只在师傅的日课单（专业版）印，家用版不印
-  const huibi = (it: FinalVersion['items'][number]) => ((!home || kind === 'master') /* 第十轮 v10-N2、p19-11：家用的核对单也写出是哪几种人（D-0025 第 18 条：只印在单子上，页面不点名） */ && it.judged?.huibi?.length ? `当天回避：${it.judged.huibi.join('；').replace(/，原书后两数印作[^）]*/, '') /* 第十二轮回归 j1-9：1.29.0 开发中定稿的快照带过校勘话，不印 */}`.replace(/.*/, (x) => (kind === 'client' ? x.replace(/少避片刻/g, '请暂避').replace(/暂?避片刻/g, '暂避') /* 第八轮 K10：「暂避片刻」不再成「暂暂避」 */.replace(/（[^（）]*）/g, '') : x)).replace('七、十六、二十五、三十四、四十三、五十二岁', ' 7、16、25、34、43、52 岁') /* 第三十批 7-6：同一格里冲煞的岁数是「28、40 岁」，这里也写数字（竖排整张再换回汉字） */ /* 2026-12-17：「的呼」「太岁压」是书里的名目，客户单不印，核对单照印 */ : '');
+  const huibi = (it: FinalVersion['items'][number]) => ((!home || kind === 'master') /* 第十轮 v10-N2、p19-11：家用的核对单也写出是哪几种人（D-0025 第 18 条：只印在单子上，页面不点名） */ && it.judged?.huibi?.length ? `当天回避：${it.judged.huibi.join('；').replace(/，原书后两数印作[^）]*/, '') /* 第十二轮回归 j1-9：1.29.0 开发中定稿的快照带过校勘话，不印 */}`.replace(/.*/, (x) => (kind === 'client' ? x.replace(/少避片刻/g, '请暂避').replace(/暂?避片刻/g, '暂避') /* 第八轮 K10：「暂避片刻」不再成「暂暂避」 */.replace('（停柩在厅堂才论）', '，灵柩停在家里厅堂的才避').replace(/（[^（）]*再往上每加九岁也要避）/, '，再往上每加九岁也一样') /* 什么时候才避、还有哪几岁，删了意思就变了（2026-12-30 盲审 y18） */.replace(/（[^（）]*）/g, '') : x)).replace('七、十六、二十五、三十四、四十三、五十二岁', ' 7、16、25、34、43、52 岁') /* 第三十批 7-6：同一格里冲煞的岁数是「28、40 岁」，这里也写数字（竖排整张再换回汉字） */ /* 2026-12-17：「的呼」「太岁压」是书里的名目，客户单不印，核对单照印 */ : '');
   const shown = shownFor(v.shan?.shan);
   // 时辰：认繁体「時」；手填的子时写清是前一晚（第四轮 G-28）；没定的印「时辰另定」（G-22）
   // D-0023 第 15 点：满月酒、百日没定时辰的写「开席不择时」

@@ -49,7 +49,7 @@ export function joinLabel(about = ''): string {
 // fix16 E-24c 原写银联；D-0024 第 27 条：先不写银联，创始人在 Stripe 后台核实后再加（与介绍页同一句）
 export const PAY_NOTE = '网页版用银行卡（信用卡、借记卡）或 Apple Pay、Google Pay 付款，按美元扣款；具体哪些卡能付，以付款页和发卡行为准；暂时不能用微信支付、支付宝。';
 /** 退款一句（第十一轮 r34-2）：照使用条款第五条，介绍页、开通页同一说法。 */
-export const REFUND_NOTE = '扣款后，已开始的这一期一般不退剩余天数；重复扣、误扣，或因我们的原因用不了的，30 天内写信到 support@wengualabs.com，核实后原路退。';
+export const REFUND_NOTE = '扣款后，已开始的这一期一般不退剩余天数；重复扣、误扣，或因我们的原因用不了的，扣款后 30 天内写信到 support@wengualabs.com，核实后原路退。';
 /** 价钱底下那一句：先试、哪天扣、怎么不扣。没试过的才说；完整的条件在 trialNote（同一张卡里点开看）。 */
 export const trialLine = (native: boolean) => `先免费试 ${YEARLY.trialDays} 天，第 ${YEARLY.trialDays + 1} 天起扣款并自动续费${native ? '；至少提前 24 小时取消，不收钱' : '，之前取消不收钱'}。`;
 /** 付费卡上那一句，各处都从这里取：能试的说先免费试几天（丧事的按钮不写「免费试」，这一句照说），试过的只说自动续费。 */
@@ -128,7 +128,8 @@ export function approxLocal(price: string, region: string | null): string | null
   const m = /^(\d+(?:\.\d+)?) 美元(.*)$/.exec(price);
   const fx = region ? FX[region] : undefined;
   if (!m || !fx) return null;
-  return `约合${fx.name} ${/[A-Za-z]/.test(fx.sign) ? '' : fx.sign}${Math.round(Number(m[1]) * fx.rate)}${m[2]}`; // 「HK$」「RM」这类带字母的符号不写，前面已说是港币、马币
+  const n = Number(m[1]) * fx.rate; // 不到十块的留一位零头，四舍五入到整数差得太多（£4.70 写成 £5）
+  return `约合${fx.name} ${/[A-Za-z]/.test(fx.sign) ? '' : fx.sign}${n < 10 ? (Math.round(n * 10) / 10).toFixed(2) : Math.round(n)}${m[2]}`; // 「HK$」「RM」这类带字母的符号不写，前面已说是港币、马币
 }
 // 第十轮复测 p04：手续费那句去掉（看到就关），按美元扣款照说
 export const APPROX_NOTE = `「约合」金额仅供参考，实际扣款金额以银行或卡组织为准；按美元扣款。`;

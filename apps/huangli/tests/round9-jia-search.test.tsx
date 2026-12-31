@@ -82,8 +82,8 @@ describe('第六轮 Q 区：常见说法补上、说明对路', () => {
     expect(searchEvents('坐月子').none).toMatch(/听医生/);
   });
   it('Q-07、Q-14、Q-26 买房租房', () => {
-    expect(ids('网签')).toEqual(['maifang', 'qiyue']);
-    expect(ids('签购房合同')).toEqual(['maifang', 'qiyue']);
+    expect(ids('网签')).toEqual(['qiyue', 'maifang']); // 官网盲审：签合同先给「签约交易」
+    expect(ids('签购房合同')).toEqual(['qiyue', 'maifang']);
     expect(ids('退租')).toEqual(['qiyue', 'banjia']); // 第十二次盲测：退租是和房东了结，不是搬进去
     expect(ids('验房')).toEqual(['maifang', 'banjia']);
     expect(note('看房')).toMatch(/^看房不用挑日子/);

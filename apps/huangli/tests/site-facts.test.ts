@@ -30,7 +30,7 @@ describe('数字', () => {
     expect(body).toContain(`约合每月 ${(usd(yearly) / 12).toFixed(2)} 美元`);
     expect(body).toContain(`比按月约省 ${Math.round((1 - usd(yearly) / (usd(monthly) * 12)) * 100)}%`);
     expect(body).toContain(`US$${usd(monthly)} a month or US$${usd(yearly)} a year`);
-    expect(body).toContain(`Each account can try it free for ${monthly.trialDays} days, once.`);
+    expect(body).toContain(`Each account gets one free ${monthly.trialDays}-day trial: you add a payment method first, you are charged on day ${monthly.trialDays + 1}`);
     const ld = JSON.parse(/<script type="application\/ld\+json">\n([^\n]+)\n<\/script>/.exec(page)![1]);
     expect(ld.name).toBe('问卦•黄历');
     expect(ld.offers.map((o: { price: string }) => o.price)).toEqual(['0', String(usd(monthly)), String(usd(yearly))]);
@@ -120,7 +120,7 @@ describe('链接、图', () => {
     for (const [, id] of body.matchAll(/href="#([\w-]+)"/g)) expect(ids.has(id), id).toBe(true);
     const can = new Set(EVENT_LIST.map((e) => e.id).filter((e) => !HIDDEN_EVENTS.includes(e)));
     const asked = [...body.matchAll(/#\/pick\?e=(\w+)/g)].map((m) => m[1]);
-    expect(asked.length).toBeGreaterThan(20);
+    expect(asked.length).toBeGreaterThan(10); // 2026-12-30 起多数事直接指到「按事看吉日」那一页
     for (const e of asked) expect(can.has(e as never), e).toBe(true);
     // 顶栏的次序同各节的次序
     const nav = [...body.slice(0, body.indexOf('</nav>')).matchAll(/<a href="#(\w+)"/g)].map((m) => m[1]);
@@ -138,7 +138,7 @@ describe('链接、图', () => {
       return [(v & 0x3fff) + 1, ((v >> 14) & 0x3fff) + 1];
     };
     const imgs = [...body.matchAll(/<img ([^>]+)>/g)].map((m) => m[1]).filter((a) => a.includes('src=')); // 看大图那个空框点开才填
-    expect(imgs.length).toBe(6);
+    expect(imgs.length).toBe(8); // 2026-12-30 加客户单、核对单两张样张
     for (const a of imgs) {
       const name = /src="\/huangli\/img\/([\w-]+)\.webp"/.exec(a)![1];
       const [w, h] = [Number(/width="(\d+)"/.exec(a)![1]), Number(/height="(\d+)"/.exec(a)![1])];
@@ -147,7 +147,7 @@ describe('链接、图', () => {
         expect(existsSync(resolve(dir, 'img', `${f}.webp`)), f).toBe(true);
         const [rw, rh] = size(`${f}.webp`);
         expect(Math.abs(rw / rh - w / h), f).toBeLessThan(f.includes('fan') ? 0.02 : 0.005); // 繁体那张高度会差几个像素
-        expect(rw, f).toBeLessThanOrEqual(800); // 页面上最宽显示 390，两倍屏够了
+        expect(rw, f).toBeLessThanOrEqual(f.startsWith('la') ? 900 : 800); // 页面上最宽显示 390（时辰盘 440），两倍屏够了
       }
       expect(a).toMatch(/alt="[^"]{12,}"/);
       expect(a.includes('loading="lazy"'), name).toBe(name !== 'hero');
@@ -193,9 +193,9 @@ describe('排版一套', () => {
   });
   it('字重只有 400、600；行距、字距、圆角各只有那几种', () => {
     only(collect(/font(?:-weight)?:\s*(?:normal\s+)?(\d{3})\b/g), ['400', '600']);
-    only(collect(/font:[^;]*?px\/([\d.]+(?:px)?)/g), ['1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.8'], { '1.7': /\.gfoot|\.fb b/, '44px': /\.pro-zoom > span/ });
-    only(collect(/line-height:\s*([\d.]+)/g), ['1.3']);
-    only(collect(/letter-spacing:\s*([^;]+);/g), ['0', '.04em', '.08em'], { '-.035em': /\.ri b/, '-.5em': /^\.pq-r$/, normal: /^\.shu \.pq-r$/, '.12em': /\.fb b/ });
+    only(collect(/font:[^;]*?px\/([\d.]+(?:px)?)/g), ['1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.8'], { '1.7': /\.gfoot|\.fb b/, '42px': /\.pro-zoom > span/ /* 加上下边线共 44 */ });
+    only(collect(/line-height:\s*([\d.]+)/g), ['1.3'], { '1.25': /\.hero h1/ /* 矮屏的大标题 */ });
+    only(collect(/letter-spacing:\s*([^;]+);/g), ['0', '.04em', '.08em'], { '-.035em': /\.ri b/, '.02em': /\.hero h1/ /* 宽屏大字 */, '-.5em': /^\.pq-r$/, normal: /^\.shu \.pq-r$/, '.12em': /\.fb b/ });
     const radius = new Map<string, string[]>();
     for (const [sel, decl] of rules) for (const m of decl.matchAll(/border-radius:\s*([^;]+);/g)) for (const v of m[1].split(/\s+/)) radius.set(v, [...(radius.get(v) ?? []), sel]);
     only(radius, ['0', '4px', '10px', '12px', '16px', '999px'], { '8px': /\.sample-switch button/, '30px': /\.phone/, '50%': /^$/ });

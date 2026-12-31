@@ -148,7 +148,7 @@ const WRONG: [string, string][] = [
   ['月将神后', '月將神后'],
   ['之后', '之後'],
   ['发际', '髮際'],
-  ['钟义明按', '鍾義明按'],
+  ['钟义明按', '鐘義明按'],
   ['注：钟按《通书》', '注：鍾按《通書》'],
   ['钱钟书', '錢鍾書'],
   ['黄钟', '黃鐘'],
@@ -203,4 +203,14 @@ it('港澳用「裏」「着」「西曆」，台湾与其他地区用「裡」�
     vi.resetModules();
   }
   expect(toFan('这里空着，公历')).toBe('這裡空著，公曆');
+});
+
+it('样式认的栏目名不跟着转繁体（转了以后客户单排版全散，2026-12-30）', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync('src/domain/fanti.ts', 'utf8'), css = readFileSync('src/ui/pro.css', 'utf8');
+  const attrs = [.../const ATTRS = \[([^\]]*)\]/.exec(src)![1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  // 转繁体的属性，样式里不能拿简体字去认
+  for (const a of attrs) for (const m of css.matchAll(new RegExp(`\\[${a}[*^$]?=["']([^"']+)`, 'g'))) expect(toFan(m[1]), m[0]).toBe(m[1]);
+  // 栏名改由样式给繁体：转了会变样的，每个都有一行
+  for (const k of ['公历', '农历', '时辰', '简要理由', '依据与所忌']) expect(css).toContain(`:lang(zh-Hant) .pro-print.print-wrap .ps-table tbody td[data-k="${k}"]::before { content: '${toFan(k)}'; }`);
 });

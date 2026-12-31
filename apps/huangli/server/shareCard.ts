@@ -70,11 +70,11 @@ export async function shareCardPng(date: string, tier: string, what = ''): Promi
   return out;
 }
 
-export const cardPath = (date: string, tier?: string, ev?: EventId) => `s/card/${date}-${tier ? TIERS.indexOf(tier as never) : 'x'}${ev ? `-${ev}` : ''}.png`;
+export const cardPath = (date: string, tier?: string, ev?: EventId | 'lingzheng') => `s/card/${date}-${tier ? TIERS.indexOf(tier as never) : 'x'}${ev ? `-${ev}` : ''}.png`;
 /** 图上写的事名：括号里的不写。 */
 export const cardName = (e: EventId) => showLabel(EVENT_LIST.find((x) => x.id === e)!.label).replace(/（.*/, '');
 /** 不是卡片配图的地址给 null。 */
 export function cardAt(path: string): Promise<Uint8Array> | null {
   const m = /^\/s\/card\/(\d{4}-\d{2}-\d{2})-([0-4x])(?:-(\w+))?\.png$/.exec(path), what = m?.[3] ? EVENT_LIST.find((e) => e.id === m[3]) : undefined;
-  return m && validDay(m[1]) && (!m[3] || what) ? shareCardPng(m[1], TIERS[Number(m[2])] ?? '', what && cardName(what.id)) : null;
+  return m && validDay(m[1]) && (!m[3] || what || m[3] === 'lingzheng') ? shareCardPng(m[1], TIERS[Number(m[2])] ?? '', what ? cardName(what.id) : m[3] && '领证') : null;
 }

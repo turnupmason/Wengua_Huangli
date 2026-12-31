@@ -20,11 +20,13 @@ const SHOTS = [
   }, () => { const s = document.querySelector('.today-hours'); return [Math.max(0, s.getBoundingClientRect().top) + 13 /* 只取框里面的，不带半截外框 */, s.querySelector('.zl-clock').getBoundingClientRect().bottom + 7, 23, 367]; }],
   // 公司首页（原仓库 WebWelcome.tsx）直接用本目录的 hero.webp、today.webp，它写着「2026 年 12 月 24 日的示例」；只要简体浅色，转 webp 时别的不用收
   ['today', '/#/today', '2026-12-24T06:30:00+08:00', 'Asia/Shanghai', 1000, undefined, () => { const r = document.querySelector('.today-nav').getBoundingClientRect(); return [r.top - 12, r.top + 693]; }],
+  // 标「免费」的那张：用 HUANGLI_DEV_ENTITLEMENT=free 的服务器单拍（第十七轮盲审 y26）
   ['app-month', '/#/pick?e=banjia&m=2027-04', '2026-12-24T06:30:00+08:00', 'Asia/Shanghai', 800, scrollTo_('.alm-calnav, .alm-cal', 76)],
-  // 和页面上「从头推一遍」同一天：上面数出来的三票，这里是软件里的样子
-  ['app-books', '/#/pick?e=banjia&m=2027-04&d=2027-04-17', '2026-12-24T06:30:00+08:00', 'Asia/Shanghai', 800, async (p) => {
-    await p.locator('.alm-basis-title', { hasText: /每部[书書]怎/ }).first().click(); await p.waitForTimeout(500);
-    await p.evaluate(() => { const e = [...document.querySelectorAll('.alm-basis-title')].find((x) => /每部[书書]怎/.test(x.textContent)); scrollTo(0, e.getBoundingClientRect().top + scrollY - 80); });
+  // 会员才有的：填了出生年（属兔），4 月 2 日搬家由上吉降为次吉，十二个时辰按他排
+  ['app-mine', '/#/pick?e=banjia&m=2027-04&d=2027-04-02', '2026-12-30T10:05:00+08:00', 'Asia/Shanghai', 800, async (p) => {
+    await p.evaluate(() => localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', birth: '1987-06-15', single: true }] })));
+    await p.reload(); await p.waitForTimeout(6000);
+    await p.evaluate(() => { const e = [...document.querySelectorAll('.alm-basis-title')].find((x) => /每部[书書]怎/.test(x.textContent)); scrollTo(0, e.getBoundingClientRect().top + scrollY - 78); });
   }],
   ['app-dream', '/#/tuisuan/jiemeng?q=' + encodeURIComponent('梦见掉牙'), '2026-12-24T06:30:00+08:00', 'Asia/Shanghai', 800, async (p) => {
     await p.click('form.pro-form button[type=submit]'); await p.waitForSelector('.dj-ans'); await scrollTo_('.dj-ans', 90)(p);
@@ -38,11 +40,12 @@ const PRO = [{ id: 'site', type: 'zhuangxiu', createdAt: '2026-12-22T00:00:00.00
   const b = await chromium.launch();
   for (const zt of ['jian', 'fan']) for (const scheme of ['light', 'dark']) for (const [name, url, now, tz, h, prep, box] of SHOTS) {
     if ((ONLY && !ONLY.includes(name)) || (name === 'today' && (zt === 'fan' || scheme === 'dark'))) continue;
-    const c = await b.newContext({ viewport: { width: 390, height: h }, deviceScaleFactor: 2, colorScheme: scheme, locale: 'zh-CN', timezoneId: tz });
+    const c = await b.newContext({ viewport: { width: 390, height: h }, deviceScaleFactor: name === 'la' ? 2.56 : 2 /* 页面上放到 440 宽 */, colorScheme: scheme, locale: 'zh-CN', timezoneId: tz });
     await c.addInitScript((z) => { try { localStorage.setItem('huangli.zt', z); } catch { /* 私密窗口 */ } }, zt);
     const p = await c.newPage();
     await p.clock.setFixedTime(new Date(now));
     await p.goto(B + url); await p.waitForTimeout(6000);
+    if (zt === 'fan') await p.addStyleTag({ content: ".today-hours h2, .zl-clock b { font-family: 'Noto Serif SC' !important }" }); // Windows 没有 iPhone 上的 Songti TC，会掉成黑体（第十九轮盲审）
     if (prep) await prep(p);
     await p.waitForTimeout(800);
     const clip = box && await p.evaluate(box);

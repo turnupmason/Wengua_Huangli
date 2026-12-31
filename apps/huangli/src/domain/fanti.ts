@@ -14,7 +14,7 @@ const SHAPE: Record<string, string> = { 爲: '為', 啓: '啟', 僞: '偽', 竈:
 // 单字在黄历里的默认写法：丑、干、斗是地支天干星宿；冲煞写「沖」；黄历的「历」是「曆」；纳采的「采」不作「採」……
 const CHAR: Record<string, string> = {
   丑: '丑', 干: '干', 斗: '斗', 咸: '咸', 冲: '沖', 历: '曆', 钟: '鐘', 台: '台', 签: '簽', 伙: '伙', 克: '剋', 采: '采', 辟: '辟',
-  着: '著', 艳: '豔', 卧: '臥', 账: '帳', 霉: '霉', 喂: '餵', 腌: '醃', 谷: '穀', 征: '征', 范: '范',
+  着: '著', 艳: '豔', 卧: '臥', 账: '帳', 霉: '霉', 喂: '餵', 腌: '醃', 谷: '穀', 征: '征', 范: '范', 瓮: '甕',
 };
 // 词：一简对多繁、要看上下文的（界面、判语、白话里实际出现的为主）。写成「简 繁」成对，空白分开。
 const WORDS = `
@@ -52,12 +52,12 @@ const WORDS = `
 三尸 三尸
 收获 收穫
 词汇 詞彙 汇总 彙總 汇编 彙編
-开辟 開闢
+开辟 開闢 辟谬 闢謬
 出征 出征 征伐 征伐 征讨 征討 征战 征戰 远征 遠征 征途 征途 长征 長征
 五脏 五臟 脏腑 臟腑 心脏 心臟 内脏 內臟 肝脏 肝臟
 恶心 噁心
 尽管 儘管 尽量 儘量 尽早 儘早
-钟情 鍾情 钟馗 鍾馗 钟爱 鍾愛 钟义明 鍾義明
+钟情 鍾情 钟馗 鍾馗 钟爱 鍾愛 钟义明 鐘義明
 茶几 茶几 几案 几案 凭几 憑几
 云云 云云 诗云 詩云 书云 書云 又云 又云 注云 註云 亦云 亦云 人云 人云 子云 子云
 合并 合併 吞并 吞併
@@ -317,7 +317,7 @@ function keepIn(all: string, at: number, s: string, conv: (x: string) => string,
  * 输入框里的字另见 text()（提示语照转）。
  */
 export const KEEP = '[data-nofan], pre, script, style, [contenteditable]';
-const ATTRS = ['placeholder', 'title', 'aria-label', 'aria-description', 'alt', 'data-k']; // data-k：打印单窄屏卡片的栏名（第四轮 G-33）
+const ATTRS = ['placeholder', 'title', 'aria-label', 'aria-description', 'alt']; // data-k 是样式认栏目用的，不转：转了以后繁体的客户单排版全散（2026-12-30）
 /** 节点 → { 文字或属性名: [React 写的原字, 我们显示的字] } */
 const memo = new WeakMap<Node, Map<string, [string, string]>>();
 

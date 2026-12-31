@@ -68,8 +68,8 @@ describe('第 11 条 河魁：不再说「虽有吉星也宜回避」', () => {
 });
 
 describe('第 2 条 上梁、竖柱逢岁破降一等', () => {
-  it('2027-03-11 己丑（丑冲未年）说冲太岁降一等', () => expect(day('shangliang', '2027-03-11').zonghe!.why.join()).toMatch(/冲今年太岁.*降一等/));
-  it('2027-03-12 庚寅不冲', () => expect(day('shangliang', '2027-03-12').zonghe!.why.join()).not.toMatch(/冲今年太岁/));
+  it('2027-03-11 己丑（丑冲未年）说冲太岁降一等', () => expect(day('shangliang', '2027-03-11').zonghe!.why.join()).toMatch(/冲当年太岁.*降一等/));
+  it('2027-03-12 庚寅不冲', () => expect(day('shangliang', '2027-03-12').zonghe!.why.join()).not.toMatch(/冲当年太岁/));
 });
 
 describe('第 13 条 伏断当所宜的事不挂「伏断日难成」', () => {

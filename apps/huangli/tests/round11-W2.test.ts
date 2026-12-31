@@ -28,7 +28,7 @@ function said(h: string, month: string): Said[] {
     const [y0] = month.split('-').map(Number);
     const date = (y ? [y] : [y0, y0 + 1, y0 - 1]).map((k) => `${k}-${pad(mo)}-${pad(d)}`).find((k) => '日一二三四五六'[new Date(`${k}T00:00:00Z`).getUTCDay()] === w)!;
     expect(date, m[0]).toBeTruthy();
-    out.push({ date, tier, only: only ?? (/(?:只有[^，<]*能用)/.exec(small ?? '')?.[0] ?? '') });
+    out.push({ date, tier, only: only?.replace(/(^|；)[^；]*放假.*/, '') /* 放假另给的上班日不比 */ ?? (/(?:只有[^，<]*能用)/.exec(small ?? '')?.[0] ?? '') });
   }
   return out;
 }
@@ -152,13 +152,13 @@ describe('介绍页（第十一轮）', () => {
       const [, say, label] = new RegExp(`<p class="per try">([^]*?)</p>\\s*<a class="btn[^>]*plan=${plan}">([^<]*)</a>`).exec(page)!.map((x) => x.replace(/&nbsp;/g, ' ').replace(/<[^>]+>/g, ''));
       expect(label).toBe(`免费试 ${p.trialDays} 天`);
       expect(page.slice(0, page.indexOf(`plan=${plan}"`)).split('<div class="opt">').pop()).toContain(`<h4>${name}`);
-      expect(say).toContain('先填付款方式，当天不扣钱');
+      expect(say).toContain('先登录、填付款方式，当天不扣钱');
       expect(say).toContain(`每${plan === 'month' ? '月' : '年'} ${p.price.split(' /')[0]}，之后自动续费`);
       expect(say).toContain(`第 ${p.trialDays + 1} 天开始扣款`);
     }
     expect(page.replace(/&nbsp;/g, ' ')).toContain(REFUND_NOTE);
   });
-  it('面试、签约只看工作日', () => expect(page).toMatch(/WORK = \{ kaoshi: 1, qiyue: 1/));
+  it('面试只看工作日；签约和事项页一样取等级最高的（周六也能签，工作日那天事项页另列）', () => expect(page).toMatch(/WORK = \{ kaoshi: 1 \}/));
   it('产品名的「•」和 App 一样大：同一个小字体，网页、按事页都用（r31-6）', () => {
     const dot = /\/huangli\/app\/intro\/(dot-[a-f0-9]+\.woff2)/;
     const file = dot.exec(page)![1];

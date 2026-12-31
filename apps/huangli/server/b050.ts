@@ -758,6 +758,8 @@ const GONG_NO: Record<string, number> = { 坎: 1, 坤: 2, 震: 3, 巽: 4, 中: 5
 const ZTX = ZT as unknown as { 安后土吉凶方: { shan: Record<string, Record<string, { fang: string; ji: boolean }>> }; 小月建: { yang: string[]; yin: string[] } };
 export function ziliaoOf(event: EventId, f: DayFacts, fen?: string): string[] {
   const out: string[] = [];
+  // 成服照礼不挑日子，规则里不判重丧；师傅第一眼就查这一条，核对单上照样写明（2026-12-30 盲审 y18）。月表同 yuxiaji.ts ZHONGSANG
+  if (event === 'chengfu' && '甲乙戊丙丁己庚辛戊壬癸己'[f.monthNo - 1] === f.gan) out.push('这天是重丧日：成服照礼办，不挑日子；介意的另择一天');
   // 第九轮 z10-T1：安床周堂值凶的化解办法（原在「留意」里，住宿舍的人用不上），只印核对单
   if (event === 'anchuang' && '疾凶倒病'.includes(anchuangZt(f))) out.push(`安床周堂值「${anchuangZt(f)}」的化解：书说逢显星、曲星、传星或值日可制，没有就贴黄纸写「显曲传到此」（《剋择讲义》）`);
   if (fen && (event === 'anzang' || event === 'libei' || event === 'fuzang')) {

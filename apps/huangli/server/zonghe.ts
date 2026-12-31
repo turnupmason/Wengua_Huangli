@@ -45,7 +45,7 @@ export function d28Down(event: EventId, f: DayFacts): string[] {
   const m = f.monthNo - 1;
   const lm = Math.abs(f.lunarMonth);
   return [
-    CHONG_SUI.has(event) && CHONG6(f.yearZhi) === f.zhi && `这天的地支冲今年太岁（${f.zhi}冲${f.yearZhi}，叫「冲岁日」），大事古书说要避，降一等`,
+    CHONG_SUI.has(event) && CHONG6(f.yearZhi) === f.zhi && `这天的地支冲当年太岁（${f.zhi}冲${f.yearZhi}，叫「冲岁日」），大事古书说要避，降一等`,
     event === 'yanke' && (f.lunarDay - [3, 2, 1, 6, 5, 4][(lm - 1) % 6]) % 6 === 0 && `这天是赤口日（农历${f.lunarLabel}），请客摆酒古书说忌，降一等`,
     event === 'chuxing' && TIANZEI[f.monthZhi] === f.zhi && '这天是天贼日，出远门古书说忌，降一等',
     event === 'anzang' && '房虚昴星'.includes(f.xiu) && `这天${f.xiu}宿值日（「太阳」四宿之一），安葬古书说忌，降一等`,

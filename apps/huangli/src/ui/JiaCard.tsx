@@ -618,12 +618,12 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
           <>
             <p className="alm-jia-small">{tidy('只填宝宝生日或预产期即可，大人的生日可以不填。')}</p>
             {kidBirth(0)}
-            <p className="alm-jia-small">{tidy(`${stays('home', '生日')}；查日子时只把出生年的干支发给服务器。分享前看一眼称呼、生肖和家里的情况。`)}</p>
+            <p className="alm-jia-small">{tidy(`${stays('home', '生日')}；查日子时不发生日，发的是出生年的干支和是不是一个人。分享前看一眼称呼、生肖和家里的情况。`)}</p>
           </>
         ) : (
           <>
         {/* 第四轮 B-30：替亲友、客户看的要知道填谁的 */}
-        {liteOn ? <p className="alm-jia-note">{tidy(`只填生日就能看这天冲不冲你。${stays('home', '完整生日')}，联网查黄历时只送出生那年的干支（如甲子年）；你主动分享的图文里可能带称呼和生肖。`)}</p> : <p className="alm-jia-note">{tidy(simple ? '填两位新人的生日就行，填一位也能算。替亲友、客户看的，就填他们的。' /* 第十轮 p11-9 */ : `${folded ? '' : '挑日子看两样：人的出生年、房子大门朝向。'}替亲友、客户看的，就填他们的。`) /* 复审 g2-64：三行缩成一句；哪些事看房子，下面「大门朝向」的说明里有；第四轮 B-30 替人填照说 */}</p>}
+        {liteOn ? <p className="alm-jia-note">{tidy(`只填生日就能看这天冲不冲你。${stays('home', '完整生日')}，联网查黄历时不送生日，送的是出生那年的干支（如甲子年）和是不是一个人；你主动分享的图文里可能带称呼和生肖。`)}</p> : <p className="alm-jia-note">{tidy(simple ? '填两位新人的生日就行，填一位也能算。替亲友、客户看的，就填他们的。' /* 第十轮 p11-9 */ : `${folded ? '' : '挑日子看两样：人的出生年、房子大门朝向。'}替亲友、客户看的，就填他们的。`) /* 复审 g2-64：三行缩成一句；哪些事看房子，下面「大门朝向」的说明里有；第四轮 B-30 替人填照说 */}</p>}
         {adding && !forWho && (
           <div className="alm-jia-who" role="group" aria-label="这一套给谁看">
             <span className="alm-jia-label">{hint(`这一套是给谁看的？（选了先替你填好称呼，都能再改）`)}</span>
@@ -755,7 +755,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
           <button type="button" className="alm-jia-clear alm-jia-fold" onClick={() => { if (ref.current) ref.current.open = false; backIntoView(ref.current); }}>收起</button>
         </div>
         {/* J-09：存在哪、会提交什么放到保存旁边（原在卡片顶上，和「要填什么」连成一大段，超大字号时生日框掉出首屏） */}
-        {!kidFirst && !liteOn && <p className="alm-jia-small">{tidy(`${stays('home', '生日和称呼')}；查日子时只把出生年的干支和房子朝向发给服务器。`)}</p>}
+        {!kidFirst && !liteOn && <p className="alm-jia-small">{tidy(`${stays('home', '生日和称呼')}；查日子时不发生日，发给服务器的是出生年的干支、房子朝向和是不是一个人${draft.pregnant ? '；看安床、安灶、搬家时，还会发家有孕妇这一项和预产期' : ''}。`)}</p>}
         {kidFirst && <button type="button" className="alm-jia-add" onClick={() => setMore(true)}>更多资料（孩子称呼、家人、房子等）</button>}
         {/* 第四轮 B-34：起名放到后面，老人先填生日；B-52：再加一套就在旁边。今日页的简表只问生日，这些都不摆（2026-12-14） */}
         {!liteOn && <>

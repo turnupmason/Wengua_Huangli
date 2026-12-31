@@ -18,11 +18,11 @@ import { toFanFor } from '../src/domain/fanti';
 const page = readFileSync(resolve(__dirname, '../../../site/huangli/index.html'), 'utf8').replace(/\r/g, '').replace(/&nbsp;/g, ' ');
 
 describe('介绍页「从头推一遍」：每一格都是程序算的', () => {
-  const covers = [...page.matchAll(/<span class="tome"><b class="shu">([^<]+)<\/b>((?:<i class="[\w ]+">[^<]+<\/i>)+)<\/span><small>([^<]+)</g)];
+  const covers = [...page.matchAll(/<span class="tome"><b class="shu">([^<]+)<\/b>((?:<i class="[\w ]+">[^<]+<\/i>)+)<\/span><small>([^<]+)(?:<small>([^<]+)<\/small>)?</g)];
   it('八本书封：名字、次序同评级用的那八部，朝代照典籍书目', () => {
     expect(covers.map((m) => m[1])).toEqual([...RATING_BOOKS]);
     const era: Record<string, string> = { 玉匣记: 'B018', 协纪辨方书: 'B007', 诹吉便览: 'B066', 鳌头通书: 'B013', 臞仙肘后神枢: 'B079', 董公选择日要览: 'B015', 剋择讲义: 'B050' };
-    for (const [, name, , said] of covers) if (era[name]) expect(BOOKS[era[name]].era.replace(/[为，]/g, ''), name).toContain(said.replace('官修', ''));
+    for (const [, name, , a, b] of covers) for (const said of [a, b]) if (era[name] && said && /\d{4}|[晋唐宋元明清]/.test(said)) expect(BOOKS[era[name]].era.replace(/[为，]/g, ''), name).toContain(/\d{4}/.exec(said)?.[0] ?? said.replace('官修', '').replace('为', ''));
   });
   it('搬家、开业、理发三件，八部书各盖什么章，和「每部书怎么说」一格不差', () => {
     ([['banjia', '搬家'], ['kaiye', '开业'], ['titou', '理发']] as [EventId, string][]).forEach(([e, label], i) => {
@@ -31,7 +31,7 @@ describe('介绍页「从头推一遍」：每一格都是程序算的', () => {
       const says = new Map(rows.map((r) => [r.name.replace(/[《》]/g, ''), r]));
       for (const [, name, stamps] of covers) {
         const stamp = [...stamps.matchAll(/<i class="(\w+)(?: shu)?">([^<]+)<\/i>/g)][i];
-        const want = { yes: '宜', no: '忌', mute: says.get(name)!.day?.split('，')[0] ?? '没提', same: '同协纪' }[says.get(name)!.says];
+        const want = { yes: '宜', no: '忌', mute: says.get(name)!.day?.split('，')[0] ?? (name === '剋择讲义' ? '没说忌' : '没提') /* 《剋择讲义》只查忌，和 App、各事项页同一说法 */, same: '同协纪' }[says.get(name)!.says];
         expect(stamp[2], `${label}·${name}`).toBe(want);
         expect(stamp[1]).toBe(({ 宜: 'yi', 忌: 'ji' } as Record<string, string>)[want] ?? 'mu');
       }
@@ -122,7 +122,7 @@ describe('专页发到微信里的小图（7.04）', () => {
 });
 
 describe('过节那天分享「今日」（7.07，走查 r38h）', () => {
-  const title = (d: string) => /<title>([^<]*?) · 问卦/.exec(appPage(new URL(`https://x/s/today/${d}`))!.html)![1].split('黄历：')[1];
+  const title = (d: string) => /<title>([^<]*?)｜问卦/.exec(appPage(new URL(`https://x/s/today/${d}`))!.html)![1].split('黄历：')[1];
   it('标题先说节日，不拿「大事另挑日子」去发；平常日子照旧', () => {
     expect(title('2026-12-25')).toBe('圣诞节，和家里人、朋友聚一聚');
     expect(title('2027-02-06')).toBe('大年初一，拜年、派红包，见面说句吉利话'); // 和今日页首句同一句（1b27881e 起）
@@ -143,8 +143,8 @@ describe('按事看吉日目录右边那个日子（7.05）', () => {
     expect(t).toMatch(/3月6日周六次吉/);
   });
   it('最上面几件标题就写着「最近挑哪天」：没有预先算好的也在服务端写出日子、星期和等级，和点进去同一天；北京时间过了零点，昨天的不留', () => {
-    const top = (at: string) => [...zeriPage('/zeri/', false, new Date(at)).html.split('最近挑哪天</h2>')[1].split('</ul>')[0].matchAll(/href="[^"]*\/(\w+)">[^]*?<\/li>/g)].map((m) => [m[1], /class="nw">(\d+月\d+日)<\/span><span class="nw"><span class="desc">(周.|清明|大年初一)(?:，工作日)?<\/span><b class="seal/.exec(m[0])?.slice(1).join('（') + '）'] as const);
-    const dated = (at: string) => top(at).filter(([e]) => e !== 'jiaqu'); // 结婚、领证要看生肖，不给一个日子（第十二轮盲审加的两行）
+    const top = (at: string) => [...zeriPage('/zeri/', false, new Date(at)).html.split('最近挑哪天</h2>')[1].split('</ul>')[0].matchAll(/href="[^"]*\/(\w+)">[^]*?<\/li>/g)].map((m) => [m[1], /class="nw">(\d+月\d+日)<\/span><span class="nw"><span class="desc">(周.|清明|大年初一)(?:<span class="cnh">，工作日<\/span>)?<\/span><b class="seal/.exec(m[0])?.slice(1).join('（') + '）'] as const);
+    const dated = (at: string) => top(at).filter(([e]) => e !== 'jiaqu' && e !== 'lingzheng'); // 结婚、领证要看生肖，不给一个日子（第十二轮盲审加的两行）
     const before = dated('2026-12-27T15:59:00Z'), after = dated('2026-12-27T16:01:00Z');
     expect(zeriPage('/zeri/', false).html.split('最近挑哪天</h2>')[1].split('</ul>')[0].match(/按生肖看 ›/g)).toHaveLength(2);
     expect(before).toHaveLength(6);
