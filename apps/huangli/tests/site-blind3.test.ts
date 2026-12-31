@@ -168,7 +168,7 @@ describe('第六轮盲审', () => {
     const first = (v: string) => { f.q.value = v; f.q.dispatchEvent(new Event('input')); return [...document.querySelectorAll<HTMLElement>('.grp')].filter((g) => !g.hidden).flatMap((g) => [...g.querySelectorAll<HTMLElement>('li')].filter((l) => !l.hidden).map((l) => [Number(g.style.order), Number(l.style.order), l.querySelector('.nm')!.textContent!] as const)).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0][2]; };
     expect(['面试', '买车', '扫墓', '过生日', '开网店', '领证'].map(first)).toEqual(['考试面试', '提车', '扫墓祭墓', '宴客开席', '开业开张', '领证']);
     // 第九轮：过年前后两页搜得到、排第一；正主排在顺带指过来的前面
-    expect(['开工吉日', '年后开工', '正月出行', '年后返程', '清明扫墓', '上坟', '注册结婚', '升学宴', '养鸡', '贴砖', '结婚'].map(first)).toEqual(['开工吉日', '开工吉日', '正月哪天出行', '正月哪天出行', '扫墓祭墓', '扫墓祭墓', '领证', '宴客开席', '买鸡鸭鹅', '室内装修', '结婚（婚嫁）']);
+    expect(['开工吉日', '年后开工', '正月出行', '年后返程', '清明扫墓', '上坟', '注册结婚', '升学宴', '养鸡', '贴砖', '结婚'].map(first)).toEqual(['开工吉日', '开工吉日', '过年哪天出行', '过年哪天出行', '扫墓祭墓', '扫墓祭墓', '领证', '宴客开席', '买鸡鸭鹅', '室内装修', '结婚（婚嫁）']);
   });
 });
 
@@ -391,7 +391,7 @@ describe('第十三轮盲审（30 位）', () => {
     expect(/<meta name="description" content="([^"]*)/.exec(page('jiaqu/2027-02'))![1]).toMatch(/新娘属兔、马、鸡最好/);
   });
   it('不逢民间忌讳的给一天；岁破说一声；清明要同一等的给一天', () => {
-    expect(text(page('lingzheng/2027-02'))).toMatch(/这天逢[^。]*披麻[^。]*，(介意的用\d+月\d+日（\d+个生肖合适）|2月的好日子都逢[^。]*披麻[^。]*，介意的换个月)/);
+    expect(text(page('lingzheng/2027-02'))).toMatch(/这天逢[^。]*披麻[^。]*[，；](介意的用\d+月\d+日（\d+个生肖合适）|2月工作日里的好日子都逢上，介意的换个月)/);
     expect(text(page('qiyue/2027-12'))).toContain('这天冲当年太岁（岁破）');
     expect(text(page('kaiye'))).toMatch(/要上吉的等6月10日/);
   });
@@ -556,8 +556,8 @@ describe('第十九轮盲审', () => {
     expect(p).toContain('会发送这个选项和填了的预产期');
     expect(p).toContain('日子已经定了、改不了的：点那天，也给一个合用的钟点');
   });
-  it('总评不计数的，读屏也听得出来；出殡安葬只有同一个时辰的，写明要在那两小时里办完', () => {
-    expect(html('kaoshi')).toMatch(/<li class="mu"><b class="shu">[^<]+<\/b><i class="shu">(?:大吉|上吉|次吉|小事可用|大凶|凶)<\/i><span class="vh">，总评，不计数<\/span>/);
+  it('总评不算票的，读屏也听得出来；出殡安葬只有同一个时辰的，写明要在那两小时里办完', () => {
+    expect(html('kaoshi')).toMatch(/<li class="mu"><b class="shu">[^<]+<\/b><i class="shu">(?:大吉|上吉|次吉|小事可用|大凶|凶)<\/i><span class="vh">，总评，不算票<\/span>/);
     if (/出殡 (\d+–\d+ 点)；安葬 \1</.test(html('anzang').replace(/<\/?span[^>]*>|\u2060/g, ''))) expect(html('anzang')).toContain('要在那两小时里办完');
   });
   it('办白事几页的「周末」和黄历里免费预告是同一天', () => {

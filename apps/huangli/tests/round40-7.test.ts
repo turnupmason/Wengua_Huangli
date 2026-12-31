@@ -15,7 +15,7 @@ import { bookRows, bookTallyShort } from '../src/domain/booksSay';
 import { BOOKS } from '../src/domain/dianjiBooks';
 import { toFanFor } from '../src/domain/fanti';
 
-const page = readFileSync(resolve(__dirname, '../../../site/huangli/index.html'), 'utf8').replace(/\r/g, '').replace(/&nbsp;/g, ' ');
+const page = readFileSync(resolve(__dirname, '../../../site/huangli/index.html'), 'utf8').replace(/\r/g, '').replace(/&nbsp;/g, ' ').replace(/<span class="vh">[^<]*<\/span>/g, '') /* 只给读屏念的不算印章 */;
 
 describe('介绍页「从头推一遍」：每一格都是程序算的', () => {
   const covers = [...page.matchAll(/<span class="tome"><b class="shu">([^<]+)<\/b>((?:<i class="[\w ]+">[^<]+<\/i>)+)<\/span><small>([^<]+)(?:<small>([^<]+)<\/small>)?</g)];

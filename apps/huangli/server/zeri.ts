@@ -355,7 +355,7 @@ export const quiet = (card: string) => card.replace(' ans"', '"');
 export const ctaCard = (href: string, label: string, ev?: EventId) => `<section class="card cta">
 <h2>想看得更细？</h2>
 <dl><div><dt>免费</dt><dd>点哪天都能看那天是什么等级；每个月最好的一天，写全每部书怎么说；最近的周末好日子、每天的宜忌。没有广告，不用登录。</dd></div>
-<div><dt>会员</dt><dd>其余每一天也写明每部书怎么说、十二个时辰哪个好；按${whoSay(ev)}再筛。<small>${PRICE_SHORT}。每个账号可先免费试 7 天，限一次；要先填付款方式（银行卡、Apple Pay、Google Pay，暂不能用微信、支付宝），第 8 天起扣款，之后自动续费；第 8 天前取消不收钱。<a class="nw" href="/huangli/#price">价格说明 ›</a></small></dd></div></dl>
+<div><dt>会员</dt><dd>其余每一天也写明每部书怎么说、十二个时辰哪个好；按${whoSay(ev)}再筛。<small>${PRICE_SHORT}。每个账号可先免费试 7 天，限一次；要先填付款方式（银行卡、Apple Pay、Google Pay，暂不能用微信、支付宝），第 8 天起扣款，之后自动续费；第 8 天前取消不收钱。<a class="nw" style="padding-block:12px" href="/huangli/#price">价格说明 ›</a></small></dd></div></dl>
 <p><a class="btn" href="${href}">${label} ›</a></p>
 </section>`;
 
@@ -624,7 +624,7 @@ a:active,summary:active{opacity:.6}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.ln:focus{outline:none}.ln{display:none;color:var(--ya-2);white-space:nowrap}
 .ln a[aria-current]{color:var(--gold)}.ln a{display:flex;align-items:center;min-height:48px;padding:0 8px}
 @media (max-width:959px){.mn{margin-right:-12px}.ln.on{position:absolute;top:100%;left:0;right:0;display:grid;max-height:calc(100dvh - 64px);overflow-y:auto;padding:4px 16px 14px;border-bottom:1px solid #d8bd8647;background:var(--lu);color:var(--ya);font-size:16px}.ln a{min-height:50px;padding:0;border-bottom:1px solid #d8bd8620}.ln a::after{content:'›';margin-left:auto;color:var(--gold);font-size:20px}}
-@media (max-width:413px){.sn .in{gap:0}.go{padding:0 10px}.lang{padding:0 4px;min-width:40px}.brand{gap:6px}.brand b{font-size:17px;letter-spacing:0}.brand b::after{letter-spacing:0}}@media (max-width:358px){.brand b::after{display:none}}
+@media (max-width:413px){.sn .in{gap:0}.go{padding:0 10px}.lang{padding:0 4px;min-width:40px}.brand{gap:6px}.brand b{font-size:17px;letter-spacing:0}.brand b::after{letter-spacing:0}}@media (max-width:364px){.brand b::after{display:none}}
 .bj{margin-top:12px;color:var(--ya-2)}.bj :is(b,a){white-space:nowrap}.bj b{color:var(--ya)}
 
 /* 题头和下面那张卡：墨绿底往下多铺一截，卡压住它的底边 */
@@ -663,7 +663,7 @@ h3{font:400 17px/1.4 var(--song);letter-spacing:.04em}
 .d{font:400 28px/1.4 var(--song);font-variant-numeric:lining-nums}
 .d small{font-size:17px}
 .seal{display:inline-block;flex:none;padding:0 8px;border:1px solid currentColor;border-radius:4px;font:600 16px/1.6 var(--sans);letter-spacing:0;white-space:nowrap;color:var(--jin)}
-@media print{.seal,.qian *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}/* 打印时底色照印，不然「上吉」是白纸上的白字 */
+@media print{.skip{display:none!important}.sn{position:static!important}.seal,.qian *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}/* 打印时底色照印，不然「上吉」是白纸上的白字 */
 .seal.ji,.seal.top{color:var(--ji)}.seal.xiong,.seal.worst{color:var(--xiong)}
 .seal.top{background:var(--ji);border-color:var(--ji);color:var(--card)}
 .seal.worst{background:var(--xiong);border-color:var(--xiong);color:var(--card)}
@@ -789,7 +789,7 @@ footer a{display:flex;align-items:center;min-height:44px;white-space:nowrap}foot
 @media (hover:hover){.chips a:hover,.zoo a:hover{border-color:var(--mo-3)}.btn:hover,.go:hover{opacity:.9}.sn .lang:hover,.sn button:hover{color:var(--gold)}.btn:active,.go:active{opacity:.6}.ln a:hover{color:var(--gold)}.rows a:hover .yd,.events a:hover .nm{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rule-2)}footer a:hover,.lang:hover{color:var(--gold)}}
 @media (max-width:344px){.sn .brand svg{display:none}}
 @media (max-width:359px){h2>.nw{display:inline-block}.rows .seal.n{padding:0 4px;font-size:13px}.d{font-size:24px}.rows .yd{font-size:16px;white-space:nowrap}.rows .yd.none,.rows .yd small{white-space:normal}.qian ol{padding-inline:0}.qian .nine :is(.yes,.no) i{width:22px;font-size:16px;line-height:1.6}.rows a,.rows li>div{grid-template-columns:4em minmax(0,1fr) auto;column-gap:8px}}
-@media (max-width:339px){.yy{display:block}.list h2 .nw{white-space:normal}.months .chips,.zoo{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:339px){.rows .yd{letter-spacing:-.02em}.ans h2.lab{text-wrap:wrap}.yy{display:block}.list h2 .nw{white-space:normal}.months .chips,.zoo{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:429px){.yr .d{font-size:28px}.yr .d small{display:block;margin-bottom:-4px;font-size:16px}}
 @media (max-height:420px){.sn{position:relative}html{scroll-padding-top:8px}}
 @media (min-width:560px){.btn{display:inline-block;padding-inline:28px}.btn+.ml{margin-left:20px}.yr .d small{margin-right:8px}.go2{display:flex;flex-wrap:wrap;align-items:center}.zoo{grid-template-columns:repeat(4,minmax(0,1fr))}.months .chips{grid-template-columns:repeat(4,minmax(0,1fr))}}
