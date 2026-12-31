@@ -30,7 +30,7 @@ const PREG = (x: string, y = '') => `家有孕妇的也能${x}；<a href="${APP}
 /** 题头接一句：哪些情形也看这件事、哪天不用另挑（第十四轮盲审）。 */
 const AIM: Partial<Record<EventId, string>> = {
   qiyue: `劳动合同、三方协议也看这一件：对方定了日子、有截止期的，照常签。买房、租房的合同都看这里；过户、交钥匙看<a href="${'/huangli/zeri'}/maifang">买房置产</a>。`,
-  anchuang: '孩子换床、分房睡，也看这一件。',
+  anchuang: '孩子换床、分房睡，也看这一件；那天冲到孩子生肖的，换一天。',
   banjia: '租的房子、旧房重装后搬回去，也看这一件；日子已经定了的照常搬，挑个好钟点进门。',
   zhuangxiu: '这里看的是开工那一天。',
   anzang: `殡仪馆、墓园已经定了日子的，照定的办；骨灰可以先寄存，再挑日子。自家开坟的，先看<a href="${BASE}/pochou">斩草破土</a>。`,
@@ -72,6 +72,8 @@ const YEAR_TOO = new Set<EventId>(['titou', 'shangliang', 'zhuangxiu', 'dongtu',
 /** 丧葬几件不看坟的坐向的。 */
 const NO_FEN = new Set<EventId>(['rulian', 'chubin', 'chengfu', 'chuling', 'saomu', 'anling', 'hulingcuo', 'rulingcuo']);
 /** 会员再按谁、按什么筛：丧事看过世的人和坟，店看店主和店门，宝宝的事看宝宝。 */
+/** 「为谁办」选得了孩子的几件（FOR_WHO 里去掉只给大人办的）；会员那栏说一声（第二十八轮盲审 j20）。 */
+const FOR_KID = new Set<EventId>(['ruxue', 'xueyi', 'kaoshi', 'titou', 'qiuyi', 'chuaner', 'chuxing']);
 export const whoSay = (ev?: EventId) => (!ev ? '家人出生年和房子朝向' : ev === 'saomu' ? '家人出生年' : ZANG_EV.has(ev) ? `${/^(shoumu|shengji)$/.test(ev) /* 裁寿衣在下面 */ ? '老人的出生年' : '过世的人的出生年'}${NO_FEN.has(ev) || ev === 'shoumu' ? '' : '、坟的坐向'}` : KID.has(ev) ? '宝宝的出生年' : ev === 'caishouyi' ? '老人的出生年' : /^(kaiye|cangku)$/.test(ev) ? '你和合伙人的出生年、店面朝向' : /^(qiyue|shoucai|xingfan)$/.test(ev) ? '你和合伙人的出生年' : ev === 'zhuangxiu' ? '家人（店铺就填你和合伙人）的出生年' : houseHour(ev) /* 朝向只有动工修造、搬家、安床、安灶才算；看病、理发这些不写（第十六轮盲审 x30） */ ? '家人出生年和房子朝向' : '家人出生年');
 const OWN_DAY: Partial<Record<EventId, string>> = { kaoshi: '能自己约日子的（驾考、机考）', qiuyi: '不急、能自己定日子的（如体检）', shangren: '能自己定哪天去的', chuxing: '还没定哪天走的' };
 /** 有一天是照习俗定的：题头先说那天照去、照办，不用挑（D-0039）；哪几天同 folkNotes（server/almanac.ts），tests/round40-7b.test.tsx 逐个核对。 */
@@ -380,7 +382,7 @@ export const quiet = (card: string) => card.replace(' ans"', '"');
 export const ctaCard = (href: string, label: string, ev?: EventId) => `<section class="card cta">
 <h2>想看得更细？</h2>
 <dl><div><dt>免费</dt><dd>点哪天都能看那天是什么等级；每个月最好的一天，写全每部书怎么说；最近的周末好日子、每天的宜忌。没有广告，不用登录。</dd></div>
-<div><dt>会员</dt><dd>其余每一天也写明每部书怎么说、十二个时辰哪个好；按${whoSay(ev)}再筛。${ev === 'banjia' ? '比如当家人属兔，4月2日搬家就从「上吉」降成「次吉」。' : ''}<small>${PRICE_SHORT}。每个账号可先免费试 7 天，限一次；要先填付款方式（银行卡、Apple Pay、Google Pay，暂不能用微信、支付宝），第 8 天起扣款，之后自动续费；第 8 天前取消不收钱。<a class="nw" style="padding-block:12px" href="/huangli/#price">价格说明 ›</a></small></dd></div></dl>
+<div><dt>会员</dt><dd>其余每一天也写明每部书怎么说、十二个时辰哪个好；按${whoSay(ev)}再筛${ev && FOR_KID.has(ev) ? '，给孩子办的可以改按那个孩子的' : ''}。${ev === 'banjia' ? '比如当家人属兔，4月2日搬家就从「上吉」降成「次吉」。' : ''}<small>${PRICE_SHORT}。每个账号可先免费试 7 天，限一次；要先填付款方式（银行卡、Apple Pay、Google Pay，暂不能用微信、支付宝），第 8 天起扣款，之后自动续费；第 8 天前取消不收钱。<a class="nw" style="padding-block:12px" href="/huangli/#price">价格说明 ›</a></small></dd></div></dl>
 <p><a class="btn" href="${href}">${label} ›</a></p>
 </section>`;
 
@@ -457,6 +459,7 @@ const SAID: Partial<Record<EventId, string>> = {
 };
 /** 第十五轮盲审：搜了落空、或只出了不相干的那件。 */
 const EXTRA: Partial<Record<EventId, string[]>> = {
+  ruxue: ['报名', '补习', '补习班', '兴趣班'],
   chuling: ['孝满', '满孝', '除孝', '脱孝', '脱服', '除服'],
   gaizang: ['祖坟', '做风水', '修墓', '修祖坟', '修祖墓', '修墓地', '整修墓地', '修缮墓地', '修缮祖坟', '重修祖坟', '修坟墓', '维修坟墓'], gaiwu: ['换屋顶'], xiuzao: ['换屋顶', '起造', '竖造', '造屋', '起屋', '造房子'], chuhuo: ['安神位', '安神', '归火', '神明', '神明厅', '神桌', '神台', '神枱', '祖先牌位', '公妈', '拜拜', '安地主', '装地主', '地主公', '安土地公', '请土地公', '门口土地', '安门口土地'], jisi: ['神明', '拜拜', '土地公', '拜土地公', '福德正神', '土地公生日', '七月半', '中元', '做牙', '头牙', '尾牙'], qifu: ['神明', '拜拜', '发财', '安太岁', '拜太岁', '犯太岁', '点太岁灯'], xiuchu: ['翻新厨房', '翻修厨房'], anmen: ['换防盗门', '防盗门', '入户门', '换入户门'],
   yanke: ['同学会', '大寿', '办寿', '老人生日', '春酒', '请春酒', '生日酒', '给老人过生日', '过生日', '生日', '生日聚会'], zuoce: ['修厕所', '翻新厕所'], anji: ['换油烟机', '装油烟机', '换空调'],

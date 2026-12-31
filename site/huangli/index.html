@@ -259,6 +259,7 @@ a:active, summary:active, button:active { opacity: .6; }
 /* 二：书上那一页。双线框、竖行、不加句读，照旧书的样子；这天的干支圈出来。竖排的 grid：columns 从上往下，rows 从右往左 */
 .ye { padding: 16px 0; }
 .ye blockquote { --hang: clamp(30px, 9.4vw, 40px); display: grid; grid-template-columns: repeat(3, 2.6em); grid-auto-rows: var(--hang); white-space: nowrap; padding: 5px; border: 2px solid var(--mo-2); box-shadow: inset 0 0 0 2px var(--card), inset 0 0 0 3px var(--mo-3); font: 400 17px/var(--hang) var(--song); text-align: center; color: var(--mo); }
+@media (max-width: 280px) { .ye blockquote { --hang: 27px; grid-template-columns: repeat(6, 2.3em); font-size: 16px; } } /* 手机放大到 200%：八行放不下，每行排六个 */
 .ye b { grid-column: 1 / -1; font-weight: 400; letter-spacing: .08em; }
 .ye blockquote > :not(:nth-last-child(-n+3)) { border-left: 1px solid var(--rule-2); }
 .ye mark { position: relative; background: none; color: var(--ji); }
@@ -604,7 +605,7 @@ body { text-spacing-trim: space-all; }
 @media (min-width: 1200px) { .hero h1 { font-size: 48px; letter-spacing: .02em; } }
 /* 矮屏（横着拿手机）：首屏收紧 */
 /* 矮屏电脑（1366×768）：首屏两个按钮露全，手机顶齐标题（第十七轮盲审 y23） */
-@media (min-width: 1024px) and (max-height: 820px) { .hero { padding-top: 32px; } .hero h1 { line-height: 1.25; } .ask { margin-top: 14px; } .hero .ctas { margin-top: 10px; } .hero .shots { margin-top: 14px; } .hero .shots .phone { height: 719px; } /* 再高图就比 360 宽，左右被裁 */ .ask-out:not([hidden]), :root[data-ask] .ask-out[hidden] { min-height: 140px; } }
+@media (min-width: 1024px) and (max-height: 820px) { .hero { padding-top: 32px; } .hero h1 { line-height: 1.25; } .ask { margin-top: 14px; } .hero .ctas { margin-top: 16px; } .hero .shots { margin-top: 14px; } .hero .shots .phone { height: 719px; } /* 再高图就比 360 宽，左右被裁 */ .ask-out:not([hidden]), :root[data-ask] .ask-out[hidden] { min-height: 140px; } }
 @media (max-height: 420px) { .sn { position: relative !important; } } /* 不能用 static：下拉菜单按它定位（第二十一轮盲审） */ /* 放大到 400%：页头不占着屏幕 */
 @media (max-height: 540px) {
   .hero { padding-top: 12px; }
@@ -876,7 +877,7 @@ body { text-spacing-trim: space-all; }
     </div>
     <div class="sheets-w">
     <div><h3 class="tools-h">替客户出的单，长这样</h3>
-    <p class="say">客户拿到的是日子、时辰、冲煞和理由；等级和每部书的说法，留在自己的核对单上。日子、时辰和署名意见都由你自己定，这里只把各书怎么说列给你看。给客户出单，可以照常收你自己的费用。委托资料只在这台设备上，填好、定稿后都请导出一份存好。</p>
+    <p class="say">客户拿到的是日子、时辰、冲煞和理由；等级和每部书的说法，留在自己的核对单上。日子、时辰和署名意见都由你自己定，这里只把各书怎么说列给你看。给客户出单，可以照常收你自己的费用。完整的委托资料只在这台设备上，挑日子时只发出生年干支、朝向这类条件去算；填好、定稿后都请导出一份存好。</p>
     <p style="margin-top:16px"><a class="btn" href="/huangli/app/#/pro?mode=client">择日师出单 ›</a></p>
     <p class="mls" style="margin-top:12px"><a class="ml pro-zoom-t" href="/huangli/img/sheet-client-lg.webp" data-say="丧事日课单，白底：某某堂出，致甲先生；成服、出殡、安葬各写日期、四柱、冲煞、谁要回避和理由，下面列头七到七七，末尾有择日师署名、馆址、电话和盖章处（示例，虚构）">看丧事客户单 ›</a><a class="ml pro-zoom-t" href="/huangli/img/sheet-master-lg.webp" data-say="同一例丧事的核对单：每件事一行，写四柱、冲煞、时辰和每一条依据与所忌，打勾打叉（示例，虚构）">丧事核对单 ›</a></p></div>
     <div class="pro sheets">
@@ -1054,7 +1055,7 @@ body { text-spacing-trim: space-all; }
         <p class="per">免费版的全部，再加上下面这些，月付、年付一样。只为办一件事，按月付，办完取消；一年里要用满六个月的，按年划算。一家人用一个账号，几家店也只要一份。</p>
         <details class="fold" open>
           <summary>会员包含什么？</summary>
-          <ul><li class="wide">按「我家」的出生年、房子朝向重算等级，<span class="nw">挑好时辰：</span>属兔的当家，4&nbsp;月 2&nbsp;日搬家就从「上吉」降成「次吉」</li><li class="wide">117&nbsp;件事，整月每天的等级一次标全；每一天都写明每部书怎么说、十二个时辰哪个好</li><li>日课单的筛日、两日比较、定日与定稿</li><li class="wide">推算不限次数：天天免费的 6&nbsp;项以外，其余 15&nbsp;项也随便用：八字合婚、起名、解梦、小六壬、出行、文昌位、本命与流年、修房动土方位、哪年哪月动工、大门与水路方位等</li><li>婚嫁按两人的生肖，看整月每一天</li><li>「今天对你」往后每一天</li><li>我们家的一年：全年家里的生日、忌日、过节和定好的事，带钟点，能打印<small>最近一两个月免费看</small></li><li class="wide">典籍其余篇目（各书第二篇起）与全文检索<small>第一篇是白话讲解，免费看</small></li></ul>
+          <ul><li class="wide">按「我家」的出生年、房子朝向重算等级，<span class="nw">挑好时辰：</span>属兔的当家，4&nbsp;月 2&nbsp;日搬家就从「上吉」降成「次吉」。孩子入学、考试、理发，可以改按那个孩子的出生年挑</li><li class="wide">117&nbsp;件事，整月每天的等级一次标全；每一天都写明每部书怎么说、十二个时辰哪个好</li><li>日课单的筛日、两日比较、定日与定稿</li><li class="wide">推算不限次数：天天免费的 6&nbsp;项以外，其余 15&nbsp;项也随便用：八字合婚、起名、解梦、小六壬、出行、文昌位、本命与流年、修房动土方位、哪年哪月动工、大门与水路方位等</li><li>婚嫁按两人的生肖，看整月每一天</li><li>「今天对你」往后每一天</li><li>我们家的一年：全年家里的生日、忌日、过节和定好的事，带钟点，能打印<small>最近一两个月免费看</small></li><li class="wide">典籍其余篇目（各书第二篇起）与全文检索<small>第一篇是白话讲解，免费看</small></li></ul>
         </details>
         <div class="opts">
           <div class="opt">
@@ -1074,7 +1075,7 @@ body { text-spacing-trim: space-all; }
         </div>
       </div>
     </div>
-    <p class="note">在网页上开会员要先登录。网页版用银行卡、Apple Pay 或 Google Pay 付款，暂时不能用微信支付、支付宝。免费试用每个账号一次；哪天开始扣款、要不要另加税费，付款页会写明；扣款后一般不退剩余天数。「我的账号」在「我的」里，点「管理订阅」就能取消。试用到期前、续费前，不一定有邮件提醒；怕忘，开通时可以把「试用到期」加到日历，提前两天的晚上 8 点提醒。</p>
+    <p class="note">在网页上开会员要先登录。网页版用银行卡、Apple Pay 或 Google Pay 付款，暂时不能用微信支付、支付宝。免费试用每个账号一次；哪天开始扣款、要不要另加税费，付款页会写明；扣款后一般不退剩余天数。「我的账号」在「我的」里，点「管理订阅」就能取消。试用到期前、续费前，不一定有邮件提醒；怕忘，开通时可以把「试用到期」加到日历，提前两天的晚上 8 点提醒；按年续费那天，也请自己记一笔。</p>
     <details class="fold note fx-d"><summary><span>怎么付、怎么取消、<span class="nw">退款和收据</span></span></summary>
       <p>网页版用银行卡（信用卡、借记卡）或 Apple Pay、Google Pay 付款，按美元扣款；具体<span class="nw">哪些卡能付，</span>以付款页和发卡行为准；暂时不能用微信支付、支付宝。</p>
       <p>可到「我的」›「我的账号」›「管理订阅」里取消；试用期里取消不收钱，剩下几天照常能用，到试用结束那天为止。每一步怎么点，见<a class="ul" href="/support#cancel">取消订阅</a>。扣款后，已开始的这一期一般不退剩余天数；重复扣、误扣（扣错金额，或取消以后还扣；忘了取消的不算），或因我们的原因用不了的，扣款后 30&nbsp;天内写信到 <a class="ul" href="mailto:support@wengualabs.com">support@wengualabs.com</a>，核实后原路退，几天到账看发卡行。退款规则见<a class="ul" href="/terms#refund">使用条款</a>。</p>
@@ -1127,7 +1128,7 @@ body { text-spacing-trim: space-all; }
           <p>「今日」里的好时辰、喜神财神方位、年景诗等，各注明出自哪部书。</p>
           <p>给择日师的日课附坐山资料，照录《永吉通书》《剋择讲义》的原表。</p>
           <h3>填了「我家」以后</h3>
-          <p>照古书的做法，一般只看当家人的出生年，不看完整八字；满月酒、剃胎头等宝宝的事，看宝宝的出生年。和当家人的出生年正冲（天干相克、地支相冲；也有师傅把天干相同的一起避开）的日子不用（动土、修造这类以房子为主的事降一等），冲到其他家人（配偶、孩子、长辈、合伙人）只提醒、不降等；这天如果是当家人出生年的「空亡」日（古书说办事容易落空），一般降一等；和出生年相合的日子可能升一等，具体还要看所办的事和当天的其他条件。动土、修造、搬家还看房子的朝向，冲到朝向的日子降等或不用。推荐时辰会避开和当月、当年相冲的时辰。时辰另分等，最好的写「大吉」；日子最好的写「上吉」。</p>
+          <p>照古书的做法，一般只看当家人的出生年，不看完整八字；满月酒、剃胎头等宝宝的事，看宝宝的出生年；入学、考试、理发、看病、出门这类，可以选是给哪个孩子办的，就按那个孩子的出生年看。和当家人的出生年正冲（天干相克、地支相冲；也有师傅把天干相同的一起避开）的日子不用（动土、修造这类以房子为主的事降一等），冲到其他家人（配偶、孩子、长辈、合伙人）只提醒、不降等；这天如果是当家人出生年的「空亡」日（古书说办事容易落空），一般降一等；和出生年相合的日子可能升一等，具体还要看所办的事和当天的其他条件。动土、修造、搬家还看房子的朝向，冲到朝向的日子降等或不用。推荐时辰会避开和当月、当年相冲的时辰。时辰另分等，最好的写「大吉」；日子最好的写「上吉」。</p>
           <p>婚嫁看两位新人：和其中一位生肖相冲、相刑（子卯、寅巳申、丑戌未）的日子不推荐；《玉匣记》行嫁月表说这个月出嫁不利新人或长辈的，降一等（月份按节气算，不按农历初一），逢新娘的当梁日、勾绞日的算忌；六害、冲太岁只提醒。《剋择讲义》按新娘的生肖查「本命三杀」这类，逢上的降一等；填了出生年，再查她另外忌哪天。</p>
           <p>办丧事看的是过世的人的出生年：和那天天干、地支都相冲相克的日子不用；只是地支相冲的，安葬、出殡降一等，其他几件只提醒。安葬还看坟的坐向，按《剋择讲义》的仙命表另查几样忌日。主祭的人被冲到，只提醒，不降等。</p>
           <h3>117&nbsp;件事怎么数</h3>

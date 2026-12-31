@@ -299,7 +299,7 @@ export function yearCard(t: MonthTopic, today: string, known: Record<string, Par
     // 等级最高的不止一天、这行写了早的那天：另一天是周末的在 best 里，weekend 不再给（第十七轮盲审 y02：搬家 4 月漏了 17 日）
     const w = j && !WORK_FIRST.has(t.ev) && !/[六日]/.test(wk(j.date)) ? [p.best && { date: p.best.date, tier: tierOf(p.best) }, p.weekend].find((x) => !!x && /[六日]/.test(wk(x.date)) && x.tier === tierOf(j)) : undefined;
     const near = j && i < 4 && /^(yanke|manyue|bairi|titai)$/.test(t.ev) ? nearAlso(t.ev, m, today, j.date) : '';
-    return { good: p.top, flat: !!j, html: dayRow(`${Number(m.slice(5))}月`, t.solo ? topicUrl(t, m, j?.date) : `${BASE}/${t.slug}/${m}`, j && { date: j.date, tier: tierOf(j) }, j ? [lateSay(j, t.ev) ?? '', suiPoOf(t.ev, j.date) ? '逢岁破，讲究的人家另挑' : '', t.ev !== 'jiaqu' && t.ev !== 'kaoshi' /* 考试日子改不了 */ ? `冲${animals([chongZhi(j.ganzhi)])}` : '', tuWangOf(t.ev, j.date) ? '在土王用事期间' : '', zhengSay(t.ev, j.date), chiKou(t.ev, j.date) ? '逢赤口日，老讲究忌请客' : '', folkSay(t, j), w && !near ? `周末有${md(w.date)}，也是${w.tier}${marksOf(t.ev, w.date).map((x) => `，${x}`).join('')}` : '', offDay(t.ev, m, m === today.slice(0, 7) ? today : null, j.date), WORK_FIRST.has(t.ev) ? '' : banSay(j.date), weekdayToo(t.ev, m, m === today.slice(0, 7) ? today : null, j.date), near] : []) };
+    return { good: p.top, flat: !!j, html: dayRow(`${Number(m.slice(5))}月`, t.solo ? topicUrl(t, m, j?.date) : `${BASE}/${t.slug}/${m}`, j && { date: j.date, tier: tierOf(j) }, j ? [lateSay(j, t.ev) ?? '', suiPoOf(t.ev, j.date) ? '逢岁破，讲究的人家另挑' : '', t.ev !== 'jiaqu' && t.ev !== 'kaoshi' /* 考试日子改不了 */ ? `冲${animals([chongZhi(j.ganzhi)])}` : '', tuWangOf(t.ev, j.date) ? '在土王用事期间' : '', zhengSay(t.ev, j.date), chiKou(t.ev, j.date) ? '逢赤口日，老讲究忌请客' : '', folkSay(t, j), t.ev === 'chuxing' ? shopSay(t.ev, j).replace(/<[^>]+>/g, '') : '', w && !near ? `周末有${md(w.date)}，也是${w.tier}${marksOf(t.ev, w.date).map((x) => `，${x}`).join('')}` : '', offDay(t.ev, m, m === today.slice(0, 7) ? today : null, j.date), WORK_FIRST.has(t.ev) ? '' : banSay(j.date), weekdayToo(t.ev, m, m === today.slice(0, 7) ? today : null, j.date), near] : []) };
   });
   const none = rows.filter((r) => !r.good && r.flat).length, empty = rows.filter((r) => !r.good && !r.flat).length;
   return `<section class="card list" id="year"><h2><span class="nw">${year}年${t.name}吉日，</span><span class="nw">全年一览</span></h2>
@@ -383,7 +383,7 @@ function plainMonth(t: MonthTopic, month: string, from: string | null, today: st
   const shown = new Set([here?.date, ...[...rows.matchAll(/d=(\d{4}-\d\d-\d\d)/g)].map((m) => m[1]!)].filter((d): d is string => !!d && d.startsWith(month) && good(tierOf(judged(t.ev, d))))), rest0 = p.top ? Math.max(0, p.top - shown.size) : 0;
   const html = `<section class="card list"><h2>${p.top ? `这个月${rest}共有 ${p.top} 天好日子` : here && p.flat ? `这个月${rest}只有「平」` : here ? `这个月${rest}没有合适的日子` : `非得${mon}办`}</h2>
 ${rows && `<ul class="rows">${rows}</ul>`}
-${rest0 ? `<p>${rows ? '其余' : '另外'} ${rest0} 天，到月历上点开看，免费。</p>` : ''}
+${rest0 ? `<p>${rows ? '其余' : '另外'} ${rest0} 天在月历上逐天点开看，免费；会员整月一次标全。</p>` : ''}
 ${p.flat ? `<p>${flats.length > 1 ? '' : `${p.top ? '另有' : '有'} ${p.flat} 天是`}「平」${((ds) => (ds.length === p.flat && !(flats.length > 1 && ds.length === flats.length) /* 上面已逐天列了 */ ? `（${ds.map((d) => nw(md(d.date))).join('、')}）` : ''))(eventMonth(month, t.ev).days.filter((d) => d.date >= (from ?? '') && tierOf(d) === '平' && isGood(d) && !noHourDay(d)))}${flats.length > 1 ? '' : '：'}算不上好日子，赶时间可以考虑。</p>` : here ? '' : '<p>到黄历里看哪天忌讳轻一点、几点能办。</p>'}
 
 <p><a class="ml" href="${topicUrl(t, month)}">看${ym(month)}每一天的等级<span class="nw">（免费） ›</span></a></p>${rows && legend(rows)}</section>`;
@@ -656,9 +656,9 @@ export function graveSay(ev: EventId, date: string, today: string): string {
 /** 要去店里办的事，好钟点太早、太晚：另给一天白天有钟点、一样好的（第十五轮盲审：理发给了 7–9 点）。 */
 export function shopSay(ev: EventId, j: AlmanacJudgedData): string {
   const open = (d: AlmanacJudgedData) => ((x) => !x || [...x.matchAll(/(\d+)–(\d+)/g)].some(([, a, b]) => +b > 10 && +a < 20))(lateSay(d, ev));
-  if (!/^(titou|titai|xiezhen|shoucai)$/.test(ev) || open(j)) return '';
+  if (!/^(titou|titai|xiezhen|shoucai|chuxing)$/.test(ev) || open(j)) return '';
   const d = monthWindow(j.date).slice(0, ev === 'shoucai' ? 3 : 2).flatMap((m) => eventMonth(m, ev).days).find((x) => x.date > j.date && tierOf(x) === tierOf(j) && isGood(x) && !noHourDay(x) && open(x) && !sujiNames(x.cautions).length);
-  return d ? `${ev === 'shoucai' ? '这个钟点不好找人的' : '这个钟点店没开的'}，用<a class="ml il" href="${pickUrl(ev, d.date.slice(0, 7))}&d=${d.date}">${day(d.date).replace(/）$/, `，也是${tierOf(d)}）`)}</a>` : '';
+  return d ? `${ev === 'chuxing' ? '这个钟点赶不上的' : ev === 'shoucai' ? '这个钟点不好找人的' : '这个钟点店没开的'}，用<a class="ml il" href="${pickUrl(ev, d.date.slice(0, 7))}&d=${d.date}">${day(d.date).replace(/）$/, `，也是${tierOf(d)}）`)}</a>` : '';
 }
 const eachDay = (a: string, b: string) => Array.from({ length: (Date.parse(b) - Date.parse(a)) / 864e5 + 1 }, (_, i) => plus(a, i));
 /** 假期里返程的：初四到初八逐天写几点出门好（第十六轮盲审：推的三天都在假期以后）。 */

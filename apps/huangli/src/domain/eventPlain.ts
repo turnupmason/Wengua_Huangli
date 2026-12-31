@@ -14,7 +14,7 @@ export const EVENT_PLAIN: Record<EventId, string> = {
   ruxue: '开学、拜师学艺',
   kaoshi: '参加考试或面试，古书叫「应试」',
   shoucai: '收款、讨回欠款。挑了日子，也不保证钱一定到账',
-  anchuang: '把新床摆放到位（结婚、搬家时常看）',
+  anchuang: '把新床摆放到位（结婚、搬家、孩子分房时常看）',
   caiyi: '裁剪布料做新衣服（旧书说宜成、开日；闽台通书另说宜闭、满、成日）',
   qifu: '到寺庙、宫观求福或还愿',
   dinghun: '订婚、送聘礼',

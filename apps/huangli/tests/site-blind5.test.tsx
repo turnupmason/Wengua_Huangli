@@ -240,7 +240,7 @@ describe('第二十八轮：农历七月、搜索词、样单', () => {
     expect(m3).toContain('能考虑的有 5 天');
     for (const d of ['3月4日', '3月6日', '3月8日', '3月9日', '3月29日']) expect(m3.split('这个月只有「平」')[1], d).toContain(d);
     expect(m3).toContain('只有《玉匣记》不取这天，冲蛇');
-    expect(plain(page('/zeri/qiyue/2027-05'))).toContain('其余 1 天，到月历上点开看，免费');
+    expect(plain(page('/zeri/qiyue/2027-05'))).toContain('其余 1 天在月历上逐天点开看，免费');
   });
   it('大陆的放假、调休在海外收起，日子照列（j02）', () => {
     expect(page('/zeri/tiche/2027-10')).toMatch(/cnh">工作日<\/span><span class="abo">另一天/);
@@ -274,4 +274,17 @@ describe('第二十八轮盲审 j16、j17', () => {
     expect(h.indexOf('<div class="ctas">')).toBeGreaterThan(0);
     expect(h.indexOf('<div class="ctas">')).toBeLessThan(h.indexOf('class="ask-out"'));
   });
+});
+
+describe('第二十八轮盲审 j18、j20', () => {
+  const now = new Date('2026-12-31T04:00:00Z');
+  const page = (p: string) => zeriPage(`/zeri/${p}`, false, now)!.html.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+  it('会员那栏：给孩子办的事写明可以改按那个孩子的出生年', () => {
+    expect(page('ruxue')).toContain('给孩子办的可以改按那个孩子的');
+    expect(page('banjia')).not.toContain('给孩子办的可以改按');
+  });
+  it('出行全年一览：只有清早能用的，另给一天同等级、白天能走的', () => {
+    expect(page('chuxing')).toMatch(/7月11日（周日）[^上]{0,40}这个钟点赶不上的，用7月23日（周五，也是上吉）/);
+  });
+  it('没列全的好日子，说清月历上要逐天点', () => { expect(page('chuxing/2027-07')).toContain('其余1天在月历上逐天点开看，免费；会员整月一次标全'); });
 });
