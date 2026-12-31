@@ -155,7 +155,7 @@ export const beijingToday = (now: Date) => new Date(now.getTime() + 8 * 3600e3).
 const TIER_CLS: Record<string, string> = { 上吉: 'top', 次吉: 'ji', 平: 'ping', 凶: 'xiong', 大凶: 'worst' };
 export const seal = (t: ZongTier) => `<b class="seal ${TIER_CLS[t]}">${t}</b>`;
 /** 标题字（scripts/build-topic-font.py 改名）。 */
-const TOPIC_FONT = '/huangli/app/assets/topic-81e36ca5.woff2';
+const TOPIC_FONT = '/huangli/app/assets/topic-801300d0.woff2';
 /** 人不在东八区的：这页按北京时间，说清北京今天是哪天，一点就到黄历里按当地时间看（2026-12-30 盲审：同一件事两页两个日子，没说是时区）。 */
 const GO = '@GO@';
 const ABROAD = `<p class="bj" hidden><span class="bt">这页按北京时间，北京今天是<b>${md(beijingToday(new Date()))}</b>。</span><span>钟点照办事那边的钟表看，不用换算。${GO}</span><span class="say">回国办的，照这页就好。</span><a href="${APP}#/pick">按我这边的时间看 ›</a></p><script>(function(p){var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(x){}
@@ -396,7 +396,7 @@ export const quiet = (card: string) => card.replace(' ans"', '"');
 export const ctaCard = (href: string, label: string, ev?: EventId) => `<section class="card cta">
 <h2>想看得更细？</h2>
 <dl><div><dt>免费</dt><dd>点哪天都能看那天是什么等级；每个月最好的一天，写全每部书怎么说；最近的周末好日子、每天的宜忌。没有广告，不用登录。</dd></div>
-<div><dt>会员</dt><dd>其余每一天也写明每部书怎么说、十二个时辰哪个好；按${whoSay(ev)}再筛${ev && FOR_KID.has(ev) ? '，给孩子办的可以改按那个孩子的' : ''}。${ev === 'banjia' ? '比如当家人是 1987 年属兔的，4月2日搬家就从「上吉」降成「次吉」。' : ''}<small>${ev && ZANG_EV.has(ev) ? '' /* 白事页不摆价格，只留一条去价格说明的路（第二十九轮盲审 k13） */ : `${PRICE_SHORT}。每个账号可先免费试 7 天，限一次；要先填付款方式（信用卡、银行卡、Apple Pay、Google Pay，暂不能用微信、支付宝），第 8 天起扣款，之后自动续费；第 8 天前取消不收钱。`}<a class="nw" style="padding-block:12px" href="/huangli/#price">价格说明 ›</a></small></dd></div></dl>
+<div><dt>会员</dt><dd>其余每一天也写明每部书怎么说、十二个时辰哪个好；按${whoSay(ev)}再筛${ev && FOR_KID.has(ev) ? '，给孩子办的可以改按那个孩子的' : ''}。${ev === 'banjia' ? '比如当家人是 1987 年属兔的，4月2日搬家就从「上吉」降成「次吉」。' : ''}<small>${ev && ZANG_EV.has(ev) ? '' /* 白事页不摆价格，只留一条去价格说明的路（第二十九轮盲审 k13） */ : `${PRICE_SHORT}。每个账号可先免费试 7 天，限一次；要先填付款方式（银行卡、Apple Pay、Google Pay，暂不能用微信、支付宝），第 8 天起扣款，之后自动续费；第 8 天前取消不收钱。`}<a class="nw" style="padding-block:12px" href="/huangli/#price">价格说明 ›</a></small></dd></div></dl>
 <p><a class="btn" href="${href}">${label} ›</a></p>
 </section>`;
 
@@ -660,7 +660,7 @@ export const legend = (rows: string, /** 剪头发、种花这类小事 */ easy 
 // 绿只给宜、吉，红只给忌、凶。弹性、网格排版的框里不直接放字（server/typeset.ts 会把字拆成几截）。tests/round40-7.test.ts 核字号、圆角。
 // 繁体标题的宋体（iPhone、安卓没有自带的）：和 App 繁体用同一份文件（scripts/build-ui-fonts.py），只写进繁体页，简体页一个字不多；省流量、网慢的不下，条件同介绍页。
 const FAN = `
-<style>@font-face{font-family:'WG Fan';src:url('/huangli/app/assets/fan-600-c5e7fac9.woff2') format('woff2');font-weight:600;font-display:swap}
+<style>@font-face{font-family:'WG Fan';src:url('/huangli/app/assets/fan-600-e4716fbf.woff2') format('woff2');font-weight:600;font-display:swap}
 :root:lang(zh-Hant):not([data-local-fonts]){--song:'WenguaDot','Noto Serif TC','Songti TC','Source Han Serif TC','WG Fan','Times New Roman','MingLiU','SimSun',serif}</style>
 <script>(function(n){if(n&&(n.saveData||/^(slow-2g|2g)$/.test(n.effectiveType)||n.downlink>0&&n.downlink<=2.5))document.documentElement.dataset.localFonts=''})(navigator.connection);if(/^zh-(hk|mo)\\b/i.test(navigator.language))document.addEventListener('DOMContentLoaded',function(){var w=document.createTreeWalker(document.body,4),n;while(n=w.nextNode())if(n.data.indexOf('裡')>=0&&n.parentNode.nodeName!=='SCRIPT')n.data=n.data.replace(/裡/g,'裏')/* 介绍页对港澳写「裏」，这里一样 */})</script>`;
 const CSS = `

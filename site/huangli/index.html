@@ -37,10 +37,10 @@
    圆角 4 等级章、10 按钮与小格、12 卡内块、16 卡、999 标签；页边 16（宽屏 24），卡内 16（字从 33 起）；按钮高 44 字 16，主按钮高 52 字 17；能点的都不小于 44。
    例外只有四处：顶栏标志（和公司站同一个）、示例卡的大日期数字、分段选择内层圆角 8、首屏手机外框。
    先按手机写，再往宽处展开。简繁切换、段尾不剩孤字、标点挤压见页尾脚本。 */
-@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-9339dacdf0.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-e07416aa5f.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 @font-face { font-family: 'WenguaDot'; src: url('/huangli/app/intro/dot-e3b7af52bf.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+2022; } /* 产品名中间的「•」各处一样大（docs/site/make-dot-font.py） */
 /* 繁体的宋体，和网页版繁体用同一份（scripts/build-ui-fonts.py 改名）；只写在繁体的字体里，看简体的不下 */
-@font-face { font-family: 'WG Fan'; src: url('/huangli/app/assets/fan-600-c5e7fac9.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'WG Fan'; src: url('/huangli/app/assets/fan-600-e4716fbf.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 :root {
   --xuan: #f8f5ec; --xuan-2: #f1ebdd; --card: #fffdf7; --mo: #211f1a; --mo-2: #4a453c; --mo-3: #665f52; --rule: rgba(31, 28, 23, .1); --rule-2: rgba(31, 28, 23, .18);
   --ji: #226243; --xiong: #9e382c; --jin: #805713; --zhu-2: #1d2c28; --on-zhu: #f8f5ec; --hong-bg: rgba(31, 28, 23, .05);
@@ -1554,7 +1554,7 @@ showEstimate();
     if (!box.showModal || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault(); big.src = link.href; big.alt = small ? small.alt : link.dataset.say; box.showModal(); if (e.detail) box.focus();
     try { history.pushState(Object.assign({}, history.state, { zoom: 1 }), ''); } catch (x) { /* 写不了历史：返回照旧离开 */ }
-    var pan = box.querySelector('.zoom-pan'); big.decode().catch(function () {}).then(function () { pan.scrollTop = 0; pan.scrollLeft = red ? pan.scrollWidth : 0; }); // 竖排从右边读起，横排从左边
+    var pan = box.querySelector('.zoom-pan'); big.decode().catch(function () {}).then(function () { pan.scrollTop = 0; pan.scrollLeft = red ? pan.scrollWidth : (pan.scrollWidth - pan.clientWidth) / 2; }); // 竖排从右边读起；横排的标题在正中，先停中间（第二十九轮盲审 k14）
   }); });
   box.addEventListener('click', function (e) { if (e.target === box || e.target.closest('button')) box.close(); });
   box.addEventListener('close', function () { if (history.state && history.state.zoom) history.back(); });
