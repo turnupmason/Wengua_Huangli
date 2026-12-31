@@ -206,7 +206,7 @@ const chongLine = (j: Pick<AlmanacJudgedData, 'date' | 'ganzhi' | 'lunarLabel'>,
   if (ev && KID_EV.has(ev)) return `${lunarOf(j)}，冲${a}。${(baby ? [-110, 0] : [-730, -365, 0]).map((n) => plus(j.date, n)).some((d) => dayFacts(d).yearGanzhi[1] === chongZhi(j.ganzhi)) ? `${nw(`宝宝属${a}的，`)}${nw('换一天好')}` : `${nw(`${baby ? '满月、百日前后' : '两岁以内'}的宝宝`)}${nw(`都不属${a}，`)}${nw('不用管；')}大人属${a}的，${nw('只提醒')}`}`;
   const ys = zhengOf(j.ganzhi).flatMap((g) => gzBirthYears(g, gzYearOf(j.date, dayFacts(j.date).yearGanzhi))).filter((x) => (OLD.test(ev ?? '') ? x.age >= 50 && x.age <= 105 : x.age <= (ev === 'ruxue' ? 40 : ev === 'kaoshi' ? 90 : 105) && x.age >= (/人$/.test(chongWho(ev)) && ev !== 'yanke' ? 18 : 0)) && x.year < Number(j.date.slice(0, 4)) /* 当年才出生的不列 */).map((x) => x.year).sort((x, y) => x - y);
   const who = chongWho(ev);
-  if (who) return `${lunarOf(j)}，冲${a}。${nw(who)}${nw(`${ys.join('、')}年`)}出生的${nw('正好相冲，')}${nw('换一天好；')}别的年份属${a}的${nw('影响小。')}${ev === 'yanke' ? '来的客人' : '家里其他人'}冲到，${nw('只提醒，')}${nw('照样能办')}`;
+  if (who) return `${lunarOf(j)}，冲${a}。${nw(who)}${nw(`${ys.join('、')}年`)}出生的${nw('正好相冲，')}${nw('换一天好；')}别的年份属${a}的${nw('影响小。')}${ev === 'yanke' ? '来的客人' : '家里其他人'}冲到，${nw('只提醒，')}${nw('照样能办')}${ev === 'banjia' ? `；${nw('一个人住、合租的，')}${nw('看你自己')}` : ''}`;
   return `${lunarOf(j)}，冲${a}。${/^(namao|naquan)$/.test(ev ?? '') ? '家里' : ''}${nw(`${ys.join('、')}年`)}出生的${/^(namao|naquan)$/.test(ev ?? '') ? '人' : ''}${nw('正好相冲，')}${/^(qiuyi|kaoshi|shangren|chuxing)$/.test(ev ?? '') ? `${nw('还没定日子的换一天好，')}${nw('定好了的照常去；')}` : nw('换一天好；')}其他属${a}的${nw('影响小')}`;
 };
 /** 冲到了要避的是谁：住家的事看当家人（安灶看女主人），做寿看寿星；家里别的人只提醒（第二十七轮盲审 i20）。规则同 server/xiangzhu.ts。 */
@@ -236,7 +236,7 @@ const cleanAlt = (ev: EventId, j: AlmanacJudgedData, n = 3) => {
   // 先给别的书也没说这天不好、也不逢伏断的（第十六轮盲审：养猫的备选日《董公》写「不可用」）
   const d = ds.find((x) => !fuDuan(ev, x) && !bookRows(duizhaoOf(x.date, ruleOf(ev)), bookOnly(x), ev, '').some((r) => /凶|不/.test(r.day ?? ''))) ?? ds[0];
   const near = d && monthWindow(j.date).slice(0, n).flatMap((x) => eventMonth(x, ev).days).find((x) => x.date > j.date && x.date < d.date && tierOf(x) === tierOf(d) && isGood(x) && !noHourDay(x)), why = near && (flawed(near) ? bookRows(duizhaoOf(near.date, ruleOf(ev)), bookOnly(near), ev, '').find((r) => r.also || r.day?.startsWith('忌')) : undefined);
-  return d ? `介意的用${md(d.date)}（${tierOf(d)}）${why ? `；更早的${md(near!.date)}也是${tierOf(near!)}，${why.name}${why.also ? `另说这天${why.also}` : `说这天${why.day}`}` : ''}` : '介意的另挑';
+  return d ? `介意的用${md(d.date)}（${tierOf(d)}）${why ? `；${md(near!.date)}也是${tierOf(near!)}，${why.day === '忌纳畜' ? '同样忌「纳畜」' : `${why.name}${why.also ? `另说这天${why.also}` : `说这天${why.day}`}`}` : ''}` : '介意的另挑';
 };
 /** 只剩天快黑的钟点：说一声，再给往后三个月里白天能办的一天，先给上吉、次吉，没有再给平。 */
 const duskNote = (ev: EventId, j: AlmanacJudgedData): string => {
@@ -546,7 +546,7 @@ const niceDay = (month: string): string => {
   const xs = oftenOf(d, 1, couples('bride')).days[0].tiers.map((x, i) => ({ zhi: ZODIAC[i].zhi, tier: x.tier })), ok = xs.filter((x) => good(x.tier)).map((x) => x.zhi), flat = xs.filter((x) => x.tier === '平').map((x) => x.zhi);
   const open = !office(d) ? `那天${wk(d)}，民政局多半不开` : /[六日]/.test(wk(d)) ? `那天${wk(d)}，大陆调休上班，去以前先问当地民政局开不开` : '';
   const say = ok.length === 12 ? '按书看是好日子' : ok.length ? `按书看，女方属${animals(ok)}的是好日子` : flat.length ? `按书看不算好日子，女方属${animals(flat)}的可以考虑` : '按书看，十二个生肖都算不上好日子';
-  return `<p>想 ${md(d).replace('月', ' 月 ').replace('日', ' 日')}去领的：${[open, say].filter(Boolean).join('；')}。图这天好记的，照常去。</p>`;
+  return `<p>想${md(d)}去领的：${[open, say].filter(Boolean).join('；')}。图这天好记的，照常去。</p>`;
 };
 function weddingMonth(t: MonthTopic, month: string, from: string | null, today: string, wed?: WedYear): Main {
   const cert = !!t.cert, she = cert ? '女方' : '新娘', w = weddingPick(month, from, cert), all = w.good?.length ?? 0, talk = w.date ? talkOf(month, w, MOON) : [], fit0 = (w.good ?? []).filter((z) => !talk.includes(z)), top = fit0.filter((z) => eventMonth(month, 'jiaqu', { bride: z }).days.find((d) => d.date === w.date)!.zonghe!.tier === '上吉'), fit = top.length ? top : fit0; // 描述里只点当天「上吉」的（第十三轮盲审：属鼠那天只是次吉）

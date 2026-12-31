@@ -263,8 +263,8 @@ describe('第 7 条：核查报告第 1 节其余各行', () => {
     expect(has(b5('anmen', '2026-01-02').tips, '门前台阶')).toBe(true);
     expect(has(judge('kaigou', '2026-03-10').cautions, '放水')).toBe(true);
     expect(has(judge('anzao', '2026-03-10').cautions, '燃气灶')).toBe(true);
-    expect(EVENT_PLAIN.kaiye).toContain('年初开工');
-    expect(has(judgeAs('kaiye', '2026-03-10').cautions, '年初开工')).toBe(false); // 写在说明里，不逐日重复
+    expect(EVENT_PLAIN.kaiye).toContain('老店年后开门');
+    expect(has(judgeAs('kaiye', '2026-03-10').cautions, '年后开门')).toBe(false); // 写在说明里，不逐日重复
   });
 });
 

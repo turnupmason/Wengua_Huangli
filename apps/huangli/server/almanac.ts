@@ -1173,7 +1173,7 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
     ...(passed ? { passed } : {}),
     ...(alt ? { alt: { date: alt.date, tier: tierOf(alt), ...only(alt) } } : {}),
     ...(lead ? { lead: { ...more(lead), ...say(lead), ...(scope === 'month' || lead === b ? {} : books(lead)) } } : {}),
-    ...spring, ...(soon ? { near: { date: soon.date, tier: tierOf(soon), ...only(soon) } } : near), ...weekend, ...(sangDays.length ? { sang: sangDays } : {}), ...noHr, ...dayOf,
+    ...spring, ...(soon ? { near: { date: soon.date, tier: tierOf(soon), ...only(soon) } } : near), ...(weekend.weekend?.date === b.date ? {} /* 就是最好的那天，不说第二遍 */ : weekend), ...(sangDays.length ? { sang: sangDays } : {}), ...noHr, ...dayOf,
   };
 }
 

@@ -157,10 +157,10 @@ describe('领证：图好记的那天、这个月没有的生肖、各月是哪�
   for (const m of monthWindow(today)) wed[`${m}c`] = wedMonth(m, true);
   const text = (m: string) => monthPage(L, m, today, wed).body.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]*>/g, '');
   it('2 月 14 日、5 月 20 日照实写上不上班、按书看怎么样', () => {
-    expect(text('2027-02')).toContain('想 2 月 14 日去领的：那天周日，大陆调休上班，去以前先问当地民政局开不开；按书看，十二个生肖都算不上好日子。图这天好记的，照常去。');
-    expect(text('2027-05')).toContain('想 5 月 20 日去领的：按书看');
+    expect(text('2027-02')).toContain('想2月14日去领的：那天周日，大陆调休上班，去以前先问当地民政局开不开；按书看，十二个生肖都算不上好日子。图这天好记的，照常去。');
+    expect(text('2027-05')).toContain('想5月20日去领的：按书看');
     expect(text('2027-03')).not.toContain('去领的：');
-    expect(zeriPage('/zeri/', false, new Date('2026-12-31T04:00:00Z')).html).toMatch(/lingzheng\/2027-02"[^]{0,60}2 月 14 日领证/);
+    expect(zeriPage('/zeri/', false, new Date('2026-12-31T04:00:00Z')).html).toMatch(/lingzheng\/2027-02"[^]{0,60}2月14日(?:<[^>]+>)*领证/);
   });
   it('没有的那格写最近哪天有，点过去那天对得上', () => {
     const html = monthPage(L, '2027-02', today, wed).body, m = /<li><a href="([^"]*)"><b class="nm">女方属马<\/b>([^]*?)<\/li>/.exec(html)!;
@@ -195,7 +195,7 @@ describe('冲到的是谁、放假的不写平日、搜日常词不答非所问'
   });
   it('出行一月页：1 月 5 日也说到；养狗更早那天为什么没推', () => {
     expect(text('chuxing/2027-01')).toContain('1月5日（周二）也是「平」，照常走；想挑钟点的，要到晚上 22:10 以后');
-    expect(text('naquan')).toContain('更早的1月15日也是次吉，《协纪辨方书》说这天忌纳畜');
+    expect(text('naquan')).toContain('1月15日也是次吉，同样忌「纳畜」');
   });
   it('跑步、走丢、本命年各有着落；劳动合同照常签', () => {
     const h = html('');
@@ -203,4 +203,11 @@ describe('冲到的是谁、放假的不写平日、搜日常词不答非所问'
     expect(new RegExp(/data-no="([^"]*)"/.exec(/<li data-k="[^"]*领狗[^"]*"[^>]*>/.exec(h)![0])![1]).test('狗狗走丢')).toBe(true);
     expect(text('qiyue')).toContain('对方定了日子、有截止期的，照常签');
   });
+});
+/** 第二十七轮盲审 i27：日子多由单位定的面试，反而没有「日子定了」的入口。 */
+it('介绍页点「面试」也有「日子定了」，考试页同一个去处', () => {
+  const home = readFileSync('../../site/huangli/index.html', 'utf8');
+  expect(home).toMatch(/id="ask-kao" href="\/huangli\/app\/#\/pick\?e=kaoshi" hidden>日子定了，填上替你倒数/);
+  expect(home).toContain("getElementById('ask-kao').hidden = a.dataset.e !== 'kaoshi'");
+  expect(zeriPage('/zeri/kaoshi', false, new Date('2026-12-31T04:00:00Z')).html).toMatch(/pick\?e=kaoshi[^"]*">日子已经定了，填上替你倒数/);
 });

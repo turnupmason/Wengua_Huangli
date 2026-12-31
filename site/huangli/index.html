@@ -100,7 +100,7 @@ img { display: block; max-width: 100%; height: auto; }
 a .nw { display: inline; white-space: nowrap; } /* 链接里的：下划线要连着画 */
 h1, h2, h3 { text-wrap: balance; } /* 标题不留一个字单独一行 */
 p, li, dd, summary { text-wrap-style: pretty; } @supports (hanging-punctuation: first) { p, li, dd, summary { text-wrap-style: auto; } } /* 段尾不剩一个字；Safari 的 pretty 整段重排、右边空一截，只在 Chrome 等用 */
-[id], a, summary, button, [tabindex] { scroll-margin-top: 76px; }
+[id], a, summary, button, [tabindex] { scroll-margin-top: 69px; }
 
 /* 每节：标题、导语 */
 section.sec { padding: 56px 0; border-top: 1px solid var(--rule); }
@@ -617,7 +617,7 @@ body { text-spacing-trim: space-all; }
 <noscript><style>.sn-menu, .fx-row, .sn #theme { display: none; }</style></noscript><!-- 点了没反应的几样，没有脚本时不摆出来 -->
 </head>
 <body>
-<a class="btn zhu skip" href="#start">跳到主要内容</a>
+<a class="btn zhu skip" href="#start">跳到正文</a>
 <header class="sn">
   <div class="sn-in">
     <a class="sn-brand" href="/" aria-label="问卦•黄历，返回 Wengua Labs 首页">
@@ -637,7 +637,7 @@ body { text-spacing-trim: space-all; }
       <a class="in-menu en" href="#en" lang="en">English</a>
     </nav>
     <button class="sn-zt" type="button" id="zt" hidden></button>
-    <button class="sn-th" type="button" id="theme" aria-label="切换深色、浅色" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+    <button class="sn-th" type="button" id="theme" aria-label="切换深浅色" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
     <a class="sn-go" href="/huangli/app/">打开黄历</a>
     <button class="sn-th sn-menu" type="button" aria-label="菜单" aria-controls="sections" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
@@ -666,7 +666,7 @@ body { text-spacing-trim: space-all; }
         </div>
         <a class="ask-out" href="/huangli/app/#/pick?e=banjia" aria-live="polite" hidden
           data-l="周日|周一|周二|周三|周四|周五|周六|今年|明年|就是今天|明天|还有 # 天|# 月里最好的一天|结婚要看两人的生肖|填好看哪天合适；婚期定了的，也能查那天|接下来一年没有上吉、次吉的日子|打开月历，看看可以考虑的日子|正在查…|周末也有：|介意清明的，用|年前出门挑|年后出门挑|从开工到入住，五件事一次排好|还在算，稍等一下|不等了，直接去看|网络不太顺|点开看最近哪天好|，|急病不用挑日子|# 月工作日里最好的一天|领证要看两人的生肖|填好只列工作日|先看哪天适合的人多|日子已经定好的，照常去|（按你当地时间）|先选两人生肖|不分生肖，先看|在国内办（按北京时间）是「#」，钟点也不同|说的是进门那一刻|今天的钟点过了，点开看别的日子|看别的月份|最近的好日子|工作日里最近的好日子|更早|也是|逢|不限工作日：|（除夕）|看别的月份|看别的月份|看别的月份|是|不避节假日的话，|（元宵）|避开年节，最近的|装修开工|当地是不是公众假期，请先看一下|赶时间，|那天清明，讲究的另挑"><span class="ask-t"></span><b class="ask-d"></b><i class="ask-s"></i><span class="ask-b"></span><span class="ask-n"></span></a>
-        <div class="ask-2"><a class="ask-more" href="/huangli/app/#/pick" hidden></a><a class="ask-more" id="ask-lz" href="/huangli/zeri/lingzheng" hidden>只去领证 ›</a><a class="ask-more" id="ask-soon" href="/huangli/zeri/qiyue" hidden></a><a class="ask-more" id="ask-ding" href="/huangli/app/#/pick" hidden>日子定了，查那天 ›</a></div>
+        <div class="ask-2"><a class="ask-more" href="/huangli/app/#/pick" hidden></a><a class="ask-more" id="ask-lz" href="/huangli/zeri/lingzheng" hidden>只去领证 ›</a><a class="ask-more" id="ask-soon" href="/huangli/zeri/qiyue" hidden></a><a class="ask-more" id="ask-ding" href="/huangli/app/#/pick" hidden>日子定了，查那天 ›</a><a class="ask-more" id="ask-kao" href="/huangli/app/#/pick?e=kaoshi" hidden>日子定了，填上替你倒数 ›</a></div>
       </section>
       <div class="ctas">
         <a class="btn zhu" href="/huangli/app/#/pick">选个日子</a>
@@ -776,7 +776,7 @@ body { text-spacing-trim: space-all; }
         </div>
         <div class="abroad">
           <h3 class="h3" id="haiwai">人在海外，看的是当地几点</h3>
-          <p>同是 4&nbsp;月 17&nbsp;日，在洛杉矶，平常办事的好时辰是当地钟表上的下午 <span class="nw">13–15&nbsp;点；</span>那时北京已是第二天清早 <span class="nw">4–6&nbsp;点。</span>在北京办，就看北京钟表的 13–15&nbsp;点。图上是平常办事的时辰，不看和当年冲不冲；选了哪件事，再另外避开。</p>
+          <p>同是 4&nbsp;月 17&nbsp;日，在洛杉矶，平常办事的好时辰是当地钟表上的下午 <span class="nw">13–15&nbsp;点；</span>那时北京已是第二天清早 <span class="nw">4–6&nbsp;点。</span>在北京办，就看北京钟表的 13–15&nbsp;点。图上是平常办事的时辰，没有避开和当年相冲的；选了哪件事，会再替你避开。</p>
           <p>钟点都照当地的钟表排，夏令时不另减一小时。也有师傅夏令时减一小时，或换算太阳时；这里统一照当地钟表。替国内家人办事，可以改按北京时间。</p>
         </div>
         <figure class="la"><picture><source media="(prefers-color-scheme: dark)" srcset="/huangli/img/la-dark.webp"><img class="shot" data-fan src="/huangli/img/la.webp" width="344" height="270" loading="lazy" decoding="async" alt="洛杉矶的手机上看到的 2027 年 4 月 17 日十二时辰：标着「按洛杉矶时间」，下午 13 到 15 点的未时大吉，已经过了的时辰是灰的"></picture></figure>
@@ -852,7 +852,7 @@ body { text-spacing-trim: space-all; }
     <p class="lead">开工、安门、安灶、入宅、安床，各挑一天，排成一张「日课单」，能打印、能存图。婚嫁、宝宝、开业、建房、丧事也能排。替人择日的师傅，也能用它出单。</p>
     <div class="pro">
       <div>
-        <details class="fold" data-mfold open>
+        <details class="fold" data-fold open>
         <summary><h3 class="tools-h">能排哪几种，单子上有什么</h3><span class="fold-hint">展开查看</span></summary>
         <ul>
           <li><b>婚嫁、入宅、装修入伙、建房安葬、开业开店、宝宝、</b><span class="nw"><b>丧事</b>七种日课，</span>几件事分别筛日；客户自己带来的日子也能填进去，照样逐条判。新建时先选自己家用还是替客户出单，自家、公司用的选「家用版」，馆号、署名不必填。</li>
@@ -1419,7 +1419,7 @@ document.querySelectorAll('[data-until]').forEach(function (x) { x.hidden = new 
     if (by) document.querySelector('.ctas .zhu').href = a.href; // 自己点过一件事的，「选个日子」就带着那件事去
     links.forEach(function (x) { x.setAttribute('aria-pressed', String(x === a)); });
     out.hidden = false; document.getElementById('ask-soon').hidden = true;
-    var ding = document.getElementById('ask-ding'); ding.hidden = /^(jiaqu|lingzheng|kaoshi)$/.test(a.dataset.e) /* 这几张卡自己说了 */; ding.href = a.href + '&to=cal';
+    var ding = document.getElementById('ask-ding'); ding.hidden = /^(jiaqu|lingzheng|kaoshi)$/.test(a.dataset.e) /* 这几张卡自己说了 */; ding.href = a.href + '&to=cal'; document.getElementById('ask-kao').hidden = a.dataset.e !== 'kaoshi';
     clearTimeout(late);
     if (/^(jiaqu|lingzheng)$/.test(a.dataset.e)) return draw(null);
     draw();
