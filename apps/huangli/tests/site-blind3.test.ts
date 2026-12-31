@@ -534,6 +534,11 @@ describe('第十九轮盲审', () => {
     for (const w of ['修墓', '修祖坟', '修墓地']) expect(li('gaizang')).toContain(w);
     for (const w of ['旧房改造', '老房改造']) expect(li('zhuangxiu')).toContain(w);
   });
+  it('页头收窄的规则管到 384 以下（375 宽原来折成两行，第二十轮盲审；逐宽实量用 docs/site/header-width.cjs）', () => {
+    const em = /@container almanac-nav \(max-width: ([\d.]+)em\) \{ \.sn-in \{ gap: 0/.exec(readFileSync('../../site/huangli/index.html', 'utf8'))![1];
+    expect(Number(em) * 16).toBeGreaterThanOrEqual(384);
+    expect(Number(/@media \(max-width:(\d+)px\)\{\.sn \.in\{gap:0/.exec(html(''))![1])).toBeGreaterThanOrEqual(384);
+  });
   it('只去登记的不看钟点，不解释「只有几点能用」', () => {
     expect(html('lingzheng/2027-02')).toContain('怎么说');
     expect(html('lingzheng/2027-02')).not.toContain('写「只有几点能用」');

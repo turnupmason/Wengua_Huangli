@@ -168,8 +168,8 @@ describe('S8、S9、S10、S12 开通卡、登录卡、试用', () => {
     expect(src('ui/ProHome.tsx')).toContain('换手机：导出、导入${word}') /* 第十轮 p17-11：家用版叫「单子」，专业版叫「委托」 */;
   });
   it('S9③ 加元月价写币名，不只剩「约 8」', () => {
-    expect(priceText('CA')).toMatch(/或 5\.99 美元 \/ 月（约合加元 \d+）/);
-    expect(approxBoth('CA')).toMatch(/^约合加元 \d+ \/ 年、加元 \d+ \/ 月$/);
+    expect(priceText('CA')).toMatch(/或 5\.99 美元 \/ 月（约合加元 [\d.]+）/);
+    expect(approxBoth('CA')).toMatch(/^约合加元 \d+ \/ 年、加元 [\d.]+ \/ 月$/);
     expect(priceText('CN')).toBe('29.99 美元 / 年（约合人民币 ¥201，折合每月约 2.50 美元），或 5.99 美元 / 月（约合人民币 ¥40），按美元扣款'); // 年价、月价同一种写法
   });
   it('S10、F36：付款说明维持已定口径；网页登录卡不说微信登录（上线当天再改）', () => {

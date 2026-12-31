@@ -147,7 +147,7 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
     const faq = body.slice(body.indexOf('id="faq"'));
     expect(faq).toContain('完整资料默认只在当前设备');
     expect(faq).toContain('时区标识或与世界标准时间的时差');
-    expect(faq).toContain('勾选「家有孕妇」时，免费看每月最好的一天时也会发送这个选项');
+    expect(faq).toContain('勾选「家有孕妇」的，免费看安床、安灶、搬家每月最好的一天时，会发送这个选项');
     expect(faq).toContain('家人称呼、生肖或生年干支');
     expect(faq).toContain('二维码和链接只带日期和时差');
     expect(faq).toContain('婚嫁等事项可能带双方生肖、父母是否健在的选项');
@@ -156,8 +156,8 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
   });
   // 第十轮 p33-N2、p35-N2：三张场景大卡和首屏按钮重复，删了（原 N-05、N-06）；常办的事都在首屏按钮里
   it('场景与计费周期分流，进入工具时不丢失用户选择', () => {
-    for (const [id, label] of [['qiyue', '签约'], ['chuxing', '出行'], ['kaoshi', '面试'], ['titou', '理发'], ['qifu', '祈福还愿'], ['shangliang', '上梁']]) {
-      expect(body.replace(/<wbr>/g, '')).toMatch(new RegExp('e=' + id + '"[^>]*>(<b>)?' + label)); // 四个字的格子里有 <wbr>（窄屏、大字时折成两行各两个字），比名字时不算
+    for (const [id, label] of [['qiyue', '签约'], ['chuxing', '出行'], ['kaoshi', '面试'], ['titou', '理发'], ['qifu', '祈福还愿']]) { // 上梁在「全部」里（第十六轮盲审换成收账）
+      expect(body.replace(/<wbr>/g, '')).toMatch(new RegExp('(?:pick\\?e=|/huangli/zeri/)' + id + '"[^>]*>(<b>)?' + label)); // 四个字的格子里有 <wbr>（窄屏、大字时折成两行各两个字），比名字时不算
     }
     for (const [period, label] of [['month', '月付'], ['year', '年付']]) {
       expect(body, label).toContain(`data-try aria-label="免费试 7 天，${period === 'month' ? '月' : '年'}度会员" href="/huangli/app/#/pick?join=1&amp;plan=${period}">免费试 7 天</a>`); // 第十一轮 r32-3、D-0039：按钮改「免费试 7 天」

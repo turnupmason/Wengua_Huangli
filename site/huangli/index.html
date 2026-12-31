@@ -190,7 +190,7 @@ a:active, summary:active, button:active { opacity: .6; }
 @container almanac-nav (min-width: 45em) and (max-width: 57em) { .sn-links { padding-inline: 24px; } } /* 平板：菜单和标志、正文同一条边 */
 @container almanac-nav (min-width: 57.01em) { .sn-links { display: flex; } .sn-menu, .sn-links .in-menu { display: none; } }
 @container almanac-nav (min-width: 68em) { .sn-links .in-menu.en { display: flex; } }
-@container almanac-nav (max-width: 23.4em) { .sn-in { gap: 0; } .sn-go { padding: 0 10px; } .sn-zt { min-width: 40px; padding: 0 4px; } .sn-brand { gap: 6px; } .sn-brand b { font-size: 17px; letter-spacing: 0; } }
+@container almanac-nav (max-width: 24.3em) { .sn-in { gap: 0; } .sn-go { padding: 0 10px; } .sn-zt { min-width: 40px; padding: 0 4px; } .sn-brand { gap: 6px; } .sn-brand b { font-size: 17px; letter-spacing: 0; } }
 @container almanac-nav (max-width: 21.5em) { .sn-brand svg { display: none; } } /* 320：留产品名，标志先让 */
 @container almanac-nav (max-width: 19.5em) { #theme { display: none; } /* 照旧跟着系统深浅 */ .sn-in { padding: 0 8px; } .sn-in .sn-menu { margin-right: -8px; } }
 @container almanac-nav (max-width: 16em) { .sn-in .sn-menu { margin-right: -6px; } .sn-brand { min-width: 36px; } .sn-brand svg { display: block; } .sn-brand b { display: none; } }
@@ -766,7 +766,8 @@ body { text-spacing-trim: space-all; }
         </div>
         <div class="abroad">
           <h3 class="h3" id="haiwai">人在海外，看的是当地几点</h3>
-          <p>同是 4&nbsp;月 17&nbsp;日，在洛杉矶，平常办事的好时辰是当地钟表上的下午 <span class="nw">13–15&nbsp;点；</span>那时北京已是第二天清早 <span class="nw">4–6&nbsp;点。</span>在北京办，就看北京钟表的 13–15&nbsp;点。图上是平常办事的时辰，不看和当年冲不冲；选了哪件事，再另外避开。钟点都照当地的钟表排，夏令时不另减一小时。也有师傅夏令时减一小时，或换算太阳时；这里统一照当地钟表。替国内家人办事，可以改按北京时间。</p>
+          <p>同是 4&nbsp;月 17&nbsp;日，在洛杉矶，平常办事的好时辰是当地钟表上的下午 <span class="nw">13–15&nbsp;点；</span>那时北京已是第二天清早 <span class="nw">4–6&nbsp;点。</span>在北京办，就看北京钟表的 13–15&nbsp;点。图上是平常办事的时辰，不看和当年冲不冲；选了哪件事，再另外避开。</p>
+          <p>钟点都照当地的钟表排，夏令时不另减一小时。也有师傅夏令时减一小时，或换算太阳时；这里统一照当地钟表。替国内家人办事，可以改按北京时间。</p>
         </div>
         <figure class="la"><picture><source media="(prefers-color-scheme: dark)" srcset="/huangli/img/la-dark.webp"><img class="shot" data-fan src="/huangli/img/la.webp" width="344" height="270" loading="lazy" decoding="async" alt="洛杉矶的手机上看到的 2027 年 4 月 17 日十二时辰：标着「按洛杉矶时间」，下午 13 到 15 点的未时大吉，已经过了的时辰是灰的"></picture></figure>
       </li>
@@ -1074,7 +1075,7 @@ body { text-spacing-trim: space-all; }
       <details><summary><span>为什么有些日子和纸本黄历不一样？</span></summary><p>纸本黄历一般照自家用的那部通书印宜忌。这里的宜忌由几部古书合看排出：宜栏只列合看上吉、次吉的事，忌栏列大凶的、两部以上书说忌的，和当天那句话里劝你改天的小事（比如理发）；其余每件事这天是什么等级，在宜忌下面也能查到。所以有的日子纸本上写着宜，这里没有列，或者反过来。要办哪件事，去「选日子」看那件事。</p></details>
       <details><summary><span>家里有孕妇，能看胎神吗？</span></summary><p>能，免费。「今日」每天写明当天胎神在哪一处、哪个方位；在「我家」勾上家有孕妇，这一行会放到上面显眼处。家里有孕妇的，那一处少动土、少钉钉子、少搬动重物。这是旧时的讲究，没有医学依据；孕期身体上的事，请听医生的。</p></details>
       <details><summary><span>家里的生日、忌日，能排在一起看吗？</span></summary><p>能。右上角「我的」里有「我们家的一年」：填过的生日、忌日、过节和定好的事排在一张上，写明哪天过、几点好、冲到家里谁。最近的月份免费看，后面的月份只列名目，不写哪天；全年和打印（也能存成 PDF）是会员的。农历生日每年自动换成公历。</p></details>
-      <details><summary><span>家里人的生日会上传吗？</span></summary><p>除了预产期，选日查询不会上传完整生日、出生时刻或称呼。「我家」的完整资料默认只在当前设备；登录后可以自己打开「存到账号」存一份，随时能删。日课单只在当前设备。</p><p>服务器会按需要收到生年干支、房屋或墓地朝向、生肖、父母是否健在的选项，以及办事地的时区标识或与世界标准时间的时差。勾选「家有孕妇」的，免费看安床、安灶、搬家每月最好的一天时，会发送这个选项和填了的预产期，算完不保存。<a class="ul" href="/privacy#almanac">查看隐私政策</a></p></details>
+      <details><summary><span>家里人的生日会上传吗？</span></summary><p>除了预产期，选日查询不会上传完整生日、出生时刻或称呼。「我家」的完整资料默认只在当前设备；登录后可以自己打开「存到账号」存一份，随时能删。日课单只在当前设备。</p><p>服务器会按需要收到生年干支、是不是只有你一个人、房屋或墓地朝向、生肖、父母是否健在的选项，以及办事地的时区标识或与世界标准时间的时差。勾选「家有孕妇」的，免费看安床、安灶、搬家每月最好的一天时，会发送这个选项和填了的预产期，算完不保存。<a class="ul" href="/privacy#almanac">查看隐私政策</a></p></details>
       <details><summary><span>分享给别人时，会<span class="nw">带上</span>家人的资料吗？</span></summary><p>图片和文字可能写有家人称呼、生肖或生年干支，发送前请先核对。「今日」的二维码和链接只带日期和时差。选日链接还会带上事项和选日结果，婚嫁等事项可能带双方生肖、父母是否健在的选项。</p></details>
       <details><summary><span>支持哪些设备？需要下载吗？</span></summary><p>不用下载。网页版手机、电脑都能用，安卓手机也用网页版。iPhone 版将先在美区 App Store 上架，其他地区的 Apple 账号装不到，请用网页版。iPhone 版上架后，另有桌面小组件和手机本机的提醒。</p></details>
       <details><summary><span>iPhone 版什么时候上架？</span></summary><p>还没上架，上架那天会写在<span class="nw"><a class="ul" href="/huangli/app/gengxin">更新记录</a>里。</span>现在就能用：iPhone 在 Safari 里打开黄历，点「分享」再点「添加到主屏幕」；安卓在 Chrome 菜单里点「添加到主屏幕」。桌面上就有图标，点开<span class="nw">就是黄历。</span></p></details>

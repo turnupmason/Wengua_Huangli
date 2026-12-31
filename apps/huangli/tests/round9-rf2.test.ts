@@ -62,9 +62,10 @@ describe('免费预告也说俗忌（Q1 ①②、v10-B5）', () => {
     const t = teaserOf('2027-02', 'dinghun', undefined, '2026-12-19', { gz: '甲戌', nv: '乙亥' }, undefined, false, '2026-12-19'); // 我们俩（n4）
     expect(t.weekend).toMatchObject({ date: '2027-02-20', sj: '元宵' });
   });
-  it('搬家 2027-02（我家）可考虑 2/6 带「正月初一（春节）」', () => {
+  it('搬家 2027-02（我家）只有「平」：不先推大年初一，给 2/20（第十七轮盲审 y16，原给 2/6 带「正月初一（春节）」）', () => {
     const t = teaserOf('2027-02', 'banjia', undefined, null, { gz: '庚午', nv: '壬申', shan: '子' }, undefined, false, '2026-12-19');
-    expect(t.best).toMatchObject({ date: '2027-02-06', sj: '正月初一（春节）' });
+    expect(t.best).toMatchObject({ date: '2027-02-20', tier: '平' });
+    expect(t.best!.sj ?? '').not.toContain('春节');
   });
   it('出殡 12 月最近 12/20 逢辰日、在三天内：给 soon，页面说「入殓、出殡不能等」', () => {
     const t = teaserOf('2026-12', 'chubin', undefined, '2026-12-19', undefined, undefined, false, '2026-12-19');

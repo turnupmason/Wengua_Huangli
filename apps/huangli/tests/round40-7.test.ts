@@ -31,7 +31,7 @@ describe('介绍页「从头推一遍」：每一格都是程序算的', () => {
       const says = new Map(rows.map((r) => [r.name.replace(/[《》]/g, ''), r]));
       for (const [, name, stamps] of covers) {
         const stamp = [...stamps.matchAll(/<i class="(\w+)(?: shu)?">([^<]+)<\/i>/g)][i];
-        const want = { yes: '宜', no: '忌', mute: says.get(name)!.day?.split('，')[0] ?? '没提', same: '同协纪' }[says.get(name)!.says];
+        const want = { yes: '宜', no: '忌', mute: says.get(name)!.day?.split('，')[0] ?? (name === '剋择讲义' ? '没说忌' : '没提') /* 《剋择讲义》只查忌，和 App、各事项页同一说法 */, same: '同协纪' }[says.get(name)!.says];
         expect(stamp[2], `${label}·${name}`).toBe(want);
         expect(stamp[1]).toBe(({ 宜: 'yi', 忌: 'ji' } as Record<string, string>)[want] ?? 'mu');
       }

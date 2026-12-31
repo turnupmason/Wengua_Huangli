@@ -619,7 +619,7 @@ a:active,summary:active{opacity:.6}
 .ln:focus{outline:none}.ln{display:none;color:var(--ya-2);white-space:nowrap}
 .ln a{display:flex;align-items:center;min-height:48px;padding:0 8px}
 @media (max-width:959px){.mn{margin-right:-12px}.ln.on{position:absolute;top:100%;left:0;right:0;display:grid;padding:4px 16px 14px;border-bottom:1px solid #d8bd8647;background:var(--lu);color:var(--ya);font-size:16px}.ln a{min-height:50px;padding:0;border-bottom:1px solid #d8bd8620}.ln a::after{content:'›';margin-left:auto;color:var(--gold);font-size:20px}}
-@media (max-width:374px){.sn .in{gap:0}.go{padding:0 10px}.lang{padding:0 4px;min-width:40px}.brand{gap:6px}.brand b{font-size:17px;letter-spacing:0}}
+@media (max-width:388px){.sn .in{gap:0}.go{padding:0 10px}.lang{padding:0 4px;min-width:40px}.brand{gap:6px}.brand b{font-size:17px;letter-spacing:0}}
 .bj{margin-top:12px;color:var(--ya-2)}.bj :is(b,a){white-space:nowrap}.bj b{color:var(--ya)}
 
 /* 题头和下面那张卡：墨绿底往下多铺一截，卡压住它的底边 */
@@ -730,7 +730,7 @@ main p a.btn{text-decoration:none}
 .fit dt{color:var(--mo-2);white-space:nowrap}.fit .seal{padding:0 6px;font-size:13px}
 .why summary{position:relative;min-height:48px;padding:12px 32px 12px 0;line-height:24px;color:var(--mo-2);cursor:pointer;list-style:none}.why summary::-webkit-details-marker{display:none}.why summary::after{content:'+';position:absolute;top:50%;right:0;translate:0 -50%;width:24px;text-align:center;font:400 24px/1 var(--sans);color:var(--mo-3)}.why[open] summary::after{content:'−'}.why p{margin:0 0 12px;color:var(--mo-2)}
 /* 窄屏上下排：左边那句最长的把生肖挤成一字一行（2026-12-30 官网盲审） */
-@media (max-width:479px){.fit{display:block}.fit div{--s:46px;display:block;margin-bottom:6px}.fit div:has(.xiong){--s:72px}.fit div:has(dd>.seal:only-child) dt{padding-right:var(--s)}.fit dd:has(>.seal:only-child){margin-left:calc(4px - var(--s))}.fit dt,.fit dd{display:inline;white-space:normal}}
+@media (max-width:479px){.fit{display:block}.fit div{--s:50px;display:block;margin-bottom:6px}.fit div:has(.xiong){--s:76px}.fit div:has(dd>.seal:only-child) dt{padding-right:var(--s)}.fit dd:has(>.seal:only-child){margin-left:calc(8px - var(--s))}.fit dt,.fit dd{display:inline;white-space:normal}}
 
 /* 目录：一行一件事，名字、说明在左，最近哪天好在右 */
 .find{margin-top:16px}
