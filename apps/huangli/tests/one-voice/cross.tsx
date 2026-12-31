@@ -404,7 +404,7 @@ export const CROSS: Cross[] = [
       for (const m of ms.filter((_, i) => (byEvent ? i < 3 : true) && (full || pick.includes(i)))) {
         const p = zeri(byEvent ? slug : `${slug}/${m}`);
         // 按事页（第三十三批重做）：头一张卡只答最近哪天，各月收成一行一行（几月｜日子｜等级），不再一月一张卡
-        const li = byEvent ? [...p.el.querySelectorAll('.rows li')].find((x) => x.querySelector('.lab')?.textContent === `${Number(m.slice(5))}月`) : undefined;
+        const li = byEvent ? [...p.el.querySelectorAll('.rows li')].find((x) => [`${Number(m.slice(5))}月`, `${m.slice(0, 4)}年${Number(m.slice(5))}月`].includes(x.querySelector('.lab')?.textContent ?? '')) : undefined;
         const site = byEvent ? `${/^[^（]*（周.）/.exec(li?.querySelector('.yd')?.textContent ?? '')?.[0] ?? ''}${li?.querySelector('.seal')?.textContent ?? ''}${li?.querySelector('.only')?.textContent ?? ''}` : p.el.querySelector('section.card')?.textContent ?? '';
         const a = await monthPage(m, ev, '没填', false);
         // 结论卡（第十一轮）：头一行大字是日子和等级，「只有几点能用」在它下面的小字里

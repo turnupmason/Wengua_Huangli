@@ -1107,7 +1107,7 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
   // 第十二轮回归 j1-4：丧事「最近能用」跳过的更早几天（俗忌、冲过世的人），免费也说为什么排后（同会员列表）
   // 立碑、修墓这类不赶时间的，也说同级里更早、因俗忌排后的那几天（今日页「最近可挑」点进来的常是它）
   const early1 = URGENT_SANG.has(event) ? () => true : (d: AlmanacJudgedData) => tierOf(d) === tierOf(top[0]) && (chongWang(d) || !!sujiNames(d.cautions).length);
-  const before = ZANG_EV.has(event) && top.length ? top.filter((d) => d.date < top[0].date && early1(d)).map((d) => ({ date: d.date, why: chongWang(d) ? '冲过世的人的生肖' : sujiNames(d.cautions)[0] ?? (chongRi(d) ? `${d.ganzhi[1]}日，老讲究叫「重日」，办丧事避开` : '民间俗忌') })) : [];
+  const before = ZANG_EV.has(event) && top.length ? top.filter((d) => d.date < top[0].date && early1(d)).map((d) => ({ date: d.date, why: chongWang(d) ? '冲过世的人的生肖' : sujiNames(d.cautions)[0] ?? (chongRi(d) ? `${d.ganzhi[1]}日，老讲究叫「重日」，有的人家办丧事会避开，不介意的可以用` : '民间俗忌') })) : [];
   // D-0038 第 4 条（p36-3）：有春节的月份，出行年前、年后各给最好的一天（和会员「年前／年后最好的是」同一挑法）
   // 介绍页首屏（scope=month）也要（第十轮 p36-N3）
   const cny = event === 'chuxing' ? all.find((d) => d.lunarLabel === '正月初一')?.date : undefined;

@@ -45,6 +45,10 @@ describe('第二十五轮：目录搜得到、先后说得清', () => {
     for (const w of ['算卦', '占卜', '小六壬']) expect(keys('/huangli/app/#/tuisuan/xiaoliuren'), w).toContain(w);
     expect(html('chunjie-chuxing')).toContain('想赶年夜饭的'); expect(html('maifang')).toContain('看<a href="/huangli/zeri/qiyue">签约交易</a>');
   });
+  it('月份那一栏不塞年份，免得压到右边的字（第二十六轮盲审）', () => {
+    for (const e of ['banjia', 'titou', 'chubin']) for (const [, lab] of html(e).matchAll(/<b class="lab">([\s\S]*?)<\/b>/g)) expect(lab.replace(/<span class="yy">.*?<\/span>/, '').replace(/<[^>]+>/g, '').length, lab).toBeLessThanOrEqual(4);
+  });
+  it('不合适的生肖合成一句写', () => expect(html('lingzheng/2027-03')).not.toMatch(/的女方、属/));
   it('正月剃头同级排后，写明有这个说法', () => {
     const d = eventMonth('2027-03', 'titai').days.find((x) => x.date === '2027-03-06')!;
     expect(d.zonghe!.back).toContain('正月（民间有正月不剃头的说法）'); expect(first('titai', '2027-03').date).not.toBe(d.date);
