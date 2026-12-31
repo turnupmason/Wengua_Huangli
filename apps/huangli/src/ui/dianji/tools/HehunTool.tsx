@@ -11,7 +11,7 @@ import { CARD_NOTE } from '../../../domain/shareLimit';
 import { MAX_MONTH, noHourDay, sujiDay, tierOf, type Couple, type Zhu } from '../../../domain/almanacShared';
 import { jumpName, onlyHours } from '../../../domain/rank';
 import { readTa } from '../../../services/ta';
-import { normTime, placeFrom, readPlace, toBeijing, useJia, useJiaStore, LICHUN_NOTE, TZ_OPTIONS, isLichunDay } from '../../../services/jia';
+import { normTime, placeFrom, readPlace, toBeijing, useJia, useJiaStore, LICHUN_NOTE, isLichunDay } from '../../../services/jia';
 import { HUN_GZ_KEY, pickArgs } from '../../../services/pickArgs';
 import { fetchOften, fetchTeaser, fetchYear } from '../../../services/api';
 import { shiftMonth, weekOf } from '../../../domain/selection';
@@ -22,7 +22,7 @@ import { WX5 } from '../../../domain/ganzhi';
 import { BirthInput, BirthPlace, birthTz } from '../../BirthInput';
 import { nowParts, okTime, BadTime, FastNote, split, ANIMALS, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, TimeZh, SaveBirth, SaveTa, minor, minorSay, LATE_ZI, useRun } from '../toolKit';
 import { Answer, More, OpenMore, TagTable, Todo, type Tone } from '../answer';
-import { bornSum, SetPick, cnDate, inRange, late, lichunSay, loadLunar, otherYear } from '../toolBase';
+import { bornAt, bornSum, SetPick, cnDate, inRange, late, lichunSay, loadLunar, otherYear } from '../toolBase';
 import { lunarOf } from '../../../domain/lunarLite';
 import { openDates } from '../../../services/picked';
 import { DateBox } from '../../DateBox';
@@ -157,9 +157,6 @@ const WED_SAY: Record<string, string> = { 上吉: '日子不用再挑，时辰�
 type Stage = '恋爱' | '结婚' | '已婚';
 const STAGES: [Stage, string][] = [['恋爱', '恋爱中'], ['结婚', '准备结婚'], ['已婚', '已结婚' /* 四个字加勾，小屏大字贴到边 */]];
 
-/** 选了海外出生地的，顶上那条也写明（已按当地钟点换算；盲审五 w28m-12）。 */
-const bornAt = (tz?: string) => ((l) => (tz && l ? `（${l.replace(/（.*/, '')}）` : ''))(TZ_OPTIONS.find(([v]) => v === tz)?.[1]);
-
 export default function HehunTool() {
   const [jia] = useJia();
   const [store] = useJiaStore();
@@ -212,7 +209,7 @@ export default function HehunTool() {
   const jiaWed = !jia.single && !jia.engaged && mine;
   // 第十轮 p05-4：先问两人现在到哪一步；刚认识、恋爱中的不问长辈、不列婚期、不说「宜婚」
   const stageOf = (f: typeof form): Stage => (jiaWed ? '已婚' : f.stage === '' ? '恋爱' : f.stage ?? ((f as { wed?: boolean }).wed ? '已婚' : '结婚'));
-  const stage = stageOf(form);
+  const stage = stageOf(form), keepWed = jiaWed && { stage: '已婚' as const }; // 减一小时退到前一天，生日和「我家」的对不上了，还是这对夫妻
   const married = stageOf(ran ?? form) === '已婚'; // 结果按测算时选的说
   const love = stageOf(ran ?? form) === '恋爱';
   const noDays = married || love; // 不列婚期
@@ -338,7 +335,7 @@ export default function HehunTool() {
         <section className="hh-who pro-wide"><h3>男方</h3>
         <Bad at={at('md')}><BirthInput label="男方出生日期" value={form.md} onChange={(v) => set({ md: v })} /></Bad>
         <label><span>{tidy('男方出生时刻（选填）')}</span><DateBox type="time" value={form.mt} onChange={(e) => set({ mt: e.target.value, mz: birthTz(form.mz, form.mt) })} /><TimeZh t={form.mt} /></label>
-        <BadTime t={form.mt} /><FastNote d={form.md} t={form.mt} tz={form.mz} />
+        <BadTime t={form.mt} /><FastNote d={form.md} t={form.mt} tz={form.mz} onFix={(md, mt) => set({ md, mt, ...keepWed })} />
         {/* 第九轮 T5（m5-R3）：填的时候就提示立春出生（和「我家」同一句），不等算完 */}
         {isLichunDay(form.md) && !form.mt && <p className="dj-lead pro-wide">{tidy(LICHUN_NOTE('男方'))}</p>}
         <BirthPlace who="男方" date={form.md} time={form.mt} tz={form.mz} onTz={(v) => set({ mz: v })} />
@@ -346,7 +343,7 @@ export default function HehunTool() {
         <section className="hh-who pro-wide"><h3>女方</h3>
         <Bad at={at('fd')}><BirthInput label="女方出生日期" value={form.fd} onChange={(v) => set({ fd: v })} /></Bad>
         <label><span>{tidy('女方出生时刻（选填）')}</span><DateBox type="time" value={form.ft} onChange={(e) => set({ ft: e.target.value, fz: birthTz(form.fz, form.ft) })} /><TimeZh t={form.ft} /></label>
-        <BadTime t={form.ft} /><FastNote d={form.fd} t={form.ft} tz={form.fz} />
+        <BadTime t={form.ft} /><FastNote d={form.fd} t={form.ft} tz={form.fz} onFix={(fd, ft) => set({ fd, ft, ...keepWed })} />
         {isLichunDay(form.fd) && !form.ft && <p className="dj-lead pro-wide">{tidy(LICHUN_NOTE('女方'))}</p>}
         <BirthPlace again who="女方" date={form.fd} time={form.ft} tz={form.fz} onTz={(v) => set({ fz: v })} />
         </section>
@@ -417,7 +414,7 @@ export default function HehunTool() {
             main: <a className="dj-inline" href={`#/pick?e=jiaqu&m=${d.date.slice(0, 7)}&d=${d.date}${hunQuery(res, ran)}&lz=0` /* 宜婚的日子看的是婚礼：以前点过「只是去领证」的也照婚礼开 */}>{endR(`${cnDate(d.date)}（${weekOf(d.date)}）`)}</a>,
             sub: [
               // 日子按先后列，只有天亮前能办的放最后（hunPick）：头一句就说清，不然看着像排错了
-              hunDark(d) && `白天剩下的好时辰都和新人${d.hour}，只有天亮前 ${d.back}能办${picked && picked.shown.includes(d) && !hunDark(picked.shown[0]) ? '，所以放在最后' : ''}${noClash ? `；赶不及的看${cnDate(noClash.date)}` : ''}`,
+              hunDark(d) && `白天的好时辰都和新人${d.hour}，只有天亮前 ${d.back}能办${picked && picked.shown.includes(d) && !hunDark(picked.shown[0]) ? '，所以放在最后' : ''}${noClash ? `；赶不及的看${cnDate(noClash.date)}` : ''}`,
               monthSay(d),
               !d.hour && d.only?.replace('只有 ', '只有\u00a0'), // 结果区的小块开头是普通空格会被吃掉（同 ShendanTool ymdCn）； 盲审 s04：点进去才知道只有傍晚
               // f30-1：上面说「2026 年新人宜缓」、列的却是 2027 年 1 月的日子：还没到立春，行里写明算哪一年
@@ -461,7 +458,7 @@ export default function HehunTool() {
             : !f ? (near ? '最近能办的月份已按两人的生肖和出生年一天天核对；大利月是按女方生肖推的，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看。' : `${p.soon.length && near !== null ? '最近能办的月份和' : ''}按女方生肖推的大利月，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看。`)
             // 第八轮 R1-4（k11、x11、k14、x1）：合婚好不好和婚期是两回事，先说清；只找到一天的照实说；看的那一段和「选日子 › 婚嫁」从这个月看同一段（这个月起 36 个月）
             : f.days.length === 1 ? `按两人的生肖和出生年一天天细看，${since}三年里只找到这一天上吉、次吉：`
-            : f.days.length ? `按两人的生肖和出生年一天天细看，${picked!.calmFirst ? '先挑讲究少的上吉、次吉日子，按日期先后列' : '最近的上吉、次吉日子'}${hunDark(picked!.shown.at(-1)!) && !hunDark(picked!.shown[0]) ? '，只有天亮前能办的放最后' : ''}${picked!.same ? `；这几天都逢「${picked!.same}」，是老讲究，不介意就照挑` : ''}${picked!.sameHour ? `；这几天白天的好时辰都和新人${picked!.sameHour}，介意的，点进那天挑别的时辰` : ''}：`
+            : f.days.length ? `按两人的生肖和出生年一天天细看，${picked!.calmFirst ? picked!.shown.some((x) => x.heed || x.hour || guiyueOf(x.date)) ? '上吉、次吉里没有讲究的不够几天，讲究少些的也列上，逢什么写在旁边' /* 列出来的正逢鬼月、对新娘不利，不说「讲究少」（盲审七 y23m） */ : '先挑讲究少的上吉、次吉日子，按日期先后列' : '最近的上吉、次吉日子'}${hunDark(picked!.shown.at(-1)!) && !hunDark(picked!.shown[0]) ? '，只有天亮前能办的放最后' : ''}${picked!.same ? `；这几天都逢「${picked!.same}」，是老讲究，不介意就照挑` : ''}${picked!.sameHour ? `；这几天白天的好时辰都和新人${picked!.sameHour}，介意的，点进那天挑别的时辰` : ''}：`
             : `合婚看的是两人合不合，婚期另要一天天挑：${since}三年没有上吉、次吉的日子。婚嫁要同时照顾两人的生肖、出生年和对新人不利的月份，都能避开的日子本来就少。${f.flat.length ? '下面是离现在最近的几个「平」日子，不得不办时可以考虑。' : '请到「选日子 › 婚嫁」看退一步的日子。'}`;
           const firstAt = (picked?.shown[0]?.date ?? (f ? undefined : near ?? (near === null ? undefined : p.soonAt[0])) ?? p.bestAt[0] ?? '').slice(0, 7);
           const plan = (
@@ -513,7 +510,7 @@ export default function HehunTool() {
             {!noDays && plan}
             {checking && <p className="dj-lead" role="status">{tidy("正在核对婚期，核对后可分享或打印。")}</p>}
             <div className="dj-share no-print">
-              <button type="button" disabled={checking} onClick={() => shareCard({ tool: '八字合婚', ...out, lines: [...new Set([...when(res), ...(!love && facts.some((x) => x.v === '凶') ? [`要留意的：${facts.filter((x) => x.v === '凶').map((x) => x.label).join('、')}，不用破解`] : []) /* 大字说了几项，写出是哪几项（盲审五 w48m-8） */, ...out.lines])] /* 图上最多三块，对方最要看的是哪个月能办（r14h-7） */, /* 第七轮 k1（fix14 K9）：分享图也不写等级字眼 */ file: '八字合婚', qr: { url: `${shareBase()}#/tuisuan/hehun`, caption: '扫码自己合一合' } })}>分享图片</button>
+              <button type="button" disabled={checking} onClick={() => shareCard({ tool: '八字合婚', ...out, lines: [...new Set([...when(res), ...(!love && facts.some((x) => x.v === '凶') ? [`要留意的：${facts.filter((x) => x.v === '凶').map((x) => x.label).join('、')}，不用破解`] : []) /* 大字说了几项，写出是哪几项（盲审五 w48m-8） */, ...out.lines.filter((l) => !/^[^：]*（要留意）：/.test(l)).sort((a, b) => Number(/^[^：]*（相合）：/.test(b)) - Number(/^[^：]*（相合）：/.test(a))) /* 要留意的上面说过了，接着写相合的（盲审七 y48f-4） */])] /* 图上最多三块，对方最要看的是哪个月能办（r14h-7） */, /* 第七轮 k1（fix14 K9）：分享图也不写等级字眼 */ file: '八字合婚', qr: { url: `${shareBase()}#/tuisuan/hehun`, caption: '扫码自己合一合' } })}>分享图片</button>
               <button type="button" disabled={checking} onClick={() => void copyOut()}>复制文字</button>
               <PrintButton disabled={checking}>保存或打印</PrintButton>
               {shared && <span role={toldAs(shared)}>{shared}</span>}

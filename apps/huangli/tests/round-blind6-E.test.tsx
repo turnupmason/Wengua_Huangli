@@ -30,7 +30,7 @@ it('人情账：改完一笔旧的，日期、事由回到改之前，不留 201
   render(<GiftsView />);
   const now = () => [...document.querySelectorAll('[aria-pressed="true"]')].map(text).join() + [...document.querySelectorAll<HTMLInputElement>('input[type="date"]')].map((x) => x.value).join(), was = now(); expect(was).not.toBe('');
   tap('细看，阿强的'); tap('改2019年3月18日白事'); expect(box('谁').value).toBe('阿强'); expect(now()).not.toBe(was);
-  tap('保存');
+  tap('保存'); expect(document.getElementById('gift-said')?.textContent).toContain('改好了：阿强'); tap('＋记一笔'); // 盲审七 y38f-5：改完收起表单，回到那个人
   expect(box('谁').value).toBe(''); expect(now()).toBe(was);
 });
 it('理发 7–11 点，十点看只剩 9–11 点；没过的、不是今天的原样（x40f-3）', () => {

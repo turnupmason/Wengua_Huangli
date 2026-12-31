@@ -38,6 +38,8 @@ it('App 里一次加几天：直接写进系统日历；没给权限的说去哪
   addMany.mockRejectedValueOnce(Object.assign(new Error('x'), { code: 'denied' }));
   expect(await deliverIcs(two, '做七')).toContain('手机没允许加日历');
   expect(share).not.toHaveBeenCalled();
+  vi.doMock('@capacitor/core', () => ({ registerPlugin: () => ({ add: async () => ({ saved: false }) }) }));
+  expect(await deliverIcs(D, '搬家')).toBe('没加到日历。要加的，再点一下。'); // 没点「添加」就关了，也说一声（盲审七 y21m-1）
   vi.doUnmock('@capacitor/core');
 });
 

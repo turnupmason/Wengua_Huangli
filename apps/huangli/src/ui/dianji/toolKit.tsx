@@ -13,7 +13,9 @@ import { land } from '../stay';
 import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone, cityName, isDay } from '../../domain/almanacShared';
 import { hourTag } from '../../domain/hourLabels';
 import { Direction, useLabelNote } from '../JiaParts';
-import { MAX_ELDERS, cnFast, elderBorn, leadBirth, normTime, putBirth, useJia, wifeLead, type Jia, type Someone } from '../../services/jia';
+import { LICHUN_NOTE, MAX_ELDERS, NEAR_NOTE, cnFast, elderBorn, isLichunDay, leadBirth, nearLichun, normTime, putBirth, toBeijing, useJia, wifeLead, yearGz, type Jia, type Someone } from '../../services/jia';
+import { BirthPlace, birthTz } from '../BirthInput';
+import { DateBox } from '../DateBox';
 import { readFamily } from '../../services/family';
 import { readTa } from '../../services/ta';
 import { lunarOf } from '../../domain/lunarLite';
@@ -51,7 +53,21 @@ export const okTime = (t: string | undefined) => !!normTime(t); // 与「我家�
 /** 时刻框填了看不懂的字时，在框下提示一句。 */
 export const BadTime = ({ t }: { t?: string }) => (t && !okTime(t) ? <p className="dj-lead pro-wide is-error" role="alert">{tidy(["时刻「", t, "」看不懂，按没填时刻算；请按 24 小时制填，如 09:30。"])}</p> : null);
 /** 那几年夏天的钟快一小时：时辰、日柱会跟着错一格，填的时候说一声；不替人减，不知道他填的是哪一种（盲审六 x28m-1）。 */
-export const FastNote = ({ d, t, tz }: { d?: string; t?: string; tz?: string }) => (!tz && okTime(t) && cnFast(d) ? <p className="dj-lead pro-wide">{tidy('1986 到 1991年夏天，国内的钟拨快了一小时。填的要是当时钟上的时间，减一小时再填。')}</p> : null);
+/** 减完是哪天几点写出来，点一下就改：半夜 0 点多的要退到前一天（盲审七 y28f-3）。减过的记着，不再叫人减第二次。 */
+const slowed = new Set<string>();
+export function FastNote({ d, t, tz, onFix }: { d?: string; t?: string; tz?: string; onFix: (d: string, t: string) => void }) {
+  const n = normTime(t);
+  if (tz || !d || !n || !cnFast(d, n)) return null;
+  if (slowed.has(`${d} ${n}`)) return <p className="dj-lead pro-wide" role="status">{tidy('已经减掉那几年夏天拨快的一小时。')}</p>;
+  const [nd, nt] = new Date(Date.parse(`${d}T${n}:00Z`) - 36e5).toISOString().split(/[T.]/), hm = nt.slice(0, 5);
+  const to = `${Number(nd.slice(5, 7))}月${Number(nd.slice(8))}日 ${hm}`;
+  return (
+    <div className="pro-wide">
+      <p className="dj-lead">{tidy(`1986 到 1991年夏天，国内的钟拨快了一小时。填的要是当时钟上的时间，要减一小时，就是${nd === d ? '' : '前一天，'}${to}。`)}</p>
+      <p className="dj-share"><button type="button" onClick={() => { slowed.add(`${nd} ${hm}`); onFix(nd, hm); }}>改成{to}</button></p>
+    </div>
+  );
+}
 /** 第九轮 iOS 终版：时刻框跟着手机地区显示（英文系统是「8:11 PM」），框下补一行中文，同日期框下的「即 2026年12月20日」。 */
 export function TimeZh({ t }: { t?: string }) {
   const n = normTime(t), note = useLabelNote(!!n);
@@ -112,20 +128,45 @@ export const useSaved = <T,>(ok?: (x: T) => boolean) => {
   const [back] = useState(() => (cameBack() ? seen.get(routeId()) : ok && keep ? lastRun(ok) : undefined));
   return (useContext(TrialCtx)?.saved ?? back) as T | undefined;
 };
-export function forgetTyped() { drafts.clear(); seen.clear(); typed.me = typed.kid = undefined; }
 // 草稿只留在当前标签页的内存中，切换账号时清除。试用回看始终用当时的输入，不自动提交草稿。
 export const drafts = new Map<string, { value: unknown; scope: string }>();
-if (typeof window !== 'undefined') window.addEventListener('huangli:auth-changed', forgetTyped);
+/** 换了账号就清。登记写在声明里头，这个文件打包时才拆得开（scripts/splitDecls.ts），每样推算只带用到的；ToolRun 总引着它。 */
+export const forgetTyped = (() => {
+  const clear = () => { drafts.clear(); seen.clear(); slowed.clear(); typed.me = typed.kid = undefined; };
+  if (typeof window !== 'undefined') window.addEventListener('huangli:auth-changed', clear);
+  return clear;
+})();
 /** 「我家」没填时，在一项推算里填过的生日，打开别的推算先带上（第十轮复测 p17-10）。满十八岁算大人的，没满算孩子的。只记在内存里，关了页面、换了账号就没有。 */
-type Typed = { birth: string; time?: string; sex?: '男' | '女' | '' };
+type Typed = { birth: string; time?: string; tz?: string; sex?: '男' | '女' | '' };
 const typed: { me?: Typed; kid?: Typed } = {};
 export const lastBirth = (who: 'me' | 'kid'): Typed | undefined => typed[who];
 export function noteBirth(p: Typed) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(p.birth)) return;
   const today = nowParts().date;
   const who = p.birth <= `${Number(today.slice(0, 4)) - 18}${today.slice(4)}` ? 'me' : 'kid';
-  typed[who] = { ...(typed[who]?.birth === p.birth ? typed[who] : {}), ...Object.fromEntries(Object.entries(p).filter(([, v]) => v)) } as Typed;
+  typed[who] = { ...(typed[who]?.birth === p.birth ? typed[who] : {}), ...Object.fromEntries(Object.entries(p).filter(([k, v]) => v || (k === 'tz' && v === '') /* 改选了中国大陆 */)) } as Typed;
 }
+/** 这个生日的时刻、出生地：「我家」里谁的就照他填的，不是的照这次打开时在别的推算里填过的。同一个人手填和点「看谁」带进来，算出来一样（盲审七 y28f-1）。 */
+export const bornOf = (jia: Jia, b?: string): { time: string; tz?: string } => {
+  const x = !b ? undefined : b === jia.birth ? jia : b === jia.nvBirth ? { time: jia.nvTime, tz: jia.nvTz } : jia.kids?.find((k) => k.birth === b) ?? [typed.me, typed.kid].find((p) => p?.birth === b);
+  return { time: x?.time ?? '', tz: (x as { tz?: string } | undefined)?.tz };
+};
+/** 只问生日的几样推算：生年干支照上面的时刻、出生地换成北京时间再算。 */
+export const bornGz = (jia: Jia, b?: string) => { const o = bornOf(jia, b); return yearGz(...toBeijing(b, o.time, o.tz)); };
+/** 生日挨着立春的，才多问几点、在哪里出生；本命、文昌共用。 */
+export function BornAt({ who, birth, time, tz, set }: { who: string; birth: string; time: string; tz?: string; set: (p: { time?: string; tz?: string }) => void }) {
+  if (!nearLichun(birth)) return null;
+  const on = isLichunDay(birth);
+  return (
+    <>
+      <label>出生时刻（选填）{!on && <Hint>{NEAR_NOTE}</Hint>}<DateBox type="time" value={time} onChange={(e) => set({ time: e.target.value, tz: birthTz(tz, time) })} /><TimeZh t={time} /></label>
+      {on && !time && <p className="dj-lead pro-wide">{tidyUser(LICHUN_NOTE(who))}</p>}
+      <BirthPlace who={who} date={birth} time={time} tz={tz} onTz={(v) => set({ tz: v })} />
+    </>
+  );
+}
+/** 不问时刻的几样：生日挨着立春、又没在别处填过几点的，说去哪里填。 */
+export const NearNote = ({ jia, birth }: { jia: Jia; birth?: string }) => (nearLichun(birth) && !bornOf(jia, birth).time ? <p className="dj-lead pro-wide">{tidy(['生日挨着立春，属相要看几点、在哪里出生：先到', <a key="a" className="dj-inline" href="#/today?jia=1">我家</a>, '填好，这里照着算。'])}</p> : null);
 /**
  * link：从今日页带日子过来的（linkDay），盖过草稿和上次的；用完锁住的不带。
  * here：默认填今天、此刻的那几格。没自己改过的不存，画的时候填当时的：开着过了零点、问到一半走开、隔天再回来，算的都是现在。
@@ -501,6 +542,6 @@ export const zxJia = (jia: Jia, shan: string, birth: string): Jia => {
   // 第六轮 I-03：「我家」没填大人的生日（新用户直接在这里填自己的生日），就是「你」一个人，不假设有丈夫、妻子
   const solo = soloOf(jia);
   // 第九轮回归（v14-B2）：手填的生日和这一套主事人的不同，是另一个人（多半是自己）——按「你」一个人算，不套这一套的称呼、不带配偶
-  if (typedBirth(jia, birth)) return { single: true, birth, shan, ...(jia.single ? { sex: jia.sex } : {}) }; // 一个人那一套改生日：性别照这一套（单身女性的出生年同时当女命）
+  if (typedBirth(jia, birth)) return { single: true, birth, time: bornOf(jia, birth).time || undefined, tz: bornOf(jia, birth).tz, shan, ...(jia.single ? { sex: jia.sex } : {}) }; // 一个人那一套改生日：性别照这一套（单身女性的出生年同时当女命）
   return { ...jia, [k[0]]: birth || undefined, [k[1]]: birth === jia[k[0]] ? jia[k[1]] : undefined, shan, noHouse: undefined, places: undefined, ...(solo ? { single: true } : {}) };
 };

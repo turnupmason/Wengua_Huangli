@@ -54,7 +54,7 @@ describe('说法', () => {
     const t = src('src/ui/TodayView.tsx');
     expect(t).toContain('`考试的日子是定的，照常去考${member');
     expect(t).toContain("xs.filter((id) => !SMALL_IDS.includes(id))");
-    expect(t).toContain("'也没有合适的时辰，另挑一天。'"); // D-0042：同一处带「另挑一天」
+    expect(t).toContain("：定了的照办，没定的另挑一天。"); // D-0042：同一处带「另挑一天」
   });
   it('推算时刻框下补中文「即 20:11（戌时）」', () => {
     expect(renderToStaticMarkup(<TimeZh t="20:11" />).replace(/<[^>]+>/g, '')).toBe('即 20:11（戌时）');

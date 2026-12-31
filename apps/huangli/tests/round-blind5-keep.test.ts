@@ -30,7 +30,7 @@ it('「我家」改过一个生日：选文件里的就换那一套，不多出�
   const j = (b: string, name = '我家') => ({ cur: 0, sets: [{ name, birth: '1991-03-03', nvBirth: b }] });
   const f = file(() => set(JIA, j('1993-05-06')));
   set(JIA, j('1993-05-05'));
-  expect(clashSay(f)).toEqual(['「我家」的生日']);
+  expect(clashSay(f)).toEqual(['「我家」里妻子的生日：这台是1993年5月5日，文件里是1993年5月6日']);
   takeBack(f, 'file'); expect(get(JIA).sets.map((x: { nvBirth: string }) => x.nvBirth)).toEqual(['1993-05-06']);
   const g = file(() => set(JIA, j('1993-05-06', '我家·2')));
   set(JIA, j('1993-05-06'));

@@ -348,7 +348,7 @@ export const partialHoliday = (h: Holiday) => /，部分州$/.test(h.name);
 /** 今日页、选日子详情那一行：「可兰经降世日，部分州放假」「圣诞节，公众假期」「调休上班」。 */
 export function holidayLine(h: Holiday, region: HolidayRegion): string {
   if (h.work) return '调休上班';
-  const n = h.name.replace(/，部分州$/, '');
+  const n = h.name.replace(/，部分州$/, '').replace(/^一月一日$/, '元旦'); // 香港官方叫「一月一日」：这天本来就写着 1月1日（盲审七 y47f-13）
   return partialHoliday(h) ? `${n}，部分州放假` : `${n}${/假期$/.test(n) ? '' : region === 'hk' || region === 'mo' ? '，公众假期' : region === 'us' || region === 'ca' ? '，联邦假日' : '，放假'}`;
 }
 const SHORT: Record<string, string> = {

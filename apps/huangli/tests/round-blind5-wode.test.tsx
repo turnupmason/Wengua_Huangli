@@ -40,7 +40,7 @@ it('忌日：填的是农历年，腊月差的一年直接说该填几；周年�
   f.md(12, 20); f.year('2020');
   expect(f.say()).toContain('公历是2021年2月1日。要是公历2020年1月14日过世的，这里填 2019。');
   f.year('2019'); f.pick(/^记下$/);
-  expect(plain(f.c)).toMatch(/爷爷的忌日.*七周年.*记好了，1月27日（周三）。每年按农历腊月二十提醒。/);
+  expect(plain(f.c)).toMatch(/爷爷的忌日.*七周年.*记好了，1月27日（周三）。每年按农历腊月二十算。/);
   // 只知道公历的，算出来一样
   expect(occurrences({ id: '', kind: 'ji', name: '爷爷', m: 12, d: 20, from: '2020-01-14' }, '2026-12-30')[0].n).toBe(7);
 });
@@ -129,7 +129,7 @@ it('「顺利吗？」那条提醒隔几天点进来照问；「办过的事」�
   const { container: c } = render(<MineView user={null} state="member" />);
   expect(plain(c)).toContain('2月5日（周五），办了吗？');
   fireEvent.click(btn(c, /^改期了$/));
-  expect(doneDates('2027-02-20')).toEqual([]); expect(plain(c)).toContain('出远门没算办过。改到哪天，去挑');
+  expect(doneDates('2027-02-20')).toEqual([]); expect(plain(c)).toContain('出远门改期了。改到哪天，去挑');
   fireEvent.click(btn(c, /^撤回$/)); fireEvent.click(btn(c, /^办了$/));
   expect(answerOf({ name: '出远门', date: '2027-02-05' })).toBe('seen'); expect(plain(c)).not.toContain('办了吗？');
   localStorage.removeItem('huangli.after.v1'); location.hash = hash;

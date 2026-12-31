@@ -517,7 +517,7 @@ const swAssets: Plugin = {
     // 今日页首屏后面才加载的几块（今天对你、顺不顺、和 TA、这一周）也随安装存，刚装好就断网也不缺
     // 画完才取的（shell.tsx late、todayLate）和求助认词、繁体字表也一样，2026-12-27
     const lates = ['App', 'TodayView', 'PickView', 'AlmanacLeaf', 'DateBox', 'JiaCard', 'PickedDays'].flatMap(f => [...readFileSync(join(here, `src/ui/${f}.tsx`), 'utf8').matchAll(/late\(\(\) => import\('\.\/(\w+)'\)/g)].map(m => m[1]));
-    const later = [...new Set(['ForMe', 'ShunCard', 'TaLine', 'WeekGo', 'todayLate', 'JiaCard', 'fieldHelp', 'CrisisHelp', 'fanti', ...lates])].flatMap(name => {
+    const later = [...new Set(['ForMe', 'ShunCard', 'TaLine', 'WeekGo', 'todayLate', 'JiaCard', 'fieldHelp', 'CrisisHelp', 'fanti', 'SettingsMenu', 'SnapCard', ...lates])].flatMap(name => {
       const list = modulesFor(name);
       if (!list.length) throw new Error(`vite.config.ts 离线清单：找不到 ${name} 那一包`);
       return list;
@@ -575,7 +575,7 @@ function chunksOf(id: string, { getModuleInfo, getModuleIds }: { getModuleInfo: 
     }
   }
   const k = where.get(id);
-  if (!k || k.length < 2 && !'ms'.includes(k) && !(others.has(id) && 'tprd'.includes(k))) return undefined;
+  if (!k || k.length < 2 && !'ms'.includes(k) && !(others.has(id) && 'tprdj'.includes(k) /* 推算页的公用件（toolKit 拆开的）各工具都要，不散成十来个小文件 */)) return undefined;
   if (k === 'tl' && !others.has(id)) return 'AlmanacLeaf'; // 只有日签自己用的跟着日签走，别人要的那几样不把整张日签拖下来
   if (k.startsWith('m')) return 'index';
   const to = `first-${fold(k)}`;
@@ -585,6 +585,7 @@ function chunksOf(id: string, { getModuleInfo, getModuleIds }: { getModuleInfo: 
 /** 差不多总是一起要的并成一块，少排几次队。只往大里并（谁引谁的先后不会绕圈）：今日、选日子都要的，日签、详情一起算；典籍和推算一起算；选日子要的，选了事项的那块不另分。 */
 function fold(k: string): string {
   if (/s/.test(k) && /[pr]/.test(k) && !/[tgj]/.test(k)) return k.includes('p') ? 'tpld' : 'tr'; // 选日子（详情、规则）和那句话都要的几样小东西放进大家都有的那块：单成一小包会被 Rollup 并进选日子整页，那句话就把整页拖来（盲审五）
+  if (k === 'j') return 'j'; // 只有推算各工具要的单独一块，典籍首页不带
   if (/s/.test(k) && !/[tpr]/.test(k)) return 's'; // 今日那句话要的单独一块：头一屏就要说，不能拖着求助认词一起来
   const has = (x: string) => k.includes(x), t = has('t'), p = has('p'), r = has('r') && !p, more = t && [...'pld'].some(has), gj = has('g') || has('j');
   return [t && 't', p && 'p', !(r && t) && (more || has('l')) && 'l', r && 'r', !(r && t) && (more || p || r || has('d')) && 'd', gj && 'gj'].filter(Boolean).join('');
@@ -600,9 +601,12 @@ export default defineConfig(({ mode }) => ({
   build: { target: 'es2020',
     // 只有入口执行后才会动态导入页面。Vite 为日签等分包追溯静态依赖时会重新列出
     // 已执行的入口及其静态依赖 React。避免动态导入时对这两份模块再发提示，保留 HTML 首次预载。
+    // 换页（从入口取的）照旧把依赖一起预取。页里后到的小块只列样式：六七十处各列一串依赖，光带哈希的文件名就占选日子、今日首屏 4 KB 多；
+    // 依赖都写在小块自己的 import 里（Rollup 提到了最前），没存过的只多等一个来回。
     modulePreload: {
-      resolveDependencies(_file, deps, { hostType }) {
-        return hostType === 'js' ? deps.filter(file => !/^assets\/(?:index|react)-[\w-]+\.js$/.test(file)) : deps;
+      resolveDependencies(_file, deps, { hostId, hostType }) {
+        if (hostType !== 'js') return deps;
+        return deps.filter(file => /\/index-[\w-]+\.js$/.test(hostId) ? !/^assets\/(?:index|react)-[\w-]+\.js$/.test(file) : !file.endsWith('.js'));
       },
     },
     rollupOptions: { output: {

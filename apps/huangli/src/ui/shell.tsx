@@ -10,6 +10,7 @@ import { chargeHead, chargeNote, joinLabel, localRegion, priceRows, priceText, t
 import { setZone } from '../services/api';
 import { hasNativeBridge } from '../services/platform';
 import { openAccount } from './AccountFrame';
+import { land } from './stay';
 import { cutNw, tidy } from './tidy';
 
 /** 点了哪一处的「重试」，同一页别的没取到的也一起再取，不用一处处点。 */
@@ -117,7 +118,7 @@ export function AlmanacLock({ title, text, action = { label: joinLabel(title), o
       <div className="alm-lock-price">
         {!native && priceRows(priceText(localRegion())).map(([money, note]) => <p key={money}><b>{money}</b>{note && <small>{note.match(/[^，]+，?/g)!.map((x) => <span key={x} className="alm-nw">{x}</span>)}</small>}</p>)}
         <p>{cutNw(trialSay(native)) /* 只在逗号后折，不留「不收钱。」单独一行 */}</p>
-        <details className="alm-more"><summary>{chargeHead()}</summary><small>{tidy(chargeNote(native))}</small></details>
+        <details className="alm-more"><summary>{chargeHead()}</summary>{chargeNote(native).match(/[^。]+。/g)!.map((x) => <small key={x} style={{ display: 'block', marginTop: 4 }}>{tidy(x)}</small>) /* 一句一行，不堆成一段（盲审七 y39m-6） */}</details>
       </div>
       {action && <button type="button" onClick={action.onClick}>{cutNw(action.label) /* 「免费试 7 天，定稿打印」大字号时只在逗号后折 */}</button>}
     </div>
@@ -125,11 +126,20 @@ export function AlmanacLock({ title, text, action = { label: joinLabel(title), o
 }
 /** 页面里锁着的一块，处处一个样：一句话（锁的是什么、免费看得到什么）＋同一颗钮；价钱、怎么扣款点进去看。整张价钱卡只留给选日子的折叠、出日课的定稿。 */
 export function LockLine({ say, about }: { say: string; /** 哪件事：丧事不说「免费试」 */ about?: string }) {
-  return <p className="alm-why-note">{tidy(`${say}${trialTail(about, hasNativeBridge())}`)}<button type="button" className="pick-join" onClick={() => openAccount('join')}>{joinLabel(about)}</button></p>;
+  return <p className="alm-why-note">{tidy(`${say}${trialTail(about, hasNativeBridge())}`)}<button type="button" className="pick-join" onClick={() => openAccount('join', /这一?天各/.test(say))}>{joinLabel(about)}</button></p>;
 }
 const zones = cityZones();
+/** 刚在页面里换了时区、整页重开的（common.tsx ZONED 同一格）。 */
+export const zoned = () => { try { return sessionStorage.getItem('huangli.zoned') ?? ''; } catch { return ''; } };
 export function ZoneSelect() {
-  const [error, setError] = useState(false);
+  const [error, setError] = useState(false), me = useRef<HTMLLabelElement>(null);
+  // 在页面里换的：重开以后停回这一格、照样开着，不跳回上面（盲审七 y58m-11）；设置窗里的那一个不认
+  useEffect(() => {
+    const box = me.current?.closest('details');
+    if (!box || zoned() !== 'sel') return;
+    sessionStorage.removeItem('huangli.zoned');
+    box.open = true; land(() => me.current?.scrollIntoView({ block: 'center' }));
+  }, []);
   const page = pageEvent() === 'chuxing' ? '' : pageEvent(); // 出门一律照手机所在地，这里改的是别的事（盲审五 w18m-4）
   const current = chosenZone(page);
   // 不同浏览器列出的 IANA 别名可能不同，要保留已保存的有效值。
@@ -139,10 +149,10 @@ export function ZoneSelect() {
   const options = current && !zones.includes(current) ? [current, ...list] : list;
   // 只给这件事选过的（婚嫁在国内办），写明是哪件的：和别的页显示的不是同一个（盲审三 t18m-低3）
   const own = !!eventWhere(page), name = `${own ? '这件事的' : ''}办事地时区`;
-  return <label className="work-zone">{name.replace('办事地', '') /* 和框挤在一起（盲审六 x23f-13）；读屏照念全 */}
+  return <label ref={me} className="work-zone">{name.replace('办事地', '') /* 和框挤在一起（盲审六 x23f-13）；读屏照念全 */}
     <select aria-label={name} value={current ?? ''} onChange={e => {
       if (!setZone(e.target.value)) return setError(true);
-      if (e.target.closest('.app-fs-menu')) try { sessionStorage.setItem('huangli.setopen', '1'); } catch { /* 存不了就收着 */ }
+      try { if (e.target.closest('.app-fs-menu')) sessionStorage.setItem('huangli.setopen', '1'); else sessionStorage.setItem('huangli.zoned', 'sel'); } catch { /* 存不了就收着 */ }
       location.reload();
     }}>
       <option value="">跟随设备（{cityName(Intl.DateTimeFormat().resolvedOptions().timeZone || '本地')}）</option>
@@ -259,7 +269,7 @@ export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>
     const { Component: R, error } = useChunk();
     if (R) return <R {...props} />;
     if (typeof wait === 'function') return wait(props as P, error);
-    return error ?? wait ?? <Opening name={name ?? '页面'} />;
+    return error ?? wait ?? <Opening name={name === '今日黄历' && /[?&]jia=/.test(location.hash) ? '我家' : name ?? '页面'} />;
   }
   Retry.useChunk = useChunk;
   Retry.preload = () => ready ? Promise.resolve() : request().catch(() => {});

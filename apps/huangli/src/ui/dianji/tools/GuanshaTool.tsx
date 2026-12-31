@@ -6,7 +6,7 @@
 import { onlyHere } from '../../../services/stays';
 import { Fragment, useState, type ReactNode } from 'react';
 import { Bits, tidy } from '../../tidy';
-import { Bad, BadTime, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, LATE_ZI, shiSay, useRun } from '../toolKit';
+import { Bad, BadTime, FastNote, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, LATE_ZI, shiSay, useRun } from '../toolKit';
 import { BirthInput } from '../../BirthInput';
 import { Answer, More, TagTable, Todo } from '../answer';
 import { bornKids, isLichunDay, LICHUN_NOTE, normTime, overdue, useJia } from '../../../services/jia';
@@ -158,7 +158,7 @@ export default function GuanshaTool() {
         {unborn && <p className="dj-lead pro-wide">{tidy(`${unborn.name || '宝宝'}还没出生，生了再看。`)}</p>}
         <Bad at={at('date')}><BirthInput label={unborn && form.name && form.date ? `${form.name}的出生日期` /* 上一句说的是没出生的那个（盲审六 x60f-11） */ : '出生日期'} value={form.date} onChange={(v) => set({ date: v, name: '' })} /></Bad>
         <label>出生时刻（选填）<DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /><TimeZh t={form.time} /></label>
-        <BadTime t={form.time} />
+        <BadTime t={form.time} /><FastNote d={form.date} t={form.time} onFix={(date, time) => set({ date, time })} />
         {isLichunDay(form.date) && !form.time && <p className="dj-lead pro-wide">{tidy(LICHUN_NOTE('孩子'))}</p>}
       </Form>
       <Live say={res ? '关煞已列出' : ''} />
@@ -201,7 +201,7 @@ export default function GuanshaTool() {
             <More title="两部古书怎么说">
               {hits.length > 0 && <p>{tidy('上面的叮嘱，书里写了的照书说，没写的是照这个关的名字说的。')}</p>}
               {hits.some((r) => TOPIC[r.key]) && <p>{tidy('下面是书里的旧名字，有的听着吓人，只是从前的叫法。')}</p>}
-              <p>{tidy(`${who}是${res.bz.yGan}${res.bz.yZhi}年（${shuExtra(ran!.date, res.bz.yGan + res.bz.yZhi).slice(1).replace('（', '；').replace(/）$/, '')}）、${res.bz.mZhi}月、${res.bz.dGan}${res.bz.dZhi}日${res.bz.tZhi ? `${res.bz.tZhi}时` : ''}生（年、月按节气算）。${ran && isLichunDay(ran.date) && !okTime(ran.time) ? '这天正好立春，没填时刻，先当立春以后生的算；填上几点更准。' : ''}${ran && ran.time >= '23:00' ? LATE_ZI : ''}`)}</p>
+              <p>{tidy(`${who}是${res.bz.yGan}${res.bz.yZhi}年（${shuExtra(ran!.date, res.bz.yGan + res.bz.yZhi).slice(1).replace('（', '；').replace(/）$/, '')}）、${res.bz.mZhi}月、${res.bz.dGan}${res.bz.dZhi}日${res.bz.tZhi ? `${res.bz.tZhi}时` : ''}生（年、月按节气算${res.bz.tZhi ? '，钟点照出生当地的，不换成北京时间' : ''}）。${ran && isLichunDay(ran.date) && !okTime(ran.time) ? '这天正好立春，没填时刻，先当立春以后生的算；填上几点更准。' : ''}${ran && ran.time >= '23:00' ? LATE_ZI : ''}`)}</p>
               {!hits.length && !freed.length && res.bz.tZhi && <p>{tidy('两部书里都没有犯到的关。')}</p>}
               {/* 推算 B9：犯到的关和「另有推法」的关同在一张列表里，不一条列表、一条段落 */}
               {(hits.length > 0 || freed.length > 0 || later.length > 0 || fixRows.length > 0) && <ul className="dj-list">

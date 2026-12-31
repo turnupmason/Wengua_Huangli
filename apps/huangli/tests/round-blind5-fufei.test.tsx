@@ -27,7 +27,7 @@ it('我的账号：价钱上面先说会员有什么；哪些免费拆成几条�
   expect(before(document.querySelector('.acct-perks')!, document.querySelector('.acct-plans')!)).toBe(true);
   expect(text()).toContain('圈出来排先后');
   const fold = [...document.querySelectorAll('.acct-help')].find((d) => /哪些免费/.test(d.querySelector('summary')!.textContent!))!;
-  expect(fold.querySelectorAll('.acct-perks > li')).toHaveLength(6);
+  expect(fold.querySelectorAll('.acct-perks > li')).toHaveLength(7); // 盲审七 y21m：「每天的等级」和「哪天最好」分两条
 });
 
 it('商店收到过记录的：不给「没付过款」，「恢复购买」是唯一一颗实底的；不知道付成没有的，两样都给，「恢复购买」在前（w39f-4）', async () => {
@@ -93,7 +93,7 @@ describe('存资料、收费的低条（第二批）', () => {
   it('存在哪：我的账号、登录单、删账号列的是同一份', async () => {
     const all = '「我家」、定好的日子、家里的日子和日课单';
     const v = render(sheet(user())); await act(async () => {});
-    expect(text()).toContain(`${all}，都只存在这台设备上。存一份资料`);
+    expect(text()).toContain(`${all}，都只存在这台设备上。换手机前先存一份资料；日课单要另外存`);
     await click('删除账号');
     expect(screen.getByRole('alertdialog').textContent!.replace(/[\u2060\u200b]/g, '')).toContain(`${all}都还在这台设备上。`);
     v.unmount(); render(sheet(null)); expect(text()).toContain(`${all}，都只存在这台设备上。换设备前先存一份`);

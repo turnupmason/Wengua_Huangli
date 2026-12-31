@@ -16,7 +16,7 @@ export function readRemind(): RemindSet {
       // 宝宝满月、百日、周岁原来单独一个开关（kid），现在跟着家里的日子（D-0042）
       ...(x.picked === true ? { picked: true } : {}), ...(x.moon === true ? { moon: true } : {}), ...(x.moonAm === true ? { moonAm: true } : {}), ...(HM.test(x.moonAt ?? '') ? { moonAt: x.moonAt } : {}), ...(HM.test(x.moonAmAt ?? '') ? { moonAmAt: x.moonAmAt } : {}), ...(x.ya === true ? { ya: true } : {}), ...(x.birth === true || x.kid === true ? { birth: true } : {}), ...(x.fest === true ? { fest: true } : {}), ...(/^\d{4}-\d\d-\d\d$/.test(x.call ?? '') ? { call: x.call } : {}), ...(x.week === true ? { week: true } : {}), ...(x.cut === true ? { cut: true } : {}), ...(x.fang === true ? { fang: true } : {}),
       ...(Array.isArray(x.gods) && x.gods.length ? { gods: x.gods.filter((g) => typeof g === 'string').slice(0, 20) } : {}),
-      ...(x.ta === true || x.ta === 'off' ? { ta: x.ta } : {}), ...(x.zao === '23' || x.zao === '24' ? { zao: x.zao } : {}), ...(x.full === true ? { full: true } : {}),
+      ...(x.ta === true || x.ta === 'off' ? { ta: x.ta } : {}), ...(x.zao === '23' || x.zao === '24' ? { zao: x.zao } : {}), ...(x.full === true ? { full: true } : {}), ...(x.yun === true ? { yun: true } : {}),
     };
   } catch { return {}; }
 }
@@ -29,7 +29,7 @@ export function saveRemind(r: RemindSet) {
 }
 /** 问过没有（L02-A、N03-4、N14-1：只问一次）：daily 每天一句问的那天、cut 理发、birth 家人生日替他开过或自己关过、fest 立碑或忌日过后问清明、中元；set 初一十五、拜的神刚设好，当晚几点响一次报个到（N15-3）。 */
 const ASKED = 'huangli.askremind.v1';
-type Asked = 'picked' | 'daily' | 'cut' | 'birth' | 'due' | 'fest' | 'set' | 'setk';
+type Asked = 'picked' | 'daily' | 'cut' | 'birth' | 'due' | 'fest' | 'set' | 'setk' | 'yun';
 export function asked(): Partial<Record<Asked, string>> { try { return JSON.parse(localStorage.getItem(ASKED) ?? '{}') ?? {}; } catch { return {}; } }
 export function setAsked(k: Asked, v: string) { try { localStorage.setItem(ASKED, JSON.stringify({ ...asked(), [k]: v })); } catch { /* 记不下，下次再问一回 */ } }
 

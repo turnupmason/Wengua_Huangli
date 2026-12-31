@@ -49,7 +49,7 @@ export function JieView({ k: asked, member, back }: { k: string; member: boolean
           {/* 转述：原书第 193 页「家家户户祭灶君」（r26i-5） */}
           {k === '小年' && <p className="jie-kind">{tidy('今人写的')}<a className="dj-inline" href="#/dianji/book?b=B081&d=dianji%2FB081.md&h=%E5%B0%8F%E5%B9%B4">《中华择吉》</a>{tidy('也说：腊月廿四叫小年，那一夜家家祭灶神，送灶君上天。这是转述，不是原书字句。')}</p>}
           <div className="jie-acts">
-            <button type="button" className="is-main" onClick={() => void copyWords(jieText(k, today, fan)).then(setSaid)}>{qs.length > 1 ? '全部抄走' : '抄走这一条'}</button>
+            <button type="button" className="is-main" onClick={() => void copyWords(jieText(k, today, fan)).then(setSaid)}>{qs.length > 1 ? '全部复制' : '复制这一条'}</button>
             {turns && <button type="button" onClick={() => { setJian(!jian); setSaid(''); try { localStorage.setItem(JIAN_KEY, jian ? '0' : '1'); } catch { /* 存不了：只管这一次 */ } }}>{jian ? '看繁体原文' : '换成简体看'}</button>}
             <span role="status">{said}</span>
             {day && <CalendarButton label={far ? '加到日历，提前 10 天提醒' : '加到日历'} name={k} days={() => [{ title: k, date: day, note: `${qs.length} 条古书原话，其中一条：${jieNote(k, shareBase(), fan)}`, ...(far ? { ahead: 10 } : {}) }]} />}

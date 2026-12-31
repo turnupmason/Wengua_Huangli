@@ -91,6 +91,7 @@ export function dropSaved(id: string) {
   try {
     const { [id]: _, ...rest } = lastMap();
     localStorage.setItem(LAST_KEY, JSON.stringify(rest));
+    if (id === 'hehun') localStorage.removeItem('huangli.hunGz'); // 合婚那两人的出生年，挑婚期时会用
   } catch { /* 存不了的本来也没留下 */ }
 }
 /** 推算首页每项的小标签。 */
@@ -105,7 +106,7 @@ export function freeTag(id: string): string {
  * saved：摆着最后那次的结果，这句说在它后面。
  */
 export function trialNote(id: string, used: boolean, saved = false): string {
-  if (REDO_TOOLS.has(id)) return `每天免费，当天随便${id === 'riqi' || id === 'shendan' ? '换日期' : '改'}。`;
+  if (REDO_TOOLS.has(id)) return `每天免费，随便${id === 'riqi' || id === 'shendan' ? '换日期' : '改'}。`;
   const left = toolLeft(id);
   if (!CALENDAR_ONLY && id === 'jiemeng') return used ? `今天 ${DAILY_COUNT[id]} 个梦都解过了，明天再来。开通会员随时能用。` : `${left ? `今天还能再解 ${left} 个梦` : `每天免费解 ${DAILY_COUNT[id]} 个梦`}，没对上的不算。`;
   if (DAILY_TOOLS.has(id)) return used ? '今天免费的一次用过了，明天再来。开通会员随时能用。' : `每天免费 ${DAILY_COUNT[id]} 次，算出结果才算用掉。`;

@@ -31,10 +31,12 @@ async function addNative(d: IcsDay): Promise<string | null> {
     const { registerPlugin } = await import('@capacitor/core');
     const ahead = [d.ahead || []].flat();
     const { saved } = await registerPlugin<{ add(o: { title: string; date: string; notes: string; from?: number; to?: number; ahead?: number[] }): Promise<{ saved: boolean }> }>('CalendarAdd').add({ title: d.title, date: d.date, notes: icsText(d), ...(d.at && { from: d.at[0], to: d.at[1] }), ...(ahead.length ? { ahead } : {}) });
-    return saved ? isLate(d) ? '已加到日历。' : d.ring ? `已加到日历，会在${d.ring}提醒。` : `已加到日历，${ahead.length ? `提前 ${ahead.join(' 天、')} 天和` : ''}前一晚 8 点会提醒。` : '';
+    return saved ? isLate(d) ? '已加到日历。' : d.ring ? `已加到日历，会在${d.ring}提醒。` : `已加到日历，${ahead.length ? `提前 ${ahead.join(' 天、')} 天和` : ''}前一晚 8 点会提醒。` : NOT_YET;
   } catch { return null; }
 }
 
+/** 系统那张日程框没点「添加」就关了：不出声的话，怕忘的人以为加好了（盲审七 y21m-1）。 */
+const NOT_YET = '没加到日历。要加的，再点一下。';
 /** 没给日历权限时的一句；后面跟「打开手机设置」（D-0047 交主线 B3）。 */
 export const NO_CALENDAR = '手机没允许加日历，现在加不进去。到手机「设置」里找到「问卦•黄历」，打开「日历」再点一次。';
 /** 回来的那句是没放成的：没允许的也是，不记成放过了（模拟器 2026-12-25：点了不允许，还写「都加到日历了」）。 */
@@ -52,7 +54,7 @@ async function addMany(days: IcsDay[]): Promise<string | null> {
 }
 
 /**
- * 把日历文件交给手机（第十轮 F2-1）。返回要告诉用户的一句话；取消不提示。
+ * 把日历文件交给手机（第十轮 F2-1）。返回要告诉用户的一句话。
  */
 export async function deliverIcs(days: IcsDay[], name0: string): Promise<string> {
   try {
@@ -60,7 +62,7 @@ export async function deliverIcs(days: IcsDay[], name0: string): Promise<string>
     const hid = days.map((d) => (d.every ? d : hushDay(d, pickOf(d.url).ev?.id)));
     const list = await Promise.all(hid.map(async (d) => ({ ...backBy(await withBits(say(d))), ...(isLate(d) ? { late: true as const } : {}) })));
     const native = list.length === 1 ? await addNative(list[0]) : await addMany(list);
-    if (native !== null) { if (native) haptic(calBad(native) ? 'bad' : 'ok'); return native; }
+    if (native !== null) { if (native !== NOT_YET) haptic(calBad(native) ? 'bad' : 'ok'); return native; }
     // 标题写着「你记下的事」的，下载的文件、那句回话也不写真名（r24h-5：「文件」App 里、下载提示上旁人看得见「辞职.ics」）
     const name = offLock(name0) || hid.some((d, i) => d.title === HUSH && (hid.length < 2 || name0.includes(bare(days[i])))) ? HUSH : name0;
     const file = new File([icsCalendar(list.flatMap((d) => (d.then ? [d, say(d.then)] : [d])))], `${follow(name)}.ics`, { type: 'text/calendar' });

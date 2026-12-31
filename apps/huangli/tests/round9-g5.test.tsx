@@ -30,7 +30,7 @@ describe('T4 免费推算刚算完', () => {
       expect(trialNote(id, true, true)).toMatch(/已用完，上面是最后那次的结果/);
     }
     markToolTried('zuoqi');
-    expect(trialNote('zuoqi', false)).toBe('每天免费，当天随便改。');
+    expect(trialNote('zuoqi', false)).toBe('每天免费，随便改。');
   });
 });
 

@@ -9,7 +9,7 @@ import { ZhDate } from '../../JiaParts';
 import type { Yingqin } from '../../../domain/yingqin';
 import { CHONG, ZHI } from '../../../domain/ganzhi';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
-import { useJia, yearGz } from '../../../services/jia';
+import { bjOf, useJia, yearGz } from '../../../services/jia';
 import { comingDates } from '../../../services/picked';
 import { HUN_GZ_KEY, readLocal } from '../../../services/pickArgs';
 import { Answer, More, Todo } from '../answer';
@@ -43,7 +43,7 @@ export function weddingKnown(today: string): F & { from: string } {
 export default function YingqinTool() {
   const [jia] = useJia();
   const known = weddingKnown(nowParts().date);
-  const mine = !jia.single && jia.nvBirth ? yearGz(jia.nvBirth, jia.nvTime)?.[1] ?? '' : '';
+  const mine = !jia.single && jia.nvBirth ? yearGz(...bjOf(jia, true))?.[1] ?? '' : '';
   const nv = mine || known.zhi;
   const [form, setForm] = useDraft<F>('yingqin', useSaved<F>() ?? { zhi: nv, date: known.date }, `${nv}${known.date}`);
   const set = (p: Partial<F>) => setForm({ ...form, ...p });

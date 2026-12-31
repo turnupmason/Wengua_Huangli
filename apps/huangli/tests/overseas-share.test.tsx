@@ -21,12 +21,12 @@ describe('从纽约替北京家人查时辰', () => {
       const leaf = leafOf(date);
       const hours = todayZiliao(date).hours;
       void diff; // 2026-12-17 创始人：「比北京晚多少小时不需要，都是当地时间起的」——不写时差
-      expect(todayImageContent(leaf, hours).clock).toEqual('');
-      expect(todayShareText(leaf, hours)).toContain('（问卦•黄历；传统民俗参考）');
+      expect(todayImageContent(leaf, hours).clock).toBe('时辰按发的人当地时间'); // 盲审七 y58m-2：发出去的写明哪边的时间（仍不写时差）
+      expect(todayShareText(leaf, hours)).toContain('（问卦•黄历；时辰按发的人当地时间；传统民俗参考）');
       expect(todayShareText(leaf, hours)).not.toContain('比北京');
       const judged = eventMonth(date.slice(0, 7), 'chuxing').days.find((d) => d.zonghe?.tier === '上吉')!;
       const opts = { date: judged.date, eventLabel: '出远门', judged, ev: 'chuxing', hours: basisOf(judged.date, 'chuxing').hours };
-      expect(shareImageContent(opts).clock).toBe('');
+      expect(shareImageContent(opts).clock).toBe('时辰按发的人当地时间');
       expect(shareText(opts)).not.toContain('比北京');
     }
   });
@@ -37,11 +37,11 @@ describe('从纽约替北京家人查时辰', () => {
     expect(nowClock(new Date('2026-12-12T18:00:00Z'))).toEqual({ day: '2026-12-13', h: 2 });
     const leaf = leafOf('2026-12-12');
     const hours = todayZiliao(leaf.date).hours;
-    expect(todayImageContent(leaf, hours).clock).toBe(''); // 2026-12-17 创始人：「比北京晚多少小时不需要，都是当地时间起的」——不写时差
-    expect(todayShareText(leaf, hours)).toContain('（问卦•黄历；传统民俗参考）');
+    expect(todayImageContent(leaf, hours).clock).toBe('时辰按北京时间'); // 盲审七 y58m-2：发出去的写明哪边的时间（仍不写时差）
+    expect(todayShareText(leaf, hours)).toContain('（问卦•黄历；时辰按北京时间；传统民俗参考）');
     expect(todayImageContent(leaf).clock).toBe('');
     expect(shareClock(leaf.date, banquetLine())).toBe('');
-    expect(shareClock(leaf.date, banquetLine([{ zhi: '午', verdict: '凶' }]))).toBe('');
+    expect(shareClock(leaf.date, banquetLine([{ zhi: '午', verdict: '凶' }]))).toBe('时辰按北京时间'); // 这句写了「午宴（11–15 点）」
   });
 
   it('小寒在纽约上午交节，时辰说明取当地钟点', () => {

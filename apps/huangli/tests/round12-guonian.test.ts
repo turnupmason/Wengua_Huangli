@@ -43,6 +43,7 @@ describe('过年安排', () => {
     expect(rowSay(g.rows.find((x) => x.key === 'xiaonian')!, '9–11 点')).not.toContain('9–11');
     expect(rowSay(g.rows.find((x) => x.key === 'chuyi')!, '9–11 点')).toBe('拜年、派红包。拜年多在上午；想挑时辰的挑 9–11 点。'); // 32h-4 起和首页同一句
     expect(guonianText(g.rows, {}).split('\n')).toHaveLength(15);
-    expect(guonianText(g.rows, {})).toContain('2月5日 周五，除夕：');
+    expect(guonianText(g.rows, {}, '时辰按北京时间').split('\n').slice(0, 2)).toEqual(['过年安排（照老习俗）', '时辰按北京时间。']); // 先读到按哪里的钟点，再看钟点
+    expect(guonianText(g.rows, {})).toContain('2月5日（周五），除夕：');
   });
 });

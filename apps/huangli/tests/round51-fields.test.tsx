@@ -145,7 +145,7 @@ TA 那一行的称呼｜TaLine｜对象、妈妈｜Say
     expect(FIELDS.filter((r) => tags.filter((x) => isIt(r, x)).length !== 1).map((r) => r[0])).toEqual([]);
     for (const r of FIELDS) {
       const { t } = tags.find((x) => isIt(r, x))!;
-      if (r[3] === 'Say') expect(t, r[0]).toContain('{...box}');
+      if (r[3] === 'Say') expect(t, r[0]).toMatch(/\{\.\.\.(box|field)\}/);
       if (r[3] === 'Heard') expect(src(r[1]), r[0]).toContain('<Heard text=');
       if (r[3] === '自己有一屏') expect(src(r[1]), r[0]).toMatch(/AskFirst|AskKind|SayHelp|PhoneLine|HelpLine/);
     }

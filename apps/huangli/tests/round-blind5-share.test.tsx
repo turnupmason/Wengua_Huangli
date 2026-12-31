@@ -53,8 +53,8 @@ it('w58f-11：好钟点都和新人不合的，图上和页面同一句', async 
   expect(cards[0].lines).toContain('好钟点都和新人不太合，非用这天的退一步挑清早 5–7 点'); expect(cards[0].lines.join()).not.toContain('相刑'); expect(cards[0].lines).toContain('按新郎属猪、新娘属鼠算的');
 });
 it('w58f-10：全年一览写明按没按家里人的生肖算', async () => {
-  for (const [zhu, say] of [[undefined, '还没按家里人的生肖算'], [{ gz: '丙午' }, '按我家算']] as const) {
-    tools.length = 0; render(<YearImage event="banjia" name="搬家入宅" today="2026-12-30" zhu={zhu as never} />);
+  for (const say of ['还没按家里人的生肖算', '已按新郎属猴、新娘属虎算']) { // 本页怎么写出这句、日子对不对：round-blind7-B
+    tools.length = 0; render(<YearImage event="banjia" name="搬家入宅" today="2026-12-30" ask={async () => ({ top: 0, flat: 0, part: null })} whose={say} />);
     fireEvent.click(screen.getByRole('button')); await waitFor(() => expect(tools.length).toBe(1)); expect(tools[0].sub).toContain(`每个月最好的一天，${say}`); cleanup();
   }
 });

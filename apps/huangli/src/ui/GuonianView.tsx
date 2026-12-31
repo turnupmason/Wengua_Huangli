@@ -4,7 +4,7 @@ import { nianLocal, nowClock } from '../domain/almanacShared';
 import { eveHome } from '../domain/callHome';
 import { leftSay } from '../domain/countdown';
 import { leftOf } from '../domain/drive';
-import { shareBase } from '../domain/calendarShare';
+import { shareBase, whoseClock } from '../domain/calendarShare';
 import { gap, mdOf, weekOf } from '../domain/familyDays';
 import { follow } from '../domain/lang';
 import { HOW, guonian, guonianText, rowSay } from '../domain/guonian';
@@ -39,7 +39,7 @@ export function GuonianView() {
   const [jia] = useJia();
   const g = guonian(today, useRemind().zao);
   // 家里这一年有白事的，贴红、拜年各地讲究不同（N26f-2、N26g-2）
-  const mourn = mournYear(g.spring), rows = g.rows.filter((s) => s.date >= today).map((s) => (mournYear(s.date) ? inMourning(s) : s)).map((s, i, xs) => (s.key === 'xiaonian2' && xs[i - 1]?.key === 'xiaonian' && !/[?&]k=xiaonian2/.test(location.hash) ? { ...s, what: '南方多在这天（廿四），做法和前一天一样。' } : s)); // 上一条刚说过送灶、谢灶，这条不重说；单独放最上面的写全 // 逐天问，和提醒、今日页同一个算法（services/homePlan.ts myFests）
+  const mourn = mournYear(g.spring), rows = g.rows.filter((s) => s.date >= today).map((s) => (mournYear(s.date) ? inMourning(s) : s)).map((s, i, xs) => (s.key === 'xiaonian2' && xs[i - 1]?.key === 'xiaonian' && !/[?&]k=xiaonian2/.test(location.hash) ? { ...s, what: '南方多在这天（廿四）送灶，做法和前一天一样；北方多在这天扫房子。' } : s)); // 上一条刚说过送灶、谢灶，这条不重说；单独放最上面的写全 // 逐天问，和提醒、今日页同一个算法（services/homePlan.ts myFests）
   const got = useRemote<Record<string, string | undefined>>(`guonian:${today}:${JSON.stringify(jia)}`, () => dayHours(rows.map((s) => s.date))); // 远近的日子同一处算，冲自己的钟点一样扣掉（N21f-1）
   // 自己那天定了事、已经说了钟点的，这里不说另一个（N22-4）
   const taken = hourTaken(today), hoursOf = (all: Record<string, string | undefined> = {}) => Object.fromEntries(Object.entries(all).filter(([d]) => !taken.has(d)).map(([d, h]) => [d, d === today && h ? leftOf(h, nowClock().h) /* 今天的，过了的钟点不写，和首页一样（32h-4） */ : h])), hours = hoursOf(got.data ?? undefined);
@@ -48,13 +48,15 @@ export function GuonianView() {
   // 一周做一件那张：在国外的都有；国内的搜「一个人过年」（?solo=1）进来就记住
   const y = g.spring.slice(0, 4), [solo] = useState(() => /[?&]solo=1/.test(location.hash) && nianLocal() && (abroadPut(y, 'solo', 'x'), true)), [, tick] = useState(0), hair = useRemote<{ d?: string }>(`nianhair:${today}:${JSON.stringify(jia)}`, async () => ({ d: abroad(today, solo) && await abroadHair(today) })).data?.d, sheet = abroad(today, solo, hair), away = !nianLocal(), redo = () => tick((n) => n + 1);
   const [msg, setMsg] = useState(''), [had, setHad] = useState(() => { if (cal) putAsk('历年', g.spring.slice(0, 4)); return nianPut(g); }); // 放过的不再放第二份（37f-3）
+  const clock = rows.some((s) => hours[s.date]) ? whoseClock(g.spring, '') : '';
   const send = async () => {
-    const text = follow(guonianText(rows, hours));
+    const text = follow([guonianText(rows, hours, clock), mineH && `（${mineH}）`].filter(Boolean).join('\n'));
     if (navigator.share) try { return await navigator.share({ text, url: LINK() }); } catch (e) { if (e instanceof Error && e.name === 'AbortError') return; }
     setMsg(await copyWords(`${text}\n${LINK()}`));
   };
+  const mineH = hoursFor([...'子丑寅卯辰巳午未申酉戌亥'].map((zhi) => ({ zhi })), jia).off.length ? '钟点按我家调过，别人家不一样' : ''; // 盲审七 y48f-13
   // 一屏截不下的，给一张长图（r33-30-5）
-  const image = () => shareCard({ tool: '过年安排', list: true, big: `${g.spring.slice(0, 4)}年春节`, sub: `大年初一${mdOf(g.spring)}（${weekOf(g.spring)}）`, lines: rows.map((s) => `${mdOf(s.date)} ${weekOf(s.date)}，${s.name}：${rowSay(s, hours[s.date])}`), file: '过年安排', qr: { url: LINK(), caption: '扫码看过年安排' } });
+  const image = () => shareCard({ tool: '过年安排', list: true, big: `${g.spring.slice(0, 4)}年春节`, sub: `大年初一${mdOf(g.spring)}（${weekOf(g.spring)}）${clock && `，${clock}`}${mineH && `，${mineH}`}`, lines: rows.map((s) => `${mdOf(s.date)}（${weekOf(s.date)}），${s.name}：${rowSay(s, hours[s.date])}`), file: '过年安排', qr: { url: LINK(), caption: '扫码看过年安排' } });
   // 碰上忌日、做七的，那天先说这件（N26-1）
   const sang = new Map(homeAll(today, jia).filter((h) => h.sang).map((h) => [h.date, h.title]));
   const left = gap(g.spring, today);
@@ -81,7 +83,7 @@ export function GuonianView() {
         {zao < 0 ? list(main) : <>{list(main.slice(0, zao + 1))}<ZaoPick />{list(main.slice(zao + 1), true)}</>}
         {main.length < rest.length && <Fold label="国内才用得上的几天">{list(rest.filter((s) => HOME.has(s.key)))}</Fold>}
         <p><small>{tidy('做什么照各地老习俗；摆什么、先拜谁，收进来的古书大多没写。和你家不一样的，照你家的老规矩来。')}</small></p>
-        {(({ off }) => off.length > 0 && <p><small>{tidyUser(`这张表的钟点避开了${off.map((o) => `冲${o.who}的${o.zhi}时`).join('、')}${today < g.eve && gap(g.eve, today) < 40 ? '；最上面年前办事的钟点另算，没照这个避' /* 盲审四 v13m-2 */ : ''}。`)}</small></p>)(hoursFor([...'子丑寅卯辰巳午未申酉戌亥'].map((zhi) => ({ zhi })), jia)) /* 和没填这位的手机上写的不一样，说清为什么（App 实拍 19） */}
+        {(({ off }) => off.length > 0 && <p><small>{tidyUser(`这张表的钟点避开了${off.map((o) => `冲${o.who}的${o.zhi}时`).join('、')}${today < g.eve && gap(g.eve, today) < 40 ? '；最上面年前办事的钟点另算，没照这个避' /* 盲审四 v13m-2 */ : ''}${off.some((o) => o.zhi === '子') && rows.some((s) => s.key === 'chujiu') ? '；拜天公在前一晚 11 点以后，是照习俗的，不用避' /* 盲审七 y16f-4 */ : ''}。`)}</small></p>)(hoursFor([...'子丑寅卯辰巳午未申酉戌亥'].map((zhi) => ({ zhi })), jia)) /* 和没填这位的手机上写的不一样，说清为什么（App 实拍 19） */}
         <p><a href="#/renqing">{withGo(`${mourn ? '人情' : '红包'}记一笔：谁送了、我回了多少`)}</a></p>
         <div className="home-two">
         <div className="home-acts"><button type="button" className="is-main" onClick={() => void send()}>发给家人</button><button type="button" onClick={() => void image()}>存成图片</button></div>

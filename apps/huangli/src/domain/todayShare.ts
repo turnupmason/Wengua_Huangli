@@ -2,7 +2,7 @@
 import { nianOf } from './nian';
 import { showLabel, type AlmanacLeafData, type EventId, type ZiliaoHour } from './almanacShared';
 import { follow } from './lang';
-import { type SmallOpt, isQuiet, isSang, bigMost, bigOkLabels, LEAF_EVENT, goodYi, laoJi, BIG_LABELS, leafSummary, yiTop, exampleOf, festLead, folkLead, festNoTravelDup, smallOff, PLAIN_DAY, jiLead, taishenPlain, jiShown } from './plain';
+import { type SmallOpt, isQuiet, isSang, bigMost, bigOkLabels, LEAF_EVENT, goodYi, laoJi, BIG_LABELS, leafSummary, yiTop, exampleOf, festLead, folkLead, festNoTravelDup, smallOff, PLAIN_DAY, jiLead, smallMissing, taishenPlain, jiShown } from './plain';
 import { sayLite } from './say';
 import { goodHours, jieAfterSpan, spanSay } from './goodHours';
 import { hourLabel, hourTag, isDayHour, jieTag } from './hourSay';
@@ -10,7 +10,7 @@ import { zhengOf } from './leafExplain';
 import { taishenOff, pregOff } from './taishen';
 import { dayTip, type DayTip } from './dayTip';
 import { commonYi } from './digest';
-import { dateLabel, BRAND_URL, XI_SHI, clockSay } from './calendarShare';
+import { dateLabel, BRAND_URL, XI_SHI, whoseClock } from './calendarShare';
 
 /** 时差说成「比北京晚 13 小时」（不写 UTC−5:00，2026-12-16 创始人「不要用英文」）。off：当地比格林尼治快多少分钟。 */
 export function utcLabel(off: number) {
@@ -41,6 +41,8 @@ export interface TodayShare {
   jiMore: boolean;
   /** 忌栏里不是「事」的神煞名（月破、月忌日……），另说一句（第五轮 E-15：和事项混在一行看不懂）。 */
   jiNote: string;
+  /** 「忌」字后面写的大事：「搬家、签约、开业等大事」，不写「忌 大事都不宜」（字面反了，盲审七 y48f-8）；举不出的不给。 */
+  big?: string;
   /** 大事里还有能办的（签约）：说「多半不宜」，和页面忌栏一样（L03-7）。 */
   okBig: boolean;
   /** 节俗、交节时刻（第五轮 E-39：冬至分享没写做冬、几点交节）。 */
@@ -123,7 +125,7 @@ export function westSay(west: string, date: string): string {
 const festSay = (leaf: Partial<Pick<AlmanacLeafData, 'festival' | 'jieqi'>> & Pick<AlmanacLeafData, 'lunarLabel' | 'ji'>) => { const nian = nianOf({ n: leaf.festival, l: leaf.lunarLabel }); return nian ? `${nian[1]}。` : festLead([leaf.festival ?? '', leaf.jieqi ?? ''], leaf.ji) || folkLead(leaf.lunarLabel); };
 /** 过节那天发出去的头一句；平常日子给空。收的人点开，顶上那条灰的也写这一句（38h-1）。 */
 export const festOpen = (leaf: Partial<Pick<AlmanacLeafData, 'festival' | 'jieqi'>> & Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ji'>, west = westOf(leaf.date)): string => festSay(leaf) || westSay(west, leaf.date);
-export type TodayMore = { /** 除夕在国外的：两边各几点（abroad.ts eveShare），换掉节日那句 */ two?: string; /** 圣诞节、情人节：历书里没有的，写进日期那行（r38-4） */ west?: string; okTail?: string; jiesu?: string; jiaojie?: string; url?: string; night?: EventId[]; chong?: string; wg?: string; noHouse?: boolean; me?: string; own?: SmallOpt['own']; single?: boolean; /** 那天那句话（services/talk.ts shareSay） */ say?: string };
+export type TodayMore = { /** 当天放假的公历节，历书里没有的：国庆节、劳动节（盲审七 y48f-6） */ hol?: string; /** 除夕在国外的：两边各几点（abroad.ts eveShare），换掉节日那句 */ two?: string; /** 圣诞节、情人节：历书里没有的，写进日期那行（r38-4） */ west?: string; okTail?: string; jiesu?: string; jiaojie?: string; url?: string; night?: EventId[]; chong?: string; wg?: string; noHouse?: boolean; me?: string; own?: SmallOpt['own']; single?: boolean; /** 那天那句话（services/talk.ts shareSay） */ say?: string };
 export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ganzhi' | 'huangHei' | 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'chong' | 'chongGanzhi' | 'sha' | 'festival' | 'jieqi' | 'jianchu' | 'tiers' | 'smallWhy' | 'xiao'>>, hours?: ZiliaoHour[], taishen?: string, mine = false, fang?: string, more: TodayMore = {}): TodayShare {
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(leaf.date))!;
   // 第九轮 S4（x18-B2）：分享人口吻，「按你的出生年」写「按我的」
@@ -138,12 +140,13 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
   // 第九轮 S4（z8-B1）：诸事不宜、月忌那天按各件事合看仍吉的大事（签约……），页面宜栏列了，分享同一份（common.tsx yiList）
   const bigAdd = leaf.ji.includes('诸事不宜') || laoJi(leaf.ji) ? bigOkLabels(leaf.tiers).filter((l) => !leaf.yi.includes(l)) : [];
   const shown = (x: string) => !shy(x, leaf);
-  const top = yiTop([...goodYi(leaf.yi, leaf.tiers), ...bigAdd].filter((x) => !tsOff.includes(x) && !(chigou && XI_SHI.has(x)))).filter(shown).map(showLabel);
+  const yiAll = [...goodYi(leaf.yi, leaf.tiers), ...bigAdd].filter((x) => !tsOff.includes(x) && !(chigou && XI_SHI.has(x))), top = yiTop(yiAll).filter(shown).map(showLabel);
   // 节日、节气当天写上名字（第四轮 E-34：冬至当天分享图没写冬至）
-  const westName = more.west ?? westOf(leaf.date), jie = [leaf.festival === '龙头' ? '龙抬头' : leaf.festival, westName, leaf.jieqi].filter(Boolean).join(' · ');
+  const westName = more.west ?? westOf(leaf.date), jie = [leaf.festival === '龙头' ? '龙抬头' : leaf.festival, westName, more.hol, leaf.jieqi].filter(Boolean).join(' · ');
   const marks = leaf.ji.filter((x) => !LEAF_EVENT.has(x) && x !== '诸事不宜');
   // 第十轮复测 p27-3：前面已说「大事都不宜」的，「另忌」不再列搬家、签约这些大事
-  const jiEv = jiShown(leaf).filter((x) => LEAF_EVENT.has(x) && !((marks.length || leaf.ji.includes('诸事不宜')) && BIG_LABELS.has(x))).filter(shown).map(showLabel);
+  const allBad = marks.length > 0 || leaf.ji.includes('诸事不宜');
+  const jiAll = [...(allBad ? [] : smallMissing(leaf.ji, leaf.tiers)) /* 理发这种书上没单列、页面忌栏头一个就是的，发出去也写（盲审七 y48f-2） */, ...jiShown(leaf)].filter((x) => LEAF_EVENT.has(x) && !(allBad && BIG_LABELS.has(x))), jiEv = jiAll.filter(shown).map(showLabel);
   // 第二次回归 A-07、新发现 3、4（分享同一口径）：黑道日「今天宜……」只举按这件事合看也吉的；宜栏空又有小事不宜的，不说「宜平常干活、出门、买卖」，照总评说
   const goodRaw = yiTop(goodYi(leaf.yi, leaf.tiers).filter((x) => !notYi.includes(x)));
   const good = goodRaw.map(showLabel);
@@ -166,9 +169,10 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     good: s.good && !black,
     yi: top.slice(0, 6),
     all: top,
-    more: top.length > 6,
+    more: top.length > 6 || top.length < yiAll.length, // 收着没列的（安葬、打官司）也算，写「等」
     ji: jiEv.slice(0, 4),
-    jiMore: jiEv.length > 4,
+    jiMore: jiEv.length > 4 || jiEv.length < jiAll.length,
+    big: ((xs) => (xs ? `${xs.split('、').slice(0, 3).join('、')}等大事` : undefined))(/^(.+?)等大事/.exec(jiLead(leaf.tiers))?.[1]),
     // 第六轮 E-03：「月破（破日）」不再套括号
     // 2026-12-17：诸事不宜而没有别的名目（七夕那种）原来空着，忌栏只剩一两件事，像是大事都能办
     jiNote: marks.length ? `逢${marks.map((x) => x.replace(/（.*?）$/, '').replace('月破', '破日')).join('、')}` : leaf.ji.includes('诸事不宜') ? jiLead(leaf.tiers) /* 第十轮 p31-7：和页面忌栏同一句 */ : '',
@@ -190,7 +194,7 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     fang: fang ? `${fang.replace(/，贵神.*$/, '').replace(/[。；，\s]+$/, '')}。` : '',
   };
   // 圣诞、情人节发出去的，头一句说节日，不说冲我、不列冷门的宜（38d-2）；后面照旧接这天怎样，和除夕、春节同一个写法
-  if (west) Object.assign(out, { yi: commonYi(out.yi), more: false, mine: '' });
+  if (west) Object.assign(out, { yi: commonYi(out.yi), more: out.more || commonYi(out.yi).length < out.yi.length, mine: '' });
   // 第十轮 p33-11：没点名看病的，分享里不接「真有病照常看医生」（冬至祝福后面接这句扫兴）；点了名的照留
   if (!/看病|求医/.test(out.summary)) out.summary = out.summary.replace(/；真有病照常看医生/g, '');
   const first = fl || west;
@@ -207,13 +211,15 @@ export function blackDay(yi: string[], far = false, more?: boolean): string {
 }
 /** 忌栏头一句：还有能办的大事就说「多半」，文字、图、页面一样（L03-7）。 */
 export const bigNo = (t: { okBig?: boolean }) => `大事${t.okBig ? '多半' : '都'}不宜`;
+/** 「忌」那一栏里大事怎么写：图、字同一句。 */
+export const jiBig = (t: Partial<Pick<TodayShare, 'okBig' | 'yi' | 'big'>>) => t.big ?? (t.yi && calmDay({ yi: t.yi }) ? '大事另挑日子' : bigNo(t));
 /**
  * 忌一栏的话（第六轮 E-03：诸事不宜那天先说大结论，书上单列的事放后面，免得长辈以为只忌祈福）：
  * 「大事都不宜（逢月破）；另忌祈福还愿」；没有神煞名的照列事项。
  */
-export const jiBody = (t: Pick<TodayShare, 'ji' | 'jiMore' | 'jiNote'> & Partial<Pick<TodayShare, 'okBig' | 'yi'>>) => {
+export const jiBody = (t: Pick<TodayShare, 'ji' | 'jiMore' | 'jiNote'> & Partial<Pick<TodayShare, 'okBig' | 'yi' | 'big'>>) => {
   // 平常日子图上写「大事另挑日子」，复制的字也写这一句，不一个说「另挑」一个说「都不宜」
-  const big = t.yi && calmDay({ yi: t.yi }) ? '大事另挑日子' : bigNo(t);
+  const big = jiBig(t);
   const ev = `${t.ji.join('、')}${t.jiMore ? '等' : ''}`;
   // 第九轮 S4（v6-T2）：只逢「诸事不宜」的，直说诸事不宜，不再「大事都不宜（诸事不宜）；另忌祈福还愿」
   return t.jiNote === '诸事不宜' ? '诸事不宜' : t.jiNote ? `${/不宜$/.test(t.jiNote) ? t.jiNote : `${big}（${t.jiNote}）`}${ev ? `；另忌${ev}` : ''}` : ev;
@@ -233,7 +239,7 @@ export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: Z
     t.fang ? `方位：${t.fang}` : '',
     t.taishen ? `胎神：${t.taishen}` : '',
     t.jiesu ? `节俗：${t.jiesu}` : '',
-    `（问卦•黄历；${t.hours && clockSay(leaf.date) ? `${clockSay(leaf.date)}；` : ''}传统民俗参考）`, // 第四轮 O-10；fix16 B2-07 写明哪里的钟点
+    `（问卦•黄历；${t.hours ? `${whoseClock(leaf.date, '')}；` : ''}传统民俗参考）`, // 第四轮 O-10；fix16 B2-07 写明哪里的钟点
     more.url ?? BRAND_URL,
   ].filter(Boolean).map((l) => sayLite(l).replace(/，但不是最重的正冲，当天留意就行/g, '：不是正冲，当天留意即可') /* 第九轮 S4（x7-T3）：和今日页同一句 */).join('\n'));
 }

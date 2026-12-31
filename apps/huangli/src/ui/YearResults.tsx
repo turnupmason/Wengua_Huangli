@@ -1,13 +1,14 @@
-import { graveWait } from '../domain/calendarShare';
+import { folkGo, graveWait, tuneShan } from '../domain/calendarShare';
 import { bjLocal, URGENT_SANG, sujiNames, tierOf, type EventId } from '../domain/almanacShared';
 import { FEN_ZUO, hunLax, hunPlain, mildHun, minnanJi } from '../domain/plain';
 import { isEve } from '../domain/nearBest';
-import { dayTags, fewSay, roadFlat, roadLate } from '../domain/rank';
+import { dayOnly, dayTags, fewSay, roadFlat, roadLate } from '../domain/rank';
 import { ZANG_EVENTS } from '../services/pickArgs';
 import type { YearAnswer } from '../services/api';
-import { FoldEnd, WEEK, verdictOf, weekday } from './common';
+import { FoldEnd, WEEK, dayYear, verdictOf, weekday } from './common';
 import { holText, lateOf, md, oneHead, yearWhyPlain, type HolOf, type Judged } from './PickView';
 import { tidy } from './tidy';
+import { scrollBehavior } from './motion';
 
 interface YearResultsProps {
   cert?: boolean;
@@ -31,7 +32,7 @@ interface YearResultsProps {
 export function YearResults({ cert, data, all, days, event, today, label, span, wkWord, weekend, hol, tw, place, onPick, fix }: YearResultsProps) {
   const isWk = (d: string) => weekday(d) === 0 || weekday(d) === 6;
   // 第五轮 F-01、F-04、F-06：交节以后才能用、鬼月中元、归忌往亡，全年列表也标
-  const rowV = (d: Judged) => (roadFlat(d, event) ? verdictOf(d, event) : lateOf(d) ? `${tierOf(d)}，但${lateOf(d)}` : verdictOf(d));
+  const rowV = (d: Judged) => (roadFlat(d, event) ? verdictOf(d, event) : lateOf(d) ? `${tierOf(d)}，但${dayOnly(lateOf(d))}` /* 和下面各行一个写法：「白天只有」（盲审七 y33f-9） */ : verdictOf(d));
   // 2026-12-17：同一等级的说法只在第一行出现，后面的行看右边标签
   const firstV = (xs: Judged[], d: Judged, k: number) => (lateOf(d) || xs.findIndex((x) => tierOf(x) === tierOf(d) && !lateOf(x)) === k ? rowV(d) : '');
   // 钟点和按月的单子一个写法；换哪天这里不逐行点名，单子上都有（盲审六 x33m-L9、L10）
@@ -39,13 +40,13 @@ export function YearResults({ cert, data, all, days, event, today, label, span, 
   const y0 = days.map((d) => d.date).sort()[0]?.slice(0, 4);
   // 第八轮 U2④：分隔的「·」跟前一段走（前面不断行空格），不落在行尾
   const rowNote = (d: Judged) => [roadFlat(d, event) && bjLocal(roadLate(d.cautions), d.date), cert ? '' : hourShort(d) /* 第十轮复测 p13-2：领证不提接亲的时辰 */, ...dayTags(d), !cert && minnanJi(d.cautions) && '闽台通书另有忌' /* 和按月的单子同一标记（盲审三 t03m-5） */].filter(Boolean).join('；') || undefined; // 审图 2026-12-21：几条不同的理由用「；」隔开（原「、」把「另挑一天、中元节」「酉时（…）、忌回家的日子」连成一串） // 第八轮第二轮 pick#17
-  const row = (d: { date: string; lunarLabel?: string }, v: string, tier: string, note?: string) => (
+  const row = (d: { date: string; lunarLabel?: string }, v: string, tier: string, note?: string, /** 上面有月份、年份的小标题 */ grouped = false) => (
     <li key={d.date}>
       <button type="button" onClick={() => onPick(d.date)}>
-        <span className="d"><b>{tidy([Number(d.date.slice(5, 7)), "/", Number(d.date.slice(8))])}</b><small>{tidy(`周${WEEK[weekday(d.date)]}`)}</small></span>
+        <span className="d"><b>{tidy(`${Number(d.date.slice(5, 7))}月${Number(d.date.slice(8))}日`)}</b><small className={isWk(d.date) ? 'is-wk' : undefined}>{tidy(`周${WEEK[weekday(d.date)]}`)}</small></span>
         <span className="t">
           {v && <b className="v">{tidy(v)}</b>}
-          <small>{tidy([d.date.slice(0, 4) !== y0 && `${d.date.slice(0, 4)}年` /* 月日左边已写 */, d.lunarLabel && `农历${d.lunarLabel}`, isEve(d.date) && '除夕', hol?.(d.date) && holText(d.date, hol(d.date)!, tw)].filter(Boolean).join('，'))}{note && <><span className="sr">，</span><span className="alm-row">{tidy((/都和新人不合/.test(v) ? note.replace('好钟点都和新人不太合，', '') : note).replace(/农历七月（鬼月）/, '鬼月'))}</span></>}</small>{/* 走查 2026-12-20：备注另起一行，「·」不落在行尾行首；「农历七月」上面已说 */}
+          <small>{tidy([!grouped && d.date.slice(0, 4) !== y0 && `${d.date.slice(0, 4)}年`, d.lunarLabel && `农历${d.lunarLabel}`, isEve(d.date) && '除夕', hol?.(d.date) && holText(d.date, hol(d.date)!, tw)].filter(Boolean).join('，'))}{note && <><span className="sr">，</span><span className="alm-row">{tidy((/都和新人不合/.test(v) ? note.replace('好钟点都和新人不太合，', '') : note).replace(/农历七月（鬼月）/, '鬼月'))}</span></>}</small>{/* 走查 2026-12-20：备注另起一行，「·」不落在行尾行首；「农历七月」上面已说 */}
         </span>
         <span className="seals"><em className={`seal ${tier === '上吉' ? 'is-top' : ''}`} data-lv={tier}>{tier}</em></span>
       </button>
@@ -53,6 +54,15 @@ export function YearResults({ cert, data, all, days, event, today, label, span, 
   );
   const top = days.filter((d) => tierOf(d) !== '平');
   const flat = days.filter((d) => tierOf(d) === '平');
+  // 一百多条一条接一条，找不到哪个月：分月写，上头一排月份点了就到（盲审七 y33f-4）
+  const long = days.length > 20, twoYear = new Set(days.map((d) => d.date.slice(0, 4))).size > 1;
+  const monOf = (d: Judged) => d.date.slice(0, 7), monName = (m: string) => `${m.slice(0, 4) !== y0 ? `${m.slice(0, 4)}年` : ''}${Number(m.slice(5))}月`;
+  const rows = (xs: Judged[], key: string) => {
+    // 条数不多的不分月，跨了年的按年分（盲审七 y33f-8：年份藏在小字里）
+    const li = (d: Judged, k: number) => row(d, firstV(xs, d, k), tierOf(d), rowNote(d), true), gOf = (d: Judged) => (long ? monOf(d) : d.date.slice(0, 4));
+    return !long && !twoYear ? <ul>{xs.map(li)}</ul> : [...new Set(xs.map(gOf))].sort().map((m) => <div key={m} data-ym={`${key}${m}`}><h4 className="alm-year-mon">{long ? monName(m) : `${m}年`}<small>{xs.filter((d) => gOf(d) === m).length} 天</small></h4><ul>{xs.map((d, k) => (gOf(d) === m ? li(d, k) : null))}</ul></div>);
+  };
+  const jump = (box: Element | null, m: string) => (box?.querySelector(`[data-ym="top${m}"]`) ?? box?.querySelector(`[data-ym="flat${m}"]`))?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
   const allFlat = all.filter((d) => tierOf(d) === '平').length;
   // 整年降级时，不算那一条的周末（只作参考，实际等级没变；第三轮 F-10）
   const relief = (data.relief?.days ?? []).filter((d) => d.date >= today && isWk(d.date));
@@ -72,12 +82,14 @@ export function YearResults({ cert, data, all, days, event, today, label, span, 
   const reliefN = house.length + hunW.length;
   return (
     <>
+      {long && <p className="alm-year-jump" role="group" aria-label="跳到哪个月">{[...new Set(days.map(monOf))].sort().map((m) => <button key={m} type="button" onClick={(e) => jump(e.currentTarget.closest('.alm-year'), m)}>{monName(m)}</button>)}</p>}
+      {/^(saomu|libei|gaizang)$/.test(event) && <p className="alm-why-note">{tidy(`清明当天${folkGo(event, '清明')}，不用另挑。`)}</p>}
       <h3>宜{label}的日子（{top.length}）</h3>
-      {top.length ? <ul>{top.map((d, k) => row(d, firstV(top, d, k), tierOf(d), rowNote(d)))}</ul> : <p className="alm-why-note">{tidy([span, "里", weekend ? wkWord : '', "没有次吉以上的日子。"])}</p>}
+      {top.length ? rows(top, 'top') : <p className="alm-why-note">{tidy([span, "里", weekend ? wkWord : '', "没有次吉以上的日子。"])}</p>}
       {(flat.length > 0 || (weekend && allFlat > 0)) && (
         <>
           <h3>可考虑（{flat.length} 天，都有些不足）</h3>
-          {flat.length ? <ul>{flat.map((d, k) => row(d, firstV(flat, d, k), tierOf(d), rowNote(d)))}</ul> : <p className="alm-why-note">{tidy([wkWord, "没有可考虑的日子（工作日里有 ", allFlat, " 天，取消「只看", wkWord, "」可见）。"])}</p>}
+          {flat.length ? rows(flat, 'flat') : <p className="alm-why-note">{tidy([wkWord, "没有可考虑的日子（工作日里有 ", allFlat, " 天，取消「只看", wkWord, "」可见）。"])}</p>}
         </>
       )}
       {relief.length > 0 && (
@@ -92,16 +104,16 @@ export function YearResults({ cert, data, all, days, event, today, label, span, 
         <>
           <h3>婚嫁降等后为「凶」的周末</h3>
           <p className="alm-why-note">{tidy(`${span}里没有符合条件的周末。下列日期因婚嫁条件降等，实际等级仍是凶。括号里是未计入这些条件时的等级。`)}</p>
-          <ul>{downOne.slice(0, 12).map((d) => row(d, `实际：凶（降等前${d.tier}）`, '凶', d.why.map(mildHun).join('；')))}</ul>
+          <ul>{downOne.slice(0, 12).map((d) => row(d, `实际：凶（降等前${d.tier}）`, '凶', dayYear(d.why.map(mildHun).join('；'), d.date)))}</ul>
         </>
       )}
       {tui.length > 0 && (
         <>
           <h3>{grave ? `${URGENT_SANG.has(event) ? '丧事不能等' : '等不了的'}：退一步可用的几天` : (event === 'jiaqu' ? '退一步：只犯一条的日子' : '退一步：只犯整年一条的日子')}（等级没有放宽）</h3>
-          <p className="alm-why-note">{tidy([grave ? `${span}一天都没有。下面是不算${FEN_ZUO}整年那几条时不凶、离今天最近的几天；${URGENT_SANG.has(event) ? '可以先请师傅看能不能调整兼向，调不了的民间常先暂厝，请和师傅商量。' : graveWait(event)}` : `${span}一天都没有。下面这些日子只犯了整年的一条${event === 'jiaqu' ? '（或对新人、长辈不利的月份一条）' : ''}，其余都吉（右边是不算这一条时的等级）。`, "实际等级仍是凶，这是退一步的选择，办不办请自己斟酌，或请择日师看。"])}</p>
+          <p className="alm-why-note">{tidy([grave ? `${span}一天都没有。下面是不算${FEN_ZUO}整年那几条时不凶、离今天最近的几天；${URGENT_SANG.has(event) ? `可以先请师傅看能不能${tuneShan(tui)}，不行的民间常先暂厝，请和师傅商量。` : graveWait(event)}` : `${span}一天都没有。下面这些日子只犯了整年的一条${event === 'jiaqu' ? '（或对新人、长辈不利的月份一条）' : ''}，其余都吉（右边是不算这一条时的等级）。`, "实际等级仍是凶，这是退一步的选择，办不办请自己斟酌，或请择日师看。"])}</p>
           {/* 1.26.0（D-0022 第 6 点）：婚嫁写明是哪一条、有几部书不讲究 */}
           {/* 第九轮 X11（w6-R3）：丧事写的是「离今天最近的几天」，就按日子先后列（俗忌那天在理由里说） */}
-          <ul>{(grave ? [...tui].sort((a, b) => (a.date < b.date ? -1 : 1)) : tui).map((d) => row(d, `实际：${tierOf(d)}（不算这${d.zonghe!.unYear!.why.length > 1 ? '几' : '一'}条时${d.zonghe!.unYear!.tier}）`, tierOf(d), oneHead([...d.zonghe!.unYear!.why.map((w) => `${yearWhyPlain(w, grave)}${hunLax(w) ? `（${hunLax(w)}）` : ''}`), ...(grave && sujiNames(d.cautions)[0] ? [`又逢${sujiNames(d.cautions)[0]}`] : [])])))}</ul>
+          <ul>{(grave ? [...tui].sort((a, b) => (a.date < b.date ? -1 : 1)) : tui).map((d) => row(d, `实际：${tierOf(d)}（不算这${d.zonghe!.unYear!.why.length > 1 ? '几' : '一'}条时${d.zonghe!.unYear!.tier}）`, tierOf(d), oneHead([...d.zonghe!.unYear!.why.map((w) => `${dayYear(yearWhyPlain(w, grave), d.date)}${hunLax(w) ? `（${hunLax(w)}）` : ''}`), ...(grave && sujiNames(d.cautions)[0] ? [`又逢${sujiNames(d.cautions)[0]}`] : [])])))}</ul>
         </>
       )}
       <FoldEnd />

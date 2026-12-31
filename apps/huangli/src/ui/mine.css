@@ -1,11 +1,11 @@
 /* 「我的」（#/wode）。卡片用 remind.css，日子一行用 next.css。 */
-.app .mine-acct { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 58px; margin-top: -8px; padding: 8px 3px 8px 0; border: 0; border-bottom: 1px solid var(--rule); background: none; color: var(--mo); font: var(--fs-md) / 1.5 var(--sn); text-align: left; cursor: pointer; }
+.app .mine-acct { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 58px; margin-top: -8px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--rule); background: none; color: var(--mo); font: var(--fs-md) / 1.5 var(--sn); text-align: left; cursor: pointer; }
 .mine-acct > span:first-child { display: grid; min-width: 0; overflow-wrap: anywhere; }
-.mine-acct > [aria-hidden] { color: var(--mo-3); }
+.mine-acct > [aria-hidden] { color: var(--mo-3); font: 400 var(--fs-lg)/1 var(--sn); }
 .mine-acct small, .mine-page :is(.mine-list, .mine-year) small { color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.6; }
 .mine-list { display: grid; margin: 0; padding: 0; list-style: none; font: var(--fs-md) / 1.6 var(--sn); }
 .app .mine-list :is(a, .mine-open) { position: relative; display: grid; align-content: center; min-height: 58px; padding: 8px 24px 8px 0; box-sizing: border-box; text-decoration: none; overflow-wrap: anywhere; }
-.app .mine-list .go { position: absolute; right: 3px; top: 50%; translate: 0 -50%; color: var(--mo-3); font-weight: 400; }
+.app .mine-list .go { position: absolute; right: 0; top: 50%; translate: 0 -50%; color: var(--mo-3); font-weight: 400; }
 .app .mine-list small { font-weight: 400; }
 .app .mine-list .mine-open { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .mine-list li + li { border-top: 1px solid var(--rule); }
@@ -21,6 +21,13 @@
 .mine-year li > span { display: grid; padding: 6px 0; overflow-wrap: anywhere; }
 .app .home-days > .home-acts > .is-quiet { border: 0; background: none; color: var(--mo-3); font-weight: 400; text-decoration: underline; text-underline-offset: 4px; } /* 「不用再提了」不和「已经生了」一样显眼 */
 .mine-year .is-bare li { padding: 0; }
+@media screen and (max-width: 680px) { /* 手机上日期和名目一行，说明用整行宽，不挤在右边六成里（盲审七 y23m-5） */
+  .mine-year li > span { display: contents; }
+  .mine-year li > a { min-height: 0; padding-bottom: 6px; } /* 整行都点得到（上面的 ::after） */
+  .mine-year li > span > b { padding: 6px 0; overflow-wrap: anywhere; }
+  .mine-year li > span > small { grid-column: 1 / -1; margin-top: -6px; }
+  .mine-year .is-bare li > span > b { padding: 4px 0; }
+}
 .mine-year .is-bare li > a { min-height: 0; padding: 4px 0; }
 .mine-year .is-bare li > span { padding: 4px 0; }
 .mine-year .home-acts { margin-top: 6px; }
@@ -70,3 +77,4 @@
 .remind-page .home-rows li > .mine-under { flex: 1 0 100%; min-width: 0; }
 .app .remind-page .mine-under small > button { margin-left: 4px; }
 .remind-page .mine-under > .home-form { margin-top: 10px; }
+@media print { .app .mine-year li.is-hush b { font-size: 0; } .app .mine-year li.is-hush b::after { content: '你记下的事'; font-size: 11pt; } :lang(zh-Hant) .app .mine-year li.is-hush b::after { content: '你記下的事'; } }

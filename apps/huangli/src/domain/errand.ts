@@ -21,6 +21,8 @@ const PLAY: Partial<Errand> = { night: '玩累了早点歇', ask: '玩得怎样'
 const MEET: Partial<Errand> = { night: '到家说一声', ask: '聊得怎样', btn: ['聊得来', '一般', '改天了'], ok: '聊得来就好', meh: '慢慢来，不急', fin: '记下了' };
 const EXAM: Partial<Errand> = { night: '考完就好，好好放松', fin: '考完就好，好好放松一下', btn: ['过了', '没过', '改期了'] /* 成绩一门一门记，「办过的事」照这个写 */ };
 const BUY: Partial<Errand> = { fin: '买回来了，先让它安顿两天' };
+/** 请师傅来动工的：一下雨就改期，过了那天要问一句（盲审七 y05f-1）。 */
+export const BUILD = ['shangliang', 'xiuzao', 'xiuchu', 'zuoce', 'chuanjing', 'cangku', 'kaitang', 'pingji', 'jiama', 'dingsang', 'shuzhu', 'gaiwu', 'zhuqiang', 'kaigou', 'xiufang', 'chaiwu', 'nibi', 'caihua', 'andui', 'anji', 'xiuqiao', 'majiu', 'niulan', 'zhujuan', 'qinshe'];
 const ROWS: Row[] = [
   // 纪念日
   [/满 ?\d+ ?天|周年|纪念/, '想想怎么过，说一声', '跟对方说一声，拍张合影', { night: '开开心心就好', fin: '记下了' }],
@@ -44,7 +46,7 @@ const ROWS: Row[] = [
   [['qiyue'], '证件、合同放一起，今晚再看一遍', '金额、日子看清了再签', { night: '签好的合同收好', ok: '签好了，合同收在好找的地方', meh: '签下来就好，合同收好', fin: '签好了，合同收在好找的地方' }],
   [['zhuangxiu'], '要留的家具搬开、盖好', '人看着点，安全要紧', { ok: '装修开工了，顺顺当当', meh: '装修开工了，过去就好', fin: '装修开工了' }],
   [['dongtu'], '几点开工，和师傅再对一遍', '人看着点，安全要紧', { fin: '开工了，安全要紧' }],
-  [['shangliang', 'xiuzao', 'xiuchu', 'zuoce', 'chuanjing', 'cangku', 'kaitang', 'pingji', 'jiama', 'dingsang', 'shuzhu', 'gaiwu', 'zhuqiang', 'kaigou', 'xiufang', 'chaiwu', 'nibi', 'caihua', 'andui', 'anji', 'xiuqiao', 'majiu', 'niulan', 'zhujuan', 'qinshe'], '几点开工，和师傅再对一遍', '人看着点，安全要紧'],
+  [BUILD as EventId[], '几点开工，和师傅再对一遍', '人看着点，安全要紧'],
   [['chuchong'], '吃的、碗筷先收起来', '人和宠物先出去，开窗散散味', { night: '开窗再散散味' }],
   // 出门
   [/钓/, '竿、饵、凳子今晚放车上', '带件外套，岸边慢点走', { night: '收竿早点回，辛苦了', ask: '钓得怎样', btn: ['钓得不错', '没什么鱼', '没去成'], ok: '过瘾就好', meh: '下回换个钓点', fin: '过瘾就好' }],

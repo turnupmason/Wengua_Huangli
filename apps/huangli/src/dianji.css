@@ -95,7 +95,7 @@ s a:active { background: var(--rule); }
 .app :is(details.dj-fold, .dj-deep, .dj-files) > summary { list-style: none; gap: 10px; }
 .app :is(details.dj-fold, .dj-deep, .dj-files) > summary::-webkit-details-marker { display: none; }
 .app :is(details.dj-fold, .dj-deep, .dj-files) > summary::after,
-:lang(zh-Hant) .app :is(details.dj-fold, .dj-deep, .dj-files):not([open]) > summary::after { content: '›'; flex: none; margin-left: auto; color: var(--mo-3); font: 400 var(--fs-xl)/1 var(--sn); transition: transform .15s; }
+:lang(zh-Hant) .app :is(details.dj-fold, .dj-deep, .dj-files):not([open]) > summary::after { content: '›'; flex: none; margin-left: auto; color: var(--mo-3); font: 400 var(--fs-lg)/1 var(--sn); transition: transform .15s; }
 .app :is(details.dj-fold, .dj-deep, .dj-files)[open] > summary::after { content: '›'; transform: rotate(90deg); }
 /* 走查 2026-12-20：副标题折到第二行时箭头被挤到第三行、离标题很远；改成左两行文字、右边箭头竖直居中 */
 .app .dj-deep > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; }
@@ -333,7 +333,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-table.is-more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - min(56px, 10%)), rgba(0, 0, 0, 0.12)); mask-image: linear-gradient(to right, #000 calc(100% - min(56px, 10%)), rgba(0, 0, 0, 0.12)); }
 
 .dj-hits h3 { margin: 0 0 4px; }
-.dj-hits ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.dj-hits ul { list-style: none; margin: 0 -10px; /* 每条自带 10 的内边距，字和书名同一条左边线（盲审七 y42f-9） */ padding: 0; display: grid; gap: 4px; }
 .dj-hits a { display: grid; gap: 2px; min-height: 44px; align-content: center; padding: 8px 10px; border-radius: 10px; color: var(--mo); text-decoration: none; }
 @media (hover: hover) { .dj-hits a:hover { background: var(--rule); } }
 .dj-hits small { font: var(--fs-xs)/1.5 var(--sn); color: var(--mo-3); }
@@ -390,6 +390,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-sec > summary::-webkit-details-marker { display: none; }
 .dj-sec > summary::after { content: '展开 ›'; flex: none; margin-left: auto; font: var(--fs-sm) var(--sn); color: var(--jin); }
 .dj-sec[open] > summary::after { content: '收起'; }
+:lang(zh-Hant) .dj-sec:not([open]) > summary::after { content: '展開 ›'; }
 .dj-sec > summary > :is(h2, h3, h4, h5, h6) { min-width: 0; margin: 0.6em 0; }
 .dj-sec > summary .alm-nw { display: inline-block; max-width: 100%; white-space: normal; }
 
@@ -431,10 +432,6 @@ details.dj-fold[open] > summary::after { content: '收起'; }
   .dj-files a { display: block; min-height: 44px; padding: 11px 2px; }
   .dj-md { font-size: var(--fs-lg); line-height: 1.8; }
   .dj-table td { max-width: 18em; }
-}
-@media (max-width: 680px) {
-  .dj-page.has-doc > .dj-reader { order: 1; }
-  .dj-page.has-doc > .dj-files { order: 2; }
 }
 /* 桌面与 iPad（≥681）：版心收到约 40 个字。字号收进全站六档（12/13/15/17/20/24）：正文 17、表格 15（第三轮 L-05） */
 @media (min-width: 681px) {
@@ -578,6 +575,7 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 .dj-field { display: contents; }
 .app .dj-tool .pro-form .dj-field :is(input, select, textarea)[aria-invalid='true'] { border-color: var(--xiong); box-shadow: 0 0 0 1px var(--xiong); }
 .dj-field-err { margin: -10px 0 0; color: var(--xiong); } /* 贴着自己那一格（行距 16，隔 6），不悬在两格当中 */
+.app details.dj-about .dj-field-err { margin-top: 8px; } /* 折叠里没有那 16 的行距，不往上提（盲审七 y37f-1：红字压在框线上） */
 .app .dj-tool .dj-2col .dj-field-err { order: 1; flex: 1 0 100%; } /* 两格并排的：错话放到两格下面，格子不散开 */
 .dj-fold-end { margin: 12px 0 0; }
 .dj-theme-bar { margin: 0 0 8px; padding-inline: 4px; }

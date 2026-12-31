@@ -11,7 +11,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { validZone, offsetMin, NO_SHAN, SHAN_RING, ruleOf, ymd, type EventId, type Zhu } from '../domain/almanacShared';
 import { pregnantOn } from '../domain/taishen';
 import { birthGz, lichunYear } from '../domain/lichun';
-import { lunarToSolar, monthDays } from '../domain/lunarLite';
+import { dayCn, lunarOf, lunarToSolar, MON_CN, monthDays } from '../domain/lunarLite';
 import { saidNoSave } from './platform';
 import { parseCal } from '../domain/calLink';
 import { fieldHelp } from '../domain/helpGate';
@@ -152,6 +152,9 @@ export function kidNames<K extends { name: string }>(kids: K[]): K[] {
 
 /** 这一天是不是立春（时刻会影响属相，第四轮 B-56）：同一天早晚推出的生年不同就是。 */
 export const isLichunDay = (birth?: string) => !!birth && yearGz(birth, '00:00') !== yearGz(birth, '23:59');
+/** 生日挨着立春：看在哪里、几点出生，换成北京时间会换一个属相的（两头按时差最大的新西兰、夏威夷试；含立春当天）。盲审七 y28f-1 */
+export const nearLichun = (birth?: string) => !!birth && yearGz(...toBeijing(birth, '00:00', 'Pacific/Auckland')) !== yearGz(...toBeijing(birth, '23:59', 'Pacific/Honolulu'));
+export const NEAR_NOTE = '生日挨着立春：不在大陆出生的，填上时刻和出生地，属相可能不一样；在大陆出生的不用填。';
 /** 立春当天出生的提醒（「我家」、合婚同一句，第七轮 C6）。 */
 export const LICHUN_NOTE = (who: string) => `${who}的生日正好是立春那天：几点出生会影响属相，请填出生时刻（不填按当天就算新的一年）。`;
 
@@ -208,7 +211,7 @@ export function toBeijing(date?: string, time?: string, tz?: string): [string | 
 }
 
 /** 1986–1991 年夏天国内拨快一小时的那几个月（系统时区库里有）。 */
-export const cnFast = (date?: string) => !!date && date >= '1986' && date < '1992' && /^\d{4}-\d{2}-\d{2}$/.test(date) && offsetMin(Date.parse(`${date}T04:00:00Z`), 'Asia/Shanghai') === 540;
+export const cnFast = (date?: string, time = '12:00') => !!date && date >= '1986' && date < '1992' && /^\d{4}-\d{2}-\d{2}$/.test(date) && offsetMin(Date.parse(`${date}T${time}:00Z`) - 9 * 3600000, 'Asia/Shanghai') === 540;
 
 /** 某人（nv：妻子一方）的生日与时刻，已换成北京时间。 */
 export const bjOf = (j: Jia, nv = false) => (nv ? toBeijing(j.nvBirth, j.nvTime, j.nvTz) : toBeijing(j.birth, j.time, j.tz));
@@ -647,7 +650,34 @@ export function useJiaStore(): [JiaStore, (f: (s: JiaStore) => JiaStore) => void
 }
 const BAD = 'huangli.jia.bad';
 const readable = (raw: string) => { try { return Array.isArray(JSON.parse(raw)?.sets); } catch { return false; } };
+/** 「不看房子」是没填朝向的时候点的：后来填上了哪一处的，不再照着不看（盲审七 y01f-2）。 */
+function dropNoHouse(prev: JiaStore, next: JiaStore) {
+  const raw = readPlace();
+  if (!raw || typeof raw !== 'object') return;
+  const filled = next.sets.filter((j) => (!j.shan || j.noHouse) && j.places?.some((p) => p.shan && !p.shop && !prev.sets.find((x) => x.name === j.name)?.places?.some((q) => q.name === p.name && q.shan === p.shan))).map((j) => j.name ?? '');
+  const all = Object.entries(raw), kept = all.filter(([k, v]) => { const i = k.lastIndexOf('|'); return v !== '' || shopHour(k.slice(i + 1)) || !filled.includes(k.slice(0, i)); });
+  if (kept.length === all.length) return;
+  const map = Object.fromEntries(kept);
+  try { localStorage.setItem(PLACE_KEY, JSON.stringify(map)); } catch { return; }
+  placeListeners.forEach((l) => l(map));
+}
+/** 删掉一处房子：按它算的那几天跟着眼下选的那处；只是改了名字的，跟着新名字。键名同 picked.ts INFO（那边引着这里，不能反过来引）。 */
+function movePlace(prev: JiaStore, next: JiaStore) {
+  let all: Record<string, { at?: string; j?: string }>;
+  try { all = JSON.parse(localStorage.getItem('huangli.picked.info.v1') ?? '{}'); } catch { return; }
+  let hit = false;
+  for (const j of prev.sets) {
+    const now = next.sets.find((x) => x.name === j.name), a = j.places ?? [], b = now?.places ?? [];
+    if (now) a.forEach((p, i) => {
+      if (!p.name || b.some((q) => q.name === p.name)) return;
+      const to = a.length === b.length && !a.some((q) => q.name === b[i].name) ? b[i].name : undefined;
+      for (const [k, x] of Object.entries(all)) if (x?.at === p.name && (x.j ?? j.name) === j.name) { all[k] = { ...x, at: to }; hit = true; }
+    });
+  }
+  if (hit) try { localStorage.setItem('huangli.picked.info.v1', JSON.stringify(all)); window.dispatchEvent(new Event('huangli:picked')); } catch { /* 记不下：照眼下选的那处 */ }
+}
 function writeStore(next: JiaStore, persistentOnly = false) {
+  const prev = persistentOnly ? null : read();
   try {
     // 原来那份读不懂的，先原样另存一份再写：不丢，也不会从此回回都存不进
     const raw = localStorage.getItem(KEY2);
@@ -661,6 +691,8 @@ function writeStore(next: JiaStore, persistentOnly = false) {
     memoryOnly = true;
     saidNoSave();
   }
+  if (prev) { dropNoHouse(prev, next); movePlace(prev, next); }
+  if (prev && prev.cur === next.cur && localStorage.getItem('huangli.family.v1')?.includes('"birth"')) void import('./homePlan').then((m) => m.followJia(prev.sets[prev.cur] ?? {}, next.sets[next.cur] ?? {}, ymd(new Date())), () => {}); // 要历法库，用到才下载
   listeners.forEach((l) => l(next));
   window.dispatchEvent(new Event('huangli:jia')); // 手机提醒里「冲你」、农历生日跟着改（remind.ts）
   return true;
@@ -676,19 +708,37 @@ const loses = (a: Jia, b: Jia): boolean => (['birth', 'nvBirth', 'shan'] as cons
   || !!(a.birth && a.birth !== b.birth && a.nanName !== b.nanName) || !!(a.nvBirth && a.nvBirth !== b.nvBirth && a.nvName !== b.nvName)
   || !!a.kids?.some((x) => !b.kids?.some((y) => y.birth === x.birth || (x.name !== '宝宝' && y.name === x.name)))
   || (['elders', 'partners', 'places'] as const).some((k) => (a[k] as { name: string }[] | undefined)?.some((x) => !(b[k] as { name: string }[] | undefined)?.some((y) => y.name === x.name)));
-/** kept：换的时候会没掉东西的，原来那套另外留着（盲审六 x22m-1：孩子、长辈不声不响没了），这里给出叫什么。 */
-export function jiaClash(text: string, swap = false, kept: string[] = []): string[] | null {
+/** 两边同名、内容不一样的几套：[文件里的, 本机第几套]。 */
+function clashing(text: string, s: JiaStore): [Jia, number][] {
   let raw: { sets?: unknown };
   try { raw = JSON.parse(text) as { sets?: unknown }; } catch { return []; }
-  const s = read(), sets = [...s.sets], says: string[] = [], bare = (x: Jia) => JSON.stringify(sanitizeJia({ ...x, name: '', said: undefined }));
-  for (const r of Array.isArray(raw.sets) ? raw.sets : []) {
+  const bare = (x: Jia) => JSON.stringify(sanitizeJia({ ...x, name: '', said: undefined }));
+  return (Array.isArray(raw.sets) ? raw.sets : []).flatMap((r): [Jia, number][] => {
     const g = sanitizeJia(r), i = g ? s.sets.findIndex((x) => x.name === g.name) : -1;
-    if (!g || i < 0 || s.sets.some((x) => rootName(x.name ?? '') === rootName(g.name ?? '') && bare(x) === bare(g))) continue;
+    return !g || i < 0 || s.sets.some((x) => rootName(x.name ?? '') === rootName(g.name ?? '') && bare(x) === bare(g)) ? [] : [[g, i]];
+  });
+}
+/** 两边不一样的几套：叫什么；文件里那套有这台没有的东西没有（留这台的，先说清）；两套都留着，放得下时新的那几套叫什么。 */
+export function jiaPairs(text: string): { names: string[]; more: boolean; both: string[] } {
+  const s = read(), xs = clashing(text, s);
+  const r = xs.length ? importJia(JSON.stringify({ kind: 'jia', sets: xs.map(([g]) => g) }), s) : null;
+  return { names: xs.map(([g]) => g.name || FIRST_NAME), more: xs.some(([g, i]) => loses(g, s.sets[i])), both: r && !r.over ? r.store.sets.slice(s.sets.length).map((x) => x.name!) : [] };
+}
+/** 生日两边各是哪天：按农历填的写农历，不和公历混着看。 */
+const bornOf = (d: string, bd?: Bd) => { const y = `${Number(d.slice(0, 4))}年`, l = bd === '农历' ? lunarOf(d) : null; return l ? `农历${l.y}年${l.m < 0 ? '闰' : ''}${MON_CN[Math.abs(l.m) - 1]}月${dayCn(l.d)}` : `${y}${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`; };
+/** kept：换的时候会没掉东西的，原来那套另外留着（盲审六 x22m-1：孩子、长辈不声不响没了），这里给出叫什么。 */
+export function jiaClash(text: string, swap = false, kept: string[] = []): string[] | null {
+  const s = read(), sets = [...s.sets], says: string[] = [];
+  for (const [g, i] of clashing(text, s)) {
     const keep = loses(s.sets[i], g);
     if (swap && keep && sets.length >= MAX_SETS) continue; // 没地方留：不换，restoreJia 会说放不下
     const a = s.sets[i] as unknown as Record<string, unknown>, b = g as unknown as Record<string, unknown>;
-    const what = [...new Set(Object.entries(SAY_JIA).filter(([k]) => JSON.stringify(a[k]) !== JSON.stringify(b[k])).map(([, v]) => v))];
-    says.push(`「${g.name || '我家'}」的${what.join('、') || '资料'}`);
+    // 两边都填了、只是哪天不一样的生日，写清是谁、各是哪天（盲审七 y22f-7）；别的合成一句
+    const old = s.sets[i], nm = `「${g.name || FIRST_NAME}」`, ns = jiaNames(old), born: [string, string, string, string][] = [];
+    for (const [k, bd, n] of [['birth', 'bd', 0], ['nvBirth', 'nvBd', 1]] as const) if (old[k] && g[k] && old[k] !== g[k]) born.push([k, ns[n], bornOf(old[k], old[bd]), bornOf(g[k], g[bd])]);
+    for (const x of born) says.push(`${nm}里${x[1]}的生日：这台是${x[2]}，文件里是${x[3]}`);
+    const what = [...new Set(Object.entries(SAY_JIA).filter(([k]) => JSON.stringify(a[k]) !== JSON.stringify(b[k]) && !born.some((x) => x[0] === k)).map(([, v]) => v))];
+    if (what.length || !born.length) says.push(`${nm}的${what.join('、') || '资料'}`);
     sets[i] = { ...g, ...(s.sets[i].said ? { said: s.sets[i].said } : {}) };
     if (!keep || sets.length >= MAX_SETS) continue;
     const base = rootName(g.name ?? '我家');
@@ -703,8 +753,10 @@ export function jiaClash(text: string, swap = false, kept: string[] = []): strin
 const SAY_JIA: Record<string, string> = { birth: '生日', time: '出生时刻', nvBirth: '生日', nvTime: '出生时刻', nanName: '称呼', nvName: '称呼', kids: '孩子', elders: '长辈', partners: '合伙人', places: '房子、店铺', shan: '大门朝向' };
 /** 导入时自动加过的「·2」「·2·3」不算名字（盲审五 w22m-2：来回放几次变成「我家·2·3」）。 */
 const rootName = (n: string) => n.replace(/(·\d+)+$/, '') || n;
-export function restoreJia(text: string) {
-  const result = importJia(text, read());
+/** mine：两边不一样的留这台的，文件里那几套不添（盲审七 y22f-1：点了「留这台的」还多出一套）。 */
+export function restoreJia(text: string, mine = false) {
+  const skip = mine ? clashing(text, read()).map(([g]) => g.name) : [];
+  const result = importJia(skip.length ? JSON.stringify({ kind: 'jia', sets: (JSON.parse(text) as { sets: unknown[] }).sets.filter((x) => !skip.includes(sanitizeJia(x)?.name)) }) : text, read());
   if (!result) return null;
   if (result.added) writeStore(result.store);
   return { ...result, memoryOnly };
@@ -805,6 +857,7 @@ export function usePlace(j: Jia, event?: string): [string, (name: string) => voi
       /* 私密窗口等：只在本页生效 */
     }
     placeListeners.forEach((l) => l(next));
+    if (name !== placeFrom(raw, j, event)) window.dispatchEvent(new Event('huangli:jia')); // 定好的那天、提醒跟着换了的这处重算
   };
   return [placeFrom(raw, j, event), set];
 }

@@ -17,6 +17,7 @@ import { POSITION, headShow, keepReadAt, readAt, readingPosition } from './djRea
 export { headShow, readAt, readingPosition };
 import { dimBar } from '../AccountFrame';
 import { Say } from '../Say';
+import { useIme } from '../ime';
 import { SQ_OPEN, nearSq, sqMarks, sqPad, sqPiece, squeeze, tidy, tidyBook, tidyBookWords, tuck, Zw } from '../tidy';
 
 type Block =
@@ -578,13 +579,15 @@ function Table({ head, rows, il, show, line, cut, onAll, gz, title = '', readRow
     };
   }, [head.length]);
   // 首列是「卷一」「正月」这类短标签时不折行（第二轮试用 n4）；首列是长句的表照常折行
-  const shortFirst = rows.every((r) => [...(r[0] ?? '')].length <= 6); // 走查 2026-12-20：8 字的「卷三十三、三十四」不折行时把说明栏挤成一行两三字，收到 6 字
+  const long1 = rows.filter((r) => [...(r[0] ?? '')].length > 6), shortFirst = long1.length * 10 <= rows.length && long1.every((r) => [...r[0]].length <= 10) /* 三十几行里夹一个「五富（或说逆行）」的也算，不然往右滑看不到是哪一行（盲审七 y15m-6） */; // 走查 2026-12-20：8 字的「卷三十三、三十四」不折行时把说明栏挤成一行两三字，收到 6 字
   // 走查 2026-12-20：「卷次」「部分」这类短栏不折行、只占自己的宽，长的说明栏不再被挤成一行两三个字
   const shortCols = new Set(head.map((_, j) => j).filter((j) => rows.every((r) => [...(r[j] ?? '')].length <= 4)));
   if (shortCols.size === head.length) shortCols.clear();
   const longCols = new Set(head.map((_, j) => j).filter((j) => rows.some((r) => [...(r[j] ?? '')].length > 16)));
   // 第三十批第二轮：五到十六个字的栏里有八个字以上的格，挤到一行两个字就是四行往上（《永宁通书》运气表「戊子、戊午、戊寅、戊申」六行）：这种栏至少排三个字。所有中等栏都加宽试过，多出 165 张表要左右滑，不值
   const mid8 = new Set(head.map((_, j) => j).filter((j) => !shortCols.has(j) && !longCols.has(j) && rows.some((r) => [...(r[j] ?? '')].length >= 8)));
+  // 多半是四个字以内、只有一两格写长了的栏（《协纪》「部分」一栏全是两个字，末一格「辨伪（卷内题作「辨讹」）」）：不为那一两格占宽，宽留给说明栏
+  const few = new Set(head.map((_, j) => j).filter((j) => !shortCols.has(j) && !longCols.has(j) && rows.filter((r) => [...(r[j] ?? '')].length > 4).length * 4 <= rows.length));
   // 两栏都是一串干支日的（「月｜吉日｜月｜吉日」）：字多的一栏把另一栏挤到一行一个日子，两栏都留够两个日子的宽
   const dayCols = gz ? head.map((_, j) => j).filter((j) => rows.some((r) => (r[j] ?? '').length > 7 && GZ_CELL.test(r[j]))) : [];
   const days = gz && head.join('|') === '用事|吉日|宜|忌';
@@ -629,7 +632,7 @@ function Table({ head, rows, il, show, line, cut, onAll, gz, title = '', readRow
         <table>
           {/* 第三十批：短字栏的表头不长（七个字以内）就整行排，不跟着栏宽一两个字一折（《星历考原》「方位（地支）」折成六行） */}
           <thead><tr>{head.map((c, j) => <th key={j} scope="col" className={shortCols.has(j) ? `is-short${[...c].length <= 7 ? ' is-fit' : ''}` : longCols.has(j) ? 'is-long' : 'is-mid'}>{show(il(c))}</th>)}</tr></thead>
-          <tbody>{shown.map((r, j) => <Fragment key={j}><tr data-row={line + j + 2}>{r.map((c, n) => <td key={n} className={`${shortCols.has(n) ? 'is-short' : longCols.has(n) ? 'is-long' : mid8.has(n) ? 'is-mid is-mid8' : 'is-mid'}${days && c === '—' ? ' is-none' : ''}${dayCols.length === 2 && dayCols.includes(n) ? ' is-days' : ''}`}>{cell(c, n, r)}</td>)}</tr>{tail?.row === j && <tr className="dj-tail no-print"><td colSpan={head.length}>{tail.node}</td></tr>}</Fragment>)}</tbody>
+          <tbody>{shown.map((r, j) => <Fragment key={j}><tr data-row={line + j + 2}>{r.map((c, n) => <td key={n} className={`${shortCols.has(n) ? 'is-short' : longCols.has(n) ? 'is-long' : mid8.has(n) ? 'is-mid is-mid8' : 'is-mid'}${few.has(n) ? ' is-few' : ''}${days && c === '—' ? ' is-none' : ''}${dayCols.length === 2 && dayCols.includes(n) ? ' is-days' : ''}`}>{cell(c, n, r)}</td>)}</tr>{tail?.row === j && <tr className="dj-tail no-print"><td colSpan={head.length}>{tail.node}</td></tr>}</Fragment>)}</tbody>
         </table>
       </div>
       {rows.length > shown.length && !(wide && row !== null) && (
@@ -651,13 +654,18 @@ const plainMd = (s: string) => headText(s.replace(/\u0001/g, ''));
 export function sectionText(blocks: Block[], from: number, to: number): string {
   return blocks.slice(from, to + 1).flatMap((b) => (b.t === 'hr' || b.t === 'h' ? [] : b.t === 'list' ? b.items.map(plainMd) : b.t === 'table' ? [b.head, ...b.rows].map((r) => r.map(plainMd).join('　')) : [b.t === 'code' ? b.text : plainMd(b.text)])).join('\n');
 }
+/** 表里抄一行：三栏往上的每格带上表头（「正月：十三　二月：十一」），离了表也看得懂（盲审七 y15m-7） */
+const rowText = (head: string[], row: string[]) => {
+  const moon = /月/.test(head[0] ?? '') && head.slice(1).every((h) => /^[正一二三四五六七八九十冬腊]+$/.test(plainMd(h)));
+  return row.map((c, i) => (i > 0 && row.length > 2 && plainMd(head[i] ?? '') ? `${plainMd(head[i])}${moon ? '月' : ''}：${plainMd(c)}` : plainMd(c))).join('　');
+};
 /** 搜索点进来的那一行，是这一段里的哪一条；不在这一段给空。 */
 export function hitText(blocks: Block[], from: number, to: number, line?: number): string {
   const b = line === undefined || line < blocks[from].line || (blocks[to + 1] && line >= blocks[to + 1].line) ? undefined : blocks.slice(from, to + 1).filter((x) => x.line <= line).pop();
   if (!b || b.t === 'hr' || b.t === 'h') return '';
   // 条目名自成一行的（「牽羊　大吉」），连名字一起抄（r26d-1）
   const up = blocks[blocks.indexOf(b) - 1], name = b.t === 'p' && up?.t === 'p' && /^\*\*/.test(up.text) && up.text.length <= 40 && !/^\*\*/.test(b.text) ? `${plainMd(up.text)}\n` : '';
-  return b.t === 'list' ? plainMd(b.items[line! - b.line] ?? '') : b.t === 'table' ? (b.rows[line! - b.line - 2] ?? []).map(plainMd).join('　') : b.t === 'code' ? b.text : name + plainMd(b.text);
+  return b.t === 'list' ? plainMd(b.items[line! - b.line] ?? '') : b.t === 'table' ? rowText(b.head, b.rows[line! - b.line - 2] ?? []) : b.t === 'code' ? b.text : name + plainMd(b.text);
 }
 /** 解梦、医方里的「夭折」「绝嗣」不是断语，不折 */
 const heavy = (path: string, s: string) => HEAVY.test(plainMd(s)) && !SAID.test(s) && !/B102|yunqi\//.test(path);
@@ -690,9 +698,14 @@ const Now = ({ say }: { say: string }) => <p className="dj-now" role="note">{tid
 /** 每段最后一块 → 这一段从哪一块起、小标题是什么。 */
 export function sectionEnds(blocks: Block[]): Map<number, { from: number; head: string }> {
   const out = new Map<number, { from: number; head: string }>();
-  let [from, head, last] = [0, '', -1];
+  let [from, head, last, vol] = [0, '', -1, ''];
   blocks.forEach((b, i) => {
-    if (b.t === 'h') { if (last >= from) out.set(last, { from, head }); [from, head, last] = [i + 1, b.auto ? head : headShow(headText(b.text)), -1]; }
+    if (b.t === 'h') {
+      if (last >= from) out.set(last, { from, head });
+      const own = headShow(headText(b.text));
+      if (!b.auto && b.level < 3) vol = /^卷[一二三四五六七八九十百]+(?=：)/.exec(own)?.[0] ?? '';
+      [from, head, last] = [i + 1, b.auto ? head : b.level > 2 && vol ? `${vol}·${own}` /* 抄出去的出处带上卷次 */ : own, -1];
+    }
     else if (b.t !== 'hr') last = i;
   });
   if (last >= from) out.set(last, { from, head });
@@ -725,13 +738,13 @@ export function readPct(line: number, next: number, length: number, y0: number, 
   return Math.round(100 * at / Math.max(length, at, 1));
 }
 
-function Toc({ heads, jump, root, shown, path, length, back, from, rest, glance }: { /** 跳进来看一节、一处的，不是从头读 */ glance: boolean;
+function Toc({ heads, jump, root, shown, path, length, back, from, rest, glance }: { /** 不是接着上次读到的地方来的：先当看一眼，读下去一屏半才改「读到哪」 */ glance: boolean;
   /** 还有没展开的：到了页底写这一句，点了接着展开 */ rest: { say: string; go: () => void } | null;
   heads: Head[]; jump: (i: number) => void; root: RefObject<HTMLDivElement | null>;
   shown: number; path: string; length: number; back?: string; /** 从今日、选日子、推算跳进来的：回去的那一页 */ from?: { href: string; label: string } | null;
 }) {
   const [open, setOpen] = useState(false);
-  const [filter, setFilter] = useState('');
+  const [filter, setFilter] = useState(''), ime = useIme(filter);
   const [cur, setCur] = useState<Head>();
   const [part, setPercent] = useState(0);
   const [end, setEnd] = useState<Head | boolean>(false); // 正文末尾露出来了：都展开了才写 100%、节名写最后那一节；还有收着的写还剩几节，不说读完了。记下来「接着读」的仍是真读到的那一行
@@ -741,6 +754,8 @@ function Toc({ heads, jump, root, shown, path, length, back, from, rest, glance 
   const [home, setHome] = useState<{ el: HTMLElement; top: number; line: number } | null>(null);
   const at = useRef<{ el: HTMLElement; line: number } | null>(null);
   const skim = useRef<number | null>(glance && (readAt(path) ?? readingPosition()) ? 0 : null);
+  const all = useRef(false);
+  all.current = done;
   const leave = () => {
     if (at.current && (skim.current === null || !home)) setHome({ ...at.current, top: at.current.el.getBoundingClientRect().top });
     skim.current = at.current || readAt(path) ? 0 : null; // 还没读过这篇的照常记
@@ -762,7 +777,7 @@ function Toc({ heads, jump, root, shown, path, length, back, from, rest, glance 
     const doc = root.current;
     if (!doc) return;
     let els = doc.querySelectorAll<HTMLElement>('[data-line]');
-    let frame = 0;
+    let frame = 0, keep = 0;
     const hash = location.hash;
     let seen = window.scrollY;
     let last = 0, lastPct = 0, lastX = 0, lastRow: number | undefined, lastCol: number | undefined;
@@ -773,7 +788,6 @@ function Toc({ heads, jump, root, shown, path, length, back, from, rest, glance 
       if (location.hash !== hash || !doc.isConnected) return;
       const dy = Math.abs(window.scrollY - seen);
       seen = window.scrollY;
-      if (skim.current !== null && dy < innerHeight && (skim.current += dy) > innerHeight * 1.5) skim.current = null;
       // 以阅读条的下边为准：跟着眼前最上面那一段走（原来取屏高三分之一，节名比眼前超前两三行）
       const edge = Math.max(125, (doc.parentElement?.querySelector('.dj-reading')?.getBoundingClientRect().bottom ?? 0) + 18); // 跳过去的标题停在阅读条下 13px（超大字的节名 16px），算到了
       const box = doc.getBoundingClientRect();
@@ -783,6 +797,7 @@ function Toc({ heads, jump, root, shown, path, length, back, from, rest, glance 
         return;
       }
       if (box.bottom < 0 || !els.length) return;
+      if (skim.current !== null && dy < innerHeight && (skim.current += dy) > innerHeight * 1.5) skim.current = null;
       // 二分查找读到的段落，在整篇展开时也不必每帧测量全部标题。
       let lo = 0, hi = els.length;
       while (lo + 1 < hi) {
@@ -826,7 +841,12 @@ function Toc({ heads, jump, root, shown, path, length, back, from, rest, glance 
       lastX = x;
       setCur(heads.filter(h => h.line <= line).pop());
       setPercent(pct);
-      if (skim.current === null) try { localStorage.setItem(POSITION, JSON.stringify({ path, line, percent: pct, x: x || undefined, readRow, readCol })); keepReadAt(path, line, pct); } catch { /* 存储被禁用仍可阅读 */ }
+      // 停下来半秒才算读到这儿，一路划过去的不算；收着的节只有标题，也不算（盲审七 y36f-4：划过一排标题记成 69%）
+      clearTimeout(keep);
+      const sec = block.closest<HTMLDetailsElement>('details.dj-sec');
+      if (skim.current === null && (!sec || sec.open)) keep = window.setTimeout(() => {
+        try { localStorage.setItem(POSITION, JSON.stringify({ path, line, percent: pct, x: x || undefined, readRow, readCol })); keepReadAt(path, line, all.current ? 100 : pct); } catch { /* 存储被禁用仍可阅读 */ }
+      }, 500);
     };
     const update = (event?: Event) => {
       const target = event?.target;
@@ -845,6 +865,7 @@ function Toc({ heads, jump, root, shown, path, length, back, from, rest, glance 
     window.addEventListener('resize', update);
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(keep);
       ro?.disconnect();
       doc.removeEventListener('click', update);
       doc.removeEventListener('change', update);
@@ -878,11 +899,11 @@ function Toc({ heads, jump, root, shown, path, length, back, from, rest, glance 
     setOpen(false);
     btn.current?.focus({ preventScroll: true });
   };
-  const term = toJian(filter.trim());
+  const term = toJian(ime.q.trim());
   const matches = term ? heads.filter(h => toJian(h.text).includes(term)) : heads;
   const list = (
     <>
-    {heads.length > 8 && <Say value={filter} onValue={setFilter} skip={(t) => heads.some((h) => toJian(h.text).includes(toJian(t.trim())))} note="这里只找这一篇的标题，这句不拿去找。">{(box, help) => <><input {...box} type="search" className="dj-find" aria-label="查找章节或表名" placeholder="查找章节或表名" />{help}</>}</Say>}
+    {heads.length > 8 && <Say value={filter} onValue={setFilter} skip={(t) => heads.some((h) => toJian(h.text).includes(toJian(t.trim())))} note="这里只找这一篇的标题，这句不拿去找。">{(box, help) => <><input {...box} {...ime.on} type="search" className="dj-find" aria-label="查找章节或表名" placeholder="查找章节或表名" />{help}</>}</Say>}
     {!matches.length && <p role="status">{tidy("本篇没有相符的标题。")}</p>}
     <ol>
       {matches.map((h) => (
@@ -898,7 +919,7 @@ function Toc({ heads, jump, root, shown, path, length, back, from, rest, glance 
     <>
       <nav className="dj-reading" aria-label="阅读导航">
         {home && <a href={location.hash} aria-label="回到刚才读的地方" onClick={(e) => { e.preventDefault(); goHome(); }}>‹ 回原处</a>}
-        {!home && back && <a href={back} aria-label="回到检索结果">‹ 结果</a>}
+        {!home && back && <a href={back} aria-label="回到检索结果">‹ <span className="dj-bar-full">检索</span>结果</a>}
         {!home && !back && from && <a href={from.href} aria-label={`回${from.label}`} onClick={(e) => { e.preventDefault(); history.back(); }}>‹ {from.label}</a>}
         {heads.length > 1 && <button ref={btn} type="button" className="dj-menu" aria-expanded={open} onClick={() => setOpen(!open)}>目录</button>}
         <span title={now && headShow(now.text)}>{now ? squeeze(barName(now.text)) : '开头'}</span>
@@ -919,12 +940,24 @@ function Toc({ heads, jump, root, shown, path, length, back, from, rest, glance 
   );
 }
 
+/** 检索落在小节名、说明上，那一节的长表里正好有这个词打头的一行：直接落到那一行（盲审七 y15m-6：往亡在三十七行表的最末） */
+export function rowLine(blocks: Block[], line: number | null, terms: string[]): number | null {
+  const at = line ? blocks.reduce((k, b, i) => (b.line <= line ? i : k), -1) : -1, h = blocks.slice(0, at + 1).reduce((k, b, i) => (b.t === 'h' ? i : k), -1), top = blocks[h];
+  if (h < 0 || top.t !== 'h' || blocks[at].t === 'table' || !terms.some((t) => top.text.includes(t))) return line;
+  for (const b of blocks.slice(at + 1)) {
+    if (b.t === 'h') break;
+    const n = b.t === 'table' && b.rows.length > 12 ? b.rows.findIndex((r) => terms.includes(plainMd(r[0] ?? ''))) : -1;
+    if (n >= 0) return b.line + n + 2;
+  }
+  return line;
+}
 /** gz：择日书的吉日表，只写干支的格子可点到日历。 */
-export function Markdown({ src, path, links, terms = [], line, section, toc, gz, back, from, cite, under }: { /** 跳进来的那一节，标题下面先放一句 */ under?: ReactNode; from?: { href: string; label: string } | null; /** 出处一句（带上小标题）；给了才有「复制这一段」 */ cite?: (head: string, text?: string) => string; src: string; path: string; links: MdLinks; terms?: string[]; line?: number | null; section?: string | null; toc?: boolean; gz?: boolean; back?: string }) {
+export function Markdown({ src, path, links, terms = [], line: from0, section, toc, gz, back, from, cite, under }: { /** 跳进来的那一节，标题下面先放一句 */ under?: ReactNode; from?: { href: string; label: string } | null; /** 出处一句（带上小标题）；给了才有「复制这一段」 */ cite?: (head: string, text?: string) => string; src: string; path: string; links: MdLinks; terms?: string[]; line?: number | null; section?: string | null; toc?: boolean; gz?: boolean; back?: string }) {
   const fan = useMemo(() => !!toc && currentLang() === 'jian' && isFanText(src), [src, toc]);
   const [jian, setJian] = useState(() => { try { return localStorage.getItem(JIAN_KEY) === '1'; } catch { return false; } });
   const turn = fan && jian;
   const blocks = useMemo(() => autoCut(parseMarkdown(turn ? toJian(src) : src)), [src, turn]);
+  const line = useMemo(() => rowLine(blocks, from0 ?? null, terms), [blocks, from0, terms.join()]); // eslint-disable-line react-hooks/exhaustive-deps
   const ends = useMemo(() => (cite ? sectionEnds(blocks) : new Map<number, { from: number; head: string }>()), [blocks, !cite]); // eslint-disable-line react-hooks/exhaustive-deps
   // 第十一轮 r26-2：从这一页点干支去看黄历再返回，展开的节、翻到的位置照原样（记在这条历史记录上，和 App 记滚动位置同一处）
   const [again] = useState(() => { const s = history.state; return s?.dj?.path === path && s.y > 0 ? (s as { y: number; dj: { open: number[]; limit: number } }) : null; });
@@ -1103,7 +1136,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
   const secHead = (b: Block, i: number) => { if (b.t !== 'h' || /[`*[]/.test(b.text)) return one(b, i); const H = `h${Math.min(6, b.level + 1)}` as 'h2'; return <H data-line={b.line}>{highlight(headLine(headShow(b.text)), terms)}</H>; };
   return (
     <div className={`dj-doc${toc && heads.length > 1 ? ' has-toc' : ''}`}>
-      {toc && <Toc heads={heads} jump={jump} root={ref} shown={limit + open.size} path={path} length={length} back={back} from={from} rest={rest} glance={!!section} />}
+      {toc && <Toc heads={heads} jump={jump} root={ref} shown={limit + open.size} path={path} length={length} back={back} from={from} rest={rest} glance={!again && !(line && [readAt(path)?.line, resume?.line].includes(line))} />}
       <div className="dj-md" ref={ref} onCopy={cite && ((e) => {
         // 自己选中几句来复制，也带上出处（第十一轮 r26-10）；短的多半是拿去查字，不加
         const t = (window.getSelection()?.toString() ?? '').replace(/\u2060/g, '').trim();

@@ -20,7 +20,7 @@ const picked = (say: string) => (say.startsWith('钟点挑') ? [say[3], ...zhisI
 
 export function tripWay(base: string, hours: ZiliaoHour[], off: Set<string>, fang: Fang | '', h?: number, who: Record<string, string> = {} /* 哪个时辰冲谁 */): TripWay {
   const far = farAvoid(hours, off), free = hours.filter((x) => !off.has(x.zhi) && !far.includes(x.zhi) && !/凶/.test(x.verdict) && !jieTag(x) && !hourGone(x.zhi, h));
-  const why = Object.fromEntries(hours.filter((x) => !free.includes(x)).map((x) => [x.zhi, far.includes(x.zhi) ? '要避' : off.has(x.zhi) ? `冲${who[x.zhi] ?? '家里人'}` : /凶/.test(x.verdict) ? '凶时' : jieTag(x) ? '赶上交节' : '已经过了']));
+  const why = Object.fromEntries(hours.filter((x) => !free.includes(x)).map((x) => [x.zhi, far.includes(x.zhi) ? '要避' : off.has(x.zhi) ? `冲${who[x.zhi] ?? '家里人'}` : jieTag(x) === '交节前，按上月' /* 盘上写着「不算」，不说它凶（盲审七 y25m-2） */ ? '赶上交节' : /凶/.test(x.verdict) ? '凶时' : jieTag(x) ? '赶上交节' : '已经过了']));
   const able = free.map((x) => x.zhi), zs = picked(base), ok = (z: string) => !fang || shiFang(z, fang) !== '凶';
   if (zs.every(ok)) return { say: base, zs, able, why };
   const left = free.filter((x) => ok(x.zhi)), alt = hourUse('chuxing', undefined, left).say, was = ok(zs[0]) ? undefined : zs[0];

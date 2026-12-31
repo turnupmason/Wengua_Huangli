@@ -11,11 +11,11 @@ const T = '2026-12-30', now = new Date(`${T}T10:00:00`), ask = (q: string) => se
 describe('问神诞', () => {
   it('日子和神诞表同一份；答完不说另挑、不接「错开一天」', () => {
     for (const [q, w] of [['妈祖生日', '天妃娘娘（妈祖）'], ['关公生日是哪天', '关圣帝君'], ['佛诞', '释迦佛'], ['弥勒佛生日', '弥勒佛'], ['地藏诞', '地藏王菩萨']] as const) {
-      const r = ask(q), days = SHEN.find(([n]) => n === w)![1].filter((x) => !x[2]).map(([m, d]) => nextLunar(m, d, T));
+      const r = ask(q), days = SHEN.find(([n]) => n === w)![1].filter((x) => !x[2] || /诞/.test(x[2]) /* 佛诞自己带名目（盲审七 y54f-12） */).map(([m, d]) => nextLunar(m, d, T));
       expect(days.some((d) => d.date === shenAsk(q, T)!.date && r.none!.includes(d.lunar)), q).toBe(true);
       expect(r.extra, q).toBeUndefined(); expect(r.none, q).not.toMatch(/大事不宜|错开/);
     }
-    expect(ask('妈祖生日').none).toBe('妈祖生日是农历三月廿三，就是4月29日（周四），那天照常拜，不用另挑。');
+    expect(ask('妈祖生日').none).toBe('妈祖生日是农历三月廿三，就是2027年4月29日（周四），那天照常拜，不用另挑。');
   });
   it('送神、接神不套括号；做牙不列正月', () => {
     for (const q of ['送神', '接神']) { expect(ask(q).none, q).toMatch(/不用另挑/); expect(ask(q).none, q).not.toMatch(/（[^）]*（/); }

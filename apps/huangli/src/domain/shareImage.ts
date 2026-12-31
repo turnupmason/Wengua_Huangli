@@ -9,7 +9,7 @@ import { sayLite, whoSay } from './say';
 import { PLAIN_DAY } from './plain';
 import { HOURS_LINE, tierPlain, BRAND_URL, shareClock, dateLabel, dayShareLines, goShare, MOVED, noMore, fixedOf, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
 import { elseWho } from './calendarShare';
-import { bigNo, calmDay } from './todayShare';
+import { calmDay, jiBig } from './todayShare';
 import { lateHead } from './rank';
 import qrcode from 'qrcode-generator';
 import { AHEAD } from './errand';
@@ -261,6 +261,8 @@ export interface ShareImageContent {
   sang?: boolean;
   /** 日子定了的（冬至、清明、头七……，fix14 K12）：「这天是头七」，印章写「照常办」。 */
   fixed?: string; /** 等级是给谁看的（calendarShare elseWho） */ elseWho?: string; soft?: boolean;
+  /** 领证那天登记处不一定办：章照写等级，不写「好日子」 */
+  reg?: boolean;
 }
 /**
  * 图上那行字超长时怎么截（第八轮 X9，k4：截成「…（虛構」少右括号）：按字截到 NOTE_MAX，截断处落在括号里的，连那半个括号一起去掉，末尾加省略号（输入框下已提示超字）。
@@ -284,20 +286,21 @@ export function shareImageContent(opts: DayShareOpts & { eventLabel: string; jud
   const s = dayShareLines(opts);
   // 第四轮 E-02、E-04、E-10、E-14：按谁算、升降等原因、要留意、冲煞都进图；图随内容加高，不截断（E-11、E-12）；第五轮 E-38：出行等带方位
   // 第六轮根因④：和复制文字同一套几行、同一顺序（胎神也在）
-  const lines = [coupleLine, opts.placeLine, ...s.why, noMore(s.heed) && `要留意：${noMore(s.heed)}`, s.chong, s.hours, s.fang, s.taishen, ...(opts.notes ?? [])].filter((x): x is string => !!x).map((l) => whoSay(sayLite(l), opts.who));
+  const lines = [coupleLine, opts.placeLine, ...s.why, noMore(s.heed) && `要留意：${noMore(s.heed)}`, s.chong, s.hours, s.fang, s.taishen, ...(opts.notes ?? [])].filter((x): x is string => !!x).map((l) => whoSay(sayLite(l), opts.who)).sort((a, b) => Number(MOVED.test(b)) - Number(MOVED.test(a))) /* 改期了排头一条（盲审七 y58m-7） */;
   // 第六轮 E-30：交节当天前后都没有能用的时辰而只到「平」的，印章下直说，不写「古书都说可以」
   const noHour = noHourSay(j); // 第六轮回归新发现 6：和升降一句、「要留意」同一句
   return { clock: shareClock(date, s.hours), date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL, note: opts.note ? cutNote(opts.note) : undefined, flatDown: tierOf(j) === '平' && !!j.zonghe && !j.zonghe.no.length, ...(noHour ? { noHour } : {}), ...(opts.grave || AHEAD.includes(opts.ev ?? '') /* 寿衣、寿材、生基也用素的（盲审六 x11m-M5） */ ? { sang: true } : {}), ...(fixedOf(opts.ev, j) ? { fixed: fixedOf(opts.ev, j), elseWho: elseWho(opts.ev) } : {}) /* D-0037 Q7 B：考试、面试也盖「照常办」 */, ...(lateHead(j.cautions) ? { late: lateHead(j.cautions) } : {}), ...(tierWord(tierOf(j), opts.ev) !== tierOf(j) ? { soft: true } : {}) };
 }
 
 /** 印章（第三轮 E-04）：好日子写「好日子」（「次吉」不喜庆），等级小字写在章下；「平」不用红章；凶日写「不宜」。 */
-export function sealOf(tier: string, flatDown = false, _late = '', o: { noHour?: string; sang?: boolean; fixed?: string; elseWho?: string; soft?: boolean } = {}): { text: string; color: string; sub: string; /** 上吉实底，次吉空心：和页面的等级牌同一套 */ hollow?: boolean } {
+export function sealOf(tier: string, flatDown = false, _late = '', o: { noHour?: string; sang?: boolean; fixed?: string; elseWho?: string; soft?: boolean; reg?: boolean } = {}): { text: string; color: string; sub: string; /** 上吉实底，次吉空心：和页面的等级牌同一套 */ hollow?: boolean } {
   // fix14 K12（x9）：头七、冬至这类日子定了的，不盖「不宜」，写「照常办」，等级写明是给另外择日的
   if (!/[吉平凶]/.test(tier)) return { text: tier, color: INK2, sub: '' }; // 免费的：已定、照习俗，不写等级
   if (o.fixed) return { text: /^考试/.test(o.fixed) ? '照常去' /* 自己挑日子考的（fixedOf），也和页面同一个说法 */ : '照常办', color: INK2, sub: /^行程/.test(o.fixed) ? `定了照常走；还能挑日子的：${tier}` /* 「行程定了的；另外择日办的：平」要读两三遍（盲审五 w58f-13） */ : `${o.fixed}；${o.elseWho ?? elseWho('')}：${tier}` };
   // fix14 K23（k13）：印章只按等级盖（本月最好的一天印「留意」客户当成警告）；交节以后才能用这类提醒照旧在正文「要留意」里（第五轮 F-01 不丢，只说一次）
   // 第六轮 E-25：丧事发到家族群里不用「好日子」章，素色写「可以办」
   if (o.sang && (tier === '上吉' || tier === '次吉')) return { text: '可以办', color: SANG, sub: `等级：${tier}`, hollow: tier === '次吉' };
+  if (o.reg && /吉/.test(tier)) return { text: tier, color: GREEN, sub: '', hollow: tier === '次吉' }; // 去了多半办不了，不盖「好日子」；结论还和页面一样（盲审七 y17f-1：页面上吉，图上「换一天」）
   if (tier === '上吉' || tier === '次吉') return { text: '好日子', color: GREEN, sub: tierPlain(tier), hollow: tier === '次吉' };
   if (tier === '平') return { text: '可考虑', color: o.sang ? SANG : INK2, sub: `${o.noHour ? `${flatDown ? '古书说可以，但' : ''}${o.noHour}` : flatDown ? '古书都说可以，但另有不利' : '古书说法不一'}（平）` };
   return { text: '不宜', color: INK3, sub: o.sang ? `等级：${tier}` : o.soft ? '改天就行' /* 小事不写「凶」（r02-5） */ : `能挑的话另选一天（${tier}）` };
@@ -459,6 +462,10 @@ export function fold(measure: (s: string) => number, text: string, width: number
   }
   return rows;
 }
+/** 连着的两个标点挤掉半个字的空（「怕。「水」」「」，」），和页面上一样；切成几段，每段前收回半个字。 */
+export const squeezed = (s: string) => currentLang() === 'fan' ? [s] /* 繁体的标点在格子正中，收半个字会叠上 */ : s.replace(/([，。、；：」』）》](?=[，。、；：！？「『（《」』）》])|[「『（《](?=[「『（《]))/g, '$1\u0000').split('\u0000');
+/** 靠左写一行，连着的标点挤紧（「上午）、」不空一格）；繁体的不挤。 */
+export const tight = (ctx: CanvasRenderingContext2D, s: string, x: number, y: number) => { const half = ctx.measureText('，').width / 2; for (const t of squeezed(s)) { ctx.fillText(t, x, y); x += ctx.measureText(t).width - half; } };
 /** 折行，最多几行，多的截断加省略号。 */
 function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, maxRows: number): string[] {
   const rows = fold((x) => ctx.measureText(x).width, text, width);
@@ -523,7 +530,7 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   const items = x.lines.map((line) => wrap(ctx, line, ROW.width, 8));
   const [lunar, gz = '', ...jie] = x.lunar.split(' · ');
   const { ym, day } = splitDate(x.date);
-  // 2026-12-17 创始人：「比北京晚多少小时不需要，都是当地时间起的」——图上不再写钟点一行（x.clock 只留给分享文字）
+  // 2026-12-17 创始人：「比北京晚多少小时不需要」——图上不写时差；是哪边的钟点跟在几点那句后面（withClock）
   let y = PAD + BAND + 86;
   const yEvent = y;
   y += 82;
@@ -572,11 +579,20 @@ export const todayImageContent = (...a: Parameters<typeof todayShare>): TodayIma
   const data = todayShare(...a);
   const lf = a[0] as Partial<Pick<AlmanacLeafData, 'yearGanzhi' | 'monthGanzhi'>>;
   // 撕页正中一行干支：年、月、日（今日页有年月干支就带上）
-  const gz = [lf.yearGanzhi && `${lf.yearGanzhi}年`, lf.monthGanzhi && `${lf.monthGanzhi}月`, `${a[0].ganzhi}日`].filter(Boolean).join(' ');
+  const gz = [lf.yearGanzhi && `${lf.yearGanzhi}年${lichunGap(a[0].date, lf.yearGanzhi, a[0].lunarLabel)}`, lf.monthGanzhi && `${lf.monthGanzhi}月`, `${a[0].ganzhi}日`].filter(Boolean).join(' ');
   const f = a[0].festival ?? '';
-  return { ...data, day: a[0].date, gz, fest: GLAD.test(f) || !!data.west || /小年/.test(data.summary.slice(0, 9)), clock: shareClock(a[0].date, data.hours), url: BRAND_URL, ...(a[5]?.url ? { qr: a[5].url } : {}) };
+  return { ...data, day: a[0].date, gz, fest: GLAD.test(f) || !!data.west || /小年/.test(data.summary.slice(0, 9)), clock: shareClock(a[0].date, data.hours, ''), url: BRAND_URL, ...(a[5]?.url ? { qr: a[5].url } : {}) };
 };
 
+/** 干支年立春换、平常说的年初一换：中间那几天写清，免得除夕那张印着「羊年」（盲审七 y48f-3）。 */
+const lichunGap = (date: string, gz: string, lunar: string) => { const y = Number(date.slice(0, 4)), now = '子丑寅卯辰巳午未申酉戌亥'[(y + 8) % 12] === gz[1], la = /^闰?(腊|十二)月/.test(lunar); return Number(date.slice(5, 7)) > 2 ? '' : la && now ? '（立春起）' : !la && /^正月/.test(lunar) && !now ? '（立春前）' : ''; };
+/** 顶条右边：「丙午马年」；立春和初一之间的写平常说的「马年腊月」。 */
+export const yearRight = (x: Pick<TodayImageContent, 'gz' | 'lunar'>) => {
+  const m = /^(.(.))年(（立春[起前]）)?/.exec(x.gz ?? ''), i = m ? '子丑寅卯辰巳午未申酉戌亥'.indexOf(m[2]) : -1;
+  if (!m || i < 0) return '';
+  const sx = (n: number) => '鼠牛虎兔龙蛇马羊猴鸡狗猪'[(n + 12) % 12];
+  return m[3] ? (m[3] === '（立春起）' ? `${sx(i - 1)}年腊月` : `${sx(i + 1)}年正月`) : `${m[1]}${sx(i)}年`;
+};
 /**
  * 今日卡竖图：日期、农历、总评、宜、忌、好时辰，底下印品牌网址。版式与「把这一天告诉家人」一致。
  * 内容紧跟日期往下排，图的高度随内容收（第三轮 E-03：日期和总评之间空一大块）。「时辰」用绿字（E-04：好时辰不用凶色）。
@@ -597,7 +613,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   const jiRows = jiItems.length ? jiItems.flatMap((t) => wrap(ctx, t, colW - 48, 2)) : x.jiNote ? [] : wrap(ctx, '没有特别要避开的大事', colW - 48, 3);
   ctx.font = `36px ${SANS}`;
   // 「大事都不宜」一行、「逢月忌日、月破」一行，不在括号中间断开
-  const jiNote = x.jiNote === '诸事不宜' ? ['诸事不宜'] /* 第九轮 S4（v6-T2）：不说两遍 */ : x.jiNote ? [calm ? '大事另挑日子' : bigNo(x), ...(/不宜$/.test(x.jiNote) ? [] : wrap(ctx, x.jiNote, colW - 48, 2))] : [];
+  const jiNote = x.jiNote === '诸事不宜' ? ['诸事不宜'] /* 第九轮 S4（v6-T2）：不说两遍 */ : x.jiNote ? [...wrap(ctx, jiBig(x).replace(/^([^、]+、[^、]+)、[^、]+(?=等大事$)/, '$1') /* 半栏宽，举两件，「大事」不单掉一行 */, colW - 48, 2), ...(/不宜$/.test(x.jiNote) ? [] : wrap(ctx, x.jiNote, colW - 48, 2))] : [];
   const colH = 150 + Math.max(yiRows.length * 60, jiNote.length * 50 + (jiNote.length && jiRows.length ? 16 : 0) + jiRows.length * 60) + 20;
   // 细线分隔的几行：注、时辰、冲煞、方位、胎神、节气、节俗
   const LW = 150;
@@ -606,7 +622,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
     x.mine ? (['注', x.mine, JIN] as const) : null,
     x.far ? (['出远门', x.far, JIN] as const) : null, // 第九轮 S4（x19-B1）：单独一行
     // 2026-12-17 创始人看不懂「时辰  申时（15–17点）（出远门最好改天）」：标「好时辰」，补充的话另起一行
-    x.hours ? (/^好时辰/.test(x.hours) ? (['好时辰', x.hours.replace(/^好时辰(?:（(.*?)）)?：(.*)$/, (_, lv, rest) => `${rest}${lv ? `；${lv.replace(/的，/, '，')}` : ''}`), GREEN] as const) : (['时辰', x.hours, GREEN] as const)) : null,
+    x.hours ? (/^好时辰/.test(x.hours) ? (['好时辰', `${x.hours.replace(/^好时辰(?:（(.*?)）)?：(.*)$/, (_, lv, rest) => `${rest}${lv ? `；${lv.replace(/的，/, '，')}` : ''}`)}${x.clock && `，${x.clock}`}`, GREEN] as const) : (['时辰', x.hours, GREEN] as const)) : null,
     x.chongsha ? (['冲煞', x.chongsha, JIN] as const) : null,
     x.fang ? (['方位', x.fang, JIN] as const) : null, // 第四轮 E-33
     x.taishen ? (['胎神', x.taishen, JIN] as const) : null,
@@ -627,7 +643,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   const infoH = info.reduce((n, r) => n + r.lines.length * 56 + 40, 0);
   canvas.height = yInfo + infoH + 30 + footH(!!qrOf(x.qr)) + PAD;
   const h = canvas.height;
-  paintLeaf(ctx, h, { left: ym, right: x.gz && /^.(.)年/.test(x.gz) ? `${x.gz.slice(0, 2)}${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(x.gz[1])]}年` : '', fest: redTop(x) }); // 和 App 里那一页一样：年月 · 丙午马年
+  paintLeaf(ctx, h, { left: ym, right: yearRight(x), fest: redTop(x) }); // 和 App 里那一页一样：年月 · 丙午马年
   paintHero(ctx, yHero, hero);
   caption(ctx, '总评', ySum, tone);
   ctx.textAlign = 'left';
@@ -683,7 +699,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
     let yy = y + 58;
     for (const line of r.lines) {
       ctx.fillStyle = line.aside ? INK2 : INK;
-      ctx.fillText(line.t, IL + LW - hang(ctx, line.t), yy);
+      tight(ctx, line.t, IL + LW - hang(ctx, line.t), yy);
       yy += 56;
     }
     y += r.lines.length * 56 + 40;
@@ -716,13 +732,14 @@ export const shortSummary = (s: string) => /^.+?[。；]/.exec(s)?.[0].replace(/
 /** 今日图三个样子（撕页、大字、节日当月）说的是同一份话：头一句，宜忌两行。头一句就是今日页那一句（todayShare 的开头）。 */
 export function shortWords(x: TodayImageContent): { lead: string; rows: [label: string, body: string, color: string][] } {
   const calm = calmDay(x), first = shortSummary(x.summary);
-  const ji = calm ? '大事另挑日子' : x.jiNote ? (x.jiNote === '诸事不宜' ? '诸事不宜' : bigNo(x)) : x.ji.slice(0, 3).join('、') || '没有特别要避开的大事';
+  const list = (xs: string[], more: boolean) => `${xs.slice(0, 3).join('、')}${xs.length > 3 || more ? '等' : ''}`; // 没列全的写「等」（盲审七 y48f-2）
+  const ji = calm ? jiBig(x) : x.jiNote ? (x.jiNote === '诸事不宜' ? '诸事不宜' : jiBig(x)) : list(x.ji, x.jiMore) || '没有特别要避开的大事';
   // 头一句就是「上班、出门照常」的，和「宜」那行说的一样，换一句；「忌」那行也说过了，换成好时辰
   if (calm && (/^这天(?!适合|是)|上班、/.test(first))) {
     const hr = [...(x.hours ?? '').replace(/（坐车.*$/, '').matchAll(/(\S时)（(\d+–\d+ 点)/g)].slice(0, 2).map((m) => `${m[1]}（${m[2]}）`).join('、');
-    return { lead: '平常的事照常做，大事另挑日子。', rows: [['宜', calm.join('、'), GREEN], ...(hr ? [['时', hr, JIN] as [string, string, string]] : [])] };
+    return { lead: '平常的事照常做，大事另挑日子。', rows: [['宜', calm.join('、'), GREEN], ...(hr ? [['时', `${hr}${x.clock && `，${x.clock.replace(/^时辰/, '')}`}`, JIN] as [string, string, string]] : [])] };
   }
-  return { lead: first, rows: [['宜', (calm ?? x.yi.slice(0, 3)).join('、'), GREEN], ['忌', ji, RED]] };
+  return { lead: first, rows: [['宜', calm ? calm.join('、') : list(x.yi, x.more), GREEN], ['忌', ji, RED]] };
 }
 /** 今日图的 3:4 短版（1080×1440，第十轮 p38-6：长图发小红书、朋友圈封面会被裁），「撕页」那个样子：日期、头一句、宜忌各三件、二维码。 */
 export function drawTodayShort(canvas: HTMLCanvasElement, x: TodayImageContent) {
@@ -770,7 +787,7 @@ const mustSay = (lines: string[]): string => {
   return x.length ? `要留意：${x.slice(0, 2).join('；')}` : '';
 };
 /** 几点能用、按谁的生肖算的：撕页、大字也得带着，不能只剩一个「好日子」（盲审五 w58f-1、2）。 */
-export const isHourLine = (x: string): boolean => HOURS_LINE.test(x) || /^(不得不这天|(?:白天)?只有|接亲|书上挑|看病的时辰|好钟点都和新人)|开席|^要留意：.*只有 ?\d/.test(x);
+export const isHourLine = (x: string): boolean => HOURS_LINE.test(x) || /^(不得不这天|(?:白天)?只有|接亲|书上挑|看病的时辰|好钟点都和新人|挑(?=.*\d+–\d+ 点))|开席|^要留意：.*只有 ?\d/.test(x);
 export const isWhoLine = (x: string): boolean => /^按.+算的$|^[男女]方属|^还没按/.test(x);
 /** 短版先写哪几条：几点办、为什么差一些、婚期的备选、几部书怎么说、要留意；平、不宜的，为什么和换哪天写在最前。还有空的，按长图的次序往下填。 */
 export function shortLines(lines0: string[], tier = ''): string[] {
@@ -778,7 +795,7 @@ export function shortLines(lines0: string[], tier = ''): string[] {
   const why = (x: string) => WHY_DOWN.test(x), alt = (x: string) => /^(还没按|备选|换到)/.test(x) /* 发给人看的，没按生肖算要说在前头；婚期另有一天可换（N04-8） */, swap = (x: string) => /^(备选|换到|更好的)/.test(x);
   const hour = isHourLine, am = (x: string) => x.startsWith('上午接亲') /* 只有下午钟点的，紧跟着说（N04-13） */;
   const book = (x: string) => /部古?书|部说[宜忌]/.test(x) && !x.startsWith('要留意');
-  return [(x: string) => MOVED.test(x) /* 收到过旧日子的，头一眼先看见 */, (x: string) => /照定好的时间去$/.test(x), (x: string) => x.startsWith('前一晚：'), ...(/平|凶/.test(tier) ? [lines.some(why) ? why : book /* 没降过、本来就是书上说不宜的 */, swap] : []), (x: string) => !!must && x === must, hour, am, why, isWhoLine, alt, book, (x: string) => x.startsWith('要留意')]
+  return [(x: string) => MOVED.test(x) /* 收到过旧日子的，头一眼先看见 */, (x: string) => /登记处办不办|民政局一般不上班|才够登记的年龄/.test(x), (x: string) => /照定好的时间去$/.test(x), (x: string) => x.startsWith('前一晚：'), ...(/平|凶/.test(tier) ? [lines.some(why) ? why : book /* 没降过、本来就是书上说不宜的 */, swap] : []), (x: string) => !!must && x === must, (x: string) => /^逢(鬼月|中元节)，老辈人/.test(x), hour, am, why, isWhoLine, alt, book, (x: string) => x.startsWith('要留意')]
     .flatMap((ok) => lines.find(ok) ?? []).concat(lines).filter((x, i, all) => all.indexOf(x) === i);
 }
 /** 短图上「为什么」那条太长的（连着四五样，一条就占满）：只留前头写得下的几样，整样整样地去，不截半句；没有能用的时辰先说。全的在长图、页面上。 */
@@ -823,7 +840,7 @@ export function drawDayShort(canvas: HTMLCanvasElement, x: ShareImageContent) {
   ctx.font = ROW.font;
   const room = yFoot - y0 - 72;
   const items: string[][] = [];
-  for (const l of shortLines(x.lines, x.fixed ? '' : x.tier)) { const r = wrap(ctx, briefWhy(l), ROW.width, 8); if (rowsH([...items, r]) <= room) items.push(r); }
+  for (const l of shortLines(x.lines, x.fixed ? '' : x.tier)) { const r = wrap(ctx, briefWhy(l).replace(/^不得不这天办的，(?=挑)/, '实在要办，') /* 少折一行，钟点那句才排得下（盲审七 y58m-10） */, ROW.width, 8); if (rowsH([...items, r]) <= room) items.push(r); }
   paintRows(ctx, items, y0 + (yFoot - y0 - rowsH(items)) / 2 + 45);
   paintFooter(ctx, h, { qr: qrOf(x.qr), caption: '扫码打开这一天', accent });
 }
@@ -878,7 +895,21 @@ const withShort = async (long: Promise<File | null>, short: Promise<File | null>
   return a;
 };
 export const cardSaid = (x: ShareImageContent) => [`${x.event}，${x.date}`, sealOf(x.tier, x.flatDown, x.late, x).text, ...(x.note ? [x.note] : []), ...x.lines].join('。');
-export const dayImageFile = async (x: ShareImageContent) => {
+/** 写了几点的那句后面跟上是哪边的钟点（盲审七 y58m-2）；句里自己写了「北京时间」的不重复。 */
+export const withClock = (lines: string[], clock: string): string[] => {
+  const has = (l: string) => /\d+–\d+ 点/.test(l) && isHourLine(l), at = lines.findIndex((l) => has(l) && !l.startsWith('要留意')), i = at < 0 ? lines.findIndex(has) : at;
+  // 「挑卯时（北京时间 5–7 点，清早）」：写进括号里最短，撕页少折一行；没有括号、说的是「办事当地」的跟在句尾
+  const where = /^时辰按(\S{2,5}时间)$/.exec(clock)?.[1], put = (l: string) => (where && /（\d+–\d+ 点/.test(l) ? l.replace(/（(?=\d+–\d+ 点)/, `（${where} `) : `${l.replace(/。$/, '')}，${clock}`);
+  return !clock || i < 0 || /时间/.test(lines[i]) ? lines : lines.map((l, k) => (k === i ? put(l) : l));
+};
+/** 大字图底下只排得下两行的：长的那句钟点收短，别整条不印（盲审七 y58m-10）。 */
+export const hourShort = (l: string): string => {
+  if (!isHourLine(l) || [...l].length <= 38) return l;
+  const c = /，时辰(?:按|是按).+$/.exec(l)?.[0] ?? '', b = l.slice(0, l.length - c.length), m = /的好时辰都和新人.*?可退一步用(\S时（[^；，）]+)/.exec(b);
+  return `${m ? `好时辰都和新人不太合，可退一步用${m[1]}）` : b.split('；')[0]}${c}`;
+};
+export const dayImageFile = async (x0: ShareImageContent) => {
+  const x = { ...x0, lines: withClock(x0.lines, x0.clock) };
   const more = x.sang ? null : await import('./shareLooks').catch(() => null); // 白事只有素的那一张
   const at = `问卦黄历-${x.event}-${x.date}`;
   if (more) return withLooks(['撕页', '大字'], [(c) => drawDayShort(c, x), (c) => more.drawDayWord(c, x)], [`${at}-短版.png`, `${at}-大字.png`], follow(cardSaid(x)), x.lines.length < 3 && x.lines.every((l) => l.length < 40) && sealOf(x.tier, x.flatDown, x.late, x).sub.length < 15 ? undefined /* 短图上都写下了，长图一句不多（盲审六 x58f-7） */ : () => renderPng((c) => drawShareImage(c, x), follow(`${at}.png`)));

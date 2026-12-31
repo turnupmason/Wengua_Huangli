@@ -289,7 +289,7 @@ describe('r12-N5：婚礼那条带两个人的属相，清空后点回来框里�
   it('日历那条自己写着等级；备选说「要改日子的话」（r12l-5）；没按生日算的不写等级', async () => {
     const { pickedIcs } = await import('../src/services/pickedIcs'), { withBits } = await import('../src/services/calBits'), { icsText } = await import('../src/domain/ics');
     const note = async (name: string, e: string, d: string, jia: object) => { at('2026-12-26T10:00', { 'huangli.jia.v2': { cur: 0, sets: [jia] } }); return icsText(await withBits((await pickedIcs([{ name, date: d, event: e as never, hash: '' }], jia as never))[0])); };
-    expect(await note('婚礼', 'jiaqu', '2027-05-15', PAIR['huangli.jia.v2'].sets[0])).toMatch(/^时辰：酉时[^\n]*\n按两人生日算过：次吉。\n宜婚礼。要改日子的话，5月21日（周五） 17–19 点也可以/);
+    expect(await note('婚礼', 'jiaqu', '2027-05-15', PAIR['huangli.jia.v2'].sets[0])).toMatch(/^时辰：酉时[^\n]*\n按两人生日算过：次吉。\n时辰按北京时间。宜婚礼。要改日子的话，5月21日（周五） 17–19 点也可以/);
     const none = await note('理发', 'titou', '2027-01-10', {}); expect(none).toContain('要改日子的话'); expect(none).not.toMatch(/算过|去不了/);
   }, 60_000);
   it('婚礼：两个框选好、说清按什么算；这里还存着的照存的', async () => {
@@ -367,9 +367,9 @@ describe('r24：小心的日子、立春、每月一条，点回来按属相接�
   }, 120_000);
   it('点开是那个月：手机里什么都没存也看得到冲他的日子，每个日子点得开', async () => {
     const p = await visit(`#/yue?m=2027-02&sx=${encodeURIComponent('丑')}&from=cal`, '2027-02-01T20:05');
-    await p.sees(/2027年2月[\s\S]*冲你的日子（属牛）[\s\S]*2月9日 周二[\s\S]*2月21日 周日/);
+    await p.sees(/2027年2月[\s\S]*冲你的日子（属牛）[\s\S]*2月9日（周二）[\s\S]*2月21日（周日）/);
     await p.sees(/从这天起你冲太岁/);
-    await p.sees(/2月14日 周日\d+–\d+ 点好/); expect(p.txt()).not.toMatch(/点 ?点好/);
+    await p.sees(/2月14日（周日）\d+–\d+ 点好/); expect(p.txt()).not.toMatch(/点 ?点好/);
     expect(p.c.querySelector('a[href*="d=2027-02-21"]')!.getAttribute('href')).toMatch(/&sx=.*&from=cal$/);
     await p.sees(/按属牛看的，填了生日更准/);
   }, 60_000);

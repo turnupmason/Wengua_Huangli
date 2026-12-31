@@ -27,8 +27,11 @@ export function asPrint(rules: CSSRuleList): void {
 
 const wait = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
 
-/** 这张单子照打印样式排出来有几页高：[平常的, 收紧的]。 */
-export async function measurePrint(sheet: HTMLElement): Promise<[number, number]> {
+/** 只办一件的客户单，日子那一框放大几成：从大到小，头一个一页放得下的（盲审七 y09m-14）。 */
+export const ONE_K = [1.3, 1.2, 1.1, 1, 0.92, 0.85];
+
+/** 这张单子照打印样式排出来有几页高：[平常的, 收紧的, 只办一件的放大几成]。 */
+export async function measurePrint(sheet: HTMLElement): Promise<[number, number, number]> {
   const f = document.createElement('iframe');
   f.setAttribute('aria-hidden', 'true');
   f.tabIndex = -1;
@@ -39,7 +42,7 @@ export async function measurePrint(sheet: HTMLElement): Promise<[number, number]
   try {
     await Promise.race([loaded, wait(3000)]);
     const d = f.contentDocument;
-    if (!d || d.compatMode !== 'CSS1Compat') return [0, 0];
+    if (!d || d.compatMode !== 'CSS1Compat') return [0, 0, 1];
     // html、body 上样式要认的属性照搬（字号档等）
     for (const [from, to] of [[document.documentElement, d.documentElement], [document.body, d.body]] as const) for (const a of Array.from(from.attributes)) to.setAttribute(a.name, a.value);
     d.body.style.margin = '0';
@@ -58,10 +61,12 @@ export async function measurePrint(sheet: HTMLElement): Promise<[number, number]
     void copy.offsetHeight; // 先排一遍，字体才开始取
     await Promise.race([wait(1500), d.fonts?.ready]);
     const page = f.getBoundingClientRect().height;
-    const normal = copy.getBoundingClientRect().height / page;
+    const high = () => copy.getBoundingClientRect().height / page;
+    const k = copy.classList.contains('ps-one') ? ONE_K.find((x) => { copy.style.setProperty('--ps-k', String(x)); return high() <= LETTER; }) ?? ONE_K[ONE_K.length - 1] : 1;
+    const normal = high();
     copy.classList.add('ps-tight');
     copy.classList.remove('ps-big', 'ps-one'); // 一两件的放大排法放不下，收紧时按三件那样排
-    return [normal, copy.getBoundingClientRect().height / page];
+    return [normal, high(), k];
   } finally {
     f.remove();
   }

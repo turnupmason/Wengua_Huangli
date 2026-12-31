@@ -10,6 +10,6 @@ export { calDay } from '../domain/calTimes';
 export { downWhy, noDownFix, plainZonghe } from '../domain/plain';
 export { dayReason, hourPlan, hourUse, orderMine, rowWhy } from '../domain/decisive';
 export { badNames } from '../domain/noGood';
-export { jiaMove } from '../domain/plain';
+export { jiaMove, stackedNotes } from '../domain/plain';
 export { taishenPlain } from '../domain/plain';
 export { dueNear, pregnantOn, taishenDayHit, taishenHeed, taishenPrefer, youshenPreg } from '../domain/taishen';

@@ -50,5 +50,6 @@ export const HOW: Record<string, string> = {
 /** away：人在国外的，除夕带上国内零点是这边几点（N34f-2：日历里那条没有）。 */
 export const rowSay = (s: Season, h?: string, away = '') => { const at = seasonHour(s, h); return `${s.what}${at && `${at}。`}${s.key === 'chuxi' && away ? `${away}。` : ''}`; };
 /** 发给家人的文字：还没过的每天一行。 */
-export const guonianText = (rows: Season[], hours: Record<string, string | undefined>) =>
-  ['过年安排（照老习俗）', ...rows.map((s) => `${mdOf(s.date)} ${weekOf(s.date)}，${s.name}：${rowSay(s, hours[s.date])}`)].join('\n');
+/** clock：钟点按哪里的，写在标题下面，先读到再看钟点。 */
+export const guonianText = (rows: Season[], hours: Record<string, string | undefined>, clock = '') =>
+  ['过年安排（照老习俗）', ...(clock ? [`${clock}。`] : []), ...rows.map((s) => `${mdOf(s.date)}（${weekOf(s.date)}），${s.name}：${rowSay(s, hours[s.date])}`)].join('\n');

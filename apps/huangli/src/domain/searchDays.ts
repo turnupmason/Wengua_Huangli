@@ -10,6 +10,19 @@ export const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T00:00
 export const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日（周${WEEK[new Date(`${d}T12:00:00Z`).getUTCDay()]}）`;
 /** 带年份的：过年前后「今年」「明年」说不清 */
 export const ymdSay = (d: string) => `${d.slice(0, 4)}年${md(d)}`;
+/** 话里写了几月几日（周几）、又不在今年的，补上是哪一年；前头已经写过那一年的不重写（盲审七 y54f-1）。哪一年由周几认出来，搜索的答话都从这里过。 */
+export function sayYear(text: string, today: string): string {
+  const y0 = Number(today.slice(0, 4)); let out = '', at = 0;
+  for (const m of text.matchAll(/(\d{1,2})月(\d{1,2})日（周([日一二三四五六])/g)) {
+    out += text.slice(at, m.index); at = m.index! + m[0].length;
+    const y = [0, 1, 2, 3, 4, -1].map((n) => y0 + n).find((v) => { const d = new Date(Date.UTC(v, Number(m[1]) - 1, Number(m[2]))); return d.getUTCDate() === Number(m[2]) && WEEK[d.getUTCDay()] === m[3]; });
+    if (y && y !== y0 && !/[\d年]$/.test(out) && !out.includes(`${y}年`)) out = out.replace(/(初[一二三四五六七八九十])?$/, `${y}年$1`); // 「2027年初四2月9日」
+    out += m[0];
+  }
+  return out + text.slice(at);
+}
+/** 按钮指到哪天、哪月，字上写了几月却没写年份的，不在今年就补上 */
+export const goYear = <T extends { href: string; label: string }>(l: T, today: string): T => { const y = /[?&](?:d|m)=(20\d\d)-/.exec(l.href)?.[1]; return !y || today.startsWith(y) || l.label.includes(`${y}年`) ? l : { ...l, label: l.label.replace(/(^|[^\d年])(\d{1,2}月)/, (_, a: string, b: string) => `${a}${y}年${b}`) }; };
 /** 从 now 那天起（含当天）下一个农历 m 月 d 日，公历写法；m 给 0 是每个月，月给 12、日给 30 是除夕。闰月不算。表里没有的年份给空。
  * 不用浏览器自带的农历：它把 2027 年春节算成 2 月 7 日（实为 6 日）。 */
 export function nextLunarDay(now: Date, m: number, d: number): string {

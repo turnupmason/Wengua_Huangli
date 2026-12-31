@@ -59,8 +59,8 @@ describe('页面上', () => {
   it('出门没有好钟点：选日子、推算、今日都先叫人避开大凶那几段，候选里不叫人另挑一天（t24m-1）', async () => {
     const d = '2027-02-26', pages = [await see(`#/pick?e=chuxing&m=2027-02&d=${d}`), await see(`#/today?d=${d}`), await see('#/tuisuan/chuxing', { tag: 'road', act: async (c) => { await fill([d], /看出行/)(c); } })];
     for (const p of pages) {
-      expect(flat(p.txt)).toContain('照常走，最要避开7–9、13–15点');
-      expect(flat(p.txt)).not.toMatch(/照常走，避开|没约的另挑一天/);
+      expect(flat(p.txt)).toContain('照常走，避开7–11、13–15、17–19点'); // 大凶的 7–9、13–15，加上长途避的 9–11、17–19：三处同一份，一段都不漏（盲审七 y25m-1）
+      expect(flat(p.txt)).not.toMatch(/没约的另挑一天/);
     }
   }, 120_000);
 

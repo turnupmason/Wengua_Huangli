@@ -10,7 +10,7 @@ import { EVENT_PLAIN } from '../src/domain/eventPlain';
 import { yearEnd } from '../src/domain/nearBest';
 import { toFanFor } from '../src/domain/fanti';
 import { Solar } from 'lunar-javascript';
-import { oftenOf, qingOther, teaserOf } from './almanac';
+import { oftenOf, plainSkip, qingOther, teaserOf } from './almanac';
 import { PRICE_SHORT } from '../src/domain/products';
 import { ALIAS, EVENT_TERMS } from '../src/domain/eventSearch';
 import { addDays } from '../src/domain/searchDays';
@@ -57,7 +57,7 @@ const TOPIC_FONT = '/huangli/app/assets/topic-575df0c3.woff2';
 /** 人不在东八区的：这页按北京时间，说清北京今天是哪天，一点就到黄历里按当地时间看（2026-12-30 盲审：同一件事两页两个日子，没说是时区）。 */
 const ABROAD = `<p class="bj" hidden>这页按北京时间，北京今天是<b></b>。<span class="say">换成你当地的时间，哪天好、什么等级、几点能用都可能不同。</span><a href="${APP}#/pick">按我这边的时间看 ›</a></p><script>(function(p){if(new Date().getTimezoneOffset()===-480)return;var d=new Date(Date.now()+288e5),g=document.querySelector('.sn .go');p.querySelector('b').textContent=(d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日';if(g&&/pick/.test(g.href))p.querySelector('a').href=g.href;p.hidden=false;
 var e=p.dataset.e,t=new Date(),z=function(n){return(n<10?'0':'')+n},f=t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate());if(!e||!window.Intl)return;
-(function(){var nm=new Date(t.getFullYear(),t.getMonth()+1,1),u='&e='+e+'&from='+f+'&tzn='+encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone);function g(q,m){return fetch('${APP}api/almanac/teaser?m='+(m||f.slice(0,7))+u+q).then(function(r){return r.ok?r.json():{}})}g((p.dataset.wd||'')+'&scope=month').then(function(x){return(p.dataset.sang===''?x.best:x.top&&(x.lead||x.best))||(p.dataset.sang===''?g('&scope=month',nm.getFullYear()+'-'+z(nm.getMonth()+1)).then(function(x){return x.best}):g((p.dataset.wd||'').replace('wd','wo')+'&scope=year').then(function(x){var y=x.year||{};return p.dataset.wd?y.office:y.lead||y.near}))}).then(function(b){if(!b)return;var a=p.querySelector('a'),d=b.date.split('-');var s=p.querySelector('.say'),n=document.createElement('span');n.className='nw';s.textContent='按你当地时间，最近'+(p.dataset.sang===''?'能用的日子':b.tier==='平'?'的一天':b.tier==='上吉'?'的上吉日子':'的好日子')+'是 ';n.textContent=(+d[1])+'月'+(+d[2])+'日（'+'周日|周一|周二|周三|周四|周五|周六'.split('|')[new Date(b.date+'T00:00:00Z').getUTCDay()]+'）';s.append(n,(b.tier==='上吉'&&p.dataset.sang!==''?'':'，'+b.tier)+(b.qm!=null?'，那天清明':'')+(b.late?'，'+(document.documentElement.lang==='zh-Hant'?b.late.replace(/\\u70b9/g,'\\u9ede'):b.late):'')+(((document.querySelector('.ans .d')||{}).textContent||'').indexOf(n.textContent)<0?'。在当地办，看这天；替国内家人办，看下面那张卡。':'。和下面那张卡同一天'+(b.late?'，钟点以这里的为准。':document.querySelector('.ans .only')?'，卡上的钟点是北京时间。':'。')));a.href='${APP}#/pick?e='+e+'&m='+b.date.slice(0,7)+'&d='+b.date;a.textContent='看这天 ›'}).catch(function(){})})()})(document.querySelector('.bj'))</script>`;
+(function(){var nm=new Date(t.getFullYear(),t.getMonth()+1,1),u='&skip=plain&e='+e+'&from='+f+'&tzn='+encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone);function g(q,m){return fetch('${APP}api/almanac/teaser?m='+(m||f.slice(0,7))+u+q).then(function(r){return r.ok?r.json():{}})}g((p.dataset.wd||'')+'&scope=month').then(function(x){return(p.dataset.sang===''?x.best:x.top&&(x.lead||x.best))||(p.dataset.sang===''?g('&scope=month',nm.getFullYear()+'-'+z(nm.getMonth()+1)).then(function(x){return x.best}):g((p.dataset.wd||'').replace('wd','wo')+'&scope=year').then(function(x){var y=x.year||{};return p.dataset.wd?y.office:y.lead||y.near}))}).then(function(b){if(!b)return;var a=p.querySelector('a'),d=b.date.split('-');var s=p.querySelector('.say'),n=document.createElement('span');n.className='nw';s.textContent='按你当地时间，最近'+(p.dataset.sang===''?'能用的日子':b.tier==='平'?'的一天':b.tier==='上吉'?'的上吉日子':'的好日子')+'是 ';n.textContent=(+d[1])+'月'+(+d[2])+'日（'+'周日|周一|周二|周三|周四|周五|周六'.split('|')[new Date(b.date+'T00:00:00Z').getUTCDay()]+'）';s.append(n,(b.tier==='上吉'&&p.dataset.sang!==''?'':'，'+b.tier)+(b.qm!=null?'，那天清明':'')+(b.late?'，'+(document.documentElement.lang==='zh-Hant'?b.late.replace(/\\u70b9/g,'\\u9ede'):b.late):'')+(((document.querySelector('.ans .d')||{}).textContent||'').indexOf(n.textContent)<0?'。在当地办，看这天；替国内家人办，看下面那张卡。':'。和下面那张卡同一天'+(b.late?'，钟点以这里的为准。':document.querySelector('.ans .only')?'，卡上的钟点是北京时间。':'。')));a.href='${APP}#/pick?e='+e+'&m='+b.date.slice(0,7)+'&d='+b.date;a.textContent='看这天 ›'}).catch(function(){})})()})(document.querySelector('.bj'))</script>`;
 /** 题头：墨绿底，和介绍页首屏一家；下面第一张卡压住它的底边。crumbs：走到哪了（最后一项不带网址）。 */
 export const hero = (h1: string, lead: string, crumbs: [string, string?][] = [], more = '') => `<div class="hero"><div class="in">${crumbs.length ? `<nav class="crumb" aria-label="位置">${crumbs.map(([t, u]) => (u ? `<a href="${u}">${esc(t)}</a>` : `<span>${esc(t)}</span>`)).join('<i aria-hidden="true">›</i>')}</nav>` : ''}
 <h1>${esc(h1)}</h1>${lead && `<p class="lead">${lead}</p>`}${more}${ABROAD}</div></div>
@@ -151,7 +151,7 @@ export function answerOf(ev: EventId, today: string, previews: TopicPreview['mon
   return { date, lab, off, far, ...(soon && soon !== date ? { soon } : {}) };
 }
 /** 没有预先算好的就当场算：从今天所在的月起三个月的免费预告。 */
-const teasers = (ev: EventId, today: string): TopicPreview['months'] => monthWindow(today).slice(0, 3).map((m, i) => teaserOf(m, ev, undefined, i === 0 ? today : null, undefined, undefined, false, today, undefined, 'month'));
+const teasers = (ev: EventId, today: string): TopicPreview['months'] => monthWindow(today).slice(0, 3).map((m, i) => teaserOf(m, ev, undefined, i === 0 ? today : null, undefined, undefined, false, today, undefined, 'month', undefined, undefined, plainSkip(ev, m)));
 /** 一件事一页：先一张卡答「最近哪天好」，再列今天、周末和后面几个月。 */
 function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: string; meta: Meta } {
   const name = labelOf(ev), sang = URGENT_SANG.has(ev);
@@ -395,7 +395,7 @@ export const legend = (rows: string) => `<p class="legend"><span class="nw">${se
 // 绿只给宜、吉，红只给忌、凶。弹性、网格排版的框里不直接放字（server/typeset.ts 会把字拆成几截）。tests/round40-7.test.ts 核字号、圆角。
 // 繁体标题的宋体（iPhone、安卓没有自带的）：和 App 繁体用同一份文件（scripts/build-ui-fonts.py），只写进繁体页，简体页一个字不多；省流量、网慢的不下，条件同介绍页。
 const FAN = `
-<style>@font-face{font-family:'WG Fan';src:url('/huangli/app/assets/fan-600-b32a44d3.woff2') format('woff2');font-weight:600;font-display:swap}
+<style>@font-face{font-family:'WG Fan';src:url('/huangli/app/assets/fan-600-46316ca5.woff2') format('woff2');font-weight:600;font-display:swap}
 :root:lang(zh-Hant):not([data-local-fonts]){--song:'WenguaDot','Noto Serif TC','Songti TC','Source Han Serif TC','WG Fan','MingLiU','SimSun',serif}</style>
 <script>(function(n){if(n&&(n.saveData||/^(slow-2g|2g)$/.test(n.effectiveType)||n.downlink>0&&n.downlink<=2.5))document.documentElement.dataset.localFonts=''})(navigator.connection)</script>`;
 const CSS = `

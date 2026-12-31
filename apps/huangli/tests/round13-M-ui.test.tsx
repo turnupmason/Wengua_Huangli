@@ -184,7 +184,7 @@ describe('我的', () => {
     fireEvent.click([...document.querySelectorAll<HTMLElement>('.home-names button')].find((b) => b.textContent === '全选')!); // 默认只勾最近五个
     fireEvent.click([...document.querySelectorAll<HTMLElement>('.home-names button')].find((b) => /发给家人/.test(b.textContent!))!);
     await waitFor(() => expect(sent.url).toContain('#/wode?f='));
-    expect(sent.text.split('\n')[0]).toBe('妈妈的农历生日，腊月十二，1月19日 周二');
+    expect(sent.text.split('\n')[0]).toBe('妈妈的农历生日，腊月十二，2027年1月19日（周二）');
     expect(sent.text.split('\n').slice(-2)).toEqual(['另外还有 1 个。', '点开能一次加到日历：']);
   }, 30000);
   it('19-G：忌日过后问一次清明、中元；答过不再问；没有这类日子的不问', async () => {

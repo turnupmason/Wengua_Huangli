@@ -57,7 +57,7 @@ describe('习俗定的日子，第一句照习俗办（r18-2、r18-6、r19-4）'
     expect(jielingOf('libei', null, leafOf('2027-04-06'))).toBe('');
     expect(folkLead('正月初八')).toContain('照常开');
     expect(folkLead('腊月十六')).toContain('尾牙');
-    expect(folkLead('正月初九')).toBe('');
+    expect(folkLead('正月初九')).toBe('正月初九：拜天公照常。'); // 盲审七 y16f-10
   });
 });
 
@@ -75,7 +75,7 @@ describe('坏消息的说法（r19-1、r19-2、r31-1、r02-5）', () => {
   it('坟的坐向整年犯忌：免费给原因、这个月相对好的一天、往后最早能办的一天，后一天和会员「最早要到」同一天', () => {
     const zhu = { fen: '子' } as never;
     const now = teaserOf('2026-12', 'fuzang', undefined, '2026-12-22', zhu, undefined, false, '2026-12-22', undefined, 'now');
-    expect(now.none).toMatch(/^坟的坐向今年犯了整年的忌，叫「岁破」「三煞」，/);
+    expect(now.none).toMatch(/^坟的坐向2026年犯了整年的忌，叫「岁破」「三煞」，/);
     expect(now.least).toMatchObject({ date: '2026-12-24' });
     const y = teaserOf('2026-12', 'fuzang', undefined, '2026-12-22', zhu, undefined, false, '2026-12-22', undefined, 'year').year!;
     expect([y.first, y.next]).toEqual([null, { date: '2028-05-12', tier: '平' }]);

@@ -23,14 +23,14 @@ export const WHICH_DAY: Partial<Record<EventId, string>> = { kaoshi: '哪天考�
 export const certAhead = (e: EventId) => e === 'jiaqu' && readLocal<boolean>('huangli.lingzheng') === true;
 
 /** 婚床：婚礼定了的，安床只看婚礼前一个月里的，冲新人属相的那几天先让开（N04-2～5）。wed 是婚礼哪天。 */
-export interface BedSpan { wed: string; from: string; to: string; /** 冲新人的：哪天冲谁 */ hit: Record<string, string> }
+export interface BedSpan { wed: string; from: string; to: string; /** 冲新人的、冲婚礼那天的（《剋择讲义》：新床大忌冲嫁日，日课单也这样让开，第七轮 y03m-5）：哪天冲谁 */ hit: Record<string, string> }
 export function bedSpan(jia: Jia, today: string): BedSpan | undefined {
   const wed = openDates(today).find((x) => x.event === 'jiaqu' && x.name !== '领证' && x.date > today)?.date;
   if (!wed) return;
   const { bride, groom } = pickDefaults('jiaqu', jia, today).couple ?? {};
   const days = Array.from({ length: 30 }, (_, i) => plus(wed, i - 30)).filter((d) => d >= today);
   if (days[0] > plus(today, 330)) return; // 预告最远问到这天
-  return { wed, from: days[0], to: plus(wed, -1), hit: Object.fromEntries(days.flatMap((d) => { const z = CHONG(dayGz(d)[1]); const who = [z === bride && '新娘', z === groom && '新郎'].filter(Boolean).join('、'); return who ? [[d, who]] : []; })) };
+  return { wed, from: days[0], to: plus(wed, -1), hit: Object.fromEntries(days.flatMap((d) => { const z = CHONG(dayGz(d)[1]); const who = [z === bride && '新娘', z === groom && '新郎', z === dayGz(wed)[1] && '婚礼那天'].filter(Boolean).join('、'); return who ? [[d, who]] : []; })) };
 }
 
 export { moveFrom, setWorkDays, WORK, workDays, workText } from './reno';
@@ -70,6 +70,8 @@ export async function soonFlat(today: string, e: EventId, jia: Jia): Promise<str
   const days = (await Promise.all([1, 8].map((n) => fetchOften(plus(today, n), 7, [{ e, couple, zhu }])))).flatMap((x) => x.days);
   return days.find((d) => d.tiers[0]?.tier === '平' && !d.tiers[0].none /* 白天没有好时辰的，点进去又劝人另挑（盲审二 s24m-3） */ && isOfficeDay(d.date, publishedHoliday(d.date, holidayDefault() || 'cn')))?.date ?? '';
 }
+/** 那天上不上班，按设的假日地区。 */
+export async function workDay(d: string): Promise<boolean> { const { isOfficeDay, publishedHoliday } = await import('../domain/holidayTables'); return isOfficeDay(d, publishedHoliday(d, holidayDefault() || 'cn')); }
 /** 往后最近的一个好日子，周末也算（科目考试周末也能约，盲审六 x55f-Z3）；没有给空。 */
 export async function soonGood(today: string, e: EventId, jia: Jia): Promise<string> {
   const { couple, zhu } = pickDefaults(e, jia, today), from = plus(today, 1);

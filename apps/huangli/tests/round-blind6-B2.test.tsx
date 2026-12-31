@@ -78,10 +78,10 @@ describe('后来的几位（x52f、x26m、x59m）', () => {
     const xs = skipDays('chuxing', '2026-12-30', TWO as never, '2026-12-30', () => false) ?? [];
     expect(dayGz('2027-01-05')[1]).toBe('申'); expect(xs).toContain('2027-01-05');
   });
-  it('x52f-G2：只问「你」，冲到家里别人的照说', async () => {
+  it('x52f-G2：只问丈夫，冲到家里别人的照说', async () => {
     await setup(); vi.setSystemTime(new Date('2026-12-30T10:05:00+08:00')); save();
-    const r = render(<AlmanacLeaf date="2027-01-05" event="chuxing" free only={['你']} />);
-    await waitFor(() => expect(clean(r.container.textContent!)).toMatch(/这天不冲你，正?冲\S+（属虎）。/), { timeout: 20000 });
+    const r = render(<AlmanacLeaf date="2027-01-05" event="chuxing" free only={['丈夫']} />);
+    await waitFor(() => expect(clean(r.container.textContent!)).toMatch(/这天不冲丈夫，正?冲\S+（属虎）。/), { timeout: 20000 });
     expect(clean(r.container.textContent!)).not.toContain('不冲家里人');
   }, 40000);
   it('x26m-3、4：前头还有好日子的不叫「最早」；一样是平的给上班日', () => {

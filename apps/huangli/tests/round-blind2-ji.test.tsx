@@ -6,7 +6,6 @@ import { carefulDays } from '../src/ui/dianji/tools/BenmingTool';
 import { hunDay, hunSwap, type HunNear } from '../src/ui/dianji/tools/HehunTool';
 import { laterOf } from '../src/ui/dianji/tools/XiufangTool';
 import { mingOf } from '../src/domain/wojia';
-import { inOnly } from '../src/domain/drive';
 import { hourRow, tripWay } from '../src/domain/tripWay';
 import { folkAsk } from '../src/domain/folkAsk';
 import { trialSteps } from '../src/ui/AccountSheet';
@@ -45,9 +44,6 @@ it('修房动土：几边能动的日子不一样，分开说；一年里落在�
 });
 
 describe('出行：白天只有一两段能用的（s19m-4、s28m-18）', () => {
-  it('填的钟点在不在那一段里', () => {
-    expect([inOnly('07:30', '只有 7–9 点能用'), inOnly('09:30', '只有 7–9 点能用'), inOnly('22:20', '只有 22:10–23 点能用')]).toEqual([true, false, true]);
-  });
   it('表里写明这个时辰冲谁，不说「这天冲家里人」', () => {
     const hours = [...'子丑寅卯辰巳午未申酉戌亥'].map((zhi) => ({ zhi, verdict: '平', notes: [] })) as unknown as ZiliaoHour[];
     const w = tripWay('', hours, new Set(['巳']), '', undefined, { 巳: '你' });

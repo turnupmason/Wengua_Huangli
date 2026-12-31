@@ -57,7 +57,7 @@ describe('出远门凶的那天（N18-A、N18-F、N18-B、N18-C、N18-D、N18-E�
     } finally { Element.prototype.scrollIntoView = old; }
   }, 240_000);
   it('清早 5–7 点出发的补一句「天亮再走」，只给出远门；设置里写西藏、新疆也按北京时间', async () => {
-    expect(await bestHour('chuxing', '出远门', '2027-01-15')).toBe('钟点挑卯时（5–7 点，清早）；天没亮、赶不上的，照车票走就行');
+    expect(await bestHour('chuxing', '出远门', '2027-01-15')).toBe('钟点挑卯时（5–7 点，清早）；嫌太早、赶不上的，照车票走就行');
     for (let i = 1; i < 40; i++) expect(await bestHour('qiyue', '签约', shift('2026-12-22', i))).not.toContain('天亮再走');
     const p = await see('#/today', { tag: '设置', act: tap(/^设置$/) });
     expect(p.txt).toContain('西藏、新疆也按北京时间，手表几点就看几点');
@@ -81,7 +81,7 @@ describe('出远门第二天、交节、理发（N18-E、N18-G、N36-A、N36-D�
     const pre = cells.filter((x) => /交节前/.test(x.textContent!));
     expect(pre.length).toBeGreaterThan(8);
     for (const c of pre) { expect(c.querySelector('em')!.textContent).toMatch(/^不算/); expect(c.className).not.toMatch(/is-ji|is-xiong/); }
-    expect(p.txt).toMatch(/那以前的都不算；点开看按上个月怎么排/);
+    expect(p.txt).toMatch(/那以前的时辰按上个月排，格里写「不算」，点开看好坏/);
   }, 240_000);
   it('理发的好钟点过了：首页不叫人今天去，那格写明过了；理发页第一句先说今天', async () => {
     const often = { 'huangli.often': JSON.stringify(['titou', 'chuxing', 'qiyue']) };
@@ -128,7 +128,7 @@ describe('A、B 出发的钟点只有一处（r07-N1、r08-N1、r08-N2）', () =
       const best = (await bestHour('chuxing', '出远门', d)).replace(/^钟点挑/, '');
       const z = await fetchZiliao(d), g = goodHours(z.hours, new Set(hoursFor(z.hours, loadStore().sets[0] ?? {}).off.map((o) => o.zhi)));
       expect(line.replace(/\s/g, ''), d).toContain(best.replace(/\s/g, ''));
-      expect(line, d).toMatch(new RegExp(`避开 ${g.v}|${g.w ? `最要避开 ${g.w}` : '$^'}`)); // 白天没有好钟点、盘上有「大凶」的，先叫避开那几段（盲审三 t24m-1）
+      expect(line, d).toMatch(new RegExp(`避开 ${g.out}|避开 ${g.no}|避开 ${g.v}|${g.w ? `最要避开 ${g.w}` : '$^'}`)); // 白天没有好钟点、盘上有「大凶」的，先叫避开那几段（盲审三 t24m-1）
       const day = await at('2026-12-22T09:20', `#/today?d=${d}`, { jia, tag: '三处' });
       for (const x of g.far) expect(from(day, /哪个时辰好$/, 70), `${d}${x}`).toMatch(new RegExp(`${x}时[^/]*（跑长途避开）`)) /* 格里只留等级，要避开的读屏照念，眼睛看下面「出远门」那行（003-4） */;
     }
@@ -149,7 +149,7 @@ describe('C～E、G、H', () => {
     const hai = [...p.el.querySelectorAll('.zl-clock li')].find((x) => /亥时/.test(x.textContent!))!.textContent!;
     expect(hai).toContain('你走的时候');
     expect(hai).not.toMatch(/避开|冲你/);
-    expect(p.txt).toContain('你 21 点半走，照常走就行');
+    expect(p.txt).toContain('你 21 点半走，亥时冲你：照票上的时间走就行，头一段慢一点'); // 时辰盘上标着冲他，这里不说照常（盲审七 y06m-1）
     expect(from(p, /^避开$/, 2)).not.toContain('亥时');
     expect((await at('2026-12-23T09:12', '#/pick?e=chuxing&d=2026-12-28&m=2026-12', { jia: R07, ls: go })).txt).not.toContain('我几点走');
   }, 240_000);

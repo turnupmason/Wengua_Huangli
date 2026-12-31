@@ -1,5 +1,6 @@
 /** 日课单的第一页：我的单子、新建、导入导出。点进一张单子才下排日子和打印那一大套（ProView.tsx）。 */
 import { Say } from './Say';
+import { useIme } from './ime';
 import { squeeze, tidy, tidyUser,  tidyWords, Zw, withGo } from './tidy';
 import { Component, Fragment,   useEffect, useLayoutEffect,  useRef, useState,  type ReactNode } from 'react';
 import { MAX_DAY,    ymd } from '../domain/almanacShared';
@@ -129,9 +130,12 @@ export function ImportPanel({ list, onDone, word }: { word: string; list: Commis
         <input type="file" aria-label={`导入${word}文件`} disabled={reading} accept=".json,application/json" onChange={(e) => { void readFile(e.target.files?.[0]); e.target.value = ''; }} />
       </label>
       {message && <p role="status">{tidy(message)}</p>}
-      {preview && <div className="pro-import">
+      {preview && preview.rows.every((r) => r.status === '重复') ? <div className="pro-import">
+        <p role="status">{tidy(`${preview.rows.length > 1 ? `这 ${preview.rows.length} 份` : '这一份'}这台设备上已经有了，不用再放。`)}</p>
+        <button type="button" onClick={() => setPreview(null)}>知道了</button>
+      </div> : preview && <div className="pro-import">
         <h4>导入预览</h4>
-        <p role="status">{tidy(`${([['新增', '新的'], ['重复', '本机已经有的'], ['冲突', '和本机不一样的'], ['跳过', '格式有误的']] as const).filter(([k]) => count(k)).map(([k, w]) => `${w} ${count(k)} 份`).join('，')}。会导入 ${total} 份。`)}</p>
+        <p role="status">{tidy(`${([['新增', '新的'], ['重复', '本机已经有的'], ['冲突', '和本机不一样的'], ['跳过', '格式有误的']] as const).filter(([k]) => count(k)).map(([k, w]) => `${w} ${count(k)} 份`).join('，')}。${total ? `会导入 ${total} 份。` : ''}`)}</p>
         <ol>
           {preview.rows.map(({ status, file, local, reason, fixed }, i) => <li key={i}>
             <b>{tidy(status === '冲突' ? '和本机不一样' : status)}</b> {file && `${orderTitle(file)}（编号 ${file.id}）`} {reason}
@@ -146,7 +150,7 @@ export function ImportPanel({ list, onDone, word }: { word: string; list: Commis
           </li>)}
         </ol>
         {replace.length > 0 && <p className="pro-warn" role="alert">{tidy("将替换勾选的整份单子，包括草稿和全部定稿。建议先导出本机备份。")}</p>}
-        <button type="button" disabled={!total} onClick={confirm}>确认导入 {total} 份{replace.length ? `（含盖掉本机的 ${replace.length} 份）` : ''}</button>
+        <button type="button" disabled={!total} onClick={confirm}>确认导入{total ? ` ${total} 份` : ''}{replace.length ? `（含盖掉本机的 ${replace.length} 份）` : ''}</button>
         <button type="button" onClick={() => { setPreview(null); setMessage('已取消，未导入。'); }}>取消</button>
       </div>}
     </section>
@@ -221,7 +225,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
   // 刚删掉的一份（可撤回）；存不下时提示（第三轮 u5、m2）
   const [trash, setTrash] = useState<Commission | null>(null);
   const [saveErr, setSaveErr] = useState(false);
-  const [find, setFind] = useState('');
+  const [find, setFind] = useState(''), ime = useIme(find), seek = ime.q.trim();
   const [allRows, setAllRows] = useState(false);
   const route = parseProQuery(query);
   const open = list.find((c) => c.id === route.c) ?? null;
@@ -324,8 +328,8 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
   /** 两行一模一样的（同一天建的、都没写名字）：带上几点建的（盲审五 w53m-5）。 */
   const rowSay = (c: Commission) => `${orderTitle(c)}${stageSay(c)}`;
   const stageOf = (c: Commission) => (/建的$/.test(stageSay(c)) && list.filter((x) => rowSay(x) === rowSay(c)).length > 1 ? stageSay(c).replace(/建的$/, ((d) => ` ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')} 建的`)(new Date(c.createdAt))) : stageSay(c));
-  const found = bySoon(list.filter((c) => !find.trim() || find.trim().split(/\s+/).every((w) => [orderTitle(c), c.client, c.phone, c.id, c.zhuName, KE_TYPES[c.type].label].join(' ').includes(w))));
-  const shown = allRows || find.trim() ? found : found.slice(0, 6);
+  const found = bySoon(list.filter((c) => !seek || seek.split(/\s+/).every((w) => [orderTitle(c), c.client, c.phone, c.id, c.zhuName, KE_TYPES[c.type].label].join(' ').includes(w))));
+  const shown = allRows || seek ? found : found.slice(0, 6);
   const has = list.length > 0;
   const sampleLink = <button type="button" className="keep-line" onClick={() => down('#/pro?sample=marriage')}><span>{withGo('先看一张婚嫁样单')}</span></button>;
   return (
@@ -351,7 +355,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
       {has && (
         <section className="pro-list">
           <h3 aria-level={2}>我的{word}（{list.length}）</h3>
-          {list.length > 6 && <Say value={find} onValue={setFind} note="这句不拿去找。">{(box, help) => <><label className="pro-find"><span className="sr">找单子</span><input {...box} type="search" placeholder={word === '委托' ? '找客人、电话、编号、日子' : '找单子、日子'} /></label>{help}</>}</Say>}
+          {list.length > 6 && <Say who value={find} onValue={setFind} note="这句不拿去找。">{(box, help) => <><label className="pro-find"><span className="sr">找单子</span><input {...box} {...ime.on} type="search" placeholder={word === '委托' ? '找客人、电话、编号、日子' : '找单子、日子'} /></label>{help}</>}</Say>}
           {!found.length && <p className="pro-why" role="status">{tidy('没有对得上的。换个称呼，或只打一个字试试。')}</p>}
           {list.length > MANY_COMMISSIONS && <p className="pro-warn">{tidy(["本机已存 ", list.length, ` 份${word}，存满后新的改动会存不下；用不着的旧${word}可以打印存档后删掉。`])}</p>}
           {shown.length > 0 && <ul>
@@ -360,7 +364,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
                 <button type="button" onClick={() => down(proHash(c.id))}>
                   {/* N39-9：大字写客人和哪天办，编号放小字；自己家用的不写版名、编号（只有两种都有时标一句） */}
                   <b>{((t, k) => <>{tidyUser(t.slice(0, k))}<Zw /><span className="nobr">{t.slice(k)}</span></>)(orderTitle(c), orderTitle(c).lastIndexOf('，') + 1) /* 「2026年12月24日入宅」整块换行 */}</b>
-                  <small>{tidyUser([soonSay(c), kindSay(c), c.home && word === '委托' ? '自己家用' : '', stageOf(c)].filter(Boolean).join('，') /* 2026-12-21：不用「 · 」拼 */)}{!c.home && <>，<span className="alm-nw">编号 {c.id}</span></>}</small>
+                  <small>{[soonSay(c), kindSay(c), c.home && word === '委托' ? '自己家用' : '', stageOf(c)].filter(Boolean).map((x, k) => <Fragment key={x}>{k > 0 && '，'}<span className="alm-nw">{tidyUser(x)}</span></Fragment>) /* 2026-12-21：不用「 · 」拼；一样一块，折行不拆「已定／稿」（盲审七 y35f-28） */}{!c.home && <>，<span className="alm-nw">编号 {c.id}</span></>}</small>
                 </button>
               </li>
             ))}
@@ -388,7 +392,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
         {/* 第五轮 G-60：小字和里面的用事同一叫法；走查 2026-12-20：间隔号改顿号，跟前一项连排，行尾不挂「·」 */}
         {/* D-0023 第 20 点（G-02）：开业、开店合成「开业开店日课」，进去勾要哪几项；建房安葬也是进去勾 */}
         {NEW_TYPES.map((t, k0) => {
-          const xs = isShop(t) ? KE_TYPES[t].items.map((i) => i.label.replace(/（.*?）/g, '')) : [...KE_TYPES[t].items.filter((i) => !OPTIONAL.has(i.id)).map((i) => (t === 'sangshi' ? i.label.replace(/（.*?）/g, '') : i.label)), ...(t === 'zaozang' ? ['坐山资料'] : t === 'sangshi' ? ['做七自动排好'] : t === 'marriage' ? ['可加订婚'] : t === 'ruzhai' ? ['可加买房签约、交房'] : [])];
+          const xs = isShop(t) ? KE_TYPES[t].items.map((i) => i.label.replace(/（.*?）/g, '')) : [...KE_TYPES[t].items.filter((i) => !OPTIONAL.has(i.id)).map((i) => (t === 'sangshi' || t === 'zhuangxiu' /* 一行放得下，不剩「安床」（盲审七 y23m-12） */ ? i.label.replace(/（.*?）/g, '') : i.label)), ...(t === 'zaozang' ? ['坐山资料'] : t === 'sangshi' ? ['做七自动排好'] : t === 'marriage' ? ['可加订婚'] : t === 'ruzhai' ? ['可加买房签约、交房'] : [])];
           return (
             <Fragment key={t}>
             {/* 第十轮 p17-11、p19-7：丧事单列在最后，不夹在喜事中间 */}

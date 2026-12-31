@@ -4,6 +4,8 @@ import { CALENDAR_ONLY } from '../../domain/flags';
 /** 推算首页最上面的四项（第十轮 p21-6、p22-8：解梦排第 18 个，要滑三屏）；下面分组里不再重复列。 */
 // App 首版少三项：文昌提到常用、本命留在「按生日看」，每一组都不止一张卡（读书考试那组在 App 里空了，不画）
 export const TOOL_TOP = CALENDAR_ONLY ? ['hehun', 'qiming', 'chuxing', 'wenchang'] : ['jiemeng', 'xiaoliuren', 'hehun', 'qiming'];
+/** 说了自己「一个人」的，合婚、起名不排头两格（盲审七 y52m）。 */
+export const toolTop = (single: boolean): string[] => (single ? [...new Set(['chuxing', 'wojia', ...TOOL_TOP])].slice(0, 4) : [...TOOL_TOP]);
 /** 推算首页分组：自己用得多的（按生日、日子）在前，婚嫁、房子在后（第十轮 p03-7）。 */
 export const TOOL_GROUPS = [
   { id: 'ming', label: '按生日看' },

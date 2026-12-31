@@ -25,7 +25,7 @@ import { LEGAL } from '../services/cloud';
 import type { Left } from './CrisisHelp';
 import { popLayer, pushLayer, samePage } from './layer';
 import { SharePreview } from './ShareButtons';
-import { lazyRetry, Opening, retryAll, ZoneSelect } from './shell';
+import { lazyRetry, Opening, retryAll } from './shell';
 import type { PickRoute } from './PickView';
 import { PickLeaf } from './PickLeaf';
 import { afterFirstView, backgroundDelay, inTurn, ownStuff, pageDrawn, readyOwn, whenOwn } from '../services/startup';
@@ -49,7 +49,7 @@ const PickView = lazyRetry(async () => {
     return whole(await retry());
   }
 }, '选日子');
-const TodayView = lazyRetry(() => import('./todayPage').then(async (m) => { if (ownStuff()) await readyOwn(); /* 倒数那行就在日签上头，晚到会把日签往下推 */ return m.TodayView; }), '今日黄历');
+const TodayView = lazyRetry(() => (/[?&]jia=/.test(location.hash) && void import('./JiaCard').catch(() => {}) /* 直接来填我家的，两块一起取，不先露一张空白卡（盲审七 y46f-20） */, import('./todayPage')).then(async (m) => { if (ownStuff()) await readyOwn(); /* 倒数那行就在日签上头，晚到会把日签往下推 */ return m.TodayView; }), '今日黄历');
 
 // 直达页的分包已由 HTML 并行下载。给它一次解析机会，避免先挂上临时提示再绘制日历。
 // 网络卡住时仍显示加载提示并支持断网重试，顶栏、登录、切页不依赖这个请求。
@@ -223,15 +223,15 @@ export function pickHash(r: PickRoute): string {
  * 字号：标准、大、特大、超大（AI 用户 u4：老花眼看不清；第三轮 m4：特大不够大，加超大，正文约 22px），只存在这台设备上。
  * 改的是根字号（app.css html[data-fs]），全站字号走 rem。没选过的是标准；App 里跟手机的字体大小（index.html 开头那段定好 data-fs）。
  */
-const FS = ['标准', '大', '特大', '超大'] as const;
-const load = (k: string, d: string) => {
+export const FS = ['标准', '大', '特大', '超大'] as const;
+export const load = (k: string, d: string) => {
   try {
     return localStorage.getItem(k) ?? d;
   } catch {
     return d; // 私密窗口：只在本页生效
   }
 };
-const save = (k: string, v: string) => {
+export const save = (k: string, v: string) => {
   try {
     localStorage.setItem(k, v);
   } catch {
@@ -245,23 +245,15 @@ const save = (k: string, v: string) => {
  * 第四轮 L-22、L-19：字号列出四档直接选，当前那档打勾；按钮上写当前档名，看得出现在是哪一档。
  * 简／繁（D-0019 第 12 条）：没选过按浏览器语言，选了记在这台设备上。
  */
-/** 深浅色：和官网同一个本机记录，改样式在 index.html data-theme-switch（第十轮 p32-7）。 */
-const THEME = 'wengua.web.theme';
-const readTheme = () => { try { return localStorage.getItem(THEME) ?? ''; } catch { return ''; } };
+/** 点开「设置」才要的那张单子，不占首屏；开页以后就取好（下面的 afterFirstView），断了网也点得开（vite.config.ts 随安装存）。 */
+export const SettingsMenu = lazyRetry(() => import('./SettingsMenu').then((m) => m.SettingsMenu), '设置', <></>);
 function Display() {
-  const [theme, setTheme] = useState(readTheme);
-  const [start, setStart] = useState(() => load('huangli.start', '')); // 图标点开先看哪一页（r36e；index.html data-boot-settings 照着走）
-  const pickTheme = (t: string) => {
-    try { if (t) localStorage.setItem(THEME, t); else localStorage.removeItem(THEME); } catch { /* 存不了就跟随系统 */ }
-    setTheme(readTheme());
-    window.dispatchEvent(new Event('huangli:theme'));
-    // App 里由苹果那层换：状态栏、键盘、日期框一起变（AppleSignIn.swift LookPlugin）
-    void (window as { Capacitor?: { nativePromise?: (plugin: string, method: string, o: object) => Promise<unknown> } }).Capacitor?.nativePromise?.('Look', 'set', { look: t }).catch(() => {});
-  };
+  useEffect(() => afterFirstView(() => void SettingsMenu.preload()), []);
   const [i, setI] = useState(() => Math.max(0, FS.indexOf(load('huangli.fs', FS[Number(document.documentElement.dataset.fs) || 0]) as (typeof FS)[number])));
   const [l, setL] = useState(initialLang);
   // 绘制前就转好（首屏、切换都不闪）；开机按默认的不写进本机记录
   const [saved, setSaved] = useState(false);
+  const pickLang = (x: typeof l) => { setSaved(true); setL(x); };
   const [open, setOpen] = useState(() => { try { return !!sessionStorage.getItem('huangli.setopen'); } catch { return false; } });
   useEffect(() => { try { sessionStorage.removeItem('huangli.setopen'); } catch { /* 本来就存不了 */ } }, []); // 在这里换了时区重新打开的，面板还开着
   const firstSize = useRef(true);
@@ -297,8 +289,6 @@ function Display() {
   // 点菜单外面就收起
   const wrap = useRef<HTMLSpanElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const menu = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (open) menu.current?.focus({ preventScroll: true }); }, [open]); // 读屏：框一开就念到（盲审三 t20m）
   const finish = () => {
     setOpen(false);
     trigger.current?.focus({ preventScroll: true });
@@ -328,36 +318,7 @@ function Display() {
         {i > 0 && <span className="app-fs-n" aria-hidden="true">·{FS[i]}</span>}
       </button>
       {open && (
-        <div ref={menu} tabIndex={-1} style={{ outline: 'none' }} className="app-fs-menu" role="dialog" aria-modal="true" aria-label="设置">
-          <p className="is-two">字号</p>
-          <span role="group" aria-label="字号" className="app-seg-row">
-            {FS.map((t, k) => (
-              <button key={t} type="button" aria-pressed={k === i} onClick={() => setI(k)}>{t}</button>
-            ))}
-          </span>
-          <p className="is-two">字形</p>
-          <span role="group" aria-label="简繁" className="app-seg-row">
-            <button type="button" aria-pressed={l === 'jian'} onClick={() => { setSaved(true); setL('jian'); }}>简体</button>
-            <button type="button" aria-pressed={l === 'fan'} onClick={() => { setSaved(true); setL('fan'); }}>繁體</button>
-          </span>
-          <p className="is-two">深浅色</p>
-          <span role="group" aria-label="深浅色" className="app-seg-row">
-            {([['', '自动'], ['light', '浅色'], ['dark', '深色']] as const).map(([k, t]) => (
-              <button key={t} type="button" aria-pressed={theme === k} onClick={() => pickTheme(k)}>{t}</button>
-            ))}
-          </span>
-          <p className="is-two">打开先看</p>
-          <span role="group" aria-label="打开先看" className="app-seg-row">
-            {([['', '今日'], ['month', '整月']] as const).map(([k, t]) => <button key={t} type="button" aria-pressed={start === k} onClick={() => { save('huangli.start', k); setStart(k); }}>{t}</button>)}
-          </span>
-          <ZoneSelect />
-          <span className="app-fs-links">{/* 三个去处摆一行：iPhone 上整张不用滚，「完成」不盖住哪一行（r01h-P2、N34h-P3、p04h-排7） */}
-            <a className="app-fs-link" href="#/tixing">{hasNativeBridge() ? '提醒与小组件' : '日历提醒'}<span className="go" aria-hidden="true"> ›</span></a>
-            <a className="app-fs-link" href="#/cunfen">存一份资料<span className="go" aria-hidden="true"> ›</span></a>
-            <a className="app-fs-link" href="#/fankui">告诉我们<span className="go" aria-hidden="true"> ›</span></a>
-          </span>
-          <button type="button" className="app-fs-done" onClick={finish}>完成</button>
-        </div>
+        <SettingsMenu {...{ i, setI, l, pickLang, finish }} />
       )}
     </span>
   );
@@ -535,15 +496,16 @@ export function App() {
   };
   const tab = route.page, inMine = /^(tixing|cunfen|guonian|renqing|shun|zhou|yue|fankui)$/.test(tab); // 「我的」里面的几页：给一条回去的路，顶上「我的」亮着（a031、a110～118）
   const jiaFrom = ((q) => (route.page === 'today' && q.get('jia') && /^#\/(?!today)/.test(q.get('back') ?? '') ? q.get('back')! : ''))(new URLSearchParams(location.hash.split('?')[1])); // 从「我的」来填「我家」的
-  const lit = jiaFrom ? parseRoute(jiaFrom).page : tab; // 「我家」摆在今日页里，从哪页来就亮哪一格
+  const upTab = inMine && hasNativeBridge() ? /^\/(today|pick|pro|tuisuan|dianji)(?:\?|$)/.exec(from.current)?.[1] as Route['page'] | undefined : undefined; // 「返回」回哪一格就亮哪一格（盲审七 y02f-9）；网页上写着「‹ 我的」，照旧亮「我的」
+  const lit = jiaFrom ? parseRoute(jiaFrom).page : upTab ?? tab; // 「我家」摆在今日页里，从哪页来就亮哪一格
   // App 里面几页：返回固定在顶栏左边（iOS 的样子），滚到哪都点得到；正文顶上那一行由 feel-more.css 收起。点的就是页里那一处，回哪一层照它
-  const fromToday = route.page === 'pick' && route.pick.event !== 'all' && /^\/today(?:\?|$)/.test(from.current); // 从今日「常看」点进来的
+  const fromToday = route.page === 'pick' && route.pick.event !== 'all' && /^\/(?:today(?:\?|$)|dianji\/)/.test(from.current); // 从今日「常看」、典籍检索点进来的，检索词还在（盲审七 y36f-5）
   const inner = hasNativeBridge() && (inMine || !!jiaFrom || fromToday || (route.page === 'pro' ? /(?:^|&)(?:c|sample)=/.test(route.query) : 'hash' in route && /^#?\/(?:tuisuan|dianji)\/\w/.test(route.hash)));
   /** 填完「我家」回去：从那页点来的退一步，还停在原来的地方；不是的换过去（盲审 s22：回来落在页底） */
   const leaveJia = (to: string) => { if (`#${from.current}` === to) return history.back(); history.replaceState(null, ''); location.replace(to); };
   /** 上一页就是要回的那页的，退一步，停在原来翻到的地方，和手势返回一样（盲审五 w46m-1）。 */
   const upTo = (to: string, go: () => void) => { const at = (h: string) => { try { return decodeURIComponent(h); } catch { return h; } }; return at(to) === at(`#${from.current}`) ? history.back() : go(); };
-  const goUp = () => { if (jiaFrom) return leaveJia(jiaFrom); if (fromToday) return history.back(); if (route.page === 'tuisuan' && /^\/pick(?:\?|$)/.test(from.current)) return history.back(); /* 从搜索点来的回搜索，字还在（盲审三 t27m-12） */ if (inMine && /^\/(?:today|pick|pro|tuisuan|dianji)(?:\?|$)/.test(from.current)) return history.back(); /* 从今日页的设置进来的回今日页（盲审二 s22m-7） */ const el = UP.map((x) => document.querySelector<HTMLElement>(x)).find((x) => x); const to = inMine ? '#/wode' : `#/${tab}`; if (el) upTo((el as HTMLAnchorElement).hash ?? '', () => el.click()); else upTo(to, () => { location.hash = to; }); };
+  const goUp = () => { if (jiaFrom) return leaveJia(jiaFrom); if (fromToday) return history.back(); if (route.page === 'tuisuan' && /^\/pick(?:\?|$)/.test(from.current)) return history.back(); /* 从搜索点来的回搜索，字还在（盲审三 t27m-12） */ if (upTab) return history.back(); /* 从今日页的设置进来的回今日页（盲审二 s22m-7） */ const el = UP.map((x) => document.querySelector<HTMLElement>(x)).find((x) => x); const to = inMine ? '#/wode' : `#/${tab}`; if (el) upTo((el as HTMLAnchorElement).hash ?? '', () => el.click()); else upTo(to, () => { location.hash = to; }); };
   // iPhone、iPad 网页上头一次存下资料时说一句怎么留住（D-0040 第三节）：首屏出完再下载，下载不到就不说
   const [Tip, setTip] = useState<ComponentType | null>(null);
   useEffect(() => {
@@ -576,7 +538,7 @@ export function App() {
           <TabLinks tab={lit} />
         </nav>
         {/* D-0040 第六节：右上角是「我的」，账号在那一页第一行；不登录也有定好的日子、家里的日子，不顶着「登录」两个字 */}
-        <a href="#/wode" className={`app-acct${user ? ` is-in is-${ent.state}` : ''}`} aria-current={lit === 'wode' ? 'page' : inMine ? 'true' : undefined} aria-label={user ? `我的：${displayName(user)}，${{ checking: '正在确认会员', free: '免费版', member: '会员', error: '会员状态未取到' }[ent.state]}` : '我的'}>
+        <a href="#/wode" className={`app-acct${user ? ` is-in is-${ent.state}` : ''}`} aria-current={lit === 'wode' ? 'page' : inMine && !upTab ? 'true' : undefined} aria-label={user ? `我的：${displayName(user)}，${{ checking: '正在确认会员', free: '免费版', member: '会员', error: '会员状态未取到' }[ent.state]}` : '我的'}>
           {user ? <>
             {user.avatar ? <img src={user.avatar} alt="" /> : <span className="app-acct-i" aria-hidden="true">{displayName(user).slice(0, 1).toUpperCase()}</span>}
             <span className="app-acct-s" aria-hidden="true">{{ checking: '…', free: '免费', member: '会员', error: '未取到' }[ent.state]}</span>

@@ -8,7 +8,7 @@ import type { DigestDay } from '../domain/digest';
 import { currentLang } from '../domain/lang';
 import { anyOn, eveningAt, TA_RING, type LunarDay, type RemindSet } from '../domain/remind';
 import { apiBase, tzName } from '../services/api';
-import { gzFor, meBirth, useJia, type Jia } from '../services/jia';
+import { gzFor, jiaDue, meBirth, useJia, type Jia } from '../services/jia';
 import { hasNativeBridge } from '../services/platform';
 import { SettingsLink } from './NoNotify';
 import { useTa } from '../services/ta';
@@ -102,6 +102,20 @@ function Row({ on, set, title, say, children }: { on: boolean; set: (v: boolean)
   );
 }
 
+/** 家里人还不知道怀孕的：打开这颗，锁屏、桌面、手机日历一个字不写（盲审七 y56f-5）；默认照旧先说胎神（D-0042、D-0044）。 */
+function YunRow() {
+  const r = useRemind(), [jia] = useJia(), app = hasNativeBridge();
+  const [told] = useState(() => !!asked().yun), on = !!jia.pregnant || !!jiaDue(jia, nowClock().day), first = on && !told && !r.yun && anyOn(r);
+  useEffect(() => { if (first) setAsked('yun', 'x'); }, [first]); // 头一次开提醒时提一句，以后不再提
+  if (!on) return null;
+  return (
+    <section className="remind-card">
+      <label className="remind-switch"><span>{tidy(app ? '锁屏上不写怀孕的事' : '手机日历里不写怀孕的事')}</span><input type="checkbox" role="switch" checked={!!r.yun} onChange={(e) => saveRemind({ ...readRemind(), yun: e.target.checked ? true : undefined })} /></label>
+      <p className="remind-note">{tidy(r.yun ? '胎神、预产期、产检都不写，旁人看不出来；点开 App 照旧看得到。' : app ? '每天那句、小组件先说胎神在哪，快到时也写预产期。打开这颗就都不写。' : '日历里每天那句先说胎神在哪。打开这颗再放，就不写。')}</p>
+      {first && <p role="status">{tidy('提醒开了。不想让旁人看出怀孕的，打开这颗。')}</p>}
+    </section>
+  );
+}
 const WEEK = '一二三四五六日';
 function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; when: When }) {
   const r = useRemind();
@@ -109,7 +123,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
   const drive = useDrive(), car = drive.on;
   const [perm, setPerm] = useState<'granted' | 'denied' | 'prompt'>();
   const [days, setDays] = useState<DigestDay[]>([]);
-  const [next, setNext] = useState<Awaited<ReturnType<typeof nextUp>>>();
+  const [next, setNext] = useState<Awaited<ReturnType<typeof nextUp>> | null>(null); // null：还没取到
   const [miss, setMiss] = useState(false);
   const [no, setNo] = useState(0); // 点了不允许几回
   const [turn, setTurn] = useState(''); // 改的钟点跨过了晚上 6 点：先问一句，不自己跳成「晚上说明天」（N13-6）
@@ -123,7 +137,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
   }, []);
   // 给看一眼真排出来的头一条，不另写示例（D-0047：和排进手机的同一个结果）
   const rKey = JSON.stringify(r);
-  useEffect(() => { let live = true; void nextUp(r).then((v) => { if (live) setNext(v); }, () => {}); return () => { live = false; }; }, [days, rKey, drive.far, drive.on /* 开了「好不好走」，那句当场跟着变（N18-W） */]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { let live = true; void nextUp(r).then((v) => { if (live) setNext(v); }, () => { if (live) setNext(undefined); }); return () => { live = false; }; }, [days, rKey, drive.far, drive.on /* 开了「好不好走」，那句当场跟着变（N18-W） */]); // eslint-disable-line react-hooks/exhaustive-deps
   const change = async (p: Partial<RemindSet>, on: boolean) => {
     if (p.picked === false) setAsked('picked', 'off');
     if (p.birth === false) setAsked('birth', 'off'); // 自己关掉的，以后记了新的生日也不再替他开
@@ -138,7 +152,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
   useEffect(() => { if (no) document.querySelector('.remind-warn')?.scrollIntoView({ block: 'center' }); }, [no]);
   const any = anyOn(r), [fang] = useState(!!r.fang); // 进来时开着的，关掉以后那一格不马上收走
   const mine = <Row on={!!r.picked} set={(v) => void change({ picked: v }, v)} title="定好的日子" say="提前 7 天、前一晚 8 点、当天早上各说一次。">
-    {r.picked && <details className="remind-other"><summary>哪些会多说几次</summary><p className="remind-note">{tidy('婚礼、搬家、开业、装修、立碑要早准备，提前 45 天多说一次，定得更早的，单子上没勾的每三周问一回；出远门提前两周多说一次；理发、约饭只说前一晚和当天；每月都记的说前一晚和当天，还款的早几天说。搬完家、做完手术的，过一阵再问一声。')}</p></details>}
+    {r.picked && <details className="remind-other"><summary>哪些会多说几次</summary><p className="remind-note">{tidy('婚礼、搬家、开业、装修、立碑要早准备，提前 45 天多说一次，定得更早的，单子上没勾的每三周问一回；出远门提前两周多说一次；理发、约饭只说前一晚和当天；每月都记的说前一晚和当天，还款的早几天说。搬完家、做完手术的，过一阵再问一声。提前 7 天正赶上过年的，挪到年前说。')}</p></details>}
     {r.picked && <label className="remind-switch"><span>{tidy('辞职、看病这类，锁屏上不写是什么事')}</span><input type="checkbox" role="switch" checked={!r.full} onChange={(e) => void change({ full: e.target.checked ? undefined : true }, !e.target.checked)} /></label> /* 近视手术不怕人看见的，关掉就写全（10g-A）；和定日卡上那个勾同一个方向，不一正一反（31i-5） */}
     {r.picked && <p className="remind-note">{tidy(r.full ? '辞职、看病、手术这类也写全，要备什么一起说。桌面和首页上照旧不写；自己勾了「不写是什么事」的，锁屏上也不写。' : '只写「明天有件你记下的事」，点开才看得到是什么。别的事照写名字；有哪件不想写出来的，在那件的卡片上勾「不写是什么事」。')}</p>}
     <Picks xs={picks} />
@@ -160,8 +174,10 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
           {!drive.on && drive.far && <label className="remind-time">{tidy('平常几点出家门（选填）')}<DateBox type="time" value={drive.t ?? ''} onChange={(e) => putDrive({ t: e.target.value || undefined })} /></label> /* r03 最想要的：避开几点后面接「你 6 点 40 分走，9–11 点找地方歇一歇」 */}
         </>}
         {miss && !days.length && <p className="remind-note" role="status">{tidy('没取到往后的日子，过一会儿自动再试。')}</p>}
+        {next === null && <blockquote className="remind-peek is-wait" aria-hidden="true" />}{/* 先占好位置：晚半秒才出，会把下面的开关推走（盲审七 y46f-19） */}
         {next && <blockquote className="remind-peek"><small>{tidy(r.daily ? (next.daily ? '下一条会是这样' : '先响的是别的提醒，会是这样' /* 每天那句点掉了周三，周三响的是家里的日子：不写明像星期没设成（盲审六 x38m-3）；给的照旧是真排的头一条（D-0047 第 26 条） */) : '开了以后是这样') /* 没开的时候不说「下一条」 */}</small>{next.say /* 锁屏上也是排满再折，不按词收短（盲审六 x43f-L6） */}</blockquote>}
       </Row>],
+      ['yun', <YunRow />],
       ['picked', mine],
       ['drive', car && <section className="remind-card"><h2>出车</h2><DriveAsk /></section>],
       ['cut', (r.cut || doneDates(nowClock().day).some((x) => x.event === 'titou')) /* 剪过一回的，那一问没点也能在这里开（r25d-2） */ && <Row on={!!r.cut} set={(v) => void change({ cut: v }, v)} title="该理发了" say="剪完满三周起，头一个合适的日子提前三天说，好先约。">
@@ -314,7 +330,7 @@ function WebRemind({ jia, picks, shen, when }: { jia: Jia; picks: Coming[]; shen
   const ask = useTo(), to = /^(moon|ya|gods|fest)$/.test(ask) ? 'day' : ask; // 网页都在订日历那一格
   const me = !!meBirth(jia), [cal] = useState(() => /[?&]from=cal/.test(location.hash));
   const [had] = useState(() => picks.filter(calIn).map((x) => x.key)), rest = picks.filter((x) => !had.includes(x.key)); // 放过的写「已放进」，不再劝他放第二份（L06g-6、N01g-2）
-  const feed: [string, ReactNode] = ['day', <>{(me || cal) && <DailyCard picks={picks} me={me} />}<CalFeed shen={shen} when={when} /></>];
+  const feed: [string, ReactNode] = ['day', <>{(me || cal) && <DailyCard picks={picks} me={me} />}{me && <YunRow />}<CalFeed shen={shen} when={when} /></>];
   const all = picks.length > 0 && !rest.length, put = all ? picks : rest;
   const mine = <section className={`remind-card${rest.length ? ' is-got' : ''}`}>
     <h2>定好的日子</h2>

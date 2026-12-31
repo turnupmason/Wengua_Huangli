@@ -3,6 +3,7 @@
 .tear > b { padding-top: 4px; box-sizing: border-box; background: radial-gradient(circle, rgba(255, 250, 240, 0.6) 0.8px, transparent 1px) 0 1px / 7px 3px repeat-x, #1d2c28; color: #fffaf0; font-size: 8px; }
 .tear > span { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px; }
 .tear > span > span { display: grid; justify-self: end; color: var(--mo-2); font-size: 8px; line-height: 1.15; }
+.tear > span > span:has(> :nth-child(5)) { line-height: 1; } /* 「十一月廿二」不顶到绿头（盲审七 y40m-15） */
 .tear > span > strong + span { justify-self: start; }
 .tear i { font-style: normal; }
 .tear strong { font: 900 34px / 1 var(--hd); font-variant-numeric: lining-nums; }
@@ -11,7 +12,7 @@
 .tear > em > i:last-child { background: var(--xiong); }
 .app :is(.tear-go, .next-thing > .tear-go) { display: flex; align-items: center; gap: 14px; width: fit-content; max-width: 100%; min-height: 44px; color: var(--mo); font: var(--fs-md) / 1.6 var(--sn); text-decoration: none; }
 .app.app a.tear-go { position: relative; box-sizing: border-box; width: 100%; padding-right: 22px; }
-.app a.tear-go .go { position: absolute; right: 3px; top: 50%; translate: 0 -50%; margin: 0; color: var(--mo-3); } /* › 靠最右，同上面几行（feel.css .go-rows） */
+.app a.tear-go .go { position: absolute; right: 0; top: 50%; translate: 0 -50%; margin: 0; color: var(--mo-3); } /* › 靠最右，同上面几行（feel.css .go-rows） */
 .app .tear-go > span:last-child { min-width: 0; } /* 整块都点得到，不画线；线只留给句子里的链接（D-0046 第 4 条，盲审六 x40f-14） */
 @media (min-width: 900px) { .pick-fixed .next-thing > .tear-go { flex-basis: 100%; } }
 .app .today-own > .tear-go { margin: 10px 0 12px; }

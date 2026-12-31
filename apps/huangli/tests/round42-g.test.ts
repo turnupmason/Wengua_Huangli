@@ -20,7 +20,7 @@ describe('搜一件事', () => {
     expect(searchEvents('跟他说清楚', NOW).none).toMatch(/^两个人的事/);
     expect(searchEvents('老是梦见同一个人', NOW).none).toContain('想梦');
     for (const q of ['公寓', '单身公寓', '穿堂风', '厨房对门']) expect(searchEvents(q, NOW).hits.map((h) => h.id), q).toEqual(['anchuang']);
-    expect(searchEvents('大扫除', NOW).none).toContain('是2027年1月30日（周六）或1月31日（周日）');
+    expect(searchEvents('大扫除', NOW).none).toContain('就是2027年1月31日（周日）');
   });
 });
 

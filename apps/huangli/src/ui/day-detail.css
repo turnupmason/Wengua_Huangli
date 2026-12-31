@@ -72,6 +72,7 @@
 .app .alm-tag { border-radius: 4px; }
 .app .alm-why-head > .alm-why-sym { display: none; }
 .app .alm-verdict p.is-bad > .alm-why-mk { color: var(--xiong); font-style: normal; font-weight: 600; }
+.app .alm-verdict p:is(.is-good, .is-bad) > .alm-why-mk { display: inline-block; inline-size: calc(1.3em - 0.25em); text-indent: 0; } /* 折下来的那行和第一行对齐（盲审七 y33f-30） */
 .app .alm-verdict p.is-good > .alm-why-mk { color: var(--ji); font-style: normal; font-weight: 600; }
 .app .alm-page .alm-side .alm-verdict > .alm-verdict-head:not(:has(.alm-minnan)) ~ .alm-verdict-sum { margin-top: 0; color: var(--mo); font-weight: 600; }
 .app .alm-side .alm-hours > * { margin-block: 0 8px; }

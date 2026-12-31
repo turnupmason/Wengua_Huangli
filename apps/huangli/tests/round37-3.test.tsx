@@ -95,13 +95,13 @@ describe('神诞与斋日', () => {
     const [head, say] = await go('真人');
     expect(head).toMatch(/^.+真人圣诞：2027年/); expect(say).toBe('名字里有「真人」的有 11 位，从2027年3月8日往后，最近的排在前面。'); cleanup();
     const [h2, s2] = await go('观音');
-    expect(h2).toBe('观音：2027年3月26日\u00a0周五'); expect(s2).toContain('一年有 2 个日子');
+    expect(h2).toBe('观音：2027年3月26日（周五）'); expect(s2).toContain('一年有 2 个日子');
   });
   it('找神佛：换成下一年的日子以后按先后排，前五个才是「最近的」', async () => {
     const c = await find('2026-06-01', '真人');
     const ds = [...c.querySelectorAll('.dj-ans-rows dd')].map((x) => /(\d{4})年(\d+)月(\d+)日/.exec(x.textContent ?? '')!.slice(1).map((n) => n.padStart(2, '0')).join('-'));
     expect(ds[0]).toBe('2026-07-04'); expect(ds).toEqual([...ds].sort());
-    expect(c.querySelector('.dj-ans-rows dd')!.textContent).toMatch(/7月4日\u00a0周六/); // 日期和星期之间是不断行空格，不会被吃掉
+    expect(c.querySelector('.dj-ans-rows dd')!.textContent).toMatch(/7月4日（周六）/);
   });
   it('找神佛：一天记了几位的，一位一块（放不下整位换行，不把名字拆在两行）；字照旧', async () => {
     const c = await find('2026-06-01', '真人');
@@ -135,7 +135,7 @@ describe('神诞与斋日', () => {
     cleanup();
     // 找神佛：关公最近的是五月十三，书上那句是「关圣帝君降神」，名目叫「降神日」（和提醒、日历订阅同一个，D-0047 第 55 条）
     const g = await copy(await open(/找神佛/, '2026-12-24', '关公'));
-    expect(g.slice(1, 5)).toEqual(['关圣帝君降神日：2027年6月17日', '周四，农历五月十三', '出自《玉匣记》', '一年有 2 个日子，这是最近的一个']);
+    expect(g.slice(1, 5)).toEqual(['关圣帝君降神日：2027年6月17日', '周四，农历五月十三', '出自《玉匣记》', expect.stringMatching(/^《玉匣记》一年记了 2 个日子：农历五月十三、\S+月\S+；民间也有六月廿四拜的$/)]);
     cleanup();
     // 财神：头一行是民间的正月初五，照实说不出自书
     const cai = await copy(await open(/找神佛/, '2026-12-24', '财神'));
@@ -269,8 +269,8 @@ describe('宿曜本命宿', () => {
     ]);
     // 和一周表同一份：表里标「宜」的就是那四天，标「不宜」的就是那一天
     const rows = [...c.querySelectorAll('.dj-tt li')].map((li) => [li.querySelector('b')!.textContent!.replace(/\s.*/, ''), li.firstElementChild!.textContent]);
-    expect(rows.filter(([, t]) => t === '宜').map(([d]) => d)).toEqual(['12月24日', '12月26日', '12月28日', '12月29日']);
-    expect(rows.filter(([, t]) => t === '不宜').map(([d]) => d)).toEqual(['12月27日']);
+    expect(rows.filter(([, t]) => t === '宜').map(([d]) => d)).toEqual(['12月24日（周四）', '12月26日（周六）', '12月28日（周一）', '12月29日（周二）']);
+    expect(rows.filter(([, t]) => t === '不宜').map(([d]) => d)).toEqual(['12月27日（周日）']);
     // 位次在书里：荣安成友亲各有所宜，衰危坏不宜出行等（卷上）
     for (const p of ['安', '成', '友', '亲']) expect(settle(p, () => undefined).bu).toBe('没有特别要避的');
     expect(settle('坏', () => undefined).bu).toContain('出远门');
@@ -348,8 +348,8 @@ describe('本命与流年', () => {
     fireEvent.change(c.querySelector('input[inputmode=numeric]')!, { target: { value: '2027' } }); fireEvent.click(btn(c, /看本命/));
     await waitFor(() => expect(text(c)).toContain('2027年'));
     expect(text(c)).toMatch(/虚岁 44（农历生年照填的出生那天查，不换成北京时间），男命值「太阴」/); expect(text(c)).toContain('属牛'); expect(text(c)).toContain('平常按正月初一算是属鼠');
-    setDate(c, '1985-02-18'); setDate(c, '1985-02-19'); fireEvent.click(btn(c, /^男$/)); fireEvent.click(btn(c, /看本命/)); // 手改过生日的，时刻、出生地清掉：一样是腊月三十，不用再说那一句
-    await waitFor(() => expect(text(c)).toMatch(/虚岁 44，男命值「太阴」/));
+    setDate(c, '1985-02-18'); setDate(c, '1985-02-19'); fireEvent.click(btn(c, /^男$/)); fireEvent.click(btn(c, /看本命/)); // 改掉再手填同一天：照「我家」里这一位的时刻、出生地，和点他带进来一样（盲审七 y28f-1）
+    await waitFor(() => expect(text(c)).toMatch(/虚岁 44（农历生年照填的出生那天查，不换成北京时间），男命值「太阴」/));
     expect(text(c)).toContain('平常按正月初一算是属鼠');
   });
   it('金星那句贴着原文说「肚腹」，原话点得开；水星同样（D-0047 第 2 条）', async () => {
@@ -390,7 +390,7 @@ describe('本命与流年', () => {
     cleanup();
     expect(text(await run('1941-06-01', /^女$/))).not.toContain('有身孕'); // 虚岁 87，同是罗睺
     cleanup();
-    expect(text(await run('1995-06-01', /^女$/))).toContain('身体：留心眼睛；有身孕的多仔细'); // 虚岁 33，大人照旧
+    const grown = text(await run('1995-06-01', /^女$/)); expect(grown).toContain('身体：留心眼睛'); expect(grown).not.toMatch(/有身孕|生养/); // 盲审七 y56f-3：大人也不说怀孕的话
     cleanup();
     expect(text(await run('1996-06-15', /^男$/))).toMatch(/男命值「[^」]+」。书上说：/); // 白话里没有「书上」的，照旧带「书上说：」
   });
@@ -422,7 +422,7 @@ describe('文昌位与考试', () => {
     return text(c);
   };
   it('「我家」里海外出生的大人：生年按换成北京时间以后的，和本命、今日页同一个（纽约 1984-02-04 10:30 是北京 23:30，立春 23:18 已过）', async () => {
-    expect(root('src/ui/dianji/tools/WenchangTool.tsx')).toMatch(/gzFor\(jia, f\.birth\)/); expect(root('src/ui/dianji/tools/WenchangTool.tsx')).not.toMatch(/bjOf/); // 家里人用全站那一个算法；yearGz 只给不在「我家」、又填了时刻的立春日生人
+    expect(root('src/ui/dianji/tools/WenchangTool.tsx')).toMatch(/yearGz\(\.\.\.toBeijing\(f\.birth, f\.time, f\.tz\)\)/); expect(root('src/ui/dianji/tools/WenchangTool.tsx')).not.toMatch(/bjOf/); // 照表上的时刻、出生地换成北京时间（家里人的由 bornOf 带进来），和 gzFor 同一个结果
     expect(mainZhi(wenchang('甲子', '2026-12-24')).zhi).toBe('巳'); expect(mainZhi(wenchang('癸亥', '2026-12-24')).zhi).toBe('卯');
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', single: true, sex: '男', nanName: '甲先生', birth: '1984-02-04', time: '10:30', tz: 'America/New_York' }] }));
     const { container: c } = render(<WenchangTool />);

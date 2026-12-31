@@ -58,7 +58,7 @@ export function Direction({ value, onChange, allowNone, none, onNone, of = '' }:
         {/* 第四轮 B-16、B-45：租房、住宿舍不知道朝向的也能选，不挡结果 */}
         {allowNone && <button type="button" aria-pressed={!!none} className="none" onClick={() => { onNone?.(true); onChange(''); }}>{tidy('不知道朝向、住宿舍或不看房子') /* 复审 g2-60：不用斜杠拼三个选项；租房、住宿舍照样点得到（第四轮 B-45） */}</button>}
       </div>
-      <CompassGo title="量大门朝向" how={'站在门里一米左右，面朝门外。\n公寓量自家入户门，铺子量铺门。'} say={(d) => `大门朝${menXiang(shanFromFacing(d)).dir}`} onPick={take}>用手机量大门朝向</CompassGo>
+      <CompassGo title="量大门朝向" how={'站在门里一米左右，面朝门外。\n公寓量自家入户门，自家院子量堂屋的门，铺子量铺门。'} say={(d) => `大门朝${menXiang(shanFromFacing(d)).dir}`} onPick={take}>用手机量大门朝向</CompassGo>
       <details className="alm-jia-fine">
         <summary>{tidy("更细：24 个方向，或用指南针度数")}</summary>
         <div className="alm-jia-compass">

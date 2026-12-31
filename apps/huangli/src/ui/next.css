@@ -18,7 +18,7 @@
 .home-rows li > .next-thing { grid-column: 1 / -1; }
 .app .home-rows button, .app .next-thing .is-quiet, .app .next-on .is-quiet { min-width: 44px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--mo-3); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .home-acts { display: flex; flex-wrap: wrap; gap: 8px; }
-.home-acts > small { flex: 1 0 100%; }
+.home-acts > :is(small, .home-form) { flex: 1 0 100%; box-sizing: border-box; } /* 「已经生了」点开的那张表铺满，不只占半边（盲审七 y12f-13） */
 .next-ask + .add-cal, .add-cal + .next-ask { margin-top: 12px; }
 .yue-again { display: grid; gap: 8px; margin-block: 12px 4px; } /* 和上面「放进手机日历」隔开，不两颗挨着（r24k-6） */
 .app .yue-again .add-cal > button { border-color: var(--rule-2); background: var(--leaf); color: var(--mo); }
@@ -155,7 +155,7 @@ html[data-fs='3'] .guonian .home-rows a + small { margin: -6px 0 6px; } /* 字�
 .next-quick > .is-quiet { grid-area: 1 / 2; }
 .next-quick.is-row { padding: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; }
 .app .next-quick.is-row > .next-link { position: relative; width: 100%; padding-right: 22px; font-weight: 400; }
-.app .next-quick.is-row > .next-link .go { position: absolute; right: 3px; top: 50%; translate: 0 -50%; margin: 0; color: var(--mo-3); }
+.app .next-quick.is-row > .next-link .go { position: absolute; right: 0; top: 50%; translate: 0 -50%; margin: 0; color: var(--mo-3); }
 .next-quick > .home-form { width: 100%; box-sizing: border-box; padding-inline: 0; background: none; }
 .next-quick > .keep-note { padding: 0; background: none; }
 .app .home-rows .next-link { padding: 0; }
@@ -170,6 +170,10 @@ html[data-fs='3'] .guonian .home-rows a + small { margin: -6px 0 6px; } /* 字�
 .alm-state + .next-thing { margin: 10px 0 14px; } /* 选日子「出远门」：回程哪天 */
 .app .next-thing:has(> .add-cal) .next-ask .add-cal > button { border-color: var(--rule-2); background: var(--leaf); color: var(--mo); }
 .app .next-ask > .next-tick { flex: 1 1 100%; }
+/* App 定日卡：「到时提醒我」「加到日历」排一行，放好以后那句占满（盲审七 y01f-9） */
+.next-two { display: flex; flex-wrap: wrap; gap: 8px 10px; }
+.next-two > :is(:not(.home-acts), :has(small)) { flex: 1 1 100%; }
+.next-two:empty { display: none; }
 /* 几颗按钮一行两颗一样宽；单独的一颗占满（r31h-排11：四颗三种宽、排三行）。 */
 .home-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .home-two > * { grid-column: 1 / -1; min-width: 0; }

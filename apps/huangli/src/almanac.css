@@ -68,6 +68,7 @@
 .alm-jia summary .alm-jia-must { color: var(--zhu, var(--xiong)); font-weight: 600; }
 .alm-jia-birth { display: grid; gap: 6px; container-type: inline-size; min-width: 0; }
 .alm-jia-cal, .alm-jia-eight { display: flex; flex-wrap: wrap; gap: 6px; }
+.alm-jia-cal button { min-width: 5.4em; } /* 选中的多一个「✓」，两颗不跟着变宽 */
 .alm-jia-cal button, .alm-jia-eight button, .alm-jia-add { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo-2); font: var(--fs-md) var(--sn); cursor: pointer; }
 .alm-jia-eight button { min-width: 3.4em; }
 .alm-jia-eight button.none { flex-basis: 100%; }
@@ -142,7 +143,7 @@
   appearance: none; -webkit-appearance: none; height: 44px; padding: 0 20px 0 6px; border: 0; border-radius: 10px; background: transparent; color: var(--mo); cursor: pointer;
   font: 600 var(--fs-2xl) var(--hd); letter-spacing: 0.04em;
   background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-position: right 8px center, right 3px center; background-size: 5px 5px; background-repeat: no-repeat;
+  background-position: right 8px top calc(50% + 2.5px), right 3px top calc(50% + 2.5px); /* ▾ 和两边的 ‹ › 一条中线（盲审七 y41f-4） */ background-size: 5px 5px; background-repeat: no-repeat;
 }
 @media (hover: hover) { .alm-ym select:hover { background-color: var(--rule); } }
 .alm-today-btn { margin-left: auto; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--zhu); background: none; color: var(--zhu); font: var(--fs-md) var(--sn); cursor: pointer; }
@@ -311,7 +312,7 @@ html[data-fs='3'] .alm-rank-head i { display: table; margin: 0 0 4px; } /* 超�
 .alm-why-all summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; list-style: none; color: var(--jin); font: 600 var(--fs-sm) var(--sn); }
 .alm-why-all summary::-webkit-details-marker { display: none; }
 .alm-why-note { color: var(--mo-3); font: var(--fs-md)/1.6 var(--sn); }
-.alm-why-note.is-say { color: var(--mo); font-size: var(--fs-lg); } /* 搜到「不用挑日子」的，这句就是答案（盲审六 x25f-12） */
+.alm-why-note.is-say, .is-say > .alm-why-note { color: var(--mo); font-size: var(--fs-lg); } /* 搜到「不用挑日子」的，这句就是答案（盲审六 x25f-12） */
 .alm-why-note.alm-taishen { color: var(--mo); }
 .alm-basis-title { margin: 0 0 4px; font: 600 var(--fs-lg)/1.4 var(--hd); letter-spacing: 0.08em; color: var(--mo); }
 .alm-src { margin: 4px 0 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-3); }
@@ -467,11 +468,11 @@ html[data-fs='3'] .alm-rank-head i { display: table; margin: 0 0 4px; } /* 超�
 /* 事项搜索 */
 .alm-search { margin: 0 0 12px; }
 .alm-search input { box-sizing: border-box; width: 100%; max-width: 420px; min-height: 48px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); }
-.alm-search input:focus-visible { outline: 2px solid var(--zhu); outline-offset: 1px; }
+.alm-search input:focus-visible { outline: 2px solid var(--zhu); outline-offset: -1px; }
 .alm-found { display: grid; gap: 8px; margin-bottom: 4px; }
 .alm-hit { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; }
 .alm-hit :is(button, a) { box-sizing: border-box; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
-.alm-hit.is-many { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; } /* 和下面事项目录同一个格子（盲审五 w32m-10） */
+.alm-hit.is-many { display: grid; align-items: stretch; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; } /* 和下面事项目录同一个格子（盲审五 w32m-10） */
 .alm-hit.is-many :is(button, a) { padding: 2px 4px; line-height: 1.3; }
 .app .alm-hit a { display: grid; place-items: center; text-align: center; text-decoration: none; }
 .alm-found > .is-many + .is-many { margin-top: 10px; }
@@ -480,6 +481,7 @@ html[data-fs='3'] .alm-rank-head i { display: table; margin: 0 0 4px; } /* 超�
 .alm-hit button.on { border-color: var(--zhu); color: var(--zhu); font-weight: 600; }
 .alm-hit small { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .alm-found :is(.alm-why-note:has(> a), .alm-hit + .alm-why-note) { margin: 0; }
+.alm-found :is(.alm-why-note.is-say, .is-say > .alm-why-note, .is-say + .alm-why-note, div > .alm-why-note) { margin: 4px 0; } /* 两段答话挨着，中间不空一大块（盲审七 y32f） */
 .alm-found .alm-why-note a { display: inline-flex; align-items: center; min-height: 44px; color: var(--zhu); font-weight: 600; }
 .alm-search input::-webkit-search-cancel-button { display: none; } /* 旁边有「清空」 */
 /* 第七轮 N12（y1）：只在手机、平板（选事区收成一行时）藏；桌面选事区一直摊开，搜索框照留 */

@@ -85,7 +85,7 @@ export function Feel() {
         setTimeout(() => { delete el.dataset.retry; if (el.isConnected && el.textContent === '重试') setGone({ say: '还没连上，过一会儿再试' }); }, 1500);
       }
       if (el.matches('.app-tabbar a, .app-tabs a')) { if (el.getAttribute('href') === (location.hash || '#/today')) window.scrollTo({ top: 0, behavior: calm() ? 'instant' : 'smooth' }); return; }
-      const label = el.getAttribute('aria-label') || (el.textContent === '取消定日' ? '取消定日' : ''), off = /^([去删]掉|取消定日|还清|以后每月都不记)/.test(label) && !el.closest('.today-often'); // 「取消定日」和「去掉」一样：点了就没，要能撤回
+      const label = el.getAttribute('aria-label') || (el.textContent === '取消定日' ? '取消定日' : ''), told = el.dataset.off /* 按钮自己写好撤回时说哪句 */, off = !!told || /^([去删]掉|取消定日|还清|以后每月都不记)/.test(label) && !el.closest('.today-often'); // 「取消定日」和「去掉」一样：点了就没，要能撤回
       if (byKey && el.matches('button')) keepSpot(el, off);
       const was = mine(), y = scrollY, at = page();
       own = false;
@@ -96,7 +96,7 @@ export function Feel() {
         if (!off) { if (keys.some((k) => kindOfKey(k) === 'mine') && !el.matches(SELECT)) haptic('ok'); return; }
         haptic('off');
         const stale = () => keys.some((k) => (localStorage.getItem(k) ?? undefined) !== now[k]);
-        setGone({ say: label.startsWith('以后') ? label : `已${label}`, stale, undo: () => {
+        setGone({ say: told ?? (label.startsWith('以后') ? label : `已${label}`), stale, undo: () => {
           // 整份写回：这几秒里又改过的，写回去会把后来改的也盖掉，不撤
           if (stale()) return false;
           for (const k of keys) if (was[k] === undefined) localStorage.removeItem(k); else localStorage.setItem(k, was[k]);

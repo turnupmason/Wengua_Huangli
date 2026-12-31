@@ -25,7 +25,7 @@ export function taishenPlace(zhan: string): string {
 }
 /** 「外东南」→「屋外东南方」，「房内北」→「屋里北边」。 */
 export const taishenFang = (fang: string) => fang.replace(/^外(.+)$/, '屋外$1方').replace(/^房内(.+)$/, '屋里$1边');
-/** 某天胎神在哪一句，不带句号：「胎神在卧房的床：别打孔、别搬重物」；和今日页首屏同一句（plain.ts taishenSay）。手机里就能算，排提醒、小组件用。 */
+/** 某天胎神在哪一句，不带句号：「胎神在卧房的床：那儿别打孔、搬重物，别处照常」；和今日页首屏同一句（plain.ts taishenSay）。手机里就能算，排提醒、小组件用。 */
 export function taishenTop(date: string): string {
   const t = (DAY as Record<string, { zhan: string; fang: string }>)[dayGz(date)];
   return taishenSay(`这天在${taishenPlace(t.zhan)}一带、${taishenFang(t.fang)}；农历这个月在屋里。`, '')?.top ?? '';
@@ -67,10 +67,10 @@ export function taishenHeed(lunarLabel: string, ganzhi: string, what: string): s
   for (let i = k; k >= 0 && ms.length < 12 && taishenMonthWarn(`${MS[i % 12]}月`, w); i++) ms.push(`${MS[i % 12]}月`);
   const yue = `农历${ms.join('、')}`;
   const head = m && d ? `${yue}胎神在${at}，这天胎神也正在${at}` : m ? `${yue}胎神在${at}、这天不在` /* 第十轮复测 z7-N1 */ : `这天胎神正在${at}`;
-  if (what === 'banjia') return `${head}：搬家时床先不动，安床${m ? '可提前或延后' : '另挑一天'}`;
+  if (what === 'banjia') return `${m && !d ? `${yue}胎神在床` : head}：搬家时床请别人搬，摆好就别再挪；讲究的另挑一天安床`; // 「床先不动」读不出晚上睡哪（盲审七 y56f-15）
   // fix16 B3-12（y3）：这天就是本月最好的一天时，「另挑一天」和「最吉」自相矛盾——说清只是老说法提醒、等级不变，介意的再另挑
   // 1.28.0（D-0024 第 13 点）：安灶胎神在灶的月份同安床排后，同一句
-  return m ? `${head}，${w === 'anzao' ? '安灶' : '安床'}能等的过了农历${ms[ms.length - 1]}再办，等不了的${d ? '另挑一天' : '这天可以办'}` : `${head}，介意的${w === 'anzao' ? '安灶' : '安床'}另挑一天（老说法，只提醒，等级不变）`;
+  return m ? `${head}，${w === 'anzao' ? '安灶' : '安床'}能等的过了农历${ms[ms.length - 1]}再办，等不了的${d ? '另挑一天' : '这天可以办'}` : `${head}，老讲究先别动${at}，${w === 'anzao' ? '安灶' : '安床'}另挑一天`;
 }
 /** 候选卡、核对单那一句（第七轮 C12：月胎神之外，这天日胎神正占床、灶的也写）。 */
 export function taishenWarn(lunarLabel: string, ganzhi: string, what: string): string {

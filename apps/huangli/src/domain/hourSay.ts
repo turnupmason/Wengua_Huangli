@@ -22,7 +22,7 @@ export const farAvoid = (hours: ZiliaoHour[], skip?: { has(zhi: string): boolean
 export const beforeDawn = (v: string) => ` ${v}`.replace(/^ 23–(\d+)(?=、)/, (_, b: string) => `${+b > 5 ? '早上' : '凌晨'} ${b} 点以前`);
 /** 「出远门」那一行：避开哪几个时辰。abroad：人在海外说飞机、火车（r17-10）；must：前面已说「非走不可的」。 */
 /** none：今天剩下的时辰个个是凶，没有可避的（盲审三 t01f-4、t02m-11）。 */
-export const farRowSay = (v: string, none = false, w = '' /* 白天「大凶」的几段：和选日子那张卡一样点出来 */) => none ? '今天剩下的钟点都不算好，照方便的走，路上慢一点。' : `${w ? `最要避开 ${w}；` : ''}避开${v ? `${beforeDawn(v)}，标「凶」的也别挑` : '标「凶」的时辰就行'}。`;
+export const farRowSay = (v: string, none = false, w = '' /* 白天「大凶」的几段：和选日子那张卡一样点出来 */) => none ? '今天剩下的钟点都不算好，照方便的走，路上慢一点。' : w && !v ? `最要避开 ${w}；别的标「凶」的也别挑。` /* 先说最要避开两个、又说避开标凶的就行，读两遍才懂（盲审七 y49m-12） */ : `${w ? `最要避开 ${w}；` : ''}避开${v ? `${beforeDawn(v)}，标「凶」的也别挑` : '标「凶」的时辰就行'}。`;
 export const isNightHour = (zhi: string) => '亥子丑寅'.includes(zhi);
 /** 交节注意先写办事地钟点，括号里的北京时间不参与时辰显示。 */
 export function jieClock(h: { notes?: string[] }) {
@@ -187,7 +187,7 @@ export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: s
   let s: string;
   switch (h.verdict) {
     case '大吉':
-      s = tianmen ? (h.huang ? '黄道，又有贵人当值' : '虽是黑道，但有贵人当值，凶神都躲开') : h.huang ? `黄道${goods ? `，又${goods}` : ''}` : `虽是黑道，但${goods || '有吉神照着'}`;
+      s = tianmen ? (h.huang ? '黄道，又有贵人当值' : '虽是黑道，但有贵人当值，凶神都躲开') : h.huang ? `黄道${goods ? `，又${goods.replace(/^喜神/, '逢喜神')}` : ''}` : `虽是黑道，但${goods || '有吉神照着'}`;
       break;
     case '吉':
       // 有降等原因的写出来（第四轮 C-05：相害、孤辰降了等，理由却只讲好处）
@@ -354,15 +354,17 @@ export function usableWhenNone<T extends H & { range?: string }>(hours: T[], ban
   const after = hours.filter((h) => ok(h) && jieTag(h).startsWith('跨交节') && ['大吉', '吉', '次吉'].includes(h.verdict));
   return { calm, out, after };
 }
+/** 出殡、安葬上午没有能用的，中午到傍晚还能用的：照实列，不说「时段外、另挑一天」（盲审七 y51m-4：上面说只有 11–13 点能用，下面叫人换日子）。别的事给空。 */
+export const pmOut = <T extends { zhi: string }>(out: T[], win = DEFAULT_WINDOW): T[] => (win === '卯辰巳' ? [...'午未申酉'].flatMap((z) => out.filter((h) => h.zhi === z)) : []);
 /** 出殡、安葬先挑上午（1.26.0）：上午没有吉时、午后有的照实说，不说「白天没有吉时」（盲审五 w51m-1）；日课单、选日子同一句。别的事给空。 */
 export function noonSay(hours: (H & { range: string })[], ban: Set<string> = new Set(), win = DEFAULT_WINDOW): string {
   if (win !== '卯辰巳') return '';
   const good = hours.filter((h) => !ban.has(h.zhi) && !preJie(h) && !noRec(h) && /吉/.test(h.verdict)), has = (z: string) => good.some((h) => h.zhi === z);
-  const pm = [...'午未申'].map((z) => (has(z) ? z : ' ')).join('').trim();
+  const pm = [...'午未申'].map((z) => (has(z) ? z : ' ')).join('').trim(), [one, two] = pm.split(/ +/);
   if (!pm || has('辰') || has('巳')) return '';
   const half = usableWhenNone(hours, ban, win).after.find((h) => '辰巳'.includes(h.zhi));
   // 11 点起的叫「中午」：不说「午后有 11–13 点」，和下面「11–13 点，中午」一个叫法（盲审六 x35m-2）
-  return `上午${half ? `只有${afterLabel(half)}可以用` : ' 7–11 点没有吉时'}，${pm[0] === '午' ? (pm[1] === '未' ? '中午起' : '中午') : '午后'}有 ${pm.split(/ +/).map(windowText).join('、')}`;
+  return `上午${half ? `只有${afterLabel(half)}可以用` : ' 7–11 点没有吉时'}，${pm[0] === '午' ? (pm[1] === '未' ? '中午起' : '中午') : '午后'}有 ${windowText(one)}${two ? `，下午有 ${windowText(two)}` /* 15–17 点不叫中午（盲审七 y51m-8） */ : ''}`;
 }
 /**
  * 创始人 2026-12-18（D-0035 追加，R-YXJ-2D0-009）：婚嫁时段里能推荐的、不凶的都没有，只剩和新人相刑、相破、相害（F19 不推荐）的时辰时，
@@ -380,11 +382,17 @@ export function xphFallback<T extends H & { range: string }>(hours: T[], ban: Se
   return { h, kinds: kindsOf([h]), all: kindsOf(hours.filter((x) => win.includes(x.zhi) && isXph(x) && !preJie(x) && R.includes(x.verdict))) };
 }
 // 第九轮 X5（k19-B4、m3-B2、w10-B4）：刑破害不说成「相冲」；退一步的这个时辰页面「不推荐」那行不再列（PickView OtherHours skip），免得「可用卯时」紧接「不推荐：卯时」
-export const xphSay = (x: { h: H & { range: string; notes?: string[] }; kinds: string; all?: string }, win = DEFAULT_WINDOW) => `${windowText(win)}剩下的好时辰都和新人${x.all || x.kinds || '相刑、相破或相害'}，实在要用这天，可退一步用${hourLabel(x.h).replace(/）$/, `；也和新人${x.kinds || '不合'}）`) /* 第九轮回归 N4：不两个括号连着 */}，介意的另挑一天`;
+export const xphSay = (x: { h: H & { range: string; notes?: string[] }; kinds: string; all?: string }, win = DEFAULT_WINDOW) => `${windowText(win)}的好时辰都和新人${x.all || x.kinds || '相刑、相破或相害'}，实在要用这天，可退一步用${hourLabel(x.h).replace(/）$/, `；也和新人${x.kinds || '不合'}）`) /* 第九轮回归 N4：不两个括号连着 */}，介意的另挑一天`;
 /** 跨交节、后段能用的时辰：「亥时后段（22:10 以后，夜里）」（时段词同 server/almanac.ts named，第九轮 RF5）。 */
 export function afterLabel(h: { zhi: string; notes?: string[] }) {
   const clock = jieClock(h);
   return `${h.zhi}时后段（${clock ? `${clock.at} 以后` : '交节以后'}，${hourTag(h.zhi)}）`;
+}
+/** 交节那天，荐的都在午后、上午交节以后那半截也好：说一声，上午去的人用得上（盲审七 y18m-8：清明 8:18 交节，扫墓多在上午）。没有给空。 */
+export function halfMorning(hours: (H & { notes?: string[] })[], ban: Set<string> = new Set(), win = DEFAULT_WINDOW): string {
+  const bs = bestHours(hours, ban, win).hours, am = (z: string) => '辰巳'.includes(z);
+  const h = bs.length && !bs.some((b) => am(b.zhi)) ? hours.find((x) => am(x.zhi) && win.includes(x.zhi) && !ban.has(x.zhi) && !noRec(x) && jieTag(x).startsWith('跨交节') && ['大吉', '吉', '次吉'].includes(x.verdict)) : undefined, at = h && jieClock(h)?.at;
+  return at ? `上午去的，${at}–${h!.zhi === '辰' ? 9 : 11} 点也能用` : '';
 }
 /** 时段外（夜里、清早）的大吉、吉：不进推荐，折起来另列「夜里还有」，不叫首选。 */
 export const nightGood = <T extends H>(hours: T[], ban: Set<string> = new Set(), win = DEFAULT_WINDOW) => orderHours(hours.filter((h) => !win.includes(h.zhi) && !ban.has(h.zhi) && !preJie(h) && !noRec(h) && ['大吉', '吉', '次吉'].includes(h.verdict) /* 盘上「次吉」也是绿的，漏数了就和格子对不上（s30m-1） */));

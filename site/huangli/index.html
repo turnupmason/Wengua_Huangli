@@ -40,7 +40,7 @@
 @font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-5d64d69267.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 @font-face { font-family: 'WenguaDot'; src: url('/huangli/app/intro/dot-e3b7af52bf.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+2022; } /* 产品名中间的「•」各处一样大（docs/site/make-dot-font.py） */
 /* 繁体的宋体，和网页版繁体用同一份（scripts/build-ui-fonts.py 改名）；只写在繁体的字体里，看简体的不下 */
-@font-face { font-family: 'WG Fan'; src: url('/huangli/app/assets/fan-600-b32a44d3.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'WG Fan'; src: url('/huangli/app/assets/fan-600-46316ca5.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 :root {
   --xuan: #f8f5ec; --xuan-2: #f1ebdd; --card: #fffdf7; --mo: #211f1a; --mo-2: #4a453c; --mo-3: #665f52; --rule: rgba(31, 28, 23, .1); --rule-2: rgba(31, 28, 23, .18);
   --ji: #226243; --xiong: #9e382c; --jin: #805713; --zhu-2: #1d2c28; --on-zhu: #f8f5ec; --hong-bg: rgba(31, 28, 23, .05);
@@ -1232,7 +1232,7 @@ document.querySelectorAll('[data-until]').forEach(function (x) { x.hidden = new 
     // 预告只在介绍页使用。给整次查询设上限，包含正文读取，避免慢响应一直占着入口。
     var controller = typeof AbortController === 'function' ? new AbortController() : null;
     var get = function (m, q) {
-      return fetch('/huangli/app/api/almanac/teaser?m=' + m + '&e=' + e + '&from=' + today + tzq + q, controller ? { signal: controller.signal } : {})
+      return fetch('/huangli/app/api/almanac/teaser?m=' + m + '&e=' + e + '&skip=plain&from=' + today + tzq + q, controller ? { signal: controller.signal } : {})
         .then(function (x) { if (!x.ok) throw Error(x.status); return x.json(); });
     };
     // lead：同样好的挑最早，和 App 结论卡、按事看吉日同一天

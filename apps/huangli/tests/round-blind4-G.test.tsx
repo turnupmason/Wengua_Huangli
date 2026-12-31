@@ -64,7 +64,7 @@ it('翻到别的日子，宝宝那行不写还有几天（v12m-2）', () => {
 it('时辰格的读屏名带上吉凶，冲的说避开（v20m-3）', () => {
   const h = (zhi: string, verdict: string) => ({ zhi, range: '13–15 点', verdict, parts: [], why: [] }) as never;
   const { container } = render(<HourClock tap caption="" hours={[h('未', '大吉'), h('申', '大吉')]} chong={new Map([['申', '你']])} />);
-  expect([...container.querySelectorAll('.zl-tap')].map((b) => b.getAttribute('aria-label'))).toEqual(['未时，大吉，看原因', '申时，避开，看原因']);
+  expect([...container.querySelectorAll('.zl-tap')].map((b) => b.getAttribute('aria-label'))).toEqual(['未时，13–15 点，大吉，看原因', '申时，13–15 点，避开，冲你，看原因']);
 });
 
 it('点「记一个日子」，焦点进表里（v20m-1）', async () => {

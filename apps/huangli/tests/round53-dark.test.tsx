@@ -21,7 +21,7 @@ describe('等级牌五样', () => {
     const s = css('redesign.css');
     for (const lv of ['平', '次吉', '凶', '大凶']) expect(s).toContain(`.app :is(.seal, .seal-key, .seal-inline, .dj-t2)[data-lv='${lv}']`);
     expect(s).toMatch(/\.dj-t2\):is\(\[data-lv='上吉'\], \[data-lv='大吉'\]\) \{[^}]*background: var\(--ji\)/);
-    expect(s).toMatch(/\.zl-clock li\[data-lv='大凶'\] \{ background: var\(--dx\)/);
+    expect(s).toMatch(/\.zl-clock li\[data-lv='大凶'\] \{ background: [^;]*var\(--dx\)/);
     const { container } = render(<><Tag tone="ji">上吉</Tag><Tag tone="ji">次吉</Tag></>);
     expect([...container.querySelectorAll('.dj-t2')].map((x) => x.getAttribute('data-lv'))).toEqual(['上吉', '次吉']);
   });

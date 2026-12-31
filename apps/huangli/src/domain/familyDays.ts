@@ -9,6 +9,7 @@ import { dayCn, lunarOf, lunarToSolar, MON_CN, termOn, twoShu } from './lunarLit
 import { animalOf } from './animalOf';
 import { CHONG, dayGz } from './ganzhi';
 import { birthGz } from './lichun';
+import { folkFixedOf, type EventId } from './almanacShared';
 import { nextLunar } from './lunarNext';
 import { zuoqi } from './zuoqi';
 
@@ -25,6 +26,21 @@ export const isLunar = (k: DayKind) => k === 'birth' || k === 'ji' || k === 'god
 export const byLunar = (x: Pick<FamilyDay, 'kind' | 'solar'>) => isLunar(x.kind) && !x.solar;
 
 const DAY = 864e5;
+/** 清明前后十来天扫墓都照习俗：算凶的那几天（清明假期头两天）也先说照习俗，等级放后（盲审 s11）。 */
+export const qingNear = (event: string, date?: string | null) => (event === 'saomu' && date && date.slice(5) >= '03-26' && date.slice(5) <= '04-15' ? '清明前后' : '');
+/** 这件事这天是照习俗定的（清明上坟、除夕祭祖、送灶……），光凭日期认；给「定好的日子」那几处用，口径同 server/almanac.ts folkNotes。闰月不算；开业不算（新店头一次开张要另看）。 */
+export function folkOn(event: EventId, date: string): boolean {
+  if (!/^(saomu|jisi|qifu|libei|gaizang|yanke|jizao|shezhai)$/.test(event)) return false;
+  const { m, d } = lunarOf(date), term = termOn(date), eve = lunarOf(plus(date, 1)), chuxi = eve.m === 1 && eve.d === 1;
+  // 立碑、修坟：判定那边只认清明，冬至等几天要不要也写「照习俗」等创始人定；这里只是定了以后不催人换
+  const tomb = term === '清明' || term === '冬至' || chuxi || (m === 7 && d === 15) || (m === 10 && d === 1);
+  if (event === 'libei' || event === 'gaizang') return tomb;
+  if (event === 'saomu') return tomb || d === 1 || d === 15 || (m === 9 && d === 9) || !!qingNear(event, date);
+  if (event === 'jisi') return tomb || d === 1 || d === 15 || (m === 9 && d === 9) || !!folkFixedOf(event, m, d);
+  if (event === 'qifu') return d === 1 || d === 15 || !!folkFixedOf(event, m, d);
+  if (event === 'yanke') return chuxi || date.endsWith('-01-01') || (m === 1 && d === 1) || (m === 1 && d === 15) || (m === 5 && d === 5) || (m === 8 && d === 15);
+  return (event === 'jizao' || event === 'shezhai') && !!folkFixedOf(event, m, d);
+}
 export const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * DAY).toISOString().slice(0, 10);
 /** 哪天说都行的几条不占元旦，让到 1月2日：那天早上先说新年好（D-0047 第 179 条）。 */
 export const offNewYear = (d: string) => (d.endsWith('-01-01') ? plus(d, 1) : d);
@@ -35,7 +51,7 @@ export const mdOf = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(
 export function bornSay(y: number, m: number, d: number, did: '出生' | '过世' = '出生'): string {
   const b = lunarToSolar(y, m, d), birth = did === '出生', shu = birth ? twoShu(b) : '';
   const prev = b.startsWith(`${y}`) ? '' : lunarToSolar(y - 1, Math.abs(m), d);
-  return `农历${y}年${m < 0 ? '闰' : ''}${MON_CN[Math.abs(m) - 1]}月${dayCn(d)}，公历是${b.slice(0, 4)}年${mdOf(b)}${shu ? `。${shu}` : birth ? `，属${animalOf(birthGz(b)!)}` : ''}。${shu ? '' : prev.startsWith(`${y}`) ? `要是公历${y}年${mdOf(prev)}${did}的，这里填 ${y - 1}。` : '对不上的，年份改一下。'}`;
+  return `农历${y}年${m < 0 ? '闰' : ''}${MON_CN[Math.abs(m) - 1]}月${dayCn(d)}，公历是${b.slice(0, 4)}年${mdOf(b)}${d === 30 && lunarMd(b).d !== 30 ? `（那年${MON_CN[Math.abs(m) - 1]}月没有三十，按廿九算）` /* 盲审七 y29f-4 */ : ''}${shu ? `。${shu}` : birth ? `，属${animalOf(birthGz(b)!)}` : ''}。${shu ? '' : prev.startsWith(`${y}`) ? `要是公历${y}年${mdOf(prev)}${did}的，这里填 ${y - 1}。` : '对不上的，年份改一下。'}`;
 }
 /** 日子写不写年份，全站只这一条（D-0047 第 154 条）：跨了年、又在两个月以外才写。「婚礼已定 5月15日」看不出是哪年（r12-N7）；岁末说「1月3日」谁都不会看错。往前也一样：上个月办的不写，前年的写。 */
 export const yearOf = (d: string, today: string) => (Math.abs(gap(d, today)) > 60 && d.slice(0, 4) !== today.slice(0, 4) ? `${d.slice(0, 4)}年` : '');
@@ -123,6 +139,8 @@ export function dayFrom(title: string, date: string, note = '', every = false): 
   if (kind) return { kind: ({ 结婚: 'wed', 领证: 'cert', 搬家: 'move', 开业: 'open' } as const)[kind as '结婚'], name: own, ...sun, ...from };
   return n || every ? { kind: 'other', name: n ? title.slice(0, -`${cnNum(n)}周年`.length) : TOGETHER.test(title.replace(/纪念日$/, '')) ? title.slice(0, -3) : title, ...sun, ...from } : undefined;
 }
+/** 同一天「爸爸头七」和「头七」、「爸爸的忌日」和「周年」是一件（盲审 s10、盲审七 y51m-5）。 */
+export const sameSang = (title: string, name: string) => title.endsWith(name) || (/周年$/.test(name) && /忌日$/.test(title));
 /** 过世还不到百日的：往后的做七、百日（同做七排期）。 */
 export const zuoqiAhead = (x: FamilyDay, today: string): Occ[] =>
   x.kind === 'ji' && x.from && gap(today, x.from) < 100 ? zuoqi(x.from).filter((v) => !/周年/.test(v.label) && v.date >= today).map((v) => ({ date: v.date, title: `${x.name}${v.label}`, note: `过世当天算第一天，这是第 ${v.day} 天` })) : [];

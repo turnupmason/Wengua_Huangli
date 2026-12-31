@@ -8,16 +8,17 @@
  * 页面只写出处书名，不写编号、页码、文件、审定说明（创始人 2026-12-06）。
  */
 import { H1, ToolPage, homeAt, type Ctx } from './ToolPage';
-import { TOOLS, TOOL_GROUPS, TOOL_TOP } from './toolList';
+import { TOOLS, TOOL_GROUPS, TOOL_TOP, toolTop } from './toolList';
 export { TOOLS, TOOL_GROUPS, TOOL_TOP };
 import { tidy, tidyBook, tidyUser, squeeze,  Zw } from '../tidy';
 import { scrollBehavior } from '../motion';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { qOf } from '../../domain/held';
 import { HelpLine } from '../CrisisHelp';
 import { aboutShort, guideLinks,  ORIGINAL_BOOKS,  freeTag,  TRIAL_TOOLS,  recentTools,  type DianjiBook,  type DianjiIndex } from '../../domain/dianji';
 import { looksMember,  type EntitlementState } from '../../services/entitlement';
+import { useJia } from '../../services/jia';
 import { fetchDianjiIndex, forgetDianji } from '../../services/knowledge';
 import { lazyRetry, useRemote } from '../shell';
 import { readingPosition } from './djRead';
@@ -109,7 +110,8 @@ function Home({ ctx }: { ctx: Ctx }) {
   const idx = ctx.index;
   const lixue = idx && lixueNote(idx);
   const guides = guideLinks(idx);
-  const [guide, setGuide] = useState<string | null>(null);
+  const [guide, setGuide] = useState(() => opened().find((x) => x.startsWith('guide:'))?.slice(6)), cur = guides.some((g) => g.id === guide) ? guide : guides[0]?.id /* 书目还没下完时 guides 是空的 */, tabs = useRef<HTMLDivElement>(null); // 点进一篇再回来，还在刚才那一组（盲审七 y46f-5）
+  useEffect(() => { const on = tabs.current?.querySelector<HTMLElement>('[aria-pressed=true]'); if (guide && on) tabs.current!.scrollLeft = on.offsetLeft - tabs.current!.offsetLeft - 40; }, [guides.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { void DianjiBook.preload(); }, []); // 断了网，从这一页点检索也打得开（mang4）
   const [deepOpen, setDeepOpen] = useState(() => opened().includes('deep'));
   const [only, setOnly] = useState(() => opened().includes('orig')); // 第十一轮 r26-5：只看有原文的
@@ -134,7 +136,7 @@ function Home({ ctx }: { ctx: Ctx }) {
         <H1 name="典籍" />
         <p className="pro-intro">{tidy('黄历上的宜忌、吉凶，大多出自这些书。每部都有白话讲解，标「有原文」的还能读原书的字句。')}</p>
         <SearchBox />
-        {!looksMember(ctx.ent) && <p className="dj-note">{tidy([FREE_DOCS, "，都能搜；其余篇目要会员。"])}</p>}
+        {!looksMember(ctx.ent) && <p className="dj-note">{tidy([FREE_DOCS, "，其余要会员。"])}</p>}
       </header>
       {/* 第三十批：先给「按事先读」，书目数和门类挨着书单放；原来检索框下面隔着五六行才到这张卡，超大字时第一屏看不到 */}
       {idx ? <ContinueReading index={idx} /> : <IndexWait ctx={ctx} />}
@@ -143,11 +145,11 @@ function Home({ ctx }: { ctx: Ctx }) {
         <section className="pro-card dj-guides" aria-label="先读这几篇">
           <h3 aria-level={2}><span className="nobr">不知从哪读起？</span><Zw /><span className="nobr"><span className="alm-nw">按要办的事</span><Zw /><span className="alm-nw">先读这几篇</span></span></h3>
           {/* 一次只摊开一件事，免得首页更长（手机、平板、桌面一样） */}
-          <div className="dj-guide-tabs" role="group" aria-label="要办的事">
-            {guides.map((g) => <button key={g.id} type="button" aria-pressed={g.id === (guide ?? guides[0].id)} onClick={(e) => { setGuide(g.id); e.currentTarget.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest', inline: 'nearest' }); }}>{g.label}</button>)}
+          <div ref={tabs} className="dj-guide-tabs" role="group" aria-label="要办的事">
+            {guides.map((g) => <button key={g.id} type="button" aria-pressed={g.id === cur} onClick={(e) => { setGuide(g.id); guides.forEach((x) => keepOpened(`guide:${x.id}`, x === g)); e.currentTarget.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest', inline: 'nearest' }); }}>{g.label}</button>)}
           </div>
           {guides.map((g) => (
-            <div key={g.id} className={`dj-guide${g.id === (guide ?? guides[0].id) ? ' is-on' : ''}`}>
+            <div key={g.id} className={`dj-guide${g.id === cur ? ' is-on' : ''}`}>
               <b>{tidy([g.label, "的人先读"])}</b>
               {/* 和「我的」「提醒」同一种行（feel.css .go-rows）：说明贴着自己那本书名，两本之间隔一条细线，整行都能点。原来书名到说明、说明到下一本一样远，分不出哪句说哪本 */}
               <div className="go-rows">
@@ -261,7 +263,8 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
   );
   // 第十轮复测 p05-N4 p08-N7：解梦、合婚用过也列；第十一轮 r22-10：「刚用过」收成一行字，下面各项位置不变、不重复摆卡片
   const [recent] = useState(() => recentTools().flatMap((id) => TOOLS.find((t) => t.id === id) ?? []).slice(0, 4));
-  const top = TOOL_TOP.flatMap((id) => TOOLS.find((t) => t.id === id) ?? []);
+  const [jia] = useJia(), ids = toolTop(!!jia.single && !jia.kids?.length);
+  const top = ids.flatMap((id) => TOOLS.find((t) => t.id === id) ?? []);
   useEffect(() => { if (homeAt.back && homeAt.y > 0) window.scrollTo({ top: homeAt.y, behavior: 'instant' }); homeAt.back = false; }, []);
   return (
     <div className="dj-page dj-tuisuan">
@@ -271,7 +274,7 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
       </header>
       {recent.length > 0 && <p className="dj-recent">刚用过<span>{recent.map((t) => <a key={t.id} className="dj-inline" href={`#/tuisuan/${t.id}`}>{t.label}</a>)}</span></p>}
       {group('top', '常用', top)}
-      {TOOL_GROUPS.map((g) => { const list = TOOLS.filter((t) => t.group === g.id && !TOOL_TOP.includes(t.id)); return list.length > 0 && group(g.id, g.label, list); })}
+      {TOOL_GROUPS.map((g) => { const list = TOOLS.filter((t) => t.group === g.id && !ids.includes(t.id)); return list.length > 0 && group(g.id, g.label, list); })}
     </div>
   );
 }

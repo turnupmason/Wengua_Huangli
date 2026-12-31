@@ -7,6 +7,7 @@ import { leafAnswer } from '../server/almanac';
 import { dayTip } from '../src/domain/dayTip';
 import { plus } from '../src/domain/familyDays';
 import type { DigestDay } from '../src/domain/digest';
+import { dayGood } from '../src/domain/goodHours';
 import { prepOf, stepsOf } from '../src/domain/nextThing';
 import { monthRows } from '../src/domain/recap';
 import { notices, type HomeDay, type PickedDay } from '../src/domain/remind';
@@ -87,7 +88,7 @@ describe('每天那条按本人说', () => {
     expect(days.filter((d) => d.v).length).toBeGreaterThan(20);
     for (const d of days) if (d.v) { const b = d.v.replace(' 点', '').split('、').map((s) => s.split('–')); b.slice(1).forEach((s, i) => expect(s[0], d.v).not.toBe(b[i][1])); }
     const on = (far: boolean) => notices({ daily: '08:00' }, NOW, { days: [x], picked: [], far: () => far })[0].body;
-    expect(on(true)).toContain(`跑长途避开 ${x.v}。`);
+    expect(on(true)).toContain(`跑长途避开 ${dayGood(x, 8).out}。`);
     expect(on(false)).not.toMatch(/跑长途/);
   });
 });

@@ -106,9 +106,9 @@ describe('回老家点到归忌那天（r03g-2）', () => {
     const a = (await see(`#/pick?e=chuxing&n=${HOME}&m=2027-02&d=2027-02-02`, { jia: me('1992-08-12'), member, ls })).lines.map(Z);
     const i = a.findIndex((l) => /^这天不算好，行程定了的，照常走/.test(l));
     expect(i, a.join('\n')).toBeGreaterThan(-1);
-    expect(a.slice(i, i + 3).join('')).toContain('这天是归忌，老说法不宜回家。还能挑日子的，另挑一天更好。');
+    expect(a.slice(i, i + 3).join('')).toMatch(/这天逢归忌，老说法不宜.{0,4}回家/);
     const b = (await see(`#/pick?e=chuxing&n=${HOME}&m=2027-02&d=2027-02-03`, { jia: me('1992-08-12'), member, ls })).txt;
-    expect(Z(b)).not.toContain('这天是归忌');
+    expect(Z(b)).not.toMatch(/这天(是|逢)归忌/);
   }, 120000);
 });
 

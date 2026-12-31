@@ -143,7 +143,7 @@ async function freePro(page, ctx) {
   await anchuang.locator('.pro-cands li').nth(1).getByRole('button', { name: /^和.+比/ }).click();
   const cmp = await anchuang.locator('.pro-cmp').textContent();
   assert(cmp.includes('同日对「嫁娶（迎亲）」'), '比较表列出同日对嫁娶的结论');
-  const [c1, c2] = await Promise.all([0, 1].map((i) => anchuang.locator('.pro-cmp tr:not(.pro-cmp-top) td').nth(i).boundingBox()));
+  const [c1, c2] = await anchuang.locator('.pro-cmp tr:not(.pro-cmp-top) td').evaluateAll((es) => es.slice(0, 2).map((e) => e.getBoundingClientRect().toJSON())); // 一次量完：展开后页面还在滚，分两次量不是同一刻
   assert(c2.y >= c1.y + c1.height && Math.abs(c2.x - c1.x) < 2 && (await noHScroll(page)), '390 宽：两日比较逐条上下排（日期、定这天两栏并排）');
   await page.screenshot({ path: `${out}/pro-compare-390.png`, fullPage: false });
   await anchuang.locator('.pro-cands li').nth(1).getByRole('button', { name: '定为此日' }).click();
@@ -351,8 +351,8 @@ async function freePro(page, ctx) {
   assert((await page.locator('.pro-list li').count()) === nList && (await page.textContent('.pro-io')).includes(`导入 ${nList} 份`), `导入后 ${nList} 份委托齐全`);
   await page.locator('.pro-io input[type=file]').setInputFiles(file);
   await page.waitForSelector('.pro-import');
-  assert((await page.textContent('.pro-import')).includes(`本机已经有的 ${nList} 份`) && await page.getByRole('button', { name: /确认导入/ }).isDisabled(), '重复文件无需覆盖');
-  await page.locator('.pro-import').getByText('取消').click();
+  assert((await page.textContent('.pro-import')).includes('已经有了，不用再放') && !(await page.getByRole('button', { name: /确认导入/ }).count()), '重复文件无需覆盖');
+  await page.locator('.pro-import').getByText('知道了').click();
   assert((await page.locator('.pro-list li').count()) === nList, '再导入一次：本机已有同号的不覆盖，不重复');
   // G-01：师傅自定候选以外的日子（所看月份以外也行）：照样看判语，须写意见，单子标「师傅自定」；G-32 竖排红单
   await newKe(page, 'text=新建：入宅日课');

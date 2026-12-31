@@ -39,7 +39,7 @@ describe('今天对你', () => {
     const { container: c } = render(<ForMe date={TODAY} ask />);
     const box = await dateBox(c);
     expect(c.querySelectorAll('.fm-ask input, .fm-ask select').length).toBe(1);
-    expect(c.querySelector<HTMLButtonElement>('.fm-ask button[type="submit"]')!.disabled).toBe(true);
+    fireEvent.submit(c.querySelector('.fm-ask')!); expect(c.querySelector('.fm-ask [role=alert]')?.textContent).toBe('先填你的生日。'); // 空着点：不存，说差什么（盲审七 y43m-3）
     fireEvent.change(box, { target: { value: '2003-07-09' } });
     fireEvent.submit(c.querySelector('.fm-ask')!);
     await ready(c);
@@ -53,9 +53,9 @@ describe('今天对你', () => {
     const { container: c } = render(<ForMe date={TODAY} ask />);
     fireEvent.change(await dateBox(c), { target: { value: '1998-04-09' } });
     const ok = c.querySelector<HTMLButtonElement>('.fm-ask button[type="submit"]')!;
-    expect(ok.disabled).toBe(true);
+    fireEvent.submit(c.querySelector('.fm-ask')!); expect(c.querySelector('.fm-ask [role=alert]')?.textContent).toBe('先点你是哪一位。'); // 没选不存（盲审七 y43m-3）
     fireEvent.click(within(c as HTMLElement).getByText('我是妻子'));
-    expect(ok.disabled).toBe(false);
+    expect(c.querySelector('.fm-ask [role=alert]')).toBeNull(); expect(ok.disabled).toBe(false);
     fireEvent.submit(c.querySelector('.fm-ask')!);
     await ready(c);
     const j = loadStore().sets[0];

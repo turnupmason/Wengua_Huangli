@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { eventMonth, teaserOf } from '../server/almanac';
+import { eventMonth, plainSkip, teaserOf } from '../server/almanac';
 import { GENGXIN, gengxinPage } from '../server/gengxin';
 import { appPage } from '../server/sharePage';
 import { zeriPage, zeriSitemap } from '../server/zeri';
@@ -25,7 +25,8 @@ describe('按月看吉日', () => {
   it('最好的一天就是免费预告那一天；列为好日子的没有一部书说忌', () => {
     for (const t of MONTH_TOPICS.filter((x) => x.ev !== 'jiaqu')) for (const m of ['2027-01', '2027-02', '2027-06']) {
       const p = pickMonth(t, m, null);
-      expect(p.best?.date, `${t.slug} ${m}`).toBe(teaserOf(m, t.ev, undefined, null).best?.date);
+      const f = teaserOf(m, t.ev, undefined, null, undefined, undefined, false, undefined, undefined, 'full', undefined, undefined, plainSkip(t.ev, m)); // 没填资料的 App 让开同样几天
+      if (f.top || t.ev !== 'chuxing') /* 出远门整月只有「平」的给最早能走的，site-app-head 逐月对 */ expect(p.best?.date, `${t.slug} ${m}`).toBe(f.best?.date);
       if (p.best) for (const d of eventMonth(m, t.ev).days) if (isGood(d) && /吉/.test(tierOf(d))) expect(d.zonghe!.no, `${t.slug} ${d.date}`).toHaveLength(0);
     }
   });

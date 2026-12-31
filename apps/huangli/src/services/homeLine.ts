@@ -9,10 +9,10 @@ import { farZone, placeName } from '../domain/placeClock';
 import { birthLine } from '../domain/callHome';
 import { leftSay } from '../domain/countdown';
 import { errandOf, overAt } from '../domain/errand';
-import { dayOf, mdOf } from '../domain/familyDays';
-import { crowdSay, HOMING, LITTLE, type Step } from '../domain/homeSay';
+import { dayOf, mdOf, sameSang } from '../domain/familyDays';
+import { crowdSay, shopsSay, HOMING, LITTLE, type Step } from '../domain/homeSay';
 import { nextSpring, yearEnd } from '../domain/nearBest';
-import { hushed, hushLeft, isSecret, setHushed } from '../domain/secret';
+import { hushed, hushLeft, isSecret, setHushed, YUN, YUN_KID } from '../domain/secret';
 import { DRIVE_EVT, driveDay, readDrive } from './drive';
 import { FAMILY_EVT, readFamily } from './family';
 import { giftBack, giftsOn } from './gifts';
@@ -20,7 +20,7 @@ import { jiaDue, kidMarks, loadStore, overdue } from './jia';
 import { hasNativeBridge } from './platform';
 import { afterFirstView, eager, inTurn } from './startup';
 import { anyKept } from './stays';
-import { addPicked, clearOldCal, comingDates, dayGap, daysTo, dianOf, dropPicked, markCal, namePicked, oldCal, readKept, readPicked, type Coming, keepDates, openDates, type KeptDate } from './picked';
+import { addPicked, calHour, inCal, clearOldCal, comingDates, dayGap, daysTo, dianOf, markCal, namePicked, oldCal, readKept, readPicked, type Coming, keepDates, openDates, type KeptDate } from './picked';
 import { ZUOQI_LABELS } from '../domain/zuoqiLabels';
 import { AFTER, read, dayKey, answerOf } from './answers';
 import { monthly, monthlyBefore } from './lastEvent';
@@ -42,6 +42,16 @@ function put<T>(key: string, k: string, v: T): boolean {
 }
 export const setAnswer = (x: { name: string; date: string }, a: Answer) => put(AFTER, dayKey(x), a);
 export const clearAnswer = (x: { name: string; date: string }) => put(AFTER, dayKey(x), undefined);
+/** 「不用再提了」：和这一胎有关、还没到的定好的日子（产检、待产；没有别的小娃的，满月酒、百日宴也算）。 */
+export const yunDates = (today: string, due: string): Coming[] => {
+  const kids = (loadStore().sets[loadStore().cur]?.kids ?? []).filter((k) => k.birth !== due), baby = kids.some((k) => k.birth > shift(today, -366));
+  return openDates(today).filter((x) => !x.sang && !x.guest && (YUN.test(x.name) || (!baby && /满月|百日|胎头/.test(x.name)) || (!kids.length && YUN_KID.test(x.name))));
+};
+/** 停下来：倒数、提醒、小组件都从 openDates 取，记成「改期了」就都不提；记的那条留着，每月都记的改成只这一回。 */
+export const stopYun = (xs: Coming[]): void => xs.forEach((x) => {
+  if (x.every) for (const [g, l] of Object.entries(readKept())) if (l.some((k) => k.every && k.name === x.name)) keepDates(g, l.map((k) => (k.every && k.name === x.name ? { ...k, every: undefined, date: x.date } : k)));
+  setAnswer(x, 'moved');
+});
 /** 每月都记的：这一回点了「交了」的换成下一回；last 刚过去、或刚点过的那回是哪天，paid 点过没有（盲审三 t26m-2）。 */
 export interface MonthRow extends Coming { last?: string; paid?: boolean }
 export const monthRows = (today: string): MonthRow[] => comingDates(today).filter((x) => x.every).map((x) => {
@@ -78,15 +88,33 @@ export const setTicksLost = (x: { name: string; date: string }, on: boolean) => 
 /** 「就定这天」：加上这一天；原来答过「改期了」的又定回同一天，照样倒数。 */
 /** 这回是从手机日历哪条点进来的（「事|日期」）：日历里已经有了，定下这天不再请他放一遍，也不再问过年（r02-X）。 */
 export const calFrom = new Set<string>();
-export function fixDay(event: EventId, date: string, name?: string, out?: string[]): boolean {
-  const old = out?.length === 1 && out[0] !== date ? comingDates('').find((x) => x.event === event && x.date === out[0]) : undefined;
+/** who：换的是叫什么的那件（同一天有两件时只动它）。 */
+/** 刚把哪天换成哪天：定好的卡上能撤回（盲审七 y26f-5）。shortcut: 只记这一回，关掉 App 就没了。 */
+let swapped: { event: EventId; from: string; to: string; name: string; now: string; cal: boolean; h?: string } | undefined;
+export const swapBack = (e: EventId, d: string) => (swapped?.event === e && swapped.to === d ? swapped : undefined);
+export function undoSwap(): boolean {
+  const x = swapped;
+  if (!x || !fixDay(x.event, x.from, x.name, [x.to], x.now)) return false;
+  if (x.cal) markCal(x.event, x.from, x.h);
+  swapped = undefined;
+  return true;
+}
+export function fixDay(event: EventId, date: string, name?: string, out?: string[], who?: string): boolean {
+  const old = out?.length === 1 && out[0] !== date ? comingDates('').find((x) => x.event === event && x.date === out[0] && (!who || x.name === who)) : undefined;
   // 两个孩子同一天开学：一天只记一条，名字并在一起，不然后定的那个没记上也说「定好了」（盲审四 v13m-4）
-  const twin = event === 'ruxue' && name?.endsWith('入学') ? comingDates('').find((x) => x.event === event && x.date === date && x.name.endsWith('入学') && !x.name.includes(name.slice(0, -2))) : undefined;
-  if (!addPicked(event, date, name, out)) return false;
+  const twin = event === 'ruxue' && !out?.length && name?.endsWith('入学') ? comingDates('').find((x) => x.event === event && x.date === date && x.name.endsWith('入学') && !x.name.includes(name.slice(0, -2))) : undefined;
+  const before = comingDates('').filter((x) => x.event === event && x.date === date).map((x) => x.name);
+  const cal = !!old && inCal(event, old.date), h = old && calHour(event, old.date);
+  if (!addPicked(event, date, name, out, who)) return false;
+  // 先放着的就是这天：定下就算有了答复。原来取消定日、点了「不办了」，它又冒出来问（盲审七 y01f-4）
+  const held = read<{ n?: string }>(HOLD)[`${event}|${date}`];
+  if (held && (held.n === '领证') === (name === '领证')) dropHold({ event, date });
   if (twin && twin.name.length > 2) renameDay({ event, name: twin.name, date }, `${twin.name.slice(0, -2)}、${name}`);
-  if (old) carryTicks(old, comingDates('').find((x) => x.event === event && x.date === date));
+  const here = comingDates('').filter((x) => x.event === event && x.date === date), now = here.find((x) => !before.includes(x.name)) ?? here.find((x) => x.name === (name ?? who)) ?? here[0];
+  swapped = old && now ? { event, from: old.date, to: date, name: old.name, now: now.name, cal, h } : undefined;
+  if (old) carryTicks(old, now);
   if (calFrom.has(`${event}|${date}`)) markCal(event, date);
-  for (const x of comingDates('')) if (x.event === event && x.date === date && answerOf(x) === 'moved') put(AFTER, dayKey(x), undefined);
+  if (now && answerOf(now) === 'moved') put(AFTER, dayKey(now), undefined);
   return true;
 }
 /** 跟人家约过日子的那几样：换了一天就要再对一遍（N04h-5）。 */
@@ -106,7 +134,7 @@ export const redoTicks = (x: { name: string; date: string }, done = ticked(x)): 
 /** 考试写上是哪一门（L01h-1）：名字只存一处，倒数、我的、这一周、日历、提醒、分享都照它念；照旧名字记着的——打的勾、问到哪了、记下的出成绩那天——一起搬过去。 */
 export function renameDay(x: { event: EventId; name: string; date: string }, name: string): boolean {
   if (name === x.name) return true;
-  if (!namePicked(x.event, x.date, name)) return false;
+  if (!namePicked(x.event, x.date, name, x.name)) return false;
   const [from, to] = [dayKey(x), dayKey({ name, date: x.date })];
   for (const key of [AFTER, PREP, NEXT_ASK]) { const { [from]: v, ...rest } = read<unknown>(key); if (v !== undefined) try { localStorage.setItem(key, JSON.stringify({ ...rest, [to]: v })); } catch { /* 记不下：只是再问一回 */ } }
   if (hushed(x.name)) setHushed(name, true);
@@ -119,10 +147,10 @@ export function renameDay(x: { event: EventId; name: string; date: string }, nam
   return true;
 }
 /** 理发、洗头、约饭这类：不用提前 7 天备，桌面和每天那条只在最后两天倒数（L03-N）。 */
-export const isSmall = (x: { name: string; event?: EventId }) => !!x.event && LITTLE.has(x.event) && (x.event !== 'yanke' || /^约|饭|聚/.test(x.name));
+export const isSmall = (x: { name: string; event?: EventId }) => !!x.event && LITTLE.has(x.event) && (x.event !== 'yanke' || (/^约|饭|聚/.test(x.name) && !/两家|双方|亲家|家长|宴|席|寿/.test(x.name) /* 要早早订桌的，改个名字不能少一次提醒（盲审七 y04m-5） */));
 /** 看过没定的（30 天验收 r14-C：「先放着，到时问我」）：键「事|日期」，n 叫法，at 头一回哪天问，s 点「再放放」的那天。定了同一件、那天到了就不再问。 */
 const HOLD = 'huangli.hold.v1';
-export interface Held { event: EventId; date: string; name: string; hash: string; /** 正在问的是哪天起问的，没在问就是下回哪天问；不再问了的没有 */ at?: string; /** 这几天正问着 */ now: boolean; /** 今天和往后哪几天问 */ asks: string[] }
+export interface Held { event: EventId; date: string; name: string; hash: string; /** 正在问的是哪天起问的，没在问就是下回哪天问；不再问了的没有 */ at?: string; /** 这几天正问着 */ now: boolean; /** 今天和往后哪几天问 */ asks: string[]; /** 放着的时候是哪一等 */ t?: string }
 /** 婚礼、搬家、装修、买房、开业要早早张罗：放两周问一回，往后每月一回（14g-A：婚礼前一周才问，酒店早订不上了）。领证是登记手续，照小事提前十天。 */
 export const slowHold = (event: EventId, n: string) => /^(jiaqu|dinghun|banjia|zhuangxiu|maifang|kaiye)$/.test(event) && n !== '领证';
 /** 哪几天问：头一回，大事往后每月一回，再是前十天、前三天；碰上除夕到初三的往后挪一星期。 */
@@ -147,9 +175,11 @@ export function holdLater(x: Pick<Held, 'event' | 'date'>, today: string): strin
   return heldDates(today).find((y) => y.event === x.event && y.date === x.date)?.at;
 }
 export const dropHold = (x: Pick<Held, 'event' | 'date'>) => put(HOLD, `${x.event}|${x.date}`, undefined);
+/** 放着的时候是哪一等：后来改了「我家」、等级降了好说一声（盲审七 y01f-3）。 */
+export const holdTier = ({ event, date }: Pick<Held, 'event' | 'date'>, t: string) => { const k = `${event}|${date}`, v = read<object>(HOLD)[k]; if (v) put(HOLD, k, { ...v, t }); };
 export function heldDates(today: string): Held[] {
   const own = comingDates('').filter((x) => answerOf(x) !== 'moved');
-  return Object.entries(read<{ n?: string; at?: string; s?: string }>(HOLD)).flatMap(([k, v]): Held[] => {
+  return Object.entries(read<{ n?: string; at?: string; s?: string; t?: string }>(HOLD)).flatMap(([k, v]): Held[] => {
     const [event, date] = k.split('|') as [EventId, string];
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '') || date < today || typeof v?.n !== 'string' || typeof v.at !== 'string') return [];
     const cert = v.n === '领证';
@@ -159,7 +189,7 @@ export function heldDates(today: string): Held[] {
     const all = holdAsks(date, old ? shift(date, -10 - 30 * Math.floor((daysTo(date, today) - 7) / 30)) : v.at, slow).filter((d) => d > (v.s ?? ''));
     // 问四天没理的先收起来，下回再问；最后那回一直问到那天
     const past = all.filter((d) => d <= today).pop(), now = !!past && (daysTo(today, past) < 4 || past === all.at(-1));
-    return [{ event, date, name: v.n, hash: `#/pick?e=${event}&m=${date.slice(0, 7)}&d=${date}${event !== 'jiaqu' ? '' : cert ? '&lz=1' : '&lz=0'}`, at: now ? past : all.find((d) => d > today), now, asks: all.filter((d) => d >= today) }];
+    return [{ event, date, name: v.n, hash: `#/pick?e=${event}&m=${date.slice(0, 7)}&d=${date}${event !== 'jiaqu' ? '' : cert ? '&lz=1' : '&lz=0'}`, at: now ? past : all.find((d) => d > today), now, asks: all.filter((d) => d >= today), ...(typeof v.t === 'string' ? { t: v.t } : {}) }];
   }).sort((a, b) => a.date.localeCompare(b.date));
 }
 /** 这件事自己的「今天」：办事地和这一页不同的，照它那边算（盲审五 w18m-4：人还没出门就问「昨天回国，路上顺利吗」）。 */
@@ -178,16 +208,14 @@ export const giftDue = (today: string, n: number): DoneItem | undefined => doneD
 /** 已经办完了（r16-1）：换成真办的那天，叫法照旧，记下不再倒数。日课单、做七定的没有 event，只记答案。存不了给 false。 */
 export function markDone(x: { name: string; date: string; event?: EventId }, on: string, a: Answer = 'seen'): boolean {
   if (x.event && on !== x.date) {
-    const has = (readPicked()[x.event] ?? []).includes(on);
-    if (!has && !addPicked(x.event, on, x.name)) return false;
-    dropPicked(x.event, x.date);
+    if (!addPicked(x.event, on, x.name, [x.date], x.name)) return false;
   }
   return setAnswer({ name: x.name, date: x.event ? on : x.date }, a);
 }
 
 /** 点错了、其实还没办：退回定着的那天，照旧倒数（盲审五 w02m-2）。 */
 export function undoDone(x: { name: string; date: string; event?: EventId }, on: string): void {
-  if (x.event && on !== x.date && addPicked(x.event, x.date, x.name)) dropPicked(x.event, on);
+  if (x.event && on !== x.date) addPicked(x.event, x.date, x.name, [on], x.name);
   clearAnswer({ name: x.name, date: x.event ? on : x.date });
 }
 
@@ -455,7 +483,7 @@ export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
   asked.push(...soon.filter((x) => x.ask).map(({ show: _, ...x }): LineItem => ({ ...x, key: `soon|${x.name}|${x.date}`, sang: false })));
   // 连着考几天的同一场，写成一条（r06h-2：「还有 3 天」「还有 4 天」一样的单子列两遍）
   const open = openDates(today), runOn = (x: Coming): Coming[] => { const y = x.event === 'kaoshi' && !/面试|见工/.test(x.name) && open.find((v) => v.event === x.event && v.name === x.name && v.date === shift(x.date, 1)); return y ? [x, ...runOn(y)] : [x]; };
-  const own = open.filter((x) => !(x.sang && soon.some((v) => v.sang && v.date === x.date && v.name.endsWith(x.name))) /* 「亲人头七」写了，不再写「头七」（盲审 s10） */ && !(x.event === 'kaoshi' && open.some((v) => v.date === shift(x.date, -1) && runOn(v).length > 1)) && !after.some((y) => y.key === x.key) && !asked.some((y) => y.ask === 'after' && y.key === `ask|${x.key}`) && !asked.some((y) => y.ask === 'debt' && x.name === DEBT && y.date === x.date) /* 上面已经在问 */ && !(memoOf(x) && daysTo(x.date, today) > 90) /* 合同五年后到期，不天天占着头一行，「我的」里照样在（r26d-2） */);
+  const own = open.filter((x) => !(x.sang && soon.some((v) => v.sang && v.date === x.date && sameSang(v.name, x.name))) /* 「亲人头七」写了，不再写「头七」（盲审 s10） */ && !(x.event === 'kaoshi' && open.some((v) => v.date === shift(x.date, -1) && runOn(v).length > 1)) && !after.some((y) => y.key === x.key) && !asked.some((y) => y.ask === 'after' && y.key === `ask|${x.key}`) && !asked.some((y) => y.ask === 'debt' && x.name === DEBT && y.date === x.date) /* 上面已经在问 */ && !(memoOf(x) && daysTo(x.date, today) > 90) /* 合同五年后到期，不天天占着头一行，「我的」里照样在（r26d-2） */);
   // 每周都出车的，今天、明天有就写一行，不用一趟趟登记（N12-3）
   const cars = [...(nowClock().h < 18 ? [today] : []) /* 晚上只说明天那趟（盲审六 x25f-11） */, shift(today, 1)].filter((d) => driveDay(d) && !own.some((x) => x.event === 'chuxing' && x.date === d)).map((d): LineItem => ({ key: `drive|${d}`, name: '出车', date: d, sang: false, hash: `#/pick?e=chuxing&m=${d.slice(0, 7)}&d=${d}` })); // 点开就能改每周哪几天、几点走（N12-B）
   // 同一件事不说两遍（N19-4）：生日记在家里、又定了哪天请客的，并成一句
@@ -510,12 +538,15 @@ export function lineOf(xs: LineItem[], today: string): { say: string; date: stri
   // 求子、看病、辞职这类，最上面这行也不写是什么，点开才看得到（N23-2）
   if (isSecret(a.name, a.event)) return { say: hushLeft(daysTo(a.date, today)), date: a.date, first: a, more: xs.length - 1 };
   if (n > 1 && same.some((x) => isSecret(x.name, x.event))) n = 1;
-  const crowd = n < same.length && same.every((x) => x.guest) ? crowdSay(same.map((x) => x.name)) : '';
+  const crowd = n < same.length && same.every((x) => x.guest) ? crowdSay(same.map((x) => x.name)) : ((d) => (d?.n === same.length ? d.t : ''))(n < same.length ? shopsSay(same.map((x) => x.name)) : null);
   if (crowd) n = same.length;
   const said = same.slice(0, n);
   // 只剩一件的直接写是哪件，不写「另有 1 件」（r36c-4：搬家藏在奶奶生日后面）
   // 剩下的全是过节的，只写在国外过年这周哪件，腊八、小年点开看
   const left = a.todo && xs.every((x) => x.fest) ? [] : xs.slice(n), nian = left.every((x) => x.fest) ? left.find((x) => x.todo) : undefined, other = nian ?? (left.length === 1 ? left[0] : undefined), only = other && !other.ask && !isSecret(other.name, other.event) && !same.includes(other) ? (other.todo ? (/^小年：/.test(other.todo) ? other.todo.replace(/^小年：/, a.name.includes('小年') ? '' : '小年：') : /：/.test(other.todo) ? other.todo.replace(/^.*：/, '过年：') : `除夕，${other.todo}`) : far(other) && other.say ? other.say : leftSay(other.name, daysTo(other.date, today), other.sang || other.is)) : undefined;
+  // 同一天还有几件没写出来的，和往后的分开数（盲审七 y26f-2：当天早上「另有 7 件」，看不出今天还有看牙）
+  const rest = crowd ? [] : left.filter((x) => !x.ask && x.date === a.date && !far(x)), late = left.length - rest.length;
+  if (rest.length && left.length > 1 && !a.say && daysTo(a.date, today) >= 0 && daysTo(a.date, today) <= 1) return { say: leftSay(twoNames(said.map((x) => x.name)), daysTo(a.date, today), a.sang || said.every((x) => x.is)), date: a.date, first: a, more: 1, soon: `${rest.length === 1 && !isSecret(rest[0].name, rest[0].event) ? `还有${rest[0].name}` : `当天还有 ${rest.length} 件`}${late > 0 ? `，往后 ${late} 件` : ''}` };
   if (n === 1 && a.say) return { say: a.say, date: a.date, first: a, more: xs.length - 1, ...((a.is === undefined || !a.key.startsWith('soon|')) && !outOf(a, today) ? {} : { soon: bigSay ?? only }) /* 打生日电话那天，过年这周哪件照旧写在后面 */ };
   return { say: leftSay(crowd || twoNames(said.map((x) => x.name)), daysTo(a.date, today), a.sang || said.every((x) => x.is)), date: a.date, first: a, more: nian ? 1 : left.length, soon: n === 1 && /拜天公$/.test(a.name) && daysTo(a.date, today) === 1 ? '今晚 11 点以后摆供' /* 初八夜里的事，等到「明天」就晚了（盲审四 v17m-1） */ : daysTo(a.date, today) > 1 ? ((x) => x && (far(x) && x.say) || x && leftSay(x.name, daysTo(x.date, today), x.sang || x.is))(xs.find((x) => !x.ask && !x.fest && daysTo(x.date, today) <= 1)) ?? bigSay ?? only : bigSay ?? only };
 }

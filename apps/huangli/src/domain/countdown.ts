@@ -8,7 +8,7 @@ const DAY_NAME: Partial<Record<EventId, string>> = {
 };
 export const dayName = (id: EventId, label: string) => DAY_NAME[id] ?? label;
 /** 考试、面试写了是哪门、哪家的（L01h-1：期末五六门全叫「考试」，手机响「明天：考试」分不出是哪门）：高数 → 高数考试，某某公司 → 某某公司面试。名字存下来就是全称，别处照读；没写给空，照旧叫考试、面试。 */
-export const examName = (what: string, mian = false): string => { const w = what.trim(); return !w || (mian ? /面试$/ : /试$/).test(w) ? w : mian ? `${w}面试` : `${w}${/考$/.test(w) ? '试' : '考试'}`; };
+export const examName = (what: string, mian = false): string => { const w = what.trim(); return !w || (mian ? /面试$/ : /试$/).test(w) ? w : mian ? `${w.replace(/面[谈签]$/, '')}面试` /* 不写成「美签面谈面试」（盲审七 y06m-8） */ : `${w}${/考$/.test(w) ? '试' : '考试'}`; };
 /** 那一格里放回他写的几个字。 */
 export const examWhat = (name: string): string => name.replace(/(考试|面试)$/, '');
 /** 考过研接着的面试叫这个（r06j）：名字里留着「面试」，别处照认；「复试」两个字跟着名字进手机日历，网页清掉了，点回来还认得该备哪几样。 */
@@ -22,6 +22,7 @@ export const nameWith = (event: EventId, base: string, what: string): string => 
   if (byCourt(event, base)) return `${w}${base}`; // 名字里留着「开庭」，才认得出日子是定的
   if (event === 'yanke' && /([宴席酒饭会]|聚餐|聚会|活动|演出|典礼|联欢)$/.test(w)) return w; // 不写成「爸爸寿宴请客」（盲审五 w18m-7）「运动会请客」（盲审六 x26m-5）
   if (event === 'ruxue' && /^(春季|秋季|新学期|学校|幼儿园)?(开学|报到)$/.test(w)) return w; // 带孩子名字的照旧接「入学」：同一天两个孩子要并成一条（homeLine.fixDay）
+  if (event === 'ruxue' && /(开学|报到)$/.test(w)) return w.replace(/(开学|报到)$/, '入学'); // 不写成「老大开学入学」（盲审七 y26f）
   if (event === 'qiyue' && /签(合同|租约)$/.test(w)) return w; // 不写成「签合同签约」
   if (event === 'kaiye') return /开[业张店工]|店庆/.test(w) ? w : `${w}开业`;
   if (event === 'chuxing') return /[去到回飞游玩差行接送]/.test(w) ? w : `去${w}`;

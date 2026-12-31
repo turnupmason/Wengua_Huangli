@@ -67,12 +67,14 @@ export function nearAsks(raw: string, half: Half, now: Date, src: Src): string[]
 function wordOf(s: string, w: string): string {
   if (typeof Intl.Segmenter === 'undefined') return w;
   const i = s.indexOf(w), segs = [...new Intl.Segmenter('zh', { granularity: 'word' }).segment(s)].filter((x) => x.index < i + w.length && x.index + x.segment.length > i).map((x) => x.segment);
-  while (segs.length > 1 && segs[segs.length - 1].length < 2) segs.pop(); // 尾巴上单个的字多半是动作（年终奖发）
+  while (segs.length > 1 && /^[先前发给写拜敬断修装拆搬扔丢洗擦种剪]$/.test(segs[segs.length - 1])) segs.pop(); // 尾巴上带的动作不要（年终奖发）；洗衣机、二手房的末字是名字里的，留着
   return segs.join('').length > 1 ? segs.join('') : w;
 }
 /** 没找到的是哪样东西、哪一点，照用户自己的字说 */
 export function missSay(raw: string, half: Half): string {
   const s = toJian(raw), ws = [...new Set(things(s).map((w) => wordOf(s, w)))].filter((w) => !/^[一\d]/.test(w)).slice(0, 2), pt = POINT.map(([re]) => new RegExp(`(?:${re.source})[边里儿面天个]?`).exec(s)?.[0]).find(Boolean), kind = kindOf(s);
-  const what = ws.length > 1 ? `没找到把「${ws[0]}」和「${ws[1]}」放在一起说的` : ws[0] ? `没找到「${ws[0]}」${pt && !/^为|完|还是/.test(pt) && !pt.includes(ws[0]) ? pt : '这一问'}的说法` : '没找到这一问的说法';
+  // 光打一样东西、没在问的，照打的原字说，不切（盲审七 y43m：「冰箱洗衣机」说成「冰箱洗衣」）
+  const bare = !/\s/.test(s) && s.length < 9 && !ASKS.test(s);
+  const what = bare ? `没找到「${s}」的说法` : ws.length > 1 ? `没找到把「${ws[0]}」和「${ws[1]}」放在一起说的` : ws[0] ? `没找到「${ws[0]}」${pt && !/^为|完|还是/.test(pt) && !pt.includes(ws[0]) ? pt : '这一问'}的说法` : '没找到这一问的说法';
   return `收进来的书里，${what}。${/孕|怀胎|月子|产后|医院|药/.test(s) || kind === '孕妇' ? '身体上的事听医生的，别的照家里长辈的来就行。' : /手机|微信|电脑|头像|壁纸|路由|奶茶|外卖|[a-z]{3}/i.test(s) ? '这是后来才有的东西，老辈人没传下什么说法，照自己喜欢的来就行。' : /纳音|干支|[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]|[年月日时]柱|藏干|值日|星宿/.test(s) ? '' : half.length || kind ? '各地说法不一，照家里长辈的来就行。' : ''}`;
 }

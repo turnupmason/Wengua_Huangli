@@ -31,7 +31,8 @@ it('领证、结婚按月页：列了要避开的属相，就不说「其他属�
 });
 it('总表、按月页：除夕、正月初一写出来；夜里十点才能用的不当「赶时间也能办」', () => {
   expect(html('jiaqu/2027-02')).toContain('没有');
-  expect(html('banjia/2027-02').replace(/<[^>]+>/g, '')).toContain('介意的用2月20日（平，元宵）'); // 和 App 同一天，大年初一写明介意的用哪天（第五轮）
+  expect(html('banjia/2027-02').replace(/<[^>]+>/g, '')).toMatch(/2月20日（周六）元宵.*平/); // 和 App 同一天：同是「平」，不拿大年初一排头（第五轮、盲审七）
+  expect(html('banjia/2027-02').replace(/<[^>]+>/g, '')).not.toContain('2月6日');
   expect(html('')).not.toMatch(/赶时间，(1月5日也能办|[^（]*22:10)/); // 出行 1 月 5 日夜里才有吉时，写「也能走」，不写成能办事
 });
 it('介绍页繁体网址：标题、简介、分享卡在服务端就是繁体，正文不动', () => {
@@ -98,7 +99,8 @@ describe('第五轮盲审', () => {
   it('介绍页首屏和事项页：八件事一整年里哪天看都是同一个日子', () => {
     // 首屏的取法（site/huangli/index.html ask）：这个月有就用这个月的，没有问 scope=year；面试、签约取工作日
     expect(readFileSync('../../site/huangli/index.html', 'utf8')).toMatch(/d = region \? y\.office : y\.lead \|\| y\.near/);
-    const ask = (e: string, d: string, o: Record<string, string>) => { const p: Record<string, string> = { e, m: d.slice(0, 7), from: d, ...o }; return (answerTeaser((k) => p[k] ?? null, new Date(`${d}T04:00:00Z`)) as unknown as { body: ReturnType<typeof teaserOf> }).body; };
+    expect(readFileSync('../../site/huangli/index.html', 'utf8')).toContain("'&skip=plain&from='"); // 过年、装修逢放假让开的几天，和按事页、选日子一样
+    const ask = (e: string, d: string, o: Record<string, string>) => { const p: Record<string, string> = { e, skip: 'plain', m: d.slice(0, 7), from: d, ...o }; return (answerTeaser((k) => p[k] ?? null, new Date(`${d}T04:00:00Z`)) as unknown as { body: ReturnType<typeof teaserOf> }).body; };
     for (const d of ['2026-12-30', '2027-01-20', '2027-03-25', '2027-06-10', '2027-07-16', '2027-09-17', '2027-11-10']) for (const e of ['banjia', 'kaiye', 'qiyue', 'kaoshi', 'chuxing', 'zhuangxiu', 'titou'] as const) {
       const W = e === 'qiyue' || e === 'kaoshi', m0 = ask(e, d, { scope: 'month', ...(W ? { wd: 'cn' } : {}) }) as { top: number; lead?: { date: string }; best?: { date: string } }, y = m0.top ? undefined : ask(e, d, { scope: 'year', ...(W ? { wo: 'cn' } : {}) }).year;
       const hero = m0.top ? (m0.lead ?? m0.best)!.date : (W ? y!.office : y!.lead ?? y!.near)?.date;
@@ -207,7 +209,7 @@ describe('第七轮盲审', () => {
     expect(text(html('kaoshi'))).toContain('这天逢杨公忌，老说法只避大事，这件事照常');
     expect(text(html('chuxing'))).toContain('2月14日大陆调休上班');
     expect(text(html('rulian'))).toContain('1月9日（周六）逢岁破，讲究的人家另挑');
-    expect(text(html('banjia/2027-02'))).toContain('介意的用2月20日（平，元宵）');
+    expect(text(html('banjia/2027-02'))).toMatch(/2月20日（周六）元宵平/); // 不拿大年初一排头，和 App 同一天
     expect(text(html('manyue'))).toMatch(/满月、百日前后的宝宝都不属.，不用管|宝宝属.的，换一天好/);
     expect(text(html('duanru'))).toMatch(/两岁以内的宝宝都不属.，不用管|宝宝属.的，换一天好/);
   });
@@ -351,7 +353,7 @@ describe('第十二轮盲审', () => {
     }
   }, 120000);
   it('领证：排不出接亲钟点的，生肖格照那天写「平」，点得进去的说法和卡片一致', () => {
-    expect(text(page('lingzheng/2027-02'))).toContain('女方属猪2月26日周五平');
+    expect(text(page('lingzheng/2027-02'))).toContain('女方属猪2月26日（周五）平');
   });
   it('丧事：每月领头那天逢岁破也写明；周末没有的写清是哪个月', () => {
     expect(text(page('chubin'))).toContain('2月2日（周二）逢岁破');

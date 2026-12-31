@@ -1,6 +1,7 @@
 // 仅今日和按事项查看时辰时使用，普通月历不加载时辰盘及其解释。
 import { useState, type ReactNode } from 'react';
-import { chosenZone, overseas, type ZiliaoHour } from '../domain/almanacShared';
+import { chosenZone, localDay, overseas, type ZiliaoHour } from '../domain/almanacShared';
+import { thatYear } from '../domain/calendarShare';
 import { plainXz } from '../domain/plain';
 import { say } from '../domain/say';
 import { onDesk } from '../services/deviceZone';
@@ -59,12 +60,12 @@ export function HourClock({ hours, caption, now, off, chong: chong0, far, go, ta
             {/* 第五轮 A-20：交节前的时辰标出来（按上个月，不进推荐），免得只看到「大吉」 */}
             {h.zhi !== now && h.zhi !== go && jieTag(h) && !preOff(h) && !from && <i className={`zl-now is-pre${chong?.has(h.zhi) || off?.has(h.zhi) || /凶/.test(h.verdict) ? '' : ' is-ok'}`} aria-hidden="true">{chong?.has(h.zhi) ? chongTag(chong.get(h.zhi)!) : off?.has(h.zhi) ? '不推荐' : /凶/.test(h.verdict) ? '跨交节' : <><span className="nobr">{jieClock(h)?.at ?? '交节'}</span>{' '}<span className="nobr">后可用</span></> /* 走查 2026-12-20：窄格里折成「22:10／后可用」两行，不溢出；第九轮 RF5：钟点后留空格 */}</i>}
             {h.zhi !== now && !jieTag(h) && chong?.has(h.zhi) && <i className="zl-now is-pre" aria-hidden="true">{chongTag(chong.get(h.zhi)!)}</i>}{/* 名字长的写「冲家人」，不横跨两格，也不出省略号；整个名字读屏和下面「避开」栏里有 */}
-            <b>{tidy([h.zhi, "时"])}</b>
+            <b aria-hidden={tap /* 能点的格子，钟点、等级都写进按钮的名字里，不散着再念一遍（盲审七 y20m-2） */}>{tidy([h.zhi, "时"])}</b>
             {/* 第六轮 C-19：交节当天的子时是前一天 23 点起 */}
-            <span style={from ? { letterSpacing: '-.04em', whiteSpace: 'normal' } : undefined}>{from ? `${from} 起` /* 最窄屏超大字放不下，「起」换到下一行，不顶出格子 */ : h.zhi === '子' ? <><span className="sr">前一天 </span>23–1</> /* 格里只留钟点，不把整排撑高（盲审六 x23f-17）；点开那格、「每个时辰为什么」写着前一天 */ : h.range.replace(/ ?点/, '')}</span>
+            <span aria-hidden={tap} style={from ? { letterSpacing: '-.04em', whiteSpace: 'normal' } : undefined}>{from ? `${from} 起` /* 最窄屏超大字放不下，「起」换到下一行，不顶出格子 */ : h.zhi === '子' ? <><span className="sr">前一天 </span>23–1</> /* 格里只留钟点，不把整排撑高（盲审六 x23f-17）；点开那格、「每个时辰为什么」写着前一天 */ : h.range.replace(/ ?点/, '')}</span>
             {/* 第六轮 C-20 原写「不用」；第八轮 F20（创始人选 B）：交节前的格子写按上个月重判出来的等级（服务器已按旧月算），仍灰着、不进推荐 */}
             {/* 第九轮 D4（w1-B2）：冲到家里人的时辰格里不再写「大吉」，写「避开」 */}
-            <em>{word}</em>
+            <em aria-hidden={tap}>{word}</em>
             {/* 第九轮 U6（x11-B3）：上面的小签只给眼睛看，读屏、复制在本格最后读「（冲你）」，不再像是上一格的 */}
             {/* 第十一轮 r03-7：夜里打开「现在」那格是红底「大凶」，要出门的人发怵；D-0042（r03-3）：标了跑长途避的也写 */}
             {h.zhi === now && chong?.has(h.zhi) && <small className="zl-ok is-heed">{chongTag(chong.get(h.zhi)!)}</small> /* 「冲你」不被「现在」盖掉（N10-2） */}
@@ -72,8 +73,8 @@ export function HourClock({ hours, caption, now, off, chong: chong0, far, go, ta
             {cut?.includes(h.zhi) && !(chong?.has(h.zhi) && !/凶/.test(h.verdict)) ? <small className="zl-ok">可理发</small> : h.zhi === now && /凶/.test(h.verdict) && !preOff(h) && <small className="zl-ok">避大事</small>} {/* 出远门要避开哪几个钟点，写在盘下「出远门」那行，格里只留等级（003-4） */}
             {h.zhi === go && !(h.zhi === now && /凶/.test(h.verdict)) && !!far?.has(h.zhi) && <small className="zl-ok">照常走</small> /* 盘上大吉、下面又说要避开，这格给个准话（r08-32-6） */}
             {farTag(h) && (go && !(now && k < nowAt) ? <small className="zl-ok is-heed">长途避</small> /* 那天要出车的，首句叫他避开的那格直接标上（盲审六 x25f-4） */ : <span className="sr">（跑长途避开）</span>)}
-            {h.zhi !== now && (jieTag(h) || chong?.has(h.zhi)) && <span className="sr">（{jieTag(h) ? (preOff(h) ? '交节前' : chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : off?.has(h.zhi) ? '不推荐' : /凶/.test(h.verdict) ? '跨交节' : `${jieClock(h)?.at ?? '交节'} 后可用`) : chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : h.zhi === back ? '退一步可用' : '不推荐'}）</span>}
-            {tap && <button type="button" className="zl-tap" aria-expanded={h.zhi === on} aria-label={`${h.zhi}时，${word}${now && k < nowAt ? '，已过' : ''}，看原因`} /> /* 盖住整格，点了冒到上面那个 onClick；读屏、键盘也开得了（盲审 s20） */}
+            {h.zhi !== now && (jieTag(h) || chong?.has(h.zhi)) && <span className="sr" aria-hidden={tap && !jieTag(h)}>（{jieTag(h) ? (preOff(h) ? '交节前' : chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : off?.has(h.zhi) ? '不推荐' : /凶/.test(h.verdict) ? '跨交节' : `${jieClock(h)?.at ?? '交节'} 后可用`) : chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : h.zhi === back ? '退一步可用' : '不推荐'}）</span>}
+            {tap && <button type="button" className="zl-tap" aria-expanded={h.zhi === on} aria-label={`${h.zhi}时，${from ? `${from} 起` : h.range}，${word}${chong?.has(h.zhi) && !jieTag(h) ? `，冲${chong.get(h.zhi)}` : ''}${h.zhi === now ? '，现在' : now && k < nowAt ? '，已过' : ''}，看原因`} /> /* 盖住整格，点了冒到上面那个 onClick；读屏、键盘也开得了（盲审 s20） */}
           </li>
           );
         })}
@@ -101,8 +102,8 @@ const HourItem = ({ open, head, children }: { open: boolean; head: ReactNode; ch
 /** name：「你家」项写明是谁（第四轮 C-09；选日子传，今日页没有「我家」不传）。 */
 /** rec：推荐的几个时辰（第二次回归 C-15：推荐了就不再写「介意的可避开」）。 */
 /** chong：冲到家里谁（今日页传）：和格子上的「避开」同一句，不再写「很好」。 */
-export function HourList({ hours, name, ppl, shop, rec, off, chong, cut, back }: { back?: string; cut?: string[]; chong?: Map<string, string>; hours: ZiliaoHour[]; name?: XzName; ppl?: HourPeople; shop?: string; rec?: Set<string>; /** 这件事不推荐的时辰，和时辰格子同一份。 */ off?: Set<string> }) {
-  const [jia] = useSeenJia(), shun = (h: ZiliaoHour) => !preOff(h) && !!chong?.has(h.zhi) && !/凶/.test(h.verdict);
+export function HourList({ hours, name, ppl, shop, rec, off, chong, cut, back, at }: { /** 今日页看的那天：不在今年的，「今年太岁」写哪一年（选日子整页另有一道） */ at?: string; back?: string; cut?: string[]; chong?: Map<string, string>; hours: ZiliaoHour[]; name?: XzName; ppl?: HourPeople; shop?: string; rec?: Set<string>; /** 这件事不推荐的时辰，和时辰格子同一份。 */ off?: Set<string> }) {
+  const [jia] = useSeenJia(), yr = (t: string) => (at ? thatYear(t, at, localDay()) : t), shun = (h: ZiliaoHour) => !preOff(h) && !!chong?.has(h.zhi) && !/凶/.test(h.verdict);
   return (
     <ol className="zl-hours">
       {hours.map((h) => {
@@ -117,7 +118,7 @@ export function HourList({ hours, name, ppl, shop, rec, off, chong, cut, back }:
               {/* 第六轮回归 C-20：整个在交节前的仍属上个月，不写「大吉」 */}
               <em className={verdictClass(preOff(h) || off?.has(h.zhi) || shun(h) ? '平' : h.verdict)}>{preOff(h) ? '不算' : shun(h) ? (cut?.includes(h.zhi) ? '可理发' : '避开') : off?.has(h.zhi) ? (h.zhi === back ? '退一步可用' : '不推荐') : h.verdict}</em>
             </p>}>
-            <p className="zl-say">{tidy([<b>{tidy(shun(h) ? `冲${chong!.get(h.zhi)}，${cut?.includes(h.zhi) ? '理发能用，大事' : ''}避开；` : `${plainLead(hourLead(h, off?.has(h.zhi)).replace(/^交节前(?=按上个月算)/, ''), !!name)}：`)}</b>, shun(h) ? tidy(`不冲的人照「${h.verdict}」用：`) : '', tidy(hourWhy(h, name, ppl, shop, !!rec?.has(h.zhi)).replace(/。$/, !shun(h) && !preOff(h) && chong?.has(h.zhi) ? `；又冲${chong.get(h.zhi)}。` : '。'))])}</p>
+            <p className="zl-say">{tidy([<b>{tidy(shun(h) ? `冲${chong!.get(h.zhi)}，${cut?.includes(h.zhi) ? '理发能用，大事' : ''}避开；` : `${plainLead(hourLead(h, off?.has(h.zhi)).replace(/^交节前(?=按上个月算)/, ''), !!name)}：`)}</b>, shun(h) ? tidy(`不冲的人照「${h.verdict}」用：`) : '', tidy(yr(hourWhy(h, name, ppl, shop, !!rec?.has(h.zhi))).replace(/。$/, !shun(h) && !preOff(h) && chong?.has(h.zhi) ? `；又冲${chong.get(h.zhi)}。` : '。'))])}</p>
             <details className="zl-hmore">
               <summary>看依据</summary>
               <p className="zl-yi">{tidy(`${h.dao}：${h.yi}`)}</p>
@@ -125,8 +126,8 @@ export function HourList({ hours, name, ppl, shop, rec, off, chong, cut, back }:
               {(h.good.length > 0 || h.bad.length > 0 || h.notes.length > 0) && (
                 <ul className="zl-marks">{/* 走查 2026-12-20：标签和正文各占一格；原来正文被 tidy 拆成几块，句尾那块掉到下一行顶到标签下面 */}
                   {/* 第六轮回归 C-04：白话相同的只列一次；C 新发现：已写明是谁的不再冠「你家：」 */}
-                  {[...new Set(h.good.map((x) => say(markText(x, jia.single, name))))].map((x, i) => <li key={i} className="is-ji"><i>吉</i><span>{tidy(x)}</span></li>)}
-                  {[...new Set(h.bad.map((x) => say(markText(x, jia.single, name))))].map((x, i) => <li key={i} className="is-xiong"><i>凶</i><span>{tidy(x)}</span></li>)}
+                  {[...new Set(h.good.map((x) => say(markText(x, jia.single, name)).replace(/[卯辰巳午未申]/.test(h.zhi) ? '夜里的阴贵' : '白天的阳贵', (s) => s.slice(3)) /* 大下午写「夜里的阴贵」，看着像用错了（盲审七 y49m-11） */))].map((x, i) => <li key={i} className="is-ji"><i>吉</i><span>{tidy(x)}</span></li>)}
+                  {[...new Set(h.bad.map((x) => yr(say(markText(x, jia.single, name)))))].map((x, i) => <li key={i} className="is-xiong"><i>凶</i><span>{tidy(x)}</span></li>)}
                   {[...new Set(h.notes.filter((x) => !(/^交节注意：/.test(x) && jieTag(h)) && !(/^时刑注意：/.test(x) && h.bad.some((b) => b.startsWith('时刑')))) /* 2026-12-17：上面标签、「凶」一行已说 */.map(say))].map((x, i) => <li key={i} className="is-notice"><i>注意</i><span>{tidy(pplText(x.replace(/^[^：]*注意：/, ''), ppl, shop))}</span></li>)}
                 </ul>
               )}

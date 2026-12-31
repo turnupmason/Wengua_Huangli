@@ -27,7 +27,7 @@ it('退一步用的，直接说是几点（j-2）', () => {
 it('两个人的单子：谁勾的写在后面；没勾也能发，写着还差几样、先办哪样（j-3、j-6）', () => {
   at('2027-01-05T10:00'); fixDay('jiaqu', '2027-05-15', '婚礼');
   const x = { name: '婚礼', date: '2027-05-15' }, c = render(<PrepList name="婚礼" event="jiaqu" date={x.date} today="2027-01-05" />).container;
-  expect(plain(c.textContent)).toMatch(/两个人一起勾，TA点开就合到一起：还差\d+样，最急的是[^。]+。发给TA/);
+  expect(plain(c.textContent)).toMatch(/还差\d+样，最急的是[^。]+。发给对方，两个人勾的会合在一起。发给TA/);
   const box = c.querySelectorAll('input')[0], word = plain(box.closest('label')!.textContent);
   fireEvent.click(box);
   expect(plain(box.closest('label')!.textContent)).toBe(`${word}你1月5日勾的`);

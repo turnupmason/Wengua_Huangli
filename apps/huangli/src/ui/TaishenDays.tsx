@@ -7,7 +7,7 @@ import { day as DAY, month as MONTH } from '../../server/data/B050-taishen.json'
 import { lunarOf } from '../domain/lunarLite';
 import { taishenFang } from '../domain/taishen';
 import { jiaDue, useJia } from '../services/jia';
-import { tidy } from './tidy';
+import { Nw, tidy } from './tidy';
 import { nowClock } from '../domain/almanacShared';
 import './TaishenDays.css';
 
@@ -50,7 +50,7 @@ export default function TaishenDays({ from }: { from?: string }) {
             const r = taishenRoom(d);
             return (
               <tr key={d} className={r.bed ? 'is-bed' : undefined}>
-                <th scope="row">{`${+d.slice(5, 7)}月${+d.slice(8)}日`} <small>周{WEEK[new Date(`${d}T00:00:00Z`).getUTCDay()]}</small></th>
+                <th scope="row"><span className="alm-nw">{`${+d.slice(5, 7)}月${+d.slice(8)}日`}</span><small><Nw>{`（周${WEEK[new Date(`${d}T00:00:00Z`).getUTCDay()]}）`}</Nw></small></th>
                 <td>{r.place}</td>
                 <td>{r.bed ? <b>先别动</b> : r.inside ? `避开${r.inside}边` : r.month ? '可以动，床除外' : '可以动'}</td>
               </tr>

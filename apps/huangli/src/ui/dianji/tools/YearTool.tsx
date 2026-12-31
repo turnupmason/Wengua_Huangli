@@ -13,7 +13,8 @@ import { BookEntries } from './BookEntries';
 const calc = late(() => Promise.all([import('../../../domain/bookDay'), import('../../../domain/yearMore')]).then(([a, b]) => ({ ...a, ...b })));
 
 export function YearTool() {
-  const [year, setYear] = useDraft('nianjing', useSaved<string>() ?? String(new Date().getFullYear() + (new Date().getMonth() === 11 ? 1 : 0)) /* 12 月起默认明年，同「本命与流年」 */);
+  const [niu0] = useState(() => /[?&]niu=(\d{4})/.exec(location.hash)?.[1]); // 搜「春牛」「几龙治水」过来的：到那一年，那一段打开（盲审七 y49m-1）
+  const [year, setYear] = useDraft('nianjing', useSaved<string>() ?? niu0 ?? String(new Date().getFullYear() + (new Date().getMonth() === 11 ? 1 : 0)) /* 12 月起默认明年，同「本命与流年」 */);
   const [ran, setRan] = useState<string | null>(null);
   const [res, setRes] = useState<BookEntry[] | 'net' | null>(null);
   const [more, setMore] = useState<BookEntry[]>([]);
@@ -41,7 +42,7 @@ export function YearTool() {
       setBusy(false);
     }
   });
-  useReplay(run);
+  useReplay(run, !!niu0);
   const y = Number(ran ?? year), thisYear = Number(nowParts().date.slice(0, 4));
   const niu = Array.isArray(res) ? calc.now!.chunNiu(y) : null;
   return (
@@ -88,12 +89,12 @@ export function YearTool() {
                 ]}
               />}
               <ShareBar key={ran} tool="古书论年" path="nianjing" big={`${y}年：${gz}${shu}年`} sub={dmHead ? `《地母经》说${dmHead.replace(/[，；]$/, '')}` : undefined} /* 大字图上也有这一句，不只剩干支（盲审五 w58f-17） */ lines={[yq && `气候（老说法）：${yqM ? yqM[2] : yq.plain.replace(/下面的术语.*$/, '').replace(/。$/, '')}` /* 和页面那一行同一句 */, long && `几龙治水：${long.split('、')[0]}`].filter((x): x is string => !!x)} />
-              <More title="两部古书的原话">
+              <More title="两部古书怎么说">
                 <BookEntries entries={res} />
               </More>
               {/* 春牛芒神：默认按《协纪辨方书》，三本书不同的几项列表对照 */}
               {niu && (
-                <More title="春牛的颜色：立春的泥牛和芒神">
+                <More open={!!niu0} title="春牛的颜色：立春的泥牛和芒神">
                   <p>{tidy(`旧时立春前造泥牛和赶牛的芒神，按年份和立春的日子定颜色、模样，看一眼就知道这年农事早晚。${cnDate(niu.lichun)}立春，${niu.dayGz}日。${niu.plain}`)}</p>
                   {/* 已在「展开」里，不再套一层折叠（套在 grid 的 details 里，320 宽表格把整块撑出屏幕） */}
                   <h4>怎么推的</h4>
@@ -111,7 +112,7 @@ export function YearTool() {
                 </More>
               )}
               {more.length > 0 && (
-                <More title="另外几部古书怎么说（几龙治水、岁占等）">
+                <More open={!!niu0} title="另外几部古书怎么说（几龙治水、岁占等）">
                   <BookEntries entries={more} />
                 </More>
               )}

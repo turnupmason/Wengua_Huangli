@@ -10,7 +10,7 @@ import { tidy, tidyUser, withGo, Zw } from './tidy';
 import { scrollBehavior } from './motion';
 import { land } from './stay';
 import { lazyRetry, useRemote } from './common';
-import { digest } from '../services/digest';
+import { digest, homeNow } from '../services/digest';
 import { leftSay } from '../domain/countdown';
 import type { Ask, askToReview } from '../domain/asks';
 import { dailyLeft, openDates, readDailyCal } from '../services/homeLine';
@@ -30,11 +30,11 @@ export { lunarMD };
 /** 大家常拜的排前面。 */
 const KNOWN = /观音|关圣|玉皇|天妃|文昌|财神|土地|灶君|药王|孔子|释迦|阿弥陀|弥勒|王母|地藏|药师|月/;
 type Row = [number, number, number, 0 | 1, string];
-/** 某农历日的神诞名（只取「圣诞」「成道」，不带「十千万功德」这类话；十殿阎君不在首屏列，神诞页有）。 */
+/** 某农历日的神诞名（只取「圣诞」「成道」「成佛」，不带「十千万功德」这类话；十殿阎君不在首屏列，神诞页有）。 */
 export function shenNames(rows: Row[], m: number, d: number): string[] {
   return rows.filter(([sm, sd, to, ten]) => !ten && !to && sm === m && sd === d)
-    .flatMap(([, , , , t]) => t.split(/[。，]/)).map((x) => x.replace(/（.*?）/g, '')).filter((x) => /(圣诞|成道)$/.test(x))
-    .map((x) => x.replace(/圣诞$/, '诞').replace('天妃娘娘', '天妃娘娘（妈祖）') /* 写全「阿弥陀佛诞」，不只写名字（L04-I） */).sort((a, b) => Number(KNOWN.test(b)) - Number(KNOWN.test(a)));
+    .flatMap(([, , , , t]) => t.split(/[。，]/)).map((x) => x.replace(/（.*?）/g, '')).filter((x) => /(圣诞|成道|成佛)$/.test(x))
+    .map((x) => x.replace('释迦文佛圣诞', '佛诞（释迦牟尼佛圣诞）').replace(/成佛$/, '成佛日') /* 腊八、四月十五只写张英济王、钟离祖师，漏了佛（盲审七 y54f-7、12） */.replace(/圣诞$/, '诞').replace('天妃娘娘', '天妃娘娘（妈祖）') /* 写全「阿弥陀佛诞」，不只写名字（L04-I） */).sort((a, b) => Number(KNOWN.test(b)) - Number(KNOWN.test(a)));
 }
 let shendan: Row[] | null = null;
 /** 这个农历日子是谁的神诞（没取到、没有的给空）。 */
@@ -120,6 +120,7 @@ const askWhich = (today: string): '' | 'ask' | 'link' => {
   if (stored('huangli.remind.v1').daily) return '';
   const { daily: was } = stored('huangli.askremind.v1'); // 点进去看了没选就退回来的，这一行留着（r26h；原来藏一个月，回来找不着）
   if (was === 'x') return ''; // 点过「不用」的，原处什么都不留；「我的」里还能开（10-K）
+  if (hasNativeBridge() && homeNow(today).sad?.(today)) return ''; // 忌日、做七这几天先不问（盲审七 y51m-11）
   return hasNativeBridge() && (!was || was === today) ? 'ask' : 'link';
 };
 /** 「今天对你」还没到时先占多高：四格 126，加底下那一行（盲审六 x42m-6：原来占 104，到了把宜忌往下推 70）。 */
@@ -132,6 +133,7 @@ export const forMeRoom = (today: string, line: boolean) => 126 + (line ? { ask: 
 export function AskDaily({ plain = false, who = '你' }: { /** 上面那块说的是谁 */ who?: string; /** 没填生日、刚办完一件的：问的是大家通用那句（N03f-1） */ plain?: boolean } = {}) {
   const today = nowClock().day;
   const [other, setOther] = useState<{ say: string; set: Partial<RemindSet>; done?: true }>();
+  const [jia] = useJia(), yun = !!jia.pregnant || !!jiaDue(jia, today);
   const [st, setSt] = useState<'' | 'ask' | 'link' | '21:00' | '08:00' | 'no'>(() => askWhich(today));
   const may = useAsk('daily', st === 'ask', ['picked', 'back']);
   useEffect(() => { if (may) void remind().then((m) => m.setAsked('daily', today), () => {}); }, [may]); // eslint-disable-line react-hooks/exhaustive-deps -- 真问出来那天才记
@@ -172,7 +174,7 @@ export function AskDaily({ plain = false, who = '你' }: { /** 上面那块说�
   return (
     <div className={st === 'no' ? 'fm-remind' : 'fm-remind is-said'} role="status">
       <p>{tidy(st === 'no' ? NO_NOTIFY : st === '21:00' ? '好，每晚 9 点说明天。' : '好，每早 8 点说今天。')}{st === 'no' && <SettingsLink />}</p>
-      <span className="fm-links"><a href="#/tixing?to=day"><span>{withGo('改钟点')}</span></a><a href="#/tixing?to=desk"><span>{withGo('放到桌面上')}</span></a></span>
+      <span className="fm-links"><a href="#/tixing?to=day"><span>{withGo('改钟点')}</span></a>{yun ? <a href="#/tixing?to=yun"><span>{withGo('锁屏上不写怀孕的事')}</span></a> /* 头一次开就告诉她能关（盲审七 y56f-5） */ : <a href="#/tixing?to=desk"><span>{withGo('放到桌面上')}</span></a>}</span>
     </div>
   );
 }

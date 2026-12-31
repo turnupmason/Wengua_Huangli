@@ -20,7 +20,7 @@ import { setWhereCn } from '../src/services/api';
 
 let member = true;
 beforeEach(() => {
-  localStorage.clear();
+  localStorage.clear(); history.replaceState(null, ''); // 摊开的「为什么」记在这一页的历史里，上一条点开的别带过来
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.stubGlobal('fetch', vi.fn(async (u: string, init?: RequestInit) => {
     const url = new URL(u, 'http://x');
@@ -63,7 +63,7 @@ async function pick(ev: EventId, d: string, o: { jia?: Jia; who?: string } = {})
 }
 const T = (r: { container: HTMLElement }, sel?: string) => (sel ? [...r.container.querySelectorAll(sel)].map((e) => e.textContent ?? '').join(' | ') : r.container.textContent ?? '');
 /** 理发、洗澡、看病、考试那半句：「大事别办；」或「古书说大事都不宜；」之后到句号。 */
-// 第十轮 p01-7：先说能照做的「大事别专门挑…上班、平常出门照常（逢月忌）」，小事那半句在分号后
+// 第十轮 p01-7：先说能照做的「大事另挑日子…上班、平常出门照常（逢月忌）」，小事那半句在分号后
 /** 第十一轮：没大事的日子分享开头先说「今天适合……。」（和首屏同一句），后面仍是页面总评那一句；比后面这句。 */
 /** 这句话说没说「大事另挑」。 */
 const noBig = (t: string) => /大事[^；。]*(另挑|换一天|别专门挑|不宜)|要紧的事往后放|没有特别宜|宜的事少/.test(t);
@@ -100,7 +100,7 @@ describe('J1、J11：月忌日理发、洗澡、看病——月忌不管，这�
       const s = leafSummary(f.huangHei, f.yi, f.ji, '这天', f.tiers).text;
       const bad = ['titou'] /* D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说 */ /* 看病、考试改不了日子，写照常去（D-0039） */.filter((e) => /凶/.test(f.tiers?.[e as EventId] ?? ''));
       // 第九轮 D3（x20-T2、ios17pm-2）：前半句改「大事逢月忌别办」，小事不宜直说因为什么（不再括号「不是月忌」）
-      if (/古书说宜/.test(s) || !/大事[^；]*月忌/.test(s) || (bad.length && !/不是月忌|大事小事都别|小事因为|小事也都不宜|逢「|老书说/.test(s)) ||/(洗澡|看病)[^；]*这天也不宜/.test(s)) off.push(`${d} ${s}`);
+      if (/古书说宜/.test(s) || !/大事[^；]*月忌/.test(s) || (bad.length && !/不是月忌|大事小事都另挑|小事因为|小事也都不宜|逢「|老书说/.test(s)) ||/(洗澡|看病)[^；]*这天也不宜/.test(s)) off.push(`${d} ${s}`);
     }
     expect(off).toEqual([]);
   });
@@ -395,7 +395,7 @@ describe('主会话补充（第七轮 x10）', () => {
     p.unmount();
   }, 60000);
   it('J1：不填我家时 4/29 大事只到「平」，说「最好另挑日子」；12/13、12/31 大事都凶，仍说「大事别办」', () => {
-    for (const [d, w] of [['2027-04-29', '大事最好另挑日子（逢月忌'], ['2026-12-13', '大事别专门挑（逢月忌'], ['2026-12-31', '大事小事都别专门挑']] /* 第九轮 D3：月忌只管大事，说「大事逢月忌…」 */) {
+    for (const [d, w] of [['2027-04-29', '大事最好另挑日子（逢月忌'], ['2026-12-13', '大事另挑日子（逢月忌'], ['2026-12-31', '大事小事都另挑日子']] /* 第九轮 D3：月忌只管大事，说「大事逢月忌…」 */) {
       const f = leafOf(d);
       expect(leafSummary(f.huangHei, f.yi, f.ji, '这天', f.tiers).text).toContain(w);
     }
@@ -405,7 +405,7 @@ describe('主会话补充（第七轮 x10）', () => {
     const rows = [...r.container.querySelectorAll('.today-hours .zl-sum > div')].map((d) => d.textContent ?? '');
     expect(rows.find((x) => x.startsWith('交节以后'))).toContain('亥时');
     expect(rows.find((x) => x.startsWith('交节前'))).toBeUndefined(); // 盘上说明里一句话说清（03-E）
-    expect(T(r, '.today-hours .zl-cap')).toContain('那以前的都不算；点开看按上个月怎么排。'); // 十七轮 N18-G
+    expect(T(r, '.today-hours .zl-cap')).toContain('那以前的时辰按上个月排，格里写「不算」，点开看好坏。'); // 十七轮 N18-G
     r.unmount();
   }, 30000);
   it('12/30 出行（x10）：归忌降的那一等只说一次', async () => {

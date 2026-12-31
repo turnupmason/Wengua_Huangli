@@ -3,14 +3,14 @@
  */
 import { onlyHere } from '../../../services/stays';
 import { useRef, useState, type ReactNode } from 'react';
-import { tidy, withGo } from '../../tidy';
+import { tidy, tidyUser, withGo } from '../../tidy';
 import { retryAll, useNetOnce } from '../../shell';
 import { CompassGo } from '../../CompassGo';
 import { ZhDate } from '../../JiaParts';
 import type { Wenchang } from '../../../domain/wenchang';
 import { Answer, More, Todo } from '../answer';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
-import { bornKids, gzFor, isLichunDay, jiaNames, meBirth, useJia, yearGz, type Jia } from '../../../services/jia';
+import { bornKids, isLichunDay, jiaNames, meBirth, toBeijing, useJia, yearGz, type Jia } from '../../../services/jia';
 import { comingDates } from '../../../services/picked';
 import { fetchLeaf, fetchOften, fetchZiliao } from '../../../services/api';
 import { holidayDefault } from '../../../services/holidayRegion';
@@ -18,13 +18,13 @@ import { addDays } from '../../../domain/searchDays';
 import { CHONG, dayGz } from '../../../domain/ganzhi';
 import { laoJi } from '../../../domain/laoJi';
 import { PERIOD } from '../../../domain/hourSay';
-import { Bad, Form, Hint, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth, TimeZh, shiSay, useRun } from '../toolKit';
+import { Bad, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth, BornAt, bornOf, shiSay, useRun } from '../toolKit';
 import { PickLink } from '../../PickLink';
 import { BirthInput } from '../../BirthInput';
 import { DateBox } from '../../DateBox';
 import './Shendan.css';
 import './Benming.css';
-import { bornSum, cnDate, late } from '../toolBase';
+import { beijingSay, cnDate, late, yearSum } from '../toolBase';
 
 /** 考试、面试约在上班日，和「最近哪天」（ahead.ts 的 aheadDay、soonFlat）同一条。放假表用到才下。 */
 const officeDay = async () => { const { isOfficeDay, publishedHoliday } = await import('../../../domain/holidayTables'); return (d: string) => isOfficeDay(d, publishedHoliday(d, holidayDefault() || 'cn')); };
@@ -65,7 +65,7 @@ export async function examDay(days: string[]): Promise<string | undefined> {
   } catch { return undefined; }
 }
 
-type F = { who: string; birth: string; time: string; exam: string };
+type F = { who: string; birth: string; time: string; tz?: string; exam: string };
 const dirOf = (s: string) => ((d) => (d.length === 1 ? `正${d}` : d))(menXiang(SHAN_RING[(SHAN_RING.indexOf(s) + 12) % 24]).dir); // 推算 C8：单字方向写「正南」，和其他几项一致
 const zhiSay = (zs: string) => [...zs].map((z) => `${z}位（${dirOf(z)}）`).join('、');
 const wk = (d: string) => `（周${'日一二三四五六'[new Date(`${d}T00:00:00Z`).getUTCDay()]}）`; // 孩子周几有课，家长先看这个
@@ -77,23 +77,23 @@ export default function WenchangTool() {
   const kids = bornKids(jia, now.date).filter((k) => k.birth && k.birth <= now.date);
   // 第九轮 T6（v9-B3）：「我家」里的大人也能一键带入（只有本人时原来只能手输）
   const [n0, n1] = jiaNames(jia);
-  const adults = [...(jia.single ? (jia.birth || jia.nvBirth ? [{ name: n0, birth: (jia.birth || jia.nvBirth)!, time: jia.birth ? jia.time : jia.nvTime }] : []) : [
-    ...(jia.birth ? [{ name: n0, birth: jia.birth, time: jia.time }] : []),
-    ...(jia.nvBirth ? [{ name: n1, birth: jia.nvBirth, time: jia.nvTime }] : []),
+  const adults = [...(jia.single ? (jia.birth || jia.nvBirth ? [{ name: n0, birth: (jia.birth || jia.nvBirth)!, time: jia.birth ? jia.time : jia.nvTime, tz: jia.birth ? jia.tz : jia.nvTz }] : []) : [
+    ...(jia.birth ? [{ name: n0, birth: jia.birth, time: jia.time, tz: jia.tz }] : []),
+    ...(jia.nvBirth ? [{ name: n1, birth: jia.nvBirth, time: jia.nvTime, tz: jia.nvTz }] : []),
   ])].filter((x) => x.birth <= now.date);
-  const people = [...kids.map((k) => ({ name: k.name, birth: k.birth, time: k.time })), ...adults];
-  // 生年干支用全站那一个算法（jia.ts 的 gzFor：家里人按填的时刻、大人还按出生地；不是家里人的按当天），和今日页、本命同一个属相
-  const k0 = kids.length === 1 ? kids[0] : !kids.length && adults.length === 1 ? adults[0] : undefined;
+  const people: { name: string; birth: string; time?: string; tz?: string }[] = [...kids.map((k) => ({ name: k.name, birth: k.birth, time: k.time })), ...adults];
+  const k0 = kids.length === 1 || (!kids.length && adults.length === 1) ? people[0] : undefined;
+  const birth0 = k0?.birth ?? (people.length ? '' : lastBirth('kid')?.birth ?? '');
   // 从「书桌放哪边」来的（?desk=1）多半不是学生：先答书桌，生日存过的打开就出结果，考试的日子收起来（r17h-5）
   const [desk] = useState(() => new URLSearchParams(location.hash.split('?')[1] ?? '').has('desk'));
   // 定好安床那张卡点来的（desk=me）：卡上已照「你」算出哪边，直接带入（盲审三 t05m-10）
   const [me] = useState(() => (/[?&]desk=me/.test(location.hash) ? adults.find((x) => x.birth === meBirth(jia)) : undefined));
   // 选日子里定过考试的，日子带过来（N07-F、N29-8）
   const saved = useSaved<F>(), fixed = desk ? undefined : comingDates(now.date).find((x) => x.event === 'kaoshi' && !/面试|见工/.test(x.name))?.date; // 面试不当考试带进来（盲审五 w55f-4）
-  const [form, setForm] = useDraft<F>('wenchang', saved ?? { who: k0?.name ?? '', birth: k0?.birth ?? (people.length ? '' : lastBirth('kid')?.birth ?? ''), time: k0?.time ?? '', exam: '' }, JSON.stringify(kids), me ? { who: me.name, birth: me.birth, time: me.time ?? '' } : !saved && fixed ? { exam: fixed } : undefined);
+  const [form, setForm] = useDraft<F>('wenchang', saved ?? { who: k0?.name ?? '', birth: birth0, ...bornOf(jia, birth0), exam: '' }, JSON.stringify(kids), me ? { who: me.name, birth: me.birth, time: me.time ?? '', tz: me.tz } : !saved && fixed ? { exam: fixed } : undefined);
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
-  /** 立春那天生的，在这里填了时刻就按填的算（盲审五 w28m-11：原来叫人跑去「我家」填） */
-  const gzOf = (f: F) => (isLichunDay(f.birth) && f.time && !people.some((x) => x.birth === f.birth && x.time === f.time) ? yearGz(f.birth, f.time) : gzFor(jia, f.birth));
+  /** 生年干支照表上填的时刻、出生地算（家里人的已经带进来了），和本命同一个属相 */
+  const gzOf = (f: F) => yearGz(...toBeijing(f.birth, f.time, f.tz));
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Wenchang | null>(null);
   const [good, setGood] = useState<Good | null | undefined>();
@@ -107,7 +107,7 @@ export default function WenchangTool() {
     // 第九轮 T6（x13-T7）：和起名一样能按预产期算（文昌位只看出生那年），不再说「生日不能晚于今天」
     if (!form.birth || form.birth < '1901-01-01' || form.birth > '2099-12-31') {
       setRes(null);
-      return fail('birth', !form.birth ? (desk ? '先填用这张桌子的人的生日。' : '先填学生的生日（还没出生的填预产期）。') : `生日请选 ${RANGE_SAY}。`);
+      return fail('birth', !form.birth ? (desk ? '先填用这张桌子的人的生日。' : '先填学生的生日。') : `生日请选 ${RANGE_SAY}。`);
     }
     if (form.exam && (form.exam < '1901-01-01' || form.exam > '2099-12-31')) {
       setRes(null);
@@ -157,30 +157,30 @@ export default function WenchangTool() {
         runLabel={desk ? '看放哪边' : '看文昌'}
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        sum={ran ? `${ran.who ? `${ran.who}，` : ''}${ran.birth > now.date ? `预产期${cnDate(ran.birth)}` : bornSum(ran.birth, isLichunDay(ran.birth) ? ran.time : '')}${ran.exam ? `，${md(ran.exam, now.date.slice(0, 4)) /* 今年的不写年份，一行放得下（06j-P2） */}考试` : ''}` : undefined}
+        sum={ran ? `${ran.who ? `${ran.who}，` : ''}${ran.birth > now.date ? `预产期${cnDate(ran.birth)}` : yearSum(ran.birth, ran.time, ran.tz)}${ran.exam ? `，${md(ran.exam, now.date.slice(0, 4)) /* 今年的不写年份，一行放得下（06j-P2） */}考试` : ''}` : undefined}
         note={`${desk ? '书桌放哪边按用的人' : '文昌位按学生'}出生那年定，立春前出生的算上一年。${onlyHere()}`}
       >
         {pickWho && (
           // 第三十批：原是行内带冒号的细字；改成和本命「看谁」一样标签在上
           <div className="alm-place-pick sd-pick pro-wide bm-who" role="group" aria-labelledby="wc-who">
             <span id="wc-who">{desk ? '谁用这张桌子' : kids.length && !adults.length ? '哪个孩子' : '看谁'}</span>
-            {people.map((k) => <button key={k.name + k.birth} type="button" aria-pressed={form.who === k.name && form.birth === k.birth} onClick={() => set({ who: k.name, birth: k.birth, time: k.time ?? '' })}>{k.name}</button>)}
+            {people.map((k) => <button key={k.name + k.birth} type="button" aria-pressed={form.who === k.name && form.birth === k.birth} onClick={() => set({ who: k.name, birth: k.birth, time: k.time ?? '', tz: k.tz })}>{k.name}</button>)}
           </div>
         )}
-        <Bad at={at('birth')}><BirthInput label={!desk ? (pickWho && !kids.length ? '考试的人的生日' : '学生生日') : pickWho ? '生日' : '用桌子的人的生日'} value={form.birth} onChange={(v) => set({ birth: v, who: '', time: '' })} /></Bad>
-        {isLichunDay(form.birth) && <label>出生时刻（选填）<Hint>国外出生的，先在「我家」填好出生地，再到这里选这个人。</Hint><DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /><TimeZh t={form.time} /></label>}
+        <Bad at={at('birth')}><BirthInput label={!desk ? (pickWho && !kids.length ? '考试的人的生日' : '学生生日') : pickWho ? '生日' : '用桌子的人的生日'} value={form.birth} onChange={(v) => set({ birth: v, who: '', ...bornOf(jia, v) })} /></Bad>
+        <BornAt who={form.who || (desk ? '用桌子的人' : '学生')} birth={form.birth} time={form.time} tz={form.tz} set={set} />
         {(!desk || form.exam) && <Bad at={at('exam')}><label>考试日子（选填）<DateBox type="date" value={form.exam} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ exam: e.target.value })} /><ZhDate value={form.exam} /></label></Bad>}
       </Form>
       <Live say={res ? '文昌方位已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
         {res && ran && (() => {
-          const m = calc.now!.mainZhi(res);
+          const m = calc.now!.mainZhi(res), bjSay = beijingSay(who, ran.birth, ran.time, ran.tz);
           const by = (book: string) => res.wenchang.find((x) => x.books.includes(book))!.zhis;
           const days = good?.days ?? [];
           const chong = CHONG(gzOf(ran)![1]) === m.zhi;
           // 去选日子按这一位算：家里的带上是谁，手填的把生日带过去
           const forW = kids.some((k) => k.birth === ran.birth) ? gzOf(ran)! : jia.single ? '' : ran.birth === jia.nvBirth ? '妻子' : ran.birth === jia.birth ? '丈夫' : '', w = forW && `&w=${encodeURIComponent(forW)}`;
-          const told: Jia = forW || (jia.single && ran.birth === jia.birth) ? jia : { single: true, birth: ran.birth, time: ran.time || undefined, nanName: who };
+          const told: Jia = forW || (jia.single && ran.birth === jia.birth) ? jia : { single: true, birth: ran.birth, time: ran.time || undefined, tz: ran.tz, nanName: who };
           const year = now.date.slice(0, 4);
           const exam = res.exam;
           const examOk = !!exam && exam.dayGz[1] === m.zhi;
@@ -221,6 +221,7 @@ export default function WenchangTool() {
                 ]}
               />
               {ran.birth > now.date && <p className="dj-scope">{tidy(`孩子还没出生，按预产期（${ran.birth.slice(0, 4)}年）算；${/-0[12]-/.test(ran.birth) ? '立春前后出生属相会差一年，' : ''}生了以后按真实生日再看一次。`)}</p>}
+              {bjSay && <p className="dj-scope">{tidyUser(bjSay)}</p>}
               {isLichunDay(ran.birth) && !ran.time && <p className="dj-scope">{tidy(`${who}生在立春那天，属相要看几点出生，现按立春后算；点最上面的「改」，填上出生时刻会更准。`)}</p>}
               {adult && <SaveBirth me={ran} />}
               {!desk && <Todo
@@ -231,7 +232,7 @@ export default function WenchangTool() {
                   tidy(['床头朝哪、哪边别动工，', <a key="j" className="dj-inline" href="#/tuisuan/wojia">看我家九宫格</a>, '。']),
                 ]}
               />}
-              <ShareBar tool="文昌位与考试" path="wenchang" big={`${ran.who ? `${ran.who}的` : ''}文昌位：${dir}`} lines={[`书桌放在房间里${dir}那一边`, ...(desk ? [] : exam ? [`考试那天：${examSay}`] : days.length && !baby ? [...(study.length ? [`拜师、开课：${list(study)}`] : []), ...(good?.soon || test.length ? [`约考试、面试：${good?.soon ? md(good.soon, year) + wk(good.soon) : list(test)}`] : [])] : [])]} /> {/* 第三十批二轮：图和复制的字跟页面走——填了考试那天的只答那一天，孩子还小的不列日子，只宜一样的那天带上「宜…」 */}
+              <ShareBar tool="文昌位与考试" path="wenchang" big={`${ran.who ? `${ran.who}的` : ''}文昌位：${dir}`} sub={`按${ran.birth.slice(0, 4)}年出生（属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(gzOf(ran)![1])]}）算的，别人的不一样`} /* 发出去看不出是按谁算的（盲审七 y48f-1） */ lines={[`书桌放在房间里${dir}那一边`, ...(desk ? [] : exam ? [`考试那天：${examSay}`] : days.length && !baby ? [...(study.length ? [`拜师、开课：${list(study)}`] : []), ...(good?.soon || test.length ? [`约考试、面试：${good?.soon ? md(good.soon, year) + wk(good.soon) : list(test)}`] : [])] : [])]} /> {/* 第三十批二轮：图和复制的字跟页面走——填了考试那天的只答那一天，孩子还小的不列日子，只宜一样的那天带上「宜…」 */}
               {desk && !!pick.length && <More title="开学、报名、约考试的好日子">{pick.map(([k, v]) => <div key={k}><h4>{k}</h4><p>{v}</p></div>)}</More>}
               <More title={m.others.length ? '各部古书怎么说（有一处不同）' : '各部古书怎么说'}>
                 <h4>按出生那年排的</h4>

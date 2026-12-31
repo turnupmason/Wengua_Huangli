@@ -146,6 +146,8 @@ export interface ItemChoice {
   reasons?: string[];
   /** 自定的日子客户单印「此日另有不宜，经师傅权衡选定」（第四轮 G-08 u3）。 */
   buyi?: boolean;
+  /** 安灶：客户单上印这一年灶口朝哪边（勾了才印，第七轮 y53f-F）。 */
+  zao?: boolean;
   /** 所定时辰在这天的等级与原因（推荐时辰表里对上的那一个；第四轮 G-39），印在核对单上。 */
   hourNote?: string;
 }
@@ -169,6 +171,8 @@ export interface FinalItem {
   clientReasons?: string[];
   /** 所定时辰的等级与原因（第四轮 G-39）。 */
   hourNote?: string;
+  /** 安灶印不印灶口朝向；没有这一项的旧定稿照原来的印。 */
+  zao?: boolean;
   /** 客户单印 BUYI 那一句（第四轮 G-08 u3）。 */
   buyi?: true;
   /** 没定时辰、这天时段里又没有好时辰的那一句（第七轮 x1）：「这天5–21 点没有好时辰；不凶的有巳时（9–11点，平）」。 */
@@ -417,7 +421,9 @@ export const obj = (x: unknown): Loose | null => (x && typeof x === 'object' && 
 export const redated = (c: Commission): boolean => { const f = c.finals[c.finals.length - 1]; return !!f && (f.items.length !== c.items.length || f.items.some((x) => !c.items.includes(x.itemId) || c.choices[x.itemId]?.date !== x.date)); };
 /** 定稿以后店名、称呼、署名改过：那一版印的还是旧的（盲审五 w53m-7）。 */
 const renamed = (c: Commission): boolean => { const f = c.finals[c.finals.length - 1]; const was = (x: string | undefined, now: string) => x === undefined /* 早先定的稿没记 */ || x === now.trim(); return !!f && !(was(f.office, c.office) && was(f.master, c.master) && (was(f.client, c.client) || f.client === clientOf(c))); };
-export const stageSay = (c: Commission): string => (c.finals.length ? (redated(c) || renamed(c) ? '有改动，还没定稿' : `已定稿第 ${c.finals.length} 版`) : /还没定日子$/.test(orderTitle(c)) && realDay(c.createdAt.slice(0, 10)) ? `${md(ymd(new Date(c.createdAt)))}建的` : '未定稿');
+/** 定稿以后坐山、过世的日子改过（第七轮 y08m-7）。 */
+const turned = (c: Commission): boolean => { const f = c.finals[c.finals.length - 1], at = (s?: Shan | null) => `${s?.shan ?? ''}${s?.jian ?? ''}`; return !!f && ((!!f.shan && at(f.shan) !== at(c.shan)) || (f.fen !== undefined && at(f.fen) !== at(c.fen === undefined ? c.shan : c.fen)) || (!!f.zuoqi?.[0] && !!c.death && f.zuoqi[0].date !== plusDays(c.death, 6))); };
+export const stageSay = (c: Commission): string => (c.finals.length ? (redated(c) || renamed(c) || turned(c) ? '有改动，还没定稿' : `已定稿第 ${c.finals.length} 版`) : /还没定日子$/.test(orderTitle(c)) && realDay(c.createdAt.slice(0, 10)) ? `${md(ymd(new Date(c.createdAt)))}建的` : '未定稿');
 /** 真有这一天（2026-02-30、乱码都不算）。 */
 export const realDay = (x: unknown) => isStr(x) && /^\d{4}-\d{2}-\d{2}$/.test(x) && Number.isFinite(Date.parse(`${x}T00:00:00Z`)) && new Date(`${x}T00:00:00Z`).toISOString().slice(0, 10) === x;
 

@@ -82,7 +82,7 @@ describe('说到梦的先答梦（r21h-2，C1）', () => {
 describe('两个人的事：不替对方说，不拿出行、宴客、签约凑（C2、J3）', () => {
   const HEART = w('他会不会回来 他还爱我吗 他今天会找我吗 他喜不喜欢我 她是不是喜欢我 他在想什么 他心里有没有我 前任会回头吗 她为什么不理我 对方在乎我吗 他会娶我吗 还爱我吗 会来找我吗 我们还有可能吗 有没有机会 我们能不能成 已读不回 男朋友冷淡 他變心了嗎');
   const TWO = w('复合 暧昧 冷战 吵架 道歉 和好 挽回 断联 想他 追她 网恋 异地恋 感情 心动 暗恋');
-  const PEACH = w('桃花 姻缘 正缘 脱单 单身 找对象 月老 什么时候能遇到 感情运');
+  const PEACH = w('桃花 姻缘 正缘 脱单 找对象 月老 什么时候能遇到 感情运');
   const TOGETHER = w('在一起 确定关系 官宣');
   it('先说黄历不管，再给「宿曜：两人合不合」和这几天哪天见面', () => {
     for (const [list, say] of [[HEART, /黄历不管别人怎么想，这个答不了/], [TWO, /黄历不管该不该、成不成/], [PEACH, /黄历不算桃花/], [TOGETHER, /说好了就是好日子/]] as const) for (const q of list) {
@@ -119,8 +119,8 @@ describe('眼皮跳（r21h-8，C4）', () => {
 
 // —— 要孩子（N23h-1）——
 const KID = w(`要孩子 想要孩子 求个孩子 求孩子 要个孩子 想要个孩子 想要宝宝 要宝宝 要娃 要个娃 想要个娃 想生孩子 想生个孩子 想生宝宝 再要一个孩子 再生一个孩子 求子 求子嗣 求嗣 送子观音 送子娘娘 不孕 不育 不孕不育 怀不上 好孕 接好孕
-  怀上 怀上了 想怀孕 想怀 能怀上吗 能不能怀上 怀得上吗 怀孕 备孕 造人 添丁 早生贵子 想要二胎 要二胎 生二胎吗 拼二胎 三胎 要三胎 想要儿子 想要女儿 生男生女 生儿子 要男孩 要龙宝宝 羊宝宝 什么时候要孩子 哪天要孩子 多子多福`);
-const MED = w('移植 胚胎移植 移植日 试管 试管婴儿 做试管 促排 促排卵 排卵 取卵 取精 冻卵 囊胚 人工授精 人授 iui ivf 同房 着床 验孕 早孕 黄体酮 宫腔镜 多囊');
+  怀上 想怀孕 想怀 能怀上吗 能不能怀上 怀得上吗 怀孕 备孕 造人 添丁 早生贵子 想要二胎 要二胎 生二胎吗 拼二胎 三胎 要三胎 想要儿子 想要女儿 生男生女 生儿子 要男孩 要龙宝宝 羊宝宝 什么时候要孩子 哪天要孩子 多子多福`);
+const MED = w('移植 胚胎移植 移植日 试管 试管婴儿 做试管 促排 促排卵 排卵 取卵 取精 冻卵 囊胚 人工授精 人授 iui ivf 同房 着床 黄体酮 宫腔镜 多囊');
 describe('要孩子都到「求子」（N23h-1，F2）', () => {
   it('只给「求子」，绝不出现剃胎头、满月酒、出行、理发', () => {
     expect(KID.length + MED.length).toBeGreaterThan(70);
@@ -130,6 +130,10 @@ describe('要孩子都到「求子」（N23h-1，F2）', () => {
       expect(ids(r), q).toEqual(['qiusi']);
       expect(text(r), q).not.toMatch(/剃胎头|满月酒|出行远行|理发/);
     }
+  });
+  it('「怀上了」是已经有了：说照常产检，不叫他去求子', () => { const r = searchEvents('怀上了', NOW); expect(ids(r)).toEqual([]); expect(r.none).toMatch(/照常产检.*听医生的/); });
+  it('验孕、早孕：搜的人多半心里正慌，叫去医院查，不推求子（盲审七 y14f-3），也不拿剃胎头、满月酒凑', () => {
+    for (const q of w('验孕 早孕')) { const r = searchEvents(q, NOW); expect(ids(r), q).toEqual([]); expect(r.none, q).toMatch(/去医院查/); expect(text(r), q).not.toMatch(/剃胎头|满月酒|出行远行|理发/); }
   });
   it('医院的事听医生的；没留住的不提求子', () => {
     for (const q of MED) expect(searchEvents(q, NOW).none, q).toMatch(/听医生的，医院排哪天就哪天，不用挑日子/);
@@ -202,7 +206,7 @@ describe('过年做的事写出公历哪天，带到过年安排（H2）', () =>
   });
   it('屏上：有公历哪天、有过年安排', async () => {
     const { t } = await box('大扫除');
-    expect(t).toMatch(/旧俗在小年，是2027年1月30日（周六）或1月31日（周日）/); expect(t).toMatch(/过年安排：腊八到元宵哪天做什么 ›/);
+    expect(t).toMatch(/老话是「廿四，扫房子」，就是2027年1月31日（周日）/); expect(t).toMatch(/过年安排：腊八到元宵哪天做什么 ›/);
   });
   it('搬家、结婚这些还是答那件事', () => {
     for (const [q, id] of [['过年搬家', 'banjia'], ['元宵结婚', 'jiaqu'], ['小年开业', 'kaiye']] as const) expect(ids(searchEvents(q, NOW)), q).toContain(id);
@@ -294,9 +298,9 @@ describe('日子算得对：和历法库逐日比', () => {
 // —— 占卜（r25）——
 describe('塔罗、占卜、算命（J5）', () => {
   it('头一句说子日不宜占卜，写出最近两个；日期按当天算', () => {
-    for (const q of w('塔罗 抽牌 占卜 算命 算卦 问卜 六爻 奇门 看手相')) expect(searchEvents(q, NOW).none, q).toMatch(/^老黄历说子日不宜占卜问事（彭祖百忌：子不问卜），最近的是12月28日（周一）、1月9日（周六）。/);
-    expect(searchEvents('塔罗', new Date('2026-12-29T12:00:00+08:00')).none).toMatch(/最近的是1月9日（周六）、1月21日（周四）/);
-    expect(searchEvents('塔罗', new Date('2026-12-28T12:00:00+08:00')).none).toMatch(/今天就是，下一个是1月9日（周六）/);
+    for (const q of w('塔罗 抽牌 占卜 算命 算卦 问卜 六爻 奇门 看手相')) expect(searchEvents(q, NOW).none, q).toMatch(/^老黄历说子日不宜占卜问事（彭祖百忌：子不问卜），最近的是12月28日（周一）、2027年1月9日（周六）。/);
+    expect(searchEvents('塔罗', new Date('2026-12-29T12:00:00+08:00')).none).toMatch(/最近的是2027年1月9日（周六）、1月21日（周四）/);
+    expect(searchEvents('塔罗', new Date('2026-12-28T12:00:00+08:00')).none).toMatch(/今天就是，下一个是2027年1月9日（周六）/);
     expect(ids(searchEvents('塔罗', NOW))).toEqual([]);
     for (const b of ['B013', 'B018', 'B081', 'B083']) expect(docText(b), b).toMatch(/子不问卜|子日不问卜|子 \| 不问卜/); // 原文在这几本书里
   });
@@ -379,7 +383,7 @@ describe('App 首版一样答得上，不提没有的那三样', () => {
     for (const q of [...WHO, ...THING]) expect(ids(app(q, NOW)), q).toEqual([]);
     for (const q of ['梦见考试迟到', '又梦见他了', '解梦', '前任']) expect(hrefs(app(q, NOW)).filter((h) => /dianji/.test(h)), q).toEqual([]); // 首版不列梦书
     expect(app('眼皮跳', NOW).none).toBe('多半是没睡够、眼睛累了，歇一歇就好。这里没有这一样；想看这一周哪天对你顺，看宿曜。');
-    expect(app('塔罗', NOW).none).toMatch(/最近的是12月28日（周一）、1月9日（周六）。塔罗牌这里没有。想看这一周哪天对你顺，看宿曜。/);
+    expect(app('塔罗', NOW).none).toMatch(/最近的是12月28日（周一）、2027年1月9日（周六）。塔罗牌这里没有。想看这一周哪天对你顺，看宿曜。/);
   });
 });
 

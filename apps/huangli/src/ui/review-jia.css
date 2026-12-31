@@ -1,6 +1,6 @@
 /* 只有「我家」表单用的，从首屏样式挪来（2026-12-27）：放在最前，盖过谁和原来一样 */
 .alm-jia-save { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.alm-jia-save span { font: var(--fs-sm) var(--sn); color: var(--mo-2); }
+.alm-jia-save span { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .alm-jia-ok { min-height: 44px; padding: 0 28px; border: 0; border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-lg) var(--sn); cursor: pointer; }
 .alm-jia-ok:disabled { opacity: .45; cursor: default; }
 .alm-jia-places { display: grid; gap: 8px; }
@@ -18,12 +18,14 @@
 .app .alm-jia-note { padding: 10px 12px; border-radius: 10px; background: var(--rule); color: var(--mo-2); }
 .app .alm-jia-add { padding-block: 6px; border-style: dashed; border-color: var(--rule-2); color: var(--mo); border-radius: 10px; }
 .app .alm-jia-ok { min-height: 48px; }
+.app .alm-jia-save .alm-jia-clear.is-danger { border-color: var(--xiong); color: var(--xiong); } /* 删了找不回来的那颗，和「不删」分得开（盲审七 y45f-13） */
 .app .alm-jia-save { padding-top: 14px; border-top: 1px solid var(--rule); }
 .app .alm-jia-places { gap: 10px; }
 .app .alm-jia-places + .alm-jia-places { margin-top: 8px; }
 .app details.alm-jia[open] .alm-jia-bar { position: sticky; bottom: 0; z-index: 2; margin-inline: -16px; padding: 10px 16px; border-radius: 0 0 12px 12px; background: var(--card); box-shadow: 0 -6px 14px rgb(0 0 0 / .08); }
 @media (max-width: 680px) { .app details.alm-jia[open] .alm-jia-bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 64px); box-shadow: 0 -6px 14px rgb(0 0 0 / .08), 0 12px 0 var(--card); /* 和底栏之间那条缝里不露半截字（盲审 s05） */ } }
 .app .alm-jia-bar .alm-jia-fold { margin-left: auto; }
+@media (max-width: 680px) and (max-height: 600px) { .app details.alm-jia[open] .alm-jia-bar:has(> .alm-jia-ok:disabled) { position: static; } } /* 矮屏手机：还存不了时不贴底，把地方让给表单（盲审七 y43m-5） */
 /* 设计复审 g2-A6/A7/A8：电脑上「我家」展开后卡片整宽、表单只占左边 640px，右边空一大片，保存条也只盖住左半——卡片跟表单一样宽；
    手机上保存条原来两行（按钮一行、提示和收起一行），连底栏占掉屏幕底部约 190px：压成一行，提示字夹在两颗按钮中间 */
 @media (min-width: 1024px) { .app details.alm-jia[open] { max-width: calc(40rem + 34px); } }

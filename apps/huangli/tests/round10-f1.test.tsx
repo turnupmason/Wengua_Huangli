@@ -112,7 +112,7 @@ describe('总评与忌栏（p01-7、p31-7、p25-10）', () => {
   it('坏日子先说能照做的话，破日只叫一个名', () => {
     const t = Object.fromEntries(['banjia', 'kaiye', 'qiyue', 'chuxing', 'dinghun', 'anchuang', 'dongtu', 'maifang', 'xiuzao', 'titou', 'muyu', 'qiuyi', 'kaoshi', 'jiaqu'].map((k) => [k, '大凶'])) as never;
     const s = leafSummary('黄道', [], ['诸事不宜', '月忌日', '月破（破日）'], '今天', t).text;
-    expect(s).toMatch(/^总的来说：今天上班、平常出门照常；大事小事都别专门挑/);
+    expect(s).toMatch(/^总的来说：今天上班、平常出门照常；大事小事都另挑日子/);
     expect(s).not.toContain('月破');
     expect(jiLead(t)).toBe('搬家、签约、开业、结婚等大事都不宜');
   });

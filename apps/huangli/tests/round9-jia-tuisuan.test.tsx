@@ -197,7 +197,7 @@ describe('免费试用页面（M-02、I-02、I-05、I-18）', () => {
     fireEvent.click(screen.getByRole('button', { name: '复制文字' }));
     await waitFor(() => expect(copied.length).toBe(1));
     expect(copied[0]).toContain('头七：2026年12月14日');
-    expect(copied[0]).toMatch(/头七：[^\n]*（农历/);
+    expect(copied[0]).toMatch(/头七：[^\n]*，农历/);
   });
 });
 

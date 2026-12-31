@@ -6,7 +6,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { toFan } from '../src/domain/fanti';
+import { toFanFor } from '../src/domain/fanti';
+const toFan = toFanFor(''); // 官网和择日专题页同一份字表；手机按钮叫法（「加入小工具」）只在 App 里换（盲审七 y40m-2）
 
 const FILE = resolve('../../site/huangli/index.html');
 const HAN = /[一-鿿]/;
@@ -33,7 +34,8 @@ function build(strings: string[]) {
       for (let i = 0; i + len <= s.length; i++) {
         const sub = s.slice(i, i + len);
         if (!HAN.test(sub[0]) || [...words.keys()].some((w) => sub.includes(w))) continue;
-        if (toFan(sub) !== charwise(sub)) words.set(sub, toFan(sub));
+        const to = strings.includes(sub) ? toFan(sub) : toFan(`、${sub}、`).slice(1, -1); // 「自定」单独一颗按钮才叫「自訂」，句子里照字转
+        if (to !== charwise(sub)) words.set(sub, to);
       }
   return { J: [...chars.keys()].join(''), F: [...chars.values()].join(''), W: [...words].map(([a, b]) => `${a} ${b}`).join(' ') };
 }

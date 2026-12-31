@@ -18,7 +18,8 @@ const flat = (t?: string | null) => (t ?? '').replace(/[\u200b\u2060\u00a0 ]/g, 
 
 it('月历的红点和点开那句对得上：写「大事另挑」的都标（t20m-3）', () => {
   const xs = ['2027-01', '2027-04'].flatMap((m) => calCells(m));
-  for (const d of ['04', '06', '09', '10', '22', '27']) expect(xs.find((c) => c.date === `2027-01-${d}`)!.baishi, d).toBe(true);
+  expect(xs.find((c) => c.date === '2027-01-04')!.baishi).toBe(false); // 宜里有买房，标签不再写「大事另挑」，红点跟着没有（盲审七 y31m-2）
+  for (const d of ['06', '09', '10', '22', '27']) expect(xs.find((c) => c.date === `2027-01-${d}`)!.baishi, d).toBe(true);
   for (const c of xs) if (leafTags(leafOf(c.date))[0].text.endsWith('：大事另挑')) expect(c.baishi, c.date).toBe(true);
 }, 60_000);
 

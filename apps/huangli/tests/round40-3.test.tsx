@@ -371,7 +371,7 @@ describe('窄屏、说重的话（第 3 组，看 320 宽超大字和复制文�
     fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: '2026-12-22' } });
     await press('排日期');
     await until(/头七/);
-    expect(bare(document.querySelector('.dj-ans-head')!.textContent!)).toBe('头七：12月28日周一，七七：2月8日周一');
+    expect(bare(document.querySelector('.dj-ans-head')!.textContent!)).toBe('头七：12月28日（周一），七七：2月8日（周一）');
   });
   it('动工复制的话：同一个日子只说一遍，没有大忌的年份并成一条', async () => {
     let copied = '';

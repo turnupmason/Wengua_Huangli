@@ -103,6 +103,6 @@ it('往后半年理发：每个月都有一个，不是周末、还在正月、�
   const xs = await cutMonths('2027-01-23', 5);
   expect(xs.map((x) => x.date)).toEqual([...xs.map((x) => x.date)].sort());
   expect(xs).toHaveLength(5);
-  for (const x of xs) if (!/^周[六日]/.test(x.say)) expect(x.why).toMatch(/没有合适的周末，给的是下班后能去的平日/);
+  for (const x of xs) if (!/（周[六日]）/.test(x.say)) expect(x.why).toMatch(/没有合适的周末，给的是下班后能去的平日/);
   expect(xs.find((x) => x.date === '2027-02-14')?.why).toMatch(/正月.*调休上班/); // 春节调休
 }, 60_000);

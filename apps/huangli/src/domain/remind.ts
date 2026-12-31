@@ -41,6 +41,8 @@ export const bigDays = (ts: Talk[]): Set<string> => {
 };
 /** 一条四十五个字（r35h-1：平均 58 字、最长 100，她最想点的那个问题排在最后，锁屏看不到）。 */
 export const LINE = 45;
+/** 他自己走的那个钟点赶上要避的、冲他的：锁屏上说短，排在好钟点前面（盲审七：「避开」收成一份以后长了，这句被挤掉）。 */
+const MINE_BAD = /^你 \d+ 点[^，]*走，(正赶上|这段|.时冲)/;
 /** 每天那条的标题：锁屏上一行放得下 13 个字，长了截成「…」（繁体「十一月」还多一个字，模拟器 2026-12-25），所以不带数九数伏；过节的放不下就只说节。 */
 export const dayTitle = (day: string, x: Pick<DigestDay, 'l' | 'n'>, /** 六曜，手机在日本时区才给（N36i） */ q = '') => {
   if (q) return [`农历${x.l} ${q}`, `${x.l} ${q}`, q].map((v, i) => [day, ...(i > 1 ? [x.n, v] : [v, x.n])].filter(Boolean).join('，')).find((v, i) => i > 1 || v.length <= 13)!; // 放不下的先省「农历」两个字，再省农历日子
@@ -72,13 +74,13 @@ const nightAsk = (q: string, head: string, tip = '', big = ''): string[] => {
   return ask('') === q ? [how, q.replace(/今天/g, '明天')] : [calm ? '' : how, ask(calm, calm || !/明天/.test(how) ? '明天' : '') /* 「腊月廿三：北方小年，送灶君照常」没说是哪天 */, ask(calms[q.length % 3])];
 };
 export const yaName = (lunar: string) => (/^二月初二/.test(lunar) ? '头牙' : /^(腊|十二)月十六/.test(lunar) ? '尾牙' : '做牙');
-export interface RemindSet { /** 只要这一通给家里的电话说一声：那天的日期（r17i-4：点了除夕打电话，别把一年的节都排上） */ call?: string; daily?: string; wd?: string; picked?: boolean; moon?: boolean; /** 初一、十五当天早上也说（r05e-3） */ moonAm?: boolean; /** 自己改过的钟点：前一晚、当天（r05h） */ moonAt?: string; moonAmAt?: string; /** 初二、十六做牙（r18-30-4） */ ya?: boolean; birth?: boolean; fest?: boolean; /** 周日晚上说一句下周（D-0043） */ week?: boolean; /** 理发过四周说一声（N03-4） */ cut?: boolean; /** 我家九宫格：每个月换的那天上午说换到哪边 */ fang?: boolean; gods?: string[]; /** 和 TA 合适见的前一晚说一声（N17-5）：没动过的跟着每天一句，关掉记 off */ ta?: true | 'off'; /** 看病、手术这类锁屏上写明是什么事（10g-A），默认不写 */ full?: boolean; /** 家里哪天送灶：廿三、廿四（N15-5） */ zao?: '23' | '24' }
+export interface RemindSet { /** 只要这一通给家里的电话说一声：那天的日期（r17i-4：点了除夕打电话，别把一年的节都排上） */ call?: string; daily?: string; wd?: string; picked?: boolean; moon?: boolean; /** 初一、十五当天早上也说（r05e-3） */ moonAm?: boolean; /** 自己改过的钟点：前一晚、当天（r05h） */ moonAt?: string; moonAmAt?: string; /** 初二、十六做牙（r18-30-4） */ ya?: boolean; birth?: boolean; fest?: boolean; /** 周日晚上说一句下周（D-0043） */ week?: boolean; /** 理发过四周说一声（N03-4） */ cut?: boolean; /** 我家九宫格：每个月换的那天上午说换到哪边 */ fang?: boolean; gods?: string[]; /** 和 TA 合适见的前一晚说一声（N17-5）：没动过的跟着每天一句，关掉记 off */ ta?: true | 'off'; /** 看病、手术这类锁屏上写明是什么事（10g-A），默认不写 */ full?: boolean; /** 打开了：怀孕的事（胎神、预产期、产检）不上锁屏、桌面；默认照旧写（D-0042、D-0044，盲审七 y56f-5） */ yun?: boolean; /** 家里哪天送灶：廿三、廿四（N15-5） */ zao?: '23' | '24' }
 /** at 是手机当地的「YYYY-MM-DDTHH:MM」；hash 点开去哪一页；daily 每天一句那条（取不到新的时候留着不清）。 */
 export interface Notice { at: string; title: string; body: string; hash: string; daily?: true; /** 哪天说都行的（婚礼先办什么、谁随了多少、过年安排）：那个早上已有别的就往后挪一天，不并成别人末尾半句；给挪到那天的标题 */ move?: (d: string) => string; /** 说的是定好的哪几件（名字|日子）：卡上「到时会提醒你」照它写（services/remind.ts ringsOf） */ of?: string[]; /** 往后挪的那条的记号，跟着排进手机（并成一条的一起带着）：隔天重排时手机里已经没有它，就是响过了 */ wait?: string[] }
 export interface LunarDay { name: string; date: string; lunar: string; /** 不叫「神诞」的（初五迎财神） */ what?: string }
 /** 家里的一个日子（services/homePlan.ts homeDays）。title「奶奶的农历生日」；lunar「腊月二十」；note「三周年」；tell 提前说的那天；early「想周末提前过，选…」；sang 忌日、做七；kid 宝宝满月、百日、周岁，要做的一句；care 备什么、几点（familyDays.ts careOf），chong 冲到家里谁。 */
 /** 开了任一样提醒的；只选过哪天送灶、周几响、写不写明是什么事的不算。 */
-export const anyOn = ({ zao: _z, wd: _w, full: _f, moonAt: _a, moonAmAt: _b, ta, ...r }: RemindSet) => ta === true || Object.values(r).some(Boolean);
+export const anyOn = ({ zao: _z, wd: _w, full: _f, yun: _y, moonAt: _a, moonAmAt: _b, ta, ...r }: RemindSet) => ta === true || Object.values(r).some(Boolean);
 export interface HomeDay { near?: boolean; /** 不满 18 岁的孩子 */ child?: boolean; /** 自己记的「拜的神」 */ god?: boolean; /** 「别的」：只报日子，不叫人吃饭 */ plain?: boolean; /** 「今天和 TA」记着的那位 */ ta?: true; title: string; date: string; tell: string; lunar?: string; note?: string; early?: string; sang?: boolean; birth?: boolean; kid?: string; care?: string[]; /** 就是那天才说的几句（忌日几点上香） */ on?: string[]; chong?: string }
 /** 位子不够时谁先占：0 当天、前一晚这类误不得的，1 提前几天说的，2 初一十五、神诞、应景，3 每天一句。 */
 export type Rank = 0 | 1 | 2 | 3;
@@ -184,7 +186,7 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
       for (const n of p.memo?.at ?? (p.still ? [1, 0] : [7, 1, 0])) {
         const at = n > 1 ? '10:00' : n ? '20:00' : morning;
         const d = n > 1 ? work(plus(p.date, -n)) : plus(p.date, -n);
-        if (d !== p.set || !n) { told.add(`${p.name}|${d}`); put(n > 1 ? 1 : 0, { at: `${d}T${at}`, title: hushLeft(daysTo(p.date, d)), ...(p.bad?.ask && n ? { body: '这天要不要换，点开再看一眼。', hash: p.bad.ask } : { body: turn(((n > 1 ? p.week : p.eve)?.length ? HIDDEN : HIDDEN_BARE)[n > 1 ? 7 : n], p.date), hash }) }); }
+        if (d !== p.set || n < 2 /* 今天定明天的，晚上 8 点还没到，照样说一声（盲审七 y10f-4） */) { told.add(`${p.name}|${d}`); put(n > 1 ? 1 : 0, { at: `${d}T${at}`, title: hushLeft(daysTo(p.date, d)), ...(p.bad?.ask && n ? { body: '这天要不要换，点开再看一眼。', hash: p.bad.ask } : { body: turn(((n > 1 ? p.week : p.eve)?.length ? HIDDEN : HIDDEN_BARE)[n > 1 ? 7 : n], p.date), hash }) }); }
       }
       continue;
     }
@@ -285,8 +287,8 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     const p = r.picked ? src.picked.find((v) => v.date > x.d && !v.sang && !v.memo /* 该说的那几天已经另说了 */ && (!v.small || daysTo(v.date, x.d) < 3)) : undefined;
     const left = p ? daysTo(p.date, on) : 0; // 从响的那天数，和打开 App 看到的一个数（p16-L1：晚上锁屏写 28 天，App 写 29 天）
     // 响的时候已经过了的钟点不写（L03-P）
-    const g = dayGood(x, night ? undefined : Number(r.daily.slice(0, 2))), good = t.mute ? '' : g.h, road = (s: string) => (src.far?.(x.d) && !t.own /* 说的是明天那件事，不接今天的钟点（N18-D） */ && !nianOf(x) && !saidAvoid(s) /* 打头已经说了避开几点 */ ? ((v) => v && `跑长途避开 ${v}`)(night ? leftOf(g.v, 5) : g.v) : '');
-    const hours: string = good && !(road('') && crossHours(good, g.v)) /* 一句说好、一句叫避开，撞上一截也不说（N18-U） */ && !t.say.includes('点之间') ? hoursSay(good, x.d, t.hold, /平常办事/.test(t.say)) : '', cai = r.gods?.includes('财神') ? `财神在${caiFang(x.d)}。` : ''; // 拜财神的，每天带上方位（p04-新4）
+    const g = dayGood(x, night ? undefined : Number(r.daily.slice(0, 2))), good = t.mute ? '' : g.h, road = (s: string) => (src.far?.(x.d) && !t.own /* 说的是明天那件事，不接今天的钟点（N18-D） */ && !nianOf(x) && !saidAvoid(s) /* 打头已经说了避开几点 */ ? ((v) => v && `跑长途避开 ${v}`)(night ? leftOf(g.out, 5) : g.out) : '');
+    const hours: string = good && !(road('') && crossHours(good, g.out)) /* 一句说好、一句叫避开，撞上一截也不说（N18-U） */ && !t.say.includes('点之间') ? hoursSay(good, x.d, t.hold, /平常办事/.test(t.say)) : '', cai = r.gods?.includes('财神') ? `财神在${caiFang(x.d)}。` : ''; // 拜财神的，每天带上方位（p04-新4）
     const up = t.mute || t.own || road('') ? '' : nightHours(openHours(x), new Set(x.off ?? []), Number(r.daily.slice(0, 2))); // 23 点以后响的，这会儿的钟点也说（N10-3）
     // 一句一句的；理发、搬家只有几点能用的，紧跟着那一句
     const lines = (s: string) => (((v) => (night && t.own ? early(v, x.d) : v))(onDay(s, day)).match(/[^。？！]+[。？！]?/g) ?? []).map((v) => `${v}${x.cut && /理发/.test(v) ? `理发${x.cut}。` : ''}${x.mv && /搬家/.test(v) ? `搬家${x.mv}。` : ''}`);
@@ -295,7 +297,7 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     // 他自己要的几样：财神在哪、跑长途避开几点
     const own = `${cai}${road(t.say) && `${road(t.say)}。`}`;
     // 后面跟一件要他定的、或他不知道答案的（D-0045）：哪天能走，或者这天的老规矩为什么；晚上响的说明天，不问
-    const wait = t.next ? daysTo(t.next, x.d) : 0, go = t.next && !t.own && (wait < 3 || wait % 7 === 0 || src.talks?.find((v) => v.d === plus(x.d, -1))?.next !== t.next) /* 同一天一周说一回（N18-S） */ ? `要走的，${t.soon ? `${md(t.soon)}能走，` : ''}${md(t.next)}（周${'日一二三四五六'[new Date(`${t.next}T00:00:00Z`).getUTCDay()]}${src.days.find((v) => v.d === t.next)?.n === '除夕' ? '，除夕' : ''}）好些，点开定下。` : '', why = !go && !t.own && !nianOf(x) && !(x.d < seven) ? whyAsk(x.l, x.n, src.days.find((v) => v.d === plus(x.d, 1))?.n, x.b) : undefined;
+    const wait = t.next ? daysTo(t.next, x.d) : 0, go = t.next && !t.own && (wait < 3 || wait % 7 === 0 || src.talks?.find((v) => v.d === plus(x.d, -1))?.next !== t.next) /* 同一天一周说一回（N18-S） */ ? `要走的，${t.soon ? `${md(t.soon)}能走，` : ''}${md(t.next)}（周${'日一二三四五六'[new Date(`${t.next}T00:00:00Z`).getUTCDay()]}${src.days.find((v) => v.d === t.next)?.n === '除夕' ? '，除夕' : ''}）好些，点开定下。` : '', why0 = !go && !t.own && !nianOf(x) && !(x.d < seven) ? whyAsk(x.l, x.n, src.days.find((v) => v.d === plus(x.d, 1))?.n, x.b) : undefined, why = why0?.q.startsWith('今天是「平日」') ? undefined /* 通知里问「平日是平常日子吗？点开看」，像在拉人点开；页上「为什么」照答（盲审七 y60f-4） */ : why0;
     // 头一句已经说见面的，不再说一遍约人（L02f-3、N14f-4）
     const met = /见面|朋友|聊|请客/.test(t.say), fit = (src.fit?.[x.d] ?? (x.k ? '理发' : '') /* 前面说了节气、出门的，理发也带一声，和首页一样（N36-G） */).split('、').filter((v) => !(met && /人|朋友/.test(v))).join('、');
     // 和别的并成一条时标题没了，初一、十五还得说（N23f-5：等着去上香的，靠提醒会错过）
@@ -309,8 +311,8 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     // 几点好排在「也适合看部电影」前面：那是当天的数，锁屏上就用得着；宜的、「见面顺」又在几点好前面
     const two = night && !!q,
       // 这天有能办的事：好钟点一定带上，放不下先减别的（D-0047 第 159 条）；大事缓的那天放得下才写
-      clock = nice(x.yi).length && !t.hold ? 0 : 1, over = clock ? 0 : hours.length + own.length + q.length + headShort(how).length > LINE, more: Said = two ? [[now23, 1], [own, 0], ...(clock ? [] : [[hours, 0] as Said[number]]), ...(over ? tail.map((v): Said[number] => [v, t.tip && v.includes(t.tip.t) ? 2 : 1]) : []) /* 那一问放不下了，空出来的地方给「见面顺」这些 */, ...(often ? [also] : []), [q, over ? 1 : 0]]
-      : [...tail.map((v): Said[number] => [v, t.own || nian || /大事/.test(v) ? 0 : t.tip && v.includes(t.tip.t) ? 2 : 1]), [big, 0], [hours, clock], [now23, .5], [own, 0], also, [go || q, go || !over && !count ? 0 : 1], [count, 0]]; // 倒数一定说
+      mine = tail.findIndex((v) => MINE_BAD.test(v)), clock = nice(x.yi).length && !t.hold && mine < 0 ? 0 : 1, over = clock ? 0 : hours.length + own.length + q.length + headShort(how).length > LINE, more: Said = two ? [[now23, 1], [own, 0], ...(clock ? [] : [[hours, 0] as Said[number]]), ...(over ? tail.map((v): Said[number] => [v, t.tip && v.includes(t.tip.t) ? 2 : 1]) : []) /* 那一问放不下了，空出来的地方给「见面顺」这些 */, ...(often ? [also] : []), [q, over ? 1 : 0]]
+      : [...tail.map((v, i): Said[number] => i === mine ? [v.replace(/走，.*/, '走，头一段慢一点。') /* 避开哪几点前半句刚说过 */, 1] : [v, t.own || nian || /大事/.test(v) ? 0 : t.tip && v.includes(t.tip.t) ? 2 : 1]), [big, 0], [hours, clock], [now23, .5], [own, 0], also, [go || q, go || !over && !count ? 0 : 1], [count, 0]]; // 倒数一定说
     // 非说不可的加起来放不下，头一句说短的；有问题的晚上还放不下，换后面一句（节日后面的「冲你」）
     const fits = (s: string) => more.reduce((n, [v, k]) => n + (k ? 0 : v.length), s.length) <= LINE, first = (two ? [how, ...(how ? tail.filter((v) => v.includes('冲')) : [])] : [how]).flatMap((v) => [v, headShort(v)]).find(fits) ?? (two ? '' : headShort(how));
     // 要倒数的早上，好钟点也留着：先减头一句冒号后面那半句，再把钟点那句说短，那一问最后才轮到（自己定的大事比小事要紧）

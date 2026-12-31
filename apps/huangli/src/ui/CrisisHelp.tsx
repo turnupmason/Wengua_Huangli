@@ -12,7 +12,8 @@ const btn = (main: boolean, wide = main): CSSProperties => ({ display: 'flex', f
 /** 一个逗号前后各自不拆：窄屏、超大字不把「，」折到行首；一行实在放不下的才折，不把卡撑出格子。 */
 const whole = (s: string) => s.split('，').map((x, i, a) => <span key={x} style={{ display: 'inline-block' }}>{i < a.length - 1 ? `${x}，` : x}</span>);
 /** 名字加号码半行放不下的（「心理援助热线 12356」、带区号的）自己占一行，不断成两截（r28j-9）。 */
-const Call = ({ x, main, three }: { x: { label: string; tel: string }; main: boolean; /** 三个短的排一行，超大字自己折 */ three?: boolean }) => <a href={`tel:${x.tel.replace(/-/g, '')}`} style={{ ...btn(main, x.label.length + x.tel.length * 0.55 > 6), ...(three && x.label.length + x.tel.length * 0.55 <= 6 ? { flex: '1 1 max(28%, 5.5em)' } : {}) }}><span className="alm-nw">{x.label}</span>{' '}<span className="alm-nw">{x.tel}</span></a>;
+const long = (x: { label: string; tel: string }) => x.label.length + x.tel.length * 0.55 > 6;
+const Call = ({ x, main, three, row }: { x: { label: string; tel: string }; main: boolean; /** 自己占一整行 */ row?: boolean; /** 三个短的排一行，超大字自己折 */ three?: boolean }) => <a href={`tel:${x.tel.replace(/-/g, '')}`} style={{ ...btn(main, row || long(x)), ...(three && !long(x) ? { flex: '1 1 max(28%, 5.5em)' } : {}) }}><span className="alm-nw">{x.label}</span>{' '}<span className="alm-nw">{x.tel}</span></a>;
 
 /** 总卡底下直达的四样：点了换成那一张。 */
 const FOUR: [HelpKind, string][] = [['lost', '孩子不见了'], ['ill', '有人受伤'], ['harm', '有人打我'], ['life', '不想活了']];
@@ -29,7 +30,7 @@ export function CrisisHelp({ said, kind: kind0 = 'life', lead = '', head, last, 
     <p style={{ margin: 0 }}>{tidy(t.danger)}</p>
     {kind === 'doctor' && <PhoneLine lead="忽然加重了别等" only={/急救/} />}
   </div>)(crisisText(here(), kind));
-  const t = crisisText(here(), kind, is ? '' : said), tel = t.tel.length > 0 && <p style={{ scrollMargin: ROOM, display: 'flex', flexWrap: 'wrap', gap: 10, margin: 0 }}>{t.tel.map((x, i) => <Call key={x.tel} x={x} main={(kind === 'danger' || !i) && !last && kind !== 'money'} />)}</p>;
+  const t = crisisText(here(), kind, is ? '' : said), tel = t.tel.length > 0 && <p style={{ scrollMargin: ROOM, display: 'flex', flexWrap: 'wrap', gap: 10, margin: 0 }}>{t.tel.map((x, i) => <Call key={x.tel} x={x} row={!i && t.tel.length === 3 && !t.tel.some(long)} /* 三个都短：头一个占整行，后两个并排（盲审七 y32f-20） */ main={(kind === 'danger' ? x.tel !== mindLine(here())?.tel /* 急救、报警最重，热线在下面一档（盲审七 y32f-1） */ : !i) && !last && kind !== 'money'} />)}</p>;
   return (
     <div ref={box} className="alm-found" role="alert" style={{ display: 'grid' /* 选日子页收起搜索时 .alm-found 整个藏掉，格子底下的电话跟着没了（盲测七乙） */, scrollMargin: ROOM, gap: 10, margin: '12px 0', padding: 16, border: '1px solid var(--rule-2)', borderRadius: 16, background: 'var(--card)' }}>
       <p style={{ scrollMargin: ROOM, margin: 0, font: '600 var(--fs-xl)/1.5 var(--hd)', textWrap: 'balance' }}>{whole(head ?? t.head)}</p>

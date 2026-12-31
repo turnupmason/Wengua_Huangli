@@ -63,8 +63,9 @@ describe('B3-08 同值白虎两天一个说法', () => {
 describe('B3-09 时段外只说一遍', () => {
   it('「能用的只在时段外」已列的，不再折「时段外还有」', () => {
     const s = pickSource;
-    expect(s).toMatch(/night\.length > 0 && !\(!best\.length && !u\.calm\.length && !u\.after\.length && u\.out\.length\) && <NightGood/);
-    expect(s).toMatch(/night\.length > 0 && !outSaid && <NightGood/);
+    expect(s).toMatch(/xs\.length > 0 && \(pmU\.length > 0 \|\| !\(!best\.length && !u\.calm\.length && !u\.after\.length && u\.out\.length\)\) && <NightGood/);
+    expect(s).toMatch(/best\.length \? night : night\.filter\(\(h\) => !pmU\.includes\(h\)\)/); // 出殡列在上面的午后时辰，折起来的不再列（y51m-4）
+    expect(s).toMatch(/xs\.length > 0 && !outSaid && <NightGood/);
   });
 });
 
@@ -93,9 +94,9 @@ describe('B3-12 胎神在灶的最吉日不自相矛盾', () => {
     const s = taishenHeed('二月初八', '甲寅', 'anzao') || taishenHeed('二月初八', '丙寅', 'anzao');
     for (const gz of ['甲子', '乙丑', '丙寅', '丁卯', '戊辰', '己巳', '庚午', '辛未', '壬申', '癸酉', '甲戌', '乙亥']) {
       const t = taishenHeed('二月初八', gz, 'anzao');
-      if (t) expect(t).toBe('这天胎神正在灶，介意的安灶另挑一天（老说法，只提醒，等级不变）');
+      if (t) expect(t).toBe('这天胎神正在灶，老讲究先别动灶，安灶另挑一天');
     }
-    expect(s === '' || /介意的/.test(s)).toBe(true);
+    expect(s).toBe('这天胎神正在灶，老讲究先别动灶，安灶另挑一天');
   });
 });
 

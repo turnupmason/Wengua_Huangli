@@ -33,5 +33,5 @@ it('提醒页定好的日子和「我的」同一排：换一天是按钮，去�
 
 it('「可以办」大卡说过，依据里不再说一遍', async () => {
   const r = await see('#/pick?e=banjia&m=2027-03&d=2027-03-06', { member: true, tag: '依据' });
-  expect(r.txt).toMatch(/\d 部古书都?说可以/); expect(r.txt).not.toMatch(/(可考虑|可以办(，很好)?)[：，][^。]{0,12}部古书/);
+  expect(r.txt).toMatch(/\d 部(古?书)都?说可以/) /* 专门名单没列进这天的，第七轮起写「3 部书说可以，但……名单里没有这天」（y59f-2） */; expect(r.txt).not.toMatch(/(可考虑|可以办(，很好)?)[：，][^。]{0,12}部古?书/);
 }, 90000);

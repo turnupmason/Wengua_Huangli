@@ -1,4 +1,5 @@
 /** 求助卡上的话：每一样怎么说、配哪几个电话。认的是哪一样在 qiuzhu.ts，号码在 helpTel.ts。 */
+import { isBirth } from './birthNow';
 import { CALENDAR_ONLY } from './flags';
 import { CONSUL, join, TEL, type CrisisText, type HelpKind, type HelpRegion } from './helpTel';
 
@@ -118,7 +119,7 @@ function text(region: HelpRegion | '', kind: HelpKind | 'all' = 'life', said = '
       tel: join([t?.sick, t?.mind, fire]),
     };
     case 'cpr': {
-      const all = !said, hung = all || /吊|绳|缢|勒/.test(said), fell = all || /跳|坠|摔|跌|掉|楼|高处|桥|撞/.test(said), own = hung || fell || /药|割|遗|想不开|[不没].{0,2}[想活]|自[己杀尽残]|锁|关|酒|炭/.test(said);
+      const all = !said, hung = all || /吊|绳|缢|勒/.test(said), jump = all || /跳|坠|楼(?!梯)|高处|桥/.test(said), fell = jump || /掉|撞|[摔跌][^，。]*下/.test(said), own = hung || jump /* 走路摔倒、撞着的用不上热线（盲审七 y32f-10） */ || /药|割|遗|想不开|[不没].{0,2}[想活]|自[己杀尽残]|锁|关|酒|炭/.test(said);
       return {
         head: '马上打急救电话。',
         near: `叫不醒、没有呼吸的，或者只是一口一口倒气的，放平，照电话里教的马上按压胸口，别停，等救护车来。还在好好喘气的，别喂水喂药，照电话里教的让他侧躺，一直看着他还喘不喘气。${hung ? '还吊着的，先托住他的身子往上抬，再松开脖子上的东西。' : ''}${fell ? '从高处掉下来的，别挪动他。' : '摔着头、脖子的，别挪动他。'}`,
@@ -195,8 +196,8 @@ function text(region: HelpRegion | '', kind: HelpKind | 'all' = 'life', said = '
     };
     default: return {
       head: kind === 'ill' ? '现在就去看医生。' : '身体的事，听医生的。' /* 不写「该去就去」：接在「不如早点去了」后面等于应了（r28j-2） */,
-      near: kind === 'ill' ? '拿不准严不严重，也先去医院，或打电话问医生。' : '不舒服的去看医生，药怎么吃问医生或药师，别照吉凶来定。',
-      danger: kind === 'ill' && /流产|小产|引产|打胎|堕胎|人流/.test(said) ? `出血多、肚子疼得厉害、发烧、头晕的，别等，${call}` /* 只留用得着的几句（盲审六 x32m-17） */ : kind === 'ill' ? `喘不上气、叫不醒、抽搐、血止不住、疼得厉害，${call}忽然嘴歪、半边没劲、说不清话，也马上打，记下几点开始的，别喂水喂药。吃错东西、吃错药的，带上包装，别自己催吐。屋里有煤气味、烧着炭的，先开窗出去再打。叫不醒、没有呼吸的，照电话里教的马上按压胸口。` : `喘不上气、叫不醒、迷糊、疼得厉害，别等，${call}`,
+      near: kind === 'ill' && isBirth(said) ? '还没生的，医院让去就去，不挑日子也不挑时辰。已经生了的，听医生的；回头到「我的」点「已经生了」，改成真正的生日。' : kind === 'ill' ? '拿不准严不严重，也先去医院，或打电话问医生。' : '不舒服的去看医生，药怎么吃问医生或药师，别照吉凶来定。',
+      danger: kind === 'ill' && /流产|小产|引产|打胎|堕胎|人流/.test(said) ? `出血多、肚子疼得厉害、发烧、头晕的，别等，${call}` /* 只留用得着的几句（盲审六 x32m-17） */ : kind === 'ill' && isBirth(said) ? `破水、流血、肚子一阵阵疼，路上怕来不及的，${call}` : kind === 'ill' ? `喘不上气、叫不醒、抽搐、血止不住、疼得厉害，${call}忽然嘴歪、半边没劲、说不清话，也马上打，记下几点开始的，别喂水喂药。吃错东西、吃错药的，带上包装，别自己催吐。屋里有煤气味、烧着炭的，先开窗出去再打。叫不醒、没有呼吸的，照电话里教的马上按压胸口。` : `喘不上气、叫不醒、迷糊、疼得厉害，别等，${call}`,
       tel: join([t?.sick]), // 听医生的那张也带上（盲测九甲：血糖低、脖子硬认成不急的，一个号码都没有）
     };
   }

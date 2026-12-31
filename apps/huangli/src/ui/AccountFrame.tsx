@@ -24,7 +24,9 @@ export function useAccountPart(part?: AccountPart) { const put = useContext(Part
 export const ON_SITE = typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && /(^|\.)wengualabs\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
 
 /** 从任何页面打开账号页；'join' 表示是为开通会员来的。 */
-export const openAccount = (reason: AccountReason = 'account') => window.dispatchEvent(new CustomEvent('huangli:open-account', { detail: reason }));
+/** 从哪天的卡片点来的：开通页打头说那天（盲审七 y39m-4）。 */
+export const joinFrom = { day: false };
+export const openAccount = (reason: AccountReason = 'account', day = false) => (joinFrom.day = day, window.dispatchEvent(new CustomEvent('huangli:open-account', { detail: reason })));
 
 export interface AccountProps {
   reason: AccountReason;

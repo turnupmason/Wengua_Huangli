@@ -183,7 +183,7 @@ describe('p11-N2：「吞胎」不吓人，看今年、看明年都一样说', (
 
 describe('p14-5：选日子的胎神和今日页、分享同一套白话', () => {
   it('详情不再照念「一带、屋外正南方」；落地页不叫人回头找那段文字', () => {
-    const pick = readFileSync(`${__dirname}/../src/ui/PickView.tsx`, 'utf8');
+    const pick = ['PickView', 'SnapCard'].map((f) => readFileSync(`${__dirname}/../src/ui/${f}.tsx`, 'utf8')).join('\n'); // 落地页那张卡单独一份
     expect(pick).toContain('taishenPlain(now');
     expect(pick).not.toContain('taishenOnly');
     expect(pick).not.toContain('看分享给你的那段文字'); // p38-N6

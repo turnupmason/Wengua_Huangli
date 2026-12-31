@@ -7,6 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { handleAlmanacRequest } from '../server/almanac';
 import type { CloudUser } from '../src/services/accounts';
 import { purchaseProvider as store } from '../src/services/store';
+import { openAccount } from '../src/ui/AccountFrame';
 import { AccountSheet } from '../src/ui/AccountSheet';
 import { MineView } from '../src/ui/MineView';
 import Tools from '../src/ui/dianji/Tools';
@@ -34,22 +35,34 @@ afterEach(() => { cleanup(); Object.assign(store, original); vi.unstubAllGlobals
 it('付款页标题：「我的」来的说我们家的一年，排第一条；看病、丧葬来的用中性的，别的事照旧说那件事', () => {
   const head = (hash: string) => { history.replaceState(null, '', hash); const v = render(sheet()); const x = [v.container.querySelector('.acct-ask'), v.container.querySelector('.acct-perks > li')].map((e) => e!.textContent!.replace(/[\s\u2060\u200b]/g, '')); v.unmount(); return x; };
   const [year, first] = head('#/wode');
-  expect(year).toBe('我们家的一年，全年写全'); expect(first).toContain('我们家的一年');
+  expect(year).toBe('我们家的一年，全年写全');
+  expect(first).toMatch(/^哪天过/); // 标题说过的，第一条不再说（盲审七 y39m-7）
   for (const e of ['qiuyi', 'anzang', 'shoumu']) expect(head(`#/pick?e=${e}`)[0]).toBe('哪天好、几点办，一次看全');
   expect(head('#/pick?e=banjia')[0]).toContain('搬家');
+  // 从当天那张卡来的，打头说那天（盲审七 y39m-4）；同一天从别处来的还说全年
+  act(() => openAccount('join', true)); expect(head('#/pick?e=banjia&d=2027-01-15')[0]).toMatch(/^1月15日.*搬家.*理由和时辰逐条看$/);
+  act(() => openAccount('join')); expect(head('#/pick?e=banjia&d=2027-01-15')[0]).toContain('全年的日子');
 });
 
 it('付款没回音，恢复又查不到：只说没查到，实底的是「返回套餐」，还留着「恢复购买」；没再下单', async () => {
   render(sheet()); await click('开通会员');
   expect(text()).toContain('还不知道这笔有没有付成');
   await click('恢复购买');
-  expect(text()).toContain('没查到这笔付款'); expect(text()).toContain('确实扣了款的先别再付'); expect(text()).not.toContain('还不知道这笔'); expect(text()).not.toContain('没有找到可恢复');
+  expect(text()).toContain('没查到这笔付款'); expect(text()).toContain('确实扣了款的先别再付'); expect(text().indexOf('先别再付')).toBeLessThan(text().indexOf('重新选套餐')); expect(text()).not.toContain('还不知道这笔'); expect(text()).not.toContain('没有找到可恢复');
   expect([...document.querySelectorAll('.acct-primary')].map((x) => x.textContent)).toEqual(['返回套餐']);
   expect(screen.getByRole('button', { name: '恢复购买' })).toBeTruthy();
   store.restore = vi.fn(async () => { throw Error('offline'); }); await click('恢复购买');
   expect(text()).toContain('检查网络'); expect(text()).toContain('还不知道这笔有没有付成'); // 没问成的不说查不到
   store.restore = vi.fn(async () => false); await click('恢复购买'); await click('返回套餐');
   expect(screen.getByRole('button', { name: /年度会员/ })).toBeTruthy(); expect(store.buy).toHaveBeenCalledOnce();
+});
+
+it('付款页写着没满 18 岁先问大人（盲审七 y14f-5）', async () => { render(sheet()); await waitFor(() => expect(text()).toContain('没满18岁的，先问过家里大人再开通')); });
+
+it('挑了月度，关了再开还是月度（盲审七 y46f-17）', async () => {
+  const on = () => document.querySelector('.acct-plan[aria-pressed=true]')!.textContent;
+  let v = render(sheet()); await waitFor(() => expect(on()).toContain('年度')); await click(/月度会员/); v.unmount();
+  v = render(sheet()); await waitFor(() => expect(on()).toContain('月度')); await click(/年度会员/);
 });
 
 it('会员重开合婚：上回填的和结果还在，能清掉；「我家」后来改了生日的，照改过的', async () => {
@@ -128,12 +141,12 @@ it('付款没回音就关掉：「我的」那张卡说有一笔还没确认；�
 }, 60000);
 
 it('生辰的几句提醒：八十年代夏天的钟、立春当天的关煞、正月前后的属相', async () => {
-  expect(['1986-05-03', '1986-05-05', '1990-05-16', '1990-01-10', '1991-09-14', '1991-09-16', '1992-06-01', ''].map(cnFast)).toEqual([false, true, true, false, true, false, false, false]);
+  expect(['1986-05-03', '1986-05-05', '1990-05-16', '1990-01-10', '1991-09-14', '1991-09-16', '1992-06-01', ''].map((d) => cnFast(d))).toEqual([false, true, true, false, true, false, false, false]);
   history.replaceState(null, '', '#/tuisuan/qiming'); let v = render(<Tools id="qiming" />);
   await screen.findByLabelText(/男孩还是女孩/); const box = () => [...document.querySelectorAll<HTMLInputElement>('form input[type=date], form input[type=time]')];
   fireEvent.change(box()[0], { target: { value: '2026-02-10' } }); await waitFor(() => expect(text()).toContain('属马（立春后出生，老黄历按立春换年，算新的一年；平常按正月初一算是属蛇）'), { timeout: 20000 });
   fireEvent.change(box()[0], { target: { value: '1990-05-16' } }); expect(text()).not.toContain('拨快了一小时');
-  fireEvent.change(box()[1], { target: { value: '00:30' } }); expect(text()).toContain('减一小时再填'); v.unmount();
+  fireEvent.change(box()[1], { target: { value: '00:30' } }); expect(text()).toContain('要减一小时，就是前一天，5月15日23:30'); v.unmount();
   history.replaceState(null, '', '#/tuisuan/guansha'); v = render(<Tools id="guansha" />); await screen.findByText(/出生时刻/);
   fireEvent.change(box()[0], { target: { value: '2026-02-04' } }); expect(text()).toContain('几点出生会影响属相');
   await click(/^(查关煞|看关煞|查一查)$/); await waitFor(() => expect(text()).toContain('这天正好立春，没填时刻'), { timeout: 20000 });
@@ -142,9 +155,9 @@ it('生辰的几句提醒：八十年代夏天的钟、立春当天的关煞、�
 it('神诞「灶君」：不截断原话，说哪天晚上送；家里选过廿三、廿四的只说那天', async () => {
   const look = async () => { const v = render(<Tools id="shendan" />); await click('灶君'); await waitFor(() => expect(text()).toContain('灶君上天，报一家的好坏'), { timeout: 20000 }); const t = text(); v.unmount(); return t; };
   history.replaceState(null, '', '#/tuisuan/shendan'); let t = await look();
-  expect(t).not.toContain('天下人；'); expect(t).toMatch(/北方多在腊月廿三（\d+月\d+日周.）晚上，南方多在廿四晚上/);
+  expect(t).not.toContain('天下人；'); expect(t).toMatch(/北方多在腊月廿三，\d+月\d+日（周.）晚上；南方多在廿四晚上/);
   localStorage.setItem('huangli.remind.v1', JSON.stringify({ zao: '23' })); forgetTyped(); t = await look();
-  expect(t).toMatch(/你家选的是腊月廿三送灶，就是\d+月\d+日周.晚上/); expect(t).not.toContain('南方多在');
+  expect(t).toMatch(/你家选的是腊月廿三送灶，就是\d+月\d+日（周.）晚上/); expect(t).not.toContain('南方多在');
 }, 60000);
 
 it('迎亲方位：婚期冲新娘的，结果上头说一声，带去选日子（x29m-2）；不冲的不提', async () => {

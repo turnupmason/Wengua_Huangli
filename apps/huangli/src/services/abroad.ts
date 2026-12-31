@@ -22,7 +22,7 @@ export function abroadPut(year: string, k: string, v?: string): boolean {
   const { [`${year}|${k}`]: _, ...rest } = read();
   try { localStorage.setItem(KEY, JSON.stringify(v ? { ...rest, [`${year}|${k}`]: v } : rest)); return true; } catch { return false; }
 }
-export interface Abroad { y: AbroadYear; /** 眼下是第几件 */ at: number; done: (key: string) => boolean; solo: boolean; /** 今年点过「不用这张」 */ off: boolean }
+export interface Abroad { y: AbroadYear; /** 眼下是第几件 */ at: number; done: (key: string) => boolean; /** 点了「这件不用」的（也算 done，不再列、不再提醒） */ skip: (key: string) => boolean; solo: boolean; /** 今年点过「不用这张」 */ off: boolean }
 /** 年前定好的那趟回家，哪天走。 */
 const backOn = (spring: string) => comingDates('').find((x) => x.event === 'chuxing' && HOMING.test(x.name) && x.date < spring && x.date > plus(spring, -60) && answerOf(x) !== 'moved')?.date;
 const optOf = (spring: string, solo: boolean, hair?: string) => ({ hair, back: backOn(spring), solo, mourn: mournYear(spring), gone: readFamily().some((x) => x.kind === 'ji' && /[爸妈父母]/.test(x.name)), zao: readRemind().zao, region: holidayDefault() });
@@ -42,8 +42,8 @@ export async function abroadHair(today: string, avoid?: string[]): Promise<strin
 export function abroad(today: string, solo = false, hair?: string): Abroad | undefined {
   const s = read(), { spring } = guonian(today), year = spring.slice(0, 4), away = !nianLocal();
   if (!away && !solo && !s[`${year}|solo`]) return undefined;
-  const y = abroadYear(today, optOf(spring, !away, hair));
-  return { y, at: nowAt(y, today), done: (k) => !!s[`${year}|${k}`] || !!y.items.find((x) => x.key === k)?.auto, solo: !away, off: !!s[`${year}|off`] };
+  const y = abroadYear(today, { ...optOf(spring, !away, hair), hour: hereH(today) });
+  return { y, at: nowAt(y, today), done: (k) => !!s[`${year}|${k}`] || !!y.items.find((x) => x.key === k)?.auto, skip: (k) => s[`${year}|${k}`] === 'x', solo: !away, off: !!s[`${year}|off`] };
 }
 /** 除夕那天的今日图，头一句写两边的钟点，发给家里人；人在国内的、家里有白事的给空。 */
 export const eveShare = (date: string): string => { const s = abroad(date); return s && !s.solo && date === s.y.eve && !mournYear(s.y.spring) ? eveTwo(date) : ''; };

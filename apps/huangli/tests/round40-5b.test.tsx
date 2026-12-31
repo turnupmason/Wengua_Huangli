@@ -66,7 +66,7 @@ describe('约 TA：首页、这一周、提醒一处算（05h-3、05h-4、35h-3�
     const at = '2026-12-27T21:12', ls = { ...XZ, 'huangli.picked.v1': { chuaner: ['2026-12-30'] }, 'huangli.picked.info.v1': { 'chuaner|2026-12-30': { a: '2026-12-23', j: '我', c: 1 } } };
     expect(plain((await open({ at, jia: me, ls })).el.querySelector('.ta-line')?.textContent ?? '')).toMatch(/明天先忙完自己的，再找学长/);
     const x = row(await open({ at, jia: me, ls, hash: '#/zhou' }), '约学长');
-    expect(x).toMatch(/周三12月30日.*周一、周二先忙自己的/);
+    expect(x).toMatch(/12月30日（周三）.*周一、周二先忙自己的/);
     expect(x).not.toMatch(/哪天都行|另有定好的事/); // 那天只是去穿个耳洞
   }, 60_000);
   it('同一个「更好」；那天定好的就是去见 TA，不说「另有定好的事」', async () => {
@@ -74,7 +74,7 @@ describe('约 TA：首页、这一周、提醒一处算（05h-3、05h-4、35h-3�
     const home = plain((await open({ at, jia: me, ls, act: tap(/^明天和学长/) /* 约 TA 平常只占一行，点开才说哪天更好（第三十三批第 1 组） */ })).el.textContent ?? '');
     expect(home).toMatch(/不急的，周五更好/);
     expect(home).toMatch(/约学长最近24日，更好的25日/);
-    expect(row(await open({ at, jia: me, ls, hash: '#/zhou' }), '约学长')).toMatch(/周四12月24日周五12月25日更好/);
+    expect(row(await open({ at, jia: me, ls, hash: '#/zhou' }), '约学长')).toMatch(/12月24日（周四）12月25日（周五）更好/);
   }, 60_000);
   it('随便挑的十几对人，60 天里随便哪七天都不超过三回，也不是一回都没有', async () => {
     vi.setSystemTime(new Date('2026-12-24T10:00'));

@@ -16,7 +16,7 @@ export function taishenSay(now: string, day: string): { day: string; month: stri
   const spot = [...home, ...(out ? [] : [m[2]])].join('、');
   return {
     day: spot ? `${day}胎神在${spot}：这里先别打孔、钉钉子、搬重物，别处照常` : `${day}胎神在屋外，家里照常收拾、打扫`,
-    top: spot ? `胎神在${spot}：别打孔、别搬重物` : '胎神在屋外，家里照常收拾',
+    top: spot ? `胎神在${spot}：那儿别打孔、搬重物，别处照常` : '胎神在屋外，家里照常收拾',
     month: `这个月${m[3]}也别拆改、挪动`,
     old: olds.length ? `书上还写了${olds.join('、')}，现代家里没有就不用管。` : '',
   };

@@ -5,11 +5,11 @@ import { expect, it } from 'vitest';
 import { Nw, squeeze, tidy } from '../src/ui/tidy';
 
 it('收尾括号、句读在前收右半；开括号在后收左半；文字不变', () => {
-  const t = '纳采（过大礼）、安床，「好」。另说（《玉匣记》）';
+  const t = '提亲（过大礼）、睡觉，「好」。另说（《玉匣记》）';
   const { container } = render(<p>{tidy(t)}</p>);
   expect(container.textContent).toBe(t);
   expect([...container.querySelectorAll('.pq-r')].map((x) => x.textContent).join('')).toBe('）」》');
-  // 开括号一律收左半：前面是字的（「采（」「说（」）先补半格再收，行中间抵消、折到行首就顶到左边线；前面是标点的（「，「」「（《」）直接收
+  // 开括号一律收左半：前面是字的（「亲（」「说（」）先补半格再收，行中间抵消、折到行首就顶到左边线；前面是标点的（「，「」「（《」）直接收
   expect([...container.querySelectorAll('.pq-l')].map((x) => x.textContent).join('')).toBe('（「（《');
   expect([...container.querySelectorAll('.zh')].map((x) => x.nextElementSibling?.textContent?.[0]).join('')).toBe('（（');
 });

@@ -99,7 +99,7 @@ describe('B2-07 分享末行写明哪里的钟点', () => {
     vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(300);
     expect(clockSay('2026-12-18')).toBe('');
     const t = shareText(opts('chuxing', '2026-12-17'));
-    expect(t).toContain('（问卦•黄历；传统民俗参考）');
+    expect(t).toContain('（问卦•黄历；时辰按发的人当地时间；传统民俗参考）'); // 盲审七 y58m-2：写明是哪边的时间，仍不写时差
     expect(t).not.toContain('当地钟点；');
   });
   it('选了「按北京时间排」的海外用户也不另写', () => {

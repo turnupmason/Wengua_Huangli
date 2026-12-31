@@ -57,17 +57,17 @@ export function ZuoqiTool() {
     return `农历${l.getMonthInChinese()}月${l.getDayInChinese()}`;
   };
   const [shared, setShared] = useState(''), put = useRef(0);
-  const week = (d: string) => `周${'日一二三四五六'[new Date(`${d}T00:00:00Z`).getUTCDay()]}`;
+  const week = (d: string) => `（周${'日一二三四五六'[new Date(`${d}T00:00:00Z`).getUTCDay()]}）`;
   // 第六轮 I-18（D-0023 第 17 点）：排好的日期能复制、做成图发家族群；带农历
-  const lines = (r: ZuoqiDay[]) => r.map((x) => `${x.label}：${cnDate(x.date)} ${week(x.date)}（${lunar(x.date)}）${x.note ? `，${x.note}` : ''}`);
+  const lines = (r: ZuoqiDay[]) => r.map((x) => `${x.label}：${cnDate(x.date)}${week(x.date)}，${lunar(x.date)}${x.note ? `，${x.note}` : ''}`);
   // 第九轮 T7（x9-RUI1）：图上一行放得下：括号里不写「农历」两字（大字下已写农历）；每行都带年份，不只头七没有（盲审五 w48m-20）
   // 第三十批：「按农历过世那天算」单列一行说一次，周年、三周年各自一行放得下（原来折成两行，行尾剩一个「按」字）
-  const imgLines = (r: ZuoqiDay[]) => [...r.map((x) => `${x.label}：${cnDate(x.date)} ${week(x.date)}（${lunar(x.date).replace(/^农历/, '')}）`), ...(r.some((x) => x.note) ? ['周年、三周年按农历过世那天算'] : []), ...r.filter((x) => x.note?.includes('；')).map((x) => `${x.label}${x.note!.split('；')[1]}`)];
+  const imgLines = (r: ZuoqiDay[]) => [...r.map((x) => `${x.label}：${cnDate(x.date)}${week(x.date)}，${lunar(x.date).replace(/^农历/, '')}`), ...(r.some((x) => x.note) ? ['周年、三周年按农历过世那天算'] : []), ...r.filter((x) => x.note?.includes('；')).map((x) => `${x.label}${x.note!.split('；')[1]}`)];
   return (
     <div className="dj-tool">
-      <Form title="过世的日子" runLabel="排日期" onRun={run} stale={!!ran && ran !== date} showTitle sum={!!res && !!ran && `${who ? `${who}，` : ''}${cnDate(ran)}过世，${lunar(ran)}` /* 折行只在逗号后：「外公，」不单占一行 */}>
+      <Form title="过世的日子" runLabel="排日期" onRun={run} stale={!!ran && ran !== date} sum={!!res && !!ran && `${who ? `${who}，` : ''}${cnDate(ran)}过世，${lunar(ran)}` /* 折行只在逗号后：「外公，」不单占一行 */}>
         <Bad at={at('date')}><BirthInput label="哪天过世" note="只记得农历的，点「农历」填。" value={date} max={nowParts().date} onChange={(v) => { setDate(v); ok(); setShared(''); }} /></Bad>
-        <Say max={8} value={who0} onValue={(v) => { setWho(v); setShared(''); }}>{(box, help) => <><label>称呼（选填）<input {...box} type="text" placeholder="如：奶奶、外公" /></label>{help}</>}</Say>
+        <Say who max={8} value={who0} onValue={(v) => { setWho(v); setShared(''); }}>{(box, help) => <><label>称呼（选填）<input {...box} type="text" placeholder="如：奶奶、外公" /></label>{help}</>}</Say>
       </Form>
       <Live say={Array.isArray(res) ? '头七到七七、百日、周年和三周年的日期已排出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
@@ -94,9 +94,9 @@ export function ZuoqiTool() {
                 <>
                   {/* 2026-12-16 第二轮：一句话是头七、七七哪天；百日、周年在要点里；七次做七一张表 */}
                   <Answer
-                    head={ji ? `${ji.date === today ? '今天是忌日' : '下一个忌日'}：${day(ji)} ${week(ji.date)}` : passed ? `${next.date === today ? '今天是' : next.label === '忌日' ? '下一个' : '下一次是'}${next.label}：${day(next)} ${week(next.date)}` : [qi[0], qi[6]].map((x, i) => <span key={x.label} className="dj-ph">{tidyWords(`${x.label}：${(i ? md : on)(x.date)} ${week(x.date)}${i ? '' : '，'}`)}</span>) /* 「七七：」和它的日期一块折行，不把日期单掉下来；接着头七说，不再带年份（下面的表里有） */}
+                    head={ji ? `${ji.date === today ? '今天是忌日' : '下一个忌日'}：${day(ji)}${week(ji.date)}` : passed ? `${next.date === today ? '今天是' : next.label === '忌日' ? '下一个' : '下一次是'}${next.label}：${day(next)}${week(next.date)}` : [qi[0], qi[6]].map((x, i) => <span key={x.label} className="dj-ph">{tidyWords(`${x.label}：${(i ? md : on)(x.date)}${week(x.date)}${i ? '' : '，'}`)}</span>) /* 「七七：」和它的日期一块折行，不把日期单掉下来；接着头七说，不再带年份（下面的表里有） */}
                     say={ji ? `忌日按农历过世那天算，每年一次。${ji.note?.split('；')[1] ? `${ji.note.split('；')[1]}。` : ''}头七到三周年都已过，日期列在下面。` : `${passed && next.date !== today ? '可以提前约好家人。' : ''}${qi[6].date >= today ? '过世当天算第一天，每七天一次' : next?.label === '百日' ? '过世当天算第一天，数到第一百天' : '忌日按农历过世那天算，每年一次'}；日子是定的，不必另挑。` /* 过世是哪天，上面收起的那一行写着 */}
-                    rows={list.slice(7).map((x) => [x.label, <>{dayA(x, x.date < today ? 'dj-inline is-past' : 'dj-inline')} <span className="alm-nw">{week(x.date)}</span><small><span className="alm-nw">{lunar(x.date)}</span>{((rest) => (rest ? tidy(`，${rest}`) : null))([x.note?.replace(/^按农历过世那天算；?/, '') /* 2026-12-17：下面「各地的不同算法」已说按农历，只留取月底那半句；周年、三周年各说各的 */, x.date < today && '已过'].filter(Boolean).join('，'))}</small></>] as [string, ReactNode])}
+                    rows={list.slice(7).map((x) => [x.label, <>{dayA(x, x.date < today ? 'dj-inline is-past' : 'dj-inline')}<span className="alm-nw">{week(x.date)}</span><small><span className="alm-nw">{lunar(x.date)}</span>{((rest) => (rest ? tidy(`，${rest}`) : null))([x.note?.replace(/^按农历过世那天算；?/, '') /* 2026-12-17：下面「各地的不同算法」已说按农历，只留取月底那半句；周年、三周年各说各的 */, x.date < today && '已过'].filter(Boolean).join('，'))}</small></>] as [string, ReactNode])}
                   />
                   {!(guest && guest.d === ran) && <KeepJi death={ran} who={who} />}
                   <div className="dj-table is-short1 dj-zuoqi">
@@ -108,7 +108,7 @@ export function ZuoqiTool() {
                             <td>{tidy(x.label)}</td>
                             {/* 第六轮 L-19：WebKit 窄屏「第 14」「天」、「（农」「历冬月初七）」不拆开 */}
                             <td><span className="alm-nw">第 {x.day} 天</span></td>
-                            <td>{dayA(x, 'dj-inline')} <span className="alm-nw">{week(x.date)}</span><small className="alm-nw" style={{ display: 'block' }}>{lunar(x.date) /* 第八轮二 share#3（x20-B7）：农历日期整段一个文字块，繁体字表整段换成「十一月十三」（tidy 拆成「冬｜月十三」时漏换） */}{x.date < today && '，已过'}{x.date === today && '，今天'}{zhuang.includes(x) && '，撞七'}</small></td>
+                            <td>{dayA(x, 'dj-inline')}<span className="alm-nw">{week(x.date)}</span><small className="alm-nw" style={{ display: 'block' }}>{lunar(x.date) /* 第八轮二 share#3（x20-B7）：农历日期整段一个文字块，繁体字表整段换成「十一月十三」（tidy 拆成「冬｜月十三」时漏换） */}{x.date < today && '，已过'}{x.date === today && '，今天'}{zhuang.includes(x) && '，撞七'}</small></td>
                           </tr>
                         ))}
                       </tbody>
@@ -116,7 +116,7 @@ export function ZuoqiTool() {
                   </div>
                   <Todo
                     items={[
-                      ...(next && !passed ? [tidy(next.date === today ? `今天就是${next.label}。` : `下一次是${next.label}：${md(next.date)} ${week(next.date)}，可以提前约好家人。`)] : []),
+                      ...(next && !passed ? [tidy(next.date === today ? `今天就是${next.label}。` : `下一次是${next.label}：${md(next.date)}${week(next.date)}，可以提前约好家人。`)] : []),
                       tidy(`日子不用另挑；点日期，看那天几点祭拜合适。${list.every((x) => inRange(x.date)) ? '' : '时辰只能查到 2099年底，以后的只排日子。'}`), /* 第六轮 I-38：每一次都能点到选日子看那天祭祀拜神 */
                       ...(zhuang.length ? [tidy('「撞七」是说那天的农历逢初七、十七、廿七，民间的说法，照家里长辈的做法就好。')] : []), // 盲审三 t10f-8：表里有、没解释
                     ]}

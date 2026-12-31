@@ -189,7 +189,7 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
 /**
  * 只改显示的事项名（D-0022 第 39 点，Q-22：「合寿木开生坟」看不懂）：内部名、接口与基线照旧用古书名，页面、分享上显示这里的名字。
  */
-export const SHOW_LABEL: Record<string, string> = { 理发剃头: '理发', 求医就诊: '看病' /* D-0038 第 7 条：和今日页同名 */, 出火移香火: '安神位（移香火）' /* 第十轮复测 p20-1：搜「安神位」点进去标题、说明都讲安神位 */, 合寿木开生坟: '做寿材、修生基', 合寿木: '做寿材', 开生坟: '修生基' };
+export const SHOW_LABEL: Record<string, string> = { 修房子一方: '修房子的一面' /* 「一方」看不懂（盲审七 y30m-14） */, 作厕: '修厕所' /* 「作厕」没人懂（盲审六 x27m-11、七 y32f-18） */, 理发剃头: '理发', 求医就诊: '看病' /* D-0038 第 7 条：和今日页同名 */, 出火移香火: '安神位（移香火）' /* 第十轮复测 p20-1：搜「安神位」点进去标题、说明都讲安神位 */, 合寿木开生坟: '做寿材、修生基', 合寿木: '做寿材', 开生坟: '修生基' };
 export const showLabel = (x: string) => SHOW_LABEL[x] ?? x;
 /** 1.30.0（D-0026 第 5 条）：灵屋两件的日表照安灵（祭祀拜神），修方照修造起房，附葬祖坟照安葬；《剋择讲义》忌例各按自己的表（server/b050.ts）。 */
 export const SAME_RULE: Partial<Record<EventId, EventId>> = { titai: 'titou', manyue: 'yanke', bairi: 'yanke', zhuangxiu: 'dongtu', hulingcuo: 'anling', rulingcuo: 'anling', xiufang: 'xiuzao', fuzang: 'anzang', caishouyi: 'caiyi' };
@@ -904,4 +904,4 @@ export const tipName = (c: string) => {
 /** 1.34.0：同一天说忌的旧书讲究满这么多条，降一等。 */
 export const TIP_DOWN = 2;
 /** 1.34.0：说忌、说吉的那几条已算进先后和等级，显示时去掉「只提醒」「等级不变」的字样（纯说明的照旧）。 */
-export const tipSay = (c: string) => (tipKind(c) === 'J' || tipKind(c) === 'G' ? c.replace(/（只(?:提醒|附注)(?:，等级不变)?）/g, '').replace(/[，；,]?\s*(只提醒|只附注)(（等级不变）)?|[，；]?等级照旧[，；]?|（等级不变）/g, '').replace(/[，；：、]+$/, '').replace(/[，；]）/g, '）').replace(/（）/g, '') : c);
+export const tipSay = (c: string) => (tipKind(c) === 'J' || tipKind(c) === 'G' ? c.replace(/（(?:这件事)?只(?:提醒|附注)(?:，等级不变)?）/g, '').replace(/[，；,]?\s*(只提醒|只附注)(（等级不变）)?|[，；]?等级照旧[，；]?|（等级不变）/g, '').replace(/[，；：、]+$/, '').replace(/[，；]）/g, '）').replace(/（）/g, '') : c);

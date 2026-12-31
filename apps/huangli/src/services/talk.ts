@@ -8,7 +8,7 @@ import { leafDay } from '../domain/leafDay';
 import { cellCode, saidShort } from '../domain/shun';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import { isYoung, slowTo, type ForMe } from '../domain/forMe';
-import { avoidSay, type Trip } from '../domain/drive';
+import { atPlate, avoidSay, type Trip } from '../domain/drive';
 import { taishenTop } from '../domain/taishen';
 import { DAY_TIP, HOBBY_TIP, HOME_TIP, WEEK_TIP, YOUNG_TIP, cellsOf, leadPlan, nianOf, pubSay, talkOf, tipSay, type Talk } from '../domain/talk';
 import { jianTips } from '../domain/dayTip';
@@ -19,7 +19,7 @@ import { driveDay, driveSays, goAt, readDrive } from './drive';
 import { calSx, chongFamily, expecting, jiaNames, leadBirth, loadStore, meBirth, meSide, wifeLead, withSx, type Jia } from './jia';
 import { gap as daysTo, plus } from '../domain/familyDays';
 import { mournYear } from './family';
-import { HUSH, isSecret, offLock } from '../domain/secret';
+import { HUSH, isSecret, offLock, yunShown } from '../domain/secret';
 import { eventState } from './homeLine';
 import { comingDates, following } from './picked';
 import { hobbyOf } from './rounds';
@@ -49,6 +49,8 @@ export const farOn = (today: string): ((d: string) => boolean) => {
 };
 /** 家有孕妇的，这天胎神在哪（和今日页同一句）；没有给空。 */
 export const taiOf = (j: Jia) => (d: string) => (expecting(j, d) ? taishenTop(d) : '');
+/** 给锁屏、桌面、手机日历的：打开了「锁屏上不写怀孕的事」的不写胎神（盲审七 y56f-5）。 */
+export const lockTai = (j: Jia) => (yunShown() ? taiOf(j) : () => '');
 /** 这天冲主事的人（大事听他的）或拿手机的本人时，怎么称呼。 */
 export function clashOf(j: Jia, today: string) {
   if (!leadBirth(j) && !j.sx) return () => '';
@@ -63,12 +65,12 @@ export const tripsOf = async (today: string, n = 16): Promise<Record<string, Tri
   if (!car.on && !car.far) return says;
   // 打头就写避开几点，好走的日子前面加半句，填了平常几点走的后面接一句（r03g-1、r03h-2）；钟点没取到就只剩好走那半句
   const v = new Map((await digest().catch(() => [])).map((x) => [x.d, x]));
-  return Object.fromEntries(all.map((d) => [d, v.has(d) ? { ...says[d], s: avoidSay(v.get(d)!.v ?? '', says[d]?.s, goAt(d, car), v.get(d)!.xiong) } : says[d] ?? { s: '' }]));
+  return Object.fromEntries(all.map((d) => [d, v.has(d) ? { ...says[d], s: avoidSay(v.get(d)!.go?.out ?? '', says[d]?.s, goAt(d, car), '', atPlate(goAt(d, car) ?? '', v.get(d)!.go, v.get(plus(d, 1))?.go)) } : says[d] ?? { s: '' }]));
 };
 /** 三天内看过日子、还没定也没办过的那件事，黄历上叫什么：明天忌栏正点着它的，晚上那条说一声（r35h-1）。瞒着的不说；出远门照 farOn，光看过的不说。 */
 const mindOf = (today: string) => (d: string) => { const e = EVENT_LIST.find((v) => v.id === following(d) && v.id !== 'chuxing'), s = e && eventState(e.id, today); return e && !s!.next && !s!.rest && !isSecret(e.label, e.id) ? showLabel(e.label) : undefined; };
-const optOf = (j: Jia, today: string, trip: Record<string, Trip> = {}, h = homeNow(today)) => {
-  const far = farOn(today), clash = clashOf(j, today), tai = taiOf(j), name = meBirth(j) ? jiaNames(j)[meSide(j)] : '';
+const optOf = (j: Jia, today: string, trip: Record<string, Trip> = {}, h = homeNow(today), lock = false) => {
+  const far = farOn(today), clash = clashOf(j, today), tai = (lock ? lockTai : taiOf)(j), name = meBirth(j) ? jiaNames(j)[meSide(j)] : '';
   const birth = meBirth(j), cal = calSx(), mind = mindOf(today), hobby = hobbyOf(today);
   // 从手机日历「小心的日子」点进来、正是那天的：首句先说这件（r24h-2）
   const heed = (d: string, hit: string) => {
@@ -77,20 +79,21 @@ const optOf = (j: Jia, today: string, trip: Record<string, Trip> = {}, h = homeN
     const who = cal.big && CHONG(dayGz(d)[1]) === cal.z ? (cal.who !== '你' ? cal.who : hit) : '';
     return who && `今天冲${who}（属${ZODIAC.find((v) => v.zhi === cal.z)?.animal}），${cal.big}别排今天`;
   };
-  return (x: DigestDay) => ({ ...((h) => (h ? { heed: h } : {}))(heed(x.d, clash(x))), ...(birth ? { plan: leadPlan(birth, x.d), young: isYoung(birth, x.d) } : {}), ...(hobby ? { hobby } : {}), mind: mind(x.d), mourn: mournYear(x.d), preg: h.preg?.(x.d), jot: isJot(dueOn(h, x.d)), fin: !!h.fin?.(x.d), sad: !!h.sad?.(x.d), quiet: !!h.mourn?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far: far(x.d), who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road });
+  return (x: DigestDay) => ({ ...((h) => (h ? { heed: h } : {}))(heed(x.d, clash(x))), ...(birth ? { plan: leadPlan(birth, x.d), young: isYoung(birth, x.d) } : {}), ...(hobby ? { hobby } : {}), mind: mind(x.d), mourn: mournYear(x.d), preg: h.preg?.(x.d), jot: isJot(dueOn(h, x.d)), hairFor: h.hairFor?.(x.d), fin: !!h.fin?.(x.d), sad: !!h.sad?.(x.d), quiet: !!h.mourn?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far: far(x.d), who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road });
 };
 
 const bestText = (f: ForMe | undefined, days: ForMe[]) => { const b = f && slowTo(f, days.filter((x) => !busyOn(nowClock().day, x.date)) /* 明天动手术、考试的，不叫人把小事都放到明天（r10h-4） */)?.date; return b && b === plus(f.date, 1) ? '明天' /* N11f-5 */ : b && `${Number(b.slice(5, 7))}月${Number(b.slice(8))}日（周${'日一二三四五六'[new Date(`${b}T00:00:00Z`).getUTCDay()]}）`; };
 /**
  * 往后每一天的话，提醒、小组件、手机日历、「这一周」都从这里取。四格多取六天：排在末尾那几天的「小事放哪天更顺」要看它后面的。
  * 四格没取到（断网、没填生日）的，从宜的事、小事说起。
+ * lock：给锁屏、桌面、手机日历的，打开了「锁屏上不写怀孕的事」就不写胎神、待产这些。
  */
-export async function myTalks(days: DigestDay[]): Promise<Talk[]> {
+export async function myTalks(days: DigestDay[], lock = false): Promise<Talk[]> {
   if (!days.length) return [];
   const j = jiaNow(), today = nowClock().day, birth = meBirth(j);
   const { forMeDays } = await import('./forMe');
-  const mine = new Map((birth ? await forMeDays(birth, days[0].d, days.length + 6, j).catch(() => []) : []).map((f) => [f.date, f]));
-  const opt = optOf(j, today, await tripsOf(today, days.length));
+  const mine = new Map((birth ? await forMeDays(birth, days[0].d, days.length + 6, j, lock && !yunShown()).catch(() => []) : []).map((f) => [f.date, f]));
+  const opt = optOf(j, today, await tripsOf(today, days.length), undefined, lock);
   return days.map((x) => { const f = mine.get(x.d); return talkOf(x, f && cellsOf(f), { ...opt(x), best: bestText(f, [...mine.values()]) }); });
 }
 /**
@@ -103,7 +106,8 @@ export async function farTalks(sang: { name: string; date: string; sang: true }[
   const j = jiaNow(), today = nowClock().day, clash = clashOf(j, today), hit = new Set(all.filter((x) => clash(x)).map((x) => x.d));
   const home = homeNow(today, sang);
   home.days = home.days.map((x) => (offLock(x.name, x.event) ? { ...x, name: HUSH } : x)); // 桌面上旁人看得见，和 myDigest(quiet) 一样
-  const days = mineDays(all, (d) => (hit.has(d) ? '凶' : undefined), home), opt = optOf(j, today, {}, home);
+  home.noYun = !yunShown();
+  const days = mineDays(all, (d) => (hit.has(d) ? '凶' : undefined), home), opt = optOf(j, today, {}, home, true);
   return { days, talks: days.map((x) => talkOf(x, undefined, opt(x))) };
 }
 /**

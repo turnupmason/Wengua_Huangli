@@ -21,6 +21,17 @@ export function moonDays(today: string, pick: (month: number, day: number) => bo
     return pick(l.m, l.d) ? [{ name: '', date, lunar: `${l.m < 0 ? '闰' : ''}${MON_CN[Math.abs(l.m) - 1]}月${dayCn(l.d)}` }] : [];
   });
 }
+/** 准提十斋日（《玉匣记》）；月小（二十九天）末三日用廿七、廿八、廿九。 */
+export const zhaiDays = (days: number) => (days === 30 ? [1, 8, 14, 15, 18, 23, 24, 28, 29, 30] : [1, 8, 14, 15, 18, 23, 24, 27, 28, 29]);
+/** 今天起接下来的几个斋日；six：只看六斋日（初八、十四、十五、廿三、月底两天）；only：只看这一个农历日 */
+export function nextZhai(today: string, k: number, six = false, only = 0): { date: string; lunar: string }[] {
+  const out: { date: string; lunar: string }[] = [];
+  for (let i = 0; i < 90 && out.length < k; i++) {
+    const date = new Date(Date.parse(today) + i * 864e5).toISOString().slice(0, 10), l = lunarOf(date), n = monthDays(l.y, l.m);
+    if (only ? l.d === only : (six ? [8, 14, 15, 23, n - 1, n] : zhaiDays(n)).includes(l.d)) out.push({ date, lunar: dayCn(l.d) });
+  }
+  return out;
+}
 /** births：[称呼, 公历生日或「农历5-20」]。years：往后存几年（加到日历的一次存好几年，第十一轮 r37-7）。 */
 export const lunarBirthdays = (births: [string, string][], today: string, years = 1): LunarDay[] => births.filter(([, b]) => /^农历\d+-\d+$/.test(b) || (/^\d{4}-\d{2}-\d{2}$/.test(b) && b <= today)).flatMap(([name, b]) => {
   const l = b.startsWith('农') ? b.slice(2).split('-').map(Number) : ((x) => [Math.abs(x.m), x.d])(lunarOf(b));

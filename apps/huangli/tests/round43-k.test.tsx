@@ -75,7 +75,7 @@ it('网页被清了，月页照列日历上那天，说清是清掉了；网址�
   expect(haoOf('#/yue?m=2027-02&ji=0.31.x&from=cal', '2027-02', 'ji')).toEqual([]);
   const page = async (ls: object, tag: string) => { at('2027-02-01T20:05'); const p = await see(hash, { member: false, tag, ls, act: settle } as never); await settle(p.el); const t = Z(p.el.textContent); cleanup(); return t; };
   const t = await page({}, 'wiped');
-  expect(t).toContain('你记下的事2月1日周一'); expect(t).toContain('1日那件，这个网页里记的清掉了。日历带来的只有日子，不带是什么事。');
+  expect(t).toContain('你记下的事2月1日（周一）'); expect(t).toContain('1日那件，这个网页里记的清掉了。日历带来的只有日子，不带是什么事。');
   expect(await page({ 'huangli.jia.v2': ME, 'huangli.picked.v1': { shangren: ['2027-02-01'] } }, 'kept')).not.toMatch(/清掉了|已经没有了/);
   expect(await page({ 'huangli.jia.v2': ME }, 'moved')).toContain('1日那件，这里已经没有了：改了日子、取消了的不用管。');
 }, 200_000);

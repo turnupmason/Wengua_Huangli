@@ -33,7 +33,7 @@ import { CAN, gzYear, heChong, jianCan, PLAIN } from './termCan';
 
 /** w：拿去书里找的那个词 */
 /** sure：总目录里照问的那一面答的，不用再换成单搜那个词的话；1 是整句都认得，2 是还多出个把字 */
-export interface BookAns { say: string; go: Go[]; w: string; /** 1、2：总目录里整句认得的；9：算出来的、整句都对上的，不用再核 */ sure?: number }
+export interface BookAns { say: string; go: Go[]; w: string; /** 一句里问了两个词的，另一个：书里先照 w 找，这个给一条「也可搜」 */ also?: string; /** 1、2：总目录里整句认得的；9：算出来的、整句都对上的，不用再核 */ sure?: number }
 export interface Src { books: { id: string; title: string; author: string; era: string; about: string; toc?: string[] }[]; tools: readonly { id: string; label: string; text: string }[] }
 
 const SHU = '鼠牛虎兔龙蛇马羊猴鸡狗猪', tool = (id: string, label: string): Go => ({ href: `#/tuisuan/${id}`, label });
@@ -74,7 +74,7 @@ function years(s: string, now: Date): BookAns | null {
     }
     if (!at && /太岁/.test(rest) && /哪一?年|什么时候/.test(rest) && YEAR_OK.test(rest)) {
       const y = lichunYear(day), i = SHU.indexOf(a), to = (n: number) => y + ((n - (y + 8) % 12 + 12) % 12);
-      return { say: `属${a}的，本命年下一回是${to(i)}年，冲太岁是${to((i + 6) % 12)}年，都是十二年一回。大事稳当些就好，班照上、日子照过。`, go: [BENMING], w: '太岁' };
+      return { say: `属${a}的，本命年下一回是${to(i)}年，冲太岁是${to((i + 6) % 12)}年，都是十二年一回。办大事求稳就好，班照上、日子照过。`, go: [BENMING], w: '太岁' };
     }
     if ((at || /太岁/.test(rest)) && YEAR_OK.test(rest)) return { say: `${oneYear(a, at?.[0] ?? lichunYear(day))}${/运|怎么样|如何|好/.test(rest) ? '老黄历只看这个，不算一年的运气。' : ''}`, go: [BENMING, NIAN], w: '太岁' };
   }
@@ -87,8 +87,8 @@ function years(s: string, now: Date): BookAns | null {
   if (/怎么|如何|自己|我/.test(s) && /太岁/.test(s) && /知道|看|算|是不是|犯不犯|犯没犯/.test(s) && YEAR_OK.test(s.replace('知道', ''))) return { say: `看属相就知道：和这一年一样，或者正相对，就叫犯太岁。${suiSay(at?.[0] ?? lichunYear(day))}`, go: [BENMING], w: '太岁' };
   if (!at) return null;
   const [y, rest0] = at, rest = rest0.replace(/^我/, '').replace(/哪几?[个种]?|什么|谁|轮到|(?:这|一)+/g, '');
-  if (/太岁/.test(rest) && !/方|位置|边/.test(s) && YEAR_OK.test(rest)) return { say: `${suiSay(y)}不用怕，大事稳当些就好。`, go: [BENMING, NIAN], w: '太岁' };
-  if (/本命年/.test(rest) && YEAR_OK.test(rest)) return { say: `${y}年是${ani(y)}年，轮到属${ani(y)}的过本命年，像${[12, 24, 36, 48].map((n) => y - n).join('、')}年出生的。${/注意|怎么|讲究/.test(s) ? '大事稳当些，班照上、日子照过。' : ''}`, go: [BENMING], w: '本命年' };
+  if (/太岁/.test(rest) && !/方|位置|边/.test(s) && YEAR_OK.test(rest)) return { say: `${suiSay(y)}不用怕，办大事求稳就好。`, go: [BENMING, NIAN], w: '太岁' };
+  if (/本命年/.test(rest) && YEAR_OK.test(rest)) return { say: `${y}年是${ani(y)}年，轮到属${ani(y)}的过本命年，像${[12, 24, 36, 48].map((n) => y - n).join('、')}年出生的。${/注意|怎么|讲究/.test(s) ? '办大事求稳，班照上、日子照过。' : ''}`, go: [BENMING], w: '本命年' };
   // 今年哪个属相最好、哪些属相要小心
   const hs = zhiOf(y), he = [zhiAt(zi(hs) + 4), zhiAt(zi(hs) + 8), zhiAt(13 - zi(hs))].map(of).join('、');
   if (/属相|生肖/.test(rest) && /好|旺|顺|小心|注意|差|倒霉|不利/.test(rest) && YEAR_OK.test(rest.replace(/属相|生肖|些|旺|不?利|差|倒霉/g, ''))) return { say: `${suiSay(y)}和这一年合得来的，是${he}。老黄历只看这个，不算一年的运气。`, go: [BENMING, NIAN], w: '太岁' };
@@ -402,7 +402,7 @@ function peel(s: string, now: Date, src: Src, doubt: boolean): BookAns | null {
   for (let w: string | undefined; got.length < 4 && (w = subs(left).find((v) => v.length > 1 && !only(v) && at(v)));) { got.push(at(w)!); left = left.replace(w, '□'); }
   if (got.length && only(left)) {
     const [a, b] = got.sort((x, y) => s.indexOf(x.w) - s.indexOf(y.w)).filter((x, i, l) => l.findIndex((y) => y.say === x.say) === i);
-    return !b ? a : { say: [...new Set([a, b].flatMap((y) => cutAfter(y.say, '。').slice(0, 2)))].join(''), go: [...a.go.slice(0, 1), ...b.go.slice(0, 1)].filter((g, i, l) => l.findIndex((h) => h.href === g.href) === i), w: a.w };
+    return !b ? a : { say: [...new Set([a, b].flatMap((y) => cutAfter(y.say, '。').slice(0, 2)))].join(''), go: [...a.go.slice(0, 1), ...b.go.slice(0, 1)].filter((g, i, l) => l.findIndex((h) => h.href === g.href) === i), w: a.w, also: b.w };
   }
   if (!doubt && !(DAY.test(s) && doing(s))) for (const w of subs(s)) { const a = only(s.split(w).join('□')) ? common(w, now) : null; if (a) return a; }
   return null;

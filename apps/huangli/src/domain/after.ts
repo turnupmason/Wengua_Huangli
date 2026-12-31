@@ -1,5 +1,5 @@
 /** 「办完一件，接下一件」里首页也要用的几句：认是哪一串、办完第二天怎么问。不碰历法；每一步是哪天在 nextThing.ts。 */
-import { errandOf, shown } from './errand';
+import { BUILD, errandOf, shown } from './errand';
 
 export type Chain = 'cert' | 'engage' | 'bed' | 'wed' | 'baby' | 'move' | 'open' | 'car' | 'deal' | 'house' | 'reno' | 'quit' | 'sang';
 /** 按倒数里的叫法认（domain/countdown.ts dayName、日课单的叫法、用户看到的「领证」）。 */
@@ -54,8 +54,8 @@ export const chainOf = (name: string, event?: string): Chain | undefined => /宿
 export const OWN: Record<string, 'shangren' | 'kaiye'> = { 辞职: 'shangren', 年后开工: 'kaiye', 放假收工: 'kaiye' };
 /** 打针不是病：不叫人养着，自己一套话（N22-2、N22-3）。 */
 export const VAX = /疫苗|打针|接种|预防针/;
-/** 办完要问一句的：成串的几件，加摆酒、出门、收账、约会、打疫苗。看病、考试、理发不问。 */
-export const asks = (name: string, event?: string) => !!chainOf(name, event) || VAX.test(name) || /^(manyue|bairi|diaoyu|chuxing|shoucai|anzao|anmen)$/.test(event ?? '') || /^过户|^安灶$|^安门$|^装门$|^暖房$|^年后开工$|约会|相亲|见家长|表白|告白|求婚|^(满月酒|百日宴|头一次出远门|出远门|出差|返程|收账纳财|钓鱼|钓鱼捕鱼|露营|爬山|旅游|自驾)$/.test(name);
+/** 办完要问一句的：成串的几件，加摆酒、出门、收账、约会、打疫苗、请师傅动工的。看病、考试、理发不问。 */
+export const asks = (name: string, event?: string) => !!chainOf(name, event) || VAX.test(name) || event === 'dongtu' || BUILD.includes(event ?? '') || /^(manyue|bairi|diaoyu|chuxing|shoucai|anzao|anmen)$/.test(event ?? '') || /^过户|^安灶$|^安门$|^装门$|^暖房$|^年后开工$|约会|相亲|见家长|表白|告白|求婚|^(满月酒|百日宴|头一次出远门|出远门|出差|返程|收账纳财|钓鱼|钓鱼捕鱼|露营|爬山|旅游|自驾)$/.test(name);
 /** 请了客、收了礼的，人情账里算哪一类；不是摆酒的给空：过生日不算，寿宴、生日酒才算；外婆百日是做七（32h-2：给妈妈过完生日问「谁随了多少」）。首页那张卡、第二天那条提醒都问它（N19g-1）。 */
 export const giftOf = (name: string, sang = false): string => (sang ? '' : /^结婚$|婚礼|婚宴|回门宴/.test(name) ? '结婚' : /满月|百日(?!$)|^(宝宝)?百日$|周岁|抓周/.test(name) ? '满月、周岁' : /寿[宴酒]|[做大祝过]寿$|生日[宴酒会]/.test(name) ? '生日' : /乔迁|暖房|搬家酒/.test(name) ? '搬家' : /订婚/.test(name) ? '订婚' : /升学宴|谢师宴|酒席|宴客|请客|上梁/.test(name) ? '请客' : '');
 const NOUN = /礼$|酒$|宴$/;

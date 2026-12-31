@@ -86,7 +86,7 @@ describe('修房动土：说「能动」的那一边碰上五黄、房子坐向�
     const card = bare(document.querySelector('.dj-ans')?.textContent);
     if (!/能动|可以动|宜动/.test(card)) throw new Error(card); // 例子要是能动的那一方才算数
     expect(card).toContain('2027年五黄也到这一边');
-    expect(card).toMatch(/还要看大门朝向.*以修房子一方里的日子为准/);
+    expect(card).toMatch(/还要看大门朝向.*以修房子的一面里的日子为准/);
     expect(card).not.toMatch(/(?<!》，)没有吉神，?也没有凶神/);
   }, 60000);
 });

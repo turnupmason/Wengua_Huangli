@@ -21,4 +21,4 @@ describe('超大字', () => {
 it('今日「哪个时辰好」没取到：和别处一样一整条，带「重试」；日期超出范围的不给', () => {
   expect(src('ui/TodayView.tsx')).toMatch(/className="alm-state is-error" role="alert">\{tidy\(errText\(error, '时辰'\)\)\}\{!\/超出\/[^}]*onClick=\{retryAll\}>重试</);
 });
-it('日课单还定不了稿：灰着的「定稿」和底下「导出这一份」隔开', () => { expect(src('ui/pro.css')).toMatch(/#pro-review > :is\(\.alm-lock, \.pro-final, \.pro-after\) \+ \.pro-export \{ margin-top: 12px; \}/); });
+it('日课单还定不了稿：灰着的「定稿」和底下「导出这一份」隔开', () => { expect(src('ui/pro.css')).toMatch(/#pro-review > \* \+ \.pro-export \{ margin-top: 12px; \}/); });

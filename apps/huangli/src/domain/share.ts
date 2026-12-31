@@ -1,14 +1,14 @@
 /**
  * 「把选定日期告诉家人」：分享文字。只用已算出的结果，不另加判断。
  */
-import { noHourDay, nianSay, tipOnly, yearWide, LATE_RE, isGood, tierWord, menXiang, tierOf, tzDiffSay, type AlmanacJudgedData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
-import { mildHun, mingSay, MONTH_OFF, noInlaw, FEN_ZUO, SIXTY, aotouTitou, isDaliyue, isInternal, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainVotes, plainZonghe, tierTrace, titaiNoteShown, oneVoice, taishenPlain } from './plain';
+import { noHourDay, nianSay, tipOnly, tipSay, yearWide, LATE_RE, isGood, tierWord, menXiang, tierOf, tzDiffSay, type AlmanacJudgedData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
+import { mildHun, mingSay, MONTH_OFF, noInlaw, FEN_ZUO, SIXTY, aotouTitou, isDaliyue, isInternal, minnanJi, noDownFix, plainCaution, stackedNotes, zangChongSay, plainXz, plainYxj, plainVotes, plainZonghe, tierTrace, titaiNoteShown, oneVoice, taishenPlain } from './plain';
 import { dropSaid, say, sayLite } from './say';
-import { afterLabel, bannedHours, clockGap, bestHours, noRec, xphFallback, xphSay, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
+import { afterLabel, bannedHours, clockGap, bestHours, noRec, pmOut, xphFallback, xphSay, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
 import { bestCaution, dayOnly, dayTags, onlyHours, oneBook } from './rank';
 import { setGo } from './errand';
 import { chongZhi, dateLabel, ZHI, byClock, jieLingOf, fixedDay, fixedOf, folkGo, elseWho, goAnyway, niangName, HEED_CODE, XPH_CODE, noDownSay, heedCodeOf, heedFromCodes, noAbove, hourCodeOf, BANQUET_LINE, SHA, ZANG_EV, KID_EV, minorWay, spouseWay, sayYear, shareYear, yearSlow, YEAR_SLOW, type DayShareOpts, previewShareText, formatShare } from './calendarShare';
-export { BANQUET_LINE, elseSay, goAnyway, sayYear, yearSlow, YEAR_SLOW, dateLabel, BRAND_URL, shareBase, byClock, HOURS_LINE, jieLingOf, fixedDay, fixedOf, HEED_CODE, noDownSay, heedFromCodes, shaOf, ZANG_EV, BIZ_EV, minorWay, spouseWay, snapChongLine, chongZhi, YI_NONE, clockSay, shareClock, workClock, type DayShareOpts } from './calendarShare';
+export { BANQUET_LINE, elseSay, goAnyway, sayYear, yearSlow, YEAR_SLOW, dateLabel, BRAND_URL, shareBase, byClock, HOURS_LINE, jieLingOf, fixedDay, fixedOf, HEED_CODE, noDownSay, heedFromCodes, shaOf, ZANG_EV, BIZ_EV, minorWay, spouseWay, snapChongLine, chongZhi, YI_NONE, clockSay, whoseClock, shareClock, workClock, type DayShareOpts } from './calendarShare';
 export { utcLabel, type TodayShare, MINE_NOTE, MINE_NOTE_YEAR, yiBody, jieAfterLabel, todayHoursLine, hoursShort, type TodayMore, todayShare, blackDay, jiBody, todayShareText } from './todayShare';
 
 export { isDayHour };
@@ -36,7 +36,7 @@ export function hoursLine(hours?: (Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'>
   if (xf) return xphSay(xf, win);
   const u = usableWhenNone(hours, ban, win);
   const lab = (h: (typeof hours)[number]) => `${hourLabel(h).slice(0, -1)}，${h.verdict}）`;
-  const way = u.calm.length ? `；不凶的有${byClock(u.calm).slice(0, 2).map(lab).join('、')}` : u.after.length ? `；交节以后能用的只有${[...u.after.map(afterLabel), ...(win === '卯辰巳' ? u.out.filter((h) => '午未申'.includes(h.zhi)).map(lab) : []) /* 午后也算（盲审五 w51m-1） */].join('、')}` : u.out.length ? (u.out.every((h) => ZHI.indexOf(h.zhi) < ZHI.indexOf((win ?? '辰')[0]) && ZHI.indexOf(h.zhi) >= 3 /* 清早（卯时起）才说赶早，半夜的不算 */) ? `，最好赶早：${byClock(u.out).map(lab).join('、')}` /* 第九轮 S4（v6-T3）：时段外能用的都在清早，说「赶早」，不让「没有好时辰」紧挨「大吉」 */ : `；能用的只在时段外：${byClock(u.out).map(lab).join('、')}`) : '；这段时间的时辰都不太好，日子定了的挑凶得轻的，能改的另挑一天';
+  const way = u.calm.length ? `；不凶的有${byClock(u.calm).slice(0, 2).map(lab).join('、')}` : u.after.length ? `；交节以后能用的只有${[...u.after.map(afterLabel), ...(win === '卯辰巳' ? u.out.filter((h) => '午未申'.includes(h.zhi)).map(lab) : []) /* 午后也算（盲审五 w51m-1） */].join('、')}` : pmOut(u.out, win).length ? `；中午以后能用的有${pmOut(u.out, win).map(lab).join('、')}` : u.out.length ? (u.out.every((h) => ZHI.indexOf(h.zhi) < ZHI.indexOf((win ?? '辰')[0]) && ZHI.indexOf(h.zhi) >= 3 /* 清早（卯时起）才说赶早，半夜的不算 */) ? `，最好赶早：${byClock(u.out).map(lab).join('、')}` /* 第九轮 S4（v6-T3）：时段外能用的都在清早，说「赶早」，不让「没有好时辰」紧挨「大吉」 */ : `；能用的只在时段外：${byClock(u.out).map(lab).join('、')}`) : '；这段时间的时辰都不太好，日子定了的挑凶得轻的，能改的另挑一天';
   return `${span}没有好时辰${way}`;
 } // 第八轮第二轮 z2、R-YXJ-2D0-009 两种说法也认
 /**
@@ -389,7 +389,7 @@ export function heedItems(j: AlmanacJudgedData, why: string[], o: HeedOpts = {})
     // 1.29.0（D-0025 第 10、11、3、16 点）：《剋择讲义》按过世的人、坐向的几条提醒，原句已是白话、已写只提醒，照写（不说成和家里人「一处小不合」）
     // 1.32.0（D-0028）：造葬坐山的几样提醒同样照写
     if (/^两说：/.test(n)) continue; // 第八轮 S5 复走（z11）：排法两说是纯说明（D-0031 S 类），分享不说
-    if (/^(坐向专忌|坐向没定兼向|落枕空亡：|三刑：|回头贡杀：|寸土无光|真三杀|入地空亡|日克山家|年家(五黄|暗建)到坐山|坐山忌月|坐山另有|坐山所喜：|真禄马贵人到山向：|紫白到坐山)/.test(n)) { items.push({ code: '', xz: true, text: plainXz(n, o.single, o.grave, o.owners) }); continue; }
+    if (/^(坐向专忌|坐向没定兼向|落枕空亡：|三刑：|回头贡杀：|寸土无光|真三杀|入地空亡|日克山家|年家(五黄|暗建)到坐山|坐山忌月|坐山另有|坐山所喜：|真禄马贵人到山向：|紫白到坐山)/.test(n)) { items.push({ code: '', xz: true, text: plainXz(stackedNotes(z).includes(n) ? tipSay(n) /* 算进等级了，不写「只提醒」 */ : n, o.single, o.grave, o.owners) }); continue; }
     // 天比地冲是同一个人的同一个冲（升降一句已写「相冲」），不再说成「一处小不合（只提醒）」（换资料复走 w8 爸妈家）
     if (/^天比地冲/.test(n) && [...(z?.xz?.veto ?? []), ...(z?.xz?.minor ?? [])].some((x) => /^日支\S冲/.test(x))) continue;
     const k = xzShort(n, o.grave);
@@ -473,7 +473,7 @@ export function minorTail(names: string[], ev?: string, parents: string[] = [], 
   const rest = names.filter((n) => !pa.includes(n) && !pt.includes(n));
   const g = [
     pa.length ? [pa, `要${ev === 'manyue' || ev === 'bairi' ? '到场' : '在场'}，只作提醒，介意的可以另挑`] : null,
-    rest.length ? [rest, `当天留意即可，${minorWay(ev)}`] : null, // 第八轮 R5：不说「不主事」
+    rest.length ? [rest, ['当天留意即可', minorWay(ev)].filter(Boolean).join('，')] : null, // 第八轮 R5：不说「不主事」
     pt.length ? [pt, '只作提醒，要一起出面的可以另挑'] : null,
   ].filter((x): x is [string[], string] => !!x);
   return g.map(([n, t]) => (bare && g.length === 1 ? t : `${n.join('、')}${t}`)).join('；');
@@ -493,7 +493,7 @@ export function chongLine(ganzhi: string, o: { names?: string[]; zheng?: string[
     // 合并 B1-02：按事不同的办法（丧事回避、事业不用出面、婚期按新人）接在「只作提醒」后面，默认那句「要去的可以另挑」不说；为孩子办的事，爸妈另说要到场
     const pa = o.ev && KID_EV.has(o.ev) ? o.names.filter((n) => o.parents?.includes(n)) : [];
     const w = minorWay(o.ev);
-    const way = w === '要去的可以另挑' ? (o.ev === 'chuxing' ? '，也要去的可以另挑' /* 第八轮 S3④：出行冲妻子，和今日分享同一句 */ : '') : `，${w}`;
+    const way = w === '要去的可以另挑' ? (o.ev === 'chuxing' ? '，也要去的可以另挑' /* 第八轮 S3④：出行冲妻子，和今日分享同一句 */ : '') : w && `，${w}`;
     const zh = zn.filter((n) => n.startsWith('合伙人'));
     const zf = zn.filter((n) => !zh.includes(n));
     const rf = rest.filter((n) => !n.startsWith('合伙人'));
@@ -623,7 +623,7 @@ export function dayShareLines(o0: DayShareOpts & { judged: AlmanacJudgedData }):
   // 第十轮 p12-6：不宜的日子页面照给时辰（「只在不得不这天办时参考」），分享也写挑哪个时辰；冲得太重、时辰化解不了的不写
   const force = hl0 === undefined && !zang0 && /凶/.test(tierOf(o.judged)) && !noHourDay(o.judged) && !why.some((w) => /相冲|这天冲/.test(w)) ? hoursLine(o.hours, ban, o.win, o.ev, bannedHours(o.judged.cautions)) : undefined;
   const hl1 = hl0 ?? (force && /^好时辰：/.test(force) ? `不得不这天办的，挑${force.replace(/^好时辰：/, '')}` : undefined);
-  const hl = o.ev === 'jiaqu' && hl1 && /^好时辰：|里最好的是次吉：/.test(hl1) ? `${hl1}；说的是接亲，开席按习惯` /* 收到图的人不知道是接亲还是开席（盲审二 s03m-6） */ : hl1;
+  const hl = o.ev === 'jiaqu' && hl1 && /^好时辰：|里最好的是次吉：/.test(hl1) ? `${o.fixed ? hl1.replace('，介意的另挑一天', '') /* 定都定了（盲审七 y58m-3） */ : hl1}；说的是接亲，开席按习惯` /* 收到图的人不知道是接亲还是开席（盲审二 s03m-6） */ : o.fixed ? hl1?.replace('，介意的另挑一天', '') : hl1;
   // 升降一句已按他算过的冲（「和爸妈家的配合：相冲，最多只算凶」），冲煞一句不再把他列进「只作提醒」（换资料复走 w8 爸妈家）
   const ow = o.owners ?? {};
   // 第八轮 S3④（n2）：升降一句真说了冲（「这天和家里人正面相冲」）才把那位从冲煞一句里拿掉；没说的（上吉那天没有那一步）照点名
@@ -711,7 +711,8 @@ export function shareText(opts: DayShareOpts): string {
   if (opts.placeLine) lines.push(opts.placeLine);
   const s = dayShareLines({ ...opts, judged });
   lines.push(...s.why);
-  if (s.heed) lines.push(`要留意：${s.heed}`);
+  // 只剩「另有几条」的不叫人「要留意」（盲审七 y58m-8），说清只是提醒、哪里看得到（落地页 SnapMore 免费展开）；名目不进分享（D-0029）
+  if (s.heed) lines.push(/^另有 \d+ 条[^；]*$/.test(s.heed) ? `${s.heed.replace(/，不影响等级$/, '')}，只是提醒${opts.url ? '，打开链接能看到是哪几条' : ''}` : `要留意：${s.heed}`);
   // 第十二轮回归 j2-5：三娘煞那句分享也带（会员、免费同详情）
   const sn = opts.ev ? sanniangSay(judged.lunarLabel, ruleOf(opts.ev as EventId)) : '';
   if (sn) lines.push(sn);

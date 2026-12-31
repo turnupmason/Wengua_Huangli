@@ -4,12 +4,12 @@ import { openAccount } from '../../AccountFrame';
 import { shareCard, copyWords } from '../toolShareLazy';
 import { CARD_NOTE } from '../../../domain/shareLimit';
 import { shareBase } from '../../../domain/shareBase';
-import { bornKids, jiaDue, useJia, useJiaStore, isLichunDay, LICHUN_NOTE, yearGz } from '../../../services/jia';
+import { bornKids, jiaDue, useJia, useJiaStore, isLichunDay, LICHUN_NOTE, toBeijing, yearGz } from '../../../services/jia';
 import { animalOf } from '../../../domain/animalOf';
 import { SANCAI_RANK, WX5, baziCount, famousOf, buSay, buWx, goodCombos, gradeOf, hasXieyin, heedN, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, twins, shengxiaoParts, hkSpell, twPassport, zhuyin, shu81, soundWx, strokesOf, toJian, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../../domain/qiming';
 import type { Solar as SolarType } from 'lunar-javascript';
 import { localRegion } from '../../../domain/products';
-import { KeepNote, nowParts, okTime, BadTime, FastNote, split, TrialCtx, Spend, lastBirth, noteBirth, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, Hint, TimeZh, LATE_ZI, friendLink } from '../toolKit';
+import { KeepNote, bornOf, nowParts, okTime, BadTime, FastNote, split, TrialCtx, Spend, lastBirth, noteBirth, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, Hint, TimeZh, LATE_ZI, friendLink } from '../toolKit';
 import { BirthInput } from '../../BirthInput';
 import { Answer, More, Tag, Todo } from '../answer';
 import { Say } from '../../Say';
@@ -73,6 +73,11 @@ type Pinyin = (s: string, o: Record<string, unknown>) => string | string[];
 const badZi = (t?: string) => ((xs) => !xs.length ? undefined : !isHan(xs.join('')) ? '请填汉字。' : xs.some((x) => [...x].length > 4) ? '一个字一个字写，隔开，如「安、宁」。' : undefined)((t ?? '').split(/[\s、，,。；;/]+/).filter(Boolean));
 /** gender '都'＝还不知道，男女都看（第十轮 p15-2：不再默认「不分」，先问一声再算）；want、avoid＝想要、不要的字。 */
 interface QmForm { xing: string; ming: string; gender: string; len: string; date: string; time: string; want?: string; avoid?: string }
+/** 还不知道男女的：偏男孩、偏女孩、男女都行隔着排，各自的先后不变（盲审七 y12f-14） */
+function mixSex(l: Peizi[], on: boolean): Peizi[] {
+  const n: Record<string, number> = {};
+  return on ? l.map((p) => [p, (n[p.sex] = (n[p.sex] ?? 0) + 1)] as const).sort((a, b) => a[1] - b[1]).map(([p]) => p) : l;
+}
 /** 双胞胎（D-0039）：两个孩子各按男、女取字。 */
 const TWIN: Record<string, [string, string]> = { 龙凤: ['男', '女'], 双男: ['男', '男'], 双女: ['女', '女'] };
 const TWIN_SAY: Record<string, string> = { 龙凤: '龙凤胎', 双男: '双胞胎男孩', 双女: '双胞胎女孩' };
@@ -143,7 +148,7 @@ function ziWxOf(d: QmData, ch: string, py: string): readonly [string, string] | 
 }
 
 /** 收藏的名字：存下当时算出的结果，比较时不再重算（只存本机）。 */
-interface QmFav { name: string; /** 男孩名、女孩名、都行（早先存的没有） */ sex?: '男' | '女' | ''; mark: string; zis: { z: string; wx: string; yi: string; n: number }[]; ren: number; di: number; zong: number; sancai: string; bu: string }
+interface QmFav { name: string; /** 男孩名、女孩名、都行（早先存的没有） */ sex?: '男' | '女' | ''; mark: string; zis: { z: string; wx: string; yi: string; n: number }[]; ren: number; di: number; zong: number; sancai: string; bu: string; /** bu 按哪天出生算的（早先存的没有） */ born?: string }
 const FAV_KEY = 'huangli.qiming.fav.v1';
 const loadFav = (): QmFav[] => {
   try {
@@ -158,7 +163,7 @@ export const KX_SAY = '笔画按康熙字典的繁体字来数（偏旁还原成
 /** 一个名字的收藏卡：姓、名的笔画按默认繁体算（一简多繁的按字库首选）。 */
 // 候选、详情、收藏、分享都用同一口径。没有时辰时，不能把六个字当作完整八字。
 const birthWording = (text: string, partial: boolean) => partial ? text.replace(/出生时间里缺的/g, '出生年月日里没有的') : text;
-function favOf(d: QmData, xing: string, ming: string, num: string[], mark: string[], que: string[], partial: boolean): QmFav | null {
+function favOf(d: QmData, xing: string, ming: string, num: string[], mark: string[], que: string[], partial: boolean, born = ''): QmFav | null {
   const chars = [...xing, ...ming];
   const ents = chars.map((c) => d.lib.get(c));
   if (ents.some((e) => !e)) return null;
@@ -168,7 +173,7 @@ function favOf(d: QmData, xing: string, ming: string, num: string[], mark: strin
   if (!w) return null;
   const zis = chars.map((c, i) => ({ z: c, wx: ziWxOf(d, c, num[i] ?? '')?.[0] ?? '', yi: i >= fu ? d.ziyi[ents[i]!.z] ?? '' : '', n: n[i] }));
   const bu = buWx(que, zis.slice(fu).map((z) => z.wx), w);
-  return { name: xing + ming, mark: mark.join(' '), zis, ren: w.ren, di: w.di, zong: w.zong, sancai: sancaiOf(w, d.sancai).grade, bu: que.length ? birthWording(buSay(que, bu), partial) : '' };
+  return { name: xing + ming, mark: mark.join(' '), zis, ren: w.ren, di: w.di, zong: w.zong, sancai: sancaiOf(w, d.sancai).grade, bu: que.length ? birthWording(buSay(que, bu), partial) : '', ...(que.length && born ? { born } : {}) };
 }
 
 export default function QimingTool() {
@@ -298,7 +303,7 @@ export default function QimingTool() {
         show: fanXing ? [...p.ming].map((c) => d.lib.get(c)?.fan ?? c).join('') : p.ming,
         mark: (pinyin(f.xing + p.ming, { type: 'array', surname: 'head', ...PY_OPT }) as string[]).join(' '),
       });
-      const pz = xe.every(Boolean) && !twin ? match(want.join('')).map(dress) : [];
+      const pz = xe.every(Boolean) && !twin ? mixSex(match(want.join('')), !f.gender).map(dress) : [];
       /** 双胞胎：男孩、女孩各配一份，再挑能成对的（两个字的名，共一个字）。 */
       const sexPool = (sex: string) => pool.filter((z) => (!z.sex || z.sex === sex) && z.lei !== (sex === '男' ? '柔' : '刚'));
       const twinList = (sex: string) => peizi(f.xing, xe.map((e) => strokesOf(e!, e!.fan)), py.num.slice(0, fu), sexPool(sex), 2, d.t81, que, d.yy, d.sancai, 4000, false, { duo, want: want.join(''), loose: true });
@@ -368,7 +373,7 @@ export default function QimingTool() {
     const partial = !!bazi && !bazi.withTime;
     const describe = (text: string) => birthWording(text, partial);
     const verdict = w ? describe(nameVerdict({ grades: [w.ren, w.di, w.zong].map(grade), sancai: sc?.grade, yin: putonghua ? yin.length : 0, yong: yong.length, xie: putonghua && hasXieyin(yin, rf.xing + rf.ming), que, bu })) : '';
-    const mineFav = hasMing && w ? favOf(data, rf.xing, rf.ming, py.num, py.mark, que, partial) : null;
+    const mineFav = hasMing && w ? favOf(data, rf.xing, rf.ming, py.num, py.mark, que, partial, rf.date) : null;
     live = hasMing ? `${rf.xing}${rf.ming}：${verdict}` : ran.pairs ? `已配出 ${ran.pairs.length} 对名字` : pz.length ? `已配出 ${pz.length} 个名字` : '没有配出名字';
     const isFav = (name: string) => fav.some((x) => x.name === name);
     /** 粤拼与香港证件拼法（字库没有粤语读音的字就不给）；台湾的给注音与台湾护照拼法（第七轮 K10，x20）。 */
@@ -396,7 +401,7 @@ export default function QimingTool() {
             {/* 2026-12-14：免费的 1 次用过后，名单里的「看这个名字」点了去开通（原来能绕过次数看任意名字）；第十轮 p23-9：不再每张卡都写「开通会员」 */}
             <span className="qm-acts no-print">
               {trial?.spent ? <button type="button" aria-label="看这个名字（会员）" onClick={() => openAccount('join')}>细看</button> : <button type="button" aria-label="看这个名字" disabled={busy || stale} onClick={() => openName(p.show)}>细看</button>}
-              <button type="button" aria-pressed={isFav(name)} onClick={() => toggleFav(name, () => favOf(data, rf.xing, p.show, [...py.num.slice(0, fu), ...[...p.ming].map(() => '')], p.mark.split(' '), que, partial), sex)}>{isFav(name) ? '已收藏' : '收藏'}</button>
+              <button type="button" aria-pressed={isFav(name)} onClick={() => toggleFav(name, () => favOf(data, rf.xing, p.show, [...py.num.slice(0, fu), ...[...p.ming].map(() => '')], p.mark.split(' '), que, partial, rf.date), sex)}>{isFav(name) ? '已收藏' : '收藏'}</button>
             </span></p>
           {/* 第四轮 I-12：粤拼与证件拼法只在繁体（多是港澳）显示，简体不显示 */}
           {yueLine([...rf.xing, ...p.ming], p.mark.split(' ')) && <p className="qm-yue">{tidy(yueLine([...rf.xing, ...p.ming], p.mark.split(' ')))}</p>}
@@ -456,11 +461,15 @@ export default function QimingTool() {
           : <>{`${partial ? '暂缺' : '缺'}${que.join('、')}`}<small>{tidy(partial ? `出生年月日里没有${que.join('、')}；名字里用属${que.join('、')}的字能补上。只数出生时间，姓不算在内` : `出生时间里没有${que.join('、')}；名字里用属${que.join('、')}的字能补上。只数出生时间，姓不算在内` /* 第十轮 p23-4：姓林的头一个就问木算不算 */)}</small></>
         : <>不缺<small>{tidy('出生时间里金木水火土都有，按喜欢的字义挑就好')}</small></>,
     ];
+    // 起名照当地钟点排，合婚、「我家」换成北京时间：知道在海外出生、两样排出来不同的，明说（盲审七 y28f-2；统一哪种等创始人定）
+    const tz = bornOf(jia, rf.date).tz, [bjD, bjT] = toBeijing(rf.date, rf.time, tz), bj = bazi?.withTime && tz ? baziOf(bjD!, bjT!) : null;
+    const bjSay = bj && bj.pillars.join() !== bazi!.pillars.join() && `在国外出生的，这里照当地钟点排，是「${bazi!.pillars.join(' ')}」；八字合婚换成北京时间（${Number(bjD!.slice(5, 7))}月${Number(bjD!.slice(8))}日 ${bjT}）排，是「${bj.pillars.join(' ')}」，两处会不一样。`;
     const notes = [
+      bjSay,
       // 2026-12-16 从表单挪来（表单里一填时刻就冒出来，下面整块跳）
       rf.time && !rf.date && '只填了出生时刻：要看五行，请补上出生日期再点「看结果」。',
       bazi && rf.date > nowParts().date && '按预产期试算，出生后请用实际生日核对。',
-      bazi && partial && '没填出生时刻，五行只按年、月、日算；补上时刻，缺的那一样可能就有了。',
+      bazi && partial && (que.length ? '没填出生时刻，五行只按年、月、日算；补上时刻，缺的那一样可能就有了。' : '没填出生时刻，只按年、月、日算，已经不缺。') /* 上面说不缺，这里不说「缺的那一样」（盲审七 y37f-2） */,
     ].filter(Boolean) as string[];
     const bad = w ? [w.ren, w.di, w.zong].filter((n) => grade(n) === '凶').length : 0;
     const sancaiBad = !!sc && sc.grade.includes('凶');
@@ -491,7 +500,7 @@ export default function QimingTool() {
             ['用字', yongRow],
             ...(wxRow ? [wxRow] : []),
             ...(w ? [['笔画吉凶', <>{bad ? `${bad} 个数可斟酌` : allJi ? '三个数都吉' : '没有凶数'}<small>{tidy(GE.filter((g) => g.k !== 'tian' && g.k !== 'wai').map((g) => `${g.name} ${w[g.k]}（${grade(w[g.k])}）`).join('、'))}</small></>] as [ReactNode, ReactNode]] : []),
-            ...(sc && w ? [['三才', <>{sancaiBad ? `配得不好，书里算${sc.grade}` : sc.grade /* 名字的事不上提醒色（D-0047 第 60 条），也不单摆一个「凶」字 */}<small>{tidy(`另一种算法，和上面的笔画数分开看。${sancaiSmall(w)}`)}</small></>] as [ReactNode, ReactNode]] : []),
+            ...(sc && w ? [['三才', <>{sancaiBad ? `配得不好，书里算${sc.grade}` : sc.grade /* 名字的事不上提醒色（D-0047 第 60 条），也不单摆一个「凶」字 */}<small>{tidy(`另一种算法，和上面的笔画数分开看。${((x) => `${x}${/克/.test(x) && /吉/.test(sc.grade) ? '；带一点相克，书里这一组仍算吉' : ''}`)(sancaiSmall(w)) /* 盲审七 y37f-7 */}`)}</small></>] as [ReactNode, ReactNode]] : []),
           ]}
         />
         {notes.map((x) => <p key={x} className="dj-scope">{tidy(x)}</p>)}
@@ -627,6 +636,7 @@ export default function QimingTool() {
             {/* 第六轮 I-10：填的是还没到的日子（预产期），说清只作参考、生了以后按真实生日再算；靠近交节的，月柱会变 */}
             {rf.date > nowParts().date && <p>{tidy([<b>这是预产期</b>, "：按预产期排的八字只作参考，预产期不等于生日，生了以后请按真实的出生日期、时刻再算一次。", jieNear(rf.date)])}</p>}
             <p>{tidy(["出生时间排出「", bazi.pillars.join(' '), "」", bazi.withTime ? '' : '（年、月、日三柱）' /* 推算 C2：没填时刻上面提示框已说 */, "，数每个字的五行："])}</p>
+            {bazi.withTime && !bjSay && <p>{tidy('这里照出生当地的钟点排，不换成北京时间。在国外出生的，八字合婚会换成北京时间排，两处可能不一样。')}</p>}
             {bazi.withTime && rf.time >= '23:00' && <p>{tidy(LATE_ZI)}</p>}
             <p className="qm-wx">{tidy(WX5.map((x) => <span key={x} className={bazi.count[x] === 0 ? 'is-que' : ''}>{x} {bazi.count[x]}</span>))}</p>
             {que.length ? (
@@ -709,7 +719,7 @@ export default function QimingTool() {
                   <p className="qm-pz-name"><b>{tidy(f.name)}</b><span>{f.mark}</span></p>
                   <dl>
                     <dt>字义</dt><dd>{tidy(f.zis.filter((z) => z.yi).map((z) => `${z.z}：${z.yi}`).join('；') || '—')}</dd>
-                    <dt>五行</dt><dd>{tidy(`${f.zis.map((z) => `${z.z}${z.wx}`).join('、')}${f.bu ? `；${f.bu}` : ''}`)}</dd>
+                    <dt>五行</dt><dd>{tidy(`${f.zis.map((z) => `${z.z}${z.wx}`).join('、')}${f.bu ? `；${f.born ? `按${cnDate(f.born)}出生算，` /* 按预产期收藏的，生下来日子变了，五行也跟着变（盲审七 y12f-5） */ : ''}${f.bu}` : ''}`)}</dd>
                     <dt>笔画</dt><dd>{tidy(`${f.zis.map((z) => z.n).join('、')} 画；${[f.ren, f.di, f.zong].every((n) => favGrade(n) === '吉') ? '三个数都吉' : `人格${favGrade(f.ren)}、地格${favGrade(f.di)}、总格${favGrade(f.zong)}`}，三才${f.sancai}`)}</dd>
                   </dl>
                   <button type="button" className="qm-cmp-del no-print" aria-label={`去掉 ${f.name}`} onClick={() => saveFav(fav.filter((x) => x.name !== f.name))}>去掉</button>
@@ -741,8 +751,8 @@ export default function QimingTool() {
         sum={ran && data !== 'net' && (ran.form.ming ? `看「${ran.form.xing}${ran.form.ming}」` : [`${ran.form.xing}姓`, { 男: '男孩', 女: '女孩', 都: '不分男女', ...TWIN_SAY }[ran.form.gender], ran.form.len === '1' && '单名', ran.form.want && `想要「${ran.form.want}」`, ran.form.avoid && `不要「${ran.form.avoid}」`, ran.form.date && (ran.form.date > nowParts().date ? `预产期${cnDate(ran.form.date)}` : bornSum(ran.form.date, ran.form.time))].filter(Boolean).join('，'))}
         note={onlyHere('姓名和生日', '收藏的名字')}
       >
-        <Bad at={at('xing')}><Say /* 不限字数：长了只说「姓请填一个或两个汉字」一句（盲审六 x29m-6） */ value={form.xing} onValue={(xing) => set({ xing })}>{(box, help) => <><label>姓<input {...box} placeholder="如：张、欧阳" /></label>{help}</>}</Say></Bad>
-        <Bad at={at('ming')}><Say max={6} value={form.ming} onValue={(ming) => set({ ming })}>{(box, help) => <><label>名（选填）<Hint>想要起名的，这里空着；想看现成的名字，填上。</Hint><input {...box} placeholder="如：浩然" /></label>{help}</>}</Say></Bad>
+        <Bad at={at('xing')}><Say who /* 不限字数：长了只说「姓请填一个或两个汉字」一句（盲审六 x29m-6） */ value={form.xing} onValue={(xing) => set({ xing })}>{(box, help) => <><label>姓<input {...box} placeholder="如：张、欧阳" /></label>{help}</>}</Say></Bad>
+        <Bad at={at('ming')}><Say who max={6} value={form.ming} onValue={(ming) => set({ ming })}>{(box, help) => <><label>名（选填）<Hint>想要起名的，这里空着；想看现成的名字，填上。</Hint><input {...box} placeholder="如：浩然" /></label>{help}</>}</Say></Bad>
         <div className="dj-2col pro-wide">
         <Bad at={at('gender')}><label>男孩还是女孩
           <select value={form.gender} onChange={(e) => set({ gender: e.target.value })}>
@@ -769,8 +779,8 @@ export default function QimingTool() {
         {/* 「我家」填了孩子生日：一键带入（D-0019 第 13 条） */}
         {/* 2026-12-16：哪一套有孩子的生日就一直留这一行，切到没有孩子的那套时按钮变灰，下面不跳 */}
         {store.sets.some((x) => x.kids?.some((k) => k.birth)) && <p className="dj-share pro-wide">{tidy(jia.kids?.some((k) => k.birth) ? jia.kids.filter((k) => k.birth).map((k) => <button key={k.name + k.birth} type="button" style={WIDE} onClick={() => set({ date: k.birth, gender: (!TWIN[form.gender] && k.sex) || form.gender /* 没填性别的、选了龙凤胎双胞胎的，不动他自己选的（r13-B5、盲审六 x12m-3） */, time: k.time ?? '' })}>用{k.name}的生日{(k.sex && !TWIN[form.gender]) || k.time ? `（含${[k.sex && !TWIN[form.gender] && '性别', k.time && '时刻'].filter(Boolean).join('、')}）` : ''}</button>) : <button type="button" style={WIDE} disabled>这一套没有填孩子的生日</button>)}</p>}
-        <label>出生时刻（选填）<Hint>{`不清楚可以留空，填了更准。${TWIN[form.gender] ? '两个不同时辰的，填大的那个，名字都按它配。' : ''}`}</Hint><DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /><TimeZh t={form.time} /></label>
-        <BadTime t={form.time} /><FastNote d={form.date} t={form.time} />
+        <label>出生时刻（选填）<Hint>{`不清楚可以留空，填了更准。在国外出生的，照当地钟点填。${TWIN[form.gender] ? '两个不同时辰的，填大的那个，名字都按它配。' : ''}`}</Hint><DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /><TimeZh t={form.time} /></label>
+        <BadTime t={form.time} /><FastNote d={form.date} t={form.time} onFix={(date, time) => set({ date, time })} />
         {isLichunDay(form.date) && !form.time && <p className="dj-lead pro-wide">{tidy(LICHUN_NOTE('孩子'))}</p>}
         {/* 第十轮 p23-10：跟哥哥姐姐用同一个字、避开长辈的字 */}
         <Bad at={at('want')}><Say max={10} value={form.want ?? ''} onValue={(want) => set({ want })}>{(box, help) => <><label>想要的字（选填）<Hint>如跟姐姐用同一个字；填了几个字的，名字里用到一个就列出来。</Hint><input {...box} placeholder="如：安" /></label>{help}</>}</Say></Bad>

@@ -9,6 +9,7 @@ import { fetchOften, type OftenItem } from './api';
 import { answerOf } from './answers';
 import { comingDates, dianOf as shopIn, openDates, sameHouse, type Coming } from './picked';
 import { renoEnd, renoShop } from './reno';
+import { kidMarks } from './jia';
 
 type Thing = { name: string; event?: EventId };
 /** 在哪一串里、排第几。只写「签约」的不知道签的是什么，不算。 */
@@ -44,6 +45,23 @@ export const lateNow = (me: Thing & { date: string }, today: string): Coming[] =
   && ((me.event === 'jiaqu' && me.name !== '领证' && x.event === 'anchuang') || placeOf(me).some(([l, n]) => l !== '证' && Math.floor(n) !== 5 && placeOf(x).some(([l2, n2]) => l2 === l && n2 < n && n2 !== 5))));
 /** 反过来：换到后面去了，本该在后头的那件（搬家）还留在前面（盲审六 x05m-6）。 */
 export const earlyNow = (me: Thing & { date: string }, today: string): Coming[] => openDates(today).filter((x) => !!x.event && x.date < me.date && lateNow({ name: x.name, event: x.event, date: x.date }, today).some((y) => y.event === me.event && y.date === me.date));
+/** 安床是跟着这次搬家的：前后一个月以内才算（盲审七 y43m-2：婚嫁单里 5 月的安床，写在 1 月搬家的卡上）。 */
+export const nearMove = (move: string, bed: string): boolean => Math.abs(gap(bed, move)) <= 30;
+const bedForMove = (y: Coming, bed: string) => (y.event ?? y.sheet) === 'banjia' && nearMove(y.date, bed);
+/** 婚期往后改了，婚床还在一个月以前：和选日子「婚礼前一个月里」（ahead.ts bedSpan）同一条线（盲审七 y03m-7）。me 是婚礼或那张床。 */
+export const farBed = (me: Thing & { date: string }, today: string): Coming | undefined => {
+  if (!(me.event === 'jiaqu' && me.name !== '领证') && me.event !== 'anchuang') return;
+  const xs = openDates(today), wed = xs.find((x) => x.event === 'jiaqu' && x.name !== '领证');
+  return wed && (me.event === 'anchuang' || me.date === wed.date) ? xs.find((x) => x.event === 'anchuang' && x.date < plus(wed.date, -30) && !comingDates('').some((y) => bedForMove(y, x.date)) && (me.event !== 'anchuang' || x.date === me.date)) : undefined;
+};
+export const FAR_BED = '婚礼还早，老讲究是婚礼前几天才安。';
+/** 满月酒、百日宴定好以后，生日才填、改了：酒排到满月前头去了（盲审七 y12f-3）。births 是家里孩子的生日。 */
+export function wineEarly(x: { event?: EventId; date: string }, births: string[]): string {
+  if (x.event !== 'manyue' && x.event !== 'bairi') return '';
+  const born = births.filter((b) => gap(x.date, b) > -30 && gap(x.date, b) < 200).sort().at(-1); if (!born) return '';
+  const on = kidMarks(born)[x.event === 'manyue' ? 0 : 1][1];
+  return x.date < on ? `宝宝${dayOf(on, nowClock().day)}才满${x.event === 'manyue' ? '月' : '百日'}，酒早了 ${gap(on, x.date)} 天。` : '';
+}
 /** 上面那件怎么说：定好的卡、「我的」同一句。 */
 export const behindSay = (me: Pick<Coming, 'name'> & { date?: string }, x: Coming, today: string): string => `${x.name}还定在${dayOf(x.date, today)}，排到${me.name}${me.date && x.date < me.date ? '前面' : '后面'}了。`;
 /** 「旺角店开业」在这家店里只叫「开业」。 */

@@ -119,7 +119,7 @@ describe('D-0037 Q9 A：安门坐山逢今年三煞，卡上直说要等明年�
   });
   it('卡上接法：安门卡 0 候选用这句；装修开工卡先提醒', () => {
     const pv = src('ui/ProView.tsx');
-    expect(pv).toMatch(/it\.id === 'anmen' && shaWait\(days, today/);
+    expect(pv).toMatch(/it\.id === 'anmen' && !good\.length \? shaWait\(days \?\? \[\], today/);
     expect(pv).toMatch(/it\.id === 'dongtu' && \(\(ad\) => !!ad && <p className="pro-why">\{tidy\(`先提醒：\$\{ad\}；装修开工不看坐山，照常排，大门留到那时再装。`\)\}/);
   });
   it('实测：装修入伙坐酉山，丁未年安门整段都因三煞挑不出', () => {
@@ -178,7 +178,7 @@ describe('各组留下的几条', () => {
     expect(src('ui/ProView.tsx')).not.toMatch(/在意的请师傅再看|（各家讲究不同，请师傅看）/);
   });
   it('丧事急办那句家用版说「请懂行的人」', () => {
-    expect(src('ui/ProView.tsx')).toMatch(/可先\$\{home \? '请懂行的人' : ''\}看能不能调整兼向/) /* 替客户出单的就是师傅，不再写「请师傅」（盲审三 t09m） */;
+    expect(src('ui/ProView.tsx')).toMatch(/可先\$\{home \? '请懂行的人' : ''\}看能不能\$\{tuneShan\(tui\)\}/) /* 第七轮 y09m-4：正山犯的不劝调兼向 */ /* 替客户出单的就是师傅，不再写「请师傅」（盲审三 t09m） */;
   });
   it('撕页冲主事人：已是大凶的不说「最多只算凶」', () => {
     expect(src('ui/AlmanacLeaf.tsx')).toMatch(/\/大凶\/\.test\(jt \?\? ''\) \? `冲到\$\{host\[0\]\.name\}，单这一条就不宜`/);
@@ -206,7 +206,7 @@ describe('各组留下的几条（续）', () => {
     expect(src('ui/common.tsx')).toMatch(/const chose = !jia\.engaged \|\| !!jia\.lead;/);
   });
   it('w7-R2：房子朝向配日子一个人时写称呼', () => {
-    expect(toolsSrc()).toMatch(/const jw = jia\.single && !typedBirth\(jia, ran\.birth\) \? jiaNames\(jia\)\[0\] : solo \? '你' : '我家';/); // 第九轮回归（v14-B2）：手填别人的生日说「你」
+    expect(toolsSrc()).toMatch(/const jw = lack \? jiaNames\(jia\)\[jia\.birth \? 0 : 1\] : jia\.single && !typedBirth\(jia, ran\.birth\) \? jiaNames\(jia\)\[0\] : solo \? '你' : '我家';/); // 第九轮回归（v14-B2）：手填别人的生日说「你」
     expect(toolsSrc()).not.toMatch(/'和我家'/);
   });
 });

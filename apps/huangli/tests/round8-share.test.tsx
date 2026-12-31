@@ -112,6 +112,10 @@ describe('S3 分享理由与详情说法一致', () => {
     const s = dayShareLines(opts('jiaqu', '2027-10-17', c, undefined, { jiaWord: '新人' }));
     expect(s.heed).not.toMatch(/闽台|冲夫宫|破碎|孤辰/);
     expect(s.heed).toMatch(/另有 \d+ 条旧俗讲究/);
+    // 盲审七 y58m-8：不写「要留意：另有 3 条」，说清只是提醒、哪里看得到
+    const o = { ...opts('jiaqu', '2027-10-17', c, undefined, { jiaWord: '新人' }), url: 'https://wengualabs.com/s/x' }, t = shareText(o);
+    expect(t).toMatch(/\n另有 \d+ 条旧俗讲究，只是提醒，打开链接能看到是哪几条\n/); expect(t).not.toMatch(/要留意：另有/);
+    expect(shareText({ ...o, url: undefined })).toMatch(/\n另有 \d+ 条旧俗讲究，只是提醒\n/);
     expect(isOldTip('按闽台通书看女方的出生年（丙子年生），这天只算半吉；官修《协纪辨方书》不忌，留意即可')).toBe(true);
   });
 });
@@ -180,7 +184,7 @@ describe('S8、S9、S10、S12 开通卡、登录卡、试用', () => {
   });
   it('S12 做七排期开头就说能改；解梦用过说「明天再来」（D-0038 第 1、3 条改了说法）', () => {
     localStorage.clear();
-    expect(trialNote('zuoqi', false)).toBe('每天免费，当天随便改。');
+    expect(trialNote('zuoqi', false)).toBe('每天免费，随便改。');
     expect(trialNote('xiaoliuren', true, true)).toMatch(/^今天免费的一次用过了，明天再来。/);
   });
   it('S14① F38 免费填了我家：今日页也说一句「按你另算」（只列名）', () => {
@@ -280,7 +284,7 @@ describe('X9、U3 分享图折行', () => {
 describe('F04 规则变化（显示部分；服务器 change、/verify ruleChanged 由组 A 给）', () => {
   it('详情紧跟结论说 change.say，不出版本号', () => {
     const s = pickSource;
-    expect(s).toContain('{j.change?.say && <details className="alm-why-all"><summary><Shut t="这天和以前不一样？" /></summary><p className="alm-why-note">{tidy(`${j.change.say}。`)}</p></details>}'); // 第九轮 X2：收进折叠
+    expect(s).toContain('{knew && j.change?.say && <details className="alm-why-all"><summary><Shut t="这天和以前不一样？" /></summary><p className="alm-why-note">{tidy(`${j.change.say}。`)}</p></details>}'); // 第九轮 X2：收进折叠
     expect(s).not.toContain('ruleChangeSay');
     expect(s).not.toContain('j.ruleChange');
   });

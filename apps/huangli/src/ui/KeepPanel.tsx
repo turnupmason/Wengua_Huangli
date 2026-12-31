@@ -9,7 +9,7 @@ import { CALENDAR_ONLY } from '../domain/flags';
 import type { Part } from '../domain/keepList';
 import { useAccount, type CloudUser } from '../services/accounts';
 import { carry } from '../services/carry';
-import { clashKept, clashSay, clearMine, describe, exportAll, hasMine, heldBack, markSaved, mineLines, readKeepFile, readLocalItems, sinceSaved, takeBack, type KeepFile } from '../services/keep';
+import { clashKept, clashPairs, clashSay, clearMine, describe, exportAll, hasMine, heldBack, markSaved, mineLines, oddLines, readKeepFile, readLocalItems, sinceSaved, takeBack, type KeepFile } from '../services/keep';
 import { hasClientSets, leave, leftByOther, peek, sync, turnOff, turnOn, unsaved, useKeepState, type Cloud, type KeepState, type Trouble } from '../services/keepSync';
 import { hasNativeBridge, inChat } from '../services/platform';
 import { SettingsLink } from './NoNotify';
@@ -42,7 +42,8 @@ export function KeepPanel() {
   );
 }
 
-const Lines = ({ xs }: { xs: string[] }) => <ul className="remind-lines">{xs.map((x) => <li key={x}>{tidy(x)}</li>)}</ul>;
+/** drop：别处没有地方去掉的那几样，这里给「去掉」；带着名字，点了底下能撤回（Feel.tsx）。 */
+const Lines = ({ xs, drop = [] }: { xs: string[]; drop?: [string, string][] }) => <ul className="remind-lines">{xs.map((x) => { const k = drop.find(([, say]) => say === x)?.[0]; return <li key={x}>{tidy(x)}{k && <> <button type="button" className="dj-inline" aria-label={`去掉：${x}`} onClick={() => { try { localStorage.removeItem(k); } catch { return; } window.dispatchEvent(new Event('storage')); }}>去掉</button></>}</li>; })}</ul>;
 
 // ---------------------------------------------------------------- 文件
 
@@ -58,15 +59,15 @@ const hasPro = () => !!readLocal<unknown[]>('huangli.pro.v1')?.length;
 function FileCard({ onDone }: { onDone: () => void }) {
   const [msg, setMsg] = useState('');
   const [found, setFound] = useState<KeepFile | null>(null);
-  const mine = mineLines(), saved = sinceSaved(), held = heldBack(), clash = found ? clashSay(found) : [], kept = found ? clashKept(found) : [];
-  const put = async (use?: 'file' | 'mine') => { const x = found!, fresh = !hasMine(); const r = takeBack(x, use); if (fresh && r.ok) markSaved(x.at || undefined, true); setFound(null); const say = `${r.ok ? '好了' : '有些没放进来'}：${r.notes.join('；').replace(/(\d) (?=[个件笔套条样])/g, '$1\u00a0')}。${hasPro() ? '' : '日课单不在这份文件里，旧的那台有单子的，在「日课单」页底下另外导出。'}`; setMsg(say); onDone(); /* 换了手机：提醒跟着找回来，这台还没问过允许，不问就一条不响 */ if (hasNativeBridge() && Object.values(readRemind()).some(Boolean) && !await remindOn({})) setMsg(`${say}${NO_NOTIFY}`); };
+  const mine = mineLines(), saved = sinceSaved(), held = heldBack(), clash = found ? clashSay(found) : [], kept = found ? clashKept(found) : [], pairs = found ? clashPairs(found) : { names: [], more: false, both: [], rest: false };
+  const put = async (use?: 'file' | 'mine' | 'both') => { const x = found!, fresh = !hasMine(); const r = takeBack(x, use); if (fresh && r.ok) markSaved(x.at || undefined, true); setFound(null); const say = `${r.ok ? '好了' : '有些没放进来'}：${r.notes.join('；').replace(/(\d) (?=[个件笔套条样])/g, '$1\u00a0')}。${hasPro() ? '' : '日课单不在这份文件里，旧的那台有单子的，在「日课单」页底下另外导出。'}`; setMsg(say); onDone(); /* 换了手机：提醒跟着找回来，这台还没问过允许，不问就一条不响 */ if (hasNativeBridge() && Object.values(readRemind()).some(Boolean) && !await remindOn({})) setMsg(`${say}${NO_NOTIFY}`); };
   const [raw, setRaw] = useState(false);
   // 「我的」里「看全部 19 个」比这里多：那边把照资料算出来的也数上了，写明，不叫人以为少存了（App-26）
   const today = ymd(new Date()), more = [familyAll(today).length > readFamily().length && '「我家」填的生日算出来的日子', followRows(today).some((x) => !x.reno) && '跟着来的日子（回门、续保这些）'].filter(Boolean);
   return (
     <section className="remind-card" id="wenjian">
       <h2>{mine.length ? '存成一个文件' : '从文件找回'}</h2>
-      {mine.length ? <><p className="remind-note">这台设备上有：</p><Lines xs={mine} />{more.length > 0 && <p className="remind-note">{tidy(`${more.join('、')}，找回来时会自动补上。`)}</p>}{saved && <p className="remind-note">{tidy(saved.got ? `这里放的是${dateLabel(saved.at)}存的那份${saved.n ? `，之后在这台上又添改了 ${saved.n} 样，再存一份才带得走` : ''}。${OLD_PHONE}` : `上次存：${dateLabel(saved.at)}${saved.n ? `，之后添改了 ${saved.n} 样，再存一份才带得走` : '，之后没有新添的'}。`)}</p>}</> : <p className="remind-note">{tidy(`这台设备上还没有记下东西。以前存过文件的，在这里找回来。${hasNativeBridge() || iosSafari() /* 下面那张卡里说 */ ? '' : '放进过手机日历的日子、发给过 TA 的单子，点那一条进来也行。'}${homeIcon() ? 'Safari 里存过的：回 Safari 打开「存一份资料」，从那一页再加一次主屏幕，就带过来了。' : ''}`)}</p>}
+      {mine.length ? <><p className="remind-note">这台设备上有：</p><Lines xs={mine} drop={oddLines()} />{more.length > 0 && <p className="remind-note">{tidy(`${more.join('、')}，找回来时会自动补上。`)}</p>}{saved && <p className="remind-note">{tidy(saved.got ? `这里放的是${dateLabel(saved.at)}存的那份${saved.n ? `，之后在这台上又添改了 ${saved.n}\u00a0样，再存一份才带得走` : ''}。${OLD_PHONE}` : `上次存：${dateLabel(saved.at)}${saved.n ? `，之后添改了 ${saved.n}\u00a0样，再存一份才带得走` : '，之后没有新添的'}。`)}</p>}</> : <p className="remind-note">{tidy(`这台设备上还没有记下东西。以前存过文件的，在这里找回来。${hasNativeBridge() || iosSafari() /* 下面那张卡里说 */ ? '' : '放进过手机日历的日子、发给过 TA 的单子，点那一条进来也行。'}${homeIcon() ? 'Safari 里存过的：回 Safari 打开「存一份资料」，从那一页再加一次主屏幕，就带过来了。' : ''}`)}</p>}
       {held > 0 && <><div className="remind-feeds"><label><input type="checkbox" checked={raw} onChange={() => setRaw(!raw)} />连原话一起存</label></div>
         <p className="remind-note">{tidy(raw ? '文件里会有原话，谁拿到这个文件都看得到，自己收好。' : `有 ${held} 句比较私人的话，默认不放进文件，只留在这台设备上。要带走，就勾上。`)}</p></>}
       <div className="remind-acts keep-acts">
@@ -86,10 +87,10 @@ function FileCard({ onDone }: { onDone: () => void }) {
           <p>{tidy(found.at ? `${dateLabel(found.at)}${found.tm ? `${found.tm} ` : ''}存的，里面有：` /* 同一天存两回分得出（盲审五 w22m-10） */ : '文件里有：')}</p>
           <Lines xs={found.lines} />
           {clash.length > 0 && <><p>{tidyUser('这几样两边记的不一样：')}</p><ul className="remind-lines">{clash.slice(0, 8).map((x) => <li key={x}>{tidyUser(x)}</li>)}{clash.length > 8 && <li>{tidy(`还有 ${clash.length - 8} 样`)}</li>}</ul></>}
-          <p className="remind-note">{tidy(`${clash.length ? `这台没有的都会添上。${kept.length ? `用文件里的，这台原来那套「我家」也留着，叫${kept.map((x) => `「${x}」`).join('、')}。` : ''}` : '这台设备上已经有的不动，只添没有的。'}${found.at && found.at < ymd(new Date()) ? OLD_PHONE : ''}`)}</p>
+          <p className="remind-note">{tidy(`${clash.length ? `这台没有的都会添上。${kept.length ? `用文件里的，这台原来那套「我家」也留着，叫${kept.map((x) => `「${x}」`).join('、')}。` : ''}${pairs.more ? `留这台的，文件里那套${pairs.names.map((x) => `「${x}」`).join('、')}不放进来，里面有几样这台没有。` : ''}${pairs.both.length ? `${pairs.more ? '拿不准就两套都留' : '两套都留'}，文件里那套叫${pairs.both.map((x) => `「${x}」`).join('、')}${pairs.rest ? '，别的留这台的' : ''}。` : ''}` : '这台设备上已经有的不动，只添没有的。'}${found.at && found.at < ymd(new Date()) ? OLD_PHONE : ''}`)}</p>
           <div className="remind-acts keep-acts">
             {clash.length > 0
-              ? <><button type="button" className="is-main" onClick={() => void put('file')}>不一样的用文件里的</button><button type="button" onClick={() => void put('mine')}>不一样的留这台的</button></>
+              ? <><button type="button" className="is-main" onClick={() => void put('file')}>不一样的用文件里的</button><button type="button" onClick={() => void put('mine')}>不一样的留这台的</button>{pairs.both.length > 0 && <button type="button" onClick={() => void put('both')}>「我家」两套都留</button>}</>
               : <button type="button" className="is-main" onClick={() => void put()}>放进来</button>}
             <button type="button" onClick={() => setFound(null)}>先不放</button>
           </div>

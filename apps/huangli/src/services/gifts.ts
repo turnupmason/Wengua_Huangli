@@ -28,7 +28,7 @@ export function byWho(gs: Record<string, Gift>): { who: string; got: number; gav
   return [...m].map(([who, list]) => ({ who, got: sum(list, true), gave: sum(list, false), owe: !!list.find(([, g]) => g.in) && !list.some(([, g]) => !g.in && g.date >= list.find(([, v]) => v.in)![1].date), list }));
 }
 /** 「88,888 元」。 */
-export const yuan = (n: number) => `${n.toLocaleString('en-US')} 元`;
+export const yuan = (n: number) => `${n.toLocaleString('en-US', { maximumFractionDigits: 2 })} 元`;
 /** 一共收了、送了多少：钱加起来，送东西的报几份（a112：送过礼的没进总数）。 */
 export const giftSum = (x: ReturnType<typeof byWho>[number]) => ([['收', true, x.got], ['送', false, x.gave]] as const).flatMap(([w, got, n]) => {
   const things = x.list.filter(([, g]) => !!g.in === got && !g.n).length, say = [n && yuan(n), things && `${n ? ' ' : ''}${things} 份礼`].filter(Boolean).join('和');

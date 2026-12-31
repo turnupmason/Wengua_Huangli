@@ -23,7 +23,7 @@ export const TPL = ['哪天X好', 'X哪天好', '下周六X行不行', '我想X�
 const TWO = /再请客|顺便理发/, fan = toFanFor('tw' as never);
 export const put = (t: string, w: string) => (/[請個]/.test(t) ? t.replace('X', fan(w)) : t.replace('X', w));
 /** 给的是什么：哪件事；没有事的分直接答了一句的、说没有的 */
-export const gave = (r: EventSearch) => `${r.maybe ? '?' : ''}${r.hits[0]?.id ?? (!r.none || VAGUE.test(r.none) ? '无' : `答：${r.none.replace(/「[^」]*」/g, '').slice(0, 9)}`)}`;
+export const gave = (r: EventSearch) => `${r.maybe ? '?' : ''}${r.hits[0]?.id ?? (!r.none || VAGUE.test(r.none) ? '无' : `答：${r.none.replace(/「[^」]*」|^这件事(?=是|老书)/g /* 整句太长不引的，写「这件事」 */, '').slice(0, 9)}`)}`;
 /** 词：别名、事项词、每件事自己的名字、白话说明里头一句拆开的 */
 export function words(): Map<string, string> {
   const out = new Map<string, string>(), add = (w: string) => { if (/^[\u4e00-\u9fff]{2,8}$/.test(w) && !/哪|几|什么|吗|日子|怎么/.test(w)) out.set(w, ''); };
@@ -42,6 +42,7 @@ export function wrong(t: string, w: string, want: string): string {
   if (/3月X/.test(t) && /^[四七]/.test(w)) return ''; // 「3月四六级」「3月七七」：连着写像 3 月 4 号、7 号
   if (w === '换手机') return ''; // 单说是问定好的日子怎么带走，带着日子说是去买手机，两样都要有
   if (w === '不在了' && /说下周X/.test(t)) return ''; // 「下周不在了」读成「下周不行」，没人这样问
+  if (want === 'qiuyi' && /能不能/.test(t)) { const r = searchEvents(put(t, w), now); if (r.none === '医院排哪天就哪天，不用等日子。' && r.hits[0]?.id === 'qiuyi') return ''; } // 问今天能不能去的，先答照医院的来，后面还是「看病」
   const q = put(t, w), r = searchEvents(q, now), m = own(w) ? '' : askMiss(q, T) /* 词里自己带着日子的（冬至、七夕、高考），和句子里那天对不上，说按不上是对的 */, got = gave(r), ok = got === want || (TWO.test(t) && (want[0] === '答' || [...r.hits, ...(r.also ?? [])].slice(0, 3).some((h) => h.id === want)) && !r.maybe);
   return ok && !m ? '' : `${ok ? '' : got}${m && `缺「${m}」`}`;
 }

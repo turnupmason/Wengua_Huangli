@@ -1,10 +1,10 @@
 /** 第十一轮 W 组：官网按月、按事、应季页上列的每一天，等级和「只有几点能用」都和 App 同一个函数一致；最好的一天就是选日子免费预告那一天。 */
-import { rowCard, soonFirst } from '../src/domain/pickCard';
+import { fullFirst, rowCard, soonFirst } from '../src/domain/pickCard';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { setImmediate as breathe } from 'node:timers/promises';
 import { afterEach, describe, expect, it } from 'vitest';
-import { answerTeaser, oftenOf, teaserOf, yearCount } from '../server/almanac';
+import { answerTeaser, oftenOf, plainSkip, teaserOf, yearCount } from '../server/almanac';
 import { gengxinPage } from '../server/gengxin';
 import { zeriPage } from '../server/zeri';
 import { MONTH_TOPICS, WORK_FIRST, monthWindow, officeFirst } from '../server/zeriMonth';
@@ -34,7 +34,7 @@ function said(h: string, month: string): Said[] {
 }
 const app = (e: EventId, date: string, bride?: string) => { const t = oftenOf(date, 1, [{ e, ...(bride ? { couple: { bride } } : {}) }]).days[0].tiers[0]; return { date, tier: t.tier, only: t.only ?? '' }; };
 /** App 免费版选日子：不带生肖、不填我家。 */
-const free = (e: string, m: string) => answerTeaser((k) => ({ m, e, from: TODAY } as Record<string, string>)[k] ?? null, NOW).body as ReturnType<typeof teaserOf>;
+const free = (e: string, m: string) => answerTeaser((k) => ({ m, e, from: TODAY, skip: 'plain' /* App 没填资料时让开的过年那几天、装修逢放假 */ } as Record<string, string>)[k] ?? null, NOW).body as ReturnType<typeof teaserOf>;
 afterEach(async () => { await breathe(); });
 
 describe('官网列的日子和 App 一致', () => {
@@ -45,11 +45,11 @@ describe('官网列的日子和 App 一致', () => {
       const h = html(`${t.slug}/${m}`), list = said(h, m), t0 = free(t.ev, m);
       for (const s of list) expect(s, `${t.slug} ${m}`).toEqual(app(t.ev, s.date));
       // 第十一轮结论卡（协调人定）：头一行是等级最高里最早的那天（这个月没有的，是往后最近的），上班日紧跟着；考试没有结论卡，照旧先给上班日
-      const p1 = teaserOf(m, t.ev, undefined, m === TODAY.slice(0, 7) ? TODAY : null, undefined, undefined, false, TODAY, undefined, t0.top ? 'now' : 'year'), lead = t0.top ? p1.lead : p1.year?.lead /* 出远门的除夕不排头（十七轮 N18-B，原 N12-H） */, first = lead ?? t0.best;
+      const p1 = teaserOf(m, t.ev, undefined, m === TODAY.slice(0, 7) ? TODAY : null, undefined, undefined, false, TODAY, undefined, t0.top ? 'now' : 'year', undefined, undefined, plainSkip(t.ev, m)), lead = t0.top ? (m !== TODAY.slice(0, 7) && fullFirst(p1 as never) ? p1.best /* 最早那天只有一两个钟点的，先说最好那天，和 App 同一条 */ : p1.lead) : p1.year?.lead /* 出远门的除夕不排头（十七轮 N18-B，原 N12-H） */, first = lead ?? t0.best;
       const off = officeFirst(t.ev, m, m === TODAY.slice(0, 7) ? TODAY : null, (t0.top ? first : t0.best)?.date);
       if (off) expect(isOfficeDay(off.date, holidayOf(off.date, 'cn')), off.date).toBe(true);
       if (rowCard(t.ev)) { /* 好日子还远的，先给最近能办的那天（G2） */ const wait = m === TODAY.slice(0, 7) ? p1.year?.wait : undefined, top = wait && soonFirst(t.ev, TODAY, lead, wait) ? wait : first; if (top) expect(list[0].date, `${t.slug} ${m} 头一行`).toBe(top.date); if (off) expect(list[1].date, `${t.slug} ${m} 上班日`).toBe(off.date); } else if (off && t0.best) expect(list[0].date, `${t.slug} ${m} 上班日`).toBe(off.date);
-      if (t0.best) expect(list.map((x) => x.date), `${t.slug} ${m} 最好`).toContain(t0.best.date);
+      if (t0.best && (t0.top || t.ev !== 'chuxing') /* 出远门整月只有「平」的给最早能走的，site-app-head 逐月对 */) expect(list.map((x) => x.date), `${t.slug} ${m} 最好`).toContain(t0.best.date);
       if (!t0.top) {
         const near = /往后最近[\s\S]*?(\d{4})年(\d+)月(\d+)日/.exec(h);
         expect(near && `${near[1]}-${pad(near[2])}-${pad(near[3])}`, `${t.slug} ${m} 最近`).toBe(lead?.date ?? yearCount(m, t.ev, undefined, TODAY).near?.date); // 第十一轮结论卡：等级最高里最早的那天，和 App 第一行同一天
@@ -108,7 +108,7 @@ describe('官网列的日子和 App 一致', () => {
     const rows = ((b) => bookRows(b.duizhao, b.judged, 'banjia', '搬家').map((r) => r.name.replace(/[《》]/g, '')))(free('banjia', '2027-01').best!.books!);
     expect(rows.map((r) => r.replace('钦定', '').replace('选择', '')).sort()).toEqual(RATING_BOOKS.map((b) => b.replace('选择', '')).sort());
     const src = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
-    for (const p of ['../../site/huangli/index.html', 'index.html', 'src/domain/pro.ts', 'src/domain/rank.ts', 'src/ui/PickView.tsx', 'server/zeri.ts', 'server/zeriMonth.ts']) for (const [x, n] of src(p).matchAll(/([一二三四五六七八九十]+部)(?:择日)?古书/g)) if (!/^几/.test(x)) expect(n, `${p} ${x}`).toBe(BOOKS_N);
+    for (const p of ['../../site/huangli/index.html', 'index.html', 'src/domain/pro.ts', 'src/domain/rank.ts', 'src/ui/PickView.tsx', 'src/ui/PickMore.tsx', 'src/ui/SnapCard.tsx', 'server/zeri.ts', 'server/zeriMonth.ts']) for (const [x, n] of src(p).matchAll(/([一二三四五六七八九十]+部)(?:择日)?古书/g)) if (!/^几/.test(x)) expect(n, `${p} ${x}`).toBe(BOOKS_N);
   });
   it('先给上班日的几件和选日子同一张单', () => {
     const list = /WORK_FIRST = new Set<[^>]*>\(\[([^\]]*)\]/.exec(readFileSync(resolve(__dirname, '../src/services/pickArgs.ts'), 'utf8'))![1];

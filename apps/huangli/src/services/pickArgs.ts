@@ -5,7 +5,7 @@
  */
 import { cutText } from '../domain/cutText';
 import { type Couple, type EventId, type Zhu } from '../domain/almanacShared';
-import { comingDates, placeAt } from './picked';
+import { comingDates, placeAt, whoAt } from './picked';
 import { defaultKid, elderBorn, elderName, elderYear, gzOfYear, jiaNames, kidSince, placeFrom, readPlace, shopHour, unborn, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from './jia';
 
 /** 为谁办（1.23.0 B-05）：宝宝的五件事默认按孩子；入学、应试、理发、求医可选自己或某个孩子。 */
@@ -55,15 +55,19 @@ export const readRest = (): string[] => { const x = readLocal<unknown>('huangli.
 /** 两位新人的生肖。 */
 export const readCouple = () => { const x = readLocal<Record<string, unknown>>('huangli.couple'), z = (v: unknown) => (typeof v === 'string' && v.length === 1 && ZHI12.includes(v) ? v : ''); return { bride: z(x?.bride), groom: z(x?.groom), noWengGu: x?.noWengGu === true, noFumu: x?.noFumu === true }; };
 
+/** 走亲戚、拜年哪天都行：点进去看的是出远门、请客，抬头照那件事写，不顶着「走亲戚」说不合适（盲审七 y02f-2、3）。 */
+const VISIT = /^(走亲|串门|拜年)/;
 /** 说的是领结婚证，不是办婚礼（「领结婚证」原来进了婚嫁，301 句新测第 9 条）。 */
-export const CERT = /[领領]个?(?:结婚|結婚)?[证證]|[领領]红本|[领領]紅本|扯[证證]|打(?:结婚证|結婚證)|登记|登記|注册|註冊/;
+export const CERT = /[领領]个?(?:结婚|結婚)?[证證]|[领領]红本|[领領]紅本|扯[证證]|打(?:结婚证|結婚證)|登记|登記|注册|註冊|[领領]正(?=$|日|哪|几|幾)|接婚[证證]|^rom$/i;
+/** 天天跑车的：搜这些进出行，先给「每周哪几天出车」（盲审七 y25m-5）。 */
+const CAR = /出车|跑车|滴滴|网约|接单|代驾|顺风车|跑单|跑货|拉货/;
 /**
  * 从搜索进来的那个叫法（第十一轮 r09-8、r14-8）：搜「买车」选了签约交易，页面、倒数、日历、分享图都写「买车」；搜「领证」的直接按领证看。
  * 只存这台设备；从菜单里另选的清掉。word 由 EventHit.said 给，q 是打的原话。
  */
 export function keepSaid(e: EventId | 'all', q = '', word0 = ''): { said: string; cert: boolean } {
-  const word = word0 || (e !== 'kaoshi' ? '' : /面试|見工|见工|面試/.test(q) ? '面试' : q ? '' : lastExam());
-  const cert = e === 'jiaqu' && CERT.test(q);
+  const word = (VISIT.test(word0) ? '' : word0) || (e === 'chuxing' && CAR.test(q) ? '出车' : '') || (e !== 'kaoshi' ? '' : /面试|見工|见工|面試/.test(q) ? '面试' : q ? '' : lastExam());
+  const cert = e === 'jiaqu' && CERT.test(q.trim().replace(/不[要想用]?去?[领領][证證]/g, '')) /* 「办婚礼不领证」不算 */;
   try {
     if (word) localStorage.setItem('huangli.said', JSON.stringify({ e, w: word })); else localStorage.removeItem('huangli.said');
     if (e === 'jiaqu') { if (cert) localStorage.setItem('huangli.lingzheng', 'true'); else localStorage.removeItem('huangli.lingzheng'); if (/再婚|二婚|复婚|再嫁|再娶/.test(q)) localStorage.setItem('huangli.zaihun', 'true'); else if (q) localStorage.removeItem('huangli.zaihun'); /* 定下来的单子从简，屏上、分享里都不写这两个字 */ }
@@ -72,7 +76,7 @@ export function keepSaid(e: EventId | 'all', q = '', word0 = ''): { said: string
 }
 /** 上一场定的是面试，下一场没说的也按面试（r30-新2）。 */
 export const lastExam = () => (/面试/.test(comingDates('').filter((x) => x.event === 'kaoshi').at(-1)?.name ?? '') ? '面试' : '');
-export const saidOf = (e: EventId | 'all') => ((x) => (x?.e === e && typeof x.w === 'string' ? cutText(x.w, 8) : ''))(readLocal<{ e: string; w: string }>('huangli.said'));
+export const saidOf = (e: EventId | 'all') => ((x) => (x?.e === e && typeof x.w === 'string' && !VISIT.test(x.w) ? cutText(x.w, 8) : ''))(readLocal<{ e: string; w: string }>('huangli.said'));
 
 /** 八字合婚最近一次算的两人出生年干支（只有干支，不存生日）。 */
 export const HUN_GZ_KEY = 'huangli.hunGz';
@@ -159,8 +163,10 @@ export function pickArgs(i: PickInput) {
   // 第六轮 B-05：考试、理发、看病这类只看去办的那个人，夫妻家没选过不替用户挑（不默认丈夫），先给通用结论；
   // 第七轮 J14（k6）：「我家」只有一个大人（孩子不算）时没得挑，默认按本人（原来加了孩子就落到通用结论，冲本人的日子常看写「理发 平」）。宝宝的事照旧默认孩子
   const elder = !linkGz && i.whoSel !== null && i.whoSel <= -10 ? elders[-10 - i.whoSel] : undefined;
-  const unpicked = !elder && whoAsk && (FOR_WHO.has(event) || elders.length > 0) && !linkGz && (!!otherGz || elders.length > 0) && (whoSel === null || (whoSel >= 0 && !(kids[whoSel]?.birth <= today)));
-  const oneSelf = whoAsk && FOR_WHO.has(event) && !linkGz && !otherGz && (whoSel === null || (whoSel >= 0 && !(kids[whoSel]?.birth <= today)));
+  // 入学是孩子去：家里只填了一位大人的，一个孩子就按他；几个孩子没选的先给通用结论，不拿大人的出生年改等级（盲审七 y26f-3）
+  const toSchool = event === 'ruxue' && whoAsk && !linkGz && !otherGz && whoSel === null ? kids.filter((k) => k.birth <= shiftDay(today, -3 * 365)).length : 0;
+  const unpicked = toSchool > 1 || !elder && whoAsk && (FOR_WHO.has(event) || elders.length > 0) && !linkGz && (!!otherGz || elders.length > 0) && (whoSel === null || (whoSel >= 0 && !(kids[whoSel]?.birth <= today)));
+  const oneSelf = !toSchool && whoAsk && FOR_WHO.has(event) && !linkGz && !otherGz && (whoSel === null || (whoSel >= 0 && !(kids[whoSel]?.birth <= today)));
   const whoIdx = !whoAsk ? -1 : elder ? whoSel! : unpicked ? -3 : oneSelf ? -1 : whoSel === null || whoSel >= kids.length || whoSel < -2 || (whoSel < 0 && KID_EVENTS.has(event)) || (whoSel === -2 && !otherGz) ? kidDefault : whoSel;
   const kid = whoIdx >= 0 ? kids[whoIdx] : undefined;
   const kidGz = kid ? yearGz(kid.birth, kid.time) : linkGz;
@@ -204,6 +210,8 @@ export function kidStart(event: EventId, jia: Jia, today: string): { from: strin
   const { kid } = pickDefaults(event, jia, today), s = kid && kidSince(event, kid.birth);
   return s && { from: s[0], mark: s[1], est: unborn(jia, kid, today), late: kid.birth <= today && unborn(jia, kid, today) };
 }
+/** pickDefaults 用到的资料，拼成一串：选了哪一处、为谁办、哪两位新人变了，也要重算（盲审七 y01f-1）。 */
+export const factKey = (event: EventId | undefined, jia: Jia) => JSON.stringify([jia, readPlace(), readCouple(), readFen(), readWang(), event && readWhoOf(jia, event)]);
 /** 一组宜忌同时判十多件事。只在这一次计算内共用本机设置，下次渲染重新读取，避免沿用旧的一家人。 */
 export function pickDefaultsFor(jia: Jia, today: string) {
   const saved = readCouple();
@@ -222,7 +230,7 @@ export function pickDefaultsFor(jia: Jia, today: string) {
       noWengGu: !!(saved.noWengGu || (jia.engaged && jia.noWengGu)),
       noFumu: !!(saved.noFumu || (jia.engaged && jia.noFumu)),
       placeShan: jia.places?.find((p) => p.name === place)?.shan,
-      whoSel: tokenIdxOf(readWhoOf(jia, event), jia, kidsFor(jia, event, today)),
+      whoSel: ((kids) => tokenIdxOf(on && whoAt(event, on), jia, kids) ?? tokenIdxOf(readWhoOf(jia, event), jia, kids))(kidsFor(jia, event, today)),
       fen,
       wangBirth,
     });

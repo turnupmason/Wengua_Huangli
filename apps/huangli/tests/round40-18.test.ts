@@ -8,7 +8,8 @@ import { eventMonth } from '../server/almanac';
 import { buildIndex } from '../server/knowledge';
 import { EVENT_GROUPS, PICK_COUNT, RATING_BOOKS, tierOf, type EventId } from '../src/domain/almanacShared';
 import { ORIGINAL_BOOKS } from '../src/domain/dianji';
-import { toFan } from '../src/domain/fanti';
+import { toFanFor } from '../src/domain/fanti';
+const toFan = toFanFor(''); // 商店文案照通用的繁体字表
 import { HUANGLI_PRODUCTS } from '../src/domain/products';
 
 /** App Store 商店页（docs/ios/APP_STORE.md）、配图（docs/ios/store-shots.cjs、e2e/ios-store/scenes.cjs）、发帖稿里写死的字数、例子、数字，都要和程序一致。 */

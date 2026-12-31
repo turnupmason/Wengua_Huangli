@@ -53,7 +53,7 @@ export function AlsoEvents({ ready, event, month, ahead, jia, today, pick, next 
       {/* 点开以后这一行原样停着，箭头朝下（原来换成一张带框的卡，字往下掉） */}
       <button type="button" className="pick-also-go" aria-expanded={open} onClick={() => setOpen(!open)}><b>再加一件事</b><small>{tidy('几件事想同一天办的，挑几件都合适的日子。')}</small></button>
       {open && <>
-        {ids.map((id) => <button key={id} type="button" className="dj-inline pick-also-off" aria-label={`去掉${eventLabel(id)}`} onClick={() => setMore(ids.filter((x) => x !== id))}>{eventLabel(id)}，去掉</button>)}
+        {ids.map((id) => <button key={id} type="button" className="dj-inline pick-also-off" aria-label={`去掉${eventLabel(id)}`} onClick={() => setMore(ids.filter((x) => x !== id))}>{eventLabel(id)}<span aria-hidden="true"> ×</span></button>)} {/* 盲审七 y33f-23 */}
         {ids.length < MORE_MAX && <p className="pick-also-often">{[...new Set([...(OFTEN[event] ?? []), ...COMMON])].filter(can).slice(0, 6).map((id) => <button key={id} type="button" onClick={() => setMore([...ids, id])}>{eventLabel(id)}</button>)}</p>}
         {ids.length < MORE_MAX && (
           <label>{tidy(ids.length ? '还可以再加一件，别的事在这里找' : `和「${eventLabel(event)}」同一天办，别的事在这里找`)}

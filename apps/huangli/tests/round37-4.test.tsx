@@ -142,7 +142,7 @@ describe('做七排期：发出去的图和字', () => {
     press('排日期');
     press('分享图片');
     const card = vi.mocked(shareCard).mock.calls.at(-1)![0];
-    expect(card.lines.slice(-5)).toEqual(['周年：2027年10月28日 周四（九月廿九）', '三周年：2029年11月5日 周一（九月廿九）', '周年、三周年按农历过世那天算', '周年那年农历九月只有 29 天，取月底', '三周年那年农历九月只有 29 天，取月底']);
+    expect(card.lines.slice(-5)).toEqual(['周年：2027年10月28日（周四），九月廿九', '三周年：2029年11月5日（周一），九月廿九', '周年、三周年按农历过世那天算', '周年那年农历九月只有 29 天，取月底', '三周年那年农历九月只有 29 天，取月底']);
     expect(card.lines).toHaveLength(13);
     expect(card.sub).toBe('农历九月三十，过世当天算第一天');
     press('复制文字');
@@ -150,8 +150,8 @@ describe('做七排期：发出去的图和字', () => {
     const words = copied[0].split('\n');
     expect(words[0]).toBe('做七排期（问卦•黄历）');
     expect(words[1]).toBe('过世的日子：2026年11月8日（农历九月三十）');
-    expect(words[2]).toBe('头七：2026年11月14日 周六（农历十月初六）');
-    expect(words.at(-3)).toBe('三周年：2029年11月5日 周一（农历九月廿九），按农历过世那天算；那年农历九月只有 29 天，取月底');
+    expect(words[2]).toBe('头七：2026年11月14日（周六），农历十月初六');
+    expect(words.at(-3)).toBe('三周年：2029年11月5日（周一），农历九月廿九，按农历过世那天算；那年农历九月只有 29 天，取月底');
     expect(words.at(-2)).toBe('过世当天算第一天，各地算法不同，请按家乡习惯');
     expect(words.at(-1)).toBe(`${location.origin}${location.pathname}#/tuisuan/zuoqi`); // 网页上是本站；App 里 shareBase 换成官网
     expect(toolsSrc()).toContain('`${shareBase()}#/tuisuan/zuoqi`');

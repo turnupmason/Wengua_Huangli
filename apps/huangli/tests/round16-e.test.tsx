@@ -83,7 +83,7 @@ describe('E-01～E-04 搜一件事', () => {
   });
   it('E-04g：520、七夕、情人节链到那一天，说明里不说「今天」', () => {
     expect(searchEvents('520', NOW).link?.href).toBe('#/today?d=2027-05-20');
-    expect(searchEvents('520', NOW).link?.label).toMatch(/^5月20日（周四）宜不宜出门见人/);
+    expect(searchEvents('520', NOW).link?.label).toMatch(/^(?:2027年)?5月20日（周四）宜不宜出门见人/);
     expect(searchEvents('七夕', NOW).link?.href).toBe('#/today?d=2027-08-08');
     expect(searchEvents('情人节', NOW).link?.href).toBe('#/today?d=2027-02-14');
     expect(searchEvents('520', new Date(2027, 4, 20, 9)).link?.href).toBe('#/today?d=2027-05-20'); // 当天就是
@@ -194,7 +194,7 @@ describe('E-12～E-22 推算、起名', () => {
     fireEvent.click(screen.getByRole('button', { name: '排日期' }));
     expect(toolTried('zuoqi')).toBe(false);
     expect(input().closest('fieldset')!.disabled).toBe(false);
-    expect(trialNote('zuoqi', false)).toBe('每天免费，当天随便改。');
+    expect(trialNote('zuoqi', false)).toBe('每天免费，随便改。');
     fireEvent.change(input(), { target: { value: '2026-11-02' } });
     fireEvent.click(screen.getByRole('button', { name: '排日期' }));
     expect(toolTried('zuoqi')).toBe(false);

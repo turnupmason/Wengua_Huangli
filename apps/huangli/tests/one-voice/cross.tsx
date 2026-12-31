@@ -445,7 +445,7 @@ export const CROSS: Cross[] = [
     for (const birth of ['2006-05-18', '1996-08-14', ...(full ? ['1997-08-14', '1998-03-25', '2001-06-15'] : [])]) for (const d0 of full ? days.filter((_, i) => i % 7 === 0) : [TODAY]) {
       const p = await suyaoPage(d0, birth);
       for (const [i, l] of p.lines.entries()) {
-        const m = /^(?:不宜)?(\d+月\d+日) 周./.exec(l);
+        const m = /^(?:不宜)?(\d+月\d+日)（周./.exec(l);
         const no = m && [l, p.lines[i + 1] ?? ''].find((x) => /^不宜[^\d]/.test(x));
         if (!no || /选日子|黄历/.test(no)) continue;
         const d = dateIn(m[1], d0)!;

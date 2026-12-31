@@ -2,6 +2,7 @@
 import { toJian } from './jianti';
 import { holidayDefault } from '../services/holidayRegion';
 import { FIRST_YEAR, holidayShort, isGuessYear, partialHoliday, publishedHoliday, REGIONS, type Holiday, type HolidayRegion } from './holidayTables';
+import { nextSpring } from './nearBest';
 import { addDays, iso, md, ymdSay } from './searchDays';
 import type { Asked } from './searchAsk';
 
@@ -38,7 +39,7 @@ export function holidayAsk(q: string, now: Date): Asked | null {
   return { say: `「${n0}」${by.map((x) => `${x.at}是${ymdSay(x.d)}`).join('；')}，照常过就好，不用另挑。`, go: by.map((x) => go(x.d)) };
 }
 
-const OFF = /^(?:(20\d\d)年?|(今|明|后)年)?的?(?:国家|法定|我们|公司|单位)?(元旦|春节|过年|清明节?|五一|劳动节|端午节?|中秋节?|国庆节?|十一)?(?:的|小?长假|假期)?(?:(?:从|到底|一共|总共|要|有|都|会|能)*(?:法定假[日期]?|节假日|放假|假[日期]|调休|补班|休假|放|休|哪[几一]?[天日]上班|上班))(?:的?(?:安排|时间表?|日历|表|通知|日期|日子|有哪些|怎么[放休安排]*|是?哪[几一]?[天日]|到?几[天号日]|从几[号日]到几[号日]|什么时候|多久|多少天|要?上班|吗|呢))*[？?]?$/;
+const OFF = /^(?:(20\d\d)年?|(今|明|后)年)?的?(?:国家|法定|我们|公司|单位)?(元旦|春节|过年|清明节?|五一|劳动节|端午节?|中秋节?|国庆节?|十一)?(?:的|小?长假|假期)?(?:(?:从|到底|一共|总共|要|有|都|会|能)*(?:法定假[日期]?|节假日|放假|假[日期]|调休|补班|休假|放|休|哪[几一]?[天日]上班|上班))(?:的?(?:安排|时间|日历|表|通知|日期|日子|有哪些|怎么[放休安排]*|是?哪[几一]?[天日]|到?几[天号日]|从几[号日]到几[号日]|什么时候|多久|多少天|要?上班|吗|呢))*[？?]?$/;
 const FEAST: Record<string, RegExp> = { 元旦: /元旦|开国|一月一/, 春节: /春节|农历|新年/, 清明: /清明/, 五一: /劳/, 端午: /端午/, 中秋: /中秋/, 国庆: /国庆/ };
 /** 问放假、调休的：照月历上「休」「班」同一份表，说清哪天到哪天放、哪天上班；没公布的年份直说（盲审五 w49f-3）。 */
 export function offAsk(raw: string, now: Date): (Asked & { plain: boolean }) | null {
@@ -72,3 +73,17 @@ export function offAsk(raw: string, now: Date): (Asked & { plain: boolean }) | n
   return { say: `${at}${y1}年放假：${list.map(one).join('；')}。${r === 'cn' ? '单位另有安排的，照单位的。' : ''}`, go: go(hit[0]!.from), plain: !f };
 }
 const gap = (d: string, x: { from: string; to: string }) => Math.min(Math.abs(Date.parse(d) - Date.parse(x.from)), Math.abs(Date.parse(d) - Date.parse(x.to)));
+/** 过年的法定假放到哪天、哪天调休上班：年后开工、上班都带上这句，不叫人赶在假里开工（盲审七 y57f-3、4）。还没公布的那年给空。 */
+export function backSay(today: string, year = 0): string {
+  const s = nextSpring(year && `${year}-01-01` > today ? `${year}-01-01` : today, 15), y = Number(s.slice(0, 4)), mine = holidayDefault();
+  if (!s || isGuessYear(y, 'cn') || !publishedHoliday(s, 'cn')) return '';
+  let to = s; for (let h = publishedHoliday(addDays(to, 1), 'cn'); h && !h.work; h = publishedHoliday(addDays(to, 1), 'cn')) to = addDays(to, 1);
+  let back = addDays(to, 1); while (!publishedHoliday(back, 'cn')?.work && [0, 6].includes(new Date(`${back}T12:00:00Z`).getUTCDay())) back = addDays(back, 1);
+  return `${mine && mine !== 'cn' ? '中国大陆' : ''}法定假放到${md(to)}，${md(back)}${publishedHoliday(back, 'cn')?.work ? '调休上班' : '上班'}。`;
+}
+/** 「年后上班」「节后返工」：照单位排的来，说清法定哪天上班 */
+export function backAsk(q: string, now: Date): { none: string; hits: { id: 'shangren'; note: string }[]; link: { href: string; label: string } } | null {
+  if (!/^(?:过?年后|过完年|春节后|春节以后|节后|年初)(?:第一天|头一天|哪天|几号|什么时候|该|要|的)*(?:上班|返工|返岗|回去上班)(?:哪天|几号|的?日子|好|第一天)*[？?]?$/.test(toJian(q))) return null;
+  const t = iso(now), say = backSay(t);
+  return { none: `年后上班照单位排的来，不用挑日子。${say}`, hits: [{ id: 'shangren', note: '换了新单位、头一天去报到的，看「上任入职」' }], link: { href: `#/pick?m=${(nextSpring(t, 15) || t).slice(0, 7)}`, label: '到月历看「休」和「班」' } };
+}

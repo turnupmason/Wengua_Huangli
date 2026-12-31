@@ -85,7 +85,7 @@ describe('v30f：打印、送灶、走亲戚', () => {
   it('选过廿四送灶的，大扫除、小年只说那一天', () => {
     localStorage.setItem('huangli.remind.v1', JSON.stringify({ zao: '24' }));
     try { for (const q of ['大扫除', '小年']) { expect(say(q), q).toContain('2027年1月31日'); expect(say(q), q).not.toContain('1月30日'); } } finally { localStorage.clear(); }
-    expect(say('大扫除')).toContain('1月30日');
+    expect(say('小年')).toContain('1月30日'); // 扫尘老话只说廿四
   });
   it('走亲戚、串门和拜年一样：不用另挑', () => { for (const q of ['走亲戚', '串门', '拜年']) expect(say(q), q).toContain('不用另挑'); });
 });

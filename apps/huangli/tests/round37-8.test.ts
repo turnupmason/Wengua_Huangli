@@ -153,7 +153,7 @@ describe('大事不宜的日子，通知也说（D-0047）', () => {
   // 60 天 × 三种人：真的接口、真的排法、真的今日页。全年 365 天、没填生日的在 round40-5
   /** 大事说到什么范围：没提、大事另挑、哪几件还能办（N32-20）。 */
   const scope = (s: string) => ((can) => (can ? `还能办：${can}` : /大事/.test(s) ? '大事' : ''))(/([^。；，]+)(?:还能办|可以，别的大事)/.exec(s.replace(/不过/g, '，').replace('、理发可以，别的', '可以，别的'))?.[1]);
-  it.each([['没填生日', undefined], ['上班的', { single: true, birth: '1994-07-09' }], ['骑手', { single: true, birth: '1996-08-14' }]] as const)('今日页首句说「大事别专门挑／另挑」的那天，早上那条通知也是这个意思：%s', async (who, jia) => {
+  it.each([['没填生日', undefined], ['上班的', { single: true, birth: '1994-07-09' }], ['骑手', { single: true, birth: '1996-08-14' }]] as const)('今日页首句说「大事另挑日子／另挑」的那天，早上那条通知也是这个意思：%s', async (who, jia) => {
     const { syncRemind } = await import('../src/services/remind');
     let keep: Record<string, string> = { 'huangli.remind.v1': JSON.stringify({ daily: '08:00' }) };
     let said = 0;

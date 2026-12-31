@@ -4,7 +4,7 @@ import { tidy,  tidyUser, sayPage,  tidyWords } from '../../tidy';
 import { stays } from '../../../services/stays';
 import { dayGz, ZHI } from '../../../domain/ganzhi';
 import { MAX_DAY, MIN_DAY,  TIERS, type ZongTier, compareZonghe, isGood, menXiang, noHourDay, nowClock, tierOf, zhuPlain, type AlmanacBasisAnswer, type AlmanacEventAnswer,   type EventId, type Zhu } from '../../../domain/almanacShared';
-import { defaultPlace, expecting, jiaNames, leadBirth,  useJia,  usePlace, wifeLead, zhuFor, type Jia } from '../../../services/jia';
+import { defaultPlace, expecting, jiaNames, leadBirth, oneSide, useJia,  usePlace, wifeLead, zhuFor, type Jia } from '../../../services/jia';
 import { taishenWarn, youshenPreg } from '../../../domain/taishen';
 import { AlmanacLocked, fetchBasis, fetchEvent,  fetchTeaser, fetchZuoxiangTrial } from '../../../services/api';
 import { yearEnd, type Near } from '../../../domain/nearBest';
@@ -12,7 +12,7 @@ import { bannedHours, bestHours, dayOthers, hourLabel, mindOf, hourTag, hourWind
 import { eventLabel } from '../../../domain/eventSay';
 import { ZhDate } from '../../JiaParts';
 import { Answer,  More, OpenMore, Tag, TagTable, Todo } from '../answer';
-import { nowParts, okTime, BadTime, split, ZHI_HOUR, ANIMALS,  TrialCtx, Spend, useSaved, useDraft, useReplay,   Form, Fetching, useReveal,  useBad, Bad, RANGE_SAY, ALMANAC_SAY,  ShanPick, lastShan, lastBirth, noteBirth,   TimeZh, ShareBar, SaveBirth, soloOf, typedBirth, zxJia, zxOtherSet, useRun } from '../toolKit';
+import { NearNote, bornOf, nowParts, okTime, BadTime, split, ZHI_HOUR, ANIMALS,  TrialCtx, Spend, useSaved, useDraft, useReplay,   Form, Fetching, useReveal,  useBad, Bad, RANGE_SAY, ALMANAC_SAY,  ShanPick, lastShan, lastBirth, noteBirth,   TimeZh, ShareBar, SaveBirth, soloOf, typedBirth, zxJia, zxOtherSet, useRun } from '../toolKit';
 import { PickLink } from '../../PickLink';
 import { BirthInput } from '../../BirthInput';
 import { SetPick, cnDate, dayCn, inRange, late, lichunSay, loadLunar, otherYear, shuExtra } from '../toolBase';
@@ -192,6 +192,7 @@ export function ZuoxiangTool() {
         )}
         <ShanPick at={at('shan')} value={form.shan} hint={form.event === 'zhuangxiu' ? '室内装修不看朝向，可以不选。' : form.event === 'kaiye' ? '开业的好坏不看朝向，店门朝向只用来挑时辰。' : ''} onChange={(s) => set({ shan: s, place: places.find((p) => p.name === form.place)?.shan === s ? form.place : '' })} />
         <Bad at={at('birth')}><BirthInput label={`${ln}的生日（选填）`} value={form.birth} onChange={(v) => set({ birth: v })} extra={shuExtra(form.birth, gz)} /></Bad>
+        <NearNote jia={jia} birth={form.birth} />
         <Bad at={at('event')}><label>要办的事
           {/* 第五轮 B-34：换成搬家入宅时，还按「家」的就换到名字带「新」的那一处（和选日子一样） */}
           {/* 第八轮 P2（k7-B2）：动土、修造等也和选日子一样，还按「家」的换到勾了「要搬进的新家」的那一处 */}
@@ -214,9 +215,10 @@ export function ZuoxiangTool() {
         const rz = zxZhu(jia, ran.shan, ran.birth, ran.event);
         const hasBirth = !!(rz.gz || rz.nv);
         const ow = xzOwners(rz, solo);
-        const jw = jia.single && !typedBirth(jia, ran.birth) ? jiaNames(jia)[0] : solo ? '你' : '我家'; // 第九轮 DB（w7-R2）：一个人时写称呼（没填写「你」），不说「你家」
+        const lack = !solo && oneSide(jia) ? jiaNames(jia)[jia.birth ? 1 : 0] : ''; // 只填了一方的：说填了的那位，没填的不替他说「不相冲」（盲审七，E 转）
+        const jw = lack ? jiaNames(jia)[jia.birth ? 0 : 1] : jia.single && !typedBirth(jia, ran.birth) ? jiaNames(jia)[0] : solo ? '你' : '我家'; // 第九轮 DB（w7-R2）：一个人时写称呼（没填写「你」），不说「你家」
         // 看的是明年、后年的日子，「今年」写成那一年（年从立春算起）
-        const yearOf = (d: string) => /(\d{4})年/.exec(spanOf(d, '').年)![1], yy = (t: string, d = ran.date) => (yearOf(d) === yearOf(today) ? t : t.replace(/今年/g, `${yearOf(d)}年`));
+        const yearOf = (d: string) => /(\d{4})年/.exec(spanOf(d, '').年)![1], yy = (t: string, d = ran.date) => (yearOf(d) === today.slice(0, 4) ? t : t.replace(/今年/g, `${yearOf(d)}年`));
         const zxOf = (xz: Parameters<typeof zxRows>[0], d: string) => { const r = zxRows(xz, solo, ow); for (const k of ['年', '月', '日'] as const) r[k] = r[k].map((x) => ({ ...x, text: yy(x.text, d) })); return r; };
         const rows = zxOf(j.zonghe?.xz, ran.date);
         const hours = res.basis.hours ?? [];
@@ -277,7 +279,7 @@ export function ZuoxiangTool() {
         const avoidH = [...badH, ...badSelf].sort((a, b) => DAY_ORDER.indexOf(a.zhi) - DAY_ORDER.indexOf(b.zhi));
         const rec = new Set(recH.map((x) => x.zhi));
         const notRec = (x: (typeof hours)[number]) => notRecWhy(x, rec, ban, win);
-        const cell = (l: { mark: string; text: string }[]) => (l.length ? l.map((x) => <p key={x.text}>{tidy([x.mark, " ", noJuan(x.text)])}</p>) : hasBirth ? '没有冲克，也没有特别相合' : '和大门朝向没有冲克');
+        const cell = (l: { mark: string; text: string }[]) => (l.length ? l.map((x) => <p key={x.text}>{tidy([x.mark, " ", noJuan(x.text)])}</p>) : hasBirth ? `${lack && `和${jw}`}没有冲克，也没有特别相合` : '和大门朝向没有冲克');
         // 2026-12-16 第二轮：一句话是这天几等、几点最好；为什么、年月日逐项收进「展开」
         const lv = levelText(j);
         const good = isGood(j);
@@ -292,7 +294,7 @@ export function ZuoxiangTool() {
         const dayFine = !!xz?.minor.length && !isXiong /* D-0040：凶日不接「这天本身相合」 */ && layer(xz.minor[0]) !== '这天' && xz.good.some((x) => layer(x) === '这天');
         const nTxt = (n: number, unit: string) => isXiong && n === 1 ? '不合' : `有${n > 1 ? `${['', '一', '两', '三', '四', '五'][n] ?? n}` : '一'}${unit}不合`;
         // 提醒里写着相冲的，上一行不说「没有冲克」（盲审三 t24m-9：「没有冲克」下一行「这天和房子朝向相冲」）
-        const hits = mind.filter((x) => /冲/.test(x)), calm = hits.length ? (hits.every((x) => /房子|坐向|朝向|大门/.test(x)) ? '和人不冲，和房子朝向相冲' : '有一处相冲') : xp ? '没有大的冲克' : '没有冲克';
+        const hits = mind.filter((x) => /冲/.test(x)), calm = hits.length ? (hits.every((x) => /房子|坐向|朝向|大门/.test(x)) ? `和${lack ? jw : '人'}不冲，和房子朝向相冲` : '有一处相冲') : xp ? '没有大的冲克' : '没有冲克';
         const famSay = xz?.veto.length ? `${layer(xz.veto[0])}${nTxt(xz.veto.length, '条')}` : xz?.minor.length ? `${span1(xz.minor[0])}${nTxt(xz.minor.length, isXiong ? '处' : '点')}${dayFine ? '，这天本身相合' : ''}` : xz?.good.length ? (hits.length ? '有合有冲，不碍事' : '相合') : hasBirth ? calm : xz && !ZX_NOFACE[ran.event as EventId] ? `${hits.length ? '和房子朝向相冲' : '和房子没有不合'}；和人：没填生日` /* 朝向填了，房子这半句先答（盲审六 x37m-M2） */ : '没填生日';
         // 只有和你家小有不合时才要「本来是几等」（tierTrace 要完整的 zonghe）
         const tr0 = xz?.minor.length ? tierTrace(j, { single: solo, owners: ow }) : undefined;
@@ -330,14 +332,14 @@ export function ZuoxiangTool() {
               // 按谁的出生年算写在下面「看的是」那一行，这里不再报一遍
               say={isXiong && why ? `这天不合适办「${eventLabel(ran.event as EventId)}」：${why}。${evNote}` /* 大字已说「换一天办」，不再接一句「另挑日子」 */ : `这天办「${eventLabel(ran.event as EventId)}」：${verdictOf(j).replace(/^但/, '')}。${why ? `${/差一点/.test(verdictOf(j)) ? why.replace(/，所以差一些$/, '') /* 前一句刚说「比上吉差一点」 */ : why}。` : ''}${evNote}`}
               rows={[
-                ['看的是', <>{nwList([ran.event === 'zhuangxiu' ? '室内装修不看朝向' : ran.place && ran.place !== '家' ? `${ran.place}${dir(ran.shan)}` : dir(ran.shan), ...zhuPlain({ ...rz, shan: undefined }, solo || !leadBirth(jia)).split(/[，、]/)].filter(Boolean), '，')}{hasBirth && ran.birth && ran.birth === (leadBirth(jia) ?? '') && same ? <small>{tidyUser(`生日取自「我家」${jia.name && jia.name !== '我家' ? `的「${jia.name}」` : ''}`)}</small> : !same && !(hasBirth && !places.length) && <small>{tidy(places.length ? `生日或朝向改过，按这里填的算，不按「我家」` : ran.event === 'zhuangxiu' ? '没填生日，只看这一天本身' : '没填生日，只看大门朝向')}</small>}{luck && <small>{tidyUser(`${typedBirth(jia, ran.birth) ? '你' : ln}${luck}`)}</small>}</>],
+                ['看的是', <>{nwList([ran.event === 'zhuangxiu' ? '室内装修不看朝向' : ran.place && ran.place !== '家' ? `${ran.place}${dir(ran.shan)}` : dir(ran.shan), ...zhuPlain({ ...rz, shan: undefined }, solo || !leadBirth(jia)).split(/[，、]/)].filter(Boolean), '，')}{lack && <small>{tidyUser(`${lack}没填生日，没算`)}</small>}{hasBirth && ran.birth && ran.birth === (leadBirth(jia) ?? '') && same ? <small>{tidyUser(`生日取自「我家」${jia.name && jia.name !== '我家' ? `的「${jia.name}」` : ''}`)}</small> : !same && !(hasBirth && !places.length) && <small>{tidy(places.length ? `生日或朝向改过，按这里填的算，不按「我家」` : ran.event === 'zhuangxiu' ? '没填生日，只看这一天本身' : '没填生日，只看大门朝向')}</small>}{luck && <small>{tidyUser(`${typedBirth(jia, ran.birth) ? '你' : ln}${luck}`)}</small>}</>],
                 // 第十一轮 r17-8、r22-4：日子本身不好时直说，不只写「相合」；没用到房子的不说「人和房子」
                 [ZX_NOFACE[ran.event as EventId] ? '和人合不合' : '和人、和房子合不合', <>{isXiong && hasBirth && !xz?.veto.length && !xz?.minor.length ? `${houseUp ? `和房子朝向相合，和${jw}没有相合${xz!.notes.some((x) => /^月建.冲本命/.test(x)) ? '，这个月还相冲' : ''}。光看房子是「平」，把${jw}也算上就是「凶」` : hits.length ? `${xz?.good.length ? '有合有冲' : calm}，这天本身也不好` : `${xz?.good.length ? '合得来' : calm}，是这天本身不好`}` : tidyWords(famSay + houseOk)}{fam || mind.length ? [...fams.map((x) => yy(noJuan(plainXz(x, solo, false, ow)).replace(/。$/, ''))).filter((x) => !why.includes(x)) /* 上面那句刚说过的不再说一遍（App-13） */, ...mind].map((x) => <small key={x}>{tidy(x)}</small>) : !hasBirth ? <small>{tidy("填了生日，再看和家里人的生年合不合")}</small> : null}</>],
                 ...(h && good ? [['你填的时辰', <>{hBad ? <>{tidy(`${PERIOD[span.zhi] ?? ''} `)}<Tag tone="xiong">{h.verdict}</Tag></> : tidy(`${PERIOD[span.zhi] ?? ''}：${h.verdict}`)}<small>{tidy(`${xiongH(h.verdict) && !mineOf(h.bad, solo, ow, shopN).length ? '这个时辰本身不宜办这件事；' : ''}${[...mineOf(h.bad, solo, ow, shopN), ...mineOf(h.good, solo, ow, shopN)].join('；') || `和${jw}不冲不合`}`)}</small></>] as [string, ReactNode]] : []),
                 ...(hl && good ? [['好时辰', <>{nwList(hl.split('、'))}{(recH.length > 1 || moreH.length > 0) && <small>{tidy([recH.length > 1 ? `按钟点先后列；最好的是${recH[0].zhi}时` : '' /* v13-B5：标题「戌时最好」下面辰时在前 */, moreH.length ? `${moreH.map(hourLabel).join('、')}也很好` : ''].filter(Boolean).join('；'))}</small>}{recMind.map((x) => <small key={x}>{tidy(x)}</small>)}</>] as [string, ReactNode]] : []),
               ]}
             />
-            {solo && <SaveBirth me={{ birth: ran.birth }} />}
+            {solo && <SaveBirth me={{ birth: ran.birth, ...bornOf(jia, ran.birth) }} />}
             <Todo
               items={[
                 ...(best.length && (isGood(j) || !res.near) ? (isGood(j) ? [] : [`换成${md(best[0].date)}（${levelText(best[0])}）${best.length > 1 ? '，或下面列的别的日子' : ''}。`])
@@ -378,7 +380,7 @@ export function ZuoxiangTool() {
                         on: b.date === ran.date,
                         // 第四轮 I-47：不利的一条不当理由写，改作「留意」
                         // 第八轮 P3（z14-T3）：月忌日、俗忌也标出来（同级排后的原因）
-                        sub: tidy(`${!first ? (hasBirth ? '和我家不相冲' : '' /* 没填生日的，每行都是「可以办」「不相冲」，不写（App-79） */) : first.mark === '✓' ? noJuan(first.text) : `留意：${noJuan(first.text)}`}${b.zonghe?.why?.some((w) => w.startsWith('交节当天没有能用的时辰')) || b.cautions?.some((c) => c.startsWith('这天没有能用的时辰')) ? '；交节当天没有能用的时辰' : ''}${/(初五|十四|廿三)$/.test(b.lunarLabel ?? '') ? '；逢月忌日（初五、十四、廿三）' : ''}${dayTags(b).map((t) => `；${t}`).join('')}`.replace(/^；/, '')),
+                        sub: tidy(`${!first ? (hasBirth ? `和${jw}不相冲` : '' /* 没填生日的，每行都是「可以办」「不相冲」，不写（App-79） */) : first.mark === '✓' ? noJuan(first.text) : `留意：${noJuan(first.text)}`}${b.zonghe?.why?.some((w) => w.startsWith('交节当天没有能用的时辰')) || b.cautions?.some((c) => c.startsWith('这天没有能用的时辰')) ? '；交节当天没有能用的时辰' : ''}${/(初五|十四|廿三)$/.test(b.lunarLabel ?? '') ? '；逢月忌日（初五、十四、廿三）' : ''}${dayTags(b).map((t) => `；${t}`).join('')}`.replace(/^；/, '')),
                       };
                     })}
                   />

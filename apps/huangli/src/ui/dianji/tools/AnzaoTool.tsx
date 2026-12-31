@@ -6,7 +6,7 @@ import { onlyHere } from '../../../services/stays';
 import { useState } from 'react';
 import { tidy } from '../../tidy';
 import { CompassGo } from '../../CompassGo';
-import { gzOfYear, usePlace, useJia, yearGz, type Jia } from '../../../services/jia';
+import { bjOf, gzOfYear, usePlace, useJia, yearGz, type Jia } from '../../../services/jia';
 import { menXiang } from '../../../domain/almanacShared';
 import { xiangOf } from '../../../domain/menshui';
 import { JING_SHEN, TAIWEI, anzao, jingFang, type Anzao } from '../../../domain/anzao';
@@ -70,7 +70,7 @@ export default function AnzaoTool() {
   const [sel] = usePlace(jia, 'anzao'); // 第八轮 P2（k7-B2）：和选日子安灶一样，勾了「要搬进的新家」的默认新房
   const places = [{ name: '家', shan: jia.shan ?? '' }, ...(jia.places ?? [])].filter((p) => p.shan);
   const start = places.find((p) => p.name === (sel || '家')) ?? (places.length === 1 ? places[0] : undefined);
-  const nv0 = jia.single ? (jia.sex === '女' ? nvYear(jia.birth, jia.time) : '') : jia.yet ? '' : nvYear(jia.nvBirth, jia.nvTime);
+  const nv0 = jia.single ? (jia.sex === '女' ? nvYear(...bjOf(jia)) : '') : jia.yet ? '' : nvYear(...bjOf(jia, true));
   const ke = zaoDay(nowParts().date);
   const [form, setForm] = useDraft<F>('anzao', useSaved<F>() ?? { shan: start?.shan ?? (places.length ? '' : lastShan()), place: start?.name ?? '', nv: nv0, year: String(zaoYear(ke || nowParts().date)) }, JSON.stringify([jia.name, start, ke]));
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
@@ -168,7 +168,7 @@ export default function AnzaoTool() {
               <Todo
                 items={[
                   '灶已经装在不宜那一边的，照常做饭；等下次翻修厨房，再挪到宜的一边。', // 余项 9：结果不好也有出路
-                  ke && ran.year !== String(zaoYear(ke)) ? `日课单里${zaoWho(ke)}安灶定在${cnY(ke)}，灶口要按${zaoYear(ke)}年的看：点最上面的「改」，年份填${zaoYear(ke)}。` : `灶口朝哪边每年轮换：不在${ran.year}年装的，点最上面的「改」，换成装灶那一年再看。`,
+                  ke && ran.year !== String(zaoYear(ke)) ? `日课单里${zaoWho(ke)}安灶定在${cnY(ke)}，灶口要按${zaoYear(ke)}年的看。` : `灶口朝哪边每年轮换：不在${ran.year}年装的，要按装灶那一年的看。`,
                   <>哪天安灶，{early && `挑${cn(turn)}以后的：`}<PickLink id="anzao" from="安灶方位" told={told} className="dj-inline" href={`#/pick?e=anzao${early ? `&m=${turn.slice(0, 7)}` : ''}`}>去挑安灶的日子</PickLink>{z ? '，避开上面那几天。' : '。'}</> /* 设计复审 g5-19：链接说去做什么，不写「选日子 › 安灶」界面路径 */,
                 ]}
               />

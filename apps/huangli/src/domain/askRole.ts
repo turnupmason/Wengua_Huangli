@@ -17,15 +17,22 @@ const nearYear = (today: string): boolean => { const d = nextLunarDay(new Date(`
 const NO = '(?:3[01]|[12]\\d|0?[1-9]|三十一?|廿[一二三四五六七八九]?|二?十[一二三四五六七八九]?|[一二三四五六七八九])', JOIN = '(?:、|/|和|跟|或者?|还是|要不)', LAST = '(?![线楼院店门馆房桌])', num = (x: string) => n(x.replace('廿', '二十'));
 /** 神佛的生日，哪天照提醒里那张表（lunarNext.ts）；前头紧挨着日子的（「六月廿四关公生日」）照他说的那天 */
 const SHEN: [RegExp, string][] = [
+  ['药师(?:佛|如来|琉璃光如来)', '药师佛'], ['普贤(?:菩萨)?', '普贤菩萨'], ['文殊(?:菩萨)?', '文殊菩萨'], ['准提(?:菩萨|佛母)?', '准提菩萨'], ['大势至(?:菩萨)?', '大势至菩萨'], ['燃灯(?:古)?佛', '燃灯佛'], ['定光佛', '定光佛'], ['达摩(?:祖师)?', '达摩祖师'], ['太上老君|道德天尊', '太上老君'], ['吕洞宾|吕祖|吕纯阳', '吕祖'], ['王母(?:娘娘)?|西王母', '王母娘娘'], ['斗[母姆姥](?:元君)?', '斗母元君'], ['玄天上帝|真武(?:大帝)?|北帝', '玄天上帝'],
   ['妈祖|天后(?:娘娘)?|天妃(?:娘娘)?|天上圣母', '天妃娘娘（妈祖）'], ['观世?音(?:菩萨|娘娘|妈)?', '观音菩萨'], ['关公|关帝爷?|关老爷|关二爷|关圣帝君?', '关圣帝君'], ['玉皇(?:大帝|上帝)?|玉帝|天公', '玉皇上帝'], ['土地[公神爷]?|福德正神', '土地公'], ['文昌(?:帝君)?', '文昌帝君'],
   ['弥勒(?:佛|菩萨)?', '弥勒佛'], ['阿弥陀佛', '阿弥陀佛'], ['地藏(?:王菩萨|菩萨|王)?', '地藏王菩萨'], ['佛祖|佛陀|释迦(?:牟尼)?佛?|如来佛?|佛(?=诞|的?生日)', '释迦佛'], ['药王', '药王'], ['灶[君王]爷?|灶神', '灶君'], ['孔子|孔圣人', '孔子'], ['财神爷?', '财神'],
 ].map(([a, b]) => [new RegExp(`(^|[^初十廿一二三四五六七八九两几半是活\\d号日])((?:${a})的?(?:生日|圣诞|寿诞|诞辰?))(?:那[天日]|当[天日])?`), b]);
+/** 提醒里没列的几位，日子照《玉匣记》诸神诞辰（shendanData.ts，测试逐个核对） */
+export const MORE_SHEN: Record<string, [number, number]> = { 药师佛: [9, 30], 普贤菩萨: [2, 21], 文殊菩萨: [4, 4], 准提菩萨: [3, 16], 大势至菩萨: [7, 13], 燃灯佛: [8, 22], 定光佛: [1, 6], 达摩祖师: [10, 5], 太上老君: [2, 15], 吕祖: [4, 14], 王母娘娘: [7, 18], 斗母元君: [9, 9], 玄天上帝: [3, 3] };
 /** 话里说的是哪位神的生日：叫法、公历、农历 */
-export function shenAsk(s: string, today: string): { say: string; date: string; lunar: string; rest: string } | null {
+export function shenAsk(s: string, today: string): { say: string; date: string; lunar: string; rest: string; /** 同一位更早到的另一个日子 */ also?: { what: string; date: string; lunar: string } } | null {
   for (const [re, name] of SHEN) { const m = re.exec(s); if (m) return { say: m[2]!, rest: s.replace(m[0], m[1]!), ...nextShen(name, today) }; }
   return null;
 }
-const nextShen = (name: string, today: string) => nextLunar(...(SHENS.find(([n]) => n === name)![1].find((d) => !d[2])!.slice(0, 2) as [number, number]), today);
+const nextShen = (name: string, today: string) => {
+  const ds = SHENS.find(([n]) => n === name)?.[1] ?? [MORE_SHEN[name]!] as [number, number, string?][], d = ds.find((x) => !x[2]) ?? ds[0]!, at = nextLunar(d[0], d[1], today);
+  const also = ds.filter((x) => x !== d && x[2]).map((x) => ({ what: x[2]!, ...nextLunar(x[0], x[1], today) })).find((x) => x.date < at.date);
+  return { ...at, ...(also && { also }) };
+}; // 只有一天的（释迦佛）那天也写了名字
 /** 几号、期限、节前的写法变体（第十三次盲测乙）：连着写的「十五十六号」、只有末一个带「号」的「30还是31号」、一个「号」都没有的「18还是20」、「还有十来天到期」「年关」「年内」。 */
 export function shapes(s0: string, today: string): string {
   // 「三月二八号」「三月二八」是二十八号；挨着的两个数（二三号）是二号、三号
@@ -122,7 +129,7 @@ export function tidyDates(s0: string, today: string): string {
     const k = '正二三四五六七八九十冬腊'.indexOf(m.replace(/.历|月/g, '').replace(/^一$/, '正').replace('十一', '冬').replace('十二', '腊')) + 1, first = nextLunarDay(new Date(`${today}T12:00:00`), k, 1);
     return `${m}${/[上初]/.test(x) ? '初一到初十' : x === '中旬' ? '十一到二十' : `廿一到${lunarMD(addDays(first, 29))?.[0] === k ? '三十' : '廿九'}`}`;
   });
-  if (near && !/[正腊]月/.test(s) && FOLK.test(s)) s = s.replace(new RegExp(`(^|[^月年初正到至~\\d${C.slice(1, -1)}-])(初${C}|廿[一二三四五六七八九]?)(?![中次恋步始号日]|十五)`, 'g'), (_, a: string, d: string) => `${a}${d[0] === '廿' ? '腊月' : '正月'}${d}`);
+  if (near && !/[正腊]月/.test(s) && FOLK.test(s)) s = s.replace(new RegExp(`(^|[^月年初正到至~\\d${C.slice(1, -1)}-])(初${C}|廿[一二三四五六七八九]?)(?![中次恋步始号日]|十五)`, 'g'), (x, a: string, d: string, i: number) => (/(?:不要|不想|不选|不挑|避开|避过|躲开|错开|除了|别)[在选挑]?$/.test(s.slice(0, i) + a) ? x /* 「开张不要初一」：每个月初一都避，不只正月（盲审七 y27f-10） */ : `${a}${d[0] === '廿' ? '腊月' : '正月'}${d}`));
   return s;
 }
 /** 没说哪天、可事情自己就定了日子的：年夜饭是除夕，拜年在正月，「天暖和了」是春天。 */
@@ -130,7 +137,7 @@ export const impliedDates = (s: string): string => (/哪[天日几]|几[号时]|
 
 /** 日子前后说的是另一件定好了的事：问的那件得赶在它前头 */
 const DUE = '婚期|婚礼|婚宴|喜事|正日子|大喜|预产期|手术|考试|开业|开张|开市|开庭|开学|入职|到期|出国|出分|交房|验收';
-const DUE_L = new RegExp(`(?:${DUE})(?:的?日子|那天|时间)?(?:是|在|定在|定了|定的?|就是|说|大概|左右)*$`), DUE_R = new RegExp(`^(?:号|日|左右|前后|那天|就|才|要|会|是|正式|我们?|的)*(?:${DUE}|生(?![日肖意病活])|预产|办婚礼|结婚|办喜事|办酒|搬走)`);
+const DUE_L = new RegExp(`(?:${DUE})(?:的?日子|那天|时间)?(?:是|在|定了|定的?|就是|说|大概|左右)*$`), DUE_R = new RegExp(`^(?:号|日|左右|前后|那天|就|才|要|会|是|正式|我们?|的)*(?:${DUE}|生(?![日肖意病活])|预产|办婚礼|结婚|办喜事|办酒|搬走)`);
 /** 问法去掉以后没剩下别的事的（「帮忙挑个日子」），问的就是那件本身 */
 const ASKING = /哪[天日几]?|几[号时]|(?:什么|啥)时候|何时|日子|帮忙?|我们?|你|请|麻烦|看看?|[挑选拣找定办][个一]?|合适|适合|比较|最?好|行|吉利|[吗呢啊呀吧的得了个下想要就]/g;
 const ASK = /哪[天日几]|几[号时]|(?:什么|啥)时候|何时|(?:挑|选|看|找|定)(?:一?个)?好?日子|提前|事先/;

@@ -39,7 +39,7 @@
 .luo-mid span { font: min(var(--fs-md), 5.6cqw)/1.4 var(--hd); color: var(--mo-2); font-variant-numeric: tabular-nums; }
 
 /* 矮屏放不下整个盘时，这几行贴着框底，盘的下半截从后面滚上来：要转多少、「就是这个朝向」一直看得见 */
-.luo-foot { position: sticky; bottom: 0; display: grid; gap: 12px; width: 100%; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); background: var(--card); }
+.luo-foot { position: sticky; bottom: 0; display: grid; gap: 12px; width: 100%; padding-bottom: calc(var(--acct-b) + 20px); background: var(--card); }
 .luo-say { display: grid; place-content: center; width: 100%; min-height: 48px; padding: 6px 12px; border-radius: 12px; font: 600 var(--fs-lg)/1.5 var(--sn); color: var(--mo); }
 .luo-say.is-hit { background: color-mix(in srgb, var(--jin) 14%, transparent); box-shadow: inset 0 0 0 1px var(--jin); } /* 不用墨绿实底：那是按钮的样子 */
 .luo-go { width: 100%; min-height: 52px; border: 0; border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-lg) var(--sn); letter-spacing: 0.04em; cursor: pointer; }

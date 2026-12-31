@@ -9,7 +9,7 @@ import { ZhDate } from '../../JiaParts';
 import { BirthInput } from '../../BirthInput';
 import { readFamily } from '../../../services/family';
 import { exName, people } from '../../../services/ta';
-import { askSide, bornKids, elderBorn, gzFor, jiaNames, meBirth, putBirth, useJia } from '../../../services/jia';
+import { askSide, bornKids, elderBorn, jiaNames, meBirth, putBirth, useJia } from '../../../services/jia';
 import { CHONG, dayGz } from '../../../domain/ganzhi';
 import { daySay } from '../../../domain/suyaoDay';
 import { useOften } from '../../useOften';
@@ -20,7 +20,7 @@ import { nowClock, type EventId } from '../../../domain/almanacShared';
 import type { MyLeaf } from './SuyaoLeaf';
 import type { DayFor, Person } from '../../../domain/suyao';
 import { Answer, More, TagTable, Todo, type Tone } from '../answer';
-import { Bad, Form, Live, ShareBar, Spend, friendLink, lastBirth, linkDay, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth, SaveTa, minor, minorSay, useRun } from '../toolKit';
+import { Bad, NearNote, bornGz, bornOf, Form, Live, ShareBar, Spend, friendLink, lastBirth, linkDay, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth, SaveTa, minor, minorSay, useRun } from '../toolKit';
 import { PickLink } from '../../PickLink';
 import { DateBox } from '../../DateBox';
 import './Benming.css';
@@ -225,9 +225,9 @@ export default function SuyaoTool() {
           const rel = res.b && calc.now!.relation(res.a.xiu, res.b.xiu);
           // 对方是另一半、家里人的，不说交朋友的话；里头有孩子、长辈的，也不提结婚
           const kin = !!res.b && people(jia, now.date).some(([n, b]) => b === ran.b && !exName(n));
-          const blood = [...(jia.kids ?? []).map((k) => k.birth), ...readFamily().map((x) => x.kind === 'birth' && x.from)], wed = ![ran.a, ran.b].some((x) => blood.includes(x));
+          const blood = [...(jia.kids ?? []).map((k) => k.birth), ...readFamily().map((x) => x.kind === 'birth' && x.from)], wed = !kids18.length /* 下面说「等成年以后再看」，这里不叫去合婚（盲审七 y14f-6） */ && ![ran.a, ran.b].some((x) => blood.includes(x));
           // 冲本人的那天和首页同一个判断：首页写着「这天冲你，大事另挑日子」，这里不能还算「对你顺」（r25h-1）
-          const hit = CHONG(gzFor(jia, ran.a)?.[1] ?? ''), hits = (x: string) => dayGz(x)[1] === hit;
+          const hit = CHONG(bornGz(jia, ran.a)?.[1] ?? ''), hits = (x: string) => dayGz(x)[1] === hit;
           const chongSay = POS[d.pos.name].tone === 'ji' && hits(d.date) ? `可黄历说${when === '今天' ? '今天' : '这天'}冲你，要紧的事别放${when === '今天' ? '今天' : '这天'}。` : '';
           /** 上面那句已经说了的几样（收拾屋子、会朋友），小字不再说一遍。 */
           const extra = /^(照常|没有)/.test(p.yi) ? (todaySay.includes('照常') ? [] : [p.yi]) : p.yi.split('、').filter((x) => !SAID.some(([a, b]) => a.test(x) && b.test(todaySay)));
@@ -282,13 +282,13 @@ export default function SuyaoTool() {
                 rows={first || two ? [mineRow, ...taRow, ...rows] : rows}
               />
               {young && <p className="dj-scope">{tidy(minorSay(kids18.length > 1 ? '两个人都' : kids18[0][0], '哪天适合见面，'))}</p>}
-              {ran.b ? <SaveTa me={{ birth: ran.a }} ta={{ birth: ran.b }} call="TA" /> : <SaveBirth me={{ birth: ran.a }} />}
+              {ran.b ? <SaveTa me={{ birth: ran.a }} ta={{ birth: ran.b }} call="TA" /> : <SaveBirth me={{ birth: ran.a, ...bornOf(jia, ran.a) }} />}
               <Todo items={[...todo, <>理发、搬家、签约、出远门这些能选日子的事，以<PickLink id="suyao" from="宿曜本命宿" told={mine ?? jia} className="dj-inline" href="#/pick">选日子</PickLink>为准；宿曜多一个参考就好。</>]} />
               <ShareBar tool="宿曜本命宿" path={mineName === '我' ? `suyao?from=1&xiu=${encodeURIComponent(res.a.xiu)}` : 'suyao'} big={`${mineName}的本命宿是${res.a.xiu}宿`} lines={[`经书说：${xing}`, first && shun.length ? `这一周对${mineName}顺：${dayList(shun.map(({ x }) => x.date), '')}` : `${d.date.slice(0, 4) === now.date.slice(0, 4) ? '' : `${Number(d.date.slice(0, 4))}年`}${md(d.date)}：${todaySay.replace(/。$/, '')}` /* 收的人可能第二天才看，写日期不写「今天」（N25g-1）；不在今年的带年份，离了这一页看不出是哪年的 1 月 5 日 */, ...(res.b && rel ? [`两人平日${kin ? '相处' : '来往'}：${rel.jing ? '合得来' : '平常，多体谅'}`] : []), '宿曜是唐代佛经里的一套，办事以黄历为准']} />
               <section>
                 <h3 className="dj-h"><span className="alm-nw">{`${md(res.week[0].date)}起一周，`}</span><span className="alm-nw">宿曜说宜不宜</span></h3>
                 <TagTable caption="接下来七天，宿曜说宜不宜" rows={wk.map(({ x, q, chong }) => {
-                  return { tone: q.tone, tag: TAG[q.tone], main: `${md(x.date)} 周${WEEK[x.week]}`, sub: tidy(chong ? '宿曜说顺，可黄历说冲你，要紧的事别放这天' : x.pos.name === '业' ? daySay('业', () => false).replace(/。$/, '') : q.tone === 'xiong' ? `不宜${q.bu}` : q.tone === 'ping' /* 第十轮 p16-12：标「平」的把不宜的也写上，看得出和「宜」差在哪 */ ? (q.bu.startsWith('没有') ? q.yi.replace(/^(?!照常)/, '宜') : `${q.yi.replace(/^(?!照常)/, '宜')}；不宜${q.bu}`) : q.yi.replace(/^(?!照常)/, '宜')) };
+                  return { tone: q.tone, tag: TAG[q.tone], main: tidy(`${md(x.date)}（周${WEEK[x.week]}）`), sub: tidy(chong ? '宿曜说顺，可黄历说冲你，要紧的事别放这天' : x.pos.name === '业' ? daySay('业', () => false).replace(/。$/, '') : q.tone === 'xiong' ? `不宜${q.bu}` : q.tone === 'ping' /* 第十轮 p16-12：标「平」的把不宜的也写上，看得出和「宜」差在哪 */ ? (q.bu.startsWith('没有') ? q.yi.replace(/^(?!照常)/, '宜') : `${q.yi.replace(/^(?!照常)/, '宜')}；不宜${q.bu}`) : q.yi.replace(/^(?!照常)/, '宜')) };
                 })} />
                 {off && <p className="dj-scope">{tidy('没连上网，上面只是经书的说法，还没和黄历对过；要办这些事，以选日子为准。')}<button type="button" className="dj-inline" onClick={weekTiers.retry}>重试</button></p>}
               </section>
@@ -328,6 +328,7 @@ export default function SuyaoTool() {
                 <p>{tidy(`古人把月亮在天上走一圈经过的星群分成若干段，每段叫一「宿」；《宿曜经》用二十七宿。本人生于${cn(res.a.date)}，农历${res.a.text}。${howSay(res.a)}`)}</p>
                 {/* D-0047 第 54 条：按填的公历日查农历，不换北京时间，不加开关 */}
                 <p>{tidy('本命宿只看出生的日子，不看几点。在国外出生的，也照填的这一天查农历，不换成北京时间：家里记的农历生日，就是出生那天黄历上的日子。')}</p>
+                <NearNote jia={jia} birth={ran.a} />
                 <p>{tidy(`黄历上这天的值日宿是${d.xiu28}宿，那是二十八宿按天轮值的另一套；《宿曜经》按农历月日推，这天是${d.xiu}宿${d.xiu28 === d.xiu ? '，两边碰巧相同' : ''}。两套不要混看。`)}</p>
               </More>
             </>

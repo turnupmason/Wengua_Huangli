@@ -129,7 +129,7 @@ describe('第二轮', () => {
   }, 120000);
   it('出远门只有清早、晚上两段能用的：「5–7 点最好」后面说晚上也能走，不说「天亮再走」（r03h-5：二月七点才亮）', () => {
     const d = { date: '2027-02-05', tier: '上吉', late: '只有 5–7 点、19–21 点能用', hour: '5–7 点' } as TeaserDay, o: CardOpts = { month: '2027-02', today: '2027-01-14', weekend, ...cardBase('chuxing', '2027-01-14') };
-    expect(rowSay({ day: d, tags: ['2月最好的一天'] }, o, warnSay(d, { ev: 'chuxing' }))).toBe('2月最好的一天，还有\u00a022 天，但 5–21 点里只有 5–7 点、19–21 点能用，5–7 点最好，嫌天没亮的晚上走');
+    expect(rowSay({ day: d, tags: ['2月最好的一天'] }, o, warnSay(d, { ev: 'chuxing' }))).toBe('2月最好的一天，还有\u00a022 天，好钟点只有 5–7 点（最好）和 19–21 点，嫌早的晚上走'); // 一句五个钟点读不过来（盲审七 y02f-10）
     expect(rowSay({ day: d, tags: ['2月最好的一天'] }, { ...o, must: false }, warnSay(d, { ev: 'banjia' }))).not.toMatch(/天没亮|天亮/);
   });
   it('会员：卡片那句、日详情等级旁那句都接上「15–17 点最好」（N09f-5）', async () => {

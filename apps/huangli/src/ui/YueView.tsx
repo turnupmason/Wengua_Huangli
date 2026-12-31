@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import { nowClock, ZODIAC } from '../domain/almanacShared';
 import { mdOf, weekOf } from '../domain/familyDays';
-import { calSx, familyGz, gzFor, meBirth, useJia } from '../services/jia';
+import { calSx, gzFor, meBirth, useJia } from '../services/jia';
 import { dayHours } from '../services/homePlan';
 import { haoOf, keepHao, yueJia, yueOf } from '../services/yue';
 import { comingDates } from '../services/picked';
@@ -11,7 +11,7 @@ import { MonthlyCal } from './MonthlyCal';
 import { CalBirth } from './NextThing';
 import { KeepNote } from './KeepLine';
 import { HUSH } from '../domain/secret';
-import { tidy, tidyUser } from './tidy';
+import { endR, tidy, tidyUser } from './tidy';
 import './next.css';
 
 const step = (ym: string, n: number) => new Date(Date.UTC(Number(ym.slice(0, 4)), Number(ym.slice(5)) - 1 + n, 1)).toISOString().slice(0, 7);
@@ -19,12 +19,12 @@ export function YueView() {
   const today = nowClock().day, now = today.slice(0, 7);
   const [jia] = useJia(), [cal] = useState(() => (/[?&]sx=/.test(location.hash) ? calSx() : undefined));
   const [ym, setYm] = useState(() => { const m = /[?&]m=(\d{4}-(?:0[1-9]|1[0-2]))/.exec(location.hash)?.[1] ?? now; return m < now ? now : m > step(now, 12) ? step(now, 12) : m; });
-  const me = meBirth(jia), [z, setZ] = useState(() => cal?.z ?? gzFor(jia, me)?.[1] ?? familyGz(jia, today)[0]?.[1][1] ?? '');
+  const me = meBirth(jia), [z, setZ] = useState(() => cal?.z ?? gzFor(jia, me)?.[1] ?? '' /* 只填了孩子、长辈，或两位里不知是哪位的：先问属什么，不拿别人的属相说「冲你」（盲审七） */);
   const who = cal?.who ?? '你', an = ZODIAC.find((x) => x.zhi === z)?.animal;
   const [[hao, ji]] = useState(() => (cal ? [haoOf(location.hash, ym), haoOf(location.hash, ym, 'ji')] : [[], []])), mine = hao[0]?.startsWith(ym) ? hao : [];
   const r = useRemote(`yue:${ym}:${z}:${today}:${mine}:${me}`, () => (z ? yueOf(z, [ym], who, today).then(([m]) => { const j = yueJia(z, who); return keepHao(m, mine, today, meBirth(j) ? j : false, who); }).then(async (m) => ({ ...m, hours: await dayHours(m.good ?? []).catch(() => ({} as Record<string, string | undefined>)) })) : Promise.resolve(undefined)));
   const m = r.data, link = (d: string) => `#/today?d=${d}${z ? `&sx=${encodeURIComponent(z)}${who === '你' ? '' : `&ren=${encodeURIComponent(who)}`}&from=cal` : ''}`;
-  const day = (d: string) => tidy(`${mdOf(d)} ${weekOf(d)}`), row = (d: string, name: ReactNode, small?: ReactNode) => <li key={d + String(name)}><a className="home-open" href={link(d)}><span>{name}</span><small>{small}<span className="go" aria-hidden="true"> ›</span></small></a></li>;
+  const day = (d: string) => endR(`${mdOf(d)}（${weekOf(d)}）`), row = (d: string, name: ReactNode, small?: ReactNode) => <li key={d + String(name)}><a className="home-open" href={link(d)}><span>{name}</span><small>{small}<span className="go" aria-hidden="true"> ›</span></small></a></li>;
   // 标题写着「1日你记下的事」，这里却没有：网址里只有几号，不带是什么事，照列出来、说清为什么（r24k-5）
   const lost = ji.filter((d) => d.startsWith(ym) && d >= today && !m?.own.some((x) => x.date === d)), wiped = !me && !comingDates('').length;
   return (

@@ -11,11 +11,11 @@ import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
 import { JIAZI } from '../../../domain/ganzhi';
 import { lichunYear } from '../../../domain/lichun';
 import { follow } from '../../../domain/lang';
-import { gzFor, leadBirth, useJia, usePlace } from '../../../services/jia';
+import { leadBirth, useJia, usePlace } from '../../../services/jia';
 import { AlmanacLocked, fetchDonggong } from '../../../services/api';
 import type { DgMonth, DgPart, DgYear, DonggongAnswer } from '../../../../server/donggong';
 import { Answer, More, Todo, type Tone } from '../answer';
-import { Bad, ShanPick, lastShan, lastBirth, noteBirth, Hint, JIAN_HINT, jianSay, Form, Fetching, Live, Spend, TrialCtx, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, SaveBirth, ShareBar, zxJia } from '../toolKit';
+import { Bad, NearNote, bornGz, bornOf, ShanPick, lastShan, lastBirth, noteBirth, Hint, JIAN_HINT, jianSay, Form, Fetching, Live, Spend, TrialCtx, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, SaveBirth, ShareBar, zxJia } from '../toolKit';
 import { PickLink } from '../../PickLink';
 import { BirthInput } from '../../BirthInput';
 import { shuExtra } from '../toolBase';
@@ -139,12 +139,12 @@ export default function DonggongTool() {
   const [busy, setBusy] = useState(false);
   const { fail, ok, at } = useBad();
   const box = useReveal(res);
-  const gz = form.birth ? gzFor(jia, form.birth) : undefined;
+  const gz = form.birth ? bornGz(jia, form.birth) : undefined;
   const jians = SHAN_JIAN[form.shan];
   const run = async () => {
     const y = Number(form.year);
     const why: [string, string] | null = !form.shan ? ['shan', '先选房子大门朝向。']
-      : form.birth && (form.birth < '1901-01-01' || form.birth > now.date || !gzFor(jia, form.birth)) ? ['birth', '当家人的生日请填1901年到今天之间的日子，或者空着。']
+      : form.birth && (form.birth < '1901-01-01' || form.birth > now.date || !bornGz(jia, form.birth)) ? ['birth', '当家人的生日请填1901年到今天之间的日子，或者空着。']
       : !Number.isInteger(y) || y < 1902 || y > 2096 ? ['year', '从哪一年看起：请填 1902 到 2096 之间的年份。']
       : null;
     if (why) {
@@ -157,7 +157,7 @@ export default function DonggongTool() {
     setRan(form);
     noteBirth({ birth: form.birth });
     try {
-      const g = form.birth ? gzFor(jia, form.birth) : undefined;
+      const g = form.birth ? bornGz(jia, form.birth) : undefined;
       setRes(await fetchDonggong({ shan: form.shan, ...(form.jian ? { jian: form.jian } : {}), ...(g ? { gz: g } : {}), year: y }, !!trial));
     } catch (e) {
       setRes(e instanceof AlmanacLocked ? 'locked' : 'net');
@@ -205,6 +205,7 @@ export default function DonggongTool() {
           </select>
         </label>}
         <Bad at={at('birth')}><BirthInput label="当家人的生日（选填）" value={form.birth} onChange={(v) => set({ birth: v })} extra={shuExtra(form.birth, gz)} /></Bad>
+        <NearNote jia={jia} birth={form.birth} />
         <Bad at={at('year')}><label>从哪一年看起<input inputMode="numeric" maxLength={4} value={form.year} onChange={(e) => set({ year: e.target.value.replace(/\D/g, '') })} /></label></Bad>
       </Form>
       <Live say={a ? '三年逐月已列出' : ''} />
@@ -267,7 +268,7 @@ export default function DonggongTool() {
               yearsOf(y),
               <>{yearSay(y)}<small>{tidy(y.bad.length ? why
                 : allNo ? `${why ? `${why.replace(/；不算大忌$/, '') /* 结论是「都不宜动工」，不接一句「不算大忌」 */}；` : ''}逐月看没有「平」以上的日子`
-                  : y.minor.length ? why : '看下面每个月的标记')}</small></>,
+                  : y.minor.length ? `${why}${lvs.filter((l) => l === '不宜').length * 2 > lvs.length ? '；不宜的月份另有整月的忌，看下面每个月' : ''}` /* 多半月份不宜，理由不能只剩「不算大忌」（盲审七 y37f-5） */ : '看下面每个月的标记')}</small></>,
             ];
           };
           return (
@@ -285,7 +286,7 @@ export default function DonggongTool() {
                   ...a.years.filter((y) => !flatYears.includes(y) || y === flatYears[0]).map(yearRow),
                 ]}
               />
-              {ran && <SaveBirth me={{ birth: ran.birth }} />}
+              {ran && <SaveBirth me={{ birth: ran.birth, ...bornOf(jia, ran.birth) }} />}
               <Todo
                 items={[
                   // 第十轮 p22-11：没有「好」「平」月时不再叫人挑「好」「平」

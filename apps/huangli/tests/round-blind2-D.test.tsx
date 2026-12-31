@@ -66,8 +66,8 @@ it('时辰盘每格是按钮，念得出过没过', () => {
   const { container } = render(<HourClock tap now="巳" hours={hours as never} caption="" />);
   const b = [...container.querySelectorAll('.zl-tap')].map((x) => x.getAttribute('aria-label'));
   expect(b).toHaveLength(12);
-  expect(b[4]).toBe('辰时，吉，已过，看原因');
-  expect(b[6]).toBe('午时，吉，看原因');
+  expect(b[4]).toBe('辰时，7–9 点，吉，已过，看原因');
+  expect(b[6]).toBe('午时，11–13 点，吉，看原因');
 });
 
 it('胎神表连这个月的一起算：腊月在床', () => {

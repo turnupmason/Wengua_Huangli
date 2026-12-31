@@ -15,6 +15,19 @@ html:has(.share-preview) { overflow: hidden; } /* 后面那页不跟着滚（a11
 .share-one.is-tall { min-height: 62vh; align-content: center; } /* 图还没解出来就占住，弹层不先缩成一条（盲审五 w46m） */
 .share-one img { width: auto; max-width: 100%; height: auto; max-height: 62vh; }
 @media (min-width: 640px) and (min-height: 800px) { .share-one.is-tall img { max-height: 76vh; } } /* 平板上长图缩得太窄，字看不清（盲审六 x30f-15） */
+/* 手机横过来：图在左、按钮在右，图占满高（盲审七 y44f-5） */
+@media (min-width: 640px) and (max-height: 500px) {
+  .share-preview-box { grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center; column-gap: 20px; width: min(620px, 100%); }
+  .share-preview-box > :is(.share-strip, .share-one) { grid-row: 1 / span 3; width: 240px; }
+  .share-preview-box .share-strip { --pic: 210px; gap: 30px; margin: -8px 0; padding: 8px 0; }
+  .share-preview-box .share-one.is-tall { min-height: 0; }
+  .share-preview-box .share-one img { max-height: calc(100dvh - 66px); }
+  .share-preview-box > :not(.share-strip, .share-one) { grid-column: 2; margin-top: 0; }
+  .share-preview-box { grid-template-rows: 1fr auto 1fr; }
+  .share-preview-box > .share-looks, .share-preview-box > .share-one + .share-preview-tip { align-self: end; }
+  .share-preview-box > .share-looks { gap: 6px; }
+  .share-preview-box > .share-strip ~ .share-preview-btns { align-self: start; }
+}
 /* 几个样子并排，中间一张，两边露一条边：看得出还能往旁边翻 */
 .share-strip {
   --pic: min(100% - 60px, (100vh - 330px) * 0.75); --pic: min(100% - 60px, (100dvh - 330px) * 0.75);
@@ -28,6 +41,8 @@ html:has(.share-preview) { overflow: hidden; } /* 后面那页不跟着滚（a11
 .share-pic-wait { display: block; border-radius: 10px; background: var(--paper-2, rgba(120, 110, 90, 0.14)); }
 .share-looks { display: flex; justify-content: center; gap: 8px; margin-top: -10px; }
 .app .share-looks button { min-width: 84px; min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo-2); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+html:is([data-fs='2'], [data-fs='3']) .share-preview-tip { line-height: 2; }
+html:is([data-fs='2'], [data-fs='3']) .share-preview-tip > span:first-child { display: block; line-height: 1.5; } /* 大字：话一行、几个钮另一行，不挤在一起（盲审七 y40m-10） */
 .share-preview-tip { margin: 0; text-align: center; font: var(--fs-sm) var(--sn); color: var(--mo-3); }
 /* 字下面的横线不变，点得到的地方上下各多 12px */
 .share-preview-tip > button.dj-inline { position: relative; margin-left: 0.6em; } /* 不和前一句连成「已换成长图换一句」（盲审六 x42m-5） */

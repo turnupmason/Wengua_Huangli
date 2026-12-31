@@ -130,6 +130,7 @@
 
 /* A4 日课表 */
 .print-wrap { display: grid; gap: 12px; justify-items: center; }
+.ps-paper { scroll-margin-top: calc(var(--app-safe-top, 0px) + 64px); } /* 点「放大阅读」停在这里，顶栏不压住抬头 */
 .print-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; max-width: 210mm; }
 .print-tools button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--mo); background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
 /* 第三轮 6：只管工具条里直接放的那几句说明；原来写成所有 span，tidy 套的排版小块（.alm-nw）行距被改成默认值（e2e/span-leak.cjs） */
@@ -279,6 +280,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
   .pro-print.print-wrap .ps-table tbody td[data-f="用事"] { grid-column: 1 / -1; font-weight: 600; }
   .pro-print.print-wrap .ps-table tbody td[data-f="时辰"] { grid-area: 2 / 2; }
   .pro-print.print-wrap .ps-table tbody td[data-f="农历"] { grid-column: 1 / -1; }
+  .pro-print.print-wrap .ps-check .ps-table tbody td:is([data-f="公历"], [data-f="时辰"]) { grid-area: auto / 1 / auto / -1; } /* 核对单的时辰常是一长句，不挤在半栏里（盲审七 y40m-12） */
   .pro-print.print-wrap .ps-table tbody td:last-child { grid-column: 1 / -1; border-bottom: 0; }
   .pro-print.print-wrap .ps-table tbody td::before { content: attr(data-k); display: block; font-size: 8.5pt; color: #666; }
 }
@@ -286,6 +288,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .print-sheet { overflow-wrap: anywhere; }
 .ps-sign > div { min-width: 0; }
 .print-sheet.ps-check { page: hedui; }
+.print-sheet.ps-check:lang(zh-Hant) { page: hedui-fan; }
 /* J-16：「依据与所忌」最长，农历栏收窄一些让给它，格子上下留白也收一点 */
 .print-sheet.ps-check :is(.ps-small, .ps-meta, .ps-qi) { font-family: inherit; } /* 说明、做七、先后次序和正文同一种字，只小一点（盲审六 x35m-19） */
 .print-sheet.ps-check .ps-table .ps-c-lunar { width: 8.4em; }
@@ -294,6 +297,11 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
   size: A4;
   margin: 12mm;
   @bottom-center { content: "第 " counter(page) " 页 / 共 " counter(pages) " 页"; font: 9pt sans-serif; color: #555; }
+}
+@page hedui-fan {
+  size: A4;
+  margin: 12mm;
+  @bottom-center { content: "第 " counter(page) " 頁 / 共 " counter(pages) " 頁"; font: 9pt sans-serif; color: #555; }
 }
 @media print {
   /* justify-items 放回默认：新一点的 Chromium 对块级盒子也认「居中」，单子会缩成内容那么宽（只有一件事时整张窄一圈、时辰折行） */
@@ -326,7 +334,6 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 
 /* 打印单：分金空栏、馆址电话与盖章处（第三轮 G-06、G-32） */
 .ps-fenjin { margin-top: 2mm; }
-.ps-fenjin span + span { margin-left: 6mm; }
 .ps-sign { display: flex; justify-content: space-between; align-items: flex-start; gap: 6mm; }
 .ps-seal { flex: none; margin-inline-end: 1px; display: inline-flex; align-items: center; justify-content: center; width: 22mm; height: 22mm; border: 1px dashed #8a2c22; color: #b98a84; font: 9pt 'Noto Sans SC', sans-serif; }
 .print-tools .ps-style { display: inline-flex; gap: 10px; margin-right: 8px; min-height: 44px; padding-block: calc((44px - 1lh) / 2); font: var(--fs-md) var(--sn); color: var(--mo); }
@@ -347,7 +354,6 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .ps-red-body .ps-lat { text-orientation: mixed; }
 .print-sheet.ps-red h1 { margin: 0 0 0 6mm; font: 600 2em var(--ps, 'Noto Serif SC', serif); letter-spacing: 0.4em; }
 .ps-red-meta, .ps-red-body .ps-fenjin { margin: 0 0 0 4mm !important; font-size: max(0.83em, 12px); color: #000; }
-.ps-red-body .ps-fenjin span + span { margin: 6mm 0 0; }
 .ps-red-item { margin: 0 0 0 3mm; padding: 0 0 0 3mm; border-left: 1px solid rgba(40, 10, 5, 0.35); }
 .ps-red-item h2 { margin: 0 0 0 1mm; font: 600 1.25em var(--ps, 'Noto Serif SC', serif); letter-spacing: 0.2em; }
 /* 第三十批 7-4：最后一项紧挨落款时，两条竖线并成一条 */
@@ -559,6 +565,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .app .pro-page button.pro-later + .pro-form { margin-top: 16px; }
 /* 设计复审 g3：竖排单堂号原是全单最小的字（固定 13pt，正文随缩字到 24pt），改和用事标题同级；盖章框里的字和落款小字一样大 */
 .print-sheet.ps-red .ps-red-body .ps-office { font: 600 1.25em var(--ps, 'Noto Serif SC', serif); letter-spacing: 0.3em; }
+.print-sheet.ps-red .ps-red-body h1 .ps-office { font-size: .62em; margin-block-start: .6em; display: inline-block; }
 .print-sheet.ps-red footer.is-bare { border-right: 0; padding: 0; }
 /* 设计复审 g3：工具条固定两行——两个按钮各半宽；勾选项靠左、「放大阅读」靠右；底下「返回」和顶上一样是文字链接 */
 @media (max-width: 600px) {
@@ -587,7 +594,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .app .pro-page .pro-form > .pro-check + .pro-check, .app .pro-page .pro-form > p.pro-why + .pro-check { margin-top: -12px; }
 /* 正看到的那一步浅底加一道线，别的两步字淡一档；三格本来就是按钮，小字不加下划线（深色 4：原来像三个链接，看不出在哪一步） */
 .app .pro-page .pro-steps button[aria-current] { background: var(--zhu-soft); box-shadow: inset 0 -2px var(--mo); }
-@media (min-width: 681px) { .pro-steps button:first-of-type { border-radius: 11px 0 0 11px; } .pro-steps button:last-of-type { border-radius: 0 11px 11px 0; } } /* 选中那格的底色跟着外框圆角，不露直角（盲审 s30） */
+@media (min-width: 681px) { .pro-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pro-steps button:first-of-type { border-radius: 11px 0 0 11px; } .pro-steps button:last-of-type { border-radius: 0 11px 11px 0; } } /* 选中那格的底色跟着外框圆角，不露直角（盲审 s30） */
 .app .pro-page .pro-steps button:not([aria-current]), .app .pro-page .pro-steps button:not([aria-current]) small { color: var(--mo-3); font-weight: 400; }
 /* 设计复审 g3-29：勾选框下面的说明小字 */
 .app .pro-page .pro-form .pro-check:has(> small) { display: grid !important; grid-template-columns: 22px minmax(0, 1fr); row-gap: 0; }
@@ -664,7 +671,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .app .pro-page button.pro-later.is-quiet { border-color: var(--rule-2); color: var(--mo-2); font-weight: 400; }
 /* 定稿以后的几颗（到时提醒、放进日历、导出、接着排做七）：一样宽、一样高、一样的框（报告 D） */
 .app .pro-page :is(.pro-after :is(.pro-later, .home-acts button:not(.is-quiet), .add-cal > button), .pro-export) { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin: 0; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-md)/1.5 var(--sn); text-decoration: none; }
-#pro-review > :is(.alm-lock, .pro-final, .pro-after) + .pro-export { margin-top: 12px; }
+#pro-review > * + .pro-export { margin-top: 12px; }
 /* v12-N5：没选时辰的几件，各给一颗回去选的按钮 */
 .pro-nohour button { min-height: 44px; margin: 8px 8px 0 0; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
 /* p19-2：成服照礼办 */
@@ -989,3 +996,35 @@ html:is([data-fs='2'], [data-fs='3']) .app .pro-page .alm-pagehead h2.is-long { 
 /* 导入预览那格勾选：不当按钮画框，框和字对齐（盲审五 w22m-6） */
 .pro-io .pro-import .pro-check { align-items: center; margin: 4px 0; padding: 0; border: 0; }
 .app .pro-io .pro-import .pro-check > input[type='checkbox'] { align-self: center; margin: 0; }
+/* 有一句手写的话停在「照样写」没点：定稿键下面也说一声（第七轮 y35f-1） */
+.pro-held { display: none; }
+body:has(.say-held) .pro-held { display: block; }
+.app .pro-page .print-tools > .pro-why, .app .print-tools > .pro-why { margin: 0; } /* 样单上那句和「竖排红单」勾选框同一条中线（盲审七 y44f-16） */
+.app #pro-review .pro-when > span:first-child { min-width: 10.6em; }
+@media (min-width: 430px) { .app #pro-review .pro-when > span:first-child { min-width: 11em; } } /* 日子长短不一，等级、时辰两列也对齐（盲审七 y23m-7） */
+/* 平板、电脑上：客户称呼、馆址常写得长，各占一整行；做七那句、时辰的提醒、「单子上印的理由」也不夹在输入框旁边折碎（盲审七 y35f-20、21、25） */
+@media (min-width: 681px) {
+  .app .pro-page .pro-form > :is(label:has(> #pro-client), label:has(> [aria-label='馆址']), .pro-pair:has(> .pro-zuoqi), details.pro-say, p.pro-warn) { grid-column: 1 / -1; }
+  .app .pro-page .pro-form > .pro-pair:has(> .pro-zuoqi) > .pro-zuoqi { grid-column: 1 / -1; }
+  .app .pro-page .pro-form > label > :is(#pro-client, [aria-label='馆址']) { max-width: 40em; } /* 电脑宽屏上不拉成一长条 */
+}
+/* 核对单屏上：「正月廿四（己卯日）」「午时（11–13 点，」各放得进一行；用整数，栏名和下面的竖线才对得上（盲审七 y35f-11、12） */
+@media screen and (min-width: 601px) { .pro-print .ps-check .ps-w-lunar { width: 160px; } .pro-print .ps-check .ps-w-hour { width: 124px; } }
+/* 做七那一框和落款之间别太挤（盲审七 y35f-17） */
+.pro-print .ps-client .ps-end .ps-qi { margin-bottom: 7mm; }
+/* 两日比较：两栏的「定」贴底对齐（盲审七 y35f-24）；手机上另有一套 */
+@media (min-width: 681px) { .pro-cmp .pro-cmp-top > td { position: relative; padding-bottom: 64px; } .pro-cmp .pro-cmp-top .pro-acts { position: absolute; inset: auto 10px 10px; margin: 0; } }
+/* 只办一件的横排客户单：那一框提到抬头下面，日子、时辰、理由放大（--ps-k 由 printFit 量出来，一页放得下的最大一档），空白留在落款上方（盲审七 y09m-14）；手机上照旧按屏宽排 */
+@media print, screen and (min-width: 601px) {
+  .pro-print .ps-card.ps-one .ps-table tbody > tr:not(.ps-end) { grid-template-columns: repeat(auto-fit, minmax(16em, 1fr)); font-size: calc(1em * var(--ps-k, 1)); } /* 字放大了，日子、时辰一行排不下就各占一行 */
+  .pro-print .ps-card.ps-one .ps-table tbody > tr:first-child:not(.ps-tail, .ps-end) { margin-top: 3mm; }
+  .pro-print .ps-card.ps-one .ps-table tbody td[data-f="公历"] { align-self: baseline; padding-bottom: 0; }
+  .pro-print .ps-card.ps-one .ps-table tbody td[data-f="时辰"] { grid-area: auto; order: -1; padding: 0 0 1.5mm 4mm; align-self: baseline; text-align: start; }
+  .pro-print .ps-card.ps-one .ps-table .ps-note { font-size: min(1em, calc(1em / var(--ps-k, 1))); } /* 意见常写得长，不跟着放大 */
+  .pro-print .ps-card.ps-one .ps-table tbody > tr.ps-end:has(.ps-qi) { flex: 1; margin-top: 2mm; }
+  .pro-print .ps-card.ps-one .ps-table tr.ps-end:has(.ps-qi) > td > div { display: flex; flex-direction: column; height: 100%; }
+  .pro-print .ps-card.ps-one .ps-table tr.ps-end:has(.ps-qi) footer { margin-top: auto; }
+  .pro-print .print-sheet.ps-client.ps-one.ps-big:has(.ps-qi) { font-size: 12pt; } /* 底下还有做七：整张小一号，不掉到收紧那一档 */
+}
+/* 一天候选都没有时，「最早要到」和下面「往后看」一样宽（盲审七 y35f-23） */
+.app .pro-page .pro-card > button.pro-later:has(+ .pro-laters) { width: 100%; }

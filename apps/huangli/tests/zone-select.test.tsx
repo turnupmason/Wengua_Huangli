@@ -20,3 +20,14 @@ it('选择器只显示城市，完整的办事地时区在下方独立换行', (
   expect(select.selectedOptions[0].textContent).toBe('布宜诺斯艾利斯'); // 第八轮 D11：只列中文常用城市
   expect([...select.options].filter((o) => /[A-Za-z]/.test(o.textContent ?? ''))).toEqual([]);
 });
+
+it('在页面里换了时区重开：停回那一格、照样开着，只认一次；设置窗里的不管（盲审七 y58m-11）', () => {
+  const seen = vi.fn(); Element.prototype.scrollIntoView = seen;
+  sessionStorage.setItem('huangli.zoned', 'sel');
+  render(<div className="app-fs-menu"><ZoneSelect /></div>);
+  expect(sessionStorage.getItem('huangli.zoned')).toBe('sel');
+  const { container } = render(<details><summary>更换办事地时区</summary><ZoneSelect /></details>);
+  expect(container.querySelector('details')!.open).toBe(true);
+  expect(seen).toHaveBeenCalled();
+  expect(sessionStorage.getItem('huangli.zoned')).toBeNull();
+});

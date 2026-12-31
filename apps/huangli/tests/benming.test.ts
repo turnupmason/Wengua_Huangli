@@ -84,7 +84,7 @@ describe('本命与流年页面', () => {
     fireEvent.click(screen.getByRole('button', { name: '看本命' }));
     await vi.waitFor(() => expect(scroll).toHaveBeenCalledWith({ block: 'start', behavior: 'instant' }));
     const text = document.querySelector('.dj-result')!.textContent!;
-    for (const h of ['太岁', '值年星', '别动土的方位', '大事避开的日子', '每个月别动土的方位', '吉星这一年、每月到哪', '全部要避开的日子']) expect(text).toContain(h);
+    for (const h of ['太岁', '值年星', '别动土的方位', '大事避开的日子', '每个月别动土的方位', '吉星这一年、每月到哪', '冲得最正的和本命日，全年在哪天']) expect(text).toContain(h);
     expect(text).toContain('冲太岁');
     expect(text).toMatch(/虚岁 43/);
     expect(text).not.toMatch(/undefined|NaN|null|\[object|\$|[{}]/);

@@ -10,8 +10,8 @@ export const NO_HOUR_SAY = '但白天没有合适的时辰：约好了的照常�
  * 只在白天没有好钟点时说，这时盘上有「大凶」的先叫人避开那几段（worstOr），v 里本来不列标凶的（盲审三 t24m-1：7–9、13–15 点大凶，只叫避开 9–11、17–19 点）。
  */
 export const roadHour = (v?: string) => (v === undefined ? '' : v ? (v.startsWith('最') ? v : `避开 ${v}`) : '几点上路都行');
-/** w：goodHours 的 w，白天「大凶」的几段。 */
-export const worstOr = (w = '', v = '') => (w ? `最要避开 ${w}` : v);
+/** w、out：goodHours 的「大凶」几段、加上长途避的。只有大凶的说「最要避开」；两样都有的合成一份，不漏长途避的（盲审七 y25m-1）。 */
+export const worstOr = (w = '', out = '') => (w && w === out ? `最要避开 ${w}` : out);
 /** 判定那边（decisive.ts hourUse）只知道这件事自己的时辰，不知道那天的盘：先留这几个字，拿到 v 再换成上面那句。 */
 export const ROAD_ANY = '按方便的钟点走';
 export const roadIn = (say: string, v?: string) => (say.endsWith(ROAD_ANY) ? say.slice(0, -ROAD_ANY.length).replace('白天没有吉时，', '') + roadHour(v) : say).replace(/，$/, '');

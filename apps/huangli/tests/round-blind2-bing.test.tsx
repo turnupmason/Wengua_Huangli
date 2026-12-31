@@ -59,7 +59,7 @@ describe('卡上的提醒', () => {
   });
   it('家有孕妇安床：说清哪几个月、能等到什么时候', () => {
     expect(taishenHeed('腊月十六', '壬寅', 'anchuang')).toMatch(/农历.*正月/);
-    expect(taishenHeed('腊月十六', '壬寅', 'banjia')).toContain('搬家时床先不动');
+    expect(taishenHeed('腊月十六', '壬寅', 'banjia')).toContain('搬家时床请别人搬，摆好就别再挪');
     expect(taishenHeed('腊月十六', '壬寅', 'titou')).toBe('');
   });
   it('搬家的钟点说的是进新家门', () => {

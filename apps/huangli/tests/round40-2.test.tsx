@@ -170,8 +170,8 @@ describe('30 天重走里报的（r24h-1、r10h-1、N16h、L01h-4）', () => {
     const xs = await cutMonths('2027-01-23', 5);
     expect(xs.map((x) => x.date.slice(0, 7))).toEqual(['2027-02', '2027-03', '2027-04', '2027-05', '2027-06']);
     xs.forEach((x, i) => {
-      if (!x.why) { expect(weekOf(x.date)).toMatch(/[六日]/); expect(lunarMd(x.date).m).not.toBe(1); expect(x.say).toMatch(/^周[六日] \d+–\d+ 点$/); }
-      else if (/下班/.test(x.why)) expect(x.say).toMatch(/^周. (17–19|19–21) 点$/);
+      if (!x.why) { expect(weekOf(x.date)).toMatch(/[六日]/); expect(lunarMd(x.date).m).not.toBe(1); expect(x.say).toMatch(/^\d+月\d+日（周[六日]） \d+–\d+ 点$/); }
+      else if (/下班/.test(x.why)) expect(x.say).toMatch(/^\d+月\d+日（周.） (17–19|19–21) 点$/);
       else expect(x.why).toMatch(/正月/);
       expect((Date.parse(x.date) - Date.parse(i ? xs[i - 1].date : '2027-01-23')) / 864e5).toBeGreaterThanOrEqual(21);
     });

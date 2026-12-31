@@ -1,8 +1,8 @@
 /** 提醒页「定好的日子」导出：每一天带上那件事的好时辰（第十一轮 r02-4：原来只有日期，会员算出来的时辰没带走）。没开通、断网的照旧只有日子。 */
 import { cutAfter } from '../domain/cutAfter';
 import { chosenZone, EVENT_LIST, nowClock } from '../domain/almanacShared';
-import { farZone, thereOnly } from '../domain/placeClock';
-import { fixedDay, goAnyway, shareBase, ZANG_EV } from '../domain/calendarShare';
+import { thereOnly } from '../domain/placeClock';
+import { fixedDay, goAnyway, shareBase, whoseClock, ZANG_EV } from '../domain/calendarShare';
 import { isSang } from '../domain/plain';
 import { calAm, calTimes, calUrl } from '../domain/calTimes';
 import { clockSet, hourPlan } from '../domain/decisive';
@@ -23,7 +23,7 @@ import { calIn, memoIcs, thenOf } from './nextAsk';
 import { pickDefaults } from './pickArgs';
 import { readAsk } from './homeLine';
 import { readRemind } from './remindStore';
-import { hourSay } from './homePlan';
+import { hourSay, sheetArgs } from './homePlan';
 import { badLines } from './pickedCheck';
 import { comingDates, daysTo, toldAt, type Coming } from './picked';
 
@@ -42,7 +42,7 @@ export async function dailyIcs(eve: boolean, after = ''): Promise<IcsDay[]> {
   const g = guonian(today, readRemind().zao), fest = new Set(nianPut(g) ? g.rows.map((x) => x.date) : []);
   if (fest.size) days = days.filter((x) => !fest.has(x.d) || !(eve || nianOf(x))).map((x) => (fest.has(x.d) ? { ...x, e: undefined, n: undefined } : x));
   const at = (d: string) => ({ uid: `${d.replace(/-/g, '')}-daily`, ...(eve ? { date: plus(d, -1), at: [20, 21] as [number, number], every: '晚上' as const } : { date: d, every: '早上' as const }) });
-  const xs = (await planned({ daily, ta: 'off' }, days, await myTalks(days))).filter((n) => n.at.endsWith(daily)).map((n) => ({ n, d: plus(n.at.slice(0, 10), eve ? 1 : 0) })).filter(({ d }) => d > after && !own.has(d)).slice(0, 30);
+  const xs = (await planned({ daily, ta: 'off' }, days, await myTalks(days, true))).filter((n) => n.at.endsWith(daily)).map((n) => ({ n, d: plus(n.at.slice(0, 10), eve ? 1 : 0) })).filter(({ d }) => d > after && !own.has(d)).slice(0, 30);
   if (!xs.length) return [];
   return [...xs.map(({ n, d }): IcsDay => {
     const [head, ...rest] = n.daily ? cutAfter(n.body.replace('往后的，打开一下 App 才接着说。', ''), '。') : [n.title, n.body]; // 出车那天是另一条
@@ -66,13 +66,13 @@ export const pickedIcs = (picks: Pick<Coming, 'name' | 'date' | 'event' | 'hash'
   if ((name === '返程' || (event === 'chuxing' && HOMING.test(name))) && !goAt(date)) return day; // 票早定了，没填几点的放成全天，不写时辰（r08-32-1）
   const go = event === 'chuxing' && goAt(date); // 自己定了几点走的，日历里就写那个点
   if (go) return { ...day, note: `${clockOf(go)}出发`, ...(go.endsWith(':00') && go < '23' ? { at: [+go.slice(0, 2), +go.slice(0, 2) + 1] as [number, number] } : {}) };
-  const { couple, zhu } = pickDefaults(event, jia, today, date);
+  const { couple, zhu } = (await sheetArgs(event, date)) ?? pickDefaults(event, jia, today, date);
   const b = toldAt(event, date)?.hour ? null /* 对方那边算好的，照他那段（r12h-1） */ : await fetchBasis(date, event, couple, zhu).catch(() => null);
   if (!b?.hours) {
     // 十二个时辰是会员的；免费也有的那一段钟点照写
     const say = await hourSay({ event, name, date });
-    const m = /^钟点挑(.时（(?:\S+时间 )?(\d+)–(\d+) 点[^）]*）)/.exec(thereOnly(say));
-    return calAm({ ...day, ...(say && !m ? { note: [say, day.note].filter(Boolean).join('。') } : {}) /* 没有好钟点的也写一句（r36d-1） */, ...(m ? { hours: m[1].replace(/（\S+时间 /, '（') /* 和以前存下的比，不当成钟点变了 */, ...(farZone(event, date) === 'Asia/Shanghai' ? { note: ['时辰按北京时间', day.note].filter(Boolean).join('。') } : {}), ...(+m[2] >= 5 && !chosenZone(event) ? { at: [+m[2], +m[3]] as [number, number] } : {}) } : {}) }, event, name);
+    const m = /^(?:钟点挑|时辰定在)(.时（(?:\S+时间 )?(\d+)–(\d+) 点[^）]*）)/.exec(thereOnly(say));
+    return calAm({ ...day, ...(say && !m ? { note: [say, day.note].filter(Boolean).join('。') } : {}) /* 没有好钟点的也写一句（r36d-1） */, ...(m ? { hours: m[1].replace(/（\S+时间 /, '（') /* 和以前存下的比，不当成钟点变了 */, note: [whoseClock(date, event), day.note].filter(Boolean).join('。'), ...(+m[2] >= 5 && !chosenZone(event) ? { at: [+m[2], +m[3]] as [number, number] } : {}) } : {}) }, event, name);
   }
   const { ban, win } = hourPlan(event, b.judged?.cautions, b.hours, couple);
   const t = calTimes(date, b.hours, ban, win, event, !!fixedDay(b.judged?.cautions ?? []));

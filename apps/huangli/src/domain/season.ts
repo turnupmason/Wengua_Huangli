@@ -14,8 +14,8 @@ type Row = [key: string, name: string, at: [number, number] | string, what: stri
 const ROWS: Row[] = [
   ['laba', '腊八', [12, 8], '喝腊八粥，豆子前一晚先泡上。'],
   ['weiya', '尾牙', [12, 16], '商家做牙，拜土地公、请员工吃饭。', '拜土地公'],
-  ['xiaonian', '北方小年', [12, 23], '送灶君、扫尘，广东叫「谢灶」。北方多在这天（廿三），南方多在第二天（廿四）。送灶在傍晚以后就好，不用另挑时辰。', ''],
-  ['xiaonian2', '南方小年', [12, 24], '和前一天的北方小年一样，送灶君、扫尘，广东叫「谢灶」。南方多在这天（廿四），傍晚以后就好。', ''],
+  ['xiaonian', '北方小年', [12, 23], '送灶君，广东叫「谢灶」。北方多在这天（廿三），南方多在第二天（廿四）。送灶在傍晚以后就好，不用另挑时辰。', ''],
+  ['xiaonian2', '南方小年', [12, 24], '和前一天的北方小年一样，送灶君，广东叫「谢灶」。南方多在这天（廿四），傍晚以后就好；北方多在这天扫房子。', ''],
   ['nian28', '年廿八', [12, 28], '广东、港澳、新马一带这天大扫除，叫「洗邋遢」；北方多在廿四扫。', ''],
   ['chuxi', '除夕', [12, 30], '贴春联、拜祖先、吃团年饭、守岁。', '贴春联、拜祖先', '贴春联、拜祖先赶在团年饭以前就好'],
   ['chuyi', '大年初一', [1, 1], '拜年、派红包。', '拜年', '拜年多在上午'],
@@ -47,7 +47,7 @@ export function seasons(today: string, all = false, zao?: '23' | '24'): Season[]
     return termDay(y + k, at);
   };
   return ROWS.filter(([key]) => (all || !QUIET.has(key)) && !(zao && key === (zao === '24' ? 'xiaonian' : 'xiaonian2')))
-    .map((x): Row => (zao && x[0].startsWith('xiaonian') ? ['xiaonian', '小年，送灶', x[2], ROWS.find(([k]) => k === 'xiaonian')![3].replace(zao === '23' ? /，广东叫「谢灶」|北方多在[^。]*。/g : /北方多在[^。]*。/, ''), x[4]] : x))
+    .map((x): Row => (zao && x[0].startsWith('xiaonian') ? ['xiaonian', '小年，送灶', x[2], ROWS.find(([k]) => k === 'xiaonian')![3].replace(zao === '23' ? /，广东叫「谢灶」|北方多在[^。]*。/g : /北方多在[^。]*。/, '').replace('送灶君', zao === '24' ? '送灶君、扫房子' : '送灶君').replace(/$/, zao === '23' ? '第二天（廿四）扫房子。' : '') /* 老话「廿四，扫房子」（盲审七 y24f-Z3） */, x[4]] : x))
     .map(([key, name, at, what, hour = '办事' /* 不带「出门」：出远门避开几点另有一句（32j-1） */, usual]) => ({ key, name, what, hour, ...(usual ? { usual } : {}), date: [0, 1].map((k) => on(at, k)).find((x) => x >= today)! })).map((s) => ({ ...s, what: s.what.replace('{前一天}', mdOf(plus(s.date, -1))) }) /* 拜天公：是哪天夜里 */).sort((a, b) => a.date.localeCompare(b.date));
 }
 /**

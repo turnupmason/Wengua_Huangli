@@ -2,12 +2,12 @@
  * 推算工具（合婚、解梦、起名）的分享：竖版图片（1080 宽 PNG，高随内容，版式同「把这一天告诉家人」）与复制文字。
  * 第三轮试用 n1 y1 n2：推算结果要能做成图发给家人。只画已算出的结果，不另加判断，不出内部用语。
  */
-import { currentLang, follow } from '../../domain/lang';
+import { follow } from '../../domain/lang';
 import { cardLine } from './cardLine';
 import { haptic } from '../../services/haptic';
 import { dateLabel } from '../../domain/calendarShare';
 import { shareBase } from '../../domain/shareBase';
-import { BAND, IL, IR, PAD, ROW, RULE, SANS, SERIF, W, fold, footH, paintFooter, paintLeaf, paintRows, qrOf, renderPng, rowsH, rule, tailHalf, withLooks } from '../../domain/shareImage';
+import { BAND, IL, IR, PAD, ROW, RULE, SANS, SERIF, W, fold, footH, paintFooter, paintLeaf, paintRows, qrOf, renderPng, rowsH, rule, squeezed, tailHalf, withLooks } from '../../domain/shareImage';
 import { showPreview } from '../../domain/shareDelivery';
 import './copy-box.css';
 
@@ -56,8 +56,7 @@ export function wrapRows(measure: (s: string) => number, text: string, width: nu
 
 export { CARD_NOTE } from '../../domain/shareImage';
 export { cardLine };
-/** 连着的两个标点挤掉半个字的空（「怕。「水」」「」，」），和页面上一样；切成几段，每段前收回半个字。 */
-export const squeezed = (s: string) => currentLang() === 'fan' ? [s] /* 繁体的标点在格子正中，收半个字会叠上 */ : s.replace(/([，。、；：」』）》](?=[，。、；：！？「『（《」』）》])|[「『（《](?=[「『（《]))/g, '$1\u0000').split('\u0000');
+export { squeezed };
 /** 大字两行从哪个字起换行：「左耳鸣：……；右耳鸣：……」两边各带冒号的在分号后（f30-5：原来在头一个冒号后断成「左耳鸣：｜留心不顺的事；右耳鸣：大吉」）；其余在冒号后。没有返回 0。 */
 export const bigCut = (big: string) => { const semi = big.indexOf('；') + 1; return semi && big.slice(0, semi).includes('：') && big.slice(semi).includes('：') ? semi : big.indexOf('：') + 1; };
 /** 冒号（或上面说的分号）前后各占一行时大字用多大：84 放不下就小一号，最小 64；再放不下返回 0，照老办法（结论两行、前半截放小字）。 */
@@ -160,7 +159,7 @@ export async function shareCard(x: ToolCard) {
   const id = /^#\/tuisuan\/([a-z]+)/.exec(location.hash)?.[1];
   const now = new Date();
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  x = { ...x, qr: x.qr ?? (id ? { url: `${shareBase()}#/tuisuan/${id}`, caption: x.sang ? '扫码自己排一份' /* 不带过世的日子，扫开是空表（盲审五 w48m-6） */ : '扫码自己算一算' } : undefined), sub: x.sub ?? (/今天|今日/.test(`${x.big}${x.lines.join('')}`) ? dateLabel(today) : undefined) };
+  x = { ...x, qr: x.qr ?? (id ? { url: `${shareBase()}#/tuisuan/${id}`, caption: x.sang ? '扫码打开做七排期' /* 不带过世的日子，扫开是空表；发给亲戚，不请人家「自己排一份」（盲审七 y48f-12） */ : '扫码自己算一算' } : undefined), sub: x.sub ?? (/今天|今日/.test(`${x.big}${x.lines.join('')}`) ? dateLabel(today) : undefined) };
   const file = await toolCardFile(x);
   return file ? showPreview(file) : '';
 }

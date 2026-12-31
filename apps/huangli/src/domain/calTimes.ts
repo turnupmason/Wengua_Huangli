@@ -1,8 +1,8 @@
 /** 加到日历那一条的好时辰（第十轮复测 p29-N3、p37-N3；第十一轮 r02-4）：选日子页和提醒页「定好的日子」同一处算。 */
 import { calUrl } from './calUrl';
 export { calUrl };
-import { chosenZone,  overseas,  type EventId, type ZiliaoHour } from './almanacShared';
-import { byClock, goAnyway, shareBase, workClock } from './calendarShare';
+import { chosenZone, type EventId, type ZiliaoHour } from './almanacShared';
+import { byClock, goAnyway, shareBase, whoseClock } from './calendarShare';
 import { amLocal, endedHours, hoursFor, topHour } from './decisive';
 import type { IcsDay } from './ics';
 import { hourLabel, jieTag } from './hourSay';
@@ -19,7 +19,7 @@ export function calTimes(date: string, hours: ZiliaoHour[] | undefined, ban: Set
   return {
     hours: hs.map((h) => hourLabel(h)).join('、'),
     // 第十一轮 r12-5：人在国外、改按北京时间挑的，日历里写明，不然会按当地钟点赴约
-    note: workClock(date) || (zone && overseas(Date.parse(`${date}T12:00:00Z`)) ? '时辰按北京时间' : undefined),
+    note: whoseClock(date, ev && ev !== 'all' ? ev : undefined),
     ...(i >= 3 && !jieTag(hs[0]) && !zone ? { at: [2 * i - 1, 2 * i + 1] as [number, number] } : {}),
   };
 }

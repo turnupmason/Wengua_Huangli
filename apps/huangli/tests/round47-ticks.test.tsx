@@ -88,7 +88,7 @@ it('从手机日历点回来、勾过的不在这里：不说还差几样；定�
   render(<PrepList name="婚礼" event="jiaqu" date={D} today="2027-01-12" />);
   expect(flat(document.body.textContent)).not.toMatch(/还差|最急/); expect(btn(/发给TA/)).toBeUndefined(); cleanup();
   keepSent(tickHash('jiaqu', D, [JIU], () => '男2027-01-05')); render(<PrepList name="婚礼" event="jiaqu" date={D} today="2027-01-12" />);
-  expect(btn(/我这边也勾上/)).toBeUndefined(); /* 这边一样都没有，直接合上（r12l-4） */ expect(flat(document.body.textContent)).toMatch(/TA点开就合到一起：勾好1样，还差\d+样，最急的是婚庆/);
+  expect(btn(/我这边也勾上/)).toBeUndefined(); /* 这边一样都没有，直接合上（r12l-4） */ expect(flat(document.body.textContent)).toMatch(/勾好1样，还差\d+样，最急的是婚庆/);
 });
 
 it('说过「没勾过」的，再定一次也不再问', () => {

@@ -9,6 +9,7 @@
 .app .fm-four > * { display: block; min-width: 0; height: 3rem; margin: 0; padding: 0 6px 0 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; color: inherit; font: var(--fs-xs)/1.4 var(--sn); text-align: left; cursor: pointer; }
 .app .fm-four > * > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--mo-2); }
 @media (max-width: 359px) { .fm-head:has(> button) > small > span { display: none; } html .app.app .fm-four > * { display: flex; flex-direction: column; height: auto; min-height: 3rem; padding-bottom: 6px; } .app .fm-four > * > span { white-space: normal; } } /* 窄屏折成两行，不把最后两个字省成「…」；高跟着字走，第二行不压到下一格 */
+@media (max-width: 440px) { html[data-fs='1'] .fm-head:has(> button) > small > span { display: none; } } /* 「大」号字也放不下，不留半句「大事看…」 */
 .app .fm-four > * > span:first-child { color: var(--mo); font-size: var(--fs-sm); font-weight: 600; }
 .app .fm-four > [aria-expanded='true'] { box-shadow: inset 0 -2px var(--mo); } /* 线划在点中的那格底下（盲审 s02） */
 .app .fm-w { margin-left: 6px; font-weight: 600; color: var(--mo-3); }
@@ -44,7 +45,8 @@
 .app .fm-30 caption { padding: 0 0 6px; text-align: left; color: var(--mo-2); }
 .app .fm-30 :is(th, td) { padding: 0; border-top: 1px solid var(--rule); font-weight: 400; text-align: center; }
 .app .fm-30 thead th { padding: 6px 0; border-top: 0; color: var(--mo-2); }
-.app .fm-30 tbody th button { width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; white-space: nowrap; }
+.app .fm-30 tbody th button { width: 100%; min-height: 44px; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.app .fm-30 :is(thead th, .fm-w) { white-space: nowrap; }
 .app .fm-30 td .fm-w { margin: 0; }
 .app .fm-30 .fm-chong { display: block; margin: -10px 0 6px; text-align: left; color: var(--mo-2); }
 .app .fm-30 td .fm-why { margin: 0 0 8px; text-align: left; }
@@ -72,13 +74,13 @@ html:is([data-fs='2'], [data-fs='3']) .app .leaf-foryou > .fm-head > small { fle
 html[data-fs='3'] .app .fm-four > * > span { white-space: normal; }
 .app .leaf-foryou > .fm-daily { display: flex; align-items: center; min-height: 44px; margin-block: 2px -10px; color: var(--mo-2); font: var(--fs-sm)/1.4 var(--sn); text-decoration: none; }
 .app .leaf .leaf-foryou > .fm-daily { display: flex; } /* 上面那条 display 被 .leaf-extra a 的 inline-block 盖着，一直没生效 */
-.app .leaf-foryou > .fm-daily .go { margin: 0 3px 0 auto; padding-left: 8px; color: var(--mo-3); } /* 整行能点的，箭头靠最右，和下面「今天还能用」那行对齐 */
+.app .leaf-foryou > .fm-daily .go { margin: 0 0 0 auto; padding-left: 8px; color: var(--mo-3); } /* 整行能点的，箭头靠最右，和下面「今天还能用」那行对齐 */
 /* 每晚说一声要不要（只问一次）；点了就开 */
 .app .leaf-foryou > .fm-remind { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: var(--zhu-soft); }
 .app .fm-remind > p { flex: 1 1 100%; margin: 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo); }
 /* 头一天就地问的那句：话和两颗按钮排一行，整块高 36、连上下留白只比平常那行小字多占 8（原来高 93，把首屏的「宜」挤到底栏下面）。
    按钮照行内小按钮的规矩：样子高 34、字 14，能点的范围上 7 下 3 凑到 44（D-0046 第七节） */
-.app .leaf-foryou > .fm-remind.is-ask { justify-content: flex-end; margin-block: 4px 8px; padding: 1px 4px 1px 12px; }
+.app .leaf-foryou > .fm-remind.is-ask { justify-content: flex-end; margin-block: 1px 5px; padding: 4px 4px 4px 12px; } /* 上下外边让 3 给里面，两行字不顶着底色的边，总高不变（盲审七 y05f-12） */
 .app .fm-remind.is-ask > p { flex: 1 1 0; min-width: min-content; line-height: 1.25; } /* 320 宽超大字放不下时两颗钮一起折到第二行，不压在字上（r03h-P3） */
 .app .fm-yn { display: flex; flex: none; align-items: center; gap: 8px; }
 .app .is-ask > .fm-yn > button { flex: none; white-space: nowrap; position: relative; z-index: 1; min-height: 34px; font-size: var(--fs-sm); } /* z-index：下面「今天还能用」那行的点按范围往上伸，别盖住这两颗 */
@@ -92,6 +94,6 @@ html[data-fs='3'] .app .fm-four > * > span { white-space: normal; }
    「改钟点」「放到桌面上」包成一组（.fm-links）不拆：一行放不下整组折到第二行。链接样子高 34，能点的范围上 7 下 3 凑到 44（下面 3px 处就是「好时辰」那行的按钮，同问话那两颗） */
 .app .leaf-foryou > .fm-remind.is-said { gap: 0 8px; margin-block: 4px -2px; padding: 1px 10px 1px 12px; }
 .app .fm-remind.is-said > p { flex: 1 1 auto; min-width: 0; padding-block: 8px; line-height: 1.25; }
-.app .fm-remind > .fm-links { display: flex; flex: none; gap: 10px; }
+.app .fm-remind > .fm-links { display: flex; flex: 0 1 auto; flex-wrap: wrap; gap: 10px; }
 .app .leaf-extra.leaf-foryou > .fm-remind > .fm-links > a { position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 34px; padding: 0; color: var(--mo); font: 600 var(--fs-sm)/1.4 var(--sn); white-space: nowrap; text-underline-offset: 3px; }
 .app .leaf-extra.leaf-foryou > .fm-remind > .fm-links > a::after { content: ''; position: absolute; inset: -7px 0 -3px; }

@@ -3,19 +3,19 @@
  * NextThing 放在「就定这天」下面；LineMore 是首页倒数那一行点开看到的；DoneEarly 是「已经办完了」，Born 是「已经生了」，QuickFamily 是「顺手记一个」。
  */
 import { Fragment, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { bornOn, familyGz, noDue, jiaNames, type Jia, askSide, kidMarks, lateSay, loadStore, meBirth, twinsOne, unborn, useJia, wedSide } from '../services/jia';
+import { bornOn, noDue, jiaNames, askSide, kidMarks, lateSay, loadStore, meBirth, twinsOne, unborn, useJia, wedSide } from '../services/jia';
 import { ANNIV, asks, askSay, CAR, chainOf, doneOnce, doneSay, finWord, giftHash, giftOf, isCare, memoDone, memoOf, SCHOOL, scoreOf, TEMPLE, VAX, type Chain } from '../domain/after';
 import { nowClock, workOffset, type EventId } from '../domain/almanacShared';
 import { clock } from '../domain/callHome';
 import { farZone } from '../domain/placeClock';
 import { CALENDAR_ONLY } from '../domain/flags';
-import { goAnyway, shareBase } from '../domain/calendarShare';
+import { goAnyway, shareBase, whoseClock } from '../domain/calendarShare';
 import { calNow, type CalBack } from '../domain/calLink';
 import { toldOf, toldSay, type Told } from '../domain/told';
 import { FAR_DAYS, forShop, leftSay, sameShop, shopOf } from '../domain/countdown';
 import { errandOf, shown } from '../domain/errand';
 import { amLocal } from '../domain/decisive';
-import { behindSay, earlyNow, lateNow } from '../services/order';
+import { FAR_BED, behindSay, earlyNow, farBed, lateNow, nearMove, wineEarly } from '../services/order';
 import { dayFrom, dayOf, mdOf, occurrences, plus, weekOf } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import { guonian } from '../domain/guonian';
@@ -28,8 +28,8 @@ import { byWho, heard, known, later, PAIR, sentBy, sentOn, sentTicks, spent, tag
 import { Makeup, SeenNote } from './DoneSheet';
 import { prepOf, stageAt, stagesOf, stepsAhead, stepsOf, type Prep } from '../domain/nextThing';
 import { NAME_MAX, addFamily, cleanName, mournYear, readFamily, zuoqiDay } from '../services/family';
-import { AFTER_EVT, answerOf, undoDone, clearAnswer, askItem, askList, calFrom, clearOld, homeFar, DEBT, doneDates, settle, sameDebt, owing, examRun, runOfScore, scoreDay, useOpen, fixDay, isSmall, moreAfter, oldDay, openDates, dropHold, heldDates, holdLater, isOver, isScoreDue, graded, markDone, putAsk, readAsk, redoTicks, RESULT, sawTwice, setAnswer, setTicked, setTicksLost, moreBack, setOff, rawOff, rawTicks, ticked, ticksLost, twice, type Held, type LineItem, waiting, dayKey, isOut, NO_TERM, outKey, termKey, termOf } from '../services/homeLine';
-import { chongSay, deathDay, familyIcs, hourAll, hourLeft, hourLine, nextSangSay, OWN_AT, sameHour, sheetHour } from '../services/homePlan';
+import { AFTER_EVT, answerOf, undoDone, clearAnswer, askItem, askList, calFrom, clearOld, homeFar, DEBT, doneDates, settle, sameDebt, owing, examRun, runOfScore, scoreDay, useOpen, fixDay, isSmall, moreAfter, oldDay, openDates, yunDates, stopYun, dropHold, heldDates, holdLater, isOver, isScoreDue, graded, markDone, putAsk, readAsk, redoTicks, RESULT, sawTwice, setAnswer, setTicked, setTicksLost, moreBack, setOff, rawOff, rawTicks, ticked, ticksLost, twice, type Held, type LineItem, waiting, dayKey, isOut, NO_TERM, outKey, termKey, termOf } from '../services/homeLine';
+import { amSay, chongSay, deathDay, familyIcs, hourAll, hourLeft, hourLine, nextSangSay, OWN_AT, sameHour, sheetHour } from '../services/homePlan';
 import { anyOn } from '../domain/remind';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { clockOf } from '../domain/drive';
@@ -41,8 +41,9 @@ import { calIn, calSays, memoIcs, nextDays } from '../services/nextAsk';
 import type { NextDay } from '../services/homeLine';
 import { iosSafari } from '../services/stays';
 import { scrollBehavior } from './motion';
-import { comingDates, daysTo, dropPicked, calHour, keepDates, readKept, readPicked, sameHouse, type Coming, type KeptDate } from '../services/picked';
+import { comingDates, daysTo, dropPicked, inCal, markSent, sentOld, calHour, infos, keepDates, readKept, readPicked, sameHouse, type Coming, type KeptDate } from '../services/picked';
 import { usePickChanges, whyOf } from '../services/pickedCheck';
+import { factKey } from '../services/pickArgs';
 import { asked, NO_NOTIFY, permission, readRemind, ringsOf, saveRemind, setAsked, turnOn, useRemind } from '../services/remind';
 import { calSaid, CalendarButton } from './AddToCalendar';
 import { YueAgain } from './MonthlyCal';
@@ -71,10 +72,10 @@ const when = (d: string, today: string) => `${dayOf(d, today)}（${weekOf(d)}）
 export const MON = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'].map((x) => `${x}月`);
 export const DAYS = Array.from({ length: 30 }, (_, i) => (i < 10 ? `初${'一二三四五六七八九十'[i]}` : i === 19 ? '二十' : i === 29 ? '三十' : `${i < 20 ? '十' : '廿'}${'一二三四五六七八九'[(i - 10) % 10]}`));
 /** 农历几月初几，两个下拉。 */
-export const LunarMd = ({ m, d, set }: { m: string; d: string; set: (m: string, d: string) => void }) => (
+export const LunarMd = ({ m, d, set, bad }: { m: string; d: string; /** 没填就点了记下：初几也标红（盲审七 y38f-6；几月由外面的 Bad 标） */ bad?: boolean; set: (m: string, d: string) => void }) => (
   <div className="home-md">
     <select aria-label="农历几月" value={m} onChange={(e) => set(e.target.value, d)}><option value="">几月</option>{MON.map((t, i) => <option key={t} value={i + 1}>{t}</option>)}</select>
-    <select aria-label="农历初几" value={d} onChange={(e) => set(m, e.target.value)}><option value="">初几</option>{DAYS.map((t, i) => <option key={t} value={i + 1}>{t}</option>)}</select>
+    <select aria-label="农历初几" aria-invalid={(bad && !d) || undefined} value={d} onChange={(e) => set(m, e.target.value)}><option value="">初几</option>{DAYS.map((t, i) => <option key={t} value={i + 1}>{t}</option>)}</select>
   </div>
 );
 
@@ -106,6 +107,7 @@ export function PrepList({ name, event, date, today, brief, onTick, back, lost }
   // 两个人一起勾：还差几样、先办哪样，写在单子上头，也写进发过去的话里（r12j-3、r12j-6）
   const rest = !left.length ? '都勾好了' : `还差 ${left.length} 样${n > 1 ? `，最急的是${left[0].split(/[，：；]/)[0]}` : ''}`;
   const bits = useRemote<Record<string, string>>(pair && n >= 0 ? `tickbits:${event}|${date}|${name}|${localStorage.getItem('huangli.jia.v2')}` : null, () => import('../services/calBits').then((m) => m.tickBits(event!, date, name))).data ?? {};
+  const soft = useRemote(pair && n >= 0 ? `tickhour:${event}|${date}|${name}|${localStorage.getItem('huangli.jia.v2')}` : null, () => import('../services/homePlan').then((m) => m.hourSay({ event, name, date }))).data ?? '';
   // 和分享那天同一种短网址
   const link = () => { const q = new URLSearchParams(tickHash(event!, date, mine, by, me, all.filter((t) => offs.has(t) && !done.includes(t)), (t) => offs.get(t)).split('?')[1]); for (const [k, v] of Object.entries(bits)) q.set(k, v); return shareHref(shareBase(), event!, date, q, currentLang() === 'fan'); };
   // 首页只列眼下这一段；都勾完了接着给下一段，刚勾完的那段还在上面，点错了改得回来（r12l-6）
@@ -124,9 +126,9 @@ export function PrepList({ name, event, date, today, brief, onTick, back, lost }
     <>{!brief && redo && <p role="status">{tidy(`从${dayOf(redo[0], today)}改过来的：和人家约过日子的 ${redo[1].length} 样先去了勾，按新日子对好再勾上。别的照旧。`)}</p>}
     {got.length > 0 && <><Lines s={sentSay(got, by, me)} /><div className="home-acts"><button type="button" onClick={() => { put([...done, ...got]); found(); }}>我这边也勾上</button></div></>}
     {drop.length > 0 && <><Lines s={whoOff(drop, (t) => sentBy(t, 'off'), me)} /><div className="home-acts"><button type="button" onClick={() => answer(true)}>我这边也取消</button><button type="button" className="is-quiet" onClick={() => answer(false)}>还留着</button></div></>}
-    {pair && !wait /* 刚发来的先合上，再说还差哪样（r12k-3） */ && <p className="next-sent">{tidy(gone ? `勾过的不在这里，点开聊天里最近那条单子就回来。${mine.length ? `这里勾好了 ${mine.length} 样。` : ''}` : `两个人一起勾，TA 点开就合到一起：${mine.length ? `勾好 ${mine.length} 样，` : ''}${rest}。`)}</p>}
+    {pair && !wait /* 刚发来的先合上，再说还差哪样（r12k-3） */ && <p className="next-sent">{tidy(gone ? `勾过的不在这里，点开聊天里最近那条单子就回来。${mine.length ? `这里勾好了 ${mine.length} 样。` : ''}` : `${mine.length ? `勾好 ${mine.length} 样，` : ''}${rest}。发给对方，两个人勾的会合在一起。`)}</p>}
     {pair && !me && [...mine.map(by), ...offs.values()].some((b) => /^\d/.test(b ?? '')) /* 先问再发：先发了，那几样就一直没写是谁勾的（r12l-2） */ && <><p>{tidy('你是哪一位？写上是谁勾的，两个人都看得清。')}</p><div className="home-acts">{(['男', '女'] as const).map((s) => <button key={s} type="button" onClick={() => setSide(s)}>{`我是${s === '男' ? '新郎' : '新娘'}`}</button>)}</div></>}
-    {pair && !wait && <><div className="home-acts">{gone && <button type="button" onClick={found}>没勾过</button>}{(!gone || mine.length > 0) && <button type="button" onClick={() => { const q = { e: event!, d: date, ...bits }, t = bits.v ? toldOf(String(new URLSearchParams(q))) : null; void sendWords(`${name} ${when(date, today)}。${t ? `${toldSay(t)}。` : ''}\n要准备的，${mine.length ? whoDid(mine, by, '我', me) : '我们俩一起勾。'}${gone ? '' : `${/\n/.test(whoDid(mine, by, '我', me)) ? '\n' : ''}${rest}。`}\n点开能合到你那边的单子上：\n${link()}`).then((s) => setTold(s.replace(/^(已复制[^：]*)：「[^]*$/, '$1。') /* 网址长，抄好了的不在页上再写一遍 */)); }}>{withGo(mine.length ? `把勾好的 ${mine.length} 样发给 TA` : '发给 TA')}</button>}</div>{told && <p role="status" style={{ overflowWrap: 'anywhere' }}><small>{tidy(told)}</small></p>}</>}
+    {pair && !wait && <><div className="home-acts">{gone && <button type="button" onClick={found}>没勾过</button>}{(!gone || mine.length > 0) && <button type="button" onClick={() => { const q = { e: event!, d: date, ...bits }, t = bits.v ? toldOf(String(new URLSearchParams(q))) : null, was = sentOld(event!, date); markSent(event!, date); void sendWords(`${was ? `改期了：原来说${when(was, today)}，改到这天。\n` : '' /* 和「分享这天」一样说（盲审七 y58m-5） */}${name} ${when(date, today)}。${t ? `${toldSay(t)}${t.hour && soft.includes('白天没有更合适的') ? '，白天没有更合适的' : '' /* 退一步才用的，不写成推荐（盲审七 y58m-4） */}${t.hour && !/时间/.test(t.hour) ? `，${whoseClock(date, event!)}` : ''}。` : ''}\n要准备的，${mine.length ? whoDid(mine, by, '我', me) : '我们俩一起勾。'}${gone ? '' : `${/\n/.test(whoDid(mine, by, '我', me)) ? '\n' : ''}${rest}。`}\n点开能合到你那边的单子上：\n${link()}`).then((s) => setTold(s.replace(/^(已复制[^：]*)：「[^]*$/, '$1。') /* 网址长，抄好了的不在页上再写一遍 */)); }}>{withGo(mine.length ? `把勾好的 ${mine.length} 样发给 TA` : '发给 TA')}</button>}</div>{told && <p role="status" style={{ overflowWrap: 'anywhere' }}><small>{tidy(told)}</small></p>}</>}
     {last && <p>{tidyUser(`上回 ${mdOf(last.x.date)}：${last.t.replace(/[。，]$/, '')}。`)}</p>}
     {skipped.length > 0 && <p>{tidy(`该先办的还有 ${skipped.length} 样没勾，最急的是${skipped[0].split(/[，：；]/)[0]}。`)}{event && <a className="dj-inline" href={`#/pick?e=${event}&m=${date.slice(0, 7)}&d=${date}`}>{withGo('去看')}</a>}</p> /* 首页点开只列眼下这段，酒店没订的看不到（盲审四 v03m-7） */}
     <div className="next-prep">
@@ -193,8 +195,8 @@ function leftSteps(name: string, date: string, today: string, chain: Chain, noWe
   const gone = doneDates(today).filter(home), did = gone.filter((x) => (x.date >= date || (chain === 'deal' && x.event === 'banjia' && daysTo(today, x.date) <= 60)) && x.name !== '领证' && sameShop(name, x.name)).map((x) => x.event);
   // 和朋友约顿饭，不算请过暖房
   const dian = shopOf(name), shopStep = (e?: string) => !!dian && /^(zhuangxiu|kaiye)$/.test(e ?? ''); // 这家店的下一步，不拿别家店的来顶
-  const fits = (s: { name: string; e?: EventId }, x: { name: string; event?: EventId; date: string }) => x.event === s.e && sameShop(name, x.name) && home(x) && x.name !== '领证' && (!twin(s) || s.name.startsWith(x.name)) && !(s.name === '暖房' && isSmall(x));
-  const xs = stepsAhead(stepsOf(chain, date, today, { late, wedding, death: chain === 'sang' ? deathDay() : undefined, name, noWed, moved: did.includes('banjia') || coming.some((x) => x.event === 'banjia'), shop: chain === 'deal' && !/房|车/.test(name) && (!!dian || ((s) => !!s.sets[s.cur]?.places?.some((p) => p.shop))(loadStore())) }), today).filter((s) => !s.e || !(twin(s) || s.name === '暖房' ? gone.some((x) => fits(s, x) && (twin(s) || x.date >= date)) : did.includes(s.e))).filter((s) => !(chain === 'move' && !s.date && (s.e === 'anchuang' || s.name === '暖房') && daysTo(today, date) > 60) /* 搬完好几个月了，不再劝搬家前安床（盲审六 x19m-7） */).map((s) => ({ ...s, ...(s.hash && shopStep(s.e) ? { hash: forShop(s.hash, dian) } : {}), date: s.date ?? (s.e && coming.find((x) => fits(s, x) || (!x.event && s.name.startsWith(x.name)) /* 日课单上定的不带事项，照名字认（盲审 s13） */)?.date) }));
+  const fits = (s: { name: string; e?: EventId }, x: { name: string; event?: EventId; date: string }) => x.event === s.e && sameShop(name, x.name) && home(x) && x.name !== '领证' && (!twin(s) || s.name.startsWith(x.name)) && !(s.name === '暖房' && (isSmall(x) || x.date < date /* 搬家以前请的不是暖房（盲审七 y04m-1） */ || !/^请客$|暖房|乔迁|温居|新家|新居/.test(x.name) /* 自己起了名字的（奶奶寿宴），也不是 */));
+  const xs = stepsAhead(stepsOf(chain, date, today, { late, wedding, death: chain === 'sang' ? deathDay() : undefined, name, noWed, moved: did.includes('banjia') || coming.some((x) => x.event === 'banjia'), shop: chain === 'deal' && !/房|车/.test(name) && (!!dian || ((s) => !!s.sets[s.cur]?.places?.some((p) => p.shop))(loadStore())) }), today).filter((s) => !s.e || !(twin(s) || s.name === '暖房' ? gone.some((x) => fits(s, x) && (twin(s) || x.date >= date)) : did.includes(s.e))).filter((s) => !(chain === 'move' && !s.date && (s.e === 'anchuang' || s.name === '暖房') && daysTo(today, date) > 60) /* 搬完好几个月了，不再劝搬家前安床（盲审六 x19m-7） */).map((s) => ({ ...s, ...(s.hash && shopStep(s.e) ? { hash: forShop(s.hash, dian) } : {}), date: s.date ?? (s.e && coming.find((x) => (fits(s, x) || (!x.event && s.name.startsWith(x.name))) && !(chain === 'move' && s.e === 'anchuang' && !nearMove(date, x.date)) /* 日课单上定的不带事项，照名字认（盲审 s13） */)?.date) }));
   // 知道他哪年生的，书桌放哪边直接写，不叫他自己去算（r17h-3）
   const desk = chain === 'bed' && !wedding && ![readAsk().desk, readAsk()[`then|${name}|${date}`]].includes('x') /* 点过「放好了」就收走（r17i-7） */ ? deskFang(today) : '';
   return { wedding, xs: desk ? [{ name: `书桌放${desk}那一边`, when: '有空就能挪', hash: '#/tuisuan/wenchang?desk=me', note: '照你的出生年看的，坐着学习、办公都用得上。' } as (typeof xs)[number], ...xs] : xs };
@@ -240,7 +242,7 @@ export function BeMate({ today, stay }: { today: string; /** 「我的」里的�
   );
 }
 /** 改了日子，前头该办的落到后面去了。 */
-const LateNote = ({ name, date, event, today }: { name: string; date: string; event?: EventId; today: string }) => (event ? <>{[...lateNow({ name, date, event }, today), ...earlyNow({ name, date, event }, today)].map((x) => <p key={x.key} role="status">{tidyUser(behindSay({ name, date }, x, today))}<a className="dj-inline" href={`#/pick?e=${x.event}&m=${x.date.slice(0, 7)}&huan=${x.date}`}>{withGo('换一天')}</a></p>)}</> : null);
+const LateNote = ({ name, date, event, today }: { name: string; date: string; event?: EventId; today: string }) => (event ? <>{[...lateNow({ name, date, event }, today), ...earlyNow({ name, date, event }, today)].map((x) => <p key={x.key} role="status">{tidyUser(behindSay({ name, date }, x, today))}<a className="dj-inline" href={`#/pick?e=${x.event}&m=${x.date.slice(0, 7)}&huan=${x.date}`}>{withGo('换一天')}</a></p>)}{((x) => x && <p role="status">{tidyUser(event === 'anchuang' ? FAR_BED : `安床还定在${dayOf(x.date, today)}，${FAR_BED}`)}<a className="dj-inline" href={`#/pick?e=anchuang&m=${x.date.slice(0, 7)}&huan=${x.date}`}>{withGo('换一天')}</a></p>)(farBed({ name, date, event }, today))}</> : null);
 /** 后面跟着哪几件：算得出的给哪天，要另挑的给链接，已经定了的给定的那天。 */
 export function NextSteps({ name, date, today, event, chain = chainOf(name, event), late }: { name: string; date: string; today: string; event?: string; chain?: Chain; /** 过了预产期还没生 */ late?: boolean }) {
   if (!chain) return null;
@@ -253,6 +255,7 @@ export function NextSteps({ name, date, today, event, chain = chainOf(name, even
     <div className={`next-steps${chain === 'sang' ? ' is-sang' : ''}`}>
       <h3>接下来</h3>
       <LateNote name={name} date={date} event={event as EventId} today={today} />
+      {chain === 'baby' && openDates(today).map((x) => ((w) => w && <p key={x.key} role="status">{tidyUser(w)}<a className="dj-inline" href={`#/pick?e=${x.event}&m=${x.date.slice(0, 7)}&huan=${x.date}`}>{withGo('换一天')}</a></p>)(wineEarly(x, [date])))}
       <ul>{xs.map((s) => (
         <li key={s.name}>
           <span><b>{tidy(s.name)}</b><small>{tidy([s.src === '老习俗' ? `老习俗：${s.when}` : s.when, s.note].filter(Boolean).join('。').replace(/。。/g, '。'))}</small></span>
@@ -269,10 +272,10 @@ export function NextSteps({ name, date, today, event, chain = chainOf(name, even
   );
 }
 
-const SWITCH = { picked: ['到时提醒我', '到时会提醒你', '提前 7 天、前一晚 8 点、当天早上各说一次'], birth: ['到时提醒我', '到时会提醒你', '提前三天左右、前一晚 8 点、当天早上各说一次'], call: ['到时提醒我', '到时会提醒你', '到点说一声'] } as const;
+const SWITCH = { picked: ['到时提醒我', '到时会提醒你', '提前 7 天、前一晚 8 点、当天早上各说一次'], birth: ['到时提醒我', '到时会提醒你', '提前 3 天左右、前一晚 8 点、当天早上各说一次'], call: ['到时提醒我', '到时会提醒你', '到点说一声'] } as const;
 /** App 里到时说一声：点了就开，开着的写「到时会提醒你」（30 天验收 r16-8、r19-6：原来跳到提醒页，开关还是关的）。网页发不了，旁边是加到日历。 */
 /** bare：只说会提醒，不带「改」「关掉」（「先放着」那里旁边已有「不用问了」）。 */
-export function RemindMe({ kind, day, how: own, bare, one }: { /** 初一、初二那通：开着「过节」也不自己响，要单点 */ one?: boolean; kind: keyof typeof SWITCH; /** call：只管哪天这一通 */ day?: string; how?: string; bare?: boolean }) {
+export function RemindMe({ kind, day, how: own, bare, one, cal }: { /** 已经放进手机日历、到时会响的：不再摆一颗大的，前面这句写在同一行（盲审七 y01f-8） */ cal?: string; /** 初一、初二那通：开着「过节」也不自己响，要单点 */ one?: boolean; kind: keyof typeof SWITCH; /** call：只管哪天这一通 */ day?: string; how?: string; bare?: boolean }) {
   const r = useRemind(), fest = r.fest && !one, open = kind === 'call' ? fest || r.call === day /* 过节都说的，这通电话也在里面 */ : r[kind];
   // 换了手机把资料拿回来的：开关是开的，这台手机还没问过，当没开（N05-1）
   const [p, setP] = useState<'granted' | 'denied' | 'prompt'>();
@@ -282,13 +285,12 @@ export function RemindMe({ kind, day, how: own, bare, one }: { /** 初一、初�
   // 「到时提醒我」一样管定好的日子：交房租、看牙也要响（N38f-1）；自己关掉过的不替他开
   const yes = async () => setP(await turnOn({ [kind]: day ?? true, ...(kind === 'birth' && asked().picked !== 'off' && openDates(nowClock().day).length ? { picked: true } : {}) }) ? 'granted' : 'denied');
   const off = () => { if (kind !== 'call') setAsked(kind, 'off'); saveRemind({ ...readRemind(), [kind]: undefined }); };
+  if (cal !== undefined && (!open || p === 'prompt')) return <p className={cal ? undefined : 'pick-small'}>{tidy(cal)}<button type="button" className="dj-inline" onClick={() => void yes()}>App 里也提醒一次</button></p>;
   if (!open || p === 'prompt') return <div className="home-acts"><button type="button" className={anyOn(r) || bare /* 上面已有「就定这天」（盲审六 x34m-28） */ ? undefined /* 早开过提醒的，不再涂黑抢主按钮（r31h-排11） */ : 'is-main'} onClick={() => void yes()}>{ask}</button></div>;
   return p === 'denied' ? <p role="alert"><NoNotify /></p>
     : <p role="status" className="next-on"><b>{on}</b><small>{tidy(own ?? how)}</small>{!bare && <>{(kind !== 'call' || fest) && <a href={`#/tixing?to=${kind === 'call' ? 'fest' : kind}`}>改<span className="sr">提醒</span><span className="go" aria-hidden="true"> ›</span></a>}{!(kind === 'call' && fest) && <button type="button" className="is-quiet" onClick={off}>关掉<span className="sr">提醒</span></button>}</>}</p>;
 }
 /** 这件事还会响哪几次，照剩下的天数写（N03-9：只剩 4 天了还写「提前 7 天」）。 */
-/** 婚礼那天冲两位新人的是哪几个钟点（清早到傍晚）：定之前说过「避开冲新人的时辰」，定了写出来（盲审六 x03m-12）。 */
-export const wedClash = (event: string | undefined, jia: Jia, today: string): string[] => (event !== 'jiaqu' || !jia.engaged || jia.single ? [] : familyGz(jia, today).filter(([n]) => jiaNames(jia).includes(n)).map(([, g]) => '子丑寅卯辰巳午未申酉戌亥'.indexOf(CHONG(g[1])) * 2).filter((h) => h >= 6 && h <= 18).sort((a, b) => a - b).map((h) => `${h - 1}–${h + 1} 点`));
 async function whenSay(x: { name: string; date: string; event?: EventId }): Promise<string> {
   // 直接问提醒那边真排了哪几条，不在这里另算（r14-L、N04h-1）
   const rings = await ringsOf(x.name, x.date), far = x.event && farZone(x.event, x.date), last = far ? rings.filter((v) => daysTo(x.date, v.slice(0, 10)) < 3) : []; // 按国内时间定的，后两次照手机上的钟点写
@@ -384,9 +386,9 @@ export function NextAsk(p: AskOf) {
   const no = <button type="button" className="is-quiet" onClick={() => { put('x'); over(); setSt('off'); }}>不用</button>;
   const cal = (title: string, xs: KeptDate[], label = cut ? `${mdOf(xs[0].date)}加到日历` /* 上面那颗是这一回的，写清是哪天（N16-19） */ : '加到日历') => <CalendarButton label={label} name={title} days={async () => { const note = cut ? [await calNote('titou', '理发', xs[0].date), ...(xs[0].date === cut.date ? [cut.work, cut.rush, cut.dark, cut.zheng] : [])].filter(Boolean).join('。') : ''; return xs.map((x) => (x.hash?.startsWith('#/pick') ? { title: x.name, date: x.date, url: `${shareBase()}${x.hash}`, ...(note ? { note } : {}), ...(cut && daysTo(x.date, today) > (cut.rush ? 7 : 3) ? { ahead: cut.rush ? 7 : 3 } : {}) /* 要先约的（r02、N16） */ } : memoIcs(x))); }} done={cut ? () => put(`历|${xs[0].date === cut.date ? cut.say : cut.later!.say}`) : () => xs.forEach((x) => putAsk(`历|${x.name}|${x.date}`, today)) /* 「我的」那边写「已放进」（N01f-4） */} />;
   const cutHash = (d: string, say: string) => `#/pick?e=titou&m=${d.slice(0, 7)}&d=${d}&n=${encodeURIComponent('该理发了')}&from=cal${/\d 点/.test(say) ? `&at=${encodeURIComponent(say.replace(/^.*[）一二三四五六日]\s*/, ''))}` : ''}`; // 日历里写的是几点，资料清掉了也说得出（38h-7）
-  const half = async () => { const x = cut!.later ?? cut!, xs = [{ date: x.date, say: x.say.replace(/^.*?（(.+?)）/, '$1') }, ...all ?? await cutMonths(x.date, 5)]; return xs.map((y) => ({ title: `该理发了：${y.say}合适`, date: y.date, url: `${shareBase()}${cutHash(y.date, y.say)}`, ahead: 7 })); };
+  const half = async () => { const x = cut!.later ?? cut!, xs = [{ date: x.date, say: x.say }, ...all ?? await cutMonths(x.date, 5)]; return xs.map((y) => ({ title: `该理发了：${y.say.replace('） ', '）')}合适`, date: y.date, url: `${shareBase()}${cutHash(y.date, y.say)}`, ahead: 7 })); };
   if (cut) {
-    const x = cut.later ?? cut, whys = (all ?? []).flatMap((y) => y.why ?? []).map((t) => [t.slice(0, t.indexOf('月') + 1), t.slice(t.indexOf('月') + 1)]), why = [...new Set(whys.map(([, t]) => t))].map((t) => `${whys.filter(([, v]) => v === t).map(([m]) => m).join('、')}${t}`) /* 「4月、8月没有合适的周末」 */, one = (y: { date: string; say: string }) => cal('该理发了', [{ name: `该理发了：${y.say.replace(/^.*?（(.+?)）/, '$1')}合适`, date: y.date, hash: cutHash(y.date, y.say) }], cut.later && `${mdOf(y.date)}加到日历`);
+    const x = cut.later ?? cut, whys = (all ?? []).flatMap((y) => y.why ?? []).map((t) => [t.slice(0, t.indexOf('月') + 1), t.slice(t.indexOf('月') + 1)]), why = [...new Set(whys.map(([, t]) => t))].map((t) => `${whys.filter(([, v]) => v === t).map(([m]) => m).join('、')}${t}`) /* 「4月、8月没有合适的周末」 */, one = (y: { date: string; say: string }) => cal('该理发了', [{ name: `该理发了：${y.say.replace('） ', '）')}合适`, date: y.date, hash: cutHash(y.date, y.say) }], cut.later && `${mdOf(y.date)}加到日历`);
     // 一件事一行，各配一颗按钮（N16i-4）
     return <div className="next-ask" role="group" aria-label="下回哪天剪">
       <p>{tidy(`下回 ${[`${cut.say}剪合适`, cut.work].filter(Boolean).join('，')}。${[cut.dark, cut.rush, cut.skip, !cut.later && cut.zheng].filter(Boolean).map((t) => `${t}。`).join('')}`)}</p><div className="home-acts">{one(cut)}</div>
@@ -417,7 +419,7 @@ type Owe = { who?: string; n?: string };
 const oweOf = ({ who, n }: Owe): Pick<KeptDate, 'who' | 'n'> => { const w = cleanName(who ?? ''), m = Number((n ?? '').normalize('NFKC').replace(/[,\s元块]/g, '').replace(/万$/, 'e4')); return { ...(w ? { who: w } : {}), ...(m > 0 && m < 1e8 ? { n: Math.round(m) } : {}) }; };
 /** 借给谁、多少：都可以空着（N32-21）。 */
 const OweBoxes = ({ v, set, left }: { v: Owe; set: (v: Owe) => void; left?: boolean }) => <>
-  {!left && <Say max={NAME_MAX} value={v.who ?? ''} onValue={(who) => set({ ...v, who })}>{(box, help) => <><label><span>{tidy('借给谁（可以不填）')}</span><input {...box} placeholder="如：阿强" /></label>{help}</>}</Say>}
+  {!left && <Say who max={NAME_MAX} value={v.who ?? ''} onValue={(who) => set({ ...v, who })}>{(box, help) => <><label><span>{tidy('借给谁（可以不填）')}</span><input {...box} placeholder="如：阿强" /></label>{help}</>}</Say>}
   <label><span>{tidy(left ? '还剩多少元（可以不填）' : '多少元（可以不填）')}</span><input value={v.n ?? ''} inputMode="numeric" maxLength={30} onChange={(e) => set({ ...v, n: e.target.value })} /></label><Heard text={v.n ?? ''} />
 </>;
 const MIAN = `#/pick?e=kaoshi&huan=1&n=${encodeURIComponent('面试')}`;
@@ -548,7 +550,7 @@ export function QuickFamily({ name, date, today, event, sang, onSaved, row }: { 
     <div className={`next-quick${row && st === 'ask' ? ' is-row' : ''}`}>
       <button type="button" className="next-link" aria-expanded={st === 'form'} onClick={() => setSt(st === 'form' ? 'ask' : 'form')}>{withGo(`${event === 'chuxing' && date <= today ? '见着爸妈了？问一声农历生日' : '顺手记一个：爸妈的农历生日'}，每年是公历几号替你算好`)}</button>
       {st === 'form' && <div className="home-form">
-        <Say max={NAME_MAX} value={who} onValue={setWho}>{(box, help) => <><label><span>谁的生日</span><input {...box} placeholder="如：妈妈" /></label>{help}</>}</Say>
+        <Say who max={NAME_MAX} value={who} onValue={setWho}>{(box, help) => <><label><span>谁的生日</span><input {...box} placeholder="如：妈妈" /></label>{help}</>}</Say>
         <LunarMd m={m} d={d} set={(a, b) => setMd([a, b])} />
         {err && <p role="alert">{tidy(err)}</p>}
         <div className="home-acts"><button type="button" className="is-main" onClick={save}>记下</button></div>
@@ -574,36 +576,43 @@ function OldCal(x: { name: string; event?: EventId; date: string }) {
 /** 「就定这天」下面这一块：几点好、冲谁、到时提醒、准备、接下来。 */
 export function NextThing({ name, date, today, event, sang = false, hash = '', remind, noCal = false, acts }: { /** 换一天、取消定日那排：放在「挑几点」下面、清单上面 */ acts?: ReactNode; name: string; date: string; today: string; event?: EventId; sang?: boolean; hash?: string; /** App 里「到时提醒」那块：不在「定好的日子」里的，自己给 */ remind?: ReactNode; /** 家里的日子里已经能加到日历的（忌日）：这里不再给一颗，免得日历里两条 */ noCal?: boolean }) {
   const [jia] = useJia();
+  const facts = factKey(event, jia); // 改了「我家」、换了哪一处房子，几点好当场重算（盲审七 y01f-1）
   const [quick, setQuick] = useState(false);
   const [redo, setRedo] = useState(false);
+  const [here, setHere] = useState(false); // 日历是在这张卡上加的，那颗钮自己有回话
   // 放过了（或从日历点回来的）、就是今天的，不再给「加到日历」（r02-M）；刚在这里点完的，那颗按钮和它说的话留着
   const mark = `历|${name}|${date}`, had = useMemo(() => calIn({ name, date, event }) /* 年后开工这类没有事项的，也记着放过了（34d-5） */, [event, date]) && !redo;
   // 加到日历以后又填了生日、改了家里的，钟点变了：日历里那条不会自己改（r36-A：日历叫他 11 点搬，正好冲他）
   const was = had && event && date !== today ? calHour(event, date) : undefined;
-  const now = useRemote<string>(was !== undefined ? `calhour:${event}|${date}|${name}|${JSON.stringify(jia)}` : null, () => import('../services/pickedIcs').then((m) => m.pickedIcs([{ name, date, event, hash }], jia)).then(async (x) => x[0]?.hours ?? (await whyOf(event!, date, jia) /* 网断了这里会报错，不当成「没有钟点」 */, ''))).data;
+  const now = useRemote<string>(was !== undefined ? `calhour:${event}|${date}|${name}|${facts}` : null, () => import('../services/pickedIcs').then((m) => m.pickedIcs([{ name, date, event, hash }], jia)).then(async (x) => x[0]?.hours ?? (await whyOf(event!, date, jia) /* 网断了这里会报错，不当成「没有钟点」 */, ''))).data;
   const stale = was !== undefined && now !== null /* 还没取回来：不比（r28j-1） */ && now !== was;
   const car = useDrive(), { daily, picked } = useRemind();
   const bed = useMemo(() => (chainOf(name, event) === 'bed' && date > today && !comingDates(today).some((x) => x.event === 'jiaqu') ? bedSoon(today) : undefined), [name, event, date, today]);
   const redBox = usePickChanges().some((x) => x.worse && x.event === event && x.date === date); // 红框已说冲谁、最好换，这里不再说「不用赶」（N32-6）
   const onSheet = event ? undefined : comingDates(date).find((x) => x.sheet && x.date === date && x.name === name); // 自己家的日课单上定的
-  const hour = useRemote<string>(event || onSheet || OWN_AT[name] ? `picked:${event}|${date}|${name}|${onSheet?.hour ?? ''}|${JSON.stringify(jia)}` : null, () => (onSheet ? sheetHour(onSheet) : hourAll({ event, name, date }).then((h) => h || (date === today ? hourLeft({ event, name, date }) : '')) /* 当天过了好钟点，还剩哪段和首页一样写（盲审六 x06f-7） */));
-  const clash = useRemote<string>(event && !sang ? `same:${event}|${date}|${name}|${comingDates(today).filter((x) => x.date === date).map((x) => x.name)}|${JSON.stringify(jia)}` : null, () => sameHour({ event, name, date }, today)).data;
+  const hour = useRemote<string>(event || onSheet || OWN_AT[name] ? `picked:${event}|${date}|${name}|${onSheet?.hour ?? ''}|${facts}` : null, () => (onSheet ? sheetHour(onSheet) : hourAll({ event, name, date }).then((h) => h || (date === today ? hourLeft({ event, name, date }) : '')) /* 当天过了好钟点，还剩哪段和首页一样写（盲审六 x06f-7） */));
+  const am = useRemote<string>(event === 'jiaqu' && hour.data ? `am:${date}|${name}|${hour.data}|${facts}` : null, () => amSay({ event, name, date }, hour.data!));
+  const clash = useRemote<string>(event && !sang ? `same:${event}|${date}|${name}|${comingDates(today).filter((x) => x.date === date).map((x) => x.name)}|${facts}` : null, () => sameHour({ event, name, date }, today)).data;
   const [tick, setTick] = useState(0); // 勾掉了早办的几样，后面少响几次：那句跟着变
   const rings = useRemote<string>(hasNativeBridge() ? `rings:${event}|${date}|${name}|${today}|${daily}|${tick}|${event === 'chuxing' ? JSON.stringify(car) : ''}` : null, () => whenSay({ name, date, event }));
-  const says = [event === 'chuxing' && goAt(date, car) ? '' : hour.data /* 填了几点走的，下面那格说（N12-G） */, clash, ((x, hs) => (x && hs.length ? `${x}，避开冲新人的 ${hs.join('、')}` : x))(amLocal(event, name, hour.data ?? ''), wedClash(event, jia, today)), event && !redBox && chongSay(date, today, sang, false, event)].filter(Boolean).join('。');
+  const says = [event === 'chuxing' && goAt(date, car) ? '' : hour.data /* 填了几点走的，下面那格说（N12-G） */, clash, am.data ?? amLocal(event, name, hour.data ?? ''), event && !redBox && chongSay(date, today, sang, false, event)].filter(Boolean).join('。');
   // 同一件定了几天的（考两天、去程返程），一次全放进去（r06-N1）
   const nian = useMemo(() => !sang && !calFrom.size && !isCare(name, event) && event !== 'kaoshi' /* 考前不拿过年分心 */ && nianOn(today) && (awayNian(today) || !quickOk(name, date, today, event, sang)), [name, date, today]); // eslint-disable-line react-hooks/exhaustive-deps -- 打开时定下问哪一件，记完了不换
   const asked = useMemo(() => askState({ name, event, date, at: 'pin', today }) === 'ask', [name, date, today]); // eslint-disable-line react-hooks/exhaustive-deps -- 打开时定下
+  const calRow = <p role={stale ? 'alert' : 'status'}>{tidy(stale ? `手机日历里那条${was ? `写的还是${was.split('（')[1]?.replace(/，.*$|）.*$/, '') ?? was}` : '没写钟点'}，${now ? '现在算的不一样了' : '那段现在不合适了'}：` : calSaid.get(`${event}|${date}`) ?? '已加到日历。')}<button type="button" className="dj-inline" onClick={() => setRedo(true)}>{stale ? '点这里换掉' : '再加一次'}</button>{stale && tidy('。换好看一眼日历，要是有两条，删掉旧的。') /* 有的日历不认是同一条（r36d-1） */}</p>;
+  const calLine = here ? undefined : calSaid.get(`${event}|${date}`), inC = had || !!calLine;
+  const mind = remind !== undefined ? remind : date === today && (!picked || !rings.data) /* 当天的不问要不要提醒（r21-30-5）；都响完了也收起（r35e-2） */ ? null : <RemindMe kind="picked" cal={calLine || here || stale ? '' : inC ? '已经放进手机日历了。' : undefined} how={rings.data ?? '\u00a0' /* 还在问排了哪几条，先占一行 */} />;
   const same = event ? openDates(today).filter((x) => x.event === event) : [], put = same.some((x) => x.date === date) && same.length > 1 ? same : [{ name, date, event, hash }];
   const hush = (!sang || isLockWord(name, event)) && (isLockWord(name, event) ? !!picked : hasNativeBridge() || date > today) /* 当天没有放日历的按钮，这个勾管不着什么（r02f-6）；紧跟着提醒那行（r15-N10） */ && <HushIt name={name} event={event} />;
-  const cal = { label: put.length > 1 ? `${put.length} 天都加到日历，到时提醒` : '加到日历，到时提醒', name, says: calSays(put, true /* 定了几天的，上面列着 */, !!hush && !isLockWord(name, event)), days: () => import('../services/pickedIcs').then((m) => m.pickedIcs(put, jia)), auto: redo, ...(event ? {} : { done: () => putAsk(mark, today) }) };
+  const unit = new Set(put.map((x) => x.date)).size < put.length ? '件' : '天'; // 领证、婚礼同一天的
+  const cal = { label: put.length > 1 ? `${put.length} ${unit}都加到日历，到时提醒` : '加到日历，到时提醒', name, says: calSays(put, true /* 定了几天的，上面列着 */, !!hush && !isLockWord(name, event)), days: () => import('../services/pickedIcs').then((m) => m.pickedIcs(put, jia)), auto: redo, ...(event ? {} : { done: () => putAsk(mark, today) }) };
   return (
     <div className={`next-thing${sang ? ' is-sang' : ''}`}>
       {says ? <p className="next-says">{tidyUser(`${says}。`)}</p> : hour.loading && <p className="next-says" aria-hidden="true">&nbsp;</p> /* 几点好还在取，先占一行 */}
       {bed && date < bed.from && <p>{tidyUser(bed.say)}</p>}
       {event === 'chuxing' && date >= today && !isOver({ name, date, event }) /* 晚上早出了门，不再问几点走（r35e-2） */ && <GoClock date={date} />}
-      {hasNativeBridge() && calSaid.has(`${event}|${date}`) && <p role="status">{tidy(calSaid.get(`${event}|${date}`)!)}</p>}
-      {hasNativeBridge() ? <>{remind !== undefined ? remind : date === today && (!picked || !rings.data) /* 当天的不问要不要提醒（r21-30-5）；都响完了也收起（r35e-2） */ ? null : <RemindMe kind="picked" how={rings.data ?? '\u00a0' /* 还在问排了哪几条，先占一行 */} />}{acts /* 主按钮在前，换一天这几颗小字跟在后面（盲审六 x23f-5） */}<AskCut event={event} name={name} at="pin" today={today} />{hush}{!sang && !isCare(name, event) && <TearGo />}</> : date === today || noCal ? <>{acts}</> : had ? <>{acts}<p role={stale ? 'alert' : 'status'}>{tidy(stale ? `手机日历里那条${was ? `写的还是${was.split('（')[1]?.replace(/，.*$|）.*$/, '') ?? was}` : '没写钟点'}，${now ? '现在算的不一样了' : '那段现在不合适了'}：` : calSaid.get(`${event}|${date}`) ?? '已加到日历。')}<button type="button" className="dj-inline" onClick={() => setRedo(true)}>{stale ? '点这里换掉' : '再加一次'}</button>{stale && tidy('换好看一眼日历，要是有两条，删掉旧的。') /* 有的日历不认是同一条（r36d-1） */}</p>{hush}<KeepNote /></> : quick ? <><CalendarButton {...cal} />{acts}{hush}</> : <><KeepNote cal={cal} under={hush} />{acts}</>}
+      {hasNativeBridge() && (stale ? calRow /* 上面红框说「下面点一下就换」，App 里原来没有这一行 */ : calLine && <p role="status">{tidy(calLine)}</p>)}
+      {hasNativeBridge() ? <><div className="next-two">{!inC && !here && mind}{!inC && !noCal && date !== today && <div className="home-acts"><CalendarButton {...cal} label={put.length > 1 ? `${put.length} ${unit}都加到日历` : '加到日历'} once done={() => { cal.done?.(); setHere(true); }} /></div> /* 原来只在一屏多以下的月历底下有（盲审七 y01f-9） */}</div>{(inC || here) && mind}{acts /* 主按钮在前，换一天这几颗小字跟在后面（盲审六 x23f-5） */}<AskCut event={event} name={name} at="pin" today={today} />{hush}{!sang && !isCare(name, event) && <TearGo />}</> : date === today || noCal ? <>{acts}</> : had ? <>{acts}{calRow}{hush}<KeepNote /></> : quick ? <><CalendarButton {...cal} />{acts}{hush}</> : <><KeepNote cal={cal} under={hush} />{acts}</>}
       {redo && <p>{tidy('换好看一眼日历，要是有两条，删掉旧的。') /* 正要换的时候这句不能没了（r36e-2） */}</p>}
       {!sang && <YueAgain key={`yue${name}${date}`} date={date} today={today} />}
       <OldCal key={`old${name}${date}`} name={name} event={event} date={date} />{/* App 也只有写入权限，删不了旧的那条（盲审六 x58f-1） */}
@@ -653,17 +662,17 @@ export function DoneEarly({ item, today, close, top }: { item: Pick<LineItem, 'k
 const InMine = () => <p><small>{tidy(location.hash.startsWith('#/wode') ? '记在下面「办过的事」里了，以后想看，翻得到。' /* 人就在「我的」（盲审二 s22m-10） */ : '记在「我的」里了，以后想看，翻得到。')}</small>{!location.hash.startsWith('#/wode') && <> <a href="#/wode?done=1">去看<span className="go" aria-hidden="true"> ›</span></a></>}</p>;
 
 /** 选日子里打开一件办过的：还没答顺不顺利的接着问（16-G），答了留在原处；别的直接给办完那张卡。 */
-export function DoneAsk({ item, today, jot }: { item: Coming; today: string; /** 从日历「哪天付款？记一下」点进来的：不问顺不顺利，直接给要记的那几格（34d-4） */ jot?: boolean }) {
+export function DoneAsk({ item, today, jot, no }: { item: Coming; today: string; /** 点了「没办」：这张卡跟着收起，由外面回一句 */ no?: () => void; /** 从日历「哪天付款？记一下」点进来的：不问顺不顺利，直接给要记的那几格（34d-4） */ jot?: boolean }) {
   const [ask] = useState(() => askList(today).some((v) => v.key === item.key));
   const once = doneOnce(item.name, item.sang, item.event);
   const day = `${item.date.slice(0, 4) === today.slice(0, 4) ? '' : `${item.date.slice(0, 4)}年`}${mdOf(item.date)}`; // 去年的写年份（盲审六 x19m-2）
   const [old] = useState(() => !!once && !item.sang && !answerOf(item)); // 过了好久、一直没答办没办的，不替他说「搬完了」（盲审六 x19m-1）
-  return ask ? <AfterAsk item={askItem(item, today)} today={today} jot={jot} /> : old ? <AfterAsk item={{ ...askItem(item, today), of: item.name, name: `原定${day}${shown(item.name)}，办了吗？` }} today={today} jot={jot} /> : <DoneCard item={item} today={today} jot={jot} say={once && `${day}${once[1]}。`} />;
+  return ask ? <AfterAsk item={askItem(item, today)} today={today} jot={jot} /> : old ? <AfterAsk item={{ ...askItem(item, today), of: item.name, name: `原定${day}${shown(item.name)}，办了吗？` }} today={today} jot={jot} no={no ?? (() => {})} /> : <DoneCard item={item} today={today} jot={jot} say={once && `${day}${once[1]}。`} />;
 }
 /** 办完第二天问一句；丧事不问，只轻轻说一句、给下一个要记的日子。 */
-export function AfterAsk({ item, today, onAns, jot, bare, solo }: { item: LineItem; today: string; onAns?: () => void; jot?: boolean; bare?: boolean; solo?: boolean }) {
+export function AfterAsk({ item, today, onAns, jot, bare, solo, no }: { item: LineItem; today: string; /** 问的是「办了吗」：多一颗「没办」 */ no?: () => void; onAns?: () => void; jot?: boolean; bare?: boolean; solo?: boolean }) {
   const real = item.of ?? item.name;
-  const [a, setA] = useState<'' | 'ok' | 'bumpy' | 'moved' | 'seen'>('');
+  const [a, setA] = useState<'' | 'ok' | 'bumpy' | 'moved' | 'seen'>(''), [not, setNot] = useState(false);
   const vax = VAX.test(real), e = errandOf(real, item.event), odd = e.btn[2] !== '改期了'; // 出去玩、见人的：没去成也没关系
   const ans = (x: 'ok' | 'bumpy' | 'moved' | 'seen') => { setAnswer({ name: real, date: item.date }, x); setA(x); onAns?.(); };
   useEffect(() => { if (jot) ans('seen'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -675,10 +684,11 @@ export function AfterAsk({ item, today, onAns, jot, bare, solo }: { item: LineIt
       {a ? null : <p><button type="button" className="is-quiet" onClick={() => ans('seen')}>知道了</button></p>}
     </div>
   );
+  if (not) return <div className="next-thing"><p role="status">{tidy('好，记下没办。')}<button type="button" className="dj-inline" onClick={() => { clearAnswer({ name: real, date: item.date }); setNot(false); }}>撤回</button></p></div>;
   if (!a) return (
     <div className="next-thing">
       <h3 className={solo ? 'sr' : undefined}>{tidy(item.name)}</h3>
-      <div className="home-acts">{vax ? <><button type="button" onClick={() => ans('seen')}>打了</button><button type="button" onClick={() => ans('moved')}>改天打</button></> : (['ok', 'bumpy', 'moved'] as const).map((k, i) => <button key={k} type="button" onClick={() => ans(k)}>{e.btn[i]}</button>)}</div>
+      <div className="home-acts">{vax ? <><button type="button" onClick={() => ans('seen')}>打了</button><button type="button" onClick={() => ans('moved')}>改天打</button></> : (['ok', 'bumpy', 'moved'] as const).map((k, i) => <button key={k} type="button" onClick={() => ans(k)}>{e.btn[i]}</button>)}{no && !vax && <button type="button" onClick={() => { setAnswer({ name: real, date: item.date }, 'moved'); setNot(true); no(); }}>没办</button> /* 盲审七 y19f-6 */}</div>
     </div>
   );
   if (a === 'moved') {
@@ -686,7 +696,7 @@ export function AfterAsk({ item, today, onAns, jot, bare, solo }: { item: LineIt
     const more = isAgain({ name: real, event: item.event });
     return <div className="next-thing"><p>{tidyUser(vax ? '改天打也行，重新定一天。' : odd ? '没关系，想去了再定一天。' : `${shown(real)}改期了，没关系，重新定一天。`)}<a href={go} onClick={() => {
       if (!item.event) return;
-      dropPicked(item.event, item.date);
+      dropPicked(item.event, item.date, real);
       if (real === '领证') try { localStorage.setItem('huangli.lingzheng', 'true'); } catch { /* 记不下就算了 */ }
     }}>{tidyUser(item.event ? `再挑一天${shown(real)}` : '去改')}<span className="go" aria-hidden="true"> ›</span></a></p>{more && <TempleNext event={item.event!} name={real} date={item.date} today={today} /> /* 没去成的更要下回哪天（39i-3） */}</div>;
   }
@@ -704,7 +714,8 @@ export function Born({ due, today, label = '已经生了', done }: { due: string
   const [open, setOpen] = useState(false);
   const [d, setD] = useState(due <= today ? due : today);
   const [err, setErr] = useState('');
-  if (!open) return <><button type="button" onClick={() => setOpen(true)}>{label}</button><button type="button" className="is-quiet" onClick={() => { setJia(noDue(jia, due)); done?.('好，收起来了。'); }}>不用再提了</button> {/* 没留住的，有一个安静的出口，不追问（盲审六 x56m-2） */}</>;
+  const mine = open ? [] : yunDates(today, due);
+  if (!open) return <><button type="button" onClick={() => setOpen(true)}>{label}</button><button type="button" className="is-quiet" data-off={`好，都收起来了${mine.length ? `，${mine[0].name}也不提醒了${mine.some((x) => x.event && inCal(x.event, x.date)) ? '。手机日历里的要自己删' : ''}` : ''}`} onClick={() => { stopYun(mine); setJia(noDue(jia, due)); done?.(''); }}>不用再提了</button> {/* 没留住的，有一个安静的出口，不追问（盲审六 x56m-2）。产检这些一起停，记的不删；点错了有「撤回」（ui/Feel.tsx 认 data-off，盲审七 y56f-11） */}</>;
   const save = () => {
     if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d > today) return setErr('这天还没到，选今天或以前的。');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || daysTo(today, d) > 366) return setErr('选一下是哪天生的。');
@@ -720,7 +731,7 @@ export function Born({ due, today, label = '已经生了', done }: { due: string
     </div>
   );
 }
-const bornSay = (d: string) => { const [man, bai] = kidMarks(d); return `恭喜！${mdOf(d)}出生，记好了。满月是${mdOf(man[1])}（${weekOf(man[1])}），百日是${mdOf(bai[1])}（${weekOf(bai[1])}）。${((x) => (x ? `满月酒定在${mdOf(x)}，还没满月，想等满月就换一天。` : ''))(readPicked().manyue?.find((x) => x > d && x < man[1])) /* 按预产期定的酒，生晚了要说一声（盲审六 x18m-3） */}`; };
+const bornSay = (d: string) => { const [man, bai] = kidMarks(d); return `恭喜！${mdOf(d)}出生，记好了。满月是${mdOf(man[1])}（${weekOf(man[1])}），百日是${mdOf(bai[1])}（${weekOf(bai[1])}）。${((x) => (x ? `满月酒定在${mdOf(x)}，${x < man[1] ? '还没满月，想等满月就换一天' : '是按预产期挑的，不合适就换一天'}。` : ''))(readPicked().manyue?.find((x) => x > d)) /* 按预产期定的酒，生晚了要说一声（盲审六 x18m-3） */}`; };
 /** 宝宝从怀着到周岁：满月、剃胎头、百日、周岁串成一条。还没生的按预产期估，不加到日历。 */
 export function BabyDays({ today }: { today: string }) {
   const [jia] = useJia();
@@ -757,8 +768,9 @@ function BornAsk({ item, today, done, solo }: { item: LineItem; today: string; d
 
 /** 定好的那件：明天、今天的说钟点和冲谁；7 天以内的给准备清单。 */
 function PickMore({ item, today }: { item: LineItem; today: string }) {
+  const [jia] = useJia();
   const n = daysTo(item.date, today);
-  const hour = useRemote<string>((n <= 1 || !prepOf(item.name, item.event) /* 没有要备的（理发、染发），先说几点去，不剩一张只有「看那一天」的空卡（38i-排4） */) && (item.event || OWN_AT[item.name]) ? `eve:${item.key}` : null, () => hourLine(item));
+  const hour = useRemote<string>((n <= 1 || !prepOf(item.name, item.event) /* 没有要备的（理发、染发），先说几点去，不剩一张只有「看那一天」的空卡（38i-排4） */) && (item.event || OWN_AT[item.name]) ? `eve:${item.key}|${factKey(item.event, jia)}` : null, () => hourLine(item));
   const say = [hour.data, n <= 1 && chongSay(item.date, today, item.sang, !item.event && !item.sang && !jotBig({ name: item.name, mine: true }) /* 周年、到期不是办大事 */, item.event)].filter(Boolean).join('。');
   return <><LateNote name={item.name} date={item.date} event={item.event} today={today} />{say && <p>{tidy(`${say}。`)}</p>}<PrepList key={item.key} name={item.name} event={item.event} date={item.date} today={today} brief /></>;
 }
@@ -980,7 +992,7 @@ export function LineMore({ items, today, done = '' }: { items: LineItem[]; today
       {rest.map((x, i) => (
         <li key={x.key} className={`next-thing${x.sang ? ' is-sang' : ''}${x.guest ? ' is-guest' : ''}`}>
           {/* 只有一件的，上面那一行已经说了名字和日期 */}
-          {!((items.length + asked.length === 1 || (x.key === items[0]?.key && RESULT.test(x.name)) /* 出结果那天上面一行就是它，别把大字挤到第二屏（32i-5） */) && x.date === today && x.hash.startsWith('#/today')) /* 就在那一天，点了不动（N29e-2） */ && <a href={x.hash}>{items.length + asked.length > 1 ? <><b>{tidyUser(x.run || (x.say && ((x.event && farZone(x.event, x.date)) || homeFar(x, today))) ? x.say! : x.name === '返程' && items.some((v) => v.event === 'chuxing' && v.name !== '返程' && v.date >= today && v.date < x.date) ? '返程' /* 人还没出发，不倒数回来 */ : leftSay(x.name, daysTo(x.date, today), x.sang || x.is))}</b> <span className="nobr">{!x.run && <small>{endR(when(x.date, today))}</small>}<span className="go" aria-hidden="true"> ›</span></span></> : <>{x.hash.startsWith('#/wode?fu') ? '约了哪天，记一下' : x.hash.startsWith('#/wode') ? '看家里的日子' : x.date === today ? '看今天' : '看那一天'}<span className="go" aria-hidden="true"> ›</span></>}</a>}
+          {!((items.length + asked.length === 1 || (x.key === items[0]?.key && RESULT.test(x.name)) /* 出结果那天上面一行就是它，别把大字挤到第二屏（32i-5） */) && x.date === today && x.hash.startsWith('#/today')) /* 就在那一天，点了不动（N29e-2） */ && <a href={x.hash}>{items.length + asked.length > 1 ? <><b style={{ marginRight: 8 /* 空格放在这儿会被下划线带上（盲审七 y31m-11） */ }}>{tidyUser(x.run || (x.say && ((x.event && farZone(x.event, x.date)) || homeFar(x, today))) ? x.say! : x.name === '返程' && items.some((v) => v.event === 'chuxing' && v.name !== '返程' && v.date >= today && v.date < x.date) ? '返程' /* 人还没出发，不倒数回来 */ : leftSay(x.name, daysTo(x.date, today), x.sang || x.is))}</b><wbr /><span className="nobr">{' '}{!x.run && <small>{endR(when(x.date, today))}</small>}<span className="go" aria-hidden="true"> ›</span></span></> : <>{x.hash.startsWith('#/wode?fu') ? '约了哪天，记一下' : x.hash.startsWith('#/wode') ? '看家里的日子' : x.date === today ? '看今天' : '看那一天'}<span className="go" aria-hidden="true"> ›</span></>}</a>}
           {noteOf(x, i) ? <p>{tidyUser(noteOf(x, i))}</p> : x.date === today && /在一起/.test(x.name) && <p>{tidy('一起吃顿饭，拍张照。发给 TA 的图在下面「今天对你」那块里。') /* 点开是空的（r04f-4） */}</p>}
           {RESULT.test(x.name) && !x.event && x.date <= today && <Pass item={{ ...x, of: x.name }} today={today} />}
           {x.name === DEBT && x.date <= today && <DebtAsk item={x} today={today} /> /* 当天白天首页只说有这件事，点开就能勾（32i-6） */}
@@ -993,6 +1005,7 @@ export function LineMore({ items, today, done = '' }: { items: LineItem[]; today
           {x.due && !said && <div className="home-acts"><Born due={x.date} today={today} done={setSaid} /></div>}
           {!x.event && !x.sang && x.date === today && memoDone(x.name) && <button type="button" className="is-quiet" onClick={() => { if (setAnswer(x, 'seen')) { setBye(`${x.name}，${memoDone(x.name)}。`); setUndo(x); } }}>{memoDone(x.name)}</button> /* 交完了不用去「去掉」（N38f-2） */}
           {x.event && !ans && x.date <= today /* 还没到的不摆（N23h-6）；提前办了的，点进那天、「我的」里都有 */ && <button type="button" className="is-quiet" onClick={() => setFin(x)}>{tidyUser(`${x.name}：已经${finWord(x.name)}`)}</button>}
+          {x.event && !ans && !x.sang && !x.guest && x.date === today && <a href={`#/pick?e=${x.event}&m=${x.date.slice(0, 7)}&huan=${x.date}${((n) => (n ? `&n=${encodeURIComponent(n)}` : ''))(infos()[`${x.event}|${x.date}`]?.n && x.name)}`}>{withGo('今天办不成，换一天')}</a> /* 当天下雨最想点的（盲审七 y05f-10） */}
         </li>
       ))}
       {renoAt > 0 && line}

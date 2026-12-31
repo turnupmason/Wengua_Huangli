@@ -3,6 +3,7 @@ import { cutAfter } from '../../../domain/cutAfter';
 import { useContext, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { CALENDAR_ONLY } from '../../../domain/flags';
 import { Say } from '../../Say';
+import { useIme } from '../../ime';
 import { tidy,  tidyUser, tidyUserWords,  withGo, toldAs } from '../../tidy';
 import { stays } from '../../../services/stays';
 import { ZHI } from '../../../domain/ganzhi';
@@ -109,7 +110,7 @@ export function DreamTool() {
   const ran = judge.now ? sent : null, waiting = !!sent && !ran;
   const [all, setAll] = useState<DreamSymbol[] | 'net' | null>(null);
   const [theme, setTheme] = useState('');
-  const [find, setFind] = useState('');
+  const [find, setFind] = useState(''), ime = useIme(find), seek = ime.q.trim();
   const [attempt, setAttempt] = useState(0);
   const { fail, ok, at } = useBad();
   const [lib, setLib] = useState<ZiLib | 'net' | null>(null);
@@ -448,7 +449,7 @@ export function DreamTool() {
   const staleDream = !!ran && !look && ran !== text.trim() && ran !== fromPinyin(text.trim()) /* 打拼音的，框里还是拼音 */;
   const inTheme = theme ? list.filter((d) => d.theme === theme) : [];
   /** 按类别浏览里找一样东西（r21-11：一类七八十条，没处搜）。 */
-  const found1 = find.trim() ? ((q, as) => [...list.filter((d) => as.includes(d.name)), ...list.filter((d) => !as.includes(d.name) && (d.name.includes(q) || q.includes(d.name)))])(find.trim(), (TONGYI[find.trim()] ?? '').split(' ') /* 「掉牙」书里叫「牙齿脱落」（r22-G） */).slice(0, 20) : [];
+  const found1 = seek ? ((q, as) => [...list.filter((d) => as.includes(d.name)), ...list.filter((d) => !as.includes(d.name) && (d.name.includes(q) || q.includes(d.name)))])(seek, (TONGYI[seek] ?? '').split(' ') /* 「掉牙」书里叫「牙齿脱落」（r22-G） */).slice(0, 20) : [];
   return (
     <div className="dj-tool">
       {/* 第十轮 p01-6 p08-8 p21-5 p38-10 p14-12：先写梦，按「解梦」就能看；情形、日子收成一行选填 */}
@@ -556,10 +557,10 @@ export function DreamTool() {
       {Array.isArray(all) && (
         <section className="pro-card">
           <h3 ref={browse} tabIndex={-1}>按类别浏览<small>{tidy(["《解梦大全》", list.length, " 个梦中象征"])}</small></h3>
-          <Say max={10} value={find} onValue={setFind} skip={(t) => list.some((d) => d.name === t.trim())} note="这里只找梦里的东西，这句不拿去找。">{(box, help) => <><div className="pro-form"><label className="pro-wide">找一样东西<input {...box} type="search" placeholder="如：桥、楼梯" /></label></div>{help}</>}</Say>
-          {find.trim() && (found1.length ? <ul className="dj-cards dj-found">{found1.map((d) => card(d))}</ul> : <p className="dj-basis">{tidy(`没有「${find.trim()}」这一条，换个近的说法，或把整个梦写在上面解。`)}</p>)}
-          {!find.trim() && <div className="alm-groups">{themes.map((t) => <button key={t} type="button" aria-pressed={t === theme} onClick={() => setTheme(t === theme ? '' : t)}>{t}</button>)}</div>}
-          {theme && !find.trim() && (
+          <Say max={10} value={find} onValue={setFind} skip={(t) => list.some((d) => d.name === t.trim())} note="这里只找梦里的东西，这句不拿去找。">{(box, help) => <><div className="pro-form"><label className="pro-wide">找一样东西<input {...box} {...ime.on} type="search" placeholder="如：桥、楼梯" /></label></div>{help}</>}</Say>
+          {seek && (found1.length ? <ul className="dj-cards dj-found">{found1.map((d) => card(d))}</ul> : <p className="dj-basis">{tidy(`没有「${seek}」这一条，换个近的说法，或把整个梦写在上面解。`)}</p>)}
+          {!seek && <div className="alm-groups">{themes.map((t) => <button key={t} type="button" aria-pressed={t === theme} onClick={() => setTheme(t === theme ? '' : t)}>{t}</button>)}</div>}
+          {theme && !seek && (
             <>
               <div className="dj-reading dj-theme-bar" role="group" aria-label="正在看的类别">
                 <span>{theme}（{inTheme.length} 个）</span>

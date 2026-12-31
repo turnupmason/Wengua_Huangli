@@ -10,12 +10,12 @@ import { menXiang } from '../../../domain/almanacShared';
 import { tidy, Zw } from '../../tidy';
 import { CompassGo, canCompass } from '../../CompassGo';
 import { shanOf } from '../../../domain/compass';
-import { expecting, gzFor, leadBirth, putBirth, useJia, usePlace, type Jia } from '../../../services/jia';
+import { expecting, leadBirth, putBirth, useJia, usePlace, type Jia } from '../../../services/jia';
 import { dayGz } from '../../../domain/ganzhi';
 import { follow } from '../../../domain/lang';
 import { CHUYOU, GONG, GONG_DIR, GRADE_SAY, SH24, chuyouOf, dirOf, gongOf, gongShans, gradeOf, xiufang, zhiFa, type Grade, type Item, type Where, type Xiufang } from '../../../domain/xiufang';
 import { Answer, AskFang, More, OpenMore, PlanGrid, Tag, Todo, type Tone } from '../answer';
-import { Bad, ShanPick, lastBirth, lastShan, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, Hint, ShareBar, useRun } from '../toolKit';
+import { Bad, bornGz, bornOf, ShanPick, lastBirth, lastShan, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, Hint, ShareBar, useRun } from '../toolKit';
 import { PickLink } from '../../PickLink';
 import './Fang.css';
 import { late, loadLunar } from '../toolBase';
@@ -154,6 +154,13 @@ const gradeAll = (r: Xiufang, f: { fang: string; where: Where }) => worst([...r.
 /** 不看月份、单这一年就别动的（太岁、岁破、太岁在向……）：忌到哪天（下一个立春前一天）；只是这个月忌的给空。 */
 export function banTo(y: number, f: { fang: string; shan: string; where: Where }) {
   return gradeAll(xiufang(y, f.where === '中' ? '中' : f.fang, { shan: f.shan || undefined, where: f.where }), f) === 'bu' ? monthSpan(y, 12).b : '';
+}
+/** 一边三段里只有一两段整年忌的，不说整边「今年别动」（盲审七 y05f-6：大字「西南边今年别动」，下面又写正西南 6 月能动）：some 是整年别动的那几段；每段都整年有忌的才给 till。 */
+export function yearBan(y: number, f: { fang: string; shan: string; where: Where }, shans: readonly string[]): { till: string; some: string[] } {
+  const some = shans.filter((s) => banTo(y, { ...f, fang: s }));
+  // 另外的段也整年有忌的（2026 年北边：正北岁破，两旁三煞），哪个月都动不了，还是说整年
+  const free = shans.some((s) => /^(ji|kong)$/.test(gradeAll(xiufang(y, s, { shan: f.shan || undefined, where: f.where }), { ...f, fang: s })));
+  return some.length && free ? { till: '', some } : { till: banTo(y, f), some: [] };
 }
 /** 从 (y, m) 的下个月起一年里，这一方头一个能动的节气月（和页面同一个判法）。skip：家里人出生年落在这边的年份跳过。 */
 export function nextOk(y0: number, m0: number, f: { fang: string; shan: string; where: Where }, skip?: (y: number) => boolean) {
@@ -311,8 +318,8 @@ export default function XiufangTool() {
           const mixed = new Set(res.picks.map((p) => p.grade)).size > 1;
           // 家里大人的出生年这一年落在哪一边（「年的」）：和「我家九宫格」「本命与流年」同一个算法，三处说法一样
           const folk = calc.now!.familyOf(jia, today), typed = lastBirth('me')?.birth;
-          if (!folk.some((p) => !p.kid) && typed) folk.push({ name: '你', gz: gzFor(jia, typed)! });
-          const told: Jia = { ...(typed && !leadBirth(jia) ? putBirth(jia, { birth: typed }) : jia), ...(ran.shan ? { shan: ran.shan, noHouse: undefined, places: undefined } : {}) };
+          if (!folk.some((p) => !p.kid) && typed) folk.push({ name: '你', gz: bornGz(jia, typed)! });
+          const told: Jia = { ...(typed && !leadBirth(jia) ? putBirth(jia, { birth: typed, ...bornOf(jia, typed) }) : jia), ...(ran.shan ? { shan: ran.shan, noHouse: undefined, places: undefined } : {}) };
           const mingOf = (y: number, g: string) => calc.now!.mingOf(folk, y, g);
           const gong = res.picks.length ? gongOf(res.picks[0].shan) : '中', ming = mingOf(res.y, gong), skip = (y: number) => mingOf(y, gong).length > 0;
           const stop = ming.length > 0 || all === 'bu' || all === 'zhi', w = WORD[ming.length ? 'bu' : all];
@@ -338,18 +345,19 @@ export default function XiufangTool() {
           const canDig = !ming.length && (okP.length > 0 || (isZhong && /ji|kong/.test(zg))), huang = canDig && res.zibai.五黄 === gong, sits = canDig && gongShans(gong).includes(ran.shan), xj = (t: string) => (huang ? t.replace(/^(这一方)?没有/, '照《协纪辨方书》，$&') : t);
           const later = stop && !okMonth && !isZhong ? laterOf(res.y, m0, res.picks.filter((p) => !part || !/ji|kong/.test(p.grade)).map((p) => p.shan), ran, today, skip) : '';
           // 整年都不宜（太岁、岁破这类）就说「今年」，不说「这个月」，并写明到哪天为止：这里的一年到立春前一天
-          const till = ming.length ? monthSpan(res.y, 12).b : all === 'bu' && !part ? banTo(res.y, ran) : '', headWhen = till ? (thisY ? '今年' : `${res.y}年`) : when;
+          const ban = !ming.length && all === 'bu' && !part ? yearBan(res.y, ran, res.picks.map((p) => p.shan)) : undefined, till = ming.length ? monthSpan(res.y, 12).b : ban?.till ?? '', headWhen = till ? (thisY ? '今年' : `${res.y}年`) : when;
           const at = ran.where === '前' || ran.where === '后' ? `在屋${ran.where}动，` : ''; // 只在屋前、屋后有忌的，写明说的是哪里
           const mingSay = ming.length ? `${ming.join('、')}的出生年${headWhen}落在这边（书上叫「年的」），到${dayY(till)}别在这边大修、动土。` : '';
-          const dayOf = sits ? '方位上可以动；这边是房子背靠的一边，哪天动以下面「修房子一方」里的日子为准。' : '方位上可以动，哪天动另挑日子。'; // 方位好不等于有日子：朝南的房子动北边，「修房子一方」大半年没有好日子（盲审五 w57m-2）
+          const dayOf = sits ? '方位上可以动；这边是房子背靠的一边，哪天动以下面「修房子的一面」里的日子为准。' : '方位上可以动，哪天动另挑日子。'; // 方位好不等于有日子：朝南的房子动北边，「修房子的一面」大半年没有好日子（盲审五 w57m-2）
           const say = ming.length ? `${halves ? `只看年月，${okP.join('、')}没有忌；可是` : /ji|kong/.test(all) ? '只看年月，这一方没有忌；可是' : '老书说这段日子这一方忌动土、修造；'}${mingSay}` : {
-            bu: till ? `老书说这一方忌动土、修造，忌到${dayY(till)}。` : '老书说这段日子这一方最忌动土、修造。',
+            bu: till ? `老书说这一方忌动土、修造，忌到${dayY(till)}。` : `老书说这段日子这一方最忌动土、修造。${ban?.some.length ? `${ban.some.map(fangName).join('、')}${thisY ? '今年' : `${res.y}年`}整年都忌，忌到${dayY(monthSpan(res.y, 12).b)}。` : ''}`,
             zhi: okMonth ? '这一方有老书说的「煞」，最省事是换个没有煞的月份再动。' : later ? '这一方有老书说的「煞」，三段好动的月份不一样。' : `这一方有老书说的「煞」，${at}往后一年每个月都有忌；不急的先放一放，急的照下面说的办。`, // 余项 9：没有干净的月份时不再叫人换月份
             // 第十轮复测 p17-N2：三段里有的有吉神照到，总句不说「没有吉神」
             kong: ((j) => xj(j.length ? `这一方没有凶神，${j.join('、')}还有吉神照到，${dayOf}` : `这一方没有吉神也没有凶神，${dayOf}`))(res.picks.filter((p) => p.grade === 'ji').map((p) => fangName(p.shan))),
             ji: `这一方有吉神照到，老书说宜修造；${dayOf}`,
           }[all] + (!res.m && thisY && /ji|kong/.test(all) ? `这话管到${dayY(monthSpan(res.y, 12).b)}。` : ''); // 看今年全年的，年底看只剩一个来月（App-12）
-          const head = part ? `${name}：${res.m && !curM ? '' /* 别的月份：日子写在下面一行，大字里不拆成两半 */ : when}${okP.join('、')}能动，${noP.join('、')}${res.picks.some((p) => p.grade === 'bu') ? '先别动' : WORD.zhi.tag /* 和下面那行的标签同一个词（盲审三 t24m-21） */}` : `${name}：${headWhen}${w.head}`;
+          const noOf = (g: Grade) => res.picks.filter((p) => p.grade === g).map((p) => fangName(p.shan)).join('、');
+          const head = part ? `${name}：${res.m && !curM ? '' /* 别的月份：日子写在下面一行，大字里不拆成两半 */ : when}${okP.join('、')}能动，${noP.join('、')}${res.picks.some((p) => p.grade === 'bu') ? '先别动' : WORD.zhi.tag /* 和下面那行的标签同一个词（盲审三 t24m-21） */}` : ban?.some.length && res.picks.some((p) => p.grade !== 'bu') ? `${name}：${when}${noOf('bu')}别动，${noOf('zhi')}少动` : `${name}：${headWhen}${w.head}`;
           const fix = okMonth ? `${okMonth.a.slice(0, 4)}年${cn(okMonth.a)}到${cn(okMonth.b)}${at ? at.slice(0, -1) : '动'}，就没有这些忌${till && okMonth.a > monthSpan(res.y + 1, 1).a ? '；立春以后到那之前，每个月还另有忌' : ''}。` : ''; // 「忌到2月3日」和「4月5日起才行」中间那两个月也要说（App-11）
           return (
             <>
@@ -363,7 +371,7 @@ export default function XiufangTool() {
                   ...(isZhong && !(ming.length && /ji|kong/.test(all)) ? [['房子正中', <><Tag tone={WORD[zg].tone}>{WORD[zg].tag}</Tag><small>{tidy(midWhy)}</small></>] as [ReactNode, ReactNode]] : []),
                   ...(extraG.length ? [[`在屋${ran.where}动`, <><Tag tone={WORD[worst(extraG)].tone}>{WORD[worst(extraG)].tag}</Tag><small>{tidy(`${res.extra.filter((e) => e.grade === worst(extraG)).map(plainFirst).join('；')}`) /* 推算 C9：说出原因 */}</small></>] as [ReactNode, ReactNode]] : []),
                   ...(huang ? [['另有一说', <>{`${res.y}年五黄也到${gong === '中' ? '正中' : '这一边'}`}<small>{tidy('五黄是老书说的凶星，有的书说它到的那一边要避；讲究的，换一年再动')}</small></>] as [ReactNode, ReactNode]] : []),
-                  ...(sits ? [['房子背靠这边', <>还要看大门朝向<small>{tidy(['这里只看方位。你家大门朝', menXiang(ran.shan).dir, '，这一边动工还有朝向的讲究，以', <PickLink id="xiufang" from="修房动土方位" told={told} key="x" className="dj-inline" href={`#/pick?e=xiufang${span ? `&m=${span.a.slice(0, 7)}` : ''}`}>修房子一方</PickLink>, '里的日子为准'])}</small></>] as [ReactNode, ReactNode]] : []),
+                  ...(sits ? [['房子背靠这边', <>还要看大门朝向<small>{tidy(['这里只看方位。你家大门朝', menXiang(ran.shan).dir, '，这一边动工还有朝向的讲究，以', <PickLink id="xiufang" from="修房动土方位" told={told} key="x" className="dj-inline" href={`#/pick?e=xiufang${span ? `&m=${span.a.slice(0, 7)}` : ''}`}>修房子的一面</PickLink>, '里的日子为准'])}</small></>] as [ReactNode, ReactNode]] : []),
                   // 大字结论里已经写了日子的，不再重复一行
                   ...(till ? [['看的时间', <><Keep>{dayY(monthSpan(res.y, 1).a)}到<Zw />{dayY(till)}</Keep><small>{tidy(FROM_CHUN)}</small></>]] as [ReactNode, ReactNode][] : !span || curM ? [['看的时间', span ? <><Keep>{start}到<Zw />{end}</Keep><small>{tidy(`老书叫${monSay(res.m! - 1)}；月份按节气分，不从农历初一起`)}</small></> : <>{`${res.y}年全年`}<small>{tidy(FROM_CHUN)}</small></>]] as [ReactNode, ReactNode][] : []),
                 ]}
@@ -372,7 +380,7 @@ export default function XiufangTool() {
                 items={[
                   ...(stop ? [
                     fix || later || (part ? `${noP.join('、')}往后一年里每个月都有忌，能不动就先不动。` : `${at || '这一方'}往后一年里每个月都有忌，能不动就先不动。`),
-                    ...(okAll.length + okPart.length ? [`${when}屋里别的能动的地方：${[okAll.join('、'), okPart.length && `${okAll.length ? '另外' : ''}${okPart.join('、')}这${okPart.length > 1 ? '几' : '一'}段也行`].filter(Boolean).join('；')}。急着修的可以先修这些地方，哪天动另挑日子${backOk ? `；${back}边是房子背靠的一边，以「修房子一方」里的日子为准` : ''}。`] : []),
+                    ...(okAll.length + okPart.length ? [`${when}屋里别的能动的地方：${[okAll.join('、'), okPart.length && `${okAll.length ? '另外' : ''}${okPart.join('、')}这${okPart.length > 1 ? '几' : '一'}段也行`].filter(Boolean).join('；')}。急着修的可以先修这些地方，哪天动另挑日子${backOk ? `；${back}边是房子背靠的一边，以「修房子的一面」里的日子为准` : ''}。`] : []),
                     tidy([allPick.some((i) => i.kind === 'zhi' && zhiFa(i.name)) ? <>这时候非动这一方不可的，先看<OpenMore title="书上说的化解">书上说的化解办法</OpenMore>，再到</> : '这时候非动这一方不可的，到', <a key="p" className="dj-inline" href="#/pro">日课单</a>, '排好日子，给师傅核对。']),
                   ] : []),
                   '只是打孔、挂画、装柜子、换灯，不算动土，照常做。刷墙也不用看方位；想挑日子的，装修里顺带刷的看「室内装修」，单独刷的看「泥壁粉刷」。' /* 刷墙那一页有「大凶」的日子，这里原来只说「照常做」（盲审五 w57m-6） */,

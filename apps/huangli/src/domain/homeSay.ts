@@ -5,6 +5,7 @@
 import { HUSH, isSecretWord } from './secret';
 import { memoOf, scoreOf } from './after';
 import { errandOf, overAt, shown } from './errand';
+import { shopOf } from './countdown';
 import { nowClock, type EventId } from './almanacShared';
 import { dayNo, plainTip, type DayTip } from './dayTip';
 
@@ -19,6 +20,8 @@ export interface Home {
   born?: { name: string; date: string; child?: true }[];
   /** 这天还怀着。 */
   preg?: (d: string) => boolean;
+  /** 给锁屏、桌面看的：小事里不提宝宝、待产（盲审七 y56f-5）。 */
+  noYun?: boolean;
   /** 这天还在坐月子（孩子出生 42 天内，L05-G）。 */
   yue?: (d: string) => boolean;
   /** 宝宝满月、百日、周岁正好是这天：叫什么 */
@@ -63,6 +66,8 @@ export interface Home {
   trade?: boolean;
   /** 从来不看理发的：不说「理发改天」。 */
   noHair?: boolean;
+  /** 理发上回选了替谁看：首句写明是谁的；没选过、那天又冲「你」的，写是家里别人（盲审七 y45f-1：「今天冲你……理发可以」，照着去的是冲的那个人）。 */
+  hairFor?: (d: string) => string;
   /** 一件事都没问过的：「理发改天」只在周六说。 */
   hairRare?: boolean;
   /** 这件事（显示名）他查过、定过：才点名说「开业另挑日子」。 */
@@ -105,6 +110,14 @@ const qi = (name: string, eve: 0 | 1) => QI[/([二三四五六七])七$/.exec(na
 const over = (x: Home['days'][number], d: string) => ((n) => n.day === (x.on ?? d) && n.h >= overAt(x.name, x.event))(nowClock(undefined, x.event));
 /** 同一天好几家客人的：合成一句，一家都不藏进「另有几件」（盲审六 x53m-5）。只有一家给空。 */
 export const crowdSay = (names: string[]): string => { const n = names.length, jobs = [...new Set(names.map((x) => x.replace(/^.*：/, '')))]; return n < 2 ? '' : `${'两三四五六七八九'[n - 2] ?? `${n} `}家客人${jobs.length === 1 ? jobs[0] : '办事'}`; };
+/** 自己开的几家店同一天都有事：一家都不漏（第七轮 y07m-M2）。t「两家店开业」；s 写出是哪几家，同一个招牌的只写分店；n 是其中几件。不到两家的给空。 */
+export const shopsSay = (names: string[]): { t: string; s: string; n: number } | null => {
+  const xs = names.flatMap((x) => { const m = /^(.*[店铺馆厂]）?)(签约|装修|安门|拜神入伙|开业)$/.exec(x) ?? /^(.+)(拜神入伙)$/.exec(x); return m ? [{ shop: m[1], job: m[2] }] : shopOf(x) ? [{ shop: shopOf(x), job: x.slice(shopOf(x).length) }] : []; });
+  const shops = [...new Set(xs.map((x) => x.shop))], jobs = [...new Set(xs.map((x) => x.job))];
+  if (shops.length < 2) return null;
+  const br = shops.map((x) => /^(.+)（(.+)）$/.exec(x)), one = br.every((b) => b && b[1] === br[0]![1]);
+  return { n: xs.length, t: `${'两三四五六七八九'[shops.length - 2] ?? `${shops.length} `}家店${jobs.length === 1 ? jobs[0] : '有事'}`, s: shops.map((s, i) => `${one ? br[i]![2] : s}${jobs.length === 1 ? '' : xs.filter((x) => x.shop === s).map((x) => x.job).join('、')}`).join('、') };
+};
 /** 当天或前一天有家里的事，头一句说它；没有给 null。day：每天那句一律传「今天」，换成别的日子由 digest.ts onDay 管。都不带句号。 */
 export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; s: string } | null {
   if (!h) return null;
@@ -124,6 +137,8 @@ export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; 
     if (now.event === 'yanke' && !/^约|饭|聚/.test(now.name)) return { t: `定好了${it}`, s: `${day}${it}，${say}` };
     if (now.event && LITTLE.has(now.event)) return { t: `定好了${it}`, s: `${day}定好了${it}，${say}` };
     const guests = now.guest ? h.days.filter((x) => x.date === d && x.guest) : [], who = crowdSay(guests.map((x) => shown(x.name))) || it.replace('：', '');
+    const dian = now.guest ? null : shopsSay(h.days.filter((x) => x.date === d && !x.guest && !shy(x)).map((x) => x.name));
+    if (dian) return { t: dian.t, s: `${day}${dian.t}：${dian.s}，${say}` };
     return { t: `${who}的日子`, s: `${is}${who}的日子，${now.guest && !over(now, d) ? `单子带上，${guests.every((x) => x.hour) ? '时辰看准' : guests.some((x) => x.hour) ? '有的还没选时辰' : '时辰还没选' /* 盲审六 x53m-12 */}` : say}` }; // 不说「顺顺利利」：同一屏的忌里可能就有这件事（N02-9）
   }
   const rest = h.rested?.(d);
@@ -204,7 +219,7 @@ const DIAN_OFF: [string, string][] = [
   ['适合看看街景', '路过别家店，看看人家怎么布置'], ['适合翻翻旧账', '翻翻店里的老照片、旧单子'],
 ];
 /** 家里人（不是自己）过生日的那天。 */
-const bornOn = (h: Home, d: string) => (h.sad?.(d) ? undefined : [...(h.born ?? []), ...h.days].find((x) => x.date === d && /生日$/.test(x.name) && !/^[你我]/.test(x.name)) as { child?: true } | undefined);
+const bornOn = (h: Home, d: string) => (h.sad?.(d) ? undefined : [...(h.born ?? []), ...h.days].find((x) => x.date === d && /生日$/.test(x.name) && !/^[你我]/.test(x.name)) as { name: string; child?: true } | undefined);
 /** 这天的小事说店里的：开业前、开了业都隔天说，三天里至少有一天（L06-C）。 */
 export const shopDay = (h: Home | undefined, d: string) => !!h && ((!!h.open && d < h.open) || (!!h.shop && d >= h.shop) || (!!h.again && d < h.again)) && dayNo(d) % 2 === 0 && !bornOn(h, d);
 /** 家里有白事时不说的：扔东西、理发、收拾打扮、热闹事。 */
@@ -250,7 +265,8 @@ export function homeTip(h: Home | undefined, d: string, b: string, p: DayTip): D
   if ((h?.away?.(d) || h?.days.some((x) => x.event === 'chuxing' && x.date === d) /* 去和回的那天也是（r25f-5） */) && !h?.sad?.(d)) return pick(h?.homing?.(d) ? AT_HOME : AWAY, d);
   // 家里人过生日的那天先说生日，不说店里的事（r18c-3）
   if (h && bornOn(h, d)?.child) return { d, t: '适合陪孩子玩一会儿', s: '蛋糕、蜡烛摆上，拍张照' };
-  if (h && bornOn(h, d)) return { d, t: '适合陪陪寿星', s: '回去一起吃顿饭，回不去的打个电话' };
+  const born = h && bornOn(h, d);
+  if (born) return { d, t: '适合陪陪寿星', s: /^(老伴|爱人|老婆|老公|妻子|丈夫|太太|媳妇|先生|对象)/.test(born.name) ? '一起吃顿饭，煮碗长寿面' /* 住一起的，不说「回去」（盲审七 y30m-8） */ : '回去一起吃顿饭，回不去的打个电话' };
   if (h && shopDay(h, d)) {
     const n = Math.floor(dayNo(d) / 2);
     return pick(h.again && d < h.again ? GONG : h.off?.(d) ? DIAN_OFF : h.open && d < h.open ? DIAN.filter(([, , re]) => !re || !h.did?.some((x) => re.test(x))) : KAI, d, n);
@@ -258,10 +274,16 @@ export function homeTip(h: Home | undefined, d: string, b: string, p: DayTip): D
   if (h?.sad?.(d) && (SAD.test(p.t + p.s) || GAY.test(p.t + p.s))) return pick(SAD_TIP, d);
   if ((p.k && h?.done?.(p.k, d)) || (h?.preg?.(d) && HEAVY.test(p.t + p.s)) || (h?.mourn?.(d) && GAY.test(p.t + p.s))) {
     const q = plainTip(d, b);
-    return h?.preg?.(d) && HEAVY.test(q.t + q.s) ? pick(PREG, d) : h?.mourn?.(d) && GAY.test(q.t + q.s) ? pick(SAD_TIP, d) /* 换来的那件也是热闹的（忌日前后） */ : q;
+    return h?.preg?.(d) && HEAVY.test(q.t + q.s) ? pick(h.noYun ? PREG.filter(([t, s]) => !/宝宝|待产|小名|肚子|胃口/.test(t + s)) : PREG, d) : h?.mourn?.(d) && GAY.test(q.t + q.s) ? pick(SAD_TIP, d) /* 换来的那件也是热闹的（忌日前后） */ : q;
   }
   return p;
 }
+/** 忌日、做七前后七天，请客不往前排：写明是挨着谁的日子（盲审七 y30m-1：不声不响没了，看不出为什么）。当天自己就写着，给空。 */
+export const mournNear = (h: Home | undefined, d: string): string => {
+  if (!h?.mourn?.(d) || h.sad?.(d)) return '';
+  const x = h.days.filter((v) => isMemo(v) && v.date > d && v.date <= plus(d, 7)).sort((a, b) => a.date.localeCompare(b.date))[0];
+  return x ? `快到${x.name}` : '忌日刚过';
+};
 /** 白事没完不打头的：理发、喜事、搬家开业。 */
 export const GLAD = /^(理发|剃胎头|满月|百日宴|宴客|结婚|嫁娶|婚嫁|订婚|搬家|开业|(室内)?装修)/;
 /** 成年人才办的：本人不满十八的，宜里不列、不拿来举例（盲审六 x14f-2：十二岁看到「今天宜订婚，按你算」）。 */

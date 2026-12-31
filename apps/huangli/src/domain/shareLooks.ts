@@ -2,7 +2,7 @@
  * 今日图另外两个样子（shareImage.ts todayImageFile 画到才取）：整张一句大字；节日、节气、当月的底色配一扇圆窗小景。
  * 话、宜忌和撕页那张同一处取（shortWords），这里只管排版。
  */
-import { CARD_NOTE, SANS, SERIF, W, drawBrand, drawQr, halves, hang, leadRows, noWidow, qrOf, qrSize, renderPng, roundRect, sealOf, shortLines, isHourLine, isWhoLine, briefWhy, shortWords, sideText, wrapRows, type ShareImageContent, type TodayImageContent } from './shareImage';
+import { CARD_NOTE, SANS, SERIF, W, drawBrand, drawQr, halves, hang, leadRows, noWidow, qrOf, qrSize, renderPng, roundRect, sealOf, shortLines, isHourLine, isWhoLine, briefWhy, hourShort, shortWords, sideText, tight, wrapRows, type ShareImageContent, type TodayImageContent } from './shareImage';
 import { nextOf } from './shareDelivery';
 import { nowClock } from './almanacShared';
 import { MONTHS, SCENES, lunarNo, moonArt, type Scene } from './shareScenes';
@@ -78,12 +78,12 @@ export function drawDayWord(canvas: HTMLCanvasElement, x: ShareImageContent) {
   const [bg, ink] = !fixed && !x.fixed && /凶/.test(x.tier) ? GREY /* 不宜的用灰，小图里也分得出（同一条） */ : wordInk(x.date.replace(/^(\d+)年(\d+)月(\d+)日$/, (_, y, m, d) => `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`)), ctx = start(canvas, bg);
   ctx.fillStyle = ink;
   dateRow(ctx, x, x.lunar.split(' · ')[0].replace(/^农历/, ''));
-  bigLead(ctx, fixed ? `${name}，就定${day}。` : `${name}，${day}，${sealOf(x.tier, x.flatDown, x.late, x).text}。`, [...(x.note ? [x.note] : []), ...shortLines(x.lines, x.fixed ? '' : x.tier)].filter((l, i) => i < 2 || isHourLine(l) || isWhoLine(l)).map(briefWhy));
+  bigLead(ctx, fixed ? `${name}，就定${day}。` : `${name}，${day}，${sealOf(x.tier, x.flatDown, x.late, x).text}。`, [...(x.note ? [x.note] : []), ...shortLines(x.lines, x.fixed ? '' : x.tier)].filter((l, i) => i < 2 || isHourLine(l) || isWhoLine(l)).map(briefWhy).map(hourShort));
   foot(ctx, x.qr, ink);
 }
 /** 推算那张的大字：工具名、那句结论，底下是自己写的那句。 */
 export function drawToolWord(canvas: HTMLCanvasElement, x: { tool: string; big: string; sub?: string; qr?: { url: string; caption: string } }) {
-  const [bg, ink] = /大?凶$/.test(x.big) ? GREY : wordInk(nowClock().day), ctx = start(canvas, bg); // 「出行大凶」不用喜气的底色（盲审六 x48m-7）
+  const [bg, ink] = /大?凶$/.test(x.big) ? GREY : WORDS[(Math.floor(Date.parse(nowClock().day) / 864e5) + [...x.tool].reduce((n, c) => n + c.charCodeAt(0), 0)) % WORDS.length] /* 每样推算一个颜色，连着发不像同一张（盲审七 y48f-17） */, ctx = start(canvas, bg); // 「出行大凶」不用喜气的底色（盲审六 x48m-7）
   ctx.fillStyle = ink; ctx.font = `600 38px ${SANS}`; ctx.fillText(x.tool, L, 122);
   bigLead(ctx, x.big, x.sub ? [x.sub] : []);
   foot(ctx, x.qr?.url, ink, x.qr?.caption);
@@ -95,10 +95,10 @@ function bigLead(ctx: CanvasRenderingContext2D, lead: string, small: string[] = 
   const top = 190, room = H - 84 - FOOT - 60 - top - extra;
   // 能多大就多大：一个停顿一行、谁也不拆的，字不小于 104 就这么排；只从顿号、括号断的不小于 96；不行再让长的那半句按词拆成两行
   const fit = (from: number, to: number, whole = 0) => { for (let size = from; size >= to; size -= 4) { ctx.font = `900 ${size}px ${SERIF}`; const rows = verse((t) => ctx.measureText(t).width, lead, R - L, whole); if (rows.length && rows.length < 7 && rows.length * size * 1.42 <= room) return { size, rows }; } };
-  const { size, rows } = fit(136, 104, 1) ?? fit(136, 96, 2) ?? fit(136, 60)!;
+  const { size, rows } = fit(136, 104, 1) ?? fit(136, 96, 2) ?? fit(92, 76, 2) /* 宁可小一号也不把「洗衣液」拆成两行、「等」掉到行首（盲审七 y48f-9、10） */ ?? fit(136, 60)!;
   const lh = Math.round(size * 1.42);
   let y = top + (room - rows.length * lh) / 2 + size * 1.06;
-  for (const r of rows) { ctx.fillText(r, L - hang(ctx, r), y); y += lh; }
+  for (const r of rows) { tight(ctx, r, L - hang(ctx, r), y); y += lh; }
   if (!under.length) return;
   y += 30 + 42 - size * 1.06 + (lh - size) / 2;
   ctx.font = `42px ${SANS}`;

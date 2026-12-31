@@ -116,7 +116,7 @@ describe('A-25：日历读屏按实际原因写（禄日、贵人），不一律
   it('读屏、图例不再写死「相合，升了一等」', () => {
     const s = pickSource;
     expect(s).not.toMatch(/'相合，升了一等' : '不合，降了一等'/);
-    expect(s).toMatch(/ \$\{moveWhy\(c\.judged!\)\}`/); // fix14 K12 补：节令当天读屏另写「节令，照习俗当天办」
+    expect(s).toMatch(/这天\$\{moveWhy\(c\.judged!\)\}`/); // fix14 K12 补：节令当天读屏另写「节令，照习俗当天办」
   });
   it('禄日升等的原因句', () => {
     expect(plainXz('本命丁禄在午日', true, false, {}).replace(/^这天/, '').replace(/（[^）]*）/g, '').replace(/，古书说.*$/, '')).toMatch(/禄/);

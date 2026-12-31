@@ -54,6 +54,7 @@ it('按日期列表查看记在历史记录上，从链接进来不带着（页�
   fireEvent.click(a.node('.pick-layout')!);
   expect(history.state.pv.list).toBe(true);
   a.unmount();
+  localStorage.removeItem('huangli.callist'); // 这台设备上换过列表的，下回还是列表（y20m-6，round-blind7-B 守着）；链接本身、历史记录不带
   history.replaceState(null, '', '#/pick?e=banjia&m=2026-12&d=2026-12-17');
   const b = setup('banjia', '2026-12-17');
   await waitFor(() => expect(b.node('.pick-layout')).not.toBeNull(), { timeout: 8000 });

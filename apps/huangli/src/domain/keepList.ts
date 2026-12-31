@@ -29,6 +29,7 @@ const obj = (v: unknown, keys: readonly string[], n = 60, sub: Record<string, re
 export const JIA_FIELDS = ['birth', 'time', 'tz', 'nvBirth', 'nvTime', 'nvTz', 'bd', 'nvBd', 'single', 'engaged', 'nanName', 'nvName', 'lead', 'sex', 'shan', 'noHouse', 'noWengGu', 'noFumu', 'where'] as const;
 export const JIA_LISTS = ['kids', 'elders', 'places', 'partners'] as const;
 
+const ticksOk = (v: unknown) => v === undefined || (Array.isArray(v) && v.length <= 30 /* 婚礼那张有 16 样 */ && v.every((x) => text(x, 60)));
 interface Rule { part: Part; ok: (path: string[], v: unknown) => boolean }
 const RULES: Record<string, Rule> = {
   /** [套名] = 1；[套名, 单项]；[套名, 'kids'|'elders'|'places'|'partners', 编号]。 */
@@ -39,8 +40,14 @@ const RULES: Record<string, Rule> = {
   /** [事, 日期]：n 叫法，j 按哪一套挑的，a 办完怎么答的，p 要准备的事打了勾的几条。 */
   picked: { part: 'home', ok: (p, v) => {
     if (p.length !== 2 || !/^[a-z0-9]{2,20}$/i.test(p[0]) || p[0] in {} /* 改过的文件写 constructor：按名字取会取到自带的函数 */ || !DAY.test(p[1]) || !v || typeof v !== 'object') return false;
-    const { p: ticks, ...rest } = v as { p?: unknown };
-    return obj(rest, ['n', 'j', 'a'], 40) && (ticks === undefined || (Array.isArray(ticks) && ticks.length <= 30 /* 婚礼那张有 16 样 */ && ticks.every((x) => text(x, 60))));
+    const { p: ticks, n, ...rest } = v as { p?: unknown; n?: unknown };
+    return obj(rest, ['j', 'a'], 40) && (n === undefined || text(n, String(n).includes('\t') ? 90 /* 同一天几件，叫法接成一串 */ : 40)) && ticksOk(ticks);
+  } },
+  /** [事, 日期]：by 给谁办的，at 按哪处房子算的（空的是自己家），q 同一天的第二件各自办没办、打的勾。另立一样，不加进 picked：旧版见了不认识的字段会整条不收，那天就没了。 */
+  pickwho: { part: 'home', ok: (p, v) => {
+    if (p.length !== 2 || !/^[a-z0-9]{2,20}$/i.test(p[0]) || p[0] in {} || !DAY.test(p[1]) || !v || typeof v !== 'object') return false;
+    const { q = {}, ...rest } = v as { q?: unknown };
+    return obj(rest, ['by', 'at'], 20) && !!q && typeof q === 'object' && !Array.isArray(q) && Object.keys(q).length <= 8 && Object.entries(q).every(([n, x]) => { if (n.length > 40 || !x || typeof x !== 'object') return false; const { p: ticks, ...a } = x as { p?: unknown }; return obj(a, ['a'], 40) && ticksOk(ticks); });
   } },
   /** [哪一种, 称呼, 月-日]：from 那一天的公历；solar 过公历的生日；zhi 家人发来的属相；lead 「别的」提前几天说。 */
   family: { part: 'home', ok: (p, v) => p.length === 3 && /^[a-z]{2,8}$/.test(p[0]) && p[1].length <= 20 && /^\d{1,2}-\d{1,2}$/.test(p[2]) && obj(v, ['from', 'solar', 'zhi', 'lead'], 10) },

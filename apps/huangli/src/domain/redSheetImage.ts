@@ -53,6 +53,8 @@ export const KEEP = new RegExp(`${WHOLE}|${[...WHOLE].map((x) => FAN[x] ?? x).jo
  * 不能拆开的一组格（第六轮 G-15）：左括号连着后一格；汉字数字一串连着；句读、右括号连着前一格；KEEP 里的词。
  * 返回一组组的格。
  */
+/** 「午时（十一至十三点，中午）」整个不拆到两栏（第七轮 y09m-6）；繁体同。 */
+export const HOUR_ONE = /[子丑寅卯辰巳午未申酉戌亥][时時]（[^（）]{1,14}）/g;
 export function unitsOf(cells: string[]): string[][] {
   // 短括号、书名（八格以内，如「（丁亥）」《玉匣记》）整个连在一起
   const glued = new Set<number>();
@@ -62,7 +64,7 @@ export function unitsOf(cells: string[]): string[][] {
   });
   let n = 0;
   const at = cells.map((x) => (n += x.length) - x.length);
-  for (const m of cells.join('').matchAll(KEEP)) at.forEach((p, i) => p > m.index && p < m.index + m[0].length && glued.add(i));
+  for (const m of [KEEP, HOUR_ONE].flatMap((re) => [...cells.join('').matchAll(re)])) at.forEach((p, i) => p > m.index && p < m.index + m[0].length && glued.add(i));
   const out: string[][] = [];
   let cur: string[] = [];
   for (let i = 0; i < cells.length; i++) {

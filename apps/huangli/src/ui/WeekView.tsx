@@ -12,7 +12,7 @@ import { weekFrom, weekOfDays, type Week, type WeekThing } from '../services/wee
 import { noteSay } from '../services/goodDays';
 import { useRemote } from './common';
 import { Phrases } from './DriveAsk';
-import { Nw, tidy, tidyUser, withGo } from './tidy';
+import { endR, tidy, tidyUser, withGo } from './tidy';
 import './next.css';
 import './shun.css';
 
@@ -34,10 +34,10 @@ export function WeekView() {
       {!w ? (r.error ? <p className="alm-state is-error" role="alert">{tidy('这几天没取到，可能是网络不好。')}<button type="button" onClick={r.retry}>重试</button></p> : <p role="status">正在排…</p>) : <>
         {!w.sad && things}
         <section className="home-days is-card">
-          <h2 className="shun-head">每天<small>{tidy(`钟点是平常办事用的${w.rows.some((d) => d.chong) ? '；写着冲谁的，平常事照常' : ''}${w.rows.some((d) => d.say.startsWith('适合')) ? '；写「适合」的是生活小事，不是书上排的' /* 盲审六 x59m-7 */ : ''}`)}</small></h2>
+          <h2 className="shun-head">每天<small>{['钟点是平常办事用的', w.rows.some((d) => d.chong) && '写着冲谁的，平常事照常', w.rows.some((d) => d.say.startsWith('适合')) && '写「适合」的是生活小事，不是书上排的' /* 盲审六 x59m-7 */].filter((x): x is string => !!x).map((x, i, a) => <span key={x} style={{ display: 'inline-block' }}>{tidy(`${x}${i < a.length - 1 ? '；' : '。'}`)}</span>)}</small></h2>
           <ul className="home-rows">{w.rows.map((d) => (
             <li key={d.date}><span>
-              <span className="shun-day"><a href={`#/today?d=${d.date}`}>{tidy(`${weekOf(d.date)} ${mdOf(d.date)}`)}</a>{off(d.date) && <small>{tidy(off(d.date))}</small> /* 排事情先看放不放假（盲审六 x31m-17） */}{d.hour && !d.own.some((x) => /七$|百日|忌日|周年/.test(x.name) && !/(在一起|结婚|领证|搬家|开业).*周年/.test(x.name)) /* 上香另有钟点，点进去看（盲审 s11） */ && <small>{tidy(whole(/^\d/.test(d.hour) ? `好钟点 ${d.hour}` /* 只有数字的看不出是什么（盲审三 t23f-14）；一律这一个叫法，不和「要办事就挑」轮着出（盲审五 w25f） */ : d.hour))}</small>}{!d.hour && d.say && !d.own.length && !/点/.test(d.say) && <small>{tidy('没有特别好的钟点')}</small> /* 只空着，不知是没有还是漏了（盲审三 t22m） */}</span>
+              <span className="shun-day"><a href={`#/today?d=${d.date}`}>{endR(`${mdOf(d.date)}（${weekOf(d.date)}）`)}</a>{off(d.date) && <small style={{ marginRight: 'auto' }}>{tidy(off(d.date))}</small> /* 排事情先看放不放假（盲审六 x31m-17） */}{d.hour && !d.own.some((x) => /七$|百日|忌日|周年/.test(x.name) && !/(在一起|结婚|领证|搬家|开业).*周年/.test(x.name)) /* 上香另有钟点，点进去看（盲审 s11） */ && <small>{tidy(whole(/^\d/.test(d.hour) ? `好钟点 ${d.hour}` /* 只有数字的看不出是什么（盲审三 t23f-14）；一律这一个叫法，不和「要办事就挑」轮着出（盲审五 w25f） */ : d.hour))}</small>}{!d.hour && d.say && !d.own.length && !/点/.test(d.say) && <small>{tidy('没有特别好的钟点')}</small> /* 只空着，不知是没有还是漏了（盲审三 t22m） */}</span>
               {d.own.map((x) => <span key={x.name}><b><a href={x.hash}>{tidyUser(x.name)}</a></b>{x.say && <>　<Phrases s={whole(x.say)} /></>}</span>)}
               {d.say && <span>{tidy(d.say)}</span>}
               {d.chong && <small>{tidyUser(d.chong)}</small>}
@@ -63,10 +63,10 @@ function Thing({ t }: { t: WeekThing }) {
   const [k, d, did] = t.state?.split(':') ?? [];
   return (
     <li><span className="shun-thing"><b>{t.name}</b>
-      {k ? <span>{tidy(k === 'next' ? `已经定了${mdOf(d)}（${weekOf(d)}）` : `${mdOf(d)}${did}`)}</span>
-        : t.days.length ? <span className="shun-picks">{t.days.slice(0, 3).map((x) => <span key={x.date}><a href={t.own ? `#/today?d=${x.date}` : `#/pick?e=${t.event}&m=${x.date.slice(0, 7)}&d=${x.date}`}><Nw>{`${weekOf(x.date)} ${mdOf(x.date)}`}</Nw></a>{x.note && <small>{tidy(whole(noteSay(x.note)))}</small>}</span>)}{t.slow && <span className="shun-slow">{tidy(t.slow)}</span>}</span>
+      {k ? <span>{tidy(k === 'next' ? `已经定了${mdOf(d)}（${weekOf(d)}）` : k === 'was' ? `上回定的是${mdOf(d)}（${weekOf(d)}）` : `${mdOf(d)}${did}`)}</span>
+        : t.days.length ? <span className="shun-picks">{t.days.slice(0, 3).map((x) => <span key={x.date}><a href={t.own ? `#/today?d=${x.date}` : `#/pick?e=${t.event}&m=${x.date.slice(0, 7)}&d=${x.date}`}>{endR(`${mdOf(x.date)}（${weekOf(x.date)}）`)}</a>{x.note && <small>{tidy(whole(noteSay(x.note)))}</small>}</span>)}{t.slow && <span className="shun-slow">{tidy(t.slow)}</span>}</span>
           : t.event === 'yanke' ? <span>{tidy(t.slow === '这几天不急着约' ? `${t.slow}。` : `哪天都行，${t.slow || '大家有空就好'}。`)}</span> /* 吃顿饭不用等日子（r02-F） */
-          : <span>{tidyUser(t.heal ? `${t.heal}后先养着，这几天没排；哪天能洗头问医院。` /* 不说「没有合适的」：选日子那天写着上吉（盲审五 w10f-6） */ : t.nian ? '除夕到初三先不排，' /* 盲审三 t19m-M3 */ : t.hit ? `${mdOf(t.hit)}（${weekOf(t.hit)}）书上合适，只是冲你，不介意就去，` /* 和今日页对得上（盲审六 x50m-1） */ : '这几天没有特别合适的，')}<a href={`#/pick?e=${t.event}`}>往后看看<span className="go" aria-hidden="true"> ›</span></a></span>}
+          : <span>{tidyUser(t.heal ? `${t.heal}后先养着，这几天没排；哪天能洗头问医院。` /* 不说「没有合适的」：选日子那天写着上吉（盲审五 w10f-6） */ : t.nian ? '除夕到初三先不排，' /* 盲审三 t19m-M3 */ : t.hit ? `${mdOf(t.hit)}（${weekOf(t.hit)}）书上合适，只是冲你，不介意就去，` /* 和今日页对得上（盲审六 x50m-1） */ : t.busy ? `${mdOf(t.busy.date)}（${weekOf(t.busy.date)}）合适，只是${t.busy.why}，` : '这几天没有特别合适的，')}<a href={`#/pick?e=${t.event}`}>往后看看<span className="go" aria-hidden="true"> ›</span></a></span>}
     </span></li>
   );
 }

@@ -10,10 +10,10 @@
  */
 import { Lunar, LunarMonth, Solar } from 'lunar-javascript';
 import { toJian } from './jianti';
+import { zhaiDays } from './lunarNext';
 import { SHENDAN, YISUAN, YANSHENG } from './shendanData';
 
-/** 准提十斋日；月小（二十九天）末三日用廿七、廿八、廿九。 */
-export const zhaiDays = (days: number) => (days === 30 ? [1, 8, 14, 15, 18, 23, 24, 28, 29, 30] : [1, 8, 14, 15, 18, 23, 24, 27, 28, 29]);
+export { zhaiDays };
 /** 北斗下降：篇末每月一说、八月下一说。 */
 export const BEIDOU_MONTHLY = [8, 14, 15, 23, 29, 30];
 export const BEIDOU_BAYUE = [3, 27];

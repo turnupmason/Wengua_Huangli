@@ -4,6 +4,8 @@
 .app .keep-acts .is-main { flex: 1 0 100%; min-height: 52px; font-size: var(--fs-lg); border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .app .keep-acts > .is-main ~ * { flex: 1 1 auto; box-sizing: border-box; } /* 主按钮占一整行，旁边的也铺满自己那一行，不缩成一小颗靠左 */
 .app .keep-acts button:disabled { opacity: 0.6; cursor: default; }
+.app .remind-lines > li > .dj-inline { min-height: 44px; } /* 两行挨着的「去掉」不点错 */
+.app .remind-lines:has(> li > .dj-inline) > li:not(:has(> .dj-inline)) { padding-block: 10px; } /* 没有「去掉」的几行跟着一样高，行距才匀 */
 .keep-file { position: relative; }
 .keep-file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .keep-file:focus-within { outline: 2px solid var(--mo); outline-offset: 2px; }

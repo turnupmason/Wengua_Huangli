@@ -63,7 +63,7 @@ it('合婚：只有天亮前能办的那天放在最后，头一句说清为什�
   await waitFor(() => expect(bare(document.querySelector('.dj-plan')?.textContent)).toContain('2027年6月16日'), { timeout: 15000 });
   const rows = [...document.querySelectorAll('.dj-plan .dj-tt li')].map((x) => bare(x.textContent));
   expect(rows.map((x) => /(\d+)年(\d+)月/.exec(x)![0])).toEqual(['2027年6月', '2027年8月', '2027年10月', '2027年1月']);
-  expect(rows.at(-1)).toMatch(/）白天剩下的好时辰都和新人相刑，只有天亮前5–7点能办，所以放在最后；/);
+  expect(rows.at(-1)).toMatch(/）白天的好时辰都和新人相刑，只有天亮前5–7点能办，所以放在最后；/);
   expect(rows[0]).not.toContain('天亮前');
 }, 40000);
 
@@ -108,7 +108,7 @@ it('过年安排：南方小年不重说送灶、谢灶', async () => {
   vi.setSystemTime(new Date('2027-01-20T10:05:00+08:00'));
   render(<GuonianView />);
   const t = bare(document.body.textContent);
-  expect(t).toContain('南方多在这天（廿四），做法和前一天一样。');
+  expect(t).toContain('南方多在这天（廿四）送灶，做法和前一天一样');
   expect(t.match(/谢灶/g)).toHaveLength(1);
 });
 

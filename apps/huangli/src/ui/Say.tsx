@@ -40,19 +40,19 @@ export function SayHelp({ k, onPlain, note = NOT_KEPT }: { k: HelpKind; note?: s
 /** 日课单里只占一行（平常话认错了也不吓人）：电话照样看得见、按得到，点「这句不印」才摊开整张。 */
 function SayRow(p: Parameters<typeof SayHelp>[0]) {
   const [on, setOn] = useState(false);
-  return <div ref={seen} className="no-print" role="status"><PhoneLine lead={<button type="button" className="dj-inline" aria-expanded={on} onClick={() => setOn(!on)}>{withGo('这句不印')}</button>} />{on ? <SayHelp {...p} /> : p.onPlain && <Other onClick={p.onPlain}>是平常的事，照样写</Other>}</div>;
+  return <div ref={seen} className={`no-print${p.onPlain ? ' say-held' : ''}`} role="status"><PhoneLine lead={<button type="button" className="dj-inline" aria-expanded={on} onClick={() => setOn(!on)}>{withGo('这句不印')}</button>} />{on ? <SayHelp {...p} /> : p.onPlain && <><Other onClick={p.onPlain}>是平常的事，照样写</Other><p style={{ margin: '0 0 12px' }}><small>{tidy('点了「照样写」，这句才写进单子。')}</small></p></> /* 不点就定稿，字还在框里、单子上却没有（第七轮 y35f-1） */}</div>;
 }
 /**
  * 按了「记下」「保存」，格子清空、收起、跳走，电话不跟着没（盲测十甲、十二甲）：交给页面最上头那一处接着摆（App 的 LeftCard），自己点「收起」才走。明确的给整张卡，口气像的给一行。
  * 判的是他打的整句（不是存剩的半句），用的是格子底下同一个 tone；口气表还没到的，等到了再判。
  * 只认最后一下按的是同一张表里的钮（不掐时间，慢机器保存要好几秒）；从底下几页切走的不算。
  */
-function useCardStays(text: string, box: { current: HTMLElement | null }, note?: string) {
+function useCardStays(text: string, box: { current: HTMLElement | null }, note?: string, who?: boolean) {
   const at = useRef(false), said = useRef(''), hint = useRef(note); hint.current = note;
   const pass = () => {
     const t = said.current; said.current = '';
     if (!t || !at.current) return;
-    const tell = (kind: HelpKind | 'ask' | null | undefined) => kind && window.dispatchEvent(new CustomEvent(CARD_LEFT, { detail: { kind, note: hint.current } })), k = tone(t);
+    const tell = (kind: HelpKind | 'ask' | null | undefined) => kind && window.dispatchEvent(new CustomEvent(CARD_LEFT, { detail: { kind, note: hint.current } })), k = who && nameLike(t) ? fieldHelp(t) : tone(t);
     if (k === undefined) void loadScore().then((ok) => tell(ok ? tone(t) : 'ask')); else tell(k);
   };
   useEffect(() => { if (!text) pass(); }); // 存好了，格子清空
@@ -75,18 +75,20 @@ export async function heardIn(texts: (string | undefined)[], note?: string): Pro
 }
 /** 记事、起名的格里写成一句问话、又没认出来的（「从这边下去还是从那边下去快」）：不弹卡，照存，底下那行把电话摆出来。 */
 const ASKS = /还是|要不要|([会能行好是])不\1|多少|才[能会不来]|[吗嘛]|怎么|先.+再/;
-export function Say({ value, onValue, max = 300, plain = '', keep, skip, note, line, row, children }: {
+/** 十二个字以内、中间不断开的，才是个称呼；写成一句话的照平常格子听口气 */
+export const nameLike = (t: string) => /^[^\s，。,.！!？?；;]{0,12}$/.test(t.trim());
+export function Say({ value, onValue, max = 300, plain = '', keep, skip, note, line, row, who: name, children }: {
   value: string; onValue: (v: string) => void; max?: number; /** 求助的，交给外面的是这个叫法 */ plain?: string;
-  /** 打了什么都整句交给外面（长的也不截），外面自己判、自己截、自己收好 */ keep?: boolean; /** 明知是平常的不判：App 自己写好的理由、书里就有的那一条 */ skip?: (t: string) => boolean; note?: string; /** 没认出来的，底下也留一行「找人帮忙」 */ line?: boolean; /** 只占一行（日课单） */ row?: boolean; children: (box: Box, help: ReactNode) => ReactNode;
+  /** 打了什么都整句交给外面（长的也不截），外面自己判、自己截、自己收好 */ keep?: boolean; /** 明知是平常的不判：App 自己写好的理由、书里就有的那一条 */ skip?: (t: string) => boolean; note?: string; /** 没认出来的，底下也留一行「找人帮忙」 */ line?: boolean; /** 只占一行（日课单） */ row?: boolean; /** 称呼、人名、店名：只认说得明白的求助话，口气像不像不看（「我先生那边大伯」「不在了的姥姥」，盲审七 y38f-1；D-0047 第 242 条） */ who?: boolean; children: (box: Box, help: ReactNode) => ReactNode;
 }) {
   const [, seen1] = useState(0), [typed, setTyped] = useState<{ t: string; out: string } | null>(null); // 屏上的和交出去的不一样时才有；外面换了值就作废
-  const text = typed && typed.out === value ? typed.t : value, box = useRef<HTMLElement>(null), soft = useRef<HTMLDivElement>(null);
+  const text = typed && typed.out === value ? typed.t : value, who = !!name && nameLike(text), box = useRef<HTMLElement>(null), soft = useRef<HTMLDivElement>(null);
   const put = (t: string) => { const out = keep ? t : !skip?.(t) && fieldHelp(t) ? plain : cutText(t, max); setTyped(out === t ? null : { t, out }); onValue(out); };
-  const Help = row ? SayRow : SayHelp, k0 = useTone(text, skip), near = k0 === 'ask' && text.trim().length > 3, k = k0 === 'ask' ? null : k0;
+  const Help = row ? SayRow : SayHelp, heard = useTone(text, who ? () => true : skip), k0 = who ? fieldHelp(text) : heard, near = k0 === 'ask' && text.trim().length > 3, k = k0 === 'ask' ? null : k0;
   useEffect(() => { if (near) seen(soft.current); }, [near]);
-  const told = note ?? (plain ? `这句不存，也不发出去，那里写「${plain}」。平常的话，换个说法就能写。` : NOT_KEPT), said = useCardStays(text, box, told);
+  const told = note ?? (plain ? `这句不存，也不发出去，那里写「${plain}」。平常的话，换个说法就能写。` : NOT_KEPT), said = useCardStays(text, box, told, name);
   return <>{children({ value: text, maxLength: 300, onChange: (e) => { box.current = e.target; said.current = skip?.(e.target.value) ? '' : e.target.value; put(e.target.value); }, onFocus: () => { void loadScore(); }, onBlur: () => { if (!k) setTyped(null); [60, 500].forEach((ms) => setTimeout(() => seen(soft.current), ms)); /* 「记下了」那行插在上面、键盘收走，把号码顶到底栏后面的 */ } }, <>
-    {k ? <div ref={soft} style={{ display: 'contents' }}><Help k={k as HelpKind} onPlain={() => { okay(text); okay(cutText(text, max)); put(text); seen1((n) => n + 1); }} note={told} /></div> : text.trim().length > 3 && !skip?.(text) && (near ? <div ref={soft}><HelpLine loud /></div> : (ASKS.test(text) && !settled(text) && !commonAsk(text)) || okayed(text) /* 点错了也看得见号码 */ ? <HelpLine loud /> : line && <HelpLine />)}
+    {k ? <div ref={soft} style={{ display: 'contents' }}><Help k={k as HelpKind} onPlain={() => { okay(text); okay(cutText(text, max)); put(text); seen1((n) => n + 1); }} note={told} /></div> : text.trim().length > 3 && !skip?.(text) && (near ? <div ref={soft}><HelpLine loud /></div> : (!who && ASKS.test(text) && !settled(text) && !commonAsk(text)) || okayed(text) /* 点错了也看得见号码 */ ? <HelpLine loud /> : line && <HelpLine />)}
     {!k && (max < 300 || row) && text.length >= max && <small className={`alm-jia-small${text.length > max ? ' say-over' : ''}`} role="note">{tidyUser(`最多 ${max} 个字${text.length > max ? `${/\p{Extended_Pictographic}/u.test(text) ? '，一个表情算好几个' : ''}，后面的「${((r) => ((t) => `${t}${t === r ? '' : '…'}`)(cutText(r, 12)))(text.slice(cutText(text, max).length))}」不记` /* 写明丢的是哪几个字（盲审五 w38m-M1） */ : ''}`)}</small>}
   </>)}</>;
 }

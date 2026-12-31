@@ -46,7 +46,7 @@ const DIAL = (
     {FANG8.map((f, i) => (
       <g key={f} className={i ? 'luo-fang' : 'luo-fang is-bei'} transform={spin(i * 45)}>
         <path d={[...GUA[i]].map((x, k) => `M-9 ${k * 4.6 - 106}H${x === '1' ? 9 : `-2M2 ${k * 4.6 - 106}H9`}`).join('')} />
-        <text y="-83">{f.replace('正', '')}</text>
+        <text y={f[0] === '正' ? -83 : -79 /* 斜着的两个字宽，往里收，不贴着卦（盲审七 y23m-14） */}>{f.replace('正', '')}</text>
       </g>
     ))}
     <circle className="luo-well" r="66" />

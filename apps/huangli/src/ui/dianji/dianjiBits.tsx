@@ -41,19 +41,21 @@ export function Failed({ error, retry }: { error: unknown; retry: () => void }) 
 }
 
 export function SearchBox({ initial = '' }: { initial?: string }) {
-  const [q, setQ] = useState(() => follow(initial)); // 点繁体示例进来的，框里也是繁体（盲审 s15）
-  return (
+  const [q, setQ] = useState(() => follow(initial)), [empty, setEmpty] = useState(false); // 点繁体示例进来的，框里也是繁体（盲审 s15）
+  return (<>
     <form
       className="dj-search"
       role="search"
       onSubmit={(e) => {
         e.preventDefault();
         if (q.trim()) location.hash = `#/dianji/search?${heldQ(short4(q.trim()), unsaid(q))}`;
-        else e.currentTarget.querySelector('input')?.focus(); // 空着点的，把光标放进去
+        else setEmpty(true), e.currentTarget.querySelector('input')?.focus(); // 空着点的，把光标放进去、说一声
       }}
     >
       <input type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="如嫁娶、入宅" aria-label="检索全部典籍" maxLength={40} />
       <button type="submit">检索</button>
     </form>
+    {empty && !q.trim() && <p className="dj-note" role="status">先写两个字，如嫁娶。</p>}
+  </>
   );
 }

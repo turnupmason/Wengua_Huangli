@@ -27,7 +27,7 @@ export function RenoLine({ x, today }: { x: { name: string; date: string }; toda
   const from = (s: RenoStep) => (!s.set && s.date < today ? s.hash!.replace(/m=[\d-]+&af=[\d-]+/, `m=${today.slice(0, 7)}`) : s.hash); // 估的那天已经过了，从今天挑起
   const past = (s: RenoStep) => !!s.set && s.date < today; // 自己定的那天过了，算办了；没办成的在首页「顺利吗」那里改
   const say = (s: RenoStep): string => {
-    const day = `${dayOf(s.date, today)} ${weekOf(s.date)}`; // 和同一张卡上面几行同一个写法
+    const day = `${dayOf(s.date, today)}（${weekOf(s.date)}）`; // 和同一张卡上面几行同一个写法
     if (s.done) return `${dayOf(s.date, today)}${s.it}${s.act}`;
     if (past(s)) return `${dayOf(s.date, today)}${/搬/.test(s.name) ? '搬的' : /业/.test(s.name) ? '开的' : '装的'}`;
     if (s.key) return s.date < today ? `${day}${s === now ? `，${s.act}吗？` : ''}` : `${day}${s === now ? `。${s.note}` : ''}`;

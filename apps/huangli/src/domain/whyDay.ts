@@ -48,7 +48,9 @@ export function whyDay(f: Pick<AlmanacLeafData, 'lunarLabel' | 'ganzhi' | 'jianc
   }
   const tip = o.tip && (!o.lead || o.lead.includes(o.tip.t.replace('适合', ''))) ? o.tip : undefined;
   if (tip?.book) out.push(`「${tip.t.replace('适合', '')}」照的是《${tip.book}》${tip.book === '宿曜经' ? `星期${'日一二三四五六'[new Date(`${tip.d}T00:00:00Z`).getUTCDay()]}` : f.monthGanzhi ? `${f.monthGanzhi[1]}月${f.ganzhi}日` : day}宜「${tip.q}」`) /* 写明星期几、哪个月哪一日，点过去对得上那一行（r26i-1） */;
-  else if (o.small && o.lead?.includes(o.small)) out.push(`「${o.small}」是平常小事，不是书上排的，哪天做都行`); // N36-C：点开得说凭什么
-  else if (tip && f.jianchu !== '破') out.push(`${day}是${f.jianchu}日，${JIANCHU_SAY[f.jianchu]?.split(/[，。]/)[0] ?? ''}，顺着说一件平常小事：${tip.t.replace('适合', '')}，不是书上排的，哪天做都行` /* 盲审六 x59m-7 */);
+  else if (o.small && o.lead?.includes(o.small)) out.unshift(`「${o.small}」是平常小事，不是书上排的，哪天做都行`); // N36-C：点开得说凭什么
+  // 大字说的就是这件：先交代不是书上排的，再说那天怎样；破日也交代（盲审七 y59f-9）
+  else if (tip && f.jianchu === '破') out.unshift(`「${tip.t.replace('适合', '')}」是平常小事，不是书上排的，哪天做都行`);
+  else if (tip) out.unshift(`${day}是${f.jianchu}日，${JIANCHU_SAY[f.jianchu]?.split(/[，。]/)[0] ?? ''}，顺着说一件平常小事：${tip.t.replace('适合', '')}，不是书上排的，哪天做都行` /* 盲审六 x59m-7 */);
   return `${out.join('。')}。${eve ? '' /* 那一问答的就是「近处走动、上班不管」 */ : '上班、平常出门照常。'}`;
 }

@@ -30,7 +30,7 @@ export const zhisIn = (span = ''): string[] => { const [, a, b] = /(\d+)–(\d+)
 export const nightHours = (hours: Hour[], off: { has(zhi: string): boolean } | undefined, h: number, short = false): string => {
   if (h < 23 && h >= 5) return '';
   const now = ZHI[Math.floor(((h + 1) % 24) / 2)], xs = hours.filter((x) => '子丑寅卯'.includes(x.zhi) && x.verdict === '大吉' && !off?.has(x.zhi) && !jieTag(x) && !(h < 5 && hourGone(x.zhi, h))).map((x) => x.zhi), rest = spanSay(xs.filter((z) => z !== now));
-  if (short) return xs.includes(now) ? `这会儿${now}时大吉` : rest && `${xs.every((z) => z === '卯') ? '清早' /* 5–7 点说「夜里」会当成今夜（盲审五 w31m-6） */ : '夜里'} ${rest}大吉`;
+  if (short) return xs.includes(now) ? `这会儿${now}时大吉` : rest && `${xs.join('') === '寅卯' ? '凌晨到清早' /* 5–7 点不是夜里（盲审七 y30m-15） */ : xs.every((z) => z === '卯') ? '清早' /* 5–7 点说「夜里」会当成今夜（盲审五 w31m-6） */ : '夜里'} ${rest}大吉`;
   return xs.includes(now) ? `这会儿${now}时大吉${rest && `，${rest}也好`}` : rest && `夜里忙着的，${rest}也行`;
 };
 
@@ -67,11 +67,18 @@ export interface GoodHours<T extends Hour = Hour> {
   far: string[];
   /** 「9–11、15–17 点」，写进提醒、小组件的；空的就是不说钟点。 */
   h: string; v: string;
-  /** 白天（5–21 点）标「大凶」的几段：没有好钟点还要上路的，先避开这几段（eventSay worstOr）。 */
+  /** 清早 5 点到夜里 23 点标「大凶」的几段：没有好钟点还要上路的，先避开这几段（eventSay worstOr）。 */
   w: string;
+  /** 跑远路避开哪几段：长途避的，加上标「大凶」的。不挑钟点、照常走的（常跑车的、这天没有好钟点的），全站都说这一份（盲审七 y25m-1）。 */
+  out: string;
+  /** 挑了好钟点的出远门，别的哪几段要避开（清早 5 点起）：标凶的、长途避的、冲主事的人的都在里面，不漏最凶的（盲审七 y06m-3）。 */
+  no: string;
   /** 今天几点交什么节。 */
   jie?: { at: string; name: string };
 }
+/** 长途避的不管冲没冲家里人都在内：填了生日，不该少说一段。 */
+const roadOut = (hours: Hour[]) => { const far = farAvoid(hours as unknown as ZiliaoHour[]); return spanSay(hours.filter((x) => far.includes(x.zhi) || deadly(x)).map((x) => x.zhi)); };
+const deadly = (x: Hour) => x.verdict === '大凶' && !jieTag(x) && !'子丑寅'.includes(x.zhi);
 /** off：冲主事的人的时辰（services/hours.ts hoursFor）；h：看的是今天就给此刻的钟点，过了的不再列。 */
 export function goodHours<T extends Hour>(all: T[], off?: { has(zhi: string): boolean }, h?: number): GoodHours<T> {
   const mine = all.filter((x) => !off?.has(x.zhi)), left = mine.filter((x) => !hourGone(x.zhi, h));
@@ -81,7 +88,22 @@ export function goodHours<T extends Hour>(all: T[], off?: { has(zhi: string): bo
   const jh = !good.length && after && isDayHour(after.zhi) ? after : undefined;
   const far = farAvoid(left as unknown as ZiliaoHour[]);
   const jie = all.map((x) => jieClock(x)).find(Boolean) ?? undefined;
-  return { good, level, past, jh, after, far, h: jh ? jieAfterSpan(jh) : spanSay(good.map((x) => x.zhi)), v: spanSay(far), w: spanSay(all.filter((x) => !hourGone(x.zhi, h) /* 冲家里人的大凶更要避，照列（盲审六 x52f-Z8） */ && x.verdict === '大凶' && !jieTag(x) && !'子丑寅亥'.includes(x.zhi)).map((x) => x.zhi)), jie };
+  return { good, level, past, jh, after, far, h: jh ? jieAfterSpan(jh) : spanSay(good.map((x) => x.zhi)), v: spanSay(far), w: spanSay(all.filter((x) => !hourGone(x.zhi, h) /* 冲家里人的大凶更要避，照列（盲审六 x52f-Z8） */ && deadly(x)).map((x) => x.zhi)), out: roadOut(all.filter((x) => !hourGone(x.zhi, h))), no: spanSay(all.filter((x) => !hourGone(x.zhi, h) && !'子丑寅'.includes(x.zhi) && (/凶/.test(x.verdict) || far.includes(x.zhi) || off?.has(x.zhi))).map((x) => x.zhi)), jie };
+}
+/** 出远门看的那张盘，按「我家」分成几类，各是哪几段。几点走落在哪一类，只看这个（drive.ts notHour）。 */
+export interface GoDay {
+  /** 长途避的 */ v: string; /** 同 GoodHours 的 out */ out: string; /** 标凶、大凶的；交节前、不算的不在里面 */ xiong: string; /** 带「吉」字、又不犯别的的；清早夜里的也算 */ good: string;
+  /** 冲主事的人的：谁、哪几段 */ hit: [string, string][];
+  /** 交节前、不拿来挑的，和几点交节（「09:10」，不在这天里的给空） */ jie: string; jieAt: string;
+}
+export function goDay(hours: Hour[], off: { zhi: string; who: string }[]): GoDay {
+  const hit = new Set(off.map((o) => o.zhi)), far = farAvoid(hours as unknown as ZiliaoHour[], hit), at = hours.map((x) => jieClock(x)?.at).find(Boolean) ?? '';
+  const span = (ok: (x: Hour) => boolean) => spanSay(hours.filter(ok).map((x) => x.zhi));
+  return {
+    v: spanSay(far), out: roadOut(hours), xiong: span((x) => /凶/.test(x.verdict) && jieTag(x) !== '交节前，按上月' /* 盘上写着「不算」（盲审七 y25m-2） */), good: span((x) => /吉/.test(x.verdict) && !hit.has(x.zhi) && !far.includes(x.zhi) && jieTag(x) !== '交节前，按上月'),
+    hit: [...new Set(off.map((o) => o.who))].map((who) => [who, spanSay(off.filter((o) => o.who === who).map((o) => o.zhi))]),
+    jie: span((x) => !!jieTag(x)), jieAt: /^\d+:\d\d$/.test(at) ? at.padStart(5, '0') : '',
+  };
 }
 
 /** 盘上一样好的不止这几个，为什么只挑这几个（A旧44：五个大吉只推巳时）：不在白天的、跑长途要避的各说一声（避开几点只在「出远门」那行说，32j-9）；没有别的给空。 */
@@ -91,7 +113,9 @@ export const pickWhy = (g: GoodHours, all: Hour[], off?: { has(zhi: string): boo
   const up = g.good.length ? all.filter((x) => (x.verdict === '大吉' || x.verdict === '吉') && x.verdict !== g.level && g.level !== '大吉' && !off?.has(x.zhi) && !jieTag(x) && !hourGone(x.zhi, h) && !isDayHour(x.zhi)).map((x) => x.zhi) : [];
   const early = up.filter((z) => '子丑寅卯'.includes(z)), late = up.filter((z) => !early.includes(z)), more = [early.length && `${early.join('、')}时更好，就是太早`, late.length && `${late.join('、')}时更好，就是太晚`].filter(Boolean).join('；');
   const say = (at: (zhi: string) => boolean, why: string) => { const zs = rest.filter((x) => at(x.zhi)).map((x) => x.zhi); return zs.length ? [`${zs.join('、')}时${why}`] : []; };
-  const same = rest.length ? `一样是「${g.level}」的，${[...say((z) => '子丑寅卯'.includes(z), '太早'), ...say((z) => !isDayHour(z) && !'子丑寅卯'.includes(z), '太晚'), ...say(isDayHour, '走远路要避开')].join('，')}，所以先挑${g.good.length > 1 ? '这几个' : '这个'}` : '';
+  // 白天的只是走远路要避，平常办事一样能用：不拿走远路当平常办事不挑它的理由（盲审七 y30m-3）
+  const why = [...say((z) => '子丑寅卯'.includes(z), '太早'), ...say((z) => !isDayHour(z) && !'子丑寅卯'.includes(z), '太晚')].join('，'), near = say(isDayHour, '在近处办事也一样好，走远路才避开')[0] ?? '';
+  const same = rest.length ? `一样是「${g.level}」的，${[why && (near ? why : `${why}，所以先挑${g.good.length > 2 ? '这几个' : g.good.length > 1 ? '这两个' : '这个'}`), near].filter(Boolean).join('；')}` : '';
   return [more, same].filter(Boolean).join('；');
 };
 /** 白天的只剩一个傍晚的，夜里还有更好的：句尾补一句，免得和盘上的「大吉」对不上（r28j-7）。23 点以后的算明天，不提。 */

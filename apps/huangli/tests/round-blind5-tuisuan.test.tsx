@@ -192,10 +192,10 @@ it('胎神 14 天表：现代家里没有的写「屋外」；填了预产期，
 it('修房方位、我家九宫格：砸墙去室内装修、挖土去破土动工；能动的地方列全；不催「挑个好日子就动」（w57m-1、2、3、6）', async () => {
   vi.setSystemTime(new Date('2027-08-20T19:30:00+08:00')); put({ name: '我家', shan: '子' });
   const go = async (d: string) => { cleanup(); drafts.clear(); open('xiufang'); await act(async () => { fireEvent.click([...document.querySelectorAll('[aria-label=要动工的方位] button')].find((b) => bare(b.textContent) === d)!); }); await press('看方位'); await until(/可以这样用/); return result(); };
-  const n = await go('北'); expect(n).toContain('方位上可以动；这边是房子背靠的一边，哪天动以下面「修房子一方」里的日子为准'); expect(n).not.toMatch(/挑个好日子就/);
+  const n = await go('北'); expect(n).toContain('方位上可以动；这边是房子背靠的一边，哪天动以下面「修房子的一面」里的日子为准'); expect(n).not.toMatch(/挑个好日子就/);
   const href = () => [...document.querySelectorAll('.dj-todo a')].map((x) => x.getAttribute('href')).join();
   expect(href()).toMatch(/e=zhuangxiu.*e=dongtu/); expect(n).toContain('刷墙也不用看方位');
-  const e = await go('东'); expect(e).toMatch(/屋里别的能动的地方：北边、房子正中；另外[^。]*南偏东[^。]*南偏西[^。]*段也行/); expect(e).toContain('北边是房子背靠的一边，以「修房子一方」里的日子为准');
+  const e = await go('东'); expect(e).toMatch(/屋里别的能动的地方：北边、房子正中；另外[^。]*南偏东[^。]*南偏西[^。]*段也行/); expect(e).toContain('北边是房子背靠的一边，以「修房子的一面」里的日子为准');
   cleanup(); drafts.clear(); open('wojia'); await waitFor(() => expect(document.querySelector('.wj-grid')).toBeTruthy(), { timeout: 20000 });
   await press('自己的'); await act(async () => { fireEvent.click(document.querySelector('.wj-grid .is-mid')!); }); const go2 = [...document.querySelectorAll('.wj-go a')].map((x) => bare(x.textContent)).join();
   expect(go2).toContain('屋里砸墙、装修：去挑室内装修的日子'); expect(go2).toContain('挖土、打地基：去挑破土动工的日子');

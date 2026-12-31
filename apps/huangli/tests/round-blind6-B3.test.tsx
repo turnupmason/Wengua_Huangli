@@ -10,7 +10,8 @@ import { leftSay } from '../src/domain/countdown';
 import { twoNames } from '../src/services/homeLine';
 import { behindSay, earlyNow, lateNow } from '../src/services/order';
 import { wedOk } from '../src/ui/SpanSay';
-import { wedClash } from '../src/ui/NextThing';
+import { amAvoid, amOff, hourPlan } from '../src/domain/decisive';
+import { shichenOf } from '../server/shichen';
 
 const put = (v: object) => localStorage.setItem('huangli.picked.v1', JSON.stringify(v));
 const d = (date: string, tier = '次吉') => ({ date, tier });
@@ -36,7 +37,7 @@ describe('盲审第六轮 B3', () => {
     expect(fewSay({ few: '午时（11–13 点，中午）' } as never, [], (x) => x, 'banjia')).toMatch(/^白天只有 ?11–13 点能用$/);
   });
   it('x33m-L11：几天比一比，每行都写有几部书', () => {
-    const day = { zonghe: { yes: [], no: ['玉匣记', '鳌头'], why: [] } } as never;
+    const day = { ji: ['月破日'], zonghe: { yes: [], no: ['玉匣记', '鳌头'], why: [] } } as never;
     expect(eachWhy(day, '《玉匣记》《鳌头通书》也说不宜', '')).toBe('没有书说可以，2 部说不宜（《玉匣记》《鳌头通书》）');
   });
   it('x18m-15、x51m-13：先说白话，不甩名目', () => {
@@ -64,9 +65,11 @@ describe('盲审第六轮 B3', () => {
     expect(wedOk({ yi: [], ji: [] })).toBe(false);
   });
   it('x03m-12：接亲避开冲新人的钟点；不是准备结婚的不说', () => {
-    const jia = { name: '我家', engaged: true, birth: '1990-05-01', nvBirth: '1992-05-01' } as never; // 属马（子时夜里，不提）、属猴（寅时 3–5 点，不提）
-    expect(wedClash('jiaqu', jia, '2026-12-30').every((x) => /^\d+–\d+ 点$/.test(x))).toBe(true);
-    expect(wedClash('banjia', jia, '2026-12-30')).toEqual([]);
-    expect(wedClash('jiaqu', { name: '我家', engaged: true, birth: '1999-05-12', nvBirth: '1997-05-12' } as never, '2026-12-30')).toEqual(['13–15 点', '17–19 点']); // 属兔冲酉、属牛冲未
+    const c = { groom: '申', bride: '戌', groomGz: '壬申', brideGz: '甲戌' }, hs = shichenOf('2027-05-15', 'jiaqu', undefined, c, 0, 'jiaqu').hours as never[];
+    const off = amOff(hs, hourPlan('jiaqu', [], hs, c).ban);
+    for (const h of hs as { zhi: string; verdict: string }[]) if ('辰巳午'.includes(h.zhi)) expect(h.zhi === '辰' /* 冲属狗的新娘 */ || /凶/.test(h.verdict)).toBe(true);
+    expect(off === '全' || /7–13 点/.test(off), off).toBe(true); // 盲审七 y03m-8：不止冲新人的 7–9 点
+    expect(amAvoid('上午接亲的，照当地习惯定时间', '7–13 点')).toBe('上午接亲的，照当地习惯定时间，避开 7–13 点');
+    expect([amAvoid('', '7–9 点'), amAvoid('上午接亲的，照当地习惯定时间', '')]).toEqual(['', '上午接亲的，照当地习惯定时间']);
   });
 });

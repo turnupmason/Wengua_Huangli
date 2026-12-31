@@ -5,7 +5,7 @@
 import { setImmediate as yieldToRunner } from 'node:timers/promises';
 import { describe, expect, it } from 'vitest';
 import { EVENT_LIST, HIDDEN_EVENTS, PICK_COUNT, RULESET } from '../src/domain/almanacShared';
-import { teaserOf } from '../server/almanac';
+import { plainSkip, teaserOf } from '../server/almanac';
 import { beijingToday, zeriPage, zeriSitemap } from '../server/zeri';
 
 const NOW = new Date('2026-12-14T20:00:00Z'); // 北京时间 12 月 15 日凌晨
@@ -20,7 +20,7 @@ describe('按事看吉日专题页', () => {
     expect(status).toBe(200);
     const t = text(html);
     for (const [m, from] of [['2026-12', '2026-12-15'], ['2027-01', null], ['2027-02', null]] as const) {
-      const best = teaserOf(m, 'banjia', undefined, from).best;
+      const best = teaserOf(m, 'banjia', undefined, from, undefined, undefined, false, undefined, undefined, 'full', undefined, undefined, plainSkip('banjia', m) /* App 没填资料时也让开过年那几天 */).best;
       // 1.34.0（D-0031）：2026-12 搬家 15 日以后的平日（17、24）逢两条旧书讲究降成凶，这个月没有能用的了，页面照说「没有」
       if (!best) expect(t).toContain('这个月没有合适的了');
       else expect(t).toContain(`${Number(best.date.slice(5, 7))}月${Number(best.date.slice(8))}日`);

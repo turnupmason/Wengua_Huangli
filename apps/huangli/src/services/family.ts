@@ -27,10 +27,10 @@ const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 const goodZhi = (z: unknown): z is string => typeof z === 'string' && z.length === 1 && ZHI.includes(z);
 
 /** 生日默认过哪种（D-0042）：长辈农历，自己、另一半、孩子、朋友公历。 */
-export const elderly = (name: string) => !/老婆/.test(name) && /爷|奶|姥|公公|婆|外公|阿公|家公|太公|爸|妈|父|母|爹|^我?娘$|岳|叔|伯|姑(?!娘)|姨|舅|婶|丈人|老人/.test(name);
+export const elderly = (name: string) => !/老婆/.test(name) && /爷|奶|姥|嬷|公公|婆|外公|阿公|家公|太公|爸|妈|父|母|爹|^我?娘$|岳|叔|伯|姑(?!娘)|姨|舅|婶|丈人|老人/.test(name);
 
 /** 称呼当纯文字：去掉换行、控制符、改变书写方向的符号和分隔号，限长。 */
-export const cleanName = (s: string) => cutText(s.replace(/(?!\u200d\p{Extended_Pictographic})[\p{C};,<>]/gu /* 一家人那种表情靠 U+200D 连着，去掉就散成四个头 */, '').trim(), NAME_MAX);
+export const cleanName = (s: string) => cutText(s.replace(/(?!\u200d\p{Extended_Pictographic})[\p{C};,<>]/gu /* 一家人那种表情靠 U+200D 连着，去掉就散成四个头 */, '').trim(), NAME_MAX).replace(/的$/, ''); // 「…家的」后面还要接「的生日」，不叠两个「的」（盲审七 y31m-25）
 const goodMd = (k: DayKind, m: number, d: number, solar?: boolean) => Number.isInteger(m) && Number.isInteger(d) && m >= 1 && m <= 12 && d >= 1 && d <= (lunarKind(k) && !solar ? 30 : [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]);
 /** 生日、忌日一定要写是谁的；周年可以不写。 */
 const goodName = (k: DayKind, name: string) => !!name || !(lunarKind(k) || k === 'other');

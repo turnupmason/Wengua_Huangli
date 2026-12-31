@@ -71,7 +71,7 @@ const jiaOf = (who: string) => (WHO[who].jia ?? {}) as Jia;
 /** 小号小组件两行放十八个字，放不下的只留冒号前那半（N37g-5）。 */
 const wide = (s: string) => (s.length > 18 ? s.split('：')[0] : s);
 /** 小组件那行钟点：天天开车的写跑长途避开几点（r03 要什么），别人写平常办事几点好；过年、坐月子的都不写。 */
-const deskHour = (who: string, d: string, mute: boolean | undefined, h: string) => (mute ? '' : who === '司机' ? avoidSay(mineHours(digestOf(d, 1)[0]).v ?? '').slice(5) : h);
+const deskHour = (who: string, d: string, mute: boolean | undefined, h: string) => (mute ? '' : who === '司机' ? avoidSay(mineHours(digestOf(d, 1)[0]).go?.out ?? '').slice(5) : h);
 const flat = (s: string) => s.replace(/[\s\u2060\u200b\u00a0]/g, '');
 const T = (c: Element, s: string) => [...c.querySelectorAll(s)].map((x) => flat(x.textContent ?? '')).join('|');
 const until = (f: () => void) => waitFor(f, { timeout: 25_000, interval: 5 });

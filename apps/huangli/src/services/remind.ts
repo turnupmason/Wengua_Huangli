@@ -23,9 +23,9 @@ import { eventState, feastOf, isSmall, openDates } from './homeLine';
 import { comingDates, daysTo } from './picked';
 import { elderName, jiaDue, jiaNames, loadStore, meBirth, type Jia } from './jia';
 import { hasNativeBridge } from './platform';
-import { coy, hush, HUSH, hushed, offLock } from '../domain/secret';
+import { coy, hush, HUSH, hushed, offLock, yunHid, yunShown } from '../domain/secret';
 import { closeTa, type Ta } from './ta';
-import { farOn, farTalks, myTalks, readTalks, saveTalks, taiOf } from './talk';
+import { farOn, farTalks, lockTai, myTalks, readTalks, saveTalks } from './talk';
 import { avoidSay, clockOf } from '../domain/drive';
 import { everyDrive } from './drive';
 
@@ -103,7 +103,7 @@ const yaoOf = async () => (deviceTimeZone() === 'Asia/Tokyo' ? import('../domain
 const jiaNow = () => { const s = loadStore(); return s.sets[s.cur] ?? {}; };
 
 /** 不想让旁人看见的那几件的叫法：通知、小组件里一律换掉。full：开了「锁屏写明是什么事」的，通知里只换自己勾了不写的；小组件照旧。 */
-const secrets = (full?: boolean) => [...new Set(comingDates('').filter((x) => (full ? hushed(x.name) : offLock(x.name, x.event))).map((x) => x.name))].sort((a, b) => b.length - a.length);
+const secrets = (full?: boolean) => [...new Set(comingDates('').filter((x) => (full ? hushed(x.name) || yunHid(x.name) : offLock(x.name, x.event))).map((x) => x.name))].sort((a, b) => b.length - a.length);
 /** 常看里勾了理发、签约的，首页推的那天早上，提醒也说一声（N36-G：前几天叫他等 9 日，到了那天早上只叫他看书）。取不到就不说。 */
 async function fitDays(today: string, j: Jia): Promise<Record<string, string>> {
   const often = localStorage.getItem('huangli.often') ?? '', out: Record<string, string> = {};
@@ -138,7 +138,7 @@ export async function planned(r: RemindSet, days: DigestDay[], talks?: Talk[], w
   const moons = r.moon ? moonDays(today) : [], yas = r.ya ? moonDays(today, isYa) : [], gods = r.gods?.length ? shenDays(r.gods, today) : [];
   const set = look ? [] : setNote(r, at, [...moons.map((x) => ({ k: 'moon' as const, date: x.date, what: x.lunar })), ...yas.map((x) => ({ k: 'ya' as const, date: x.date, what: `${x.lunar}，${yaName(x.lunar)}` })), ...gods.map((x) => ({ k: 'gods' as const, date: x.date, what: x.what ?? `${x.name}神诞` }))]);
   const quiet = secrets(r.full), xi = plus(nextLunar(1, 1, plus(today, -20)).date, -1); // 正月里还照刚过的那个除夕
-  return notices(r, at, { days, xi, past: readTalks(), waits, picked: r.picked || r.daily ? await soft(() => m.pickedPlan(today).then((xs) => (r.picked ? xs : xs.filter((x) => x.drive !== undefined))), []) : [], home: r.birth ? await soft(() => m.sangHours(m.homeAll(today, j).filter((h) => h.sang && daysTo(h.date, today) <= 40).map((h) => h.date)).then((hs) => m.homeAll(today, j, hs)), []) : [], moons, yas, gods, ta: await soft(() => taNotes(r, days, j), []), more: [...set, ...await soft(() => m.moreNotices(r, today, days), []), ...(r.cut ? await soft(() => m.cutNote(today), []) : []), ...(r.week ? await soft(async () => weekNotes(today, (await import('./week')).weekOwn(today, j).map((x) => ({ ...x, name: hush(x.name, quiet) })), days).map((x) => ({ ...x, rank: 2 as const })), []) : []), ...(r.fang ? await soft(async () => (await import('./wojia')).wojiaNotes(today), []) : [])], tai: taiOf(j), work: await workDay(), talks: r.daily ? talks ?? await soft(() => myTalks(days), []) : [], far: farOn(today), fit: r.daily ? await soft(() => fitDays(today, j), {}) : {}, yao: await yaoOf() }).map((x) => ({ ...x, title: (x.daily ? coy : hush)(x.title, quiet), body: (x.daily ? coy : hush)(x.body, quiet) }));
+  return notices(r, at, { days, xi, past: readTalks(), waits, picked: r.picked || r.daily ? await soft(() => m.pickedPlan(today).then((xs) => (r.birth ? m.notTwice(xs, m.homeAll(today, j)) /* 「明天是头七」「明天是爸爸头七」只说一遍（盲审七 y51m-5） */ : xs)).then((xs) => (r.picked ? xs : xs.filter((x) => x.drive !== undefined))), []) : [], home: r.birth ? await soft(() => m.sangHours(m.homeAll(today, j).filter((h) => h.sang && daysTo(h.date, today) <= 40).map((h) => h.date)).then((hs) => m.homeAll(today, j, hs)), []) : [], moons, yas, gods, ta: await soft(() => taNotes(r, days, j), []), more: [...set, ...await soft(() => m.moreNotices(r, today, days), []), ...(r.cut ? await soft(() => m.cutNote(today), []) : []), ...(r.week ? await soft(async () => weekNotes(today, (await import('./week')).weekOwn(today, j).map((x) => ({ ...x, name: hush(x.name, quiet) })), days).map((x) => ({ ...x, rank: 2 as const })), []) : []), ...(r.fang ? await soft(async () => (await import('./wojia')).wojiaNotes(today), []) : [])], tai: lockTai(j), work: await workDay(), talks: r.daily ? talks ?? await soft(() => myTalks(days), []) : [], far: farOn(today), fit: r.daily ? await soft(() => fitDays(today, j), {}) : {}, yao: await yaoOf() }).map((x) => ({ ...x, title: (x.daily ? coy : hush)(x.title, quiet), body: (x.daily ? coy : hush)(x.body, quiet) }));
 }
 
 /** 排着的那条几点响；苹果给的是文字，没带时间的给 NaN。 */
@@ -148,7 +148,7 @@ const planNow = (r: RemindSet, days: DigestDay[], talks: Talk[], pending: { sche
 /** 页面上要说「会响哪几条」的，都从真要排的那一批里看。 */
 async function planOf(r: RemindSet, look?: boolean) {
   const days = await myDigest(true).catch(() => []);
-  const talks = days.length ? await soft(() => myTalks(days), []) : [];
+  const talks = days.length ? await soft(() => myTalks(days, true), []) : [];
   const pending = hasNativeBridge() ? await soft(async () => (await (await import('@capacitor/local-notifications')).LocalNotifications.getPending()).notifications, []) : [];
   return planNow(r, days, talks, pending, look);
 }
@@ -158,7 +158,8 @@ export const ringsOf = async (name: string, date: string): Promise<string[]> => 
 export async function nextUp(r: RemindSet): Promise<{ say: string; /** 就是每天那句 */ daily: boolean } | undefined> {
   const xs = await planOf(r.daily ? r : { ...r, daily: '08:00' }, true);
   const x = r.daily ? xs[0] : xs.find((v) => v.daily) ?? xs[0];
-  return x && { say: `${mdOf(x.at.slice(0, 10))}${clockOf(x.at.slice(11, 16)).replace(/^\d/, ' $&')}：${x.title}。${x.body}`, daily: !!x.daily }; // 写明哪天响：晚上看的是明天那条，光写周四像日期错了（盲审四 v23m-Q2）
+  const fest = x && `${x.title.split('，').pop()}：`; // 标题末尾写了「元旦」，连着念时后面不再起头说一遍（盲审七 y22f-12）
+  return x && { say: `${mdOf(x.at.slice(0, 10))}${clockOf(x.at.slice(11, 16)).replace(/^\d/, ' $&')}：${x.title}。${x.body.startsWith(fest!) ? x.body.slice(fest!.length) : x.body}`, daily: !!x.daily }; // 写明哪天响：晚上看的是明天那条，光写周四像日期错了（盲审四 v23m-Q2）
 }
 
 /** 放假的那天换成放假前最后一个上班日（r14-A：大年初二叫人去问民政局）；没标假日的、平常周末不动。 */
@@ -200,7 +201,7 @@ export function widgetJson(days: DigestDay[], today: string, home: { title: stri
   const picks = ([...openDates(today).map((p) => ({ d: p.date, name: offLock(p.name, p.event) ? HUSH : feastOf(p)?.party ?? p.name, ...(isSmall(p) ? { f: ymd(new Date(Date.parse(`${p.date}T12:00:00`) - 2 * 864e5)) } : {}) /* 理发、约饭这类小事只在最后两天倒数（L03-N），f 从哪天起 */ })), /* 怀着的先倒数预产期，家里别的日子排它后面（L05-E） */ ...(due ? [{ d: due, name: '预产期' }] : []), ...home.filter((h) => !due || h.date > due).map((h) => ({ d: h.date, name: h.title, f: h.from ?? plus(h.date, -14), /* 家里的日子最后半个月才倒数，再早的排在自己定的那件后面（p13-L3）：「你的生日还有 173 天」占着那一行，今天几点好就看不见了 */ late: daysTo(h.date, today) > 14 }))] as { d: string; name: string; f?: string; late?: boolean }[]).sort((a, b) => Number(!!a.late) - Number(!!b.late) || a.d.localeCompare(b.d)).slice(0, 12 /* 存三个月，头几件过了还接得上后面的 */).map(({ late: _, ...x }) => x);
   return JSON.stringify({
     tz: chosenZone() ?? '',
-    days: days.map((x) => { const p = at(x.d), k = talks.find((v) => v.d === x.d), t = p ? `胎神在${p}` : ((t: string) => (t.length > 18 ? t.split('：')[0] : t) /* 小号放十八个字（N37g-5） */)(k?.t ?? x.t), o = !p && k?.own && k.yi && picks.some((v) => (v.d === x.d || v.d === plus(x.d, 1)) && k.t.includes(v.name)) ? k.yi : ''; const yi0 = k?.yi ? [k.yi] : x.yi.length ? x.yi : x.k ? ['理发'] /* 和首页宜栏一样（N36-G） */ : [x.p.s] /* 第十一轮：没有大事可办的，宜那行写当天能做的小事 */, tip = [k?.tip, x.p].find((v) => v?.s === yi0[0]), yi = tip && !t.includes(tip.t) ? [tip.t.replace(/^适合/, '')] /* 大字说的是别的，单看「宜 创可贴、退烧药……」不知道要干嘛，写「宜 备点常用药」（39j-3） */ : yi0, ji = [...(p && p !== '屋外' ? [moved(p)] : []), ...(x.ji.length ? x.ji : x.md ? ['多数大事'] : x.no?.length ? x.no : ['无特别所忌']) /* 有一两件还能办的，也别空着（r27-C7） */]; return { d: x.d, w: f(x.w), l: f(x.l), ...(yao ? { q: f(yao(x.d)) } : {}), n: f([fest(x), cai && `财神${caiFang(x.d)}`].filter(Boolean).join('，')) /* 勾了拜财神的，桌面上天天写着在哪边（p04d-1） */, t: f(t), s: f(oneLine(t, o)), ...(o ? { o: f(o) } : {}) /* 定好的事明天、今天就办：该做什么。倒数那行已经写了是哪件事，小号、锁屏写这句，不写「12月26日搬家」「明天：搬家」两遍 */, yi: yi.map(f), ji: ji.map(f), h: k?.mute || (k?.hold && !road) /* 旁边的字是「平常办事」，要缓的那天不给（14h-2） */ ? '' : road ? f(avoidSay(x.v ?? '').slice(5)) : f(x.h ?? '') /* 钟点只看当天那份（goodHours.ts）；过年、坐月子的 talk 不给 */, /* 往下五样只有「撕历」用：干支一行、节名、小号的宜忌、过节换红（家里那天有忌日、做七的不换） */ g: f([x.ym, `${x.g}日`].filter(Boolean).join(' ')), ...(fest(x) ? { e: f(fest(x)) } : {}), y: f(nine(tip ? [tip.t.replace(/^适合/, '')] : yi)), j: f(nine(ji)), ...(glad(x.n) && !home.some((v) => v.sang && v.date === x.d) ? { r: true } : {}), ...(festPic({ date: x.d, festival: x.n }) && !home.some((v) => v.sang && v.date === x.d) ? { p: true } : {}) /* 有节日图的那天，点「撕历」上的日子直接到那张图（r31 只加一样） */ }; }),
+    days: days.map((x) => { const p = at(x.d), k = talks.find((v) => v.d === x.d), t = p ? `胎神在${p}` : ((t: string) => (t.length > 18 ? t.split('：')[0] : t) /* 小号放十八个字（N37g-5） */)(k?.t ?? x.t), o = !p && k?.own && k.yi && picks.some((v) => (v.d === x.d || v.d === plus(x.d, 1)) && k.t.includes(v.name)) ? k.yi : ''; const yi0 = k?.yi ? [k.yi] : x.yi.length ? x.yi : x.k ? ['理发'] /* 和首页宜栏一样（N36-G） */ : [x.p.s] /* 第十一轮：没有大事可办的，宜那行写当天能做的小事 */, tip = [k?.tip, x.p].find((v) => v?.s === yi0[0]), yi = tip && !t.includes(tip.t) ? [tip.t.replace(/^适合/, '')] /* 大字说的是别的，单看「宜 创可贴、退烧药……」不知道要干嘛，写「宜 备点常用药」（39j-3） */ : yi0, ji = [...(p && p !== '屋外' ? [moved(p)] : []), ...(x.ji.length ? x.ji : x.md ? ['多数大事'] : x.no?.length ? x.no : ['无特别所忌']) /* 有一两件还能办的，也别空着（r27-C7） */]; return { d: x.d, w: f(x.w), l: f(x.l), ...(yao ? { q: f(yao(x.d)) } : {}), n: f([fest(x), cai && `财神${caiFang(x.d)}`].filter(Boolean).join('，')) /* 勾了拜财神的，桌面上天天写着在哪边（p04d-1） */, t: f(t), s: f(oneLine(t, o)), ...(o ? { o: f(o) } : {}) /* 定好的事明天、今天就办：该做什么。倒数那行已经写了是哪件事，小号、锁屏写这句，不写「12月26日搬家」「明天：搬家」两遍 */, yi: yi.map(f), ji: ji.map(f), h: k?.mute || (k?.hold && !road) /* 旁边的字是「平常办事」，要缓的那天不给（14h-2） */ ? '' : road ? f(avoidSay(x.go?.out ?? '').slice(5)) : f(x.h ?? '') /* 钟点只看当天那份（goodHours.ts）；过年、坐月子的 talk 不给 */, /* 往下五样只有「撕历」用：干支一行、节名、小号的宜忌、过节换红（家里那天有忌日、做七的不换） */ g: f([x.ym, `${x.g}日`].filter(Boolean).join(' ')), ...(fest(x) ? { e: f(fest(x)) } : {}), y: f(nine(tip ? [tip.t.replace(/^适合/, '')] : yi)), j: f(nine(ji)), ...(glad(x.n) && !home.some((v) => v.sang && v.date === x.d) ? { r: true } : {}), ...(festPic({ date: x.d, festival: x.n }) && !home.some((v) => v.sang && v.date === x.d) ? { p: true } : {}) /* 有节日图的那天，点「撕历」上的日子直接到那张图（r31 只加一样） */ }; }),
     picks: picks.map((p) => ({ ...p, name: f(p.name) })),
     moons: moons.map((x) => ({ d: x.date, name: f(x.lunar).slice(0, -2) })),
     say: { yi: '宜', ji: '忌', hour: f(road ? '跑长途' /* 开车的看几点避开（r03 要什么） */ : '平常办事') /* 第十轮复测 p30-N3：搬家、开业另有钟点，不能让人照它约搬家 */, left: '' /* 事在前：「搬家还有 12 天」，同 domain/countdown.ts（D-0039） */, more: f('还有'), day: '天', today: '今天：', tomorrow: '明天：' /* 「今天：搬家」「明天：爷爷的忌日」都说得通 */, none: f('没有特别宜办的'), rest: f('上班出门照常'), stale: f('打开问卦•黄历，看今天宜什么') },
@@ -241,14 +242,14 @@ async function run(got?: DigestDay[]) {
   window.clearTimeout(late);
   if (days.length) {
     const home = await import('./homePlan').then((m) => m.homeAll(today, j), () => []);
-    talks = await soft(() => myTalks(days), []);
+    talks = await soft(() => myTalks(days, true), []);
     // 开了初一十五提醒的，桌面上最后三天也倒数（r05-32-2）
     const moon = r.moon ? (await import('../domain/lunarNext')).moonDays(today).slice(0, 2).map((x) => ({ title: x.lunar.slice(-2), date: x.date, from: ymd(new Date(Date.parse(`${x.date}T12:00:00`) - 3 * 864e5)) })) : [];
     if (talks.length) saveTalks(talks, today);
     // 桌面上再往后排到第 90 天；通知还是只排 35 天
     const far = await soft(() => farTalks(home.flatMap((h) => (h.sang ? [{ name: h.title, date: h.date, sang: true as const }] : []))), { days: [], talks: [] });
     const all = [...days, ...far.days], says = [...talks, ...far.talks];
-    await WidgetData.set({ json: widgetJson(all, today, ((q) => [...home, ...moon].map((h) => ({ ...h, title: hush(h.title, q) })))(secrets()), taiOf(j), jiaDue(j, today), ((q) => says.map((t) => ({ ...t, t: hush(t.t, q) })))(secrets()), await yaoOf(), await soft(async () => (await import('../domain/lunarNext')).moonDays(plus(today, -30), (_m, d) => d === 1), [])) }).catch(() => {});
+    await WidgetData.set({ json: widgetJson(all, today, ((q) => [...home, ...moon].map((h) => ({ ...h, title: hush(h.title, q) })))(secrets()), lockTai(j), yunShown() ? jiaDue(j, today) : undefined, ((q) => says.map((t) => ({ ...t, t: hush(t.t, q) })))(secrets()), await yaoOf(), await soft(async () => (await import('../domain/lunarNext')).moonDays(plus(today, -30), (_m, d) => d === 1), [])) }).catch(() => {});
   }
   const { LocalNotifications: LN } = await import('@capacitor/local-notifications');
   const pending = (await LN.getPending()).notifications, now = Date.now();

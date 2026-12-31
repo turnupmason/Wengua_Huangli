@@ -38,7 +38,7 @@
 .dj-only { flex: none; }
 .dj-narrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .app .dj-narrow .dj-jump { flex: 1 1 13em; min-width: 0; margin-left: 0; padding: 0; }
-@media (min-width: 681px) { .app .dj-narrow .dj-jump { flex-basis: 100%; } } /* 宽屏门类摆两三行，那颗钮自己一行靠左，不悬在旁边正中（盲审 s30） */
+@media (min-width: 681px) { .dj-narrow { align-items: flex-start; } } /* 宽屏门类摆两三行，那颗钮和第一行齐，不悬在正中（盲审 s30、盲审七 y44f-12） */
 .dj-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: 0 0 8px; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-3); }
 .dj-copy button { min-height: 44px; padding: 0; text-align: left; border: 0; background: none; color: var(--mo-2); font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 @media print { .dj-copy, .dj-signs button { display: none; } }
@@ -92,6 +92,7 @@
 .dj-md .dj-yuan { color: var(--mo-3); white-space: normal; } /* 段尾的原句会和句号一起包进不折行的小块：里面照常折行，不然窄屏、大字顶出屏 */
 /* 从「出处」跳进来的那一节：标题左边一道金线，不再画外框 */
 .app .dj-md .dj-hit:is(summary, h2, h3, h4, h5, h6) { outline: 0; box-shadow: inset 3px 0 0 var(--jin); padding-left: 10px; }
+.app .dj-md summary.dj-hit { box-shadow: none; background: linear-gradient(var(--jin), var(--jin)) left center / 3px calc(100% - 20px) no-repeat; } /* 上下各让 10，不顶着「目录」那条线（盲审七 y42f-10） */
 /* 排版一套表：宋体只有 400、600（正文里的四级以下小标题原是 700）；标黄的圆角 4 */
 .dj-md h4, .dj-md h5, .dj-md h6 { font-weight: 600; }
 .dj-md mark, .dj-hits mark { border-radius: 4px; } /* 底色不往外扩：中文字挨着字，扩一线就盖到下一个字（盲审 v23m） */
@@ -119,11 +120,11 @@ mark.is-to { padding-right: 0 !important; margin-right: 0 !important; border-sta
 /* 检索结果里的出处一行折了行，行距照列表 1.5 */
 .dj-hits a > small { line-height: 1.5; }
 .dj-hits a { position: relative; padding-inline-end: 24px; }
-.dj-hits a::after { content: '›'; position: absolute; inset-inline-end: 8px; top: 50%; translate: 0 -50%; color: var(--mo-3); }
+.dj-hits a::after { content: '›'; position: absolute; inset-inline-end: 10px; top: 50%; translate: 0 -50%; color: var(--mo-3); font: 400 var(--fs-lg)/1 var(--sn); }
 .dj-hits .dj-hit-doc { margin: 8px 0 0; padding: 0 10px; font: 600 var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
 .dj-hits li:first-child > .dj-hit-doc { margin-top: 0; }
 /* 要会员的篇目露出来的开头几行：越往下越淡，接着是开通 */
-.dj-peek { max-width: 680px; font: var(--fs-md)/1.8 var(--sn); -webkit-mask-image: linear-gradient(#000 20%, transparent); mask-image: linear-gradient(#000 20%, transparent); }
+.dj-peek { max-width: 680px; font: var(--fs-lg)/1.8 var(--bd); -webkit-mask-image: linear-gradient(#000 20%, transparent); mask-image: linear-gradient(#000 20%, transparent); }
 .dj-peek p { margin: 0 0 8px; overflow-wrap: anywhere; }
 /* 表下「怎么读」那句折了行，行距照正文 1.6 */
 .dj-table-how { line-height: 1.6; }
@@ -235,7 +236,7 @@ mark.is-to { padding-right: 0 !important; margin-right: 0 !important; border-sta
 .app .dj-md .dj-now { margin: 6px 0 10px; padding-left: 10px; border-left: 2px solid var(--rule-2); font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 /* 长表往右滑过以后，行名右边淡出一截：不再齐齐切着半个字 */
 .app .dj-md .dj-table.is-short1.is-before :is(td, th):first-child::after { content: ''; position: absolute; inset: 0 -16px 0 auto; width: 16px; pointer-events: none; background: linear-gradient(to right, var(--card), transparent); }
-.dj-continue:has(+ div > .jie-today) { border-bottom: 0; } /* 两条横线挨着像重复 */
+.dj-continue:has(+ div > .jie-today) { border-bottom: 0; margin-bottom: -14px; /* 页里每块隔 14：收掉，字才在两条线正中 */ } /* 两条横线挨着像重复 */
 .app .dj-field h2 { margin-top: 24px; } /* 离上一张卡远、离自己的卡近 */
 .dj-signs > button { margin-inline-start: auto; }
 .dj-by { color: var(--mo-2); } /* 棕色留给节气、提醒 */
@@ -274,3 +275,12 @@ mark.is-to { padding-right: 0 !important; margin-right: 0 !important; border-sta
 .jie-acts > .add-cal { order: 2; }
 .app .dj-reader > .alm-state + .dj-pager { margin-top: 14px; }
 .dj-search input::-webkit-search-cancel-button { margin-inline-start: 10px; } /* 长句不压到 × 底下 */
+
+/* 第七轮 y36f */
+.app .dj-md .dj-table td.is-few { max-width: 6.2em; }
+/* 门类标题到书卡、书卡到按钮：外面和「专门的书」里头一样远（页里每块已隔 14） */
+.app .dj-page > .dj-field > h2 { margin-block: 10px -4px; }
+.app .dj-page > .dj-field > .pro-back.dj-more-books { margin-top: -2px; }
+.app .dj-deep > .dj-fold-end > .fold-end { margin-inline: auto; font-weight: 600; }
+/* 阅读条：手机上写「结果」，宽屏写全，和书页上那条一样叫法 */
+@media (max-width: 680px) { .dj-bar-full { display: none; } }

@@ -45,6 +45,6 @@ it('过年的老规矩：选日子和典籍一句话', () => {
   expect(searchEvents('过年哪天去讨债', now).hits[0]?.id).toBe('shoucai');
 });
 it('接亲几点：指到问的那天；婚期查询里没有办丧事的', () => {
-  expect(searchEvents('下周四早上几点出门接亲', now).link).toEqual({ href: '#/today?d=2027-01-07', label: '看1月7日的好时辰' });
+  expect(searchEvents('下周四早上几点出门接亲', now).link).toEqual({ href: '#/today?d=2027-01-07', label: '看2027年1月7日的好时辰' });
   expect(JSON.stringify(searchEvents('二零二七年四月适合结婚的日子', now))).not.toMatch(/做七/);
 });

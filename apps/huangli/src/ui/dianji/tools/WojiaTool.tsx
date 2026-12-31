@@ -14,12 +14,13 @@ import { menXiang } from '../../../domain/almanacShared';
 import { joinLabel } from '../../../domain/products';
 import type { Cell, Home, JieMonth, Key, Say, Wojia } from '../../../domain/wojia';
 import { addDays as plus } from '../../../domain/searchDays';
-import { expecting, gzFor, homesOf, putBirth, useJia, type Jia } from '../../../services/jia';
+import { expecting, homesOf, putBirth, useJia, type Jia } from '../../../services/jia';
 import { NO_NOTIFY, hasNativeBridge } from '../../../services/platform';
 import { turnOn, useRemind } from '../../../services/remindStore';
+import { comingDates } from '../../../services/picked';
 import { stays } from '../../../services/stays';
 import { GONG8, More } from '../answer';
-import { Fetching, Live, SaveBirth, Spend, TrialCtx, keepShan, lastBirth, lastShan, noteBirth, nowParts } from '../toolKit';
+import { Fetching, Live, NearNote, bornGz, bornOf, SaveBirth, Spend, TrialCtx, keepShan, lastBirth, lastShan, noteBirth, nowParts } from '../toolKit';
 import { PickLink } from '../../PickLink';
 import { copyWords } from '../toolShareLazy';
 import { late } from '../toolBase';
@@ -158,8 +159,8 @@ export default function WojiaTool() {
   const [house, setHouse] = useState<Record<string, string>>(() => calc.now?.readWojia() ?? {}), spot = place || '家', mine = house[spot];
   useEffect(() => { if (shan && ready) { calc.now!.putWojia(); setHouse(calc.now!.readWojia() ?? {}); } }, [!shan, ready]);
   const own = useMemo(() => (shan && ready ? calc.now!.homeOf(jia, shan, today, spot) : undefined), [jia, shan, today, ready, spot, mine]);
-  const home = useMemo<Home | undefined>(() => (own && !own.people!.length && birth && birth <= today ? { ...own, people: [{ name: '你', gz: gzFor(jia, birth)! }] } : own), [own, birth, today, jia]);
-  const told: Jia = { ...(own && !own.people!.length && birth && birth <= today ? putBirth(jia, { birth }) : jia), ...(shan ? { shan, noHouse: undefined, places: undefined } : {}) };
+  const home = useMemo<Home | undefined>(() => (own && !own.people!.length && birth && birth <= today ? { ...own, people: [{ name: '你', gz: bornGz(jia, birth)! }] } : own), [own, birth, today, jia]);
+  const told: Jia = { ...(own && !own.people!.length && birth && birth <= today ? putBirth(jia, { birth, ...bornOf(jia, birth) }) : jia), ...(shan ? { shan, noHouse: undefined, places: undefined } : {}) };
   const m0 = home && calc.now!.jieMonthOf(today);
   const [last, now, w, next] = useMemo(() => (home && m0 ? [k - 1, 0, k, 1].map((i) => calc.now!.wojia(home, calc.now!.stepMonth(m0, i))) : []), [home, m0?.a, k]); // eslint-disable-line react-hooks/exhaustive-deps
   const cell = w?.cells.find((c) => c.gong === open), justMoved = !!w && !k && today <= plus(w.a, 6); // 换月头一个星期
@@ -190,6 +191,8 @@ export default function WojiaTool() {
     setPick('');
     setKept('saved');
   };
+  /** 搬家定在后头的：「我家」填的多半是新房（盲审七 y52m-3）。 */
+  const move = place === '家' || !place ? comingDates(today).find((x) => x.event === 'banjia')?.date : undefined;
   const wantKeep = shan !== old && !kept && !declined(shan);
   return (
     <div className="dj-tool wj">
@@ -213,6 +216,7 @@ export default function WojiaTool() {
           {k > 1 && <p className="wj-far" role="status">{tidy(`正在看${span(w, year)}。`)}<button type="button" className="dj-inline" onClick={() => show(0)}>回到这个月</button></p>}
           {/* 第 15 组的罗盘「拿罗盘对一下」放在这一行 */}
           <Plan w={w} old={justMoved ? last : undefined} shan={shan} open={open} onOpen={setOpen} />
+          {move && <p className="wj-note">{tidy(`你定了${calc.now!.md(move)}搬家：大门朝${doorOf(shan)}要是新家的，搬进去以后再照着摆。`)}</p>}
           <p className="wj-note">{tidy(`大门朝${doorOf(shan)}。图是上北下南，人站在房子正中看；点一格看怎么用。${justMoved ? '实线框是这个月新换的，虚线框是原来的。' : ''}${home.people!.length ? '' : `在下面填了生日，图上会标出书桌放哪边。`}`)}{!asking && <button type="button" className="dj-inline" onClick={() => { setAsk(true); requestAnimationFrame(() => askBox.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() })); }}>改大门朝向</button>}</p>
           <div className="alm-place-pick wj-own" role="group" aria-label="这房子是租的还是自己的">这房子是：{([['zu', '租的'], ['own', '自己的']] as const).map(([v, t]) => <button key={v} type="button" aria-pressed={mine === v} onClick={() => { calc.now!.putWojia(spot, v); setHouse({ ...house, [spot]: v }); }}>{t}</button>)}{!mine && <small>{tidy('自己的房子，图上还会标出哪边先别动工。')}</small>}</div>
           <section id="wj-more" className="wj-more" ref={more} hidden={!cell} aria-label={cell ? `${calc.now!.full(cell.dir)}，怎么用` : undefined}>
@@ -233,11 +237,11 @@ export default function WojiaTool() {
           {!own!.people!.length && (
             <section className="wj-birth">
               <h3 className="dj-h">{tidy('书桌放哪边，看出生那年')}</h3>
-              <div className="pro-form"><BirthInput label="你的生日" name="wojia-birth" value={birth} onChange={(v) => { setBirth(v); noteBirth({ birth: v }); }} example="1991-06-15" /></div>
+              <div className="pro-form"><BirthInput label="你的生日" name="wojia-birth" value={birth} onChange={(v) => { setBirth(v); noteBirth({ birth: v }); }} example="1991-06-15" /><NearNote jia={jia} birth={birth} /></div>
               {!!home.people!.length && <p role="status">{tidy(`书桌标上了，在${w.cells.find((c) => c.says.some((s) => s.key === 'desk'))!.dir}边。`)}</p>}
             </section>
           )}
-          {birth && <SaveBirth me={{ birth }} />}
+          {birth && <SaveBirth me={{ birth, ...bornOf(jia, birth) }} />}
 
           <section>
             <h3 className="dj-h">{tidy(k === 0 ? '这个月变了什么' : k === 1 ? '下个月变什么' : `${calc.now!.md(w.a)}起变什么`)}</h3>
@@ -255,7 +259,7 @@ export default function WojiaTool() {
           {w.move && !expecting(jia, today) && (
             <section>
               <h3 className="dj-h">挪床的好年份</h3>
-              <p className="wj-p">{tidy([`到${day(w.yearEnd, year)}为止，`, tidyUser(w.move.who), `的「${w.move.star}」${STAR[w.move.star]}在${w.move.dir}${{ back: '，正是房子背靠的那边', door: '，正是大门朝的那边', mid: '' }[w.move.at]}。《协纪辨方书》说这样的年份安床、搬家都大吉。`])}</p>
+              <p className="wj-p">{tidy([`到${day(w.yearEnd, year)}为止，`, tidyUser(w.move.who), `的「${w.move.star}」${STAR[w.move.star]}在${w.move.dir}${{ back: '，正是房子背靠的那边', door: '，正是大门朝的那边', mid: '' }[w.move.at]}。《协纪辨方书》说这样的年份安床大吉。这里只说挪床，搬家哪天好在「选日子」里看。` /* 刚定了四月搬，又读到「二月前搬家大吉」（盲审七 y52m-4） */])}</p>
               <p className="wj-go"><PickLink {...WJ} told={told} className="dj-inline" href={w.bed ? NUO : '#/pick?e=anchuang' /* 办婚事的是铺新床 */}>{withGo(`去挑${w.bed ? '挪' : '安'}床的日子`)}</PickLink></p>
             </section>
           )}

@@ -186,7 +186,7 @@ describe('K12 补（k23）：清明、冬至扫墓——节令当天照常办，
   it('日历格、图例、撕页、详情的颜色：节令当天不用凶色', () => {
     const pv = pickSource;
     expect(pv).toContain('const jie = !!lv && !ok && !past && !!c.judged && !!fixedDay(c.judged.cautions);');
-    expect(pv).toContain(`jie ? <em className="seal" data-lv="平" aria-hidden="true">节令</em> : <em className="seal-x"`);
+    expect(pv).toContain(`jie ? <em className="seal is-jie" data-lv="平" aria-hidden="true">节令</em> : <em className="seal-x"`);
     expect(pv).toContain("ok ? 'lv-yi' : jie ? '' :");
     expect(pv).toContain('按节令照习俗当天办');
     expect(pv).toContain("isGood(j) ? 'is-yi' : jieLing || go ? '' : 'is-ji'"); // 第十一轮 D-0039：考试等照常去的也不用红底

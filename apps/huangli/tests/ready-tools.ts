@@ -14,6 +14,8 @@ beforeAll(async () => {
   const f = expect.getState().testPath;
   const t = f ? readFileSync(f, 'utf8') : '';
   if (/ui\/(ProView|ProHome)'/.test(t)) await (await import('../src/ui/ProHome')).readySheet();
+  if (/ui\/App'/.test(t) && !/first-load|startup-/.test(f!)) await (await import('../src/ui/App')).SettingsMenu.preload();
+  if (/ui\/PickView'/.test(t) && /alm-snap|[?&]v=/.test(t)) await (await import('../src/ui/PickView')).SnapCard.preload(); // 链接带着分享来的，页面自己也是等它取好才画（PickView ready）
   if (/ui\/dianji\//.test(t) && !/round40-8-late/.test(f!)) await (await import('../src/ui/dianji/ToolRun')).readyTools(), await (await import('../src/ui/dianji/DianjiView')).readyBook();
   // 首屏后到的那几块（shell.tsx late、pickRules、求助认词、繁体字表）：测试里先取齐，画出来的就是最后的样子。没取到时什么样，tests/first-load.test.tsx 另测
   if (/\.\.\/src\/(ui|services|domain)\//.test(t) && !/first-load|startup-/.test(f!) && /ui\/(App|TodayView|PickView|AlmanacLeaf|DayDetail|common|PickedDays|JiaCard|MineView|DateBox)'/.test(t)) await readyFirst();

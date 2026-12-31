@@ -20,7 +20,7 @@ export const BirthIssues = createContext<((id: string, problem?: string) => void
 const EMPTY_LUNAR = { y: 0, m: 0, d: 0 };
 
 /** onChange 第二个：是按农历选的。自己家里人按农历填的，就按农历提醒（bd；没说过的仍照 D-0042 r14-3），填的地方当场写出来。 */
-export function BirthInput({ label, value, onChange, required, name, bd, note, extra, max, example = '1995-08-12' }: { /** 最晚哪天（过世的日子不能在往后）；不给到明年年底。 */ max?: string; /** 栏名下一句说明，不算进名字。 */ note?: string; /** 框下一句：属什么。 */ extra?: string; label: string; value?: string; onChange: (v: string, lunar?: boolean) => void; bd?: Bd; required?: boolean; name?: string; example?: string }) {
+export function BirthInput({ label, value, onChange, required, name, bd, note, extra, max, err, example = '1995-08-12' }: { /** 填得不对：这一格标红、下面写哪里不对（盲审七 y45f-2：原来只在保存旁边一行灰字）。 */ err?: string; /** 最晚哪天（过世的日子不能在往后）；不给到明年年底。 */ max?: string; /** 栏名下一句说明，不算进名字。 */ note?: string; /** 框下一句：属什么。 */ extra?: string; label: string; value?: string; onChange: (v: string, lunar?: boolean) => void; bd?: Bd; required?: boolean; name?: string; example?: string }) {
   const [lunar, setLunar] = useState(false);
   // 「即 1954年5月20日」连到日期框，读屏停在框上也听得到（第四轮 L-42）
   const zid = useId();
@@ -48,7 +48,7 @@ export function BirthInput({ label, value, onChange, required, name, bd, note, e
     const d = month && next.d <= month.n ? next.d : 0;
     setYear(raw);
     setL({ y: next.y, m, d });
-    let error = !next.y ? `请填写1901到${lastYear}年之间的四位年份`
+    let error = !next.y ? `年份填 1901 到 ${lastYear}` /* 320 特大一行放得下，不剩一个「份」（盲审七 y43m-7） */
       : !m ? (next.m ? '这一年没有这个闰月，请重新选择月、日' : '请选择农历月和日')
       : !d ? (next.d ? '这个月没有三十，请重新选择日期' : '请选择农历日') : '';
     let iso = '';
@@ -104,7 +104,7 @@ export function BirthInput({ label, value, onChange, required, name, bd, note, e
       {lunar && lib ? (
         <div className="alm-jia-lunar">
           {/* 第四轮 B-35：从 2027 往下划 70 下才到 1957，改成直接填年份 */}
-          <input aria-label="农历年（填四位数字，如 1957）" inputMode="numeric" placeholder="年，如 1957" maxLength={4} value={year} aria-describedby={zid} aria-invalid={!!problem && !l.y} onChange={(e) => {
+          <input aria-label={`农历年（填四位数字，如 ${max ? lastYear : 1957}）`} inputMode="numeric" placeholder={`年，如 ${max ? lastYear : 1957}`} /* 过世的年份多半就是今年 */ maxLength={4} value={year} aria-describedby={zid} aria-invalid={(!!problem && !l.y) || !!err} onChange={(e) => {
             const raw = e.target.value.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
             const y = /^\d{4}$/.test(raw) ? Number(raw) : 0;
             apply({ ...l, y: y >= 1901 && y <= lastYear ? y : 0 }, raw);
@@ -119,14 +119,15 @@ export function BirthInput({ label, value, onChange, required, name, bd, note, e
             {Array.from({ length: dayCount }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{DAY_CN(d)}</option>)}
           </select>
           {/* 和公历时「即……」那一行同高，切换公历／农历时下面的框不跳 */}
-          <small className="alm-jia-small alm-zhdate" id={zid} role="status">{problem || tidy(value && !!l.y ? `换成公历是${Number(value.slice(0, 4))}年${Number(value.slice(5, 7))}月${Number(value.slice(8))}日${bd === '农历' ? '，每年按农历提醒' : ''}` : '\u00a0')}</small>
+          <small className="alm-jia-small alm-zhdate" id={zid} role="status" style={problem && !l.y ? { color: 'var(--xiong)' } : undefined}>{problem || tidy(value && !!l.y ? `换成公历是${Number(value.slice(0, 4))}年${Number(value.slice(5, 7))}月${Number(value.slice(8))}日${bd === '农历' ? '，每年按农历提醒' : ''}` : '\u00a0')}</small>
         </div>
       ) : (
         <>
           {/* 第五轮 B-44：系统不给日期滚轮、变成文字框时，看得到要怎么填 */}
-          <DateBox type="date" aria-label={label} aria-describedby={[note && `${zid}n`, extra && value && `${zid}x`].filter(Boolean).join(' ') || undefined} name={name} value={value ?? ''} min="1901-01-01" max={max ?? `${lastYear}-12-31`} placeholder={`如 ${example.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日')}`} required={required} onChange={(e) => onChange(e.target.value)} />
+          <DateBox type="date" aria-label={label} aria-describedby={[note && `${zid}n`, extra && value && `${zid}x`].filter(Boolean).join(' ') || undefined} name={name} aria-invalid={!!err || undefined} value={value ?? ''} min="1901-01-01" max={max ?? `${lastYear}-12-31`} placeholder={`如 ${example.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日')}`} required={required} onChange={(e) => onChange(e.target.value)} />
         </>
       )}
+      {err && <p className="dj-lead is-error dj-field-err" role="alert">{tidy(err)}</p>}
       {extra !== undefined && <ZhDate id={`${zid}x`} value={value} extra={extra} />}
     </div>
   );

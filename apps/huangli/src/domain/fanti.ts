@@ -7,6 +7,8 @@
  */
 import { FAN, JIAN } from './fantiData';
 import { CHAR, HK_CHAR, HK_WORDS, SHAPE, WORDS } from './jianti';
+import { EVENT_LIST } from './almanacShared';
+import { dayName } from './countdown';
 import { cutAfter } from './cutAfter';
 import { currentLang, plugFan } from './lang';
 export { currentLang, follow, initialLang, setLang, type Lang } from './lang';
@@ -14,6 +16,7 @@ export { toJian } from './jianti';
 
 /** 只有显示繁体才用的词：反过来逐字转也是对的，搜字那边不用带（首屏少一截）。新加的词先放这里；繁体打字搜不对的才放上面。 */
 const SHOW_WORDS = `
+周几 週幾 三四周 三四週 四周后 四週後 四周内 四週內 四周以 四週以 到四周 到四週 考试周 考試週
 头发 頭髮 理发 理髮 剃发 剃髮 胎发 胎髮 剪发 剪髮 白发 白髮 毛发 毛髮 发型 髮型 削发 削髮 落发 落髮 束发 束髮 发髻 髮髻 脱发 脫髮 结发 結髮 后土 后土 天后 天后 皇后 皇后 太后 太后 王后 王后 后妃 后妃 历史 歷史 经历 經歷 历代 歷代 历来 歷來 阅历 閱歷
 来历 來歷 学历 學歷 简历 簡歷 履历 履歷 历经 歷經 历届 歷屆 历时 歷時 历程 歷程 游历 遊歷 亲历 親歷 病历 病歷 历历 歷歷 划船 划船 院里约 院裡約 植发 植髮 咸的 鹹的 干活 幹活 干部 幹部 能干 能幹 骨干 骨幹 树干 樹幹 主干 主幹 干什么 幹什麼 干嘛 幹嘛
 苦干 苦幹 实干 實幹 干劲 幹勁 才干 才幹 干练 幹練 庙里 廟裡 公里 公里 千里 千里 里程 里程 邻里 鄰里 故里 故里 乡里 鄉里 斗争 鬥爭 战斗 戰鬥 打斗 打鬥 争斗 爭鬥 斗殴 鬥毆 斗嘴 鬥嘴 斗气 鬥氣 丑陋 醜陋 出丑 出醜 丑恶 醜惡 丑闻 醜聞 咸菜 鹹菜 咸味 鹹味
@@ -34,7 +37,7 @@ const SHOW_WORDS = `
 全屋定制 全屋定製 采茶 採茶 采蜜 採蜜 采食 採食 采艾 採艾 采菊 採菊 采花 採花 采宝 採寶 采松 採松 采叶 採葉 采枝 採枝 采子 採子 采根 採根 采麻 採麻 采一 採一 可采 可採 人采 人採 染发 染髮 烫发 燙髮 洗发 洗髮 留发 留髮 披发 披髮 截发 截髮 鬓发 鬢髮
 华发 華髮 假发 假髮 护发 護髮 复试 複試 复诊 複診 复习 複習 复测 複測 复名 複名 反复习 反複習 剪彩 剪綵 张灯结彩 張燈結綵 并州 并州 后稷 后稷 周杰伦 周杰倫 李连杰 李連杰 后羿 后羿 风后简 風后簡 风后演 風后演 风后删 風后刪 后冠 后冠 年谷 年穀 种谷 種穀
 谷穗 穀穗 谷食 穀食 谷收 穀收 几杖 几杖 几上有 几上有 授几 授几 范公 范公 范文正 范文正 范县 范縣 范冰冰 范冰冰 游戏 遊戲 导游 導遊 自驾游 自駕遊 梦游 夢遊 云游 雲遊 远游 遠遊 巡游 巡遊 漫游 漫遊 同游 同遊 游子 遊子 游荡 遊蕩 游山 遊山 游船 遊船 游乐 遊樂
-游猎 遊獵 好游 好遊 夜游 夜遊 日游夜 日遊夜 夜游神 夜遊神 发簪 髮簪 黄发 黃髮 发厚 髮厚 蓄发 蓄髮 掉发 掉髮 美发 美髮 齿发 齒髮 修理发 修理髮 竹签 竹籤 十干部 十干部 北斗气 北斗氣 行里数到 行裡數到 周三径 周三徑 后周 後周 后周年 後週年 好斗 好鬥 拮据 拮据
+游猎 遊獵 好游 好遊 夜游 夜遊 日游夜 日遊夜 夜游神 夜遊神 日游神 日遊神 游神 遊神 游魂 遊魂 西游 西遊 东游 東遊 南游 南遊 北游 北遊 日游 日遊 月游 月遊 游年 遊年 游都 遊都 游方 遊方 游行 遊行 游宫 遊宮 游星 遊星 游仙 遊仙 游杀 遊殺 周游 周遊 神游 神遊 交游 交遊 遨游 遨遊 游走 遊走 游牧 遊牧 游艺 遊藝 发簪 髮簪 黄发 黃髮 发厚 髮厚 蓄发 蓄髮 掉发 掉髮 美发 美髮 齿发 齒髮 修理发 修理髮 竹签 竹籤 十干部 十干部 北斗气 北斗氣 行里数到 行裡數到 周三径 周三徑 后周 後周 后周年 後週年 好斗 好鬥 拮据 拮据
 万俟 万俟 涂月 涂月 万钟 萬鍾 钟祥 鍾祥 阳谷雨 陽穀雨 山谷 山谷 上谷 上谷 岩谷 岩谷 溪谷 溪谷 旸谷 暘谷 阳谷 陽谷 悲谷 悲谷 蒙谷 蒙谷 函谷 函谷 寒谷 寒谷 曼谷 曼谷 低谷 低谷 长谷汇 長谷匯 平谷 平谷 宁谷 寧谷 府谷 府谷 丹谷 丹谷 禄谷寨 祿谷寨 大谷县 大谷縣
 峡谷 峽谷 空谷 空谷 幽谷 幽谷 深谷 深谷 谷道 谷道 谷底 谷底 谷风 谷風 象征 象徵 特征 特徵 纳征 納徵 征召 徵召 征兆 徵兆 征候 徵候 征象 徵象 体征 體徵 表征 表徵 征集 徵集 征求 徵求 征收 徵收 征婚 徵婚 征文 徵文 征用 徵用 征税 徵稅 征信 徵信 征询 徵詢
 应征 應徵 范围 範圍 规范 規範 示范 示範 模范 模範 洪范 洪範 玑范围 璣範圍 范本 範本 范例 範例 范式 範式 范畴 範疇 典范 典範 防范 防範 风范 風範 多斗诤 多鬥諍 斗战 鬥戰 斗打 鬥打 斗闹 鬥鬧 斗骂 鬥罵 斗鸡 鬥雞 格斗 格鬥 敌斗 敵鬥 龙斗 龍鬥 斗加季 鬥加季
@@ -99,17 +102,22 @@ const EXACT: Record<string, string> = { 自定: '自訂', 保存: '儲存', 文�
 // 带空格的词（WORDS 按空白分）：Apple 的繁体按钮写「使用 Apple 登入」（第四轮 K-07）
 const PHRASES: [string, string][] = [['iPhone「设置」', 'iPhone「設定」'], ['iPad「设置」', 'iPad「設定」'], ['手机「设置」', '手機「設定」'] /* 指的是手机系统的那处，繁体系统都叫「設定」（盲审六 x21f-7） */, ['通过 Apple 登录', '使用 Apple 登入'], ['通过 Google 登录', '使用 Google 登入'], [' TA ', '對方'], [' TA', '對方'], ['TA ', '對方']];
 // 界面上的词照台湾、香港手机系统的叫法（盲审 s16、s17）：只在这两地换；「设置」当动词用的几处不换
-const UI_WORDS = '存储到“文件” 儲存到『檔案』 存储到文件 儲存到檔案 添加到主屏幕 加入主畫面 主屏幕 主畫面 「添加」 「加入」 添加通知 新增通知 添加订阅 加入訂閱 属相同 生肖同 属相 生肖 联系我们 聯絡我們 手续费 手續費 续费 續訂 导出的文件 匯出的檔案 自家入户门 自家大門 入户门 大門 不是楼门 不是大樓門口 新西兰 紐西蘭 儿媳妇 媳婦 儿媳 媳婦 保存或 儲存或 迪拜 杜拜 桌面： 主畫面： 设置 設定 设置障碍 設置障礙 设置的障碍 設置的障礙 设置百官 設置百官 设置也 設置也 锁屏 鎖定畫面 锁定屏幕 鎖定畫面 添加小组件 加入小工具 小组件 小工具 「自定 「自訂 自定日期 自訂日期 自定的日 自訂的日 领证 登記結婚 “文件” “檔案” 从文件 從檔案 备份文件 備份檔案 下载的文件 下載的檔案 选文件 選檔案 选择文件 選擇檔案 存不了文件 存不了檔案 委托文件 委託檔案 文件里 檔案裡 文件读取 檔案讀取 那个文件 那個檔案 个文件 個檔案 成文件 成檔案 存过文件 存過檔案 过的文件 過的檔案 进文件 進檔案 单子文件 單子檔案 日历文件 日曆檔案 文件内同号 檔案內同號 文件： 檔案： ，文件 ，檔案 文件已保存 檔案已儲存 检查文件 檢查檔案 导入的文件 匯入的檔案 已保存 已儲存 未保存 未儲存 还没保存 還沒儲存 能保存 能儲存 先保存 先儲存 再保存 再儲存 新保存 新儲存 同步保存 同步儲存 或保存 或儲存 图片保存 圖片儲存 放到桌面 放到主畫面 张到桌面 張到主畫面 桌面和锁屏 主畫面和鎖定畫面 锁屏和桌面 鎖定畫面和主畫面 桌面和首页 主畫面和首頁 桌面上看 主畫面上看 桌面：长按 主畫面：長按 桌面有两款 主畫面有兩款';
+const UI_WORDS = '属相同 生肖同 属相 生肖 联系我们 聯絡我們 手续费 手續費 续费 續訂 导出的文件 匯出的檔案 自家入户门 自家大門 入户门 大門 不是楼门 不是大樓門口 新西兰 紐西蘭 儿媳妇 媳婦 儿媳 媳婦 保存或 儲存或 迪拜 杜拜 设置 設定 设置障碍 設置障礙 设置的障碍 設置的障礙 设置百官 設置百官 设置也 設置也 「自定 「自訂 自定日期 自訂日期 自定的日 自訂的日 领证 登記結婚 “文件” “檔案” 从文件 從檔案 备份文件 備份檔案 下载的文件 下載的檔案 选文件 選檔案 选择文件 選擇檔案 存不了文件 存不了檔案 委托文件 委託檔案 文件里 檔案裡 文件读取 檔案讀取 那个文件 那個檔案 个文件 個檔案 成文件 成檔案 存过文件 存過檔案 过的文件 過的檔案 进文件 進檔案 单子文件 單子檔案 日历文件 日曆檔案 文件内同号 檔案內同號 文件： 檔案： ，文件 ，檔案 文件已保存 檔案已儲存 检查文件 檢查檔案 导入的文件 匯入的檔案 已保存 已儲存 未保存 未儲存 还没保存 還沒儲存 能保存 能儲存 先保存 先儲存 再保存 再儲存 新保存 新儲存 同步保存 同步儲存 或保存 或儲存 图片保存 圖片儲存 文件叫 檔案叫 单的文件 單的檔案 」的文件 」的檔案 「文件」 「檔案」 文件夹 資料夾 个文件夹 個資料夾 图标 圖示 相册 相簿 后台划掉 後台滑掉 点开保存 點開儲存 保存，我 儲存，我 屏幕 螢幕';
+/** 手机上的按钮、主画面、小工具：繁体手机照它自己的叫法。 */
+const PHONE_WORDS = '存储到“文件” 儲存到『檔案』 存储到文件 儲存到檔案 添加到主屏幕 加入主畫面 主屏幕 主畫面 「添加」 「加入」 添加通知 新增通知 添加订阅 加入訂閱 桌面： 主畫面： 锁屏 鎖定畫面 锁定屏幕 鎖定畫面 添加小组件 加入小工具 小组件 小工具 放到桌面 放到主畫面 张到桌面 張到主畫面 桌面和锁屏 主畫面和鎖定畫面 锁屏和桌面 鎖定畫面和主畫面 桌面和首页 主畫面和首頁 桌面上看 主畫面上看 桌面：长按 主畫面：長按 桌面有两款 主畫面有兩款';
+/** 手机是简体、只在 App 里选了繁体的：手机上的按钮还是简体，引号里照手机上的字一个不改，找得到才点得到（取消订阅关系到扣钱）。只收指着手机说的，App 自己的「设置」「日历」照常转。 */
+const HANS_SAID = ['iPhone「设置」', 'iPad「设置」', '手机「设置」', '到「设置」里找到「问卦•黄历」', '手机「设置」里找到「问卦•黄历」', '进「设置」', '的「订阅」', '点「订阅」', '「移除提醒」', '「全天活动通知」', '「添加通知」', '「添加订阅」', '「添加到日历」', '「添加到主屏幕」', '「添加」', '「添加小组件」', '左上角「编辑」', '「自定」', '「锁定屏幕」', '「存储到“文件”」', '到「文件」', '选「日历」', '打开「日历」', '打开「通知」', '「动作与方向」', '「允许」', '「拷贝」', '到「下载」', '搜「黄历」', '找「黄历」', '主屏幕上的「问卦•黄历」', '「撕历」是', '「今日黄历」说', '主屏幕'];
 // 港澳另用的写法（香港标准字形「裏」「着」、「公历」叫「西曆」、「睡房」「帳戶」，第四轮 K-01、K-03、K-15）
 // 第四轮 O-06：同是东八区，港澳写「香港／北京時間」，台湾写「台灣時間」
 // 第五轮 O-02：出生地第一项整句另写，不让「北京時間」换成「香港／北京時間」「台灣時間」后变成「中國大陸（台灣時間…）」
 // 台湾的说法（第四轮 K-10、K-11、K-16）：时刻同为东八区，「北京时间」写「北京時間（台灣同一時間）」（第六轮 O-07：交节时刻是北京时间这件事不换，人在厦门看「台灣時間」怪）；婚礼用台湾叫法；称呼举例不用粤语
-const TW_WORDS = '隐私政策 隱私權政策 身份证 身分證 一起名 一起名 起名 取名 邮箱地址 電子郵件地址 邮箱 電子郵件 沙特阿拉伯 沙烏地阿拉伯 沙特 沙烏地阿拉伯 卡塔尔 卡達 意大利 義大利 阿联酋 阿聯 悉尼 雪梨 内罗毕 奈洛比 拉各斯 拉哥斯 约翰内斯堡 約翰尼斯堡 安克雷奇 安克拉治 长辈领导 長輩主管 合同 合約 适合同 適合同 合同一 合同一 三合同 三合同 六合同 六合同 五合同 五合同 契合同 契合同 集合同 集合同 共合同 共合同 上古合同 上古合同 月德合同 月德合同 合同心 合同心 合同於 合同於 合同于 合同於 合同支 合同支 合同道 合同道 合同宫 合同宮 合同类 合同類 德合同 德合同 相合同 相合同 干合同 干合同 合同宿 合同宿 合同光 合同光 合同情 合同情 登上坟 登上墳 上坟顶 上墳頂 收款码 收款條碼 发消息 傳訊息 发个消息 傳個訊息 发条消息 傳則訊息 回消息 回訊息 回个消息 回個訊息 回回消息 回回訊息 扫墓、上坟 掃墓 上坟、扫墓 掃墓 上坟 掃墓 公历 國曆 二维码 QR碼 提车 交車 婚庆 婚顧 随礼红包 禮金紅包 白事随礼 白事奠儀 随礼 包禮金 中国大陆（北京时间） 中國大陸（與台灣同時區） 北京时间 北京時間（台灣同一時間） 纳采（过大礼） 訂婚（文定・納采） 过大礼（纳采） 文定（納采） 嫁娶（迎亲） 嫁娶（迎娶） 「阿仔」「新抱」 「兒子」「媳婦」';
+const TW_WORDS = '起个好名字 取個好名字 起个名字 取個名字 起了名 取了名 领导才 領導才 领导力 領導力 领导者 領導者 领导能 領導能 领导 主管 车管所 監理站 网络 網路 燃气 瓦斯 满减凑单 湊滿額 派红包 發紅包 宽带 寬頻 外卖 外送 短信 簡訊 打个视频 打個視訊 开个视频 開個視訊 家里视频 家裡視訊 几点视频 幾點視訊 先视频 先視訊 视频聊 視訊聊 视频 影片 软件 軟體 物业 管理室 地铁 捷運 坐公交 搭公車 医保 健保 社保、公积金 勞保、健保 充电宝 行動電源 保洁 清潔 打车 叫車 酒店 飯店 五行起名详解 五行起名詳解 宝宝起名实用宝典 寶寶起名實用寶典 易经与起名 易經與起名 起名指南 起名指南 起名八大要领 起名八大要領 全息起名法 全息起名法 全息吉祥起名法 全息吉祥起名法 宝宝起名实例 寶寶起名實例 吉祥起名实例 吉祥起名實例 起名基础知识 起名基礎知識 怎样给孩子起个好名字 怎樣給孩子起個好名字 历代名人起名改名 歷代名人起名改名 起名最新汉字库 起名最新漢字庫 五格数理与起名 五格數理與起名 十二生肖与起名 十二生肖與起名 工商起名 工商起名 起名常用字 起名常用字 「日历」 「行事曆」 「添加到日历」 「加入行事曆」 隐私政策 隱私權政策 身份证 身分證 一起名 一起名 起名 取名 邮箱地址 電子郵件地址 邮箱 電子郵件 沙特阿拉伯 沙烏地阿拉伯 沙特 沙烏地阿拉伯 卡塔尔 卡達 意大利 義大利 阿联酋 阿聯 悉尼 雪梨 内罗毕 奈洛比 拉各斯 拉哥斯 约翰内斯堡 約翰尼斯堡 安克雷奇 安克拉治 长辈领导 長輩主管 合同 合約 适合同 適合同 合同一 合同一 三合同 三合同 六合同 六合同 五合同 五合同 契合同 契合同 集合同 集合同 共合同 共合同 上古合同 上古合同 月德合同 月德合同 合同心 合同心 合同於 合同於 合同于 合同於 合同支 合同支 合同道 合同道 合同宫 合同宮 合同类 合同類 德合同 德合同 相合同 相合同 干合同 干合同 合同宿 合同宿 合同光 合同光 合同情 合同情 登上坟 登上墳 上坟顶 上墳頂 收款码 收款條碼 发消息 傳訊息 发个消息 傳個訊息 发条消息 傳則訊息 回消息 回訊息 回个消息 回個訊息 回回消息 回回訊息 扫墓、上坟 掃墓 上坟、扫墓 掃墓 上坟 掃墓 公历 國曆 二维码 QR碼 提车 交車 婚庆 婚顧 随礼红包 禮金紅包 白事随礼 白事奠儀 随礼 包禮金 中国大陆（北京时间） 中國大陸（與台灣同時區） 北京时间 北京時間（台灣同一時間） 纳采（过大礼） 訂婚（文定・納采） 过大礼（纳采） 文定（納采） 嫁娶（迎亲） 嫁娶（迎娶） 「阿仔」「新抱」 「兒子」「媳婦」';
+const HK_SHOW = '长辈领导 長輩上司 领导才 領導才 领导力 領導力 领导者 領導者 领导能 領導能 领导 上司 车管所 運輸署 燃气 煤氣 满减凑单 滿額減 宽带 寬頻 短信 短訊 打个视频 打個視像 开个视频 開個視像 家里视频 家裡視像 几点视频 幾點視像 先视频 先視像 视频聊 視像聊 视频 影片 物业 管理處 坐公交 搭巴士 保洁 清潔'; // 只显示时换，搜字反查不用（盲审七 y47f-16）
 export type Region = 'hk' | 'tw' | '';
 const regionOf = (lang = ''): Region => (/^zh-(hk|mo)\b/i.test(lang) ? 'hk' : /^zh-tw\b/i.test(lang) ? 'tw' : '');
 
 /** 按地区建字表：先放地区的词（同长时先放的先对上），港澳把词里的「裡」也写成「裏」。 */
-function tables(region: Region, ui = !!region) {
+function tables(region: Region, ui = !!region, hans = false) {
   const M = new Map<string, string>();
   const j = [...JIAN];
   const f = [...FAN];
@@ -117,8 +125,9 @@ function tables(region: Region, ui = !!region) {
   for (const [k, v] of Object.entries({ ...CHAR, ...(region === 'hk' ? HK_CHAR : {}) })) M.set(k, v);
   /** 首字 → [简, 繁][]，长词在前。 */
   const W = new Map<string, [string, string][]>();
-  const t = `${region ? region === 'hk' ? HK_WORDS : TW_WORDS : ''} ${ui ? UI_WORDS : ''} ${WORDS} ${SHOW_WORDS}`.trim().split(/\s+/);
-  const pairs: [string, string][] = [...PHRASES];
+  const t = `${region ? region === 'hk' ? `${HK_WORDS} ${HK_SHOW}` : TW_WORDS : ''} ${ui ? UI_WORDS : ''} ${ui && !hans ? PHONE_WORDS : ''} ${WORDS} ${SHOW_WORDS}`.trim().split(/\s+/);
+  // 苹果自己的繁体写法：账户台湾叫「帳號」、香港叫「帳戶」；日历台湾叫「行事曆」（盲审七 y47f-10）
+  const tw = region === 'tw', pairs: [string, string][] = [...(hans ? HANS_SAID.map((x): [string, string] => [x, x.replace(/「[^」]*」|./g, (c) => M.get(c) ?? c)]) : []), ...PHRASES, ...(ui && !hans ? [['苹果账户', ` Apple ${tw ? '帳號' : '帳戶'}`], ['苹果日历', ` Apple ${tw ? '行事曆' : '日曆'}`]] as [string, string][] : [])];
   for (let i = 0; i < t.length; i += 2) pairs.push([t[i], t[i + 1]]);
   for (const [a, b] of pairs) {
     const list = W.get(a[0]) ?? [];
@@ -148,15 +157,17 @@ function oldParts(s: string, M: Map<string, string>): boolean[] | undefined {
 const MILES = /(?:[一二三四五六七八九十百千万亿几两半\d]\s?|[十百千万][余馀多]|(?:^|[^日月层步理的个岁总算])数)$/;
 /** 「只」后面接得上的：禽兽、手眼、器物，或就此断开。 */
 const HEADS = /^(?:[，。、；|）」]|[羊鸡鸭鹅猪狗牛鸟燕鸦鹤龟鳖虎猫鼠兔鹿狐猴蛙虫蝇蝶耳脚手翅角鼎碗船鞋]|小(?!心)|公羊|白鹤|黑鸭|眼|青|凤|大(?!约|概|有))/;
-/** 某地区的简 → 繁（测试与官网字表用）。 */
 const NUM_BEFORE = /[\d〇一二两三四五六七八九十几百千]\s?$/;
-export function toFanFor(region: Region, o: { e8?: boolean; /** 手机系统是繁体的（人不一定在台湾、香港）：照系统写「設定」「加入小工具」（盲审六 x40f） */ ui?: boolean } = { e8: true }): (s: string) => string {
+/** 转的时候顺手记下认出的词在哪（[起, 长, 繁]）；只有页面上找「一个词拆在两段里」时才开。 */
+let spans: [number, number, string][] | undefined;
+/** 某地区的简 → 繁（测试与官网字表用）。 */
+export function toFanFor(region: Region, o: { e8?: boolean; /** App 里用（官网、商店文案不用）：照繁体手机系统写「設定」「加入小工具」（盲审六 x40f） */ ui?: boolean; /** 手机是简体的：手机按钮照手机上的字，不换叫法 */ hans?: boolean } = { e8: true }): (s: string) => string {
   // 简体首屏无需创建整套字表。首次真正转换时同步建立，避免繁体首帧闪回简体。
   let cached: ReturnType<typeof tables> | undefined;
   return (s) => {
     if (!s) return s;
     if (EXACT[s]) return EXACT[s];
-    const { M, W } = cached ??= tables(region, !!region || o.ui), glued = s.includes('\u2060'), old = oldParts(s, M);
+    const { M, W } = cached ??= tables(region, !!region || o.ui, o.hans), glued = s.includes('\u2060'), old = oldParts(s, M);
     let out = '';
     let changed = false;
     for (let i = 0; i < s.length; ) {
@@ -179,9 +190,12 @@ export function toFanFor(region: Region, o: { e8?: boolean; /** 手机系统是�
       if (w && w[0] === '北京时间' && w[1].includes('（') && !o.e8) w = undefined;
       // 第三十三批 9.07：「五十四里」「九里」是路程，照「里」；「初八里」是「裡」
       if (!w && c === '里' && MILES.test(s.slice(Math.max(0, i - 4), i)) && !/初.$/.test(s.slice(0, i))) { out += c; i++; continue; }
+      // 「12 周了」「过五周」是「週」；「四周」多半是四面，只认上面词表里那几句
+      if (!w && c === '周' && /[\d两三五六七八九十几] ?$/.test(s.slice(0, i))) { out += '週'; changed = true; i++; continue; }
       // 「三只羊」「八十只，」是「隻」；「卷二只说」照旧是「只」
       if (!w && c === '只' && /[一二两三四五六七八九十百千万几]$/.test(s.slice(0, i)) && HEADS.test(s.slice(i + 1, i + 3))) { out += '隻'; changed = true; i++; continue; }
       if (w) {
+        spans?.push([i, len, w[1]]);
         out += len > w[0].length ? [...w[1]].join('\u2060') : w[1];
         changed ||= w[0] !== w[1];
         i += len;
@@ -201,7 +215,7 @@ export function toFanFor(region: Region, o: { e8?: boolean; /** 手机系统是�
 
 /** 简体 → 繁体：先按词，再逐字；不在表里的字（含已是繁体的字、标点、字母）原样。港澳、台湾按浏览器语言用各自的说法。 */
 const TZ_REGION: Record<string, Region> = { 'Asia/Taipei': 'tw', 'Asia/Hong_Kong': 'hk', 'Asia/Macau': 'hk' }; // 人在台湾、香港，手机是英文或简体的：选了繁体也照当地说法（盲审 s16、s17）
-export const toFan = toFanFor(regionOf(typeof navigator !== 'undefined' ? navigator.language : '') || (typeof navigator !== 'undefined' && TZ_REGION[Intl.DateTimeFormat().resolvedOptions().timeZone]) || '', { e8: new Date().getTimezoneOffset() === -480, ui: typeof navigator !== 'undefined' && /^zh-hant/i.test(navigator.language) }); // e8：手机在东八区（台湾本地）才注「台灣同一時間」
+export const toFan = toFanFor(regionOf(typeof navigator !== 'undefined' ? navigator.language : '') || (typeof navigator !== 'undefined' && TZ_REGION[Intl.DateTimeFormat().resolvedOptions().timeZone]) || '', { e8: new Date().getTimezoneOffset() === -480, ui: true, hans: typeof navigator !== 'undefined' && /^zh(?!-(hant|tw|hk|mo)\b)/i.test(navigator.language) }); // e8：手机在东八区（台湾本地）才注「台灣同一時間」
 
 // ---------------------------------------------------------------- 用户自己填的字
 
@@ -209,59 +223,72 @@ export const toFan = toFanFor(regionOf(typeof navigator !== 'undefined' ? naviga
  * 第六轮 K-02：用户自己填的称呼、人名、店名不转（「阿杰」不显示成「阿傑」）。
  * 从本机「我家」与出日课委托里读出这些字，转换时原样留下；本机记录没变就不重读。
  */
-const OWN_KEYS = ['huangli.jia.v2', 'huangli.pro.v1', 'huangli.kept.v1', 'huangli.picked.info.v1'];
+/** 他自己填过字的地方：头四份照位置给 ownNamesIn，后面的照键名给；另有图上加的那一行（huangli.shareNote.*）。 */
+const OWN_KEYS = ['huangli.jia.v2', 'huangli.pro.v1', 'huangli.kept.v1', 'huangli.picked.info.v1', 'huangli.family.v1', 'huangli.ta.v1', 'huangli.gifts.v1', 'huangli.zuoqi.who', 'huangli.zuoqi.guest', 'huangli.shun.v1', 'huangli.donenote.v1', 'huangli.callnote.v1', 'huangli.asks', 'huangli.dreams'];
 let ownRaw = '';
 let own: string[] = [];
-type Named = { name?: string; nanName?: string; nvName?: string; kids?: Named[]; elders?: Named[]; places?: (Named & { partner?: Named })[]; partners?: Named[]; office?: string; master?: string; client?: string; addr?: string; family?: (Named & { rel?: string })[]; finals?: Named[] };
-/** 定日子的叫法里哪一段是他自己的：到店名、公司名为止（旺角店开业 → 旺角店），或人家（阿杰家、子涵家）。shortcut: 光写人名、没有「店、家」这类字的认不出，照常转；要认得就在存叫法时另记一格是不是自己写的。 */
+type Named = { name?: string; nanName?: string; nvName?: string; kids?: Named[]; elders?: Named[]; places?: (Named & { partner?: Named })[]; partners?: Named[]; office?: string; master?: string; client?: string; addr?: string; mateName?: string; family?: (Named & { rel?: string })[]; choices?: Record<string, { note?: string }>; items?: { note?: string }[]; finals?: Named[] };
+/** 定日子的叫法里哪一段是他自己的：到店名、公司名为止（旺角店开业 → 旺角店），或人家（阿杰家、子涵家）。 */
 const COMMON_SHOP = /^(?:开|去|回|到|看|退|租|装|买|卖|新|老|小|[一二三两]|饭|酒|书|药|花|网|奶茶|理发|美发|美容|服装|便利|咖啡|宠物|茶|旅|宾|武|这家?|那家?)+[店铺馆]?$|登记|注册|老家|娘家|婆家|新家|搬家|我家|人家|^.?公司$/;
 const ownPart = (n = ''): string => { const w = /^.{1,12}(?:店|铺|馆|坊|堂|轩|阁|记|公司|工作室)|^.{1,6}?家/.exec(n)?.[0] ?? ''; return COMMON_SHOP.test(w) ? '' : w; };
-/** 一份本机记录里用户填的名字（只留转了会变的，长的在前）。 */
-export function ownNamesIn(jiaRaw: string | null, proRaw: string | null, keptRaw: string | null = null, infoRaw: string | null = null): string[] {
+/** 页面上到处写着的称呼：填的正好是这个，也照常转，不然全站的「妈妈」都不转了。 */
+const KIN = /^(?:我|你|俺|咱)?的?(?:爸|妈|爸爸|妈妈|爸妈|爷爷|奶奶|外公|外婆|外孙女?|孙子|孙女|儿子|女儿|[大小]儿子|[大小]女儿|儿媳妇?|媳妇|老婆|老公|老伴|爱人|对象|闺女|宝宝|宝贝|婶婶?|叔叔|伯伯|姑妈|姨妈|舅妈|岳父|岳母|公婆|亲家|亲人|亲友|亲戚|嫂子|侄子|侄女|老师|师傅|师父|同学|同事|闺蜜|老板娘?|领导|客户|邻居|长辈|朋友|合伙人|宅主|女主人)$/;
+/** App 自己的叫法拼得出来的（装修开工、注册公司、登记结婚、理发店开业）：分不出是他写的，照常转。 */
+const COMMON_WORDS = '新 老 小 饭 酒 书 药 花 网 奶茶 美发 美容 服装 便利 咖啡 宠物 店 铺 馆 注册 公司 开 回 去 看 办 做 过 老家 新家 娘家 婆家 新店 新房 登记 结婚 领证 离婚 开工 收工 年后 放假 剪发 家里 面试 复试 笔试 初试 复诊 复查 体检 产检 检查 看病 手术 打针 疫苗 出差 旅行 旅游 出门 远门 第一次 头一次 聚会 聚餐 年会 团建 会议 见客户 谈 签 合同 还 贷款 还款 发工资 交房租 车险 续保 年检 验车 提车 交车 买车 卖车 收房 交房 过户 租房 毕业 典礼 开学 升学宴 谢师宴 纪念日 周年 一周年 三周年 生日 百日 周岁 做七 头七 二七 三七 四七 五七 六七 七七 出殡 下葬 扫墓 上坟 祭祖 拜神 还愿 观音 观世音 菩萨 妈祖 天后 娘娘 关公 关帝 关圣 帝君 文昌 财神 爷 灶王 灶君 土地 公 城隍 玄天 上帝 玉皇 大帝 三山 国王 济公 活佛 保生 圣母 天上 王爷 吕祖 祖师 释迦 牟尼 如来 佛 药师 地藏 文殊 普贤 韦驮 伽蓝 太岁 星君 诞 的 和'.split(' ');
+let common: RegExp | undefined;
+const isCommon = (t: string) => (common ??= new RegExp(`^(?:${[...EVENT_LIST.flatMap((e) => [e.label, ...e.label.match(/../g) ?? [] /* 理发｜剃头 */, dayName(e.id, e.label)]), ...COMMON_WORDS].sort((a, b) => b.length - a.length).join('|')})+$`)).test(t);
+/** 坏记录当没有。 */
+const read = <T>(raw: string | null | undefined, f: (x: T) => void) => { try { const x = JSON.parse(raw || 'null') as T | null; if (x) f(x); } catch { /* 坏记录：不留 */ } };
+/** 本机记录里用户填的名字、事名、备注（只留转了会变的，长的在前）。more：别的几份，键名去掉「huangli.」。 */
+export function ownNamesIn(jiaRaw: string | null, proRaw: string | null, keptRaw: string | null = null, infoRaw: string | null = null, more: Record<string, string | null> = {}): string[] {
   const out = new Set<string>();
-  const add = (v: unknown) => typeof v === 'string' && v.trim() && toFan(v.trim()) !== v.trim() && out.add(v.trim());
-  try {
-    for (const j of (JSON.parse(jiaRaw || '{}') as { sets?: Named[] }).sets ?? []) {
+  const add = (v: unknown) => typeof v === 'string' && v.trim() && !KIN.test(v.trim()) && toFan(v.trim()) !== v.trim() && out.add(v.trim());
+  /** 事名、备注。shortcut: 三个字以内的（换锁、陪小军）多半页面上别处也写着，照常转；要连这几个也留，得在显示的地方标 data-nofan。 */
+  const said = (v: unknown) => { const t = typeof v === 'string' ? v.trim() : ''; if (t.length > 3 && !isCommon(t)) add(t); };
+  read<{ sets?: Named[] }>(jiaRaw, (x) => {
+    for (const j of x.sets ?? []) {
       // App 自己起的套名（我们家、我、第 N 套）照常转，只留用户自己填的
       if (j.name && !/^(我家|我们家|我|第\d+套)$/.test(j.name)) add(j.name);
       [j.nanName, j.nvName].forEach(add);
-      // 第八轮 D14（k1、w5）：孩子称呼没填时存的是 App 补的「宝宝」，不当用户自填的名字，照常转成「寶寶」
-      for (const x of [...(j.kids ?? []), ...(j.elders ?? []), ...(j.places ?? []), ...(j.partners ?? [])]) if (x?.name !== '宝宝') add(x?.name);
-      for (const p of j.places ?? []) add(p?.partner?.name);
+      for (const v of [...(j.kids ?? []), ...(j.elders ?? []), ...(j.partners ?? [])]) add(v?.name);
+      for (const p of j.places ?? []) { if (!isCommon(p?.name ?? '')) add(p?.name); add(p?.partner?.name); }
     }
-  } catch {
-    /* 坏记录：不留 */
-  }
-  try {
-    // 定过稿的那几版各存着当时的馆号、称呼、地址，重印要照那时写的
-    for (const c of (JSON.parse(proRaw || '[]') as Named[]) ?? []) {
-      for (const v of [c, ...(c?.finals ?? [])]) [v?.office, v?.master, v?.client, v?.addr].forEach(add);
+  });
+  // 定过稿的那几版各存着当时的馆号、称呼、地址，重印要照那时写的
+  read<Named[]>(proRaw, (x) => {
+    for (const c of x) {
+      for (const v of [c, ...(c?.finals ?? [])]) [v?.office, v?.master, v?.client, v?.addr, v?.mateName].forEach(add);
       for (const p of c?.family ?? []) if (p?.rel === '合伙人') add(p.name);
+      for (const v of [...Object.values(c?.choices ?? {}), ...(c?.finals ?? []).flatMap((x) => x?.items ?? [])]) said(v?.note);
     }
-  } catch {
-    /* 同上 */
-  }
-  try {
-    // 首页倒数、「我的」里的店名：单子上带来的、选日子里自己写的
-    for (const k of Object.values(JSON.parse(keptRaw || '{}') as Record<string, { shop?: string }[]>).flat()) add(k?.shop);
-    // 定日子的叫法多半是 App 自己的话（开工、领证、装修开工）：整句都当成他写的，全站的「开工」就都不转了（盲审三 t17m-4）
-    for (const i of Object.values(JSON.parse(infoRaw || '{}') as Record<string, { n?: string }>)) add(ownPart(i?.n));
-  } catch {
-    /* 同上 */
-  }
+  });
+  // 首页倒数、「我的」里的店名：单子上带来的、选日子里自己写的。没有网址的那几条是他在「家里的日子」里写的（FamilyDays.tsx），有网址的是 App 起的名
+  read<Record<string, { name?: string; shop?: string; hash?: string; who?: string }[]>>(keptRaw, (x) => { for (const k of Object.values(x).flat()) { add(k?.shop); add(k?.who); if (!k?.hash) said(k?.name); } });
+  // 定日子的叫法多半是 App 自己的话（开工、领证、装修开工）：整句都当成他写的，全站的「开工」就都不转了（盲审三 t17m-4）。一天两件的中间隔着 \t
+  read<Record<string, { n?: string }>>(infoRaw, (x) => { for (const i of Object.values(x)) for (const n of (i?.n ?? '').split('\t')) { const own = ownPart(n); if (own) add(own); /* 「叶记开业」的「开业」是 App 接上去的 */ else said(n); } });
+  // 家里的日子、今天和 TA、人情账、做七、每天记的那句、问过的事和梦（盲审七 y38f-11：「小汤圆」没转，「长辈22」转了）
+  read<{ kind?: string; name?: string }[]>(more['family.v1'], (x) => { for (const v of x) (v?.kind === 'other' || v?.kind === 'god' ? said : add)(v?.name); });
+  read<Named>(more['ta.v1'], (x) => add(x.name));
+  read<Record<string, { who?: string }>>(more['gifts.v1'], (x) => { for (const v of Object.values(x)) add(v?.who); });
+  for (const k of ['zuoqi.who', 'zuoqi.guest']) read<unknown[]>(more[k], (x) => add(x[1]));
+  read<Record<string, { n?: string }>>(more['shun.v1'], (x) => { for (const v of Object.values(x)) said(v?.n); });
+  read<Record<string, string>>(more['donenote.v1'], (x) => Object.values(x).forEach(said));
+  for (const k of ['asks', 'dreams']) read<{ q?: string }[]>(more[k], (x) => { for (const v of x) said(v?.q); });
+  for (const [k, v] of Object.entries(more)) if (k === 'callnote.v1' || k.startsWith('shareNote.')) said(v);
   return [...out].sort((a, b) => b.length - a.length);
 }
 function ownNames(): string[] {
-  let saved: (string | null)[];
+  let saved: (string | null)[], keys: string[];
   try {
-    saved = OWN_KEYS.map((k) => localStorage.getItem(k));
+    keys = [...OWN_KEYS, ...Object.keys(localStorage).filter((k) => k.startsWith('huangli.shareNote.'))];
+    saved = keys.map((k) => (k === 'huangli.zuoqi.guest' ? sessionStorage : localStorage).getItem(k));
   } catch {
     return own;
   }
   const raw = JSON.stringify(saved);
   if (raw !== ownRaw) {
     ownRaw = raw;
-    own = ownNamesIn(saved[0], saved[1], saved[2], saved[3]);
+    own = ownNamesIn(saved[0], saved[1], saved[2], saved[3], Object.fromEntries(keys.slice(4).map((k, i) => [k.slice(8), saved[i + 4]])));
   }
   return own;
 }
@@ -294,7 +321,7 @@ function keepIn(all: string, at: number, s: string, conv: (x: string) => string,
  * 输入框里的字另见 text()（提示语照转）。
  */
 export const KEEP = '[data-nofan], pre, script, style, [contenteditable]';
-const ATTRS = ['placeholder', 'title', 'aria-label', 'aria-description', 'alt', 'data-k', 'data-at' /* 九宫格正中「大门口」是样式里画出来的字 */]; // data-k：打印单窄屏卡片的栏名（第四轮 G-33）
+const ATTRS = ['placeholder', 'title', 'aria-label', 'aria-description', 'alt', 'data-k', 'data-at' /* 九宫格正中「大门口」是样式里画出来的字 */, 'data-l' /* 超大字号竖排的表：栏名也是（YearTool） */]; // data-k：打印单窄屏卡片的栏名（第四轮 G-33）
 /** 节点 → { 文字或属性名: [React 写的原字, 我们显示的字] } */
 const memo = new WeakMap<Node, Map<string, [string, string]>>();
 
@@ -321,14 +348,46 @@ function inOld(all: string, at: number, s: string) {
   const { M } = plain ??= tables(''), old = oldParts(all, M);
   return old?.slice(at, at + s.length).every(Boolean) ? (x: string) => [...x].map((c) => (SAME.has(c) ? c : M.get(c) ?? c)).join('') : undefined;
 }
+/** 往外走出断行用的 span，到这一句所在的那块。 */
+const blockOf = (t: Text) => { let b = t.parentElement!; while (b.tagName === 'SPAN' && b.parentElement) b = b.parentElement; return b; };
+/**
+ * 断行把一个词拆在两段里（「理」｜「发」、「北京」｜「时间」），一段一段转认不出是哪个词：把这一句连起来认，跨在两段上的词分给两段（盲审七 y47f-12）。
+ * 只记跨段的；字数一样的各写各的字，不一样的整个写在前一段。
+ */
+let line: { block: Element; split: Map<Text, [number, number, string][]>; all: string } | undefined;
+function splitIn(t: Text): [number, number, string][] {
+  const block = blockOf(t);
+  if (line?.block !== block) {
+    const nodes: Text[] = [], from: number[] = [], split = new Map<Text, [number, number, string][]>();
+    let all = '';
+    const it = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+    for (let n = it.nextNode() as Text | null; n; n = it.nextNode() as Text | null) { if (blockOf(n) !== block) { all += '\n'; continue; } nodes.push(n); from.push(all.length); all += origOf(n); }
+    if (nodes.length > 1) {
+      spans = [];
+      toFan(all);
+      const words = spans;
+      spans = undefined;
+      nodes.forEach((n, k) => {
+        const a = from[k], b = a + origOf(n).length;
+        for (const [i, len, w] of words) if (i < b && i + len > a && (i < a || i + len > b) && all[i + len - 1] !== ' ' /* 「 TA 」末尾那个空格是后面箭头的 */) split.set(n, [...(split.get(n) ?? []), [Math.max(i, a) - a, Math.min(i + len, b) - a, w.length === len ? w.slice(Math.max(a - i, 0), b - i) : i >= a ? w : '']]);
+      });
+    }
+    line = { block, split, all };
+  }
+  return line.split.get(t) ?? [];
+}
 /** 同 keepOwn，但按整句认名字：tidy 把一句拆成好几小段（「陈东风」「（老客）」各在一个 span），单看一段认不出是用户填的。 */
 function keepOwnIn(t: Text, s: string, names: string[]): string {
+  const cross = splitIn(t);
+  if (cross.length && !(names.length && line!.all.search(ownRe(names)) >= 0)) {
+    let out = '', at = 0;
+    for (const [a, b, w] of cross) { out += (a > at ? toFan(s.slice(at, a)) : '') + w; at = b; }
+    return out + toFan(s.slice(at));
+  }
   const part = t.parentElement!.tagName === 'SPAN' && UNSURE.test(s);
   if ((!names.length && !part) || toFan(s) === s) return toFan(s);
-  let blk = t.parentElement!;
-  while (blk.tagName === 'SPAN' && blk.parentElement) blk = blk.parentElement;
   let all = '', at = 0;
-  const it = document.createTreeWalker(blk, NodeFilter.SHOW_TEXT);
+  const it = document.createTreeWalker(blockOf(t), NodeFilter.SHOW_TEXT);
   for (let n = it.nextNode(); n; n = it.nextNode()) { if (n === t) at = all.length; all += n === t ? s : origOf(n as Text); }
   return keepIn(all, at, s, part && inOld(all, at, s) || toFan, names);
 }
@@ -353,6 +412,7 @@ function attrs(el: Element, names: string[]) {
 const kept = (n: Node) => !!(n instanceof Element ? n : n.parentElement)?.closest(KEEP);
 
 function walk(root: Node, names: string[]) {
+  line = undefined;
   if (kept(root)) return;
   if (root instanceof Text) return text(root, names);
   if (root instanceof Element) attrs(root, names);
@@ -372,7 +432,7 @@ const onMutate = (list: MutationRecord[]) => {
   for (const r of list) {
     if (r.type === 'childList') r.addedNodes.forEach(n => walk(n, names));
     else if (kept(r.target)) continue;
-    else if (r.type === 'characterData') text(r.target as Text, names);
+    else if (r.type === 'characterData') { const t = r.target as Text; if (memo.get(t)?.get('')?.[1] !== t.data /* 我们自己写的不用再看 */) walk(blockOf(t), names); /* 整句重转：前后段可能和它拼成一个词 */ }
     else if (r.attributeName) attr(r.target as Element, r.attributeName, names);
   }
 };

@@ -20,7 +20,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 const plus = (d: string, n: number) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
 
 describe('神诞、送灶那天拜神照习俗办（x54m-1）', () => {
-  it.each([['jisi', '2027-05-13', '释迦佛圣诞', '大凶'], ['jisi', '2027-03-26', '观音菩萨圣诞', '凶'], ['jisi', '2027-04-09', '玄天上帝圣诞', '凶'], ['jisi', '2028-01-20', '南方小年', '大凶'], ['qifu', '2027-05-13', '释迦佛圣诞', ''], ['jisi', '2027-11-12', '下元节', ''], ['jisi', '2027-02-09', '接神的日子', ''], ['jisi', '2027-02-10', '迎财神的日子', '']] as const)('%s %s：%s，等级不变', (ev, d, name, tier) => {
+  it.each([['jisi', '2027-05-13', '佛诞（释迦牟尼佛圣诞）', '大凶'], ['jisi', '2027-03-26', '观音菩萨圣诞', '凶'], ['jisi', '2027-04-09', '玄天上帝圣诞', '凶'], ['jisi', '2028-01-20', '南方小年', '大凶'], ['qifu', '2027-05-13', '佛诞（释迦牟尼佛圣诞）', ''], ['jisi', '2027-11-12', '下元节', ''], ['jisi', '2027-02-09', '接神的日子', ''], ['jisi', '2027-02-10', '迎财神的日子', '']] as const)('%s %s：%s，等级不变', (ev, d, name, tier) => {
     const j = judgeAs(ev, d);
     expect(fixedDay(j.cautions)).toBe(`这天是${name}`);
     if (tier) expect(eventMonth(d.slice(0, 7), ev as EventId).days.find((x) => x.date === d)!.zonghe!.tier).toBe(tier); // 和 1.41.1 基线同一等
@@ -77,7 +77,7 @@ describe('考试、入职的日子和钟点都是别人定的（x55f）', () => 
     expect(say(true)).not.toContain('时辰'); expect(say(true)).toContain('每一条出自哪部书'); expect(say(false)).toContain('时辰');
   });
   it('入职那天算凶，「我的」不写红字叫人换（Z4）；签约照说', () => {
-    expect(['shangren', 'kaoshi', 'qiyue'].map((e) => canBad({ event: e as EventId, name: '' }))).toEqual([false, false, true]);
+    expect(['shangren', 'kaoshi', 'qiyue'].map((e) => canBad({ event: e as EventId, name: '', date: '2027-04-05' }))).toEqual([false, false, true]);
   });
   const o = (e: string): CardOpts => ({ month: '2027-01', today: '2026-12-30', weekend: () => false, ...cardBase(e, '2026-12-30') } as CardOpts);
   it('入职的卡不推钟点，签约照推（D1）', () => {

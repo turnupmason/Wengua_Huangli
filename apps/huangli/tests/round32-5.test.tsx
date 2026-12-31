@@ -485,6 +485,6 @@ describe('看得见、点得着（N19-3、N11g-11、N17-9、N13-7）', () => {
     for (let i = 0; i < 60; i++) for (const f of [{ y: 2002, m: 11, d: 5 }, { y: 1994, m: 5, d: 20 }, { y: 1998, m: 3, d: 25 }]) for (const x of hehun({ y: 1988 + (i % 15), m: 1 + (i * 5) % 12, d: 1 + (i * 7) % 28 }, f, tables, 2026, '2026-12-24').items) { n++; seen.add(JSON.stringify(x)); }
     expect(n).toBeGreaterThan(1000);
     expect([...seen].join()).not.toMatch(/平常偏好/);
-    expect([...seen].join()).toMatch(/小的相合，算平常/);
+    expect([...seen].join()).toMatch(/两人出生那天的天干相配，但没有五合、六合，算平常/);
   });
 });

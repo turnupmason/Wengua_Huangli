@@ -35,7 +35,7 @@ describe('每月一条的日子，点开还是那几天（r24j-1）', () => {
       at(`${x.date}T20:05`);
       const p = await see(x.url!.slice(x.url!.indexOf('#')), { member: false, tag: `yue${x.date}`, act: settle } as never); await settle(p.el);
       const t = Z(p.el.textContent);
-      if (hao.length) for (const d of hao) expect(t, x.title).toMatch(new RegExp(`${Number(d.slice(5, 7))}月${Number(d.slice(8))}日周.\\d+–`));
+      if (hao.length) for (const d of hao) expect(t, x.title).toMatch(new RegExp(`${Number(d.slice(5, 7))}月${Number(d.slice(8))}日（周.）\\d+–`));
       else { expect(x.title).toContain('没有特别突出的日子，办事按事挑'); expect(t).toContain('这个月没有特别突出的日子'); }
       cleanup();
     }

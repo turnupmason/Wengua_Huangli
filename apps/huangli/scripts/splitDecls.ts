@@ -47,7 +47,7 @@ function read(path: string): File {
       if (!s.exportClause) f.stars.push(spec!);
       else if (ts.isNamedExports(s.exportClause)) for (const e of s.exportClause.elements) { if (!e.isTypeOnly) f.outs.set(e.name.text, { spec, name: (e.propertyName ?? e.name).text }); }
       else whole = true;
-    } else if (ts.isFunctionDeclaration(s) && s.name && s.body && !s.modifiers?.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword)) {
+    } else if ((ts.isClassDeclaration(s) || (ts.isFunctionDeclaration(s) && s.body)) && s.name && !s.modifiers?.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword)) {
       decls.push({ names: [s.name.text], node: s, lets: false });
       if (out) f.outs.set(s.name.text, { name: s.name.text });
     } else if (ts.isVariableStatement(s)) {

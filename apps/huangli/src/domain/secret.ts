@@ -13,9 +13,19 @@ const hushList = (): string[] => { try { const x: unknown = JSON.parse(localStor
 export const hushed = (name: string) => hushList().includes(name);
 export function setHushed(name: string, on: boolean): boolean { const l = hushList().filter((x) => x !== name); try { localStorage.setItem(HUSH_KEY, JSON.stringify([...(on ? [name] : []), ...l].slice(0, 40))); return true; } catch { return false; } }
 export const isSecret = (name: string, event?: string) => isSecretWord(name, event) || hushed(name);
-/** 只管锁屏、桌面、手机日历：表白、求婚、相亲、复合也不写名字，首页照写（D-0047 第 118 条）。 */
-export const isLockWord = (name: string, event?: string) => isSecretWord(name, event) || /表白|告白|求婚|相亲|复合/.test(name);
+/** 只管锁屏、桌面、手机日历：表白、求婚、相亲、复合、约会也不写名字，首页照写（D-0047 第 118 条；约会是同一类，盲审七 y14f-1）。 */
+export const isLockWord = (name: string, event?: string) => isSecretWord(name, event) || /表白|告白|求婚|相亲|复合|约会/.test(name) || YUN.test(name) || yunHid(name);
 export const offLock = (name: string, event?: string) => isLockWord(name, event) || hushed(name);
+/** 看得出怀孕的几样（盲审七 y56f-5、11）：流产过的、还没告诉家里的，锁屏一亮别人就知道了。备孕在上面。 */
+export const YUN = /产检|孕检|(?:^|[^备])孕|预产|待产|唐筛|排畸|糖耐|胎心|剖[腹宫]产|催产|月子/;
+/** 还怀着时，满月酒、想小名这些也看得出。 */
+export const YUN_KID = /满月|百日|周岁|胎头|宝宝/;
+/** 「我家」勾着「家有孕妇」，或有还没出生的孩子（和提醒页那颗开关出不出同一个条件）。 */
+const pregSaved = () => { try { const { cur = 0, sets = [] } = JSON.parse(localStorage.getItem('huangli.jia.v2') ?? '{}'), j = sets[cur], today = new Date().toLocaleDateString('sv'); return !!j?.pregnant || (j?.kids ?? []).some((k: { birth?: string }) => (k.birth ?? '') > today); } catch { return false; } };
+/** 锁屏、桌面、手机日历写不写胎神、预产期：默认写（D-0042 第 6 条、D-0044），自己在「提醒」页打开「锁屏上不写怀孕的事」才不写。 */
+export const yunShown = (): boolean => { try { return !/"yun":true/.test(localStorage.getItem('huangli.remind.v1') ?? ''); } catch { return true; } };
+/** 怀着、又打开了不写的：这件事的名字哪一种提醒都不写，「锁屏写明」（full）也管不着。 */
+export const yunHid = (name: string): boolean => (YUN.test(name) || YUN_KID.test(name)) && pregSaved() && !yunShown();
 export const HUSH = '你记下的事';
 /** 今天有件你记下的事、明天有件你记下的事、你记下的事还有 7 天。 */
 export const hushLeft = (n: number) => (n <= 1 ? `${n ? '明天' : '今天'}有件${HUSH}` : `${HUSH}还有 ${n} 天`);

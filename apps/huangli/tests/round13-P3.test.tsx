@@ -279,7 +279,7 @@ describe('婚床（N04-2～5）', () => {
     at('2026-12-29');
     const span = (store2(ls), bedSpan(jia, '2026-12-29'))!;
     expect(span).toMatchObject({ wed: '2027-05-22', from: '2027-04-22', to: '2027-05-21' });
-    expect(new Set(Object.values(span.hit))).toEqual(new Set(['新娘', '新郎']));
+    expect(new Set(Object.values(span.hit).flatMap((x) => x.split('、')))).toEqual(new Set(['新娘', '新郎', '婚礼那天'])); // 第七轮 y03m-5：新床忌冲嫁日，和日课单一起让开
     const h = (await aheadDay('2026-12-29', 'anchuang', jia))!;
     for (const d of [h.d, h.best?.d].filter((x): x is string => !!x)) { expect(d >= span.from && d <= span.to, d).toBe(true); expect(span.hit[d]).toBeUndefined(); }
     const p = await see('#/pick?e=anchuang&m=2027-05', { jia, ls }), t = p.face.join('\n');
@@ -324,7 +324,7 @@ describe('接亲钟点（N04-7、N04-8）', () => {
     const jia = { birth: '1999-03-10', nvBirth: '2000-04-20', engaged: true }, ls = { 'huangli.couple': { bride: '辰', groom: '卯', brideGz: '庚辰', groomGz: '己卯' } };
     const t = await face('#/pick?e=jiaqu&m=2027-05&d=2027-05-22', { jia, ls });
     expect(t).toMatch(/接亲白天只有 15–17 点能用/ /* 盲审三 t18m：和名单里同一个写法 */);
-    expect(t).toMatch(/上午接亲的，照当地习惯定时间，避开冲新人的时辰就行。/);
+    expect(t).toMatch(/上午没有好钟点，当地习惯上午接亲的照习惯来。/ /* 那天 5–13 点全是凶，不叫人在上午挑（盲审七 y03m-8） */);
     expect(await face('#/pick?e=jiaqu&m=2027-05&d=2027-05-24', { jia, ls })).not.toMatch(/上午接亲的/);
   });
 });

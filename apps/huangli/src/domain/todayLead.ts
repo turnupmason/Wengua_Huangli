@@ -23,7 +23,7 @@ export function bigLine(f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], t
   const care = !home?.noHair && !say.includes('理发') && !yearEnd('titou', f.date), rare = !!home?.hairRare && new Date(`${f.date}T00:00:00Z`).getUTCDay() !== 6;
   const free = !home?.done?.('理发', f.date) && !home?.sad?.(f.date) && !home?.days.some((x) => x.date >= f.date && x.event !== 'titou');
   const no = smallOff(tiers, { night: o.night }).includes('理发'), ok1 = (o.h ?? 0) < 18 && /吉/.test(tiers.titou ?? '');
-  const hair = !care || !free ? '' : no ? (rare ? '' : '理发改天') : o.cut ? `理发${o.cut}` : ok1 ? '理发可以' : '';
+  const hair = ((s) => s && `${home?.hairFor?.(f.date) ?? ''}${s}`)(!care || !free ? '' : no ? (rare ? '' : '理发改天') : o.cut ? `理发${o.cut}` : ok1 ? '理发可以' : '');
   const left = bigLeft({ yi: common, bad, ok: (o.h ?? 0) >= 20 ? [] : nice(homeYi(home, f.date, bigOk(tiers))) }), ok = left ?? []; // 说到什么范围和通知同一处定（digest.ts）。只举首句认的那几样，安床、买房不举（L01-3）。 晚上 8 点起不算今天，和选日子一样（r27d-2） // 怀着孩子的不举安床、搬家，签过、搬过的不再劝（16-I），和提醒一样
   if (/大事|另挑|换一天|往后放/.test(say) || !left) return [/大事/.test(say) && !/冲/.test(say) && ok.length ? `不过${ok.slice(0, 2).join('、')}还能办` /* 那句叫他大事往后放，按他算又有能办的，一起说清（N11g-1） */ : '', hair].filter(Boolean).map((x) => `${x}。`).join('');
   const flat = BIG_IDS.some((id) => tiers[id] && !/凶/.test(tiers[id]!));
@@ -32,7 +32,7 @@ export function bigLine(f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], t
   const long = say.length > 22, why = bad && mark && !o.told ? `（逢${mark}）` : '';
   if (ok.length) return `${[...ok.slice(0, 2), ...(hair === '理发可以' ? ['理发'] : [])].join('、')}可以，别的大事另挑${why}${hair && hair !== '理发可以' ? `；${hair}` : ''}。`;
   // 宜栏里还列着签约，只是他签过了、或今天晚了：不说成一件都不行
-  const big = bigOk(tiers).length ? `大事多半另挑日子${why}` : bad && !flat ? `大事别专门挑${why}` : `大事${long ? '' : '最好'}另挑日子${why}`;
+  const big = bigOk(tiers).length ? `大事多半另挑日子${why}` : bad && !flat ? `大事另挑日子${why}` : `大事${long ? '' : '最好'}另挑日子${why}`;
   // 考试、看病的日子多半是定的，照常去；洗澡是每天的事：都不在这一句里说改天（D-0042 第三条）；刚剪过的不用说（N14-7），做七的不提。那句里已说了大事的，理发看忌栏（A3）
   return `${big}${hair && `；${hair}`}。`;
 }

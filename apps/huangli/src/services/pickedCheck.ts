@@ -9,24 +9,26 @@ import { plainXz, xzOwners } from '../domain/plain';
 import { say } from '../domain/say';
 import { fetchOften, fetchTeaser, fetchWhy } from './api';
 import { holidayDefault } from './holidayRegion';
-import { gzFor, loadStore, meBirth, type Jia, type JiaStore } from './jia';
+import { gzFor, loadStore, meBirth, readPlace, type Jia, type JiaStore } from './jia';
 import type { Couple } from '../domain/almanacShared';
 import { pickDefaults } from './pickArgs';
-import { EVT, HELD, INFO, badSay, canBad, comingDates, daysTo, infos, readPicked, toldAt, useTick, type Coming, type Info } from './picked';
+import { EVT, HELD, INFO, badSay, canBad, comingDates, daysTo, folkPick, infos, readPicked, toldAt, useTick, type Coming, type Info } from './picked';
 
 const jiaNow = (): Jia => { const s = loadStore(); return s.sets[s.cur] ?? {}; };
 /** 「11–13 点每天都冲属鼠的，」：是哪一段不能用，说出来（r36-C：点「看看原因」没有原因）。 */
 const chongHour = (gz?: string, shan = '') => { const z = shan || gz?.[1], i = z ? '子丑寅卯辰巳午未申酉戌亥'.indexOf(z) : -1; return i < 0 ? '' : `${zhiRange('子丑寅卯辰巳午未申酉戌亥'[(i + 6) % 12])}每天都冲${shan ? '房子朝向' : `属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[i]}的`}，`; };
 const softSay = (t: string) => softMonth(say(t)).replace(/。$/, '').replace('这件事一般办的时段里没有能用的时辰', '白天没有能用的时辰');
+/** 按孩子看的，理由里写孩子的名字，不写「你」（盲审七 y26f-3：孩子入学写成「你出生年的贵人」）。 */
+const ownersOf = (zhu: ReturnType<typeof pickDefaults>['zhu'], kid: { name: string } | undefined, jia: Jia) => xzOwners(kid && zhu && !zhu.who ? { ...zhu, who: [kid.name || '孩子', kid.name || '孩子'] } : zhu, jia.single);
 /**
  * 这件事这天为什么是这个等级，一句白话，免费也给（D-0039：坏消息的原因不收费）；没有特别原因给空。jia 不给就用现在这一套「我家」。
  * 取的是 POST /api/almanac/often 带 why 的那一条，和今日页、选日子同一个判定。
  */
 export async function whyOf(event: EventId, date: string, jia: Jia = jiaNow()): Promise<string> {
-  const { couple, zhu } = pickDefaults(event, jia, nowClock().day, date);
+  const { couple, zhu, kid } = pickDefaults(event, jia, nowClock().day, date);
   if (event === 'jiaqu' && !couple) return '';
   const j = await fetchWhy(date, { e: event, couple, zhu });
-  return j ? softSay(dayReason(j, { single: jia.single, owners: xzOwners(zhu, jia.single) })) : '';
+  return j ? softSay(dayReason(j, { single: jia.single, owners: ownersOf(zhu, kid, jia) })) : '';
 }
 
 /** 定好的日子里等级变了的一天。say：「搬家 1月23日：按家里人重算，从上吉变成平。」；why：原因一句（可能为空）；hash 看这天，swap 去换一天。 */
@@ -50,7 +52,7 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
     const told = toldAt(event, date), info = infos()[`${event}|${date}`], was = told ? { ...info, t: told.tier } : info;
     // 给爸妈家定的日子，切回「我家」看时仍按爸妈家对
     const jia = store.sets.find((x) => was?.j && x.name === was.j) ?? store.sets[store.cur] ?? {}, alone = jia.single && !jia.kids?.length;
-    const { couple: couple0, zhu } = pickDefaults(event, jia, today, date);
+    const { couple: couple0, zhu, kid } = pickDefaults(event, jia, today, date);
     // 定的时候是哪两位新人就按哪两位对：后来替别人看婚期换了生肖，不拿那一对来重算（盲审五 w28m-6）；只是补上另一位的，照新的算
     const pair = event === 'jiaqu' && !jia.engaged && was?.s ? (JSON.parse(was.s) as [Couple | null])[0] : null;
     const couple = pair && couple0 && ((pair.groom && pair.groom !== couple0.groom) || (pair.bride && pair.bride !== couple0.bride)) ? pair : couple0;
@@ -67,7 +69,7 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
       const y = (await fetchTeaser(today.slice(0, 7), event, today, couple, zhu, false, undefined, 'year', /领证|过户|上牌/.test(name) ? holidayDefault() || 'x' : undefined /* 春节放假的上班日也不算（p13c-1） */, undefined, springSkip('', today, 184)).catch(() => null))?.year, near = y?.lead ?? y?.near; // 和翻到那个月时卡上头一行同一天（r12d-2）
       if (near && daysTo(date, near.date) > 30 /* 早一个月以上才值得说；同一个月里的，点「换一天」就荐 */ && TIER.indexOf(near.tier) <= TIER.indexOf(to)) return void out.push({ event, date, name, from: was.t, to, worse: false, why: '', say: `${TIER.indexOf(to) > TIER.indexOf(was.t) ? `${name} ${md(date)}${bare ? `：${wiped}，` : ''}从${was.t}变成${to}，照用也行。` : '' /* 降了先说降了（r12-2） */}${bare ? '' : `按${alone ? '你的' : '家里人的'}出生年算，`}${md(near.date)}${near.tier === to ? '也' : ''}是${near.tier}，比定的${md(date)}早 ${daysTo(date, near.date)} 天。不想换的，照原来的办。`, hash: `#/pick?e=${event}&m=${near.date.slice(0, 7)}&d=${near.date}&look=1`, swap: '' });
     }
-    if (!was?.t || was.t === to || HELD.has(event) /* 复查前一晚不弹「从平变成大凶，换一天」：同一屏正说听医院的、照常去 */) return void (seen[`${event}|${date}`] = { t: to, s, ...(jia.name ? { j: jia.name } : {}) });
+    if (!was?.t || was.t === to || HELD.has(event) || folkPick({ event, date, name }) /* 复查前一晚不弹「从平变成大凶，换一天」：同一屏正说听医院的、照常去 */) return void (seen[`${event}|${date}`] = { t: to, s, ...(jia.name ? { j: jia.name } : {}) });
     const worse = TIER.indexOf(to) > TIER.indexOf(was.t);
     // 只补了大门朝向才变的，不说「按你的生日重算」（盲审二 s20f-M1）
     const old = was.s && was.s !== s ? (JSON.parse(was.s) as (string | null)[]) : undefined;
@@ -85,7 +87,7 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
     const why = await fetchWhy(date, { e: event, couple, zhu }).then((j) => {
       const xz = j?.zonghe?.xz;
       const x = worse ? xz?.veto[0] ?? xz?.minor[0] : xz?.good[0];
-      const owners = xzOwners(zhu, jia.single);
+      const owners = ownersOf(zhu, kid, jia);
       return !x && worse && j?.zonghe?.why.some((w) => w.includes('没有能用的时辰')) && was.s !== s ? graveSay ? `避开和${graveSay}不合的时辰以后，白天没有能用的了` : `${door ? chongHour(undefined, zhu!.shan) : ''}${born && alone ? chongHour(gzFor(jia, meBirth(jia))) : ''}避开和${[door && '房子朝向', born && (alone ? '你' : '家里人')].filter(Boolean).join('、')}不合的时辰以后，白天没有能用的了` : x ? ((t) => (event === 'jiaqu' && /女方|男方/.test(x) && !/新[娘郎]|你|妻|丈夫/.test(t) ? `按${/女方/.test(x) ? '新娘' : '新郎'}的出生年推，${t}` /* 问的就是谁的生日（r12-N3） */ : t))(softSay(plainXz(x, jia.single, xz!.cls === '葬事', owners))) : worse && j ? softSay(dayReason(j, { single: jia.single, owners })) : '';
     }).catch(() => '');
     out.push({ event, date, name, from: was.t, to, worse, why, say: `${name} ${md(date)}：${was.s === s ? '重新算过' : graveSay ? `${filled.length ? '填了' : '去掉'}${graveSay}以后` : born && !door && bare ? wiped : `按${[door && '大门朝向', born && (alone ? '你的生日' : '家里人')].filter(Boolean).join('和')}重算`}，从${was.t}变成${to}。`, hash: `#/pick?e=${event}&m=${date.slice(0, 7)}&d=${date}&why=1`, swap: `#/pick?e=${event}&m=${date.slice(0, 7)}&huan=${date}` });
@@ -101,7 +103,7 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
 /** 定好的日子按现在的「我家」是凶、大凶的（N32-2）：提醒不说「顺顺利利」；ask：刚变成的、还没点「知道了」，提醒里问一句换不换，swap 去换。 */
 export async function badPicks(list: Pick<Coming, 'event' | 'date' | 'name'>[]): Promise<Map<string, { ask?: string }>> {
   const out = new Map<string, { ask?: string }>();
-  const own = list.filter((x) => x.event && !HELD.has(x.event) && !x.name.includes('领证'));
+  const own = list.filter((x) => x.event && !HELD.has(x.event) && !x.name.includes('领证') && !folkPick(x));
   for (const x of await pickChanges(own).catch((): PickChange[] => [])) if (x.worse && /凶/.test(x.to)) out.set(`${x.event}|${x.date}`, { ask: x.swap });
   const all = infos();
   for (const x of own) { const k = `${x.event}|${x.date}`; if (!out.has(k) && /凶/.test(all[k]?.t ?? '')) out.set(k, {}); }
@@ -111,6 +113,12 @@ export async function badPicks(list: Pick<Coming, 'event' | 'date' | 'name'>[]):
 export async function badLines(list: Coming[] = comingDates(nowClock().day)): Promise<Map<string, string>> {
   const xs = list.filter(canBad);
   return xs.length ? linesOf(xs, await pickChanges(xs).catch((): PickChange[] => [])) : new Map();
+}
+/** 这几天里现在算凶的（「事项|日期」）：出远门不说「这天算凶」，格子也不涂绿（盲审七 y10f-7：上面红框说变凶，下面还是绿的）。 */
+export async function redKeys(keys: string[]): Promise<string[]> {
+  await pickChanges().catch(() => []);
+  const folk = new Set(comingDates(nowClock().day).filter(folkPick).map((x) => `${x.event}|${x.date}`));
+  return keys.filter((k) => !HELD.has(k.split('|')[0] as EventId) && !folk.has(k) && /凶/.test(nowTier.get(k) ?? infos()[k]?.t ?? ''));
 }
 /** 没重算过的，照定的时候记下的等级。 */
 function linesOf(xs: Coming[], cs: PickChange[]): Map<string, string> {
@@ -144,7 +152,7 @@ export function keepChange({ event, date }: PickChange) {
 }
 /** 上回算好的，资料没变就先摆上：不等重算完才冒出来，把下面顶下去一百多像素。 */
 const SHOWN = 'huangli.change.v1';
-const shownKey = () => JSON.stringify([nowClock().day, readPicked(), loadStore(), infos()], (k, v) => (k === 'v' ? undefined : v));
+const shownKey = () => JSON.stringify([nowClock().day, readPicked(), loadStore(), readPlace(), infos()], (k, v) => (k === 'v' ? undefined : v));
 const shown = (): PickChange[] => { try { const [k, xs] = JSON.parse(localStorage.getItem(SHOWN) ?? '[]'); return k === shownKey() && Array.isArray(xs) ? xs : []; } catch { return []; } };
 /** 页面用：定了日子、改了「我家」、换了时区都自己重算。 */
 export function usePickChanges(): PickChange[] {

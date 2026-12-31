@@ -6,6 +6,7 @@ import { shenAsk } from './askRole';
 import { askSpan } from './askSpan';
 import { CHONG, dayGz, ZHI } from './ganzhi';
 import { GUONIAN, TODAY, type Asked } from './searchAsk';
+import { nextLunar } from './lunarNext';
 import { iso, md, nextLunarDay, nextTerm, ymdSay } from './searchDays';
 
 const OTHER_DO = /搬|婚|嫁|娶|开业|开张|开工|开市|装修|满月|入宅|入伙|乔迁|订婚|提亲|见家长|葬|坟|手术|机票|车票|高铁|飞机|旅|梦|怀|孕|过世|去世|离婚|分手|保佑|银行|存钱/;
@@ -32,14 +33,19 @@ function guest(q: string, now: Date): Asked | null {
   const day = dayGz(d)[1], hit = day === z;
   return { say: `${md(d)}是${day}日，冲属${SHU[ZHI.indexOf(CHONG(day))]}的，${hit ? `正好冲你。老说法是接亲、拜堂那一会儿避开一下，先跟新人说一声；人照样能去。` : `不冲属${a}的，照常去就好。`}`, go: [{ href: `#/today?d=${d}`, label: `看${md(d).replace(/（.*/, '')}的宜忌` }] };
 }
+const SHEN_GO = [{ href: '#/tuisuan/shendan', label: '神诞与斋日：别的神哪天生日' }, { href: '#/tixing?to=gods', label: '前一晚提醒我' }];
+const ONLY_SHEN = /^(?:弥勒(?:佛|菩萨)?|地藏(?:王菩萨|菩萨|王)?|阿弥陀佛|佛祖|佛陀|释迦(?:牟尼)?佛?|如来佛?|药王|孔子|孔圣人|土地公|福德正神|药师(?:佛|如来)|普贤(?:菩萨)?|文殊(?:菩萨)?|准提(?:菩萨|佛母)?|大势至(?:菩萨)?|燃灯(?:古)?佛|定光佛|达摩(?:祖师)?|太上老君|道德天尊|吕洞宾|吕祖|吕纯阳|王母娘娘|西王母|斗[母姆姥](?:元君)?|玄天上帝|真武(?:大帝)?|北帝)$/;
 /** 问哪位神生日的：直接说哪天，照常拜。话里还有别的事的不接。 */
 function shen(q: string, now: Date): Asked | null {
-  const s = shenAsk(q.replace(/^浴佛节?/, '佛诞'), iso(now));
+  // 成道、出家的日子不是生日；只打神佛名字的，也是问哪天（盲审七 y54f-6）
+  const w = /^(观世?音|佛祖?|释迦(?:牟尼)?佛?|如来佛?)(?:菩萨)?的?(成道|得道|成佛|出家)(?:日|节|纪念日)?(?:是?(?:哪天|几号|什么时候))?$/.exec(q), g = w && (/音/.test(w[1]!) ? (w[2] === '出家' ? [9, 19] : [6, 19]) : w[2] === '出家' ? [2, 8] : [12, 8]) as [number, number];
+  if (w && g) { const x = nextLunar(g[0], g[1], iso(now)); return { say: `${w[1]}${w[2]}的日子是农历${x.lunar}，就是${md(x.date)}，那天照常拜，不用另挑。`, go: SHEN_GO }; }
+  const s = shenAsk(ONLY_SHEN.test(q) ? `${q}的生日` : q.replace(/^浴佛节?/, '佛诞'), iso(now));
   if (!s || /玉皇|天公|玉帝/.test(s.say) /* 拜天公有几点摆供的说法，另答 */ || s.rest.replace(/哪[天日]|几[月号]|什么时候|今年|明年|农历|阴历|公历|是|的|拜拜|去?拜神?|去?[上烧]香|怎么|要|做什么|准备|日子|[吗呢啊？?，,\s]/g, '')) return null;
-  return { say: `${s.say}是农历${s.lunar}，就是${md(s.date)}，那天照常拜，不用另挑。${/财神/.test(s.say) ? `民间也有正月初五迎财神的，是${md(nextLunarDay(now, 1, 5))}。` : /关|孔/.test(s.say) ? '各地庙里日子不全一样，照当地的来。' : ''}`, go: [{ href: '#/tuisuan/shendan', label: '神诞与斋日：别的神哪天生日' }, { href: '#/tixing?to=gods', label: '前一晚提醒我' }] };
+  return { say: `${s.say}是农历${s.lunar}，就是${md(s.date)}，那天照常拜，不用另挑。${/财神/.test(s.say) ? `民间也有正月初五迎财神的，是${md(nextLunarDay(now, 1, 5))}。` : /关|孔/.test(s.say) ? '各地庙里日子不全一样，照当地的来。' : ''}${s.also ? `更早的还有${s.also.what}，农历${s.also.lunar}，是${md(s.also.date)}。` : ''}`, go: SHEN_GO };
 }
 /** 去别人家吃席：是做客，不用挑日子。整句就是这么一问才接，自己请客、话里有别的事的不接。 */
-const FEAST = /^(?:今[天日]|明[天日]|后天|大后天|(?:这|下)?个?(?:周|星期|礼拜)[一二三四五六日天末]|\d{1,2}月\d{1,2}[日号]|\d{1,2}[日号]|初[一二三四五六七八九十]|(?:我|我们)?(?:有个|的)?(?:朋友|同[事学]|亲戚|邻居|闺蜜|别人|人家|老乡|领导|[表堂][哥姐弟妹])家?的?(?:孩子|儿子|女儿)?(?:结婚|办喜事|办婚礼|娶媳妇|嫁女儿|乔迁|满月|过寿)?|我们?|要|想|去|能|可以|，|\s)*(?:吃酒?席|坐席|[吃喝]喜酒)(?:，|\s|要|有|能|可以|行|好|去|注意|讲究|忌讳?|规矩|不能|不可以|不行|不好|不|什么|啥|哪些|点|合适|的|[吗么呢？?])*$/;
+const FEAST = /^(?:今[天日]|明[天日]|后天|大后天|(?:这|下)?个?(?:周|星期|礼拜)[一二三四五六日天末]|\d{1,2}月\d{1,2}[日号]|\d{1,2}[日号]|初[一二三四五六七八九十]|(?:我|我们)?(?:有个|的)?(?:朋友|同[事学]|亲戚|邻居|闺蜜|别人|人家|老乡|领导|[表堂][哥姐弟妹])家?的?(?:孩子|儿子|女儿)?(?:结婚|办喜事|办婚礼|娶媳妇|嫁女儿|乔迁|满月|过寿)?|我们?|要|想|去|能|可以|，|\s)*(?:吃酒?席|坐席|[吃喝]喜酒)(?:，|\s|要|有|能|可以|行|好|去|注意|讲究|忌讳?|规矩|不|什么|啥|哪些|点|合适|的|[吗么呢？?])*$/;
 function feast(q: string, now: Date): Asked | null {
   if (!FEAST.test(q)) return null;
   const ask = /讲究|忌|注意|规矩/.test(q), span = askSpan(q, iso(now)), d = ask && span && span.from === span.to ? span.from : '';

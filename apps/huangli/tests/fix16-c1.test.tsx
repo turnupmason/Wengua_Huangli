@@ -144,7 +144,7 @@ describe('宝宝日课（C1-10～C1-16）', () => {
     expect(p).not.toContain('满月酒、百日晚上开席的，开席不择时');
   });
   it('C1-16：新建宝宝、婚嫁日课默认带入当前这一套', () => {
-    expect(src('ui/ProView.tsx')).toContain("if (c.type === 'marriage' && !sets[cur]?.engaged) return;");
+    expect(src('ui/ProView.tsx')).toContain("if (c.type === 'marriage' && !sets[cur]?.engaged && !pickedChoices('marriage', ymd(new Date()), '').jiaqu");
   });
 });
 

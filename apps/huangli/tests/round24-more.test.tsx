@@ -9,9 +9,9 @@ beforeAll(setup);
 beforeEach(() => { localStorage.clear(); vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-23T09:00:00+08:00')); });
 
 it('年底存明年的全年图：十二个月都排得出来（r33d-1）', async () => {
-  const { yearRows } = await import('../src/ui/YearImage');
+  const { yearRows } = await import('../src/ui/YearImage'), { fetchTeaser } = await import('../src/services/api');
   for (const e of ['kaiye', 'chuxing', 'zhuangxiu', 'qiyue'] as EventId[]) {
-    const rows = await yearRows(e, '2026-12-23');
+    const rows = await yearRows('2026-12-23', (m) => fetchTeaser(m, e, '2026-12-23', undefined, undefined, false, undefined, 'month'));
     expect(rows).toHaveLength(12);
     expect(rows[11].line).toMatch(/^12月/);
   }

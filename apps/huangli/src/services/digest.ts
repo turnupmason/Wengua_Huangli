@@ -1,5 +1,5 @@
 /** 往后 35 天每天一句（server/digest.ts）：今日页「明天」一行、手机提醒、小组件共用。单独一份，网页不必带上 App 的插件代码。 */
-import { HUSH, isSecret, offLock } from '../domain/secret';
+import { HUSH, isSecret, offLock, yunShown } from '../domain/secret';
 import { cutEarly, goneToday } from '../domain/decisive';
 import { southern } from './deviceZone';
 import { EVENT_LIST, nowClock, RULESET_TAG, showLabel, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
@@ -7,7 +7,7 @@ import { BIG4, mineDays, type DigestDay } from '../domain/digest';
 import { eveningAt } from '../domain/hourLabels';
 import { leafDay } from '../domain/leafDay';
 import { BIG_NAME } from '../domain/plain';
-import { goodHours, openHours, spanSay, type PackedHours } from '../domain/goodHours';
+import { goDay, goodHours, openHours, type GoDay, type PackedHours } from '../domain/goodHours';
 import { AHEAD } from '../domain/errand';
 import { isMemo, awayDays, dueOn, LITTLE, type Home, type Step } from '../domain/homeSay';
 import { fetchOften, peekHoliday, readCalendar, tzName } from './api';
@@ -17,9 +17,10 @@ import { isCare, VAX } from '../domain/after';
 import { answerOf, eventState, healing, jiPast, outOf, soonSaid, ticked, withSoon } from './homeLine';
 import { holidayDefault } from './holidayRegion';
 import { hoursFor } from './hours';
-import { bornKids, expecting, kidMarks, loadStore, meBirth, twinsOne, zhuFor, type Jia } from './jia';
-import { dayGz } from '../domain/ganzhi';
-import { pickDefaults } from './pickArgs';
+import { expecting, kidMarks, loadStore, meBirth, twinsOne, unborn, zhuFor, type Jia } from './jia';
+import { CHONG, dayGz } from '../domain/ganzhi';
+import { forName, pickDefaults } from './pickArgs';
+import { sameSang } from '../domain/familyDays';
 import { askedNone, askedOnes, biz, caresHair, comingDates, dayHere, lastEvent } from './picked';
 import { readRemind } from './remindStore';
 import { hitsZhi } from './hitsZhi';
@@ -27,10 +28,10 @@ export { hitsZhi };
 
 const DIGEST = 'huangli.digest.v6';
 /** 这天的钟点按「我家」去掉冲主事的人的（L02-K：提醒叫他 15–17 点办事，首页说这个时辰冲他）。 */
-export function mineHours<T extends PackedHours>(x: T): T & { h?: string; v?: string; worst?: string; /** 盘上标凶、大凶的（23–1 是这天清早）；冲主事的人的不算：盘上写着「次吉」，不能说「书上算凶」 */ xiong?: string; off?: string[] } {
+export function mineHours<T extends PackedHours>(x: T): T & { h?: string; v?: string; worst?: string; /** 挑了好钟点以后别的要避开的 */ rest?: string; go?: GoDay; off?: string[] } {
   if (!x.z) return x;
-  const s = loadStore(), hours = openHours(x), off = hoursFor(hours, s.sets[s.cur] ?? {}).off.map((o) => o.zhi), g = goodHours(hours, new Set(off));
-  return { ...x, h: g.h || undefined, v: g.v || undefined, worst: g.w || undefined /* 不叫 w：那是「周几」，盖掉了提醒里就写成 undefined */, xiong: spanSay(hours.filter((o) => /凶/.test(o.verdict)).map((o) => o.zhi)) || undefined, off };
+  const s = loadStore(), hours = openHours(x), offs = hoursFor(hours, s.sets[s.cur] ?? {}).off, off = offs.map((o) => o.zhi), g = goodHours(hours, new Set(off));
+  return { ...x, h: g.h || undefined, v: g.v || undefined, worst: g.w || undefined /* 不叫 w：那是「周几」，盖掉了提醒里就写成 undefined */, rest: g.no || undefined, go: goDay(hours, offs), off };
 }
 /** 往后 35 天每天一句，钟点已按我家；用掉七天才再取，约一周取一次。 */
 export const digest = async (): Promise<DigestDay[]> => (await stored()).slice(0, 35).map(mineHours);
@@ -92,14 +93,14 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
   const qi = (d: string) => mournYear(d, 100) || bai.some((x) => !/忌日|周年/.test(x.name) && Math.abs(gapDays(x.date, d)) <= 7), sad = (d: string) => sang.includes(d) || qi(d);
   return {
     born: memo.filter((x) => /生日$/.test(x.name)), // 首句已由倒数那行说了，只用来不说店里的事（r18c-3）
-    days: [...memo.filter((x) => x.sang), ...own.filter((x) => !(x.sang && memo.some((v) => v.sang && v.date === x.date && v.name.endsWith(x.name))) /* 「亲人头七」和「头七」是一件（盲审 s10） */).map((x) => ({ ...x, on: x.date, date: dayHere(x, today) /* 单按国内时间定的，照那边的今天、明天算 */, a: answerOf(x) })).filter((x) => x.date >= today && (!x.a || (x.date < nowClock().day && x.a !== 'moved') /* 补记前几天的，当天看到什么就写什么（r04-32-2） */) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, on, sang, event, every, mine, guest, sheet, hour }) => ({ name, date, sang, event, every, mine, guest, ...(sheet ? { sheet } : {}), ...(hour ? { hour } : {}), ...(on === date ? {} : { on }), ...((o) => (o ? { out: o } : {}))(outOf({ name, date }, nowClock().day)) }))],
+    days: [...memo.filter((x) => x.sang), ...own.filter((x) => !(x.sang && memo.some((v) => v.sang && v.date === x.date && sameSang(v.name, x.name))) /* 「亲人头七」和「头七」是一件（盲审 s10） */).map((x) => ({ ...x, on: x.date, date: dayHere(x, today) /* 单按国内时间定的，照那边的今天、明天算 */, a: answerOf(x) })).filter((x) => x.date >= today && (!x.a || (x.date < nowClock().day && x.a !== 'moved') /* 补记前几天的，当天看到什么就写什么（r04-32-2） */) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, on, sang, event, every, mine, guest, sheet, hour }) => ({ name, date, sang, event, every, mine, guest, ...(sheet ? { sheet } : {}), ...(hour ? { hour } : {}), ...(on === date ? {} : { on }), ...((o) => (o ? { out: o } : {}))(outOf({ name, date }, nowClock().day)) }))],
     steps: memo.flatMap(({ date, step }) => (step ? [{ date, ...step }] : [])),
-    kid: (d) => { for (const k of twinsOne(bornKids(j, today))) { const m = /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && kidMarks(k.birth).find(([, v]) => v === d); if (m) return { who: k.name, what: m[0] }; } return undefined; },
+    kid: (d) => { for (const k of twinsOne((j.kids ?? []).filter((x) => !unborn(j, x, today) /* 预产期没到的不先道喜 */))) { const m = /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && kidMarks(k.birth).find(([, v]) => v === d); if (m) return { who: k.name, what: m[0] }; } return undefined; },
     minor: (d) => !!mine && `${Number(mine.slice(0, 4)) + 18}${mine.slice(4)}` > d,
     preg: (d) => expecting(j, d),
     away: ((xs) => (d: string) => xs.some(([a, b]) => d > a && d < b))(awayDays(own)),
     homing: ((xs) => (d: string) => xs.some(([a, b]) => d >= a && d < b))(awayDays(own, true)),
-    yue: (d) => babies.some((b) => d >= b && gapDays(d, b) < 42 && !(mine && Number(b.slice(0, 4)) - Number(mine.slice(0, 4)) >= 46)) /* 自己大宝宝四十六岁以上的是爷爷奶奶，不按坐月子说（盲审 s02） */,
+    yue: (d) => !!(j.birth || j.nvBirth) /* 大人一个都没填：填的人多半是爷爷奶奶，不当他在坐月子（盲审七 y02f-4） */ && babies.some((b) => d >= b && gapDays(d, b) < 42 && !(mine && Number(b.slice(0, 4)) - Number(mine.slice(0, 4)) >= 46)) /* 自己大宝宝四十六岁以上的是爷爷奶奶，不按坐月子说（盲审 s02） */,
     open: open?.date,
     did: open && ticked(open),
     // 过世当天算第一天，满一百天为止（原来到七七，D-0047 第 155 条）
@@ -117,6 +118,7 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
     zao: r.zao,
     trade: biz() || !!r.ya || !!r.moon || !!r.gods?.length || lastEvent() === 'jisi' || !!j.places?.some((p) => p.shop),
     noHair: !caresHair(),
+    hairFor: ((n, z, o) => (d) => n || (z && z === dayGz(d)[1] && CHONG(z) !== o ? '家里别人' : ''))(forName('titou', j, today), hitsZhi('titou', today), pickDefaults('titou', j, today).otherGz?.[1]),
     hairRare: askedNone(),
     asks: ((f) => (l: string) => { const e = ID.get(l); return !!e && f(e); })(askedOnes()),
     wed: !j.single && (!!j.pregnant || (j.kids ?? []).some((k) => k.birth <= today) || own.some((x) => x.event === 'jiaqu' && x.name !== '领证' && x.date < today) || readFamily().some((x) => x.kind === 'wed')),
@@ -137,6 +139,7 @@ export async function myDigest(quiet = false, some?: DigestDay[], /** 取不到�
   await withSoon(today, 35);
   const home = homeNow(today);
   if (quiet) home.days = home.days.map((x) => (offLock(x.name, x.event) ? { ...x, name: HUSH } : x)); // 那天还是说有件事，和首页同一句，只是不写名字
+  if (quiet) home.noYun = !yunShown();
   // 响的时候、打开的时候好钟点已经过了的，不叫人今天去；理发只有清早能用的，提醒里带上钟点（N36-A）。没填「我家」的只问宜的那几件
   const now = nowClock(), set = quiet ? readRemind().daily ?? '' : '', ring = set && !eveningAt(set) ? Number(set.slice(0, 2)) : 0, all = !!zhuFor(jia);
   const tier = new Map<string, string>(), cut = new Map<string, string>(), mv = new Map<string, string>();

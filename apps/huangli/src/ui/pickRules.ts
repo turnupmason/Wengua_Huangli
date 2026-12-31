@@ -28,6 +28,7 @@ export let plainCaution: typeof R.plainCaution = same;
 export let suDup: typeof R.suDup = () => false;
 export let snapChongLine: typeof R.snapChongLine = none;
 export let heedFromCodes: typeof O.heedFromCodes = () => [];
+export let amAvoid: typeof R.amAvoid = none;
 export let amLocal: typeof R.amLocal = none;
 export let dayReason: typeof O.dayReason = none;
 export let hourPlan: typeof O.hourPlan = () => ({}) as never;
@@ -83,6 +84,8 @@ export let fewCompare: typeof R.fewCompare = none;
 export let fewDays: typeof R.fewDays = () => null;
 export let lightest: typeof R.lightest = () => undefined;
 export let sharedSpan: typeof R.sharedSpan = none;
+export let folkLead: typeof R.folkLead = none;
+export let folkName: typeof R.folkName = none;
 export let dueNear: typeof O.dueNear = none;
 export let pregnantOn: typeof O.pregnantOn = () => false;
 export let taishenDayHit: typeof O.taishenDayHit = () => false;
@@ -95,6 +98,7 @@ export let orderOf: typeof O.orderOf = () => ({});
 export let orderSay: typeof O.orderSay = none;
 export let badNames: typeof O.badNames = () => [];
 export let jiaMove: typeof O.jiaMove = () => 0;
+export let stackedNotes: typeof O.stackedNotes = () => [];
 export let littleWhy: typeof O.littleWhy = none;
 export let sangOn: typeof O.sangOn = none;
 export let bedSpan: typeof O.bedSpan = () => undefined;
@@ -109,12 +113,12 @@ const tell = new Set<() => void>();
 /** 告诉 React 已经到了，use() 不用再等一拍。 */
 const got = (p?: Promise<void>) => p && Object.assign(p, { status: 'fulfilled', value: undefined });
 function plug(r: typeof R) {
-  ({ mildHun, xphLine, wgFreeLine, fenZuo, guijiSay, hunPlain, minnanJi, plainXz, plainYxj, xzOwners, slowCure, plainCaution, suDup, snapChongLine, amLocal, onlyNow, movedSay, nearGood, qingSay, sujiSkip, whichDay, oneBook, compareWith, dayTags, fewSay, hourAltDay, hourAltSay, kidOrder, lateHead, partnerPrefer, againstPrefer, avoidPrefer, booksAgainst, onlyBest, dayOnly, onlyHours, sujiLead, preferJump, cardBase, cardRows, withStar, cardTitle, cutBefore, laterDay, nearBetter, nhSay, offGhost, rowSay, swapDay, warnSay, bookNos, bookRows, bookTally, flatWhy, noShousi, glossTerms, fewCompare, fewDays, lightest, sharedSpan, dodged, verdictOf } = r);
+  ({ mildHun, xphLine, wgFreeLine, fenZuo, guijiSay, hunPlain, minnanJi, plainXz, plainYxj, xzOwners, slowCure, plainCaution, suDup, snapChongLine, amAvoid, amLocal, onlyNow, movedSay, nearGood, qingSay, sujiSkip, whichDay, oneBook, compareWith, dayTags, fewSay, hourAltDay, hourAltSay, kidOrder, lateHead, partnerPrefer, againstPrefer, avoidPrefer, booksAgainst, onlyBest, dayOnly, onlyHours, sujiLead, preferJump, cardBase, cardRows, withStar, cardTitle, cutBefore, laterDay, nearBetter, nhSay, offGhost, rowSay, swapDay, warnSay, bookNos, bookRows, bookTally, flatWhy, noShousi, glossTerms, fewCompare, fewDays, folkLead, folkName, lightest, sharedSpan, dodged, verdictOf } = r);
   on = true; got(asked);
   tell.forEach((f) => f());
 }
 function plugOwn(r: typeof O) {
-  ({ littleWhy, sangOn, withPals, bedSpan, inShop, orderOf, orderSay, moveFrom, calDay, rankMonth, leadWhy, bestWhy, backWhy, heedFromCodes, skipDays, dayReason, hourUse, rowWhy, orderMine, hourPlan, jiaMove, badNames, plainZonghe, noDownFix, downWhy, taishenPlain, dueNear, pregnantOn, taishenDayHit, taishenHeed, youshenPreg, taishenPrefer } = r);
+  ({ littleWhy, sangOn, withPals, bedSpan, inShop, orderOf, orderSay, moveFrom, calDay, rankMonth, leadWhy, bestWhy, backWhy, heedFromCodes, skipDays, dayReason, hourUse, rowWhy, orderMine, hourPlan, jiaMove, stackedNotes, badNames, plainZonghe, noDownFix, downWhy, taishenPlain, dueNear, pregnantOn, taishenDayHit, taishenHeed, youshenPreg, taishenPrefer } = r);
   onOwn = true; got(askedOwn);
   tell.forEach((f) => f());
 }

@@ -202,8 +202,8 @@ describe('C12（x5）：家有孕妇，选日子安床、搬家跟日课单同�
     expect(taishenMonthWarn('腊月初七', 'anchuang')).not.toBe('');
     expect(taishenHeed('腊月初七', '癸巳', 'anchuang')).toBe('农历腊月、正月胎神在床，这天胎神也正在床，安床能等的过了农历正月再办，等不了的另挑一天');
     expect(taishenHeed('腊月初八', '甲午', 'anchuang')).toBe('农历腊月、正月胎神在床、这天不在，安床能等的过了农历正月再办，等不了的这天可以办');
-    expect(taishenHeed('二月初八', '癸巳', 'anchuang')).toBe('这天胎神正在床，介意的安床另挑一天（老说法，只提醒，等级不变）');
-    expect(taishenHeed('腊月初七', '甲午', 'banjia')).toBe('农历腊月、正月胎神在床、这天不在：搬家时床先不动，安床可提前或延后');
+    expect(taishenHeed('二月初八', '癸巳', 'anchuang')).toBe('这天胎神正在床，老讲究先别动床，安床另挑一天');
+    expect(taishenHeed('腊月初七', '甲午', 'banjia')).toBe('农历腊月、正月胎神在床：搬家时床请别人搬，摆好就别再挪；讲究的另挑一天安床');
     expect(taishenHeed('冬月初七', '甲午', 'anzao')).toBe('农历冬月胎神在灶、这天不在，安灶能等的过了农历冬月再办，等不了的这天可以办'); // 1.28.0（D-0024 第 13 点）安灶胎神月同安床排后
     expect(taishenHeed('二月初八', '甲午', 'chuxing')).toBe('');
     expect(taishenWarn('腊月初七', '癸巳', 'anchuang')).toContain('这天胎神也正在床');
