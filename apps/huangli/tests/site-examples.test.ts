@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
 import { answerTeaser, eventMonth, leafOf } from '../server/almanac';
+import { zeriPage } from '../server/zeri';
 import { todayZiliao } from '../server/today-extra';
 import { PICK_COUNT, tierOf } from '../src/domain/almanacShared';
 import { bannedHours, usableWindow } from '../src/domain/hourSay';
@@ -96,6 +97,9 @@ it('软件画面的说明和现行结论一致：2027 年 4 月搬家', () => {
   // 第二张（会员，第十五轮换的）：填 1987 年属兔的当家，4 月 2 日由上吉降成次吉，是他的空亡日
   expect(page.replace(/&nbsp;/g, ' ')).toContain('同样是 4 月 2 日搬家，不看是谁家，这天是「上吉」；1987 年属兔的当家，这天是他的「空亡」日，降成「次吉」');
   const his = eventMonth('2027-04', 'banjia', undefined, { gz: '丁卯' }).days[1];
+  // 只有 1987 年（丁卯）属兔的才降：不许写成「属兔的当家」都降（第二十九轮盲审 k01）
+  for (const gz of ['辛卯', '癸卯', '乙卯', '己卯']) expect(tierOf(eventMonth('2027-04', 'banjia', undefined, { gz }).days[1]), gz).toBe('上吉');
+  for (const x of [page, zeriPage('/zeri/banjia', false, new Date('2026-12-31T04:00:00Z'))!.html]) { expect(x).not.toMatch(/(?<!年)属兔的当家|当家人属兔/); expect(x.replace(/&nbsp;/g, ' ')).toMatch(/1987 年属兔的/); }
   expect([tierOf(his), JSON.stringify(his.zonghe)]).toEqual(['次吉', expect.stringContaining('本命旬空日')]);
   expect(days[16].zonghe?.yes).toHaveLength(3);
   expect(days[16].zonghe?.no).toHaveLength(0);

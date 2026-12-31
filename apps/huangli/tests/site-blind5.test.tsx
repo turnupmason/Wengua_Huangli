@@ -224,7 +224,7 @@ describe('第二十八轮：农历七月、搜索词、样单', () => {
     for (const w of ['牙祭', '日课', '完婚', '起基', '春酒', '开工动土']) expect(k(w), w).toBe(true);
     expect(plain(h)).toContain('年后开工、复工看「开工吉日」');
   });
-  it('拜天公：夜里拜的照旧', () => { expect(plain(page('/zeri/jisi'))).toContain('初八夜里到初九子时'); });
+  it('拜天公：夜里拜的照旧', () => { expect(plain(page('/zeri/jisi'))).toContain('夜里 11 点到初九凌晨 1 点'); });
   it('几条旧讲究加起来才降等的，《剋择讲义》那条只说一遍', () => {
     expect(oneCount('5 部书说可以；《剋择讲义》有小忌（白虎日），不降等级；差在有 3 条旧讲究说这天不太好（小犯土日等），叠在一起降一等')).toBe('5 部书说可以；差在有 3 条旧讲究说这天不太好（小犯土日、白虎日等），叠在一起降一等');
     expect(oneCount('5 部书说可以；《剋择讲义》有小忌（白虎日），不降等级')).toContain('不降等级');
@@ -330,7 +330,7 @@ describe('第二十八轮盲审 j21、j22、j23', () => {
     expect(page('kaiye/2027-04').match(/这天是清明/g)).toHaveLength(1);
   });
   it('要等晚上交节以后才算「平」的，考试页和出行页都写明', () => {
-    expect(page('kaoshi')).toContain('1月5日（周二）不好不坏，照常去考；「平」按晚上22:10交小寒以后算');
+    expect(page('kaoshi')).not.toContain('赶时间1月5日'); // 白天按上个月算不推荐，整行不列（第二十九轮 k06）
     expect(page('chuxing')).toContain('1月5日（周二）不好不坏，照常走；想挑钟点的，要到晚上22:10以后（那时交小寒）');
   });
   it('只有大陆调休上班的那天：写明周六，海外不显示', () => {
@@ -367,5 +367,47 @@ describe('逐页自查：说得出为什么', () => {
   it('放假的周末也算放假；这个月只有「平」的工作日，照样给', () => {
     expect(text('zuoce')).toContain('1月2日（周六）也是「次吉」，那天放假，工人多半不开工');
     expect(text('shangshu')).toContain('要工作日，用1月6日（平）');
+  });
+});
+/** 官网第二十九轮盲审。 */
+describe('第二十九轮：周末一行、只有「平」的月份、搜索', () => {
+  const text = (u: string) => zeriPage(`/zeri/${u}`, false, new Date('2026-12-31T04:00:00Z'))!.html.replace(/<[^>]+>/g, '').replace(/\u2060/g, '');
+  it('周末先给没忌讳的；更早那天只因调休跳过的，说一声', () => {
+    expect(text('qiyue')).toMatch(/周末1月23日（周六）平/);
+    expect(text('jisi')).toMatch(/周末2月21日（周日）更早的2月14日（周日）一样好，只是大陆那天调休上班/);
+  });
+  it('按月页只有「平」的几天照日期排', () => {
+    const ds = [...text('qiyue/2027-01').split('这个月只有「平」')[1].split('算不上好日子')[0].matchAll(/1月(\d+)日（/g)].map((m) => +m[1]);
+    expect(ds.length).toBeGreaterThan(4);
+    expect(ds.slice(1)).toEqual([...ds.slice(1)].sort((a, b) => a - b));
+  });
+  it('结婚年表：平日那天之外，周末也有「平」的写出来，逢老讲究的写明', () => {
+    expect(wedMonth('2027-11', false)).toMatchObject({ d: '2027-11-08', n: 0, k: '2027-11-07', ks: '八节当日' });
+    expect(text('jiaqu/2027-11')).toContain('11月7日（周日），属牛、龙、羊的新娘（逢八节当日，介意的不用）');
+  });
+  it('祭祀页写中元；拜天公写明是哪天夜里', () => {
+    expect(text('jisi')).toContain('中元是8月16日（周一）');
+    expect(text('jisi')).toContain('初八（2月13日）夜里 11 点');
+  });
+  it('海外看：钟点照哪边的钟表，哪一页都写着，不收起（k04）', () => {
+    for (const u of ['chunjie-chuxing', 'kaigong', 'jizao', '']) expect(zeriPage(`/zeri/${u}`, false, new Date('2026-12-31T04:00:00Z'))!.html).toMatch(/<span>钟点照办事那边的钟表看，不用换算。/);
+  });
+  it('目录搜得到：敬天公、春节、接财神、送神', () => {
+    const html = zeriPage('/zeri/', false, new Date('2026-12-31T04:00:00Z'))!.html;
+    for (const [w, to] of [['天公', '/zeri/jisi'], ['春节', '/zeri/chunjie-chuxing'], ['接财神', '#/guonian'], ['佛生日', 'shendan']]) expect([...html.matchAll(/<li[^>]*data-k="([^"]*)"[^>]*>\s*<a href="([^"]*)"/g)].some((m) => m[1].split(' ').includes(w) && m[2].includes(to)), w).toBe(true);
+  });
+});
+describe('第二十九轮盲审（k06、k08）', () => {
+  const on = (id: string) => zeriPage(`/zeri/${id}`, false, new Date('2026-12-31T04:00:00Z'))!.html.replace(/<script[\s\S]*?<\/script>|<[^>]+>|\u2060|&nbsp;|\s/g, '');
+  it('考试：晚上才交节、白天按上个月算不推荐的，不当「赶时间」；出行写明钟点；只有「平」的月份头一句写钟点', () => {
+    expect(on('kaiye/2027-02')).toMatch(/能考虑的是2月20日（周六，元宵），是「平」，只有17–19点能用/);
+    expect(on('kaoshi')).not.toContain('赶时间1月5日');
+    expect(on('')).toMatch(/1月5日照常走；挑钟点的，要到晚上22:10以后/);
+  });
+  it('全年一览和头一张卡，相冲说法一样', () => { expect(on('qiyue')).toContain('点进那天看，写着哪几年出生的要换一天'); });
+  it('迁坟、拾骨：几件接得上，写明那天按安葬是什么等级，拾骨有清明和全年', () => {
+    const g = on('gaizang'), s = on('shigu');
+    expect(g).toContain('1月17日安葬是「平」'); expect(g).toContain('迁坟，先后看哪几件'); expect(s).toContain('迁坟，先后看哪几件');
+    expect(s).toContain('清明是4月5日'); expect(s).toContain('2027年拾骨');
   });
 });

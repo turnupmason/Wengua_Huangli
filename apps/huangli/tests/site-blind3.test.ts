@@ -38,7 +38,7 @@ it('领证、结婚按月页：列了要避开的属相，就不说「其他属�
 it('总表、按月页：除夕、正月初一写出来；夜里十点才能用的不当「赶时间也能办」', () => {
   expect(html('jiaqu/2027-02')).toContain('没有');
   expect(html('banjia/2027-02').replace(/<[^>]+>/g, '')).toContain('介意的用2月20日（平，元宵）'); // 和 App 同一天，大年初一写明介意的用哪天（第五轮）
-  expect(html('')).not.toMatch(/赶时间，(1月5日也能办|[^（]*22:10)/); // 出行 1 月 5 日夜里才有吉时，写「也能走」，不写成能办事
+  expect(html('')).not.toMatch(/赶时间，1月5日也能办/); // 出行 1 月 5 日夜里才有吉时，写「也能走」，不写成能办事
 });
 it('介绍页繁体网址：标题、简介、分享卡在服务端就是繁体，正文不动', () => {
   const src = readFileSync('../../site/huangli/index.html', 'utf8'), out = introFan(src);
@@ -184,7 +184,7 @@ describe('第七轮盲审', () => {
     new Function(js)(); await new Promise((r) => setTimeout(r, 20));
     const p = document.querySelector<HTMLElement>('.bj')!;
     expect(p.hidden).toBe(false);
-    expect(p.textContent).toMatch(/^这页按北京时间，北京今天是\d+月\d+日。按你当地时间，最近的上吉日子是 4月5日（周一），只有 7–9 点能用。在当地办，看这天；替国内家人办，看下面那张卡。看4月5日 ›$/);
+    expect(p.textContent).toMatch(/^这页按北京时间，北京今天是\d+月\d+日。钟点照办事那边的钟表看，不用换算。按你当地时间，最近的上吉日子是 4月5日（周一），只有 7–9 点能用。在当地办，看这天；替国内家人办，看下面那张卡。看4月5日 ›$/);
     tz.mockRestore(); vi.unstubAllGlobals();
   });
   it('海外那句和头一张卡同一天：同在一个时区时逐件一样（安葬、收养、受封原来不同）', async () => {
