@@ -246,7 +246,7 @@ function notes(ev: EventId, j: AlmanacJudgedData, /** 婚嫁：日期下面已�
     banSay(j.date) && `${md(j.date)}${banSay(j.date)}`,
     zhengSay(ev, j.date) && `${zhengSay(ev, j.date)}，古书照样排了日子；介意的年前剪，或等二月二`,
     // 括号里说了为什么的（寅日、除夕）照说，不另写一句「民间有忌讳」
-    suji && !said && (ev === 'chuxing' && sj === '除夕' ? '除夕那天，赶着回家的选这天' /* 和 App 同一句（r33e-5） */ : `这天逢${sj}，${/不/.test(why ?? '') ? why.replace('说这天', '说') : '民间有忌讳'}，${nianAlt(ev, j) || '介意的另挑'}`),
+    suji && !said && (ev === 'chuxing' && sj === '除夕' ? '除夕那天，赶着回家的选这天' /* 和 App 同一句（r33e-5） */ : `${sj === '元宵' ? '这天是元宵' : `这天逢${sj}，${/不/.test(why ?? '') ? why.replace('说这天', '说') : '民间有忌讳'}`}，${nianAlt(ev, j) || '介意的另挑'}`),
     off && [qing ? '' /* 和清明那句并成一句 */ : `大陆这天放假（${h.name.replace(/，.*$/, '')}）${/^(zhuangxiu|anmen|anzao|anchuang|banjia|chaiwu|xiuchu|xiufang)$/.test(ev) ? '，要请师傅上门的先约好' : ''}`, workSay(WORK_FIRST.has(ev) ? undefined /* 上面已先给上班日 */ : workAlt(eventMonth(j.date.slice(0, 7), ev).days, j, ev, (d) => publishedHoliday(d, 'cn')))].filter(Boolean).join('，'),
     jiaojieOf(j.date).replace(/：.*$/, '：之前的钟点按上个月算，能用的钟点已照这个排，每部书的说法按交节以后的月份写') || undefined,
   ].filter(Boolean).map((x) => `<p class="note${/^(\d+月\d+日)?大陆/.test(x as string) ? ' cnh' : ''}">${/<a /.test(x as string) ? x : esc(x as string)}${(x as string).endsWith('</a>') ? '' : '。'}</p>`).join('') + qingNote(ev, j, off);
@@ -280,7 +280,7 @@ export function yearCard(t: MonthTopic, today: string, known: Record<string, Par
   });
   const none = rows.filter((r) => !r.good && r.flat).length, empty = rows.filter((r) => !r.good && !r.flat).length;
   return `<section class="card list" id="year"><h2><span class="nw">${year}年${t.name}吉日，</span><span class="nw">全年一览</span></h2>
-<p>每个月写等级最高的一天，一样高的先写早的。${WORK_FIRST.has(t.ev) ? '工作日按大陆的放假、调休算；人在海外的，看当地哪天办公。' : ''}${none ? `有 ${none} 个月只有「平」，可以考虑。` : ''}${empty ? `有 ${empty} 个月一天合适的都没有。` : ''}</p>
+<p>每个月写等级最高的一天，一样高的先写早的。${WORK_FIRST.has(t.ev) ? '工作日按大陆的放假、调休算；人在海外的，看当地哪天办公。' : ''}${none ? `有 ${none} 个月只有「平」，可以考虑。` : ''}${empty ? `有 ${empty} 个月没有合适的日子。` : ''}</p>
 <ul class="rows">${rows.map((r) => r.html).join('')}</ul>${none ? legend(rows.map((r) => r.html).join('')) : ''}
 <details class="why"><summary>一样高的，怎么选这一天</summary><p>先写不逢清明、过年和民间忌讳、白天有好钟点的，再看哪天早；逢上的都写明。${rows.some((r) => !r.good && r.flat) ? '只有「平」的月份，先写书上忌讳轻的那天。' : ''}</p></details>
 <p><a class="ml" href="${topicUrl(t)}${t.ev === 'kaoshi' ? '&zx=1' : ''}&year=1${n && `&n=${encodeURIComponent(n)}`}">存成一张长图 ›</a></p>
@@ -484,7 +484,7 @@ export function weddingCard(month: string, from: string | null, today: string, h
   const rest = [line(she, w.lateHer, cert ? `${seal('平')} 只登记的，照样能用` : '白天没有好钟点'), line(he, cert ? [] /* 去登记不看接亲的钟点 */ : w.lateHim, '白天没有好钟点')], fitDl = (xs: string[]) => (xs.some(Boolean) ? `<dl class="fit">${xs.join('')}</dl>` : '');
   return `<section class="card ans"><h2 class="lab">${moved ? `${none.replace(/<\/span>$/, '。</span>') /* 句号不掉到行首 */}往后最近的好日子：` : zooed && !w.good.length ? `${Number(m.slice(5))}月相对好的一天` : head}${left ? cdHtml(w.date, left, moved ? '' : '，') : ''}</h2>
 <p class="day${moved ? ' yr' : ''}"><b class="d">${moved ? yearOf(w.date) : ''}${day(w.date)}</b>${late0}</p>${cert ? `<p><a class="ml" href="${!moved ? '#zoo' : monthWindow(today).includes(m) ? `${BASE}/lingzheng/${m}#zoo` : wedUrl(cert, m) /* 那个月还没有按月页，直接去选生肖 */}">点${she}的生肖，看她哪天最好 ›</a></p>` : ''}
-<p>${chongLine(f, true)}。${w.good.length ? `${Number(m.slice(5))}月${cert ? '的工作日' : ''}里就数这天合适的生肖多：${she}的十二个生肖里有 ${w.good.length} 个能用。` : `${Number(m.slice(5))}月${from ? '剩下的日子' : ''}没有上吉、次吉的，这天是「平」${w.flat.length ? `，${she}属${animals(w.flat)}的可以考虑` : ''}。${((l) => (l ? `想要好一点的，往后最近的是<a class="ml il" href="${monthWindow(today).includes(l.m) ? `${BASE}/${cert ? 'lingzheng' : 'jiaqu'}/${l.m}` : wedUrl(cert, l.m, l.w.date)}">${yearOf(l.w.date!)}${day(l.w.date!)}</a>，${l.w.good!.length} 个生肖合适。` : ''))(zooed ? laterWedding(month, cert) : undefined)}`}</p>${cert ? '' : zhouSay(f)}${wedSuji(w, she, (d) => wedUrl(cert, m, d))}
+<p>${chongLine(f, true)}。${w.good.length ? `${Number(m.slice(5))}月${cert ? '的工作日' : ''}里就数这天合适的生肖多：${she}的十二个生肖里有 ${w.good.length} 个合适。` : `${Number(m.slice(5))}月${from ? '剩下的日子' : ''}没有上吉、次吉的，这天是「平」${w.flat.length ? `，${she}属${animals(w.flat)}的可以考虑` : ''}。${((l) => (l ? `想要好一点的，往后最近的是<a class="ml il" href="${monthWindow(today).includes(l.m) ? `${BASE}/${cert ? 'lingzheng' : 'jiaqu'}/${l.m}` : wedUrl(cert, l.m, l.w.date)}">${yearOf(l.w.date!)}${day(l.w.date!)}</a>，${l.w.good!.length} 个生肖合适。` : ''))(zooed ? laterWedding(month, cert) : undefined)}`}</p>${cert ? '' : zhouSay(f)}${wedSuji(w, she, (d) => wedUrl(cert, m, d))}
 ${fitDl([...good, ...(cert ? rest : []), ...avoid, ...(cert ? [] : rest)])}
 ${own?.date && own.flat?.length ? `<p class="note">非得${Number(month.slice(5))}月办的：${day(own.date)}是「平」，属${animals(own.flat)}的${she}可以考虑。</p>` : ''}${restSay}${whys.length ? `<details class="why"><summary>各生肖${cert ? '' : '几点接亲、'}为什么不一样</summary>${whys.map((x) => `<p${x.startsWith('几点接亲') ? ` id="${hid}"` : ''}>${x}</p>`).join('')}</details>` : ''}
 ${why ? `${booksSay('jiaqu', why, `拿${she}属${animals([like])}来说，八部书怎么说${md(w.date)}`, cert)}${cert ? '' : notes('jiaqu', why, true)}` : ''}
@@ -574,7 +574,7 @@ const folkTiers = (ts: string[]) => (ts.some((t) => /凶/.test(t)) ? `单按择�
 /** 习俗定的日子一行一天：写几点好（r18-5、r33-3、D-0039）。 */
 const fixedRow = (ev: EventId, d: string, name: string, sub = '') => `<li><a href="${pickUrl(ev, d.slice(0, 7))}&d=${d}"><b class="lab">${name}</b><span class="yd">${day(d)}<small class="hrs">${openAt(todayZiliao(d).hours, judged(ev, d).cautions, ev).replace(/^挑/, '').replace(/[上下]午 [\d–]+ 点|[^、]+ [\d–]+ 点/g, nw)}</small>${sub && `<small>${sub}</small>`}</span><i aria-hidden="true">›</i></a></li>`;
 /** 婚嫁另查什么，结婚、领证各页同一段（第十五轮盲审：方法里独缺婚嫁）。 */
-export const WED_HOW = '婚嫁另看两位新人：和其中一位生肖相冲、相刑（子卯、寅巳申、丑戌未）的日子不推荐；《玉匣记》行嫁月表说这个月出嫁不利新人或长辈的，降一等（月份按节气算，不按农历初一），逢新娘的当梁日、勾绞日的算忌；生肖相害、冲太岁只提醒。填了新娘的出生年，再按《剋择讲义》查她忌哪天。';
+export const WED_HOW = '婚嫁另看两位新人：和其中一位生肖相冲、相刑（子卯、寅巳申、丑戌未）的日子不推荐；《玉匣记》行嫁月表说这个月出嫁不利新人或长辈的，降一等（月份按节气算，不按农历初一），逢新娘的当梁日、勾绞日的算忌；生肖相害、冲太岁只提醒。《剋择讲义》按新娘的生肖查「本命三杀」这类，逢上的降一等；填了出生年，再查她另外忌哪天。';
 /** 往后两个月里的小年：北方腊月廿三、南方廿四。 */
 export const xiaonianOf = (today: string) => Array.from({ length: 61 }, (_, i) => plus(today, i)).flatMap((d) => { const m = /腊月廿([三四])$/.exec(dayFacts(d).lunarLabel); return m ? [{ d, n: m[1] === '三' ? '北方小年' : '南方小年' }] : []; });
 /** 祭灶页最上面：小年是定的日子，先说照常祭，再给钟点。往后两个月里没有小年的不写。 */

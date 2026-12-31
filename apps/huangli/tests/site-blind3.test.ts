@@ -435,7 +435,7 @@ describe('第十六轮盲审', () => {
   it('全年一览：只有「平」的和一天都没有的分开数', () => {
     const h = /<section class="card list" id="year">[^]*?<\/section>/.exec(html('kaoshi'))![0], n = (re: RegExp) => (h.match(re) ?? []).length;
     expect(text(h)).toContain(`有 ${n(/<li>(?:(?!<\/li>)[^])*?平<\/b>/g)} 个月只有「平」`);
-    expect(text(h)).toContain(`有 ${n(/<li>(?:(?!<\/li>)[^])*?class="yd none"/g)} 个月一天合适的都没有`);
+    expect(text(h)).toContain(`有 ${n(/<li>(?:(?!<\/li>)[^])*?class="yd none"/g)} 个月没有合适的日子`);
   });
   it('考试页：日子的链接直接当「自己挑」打开', () => {
     const h = html('kaoshi').replace(/<script[^]*?<\/script>/g, '');

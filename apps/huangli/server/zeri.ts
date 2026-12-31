@@ -147,7 +147,7 @@ row=!same1&&[].some.call(document.querySelectorAll('.rows .yd'),function(x){retu
 n.className='nw';n.textContent=day(b);if(same)p.querySelector('.bt').textContent='下面的工作日照大陆的假日算。';
 if(same&&same1)return;
 if(same1&&!m){s.textContent=wk&&land!=='当地'?'照'+land+'的假日，也是下面这一天':'你当地看，也是下面这一天';s.append(b.late?'，'+late(b)+'。':'。');if(wk&&rg==='x')s.append('当地是不是公众假期，请先看一下。')}
-else if(row&&!same)s.textContent='你当地看，这个月也是下面列的'+md(b)+'（'+b.tier+'）'+(b.late?'，'+late(b):'')+'。';
+else if(row&&!same&&!wk)s.textContent='你当地看，这个月也是下面列的'+md(b)+'（'+b.tier+'）'+(b.late?'，'+late(b):'')+'。';
 else{s.textContent=(same?'照'+land+'的假日，':'按你当地时间，')+(m?(+m.slice(5))+'月'+(b.tier==='上吉'||b.tier==='次吉'?'里可以用':'相对好的一天是'):(wk?'最近的工作日好日子是':'最近'+(sang?'能用的日子':b.tier==='平'?'的一天':b.tier==='上吉'?'的上吉日子':'的好日子')+'是'))+' ';
 s.append(n,(!m&&!wk&&!sang&&b.tier==='上吉'?'':'，'+b.tier)+(b.qm!=null?'，那天清明':'')+(b.late?'，'+late(b):'')+(same?'。':same1?'。和下面那张卡同一天。':'。在当地办，看这天；替国内家人办，看下面那张卡。'))}
 a.href='${APP}#/pick?e='+e+'&m='+b.date.slice(0,7)+'&d='+b.date;a.textContent='看'+(+b.date.slice(5,7))+'月'+(+b.date.slice(8))+'日 ›';p.hidden=false}).catch(function(){})})(document.querySelector('.bj'))</script>`;
@@ -521,8 +521,8 @@ ${noindex ? '' : crumbLd(body, hant)}<link rel="icon" href="/huangli/img/icon.sv
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1d2c28">
 ${hant ? '' : `<link rel="preload" href="${TOPIC_FONT}" as="font" type="font/woff2" crossorigin>\n`}<style>${CSS.replace(/\/\*[^]*?\*\//g, '')}</style>${hant ? FAN : ''}
-<style id="night" media="(prefers-color-scheme: dark)">:root{color-scheme:dark;--xuan:#171f1d;--card:#232e29;--mo:#f1ebdd;--mo-2:#d9d1c0;--mo-3:#bbb3a2;--rule:rgba(237,227,200,.12);--rule-2:rgba(237,227,200,.22);--ji:#83cda1;--xiong:#ff9181;--jin:#c9a86a;--zhu:#f1ebdd;--on:#171f1d}</style>
-<script>try{var t=localStorage.getItem('wengua.web.theme');if(t==='dark'||t==='light')document.getElementById('night').media=t==='dark'?'all':'not all'}catch(e){}${OVER}${hant ? '' : "try{var z=localStorage.getItem('huangli.zt');if((z==='fan'||!z&&/^zh-(hk|tw|mo|hant)\\b/i.test(navigator.language||''))&&!/[?&]lang=/.test(location.search))location.replace(location.pathname+(location.search?location.search+'&':'?')+'lang=zh-Hant'+location.hash)}catch(e){}"}</script>
+<style id="night" media="screen and (prefers-color-scheme: dark)">:root{color-scheme:dark;--xuan:#171f1d;--card:#232e29;--mo:#f1ebdd;--mo-2:#d9d1c0;--mo-3:#bbb3a2;--rule:rgba(237,227,200,.12);--rule-2:rgba(237,227,200,.22);--ji:#83cda1;--xiong:#ff9181;--jin:#c9a86a;--zhu:#f1ebdd;--on:#171f1d}</style>
+<script>try{var t=localStorage.getItem('wengua.web.theme');if(t==='dark'||t==='light')document.getElementById('night').media=t==='dark'?'screen':'not all'}catch(e){}${OVER}${hant ? '' : "try{var z=localStorage.getItem('huangli.zt');if((z==='fan'||!z&&/^zh-(hk|tw|mo|hant)\\b/i.test(navigator.language||''))&&!/[?&]lang=/.test(location.search))location.replace(location.pathname+(location.search?location.search+'&':'?')+'lang=zh-Hant'+location.hash)}catch(e){}"}</script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -559,7 +559,7 @@ const OVER = `function wgLate(d,h){var t=new Date(),z=function(n){return(n<10?'0
 const TOP = `(function(){var d=document,N=new Date(),T=Date.UTC(N.getFullYear(),N.getMonth(),N.getDate());d.querySelectorAll('[data-cd]').forEach(function(x){var c=Math.round((Date.parse(x.dataset.cd)-T)/864e5),s=x.textContent,o=s.replace(/^，/,'');if(c<0)return;var v=c>1?(d.documentElement.lang==='zh-Hant'?'還有 ':'还有 ')+c+' 天':c?'明天':'就是今天';if(c!==Math.round((Date.parse(x.dataset.cd)-Date.parse(new Date(Date.now()+288e5).toISOString().slice(0,10)))/864e5))v=(d.documentElement.lang==='zh-Hant'?'按你當地':'按你当地')+v;if(o.replace(/\\s/g,'')!==v.replace(/\\s/g,''))x.textContent=(o===s?'':'，')+v});var n=d.getElementById('night'),t=d.getElementById('theme'),m=d.querySelector('.mn'),l=d.getElementById('ln');function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function dark(){return matchMedia(n.media).matches}function bar(o){m.querySelector('path').setAttribute('d',o?'M6 6l12 12M18 6 6 18':'M4 7h16M4 12h16M4 17h16');m.setAttribute('aria-expanded',String(o));m.setAttribute('aria-label',o?'收起菜单':'菜单');l.classList.toggle('on',o)}function shut(){bar(false)}
 var MOON='M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z',SUN='M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8';function ic(){t.querySelector('path').setAttribute('d',dark()?SUN:MOON);t.setAttribute('aria-label',dark()?'换成浅色':'换成深色')}
-t.hidden=m.hidden=false;ic();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',ic);t.onclick=function(){var x=dark()?'light':'dark';n.media=x==='dark'?'all':'not all';put('wengua.web.theme',x);ic()};
+t.hidden=m.hidden=false;ic();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',ic);t.onclick=function(){var x=dark()?'light':'dark';n.media=x==='dark'?'screen':'not all';put('wengua.web.theme',x);ic()};
 m.onclick=function(e){var o=m.getAttribute('aria-expanded')!=='true';bar(o);if(o){if(e.detail)l.tabIndex=-1;(e.detail?l:l.querySelector('a')).focus({preventScroll:true})}};
 d.addEventListener('keydown',function(e){if(e.key==='Escape'&&l.classList.contains('on')){shut();m.focus()}});
 d.addEventListener('pointerdown',function(e){if(!l.classList.contains('on')||m.contains(e.target)||l.contains(e.target))return;shut();var f=function(x){x.preventDefault();x.stopPropagation()};d.addEventListener('click',f,{capture:true,once:true});setTimeout(function(){d.removeEventListener('click',f,true)},400)}); /* 点菜单外面，第一下只关菜单，不点到底下的链接 */
@@ -663,7 +663,7 @@ h3{font:400 17px/1.4 var(--song);letter-spacing:.04em}
 .d{font:400 28px/1.4 var(--song);font-variant-numeric:lining-nums}
 .d small{font-size:17px}
 .seal{display:inline-block;flex:none;padding:0 8px;border:1px solid currentColor;border-radius:4px;font:600 16px/1.6 var(--sans);letter-spacing:0;white-space:nowrap;color:var(--jin)}
-@media print{.skip{display:none!important}.sn{position:static!important}.seal,.qian *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}/* 打印时底色照印，不然「上吉」是白纸上的白字 */
+@media print{.skip{display:none!important}.sn{position:static!important}.btn,.btn *{color:#1d2c28!important}.hero,.hero *{color:#1d2c28!important;background:none!important;border-color:currentColor!important}h2,h3{break-after:avoid}.seal,.qian *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}/* 打印时底色照印，不然「上吉」是白纸上的白字 */
 .seal.ji,.seal.top{color:var(--ji)}.seal.xiong,.seal.worst{color:var(--xiong)}
 .seal.top{background:var(--ji);border-color:var(--ji);color:var(--card)}
 .seal.worst{background:var(--xiong);border-color:var(--xiong);color:var(--card)}
