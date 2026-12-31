@@ -672,6 +672,8 @@ export function sanniangSay(lunarLabel: string | undefined, ev: string | null | 
 export const sujiDay = (cautions: string[] = []) => cautions.some((c) => /^民间习俗：|^寅日：彭祖百忌/.test(c) || /《剋择讲义》列为(大忌|嫁娶忌)/.test(c) || /女逢\S日凶——.*闽台通书口径/.test(c) || /说不宜建醮（/.test(c) /* 设斋建醮，《臞仙》点名说这天不宜：同级先给别的日子（第十五轮盲审） */);
 /** 丧事逢巳、亥的重日，《剋择讲义》说办丧事避开：等级不动，和辰日一样往后放（第十五轮盲审）。 */
 export const chongRi = (d: Pick<AlmanacJudgedData, 'zonghe'>) => !!d.zonghe?.why?.some((w) => w.includes('大重日'));
+/** 入殓、出殡逢岁破又逢复日（almanac.ts judgeAs 合成一句）：同级里有不逢的就排后，等级不变（官网第二十九轮盲审 k28）。 */
+export const fuPo = (d: Pick<AlmanacJudgedData, 'cautions'>) => d.cautions.some((c) => c.startsWith('这天是复日，又逢岁破'));
 /** 鬼月、中元（第八轮 R8：日课单鬼月的日子不标「最好」；server zongOf 婚嫁、开业鬼月再排后一位，同一认法）。 */
 export const guiyueDay = (cautions: string[] = []) => cautions.some((c) => /^民间习俗：(七月十五|农历七月)/.test(c));
 /** 这天碰上的俗忌叫什么（fix14 K2：x20、x9、x3、k8、k14，月份说明不再一律写「如春节、鬼月」）；和 sujiDay 同一份认法。 */
@@ -707,7 +709,7 @@ const addDay = (d: string, n: number) => { const x = new Date(`${d}T12:00:00Z`);
  *  不是丧事的（日课单按前一件挑、上吉次吉算一档）照旧：一档里有别的日子就让。 */
 export function nearFirst<T extends Pick<AlmanacJudgedData, 'date' | 'cautions' | 'zonghe' | 'soon'>>(days: T[], today = localDay(), sang = true): T[] {
   const near = [...days].sort((a, b) => (a.date < b.date ? -1 : 1));
-  const ok = (d: T) => !chongWang(d) && !(sang && chongRi(d)) && (!sujiDay(d.cautions) || (!!d.soon && d.date >= today && d.date < addDay(today, d.soon)));
+  const ok = (d: T) => !chongWang(d) && !(sang && (chongRi(d) || fuPo(d))) && (!sujiDay(d.cautions) || (!!d.soon && d.date >= today && d.date < addDay(today, d.soon)));
   const ti = (d: T) => (d.zonghe ? TIERS.indexOf(d.zonghe.tier) : 0);
   const i = near.findIndex((d, j) => !chongWang(d) && (ok(d) || (sang && !near.some((e, k) => k > j && ok(e) && ti(e) <= ti(d)))));
   return i > 0 ? [near[i], ...near.slice(0, i), ...near.slice(i + 1)] : near;

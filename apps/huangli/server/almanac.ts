@@ -21,7 +21,7 @@ import { duizhaoOf } from './duizhao';
 import { beforeJieOf, stackTips, zongheOf } from './zonghe';
 import { signShare, verifyShare } from './shareSign';
 import { ruleChangeOf } from './ruleChange';
-import { EVENT_LIST, RULESET, SANNIANG_DAYS, YANKE_FEST, yankeFestSay, folkFixedOf, folkFixedSay, LATE_RE, nearFirst, sujiDay, sujiNames, chongWang, chongRi, NO_SHAN, NO_YXJ, RULESET_TAG, URGENT_SANG, SOON_SANG, guiyueDay, noHourDay, canUse, ruleOf, TIERS, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, MAX_MONTH, MAX_DAY, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacDuizhao, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacZonghe, type Couple, type EventId, type Zhu, type ZongTier, compareTier } from '../src/domain/almanacShared';
+import { EVENT_LIST, RULESET, SANNIANG_DAYS, YANKE_FEST, yankeFestSay, folkFixedOf, folkFixedSay, LATE_RE, nearFirst, sujiDay, sujiNames, chongWang, chongRi, fuPo, NO_SHAN, NO_YXJ, RULESET_TAG, URGENT_SANG, SOON_SANG, guiyueDay, noHourDay, canUse, ruleOf, TIERS, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, MAX_MONTH, MAX_DAY, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacDuizhao, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacZonghe, type Couple, type EventId, type Zhu, type ZongTier, compareTier } from '../src/domain/almanacShared';
 import { bookOnly, bookRows, bookShare, bookTallyShort, type BestBooks } from '../src/domain/booksSay';
 import { EVENTS as YXJ_EVENTS, binlangMonth, coupleChecks, dayFacts, judge, marriageYear, today, TU_WANG, type DayFacts, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
@@ -539,10 +539,18 @@ function noYxj(d: AlmanacJudgedData, event: EventId): AlmanacJudgedData {
   return { ...d, reasons: [], ji: [], ...(d.jieOld ? { jieOld: { ...d.jieOld, reasons: [] } } : {}) };
 }
 
+/** 没填家里资料、按北京时间的整月判定：同一页要翻同一个月好几遍，留着用（第二十九轮盲审 k19：按事页头一个字要等两秒）。 */
+const MONTH_MEMO = new Map<string, AlmanacJudgedData[]>();
 function judgedMonth(month: string, event: EventId, couple?: Couple, zhu?: Zhu, tz?: Tz) {
-  return Array.from({ length: daysIn(month) }, (_, i) => {
-    return judgedOf(judgeAs(event, `${month}-${pad(i + 1)}`, couple), event, zhu, couple, tz);
-  });
+  const days = () => Array.from({ length: daysIn(month) }, (_, i) => judgedOf(judgeAs(event, `${month}-${pad(i + 1)}`, couple), event, zhu, couple, tz));
+  if (zhu || tz) return days();
+  const k = `${month}|${event}|${couple ? JSON.stringify(couple) : ''}`;
+  let got = MONTH_MEMO.get(k);
+  if (!got) {
+    if (MONTH_MEMO.size > 200) MONTH_MEMO.clear(); // 一格约 20 KB，Worker 只有 128 MB
+    MONTH_MEMO.set(k, (got = days()));
+  }
+  return [...got];
 }
 
 export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?: Zhu, tz?: Tz): AlmanacEventAnswer & { usesShan?: boolean } {
@@ -983,7 +991,7 @@ export function yearCount(month: string, event: EventId, couple?: Couple, from?:
         const j = judgeAs(event, `${mm}-${pad(i)}`, couple);
         const z = zongOf(event, j, j.facts, undefined, zhu, couple, 0, tz);
         const d = { level: j.level, zonghe: z, cautions: [...j.cautions, ...(isGood({ level: j.level, zonghe: z }) ? hourCaution(event, j.date, zhu, couple, z.why.includes(NO_HOUR_WHY) ? '次吉' : z.tier, tz) : [])] };
-        if (isGood(d) && canUse(event, d)) days.push({ date: j.date, tier: z.tier, ...(sujiSkip(j.cautions) || chongWang(d) || (URGENT_SANG.has(event) && chongRi(d)) ? { sj: true as const } : {}), ...(z.jump?.length ? { jump: true as const } : {}), ...(qingDay(j) ? { qm: true as const } : {}), ...(URGENT_SANG.has(event) ? { raw: { date: j.date, cautions: d.cautions, zonghe: z, ...(SOON_SANG[event] ? { soon: SOON_SANG[event] } : {}) } } : {}) });
+        if (isGood(d) && canUse(event, d)) days.push({ date: j.date, tier: z.tier, ...(sujiSkip(j.cautions) || chongWang(d) || (URGENT_SANG.has(event) && (chongRi(d) || fuPo(d))) ? { sj: true as const } : {}), ...(z.jump?.length ? { jump: true as const } : {}), ...(qingDay(j) ? { qm: true as const } : {}), ...(URGENT_SANG.has(event) ? { raw: { date: j.date, cautions: d.cautions, zonghe: z, ...(SOON_SANG[event] ? { soon: SOON_SANG[event] } : {}) } } : {}) });
       }
     }
     if (key) {
@@ -1110,7 +1118,7 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
   // 第十二轮回归 j1-4：丧事「最近能用」跳过的更早几天（俗忌、冲过世的人），免费也说为什么排后（同会员列表）
   // 立碑、修墓这类不赶时间的，也说同级里更早、因俗忌排后的那几天（今日页「最近可挑」点进来的常是它）
   const early1 = URGENT_SANG.has(event) ? () => true : (d: AlmanacJudgedData) => tierOf(d) === tierOf(top[0]) && (chongWang(d) || !!sujiNames(d.cautions).length);
-  const before = ZANG_EV.has(event) && top.length ? top.filter((d) => d.date < top[0].date && early1(d)).map((d) => ({ date: d.date, why: chongWang(d) ? '冲过世的人的生肖' : sujiNames(d.cautions)[0] ?? (chongRi(d) ? `${d.ganzhi[1]}日，老讲究叫「重日」，有的人家办丧事会避开，不介意的可以用` : '民间俗忌') })) : [];
+  const before = ZANG_EV.has(event) && top.length ? top.filter((d) => d.date < top[0].date && early1(d)).map((d) => ({ date: d.date, why: chongWang(d) ? '冲过世的人的生肖' : sujiNames(d.cautions)[0] ?? (chongRi(d) ? `${d.ganzhi[1]}日，老讲究叫「重日」，有的人家办丧事会避开，不介意的可以用` : fuPo(d) ? '逢岁破，又逢复日，讲究的人家另挑' : '民间俗忌') })) : [];
   // D-0038 第 4 条（p36-3）：有春节的月份，出行年前、年后各给最好的一天（和会员「年前／年后最好的是」同一挑法）
   // 介绍页首屏（scope=month）也要（第十轮 p36-N3）
   const cny = event === 'chuxing' ? all.find((d) => d.lunarLabel === '正月初一')?.date : undefined;

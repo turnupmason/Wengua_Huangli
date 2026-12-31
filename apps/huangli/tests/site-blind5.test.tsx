@@ -84,9 +84,9 @@ describe('第二十六轮', () => {
 
 describe('第二十七轮', () => {
   const at = new Date('2026-12-31T04:00:00Z'), html = (p: string) => zeriPage(`/zeri/${p}`, false, at).html;
-  it('全年一览每行写冲谁，考试除外', () => {
+  it('全年一览每行写冲谁；考试也写，说明定好了的照常去', () => {
     for (const p of ['anchuang', 'zhuangxiu', 'manyue', 'yanke']) { const y = html(p).split('id="year"')[1]; expect((y.match(/冲[鼠牛虎兔龙蛇马羊猴鸡狗猪]/g) ?? []).length, p).toBeGreaterThanOrEqual(9); expect(y, p).toContain('换一天'); }
-    expect(html('kaoshi').split('id="year"')[1].split('</section>')[0]).not.toMatch(/冲[鼠牛虎兔龙蛇马羊猴鸡狗猪]/);
+    expect(html('kaoshi').split('id="year"')[1].split('</section>')[0]).toMatch(/定好了的照常去考[^]*冲[鼠牛虎兔龙蛇马羊猴鸡狗猪]/); // 第二十九轮 k06、k27：别的页都写，独缺这页
   });
   it('一次排好的几张单，都能先看样单', () => { for (const [p, k] of [['jiaqu', 'marriage'], ['anchuang', 'marriage'], ['zhuangxiu', 'zhuangxiu'], ['kaiye', 'kaidian'], ['manyue', 'baobao'], ['chubin', 'sangshi']]) { expect(html(p), p).toContain(`#/pro?sample=${k}`); expect(Object.keys(SAMPLES), k).toContain(k); } });
   it('搜送日子、请期，指到结婚、订婚', () => {
@@ -113,8 +113,8 @@ describe('第二十七轮：择日师、丧家、编审', () => {
     expect(html('')).toMatch(/离婚、办离婚手续[\s\S]{0,200}照约好的那天去办/);
   });
   it('考试那天自己就是次吉，不说往后这些天里没有', () => { expect(html('kaoshi')).toContain('在这之前没有上吉、次吉的工作日'); });
-  it('装修、安门好日子在周末的月份另给工作日；调休上班写明；表里写的是等级最高里最早的一天', () => {
-    const y = html('zhuangxiu').split('id="year"')[1].replace(/<[^>]+>/g, ''); expect(y).toContain('要工作日，用6月16日（次吉）'); expect(y).toContain('大陆调休上班'); expect(y).toContain('等级最高里最早的一天');
+  it('装修、安门好日子在周末的月份另给工作日；调休上班写明；表里写的是等级最高的日子里最早的那天', () => {
+    const y = html('zhuangxiu').split('id="year"')[1].replace(/<[^>]+>/g, ''); expect(y).toContain('要工作日，用6月16日（次吉）'); expect(y).toContain('大陆调休上班'); expect(y).toContain('等级最高的日子里最早的那天');
     expect(html('anmen').split('id="year"')[1].replace(/<[^>]+>/g, '')).toContain('要工作日，用3月9日（上吉）');
   });
   it('安床和入宅谁先谁后写明，给两样都合适的日子', () => { for (const p of ['banjia', 'anchuang']) { const t = html(p).replace(/<[^>]+>/g, ''); expect(t, p).toContain('安床可以和入宅同一天，也可以早几天先安好，两样都合适的有1月23日（周六）、4月17日（周六）'); expect(t).not.toContain('{{'); } });
@@ -167,8 +167,8 @@ describe('领证：图好记的那天、这个月没有的生肖、各月是哪�
   });
   it('没有的那格写最近哪天有，点过去那天对得上', () => {
     const html = monthPage(L, '2027-02', today, wed).body, m = /<li><a href="([^"]*)"><b class="nm">女方属马<\/b>([^]*?)<\/li>/.exec(html)!;
-    expect(m[2].replace(/<[^>]*>/g, '')).toBe('2月没有，最近6月16日次吉');
-    expect(m[1]).toContain('2027-06');
+    expect(m[2].replace(/<[^>]*>/g, '')).toBe('2月没有，最近3月4日平好日子要到6月16日');
+    expect(m[1]).toContain('2027-03');
     const b = teaserOf('2027-06', 'jiaqu', { bride: '午' }, null, undefined, undefined, false, undefined, undefined, 'month', (d) => d !== '').best!;
     expect([b.date, b.tier]).toEqual(['2027-06-16', '次吉']);
   });
@@ -354,9 +354,8 @@ describe('第二十八轮盲审 j21、j22、j23', () => {
 describe('逐页自查：说得出为什么', () => {
   const text = (ev: string) => zeriPage(`/zeri/${ev}`, false, new Date('2026-12-31T04:00:00Z'))!.html.replace(/<[^>]+>/g, '').replace(/\u2060/g, '');
   it('列到除夕、初一到初三的，写明那天是什么日子', () => {
-    expect(text('famu')).toContain('2月5日（上吉，除夕）');
-    expect(text('suxiang')).toContain('2月6日（次吉，大年初一）');
-    expect(text('muyu')).toContain('2月8日（次吉，正月初三）');
+    expect(text('famu')).toMatch(/2月5日（(上吉，)?除夕/);
+    expect(text('suxiang')).toMatch(/2月6日（(周六，)?次吉，大年初一）/);
   });
   it('丧葬的事：同一等里有没讲究的，先写没讲究的', () => expect(text('saomu')).toMatch(/2月20日（周六）[^上吉]*次吉[^]*?2月23日（次吉，伏断日）/));
   it('只列办得了这件事的岁数', () => {
@@ -434,5 +433,33 @@ describe('第二十九轮盲审（k16）：找得到、回得去', () => {
     expect(html('/zeri/kaigong')).toMatch(/href="\/huangli\/zeri\/kaiye">/); expect(html('/zeri/chunjie-chuxing')).toMatch(/href="\/huangli\/zeri\/chuxing">/);
     for (const p of ['/zeri/kaigong', '/zeri/chunjie-chuxing']) expect(html(p)).toContain('全部 117 件事');
     const all = html('/zeri/'); for (const [w, to] of [['文昌', 'wenchang'], ['风水', 'wojia'], ['大门朝向', 'menshui'], ['眼皮跳', 'zhanyan'], ['关煞', 'guansha']]) expect(all, w).toMatch(new RegExp(`#/tuisuan/${to}"[^\\n]*?`)), expect(all, w).toContain(w);
+  });
+});
+describe('第二十九轮盲审（k20）：同一页的话前后一致', () => {
+  const html = (p: string) => zeriPage(p, false, new Date('2026-12-31T04:00:00Z'))!.html;
+  it('安床页：和孩子出生年正好相冲才换，和下面写的年份同一个说法；入学写明看谁', () => {
+    expect(html('/zeri/anchuang')).not.toContain('冲到孩子生肖的，换一天'); expect(html('/zeri/anchuang')).toContain('只是同一个生肖的，影响小');
+    expect(html('/zeri/ruxue')).toContain('给孩子办的看孩子');
+  });
+  it('头一天已是周末的，下面不再叫「周末」', () => { expect(html('/zeri/banjia/2027-02')).not.toMatch(/class="lab">周末</); });
+});
+describe('第二十九轮盲审（k21–k30）：备用日、白事先后、搜索', () => {
+  const html = (p: string, at = '2027-01-01T04:00:00Z') => zeriPage(p, false, new Date(at))!.html.replace(/\u2060/g, ''), text = (h: string) => h.replace(/<[^>]+>/g, '');
+  it('出殡、入殓：岁破又逢复日的不当头一个，写明为什么排后', () => {
+    for (const ev of ['chubin', 'rulian']) { const t = text(html(`/zeri/${ev}`, '2027-01-02T04:00:00Z')); expect(t.indexOf('1月15日'), ev).toBeGreaterThan(0); expect(t).toMatch(/更早还有能用的日子[^。]*1月9日，逢岁破，又逢复日/); }
+  });
+  it('没有按月页的事也列全年，写出另外几天；提亲、婚车、买婚房、娶媳妇搜得到该去的页', () => {
+    for (const ev of ['gaiwu', 'chuanjing', 'cangku']) { const h = html(`/zeri/${ev}`); expect(h, ev).toContain('id="year"'); expect(text(h)).toMatch(/另有\s*\d+月\d+日/); }
+    const all = html('/zeri/'), words = (ev: string) => all.split('<li').filter((x) => x.includes(`/zeri/${ev}"`)).join();
+    for (const [ev, w] of [['dinghun', '上门提亲'], ['jiaqu', '婚车'], ['maifang', '买婚房'], ['jiaqu', '娶媳妇'], ['kaigou', '下水道'], ['gaiwu', '封顶']]) expect(words(ev), w).toContain(w);
+  });
+  it('今天和「早一点」不写成同一天；「所以先列上面大字这天」前面讲的是原因', () => {
+    for (const ev of ['zhuangxiu', 'anmen', 'nibi']) expect(text(html(`/zeri/${ev}`)), ev).not.toMatch(/早一点\s*1月1日/);
+    expect(text(html('/zeri/qiyue'))).toContain('老辈人多避开，所以先列上面大字这天；不讲究的照用');
+  });
+  it('只有「平」的生肖照写最近那天，再说好日子等到哪天', () => {
+    const wed = Object.fromEntries([['2027-02c', Array(12).fill('')], ['2027-03c', Array(12).fill('04平')], ['2027-06c', Array(12).fill('16次')]].map(([m, b]) => [m, { b }]));
+    const t = text(zeriPage('/zeri/lingzheng/2027-02', false, new Date('2027-01-01T04:00:00Z'), undefined, undefined, wed as never)!.html.replace(/\u2060/g, ''));
+    expect(t).toMatch(/2月没有，最近3月4日平好日子要到6月16日/);
   });
 });

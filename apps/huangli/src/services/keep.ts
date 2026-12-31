@@ -287,8 +287,9 @@ const muteItem = (id: string, v: unknown): unknown => {
   swapped++;
   return Object.fromEntries(Object.entries(v).filter(([k, x]) => !((k === 'n' || k === 'j') && sos(x))));
 };
-/** 还没到的生日就是预产期：等于写明家里有孕妇，和「家有孕妇」一样不进账号；到了那天才当孩子的生日存。 */
-const unborn = (path: string[], v: unknown) => path[1] === 'kids' && String((v as { birth?: string }).birth) > ymd(new Date());
+/** 还没到的生日就是预产期：等于写明家里有孕妇，和「家有孕妇」一样不进账号；到了那天才当孩子的生日存。
+ *  还勾着「家有孕妇」的，日子过了也不当作已经出生：等填了宝宝哪天出生（勾就去掉了），或过了六周（homeLine bornAsk 问到那时）才存（官网第二十九轮盲审 k30）。 */
+const unborn = (path: string[], v: unknown) => { if (path[1] !== 'kids') return false; const { sets } = loadStore(); return String((v as { birth?: string }).birth) > ymd(new Date(Date.now() - (sets[setKeys(sets).indexOf(path[0])]?.pregnant ? 42 * 864e5 : 0))); };
 /** 不进账号的：替客户存的那套和它的日子，像求助的那几天，预产期，还有 homeOnly。 */
 const localOnly = (id: string, v: unknown) => { const { key, path } = parseId(id)!; return homeOnly(id) || saidDay(id) || (key === 'jia' ? isClient(path[0]) || unborn(path, v) : key === 'picked' && isClient((v as { j?: string }).j)); };
 /** 本机现在有的，全部（存成文件用）；给了 part 是能存到账号的那一份。 */

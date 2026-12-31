@@ -232,7 +232,7 @@ describe('第八轮盲审', () => {
   });
   it('书上另说不宜、可不算票的，给一天没有这一条的', () => {
     expect(text(/<section class="card ans">[\s\S]*?<\/section>/.exec(html('shezhai'))![0])).not.toContain('另说这天不宜建醮'); // 同级里先给没有这一条的（第十五轮）；下面几行的日子有这一条的照写
-    expect(text(html('saomu'))).toMatch(/介意的用\d+月\d+日（[上次]吉）；清明、冬至照习俗扫墓的不用理会/);
+    expect(text(html('saomu'))).toMatch(/介意的用\d+月\d+日（[上次]吉）(?:；\d+月\d+日也是[上次]吉[^；。]*)?；清明、冬至照习俗扫墓的不用理会/);
     expect(text(html('xingfan'))).toContain('《协纪》说这天忌「出行」');
   });
   it('结婚写明周末有没有；正月理发、调休上班写一声', () => {

@@ -280,7 +280,7 @@ describe('关掉、登出、换账号、共用电脑', () => {
     expect(await turnOn('ann', ['home'], seen)).toBe('look');
     expect(days()).toEqual(['2027-01-03']);
   });
-  it('预产期不进账号：早先存上去的收回，本机的留着；到了那天才当孩子存', async () => {
+  it('预产期不进账号：早先存上去的收回，本机的留着；到了那天、家有孕妇还勾着的也不存，满六周才当孩子存', async () => {
     const due = '2027-05-20', kid = idOf('jia', '我家', 'kids', due), row = { name: '老二', birth: due };
     putStore({ cur: 0, sets: [{ name: '我家', birth: '1990-01-01', pregnant: true, kids: [row] }] } as never);
     await on();
@@ -294,6 +294,8 @@ describe('关掉、登出、换账号、共用电脑', () => {
     expect(inCloud()[kid]?.v ?? null).toBeNull();
     expect(loadStore().sets[0].kids).toEqual([row]);
     later(Date.parse('2027-05-21T00:00:00Z') - clock); await settle();
+    expect(inCloud()[kid]?.v ?? null).toBeNull(); // 没说生了，不当作已经出生（官网第二十九轮盲审 k30）
+    later(Date.parse('2027-07-02T12:00:00Z') - clock); await settle();
     expect(inCloud()[kid].v).toEqual(row);
     expect(loadStore().sets[0].kids).toEqual([row]);
   });

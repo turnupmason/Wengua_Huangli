@@ -40,7 +40,7 @@
 @font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-e07416aa5f.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 @font-face { font-family: 'WenguaDot'; src: url('/huangli/app/intro/dot-e3b7af52bf.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+2022; } /* 产品名中间的「•」各处一样大（docs/site/make-dot-font.py） */
 /* 繁体的宋体，和网页版繁体用同一份（scripts/build-ui-fonts.py 改名）；只写在繁体的字体里，看简体的不下 */
-@font-face { font-family: 'WG Fan'; src: url('/huangli/app/assets/fan-600-e4716fbf.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'WG Fan'; src: url('/huangli/app/assets/fan-600-03c8d9fa.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 :root {
   --xuan: #f8f5ec; --xuan-2: #f1ebdd; --card: #fffdf7; --mo: #211f1a; --mo-2: #4a453c; --mo-3: #665f52; --rule: rgba(31, 28, 23, .1); --rule-2: rgba(31, 28, 23, .18);
   --ji: #226243; --xiong: #9e382c; --jin: #805713; --zhu-2: #1d2c28; --on-zhu: #f8f5ec; --hong-bg: rgba(31, 28, 23, .05);
@@ -832,7 +832,7 @@ body { text-spacing-trim: space-all; }
       <li><a href="/huangli/zeri/titai">剃胎头</a></li>
       <li><a href="/huangli/zeri/kaigong">年后<wbr>开工</a></li>
       <li><a href="/huangli/zeri/dongtu">破土<wbr>动工</a></li>
-      <li><a href="/huangli/zeri/shoucai">收账</a></li>
+      <li><a href="/huangli/zeri/maifang">买房<wbr>过户</a></li>
       <li><a href="/huangli/zeri/qifu">祈福<wbr>还愿</a></li>
       <li><a href="/huangli/zeri/saomu">扫墓<wbr>祭墓</a></li>
       <li><a href="#cal">初一<wbr>十五</a></li>
@@ -941,7 +941,7 @@ body { text-spacing-trim: space-all; }
         <a href="/huangli/app/#/tuisuan/qiming"><b>起名 ›</b>填姓和生日配名字；想好的名字，也能看笔画和读音。</a>
         <a href="/huangli/app/#/tuisuan/hehun"><b>八字合婚 ›</b>填两人的生日，看合不合、哪年哪月宜结婚。</a>
         <a href="/huangli/app/#/tuisuan/yingqin"><b>迎亲方位 ›</b>按新娘属相和婚期，看上下车面朝哪边、婚床怎么摆。</a>
-        <a href="/huangli/app/#/tuisuan/wenchang"><b>文昌位与考试 ›</b>按孩子生日，看书桌放哪一边、哪些日子和时辰去报名拜师好，考试那天好不好。</a>
+        <a href="/huangli/app/#/tuisuan/wenchang"><b>文昌位与考试 ›</b>按考试的人的生日，看书桌放哪一边、哪些日子和时辰去报名拜师好，考试那天好不好。</a>
         <a href="/huangli/app/#/tuisuan/guansha"><b>小儿关煞 ›</b>老人说孩子「犯了什么关」，用白话讲清意思和做法。</a>
       </div>
       </details>
@@ -1095,7 +1095,7 @@ body { text-spacing-trim: space-all; }
       <details open id="bibi"><summary><span>免费的黄历那么多，这个有什么不同？</span></summary><p>常见的黄历多只列宜、忌两栏，不说出自哪部书。这里把八部择日书摆在一起，几部说宜、几部说忌、为什么定这一等，都写给你看；说法不一也照实写。没有广告，不用登录。平常随手看宜忌，免费版就够用；搬家、结婚、开业这样的大事，要在其余日子里挑、按你家细算的，再考虑会员。</p></details>
       <details><summary><span>完全不懂黄历，能用吗？</span></summary><p>能。点「选日子」，选一件要办的事，就能免费看这个月哪天最好。只有「平」时，会标明「可以考虑」；一天都不合适的，告诉你往后最近哪天好。会员还能看逐日理由，术语附白话解释。</p></details>
       <details><summary><span>为什么有些日子和纸本黄历不一样？</span></summary><p>纸本黄历一般照自家用的那部通书印宜忌。这里的宜忌由几部古书合看排出：宜栏只列合看上吉、次吉的事，忌栏列大凶的、两部以上书说忌的，和「今日」页开头那句话里劝你改天的小事（比如理发）；其余每件事这天是什么等级，在宜忌下面也能查到。所以有的日子纸本上写着宜，这里没有列，或者反过来。要办哪件事，去「选日子」看那件事。</p></details>
-      <details><summary><span>家里有孕妇，能看胎神吗？</span></summary><p>能，免费。「今日」每天写明当天胎神在哪一处、哪个方位；在「我家」勾上家有孕妇，这一行会放到上面显眼处。孕期里，那一处少动土、少钉钉子、少搬动重物。这是旧时的讲究，没有医学依据；孕期身体上的事，请听医生的。</p></details>
+      <details><summary><span>家里有孕妇，能看胎神吗？</span></summary><p>能，免费。「今日」每天写明当天胎神在哪一处、哪个方位；在「我家」勾上家有孕妇，这一行会放到上面显眼处。孕期里，那一处少动土、少钉钉子、少搬动重物。这是旧时的讲究，没有医学依据；孕期身体上的事，请听医生的。 <a class="ml" href="/huangli/app/#/today?jia=1">看今天胎神在哪 ›</a></p></details>
       <details><summary><span>家里的生日、忌日，能排在一起看吗？</span></summary><p>能。右上角「我的」里有「我们家的一年」：填过的生日、忌日、过节和定好的事排在一张上，写明哪天过、几点好、冲到家里谁。最近一两个月（这个月剩下不到三件事的，连下个月）免费看，后面的月份只列名目，不写哪天；全年和打印（也能存成 PDF）要会员。农历生日每年自动换成公历。</p></details>
       <details><summary><span>家里人的生日会上传吗？</span></summary><p>除了预产期，选日查询不会上传完整生日、出生时刻或称呼。「我家」的完整资料默认只在当前设备；登录后可以自己打开「存到账号」存一份，随时能删。日课单只在当前设备。</p><p>服务器会按需要收到生年干支、「我家」里是不是只填了你一个人、房屋或墓地朝向、生肖、父母是否健在的选项，以及办事地的时区标识或与世界标准时间的时差。勾选「家有孕妇」的，免费看安床、安灶、搬家每月最好的一天时，会发送这个选项和填了的预产期，算完不保存。<a class="ul" href="/privacy#almanac">查看隐私政策</a></p></details>
       <details><summary><span>分享给别人时，会<span class="nw">带上</span>家人的资料吗？</span></summary><p>图片和文字可能写有家人称呼、生肖或生年干支，发送前请先核对。「今日」的二维码和链接只带日期和时差。选日链接还会带上事项和选日结果，婚嫁等事项可能带双方生肖、父母是否健在的选项。</p></details>
@@ -1159,7 +1159,7 @@ body { text-spacing-trim: space-all; }
 </section>
 
 </main>
-<dialog class="zoom" tabindex="-1" aria-label="日课单大图"><div><span>滑动或按方向键看</span><button class="btn" type="button">关闭</button></div><div class="zoom-pan" tabindex="0" role="group" aria-label="日课单，可以拖动"><img alt=""></div></dialog>
+<dialog class="zoom" tabindex="-1" aria-label="日课单大图"><div><span>滑动或按方向键看</span><button class="btn" type="button">关闭</button></div><p class="zoom-err" role="status" hidden>大图没取到，这是小图。请检查网络，关掉再点一次。</p><div class="zoom-pan" tabindex="0" role="group" aria-label="日课单，可以拖动"><img alt=""></div></dialog>
 <footer class="gfoot"><div class="wrap">
   <div><p class="fb"><svg viewBox="20 18 60 66" aria-hidden="true"><path d="M20 18h13v7h-6v59h-7zM39 18h41v66h-7V25H39zM35 38h12v6H35zM53 38h12v6H53zM35 51h30v6H35zM35 64h30v6H35z"/></svg><b>问卦</b></p><p>做有出处的黄历与易学应用。</p><a href="mailto:support@wengualabs.com">support@wengualabs.com</a></div>
   <nav aria-label="页脚">
@@ -1177,8 +1177,8 @@ try { if (localStorage.getItem('huangli.trial.used') === '1') document.querySele
 // 字表只收本页用到的字和词，由 apps/huangli/tests/site-fanti.test.ts 从 App 的 src/domain/fanti.ts 生成：
 // 改了本页文字后跑 MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts 重做；没重做的话这个测试会失败。
 // <fanti>
-var FJ = '问黄历领证开业试个么课单价见题帮关于们这说听谁择书摆别为话诉选办结签约发装数过后没广录几点费里会员钱样来给认农节气对记讲头据换论变传东晋许协纪诹览庆编鳌枢总评权学凤义继复宁两贼级响写着张虑儿聪钟门冲动时与当矶图减师阳统国内间罗盘纸处坏筛荐买余随细针标绿属梦类还车订宝满账愿扫营杂项财务丧坟寿殡殓灵斩种户带进条馆号较并绞杀请岁克阴归规则竖诸无连资档语横红电设备机导盖长苹词经从腊浏码鸣诞斋宫读笔画欢虚构栋树温详亲边报适顺该辈现丢烫喷鹊残册页万祯旧辑陈删绍维吴线丰荣宽断叶实亿转钦谬镜乌华术训鉴运笺济风诠诀铅弹检区货币汇马镑欧划续网银暂税阅邮体准误错额确销软吗参栏够释劝妇显钉医预产询称识隐链双载脑将组铺屡补库湾龄郑专脉废调终杨离绝迁晖蚁灭诗烧驹栈键闭应仅浅络众赶饭远贵压礼脚';
-var FF = '問黃曆領證開業試個麼課單價見題幫關於們這說聽誰擇書擺別為話訴選辦結簽約發裝數過後沒廣錄幾點費裡會員錢樣來給認農節氣對記講頭據換論變傳東晉許協紀諏覽慶編鰲樞總評權學鳳義繼復寧兩賊級響寫著張慮兒聰鐘門沖動時與當磯圖減師陽統國內間羅盤紙處壞篩薦買餘隨細針標綠屬夢類還車訂寶滿帳願掃營雜項財務喪墳壽殯殮靈斬種戶帶進條館號較並絞殺請歲剋陰歸規則豎諸無連資檔語橫紅電設備機導蓋長蘋詞經從臘瀏碼鳴誕齋宮讀筆畫歡虛構棟樹溫詳親邊報適順該輩現丟燙噴鵲殘冊頁萬禎舊輯陳刪紹維吳線豐榮寬斷葉實億轉欽謬鏡烏華術訓鑑運箋濟風詮訣鉛彈檢區貨幣匯馬鎊歐劃續網銀暫稅閱郵體準誤錯額確銷軟嗎參欄夠釋勸婦顯釘醫預產詢稱識隱鏈雙載腦將組鋪屢補庫灣齡鄭專脈廢調終楊離絕遷暉蟻滅詩燒駒棧鍵閉應僅淺絡眾趕飯遠貴壓禮腳';
+var FJ = '问黄历领证开业试个么课单价见题帮关于们这说听谁择书摆别为话诉选办结签约发装数过后没广录几点费里会员钱样来给认农节气对记讲头据换论变传东晋许协纪诹览庆编鳌枢总评权学凤义继复宁两贼级响写着张虑儿聪钟门冲动时与当矶图减师阳统国内间罗盘纸处坏筛荐买余随细针标绿属梦类还车订宝满户愿扫营杂项财务丧坟寿殡殓灵斩种带进条馆号较并绞杀请岁克阴归规则竖诸无连资档语横红电设备机导盖长苹词经从腊浏账码鸣诞斋宫读笔画欢虚构栋树温详亲边报适顺该辈现丢烫喷鹊残册页万祯旧辑陈删绍维吴线丰荣宽断叶实亿转钦谬镜乌华术训鉴运笺济风诠诀铅弹检区货币汇马镑欧划续网银暂税阅邮体准误错额确销软吗参栏够释劝妇显钉医预产询称识隐链双载脑将组铺屡补库湾龄郑专脉废调终杨离绝迁晖蚁灭诗烧驹栈键闭络应仅浅众赶饭远贵压礼脚';
+var FF = '問黃曆領證開業試個麼課單價見題幫關於們這說聽誰擇書擺別為話訴選辦結簽約發裝數過後沒廣錄幾點費裡會員錢樣來給認農節氣對記講頭據換論變傳東晉許協紀諏覽慶編鰲樞總評權學鳳義繼復寧兩賊級響寫著張慮兒聰鐘門沖動時與當磯圖減師陽統國內間羅盤紙處壞篩薦買餘隨細針標綠屬夢類還車訂寶滿戶願掃營雜項財務喪墳壽殯殮靈斬種帶進條館號較並絞殺請歲剋陰歸規則豎諸無連資檔語橫紅電設備機導蓋長蘋詞經從臘瀏帳碼鳴誕齋宮讀筆畫歡虛構棟樹溫詳親邊報適順該輩現丟燙噴鵲殘冊頁萬禎舊輯陳刪紹維吳線豐榮寬斷葉實億轉欽謬鏡烏華術訓鑑運箋濟風詮訣鉛彈檢區貨幣匯馬鎊歐劃續網銀暫稅閱郵體準誤錯額確銷軟嗎參欄夠釋勸婦顯釘醫預產詢稱識隱鏈雙載腦將組鋪屢補庫灣齡鄭專脈廢調終楊離絕遷暉蟻滅詩燒駒棧鍵閉絡應僅淺眾趕飯遠貴壓禮腳';
 var FW = '理发 理髮 登录 登入 复核 複核 钟表 鐘錶 周年 週年 三周 三週 打印 列印 委托 委託 设备 裝置 导出 匯出 导入 匯入 一周 一週 反复 反覆 辟谬 闢謬 周末 週末 邮箱 電郵 重复 重複 默认 預設 链接 連結 合伙 合夥 注解 註解 注明 註明 周日 週日 周一 週一 周二 週二 周三 週三 周四 週四 周五 週五 周六 週六 服务器 伺服器';
 function toFan(s) {
   var o = '', i, w, k, c, n;
@@ -1380,7 +1380,7 @@ document.querySelectorAll('[data-until]').forEach(function (x) { x.hidden = new 
     if (limited()) return;
     fetch('/huangli/zeri/' + e).then(function (x) { return x.ok ? x.text() : ''; }).then(function (t) {
       var s = t.replace(/<script[^]*?<\/script>|<[^>]+>|\s|&nbsp;/g, ''), d = /(?:赶时间|早一点)\d+月\d+日（周.）[^，]{0,8}放假，要工作日用(\d+月\d+日)（(.+?)）/.exec(s) || /(?:赶时间|早一点)(\d+月\d+日)（周.）.*?(上吉|次吉|平)/.exec(s), a = document.getElementById('ask-soon');
-      if (!d || !cur || cur.dataset.e !== e) return;
+      if (!d || !cur || cur.dataset.e !== e || (a.textContent = '', a.parentNode).textContent.replace(/[\s\u2060]/g, '').indexOf(d[1]) >= 0 /* 上面已经写了这一天 */) return;
       a.textContent = (L[57] + d[1].replace(/(\d+)/g, ' $1 ').trim().replace(/ /g, '\u00a0') + '（' + d[2] + '）') + ' ›'; a.href = lk('/huangli/zeri/' + e); a.hidden = false;
     }).catch(function () { /* 断网：不写 */ });
   }
@@ -1547,14 +1547,15 @@ window.addEventListener('pageshow', function (event) {
 showEstimate();
 // 日课单在本页放大，照原来的大小拖着看；不支持弹层的浏览器照旧打开图片
 (function () {
-  var box = document.querySelector('.zoom'), big = box.querySelector('img');
+  var box = document.querySelector('.zoom'), big = box.querySelector('img'), err = box.querySelector('.zoom-err');
+  big.onerror = function () { err.hidden = false; };
   [].forEach.call(document.querySelectorAll('.pro-zoom, .pro-zoom-t'), function (link) { link.addEventListener('click', function (e) {
     var small = link.querySelector('img'), red = !!small && /\/pro(-fan)?\.webp/.test(small.src);
     link.href = small ? small.src.replace(/(pro|sheet-wed-client|sheet-wed-master)(-fan)?\.webp/, '$1-lg$2.webp') : link.href.replace(/(-fan)?\.webp/, (document.documentElement.lang === 'zh-Hant' ? '-fan' : '') + '.webp');
     if (!box.showModal || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault(); big.src = link.href; big.alt = small ? small.alt : link.dataset.say; box.showModal(); if (e.detail) box.focus();
+    e.preventDefault(); err.hidden = true; big.style.background = small ? 'center / contain no-repeat url(' + small.src + ')' : ''; big.src = link.href; big.alt = small ? small.alt : link.dataset.say; box.showModal(); if (e.detail) box.focus();
     try { history.pushState(Object.assign({}, history.state, { zoom: 1 }), ''); } catch (x) { /* 写不了历史：返回照旧离开 */ }
-    var pan = box.querySelector('.zoom-pan'); big.decode().catch(function () {}).then(function () { pan.scrollTop = 0; pan.scrollLeft = red ? pan.scrollWidth : (pan.scrollWidth - pan.clientWidth) / 2; }); // 竖排从右边读起；横排的标题在正中，先停中间（第二十九轮盲审 k14）
+    var pan = box.querySelector('.zoom-pan'); big.decode().catch(function () {}).then(function () { pan.scrollTop = 0; pan.scrollLeft = red ? pan.scrollWidth : 0; }); // 竖排从右边读起；横排的标题在正中，先停中间（第二十九轮盲审 k14）
   }); });
   box.addEventListener('click', function (e) { if (e.target === box || e.target.closest('button')) box.close(); });
   box.addEventListener('close', function () { if (history.state && history.state.zoom) history.back(); });

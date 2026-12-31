@@ -1838,7 +1838,7 @@ export function d28Tips(id: EventId, f: DayFacts): string[] {
     is('xiuzao anzang') && afterEclipse(f) && '这天在日食或月食后七天内：《天元乌兔经》说食后七天动工、安葬也忌，只提醒',
     // Q60 重丧三、九月己日；Q62 复日两干
     is('anzang rulian chubin') && (f.monthNo === 3 || f.monthNo === 9) && f.gan === '己' && '三月、九月的己日：《玉匣记》刻本、《鳌头通书》把它算作重丧日（这里照《永吉通书》取戊日），只提醒',
-    is('anzang rulian chubin') && fd && '这天是复日：有的书把这一天也算作重丧日（重丧另说），只提醒',
+    is('anzang rulian chubin') && fd && `这天是复日${is('rulian chubin') && suiPo(f) ? '，又逢岁破（冲当年太岁）' : ''}：有的书把这一天也算作重丧日（重丧另说），只提醒`,
     // Q61 冬至、夏至当日
     ((f.jieqi === '冬至' && is('chuanjing dongtu pingji')) || (f.jieqi === '夏至' && is('pingji gaiwu shangliang'))) && `${f.jieqi}当天：古书说这天不宜${f.jieqi === '冬至' ? '穿井、破土、平基' : '平基、盖屋、上梁'}，只提醒`,
     // Q63 日游神
