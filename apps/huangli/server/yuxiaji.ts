@@ -1968,6 +1968,8 @@ const shiSay = (s: string) => (/^日[出入]$/.test(s) ? s : `${s.split('').join
 /** 大寒后五日到立春前（岁官交承）：[头一天, 立春]。 */
 const suiGuan = memo((y: number): [string, string] => { const t = Solar.fromYmd(y, 6, 1).getLunar().getJieQiTable(); const dh = t['大寒']; return [Solar.fromYmd(dh.getYear(), dh.getMonth(), dh.getDay()).next(5).toYmd(), t['立春'].toYmd()]; });
 /** 1.32.0（D-0028 Q79、Q80、Q81 补落）：两说并列、补反方的说明（命中那天那件事才说；等级不变）。R-YXJ-1V0-012。 */
+/** 《协纪》卷十「土王用事」所忌里点了名、各事规则里没列的：只说明，等级不变（官网第二十五轮盲审：砌墙、栽种推荐的那天在土王用事里，页面没提）。 */
+export const TU_WANG: Partial<Record<EventId, string>> = { xiuzao: '修造动土', xiufang: '修造动土', xiuchu: '修造动土', kaitang: '动土', zhuqiang: '修墙', nibi: '修饰墙面', xiuqiao: '修路', chaiwu: '拆屋拆墙', zaizhong: '栽种', zaihua: '栽种' };
 export function d28Say(id: EventId, f: DayFacts, ji: string[] = []): string[] {
   const m = f.monthNo - 1;
   const is = (ids: string) => ids.split(' ').includes(id);
@@ -1986,6 +1988,7 @@ export function d28Say(id: EventId, f: DayFacts, ji: string[] = []): string[] {
     is('xiuzao') && f.jianchu === '建' && '这天是建日：《选择求真》说建日不宜修造（建日不动土），和这里的判断一致',
     is('shangren') && '辰卯寅丑子亥戌酉申未午巳'[m] === f.zhi && '六仪日：《选择求真》说上任宜六仪；等级照旧，只提醒',
     is('dongtu kaigou chuanjing cangku zuoce andui shigu') && f.tuWang && !isTuWang(Solar.fromYmd(...(f.date.split('-').map(Number) as [number, number, number])).next(-1).toYmd()) && '土王用事第一天：这里按太阳走到四立前十八度起算；也有书按四立前十八天起算，起点偶尔差一天',
+    f.tuWang && TU_WANG[id] && `这天在「土王用事」期间（立春、立夏、立秋、立冬前约十八天）：《协纪辨方书》说忌${TU_WANG[id]}；同级先给别的日子，等级照旧，只说明`,
     ji.some((x) => /^天贼/.test(x)) && '天贼日各书排法不全一样，这里是通书的排法（《协纪辨方书》《星历考原》另有一种排法），只说明' /* 第九轮 F2：页顶也会列这句，不以「天贼日：」起头（plain 会说成「这天是天贼日」） */,
     is('gaizang') && '改葬：《地理辨正疏》说曾葬凶地再改葬吉地，要等旧坟恶气全消，没法按年月算；这里仍按日子判，只说明',
     is('xietu') && [[6, 13], [20, 29], [36, 43], [50, 59]].some(([a, b]) => JIAZI.indexOf(f.ganzhi) > a && JIAZI.indexOf(f.ganzhi) < b) && '《造命宗镜集》说谢土宜庚午到丁丑、甲申到癸巳、庚子到丁未、甲寅到癸亥这四段（共三十六天），这天在段内；这里照《玉匣记》只取各段起讫的八天，只提醒',

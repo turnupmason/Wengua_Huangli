@@ -23,7 +23,7 @@ import { signShare, verifyShare } from './shareSign';
 import { ruleChangeOf } from './ruleChange';
 import { EVENT_LIST, RULESET, SANNIANG_DAYS, YANKE_FEST, yankeFestSay, folkFixedOf, folkFixedSay, LATE_RE, nearFirst, sujiDay, sujiNames, chongWang, chongRi, NO_SHAN, NO_YXJ, RULESET_TAG, URGENT_SANG, SOON_SANG, guiyueDay, noHourDay, canUse, ruleOf, TIERS, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, MAX_MONTH, MAX_DAY, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacDuizhao, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacZonghe, type Couple, type EventId, type Zhu, type ZongTier, compareTier } from '../src/domain/almanacShared';
 import { bookOnly, bookRows, bookShare, bookTallyShort, type BestBooks } from '../src/domain/booksSay';
-import { EVENTS as YXJ_EVENTS, binlangMonth, coupleChecks, dayFacts, judge, marriageYear, today, type DayFacts, type Judged } from './yuxiaji';
+import { EVENTS as YXJ_EVENTS, binlangMonth, coupleChecks, dayFacts, judge, marriageYear, today, TU_WANG, type DayFacts, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
 import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
 import { DG_YEAR_MAX, DG_YEAR_MIN, donggongOf } from './donggong';
@@ -360,6 +360,11 @@ export function shuBack(event: EventId, why: string[], cautions: string[], ji: s
     ji.some((x) => /^伏断日\S*：\S*所忌/.test(x)) && '伏断日（书点名这件事忌）',
   ].filter((x): x is string => !!x);
 }
+/** 入殓、出殡逢岁破（日支冲当年太岁）：书上不因此降等，通书多标出来，写一声（2026-12-30 官网第七轮盲审）。 */
+const SUI_PO = new Set<EventId>(['rulian', 'chubin', 'gaiwu', 'qiyue', 'maifang', 'dinghun', 'fenjia', 'anzao', 'libei', 'pochou', 'chuling', 'kaiguang', 'xiuqiao', 'dingsang',
+  // 第十五轮盲审：同一天有的页写、有的页不写
+  'zhuangxiu', 'xiufang', 'xiuchu', 'zuoce', 'chuanjing', 'cangku', 'kaitang', 'pingji', 'jiama', 'zhuqiang', 'kaigou', 'xietu', 'chaiwu', 'chuhuo', 'chengfu', 'anling', 'hulingcuo', 'rulingcuo', 'fuzang', 'shigu', 'gaizang', 'shoumu', 'shengji', 'caishouyi']); // 要紧的事才说；出行、搬家这类规则里已算进等级
+export const suiPoOf = (ev: EventId, d: string, f: DayFacts = dayFacts(d)) => SUI_PO.has(ev) && chongZhi(f.ganzhi) === f.yearGanzhi[1];
 /** D-0037 Q1 B：婚嫁、订婚、入宅、开业、宴客（满月酒、百日同）逢这几样俗忌，有低一档但不逢俗忌的日子时不当第一张（跨档排后，等级不变；almanacShared compareZonghe 认 zonghe.jump）。 */
 const JUMP_EV = new Set<EventId>(['jiaqu', 'dinghun', 'banjia', 'kaiye', 'yanke']);
 const JUMP_RE = /^民间习俗：(正月初一（春节）一般不办喜事|正月初三俗称「赤狗日」|正月十五元宵|除夕在家团圆守岁)/;
@@ -379,7 +384,8 @@ export function zongOf(event: EventId, j: Pick<Judged, 'date' | 'level'> & { cau
   // 没带 cautions 的调用（今日页宜栏）按同一份判语补上，免得今日页和选日子等级不一
   const jc = j.cautions && j.ji ? { cautions: j.cautions, ji: j.ji } : judgeAs(event, j.date, couple);
   const cs = j.cautions ?? jc.cautions;
-  const sb = shuBack(event, z.why, cs, jc.ji);
+  // 官网第二十五轮盲审：同是次吉，逢岁破、写着「讲究的人家另挑」的排在没忌讳的前面。同级排后，等级不变；丧事不宜久等，仍先看远近
+  const sb = [...shuBack(event, z.why, cs, jc.ji), ...(!URGENT_SANG.has(event) && suiPoOf(event, j.date, f) ? ['岁破日（冲当年太岁，讲究的人家另挑）'] : []), ...(f.tuWang && TU_WANG[event] ? [`土王用事期间（《协纪》说忌${TU_WANG[event]}）`] : [])];
   const back = (none || hc.some((c) => LATE_RE.test(c)) ? 1 : 0) + (sujiOf(j.cautions) ? 1 : 0) + guiyue + nian + xb.length + (sb.length ? 1 : 0);
   // 1.34.0（D-0031，R-YXJ-1X0-001）：只提醒的旧书讲究放进结论——说忌的每条同级排后、说吉的排前；说忌的同一天两条以上降一等。
   const s = stackTips(z, cs, event);
