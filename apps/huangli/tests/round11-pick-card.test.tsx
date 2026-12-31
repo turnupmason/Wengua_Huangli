@@ -28,7 +28,8 @@ describe.each(EVENTS.flatMap((e) => MONTHS.map((m) => [e, m] as const)))('%s %s'
   const t = cardOf(e, m), rows = cardRows(t, opts(m, e)), first = rows[0].day;
   const at = first.date.slice(0, 7);
   /** 那个月里今天以后、有能用时辰的日子（月历上的等级就是这一份）。 */
-  const days = eventMonth(at, e).days.filter((d) => d.date >= TODAY && isGood(d) && !noHourDay(d) && !yearEnd(e, d.date) /* 除夕到初三不推 */);
+  const all = eventMonth(at, e).days.filter((d) => d.date >= TODAY && isGood(d) && !noHourDay(d)), calm = all.filter((d) => !yearEnd(e, d.date));
+  const days = calm.some((d) => /吉/.test(tierOf(d))) ? calm : all; // 除夕到初三让开；别的日子都没有吉的，才照给
   it('第一行是候选里等级最高里最早的一天，等级和月历一样', () => {
     // 逢俗忌、书上点名排后、要等交节的，有别的同等日子时让开（D-0037）；都逢才照排头那天
     const best = Math.min(...days.map((d) => RANK.indexOf(tierOf(d))));
