@@ -11,7 +11,7 @@ it('按钮上不出现换了名字的叫法', () => {
   const names = execFileSync(process.execPath, ['scripts/button-names.cjs'], { encoding: 'utf8' }).split('\n').slice(1).map((l) => l.split('\t')[0]).filter(Boolean);
   expect(names.length).toBeGreaterThan(400);
   const old = /^(存下|改过来|改好了|存上去|保存图片|撤销|移除|展开看说明|展开全部|换个日子|另挑一天)$|存成一张图|发给家里人|全部清掉|删去|查看全部|[放加]进(手机)?日历|放进手机日历|(?<!确认|^)删除(?!账号)/;
-  expect(names.filter((n) => old.test(n) && !/^(删除账号|确认删除)$/.test(n))).toEqual([]);
+  expect(names.filter((n) => old.test(n) && !/^(删除账号|确认删除|删去这一套|确定删去)$/.test(n))).toEqual([]);
 });
 
 it('页脚：App、按事看吉日、产品介绍页一句话、一个公司名、条款在隐私前头', () => {

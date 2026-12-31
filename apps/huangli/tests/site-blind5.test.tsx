@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { eventMonth, suiPoOf, teaserOf } from '../server/almanac';
+import { eventMonth, suiPoOf, teaserOf, yearCount } from '../server/almanac';
 import { TU_WANG, isTuWang } from '../server/yuxiaji';
-import { compareZonghe, tierOf, type EventId } from '../src/domain/almanacShared';
-import { zeriPage } from '../server/zeri';
+import { URGENT_SANG, compareZonghe, tierOf, type EventId } from '../src/domain/almanacShared';
+import { answerOf, zeriPage } from '../server/zeri';
 import { SAMPLES } from '../src/domain/sampleSheet';
 
 const first = (ev: EventId, m: string) => [...eventMonth(m, ev).days].sort(compareZonghe)[0];
@@ -89,4 +89,24 @@ describe('第二十七轮：做牙、土地公、试用取消', () => {
   const at = new Date('2026-12-31T04:00:00Z'), html = (p: string) => zeriPage(`/zeri/${p}`, false, at).html;
   it('祭祀、祈福写出下两个做牙的日子，腊月十六写尾牙', () => { for (const p of ['jisi', 'qifu']) expect(html(p).replace(/<[^>]+>/g, ''), p).toMatch(/拜初二、十六做牙的，1月9日、1月23日（尾牙），也能前一晚提醒/); });
   it('搜土地公先指到祭祀和提醒', () => { const dir = html(''); for (const h of ['/huangli/zeri/jisi', '/huangli/app/#/tixing\\?to=moon']) expect(new RegExp(`<li data-k="([^"]*)"[^>]*><a href="${h}"`).exec(dir)![1].split(' '), h).toContain('土地公'); });
+});
+describe('第二十七轮：择日师、丧家、编审', () => {
+  const at = new Date('2026-12-31T04:00:00Z'), html = (p: string) => zeriPage(`/zeri/${p}`, false, at).html, keys = (h: string) => new RegExp(`<li data-k="([^"]*)"[^>]*><a href="${h}"`).exec(html(''))![1].split(' ');
+  it('丧事最近能用哪天：官网和黄历同一天', () => {
+    const next = (m: string, k: number) => { const n = Number(m.slice(0, 4)) * 12 + Number(m.slice(5)) - 1 + k; return `${Math.floor(n / 12)}-${String((n % 12) + 1).padStart(2, '0')}`; };
+    for (const ev of URGENT_SANG) for (const t of ['2026-12-31', '2027-01-05', '2027-01-30', '2027-02-09', '2027-03-14']) {
+      const m = t.slice(0, 7), months = [0, 1, 2].map((k) => teaserOf(next(m, k), ev, undefined, k ? null : t, undefined, undefined, false, t, undefined, 'month'));
+      expect(yearCount(m, ev, undefined, t).near?.date, `${ev} ${t}`).toBe(answerOf(ev, t, months).date);
+    }
+  });
+  it('搜起造、入塔、上山、离婚都有着落；离婚不叫小事', () => {
+    for (const w of ['起造', '竖造', '造屋']) expect(keys('/huangli/zeri/xiuzao'), w).toContain(w);
+    for (const w of ['入塔', '上山']) expect(keys('/huangli/zeri/anzang'), w).toContain(w);
+    expect(html('')).toMatch(/离婚、办离婚手续[\s\S]{0,200}照约好的那天去办/);
+  });
+  it('考试那天自己就是次吉，不说往后这些天里没有', () => { expect(html('kaoshi')).toContain('在这之前没有上吉、次吉的工作日'); });
+  it('盖房三件能排单、看样单；白事图例不说好日子', () => {
+    for (const p of ['xiuzao', 'shangliang', 'shuzhu']) expect(html(p), p).toContain('#/pro?sample=zaozang');
+    expect(html('chubin').match(/<p class="legend">.*?<\/p>/)![0]).not.toContain('好日子');
+  });
 });

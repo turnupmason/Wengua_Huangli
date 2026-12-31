@@ -531,7 +531,7 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
   return r;
 }
 
-export interface XzHour { zhi: string; gz: string; ok: boolean; why: string[] }
+export interface XzHour { zhi: string; gz: string; ok: boolean; why: string[]; /** 只提醒、不改等级的 */ tip?: string[] }
 
 /** 九宫吊替（《铅弹子》）：与典籍工具「房子坐向配日子」共用一处实现。 */
 export { daoShan };
@@ -559,10 +559,23 @@ export function xzHours(f: DayFacts, zhu: Zhu, event: EventId): XzHour[] {
   const keShan = !!gwx && KE[riDaoWx!] === gwx; // 到山干支克山
   const xieShan = !!gwx && SHENG[gwx] === riDaoWx; // 山生到山干支，泄山
   const start = GAN.indexOf(WUSHU[GAN.indexOf(f.gan) % 5]);
+  // 1.42.0（R-YXJ-2F0-001）：过世的人的生年忌的时辰（《剋择讲义》仙命表栏注，书页 562–566）。真三杀「日或时，大凶勿用」：安葬最多算凶，其他丧事只提醒；
+  // 官符时「仅忌时」，书说可化；回头贡杀「三字全凶勿用」照日子那层只提醒。寸土无光、冷地空亡「仅忌日」，入地空亡《永吉》「专忌日」、《象吉》「只论葬日」：不看时辰
+  const xm = zhu.wang && classOf(event, zhu) === '葬事' ? xianming(zhu.wang) : undefined;
   return [...ZHI].map((hz, i) => {
     const hg = GAN[(start + i) % 10];
     const why: string[] = [];
+    const tip: string[] = [];
     let ok = true;
+    if (xm?.真三杀 === hg + hz) {
+      if (event === 'anzang') [ok] = [false, why.push('时柱犯真三杀：过世的人的生年忌这个时辰（《剋择讲义》）')];
+      else tip.push('时柱犯真三杀：过世的人的生年忌这个时辰（《剋择讲义》；这件事只提醒）');
+    }
+    if (event === 'anzang' && xm?.官符时 === hg + hz) tip.push('官符时：过世的人的生年忌这个时辰（《剋择讲义》：逢太阳、天赦、解神或贵人可化；只提醒）');
+    if (event === 'anzang' && xm?.回头贡杀) {
+      const zs = [f.yearZhi, f.monthZhi, f.zhi], g = [...xm.回头贡杀];
+      if (g.includes(hz) && !g.every((z) => zs.includes(z)) && g.every((z) => z === hz || zs.includes(z))) tip.push(`回头贡杀：用这个时辰，年月日时就凑齐${g.join('、')}三字（《剋择讲义》说三字全勿用；只提醒）`);
+    }
     // 时破、五不遇、时冲月建太岁等通用吉凶由时辰盘（server/shichen.ts）统一算，这里只看与你家相关的
     if (ming && gzOk(ming)) {
       const [mg, mz] = [ming[0], ming[1]];
@@ -589,7 +602,7 @@ export function xzHours(f: DayFacts, zhu: Zhu, event: EventId): XzHour[] {
       if (LIUHE[sz] === hz) why.push(chong(f.zhi, sz) ? `合解冲：当日冲房子坐向，${hz}时与坐向六合` : `${hz}时与房子坐向六合`);
       else if (sanhe(sz, hz)) why.push(`${hz}时与房子坐向三合`);
     }
-    return { zhi: hz, gz: hg + hz, ok, why };
+    return { zhi: hz, gz: hg + hz, ok, why, ...(tip.length ? { tip } : {}) };
   });
 }
 

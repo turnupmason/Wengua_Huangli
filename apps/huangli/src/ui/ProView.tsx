@@ -3,6 +3,7 @@
  * 家庭用户不必经过这里：「选日子」里直接选婚嫁即可。
  */
 import { spanSay } from '../domain/goodHours';
+import { zhenSansha } from '../domain/benmingFei';
 import { sameDays } from './AlsoEvents';
 import { Bits, NwFit, Tidy, cutNw, endR, setPageWho, squeeze, tidy, tidyUser, tidyUserWords, tidyWords, withGo } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
@@ -2624,7 +2625,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
   const songqin = (it: FinalVersion['items'][number]) => { const m = v.print.songqin && /^送亲的人：按新娘的生肖（属(\S)）算，属(\S+?)的不去送亲/.exec(it.judged?.cautions.find((x) => x.startsWith('送亲的人：')) ?? ''); return m ? `送亲：属${m[2]}的亲友不去（老规矩，按新娘属${m[1]}算）` : ''; };
   const ztClient = (it: FinalVersion['items'][number]) => [/^周堂值[翁姑]/.test(zt(it)) && zt(it), songqin(it)].filter(Boolean).join('；');
   // 1.29.0（D-0025 第 18 点）：当天回避只在师傅的日课单（专业版）印，家用版不印
-  const huibi = (it: FinalVersion['items'][number]) => ((!home || kind === 'master') /* 第十轮 v10-N2、p19-11：家用的核对单也写出是哪几种人（D-0025 第 18 条：只印在单子上，页面不点名） */ && it.judged?.huibi?.length ? `当天回避：${it.judged.huibi.join('；').replace(/，原书后两数印作[^）]*/, '') /* 第十二轮回归 j1-9：1.29.0 开发中定稿的快照带过校勘话，不印 */}`.replace(/.*/, (x) => (kind === 'client' ? x.replace(/少避片刻/g, '请暂避').replace(/暂?避片刻/g, '暂避') /* 第八轮 K10：「暂避片刻」不再成「暂暂避」 */.replace('（停柩在厅堂才论）', '，灵柩停在家里厅堂的才避').replace(/（[^（）]*再往上每加九岁也要避）/, '，再往上每加九岁也一样') /* 什么时候才避、还有哪几岁，删了意思就变了（2026-12-30 盲审 y18） */.replace(/（[^（）]*）/g, '') : x)).replace('七、十六、二十五、三十四、四十三、五十二岁', ' 7、16、25、34、43、52 岁') /* 第三十批 7-6：同一格里冲煞的岁数是「28、40 岁」，这里也写数字（竖排整张再换回汉字） */ /* 2026-12-17：「的呼」「太岁压」是书里的名目，客户单不印，核对单照印 */ : '');
+  const huibi = (it: FinalVersion['items'][number]) => ((!home || kind === 'master') /* 第十轮 v10-N2、p19-11：家用的核对单也写出是哪几种人（D-0025 第 18 条：只印在单子上，页面不点名） */ && it.judged?.huibi?.length ? `当天回避：${it.judged.huibi.join('；').replace(/，原书后两数印作[^）]*/, '') /* 第十二轮回归 j1-9：1.29.0 开发中定稿的快照带过校勘话，不印 */}`.replace(/.*/, (x) => (kind === 'client' ? x.replace(/少避片刻/g, '请暂避').replace(/暂?避片刻/g, '暂避') /* 第八轮 K10：「暂避片刻」不再成「暂暂避」 */.replace(/([^；：]*?)（停柩在厅堂才论）/g, (_, w: string) => `灵柩停在家里厅堂的，${w}`).replace(/（[^（）]*再往上每加九岁也要避）/, '，再往上每加九岁也一样') /* 什么时候才避、还有哪几岁，删了意思就变了（2026-12-30 盲审 y18） */.replace(/（[^（）]*）/g, '') : x)).replace('七、十六、二十五、三十四、四十三、五十二岁', ' 7、16、25、34、43、52 岁') /* 第三十批 7-6：同一格里冲煞的岁数是「28、40 岁」，这里也写数字（竖排整张再换回汉字） */ /* 2026-12-17：「的呼」「太岁压」是书里的名目，客户单不印，核对单照印 */ : '');
   const shown = shownFor(v.shan?.shan);
   // 时辰：认繁体「時」；手填的子时写清是前一晚（第四轮 G-28）；没定的印「时辰另定」（G-22）
   // D-0023 第 15 点：满月酒、百日没定时辰的写「开席不择时」
@@ -2659,12 +2660,14 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
   const CHECK_NAMES: [string, RegExp][] = [['岁破', /岁破/], ['三煞', /(^|[^月])三煞/], ['月三煞', /月三煞/], ['年克山家', /年克/], ['阴府太岁', /阴府/], ['月建冲山', /月建\S*冲/], ['当日冲山', /当日\S*冲|这天和\S+相冲/]];
   // 第六轮 A-28：yearNote＝上面另印了整年的太岁冲、婚凶年，核查句写明只查当天
   // 第二次回归 s3 新发现：others＝同一格上面各条，已列了冲、刑谁的，「已查」不再说没有
-  // 官网第二十六轮盲审（择日师）：安葬按仙命表查了八样，单上只写「没有天克地冲」；1.30.0 起八样才查全
+  // 官网第二十六轮盲审（择日师）：安葬按仙命表查了八样，单上只写「没有天克地冲」；1.30.0 起八样才查全。第二十七轮（择日师）：真三杀日、时都忌，1.42.0 起才连时柱查，以前定稿的写明只看日柱
   const XIAN = ['寸土无光', '真三杀', '入地空亡', '三刑', '回头贡杀', '箭刃', '冷地空亡', '禄去空亡'];
   const xianming = (it: FinalVersion['items'][number]) => {
     if (it.itemId !== 'anzang' || !/亡|过世/.test(v.wangRole ?? '') || Number(v.ruleset.split('.')[1] ?? 0) < 30) return '';
-    const said = JSON.stringify(it.judged?.zonghe?.xz ?? {}), no = XIAN.filter((x) => !said.includes(x));
-    return no.length ? `；《剋择讲义》仙命表：${no.join('、')}都没有犯` : '';
+    const hz = hourZhi(it.hour), full = Number(v.ruleset.split('.')[1] ?? 0) >= 42 && !!hz;
+    const hit = full && !!v.wangGz && pillars(it).endsWith(`${zhenSansha(v.wangGz)}时`);
+    const said = JSON.stringify(it.judged?.zonghe?.xz ?? {}) + (hit ? '真三杀' : ''), no = XIAN.filter((x) => !said.includes(x));
+    return (hit ? '；时柱犯真三杀，《剋择讲义》说大凶勿用，换个时辰' : '') + (no.length ? `；《剋择讲义》仙命表：${no.join('、')}都没有犯${!no.includes('真三杀') ? '' : full ? '（真三杀连时柱一起查）' : '（真三杀只查到日柱，时辰请另核）'}` : '');
   };
   const checked = (it: FinalVersion['items'][number], cls: string, place: string, notes: string[] = [], yearNote = false, chonged: string[] = [], others: string[] = []) => {
     const who = c.type === 'marriage' ? '新人' : [it.itemId === 'anzang' || c.type === 'sangshi' ? v.wangGz && (v.wangRole ?? '亡者或主祭') /* fix16 C1-18：照选的写，同抬头 */ : v.zhuGz && zhuName, isZhai(c.type) && v.nvGz && '女主人'].filter(Boolean).join('、');
@@ -3321,7 +3324,7 @@ function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, sh
           {gone.length > 0 && <p className="pro-why">{tidy(`今天已经过去的：${gone.map((h) => proHourLabel(h.zhi, h.range, date)).join('、')}。`)}</p>}
         </details>
       )}
-      {typedBad && <p className="pro-warn" role="note">{tidy(["时辰栏填的", tz, "时", ['凶', '大凶'].includes(typedBad.verdict) ? `，时辰盘上这个时辰标「${typedBad.verdict}」：${say(typedBad).replace(/^黑道。?$/, `黑道，${typedBad.jiBy.length ? `${typedBad.jiBy.join('、')}说忌，` : ''}又没有吉神来解`)}，` /* 补做2（m2-B4）：说清「凶」是这个时辰的，不和下面「按上个月算这天是大凶」读成两个日子等级 */ : ban.has(typedBad.zhi) ? '，这天提醒时辰勿取，' : `，这天${jieTag(typedBad)}，`, home ? '请留意' : '请师傅留意', "。照填的话，单子上也会这么印。"])}</p>}
+      {typedBad && <p className="pro-warn" role="note">{tidy(["时辰栏填的", tz, "时", ['凶', '大凶'].includes(typedBad.verdict) ? `，时辰盘上这个时辰标「${typedBad.verdict}」：${say(typedBad).replace(/^黑道。?$/, `黑道，${typedBad.jiBy.length ? `${typedBad.jiBy.join('、')}说忌，` : ''}又没有吉神来解`).replace(/。$/, '')}，` /* 补做2（m2-B4）：说清「凶」是这个时辰的，不和下面「按上个月算这天是大凶」读成两个日子等级 */ : ban.has(typedBad.zhi) ? '，这天提醒时辰勿取，' : `，这天${jieTag(typedBad)}，`, home ? '请留意' : '请师傅留意', "。照填的话，单子上也会这么印。"])}</p>}
     </div>
   );
 }

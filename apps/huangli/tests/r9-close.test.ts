@@ -11,7 +11,7 @@ describe('考试面试改名', () => {
   it('选日子、服务器同一个名字，规则集 1.41.1', () => {
     expect(EVENT_LIST.find((e) => e.id === 'kaoshi')?.label).toBe('考试面试');
     expect(EVENTS.find((e) => e.id === 'kaoshi')?.label).toBe('考试面试');
-    expect(RULESET.version).toBe('1.41.1');
+    expect(Number(RULESET.version.split('.')[1])).toBeGreaterThanOrEqual(41); // 1.41.1 起
   });
   it('老叫法应试、赴考、应试赴考仍落到考试面试', () => {
     for (const q of ['应试', '赴考', '应试赴考']) expect(searchEvents(q).hits.map((h) => h.id), q).toContain('kaoshi');

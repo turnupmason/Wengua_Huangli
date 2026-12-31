@@ -9,7 +9,7 @@ const { seeds } = require('./results/pro.cjs');
 const OUT = path.join(__dirname, '../../../site/huangli/img');
 const settle = async (page) => { for (let i = 0, last = -1, same = 0; i < 80 && same < 3; i++) { await page.clock.runFor(400); await page.waitForTimeout(120); const l = await page.evaluate(() => document.body.innerText.length); same = l === last ? same + 1 : 0; last = l; } };
 (async () => {
-  const b = await chromium.launch(), c = { ...seeds.丧事, wangBirth: '1945-05-10', fen: { shan: '艮', jian: '正向' } }; // 师傅最看重的坐山资料也露出来（官网第二十轮盲审）
+  const b = await chromium.launch(), c = { ...seeds.丧事, wangBirth: '1954-05-10', fen: { shan: '艮', jian: '正向' } }; // 师傅最看重的坐山资料也露出来（官网第二十轮盲审）
   const d = (date, hour) => ({ date, hour, hourFrom: 'pick' });
   // 「单子长这样」那张竖排红单（pro、pro-lg）：家用版，五件事
   const red = { ...seeds.装修入伙, home: true, office: '', master: '', client: '', addr: '', phone: '', shan: undefined, zhuBirth: undefined, nvBirth: undefined, from: '2027-01', months: 6, choices: { dongtu: d('2027-02-17', '午时（11–13 点，中午）'), anmen: d('2027-03-06', '巳时（9–11 点，上午）'), anzao: d('2027-04-02', '辰时（7–9 点，早上）'), banjia: d('2027-04-17', '未时（13–15 点，下午）'), anchuang: d('2027-04-17', '未时（13–15 点，下午）') } };

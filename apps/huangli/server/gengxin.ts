@@ -6,6 +6,9 @@ import { BOOKS_N, PICK_COUNT } from '../src/domain/almanacShared';
 import { hero, page } from './zeri';
 
 export const GENGXIN: { date: string; items: string[] }[] = [
+  { date: '2026-12-31', items: [
+    '下葬挑时辰：填了过世的人哪年生，也避开这一年生人忌的时辰（《剋择讲义》说的「真三杀」）。',
+  ] },
   { date: '2026-12-29', items: [
     '新增「存到账号」：登录后自己打开，换手机也能接着用；默认关着，日课单不存。',
   ] },

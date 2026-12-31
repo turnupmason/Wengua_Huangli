@@ -499,11 +499,12 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     let capXz = false;
     let upXz = false;
     for (const w of x?.why ?? []) {
-      const chongMe = /^(时支.冲本命|.时冲房子坐向)/.test(w);
+      const chongMe = /^(时支.冲本命|.时冲房子坐向|时柱犯真三杀)/.test(w);
       (chongMe ? bad : good).push(`你家：${w}`);
       if (chongMe) capXz = true;
       else if (!w.includes('化解不了')) upXz = true;
     }
+    for (const w of x?.tip ?? []) notes.push(`你家：${w}`);
     if (maier === h) {
       capXz = true;
       bad.push(`你家：女命${woman}年生，${h}时犯埋儿杀（《剋择讲义》：大凶，俗忌勿用）`);
