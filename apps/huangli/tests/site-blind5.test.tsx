@@ -85,3 +85,8 @@ describe('第二十七轮', () => {
     for (const w of ['送日子', '请期']) for (const p of ['jiaqu', 'dinghun']) expect(new RegExp(`<li data-k="([^"]*)"[^>]*><a href="/huangli/zeri/${p}"`).exec(html(''))![1].split(' '), `${p} ${w}`).toContain(w);
   });
 });
+describe('第二十七轮：做牙、土地公、试用取消', () => {
+  const at = new Date('2026-12-31T04:00:00Z'), html = (p: string) => zeriPage(`/zeri/${p}`, false, at).html;
+  it('祭祀、祈福写出下两个做牙的日子，腊月十六写尾牙', () => { for (const p of ['jisi', 'qifu']) expect(html(p).replace(/<[^>]+>/g, ''), p).toMatch(/拜初二、十六做牙的，1月9日、1月23日（尾牙），也能前一晚提醒/); });
+  it('搜土地公先指到祭祀和提醒', () => { const dir = html(''); for (const h of ['/huangli/zeri/jisi', '/huangli/app/#/tixing\\?to=moon']) expect(new RegExp(`<li data-k="([^"]*)"[^>]*><a href="${h}"`).exec(dir)![1].split(' '), h).toContain('土地公'); });
+});
