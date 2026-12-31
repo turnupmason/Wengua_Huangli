@@ -63,7 +63,7 @@ it('核对单还是表格，不挂客户单的排法；一条一条的记号单�
   expect(el.className).not.toMatch(/ps-card|ps-client/);
   const li = [...el.querySelectorAll('.ps-li')];
   expect(li.length).toBeGreaterThan(3);
-  for (const x of li) expect(x.querySelector('i')!.textContent).toMatch(/^[✓✕·]$/);
+  for (const x of li) expect(x.querySelector('i')!.textContent).toMatch(/^[✓✕·] $/) /* 空一格：读屏、复制出去不和后面的字粘住 */;
   expect(li.map(plain).filter((x) => /已查/.test(x)).every((x) => /^✓ 已查/.test(x))).toBe(true);
 });
 

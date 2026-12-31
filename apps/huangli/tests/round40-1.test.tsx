@@ -86,7 +86,7 @@ describe('今日页一张卡只讲一件事（主线定的 1.33 次序）', () =
     at('2026-12-24T10:05');
     const tapCell = (z: string) => (c: HTMLElement) => { fireEvent.click([...c.querySelectorAll('.today-hours .zl-clock > li')].find((x) => x.querySelector('b')!.textContent === z)!); };
     const jia = { name: '我家', birth: '1988-02-20', nvBirth: '1990-07-15', lead: '丈夫', self: '男' } as Jia;
-    const open = async (z: string) => { const { el } = await see('#/today', { jia, tag: `格${z}`, act: tapCell(z) }); return [...el.querySelectorAll('.zl-clock + .zl-hours > li')].map((x) => Z(x.textContent)); };
+    const open = async (z: string) => { const { el } = await see('#/today', { jia, tag: `格${z}`, act: tapCell(z) }); return [...el.querySelectorAll('.zl-clock + .zl-hit > .zl-hours > li')].map((x) => Z(x.textContent)); };
     const zi = await open('子时'); expect(zi).toHaveLength(1); expect(zi[0]).toMatch(/^子时前一天 23–1 点避开冲妻子，避开；不冲的人照「大吉」用/); expect(zi[0]).not.toContain('很好');
     expect((await open('巳时'))[0]).toMatch(/^巳时9–11 点大吉上午 9–11 点很好/);
   }, 60000);
@@ -102,7 +102,7 @@ describe('今日页一张卡只讲一件事（主线定的 1.33 次序）', () =
     const { el } = await see('#/today', { jia: '只填生日', tag: '除夕晚' });
     const t = Z(el.querySelector('.today-lore')!.textContent);
     expect(t).toMatch(/今天 ?2月5日：求财的事.*明天 ?2月6日财神(还在|换到)正?[东西南北]/);
-    expect(t).toMatch(/古书里的除夕 ?《/); expect(t).not.toContain('五天一候');
+    expect(t).toMatch(/古书里的除夕 ?《/); /* 那天自己的节候那行照样留着（盲审六 x49f-6） */
     expect(el.querySelector('.today-lore a[href^="#/dianji/jie?k="]')).toBeTruthy();
     expect(t.indexOf('常问的')).toBeGreaterThan(0); expect(t.indexOf('日期、时辰怎么算')).toBeGreaterThan(t.indexOf('常问的'));
   }, 60000);

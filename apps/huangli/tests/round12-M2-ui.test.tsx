@@ -80,7 +80,7 @@ describe('要不要提醒，就地问一次', () => {
     addFamily([{ kind: 'birth', name: '妈妈', m: 12, d: 12 }]);
     saveRemind({ birth: true });
     render(<RemindMe kind="birth" />);
-    expect(text()).toMatch(/到日子会提醒你/);
+    expect(text()).toMatch(/到时会提醒你/);
     tap('关掉提醒'); // 盲审四：光写「关掉」，读屏听不出关的是什么
     expect(readRemind().birth).toBeUndefined();
     expect(JSON.parse(localStorage.getItem('huangli.askremind.v1')!).birth).toBe('off');

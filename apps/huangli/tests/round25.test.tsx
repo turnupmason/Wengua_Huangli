@@ -187,7 +187,7 @@ describe('到 8 分还差的那一样', () => {
       cleanup();
       put({ 'huangli.family.v1': JSON.stringify([{ id: 'a', kind: 'birth', name: '婆婆', m: 2, d: 18 }, { id: 'b', kind: 'birth', name: '我妈', m: 12, d: 6 }]) });
       const text = () => { const t = render(h(FamilyDays)).container.textContent!; cleanup(); return t; };
-      expect(text()).toContain('加到日历'); // App 里没开生日提醒的，和「到日子提醒我」并排，只写短的（第 5 组）
+      expect(text()).toContain('加到日历'); // App 里没开生日提醒的，和「到时提醒我」并排，只写短的（第 5 组）
       put({ 'huangli.nextask.v1': JSON.stringify({ 历家: '婆婆2-18' }) });
       expect(text()).toContain('新记的 1 个加到日历，往后 5 年');
       put({ 'huangli.nextask.v1': JSON.stringify({ 历家: '婆婆2-18|我妈12-6' }) });

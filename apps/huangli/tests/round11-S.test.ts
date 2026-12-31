@@ -56,7 +56,7 @@ describe('第十一轮：搜索也认「想知道什么」', () => {
     expect(searchEvents('吃斋', NOW11).none).toContain('12月23日（周三）十五、1月8日（周五）初一');
     expect(links('初一十五')[0]).toBe('#/tixing?to=moon');
   });
-  it('农历、生日给换公历的去处', () => { for (const q of ['农历生日', '农历', '生日', '换公历']) expect(links(q), q).toContain('#/today?jia=1'); });
+  it('农历、生日给换公历的去处', () => { for (const q of ['农历生日', '农历', '换公历']) expect(links(q), q).toContain('#/today?jia=1'); expect(links('生日')).toContain('#/wode'); /* 光打「生日」：先说不用挑、去「我的」记上每年提醒（盲审六） */ });
   it('真实说法对到该去的事', () => {
     for (const q of ['二婚', '再婚', '复婚', '领证']) expect(got(q), q).toEqual(['jiaqu']);
     expect(got('二手房')).toEqual(['maifang', 'qiyue']);

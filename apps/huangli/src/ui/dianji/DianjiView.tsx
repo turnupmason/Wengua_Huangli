@@ -28,7 +28,7 @@ import { fieldOf, bookOf, docHref, FREE_DOCS,  IndexWait,  SearchBox } from './d
 
 const DianjiBook = lazyRetry(() => import('./DianjiBook').then((m) => m.default), '典籍');
 /** 要历法库才知道今天翻到哪一页：书单先出来，这一条后到，位置先占着（两行字）。 */
-const JieToday = lazyRetry(() => import('./JieView').then((m) => m.JieToday), undefined, <div className="jie-today"><b>今天翻到这一页</b><small>正在翻…</small><div>{'\u3000'}</div></div>);
+const JieToday = lazyRetry(() => import('./JieView').then((m) => m.JieToday), undefined, <div className="jie-today"><b>今天翻到这一页</b><small>正在翻…</small><div>{'\u3000'}<br />{'\u3000'}</div></div>);
 
 /** 书目计数：书单里有当代著作，不能统称「古籍」（第二轮 AI 用户试用）。 */
 function bookCount(idx: DianjiIndex): string {
@@ -76,7 +76,7 @@ function BookList({ id, books, full }: { id: string; books: DianjiBook[]; full?:
             <a href={`#/dianji/book?b=${b.id}`}>
               <b><i>{tidy(b.title)}</i>{ORIGINAL_BOOKS[b.id] ? <small className="dj-tag is-free">有原文</small> : <small className="dj-tag">白话讲解</small>}</b>
               {/* 小白通读第三轮：作者、年代分两块排，折行时行尾不留「·」 */}
-              <small className="dj-by">{b.author === '不详' ? '作者不详' : b.author}<span className="sr">，</span><span className="dj-era">{b.era.length <= 16 ? <span className="alm-nw">{b.era}</span> /* 第二十轮 M6：年代整块不拆行 */ : tidy(b.era, 6)}</span></small>
+              <small className="dj-by">{b.author.startsWith('不详') ? `作者${b.author}` : b.author}<span className="sr">，</span><span className="dj-era">{b.era.length <= 16 ? <span className="alm-nw">{b.era}</span> /* 第二十轮 M6：年代整块不拆行 */ : tidy(b.era, 6)}</span></small>
               <span>{tidy(aboutShort(b.about))}</span>
             </a>
           </li>

@@ -47,7 +47,7 @@ describe('D3 小事原因、月忌、交节', () => {
   it('月忌：一句说完大事小事，原因放括号，不再「（…，不是月忌）」（x20-T2、z12-T4、ios17-3）', () => {
     const tiers = { titou: '凶', muyu: '大凶', qiuyi: '大凶', kaoshi: '大凶', banjia: '凶', kaiye: '凶', qiyue: '凶', chuxing: '凶' } as const;
     const s = leafSummary('黑道', [], ['月忌日', '诸事不宜'], '这天', tiers, [], { smallWhy: { qiuyi: ['月建', '往亡'] } }).text;
-    expect(s).toBe('总的来说：这天上班、平常出门照常；大事小事都别专门挑（逢月忌；另逢月建、往亡）；真有病照常看医生。');
+    expect(s).toBe('总的来说：这天上班、平常出门照常；大事小事都别专门挑（逢月忌；理发这类小事，老书说也不宜）；真有病照常看医生。');
     expect(s).not.toContain('不是月忌');
     expect(s).not.toContain('诸事不宜');
   });

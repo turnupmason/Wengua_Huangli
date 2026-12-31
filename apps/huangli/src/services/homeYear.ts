@@ -67,7 +67,7 @@ export function taisuiSay(today: string, j: Jia): string[] {
     return all.join('，');
   });
   // 两段都有的，后一段不再写一遍是哪天
-  return [out[0] && `${mdOf(from(y0 + 1))}立春以前：${out[0]}`, out[1] && `${out[0] ? '' : `${y0 + 1}年${mdOf(from(y0 + 1))}`}立春以后：${out[1]}`].filter(Boolean);
+  return [out[0] && `${y0 + 1}年${mdOf(from(y0 + 1))}立春以前：${out[0]}` /* 二月下旬看，光写「2月4日」像已经过去的那个（盲审六 x05m-9） */, out[1] && `${out[0] ? '' : `${y0 + 1}年${mdOf(from(y0 + 1))}`}立春以后：${out[1]}`].filter(Boolean);
 }
 
 /** 节令、定好的日子要用的钟点。断网就不写钟点，日子照排。 */
@@ -78,7 +78,7 @@ export async function yearHours(today: string, j: Jia): Promise<{ hours: Record<
   const [hours, incense] = await Promise.all([dayHours(upTo(fests(today).filter((s) => s.hour).map((s) => s.date))), sangHours(upTo(ji))]);
   const mine = openDates(today), bad = await badLines(mine);
   // 对他家算凶的先照实说，再说挑几点（和「我的」同一句）
-  const own = await Promise.all(mine.map(async (x, i) => [x.key, badHour(bad.get(`${x.event}|${x.date}`), i < 10 ? await (x.sheet && !x.event ? sheetHour(x) : hourSay(x)).catch(() => '') : '')] as const));
+  const own = await Promise.all(mine.map(async (x, i) => [x.key, badHour(bad.get(`${x.event}|${x.date}`), i < 10 ? await (x.sheet && !x.event ? (x.hour ? sheetHour(x) : Promise.resolve('时辰还没定，点开单子挑') /* 单子上是按单子里的人挑的，这里另算会给出不一样的钟点（盲审六 x07m-5） */) : hourSay(x)).catch(() => '') : '')] as const));
   return { hours, incense /* 分开放：并在一起，腊八撞上忌日就只剩上香那一段（盲审五 w26m-2） */, picks: Object.fromEntries(own) };
 }
 

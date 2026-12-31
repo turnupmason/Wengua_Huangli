@@ -167,7 +167,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   // 正文只说结论，两书对照收进 more 折起来（第四轮 I-14：九宫段落太长）；不同时正文点一句
   add('吕才九宫合婚', `${BOOK}《臞仙肘后神枢》${aoName ? '《鳌头通书》' : ''}`, grade === '上婚' ? '吉' : grade === '中婚' ? '中' : '凶',
     '唐代吕才传下的合婚法，又叫九宫合婚、三元合婚。先按出生年给男女各定一个「命宫」（九宫中的一宫，男女算法不同），再看两宫相配属于哪一类：生气、天医、福德为上等婚；归魂、游魂、绝体为中等婚；五鬼、绝命为下等婚。清代北京开「龙凤帖」就用这个法分三等。',
-    `按出生年，男方命宫是 ${mg} 宫（${GONG[mg]}）${mg === 5 ? '，中宫按惯例寄坤宫' : ''}，女方是 ${fg} 宫（${GONG[fg]}）${fg === 5 ? '，中宫寄艮宫' : ''}；两宫相配为「${cls}」，属于${grade[0]}等婚。${aoName && aoSay[0] !== grade[0] ? `另一部书《鳌头通书》算${aoSay}。` : ''}`,
+    `按出生年，男方命宫是\u00a0${mg}\u00a0宫（${GONG[mg]}）${mg === 5 ? '，中宫按惯例寄坤宫' : ''}，女方是\u00a0${fg}\u00a0宫（${GONG[fg]}）${fg === 5 ? '，中宫寄艮宫' : ''}；两宫相配为「${cls}」，属于${grade[0]}等婚。${aoName && aoSay[0] !== grade[0] ? `另一部书《鳌头通书》算${aoSay}。` : ''}`,
     `按出生年定的命宫相配，是${grade === '上婚' ? '上等' : grade === '中婚' ? '中等' : '下等'}婚`,
     WHOLE, // 2026-12-17：「下等婚只要不相妨克也可以成亲」上面结论那行已说
     `命宫按立春分年计算（立春前出生的算上一年）。${aoLine}`);
@@ -260,7 +260,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   ].filter(Boolean) as string[];
   const shas = [...sha(M, '男方'), ...sha(F, '女方')];
   // 说清是谁、带的是什么、怎么办（iPhone 实拍 App-25）
-  const shaShort = ([[M, '男方'], [F, '女方']] as const).flatMap(([x, who]) => ((t) => (t.length ? [`${who}${t.some((s) => s.includes('孤鸾')) ? '生日和时辰带老书说的「孤鸾」，说婚事多波折' : ''}${t.length > 1 ? '，又' : ''}${t.some((s) => s.includes('魁罡')) ? '生日带老书说的「魁罡」，说性子刚、宜晚些结婚' : ''}`] : []))(sha(x, who))).join('；');
+  const shaShort = ([[M, '男方'], [F, '女方']] as const).flatMap(([x, who]) => ((t) => (t.length ? [`${who}${t.some((s) => s.includes('孤鸾')) ? '生日和时辰带老书说的「孤鸾」，说婚事多波折' : ''}${t.length > 1 ? '，又' : ''}${t.some((s) => s.includes('魁罡')) ? `生日带老书说的「魁罡」，说性子刚${opts.married ? '' : '、宜晚些结婚'}` : ''}`] : []))(sha(x, who))).join('；');
   const ycWho = [YINCHA.includes(M.day) && `男方日柱 ${M.day}`, YINCHA.includes(F.day) && `女方日柱 ${F.day}`].filter(Boolean) as string[];
   const ycSay = ycWho.length ? `（${ycWho.map((x) => x.slice(0, 2)).join('、')}个人另有一条提示）` : '';
   const incomplete = !M.time || !F.time;
@@ -268,7 +268,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const kg = KUIGANG.includes(M.day) || KUIGANG.includes(F.day);
   add('生日里的婚姻忌讳', BOOK, shas.length ? '凶' : '吉',
     '有几种日柱被认为不利婚姻：魁罡（壬辰、庚戌、庚辰、戊戌）、孤鸾（日柱和时柱都在八个特定干支里）。带了也不必紧张，只是合婚时要多留意的一项。',
-    (shas.length ? `${shas.join('；')}。` : '两人都没有魁罡、孤鸾。') + missingTime,
+    (shas.length ? `${shas.join('；')}。` : incomplete ? '两人都没有魁罡。' : '两人都没有魁罡、孤鸾。') + missingTime,
     // 第六轮 I-26：阴差阳错另作个人提示，这里说「两人合看」，并点一句那一方另有提示
     shas.length ? `${shaShort}；不用做什么，平日多体谅就好` : `已填资料中未见这两项忌讳${ycSay}${incomplete ? '（孤鸾补上出生时刻可再看）' : ''}`,
     [

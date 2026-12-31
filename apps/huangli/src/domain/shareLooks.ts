@@ -61,6 +61,7 @@ export function verse(measure: (s: string) => number, text: string, width: numbe
   });
   return bad && whole ? [] : out;
 }
+const GREY = ['#5a5750', '#f4efe4'];
 const wordInk = (day: string) => WORDS[Math.floor(Date.parse(day) / 864e5) % WORDS.length];
 /** 整张一句大字。 */
 export function drawWord(canvas: HTMLCanvasElement, x: TodayImageContent) {
@@ -74,7 +75,7 @@ export function drawWord(canvas: HTMLCanvasElement, x: TodayImageContent) {
 /** 选日子那张的大字（38i-3）：什么事、哪天、盖的什么章，底下两条小字；钟点、按谁算的排在后头也写上（盲审五 w58f-1、2）。 */
 export function drawDayWord(canvas: HTMLCanvasElement, x: ShareImageContent) {
   const name = x.event.replace(/（已定）$/, ''), fixed = name !== x.event || x.tier === '已定', day = x.date.replace(/^\d+年/, ''); // 年份左上角写着（盲审五 w48m-17）
-  const [bg, ink] = !fixed && !x.fixed && /凶/.test(x.tier) ? ['#5a5750', '#f4efe4'] /* 不宜的用灰，小图里也分得出（同一条） */ : wordInk(x.date.replace(/^(\d+)年(\d+)月(\d+)日$/, (_, y, m, d) => `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`)), ctx = start(canvas, bg);
+  const [bg, ink] = !fixed && !x.fixed && /凶/.test(x.tier) ? GREY /* 不宜的用灰，小图里也分得出（同一条） */ : wordInk(x.date.replace(/^(\d+)年(\d+)月(\d+)日$/, (_, y, m, d) => `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`)), ctx = start(canvas, bg);
   ctx.fillStyle = ink;
   dateRow(ctx, x, x.lunar.split(' · ')[0].replace(/^农历/, ''));
   bigLead(ctx, fixed ? `${name}，就定${day}。` : `${name}，${day}，${sealOf(x.tier, x.flatDown, x.late, x).text}。`, [...(x.note ? [x.note] : []), ...shortLines(x.lines, x.fixed ? '' : x.tier)].filter((l, i) => i < 2 || isHourLine(l) || isWhoLine(l)).map(briefWhy));
@@ -82,7 +83,7 @@ export function drawDayWord(canvas: HTMLCanvasElement, x: ShareImageContent) {
 }
 /** 推算那张的大字：工具名、那句结论，底下是自己写的那句。 */
 export function drawToolWord(canvas: HTMLCanvasElement, x: { tool: string; big: string; sub?: string; qr?: { url: string; caption: string } }) {
-  const [bg, ink] = wordInk(nowClock().day), ctx = start(canvas, bg);
+  const [bg, ink] = /大?凶$/.test(x.big) ? GREY : wordInk(nowClock().day), ctx = start(canvas, bg); // 「出行大凶」不用喜气的底色（盲审六 x48m-7）
   ctx.fillStyle = ink; ctx.font = `600 38px ${SANS}`; ctx.fillText(x.tool, L, 122);
   bigLead(ctx, x.big, x.sub ? [x.sub] : []);
   foot(ctx, x.qr?.url, ink, x.qr?.caption);

@@ -151,11 +151,11 @@ describe('盘面', () => {
     expect([say(), $('.luo-tip')!.textContent]).toEqual(['这边就是正东，面朝这边坐', '手机拿平，离开铁器一米以上。']);
   });
 
-  it('一秒半没读数：说读不到，给上北下南的小图；量方向的不能按「就是这个朝向」', () => {
+  it('一秒半没读数：说读不到，给上北下南的小图；量方向的没有「就是这个朝向」，换成关掉自己点', () => {
     open({ aims: undefined, onPick: vi.fn() });
     act(() => void vi.advanceTimersByTime(1600));
     expect([say(), $('.luo-mid')!.textContent]).toEqual(['这台设备读不到方向', '上北下南']);
-    expect($('.luo-go')).toHaveProperty('disabled', true);
+    expect($('.luo-go')!.textContent).toBe('关掉，自己点方向'); expect($('.luo-go')).toHaveProperty('disabled', false);
   });
 
   it('不允许：不听事件，说清怎么再开', async () => {

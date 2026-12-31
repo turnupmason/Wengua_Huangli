@@ -8,7 +8,7 @@ import { bookVote, mingSay, plainYxj, sameShu, softJi } from './plain';
 /** 判语里和「哪部书怎么说」有关的那几样；免费预告只给最好那一天（server/almanac.ts teaserFromDays），不带「我家」和新人的话。 */
 export type BookJudged = Pick<AlmanacJudgedData, 'level' | 'ji' | 'reasons' | 'cautions'> & { zonghe?: { yes: string[]; no: string[]; why: string[]; slot?: string } };
 export interface BestBooks { judged: BookJudged; duizhao: AlmanacDuizhao; listQuote?: { section: string; quote: string }; /** 按填的生日、朝向（新人）另有不利 */ own?: true }
-export interface BookRow { name: string; says: 'yes' | 'no' | 'mute' | 'same'; what: string }
+export interface BookRow { name: string; says: 'yes' | 'no' | 'mute' | 'same'; what: string; /** 另有哪部书说这件事忌这天、只提醒的（「《星历考原》说祈福忌寅日」），挂在第一行 */ tip?: string }
 
 /** 「受死」字面吓人（N20-7）：选日子页上只说是凶日，连着别的神煞一起列的就不列它；原名在典籍里。 */
 /** 选了理发这类平常事，通用说法的「宜……」里不提入殓出殡（r01-30-3）；只剩这些的改说平常事照常。「不宜……」不动。 */
@@ -20,9 +20,10 @@ const KZ = '《剋择讲义》';
 const isKz = (w: string) => w.startsWith(KZ);
 /** 「披麻日：《剋择讲义》列为嫁娶忌」「拦路虎日：《剋择讲义》说嫁娶忌」：不改等级，可也不能说它没说到、「没有一部说不好」（盲审三 t16m-4）。按新人生肖推的不算在这里。 */
 const KZ_HUN = /^([^：（属]+)[^：属]*：《剋择讲义》(?:列为嫁娶忌|说嫁娶忌)/;
+const TIP = /：(?:民间杂占书)?(《(?!剋择)[^》]+》[^，：；]*说[^，：；]*忌[^，：；]*)，只提醒/;
 /** 给免费预告的那一份：判语只留各书的话（《剋择讲义》的忌和提醒在内），「我家」、新人的升降不带。 */
 export const bookOnly = (j: AlmanacJudgedData): BookJudged => ({
-  level: j.level, ji: j.ji, reasons: j.reasons, cautions: j.cautions.filter((c) => isKz(c) || KZ_HUN.test(c)),
+  level: j.level, ji: j.ji, reasons: j.reasons, cautions: j.cautions.filter((c) => isKz(c) || KZ_HUN.test(c) || TIP.test(c)),
   ...(j.zonghe ? { zonghe: { yes: j.zonghe.yes, no: j.zonghe.no, why: j.zonghe.why.filter(isKz), ...(j.zonghe.slot ? { slot: j.zonghe.slot } : {}) } } : {}),
 });
 
@@ -77,6 +78,8 @@ export function bookRows(d: AlmanacDuizhao, j: BookJudged, ev: EventId, lbl: str
     }),
     kzRow(j, lbl),
   ];
+  const tip = j.cautions.map((c) => TIP.exec(c)?.[1]).find(Boolean);
+  if (tip) rows[0] = { ...rows[0], tip };
   // 第十一轮 r10-1：看病、手术的人不看「受死」「死气」这类字眼；书上的原名在下面逐部那一栏
   return ev === 'qiuyi' ? rows.map((r) => (/死|丧|亡|绝/.test(r.what) ? { ...r, what: '说这天不好' } : r)) : rows;
 }
@@ -90,7 +93,8 @@ export const bookShare = (rows: BookRow[]): string => (rows.some((r) => r.says =
 export function bookTally(rows: BookRow[], /** 只领证：不点披麻、接亲这类嫁娶老讲究的名 */ cert = false): string {
   const same = rows.find((r) => r.says === 'same');
   // 第十一轮 r34-6：没有说忌的，先说这一句，不报一串数
-  if (!rows.some((r) => r.says === 'no') && !same?.what) return ((y, su, small) => (y ? `${y} 部书说可以，${su ? `《剋择讲义》${su}` : small ? '没有一部把整天算作不宜，只挑出几条小毛病' /* 下面列着「入宅周堂值离」这类，不说满（盲审二 s24m-8） */ : '没有一部说不好'}；其余没提到这件事` : '几部书都没提到这件事'))(rows.filter((r) => r.says === 'yes').length, cert ? undefined : rows.find((r) => /^列为/.test(r.what))?.what, rows.some((r) => /小提醒|^列为/.test(r.what)));
+  const tip = rows.find((r) => r.tip)?.tip; // 刚写了一部书说忌，不接着说「没有一部说不好」（盲审六 x59m-3）
+  if (!rows.some((r) => r.says === 'no') && !same?.what) return ((y, su, small) => (y ? `${y} 部书说可以，${su ? `《剋择讲义》${su}` : tip ? `另有${tip}，只提醒` : small ? '没有一部把整天算作不宜，只挑出几条小毛病' /* 下面列着「入宅周堂值离」这类，不说满（盲审二 s24m-8） */ : '没有一部说不好'}；其余没提到这件事` : '几部书都没提到这件事'))(rows.filter((r) => r.says === 'yes').length, cert ? undefined : rows.find((r) => /^列为/.test(r.what))?.what, rows.some((r) => /小提醒|^列为/.test(r.what)));
   return `${rows.length} 部书里，${counts(rows)}${same ? `；另 1 部${same.name}照《协纪》编，${same.what ? `这天却${same.what}` : '说法一样'}` : ''}`;
 }
 /** 说到的书都说可以、等级却只到「平」的，差在哪：选日子和日课单同一句；有书说忌的给空（上面那句已说了是哪部）。 */
@@ -101,6 +105,7 @@ export function flatWhy(b: BestBooks | undefined, ev: EventId, lbl: string, zang
 }
 /** 说忌的是哪几部、说了什么；没有说忌的给空。求子、和睦那几样外面不写，点开那部书再看（r12h-3：新婚铺床最怕看见）。 */
 export const bookNos = (rows: BookRow[]): string => {
-  const no = rows.filter((r) => r.says === 'no');
-  return no.length ? `说忌的是${no.map((r) => `${r.name}${r.what ? `：${r.what.replace(/。$/, '').replace(/这天对\S+?不太顺（按出生年推的老说法[^（）]*）/g, '按出生年说另挑')}` : ''}`).join('；')}` : '';
+  // 名单里没有的，书上没说忌，只是照不宜算（盲审六 x59m-4）
+  const off = rows.find((r) => r.says === 'no' && r.what.startsWith('没把这天列进')), no = rows.filter((r) => r.says === 'no' && r !== off);
+  return [off && `${off.name}${off.what}`, no.length ? `说忌的是${no.map((r) => `${r.name}${r.what ? `：${r.what.replace(/。$/, '').replace(/这天对\S+?不太顺（按出生年推的老说法[^（）]*）/g, '按出生年说另挑')}` : ''}`).join('；')}` : ''].filter(Boolean).join('；');
 };

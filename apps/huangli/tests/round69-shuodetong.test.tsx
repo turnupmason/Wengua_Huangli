@@ -77,6 +77,6 @@ describe('没找到不是死胡同', () => {
     await waitFor(() => expect(flat(c)).toMatch(/没找到「啊速度快就撒」.*可以照这样说：下个月哪天搬家.*看事项目录/), { timeout: 5000 });
     fireEvent.click(btn('下个月哪天搬家')); expect(box().value).toBe('下个月哪天搬家'); await waitFor(() => expect(flat(c)).toContain('搬家入宅'));
     await act(async () => { fireEvent.change(box(), { target: { value: '不锈钢保温杯' } }); }); await waitFor(() => expect(btn('看事项目录')).toBeTruthy(), { timeout: 5000 });
-    fireEvent.click(btn('看事项目录')); expect(box().value).toBe(''); expect(c.querySelector('.alm-groups')).toBeTruthy();
+    fireEvent.click(btn('看事项目录')); expect(box().value).toBe(''); expect(c.querySelectorAll('.alm-dir details').length).toBeGreaterThan(10); // 盲审六：目录是真的一份目录，不是跳回「常用」
   });
 });

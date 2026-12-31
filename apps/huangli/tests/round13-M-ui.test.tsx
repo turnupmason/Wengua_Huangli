@@ -48,7 +48,7 @@ const DOORS: [string, () => Promise<void>][] = [
   ['神诞与斋日：初一、十五前一晚提醒我', async () => { render(<ShendanTool />); await tap(/^农历月$/); await tap(/^查一查/); await tap(/初一、十五前一晚提醒我/); }],
   ['神诞与斋日：哪位神前一晚提醒我', async () => { render(<ShendanTool />); await tap(/找神佛/); await tap(/^观音$/); await tap(/^前一晚提醒我/); }],
   ['定好日子：到时提醒我', async () => { addPicked('banjia', '2027-01-20'); render(<RemindMe kind="picked" />); await tap(/到时提醒我/); }],
-  ['家里的日子：到日子提醒我', async () => { addFamily([{ kind: 'birth', name: '奶奶', m: 12, d: 20 }]); render(<RemindMe kind="birth" />); await tap(/到日子提醒我/); }],
+  ['家里的日子：到时提醒我', async () => { addFamily([{ kind: 'birth', name: '奶奶', m: 12, d: 20 }]); render(<RemindMe kind="birth" />); await tap(/到时提醒我/); }],
   ['理发：下回说一声', async () => { saveRemind({ picked: true }); addPicked('titou', '2026-12-26'); render(<NextThing name="理发" date="2026-12-26" event="titou" today={TODAY} />); await tap(/^好$/); }],
   ['立完碑：清明、中元说一声', async () => { addPicked('libei', '2026-12-22'); render(<AskFest today={TODAY} />); await tap(/^好$/); }],
   ['今天对你：每晚 9 点', async () => { render(<AskDaily />); await tap(/^好$/); }],
@@ -108,7 +108,7 @@ describe('N05-2 周末提前过', () => {
       const e = homeDays([x], TODAY)[0].early;
       if (!e || /就当天过/.test(e)) continue; // 前一个周末两天都不宜请客的，直说当天过（N14f-3）
       said++;
-      const [, mo, da] = /选(\d+)月(\d+)日/.exec(e)!, at = `${mo === '12' ? 2026 : 2027}-${mo.padStart(2, '0')}-${da.padStart(2, '0')}`;
+      const [, mo, da] = /选(?:\d+年)?(\d+)月(\d+)日/.exec(e)!, at = `${mo === '12' ? 2026 : 2027}-${mo.padStart(2, '0')}-${da.padStart(2, '0')}`;
       expect((await fetchOften(at, 1, [{ e: 'yanke' }])).days[0].tiers[0].tier, e).not.toMatch(/凶/);
       if (/周六那天不宜请客/.test(e)) sunday++;
     }

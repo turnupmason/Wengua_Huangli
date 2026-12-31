@@ -78,5 +78,6 @@
 .alm-xz-hours p { margin: 6px 0; font: var(--fs-md)/1.6 var(--sn); }
 .alm-orig p { margin: 2px 0; }
 /* 盲审 s04：带 ✓ ✕ △ 的一条换行后和字对齐，不缩回记号下面 */
-.app .alm-xz p:is(.is-good, .is-bad, .is-minor) { padding-inline-start: 1.3em; text-indent: -1.3em; }
-.app .alm-xz p:is(.is-good, .is-bad, .is-minor) * { text-indent: 0; }
+.app :is(.alm-xz p:is(.is-good, .is-bad, .is-minor), .alm-verdict p:is(.is-good, .is-bad, .has-mk)) { padding-inline-start: 1.3em; text-indent: -1.3em; }
+.app :is(.alm-xz p:is(.is-good, .is-bad, .is-minor), .alm-verdict p:is(.is-good, .is-bad, .has-mk)) * { text-indent: 0; }
+.app .alm-verdict p.has-mk { padding-inline-start: 0.9em; text-indent: -0.9em; }

@@ -4,8 +4,9 @@
  */
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { useJia, type Jia } from '../services/jia';
+import type { Couple, EventId, Zhu } from '../domain/almanacShared';
 
-interface Told { from: string; jia: Jia }
+export interface Told { from: string; jia: Jia; /** 日课单带来的（盲审六 x39f-1）：那边这件事就是按这两样判的，照用，同一天两处一个等级；坟的坐山、过世的人的生日只给这一页看 */ by?: { event: EventId; couple?: Couple; zhu?: Zhu }; fen?: string; wang?: string }
 const KEY = 'huangli.told';
 const Ctx = createContext<(Told & { drop: () => void }) | null>(null);
 const mem: Record<string, Told> = {}; // 存不进 sessionStorage 的（无痕窗口），这次打开里也还在

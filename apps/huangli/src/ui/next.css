@@ -55,7 +55,7 @@
 .home-names input:not([type='checkbox']) { width: 9em; max-width: 100%; flex: none; }
 @media (max-width: 359px) { .home-names label > input:not([type='checkbox']) { width: calc(100% - 34px); margin-inline-start: 34px; } } /* 窄屏：名字一行、格子一行，名字不挤成竖条 */
 html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc(100% - 34px); margin-inline-start: 34px; }
-.next-prep { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18em), 1fr)); gap: 0 32px; } /* 电脑上两三栏，每段不拆开；手机一栏 */
+.next-prep { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18em), 1fr)); gap: 14px 32px; } /* 电脑上两三栏，每段不拆开；手机一栏 */
 .next-prep > * { min-width: 0; }
 :is(.next-prep label, .next-hush, .next-ask > .next-tick) { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 8px 0; box-sizing: border-box; cursor: pointer; }
 .app :is(.next-prep label, .next-hush, .next-tick) > input[type='checkbox'] { font: inherit; margin-top: calc(0.8em - 11px); } /* 方框对着头一行字的中线，折两行、超大字也是（r03） */
@@ -98,11 +98,13 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .jie-more blockquote { margin: 0; font-size: var(--fs-md); line-height: 1.8; }
 .guonian-day > * + *, .next-steps li > time { margin-left: auto; text-align: end; } /* 结尾的「）」收掉右半格（tidy.tsx endR）以后，Safari 的格子仍按原来的宽算，要靠右排才顶到边 */
 .guonian .home-rows li { grid-template-columns: minmax(0, 1fr); }
-.guonian .home-rows li:has(> button[aria-expanded]) { grid-template-columns: 1fr auto; align-items: start; } /* 人情账：「细看」「收起」留在名字右边，不单掉一行、摊开了也不滑到中间 */
+.guonian .home-rows li:has(> button[aria-expanded]) { grid-template-columns: 1fr auto; align-items: start; }
+.guonian .home-rows li:has(> button[aria-expanded='false']) { align-items: center; } /* 人情账：「细看」「收起」留在名字右边，不单掉一行、摊开了也不滑到中间 */
 .guonian .home-rows li small:has(> button) { display: flex; align-items: center; justify-content: space-between; gap: 12px; } /* 一笔一行：字在左，「删掉」靠右，窄屏不单掉一行 */
 .guonian .home-rows li small > button { flex: none; }
 .app .guonian .home-rows :is(li, small) > button:not(.home-open) { min-height: 34px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; color: var(--mo-2); text-align: center; text-decoration: none; position: relative; }
 .app .guonian .home-rows :is(li, small) > button:not(.home-open)::after { content: ''; position: absolute; inset: -5px -4px; } /* 手指点得准：看着 34 高，点得到 44。整行的（.home-open）没有 position: relative，套上会铺满整张卡，把别的钮全盖住（盲审三 t19m-H1） */
+.app .guonian .home-rows .gift-list button.is-drop { border-color: transparent; color: var(--mo-3); text-decoration: underline; } /* 「去掉」和「我的」里一个样：下划线小字（盲审六 x38m-5） */
 .gift-list { display: grid; row-gap: 10px; grid-column: 1 / -1; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--rule); } /* 合计和明细隔一条线（盲审五 w38m-L14） */
 .app .guonian .home-form > .home-acts:not(:has(> :nth-child(3), > .is-main)) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; } /* 人情账那张表：两样选一样一人一半，「记下」占满一行，和别的表单一样 */
 .home-form:not(.home-names) > label > span, .home-form > .dj-field > label > span, .home-form > .home-acts.is-five > small { color: var(--mo); font-size: var(--fs-md); font-weight: 600; } /* 几张表的栏名一个样（盲审五 w38m-L7） */
@@ -143,7 +145,9 @@ html[data-fs='3'] .guonian .home-rows a + small { margin: -6px 0 6px; } /* 字�
 .pick-set small { font: 600 var(--fs-md) var(--sn); color: var(--mo-2); }
 .next-says { font-weight: 600; }
 .next-on { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
-.app .next-on > a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; } /* 「改」离「关掉」近，点得到 44（盲审五 w45m-10） */
+.app .next-on > a { display: inline-block; box-sizing: border-box; min-width: 44px; min-height: 44px; padding-block: calc(22px - .8em); }
+.app .next-on > a > .go { display: inline-block; padding-left: .25em; } /* 只给「改」画线，箭头底下不断成一小截（盲审六 x38m-20） */
+ /* 「改」离「关掉」近，点得到 44（盲审五 w45m-10） */
 .next-on small { order: 1; flex: 1 0 100%; } /* 说明另起一整行，不挤成三行窄条（31d-3） */
 .next-quick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; justify-items: start; padding: 6px 12px; border-radius: 10px; background: var(--zhu-soft); }
 .next-quick > * { grid-column: 1 / -1; }

@@ -63,8 +63,9 @@ describe('页面', () => {
     return r;
   };
   const note = async (r: ReturnType<typeof render>, re: RegExp) => {
-    await waitFor(() => expect(r.container.querySelector('.alm-calnote')?.textContent ?? '').toMatch(re), { timeout: 15000 });
-    return r.container.querySelector('.alm-calnote')?.textContent ?? '';
+    const all = () => [...r.container.querySelectorAll('.alm-calnote')].map((x) => x.textContent).join(''); // 俗忌那句挪到月历下面了（盲审六 x46m-3）
+    await waitFor(() => expect(all()).toMatch(re), { timeout: 15000 });
+    return all();
   };
   const X9 = { name: '我们家', nanName: '老公', nvName: '佳佳', birth: '1991-09-20', nvBirth: '1992-06-18', lead: '丈夫', shan: '子', elders: [{ name: '妈妈', year: 1966 }] };
 
@@ -80,7 +81,7 @@ describe('页面', () => {
   }, 60_000);
   it('K2 换资料：安葬 2026-12 不填我家、不填过世的人，能办的日子里有不逢俗忌的，不出这句', async () => {
     const r = await open('anzang', '2026-12', null);
-    expect(r.container.querySelector('.alm-calnote')?.textContent ?? '').not.toContain('俗忌');
+    expect([...r.container.querySelectorAll('.alm-calnote')].map((x) => x.textContent).join('')).not.toContain('俗忌');
     r.unmount();
   }, 60_000);
   it('K2 x20：坟坐卯山 2027-01 整月没有日子，月份说明说出月家三煞（两套：填过世的人／只填坟）', async () => {

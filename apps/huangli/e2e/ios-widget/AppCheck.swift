@@ -189,7 +189,7 @@ extension WidgetCheck {
     /// 日历点不允许：同样照实说，点得到手机设置里本 App 那一页。和通知分开，那边没过也照走。
     func testDeniedCalendar() {
         open("#/wode", Self.probe)
-        guard let cal = bring("加到日历") /* App 里和「到日子提醒我」并排，名字短 */ else { shot("36-日历-没按钮"); return XCTFail("找不到「加到日历」") }
+        guard let cal = bring("加到日历") /* App 里和「到时提醒我」并排，名字短 */ else { shot("36-日历-没按钮"); return XCTFail("找不到「加到日历」") }
         cal.tap()
         guard deny("日历") else { return }
         XCTAssertTrue(says("说了日历"), "没说手机没允许日历")

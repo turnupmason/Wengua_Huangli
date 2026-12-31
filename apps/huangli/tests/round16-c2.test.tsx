@@ -168,7 +168,7 @@ describe('C2-31、C2-34：自定日的认法', () => {
   });
   it('C2-34：资料改了以后候选里没有原定的日子，定稿区说清', () => {
     const c: Commission = { ...newCommission('zhuangxiu', '2026-12'), office: '某某堂', master: '某师傅', items: ['banjia'], choices: { banjia: { date: '2027-03-21', custom: true, fell: true } } };
-    expect(finalizeProblems(c).join()).toContain('入宅（入伙）原定的3月21日按现在的资料（生日、朝向、以谁为主）已不在候选里，算自定的日子，须写明意见');
+    expect(finalizeProblems(c).join()).toContain('入宅（入伙）原定的2027年3月21日按现在的资料（生日、朝向、以谁为主）已不在候选里，算自定的日子，须写明意见');
   });
 });
 

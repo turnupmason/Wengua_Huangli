@@ -34,6 +34,7 @@ export function MyDays({ was, fixed, still, days, on = false, setOn, clear, remo
   const [a, setA] = useState('');
   const [b, setB] = useState('');
   const [all, setAll] = useState(false);
+  const [none, setNone] = useState(false);
   const r = useRemote(key, () => judge(days));
   const list = orderMine((r.data ?? []).filter((d) => days.includes(d.date)));
   const first = list.slice(0, TOP).map((d) => d.date);
@@ -52,9 +53,9 @@ export function MyDays({ was, fixed, still, days, on = false, setOn, clear, remo
   const text = () => [`${doWhat}，${fixed ? '' : `圈出来的 ${list.length} 天：`}${lead}${!fixed && why(share.opts) ? `${why(share.opts)}。` : ''}`, ...list.slice(0, TOP).map((j) => `${cn(j.date)}（${wk(j.date)}）${tierOf(j)}：${hourSay(j) && `${hourSay(j)}。`}${whyOf(j, share.opts)}`), ...(list.length > TOP ? [`其余：${list.slice(TOP).map((j) => `${cn(j.date)}${tierOf(j)}`).join('、')}`] : []), share.url.replace(/&m=.*$/, '') + `&m=${top.date.slice(0, 7)}&d=${top.date}` /* 点开就是排头一天的那天，不是一张没圈过的月历（盲审五 w48m-14） */].join('\n');
   return (
     <section className="pick-mine" aria-label={fixed ?? '我只有这几天能办'}>
-      {!fixed && <button type="button" className="pick-mine-go" aria-pressed={on} onClick={() => setOn?.(!on)}>{on ? '圈好了' : days.length ? '改圈的日子' : '我只有这几天能办'}</button>}
+      {!fixed && <button type="button" className="pick-mine-go" aria-pressed={on} onClick={() => { setNone(on && !days.length); if (!on || days.length) setOn?.(!on); }}>{on ? '圈好了' : days.length ? '改圈的日子' : '我只有这几天能办'}</button>}
       {!days.length && !on && <small>{tidy('把能办的几天圈出来，替你排先后，不好的也排。')}</small>}
-      {on && <p className="alm-why-note" role="status">{tidy(days.length >= MINE_MAX ? `已圈 ${MINE_MAX} 天，最多圈这么多。` : '点月历上能办的日子，再点一下就取消；可以翻到别的月份接着圈。')}</p>}
+      {on && <p className="alm-why-note" role="status">{tidy(days.length >= MINE_MAX ? `已圈 ${MINE_MAX} 天，最多圈这么多。` : `${days.length ? `已圈 ${days.length} 天。` : none ? '还没圈日子。' : ''}在月历上圈。` /* 怎么圈，月历上头那句说了（盲审六 x24m-21） */)}</p>}
       {on && days.length < MINE_MAX && <div className="pick-range">{/* 第十一轮 r10-4：寒假三十几天，给头尾两天就行 */}
         <label>从<DateBox value={a} min={min} max={max} onChange={(e) => setA(e.target.value)} /></label>
         <label>到<DateBox value={b} min={a || min} max={max} onChange={(e) => setB(e.target.value)} /></label>

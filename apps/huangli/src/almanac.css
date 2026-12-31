@@ -73,6 +73,7 @@
 .alm-jia-eight button.none { flex-basis: 100%; }
 .alm-jia-lunar { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center; }
 .alm-jia-lunar > small { grid-column: 1 / -1; }
+.app .alm-jia-lunar > select:disabled { opacity: 1; color: var(--mo-3); } /* 和「年，如 1957」一样深（盲审六 x31m-14） */
 @container (max-width: 22em) {
   .alm-jia-lunar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .alm-jia-lunar > input { grid-column: 1 / -1; }
@@ -141,7 +142,7 @@
   appearance: none; -webkit-appearance: none; height: 44px; padding: 0 20px 0 6px; border: 0; border-radius: 10px; background: transparent; color: var(--mo); cursor: pointer;
   font: 600 var(--fs-2xl) var(--hd); letter-spacing: 0.04em;
   background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-position: right 7px center, right 3px center; background-size: 4px 4px; background-repeat: no-repeat;
+  background-position: right 8px center, right 3px center; background-size: 5px 5px; background-repeat: no-repeat;
 }
 @media (hover: hover) { .alm-ym select:hover { background-color: var(--rule); } }
 .alm-today-btn { margin-left: auto; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--zhu); background: none; color: var(--zhu); font: var(--fs-md) var(--sn); cursor: pointer; }
@@ -185,7 +186,7 @@
 .alm-cell.is-sel.lv-yi::before, .alm-cell.is-sel.lv-top::before { box-shadow: inset 0 0 0 2px var(--zhu); }
 .seal, .seal-key {
   display: inline-block; padding: 0 4px; border: 1px solid var(--ji); border-radius: 4px; color: var(--ji);
-  font: 600 var(--fs-xs)/1.5 var(--hd); font-style: normal; letter-spacing: 0.04em; transform: rotate(-5deg);
+  font: 600 var(--fs-xs)/1.5 var(--sn); font-style: normal; letter-spacing: 0.04em; transform: rotate(-5deg); /* 五级章全 App 一种字（盲审六 x41m-2：图例一排里大凶是黑体、别的是宋体） */
 }
 .alm-cell .seal { margin-top: 1px; }
 /* 选了事以后格子里多一枚章（2026-12-04 用户：黄历的「上吉」挡住了农历日子名称）。农历那一行 overflow: hidden，
@@ -310,6 +311,7 @@ html[data-fs='3'] .alm-rank-head i { display: table; margin: 0 0 4px; } /* 超�
 .alm-why-all summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; list-style: none; color: var(--jin); font: 600 var(--fs-sm) var(--sn); }
 .alm-why-all summary::-webkit-details-marker { display: none; }
 .alm-why-note { color: var(--mo-3); font: var(--fs-md)/1.6 var(--sn); }
+.alm-why-note.is-say { color: var(--mo); font-size: var(--fs-lg); } /* 搜到「不用挑日子」的，这句就是答案（盲审六 x25f-12） */
 .alm-why-note.alm-taishen { color: var(--mo); }
 .alm-basis-title { margin: 0 0 4px; font: 600 var(--fs-lg)/1.4 var(--hd); letter-spacing: 0.08em; color: var(--mo); }
 .alm-src { margin: 4px 0 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-3); }
@@ -359,7 +361,7 @@ html[data-fs='3'] .alm-rank-head i { display: table; margin: 0 0 4px; } /* 超�
 .alm-lock-title { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; font: 600 var(--fs-lg) var(--hd); color: var(--mo); }
 .alm-lock-title .alm-lock-badge { padding: 0 8px; border-radius: 999px; background: var(--jin); color: var(--on-ji); font: 600 var(--fs-xs)/1.6 var(--sn); }
 .alm-lock-text { margin: 8px auto 0; max-width: 26em; font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); }
-.alm-lock button { margin-top: 12px; min-height: 44px; padding: 0 22px; border: 0; border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.alm-lock button { margin-top: 12px; min-height: 44px; padding: 10px 22px; border: 0; border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 /* 第六轮 L-13：正文段落不再用 text-wrap: pretty（WebKit 下提前折行、右边空一大块；上轮只取消了一段） */
 
 /* 从服务器取数据时（2026-12-03 起黄历在服务器推算）：保留上一页，淡一点；第一次打开时一句等待。 */
@@ -468,10 +470,13 @@ html[data-fs='3'] .alm-rank-head i { display: table; margin: 0 0 4px; } /* 超�
 .alm-search input:focus-visible { outline: 2px solid var(--zhu); outline-offset: 1px; }
 .alm-found { display: grid; gap: 8px; margin-bottom: 4px; }
 .alm-hit { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; }
-.alm-hit button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
+.alm-hit :is(button, a) { box-sizing: border-box; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
 .alm-hit.is-many { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; } /* 和下面事项目录同一个格子（盲审五 w32m-10） */
-.alm-hit.is-many button { padding: 2px 4px; line-height: 1.3; }
+.alm-hit.is-many :is(button, a) { padding: 2px 4px; line-height: 1.3; }
+.app .alm-hit a { display: grid; place-items: center; text-align: center; text-decoration: none; }
+.alm-found > .is-many + .is-many { margin-top: 10px; }
 .alm-hit > button:only-child { flex: 1 1 100%; }
+.alm-hit:not(.is-many) > button:only-child:not(.is-maybe) { min-height: 48px; border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); font-weight: 600; } /* 搜到一件的，就是这一屏的主按钮（盲审六 x32m-1） */
 .alm-hit button.on { border-color: var(--zhu); color: var(--zhu); font-weight: 600; }
 .alm-hit small { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .alm-found :is(.alm-why-note:has(> a), .alm-hit + .alm-why-note) { margin: 0; }
@@ -496,7 +501,7 @@ html[data-fs='3'] .alm-rank-head i { display: table; margin: 0 0 4px; } /* 超�
 .alm-couple .alm-infoline { grid-column: 1 / -1; }
 /* 第四轮 B-25、B-26：丧葬的坟坐山与过世的人的生日 */
 .alm-zang { display: grid; gap: 10px; margin-top: 12px; padding: 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--rule); font: var(--fs-md) var(--sn); color: var(--mo-2); }
-.alm-zang label { display: grid; gap: 6px; }
+.alm-zang label { display: grid; gap: 6px; line-height: 1.6; }
 .alm-zang select { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
 .alm-zang .alm-src { margin: 0; }
 .alm-list .alm-year-wk { margin: 0 0 8px; }/* 第五轮 M-05（m4）：WebKit 下 keep-all 遇到全角标点也不折行，断网提示右半截被切；放不下时任意处折行 */

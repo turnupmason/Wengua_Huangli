@@ -39,6 +39,8 @@ export interface Home {
   mourn?: (d: string) => boolean;
   /** 做七没完、出殡前后七天、忌日当天（甲补1、C3）：不拿理发、喜事打头，不叫人扔东西，不问过得顺不顺。 */
   sad?: (d: string) => boolean;
+  /** 真在办丧事：过世一百天以内、出殡前后七天。只逢周年忌日的不算，理发、约人照常（盲审六 x31m-1）。 */
+  qi?: (d: string) => boolean;
   /** 过世一年以内（services/family.ts mournYear）：元旦只说放假 */
   year?: (d: string) => boolean;
   /** 考试、看病、不写名字的事当天已经办完了：那天首句一直是「好好歇着」「好好放松」，不接家里的小活、记账（r10h-3）。 */
@@ -51,6 +53,8 @@ export interface Home {
   done?: (label: string, d: string) => boolean;
   /** 只管刚办完、刚看过病的：定在今天的，宜忌里照样列。 */
   rest?: (label: string, d: string) => boolean;
+  /** 本人那天还不满十八。 */
+  minor?: (d: string) => boolean;
   /** 已经成家的，不再说订婚、结婚。 */
   wed?: boolean;
   /** 他家送灶是廿三还是廿四，提醒页选过的；没选过两天都说。 */
@@ -99,6 +103,8 @@ const QI: Record<string, [string, string]> = {
 const qi = (name: string, eve: 0 | 1) => QI[/([二三四五六七])七$/.exec(name)?.[1] ?? '']?.[eve] ?? ['上炷香，或者和家里人说说话', '要备的先备好'][eve];
 /** 就是今天，这件事办得差不多的钟点已经过了（errand.ts overAt）：不再叫他带东西、别忘了去。 */
 const over = (x: Home['days'][number], d: string) => ((n) => n.day === (x.on ?? d) && n.h >= overAt(x.name, x.event))(nowClock(undefined, x.event));
+/** 同一天好几家客人的：合成一句，一家都不藏进「另有几件」（盲审六 x53m-5）。只有一家给空。 */
+export const crowdSay = (names: string[]): string => { const n = names.length, jobs = [...new Set(names.map((x) => x.replace(/^.*：/, '')))]; return n < 2 ? '' : `${'两三四五六七八九'[n - 2] ?? `${n} `}家客人${jobs.length === 1 ? jobs[0] : '办事'}`; };
 /** 当天或前一天有家里的事，头一句说它；没有给 null。day：每天那句一律传「今天」，换成别的日子由 digest.ts onDay 管。都不带句号。 */
 export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; s: string } | null {
   if (!h) return null;
@@ -117,7 +123,8 @@ export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; 
     // 在自家请客的，他是主人，不叫他「去」（16g-G）
     if (now.event === 'yanke' && !/^约|饭|聚/.test(now.name)) return { t: `定好了${it}`, s: `${day}${it}，${say}` };
     if (now.event && LITTLE.has(now.event)) return { t: `定好了${it}`, s: `${day}定好了${it}，${say}` };
-    return { t: `${it.replace('：', '')}的日子`, s: `${is}${it.replace('：', '')}的日子，${now.guest && !over(now, d) ? '单子带上，时辰看准' : say}` }; // 不说「顺顺利利」：同一屏的忌里可能就有这件事（N02-9）
+    const guests = now.guest ? h.days.filter((x) => x.date === d && x.guest) : [], who = crowdSay(guests.map((x) => shown(x.name))) || it.replace('：', '');
+    return { t: `${who}的日子`, s: `${is}${who}的日子，${now.guest && !over(now, d) ? `单子带上，${guests.every((x) => x.hour) ? '时辰看准' : guests.some((x) => x.hour) ? '有的还没选时辰' : '时辰还没选' /* 盲审六 x53m-12 */}` : say}` }; // 不说「顺顺利利」：同一屏的忌里可能就有这件事（N02-9）
   }
   const rest = h.rested?.(d);
   if (rest) return { t: rest.slice(-4), s: `${day}${rest}` };
@@ -257,6 +264,8 @@ export function homeTip(h: Home | undefined, d: string, b: string, p: DayTip): D
 }
 /** 白事没完不打头的：理发、喜事、搬家开业。 */
 export const GLAD = /^(理发|剃胎头|满月|百日宴|宴客|结婚|嫁娶|婚嫁|订婚|搬家|开业|(室内)?装修)/;
+/** 成年人才办的：本人不满十八的，宜里不列、不拿来举例（盲审六 x14f-2：十二岁看到「今天宜订婚，按你算」）。 */
+export const GROWN_UP = /^(签约|订婚|定亲|结婚|嫁娶|婚嫁|领证|买房|开业|求子|上任|入职|借出|收养|外出经商|诉讼|打造首饰)/;
 /** 宜的事按家里情况去掉几样：刚办完的；成了家的不说订婚、结婚；怀着的不说搬家、装修、动土、安床。 */
 export const homeYi = (h: Home | undefined, d: string, yi: string[]): string[] => !h ? yi : h.yue?.(d) || h.away?.(d) ? []
-  : yi.filter((l) => !h.done?.(l, d) && !(h.mourn?.(d) && /^宴客/.test(l)) && !(h.sad?.(d) && GLAD.test(l)) && !(h.wed && /^(订婚|结婚|嫁娶|婚嫁)/.test(l)) && !(h.preg?.(d) && /搬家|装修|动土|破土|安床|安门|安灶|修|拆/.test(l)));
+  : yi.filter((l) => !(h.minor?.(d) && GROWN_UP.test(l)) && !h.done?.(l, d) && !(h.mourn?.(d) && /^宴客/.test(l)) && !(h.sad?.(d) && GLAD.test(l)) && !(h.wed && /^(订婚|结婚|嫁娶|婚嫁)/.test(l)) && !(h.preg?.(d) && /搬家|装修|动土|破土|安床|安门|安灶|修|拆/.test(l)));

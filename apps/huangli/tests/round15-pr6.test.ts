@@ -74,7 +74,7 @@ describe('R7（m2 k23 u3）：丧事说法按过世的人', () => {
     const { plainCaution } = await import('../src/domain/plain');
     const s = plainCaution('日冲属鼠：亡人或孝子属鼠者不用');
     expect(s).toContain('过世的人属鼠的，安葬降一等');
-    expect(deadKnownSay(s)).toBe('这天冲属鼠的人：属鼠的孝子当天留意即可');
+    expect(deadKnownSay(s)).toBe('这天冲属鼠的人：属鼠的子女当天留意即可');
     expect(deadKnownSay('这天冲属鼠的人；属鼠的家人当天留意即可')).toBe('这天冲属鼠的人；属鼠的家人当天留意即可');
   });
   it('日课单卡、两日比较、核对单都按「已填亡者」去掉假设句；免费安葬预告不说按我家大人算；凶的不说「仍可以」', () => {
@@ -113,7 +113,7 @@ describe('R12（pk5 K19 遗留）：日课单委托资料的出生时刻同「�
   });
   it('委托资料的时刻框看不懂的按没填存，框下说一句（同我家）', () => {
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
-    expect(pro).toContain('<TimeField value={t} disabled={!b} onChange={(v) => set({ [`${k}Time`]: v, ');
+    expect(pro).toContain('<TimeField value={t} onChange={(v) => set({ [`${k}Time`]: v, ');
     expect(pro).toContain('按没填算；请按 24 小时制填，如 09:30。');
   });
 });
@@ -175,7 +175,7 @@ describe('R17（w2）：自定凶、大凶日进「定稿前请再核对」，�
   it('核对一句带上整年的讲究（yearXzLine），坟说下葬', () => {
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
     // 第八轮 K7-7：当天的不利先说，整年的讲究（yearXzLine，veto、minor 合看）放后面
-    expect(pro).toMatch(/是自己定的日子，\$\{day \|\| yl \? '合起来算' : '几部古书合看'\}是「\$\{tierOf\(j\)\}」\$\{own/);
+    expect(pro).toMatch(/是自己定的日子，'\}\$\{day \|\| yl \? '合起来算' : '几部古书合看'\}是「\$\{tierOf\(j\)\}」\$\{own/);
     expect(pro).toContain("yearXzLine(xzAll(j), it.id === 'anzang' ? '坟'");
   });
 });

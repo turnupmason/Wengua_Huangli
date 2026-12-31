@@ -64,9 +64,9 @@ it('本命：漏选男女不拦，结果里点一下就补上这一年怎么过'
   fireEvent.click(btn(c, /看本命/));
   await waitFor(() => expect(c.querySelector('.dj-ans')).toBeTruthy());
   const box = c.querySelector<HTMLElement>('.dj-ans')!;
-  expect(box.textContent).not.toContain('值年的是');
+  expect(box.textContent).not.toContain('看这年值年的星');
   fireEvent.click(btn(box, /^女$/));
-  await waitFor(() => expect(c.querySelector('.dj-ans')!.textContent).toContain('值年的是'));
+  await waitFor(() => expect(c.querySelector('.dj-ans')!.textContent).toContain('看这年值年的星'));
 });
 
 it('合婚：不宜的年份只说有老讲究、想结婚照常办，不出「婚凶年」', () => {

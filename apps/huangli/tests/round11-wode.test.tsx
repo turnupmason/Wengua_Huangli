@@ -55,19 +55,19 @@ describe('我们家的一年', () => {
   it('犯太岁分立春前后两句；没填生年的不说', () => {
     expect(taisuiSay(TODAY, {})).toEqual([]);
     // 1990 庚午：丙午年是本命年；丁未年不犯
-    expect(taisuiSay(TODAY, { birth: '1990-05-06', single: true })).toEqual(['2月4日立春以前：今年是你的本命年']);
+    expect(taisuiSay(TODAY, { birth: '1990-05-06', single: true })).toEqual(['2027年2月4日立春以前：今年是你的本命年']);
     // 1997 丁丑：丙午年害太岁（较轻），丁未年冲太岁
-    expect(taisuiSay(TODAY, { birth: '1997-05-06', single: true })).toEqual(['2月4日立春以前：你和太岁轻微不合（害）', '立春以后：你冲太岁']);
+    expect(taisuiSay(TODAY, { birth: '1997-05-06', single: true })).toEqual(['2027年2月4日立春以前：你和太岁轻微不合（害）', '立春以后：你冲太岁']);
   });
 });
 
 // D-0042（L02-4、L03-5、L06-8）：原来一句、只有办成事的那个月有，改成一张卡，每个月都有
-it('最近：办了什么、哪天、顺不顺利、问过几件准了几次、解过几个梦；没办事的月份也有', () => {
+it('最近：好日子、冲自己的、问过几件准了几次、解过几个梦；没办事的月份也有', () => {
   const ask = (date: string, hit?: boolean) => ({ q: '甲', date, time: '09:00', gong: '大安', hit });
-  const none = { done: [], moons: [{ name: '十五', date: '2026-12-23' }, { name: '初一', date: '2027-01-08' }], good: [], asks: [ask('2026-11-30')], dreams: [] };
+  const none = { moons: [{ name: '十五', date: '2026-12-23' }, { name: '初一', date: '2027-01-08' }], good: [], asks: [ask('2026-11-30')], dreams: [] };
   expect(monthRows(TODAY, none)).toEqual([['初一十五', '12月23日（周三）十五、1月8日（周五）初一']]);
-  expect(monthRows(TODAY, { ...none, done: [{ name: '搬家', date: '2026-12-10', how: '顺利' }, { name: '理发', date: '2026-11-10' }], good: ['2026-12-20', '2026-12-28'], chong: { who: '你', days: ['2026-12-25'] }, asks: [ask('2026-12-01', true), ask('2026-12-02', false), ask('2026-12-03')], dreams: [{ q: '蛇', date: '2026-12-05', head: '' }] })).toEqual([
-    ['办过的', '12月10日（周四）搬家（顺利）'], ['初一十五', '12月23日（周三）十五、1月8日（周五）初一'], ['平常事吉利', '12月28日（周一）'], ['冲你的', '12月25日（周五）'], ['问过的', '3 件，标过的 2 次里准了 1 次'], ['解过的梦', '1 个'],
+  expect(monthRows(TODAY, { ...none, good: ['2026-12-20', '2026-12-28'], chong: { who: '你', days: ['2026-12-25'] }, asks: [ask('2026-12-01', true), ask('2026-12-02', false), ask('2026-12-03')], dreams: [{ q: '蛇', date: '2026-12-05', head: '' }] })).toEqual([
+    ['初一十五', '12月23日（周三）十五、1月8日（周五）初一'], ['平常事吉利', '12月28日（周一）'], ['冲你的', '12月25日（周五）'], ['问过的', '3 件，标过的 2 次里准了 1 次'], ['解过的梦', '1 个'],
   ]);
 });
 
@@ -84,8 +84,9 @@ describe('「我的」页', () => {
     const r = render(<MineView user={null} state="free" />);
     fireEvent.click(screen.getByRole('button', { name: /看.?这一年/ }));
     const card = screen.getByRole('heading', { name: '我们家的一年' }).closest('section')!;
-    expect(within(card).getAllByRole('heading', { level: 3 }).map((h) => h.textContent!.replace(/\s/g, ''))).toEqual(['12月', '2027年1月']); // 12 月只剩冬至，连下个月一起给
-    expect(card.textContent!.replace(/\s/g, '')).toMatch(/2月5日除夕6日大年初一/);
+    const full = [...card.querySelectorAll('.mine-months h3')].filter((h) => !h.closest('.is-bare')); // 后面几个月换成同一种排法，只是没有钟点（盲审六 x23f-7）
+    expect(full.map((h) => h.textContent!.replace(/\s/g, ''))).toEqual(['2026年12月', '2027年1月']); // 12 月只剩冬至，连下个月一起给
+    expect(card.textContent!.replace(/[\s\u2060\u200b]/g, '')).toMatch(/2月5日（周五）除夕2月6日（周六）大年初一/);
     const opened = vi.fn();
     window.addEventListener('huangli:open-account', opened, { once: true });
     fireEvent.click(within(card).getByRole('button', { name: /看全年/ }));

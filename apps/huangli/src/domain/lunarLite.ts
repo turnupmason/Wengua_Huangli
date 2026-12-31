@@ -56,3 +56,9 @@ export const termDay = (y: number, name: string): string => { const i = TERMS.fi
 export const termOn = (date: string): string => TERMS.slice(0, BIG).find(([t]) => termDay(Number(date.slice(0, 4)), t) === date)?.[0] ?? '';
 /** 这天交的是哪个「节」（换月的十二个，不算中气）；不交节给空。 */
 export const jieOn = (date: string): string => TERMS.find(([t]) => !/[分至]$/.test(t) && termDay(Number(date.slice(0, 4)), t) === date)?.[0] ?? '';
+/** 从 from 起 n 天里逢归忌的（正丑二寅三子，按节气月；和 server/yuxiaji.ts GUIJI 同一张表）；gz 给那天的日支。只管往哪天推，不判等级。 */
+export function guijiDays(from: string, n: number, gz: (d: string) => string): string[] {
+  const JIE = ['立春', '惊蛰', '清明', '立夏', '芒种', '小暑', '立秋', '白露', '寒露', '立冬', '大雪', '小寒'], out: string[] = [];
+  for (let i = -32, m = -1; i < n; i++) { const d = iso(num(from) + i), at = JIE.indexOf(jieOn(d)); if (at >= 0) m = at; if (i >= 0 && m >= 0 && gz(d) === '丑寅子'[m % 3]) out.push(d); }
+  return out;
+}

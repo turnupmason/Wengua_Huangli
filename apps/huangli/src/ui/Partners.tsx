@@ -23,6 +23,7 @@ export function Partners({ jia, save, home }: { jia: Jia; save: (j: Jia) => void
         <form className="alm-jia-place" onSubmit={(e) => { e.preventDefault(); if (!ok) return; put([...list, { name: name.trim() || '合伙人', year: y }]); setName(''); setYear(''); }}>
           <Say key={list.length} max={8} value={name} onValue={setName}>{(box, help) => <><input {...box} aria-label="合伙人的称呼（选填）" placeholder="称呼（选填），如：老王" />{help}</>}</Say>
           <input aria-label="合伙人的出生年（四位数字）" inputMode="numeric" placeholder="出生年，如 1985" maxLength={4} value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, ''))} />
+          {year.length > 1 && year.length < 4 && <p className="alm-src">{tidy('出生年写四位，如 1980')}</p> /* 填「80」点了没反应（盲审六 x07m-14） */}
           {year.length === 4 && <p className="alm-src">{tidy(ok ? `属${animalOf(gzOfYear(y))}（立春前出生的算上一年的生肖）` : '出生年要在 1901 到今年之间')}</p>}
           <button type="submit" className="pick-join" disabled={!ok}>加上</button>
         </form>

@@ -5,7 +5,7 @@
  * 做七、百日、周年同做七排期（zuoqi.ts）；初五、初八同今日页节俗。其余是民间通行的，写「老习俗」；没有出处又拿不准的（圆坟哪天、几年立碑）不写日子。
  */
 import { kidMarks } from '../services/jia';
-import { CAR, memoOf, SCHOOL, type Chain } from './after';
+import { CAR, memoOf, SCHOOL, WORK_MOVE, type Chain } from './after';
 import type { EventId } from './almanacShared';
 import { FAR_DAYS } from './countdown';
 import { FUSHI } from './errand';
@@ -19,6 +19,10 @@ export const bedDay = (at = '入宅') => `${at}同一天合适就一起办，不
 /** when：隔多久；date：算得出的公历哪天；hash：去哪一页（没有 date 的是去挑）；e：要另挑的那件事；src：依据。 */
 export interface Step { name: string; when: string; date?: string; hash?: string; e?: EventId; note?: string; src?: string }
 const LAO = '老习俗';
+
+/** 从搜「再婚」进来挑的婚礼（services/pickArgs.ts 记下）：单子从简，不自动排回门（盲审六 x04f-6）。 */
+const again = () => { try { return localStorage.getItem('huangli.zaihun') === 'true'; } catch { return false; } };
+const AGAIN: Prep = { now: ['酒店先订下来，不请客的不用', '客人名单两边先写一份，估一下几桌'], far: ['哪天、在哪办，告诉要来的人，问清来几个', '外地来的客人先订好住处'], week: ['和酒店再对一遍时间和人数', '红包、喜糖分好装好'], eve: ['戒指、红包交给一个人管', '手机充满电，早点睡'] };
 /** 去挑：从 from 那天找起，也写进网址（af=），免得挑到前一件的前头去（N02f-1）；过了的从今天找。n：带着自己的叫法去。 */
 const go = (e: EventId, from: string, today: string, n = '') => ({ e, hash: `#/pick?e=${e}&m=${(from > today ? from : today).slice(0, 7)}${from > today ? `&af=${from}` : ''}${n && `&n=${encodeURIComponent(n)}`}` });
 /** date：定的那天；宝宝是生日或预产期。wedding：领证的人已定的婚礼；death：过世那天。 */
@@ -37,7 +41,7 @@ export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?
     { name: '婚礼', when: o.wedding ? '已定' : '另挑日子', ...(o.wedding ? { date: o.wedding } : {}), ...go('jiaqu', plus(date, 1), today) }, ...(o.wedding ? [bed(o.wedding)] : [] /* 婚礼没定，安床没有日子可挑 */)];
   // 婚礼用的床：接着看迎亲方位、床怎么摆，不给学生看的书桌（N04f-2）
   if (chain === 'bed') return o.wedding ? [YING, huimen(o.wedding)] : [{ name: '家里别的地方怎么摆', when: '有空就能挪', hash: '#/tuisuan/wojia', note: '不用动工，点了大门朝向就是一张图。' }];
-  if (chain === 'wed') return [bed(date), YING, huimen(date), year('结婚')];
+  if (chain === 'wed') return [bed(date), ...(again() ? [] : [YING, huimen(date)]), year('结婚')];
   if (chain === 'baby') {
     const due = date > today || !!o.late;
     const [man, bai, zhou] = kidMarks(date).map(([, d]) => d);
@@ -48,13 +52,15 @@ export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?
       ...(due ? [{ name: '起名', when: '出生前后', hash: '#/tuisuan/qiming', note: '办出生证要写名字，先想几个。' }] : []),
       // 过了一个月的收掉，只留还没到的（N19f-3）
       ...(today > plus(man, 30) ? [] : [{ name: '满月', when: '第 30 天', date: man, src: LAO, note: `出生当天算第一天。${est}` },
-      { name: '剃胎头', when: '满月前后', ...go('titai', man, today), src: '《选择》', note: '书上说满月即剃。' },
+      { name: '剃胎头', when: '满月以后' /* 点进去满月前不给挑（盲审六 x12m-7） */, ...go('titai', man, today), src: '《选择》', note: '书上说满月即剃。' },
       { name: '满月酒', when: '满月以后', ...go('manyue', man, today), src: LAO }]),
       ...(!due && today <= man ? [{ name: '起名', when: '还没起的', hash: '#/tuisuan/qiming', note: '办出生证要写名字，先想几个。' }] : []),
       ...(today > plus(bai, 30) ? [] : [{ name: '百日', when: '第 100 天', date: bai, src: LAO },
       { name: '百日宴', when: '满百日起' /* 和选日子一样：从满百日那天挑起（盲审五 w12m-6） */, ...go('bairi', bai, today), src: LAO }]),
       { name: '周岁', when: '满一年', date: zhou, src: LAO, note: '抓周：摆上书、笔、算盘，看孩子先抓哪样。' }];
   }
+  if (chain === 'move' && WORK_MOVE.test(o.name ?? '')) return [
+    { name: '水电、网络、地址', when: '搬进去一周左右', date: plus(date, 7), note: '核对办好没有：水、电、宽带过户，执照和发票改地址。' }, year(o.name!)];
   if (chain === 'move') return [
     { name: '安床', when: bedDay('和搬进去'), ...go('anchuang', plus(date, -7) /* 说了前几天也行，就从前七天列起（盲审三 t30f-4） */, today), src: LAO },
     { name: '水电、物业', when: '搬进去一周左右', date: plus(date, 7), note: '核对过户办好没有：水、电、燃气、宽带；到物业登记车位和门禁。' /* 提前一周的清单里已有「过户」，这里只核对（006-4） */ },
@@ -114,6 +120,7 @@ const PREP: [RegExp, Prep, EventId[]?][] = [
   [/拜神入伙/, { week: ['拜神的供品、香烛列个单子，烧香烧纸先问物业准不准', '水、电、网、收银先开通试一遍'], eve: ['店里打扫干净，地方腾出来', '钥匙、供品、打火机放一起'] }],
   // 学生搬宿舍：没有柜子、过户、搬家公司（盲审四 v01f-2）
   [/宿舍|寝室/, { week: ['问清宿舍哪天开门、几点能进、要带什么证件', '大件先寄过去，或说好谁来帮忙'], eve: ['证件、钥匙、贵重东西自己带', '被褥、洗漱、充电器装一包，到了先铺床'] }],
+  [WORK_MOVE, { now: ['新地方的水、电、网先看一遍，够不够用', '旧址的租约哪天到期、押金怎么退，先看一眼', '机器、货架、招牌列个单子：哪些搬、哪些换'], far: ['约搬家公司，大机器要吊车的先说好', '拆机器、装机器的师傅先约好', '哪几天停工，告诉客户和供货的'], week: ['和搬家公司、师傅再对一遍：几点到、先搬哪样', '断电、接电先约好电工，网络移机', '执照、发票、收货地址改到哪一步，问清'], eve: ['公章、账本、合同单独一包，自己带', '机器断电，零件和螺丝装袋写上名字'] }],
   [/搬家|入宅|入伙/, { now: ['要定做的柜子、家具先量尺寸，问清多久能送到', '旧房的租约哪天到期、押金怎么退，先看一眼', '新房还差哪几样没弄完，列个单子'], far: ['约搬家公司，周末和月底要早约', '旧房退租、新房交钥匙的日子对好', '要换的家具、电器先下单，说好哪天送'], week: ['和搬家公司再对一遍：几点到、要不要预约电梯', '水、电、燃气过户，网络移机', '老习俗：米和水先送到新家'], eve: ['证件、钥匙、贵重东西单独一包，自己带', '第二天要用的装一箱：洗漱、充电器、换洗衣服'] }, ['banjia']],
   [/安床/, { week: ['量一下床和门、窗、衣柜的距离，摆过去别挡路'], eve: ['把地方先腾出来，床底扫干净', '床单被套洗好晒好'] }, ['anchuang']],
   // 新车没有过户，上牌要的是买车那几样单子（N02g-2、N02g-4）
@@ -130,7 +137,7 @@ const PREP: [RegExp, Prep, EventId[]?][] = [
   [/退租|退房(?!款)/, { week: ['合同翻出来，看押金怎么退、要提前几天说', '约房东哪天验房，坏了的先修好'], eve: ['水表、电表、燃气表拍张照，账结清', '屋里拍一遍留底，钥匙、门卡凑齐'] }, ['qiyue']],
   [/签约|签合同|买房|租房/, { week: ['合同先要一份，从头看一遍，不懂的圈出来问', '钱款一天能转多少，先看一眼限额，大额的问银行'], eve: ['身份证、银行卡放一起；买房带户口本，公司签带公章', '合同再看一遍金额、付款日子', '手机充满电，转账的 App 先登好'] }, ['qiyue', 'maifang']],
   [/出远门|出行|出差|旅游/, { d14: ['票、住处订好，问清能不能退改', '开车去的先做个保养，看一眼沿途的天气', '要请假、托人看家的先说好'], week: ['证件看一眼有效期，票和住处对一遍', '常用的药先备好'], eve: ['查天气和路况', '关水、关燃气，证件和充电器装好'] }, ['chuxing']],
-  [/安葬|出殡|附葬/, { week: ['和墓园、殡仪馆对好时间和要带的证件', '把时间、地点、怎么去告诉亲友'], eve: ['照片、花、祭品放在一起', '安排好车，和照顾老人孩子的人', '带上水和厚一点的衣服'] }, ['anzang', 'fuzang', 'chubin', 'gaizang', 'shigu', 'pochou', 'hulingcuo', 'rulingcuo', 'chengfu', 'chuling', 'rulian', 'anling']],
+  [/安葬|出殡|附葬/, { week: ['和墓园、殡仪馆对好时间和要带的证件', '把时间、地点、怎么去告诉亲友'], eve: ['照片、花、祭品放在一起', '安排好车，和照顾老人孩子的人', '带上水，衣服和伞看天气备'] }, ['anzang', 'fuzang', 'chubin', 'gaizang', 'shigu', 'pochou', 'hulingcuo', 'rulingcuo', 'chengfu', 'chuling', 'rulian', 'anling']],
   [/立碑/, { far: ['碑文写好，名字、生卒年月请家里人再核一遍', '石料、刻字先和石匠定，问清哪几天歇工', '问清墓园或村里要办什么手续', '几周年立、要备什么，先问家里长辈'], week: ['和石匠、吊车对好几点到', '碑上的字最后再核一遍', '把时间、地点告诉要来的亲戚'], eve: ['香、花、供品放在一起', '看一眼天气，带上水、伞和厚衣服'] }, ['libei']],
   [/扫墓|上坟/, { week: ['和家里人说好哪天去、坐谁的车', '墓园要不要预约、能不能烧纸，先问一下'], eve: ['鲜花、水果、抹布、手套放在一起', '查天气，穿防滑的鞋'] }, ['saomu']],
   [/请客|宴/, { week: ['问清来几个人、有没有忌口', '定好位子或列好菜单，说好几点开饭'], eve: ['再给客人说一声时间、地点', '茶水、饮料、碗筷够不够，看一眼'] }, ['yanke']],
@@ -186,6 +193,6 @@ export const stageAt = (p: Prep, n: number) => stagesOf(p).filter(([, , at]) => 
 export const aheadOf = (name: string, event: EventId | undefined, left: number): number[] => { const p = prepOf(name, event); return [p?.d90 ? 90 : 0, p?.far ? FAR_DAYS : 0, p?.d14 ? 14 : 0, p ? 7 : 0].filter((n) => n && n < left); };
 const ANNI: Prep = { week: ['想出去吃的先订位子', '花或小礼物先买好'], eve: ['明天早点收工，手机里那张老照片翻出来看看'] };
 const OWNER = /定做的柜子|新房还差|新房交钥匙|过户/; // 租房的用不上（p16d-2）
-export const prepOf = (name: string, event?: EventId): Prep | undefined => { const p = prep0(name, event); return p && /租/.test(name) && /搬/.test(name) ? Object.fromEntries(Object.entries(p).map(([k, xs]) => [k, (xs as string[]).filter((x) => !OWNER.test(x))])) as unknown as Prep : p; };
+export const prepOf = (name: string, event?: EventId): Prep | undefined => { const p = prep0(name, event); if (event === 'jiaqu' && p?.d90 && again()) return AGAIN; return p && /租/.test(name) && /搬/.test(name) ? Object.fromEntries(Object.entries(p).map(([k, xs]) => [k, (xs as string[]).filter((x) => !OWNER.test(x))])) as unknown as Prep : p; };
 const ANNI_OF = /(结婚|领证|婚礼|搬家|入宅|入伙|开业|开张|认识|相识|在一起|恋爱).*(周年|纪念)/, SHOP_ANNI = /搬家|入宅|入伙|开业|开张/;
 const prep0 = (name: string, event?: EventId): Prep | undefined => (memoOf({ name, event }) ? undefined : ANNI_OF.test(name) ? (SHOP_ANNI.test(name) ? undefined : ANNI) /* 十一周年不用备戒指、接亲（37f-2） */ : (PREP.find(([re]) => re.test(name)) ?? PREP.find(([, , es]) => event && es?.includes(event)))?.[1]);

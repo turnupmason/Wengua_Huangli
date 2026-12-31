@@ -36,7 +36,7 @@ describe('分享的字和图', () => {
 
 it('拜财神的：正月初五迎财神，前一晚响（r33-4）', () => {
   const gods = shenDays(['财神'], '2026-12-23');
-  expect(gods.find((x) => x.what)).toMatchObject({ date: '2027-02-10', what: '迎财神' });
+  expect(gods.find((x) => /^迎/.test(x.what ?? ''))).toMatchObject({ date: '2027-02-10', what: '迎财神' });
   const n = notices({ gods: ['财神'] } as never, '2026-12-23T09:00', { days: [], picked: [], gods });
   expect(n.find((x) => x.at === '2027-02-09T20:00')?.title).toBe('明天正月初五，迎财神');
 });

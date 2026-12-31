@@ -79,7 +79,7 @@ describe('C1-06：同一人既六合又相破，核对单、候选卡合成一�
     expect(r.good[0]).toContain('六合，也相破，不碍事'); // 第八轮 T2.3：括号不连串（原断言「（也算相破，只提醒）」）
     const p = src('ui/ProView.tsx');
     expect(p).toContain('const xphHx = ');
-    expect(p).toContain("xphLine(xphHx.xph)");
+    expect(p).toContain("xphLine(xs)");
   });
 });
 

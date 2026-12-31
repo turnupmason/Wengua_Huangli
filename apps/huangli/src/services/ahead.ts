@@ -12,7 +12,7 @@ import { holidayDefault } from './holidayRegion';
 import { LITTLE } from '../domain/homeSay';
 import { hitsZhi, noLittle } from './digest';
 import { openDates, sangReady } from './homeLine';
-import { expecting, familyGz, jiaDue, PARTNER_EV, partnersHit, type Jia } from './jia';
+import { expecting, familyGz, jiaDue, jiaNames, PARTNER_EV, partnersHit, type Jia } from './jia';
 import { orderOf } from './order';
 import { addWork, workDays, workText } from './reno';
 import { pickDefaults, readLocal, saidOf, WORK_FIRST } from './pickArgs';
@@ -48,7 +48,8 @@ export const skipDays = (e: EventId, from: string, jia: Jia, today: string, off:
     // 考试、手术、婚礼那天（和考前一天）不推去理发、约饭：首页小格、「往后几天」、理发页同一天（31d-1、r06-32-2）
     const big = LITTLE.has(e) ? [...openDates(today).flatMap((x) => [plus(x.date, -1), x.date]), ...Array.from({ length: 62 }, (_, i) => plus(from, i))].filter((d, i, all) => d >= from && all.indexOf(d) === i && noLittle(today, d, e)) : [];
     const hit = LITTLE.has(e) ? '' : hitsZhi(e, today); // 签约、出远门：冲「你」的那天，首页写着「大事另挑」（N24f-2）
-    if (hit) big.push(...Array.from({ length: 400 }, (_, i) => plus(from, i)).filter((d) => dayGz(d)[1] === hit));
+    const hits = [...(hit ? [hit] : []), ...(e === 'chuxing' && !jia.single && pickDefaults(e, jia, today).unpicked ? familyGz(jia, today).filter(([n]) => jiaNames(jia).includes(n)).map(([, gz]) => CHONG(gz[1])) : [])]; // 没说谁去的，出远门多半两个人走，冲另一半的也往后放（盲审六 x52f-Z5）
+    if (hits.length) big.push(...Array.from({ length: 400 }, (_, i) => plus(from, i)).filter((d) => hits.includes(dayGz(d)[1])));
     if (e === 'chuxing') big.unshift(...busyDays(today).filter((d) => d >= from)); // 那天已经定了面试、签约，不荐出远门（32j-4）
     if (ding && ding >= from) big.push(...Array.from({ length: 58 }, (_, i) => plus(from, i)).filter((d) => d <= ding));
     return big.length ? [...new Set([...(spring ?? []), ...big])] : spring;
@@ -68,6 +69,12 @@ export async function soonFlat(today: string, e: EventId, jia: Jia): Promise<str
   const { couple, zhu } = pickDefaults(e, jia, today), { isOfficeDay, publishedHoliday } = await import('../domain/holidayTables');
   const days = (await Promise.all([1, 8].map((n) => fetchOften(plus(today, n), 7, [{ e, couple, zhu }])))).flatMap((x) => x.days);
   return days.find((d) => d.tiers[0]?.tier === '平' && !d.tiers[0].none /* 白天没有好时辰的，点进去又劝人另挑（盲审二 s24m-3） */ && isOfficeDay(d.date, publishedHoliday(d.date, holidayDefault() || 'cn')))?.date ?? '';
+}
+/** 往后最近的一个好日子，周末也算（科目考试周末也能约，盲审六 x55f-Z3）；没有给空。 */
+export async function soonGood(today: string, e: EventId, jia: Jia): Promise<string> {
+  const { couple, zhu } = pickDefaults(e, jia, today), from = plus(today, 1);
+  const near = (await fetchTeaser(from.slice(0, 7), e, from, couple, zhu, false, undefined, 'year', undefined, undefined, springSkip(e, today, 62))).year?.near;
+  return near && /吉/.test(near.tier) ? near.date : '';
 }
 const RANK = ['上吉', '次吉', '平'];
 /** 荐的头一天逢杨公忌、四离四绝的，往后一个星期里有一样好、不逢的就带上（月底那几天，下个月的不在预告里）；没有的照旧。ok：另有不能推的。 */
@@ -147,5 +154,5 @@ export async function shopPlan(open: string, had: { sign?: string; fit?: string 
   for (let a = plus(last, 1); lack() && !had.fit && a < open; a = plus(a, 24)) { last = [plus(open, -1), plus(a, 23)].sort()[0]!; await ask2(a, last); ({ fit, deal } = pick()); }
   const days = [...(deal ? [{ e: 'qiyue' as const, date: deal.date, tier: deal.tiers[0]!.tier }] : []), ...(fit ? [{ e: 'zhuangxiu' as const, date: fit.date, tier: fit.tiers[1]!.tier }] : [])];
   const start = had.fit ?? fit?.date, end = start && addWork(start, n);
-  return { days, ...((!had.fit && !fit) || (!had.sign && !deal) ? { late: `${say(open)}开业，那以前排不出${had.fit ? '签约' : had.sign ? '装修' : '签约和装修'}的日子，要改开业那天。` } : end && end > open ? { late: `装修按${workText(n)}算赶不上：${say(start)}开工，要到${say(end)}才弄完。跟工长说好 ${gap(open, start)} 天能不能装完，装不完就改开业那天。` } : {}) };
+  return { days, ...((!had.fit && !fit) || (!had.sign && !deal) ? { late: `${say(open)}开业，那以前排不出${had.fit ? '签约' : had.sign ? '装修' : '签约和装修'}的日子，要改开业那天。` } : end && end > open ? { late: `装修按${workText(n)}算赶不上：${say(start)}开工，要到${say(end)}才弄完${gap(end, start) > n ? '（过年停工的日子不算）' : ''}。跟工长说好 ${gap(open, start)} 天能不能装完，装不完就改开业那天。` } : {}) };
 }

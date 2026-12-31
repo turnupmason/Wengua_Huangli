@@ -77,7 +77,7 @@ it('「看全部」能收起；宝宝的满月不用点开（w38m-L18）', () =>
 it('填好的「我家」还在最上面，写着填了谁（w38m-L1）', () => {
   localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', nanName: '大强', nvName: '小美', birth: '1988-02-10', nvBirth: '1990-07-21', shan: '乾', kids: [{ name: '豆豆', birth: '2026-12-05' }] }] }));
   const { container: c } = render(<MineView user={null} state="member" />), a = [...c.querySelectorAll('a')].filter((x) => /jia=1/.test(x.getAttribute('href')!) && /^我家/.test(plain(x)));
-  expect(a.map(plain)).toEqual(['我家 ›，大强、小美、1 个孩子、房子朝向']);
+  expect(a.map(plain)).toEqual(['我家 ›，填好的：大强（属龙）、小美（属马）、1 个孩子、房子朝向']);
   expect(a[0].compareDocumentPosition([...c.querySelectorAll('h2')].find((h) => plain(h) === '定好的日子')!) & 4).toBe(4);
 });
 
@@ -127,11 +127,11 @@ it('「顺利吗？」那条提醒隔几天点进来照问；「办过的事」�
   vi.setSystemTime(new Date('2027-02-20T10:00:00+08:00'));
   expect(askList('2027-02-20')).toEqual([]);
   const { container: c } = render(<MineView user={null} state="member" />);
-  expect(plain(c)).toContain('2月5日（周五），没说办了没有');
+  expect(plain(c)).toContain('2月5日（周五），办了吗？');
   fireEvent.click(btn(c, /^改期了$/));
   expect(doneDates('2027-02-20')).toEqual([]); expect(plain(c)).toContain('出远门没算办过。改到哪天，去挑');
   fireEvent.click(btn(c, /^撤回$/)); fireEvent.click(btn(c, /^办了$/));
-  expect(answerOf({ name: '出远门', date: '2027-02-05' })).toBe('seen'); expect(plain(c)).not.toContain('没说办了没有');
+  expect(answerOf({ name: '出远门', date: '2027-02-05' })).toBe('seen'); expect(plain(c)).not.toContain('办了吗？');
   localStorage.removeItem('huangli.after.v1'); location.hash = hash;
   expect(askList('2027-02-20').map((x) => x.name)).toEqual(['出远门']);
   location.hash = '#/today'; expect(askList('2027-02-20').length).toBe(1); // 地址换了还记得

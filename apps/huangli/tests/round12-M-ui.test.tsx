@@ -107,7 +107,7 @@ describe('已定这天（PickThis）', () => {
     expect(text()).toMatch(/^搬家已定这天还有32天/);
     expect(text()).toMatch(/尽快办.*约搬家公司/);
     expect(screen.getByRole('link', { name: '换一天' }).getAttribute('href')).toBe('#/pick?e=banjia&m=2027-01');
-    expect([has(/：已经办完了$/), has('取消定日')]).toEqual([true, true]);
+    expect([has(/已经办完了$/), has('取消定日')]).toEqual([true, true]);
     expect(text()).not.toMatch(/凶|不宜/);
   }, 15_000);
   it('r16-8、r19-6：App 里点了就开，不跳走；开着的写「到时会提醒你」', async () => {
@@ -125,7 +125,7 @@ describe('已定这天（PickThis）', () => {
     addPicked('jiaqu', '2027-01-08', '领证');
     await show('jiaqu', '2027-01-08', '领证');
     const into = vi.fn(); Element.prototype.scrollIntoView = into; // 第三十批：卡片从两屏长收成一行，问「哪天办的」那一句要跟着回到屏上（原来留在上方八百多像素外）
-    fireEvent.click(btn(/：已经办完了$/));
+    fireEvent.click(btn(/已经办完了$/));
     await waitFor(() => expect(screen.getByLabelText(/领证，哪天办的/)).toBeTruthy());
     expect(into.mock.contexts.some((el) => (el as Element).matches?.('.home-form'))).toBe(true);
     fireEvent.change(screen.getByLabelText(/领证，哪天办的/), { target: { value: '2026-12-20' } });
@@ -137,7 +137,7 @@ describe('已定这天（PickThis）', () => {
     cleanup();
     addPicked('qiuyi', '2027-01-08', '近视手术');
     await show('qiuyi', '2027-01-08', '近视手术');
-    fireEvent.click(btn(/：已经办完了$/));
+    fireEvent.click(btn(/已经办完了$/));
     await waitFor(() => expect(has('记下')).toBe(true));
     fireEvent.click(btn('记下'));
     expect(text()).toMatch(/辛苦了，好好歇着/);
@@ -157,7 +157,7 @@ describe('「我的」', () => {
     setAnswer({ name: '搬家', date: '2026-12-10' }, 'ok');
     render(<MineView user={null} state="free" />);
     expect(text()).toMatch(/办过的事搬家▾12月10日（周四），顺利去掉理发▾11月8日（周日）去掉/ /* 点开是那件事的单子，多了 ▾ */);
-    expect(text()).toMatch(/最近办过的12月10日（周四）搬家（顺利）/);
+    expect(text()).not.toContain('办过的12月10日'); // 只在「办过的事」列一遍（盲审六 x11m-L8）
     expect(screen.getByRole('link', { name: /^立碑/ }).closest('li')!.className).toBe('is-sang');
     cleanup(); localStorage.clear();
     render(<MineView user={null} state="free" />);

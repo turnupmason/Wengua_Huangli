@@ -27,7 +27,7 @@ import { lazyRetry } from '../../shell';
 import './Wojia.css';
 
 // 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
-const calc = late(() => Promise.all([import('../../../domain/wojia'), import('../../../services/wojia'), import('./XiufangTool')]).then(([a, b, c]) => ({ ...a, ...b, ...c })));
+const calc = late(() => Promise.all([import('../../../domain/wojia'), import('../../../services/wojia'), import('./XiufangTool').then((m) => m.xiufangReady().then(() => m))]).then(([a, b, c]) => ({ ...a, ...b, ...c })));
 
 const CalendarButton = lazyRetry(() => import('../../AddToCalendar').then((m) => m.CalendarButton), undefined, <></>);
 late(() => CalendarButton.preload());
@@ -130,7 +130,9 @@ function EachMonth({ home, today, full, next }: { home: Home; today: string; ful
   );
 }
 
-let declined = false; // 说了「不用」的，这次打开里不再问
+/** 说了「不用」的那个朝向，存着不再问；换了朝向再问一次（盲审六 x37m-M3：原来只管这次打开，下回又问）。 */
+const NO_KEEP = 'huangli.wojia.no';
+const declined = (shan: string) => { try { return localStorage.getItem(NO_KEEP) === shan; } catch { return false; } };
 export default function WojiaTool() {
   const [{ date: today }] = useState(nowParts);
   const [jia, save] = useJia();
@@ -140,7 +142,7 @@ export default function WojiaTool() {
   const [pick, setPick] = useState('');
   const [ask, setAsk] = useState(false);
   const [birth, setBirth] = useState(lastBirth('me')?.birth ?? '');
-  const [kept, setKept] = useState<'' | 'saved' | 'no'>(declined ? 'no' : '');
+  const [kept, setKept] = useState<'' | 'saved' | 'no'>('');
   const [k, setK] = useState(0);
   const [open, setOpen] = useState('');
   const [copied, setCopied] = useState('');
@@ -167,6 +169,7 @@ export default function WojiaTool() {
   const choose = (s: string) => {
     if (!s) return;
     keepShan(s);
+    chose.current = true;
     setPick(s);
     // 正在「更细」里填度数、挑二十四向的，不把那块收走
     setAsk(!!askBox.current?.querySelector('details[open]'));
@@ -176,7 +179,9 @@ export default function WojiaTool() {
     setOpen('');
     top.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
   };
-  const asking = !shan || ask;
+  const asking = !shan || ask, chose = useRef(false);
+  // 问朝向那块收走以后，「这个月」那排别压在顶栏底下（盲审六 x37m-L10）
+  useEffect(() => { if (asking || !w || !chose.current) return; chose.current = false; if ((top.current?.getBoundingClientRect().top ?? 99) < 76) top.current!.scrollIntoView?.({ block: 'start', behavior: 'instant' }); }, [asking, !w]);
   // 看的是哪一处就存回哪一处：家，或者另外的地方
   const other = homes.length && place !== '家' ? place : '', old = homes.find((h) => h.name === place)?.shan;
   const keep = () => {
@@ -185,7 +190,7 @@ export default function WojiaTool() {
     setPick('');
     setKept('saved');
   };
-  const wantKeep = shan !== old && !kept;
+  const wantKeep = shan !== old && !kept && !declined(shan);
   return (
     <div className="dj-tool wj">
       <Live say={w ? `图上是${span(w, year)}，大门朝${doorOf(shan)}` : ''} />
@@ -208,7 +213,7 @@ export default function WojiaTool() {
           {k > 1 && <p className="wj-far" role="status">{tidy(`正在看${span(w, year)}。`)}<button type="button" className="dj-inline" onClick={() => show(0)}>回到这个月</button></p>}
           {/* 第 15 组的罗盘「拿罗盘对一下」放在这一行 */}
           <Plan w={w} old={justMoved ? last : undefined} shan={shan} open={open} onOpen={setOpen} />
-          <p className="wj-note">{tidy(`大门朝${doorOf(shan)}。图是上北下南，人站在房子正中看；点一格看怎么用。${justMoved ? '实线框是这个月新换的，虚线框是原来的。' : ''}${home.people!.length ? '' : `在下面填了生日，图上会标出书桌放哪边${wantKeep ? '（先选存不存）' : ''}。`}`)}{!asking && <button type="button" className="dj-inline" onClick={() => { setAsk(true); requestAnimationFrame(() => askBox.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() })); }}>改大门朝向</button>}</p>
+          <p className="wj-note">{tidy(`大门朝${doorOf(shan)}。图是上北下南，人站在房子正中看；点一格看怎么用。${justMoved ? '实线框是这个月新换的，虚线框是原来的。' : ''}${home.people!.length ? '' : `在下面填了生日，图上会标出书桌放哪边。`}`)}{!asking && <button type="button" className="dj-inline" onClick={() => { setAsk(true); requestAnimationFrame(() => askBox.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() })); }}>改大门朝向</button>}</p>
           <div className="alm-place-pick wj-own" role="group" aria-label="这房子是租的还是自己的">这房子是：{([['zu', '租的'], ['own', '自己的']] as const).map(([v, t]) => <button key={v} type="button" aria-pressed={mine === v} onClick={() => { calc.now!.putWojia(spot, v); setHouse({ ...house, [spot]: v }); }}>{t}</button>)}{!mine && <small>{tidy('自己的房子，图上还会标出哪边先别动工。')}</small>}</div>
           <section id="wj-more" className="wj-more" ref={more} hidden={!cell} aria-label={cell ? `${calc.now!.full(cell.dir)}，怎么用` : undefined}>
             {cell && <CellMore told={told} c={cell} w={w} home={home} year={year} onClose={() => setOpen('')} />}
@@ -216,16 +221,16 @@ export default function WojiaTool() {
 
           {wantKeep && (
             <section className="dj-save no-print" aria-label="把朝向存进「我家」">
-              <p>{tidyUser(old ? `${other ? `「${other}」` : '「我家」里'}填的是大门朝${doorOf(old)}，改成朝${doorOf(shan)}？` : `把「大门朝${doorOf(shan)}」存进「我家」？下回打开就是这张图，挑搬家、安床的日子也会看它。`)}</p>
+              <p>{tidyUser(old ? `${other ? `「${other}」` : '「我家」里'}填的是大门朝${doorOf(old)}，改成朝${doorOf(shan)}？` : `把「大门朝${doorOf(shan)}」存进「我家」？挑搬家、安床的日子也会看它。`)}</p>
               <div className="dj-share">
                 <button type="button" onClick={keep}>保存</button>
-                <button type="button" onClick={() => { declined = true; setKept('no'); }}>不用</button>
+                <button type="button" onClick={() => { try { localStorage.setItem(NO_KEEP, shan); } catch { /* 存不下：下回再问 */ } setKept('no'); }}>不用</button>
               </div>
             </section>
           )}
           {kept === 'saved' && <p className="dj-save no-print" role="status">{tidy(`已存进「我家」，${stays('home')}。`)}</p>}
 
-          {!wantKeep && !own!.people!.length && (
+          {!own!.people!.length && (
             <section className="wj-birth">
               <h3 className="dj-h">{tidy('书桌放哪边，看出生那年')}</h3>
               <div className="pro-form"><BirthInput label="你的生日" name="wojia-birth" value={birth} onChange={(v) => { setBirth(v); noteBirth({ birth: v }); }} example="1991-06-15" /></div>

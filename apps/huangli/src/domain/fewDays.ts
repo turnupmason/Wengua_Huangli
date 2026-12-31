@@ -11,7 +11,7 @@ export function fewDays(sel: string, seen: string[], hol: (d: string) => Holiday
   if (off(sel)) { while (span.length < 10 && off(plus(span[0], -1))) span.unshift(plus(span[0], -1)); while (span.length < 10 && off(plus(span[span.length - 1], 1))) span.push(plus(span[span.length - 1], 1)); }
   const days = span.filter((d) => d >= today), mine = [...new Set([...seen, sel])].filter((d) => d >= today && (!open || open(d))).sort();
   if (!open && days.length > 2 && mine.every((d) => days.includes(d))) return { say: `${hol(days[days.length - 1])!.name.replace(/(节|假期)$/, '').replace('劳动', '五一')}这 ${days.length} 天`, days, long: true };
-  if (mine.length > 1) return { say: `看过的这 ${mine.length} 天`, days: mine.slice(-8) };
+  if (mine.length > 1) return { say: mine.length < 8 ? `看过的这 ${mine.length} 天` : '最近看过的 8 天' /* 只比最近 8 天，不说成全部（盲审六 x06f-4） */, days: mine.slice(-8) };
   if (open) return null;
   const w = weekOf(sel), two = w === '周六' ? [sel, plus(sel, 1)] : w === '周日' ? [plus(sel, -1), sel] : [];
   return two.length && two[0] >= today ? { say: '这个周末两天', days: two } : null;
@@ -29,8 +29,10 @@ export function versus(best: Day, d: Day, name = mdOf(d.date)): string {
 }
 /** 几天比一比的每一行：先说几部书怎么说，再说这天自己的事；大家都有的那条（sharedSpan）上面说过，不重复。 */
 export function eachWhy(d: Day, reason: string, shared: string): string {
-  const [y, n] = books(d), own = reason.split('；').filter((x) => !shared || !x.includes(shared.slice(0, 8))).join('；');
-  return [!/部书|古书都|的书更多/.test(own) && y + n ? `${y ? `${y} 部书说可以` : '没有书说可以'}${n ? `，${n} 部说不宜` : ''}` : '', own].filter(Boolean).join('；');
+  const [y, n] = books(d), also = /(?:^|；)((?:《[^》]+》)+|\d+ 部书)也说不宜(?=；|$)/.exec(reason)?.[1] ?? '', all = /^\d/.test(also) || also.split('》').length - 1 === n;
+  // 几部、哪几部合在一处说，不再「2 部说不宜；《甲》《乙》也说不宜」让人数成四部；每行都写数（盲审六 x33m-L11）
+  const own = reason.split('；').filter((x) => (!shared || !x.includes(shared.slice(0, 8))) && x !== '说不宜的书更多' && !(all && x === `${also}也说不宜`)).join('；');
+  return [!/部书|古书都/.test(own) && y + n ? `${y ? `${y} 部书说可以` : '没有书说可以'}${n ? `，${n} 部说不宜${all && also.startsWith('《') ? `（${also}）` : ''}` : ''}` : '', own].filter(Boolean).join('；');
 }
 /** 相对轻的那天：正面冲到自己的，刚说过「最要避开」，不当里面相对好的（N32-10）；大凶的不说「轻一点」（N32-13）。list 已排好先后。 */
 export const lightest = (list: Day[]) => list.find((d) => !d.zonghe?.xz?.veto.length && !d.zonghe?.why.some((w) => /^这天冲.*的生肖/.test(w)) /* 只选了生肖的没有 veto：下面写着「不选这天」，上面别推它（盲审三 t04f-3） */ && tierOf(d) !== '大凶');

@@ -1,7 +1,7 @@
 /** 人情账（#/renqing，D-0045）：红包、随礼、谁还没回。按需加载。 */
 import { useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
-import { dayOf, yearOf } from '../domain/familyDays';
+import { dayOf, dropLabel, yearOf } from '../domain/familyDays';
 import { giftOf } from '../domain/after';
 import { addGift, byWho, dropGift, SOMEONE, giftSum, useGifts, yuan } from '../services/gifts';
 import { giftDue } from '../services/homeLine';
@@ -22,7 +22,7 @@ export function GiftsView() {
   const today = nowClock().day, rows = byWho(useGifts());
   const [due] = useState(() => (hashParam('w') ? undefined : giftDue(today, 30))); // 刚办完酒席、一笔还没记的，从哪里进来都先选好那一回（N19g-1）
   const [scope] = useState(() => (hashParam('w') || hashParam('d') ? `${hashParam('w')}|${hashParam('d')}` : drafts.get(DRAFT)?.scope ?? ''));
-  const [f, setF] = useDraft(DRAFT, { who: '', got: true, n: '', what: WHAT.find((w) => w === (due ? giftOf(due.name) : hashParam('w'))) ?? WHAT[0], day: ((d) => (/^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today ? d : undefined))(due?.date ?? hashParam('d') ?? '') as string | undefined, editing: '' /* 正在改的那一笔 */ }, scope);
+  const [f, setF] = useDraft(DRAFT, { who: '', got: true, n: '', what: WHAT.find((w) => w === (due ? giftOf(due.name) : hashParam('w'))) ?? WHAT[0], day: ((d) => (/^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today ? d : undefined))(due?.date ?? hashParam('d') ?? '') as string | undefined, editing: '' /* 正在改的那一笔 */, back: undefined as { got: boolean; what: string; day?: string } | undefined /* 改旧账以前选着的 */ }, scope);
   const { who, got, n, what, day, editing } = f, { fail, ok, at } = useBad(), date = day ?? today; // 没改过的一直是今天（隔天回来也是）
   const [msg, setMsg] = useState(''), [open, setOpen] = useState('');
   // 记过几位的，进来多半是翻一翻：名单在前，表收着；带着哪一回来的（办完酒席）照旧先记
@@ -30,8 +30,8 @@ export function GiftsView() {
   const shown = [...rows].sort((a, b) => Number(!!b.owe) - Number(!!a.owe)).filter((x) => x.who.includes(find.trim()));
   const name = who.trim(), num = n.trim() ? Number(n.normalize('NFKC').replace(/[,\s元块]/g, '')) /* 全角数字、「1,000」「500元」也认 */ : undefined;
   const put = (p: Partial<typeof f>) => { setF({ ...f, ...p }); ok(); setMsg(''); };
-  const clear = () => { setF({ ...f, who: '', n: '', editing: '' }); drafts.delete(DRAFT); ok(); };
-  const edit = (id: string, g: (typeof rows)[number]['list'][number][1]) => { setForm(true); put({ editing: id, who: g.who, n: g.n ? String(g.n) : '', got: !!g.in, what: g.what, day: g.date }); requestAnimationFrame(() => document.getElementById('gift-form')?.scrollIntoView({ block: 'center' })); };
+  const clear = () => { setF({ ...f, ...f.back /* 改完旧账，什么事、哪天回到改以前的：留着「白事、2020年」，下一笔就记错了（盲审六 x38m-1） */, back: undefined, who: '', n: '', editing: '' }); drafts.delete(DRAFT); ok(); };
+  const edit = (id: string, g: (typeof rows)[number]['list'][number][1]) => { setForm(true); put({ back: f.editing ? f.back : { got, what, day }, editing: id, who: g.who, n: g.n ? String(g.n) : '', got: !!g.in, what: g.what, day: g.date }); requestAnimationFrame(() => document.getElementById('gift-form')?.scrollIntoView({ block: 'center' })); };
   const save = () => {
     if (!name && !n.trim() && /^(记下|改好)/.test(msg)) return; // 连点两下：头一下已经记上了
     setMsg('');
@@ -57,7 +57,7 @@ export function GiftsView() {
           <Bad at={at('n')}><label><span>{tidy('多少元（送\u2060东\u2060西\u2060的\u2060不\u2060用\u2060填）') /* 320 宽超大字：括号里那句整个折下去（不剩「填）」两个字单独一行），括号过 tidy 才顶得到左边线 */}</span><input value={n} placeholder="如：500" inputMode="numeric" maxLength={30} onChange={(e) => put({ n: e.target.value })} /></label><Heard text={n} /></Bad>
           <label><span>什么事</span><select value={what} onChange={(e) => put({ what: e.target.value })}>{WHAT.map((w) => <option key={w}>{w}</option>)}</select></label>
           <Bad at={at('date')}><label><span>哪天</span><DateBox type="date" max={today} value={date} onChange={(e) => put({ day: e.target.value })} /></label></Bad>
-          <div className="home-acts"><button type="button" className="is-main" onClick={save}>{editing ? '保存' : '记下'}</button>{editing && <button type="button" onClick={() => clear()}>不改了</button>}</div>
+          <div className="home-acts"><button type="button" className="is-main" onClick={save}>{editing ? '保存' : '记下'}</button>{editing ? <button type="button" onClick={() => clear()}>不改了</button> : rows.length > 0 && <button type="button" onClick={() => { clear(); setMsg(''); setForm(false); }}>取消</button>}</div>
           {msg && <p role={/^(记下|改好)/.test(msg) ? 'status' : 'alert'}>{tidyUser(msg)}</p>}
         </div>
       </section>}
@@ -69,7 +69,7 @@ export function GiftsView() {
         <ul className="home-rows">{shown.map((x) => (
           <li key={x.who}><span><b>{tidyUser(x.who)}</b><small>{tidy(say(x))}</small></span>
             <button type="button" aria-expanded={open === x.who} aria-label={`${open === x.who ? '收起' : '细看'}，${x.who}的`} onClick={() => setOpen(open === x.who ? '' : x.who)}>{open === x.who ? '收起' : '细看'}</button>
-            {open === x.who && <div className="gift-list">{x.list.map(([id, g]) => <small key={id}><span>{cutAfter(`${dayOf(g.date, today)}，${g.what}，${g.in ? '收' : '送'}${g.n ? ` ${yuan(g.n)}` : '了礼'}`, '，').map((x, i) => <span key={i} className="nobr">{x}</span>) /* 一样一样折行，不拆成「过年红｜包」 */}</span><button type="button" aria-label={`改${dayOf(g.date, today)}${g.what}`} onClick={() => edit(id, g)}>改</button><button type="button" aria-label={`删掉${x.who} ${dayOf(g.date, today)}${g.what}`} onClick={() => { dropGift(id); setMsg(''); if (id === editing) clear(); }}>删掉</button></small>)}</div>}</li>
+            {open === x.who && <div className="gift-list">{x.list.map(([id, g]) => <small key={id}><span>{cutAfter(`${dayOf(g.date, today)}，${g.what}，${g.in ? '收' : '送'}${g.n ? ` ${yuan(g.n)}` : '了礼'}`, '，').map((x, i) => <span key={i} className="nobr">{x}</span>) /* 一样一样折行，不拆成「过年红｜包」 */}</span><button type="button" aria-label={`改${dayOf(g.date, today)}${g.what}`} onClick={() => edit(id, g)}>改</button><button type="button" className="is-drop" aria-label={dropLabel(`${x.who}${g.what}`, g.date, today)} onClick={() => { dropGift(id); setMsg(''); if (id === editing) clear(); }}>去掉</button></small>)}</div>}</li>
         ))}</ul>
         <KeepNote />
       </section>}

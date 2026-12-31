@@ -154,7 +154,7 @@ describe('定日子能写名字（p34h-1、N23）', () => {
 describe('30 天重走里报的（r24h-1、r10h-1、N16h、L01h-4）', () => {
   it('辞职短单子里没有一天是首页说「大事都不宜」的', async () => {
     const t = await face(`#/pick?e=shangren&n=${encodeURIComponent('辞职')}`, { act: async (c) => { for (let i = 0; i < 300 && !c.querySelector('.home-rows li'); i++) await tick(10); } });
-    expect(t).toMatch(/诸事不宜的去掉了/); expect(t).toMatch(/12月25日（周五）/); expect(t).not.toMatch(/12月28日/);
+    expect(t).toMatch(/不太合适的去掉了/); expect(t).toMatch(/12月25日（周五）/); expect(t).not.toMatch(/12月28日/);
   });
   it('近视手术后第三天：理发、洗头都从养好那天列起，头一句先说养着', async () => {
     at('2027-01-21T10:40');

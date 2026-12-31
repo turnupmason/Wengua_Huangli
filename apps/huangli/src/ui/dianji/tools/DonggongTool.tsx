@@ -180,7 +180,7 @@ export default function DonggongTool() {
         lead={/* 第十一轮 r20-5：先分清做的是哪一样，只装修的人不必填这张表 */ <ul className="dj-list">
         <li>{tidy(['只装修屋里（刷墙、换地板、换门窗、装修店面）：不用看这一页，', <PickLink id="donggong" from="哪年哪月动工" told={ran ? zxJia(jia, ran.shan, ran.birth) : jia} key="z" className="dj-inline" href={`#/pick?e=zhuangxiu&m=${now.date.slice(0, 7)}`}>去挑室内装修的日子</PickLink>, '。'])}</li>
         <li>{tidy(['打地基、挖土、砌墙、修院子：', <PickLink id="donggong" from="哪年哪月动工" told={ran ? zxJia(jia, ran.shan, ran.birth) : jia} key="t" className="dj-inline" href={`#/pick?e=dongtu&m=${now.date.slice(0, 7)}`}>去挑破土动工的日子</PickLink>, '。'])}</li>
-        <li>{tidy('盖房、翻建、立柱上梁：在下面填，看哪年哪月合适。')}</li>
+        <li>{tidy('盖整栋房子、翻建：在下面填，看哪年哪月合适。')}</li>
         </ul>}
         title="房子朝向和当家人" /* 第九轮 T7 表单标题（合主线后取主线；复审 g5-4 只要求不和 H1 同字） */
         runLabel="看年月"
@@ -277,7 +277,7 @@ export default function DonggongTool() {
                 tone={!w0 ? 'xiong' : shao ? 'ping' : 'ji'}
                 head={head}
                 // 第九轮 T3（x12-B1）：一个能用的月都没有时，不说「『平』月也能用」
-                say={`${!better ? '' : top === better ? `${md(w0)}起就有能用的日子，${md(better)}更好。` : `同一个月里${md(better)}更好。`}说的是起房：立柱上梁、盖起整栋、翻建。${where}${live ? '接下来的月份里' : '这三年里'}${count('好') ? '有书上看好的月份，下面标「好」' : count('平') ? '没有「好」月，「平」月也能用' : count('稍差') ? '没有「好」「平」月，「稍差」不算大忌' : '每个月都不宜动工，原因见下面各年'}。` /* 2026-12-17：不报各等几个月 */}
+                say={`${!better ? '' : top === better ? `${md(w0)}起就有能用的日子，${md(better)}更好。` : `同一个月里${md(better)}更好。`}说的是起房：盖起整栋、翻建。破土、竖柱、上梁各有各的日子，到「选日子」分开看。${where}${live ? '接下来的月份里' : '这三年里'}${count('好') ? '有书上看好的月份，下面标「好」' : count('平') ? '没有「好」月，「平」月也能用' : count('稍差') ? '没有「好」「平」月，「稍差」不算大忌' : '每个月都不宜动工，原因见下面各年'}。` /* 2026-12-17：不报各等几个月 */}
                 rows={[
                   ...(w0 ? [[e0 && e0 < w0 ? `${ymd(w0)}起` : '这段时间', <>{win.length > 1 ? `${new Set(win.map((x) => x.m.monthGz)).size} 个月里${nOk <= 6 ? `只有 ${nOk} 天能用` : '都有能用的日子'}` : shao ? `${monthName(win[0].m)}稍差，不算大忌` : `${monthName(win[0].m)}能用`}{/* 审图 2026-12-21：「这个月」说的是最早能用的那个月，不一定是本月（本月格子标「不宜」，读着前后矛盾）；写出月名 */}<small>{tidy(`${win.length > 1 || nOk > 1 ? `到${w1.slice(0, 4) === w0.slice(0, 4) ? md(w1) : ymd(w1)}为止，` : ''}${win.length > 1 ? `${nOk <= 6 ? `逐日看「平」以上的：${win.flatMap((x) => (x.m.okDays ?? []).filter((d) => d >= cut)).map(md).join('、')}` : `逐日看有 ${nOk} 天「平」以上`}${shao ? '，但都稍差' : ''}` : `逐日看有 ${nOk} 天「平」以上，下个月${up[up.indexOf(win[0]) + 1]?.lv ?? ''}`}`)}</small></>] as [string, ReactNode]] : []),
                   ...(e0 && w0 && e0 < w0 ? [['等不及的', <><Ymd d={e0} />{eRun.length > 1 ? `到${eEnd.slice(0, 4) === e0.slice(0, 4) ? md(eEnd) : ymd(eEnd)}` : ''}（稍差）<small>{tidy(`${eRun.length > 1 ? `这一段有 ${eRun.length} 天` : '只有这一天'}；有小的不利，不算大忌`)}</small></>] as [string, ReactNode]] : []),
@@ -290,7 +290,7 @@ export default function DonggongTool() {
                 items={[
                   // 第十轮 p22-11：没有「好」「平」月时不再叫人挑「好」「平」
                   ...(jianTip ? ['没选门偏哪边（兼向），这里只按正向看。门要是往三煞那边偏，那一年就不宜动工；拿罗盘量一下，在上面点「改」选好再看。'] : []),
-                  !w0 ? '这三年都先不开工；能等的，过后再来看。等不了的，到「日课单」排好日子，给师傅核对。' : count('好') + count('平') ? `开工、上梁这类大事，放在下面标${(['好', '平'] as const).filter((l) => count(l)).map((l) => `「${l}」`).join('')}的月份；标「不宜」的月份不开工。` : '开工、上梁放在下面标「稍差」的月份，不算大忌；标「不宜」的月份不开工。',
+                  !w0 ? '这三年都先不开工；能等的，过后再来看。等不了的，到「日课单」排好日子，给师傅核对。' : count('好') + count('平') ? `盖整栋、翻建，放在下面标${(['好', '平'] as const).filter((l) => count(l)).map((l) => `「${l}」`).join('')}的月份；标「不宜」的月份不开工。` : '盖整栋、翻建放在下面标「稍差」的月份，不算大忌；标「不宜」的月份不开工。',
                   tidy(["月份定了，再看具体哪一天：", <PickLink id="donggong" from="哪年哪月动工" told={zxJia(jia, ran.shan, ran.birth)} className="dj-inline" href={`#/pick?e=xiuzao&m=${(w0 && w0 > today ? w0 : today).slice(0, 7)}${w0 ? `&d=${top}` : ''}`}>去挑修造起房的日子</PickLink>, "。"]), /* 设计复审 g5-19：链接说去做什么 */
                   ...(count('好') + count('平') && up.some((x) => x.lv === '稍差') ? [`标「稍差」的月份不算大忌，实在要用也可以；能等的，用${(['好', '平'] as const).filter((l) => count(l)).map((l) => `「${l}」`).join('')}的月份更稳。`] : []),
                 ]}

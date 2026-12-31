@@ -62,8 +62,8 @@ export const tripsOf = async (today: string, n = 16): Promise<Record<string, Tri
   const says = await driveSays(today, all, n);
   if (!car.on && !car.far) return says;
   // 打头就写避开几点，好走的日子前面加半句，填了平常几点走的后面接一句（r03g-1、r03h-2）；钟点没取到就只剩好走那半句
-  const v = new Map((await digest().catch(() => [])).map((x) => [x.d, x.v ?? '']));
-  return Object.fromEntries(all.map((d) => [d, v.has(d) ? { ...says[d], s: avoidSay(v.get(d)!, says[d]?.s, goAt(d, car)) } : says[d] ?? { s: '' }]));
+  const v = new Map((await digest().catch(() => [])).map((x) => [x.d, x]));
+  return Object.fromEntries(all.map((d) => [d, v.has(d) ? { ...says[d], s: avoidSay(v.get(d)!.v ?? '', says[d]?.s, goAt(d, car), v.get(d)!.xiong) } : says[d] ?? { s: '' }]));
 };
 /** 三天内看过日子、还没定也没办过的那件事，黄历上叫什么：明天忌栏正点着它的，晚上那条说一声（r35h-1）。瞒着的不说；出远门照 farOn，光看过的不说。 */
 const mindOf = (today: string) => (d: string) => { const e = EVENT_LIST.find((v) => v.id === following(d) && v.id !== 'chuxing'), s = e && eventState(e.id, today); return e && !s!.next && !s!.rest && !isSecret(e.label, e.id) ? showLabel(e.label) : undefined; };

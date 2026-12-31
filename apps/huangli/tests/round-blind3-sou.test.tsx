@@ -36,7 +36,7 @@ describe('哪天是黄道吉日', () => {
   });
   it('和月历同一份：能办的事不多的分开说', () => {
     const c = (date: string, o = {}) => ({ date, huangdao: true, ...o }) as AlmanacCellData, d = ['2027-01-04', '2027-01-05', '2027-01-06'];
-    expect(daoSay(d, '往后几天', [c(d[0]), c(d[0]), c(d[1], { soft: true }), c(d[2], { huangdao: false })])).toBe('往后几天的黄道日：1月4日（周一）、1月5日（周二）。其中大事也能挑的是1月4日（周一）；别的几天能办的事不多。');
+    expect(daoSay(d, '往后几天', [c(d[0]), c(d[0]), c(d[1], { soft: true }), c(d[2], { huangdao: false })])).toBe('往后几天的黄道日：1月4日（周一）、1月5日（周二）。大事也能挑的有 1 天，别的几天能办的事不多。\n1月4日（周一）');
     expect(daoSay([d[1]], '那天', [c(d[1], { soft: true })])).toMatch(/是黄道日，但能办的事不多/);
     expect(daoSay([d[2]], '那天', [c(d[2], { huangdao: false })])).toMatch(/不是黄道日/);
   });

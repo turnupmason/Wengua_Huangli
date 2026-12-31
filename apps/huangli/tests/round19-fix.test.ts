@@ -155,7 +155,7 @@ describe('B 说法与显示（不改等级）', () => {
     expect(zangRunsSay(zangYearRuns(eventMonth('2026-12', 'anzang', undefined, { fen: '亥' }).days))).toBe('（丙午年，12月1日到12月21日）犯三煞（不选，最多只算凶）、年克山家（新安葬不选，最多只算凶）；（丙午年，12月22日起）犯三煞（不选，最多只算凶）');
     // 坐子（岁破、三煞整年）照旧不分段
     expect(zangRunsSay(zangYearRuns(eventMonth('2026-12', 'anzang', undefined, { fen: '子' }).days))).toMatch(/^丙午年犯/);
-    expect(yearXzLine(['房子坐向（乾山）今年逢年克山家（丙午年）'], '房子')).toBe('房子的朝向这一段逢年运克（坐乾山的年克按冬至前后分开算，不是整年），这段时间动工都受影响，不是这天本身不好');
+    expect(yearXzLine(['房子坐向（乾山）今年逢年克山家（丙午年）'], '房子')).toBe('房子的朝向这一段逢年克山家（坐乾山的年克按冬至前后分开算，不是整年），这段时间动工都受影响，不是这天本身不好');
     expect(yearXzLine(['房子坐向（子山）今年逢岁破（日支冲太岁）'], '房子')).toContain('这一年动工都受影响');
     const n = eventMonth('2026-12', 'xiuzao', undefined, { shan: '乾' }).days.find((x) => x.date === '2026-12-18')!.zonghe!.xz!.notes.find((x) => x.startsWith('年克山家'))!;
     expect(plainXz(n)).toContain('不是整年');

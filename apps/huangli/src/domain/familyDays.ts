@@ -138,7 +138,7 @@ export function weekendBefore(date: string, today: string, zhi = '', bad: (d: st
   const chong = (d: string) => !!zhi && CHONG(dayGz(d)[1]) === zhi;
   const [sat, sun] = two;
   const pick = two.find((d) => d >= today && !chong(d) && bad(d) === false);
-  return pick ? { date: pick, say: `想周末提前过，${pick === today ? '今天就行' : `选${mdOf(pick)}（${weekOf(pick)}）`}${pick === sun ? (chong(sat) ? '，周六那天冲寿星' : bad(sat) === 'own' ? '，周六那天另有安排' : bad(sat) ? '，周六那天不宜请客' : '') : ''}` } : undefined;
+  return pick ? { date: pick, say: `想周末提前过，${pick === today ? '今天就行' : `选${yearOf(pick, today) /* 三月里看到「2月27日」像已经过了（盲审六 x12m-6） */}${mdOf(pick)}（${weekOf(pick)}）`}${pick === sun ? (chong(sat) ? '，周六那天冲寿星' : bad(sat) === 'own' ? '，周六那天另有安排' : bad(sat) ? '，周六那天不宜请客' : '') : ''}` } : undefined;
 }
 /** 周一到周五的日子，它前头那个周六、周日；本来就在周末的没有。 */
 export function weekendOf(date: string): [string, string] | undefined {
@@ -159,7 +159,7 @@ const QI: Record<string, string> = {
  */
 export function careOf(x: { sang?: boolean; birth?: boolean; god?: boolean; near?: boolean; /** 不满 18 岁的孩子（N22f-2） */ child?: boolean; title: string; note?: string; date?: string }, hour?: string, on = false, now?: number): string[] {
   if (x.birth && x.child) return ['老习俗：煮碗长寿面', '蛋糕、蜡烛先备好，拍张照'];
-  if (x.birth) return /^[你我]的/.test(x.title) ? ['老习俗：吃碗长寿面'] : [`老习俗：煮碗长寿面${x.near ? '' : '，不在身边的打个电话'}`, ...(!x.near && x.date && callHome(x.date) ? [(on && now !== undefined && lateCall(x.date, now)?.note) || callHome(x.date)] : [])];
+  if (x.birth) return /^(?:你|我|我自己|自己|本人)的/.test(x.title) ? ['老习俗：吃碗长寿面'] : [`老习俗：煮碗长寿面${x.near ? '' : '，不在身边的打个电话'}`, ...(!x.near && x.date && callHome(x.date) ? [(on && now !== undefined && lateCall(x.date, now)?.note) || callHome(x.date)] : [])];
   if (x.god) return ['香烛果品前一晚备好'];
   if (!x.sang) return [];
   const qi = QI[/([二三四五六七])七$/.exec(x.title)?.[1] ?? ''];

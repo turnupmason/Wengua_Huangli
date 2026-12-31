@@ -13,7 +13,7 @@ import { land } from '../stay';
 import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone, cityName, isDay } from '../../domain/almanacShared';
 import { hourTag } from '../../domain/hourLabels';
 import { Direction, useLabelNote } from '../JiaParts';
-import { MAX_ELDERS, elderBorn, leadBirth, normTime, putBirth, useJia, wifeLead, type Jia, type Someone } from '../../services/jia';
+import { MAX_ELDERS, cnFast, elderBorn, leadBirth, normTime, putBirth, useJia, wifeLead, type Jia, type Someone } from '../../services/jia';
 import { readFamily } from '../../services/family';
 import { readTa } from '../../services/ta';
 import { lunarOf } from '../../domain/lunarLite';
@@ -21,7 +21,7 @@ import { shareCard, copyWords } from './toolShareLazy';
 import { CARD_NOTE } from '../../domain/shareLimit';
 import { cardLine } from './cardLine';
 import type { Late } from './toolBase';
-import { noteRecent } from '../../domain/dianji';
+import { noteRecent, toolSaved } from '../../domain/dianji';
 import { joinLabel, trialTail } from '../../domain/products';
 import { hasNativeBridge } from '../../services/platform';
 import { cutAfter } from '../../domain/cutAfter';
@@ -50,6 +50,8 @@ export const friendLink = () => { const p = new URLSearchParams(location.hash.sp
 export const okTime = (t: string | undefined) => !!normTime(t); // 与「我家」同一个认法
 /** 时刻框填了看不懂的字时，在框下提示一句。 */
 export const BadTime = ({ t }: { t?: string }) => (t && !okTime(t) ? <p className="dj-lead pro-wide is-error" role="alert">{tidy(["时刻「", t, "」看不懂，按没填时刻算；请按 24 小时制填，如 09:30。"])}</p> : null);
+/** 那几年夏天的钟快一小时：时辰、日柱会跟着错一格，填的时候说一声；不替人减，不知道他填的是哪一种（盲审六 x28m-1）。 */
+export const FastNote = ({ d, t, tz }: { d?: string; t?: string; tz?: string }) => (!tz && okTime(t) && cnFast(d) ? <p className="dj-lead pro-wide">{tidy('1986 到 1991年夏天，国内的钟拨快了一小时。填的要是当时钟上的时间，减一小时再填。')}</p> : null);
 /** 第九轮 iOS 终版：时刻框跟着手机地区显示（英文系统是「8:11 PM」），框下补一行中文，同日期框下的「即 2026年12月20日」。 */
 export function TimeZh({ t }: { t?: string }) {
   const n = normTime(t), note = useLabelNote(!!n);
@@ -73,6 +75,8 @@ export const ANIMALS = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
  */
 export type Trial = { spent: boolean; spend: (input: unknown) => void; saved?: unknown; note: string; /** 结果后面的空位：结果在屏上时，开通按钮放到那里（r06-31-6） */ tail?: HTMLElement | null };
 export const TrialCtx = createContext<Trial | null>(null);
+/** 会员的：上回算的那次记下来（domain/dianji.ts KEEP_LAST 那几项才有）。 */
+export const KeepCtx = createContext<((input: unknown) => void) | null>(null);
 /** 这回结果没用到的书，页底「出处」里不列（眼跳耳鸣：另一部没有这一占）。没出结果时照旧列全。 */
 export const UsedBooks = createContext<(xs: string[] | undefined) => void>(() => {});
 export const useUsedBooks = (...xs: string[]) => { const set = useContext(UsedBooks), key = xs.join(); useEffect(() => { set(key ? key.split(',') : undefined); return () => set(undefined); }, [key, set]); };
@@ -85,8 +89,9 @@ const seen = new Map<string, unknown>();
 const cameBack = () => !!routeId() && history.state?.ran === routeId() && seen.has(routeId());
 /** 放在有结果的地方：一出结果就记下这一项用过（校验不过、零结果不放）；当天改了重算，留最后一次的输入。free：不算次数、不进「最近用过」，只管返回时还在（求助的话）。 */
 export function Spend({ input, free }: { input: unknown; free?: boolean }) {
-  const t = useContext(TrialCtx);
+  const t = useContext(TrialCtx), keep = useContext(KeepCtx);
   useEffect(() => {
+    if (!free) keep?.(input);
     if (t && !free && (!t.spent || (input as { want?: string } | null)?.want /* 用完了再点「你盼的是？」，回来看还是点的那样；不另算一次 */)) t.spend(input);
     const id = routeId();
     if (!id) return;
@@ -96,9 +101,15 @@ export function Spend({ input, free }: { input: unknown; free?: boolean }) {
   }, [JSON.stringify(input)]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
-/** 上次试用的输入（用作输入框的初值）。 */
-export const useSaved = <T,>() => {
-  const [back] = useState(() => (cameBack() ? seen.get(routeId()) : undefined));
+/** 会员上回算的那次：这次打开里又改过、还没算的，留着改的，不拿上回的盖掉；从朋友链接进来的不摆。 */
+const lastRun = <T,>(ok: (x: T) => boolean) => {
+  const x = toolSaved(routeId()) as T | undefined, d = drafts.get(routeId());
+  return x !== undefined && ok(x) && !friendLink() && (!d || JSON.stringify(d.value) === JSON.stringify(x)) ? x : undefined;
+};
+/** 上次试用的输入（用作输入框的初值）。ok：会员上回那次和「我家」现在填的对不对得上，对不上的不摆；不给就不管会员那次。 */
+export const useSaved = <T,>(ok?: (x: T) => boolean) => {
+  const keep = useContext(KeepCtx);
+  const [back] = useState(() => (cameBack() ? seen.get(routeId()) : ok && keep ? lastRun(ok) : undefined));
   return (useContext(TrialCtx)?.saved ?? back) as T | undefined;
 };
 export function forgetTyped() { drafts.clear(); seen.clear(); typed.me = typed.kid = undefined; }
@@ -203,7 +214,7 @@ export function Form({ title, showTitle, lead, note, write, children, onRun, sta
   }, [open]);
   return (
     <section className={shut ? 'pro-card is-shut' : 'pro-card'}>
-      {shut && <p className="dj-sum"><span>{sum && cutAfter(sum.replace(/\d+月\d+日生/g, (x) => [...x].join('\u2060')) /* 「生」不单独折到下一行 */, '，').map((x, i) => <span key={i} className="dj-ph">{tidyUser(x)}</span>) /* 折行只在逗号后，「女」不和后面的日期拆开 */}</span>{(!used || write) /* 次数用完了，写字的那格仍打得开 */ && <button type="button" className="dj-inline" aria-label={`改${title}`} onClick={() => setOpen(true)}>改</button>}{used && !write && <><small>免费已用完</small><button type="button" className="dj-inline" onClick={() => openAccount('join')}>{joinLabel(title)}</button></>}</p>}
+      {shut && <p className="dj-sum"><span>{sum && cutAfter(sum.replace(/\d+月\d+日生/g, (x) => [...x].join('\u2060')) /* 「生」不单独折到下一行 */, '，').map((x, i) => <span key={i} className="dj-ph">{tidyUser(x)}</span>) /* 折行只在逗号后，「女」不和后面的日期拆开 */}</span>{(!used || write) /* 次数用完了，写字的那格仍打得开 */ && <button type="button" className="dj-inline" aria-label={`改${title}`} onClick={() => setOpen(true)}>改</button>}{used && !write && <><small className="alm-nw">次数用完了</small><button type="button" className="dj-inline" onClick={() => openAccount('join')}>{joinLabel(title)}</button></>}</p>}
       {/* 第五轮 L-41：页面 h1 下面直接是这一层，用 h2，读屏不跳级 */}
       {/* 第十轮复测 p32-5：页顶已有一句说明和「怎么用」，这层标题只给读屏，按钮进得了首屏；标题就是问题本身的（解梦、做七）照样露出来 */}
       <h2 ref={head} tabIndex={-1} className={showTitle ? 'dj-h' : 'sr'}>{title}</h2>
@@ -297,16 +308,16 @@ export const Live = ({ say }: { say: string }) => <p className="sr" aria-live="p
 
 /**
  * 哪一栏填得不对（2026-12-14 交互自查：错话原来写在下面的结果区，页面滚走，也不说是男方还是女方）：
- * fail(栏, 话) 记下；<Bad at={at(栏)}> 包住那一栏，话写在栏下、点名是哪一栏，标 aria-invalid，焦点移到这一栏。
+ * fail(栏, 话) 记下，一起缺的别的栏跟在后面（各栏各说一句、都标红，焦点到头一栏）；他一动那一栏，那一栏的红字就撤（盲审六 x42m-4、x37m-M4）；<Bad at={at(栏)}> 包住那一栏，话写在栏下、点名是哪一栏，标 aria-invalid，焦点移到这一栏。
  */
-export type BadAt = { k: string; msg: string; n: number } | null;
+export type BadAt = { k: string; msg: string; n: number; /** 不是头一栏：只标红，不移过去 */ rest?: boolean; off?: () => void } | null;
 export function useBad() {
-  const [bad, setBad] = useState<BadAt>(null);
+  const [bads, setBads] = useState<NonNullable<BadAt>[]>([]), n = useRef(0);
   return {
-    bad,
-    fail: (k: string, msg: string) => setBad((b) => ({ k, msg, n: (b?.n ?? 0) + 1 })),
-    ok: () => setBad(null),
-    at: (k: string) => (bad?.k === k ? bad : undefined),
+    bad: bads[0] ?? null,
+    fail: (k: string, msg: string, ...more: (readonly [string, string] | false | undefined | '')[]) => { n.current += 1; setBads([[k, msg] as const, ...more.filter((x) => !!x)].map(([k, msg], i) => ({ k, msg, n: n.current, rest: i > 0, off: () => setBads((b) => b.filter((x) => x.k !== k)) }))); },
+    ok: () => setBads([]),
+    at: (k: string) => bads.find((b) => b.k === k),
   };
 }
 /** children 给函数的，错话由它摆（八个方位那组：摆在按钮上面，不隔着「更细」掉到底栏后面）。 */
@@ -327,7 +338,7 @@ export function Bad({ at, children }: { at?: BadAt; children: ReactNode | ((err:
     } else el.removeAttribute('aria-invalid');
     if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
     else el.removeAttribute('aria-describedby');
-    if (at) {
+    if (at && !at.rest) {
       // iPhone 上程序聚焦下拉框、日期时间框会直接弹出选择轮，盖住下面这句错话（2026-12-14 模拟器核对）：触屏上这几种只翻过去、标红，不聚焦
       const pops = el instanceof HTMLSelectElement || /^(date|time|datetime-local|month)$/.test((el as HTMLInputElement).type ?? '');
       if (!(pops && window.matchMedia?.('(pointer: coarse)').matches)) el.focus({ preventScroll: true });
@@ -337,7 +348,7 @@ export function Bad({ at, children }: { at?: BadAt; children: ReactNode | ((err:
   }, [at?.msg, at?.n, id]); // eslint-disable-line react-hooks/exhaustive-deps
   const err = at && <p id={id} className="dj-lead pro-wide is-error dj-field-err" role="alert">{tidy(at.msg)}</p>;
   return (
-    <div ref={ref} className="dj-field">
+    <div ref={ref} className="dj-field" onChange={at?.off} onClick={at?.off && ((e) => { if ((e.target as Element).closest('.alm-jia-eight button, [aria-pressed]')) at.off!(); })}>
       {typeof children === 'function' ? children(err) : <>{children}{err}</>}
     </div>
   );
@@ -423,7 +434,8 @@ export const SaveTa = lazyRetry(() => import('./SaveTa').then((m) => m.SaveTa), 
 /** 设计复审 g4-6：古书论日、论年、坐向配日子、门水方位能做成图、复制文字；第十轮 p25-3、p38-5：小六壬、眼跳、宿曜、本命、出行也要，挪到共用。 */
 /** note：图底和复制文字末尾那一句，不给就是各处同一句的 CARD_NOTE（D-0047 第 59–63 条后：小儿关煞另写一句）。 */
 export function ShareBar({ tool, big, sub, lines, path, note }: { tool: string; big: string; /** 大字下一行小字，如说的是哪几天 */ sub?: string; lines: string[]; path: string; note?: string }) {
-  const [shared, setShared] = useState('');
+  const [shared, setShared] = useState(''), now = [big, sub, ...lines].join('\n');
+  useEffect(() => setShared(''), [now]); // 换了内容，「已复制」说的是上一份（盲审六 x30f-13）
   // App 里 location 不是网址，发出去的一律写官网；参数里直接写了汉字、空格的转成 %XX（f30-5：聊天软件认链接认到汉字就断），已经转过的不动
   const url = `${shareBase()}#/tuisuan/${path.replace(/[^\x21-\x7e]+/g, encodeURIComponent)}`;
   return (

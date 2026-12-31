@@ -52,11 +52,11 @@ it('w40f-16：协纪补上书名号', () => { expect(say('天乙贵人（协纪�
 
 describe('w19m、w46m', () => {
   const text = (name: string, event: string, date: string, today: string, brief = false) => render(<PrepList name={name} event={event as never} date={date} today={today} brief={brief} />).container.textContent!.replace(/\u2060/g, '');
-  it('首页说「早该办的」，卡上同一个叫法；最后七天也列得出、勾得了（w31m-4）', () => {
-    expect(text('搬家', 'banjia', '2027-05-15', '2027-04-30', true)).toMatch(/早该办的还有 3 样没勾/);
-    const far = text('搬家', 'banjia', '2027-05-15', '2027-04-30'); expect(far).toContain('早该办的要定做的柜子'); expect(far).not.toContain('现在就能办的');
+  it('首页说「该先办的」，卡上同一个叫法；最后七天也列得出、勾得了（w31m-4）', () => {
+    expect(text('搬家', 'banjia', '2027-05-15', '2027-04-30', true)).toMatch(/该先办的还有 3 样没勾/);
+    const far = text('搬家', 'banjia', '2027-05-15', '2027-04-30'); expect(far).toContain('该先办的要定做的柜子'); expect(far).not.toContain('现在就能办的');
     expect(text('搬家', 'banjia', '2027-07-15', '2027-04-30')).toContain('现在就能办的');
-    expect(text('出远门', 'chuxing', '2027-01-05', '2026-12-30')).toContain('早该办的票、住处订好');
+    expect(text('出远门', 'chuxing', '2027-01-05', '2026-12-30')).toContain('该先办的票、住处订好');
   });
   it('修船当天写「动手前看一眼」，出远门照旧', () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-02-20T09:00:00') });

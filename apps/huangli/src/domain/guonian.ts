@@ -32,7 +32,7 @@ export function guonianNext(today: string, zao?: '23' | '24', shop = false): str
   const g = guonian(today, zao);
   const eve = gap(g.eve, today);
   if (eve > 29) return `除夕还有 ${eve} 天`;
-  const s = g.rows.find((x) => x.date >= today && x.key !== 'weiya' /* 做生意的人过的，定过开业的首页另说 */)!;
+  const s = g.rows.find((x) => x.date >= today && x.key !== 'weiya' /* 做生意的人过的，定过开业的首页另说 */ && x.key !== 'nian28' /* 只广东一带讲究，单子里有就够 */)!;
   const n = gap(s.date, today), w = shop ? g.rows.find((x) => x.key === 'weiya') : undefined, k = w ? gap(w.date, today) : -1;
   // 除夕那个数一路数到底，近的在前（N34f-1、N22f-3）
   if (k >= 0 && k <= 3) return `${k > 1 ? `尾牙还有 ${k} 天` : `${k ? '明天' : '今天'}尾牙`}，除夕还有 ${eve} 天`; // 做生意的就等这天（r18-30-3）

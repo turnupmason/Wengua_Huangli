@@ -72,7 +72,7 @@ describe('Q 区别名只对到现有事项', () => {
     expect(searchEvents('表白').link?.href).toBe('#/today');
     expect(searchEvents('wedding').hits.map((h) => h.id)).toEqual(['jiaqu']);
     expect(searchEvents('kaiye').hits.map((h) => h.id)).toEqual(['kaiye']);
-    expect(searchEvents('xyz').none).toMatch(/只能用中文/);
+    expect(searchEvents('xyz').none).toMatch(/没认出「xyz」是哪件事。换个说法再搜/) /* 英文也认得一些了（盲审六） */;
     expect(searchEvents('520', new Date(2026, 11, 11)).link?.href).toBe('#/today?d=2027-05-20'); // D-0023 第 23 点给今日与出行两个出口；fix16 E-04g 今日链到 5 月 20 日那天
     expect(searchEvents('起名').link?.href).toBe('#/tuisuan/qiming');
   });

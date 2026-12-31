@@ -21,8 +21,8 @@ describe('出殡、安葬：上午没有、午后有吉时的照实说（中1）
   const h = (d: string, e: 'chubin' | 'anzang') => shichenOf(d, e, { gz: '乙未' }).hours;
   it('3 月 13 日出殡：午后三个大吉说出来，不说白天没有', () => {
     const hs = h('2027-03-13', 'chubin');
-    expect(noonSay(hs, undefined, '卯辰巳')).toBe('上午 7–11 点没有吉时，午后有 11–17 点');
-    expect(hourUse('chubin', undefined, hs).say).toBe('钟点挑卯时（5–7 点，清早）；上午 7–11 点没有吉时，午后有 11–17 点');
+    expect(noonSay(hs, undefined, '卯辰巳')).toBe('上午 7–11 点没有吉时，中午起有 11–17 点');
+    expect(hourUse('chubin', undefined, hs).say).toBe('钟点挑卯时（5–7 点，清早）；上午 7–11 点没有吉时，中午起有 11–17 点');
   });
   it('4 月 5 日安葬（清明交节）：上午只剩辰时后段，午后也说', () => {
     const s = hourUse('anzang', undefined, h('2027-04-05', 'anzang')).say;

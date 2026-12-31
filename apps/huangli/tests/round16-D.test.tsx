@@ -116,9 +116,9 @@ describe('D-13 我家导出、导入', () => {
 });
 
 describe('D-22 安葬假设句', () => {
-  const h = '这天冲属虎的人：过世的人属虎的，安葬降一等（填了过世的人的生日会自动算进去）；属虎的孝子当天留意即可';
+  const h = '这天冲属虎的人：过世的人属虎的，安葬降一等（填了过世的人的生日会自动算进去）；属虎的子女当天留意即可';
   it('填了过世的人：不再说「过世的人属虎的」；没填但已说冲主祭的人：不再说孝子那半句', () => {
-    expect(zangChongSay(h, true, false)).toBe('这天冲属虎的人：属虎的孝子当天留意即可');
+    expect(zangChongSay(h, true, false)).toBe('这天冲属虎的人：属虎的子女当天留意即可');
     expect(zangChongSay(h, false, true)).toBe('这天冲属虎的人：过世的人属虎的，安葬降一等（填了过世的人的生日会自动算进去）');
     expect(zangChongSay(h, false, false)).toBe(h);
     expect(deadKnownSay(h)).toBe(zangChongSay(h, true, true));

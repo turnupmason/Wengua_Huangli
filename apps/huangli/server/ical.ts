@@ -47,7 +47,7 @@ export function oneADay(days: IcsDay[]): IcsDay[] {
     };
   }).sort((a, b) => a.date.localeCompare(b.date));
 }
-const CN_ONLY = /^(weiya|xiaonian2?|chuer|chusan|chuwu|chuqi|kaigong|chujiu)$/;
+const CN_ONLY = /^(weiya|xiaonian2?|nian28|chuer|chusan|chuwu|chuqi|kaigong|chujiu)$/;
 /** 参数不对返回 null（400）。 */
 export function calendarOf(params: URLSearchParams, now = new Date(), leafFor?: LeafFor): string | null {
   const ks = (params.get('k') ?? '').split(',');

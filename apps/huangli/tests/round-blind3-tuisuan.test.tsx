@@ -123,7 +123,7 @@ describe('朝向配日子（t28m-3、4）', () => {
   }, 60000);
 });
 
-it.each([['壬', '南（正中除外）', '这一方'], ['子', '东（正中除外）', '这两方']])('大门水路：列出来的好方位，每一格都真是好的（t28m-5、t24m-19、20）：坐%s', async (shan, want, fang) => {
+it.each([['壬', '南（正南除外）', '这一方'], ['子', '东（正东除外）', '这两方']])('大门水路：列出来的好方位，每一格都真是好的（t28m-5、t24m-19、20）：坐%s', async (shan, want, fang) => {
   jia({ single: true, birth: '1979-02-03', shan });
   const { MenshuiTool } = await import('../src/ui/dianji/tools/MenshuiTool');
   render(<MenshuiTool />);
@@ -132,9 +132,9 @@ it.each([['壬', '南（正中除外）', '这一方'], ['子', '东（正中除
   const dd = [...document.querySelectorAll('.dj-ans dt')].find((x) => bare(x.textContent) === '路和河从哪边来好')!.nextElementSibling!;
   const names = bare(dd.textContent).replace(/河、沟、路.*/, '').split('、');
   for (const n of names) {
-    const [, d, no] = /^([东南西北]+)(?:（(正中|偏[东南西北])除外）)?$/.exec(n)!;
+    const [, d, no] = /^([东南西北]+)(?:（(正[东南西北]+|偏[东南西北])除外）)?$/.exec(n)!;
     await act(async () => { fireEvent.click([...document.querySelectorAll('.dj-ask .alm-jia-eight button')].find((x) => bare(x.textContent) === d)!); });
-    expect(bare(document.querySelector('.dj-ask-a')?.textContent), n).toMatch(no ? new RegExp(`河、路从这边来：.*${no}：不太好`) : /河、路从这边来：好。/);
+    expect(bare(document.querySelector('.dj-ask-a')?.textContent), n).toMatch(no ? new RegExp(`河、路从这边来：.*${no.replace(/^正.+/, '正中')}：不太好`) : /河、路从这边来：好。/);
   }
   expect(names).toContain(want);
   expect(result()).toContain(`${fang}不宜有路、河冲着来`);

@@ -250,3 +250,27 @@ mark.is-to { padding-right: 0 !important; margin-right: 0 !important; border-sta
 .app .dj-md .dj-heavy > summary::-webkit-details-marker { display: none; }
 @media print { .app .dj-md .dj-heavy > summary { display: none; } }
 .dj-md .nm-dot { display: inline-flex; justify-content: center; width: .5em; font-family: var(--sn); }
+
+/* 第六轮 x36m、x40f */
+/* 表格里的名目（神名、纳音、「诸神在地府」）各自不拆，栏宽跟着最长的一个走（Markdown.tsx names） */
+.app .dj-md .dj-w { display: inline; white-space: nowrap; }
+/* 不用左右滑的表：表头停在阅读条下面。clip 照样收圆角，又不把表自己变成滚动框（老系统不认 clip 的照旧） */
+.app .dj-md .dj-table.is-still { overflow: clip; }
+.app .dj-md .dj-table.is-still th { top: calc(var(--app-safe-top) + var(--dj-th, 105px) + var(--dj-r2, 0px)); }
+.app .dj-md .dj-table.is-still tr[data-row] { scroll-margin-top: calc(var(--app-safe-top) + 165px + var(--dj-r2, 0px)); }
+@media (max-width: 680px) and (max-height: 770px) { .app .dj-md { --dj-th: 95px; } }
+@media print { .app .dj-md .dj-table.is-still th { position: static; } }
+/* 行名和别的格子同一种字，只加粗 */
+.app .dj-md .dj-table.is-short1 td:first-child { font: 600 var(--fs-md)/1.6 var(--sn); }
+/* 小标题不比正文小 */
+.app .dj-md > :is(h4, h5, h6), .app .dj-md .dj-sec > :is(h4, h5, h6) { margin-top: 1.6em; font-size: var(--fs-lg); }
+/* 目录打字查找：结果少了面板也不缩，正在打字的框不往下掉 */
+.dj-toc-sheet:has(.dj-find) { height: 70vh; }
+.dj-fold-all > span:first-child { flex: 1 1 auto; }
+/* 古书里的××：书名、别的节日看得出能点；「已复制」贴着那颗钮 */
+.app .jie-list li > a > small { text-decoration: underline; text-underline-offset: 4px; color: var(--mo-2); }
+.app .jie-list li > a > small .pq-0 { display: inline-block !important; } /* 书名号左半是空的，横线不画到卡片边外 */
+.jie-all a:not([aria-current]) { text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 5px; }
+.jie-acts > .add-cal { order: 2; }
+.app .dj-reader > .alm-state + .dj-pager { margin-top: 14px; }
+.dj-search input::-webkit-search-cancel-button { margin-inline-start: 10px; } /* 长句不压到 × 底下 */

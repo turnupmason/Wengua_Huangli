@@ -71,13 +71,13 @@ describe('m3-T5、n3-RT3、N-A：没填过世的人不出假设句；同一人�
   });
   it('核对单：没填过世的人不印假设句；上面已说冲主祭、孝子的，孝子那半句不再说', () => {
     expect(pro).toContain("&& v.wangRole !== '主祭' && !!v.wangGz) ? deadKnownSay(x) : x))");
-    expect(pro).toContain("/^这天冲属.的人：属.的孝子当天留意(?:即可)?$/.test(x)");
+    expect(pro).toContain("/^这天冲属.的人：属.的子女当天留意(?:即可)?$/.test(x)");
   });
   it('选日子「其他依据」：没填过世的人，「日冲属×：过世的人属×的差一些，」去掉', () => {
     expect(detail).toContain("origLine(r).replace(/^日冲属(.)：过世的人属\\1的(?:差一些|降一等)，/, '日冲属$1：')");
   });
   it('N-A：最上面那张卡的「要留意」和列表同一判法（天克地冲说「介意的可以另挑」）', () => {
-    expect(pro).toContain('chongHeed(d, chongWho(c, it.id, d.ganzhi), chongFamilyOf(famFor(c, it.ruleEvent), d.ganzhi))');
+    expect(pro).toMatch(/chongHeed\(d, (?:c\.type === 'baobao' \? \[\] \/\*[^*]*\*\/ : )?chongWho\(c, it\.id, d\.ganzhi\), chongFamilyOf\(famFor\(c, it\.ruleEvent\), d\.ganzhi\)\)/);
     expect(pro).toContain('const { zhengAll, famZheng } = zhengOf2(d, who, fam);');
     expect(pro).not.toContain('[...chongWho(c, it.id, d.ganzhi), ...chongFamilyOf(famFor(c, it.ruleEvent), d.ganzhi)].map((w) => `这天冲${w}，留意即可`)');
   });

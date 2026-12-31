@@ -109,7 +109,7 @@ describe('提醒页「下一条会是这样」＝真排进手机的头一条（D
     await syncRemind();
     const [first] = rings();
     expect(first, name).toBeTruthy();
-    expect(peek).toBe(bare(`下一条会是这样${atSay(first.at)}${first.title}。${first.body}`));
+    expect(peek).toBe(bare(`${first.daily ? '下一条会是这样' : '先响的是别的提醒，会是这样'}${atSay(first.at)}${first.title}。${first.body}`));
     if (must) expect(`${first.title}。${first.body}`).toMatch(must);
   }, 120_000);
   it('没开每天一句的：写「开了以后是这样」，给的是开了以后真排的头一条每天一句', async () => {

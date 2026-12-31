@@ -130,7 +130,7 @@ export function TaLine({ on }: { on?: string }) {
       {(ta.quiet || pick || reason || call) && <p>{tidyUser(ta.quiet ? '只记着，不提醒。' : pick ? `${pick}。` : '')}{reason && <> <button type="button" className="dj-inline" aria-expanded={why} onClick={() => setWhy(!why)}>{why ? '收起' : withGo('为什么')}</button></>}{call && !ta.quiet && <> <button type="button" className="dj-inline" onClick={() => { if (putTa({ ...ta, near: true })) setHere(true); }}>{tidyUser(`${ta.name}也在这边`)}</button></>}</p>}
       {here && ta.near && <p role="status"><small>{tidy('好，以后照约出来见面说。')}</small><button type="button" className="dj-inline" onClick={() => { putTa({ ...ta, near: undefined }); setHere(false); }}>撤回</button></p>}
       {why && reason && <p><small>{tidyUser(reason)}</small></p>}
-      {acts && <div className="home-acts">{fest && <ShareButtons quick="发一张图" image={bigCard} text={() => ''} />}{words && <button type="button" onClick={() => void sendWords(words).then(setTold)}>{tidyUser(`跟${ta.name}说一声`)}</button>}{change}</div>}
+      {acts && <div className="home-acts">{fest && <ShareButtons quick="发一张图" image={bigCard} />}{words && <button type="button" onClick={() => void sendWords(words).then(setTold)}>{tidyUser(`跟${ta.name}说一声`)}</button>}{change}</div>}
       {told && <p role="status"><small>{tidyUser(told)}</small></p>}
       {call && !ta.quiet && <CallWeek ta={ta} today={today} hour={day === today ? hour : undefined} />}
       {!ta.quiet && day === today && <>

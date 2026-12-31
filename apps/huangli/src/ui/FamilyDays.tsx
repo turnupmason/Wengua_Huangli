@@ -38,8 +38,10 @@ import './next.css';
 const KINDS: [DayKind | 'love', string][] = [['birth', '生日'], ['ji', '忌日'], ['wed', '结婚'], ['cert', '领证'], ['move', '搬家'], ['open', '开业'], ['god', '拜的神'], ['love', '在一起'], ['other', '别的']];
 /** 发给家人先勾几个。 */
 const SHARE_FIRST = 5;
+const SELF = /^(?:我|我自己|自己|本人)$/;
 const TOGETHER = /^(我们)?(在一起|恋爱)/; // 同 services/meet.ts bigDay
-const left = (d: string, today: string) => { const n = gap(d, today); return n < 0 ? '已经过了' : !n ? '就是今天' : n === 1 ? '明天' : `还有 ${n} 天`; };
+/** 办事地选了别处、两边不是同一天的，写明是照你这边算：同一页的除夕照办事地算，不写像差了一天（盲审六 x38m-2）。 */
+const left = (d: string, today: string) => { const n = gap(d, today); return n < 0 ? '已经过了' : `${today === nowClock().day ? '' : '你这边'}${!n ? '就是今天' : n === 1 ? '明天' : `还有 ${n} 天`}`; };
 
 /** 一行一个日子：下一次是公历哪天、农历几号、第几周年、周末提前过。点开：备什么、几点好、冲谁，能改过公历还是农历（30 天验收 r19-3、L04-2、r14-3）。 */
 function Row({ x, today, yr, act, at = '', said }: { yr: (d: string) => string; x: Omit<FamilyDay, 'id'> & { id?: string }; today: string; act?: React.ReactNode; at?: string; /** 刚记下、刚改过的，话写在这一行底下 */ said?: React.ReactNode }) {
@@ -61,7 +63,7 @@ function Row({ x, today, yr, act, at = '', said }: { yr: (d: string) => string; 
           {moon && <small>{tidy(moon)}</small>}{o.early && <small>{tidy(o.early)}</small>}</span><span className="home-turn" aria-hidden="true">›</span>
       </button>
       {said}
-      {open && <div className="home-more">{says.map((s) => <p key={s}>{tidyUser(`${s}。`)}</p>)}<div className="home-acts"><a href={`#/today?d=${o.date}`}>看那天的黄历<span className="go" aria-hidden="true"> ›</span></a>{act}</div></div>}
+      {open && <div className="home-more">{says.map((s) => <p key={s}>{tidyUser(`${s}。`)}</p>)}<div className="home-acts"><a href={`#/today?d=${o.date}`}>看那天的黄历<span className="go" aria-hidden="true"> ›</span></a>{act && <span className="mine-acts">{act}</span>}</div></div>}
     </li>
   );
 }
@@ -112,7 +114,7 @@ export function AddForm({ today, was, kept, done }: { today: string; was?: HomeE
   const bareMd = !!was && !was.from && !byLunar(was);
   const save = () => {
     const n = cleanName(name);
-    if (!n && (isLunar(kind) || kind === 'other')) return fail('name', kind === 'other' ? '给这个日子起个名字。' : kind === 'god' ? '写一下拜哪位。' : '写一下是谁。');
+    if (!n && (isLunar(kind) || kind === 'other')) return fail('name', kind === 'other' ? '给这个日子起个名字。' : kind === 'god' ? '写一下拜哪位。' : '写一下是谁。', lunar ? (!m || !d) && ['md', '选一下农历几月初几。'] : !bareMd && !date && ['date', month ? '选一下哪天。' : '选一下公历是哪天。'] /* 两栏都空，一次标出来 */);
     if (sos) return fail('name', '这句不存。是平常的日子，点上面那颗「照样写」。'); // 电话还在上面（盲测七乙：以前照存在本机，备份里带得出去）
     if (month) {
       if (!/^20\d{2}-\d{2}-\d{2}$/.test(date)) return fail('date', '选一下哪天。');
@@ -125,7 +127,7 @@ export function AddForm({ today, was, kept, done }: { today: string; was?: HomeE
       if (often === '每月' && !(kept?.every && date === kept.date)) skipLast(n, date, today);
       const on = often === '每月' ? monthly(date, today) : date;
       if (kept) return done(`改好了。${often === '每月' ? `每月 ${Number(date.slice(8))} 号，下一回` : ''}${dayOf(on, today)}（${weekOf(on)}）。${cal ? '手机日历里原来那条记得删掉，再加一次。' : ''}`, true, undefined, n);
-      return done(`记好了。${n}，${often === '每月' ? `每月 ${Number(date.slice(8))} 号，下一回` : ''}${dayOf(on, today)}（${weekOf(on)}），在「定好的日子」里。`, true);
+      return done(`记好了。${n}，${often === '每月' ? `每月 ${Number(date.slice(8))} 号，下一回` : ''}${dayOf(on, today)}（${weekOf(on)}）。`, true);
     }
     let x: Omit<FamilyDay, 'id'>;
     if (lunar) {
@@ -182,11 +184,12 @@ function Share({ list: all, today, close }: { list: HomeEntry[]; today: string; 
   const [tried, setTried] = useState(false), box0 = useRef<HTMLDivElement>(null); // 点过「发给家人」还缺称呼的，才标红
   const [names, setNames] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState('');
-  const nameOf = (x: HomeEntry) => names[x.id] ?? (x.mine && /^(你|丈夫|妻子|新郎|新娘)$/.test(x.name) ? '' : x.name);
+  const own = (x: HomeEntry) => x.mine || SELF.test(x.name); // 「我自己的生日」发过去成了收的人自己（盲审六 x30f-1）
+  const nameOf = (x: HomeEntry) => names[x.id] ?? ((x.mine && /^(你|丈夫|妻子|新郎|新娘)$/.test(x.name)) || SELF.test(x.name) ? '' : x.name);
   const on = list.filter((x) => !off.includes(x.id));
-  const lack = on.some((x) => x.mine && !cleanName(nameOf(x)));
+  const lack = on.some((x) => own(x) && !cleanName(nameOf(x)));
   // 属相先按原来的称呼认，改了称呼就认不出了：两边都按它避开冲寿星的周末，说的是同一天（L04-1）
-  const miss = () => { setTried(true); const id = on.find((x) => x.mine && !cleanName(nameOf(x)))?.id; box0.current?.querySelector<HTMLInputElement>(`[data-who="${id}"] input:not([type=checkbox])`)?.focus(); };
+  const miss = () => { setTried(true); const id = on.find((x) => own(x) && !cleanName(nameOf(x)))?.id; box0.current?.querySelector<HTMLInputElement>(`[data-who="${id}"] input:not([type=checkbox])`)?.focus(); };
   const link = () => familyLink(on.map((x) => ({ ...x, zhi: zhiOf(x), name: nameOf(x) })));
   const send = async () => {
     // 不点开也看得懂：谁的什么日子、今年哪天（N05-7）
@@ -199,11 +202,11 @@ function Share({ list: all, today, close }: { list: HomeEntry[]; today: string; 
     <div ref={box0} className="home-form home-names">
       <h3>发哪几个</h3>
       {(lack || !on.length) && <p role={tried ? 'alert' : undefined}><small>{tidy(lack ? '空着的先写上家里人怎么叫，不然对方看不出是谁。' : '先勾上要发的。')}</small></p>}
-      <p><button type="button" className="dj-inline" onClick={() => setOff(off.length ? [] : list.map((x) => x.id))}>{off.length ? '全选' : '全不选'}</button></p>
+      <p><button type="button" className="dj-inline" onClick={() => setOff(off.length ? [] : list.map((x) => x.id))}>{off.length ? '全选' : '全不选'}</button>{off.length > 0 && on.length > 0 && <small>{tidy(`　勾了 ${on.length} 个，还有 ${off.length} 个没勾。`)}</small> /* 盲审六 x30f-2 */}</p>
       {list.map((x) => (
         <Say key={x.id} max={NAME_MAX} value={nameOf(x)} onValue={(v) => setNames({ ...names, [x.id]: v })}>{(box, help) => <><label data-who={x.id}><input type="checkbox" checked={!off.includes(x.id)} onChange={(e) => setOff(e.target.checked ? off.filter((v) => v !== x.id) : [...off, x.id])} />
-          <span>{tidyUser(occurrences({ ...x, from: undefined }, today)[0].title /* 和上面那一行同一个叫法，不带第几周年（原来「结婚」记成「结婚结婚」） */)}</span>
-          {x.mine && <input {...box} aria-label={`${x.name}，家里人怎么叫`} placeholder="家里人怎么叫" aria-invalid={(tried && !off.includes(x.id) && !cleanName(nameOf(x))) || undefined} />}</label>{x.mine && help}</>}</Say>
+          <span>{((o) => tidyUser(`${o.title}，${mdOf(o.date)}` /* 一长串名字，带上日期好核对（盲审六 x13m-9） */))(occurrences({ ...x, from: undefined }, today)[0]) /* 和上面那一行同一个叫法，不带第几周年（原来「结婚」记成「结婚结婚」） */}</span>
+          {own(x) && <input {...box} aria-label={`${x.name}，家里人怎么叫`} placeholder="家里人怎么叫" aria-invalid={(tried && !off.includes(x.id) && !cleanName(nameOf(x))) || undefined} />}</label>{own(x) && help}</>}</Say>
       ))}
       <p><small>{tidy('链接里有称呼、日期和属相，谁拿到都能看。没有出生年份。')}</small></p>
       <div className="home-acts"><button type="button" className="is-main" disabled={!on.length} onClick={() => (lack ? miss() : void send())}>发给家人</button><button type="button" disabled={!on.length} onClick={() => (lack ? miss() : void copyWords(link()).then(setMsg))}>复制链接</button><button type="button" onClick={close}>收起</button></div>
@@ -260,17 +263,17 @@ export function FamilyDays() {
   const say = (s: string, id = '') => { setSaid(s); setOn(id); if (id) setMore(undefined); /* 刚记的那行要看得见 */ };
   const sayAt = useRef<HTMLDivElement>(null);
   // 表收起来，画面会停到下面别的卡上：回到刚记的那一行（N37g-2、N17g-12）
-  useEffect(() => { if (said) sayAt.current?.scrollIntoView?.({ behavior: scrollBehavior(), block: 'center' }); }, [said, on]);
+  useEffect(() => { if (said) land(() => sayAt.current?.scrollIntoView?.({ behavior: scrollBehavior(), block: 'center' })); /* 走 land：表一收，useStay 补位会把它顶走（盲审六 x13m-2） */ }, [said, on]);
   const [picked, setPicked] = useState(false);
   useEffect(() => { void sangReady(nowClock().day); }, [today, readFamily().length]); // 记完直接去选日子的，那边已经知道了
   const dated = familyAll(today, jia).map((x) => ({ x, at: homeDays([x], today)[0].date })).sort((a, b) => a.at.localeCompare(b.at)), list = dated.map(({ x }) => x), yr = yearsIn(dated.map((x) => x.at), today);
   // 放过的不再放第二份（37c-4）；网页也一样，新记的说清还没放进去（r36f-2）
   const [had, setHad] = useState(() => (readAsk()['历家'] ?? '').split('|'));
   const keyOf = (x: HomeEntry) => `${x.name}${x.m}-${x.d}`, all = familyAll(today, jia), fresh = all.filter((x) => !had.includes(keyOf(x)));
-  const cal = { label: fresh.length && fresh.length < all.length ? `新记的 ${fresh.length} 个加到日历，往后 5 年` : hasNativeBridge() && !readRemind().birth ? '加到日历' /* 和「到日子提醒我」并排，放不下长的 */ : '一次加到日历，往后 5 年', name: '家里的日子', days: () => familyIcs(fresh.length ? fresh : all, today), done: () => { const xs = all.map(keyOf); putAsk('历家', xs.join('|')); setHad(xs); } };
+  const cal = { label: fresh.length && fresh.length < all.length ? `新记的 ${fresh.length} 个加到日历，往后 5 年` : hasNativeBridge() && !readRemind().birth ? '加到日历' /* 和「到时提醒我」并排，放不下长的 */ : '一次加到日历，往后 5 年', name: '家里的日子', days: () => familyIcs(fresh.length ? fresh : all, today), done: () => { const xs = all.map(keyOf); putAsk('历家', xs.join('|')); setHad(xs); } };
   const swap = (x: HomeEntry) => {
     const solar = !x.solar;
-    const done = (ok: boolean) => say(ok ? `好，${x.name}的生日按${solar ? '公历' : '农历'}提醒。` : NO_SAVE, x.id);
+    const done = (ok: boolean) => say(ok ? `好，${x.name}的生日按${solar ? '公历' : '农历'}提醒。${had.includes(keyOf(x)) ? '手机日历里原来那条记得删掉，再加一次。' : ''}` : NO_SAVE, x.id);
     if (!x.mine) { const md = solar ? { m: Number(x.from!.slice(5, 7)), d: Number(x.from!.slice(8)), solar: true as const } : { ...lunarMd(x.from!), solar: undefined }; return done(putFamily({ ...x, ...md })); }
     const bd = solar ? '公历' as const : '农历' as const;
     if (typeof x.who === 'number') setJia({ ...jia, kids: jia.kids?.map((k, i) => (i === x.who ? { ...k, bd } : k)) });
@@ -279,8 +282,8 @@ export function FamilyDays() {
   };
   const acts = (x: HomeEntry) => <>
     {x.kind === 'birth' && x.from && !x.ta && (!x.mine || x.who !== undefined) && <button type="button" aria-label={`改成过${x.solar ? '农历' : '公历'}，${x.name}的生日`} onClick={() => swap(x)}>{x.solar ? '改成过农历' : '改成过公历'}</button>}
-    {x.ta ? <button type="button" aria-label={`去掉${callOf(x, today)}`} onClick={() => putTa(null)}>去掉</button> : x.mine ? <a href="#/today?jia=1&back=%23%2Fwode" aria-label={`去改，${x.name}的生日`}>去改</a> : <><button type="button" aria-label={`改${callOf(x, today)}`} onClick={() => { start(x); land(() => box.current?.querySelector('.home-form')?.scrollIntoView?.({ block: 'center' })); }}>改</button>
-      <button type="button" aria-label={`去掉${callOf(x, today)}`} onClick={() => { dropFamily(x.id); if (x.kind === 'other' && TOGETHER.test(x.name)) dropHund(); if (edit?.id === x.id) { drafts.delete(DRAFT); setOpen(''); } setPicked(false); say(had.includes(keyOf(x)) ? '手机日历里那条还会响，记得删掉。' : ''); }}>去掉</button></>}
+    {x.ta ? <button type="button" className="is-drop" aria-label={`去掉：${callOf(x, today)}`} onClick={() => putTa(null)}>去掉</button> : x.mine ? <a href="#/today?jia=1&back=%23%2Fwode" aria-label={`去改，${x.name}的生日`}>去改</a> : <><button type="button" aria-label={`改${callOf(x, today)}`} onClick={() => { start(x); land(() => box.current?.querySelector('.home-form')?.scrollIntoView?.({ block: 'center' })); }}>改</button>
+      <button type="button" className="is-drop" aria-label={`去掉：${callOf(x, today)}`} onClick={() => { dropFamily(x.id); if (x.kind === 'other' && TOGETHER.test(x.name)) dropHund(); if (edit?.id === x.id) { drafts.delete(DRAFT); setOpen(''); } setPicked(false); say(had.includes(keyOf(x)) ? '手机日历里那条还会响，记得删掉。' : ''); }}>去掉</button></>}
   </>;
   // 记了很多的先看最近三个（十五个占满两屏半，后面的卡没人翻得到）；从别处点到哪一行、刚记的，都在，就全摊开
   const full = more ?? (list.length < 5 || !!at || !!on), near = full ? list : list.slice(0, 3);
@@ -292,14 +295,14 @@ export function FamilyDays() {
         <p><small>{tidy(`${list.length ? '' : '老人的农历生日、忌日、结婚纪念日、拜的神，记一次，每年告诉你是公历哪天，记多少个都行。'}${stays('home')}。`)}</small></p>
         <CallRow today={today} />
         {list.length > 0 && <ul className="home-rows">{near.map((x) => <Row key={x.id} x={x} today={today} yr={yr} at={at} act={acts(x)} said={said && on === x.id && <div ref={sayAt} className="home-said"><p role="status">{tidyUser(said)}</p><KeepAgain what={homeDays([x], today)[0].title} /></div>} />)}</ul>}
-        {quiets.length > 0 && <ul className="home-rows">{quiets.map((k) => <li key={k.key}><span><b>{tidy(k.on)}</b><Hushed label="一个日子" text={k.name} /></span><span className="mine-acts"><button type="button" className="is-drop" aria-label={`去掉${k.on}那个日子`} onClick={k.drop}>去掉</button></span></li>)}</ul> /* 只写记的是哪天，不写还有几天（mang5b） */}
+        {quiets.length > 0 && <ul className="home-rows">{quiets.map((k) => <li key={k.key}><span><b>{tidy(k.on)}</b><Hushed label="一个日子" text={k.name} /></span><span className="mine-acts"><button type="button" className="is-drop" aria-label={`去掉：${k.on}那个日子`} onClick={k.drop}>去掉</button></span></li>)}</ul> /* 只写记的是哪天，不写还有几天（mang5b） */}
         {list.length > 4 && <div className="home-acts"><button type="button" className="is-more" aria-expanded={full} onClick={() => setMore(!full)}>{full ? '收起' : withGo(`看全部 ${list.length} 个`)}</button></div>}
         <div className="home-two">
         {open === 'share' ? <Share list={list} today={today} close={() => setOpen('')} /> /* 只摆这一块，不插在几颗按钮中间（a210） */ : open === 'add' ? <AddForm key={edit?.id ?? ''} today={today} was={edit} done={(s, p, x) => { drafts.delete(DRAFT); setOpen('');
           if (edit && x && had.includes(keyOf(edit)) && ((a, b) => a.date !== b.date || a.title !== b.title)(occurrences(edit, today)[0], occurrences({ id: '', ...x }, today)[0])) { const xs = had.filter((k) => k !== keyOf(edit)); putAsk('历家', xs.join('|')); setHad(xs); s += '手机日历里原来那条记得删掉，再加一次。'; }
           setPicked(!!p); say(s, x && readFamily().find((v) => v.kind === x.kind && v.name === x.name && v.m === x.m && v.d === x.d && !v.solar === !x.solar)?.id); }} /> : <div className="home-acts"><button type="button" className={list.length ? undefined : 'is-main'} onClick={() => start()}>＋ 记一个日子</button>{list.length > 0 && <button type="button" onClick={() => { setOpen('share'); say(''); }}>发给家人</button>}</div>}
-        {said && !on && <div ref={sayAt}><p role="status">{tidyUser(said)}</p></div>}
-        {open !== 'share' && <>{picked && <RemindMe kind="picked" how="到日子说一声" />}
+        {said && !on && <div ref={sayAt} className="home-said"><p role="status">{tidyUser(said)}{picked && '在上面「定好的日子」。'}</p></div>}
+        {!open /* 表开着时只留表上那颗「记下」（盲审六 x38m-6） */ && <>{picked && <RemindMe kind="picked" how="到日子说一声" />}
         {/* 没开的一直能开（N26-7），开着的一直写在这儿，能一下关掉（N14-1：默认替他开的，要看得见） */}
         {list.length > 0 && (hasNativeBridge() ? !picked && <RemindMe kind="birth" how={list.every((x) => x.kind === 'god') ? '前一晚 8 点说一声' : undefined /* 只记了拜的神（N15f-4） */} /> : said && <KeepNote cal={cal} />)}
         {list.length > 0 && (!said || hasNativeBridge()) && (fresh.length ? <CalendarButton key={cal.label} {...cal} /> : <p><small>{tidy('都加到日历了。')}</small><button type="button" className="dj-inline" onClick={() => setHad([])}>再加一次</button></p>)}</>}

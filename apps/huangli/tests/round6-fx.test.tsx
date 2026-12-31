@@ -9,7 +9,7 @@ import { basisOf, eventMonth } from '../server/almanac';
 import { signShare, verifyShare, DEV_SHARE_KEY } from '../server/shareSign';
 import { isGood, tierWord, tierOf, yearWide, type AlmanacJudgedData, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
 import { ALL_SEVEN, plainVotes, tierTrace } from '../src/domain/plain';
-import { HEED_CODE, HUN_TERM, YEAR_SLOW, sayYear, ZANG_EV, fixedDay, goAnyway, heedPlain, isOldTip, zangTerm, chongLine, dayShareLines, detailCautions, heedFromCodes, heedItems, onlyHeed, hourHeed, jiBody, saidInTier, shareText, tierLine, todayShare, type DayShareOpts, noDownSay, noTianSi } from '../src/domain/share';
+import { HEED_CODE, HUN_TERM, YEAR_SLOW, sayYear, ZANG_EV, fixedDay, goAnyway, heedPlain, isOldTip, zangTerm, chongLine, dayShareLines, detailCautions, heedFromCodes, heedItems, onlyHeed, hourHeed, jiBody, saidInTier, shareText, tierLine, todayShare, type DayShareOpts, noDownSay, niceWith, noTianSi } from '../src/domain/share';
 import { say, sayLite } from '../src/domain/say';
 import { NOTE_MAX, sealOf, shareImageContent } from '../src/domain/shareImage';
 import { PickView, type PickRoute } from '../src/ui/PickView';
@@ -55,10 +55,10 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
       for (const l of img.lines) expect(text, at).toContain(l);
       // 升降原因：详情「为什么」里每一次升、降，分享里都有，最后一等对得上
       const items = heedItems(j, s.why, { ev, shan: o.shan, owners: o.owners, single: true, grave: o.grave, couple: c });
-      const steps = tierTrace(j, { jiaWord: o.jiaWord, owners: o.owners, single: true }).steps.filter((x) => !/不再往上升/.test(x));
+      const steps = tierTrace(j, { jiaWord: o.jiaWord, owners: o.owners, single: true }).steps.filter((x) => !/不再往上升/.test(x)), nice = c ? niceWith(noTianSi(j).zonghe?.xz?.good ?? [], c) : '';
       const line = sayYear(noDownSay(tierLine(j, { jiaWord: o.jiaWord, owners: o.owners, single: true, grave: o.grave })), d); // 第十轮 p11-10：分享写明哪一年，不写「今年」 // 2026-12-17：分享不说「不再往下降」
       if (steps.some((x) => STEP_UP.test(x) || STEP_DOWN.test(x))) {
-        expect(text.replace('（老讲究，不讲究的照常办）' /* 凶的那天另接的半句（r14h-1） */, ''), at).toContain(onlyHeed(line, items)); // 第十轮 p12-6：「要留意」已说的名目，升降一句不再说
+        expect(text.replace('（老讲究，不讲究的照常办）' /* 凶的那天另接的半句（r14h-1） */, ''), at).toContain(onlyHeed(nice ? line.replace(/和新人(?=很合|的生肖[六三]合)/g, `和${nice}`) : line, items)); /* 相合的只在一位身上，写是哪一位（盲审六 x48m-3） */ // 第十轮 p12-6：「要留意」已说的名目，升降一句不再说
         // 第八轮 T1：不再逐级报等级（原断言「最后一条写到这天的等级」「升了几次写几次」）；升过的说「更好」，降过的说「差一些」或「好坏相抵」
         expect(line, at).not.toMatch(/(?:降成|升成|升回|最多只算|已是|最后是)「/);
         if (steps.some((x) => STEP_UP.test(x))) expect(line, at).toMatch(/更好|好坏相抵|好一些|所以不宜|出发可以/); // 第九轮 S1：收尾按最终结论说
@@ -73,7 +73,7 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
         if (ev === 'jiaqu' && YEAR_SLOW.test(x.text)) { expect(text, at).toMatch(/\d{4}年有老讲究说新人宜缓/); continue; }
         if (ev === 'jiaqu' && HUN_TERM.test(x.text)) { expect(text, at).toMatch(/另有 \d+ 条/); continue; }
         // 第二次回归 s4 新发现 4：「日冲属×」并进冲煞一句（chongRule），同一个冲只说一次
-        if (/^日冲属(.)：过世的人/.test(x.raw)) { const a = x.raw[3]; expect(s.chong, at).toContain(`这天冲属${a}、`); expect(s.chong, at).toContain(`属${a}的孝子当天留意即可`); expect(text.split(`冲属${a}`).length - 1, at).toBe(1); continue; }
+        if (/^日冲属(.)：过世的人/.test(x.raw)) { const a = x.raw[3]; expect(s.chong, at).toContain(`这天冲属${a}、`); expect(s.chong, at).toContain(`属${a}的子女当天留意即可`); expect(text.split(`冲属${a}`).length - 1, at).toBe(1); continue; }
         const want = items.find((i) => i.code && HEED_CODE[i.code] && i.text === HEED_CODE[i.code] && (x.raw.match(/^归忌日/) ? ['gj', 'gb', 'gb0'].includes(i.code) : true)); // 1.27.0：搬家逢归忌另有短码 gb（忌搬家、已降一等）；第二次回归 F 新 2：已是凶降不下去的是 gb0
         // 第三次回归 t2 新发现 2、3：升降一句已说的降等原因（归忌、妨翁姑、刑新人等）不在「要留意」再说一遍
         expect(/* D-0029：只提醒的不进分享文字，末尾说条数；第八轮 S3⑤：闽台通书说法同（isOldTip） */ isOldTip(x.text) || yearWide(x.text) || (/和上面的黄道黑道是两套说法/.test(x.text) && /老办法是让新人穿黄鞋化解/.test(text) && !/和上面的/.test(text)) /* 图上、字里没有「上面」（盲审五 w48m-9） */ || text.includes(sayLite(x.text).replace(/（填了过世的人的生日会自动算进去）/, '').replace(/^(?!《[^》]+》：)([^：（]*)：/, '$1，') /* 第二十轮 L12：括号后的冒号不改；第十二轮回归 j1-8：「《剋择讲义》：」不改逗号 */.replace(/（[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]?）/g, '')) || text.includes(heedPlain(x.text.replace(/^(?!《[^》]+》：)([^：（]*)：/, '$1，').replace(/（[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]?）/g, ''))) /* 第九轮 S3：分享里名目说白话（heedPlain） */ || (/没有能用的时辰/.test(x.text) && /没有好时辰/.test(text)) /* 第九轮 S3（w7-R6）：好时辰一行已说 */ || !!want || saidInTier(x.raw, s.why) || cut || /* 第十轮 p19-11、z9-T4：没说是哪几种生年的回避提醒、底本考据的「并列两说」不进分享（日课单、详情照说） */ /当天有几种生年|并列两说/.test(x.text) || /* 第八轮二 share#9（x20-W4、X9-3）：丧事带书名、名目的几条并进「另有 N 条」 */ ((!!o.grave || ZANG_EV.has(ev)) && zangTerm(x.text)) /* 第九轮回归（x20-T1）：丧事分享不再接「另有 N 条」 */ || /* 第八轮 S3⑤：按《剋择讲义》看新娘出生年的「时辰不要选」不进分享（推荐的时辰已避开，原断言要求合成一句照写） */ /时辰不要选\S时/.test(x.text), `${at} ${x.text}`).toBe(true);

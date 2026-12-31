@@ -136,7 +136,7 @@ describe('孕产、小儿、克夫克妻这类重话（w56m 高 1）', () => {
   const text = (e: Element) => e.textContent!.replace(/\u2060/g, '');
   const part = (b: string, h: string) => doc(b).split(/\n(?=#{1,6} )/).find((x) => x.replace(/^#+ /, '').startsWith(h))!;
   it('胎神、埋儿宿、安床凶方、小儿关煞：每一节开头都有那一句，在正文前面', () => {
-    for (const [b, h] of [['B050', '胎神'], ['B050', '埋儿宿'], ['B050', '安床凶方'], ['B079', '下卷 · 小儿关煞'], ['B013', '小儿诸事与关煞']]) {
+    for (const [b, h] of [['B050', '胎神'], ['B050', '旧时安床忌'], ['B050', '安床凶方'], ['B079', '下卷 · 小儿关煞'], ['B013', '小儿诸事与关煞']]) {
       const el = render(<Markdown src={part(b, h)} path={`dianji/${b}.md`} links={links} />).container;
       expect(text(el), `${b} ${h}`).toMatch(/没有医学依据|看医生|听医生|就医/);
       if (b === 'B050') expect(text(el.querySelector('h1, h2, h3, h4, h5')!.nextElementSibling!), h).toBe(SAY);
@@ -144,7 +144,7 @@ describe('孕产、小儿、克夫克妻这类重话（w56m 高 1）', () => {
     }
   });
   it('「埋儿」「坠胎」先收着，点开一个字不少；检索点进来的那一条直接打开', () => {
-    const src = part('B050', '埋儿宿'), md = (p: object) => render(<Markdown src={src} path="dianji/B050.md" links={links} {...p} />).container;
+    const src = part('B050', '旧时安床忌'), md = (p: object) => render(<Markdown src={src} path="dianji/B050.md" links={links} {...p} />).container;
     const el = md({}), d = el.querySelector('details.dj-heavy') as HTMLDetailsElement;
     expect(d.open).toBe(false); expect(text(el)).not.toContain('养最难'); expect(text(d)).toBe('旧时用语较重，点开看');
     d.open = true; fireEvent(d, new Event('toggle'));

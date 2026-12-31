@@ -243,7 +243,7 @@ describe('今日页（组件）', () => {
   }, 30000);
 
   it('p28-10：「破日」点得开', async () => {
-    const r = await page('2026-12-22');
+    const r = await page('2026-12-10'); // 12-22 又逢月忌，标签只写「逢月忌：大事另挑」（盲审六）
     fireEvent.click([...r.container.querySelectorAll('.leaf-tags button')].find((b) => /破日/.test(b.textContent!))!);
     expect(T(r, '.leaf-gz-say')).toMatch(/这天和这个月相冲/);
   }, 30000);

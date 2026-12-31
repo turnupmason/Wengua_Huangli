@@ -157,7 +157,7 @@ export default function XiaoliurenTool() {
     }
     if (!form.date || form.date < '1901-01-01' || form.date > '2099-12-31') {
       setRes(null);
-      return fail('date', form.date ? `日期请选 ${RANGE_SAY}。` : '先选一个日期。');
+      return fail('date', form.date ? `日期请选 ${RANGE_SAY}。` : '先选一个日期。', !okTime(form.time) && ['time', '先选时刻；小六壬按时辰起课，没有时刻算不了。']);
     }
     if (!okTime(form.time)) {
       setRes(null);

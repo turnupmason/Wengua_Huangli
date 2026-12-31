@@ -84,7 +84,7 @@ describe('宜栏不列宝宝的事：家里还没有孩子（k21-B1、z10-B2）'
 describe('分享的升降一句按最终结论说（k11-B3、k14-B1、k1-B2）', () => {
   it('k11-B3：婚嫁 2/26 不看家里是平、结论次吉——说相合的原因、「总的还是好一些」，不说「所以差一些」，天嗣仍不进分享', () => {
     const t = shareText(opts('jiaqu', '2027-02-26', { bride: '辰', groom: '寅', brideGz: '庚辰', groomGz: '戊寅' }, undefined, { jiaWord: '新人' }));
-    expect(t).toContain('和新人的生肖三合，但这个月不是新娘的大利月，总的还是好一些；不看家里的情况时是「平」'); // r14h-1（9ca441b2）：外面不写对谁不利，是哪一方在「每部书怎么说」里
+    expect(t).toContain('和新娘的生肖三合，但这个月不是新娘的大利月，总的还是好一些；不看家里的情况时是「平」'); // r14h-1（9ca441b2）：外面不写对谁不利，是哪一方在「每部书怎么说」里
     expect(t).not.toMatch(/所以差一些|天嗣|求子|生孩子/);
   });
   it('k14-B1：订婚 3/1 次吉→上吉，照实说升了', () => {
@@ -122,7 +122,7 @@ describe('今日页称呼与说法', () => {
     expect(w.titou).toEqual(['天瘟']);
     expect(w.qiuyi).toContain('灾煞');
     const s = leafSummary(l.huangHei, l.yi, l.ji, '这天', l.tiers, [], { smallWhy: w }).text;
-    expect(s).toContain('另逢天瘟、灾煞'); // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说：小事全不宜，一句说完
+    expect(s).toContain('理发这类小事，老书说也不宜'); // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说：小事全不宜，一句说完
     expect(s).not.toMatch(/理发、看病逢「灾煞」/);
   });
   it('名字以「日」结尾的不接「凶日」', () => {

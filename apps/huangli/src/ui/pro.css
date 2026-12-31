@@ -42,7 +42,7 @@
 .ps-table .ps-li { padding-left: 1.1em; text-indent: -1.1em; }
 .ps-tuck > i ~ :is(.pq-0, .alm-nw:has(> .pq-0:first-child)), .ps-tuck > i + .tw > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; } /* 「· 《玉匣记》」书名号左边那半格收掉，和下一条的字对齐 */
 .ps-check td[data-f="公历"] > span { white-space: nowrap; } /* 「2026年12月30日」不折成「30／日」，只在（周三）前换行 */
-.ps-li i { display: inline-block; width: 1.1em; margin-right: -0.25em; font-style: normal; text-indent: 0; }
+.ps-li i { display: inline-block; width: 1.1em; font-style: normal; text-indent: 0; white-space: pre; }
 .app .pro-hours button { border-color: var(--rule-2); border-radius: 10px; }
 /* 定稿缺项：每条可点，跳到要填的栏 */
 .app .pro-problems button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; } /* 一项一行、右头一个「›」：点了去那一项（和别处的行一样） */
@@ -80,7 +80,7 @@
 @media (min-width: 960px) { .pro-list ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .pro-check { display: flex !important; align-items: start; gap: 10px; min-height: 44px; font: var(--fs-md)/1.4 var(--sn); color: var(--mo); }
 .pro-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.4em), 1fr)); gap: 0 12px; margin: 12px 0 0; padding: 0; border: 0; font-size: var(--fs-md); } /* 勾选的几件两列对齐；原来跟着字数排，第二列上下错开 */
-.pro-items legend { grid-column: 1 / -1; padding: 0 0 6px; font: 600 var(--fs-md) var(--sn); color: var(--mo); }
+.pro-items legend { grid-column: 1 / -1; padding: 0 0 12px; font: 600 var(--fs-md) var(--sn); color: var(--mo); }
 .pro-items > :is(.pro-acts, .pro-why, .is-long) { grid-column: 1 / -1; }
 .pro-pending { align-self: center; margin-left: 4px; padding: 0 6px; border-radius: 999px; background: var(--rule); color: var(--jin); font: 600 var(--fs-xs)/1.6 var(--sn); font-style: normal; }
 .pro-count { margin: 8px 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
@@ -247,6 +247,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .pro-delask button, .pro-undo button, .app .pro-uncustom { min-height: 44px; margin-right: 8px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: var(--fs-sm) var(--sn); cursor: pointer; }
 .pro-delask button.is-danger { border-color: var(--xiong); background: var(--xiong); color: var(--on-ji); font-weight: 600; }
 .pro-undo { position: sticky; top: calc(var(--app-safe-top) + 69px); z-index: 8; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; /* 从单子底下删的，回到列表可能还停在下面：撤销跟着走，看得见 */ padding: 8px 12px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--card); box-shadow: 0 6px 24px rgb(0 0 0 / 0.12); font: var(--fs-md)/1.5 var(--sn); color: var(--mo); }
+.app .pro-card .pro-undo { position: static; margin: 10px 0; box-shadow: none; } /* 卡片里的撤回条不吸顶：两条会叠在一起、贴着上面的框 */
 .app .pro-undo button { flex: none; margin: 0; font: 600 var(--fs-md) var(--sn); }
 
 /* 两日比较：手机上上下排，每天只剩不同的三条；左右两栏太窄，书名、日期一直断行（iPhone 第二版看图） */
@@ -255,6 +256,8 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
   .pro-card .pro-cmp caption { display: block; padding: 0 0 6px; }
   .pro-cmp tr { display: grid; gap: 8px; }
   .pro-card .pro-cmp td { display: flex; flex-direction: column; min-width: 0; padding: 12px; }
+  .pro-cmp tr.pro-cmp-top { grid-template-columns: 1fr 1fr; margin-bottom: 8px; }
+  .pro-cmp tr.pro-cmp-top .pro-acts { margin-top: auto; padding-top: 8px; }
 }
 
 /* 打印单：时辰栏不少于 5em（第三轮 u4、n4、u2） */
@@ -284,6 +287,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .ps-sign > div { min-width: 0; }
 .print-sheet.ps-check { page: hedui; }
 /* J-16：「依据与所忌」最长，农历栏收窄一些让给它，格子上下留白也收一点 */
+.print-sheet.ps-check :is(.ps-small, .ps-meta, .ps-qi) { font-family: inherit; } /* 说明、做七、先后次序和正文同一种字，只小一点（盲审六 x35m-19） */
 .print-sheet.ps-check .ps-table .ps-c-lunar { width: 8.4em; }
 .print-sheet.ps-check .ps-table :is(th, td) { padding-block: 2mm; }
 @page hedui {
@@ -457,6 +461,8 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .pro-stages .pro-summary button { padding-inline: 8px; }
 .pro-items .pro-acts { flex-basis: 100%; flex-wrap: wrap; margin-bottom: 12px; } /* 和下面的勾选框隔开，黑按钮、黑勾不连成一块 */
 .pro-cmp .pro-acts { margin-top: 8px; }
+.pro-cmp .pro-cmp-say { margin: 4px 0; color: var(--mo); font-size: var(--fs-md); font-weight: 600; }
+@media (max-width: 480px) { html[data-fs='3'] .pro-cmp tr.pro-cmp-top { grid-template-columns: minmax(0, 1fr); } } /* 超大字两栏一行只剩四五个字 */
 @media (min-width: 960px) {
   .pro-stages { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 20px; align-items: start; }
   .pro-stages .pro-summary { position: sticky; top: calc(68px + 5rem); }
@@ -614,7 +620,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 /* p17-1：定日后的时辰、下一项 */
 .app .pro-page .pro-hour-head + * { scroll-margin-top: calc(var(--app-safe-top) + 68px + 5rem); }
 .app .pro-page .pro-hour-head { grid-column: 1 / -1; margin: 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo); scroll-margin-top: calc(var(--app-safe-top) + 68px + 5rem); outline: none; }
-.app .pro-page .pro-form .pro-next { grid-column: 1 / -1; min-height: 44px; padding: 0 16px; border: 1px solid var(--zhu-bg); border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.app .pro-page .pro-form .pro-next { grid-column: 1 / -1; min-height: 44px; padding: 10px 16px; border: 1px solid var(--zhu-bg); border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 /* 第三十三批 4：推荐卡不套在卡里面；候选、几行点开看的接着排，各隔一条线 */
 .app .pro-page .pro-card > .alm-rank { gap: 0; margin-top: 10px; padding: 0; border: 0; border-radius: 0; background: none; }
 .app .pro-page .pro-card > .alm-rank > .alm-rank-row { margin-bottom: 10px; }
@@ -626,6 +632,8 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 /* 从哪个月起、看几个月，新人的生肖、生年：手机上也一行两格 */
 @media (max-width: 680px) { .app .pro-page .pro-form > .pro-pair.is-two { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 16px 12px; align-items: end; font-size: var(--fs-md); }
   .app .pro-page .pro-pair.is-two > label { flex: 1 0 8em; } .app .pro-page .pro-pair.is-two > label + label { flex: 99 0 min(100%, 11.2em); } /* 「属狗」短、「1958、2018 戊戌」长：生年那格宽一点，整句看得全 */ }
+@media (min-width: 520px) and (max-width: 680px) { .app .pro-page .pro-pair.is-two > label + label { flex: 1 0 11.2em; } } /* 够宽时两框差不多宽（盲审六 x44m-18） */
+@media (min-width: 520px) and (max-width: 860px) { .app .pro-page .pro-items:has(> label:nth-of-type(4)):not(:has(> label:nth-of-type(5))) { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* 正好四件的排 2＋2，不排 3＋1 */
 /* 这一项从哪个月起：字在左、框在右，一行；放不下才折 */
 .app .pro-page .pro-from { display: block; margin-top: 4px; }
 .app .pro-page .pro-from > label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
@@ -643,6 +651,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 .app .pro-page .pro-hours > span:first-child { color: var(--mo); font-weight: 600; }
 .app .pro-page .pro-hours > p { flex-basis: 100%; margin: 4px 0 8px; }
 .app .pro-page .pro-hours > details { flex-basis: 100%; margin-top: -6px; border-top: 1px solid var(--rule); }
+.app .pro-page .pro-hours > span + details { margin-top: 8px; } /* 「开席不择时……」那句底下的线不贴着字（盲审六 x35m-23） */
 .app .pro-page .pro-hours > details:last-of-type { border-bottom: 1px solid var(--rule); }
 .app .pro-page .pro-hours > details[open] { padding-bottom: 10px; }
 .app .pro-page .pro-form .pro-next.is-skip { border-color: var(--rule-2); background: none; color: var(--mo); font-weight: 400; }
@@ -916,12 +925,12 @@ html:is([data-fs='2'], [data-fs='3']) .app .pro-page .alm-pagehead h2.is-long { 
 /* 第三轮 4：只比整页多出一点的横排单（ProView 在看不见的框里照打印样式量过、收紧后会少一页才挂 ps-tight，见 printFit.ts）：
    收行距、格子和抬头落款的上下留白，字号不动、不切字。只在打印时生效，屏幕预览不变 */
 @media print {
-  .pro-print .print-sheet.ps-check.ps-tight { line-height: 1.5; }
-  .pro-print .print-sheet.ps-check.ps-tight .ps-table :is(th, td) { padding-block: 2mm; }
+  .pro-print .print-sheet.ps-check.ps-tight { line-height: 1.46; }
+  .pro-print .print-sheet.ps-check.ps-tight .ps-table :is(th, td) { padding-block: 1.6mm; }
   .pro-print .print-sheet.ps-check.ps-tight footer { margin-top: 4mm; padding-top: 2mm; }
   .pro-print .print-sheet.ps-check.ps-tight header { padding-bottom: 3mm; margin-bottom: 3mm; }
   .pro-print .print-sheet.ps-tight .ps-grp { margin-top: .8mm !important; }
-  .pro-print .print-sheet.ps-check.ps-tight .ps-table td { line-height: 1.45; }
+  .pro-print .print-sheet.ps-check.ps-tight .ps-table td { line-height: 1.41; }
   /* 客户单自己的一档：只收行距和上下留白 */
   .pro-print .print-sheet.ps-client.ps-tight { line-height: 1.42; padding-block: 3.4mm; }
   .pro-print .ps-client.ps-tight header { padding-bottom: 2.5mm; }
@@ -936,11 +945,12 @@ html:is([data-fs='2'], [data-fs='3']) .app .pro-page .alm-pagehead h2.is-long { 
   .pro-print .print-sheet.ps-check.ps-many.ps-tight .ps-table :is(th, td) { padding-block: .6mm; }
 }
 /* 核对单（盲审五 w35m-4）：外层表只管抬头和栏名，一件一张里层的表，抬头写哪件、哪天，打印断开时续页再印一遍。手机上照旧一件一张卡 */
-.pro-print .ps-table tr.ps-box > td { padding: 0; border: 0; }
+.pro-print .print-sheet.ps-check.ps-check .ps-table tr.ps-box > td { padding: 0; border: 0; } /* 类名写两遍：四件以上、收紧那几档的上下留白不加在外层格子上，不然一件一件之间断开、缺一条线（盲审六 x35m-3） */
 .pro-print .ps-item .ps-head th { border-top: 0; background: #faf7ef; font-weight: 600; }
 .pro-print .ps-item .ps-hol { font-weight: 400; }
 @media print, screen and (min-width: 601px) {
   .pro-print .ps-check .ps-table { table-layout: fixed; }
+  .pro-print .ps-check .ps-table.ps-item { width: calc(100% + 1px); margin-left: -1px; } /* 里层表两边的线和栏名那行对齐（盲审六 x35m-4） */
   .pro-print .ps-check .ps-w-lunar { width: 21%; }
   .pro-print .ps-check .ps-w-hour { width: 16%; }
   .pro-print .ps-item > tbody > tr:not(.ps-end) > td:nth-child(-n + 2) { display: none; }

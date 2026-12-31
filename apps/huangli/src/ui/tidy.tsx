@@ -262,7 +262,8 @@ function tidyStr(text: string, cacheable = true, mid: boolean | string = false, 
   const toks: string[] = text.match(TOKEN) ?? [];
   // 从句尾往前收，收够 3 个字（书名算一整块）
   let i = toks.length, n = 0;
-  while (i > 0 && n < 3) { const t = toks[--i]; if (t.length > 6 && n > 0) { i++; break; } /* 审图 2026-12-21：句尾已有字时不再把长块（「巳时（9–11 点，上午）」）也拉进不断行的尾巴，超大字号下整块比卡片还宽 */ if (!PUNCT.test(t) && !OPEN.test(t)) n += Math.min(t.replace(/[\s「」〔〕?›]/g, '').length, 3); /* 两个字的词（安葬、日子）按两个字算，再往前带，末行不只剩它（2026-12-24） */ } // 开引号、开括号不算字（「算「平」。」只有两个字）
+  const on = asIs && /^[\p{Script=Han}\d「『《（]/u.test(next); // 书里一句话切成几段的，后面还接着字：不是句尾，不收，免得行中间剩半截空（x36m）
+  while (!on && i > 0 && n < 3) { const t = toks[--i]; if (t.length > 6 && n > 0) { i++; break; } /* 审图 2026-12-21：句尾已有字时不再把长块（「巳时（9–11 点，上午）」）也拉进不断行的尾巴，超大字号下整块比卡片还宽 */ if (!PUNCT.test(t) && !OPEN.test(t)) n += Math.min(t.replace(/[\s「」〔〕?›]/g, '').length, 3); /* 两个字的词（安葬、日子）按两个字算，再往前带，末行不只剩它（2026-12-24） */ } // 开引号、开括号不算字（「算「平」。」只有两个字）
   for (;;) {
     while (i > 0 && /^(?:[0-9A-Za-z]|\d{1,4}年)$/.test(toks[i - 1])) i--; // 第二十轮 M6：数字、英文词整个带上（不出「（1｜739）」「2027｜年朝南」）
     // 第八轮 P6（x17 w9 z13 w5）：前面隔一个空格的数字、英文词、两个字以内的词也带上（「5 项平常。」「总格 16（吉）」「HO YUEN KA」整块不拆，空格不落在行尾被吞）
@@ -323,7 +324,7 @@ function tidyStr(text: string, cacheable = true, mid: boolean | string = false, 
   if (buf) { gap(); out.push(<Fragment key="b">{sqPiece(buf, pos, sm)}</Fragment>); }
   pos += buf.length;
   gap();
-  { const w = pre + toks.slice(i).join(''), n = lead0(w); out.push(w.slice(0, n), sqPad(sm, pos + n), <span key="end" className="alm-nw">{sqPiece(w.slice(n), pos + n, sm, true)}</span>); }
+  if (pre || i < toks.length) { const w = pre + toks.slice(i).join(''), n = lead0(w); out.push(w.slice(0, n), sqPad(sm, pos + n), <span key="end" className="alm-nw">{sqPiece(w.slice(n), pos + n, sm, true)}</span>); }
   // 2026-12-17：外面包一层，放在弹性排版（折叠标题、按钮、标签行）里只算一块，不在「换办事｜地时区」中间多出空隙
   return <span className="tw">{tuck(out)}</span>;
 }
@@ -346,7 +347,7 @@ const boundaries = new Map<string, number>([
   // 快速月历、开通说明与日签固定标题（Chromium / WebKit 逐句比对）。
   ['4:春那天起算正', 1], ['3:正在打开日', 1], ['5:时辰按办事地钟', 0],
   ['5:日子，不用重新', 0], ['4:开通会员还能', 0], ['4:等级和古书依', 0],
-  ['5:荐时辰和全年候', 1], ['4:的出生年看冲', 0], ['4:和选日预告免', 1],
+  ['5:荐时辰和全年候', 1], ['4:的出生年看冲', 0],
   ['4:，也看房子朝', 1], ['4:付款确认页为', 0], ['4:部书，会员可', 1],
   ['4:么宜、为什么', 1], ['4:话，一条条写', 0], ['4:、旺相（老说', 0],
   ['4:」，先看这几', 0], ['4:依据哪几部古', 0], ['4:民俗，只供参', 0],

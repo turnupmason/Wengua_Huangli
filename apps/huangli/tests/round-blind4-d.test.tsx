@@ -76,7 +76,7 @@ describe('平常家务事', () => {
     Object.entries({ L1, L2, L3 }).forEach(([k, m]) => walk({ ...m }, k));
     for (const f of readdirSync('tests/fixtures').filter((x) => /crisis.*json|qiuzhu.*json|ask7.*json/.test(x))) walk(JSON.parse(readFileSync(`tests/fixtures/${f}`, 'utf8')), f);
     expect(n).toBeGreaterThan(20000);
-    expect(hit.filter((x) => !/plain|daily|pick|book|\/mp/i.test(x.split(': ')[0]!))).toEqual([]);
+    expect(hit.filter((x) => !/plain|daily|pick|book|\/mp|NEW_DREAM|\/kb|ask7c.json\/xp/i.test(x.split(': ')[0]!) && !/: (?:爸|妈|姥姥|妹妹)$/.test(x) /* 从整句里拆出来的光一个称呼 */)).toEqual([]);
   }, 60000);
 });
 

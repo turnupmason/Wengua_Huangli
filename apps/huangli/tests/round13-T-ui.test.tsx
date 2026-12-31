@@ -161,7 +161,7 @@ describe('看得见的字', () => {
     await ready(c);
     await until(() => expect(T(c, '.fm-ahead button')).toMatch(/往后几天\S*[^›]/)); // 没算好以前只有行头，箭头先占着位
     const d = c.querySelector('.today-caret')!.parentElement!;
-    expect(bare(d.textContent!)).toMatch(/^周.▾$/);
+    expect(bare(d.textContent!)).toMatch(/^周.$/); expect(d.querySelector('.today-caret')).not.toBeNull();
     expect(d.style.whiteSpace).toBe('nowrap');
     for (const b of c.querySelectorAll('.leaf-ahead button, .fm-best, .fm-ahead button')) if (/›/.test(b.textContent!)) expect([...b.querySelectorAll('.alm-nw')].pop()?.textContent ?? '', b.textContent!).toMatch(/\S.*›$/);
   }, 60_000);

@@ -179,8 +179,8 @@ export function pageHead(h: string): string {
   return t || h;
 }
 
-/** 这些标题下的整节不显示。 */
-const INTERNAL_SECTION = /复现|覆盖|推算比对|规则比对|检查结果|OCR\s*校正|逐页|盘点|存疑|待补|进度|交付|台账|自检|校验|分工|数据文件|分篇|与已收资料对照|对照\s*$|版对照|对照（|与现行|合并|交接|讹字|误印|待核|候选|产品|黄历的关系|与黄历|书志|版本判定|有无$|交付范围|在哪里用到这本书/;
+/** 这些标题下的整节不显示。「对照」只指和别的书、和规则比的；「斗柄与节气对照」「日与辰的对照」是书里的表（盲审六 x15m） */
+const INTERNAL_SECTION = /复现|覆盖|推算比对|规则比对|检查结果|OCR\s*校正|逐页|盘点|存疑|待补|进度|交付|台账|自检|校验|^分工|整理分工|数据文件|分篇|与已收资料对照|(?:规则|现行|已收|库内|同类书|他书|逐处|版|B\d{3}|《[^》]*》[^》]{0,8})[^。]*对照|与现行|合并|交接|讹字|误印|待核|候选|产品|黄历的关系|与黄历|书志|版本判定|有无$|交付范围|在哪里用到这本书/;
 
 const ENG_WORD: Record<string, string> = { 步骤: '推法', 流程: '推法', 算法: '推法', 规则: '规则', 要点: '要点', 表: '表', 判据: '判据', 含义: '含义', 线索: '线索', 条目: '条目' };
 /**
@@ -316,7 +316,7 @@ export function cleanText(s: string, titles: Record<string, string> = {}, strict
     .replace(/[（(][^（）()]*?\bp\d{2,3}[^（）()]*?[）)]/g, '')
     .replace(/\bp\.?\d{1,4}(?:\s*[–\-~]\s*p?\d{1,4})?/g, '')
     .replace(/[（(]\s*段[\s\d–\-、，,]*[）)]/g, '')
-    .replace(/(?<![每阶片])段\s*\d+(?:\s*[–\-]\s*\d+)?/g, '') // 「每段 14.82 日」「第三阶段 20%–50%」是书里的数，不是段号
+    .replace(/(?<![每阶片])段\s*\d+(?!\d|\s*项)(?:\s*[–\-]\s*\d+)?/g, '') // 「每段 14.82 日」「第三阶段 20%–50%」「一段 10 项」是书里的数，不是段号
     // 影印本的叶面记号：「149R」「129L–130R」（右、左半叶）只去记号，括注里的书名、歌名留着；表格里只写「13c」「254＝1a」的格是叶次
     .replace(/\*\*\d{1,3}[RL]\*\*[\s　]*/g, '')
     .replace(/\s*\d{1,3}[RL](?:\s*[–\-、]\s*\d{1,3}[RL])*\b\s*/g, '')
@@ -389,6 +389,7 @@ export function cleanText(s: string, titles: Record<string, string> = {}, strict
     .replace(/[（(〔【]\s*[，、；;·]?\s*[）)〕】]/g, '')
     .replace(/([^\s·（(])·\s+/g, '$1 · ') // 「p251（书页 229）· 阳德」去掉页码后，点只剩后面有空
     .replace(/\s{2,}/g, ' ')
+    .replace(/([，。；：、（]) +(?=[\p{Script=Han}「『《（])/gu, '$1') // 段号去掉后标点后面剩的空当，像掉了字（盲审六 x15m）
     .replace(/^[\s，、；;：:·]+/, '')
     .trim();
 }
@@ -706,6 +707,8 @@ export function cleanDoc(src: string, titles: Record<string, string> = {}, path 
     if (out[i].startsWith('```')) code = !code;
     else if (!code && /；$/.test(out[i]) && !out[i].trim().startsWith('|') && !out[i + 1]?.trim()) out[i] = `${out[i].slice(0, -1)}。`;
   }
+  // 《鳌头》表格上面那几句是今人的说明，跟着界面用简体（盲审六 x24m）；讲「辶」旁那条说的是繁体字形，五音的「徵」没有简体，都照留
+  if (path === 'dianji/B013-表.md') for (let i = 0; i < out.length; i++) if (out[i].startsWith('>') && !out[i].includes('辶')) out[i] = out[i].split('徵').map((x) => toJian(x)).join('徵');
   dianjiPlain(out); // 速记、编号、套话换成给读者看的话
   // 「**动物**｜p187：…」去掉页码以后剩一个「｜」顶在冒号前（《解梦大全》下篇四百多条）
   return out.join('\n').replace(/｜(?=\s*[：:])/g, '').replace(/[\ue001-\uefff]/g, (c) => kept[c.charCodeAt(0) - 0xe001] ?? '');

@@ -26,6 +26,24 @@ export async function deliverPng(file: File): Promise<'shared' | 'saved' | 'fail
 /** 复制写好的话，回给按钮下面那句。要在点的那一下里直接调，先等别的 iPhone 会拦。 */
 export const copySay = async (words: string, ok = '已复制，粘贴到聊天里就能发'): Promise<string> =>
   `${(await navigator.clipboard?.writeText(follow(words)).then(() => true, () => false)) ? ok : '没能复制，请照着发'}：「${words}」`;
+/** 写进剪贴板：写成了给空，浏览器不让写就把内容还回来（让人手选）；内容没准备好照抛。live：中途换了别的就不写。Safari 要在点的那一下里写，不能先等签名链接。 */
+export async function putWords(get: () => string | Promise<string>, live = () => true): Promise<string> {
+  const value = Promise.resolve(get());
+  let clipboard: Clipboard | undefined;
+  try { clipboard = navigator.clipboard; } catch { /* 受限页面仍允许手动复制 */ }
+  if (typeof ClipboardItem !== 'undefined' && clipboard?.write) {
+    const blob = value.then((t) => new Blob([t], { type: 'text/plain' }));
+    // 浏览器可能拒绝构造或写入，根本不读取传进去的 Promise。
+    void blob.catch(() => {});
+    try {
+      await clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
+      return '';
+    } catch { /* 复用同一份内容尝试纯文本写入 */ }
+  }
+  const content = await value;
+  // 剪贴板被拒绝与网络无关。保留可手选的内容，不自动调起系统分享。
+  return live() && clipboard?.writeText ? clipboard.writeText(content).then(() => '', () => content) : content;
+}
 /** 写好的一句话交给系统分享，同时复制好：微信不收光是字的分享，得粘贴。取消了，下面那句也留着。 */
 export function sendWords(words: string): Promise<string> {
   const said = copySay(words);
@@ -55,6 +73,8 @@ export const setLook = (i: number) => { try { localStorage.setItem(LOOK, String(
 export const nextOf = new WeakMap<File, { say: string; go: () => Promise<File | null> }>();
 /** 配这张图的一段话（日课单「发给客人」，N39）：预览里照着说。 */
 export const tipOf = new WeakMap<File, string>();
+/** 同一份内容的文字版：预览里「复制文字」用。 */
+export const wordsOf = new WeakMap<File, () => string | Promise<string>>();
 /** 图上说了什么，念给读屏的人听：哪件事、哪天、印上写的、那几条。 */
 export const saidOf = new WeakMap<File, string>();
 let previewReady = false;

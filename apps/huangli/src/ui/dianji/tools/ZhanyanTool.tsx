@@ -41,7 +41,7 @@ export default function ZhanyanTool() {
       >
         <Bad at={at('sign')}><label>遇到的事
           <select value={form.sign} onChange={(e) => setForm({ ...form, sign: e.target.value })}>
-            {!form.sign && <option value="">请选择</option>}
+            {!form.sign && <option value="" data-ask>请选择</option>}
             {SIGNS.map((s) => <option key={s.key} value={s.key}>{signLabel(s.key)}</option>)}
           </select>
         </label></Bad>

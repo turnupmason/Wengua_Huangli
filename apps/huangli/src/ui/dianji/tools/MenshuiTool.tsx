@@ -83,7 +83,7 @@ export function MenshuiTool() {
           const main = menMain(res);
           const where = ran.place && ran.place !== '家' ? `「${ran.place}」` : '这所房子';
           // 一方里有忌门忌水的就不算「水从哪来好」（原来「不宜来水：南」「水从哪来好：南」两句打架）
-          const goodG = round(GONG8.filter(([n, t]) => n && ![...t].some((c) => main.hq.includes(c) || main.sha.includes(c)) && [...t].filter((c) => main.good.includes(c)).length >= 2).map(([n]) => n)).map((n) => { const no = [...GONG8.find((x) => x[0] === n)![1]].find((c) => !main.good.includes(c)); return no ? `${n}（${posOf(no).replace(n, '') || '正中'}除外）` : n; /* 只写「南」，点南又说「正中不太好」（盲审三 t28m-5） */ });
+          const goodG = round(GONG8.filter(([n, t]) => n && ![...t].some((c) => main.hq.includes(c) || main.sha.includes(c)) && [...t].filter((c) => main.good.includes(c)).length >= 2).map(([n]) => n)).map((n) => { const no = [...GONG8.find((x) => x[0] === n)![1]].find((c) => !main.good.includes(c)); return no ? `${n}（${posOf(no).replace(n, '') || `正${n}`}除外）` : n; /* 只写「南」，点南又说「正中不太好」（盲审三 t28m-5） */ });
           const w = res.wugui, clash = [...w.men].filter((c) => GONG8.some(([, t]) => t.includes(c) && [...t].some((x) => main.hq.includes(x))));
           const same = clash.filter((c) => main.hq.includes(c)), by = clash.filter((c) => !main.hq.includes(c));
           const menNote = `${same.length ? `其中${exact(same)}，最上面说「别开门」，两样说法相反，以最上面为准，别开。` : ''}${by.length ? `其中${exact(by)}，紧挨着最上面说「别开门」的地方，先用罗盘量准，别偏过去。` : ''}`; // 盲审四 v28m-7
@@ -103,7 +103,7 @@ export function MenshuiTool() {
                 say={`${where}大门朝${menXiang(res.shan).dir}（古书叫坐${res.shan}山）。门指大门、院门；排水口指阳台、院子往外排水的口，不是水龙头。${near ? `你家大门是${dir}，和正${near}不同，照常用。` : ''}`}
                 rows={[
                   ['怕路和河冲来', <>{nwList(poss(main.sha).split('、'))}<small>{tidy(`${['', '这一方', '这两方'][poss(main.sha).split('、').length] ?? '这几方'}不宜有路、河冲着来，也不宜有高楼压着`)}</small></>],
-                  ['路和河从哪边来好', <>{goodG.length ? nwList(goodG) : '见「整张方位图」里标「来水吉」的格子'}<small>{tidy(goodG.length ? '河、沟、路从这几方来，书上说好' : '河、沟、路从这些格子的方向来，书上说好')}</small></>],
+                  ['路和河从哪边来好', <>{goodG.length ? nwList(goodG) : '见「整张方位图」里标「来水吉」的格子'}<small>{tidy(goodG.length ? `河、沟、路从这几方来，书上说好${goodG.some((x) => x.includes('除外')) ? '。一边分三小段，「除外」的是其中一段，在哪见下面「整张方位图」' : ''}` : '河、沟、路从这些格子的方向来，书上说好')}</small></>],
                   ...(res.jian ? [['门偏一点', <>{res.jian.ok ? '这样偏可以' : '最好别这样偏'}<small>{tidy(res.jian.ok ? `坐${res.shan}兼${res.jian.with}，偏这一点没关系` : res.jian.sha ? `坐${res.shan}兼${res.jian.with}，偏过去就落进「八煞」方` : `坐${res.shan}兼${res.jian.with}，偏几分要用罗盘实地定`)}</small></>] as [string, ReactNode]] : []),
                 ]}
               />

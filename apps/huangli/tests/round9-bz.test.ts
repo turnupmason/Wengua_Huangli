@@ -118,7 +118,7 @@ describe('日课单', () => {
     expect(pro).toMatch(/'提醒', '旧俗、俗例'/);
     expect(pro).toMatch(/oneSay\(bad\.map\(tx\), \[\.\.\.\(!yxjMonthOnly\(d\) \?/);
     expect(pro).toMatch(/\.\.\.\(xph\(d\)\.length \? \[xphLine\(xph\(d\)\)\] : \[\]\)/);
-    expect(pro).toMatch(/孝子当天留意\(\?:即可\)\?\)\$\//);
+    expect(pro).toMatch(/子女当天留意\(\?:即可\)\?\)\$\//);
     expect(pro).toMatch(/时辰盘上这个时辰标「/);
     expect(pro).toMatch(/只按生肖看这天是「\$\{t0\}」/);
   });

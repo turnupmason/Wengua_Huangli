@@ -6,11 +6,11 @@ import { calendarOf } from '../server/ical';
 
 describe('拜的神哪天是什么日子', () => {
   it('书上那句不是「圣诞」的，都另有名字，名字里带书上的词', () => {
-    const key: Record<string, RegExp> = { 观音菩萨: /观音/, 关圣帝君: /关圣/, 财神: /财神/, '天妃娘娘（妈祖）': /天妃/, 土地公: /土地/, 玉皇上帝: /玉皇/, 文昌帝君: /文昌/, 灶君: /灶君/, 药王: /药王/, 释迦佛: /释迦/, 弥勒佛: /弥勒/, 阿弥陀佛: /阿弥陀/, 地藏王菩萨: /地藏/, 孔子: /孔子/ };
+    const key: Record<string, RegExp> = { 观音菩萨: /观音/, 关圣帝君: /关圣/, 财神: /财神|赵元帅/, '天妃娘娘（妈祖）': /天妃/, 土地公: /土地/, 玉皇上帝: /玉皇/, 文昌帝君: /文昌/, 灶君: /灶君/, 药王: /药王/, 释迦佛: /释迦/, 弥勒佛: /弥勒/, 阿弥陀佛: /阿弥陀/, 地藏王菩萨: /地藏/, 孔子: /孔子/ };
     for (const [n, ds] of SHEN) for (const [m, d, what] of ds) {
       const say = SHENDAN.filter(([sm, sd]) => sm === m && sd === d).flatMap(([, , , , t]) => t.split('。')).find((s) => key[n].test(s))!;
       expect(say, `${n} ${m}/${d}`).toBeTruthy();
-      if (/圣诞/.test(say)) expect(what, `${n} ${m}/${d}`).toBeUndefined();
+      if (/圣诞/.test(say)) expect(what ?? '圣诞' /* 书上叫赵元帅，不叫财神，写了全名 */, `${n} ${m}/${d}`).toContain('圣诞');
       else expect(what, `${n} ${m}/${d}：${say}`).toContain(say.slice(-2));
     }
   });

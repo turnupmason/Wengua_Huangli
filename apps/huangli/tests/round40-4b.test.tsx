@@ -105,7 +105,7 @@ describe('盖章的那天要有好钟点（主线补充 1）', () => {
   it('同是上吉：1月23日的好时辰都和新人相刑，「最吉」给时辰没毛病的 2月26日；23日等级不变，照列', async () => {
     const p = await open(wed('戌', '子'), '最吉有钟点');
     expect(head(p, 'jiaqu')).toBe('候选里最好：等级最高，所以排第一');
-    expect(day(p, 'jiaqu')).toMatch(/^2月26日/);
+    expect(day(p, 'jiaqu')).toMatch(/^2027年2月26日/);
     expect([...item(p, 'jiaqu').querySelectorAll('.pro-cands > li')].map(flat).find((x) => x.includes('2027年1月23日'))).toMatch(/^上吉.*好时辰都和新人相刑/);
     const set = await open(wed('戌', '子', { choices: { jiaqu: { date: '2027-01-23' } } }), '老单子定了 23 日');
     expect(item(set, 'jiaqu').querySelector('.seal.is-best')).toBeNull();

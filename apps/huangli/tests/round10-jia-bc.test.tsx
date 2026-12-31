@@ -72,7 +72,7 @@ describe('C-04：看依据里白话相同的只列一次，已写明是谁的不
 describe('C-11：看病不说「挑个好时辰」', () => {
   it('结论一句', () => {
     expect(verdictOf({ level: '忌', zonghe: { tier: '大凶', yes: [], no: ['x'], why: [] } } as never, 'qiuyi')).not.toContain('挑个好时辰');
-    expect(verdictOf({ level: '忌', zonghe: { tier: '大凶', yes: [], no: ['x'], why: [] } } as never, 'kaoshi')).toContain('挑个好时辰');
+    expect(verdictOf({ level: '忌', zonghe: { tier: '大凶', yes: [], no: ['x'], why: [] } } as never, 'qiyue')).toContain('挑个好时辰');
   });
 });
 

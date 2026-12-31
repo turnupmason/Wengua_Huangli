@@ -127,16 +127,16 @@ export function ZuoxiangTool() {
     // 按表单从上到下查，错话写在那一栏下面；校验不过不发请求、不记免费次数
     // 选日子的资料从 MIN_DAY（1901 年 2 月 19 日）起，原来 1901 年 1 月 1 日到 2 月 18 日也能提交
     // 第八轮 P3（k7-T2）：室内装修不看朝向，不要求选
-    const why: [string, string] | null = !form.shan && form.event !== 'zhuangxiu' ? ['shan', '先选房子大门朝向。']
+    const lack = ([!form.shan && form.event !== 'zhuangxiu' && ['shan', '先选房子大门朝向。'], !form.event && ['event', '先选要办的事。'], !form.date && ['date', '先选要办事的日期。']] as (false | [string, string])[]).filter((x) => !!x); // 空着的几栏一次都标出来
+    const why: [string, string] | null = lack[0]?.[0] === 'shan' ? lack[0]
       : form.birth && !inRange(form.birth) ? ['birth', `${ln}的生日请填 ${RANGE_SAY}。`]
       : form.birth && form.birth > now.date ? ['birth', `${ln}的生日不能晚于今天，请再看一下填的日子（要办事的日子填在下面「日期」里）。`] // 第五轮 I-26
-      : !form.event ? ['event', '先选要办的事。']
-      : !form.date ? ['date', '先选要办事的日期。']
+      : lack[0] ? lack[0]
       : form.date < MIN_DAY || form.date > MAX_DAY ? ['date', `日期请选 ${ALMANAC_SAY}之间的日子。`]
       : null;
     if (why) {
       setRes(null);
-      return fail(...why);
+      return fail(...why, ...lack.filter((x) => x[0] !== why[0]));
     }
     ok();
     setBusy(true);
@@ -196,7 +196,7 @@ export function ZuoxiangTool() {
           {/* 第五轮 B-34：换成搬家入宅时，还按「家」的就换到名字带「新」的那一处（和选日子一样） */}
           {/* 第八轮 P2（k7-B2）：动土、修造等也和选日子一样，还按「家」的换到勾了「要搬进的新家」的那一处 */}
           <select value={form.event} onChange={(e) => { const ev = e.target.value as EventId; const dp = form.place === '家' ? defaultPlace(jia, ev) : ''; const nw = dp ? places.find((p) => p.name === dp) : undefined; set({ event: ev, ...(nw ? { shan: nw.shan, place: nw.name } : {}) }); }}>
-            {!form.event && <option value="">请选择</option>}
+            {!form.event && <option value="" data-ask>请选择</option>}
             {ZX_EVENTS.map((id) => <option key={id} value={id}>{eventLabel(id)}{ZX_NOFACE[id]}</option>)}
           </select>
         </label></Bad>
@@ -293,7 +293,7 @@ export function ZuoxiangTool() {
         const nTxt = (n: number, unit: string) => isXiong && n === 1 ? '不合' : `有${n > 1 ? `${['', '一', '两', '三', '四', '五'][n] ?? n}` : '一'}${unit}不合`;
         // 提醒里写着相冲的，上一行不说「没有冲克」（盲审三 t24m-9：「没有冲克」下一行「这天和房子朝向相冲」）
         const hits = mind.filter((x) => /冲/.test(x)), calm = hits.length ? (hits.every((x) => /房子|坐向|朝向|大门/.test(x)) ? '和人不冲，和房子朝向相冲' : '有一处相冲') : xp ? '没有大的冲克' : '没有冲克';
-        const famSay = xz?.veto.length ? `${layer(xz.veto[0])}${nTxt(xz.veto.length, '条')}` : xz?.minor.length ? `${span1(xz.minor[0])}${nTxt(xz.minor.length, isXiong ? '处' : '点')}${dayFine ? '，这天本身相合' : ''}` : xz?.good.length ? (hits.length ? '有合有冲，不碍事' : '相合') : hasBirth ? calm : '没填生日';
+        const famSay = xz?.veto.length ? `${layer(xz.veto[0])}${nTxt(xz.veto.length, '条')}` : xz?.minor.length ? `${span1(xz.minor[0])}${nTxt(xz.minor.length, isXiong ? '处' : '点')}${dayFine ? '，这天本身相合' : ''}` : xz?.good.length ? (hits.length ? '有合有冲，不碍事' : '相合') : hasBirth ? calm : xz && !ZX_NOFACE[ran.event as EventId] ? `${hits.length ? '和房子朝向相冲' : '和房子没有不合'}；和人：没填生日` /* 朝向填了，房子这半句先答（盲审六 x37m-M2） */ : '没填生日';
         // 只有和你家小有不合时才要「本来是几等」（tierTrace 要完整的 zonghe）
         const tr0 = xz?.minor.length ? tierTrace(j, { single: solo, owners: ow }) : undefined;
         const base = tr0?.exact ? tr0.base : undefined;

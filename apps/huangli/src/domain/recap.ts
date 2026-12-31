@@ -6,7 +6,6 @@ import type { MyDream } from './myDreams';
 
 interface Named { name: string; date: string }
 export interface Month {
-  /** 办过的，how：顺利、有点小插曲 */ done: (Named & { how?: string })[];
   /** 家里的日子，这个月已经过了的（L04-D） */ gone?: Named[];
   /** 往后的初一、十五 */ moons: Named[];
   /** 平常事吉利的日子 */ good: string[];
@@ -14,7 +13,7 @@ export interface Month {
   asks: Ask[]; dreams: MyDream[];
 }
 const some = (xs: string[], n: number) => `${xs.slice(0, n).join('、')}${xs.length > n ? `，还有 ${xs.length - n} 个` : ''}`;
-/** 一行一样：[叫什么, 内容]。没有的那样不列；还没到的日子在上面几张卡和「我们家的一年」里，这里不再抄一遍；初一十五月底没有了就给下个月的，所以哪天看都有。 */
+/** 一行一样：[叫什么, 内容]。没有的那样不列；还没到的日子在上面几张卡和「我们家的一年」里，这里不再抄一遍，办过的在「办过的事」那张（盲审六 x11m-L8）；初一十五月底没有了就给下个月的，所以哪天看都有。 */
 export function monthRows(today: string, x: Month): [string, string][] {
   const ym = today.slice(0, 7);
   const here = (d: string) => d.startsWith(ym);
@@ -23,7 +22,6 @@ export function monthRows(today: string, x: Month): [string, string][] {
   const dreams = x.dreams.filter((d) => here(d.date)).length;
   const day = (d: string) => `${mdOf(d)}（${weekOf(d)}）`, at = (v: Named) => `${day(v.date)}${v.name}`;
   const rows: [string, string][] = [
-    ['办过的', some(x.done.filter((d) => here(d.date)).map((d) => `${at(d)}${d.how ? `（${d.how}）` : ''}`), 5)],
     ['过了的', some((x.gone ?? []).filter((d) => here(d.date) && d.date < today).map(at), 5)],
     ['初一十五', x.moons.filter((m) => m.date >= today).slice(0, 2).map(at).join('、')],
     ['平常事吉利', some(x.good.filter((d) => here(d) && d >= today).map((d) => (d === today ? `今天（${weekOf(d)}）` : day(d))), 5)] /* 开业、签约这些各有各的日子，这一行不替它们说 */,

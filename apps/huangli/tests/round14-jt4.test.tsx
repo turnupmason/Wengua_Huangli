@@ -148,7 +148,7 @@ describe('J2：凶、大凶日（含正冲本人）不说「日子定了就照�
         const d = `${m}-${String(i).padStart(2, '0')}`;
         for (const tier of ['凶', '大凶']) {
           const v = verdictOf({ level: tier, zonghe: { tier, why: [], no: ['x'] }, cautions: [] } as never, ev);
-          if (/照常/.test(v)) off.push(`${ev} ${d} ${v}`);
+          if (/照常/.test(ev === 'kaoshi' ? v.replace('；日子、钟点都定好的，照常去', '') /* 考试哪天几点由不得自己挑（盲审六 x55f-Z1） */ : v)) off.push(`${ev} ${d} ${v}`);
         }
       }
     }

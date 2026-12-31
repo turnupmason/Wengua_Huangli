@@ -30,7 +30,7 @@ export function tear(page: HTMLElement | null, step: 1 | -1, flat = false): void
   Object.assign(old.style, { left: `${at.left}px`, top: `${at.top}px`, width: `${at.width}px`, height: `${at.height}px` });
   page.parentElement!.append(old);
   haptic('tear');
-  old.animate([{ transform: from, opacity: 1 }, { transform: flat ? `translateX(${-step * 60}%)` : `translate(${-step * 112}%, -16px) rotate(${-step * 7}deg)`, opacity: flat ? 0 : .4 }], { duration: flat ? 200 : 300, easing: 'cubic-bezier(.4, 0, .8, .4)', fill: 'forwards' }).onfinish = () => old.remove();
+  old.animate([{ transform: from, opacity: 1 }, ...(flat ? [{ opacity: 0, offset: .35 }] : []) /* 月历的旧数字先收掉，不和新的叠在一起（盲审六 x46m-8） */, { transform: flat ? `translateX(${-step * 60}%)` : `translate(${-step * 112}%, -16px) rotate(${-step * 7}deg)`, opacity: flat ? 0 : .4 }], { duration: flat ? 200 : 300, easing: 'cubic-bezier(.4, 0, .8, .4)', fill: 'forwards' }).onfinish = () => old.remove();
 }
 
 /**

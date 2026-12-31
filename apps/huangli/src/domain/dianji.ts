@@ -76,10 +76,15 @@ export function markToolTried(id: string, input?: unknown) {
     if (left === null) localStorage.setItem(TRIAL_KEY, JSON.stringify({ ...trialMap(), [id]: localDay() }));
     // 一天能用几次的：换了一个才再算一次，回来看刚才那个不算
     else if (left > 0 && DAILY_COUNT[id] > 1 && JSON.stringify(input) !== JSON.stringify(toolSaved(id))) localStorage.setItem(TRIAL_KEY, JSON.stringify({ ...trialMap(), [id]: `${localDay()}#${DAILY_COUNT[id] - left + 1}` }));
-    if (input !== undefined) localStorage.setItem(LAST_KEY, JSON.stringify({ ...lastMap(), [id]: input }));
+    if (input !== undefined) keepLast(id, input);
   } catch {
     /* 存不了：只在这一次打开里算 */
   }
+}
+/** 会员重开 App，上回算的还在的几项（盲审六 x39f-5）：填的多半是别人的生日，「我家」里没有，重填最费事。 */
+export const KEEP_LAST = new Set(['hehun', 'qiming']);
+export function keepLast(id: string, input: unknown) {
+  try { localStorage.setItem(LAST_KEY, JSON.stringify({ ...lastMap(), [id]: input })); } catch { /* 存不了：只在这一次打开里 */ }
 }
 /** 清掉那次填的（合婚两人的生日、孩子的生日）；次数照旧算用过。 */
 export function dropSaved(id: string) {
@@ -188,7 +193,7 @@ export const ORIGINAL_BOOKS: Record<string, string> = {
   B097: '梦句原文逐句列在「全部表格」里。',
   B101: '卷一的梦句原文列在「原书要义」里。',
   B068: '全篇四十四句原文在「原书要义」里。',
-  B064: '六十年的诗和卜辞全文，在「六十甲子年歌」里。',
+  B064: '六十年的诗和卜辞，见「六十甲子年歌」。',
   B020: '逐月的原句列在「原书要义」里（繁体）。',
   B051: '各卷逐条白话，后面附原句（繁体）。',
   B056: '各宿宜忌的原句列在「全部表格」里（繁体）。',

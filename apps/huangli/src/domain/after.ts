@@ -41,6 +41,10 @@ export const memoEve = (s: string, bare = false): string => {
 export const memoAhead = (s: string): string => MEMO.reduce((t, [, , say, , day]) => (day ? t.replace(`，${day}`, `，${say}`) : t), s);
 /** 「记一下」的那天办完了，按钮怎么写（N38f-2）；出成绩、开学另有下文，不给。 */
 export const memoDone = (name: string): string => (/验收/.test(name) ? '验过了' : /成绩$|结果$|开学|对方还钱/.test(name) ? '' : /付款|还款|尾款|首付|房租|房贷|车贷|月供|信用卡|花呗|水电|学费|物业/.test(name) ? '交了' : /工资/.test(name) ? '到账了' : memoOf({ name }) ? '办好了' : '');
+/** 搬的是厂、店、公司，不是住家（盲审六 x07m-9）。 */
+export const WORK_MOVE = /搬(?!家公司).{0,6}(?:厂|公司|办公室|铺|店|仓|工作室)|(?:厂|公司|办公室|铺|店|仓|工作室).{0,3}(?:搬|迁|入伙|入宅)|厂房|迁址|[换新]办公室/;
+/** 冲到合伙人照哪件事提：搬厂搬店的同动工（x07m-8）。 */
+export const palEv = (e: string | undefined, name = '') => (e === 'banjia' && WORK_MOVE.test(name) ? 'dongtu' : e);
 const CHAIN: [RegExp, Chain][] = [[/领证/, 'cert'], [/^(订婚|定亲|文定|提亲|过大礼|下聘|送聘礼|彩礼|纳采)/, 'engage'], [/^(安床|挪床|换床)$/, 'bed'], [/^(婚礼|结婚|嫁娶)/, 'wed'], [/搬家|入宅|^(?!.*拜神入伙).*入伙/, 'move'] /* 店里拜神入伙不是搬家：不问身份证地址、不算搬家周年（盲审三 t07m-12） */, [/^(开业|开张|开市)|开业$/, 'open'], [/(提|买).*车$|新车$|^二手车$|^上牌/, 'car'], [/^买房/, 'house'], [/^签(约|合同)|(签约|合同)$/, 'deal'], [/^装修/, 'reno'], [/^辞职$/, 'quit'], [/安葬|出殡|附葬/, 'sang']];
 /** 自己起了名字的（旺角店开业、爸妈家搬家），叫法认不出就照事项的平常叫法认；event 不给就只认叫法。 */
 const PLAIN: Partial<Record<string, string>> = { jiaqu: '婚礼', dinghun: '订婚', banjia: '搬家', kaiye: '开业', zhuangxiu: '装修', maifang: '买房', manyue: '满月酒', bairi: '百日宴', titai: '剃胎头' };

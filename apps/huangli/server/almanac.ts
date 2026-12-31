@@ -179,7 +179,7 @@ export function leafOf(date: string, zhu?: Zhu): AlmanacLeafData {
     ...(zhu ? { xzWhy: [...new Set(zs.filter((r) => r.id !== 'shoumu' && r.id !== 'shengji').flatMap((r) => [...(r.zonghe.xz?.veto ?? []), ...(r.zonghe.xz?.minor ?? [])]))].slice(0, 3), xzWhyBy: Object.fromEntries(zs.map((r) => [r.id, [...(r.zonghe.xz?.veto ?? []), ...(r.zonghe.xz?.minor ?? [])]] as const).filter(([, w]) => w.length)) } : {}),
     ...((e) => (e ? { eclipse: e } : {}))(eclipseSay(date)),
     ...(xiao.length ? { xiao } : {}),
-    wu: { ...wuhou(date), ...jieWu(date) }, // 过节、交节气那天和前两天，换成古书里的一句
+    wu: ((h, j) => ({ ...h, ...(j && { ...j, hou: h.say }) }))(wuhou(date), jieWu(date)), // 过节、交节气那天和前两天，换成古书里的一句；hou：原来那句第几候
   };
 }
 
@@ -238,7 +238,7 @@ const SANGSHI = new Set<EventId>(['anzang', 'chuling', 'chengfu', 'pochou', 'gai
 /**
  * 民俗、节令提醒（1.25.0，D-0021 第 9、10 点）：只提醒，不降等，不加否决开关。
  * 农历七月（鬼月、盂兰月）与七月十五中元、正月初一、初三（赤狗日）、元宵不办喜事；大年初一忌看病；寅日「寅不祭祀」当丧事提醒；
- * 清明、冬至、中元、寒衣、除夕与每月初一、十五按节令扫墓、拜祭（初一、十五拜神）的，照习俗办，不必另择。
+ * 清明、冬至、中元、重阳、寒衣、除夕与每月初一、十五按节令扫墓、拜祭（初一、十五拜神）的，照习俗办，不必另择。
  */
 // YANKE_FEST、yankeFestSay 移到 almanacShared（免费撕页同一句）
 export function folkNotes(event: EventId, f: DayFacts): string[] {
@@ -274,7 +274,7 @@ export function folkNotes(event: EventId, f: DayFacts): string[] {
   // fix16 B3-28（k13）：元旦、春节这类节日，一家人聚餐照常，结论第一句就说（同清明扫墓「照习俗当天办」）；等级照存，给另外择日请客办席的人看
   if (event === 'yanke' && YANKE_FEST.has(f.festival)) out.push(`${yankeFestSay(f.festival)}；下面的等级是给另外择日办的人看的`);
   if (event === 'saomu' || event === 'jisi' || event === 'qifu') {
-    const jie = f.jieqi === '清明' || f.jieqi === '冬至' ? f.jieqi : f.lunarLabel === '七月十五' ? '中元' : f.lunarLabel === '十月初一' ? '寒衣节' : f.festival === '除夕' ? '除夕' : f.lunarDay === 1 ? '农历初一' : f.lunarDay === 15 ? '农历十五' : '';
+    const jie = event === 'qifu' && (f.lunarDay === 1 || f.lunarDay === 15) ? `农历${f.lunarDay === 1 ? '初一' : '十五'}` /* 中元、寒衣节这天去上香的也一样，免费的本来就这么认 */ : f.jieqi === '清明' || f.jieqi === '冬至' ? f.jieqi : f.lunarLabel === '七月十五' ? '中元' : f.lunarLabel === '九月初九' ? '重阳' : f.lunarLabel === '十月初一' ? '寒衣节' : f.lunarLabel === '十月十五' ? '下元节' : f.festival === '除夕' ? '除夕' : f.lunarDay === 1 ? '农历初一' : f.lunarDay === 15 ? '农历十五' : '';
     // D-0037 Q7 B：日子是定的，先说照常办、下面帮你挑时辰，等级放后
     if (jie && (event !== 'qifu' || jie.startsWith('农历'))) out.push(`这天是${jie}：按节令${event === 'qifu' ? '上香拜神' : event === 'saomu' ? '扫墓、上坟' : '拜祭祖先'}的，照习俗当天办，不必另挑日子，下面帮你挑时辰；下面的等级是给另外择日办的人看的`);
   }
@@ -894,7 +894,7 @@ export function answerTeaser(get: (k: string) => string | null, now = new Date()
   const h = Number(get('h') ?? 0);
   if (!Number.isInteger(h) || h < 0 || h > 23) return { status: 400, body: { error: 'bad-request' } };
   // skip：不当「最好」「最近」的几天（理发按生日不宜剪的，客户端算好只带日子）；天数照数，只剩这几天时照给
-  const skip = new Set((get('skip') ?? '').split(',').filter((d) => validDay(d)).slice(0, 62));
+  const skip = new Set((get('skip') ?? '').split(',').filter((d) => validDay(d)).slice(0, 130) /* 做寿材按岁数让开的，四天里有一天（盲审六 x11m-1） */);
   // to：最晚哪天（婚床只看婚礼以前的，N04-4）
   const to = get('to') || undefined;
   if (to && !validDay(to)) return { status: 400, body: { error: 'bad-request' } };
@@ -913,7 +913,7 @@ export function answerTeaser(get: (k: string) => string | null, now = new Date()
   const level = hour && any(inHr) ? 2 : sp || hour ? (!sp || any(inSp) ? 1 : 0) : 1;
   const cut: Cut | undefined = level === 2 ? { ok: inHr, hour } : level === 1 && (sp || hard) ? { ok: inSp } : hard ? { ok: hard } : undefined;
   const out = level === 0 ? nearOf(sp!.days, from1, get('sa') === '1' /* 说的是「立春之后」：不往前找 */, (d) => (!hard || hard(d)) && ((x) => (can(x) ? x : undefined))(judgedOf(judgeAs(ev, d, couple), ev, zhu, couple, tz))) : undefined;
-  return { status: 200, body: { ...teaserOf(m, ev, couple, from1, zhu, tz, get('p') === '1', isoDay(now.getTime()), pd, ((x) => (x === 'month' || x === 'now' || x === 'year' ? x : 'full'))(get('scope')), work, office, skip, to, not, cut), ...(level === 0 ? { out: out ? { date: out.date, tier: tierOf(out), ...(sjName(out.cautions) ? { sj: sjName(out.cautions) } : {}) /* 中元也要说（盲审五 w52f-5） */, ...(work ? {} /* 领证不说接亲的钟点 */ : lateOf(ev, out, zhu, couple, tz)) } : null } : {}), ...(hour && level < 2 ? { hrOut: true as const } : {}), ...(level === 2 ? { inHr: judgedMonth(m, ev, couple, zhu, tz).filter((x) => can(x) && inHr(x.date)).map((x) => x.date) } : {}) } }; // scope=month：介绍页只要当月，不必算往后 12 个月；now、year：选日子页先要这个月、再补往后 12 个月（第十一轮 p35-11）
+  return { status: 200, body: { ...teaserOf(m, ev, couple, from1, zhu, tz, get('p') === '1', ((d) => (d && validDay(d) && d >= lo && d <= isoDay(now.getTime() + 2 * 864e5) ? d : isoDay(now.getTime() + 8 * 36e5)))(get('td')) /* 他那边的今天：入殓、出殡三天内照用的，从那天数（盲审六 x51m-2：按零时区数，清早差一天，和下面列表推了两天） */, pd, ((x) => (x === 'month' || x === 'now' || x === 'year' ? x : 'full'))(get('scope')), work, office, skip, to, not, cut), ...(level === 0 ? { out: out ? { date: out.date, tier: tierOf(out), ...(sjName(out.cautions) ? { sj: sjName(out.cautions) } : {}) /* 中元也要说（盲审五 w52f-5） */, ...(work ? {} /* 领证不说接亲的钟点 */ : lateOf(ev, out, zhu, couple, tz)) } : null } : {}), ...(hour && level < 2 ? { hrOut: true as const } : {}), ...(level === 2 ? { inHr: judgedMonth(m, ev, couple, zhu, tz).filter((x) => can(x) && inHr(x.date)).map((x) => x.date) } : {}) } }; // scope=month：介绍页只要当月，不必算往后 12 个月；now、year：选日子页先要这个月、再补往后 12 个月（第十一轮 p35-11）
 }
 /** 他说的时间：ok＝这天算不算；hour＝只要几点那段的，这天那段里挑哪个钟点。 */
 interface Cut { ok: (d: string) => boolean; hour?: (d: string) => string }
@@ -995,8 +995,8 @@ export function yearCount(month: string, event: EventId, couple?: Couple, from?:
   // 只是去领证的（work）：接亲的俗忌管不到登记，就给第一个好的工作日
   const ns = skip?.size ? yd.filter((d) => !skip.has(d.date)) : yd;
   // 不能等的丧事：和那个月自己那页同一个挑法（nearFirst），从上个月翻过来看不能是另一天（盲审三 t09m-H3：月底一页荐次吉，另一页荐十天后的平）
-  const sangNear = (): (typeof yd)[number] | undefined => { const mon = yd.filter((d) => d.date.slice(0, 7) === yd[0].date.slice(0, 7)), one = nearFirst(mon.map((d) => { const j = judgeAs(event, d.date, couple); return { date: d.date, cautions: j.cautions, zonghe: zongOf(event, j, j.facts, undefined, zhu, couple, 0, tz), ...(SOON_SANG[event] ? { soon: SOON_SANG[event] } : {}) }; }), today)[0]; return mon.find((d) => d.date === one.date); };
-  const near = work ? yd.find(t) ?? yd[0] : URGENT_SANG.has(event) && yd.length ? sangNear() : inOrder ? yd.find((d) => !d.sj && d.date.slice(0, 7) === yd[0]!.date.slice(0, 7)) ?? yd[0] /* 俗忌只在当月里让：为避寅日把能下葬的一整月跳过去，家属白等六周 */ : nearGood(ns, (d) => d);
+  const sangNear = (xs: typeof yd): (typeof yd)[number] | undefined => { const mon = xs.filter((d) => d.date.slice(0, 7) === xs[0].date.slice(0, 7)), one = nearFirst(mon.map((d) => { const j = judgeAs(event, d.date, couple); return { date: d.date, cautions: j.cautions, zonghe: zongOf(event, j, j.facts, undefined, zhu, couple, 0, tz), ...(SOON_SANG[event] ? { soon: SOON_SANG[event] } : {}) }; }), today)[0]; return mon.find((d) => d.date === one.date); };
+  const near = work ? yd.find(t) ?? yd[0] : URGENT_SANG.has(event) && yd.length ? sangNear(ns.length ? ns : yd) : inOrder ? yd.find((d) => !d.sj && d.date.slice(0, 7) === yd[0]!.date.slice(0, 7)) ?? yd[0] /* 俗忌只在当月里让：为避寅日把能下葬的一整月跳过去，家属白等六周 */ : nearGood(ns, (d) => d);
   // 第十一轮 p16-N7、r30-3：最近的周末（大陆调休上班的不算）、最近的工作日各给一天：好日子里不逢俗忌的在前，一天都没有才给「平」
   const nearIn = (ok: (d: string) => boolean): DayTier | undefined => ((l) => ((x) => x && { date: x.date, tier: x.tier })(l.find((d) => t(d) && !d.sj && !d.qm) ?? l.find(t) ?? l.find((d) => !d.sj) ?? l[0]))(ns.filter((d) => ok(d.date)));
   const weekend = work || URGENT_SANG.has(event) ? undefined : nearIn(isWeekend);
@@ -1016,12 +1016,12 @@ export function yearCount(month: string, event: EventId, couple?: Couple, from?:
   // 让开的里头有上吉、给的只是次吉的，说那天上吉（先说更早更好的那天，不说头一个）
   const overs = near && near.tier !== '平' && !work && !inOrder ? yd.filter((d) => d.date < near.date && t(d) && (d.sj || d.jump) && !skip?.has(d.date)) : [], over = (near?.tier === '次吉' ? overs.find((d) => d.tier === '上吉') : undefined) ?? overs[0], overSj = over && sjName(judgeAs(event, over.date, couple).cautions);
   // 第五轮 D-14：好日子（上吉、次吉）最近的月份另给，免得「最近的在 1 月」指的是「可以考虑」的日子
-  return { top: yd.length - yf, flat: yf, first: yd[0]?.date.slice(0, 7) ?? null, firstTop: yd.find(t)?.date.slice(0, 7) ?? null, ...((x) => (x ? { later: x.date.slice(0, 7), ...(ns.some((d) => d.tier === '上吉' && !d.sj && d.date.slice(0, 7) === x.date.slice(0, 7)) ? { laterTop: true as const } : {}) } : {}))(ns.find((d) => t(d) && d.date.slice(0, 7) > month)) /* 下个有好日子的月份：卡上说「也有」，不跳过中间的月（盲审四 v04f-1） */, ...(near ? { near: { date: near.date, tier: near.tier, ...late(near), ...taboo(near), ...(near.qm && !work ? { qm: yd.find((d) => d.date > near.date && t(d) && !d.sj && !d.qm)?.date ?? '' } : {}) } as NearDay } : {}), ...(wait ? { wait: { date: wait.date, tier: wait.tier, ...(office?.(wait.date) && clean[0] && clean[0].date < wait.date ? { shut: clean[0].date } : {}), ...late(wait), ...taboo(wait) } as NearDay } : {}), ...(gone ? { passed: { date: gone.date, tier: gone.tier } } : {}), ...(over && overSj ? { over: { date: over.date, tier: over.tier, sj: overSj, ...((l) => (l.length ? { more: l } : {}))(overs.filter((d) => d.date !== over.date).slice(0, 3).flatMap((d) => ((sj) => (sj ? [{ date: d.date, tier: d.tier, sj }] : []))(sjName(judgeAs(event, d.date, couple).cautions)))) /* 只说一天，像是别的都没有（盲审二 s25m-4） */ } } : {}), ...(weekend ? { weekend: { ...weekend, ...late(weekend), ...taboo(weekend), ...(wkGone ? { gone: { date: wkGone.date, tier: wkGone.tier } } : {}) } } : {}), ...(officeDay ? { office: { ...officeDay, ...late(officeDay) } } : {}) };
+  return { top: yd.length - yf, flat: yf, first: yd[0]?.date.slice(0, 7) ?? null, firstTop: yd.find(t)?.date.slice(0, 7) ?? null, ...((ms) => (ms.length < 7 ? { months: ms } : {}))([...new Set((yd.some(t) ? yd.filter(t) : yd).map((d) => d.date.slice(0, 7)))]) /* 哪几个月有：不用一个月一个月翻（盲审六 x04f-7）；多半的月份都有的不列 */, ...((x) => (x ? { later: x.date.slice(0, 7), ...((u) => (u ? { laterTop: true as const, laterDay: u.date } : {}))(ns.find((d) => d.tier === '上吉' && !d.sj && d.date.slice(0, 7) === x.date.slice(0, 7))) } : {}))(ns.find((d) => t(d) && d.date.slice(0, 7) > month)) /* 下个有好日子的月份：卡上说「也有」，不跳过中间的月（盲审四 v04f-1） */, ...(near ? { near: { date: near.date, tier: near.tier, ...late(near), ...taboo(near), ...(near.qm && !work ? { qm: yd.find((d) => d.date > near.date && t(d) && !d.sj && !d.qm)?.date ?? '' } : {}) } as NearDay } : {}), ...(wait ? { wait: { date: wait.date, tier: wait.tier, ...(office?.(wait.date) && clean[0] && clean[0].date < wait.date ? { shut: clean[0].date } : {}), ...late(wait), ...taboo(wait) } as NearDay } : {}), ...(gone ? { passed: { date: gone.date, tier: gone.tier } } : {}), ...(over && overSj ? { over: { date: over.date, tier: over.tier, sj: overSj, ...((l) => (l.length ? { more: l } : {}))(overs.filter((d) => d.date !== over.date).slice(0, 3).flatMap((d) => ((sj) => (sj ? [{ date: d.date, tier: d.tier, sj }] : []))(sjName(judgeAs(event, d.date, couple).cautions)))) /* 只说一天，像是别的都没有（盲审二 s25m-4） */ } } : {}), ...(weekend ? { weekend: { ...weekend, ...late(weekend), ...taboo(weekend), ...(wkGone ? { gone: { date: wkGone.date, tier: wkGone.tier } } : {}) } } : {}), ...(officeDay ? { office: { ...officeDay, ...late(officeDay) } } : {}) };
 }
 /** 周六、周日；大陆调休上班的不算（第九轮 X11）。 */
 const isWeekend = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay() % 6 === 0 && !holidayOf(d, 'cn')?.work;
 /** preg：家有孕妇（第七轮 C12）：安床同级里这个月胎神在床的排后、有别的好日子时不当最好（D-0023 第 10 点，与会员 rankMonth notTop 同一挑法），最好那天带胎神一句。 */
-export function teaserOf(month: string, event: EventId, couple?: Couple, from?: string | null, zhu?: Zhu, tz?: Tz, preg = false, today?: string, due?: string, scope: TeaserScope = 'full', work?: (d: string) => boolean, office?: (d: string) => boolean, skip?: ReadonlySet<string>, to?: string, not?: string, cut?: Cut): { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: DayMore & { ties: number; before?: { date: string; why: string }[]; tsUp?: { date: string; tier: string }; soon?: number }; spring?: { before: DayTier | null; after: DayTier | null }; near?: { date: string; tier: ZongTier }; weekend?: { date: string; tier: ZongTier; sj?: string }; year?: { top: number; flat: number; first: string | null; firstTop: string | null; later?: string; laterTop?: true; near?: NearDay; wait?: NearDay; weekend?: DayTier; office?: NearDay; next?: DayTier; before?: DayTier; lead?: DayMore; passed?: DayTier }; noHr?: { date: string; tier: ZongTier; late?: string; hit?: true }; /** 以下几样只有选日子页（scope=now）给。none：没有上吉、次吉时为什么；least：一天都没有时相对好一点的；days：「可以考虑」的是哪几天（看病的全给）（出远门没有好钟点、照常走的也在里面，32k-1）；office：最好那天不上班时，这个月最近的工作日 */ none?: string; least?: NearDay; days?: DayTier[]; office?: NearDay; day?: { date: string; tier: ZongTier }; /** 他说的时间里一天能办的都没有：离得最近的那天（一年里都没有给 null），这时别的几样都按没说时间算 */ out?: { date: string; tier: ZongTier } | null; /** 他说的钟点哪天都不能用，按不说钟点算 */ hrOut?: true; /** 说了钟点的：这个月哪几天那段时间能用 */ inHr?: string[]; sang?: string[]; /** scope=now、month：等级最高里最早的好日子（结论卡第一行）；和 best 是同一天时照样给 */ lead?: DayMore; /** 比 lead 早、客户端说别推的好日子（放假、冲他）：天数里算了它，卡上要说为什么没推（N24g-4） */ passed?: DayTier } {
+export function teaserOf(month: string, event: EventId, couple?: Couple, from?: string | null, zhu?: Zhu, tz?: Tz, preg = false, today?: string, due?: string, scope: TeaserScope = 'full', work?: (d: string) => boolean, office?: (d: string) => boolean, skip?: ReadonlySet<string>, to?: string, not?: string, cut?: Cut): { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: DayMore & { ties: number; before?: { date: string; why: string }[]; tsUp?: { date: string; tier: string }; soon?: number }; spring?: { before: DayTier | null; after: DayTier | null }; near?: { date: string; tier: ZongTier }; weekend?: { date: string; tier: ZongTier; sj?: string }; year?: { top: number; flat: number; first: string | null; firstTop: string | null; later?: string; laterTop?: true; laterDay?: string; near?: NearDay; wait?: NearDay; weekend?: DayTier; office?: NearDay; next?: DayTier; before?: DayTier; lead?: DayMore; passed?: DayTier }; noHr?: { date: string; tier: ZongTier; late?: string; hit?: true }; /** 以下几样只有选日子页（scope=now）给。none：没有上吉、次吉时为什么；least：一天都没有时相对好一点的；days：「可以考虑」的是哪几天（看病的全给）（出远门没有好钟点、照常走的也在里面，32k-1）；office：最好那天不上班时，这个月最近的工作日 */ none?: string; least?: NearDay; days?: DayTier[]; office?: NearDay; day?: { date: string; tier: ZongTier }; /** 他说的时间里一天能办的都没有：离得最近的那天（一年里都没有给 null），这时别的几样都按没说时间算 */ out?: { date: string; tier: ZongTier } | null; /** 他说的钟点哪天都不能用，按不说钟点算 */ hrOut?: true; /** 说了钟点的：这个月哪几天那段时间能用 */ inHr?: string[]; sang?: string[]; /** scope=now、month：等级最高里最早的好日子（结论卡第一行）；和 best 是同一天时照样给 */ lead?: DayMore; /** 比 lead 早、客户端说别推的好日子（放假、冲他）：天数里算了它，卡上要说为什么没推（N24g-4） */ passed?: DayTier } {
   if (scope === 'year') {
     // 第十一轮 r03-3：快过年的几个月看出行，年前最好那天也给（和翻到春节那个月说的是同一天）
     const [y, m] = month.split('-').map(Number);
@@ -1082,7 +1082,8 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
   const good = all.filter((d) => isGood(d) && canUse(event, d) && (!from || d.date >= from)).sort(cmp);
   const flat = good.filter((d) => tierOf(d) === '平').length;
   const pickable = good;
-  const top = URGENT_SANG.has(event) ? nearFirst(pickable, today) : pickable;
+  const free0 = skip?.size ? pickable.filter((d) => !skip.has(d.date)) : pickable; // 出殡定了的，安葬只从那天起推（盲审六 x51m-1）；等级不动
+  const top = URGENT_SANG.has(event) ? nearFirst(free0.length ? free0 : pickable, today) : pickable;
   // 第八轮二 share#3（S7-2，m3）：满月酒、百日宴、剃胎头另给「满月（百日）后最近的好日子」，和会员页顶那一句同一天（src/domain/rank.ts kidOrder：好日子在前、按远近）；
   // 「最好的一天」仍是等级最高的（fix14 K20）
   const kidNear = from && TEASER_KID.has(event) ? [...good].sort((a, b) => Number(tierOf(a) === '平') - Number(tierOf(b) === '平') || (a.date < b.date ? -1 : 1))[0] : undefined;

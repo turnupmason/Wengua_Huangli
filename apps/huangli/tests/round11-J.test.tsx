@@ -78,7 +78,7 @@ describe('开通页（r28-4、r32-3、D-0039）', () => {
     expect(web[2]).toContain('「我的」›「我的账号」›「管理订阅」'); // D-0040 第六节：右上角换成「我的」
     expect(web[3]).toBe(REFUND_NOTE);
     expect(trialSteps(7, true, '2026-12-29')[3]).toContain('退款由 Apple 处理');
-    expect(trialSteps(7, true, '2026-12-29')[2]).toMatch(/提前至少 24 小时到 iPhone「设置」里苹果账户的「订阅」取消/);
+    expect(trialSteps(7, true, '2026-12-29')[2]).toMatch(/至少提前 24 小时到 iPhone「设置」里苹果账户的「订阅」取消/);
   });
   it('按钮写「免费试 7 天」；丧葬的事、试过的账号写「开通会员」', () => {
     expect(joinLabel('搬家入宅')).toBe('免费试 7 天');

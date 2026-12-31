@@ -109,7 +109,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
   const drive = useDrive(), car = drive.on;
   const [perm, setPerm] = useState<'granted' | 'denied' | 'prompt'>();
   const [days, setDays] = useState<DigestDay[]>([]);
-  const [next, setNext] = useState('');
+  const [next, setNext] = useState<Awaited<ReturnType<typeof nextUp>>>();
   const [miss, setMiss] = useState(false);
   const [no, setNo] = useState(0); // 点了不允许几回
   const [turn, setTurn] = useState(''); // 改的钟点跨过了晚上 6 点：先问一句，不自己跳成「晚上说明天」（N13-6）
@@ -160,7 +160,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
           {!drive.on && drive.far && <label className="remind-time">{tidy('平常几点出家门（选填）')}<DateBox type="time" value={drive.t ?? ''} onChange={(e) => putDrive({ t: e.target.value || undefined })} /></label> /* r03 最想要的：避开几点后面接「你 6 点 40 分走，9–11 点找地方歇一歇」 */}
         </>}
         {miss && !days.length && <p className="remind-note" role="status">{tidy('没取到往后的日子，过一会儿自动再试。')}</p>}
-        {next && <blockquote className="remind-peek"><small>{r.daily ? '下一条会是这样' : '开了以后是这样' /* 没开的时候不说「下一条」 */}</small>{tidy(next)}</blockquote>}
+        {next && <blockquote className="remind-peek"><small>{tidy(r.daily ? (next.daily ? '下一条会是这样' : '先响的是别的提醒，会是这样' /* 每天那句点掉了周三，周三响的是家里的日子：不写明像星期没设成（盲审六 x38m-3）；给的照旧是真排的头一条（D-0047 第 26 条） */) : '开了以后是这样') /* 没开的时候不说「下一条」 */}</small>{next.say /* 锁屏上也是排满再折，不按词收短（盲审六 x43f-L6） */}</blockquote>}
       </Row>],
       ['picked', mine],
       ['drive', car && <section className="remind-card"><h2>出车</h2><DriveAsk /></section>],
@@ -181,9 +181,9 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
         <p className="remind-note"><a href="#/zhou">先看这一周<span className="go" aria-hidden="true"> ›</span></a></p>
       </Row>],
       ['moon', <Row on={!!r.moon} set={(v) => void change({ moon: v }, v)} title="初一、十五" say={`前一晚${r.moonAt ? ` ${r.moonAt} ` : ' 8 点'}说一声，要拜神、上香、吃斋的好准备。`}>
-        {r.moon && <label className="remind-time">{tidy('前一晚几点')}<DateBox type="time" value={r.moonAt ?? '20:00'} onChange={(e) => { const v = e.target.value; if (v) void change({ moonAt: v === '20:00' ? undefined : v }, false); }} /></label> /* 要改成晚上 11 点半的（r05h） */}
+        {r.moon && <label className="remind-time"><span className="is-lab">{tidy('前一晚几点')}</span><DateBox type="time" value={r.moonAt ?? '20:00'} onChange={(e) => { const v = e.target.value; if (v) void change({ moonAt: v === '20:00' ? undefined : v }, false); }} /></label> /* 要改成晚上 11 点半的（r05h） */}
         {r.moon && <label className="remind-switch"><span>{tidy('当天早上也说一声')}</span><input type="checkbox" role="switch" checked={!!r.moonAm} onChange={(e) => void change({ moonAm: e.target.checked || undefined }, e.target.checked)} /></label>}
-        {r.moon && r.moonAm && <label className="remind-time">{tidy('当天几点')}<DateBox type="time" value={r.moonAmAt ?? (r.daily && !eveningAt(r.daily) ? r.daily : '08:00')} onChange={(e) => { const v = e.target.value; if (v) void change({ moonAmAt: v }, false); }} /></label>}
+        {r.moon && r.moonAm && <label className="remind-time"><span className="is-lab">{tidy('当天几点')}</span><DateBox type="time" value={r.moonAmAt ?? (r.daily && !eveningAt(r.daily) ? r.daily : '08:00')} onChange={(e) => { const v = e.target.value; if (v) void change({ moonAmAt: v }, false); }} /></label>}
       </Row>],
       ['ya', <Row on={!!r.ya} set={(v) => void change({ ya: v }, v)} title="初二、十六做牙" say="做生意拜土地公的，前一晚 8 点说一声。">{r.ya && <p className="remind-note">{tidy('正月不做，二月初二头牙起。')}</p>}</Row>],
       ['gods', shen.length > 0 && (
@@ -200,7 +200,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
         <div className="tear-go"><Tear /><p className="remind-note">{tidy('桌面有两款：「撕历」是这样，像日历上撕下来的一页，每天早上自己换；「今日黄历」说今天怎么样、几点好。')}</p></div>
       </section>],
       ], to)}
-      <details className="remind-other"><summary>家里人一起看：订到 Google 日历、苹果日历</summary><CalFeed shen={shen} when={when} /></details>
+      <details className="remind-other"><summary>家里人一起看：订到各自的日历</summary><CalFeed shen={shen} when={when} /></details>
     </>
   );
 }

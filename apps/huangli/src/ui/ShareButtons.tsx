@@ -6,7 +6,7 @@
  */
 import { dimBar } from './AccountFrame';
 import { useEffect, useRef, useState } from 'react';
-import { PREVIEW_EVENT, deliverPng, setPreviewReady, showPreview } from '../domain/shareDelivery';
+import { PREVIEW_EVENT, deliverPng, putWords, setPreviewReady, showPreview, wordsOf } from '../domain/shareDelivery';
 import { pushLayer } from './layer';
 import { tidy } from './tidy';
 
@@ -93,7 +93,7 @@ export function SharePreview() {
 
 /** disabled：要分享的内容还没取到（第五轮 M-18：断网时今日页没数据，按钮仍可按）。image：画好的 PNG 文件。 */
 /** quick：日期卡里那个「分享 ›」，只有一个字样，点了直接出图（第十轮复测 p38-9：原来只是滚下去，还要再点一次）。 */
-export function ShareButtons({ image, text, link, disabled, quick }: { quick?: string; image?: () => Promise<File | null>; text: () => string | Promise<string>; link?: () => Promise<string>; disabled?: boolean }) {
+export function ShareButtons({ image, text, link, disabled, quick }: { quick?: string; image?: () => Promise<File | null>; /** quick 的给了，预览里就有「复制文字」（盲审六 x58f-4） */ text?: () => string | Promise<string>; link?: () => Promise<string>; disabled?: boolean }) {
   const [notice, setNotice] = useState<{ text: string } | null>(null);
   const flash = (text: string) => setNotice({ text });
   useEffect(() => {
@@ -110,6 +110,7 @@ export function ShareButtons({ image, text, link, disabled, quick }: { quick?: s
     try {
       const file = await image!();
       if (!file) throw new Error('no-image');
+      if (quick && text) wordsOf.set(file, text);
       // 没有预览层时（单测）直接分享或下载；下载了不说「已保存」（u2）
       const r = await showPreview(file);
       if (r === 'saved') flash('图片已存到「下载」里');
@@ -131,30 +132,9 @@ export function ShareButtons({ image, text, link, disabled, quick }: { quick?: s
     setManual('');
     setNotice(null);
     try {
-      // 同一次点击只生成一次内容。Safari 要在用户手势内写入，不能先等待签名链接。
-      const value = Promise.resolve(get());
-      let clipboard: Clipboard | undefined;
-      try { clipboard = navigator.clipboard; } catch { /* 受限页面仍允许手动复制 */ }
-      if (typeof ClipboardItem !== 'undefined' && clipboard?.write) {
-        const blob = value.then(t => new Blob([t], { type: 'text/plain' }));
-        // 浏览器可能拒绝构造或写入，根本不读取传进去的 Promise。
-        void blob.catch(() => {});
-        try {
-          await clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
-          if (id === copying.current) flash(ok);
-          return;
-        } catch { /* 复用同一份内容尝试纯文本写入 */ }
-      }
-      const content = await value;
-      if (id !== copying.current) return;
-      try {
-        if (!clipboard?.writeText) return setManual(content);
-        await clipboard.writeText(content);
-        if (id === copying.current) flash(ok);
-      } catch {
-        // 剪贴板被拒绝与网络无关。保留可手选的内容，不自动调起系统分享。
-        if (id === copying.current) setManual(content);
-      }
+      const live = () => id === copying.current, left = await putWords(get, live); // 同一次点击只生成一次内容
+      if (!live()) return;
+      if (left) setManual(left); else flash(ok);
     } catch {
       if (id === copying.current) flash('没能复制，内容暂时没准备好，请稍后重试。');
     }
@@ -163,7 +143,7 @@ export function ShareButtons({ image, text, link, disabled, quick }: { quick?: s
   return (
     <div className="today-share">
       {image && <button type="button" onClick={onImage} disabled={disabled || busy} aria-busy={busy}>{busy ? '正在生成…' : '分享图片'}</button>}
-      <button type="button" className={image ? 'is-plain' : ''} onClick={() => copy(text, '已复制，粘贴到聊天里就能发出去')} disabled={disabled}>复制文字</button>
+      {text && <button type="button" className={image ? 'is-plain' : ''} onClick={() => copy(text, '已复制，粘贴到聊天里就能发出去')} disabled={disabled}>复制文字</button>}
       {link && <button type="button" className="is-plain" onClick={() => copy(link, '链接已复制，对方点开就是这一天')}>复制链接</button>}
       <p role="status" className={notice || manual ? '' : 'sr'}>{tidy(manual ? '没能复制。下面的字已经选好，长按它，点「拷贝」。' : notice?.text)}</p>
       {manual && !disabled && (

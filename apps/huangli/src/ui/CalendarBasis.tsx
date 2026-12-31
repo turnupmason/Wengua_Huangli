@@ -9,14 +9,14 @@ import { tidy } from './tidy';
 
 type Status = { checking: boolean; entError?: boolean };
 
-export function PublicBasis({ checking, entError, what, sang, children }: Status & { /** 丧事：不在正文里叫人开通，会员入口只在页尾一行小字（D-0039 第 7 条） */ sang?: boolean; /** 选了哪件事：免费说清下面通用宜忌不是按它看的（第十一轮） */ what?: string; children: ReactNode }) {
+export function PublicBasis({ checking, entError, what, sang, fixed, children }: Status & { /** 几点开始由不得自己挑的（考试、入职）：不拿时辰引人开通（盲审六 x55f-Z1） */ fixed?: boolean; /** 丧事：不在正文里叫人开通，会员入口只在页尾一行小字（D-0039 第 7 条） */ sang?: boolean; /** 选了哪件事：免费说清下面通用宜忌不是按它看的（第十一轮） */ what?: string; children: ReactNode }) {
   const general = what ? `上面的「通用宜忌」是不论办什么事的说法，不是按「${what}」看的。` : '';
   if (sang && !checking && !entError) return <>{general && <p className="alm-why-note">{tidy(general)}</p>}{children}</>;
   return (
     <section className="alm-basis">
       <h3 className="alm-basis-title">这一天的依据</h3>
       {/* 会员资格查不到时不放开通卡（第四轮 D-25：已是会员的人看了心里一紧） */}
-      {checking ? <p className="alm-why-note" role="status">正在确认会员资格…</p> : entError ? <p className="alm-why-note">{tidy('会员资格暂时查不到；查到后，这一天每一条宜忌的依据会在这里列出。')}</p> : <LockLine about={what} say={what ? `${general}这天各书怎么说、哪个时辰好、每一条出自哪部书，要会员；每天的宜忌、冲煞免费。` : '挑了哪件事，这天各部书怎么说、几点办，要会员。这天的宜忌、冲煞、十二时辰免费，在「今日」翻到这天就能看。' /* 今日页免费的，不说成要会员（盲审五 w49f-2） */} />}
+      {checking ? <p className="alm-why-note" role="status">正在确认会员资格…</p> : entError ? <p className="alm-why-note">{tidy('会员资格暂时查不到；查到后，这一天每一条宜忌的依据会在这里列出。')}</p> : <LockLine about={what} say={what ? `${general}这天各书怎么说、${fixed ? '' : '十二个时辰逐个看、'}每一条出自哪部书，要会员；每天的宜忌、冲煞免费。` : '挑了哪件事，这天各部书怎么说、几点办，要会员。这天的宜忌、冲煞、十二时辰免费，在「今日」翻到这天就能看。' /* 今日页免费的，不说成要会员（盲审五 w49f-2） */} />}
       {children}
     </section>
   );

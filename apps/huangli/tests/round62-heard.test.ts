@@ -108,7 +108,7 @@ const LINES: [string, string][] = [
 ];
 describe('认出事就进去', () => {
   it('平常的叫法，单说就进那件', () => {
-    const bad = Object.entries(WAYS).flatMap(([id, ws]) => ws.split(' ').filter((w) => { const r = searchEvents(w, now); return r.none || r.hits[0]?.id !== id; }));
+    const bad = Object.entries(WAYS).flatMap(([id, ws]) => ws.split(' ').filter((w) => { const r = searchEvents(w, now); return (r.none && !/^医院排哪天就哪天/.test(r.none) /* 住院、动手术先说听医院的，那件照给（盲审六 x10f-4） */) || r.hits[0]?.id !== id; }));
     expect(bad).toEqual([]);
   }, 60000);
   it('夹着时间、人、口气，拼音、英文、粤语，也进那件，不先问', () => {

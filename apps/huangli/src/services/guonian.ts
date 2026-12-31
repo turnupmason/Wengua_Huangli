@@ -38,7 +38,7 @@ export function guonianIcs(g: Pick<Guonian, 'eve'>, rows: Season[], hours: Recor
 export const BEFORE: [EventId, string][] = [['titou', '理发'], ['banjia', '搬家'], ['chuxing', '出远门']];
 
 /** 还要挑的那几件：搬完了的不再列搬家（16g-B）；做七没完的不推理发，自己定了的照写（N26-2）。 */
-export const beforeOf = (today: string) => BEFORE.filter(([e]) => { const s = eventState(e, today); return !!s.next || !(e === 'banjia' ? s.rest : e === 'titou' && homeNow(today).sad?.(today)); });
+export const beforeOf = (today: string) => BEFORE.filter(([e]) => { const s = eventState(e, today); return !!s.next || !(e === 'banjia' ? s.rest : e === 'titou' && homeNow(today).qi?.(today)); });
 /** 提醒里点名的：定好的、年前不用再剪的也不提。 */
 export const beforeLeft = (at: string, eve: string): string[] => beforeOf(at).filter(([e]) => { const { next, last } = eventState(e, at); return !(next && next <= eve) && !(e === 'titou' && last && gap(eve, last) < 21); }).map(([, n]) => n);
 export { justCut };

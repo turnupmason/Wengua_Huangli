@@ -111,7 +111,7 @@ async function fitDays(today: string, j: Jia): Promise<Record<string, string>> {
   const add = (d: string | undefined, n: string) => { if (d) out[d] = out[d] ? `${out[d]}、${n}` : n; };
   // 首页「往后几天」叫他哪天约人，前一晚也说一声（r01f-5）；存了 TA 的另有一条，坐月子、办丧事的不劝约人
   const me = meBirth(j), h = homeNow(today);
-  if (me && !meetTa() && !h.yue?.(today) && !h.sad?.(today)) {
+  if (me && !meetTa() && !h.yue?.(today) && !h.qi?.(today)) {
     const { forMeDays } = await import('./forMe');
     // 一周只说头一个合适的日子，从周一算起：隔天再打开还是那天，不天天说
     const n = Date.parse(`${today}T00:00:00Z`) / 864e5, back = (n + 3) % 7, week = (d: string) => Math.floor((Date.parse(`${d}T00:00:00Z`) / 864e5 + 3) / 7);
@@ -155,10 +155,10 @@ async function planOf(r: RemindSet, look?: boolean) {
 /** 定好的这一件往后哪几次会响：「YYYY-MM-DDTHH:MM」。卡上写的和手机里排的是同一份（N04h-1：卡上写着 2月4日，手机里没排，到了也没响）。 */
 export const ringsOf = async (name: string, date: string): Promise<string[]> => (await planOf({ ...readRemind(), picked: true })).filter((x) => x.of?.includes(`${name}|${date}`)).map((x) => x.at);
 /** 提醒页「下一条会是这样」：真排出来的头一条，不另拼一句（D-0047 第 2 条）；别的提醒占了那个早上，给的就是那一条。没开每天一句的，给看开了以后的那条。 */
-export async function nextUp(r: RemindSet): Promise<string> {
+export async function nextUp(r: RemindSet): Promise<{ say: string; /** 就是每天那句 */ daily: boolean } | undefined> {
   const xs = await planOf(r.daily ? r : { ...r, daily: '08:00' }, true);
   const x = r.daily ? xs[0] : xs.find((v) => v.daily) ?? xs[0];
-  return x ? `${mdOf(x.at.slice(0, 10))}${clockOf(x.at.slice(11, 16)).replace(/^\d/, ' $&')}：${x.title}。${x.body}` : ''; // 写明哪天响：晚上看的是明天那条，光写周四像日期错了（盲审四 v23m-Q2）
+  return x && { say: `${mdOf(x.at.slice(0, 10))}${clockOf(x.at.slice(11, 16)).replace(/^\d/, ' $&')}：${x.title}。${x.body}`, daily: !!x.daily }; // 写明哪天响：晚上看的是明天那条，光写周四像日期错了（盲审四 v23m-Q2）
 }
 
 /** 放假的那天换成放假前最后一个上班日（r14-A：大年初二叫人去问民政局）；没标假日的、平常周末不动。 */

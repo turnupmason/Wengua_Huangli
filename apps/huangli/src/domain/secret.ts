@@ -3,7 +3,7 @@
  */
 import { VAX } from './after';
 
-const RE = /借钱|借出|还钱|欠款|辞职|离职|辞呈|跳槽|看病|就医|看医生|复查|复诊|手术|体检|产检|孕检|住院|试管|备孕|求子|求嗣|流产|人流|分手|离婚/;
+const RE = /借钱|借出|还钱|欠款|辞职|离职|辞呈|跳槽|看病|就医|看医生|复查|复诊|手术|体检|产检|孕检|住院|试管|备孕|求子|求嗣|流产|人流|分手|离婚|寿衣|寿材|生基/; // 给老人先备着的，老人凑过来看手机难堪（盲审六 x11m-M1、M2）
 /** 定过、记过辞职的，新工作哪天入职也别让旁边的同事看见（r24j-6）。 */
 const quit = () => { try { return /"(?:n|name)":"(?:辞职|离职)/.test(`${localStorage.getItem('huangli.picked.info.v1')}${localStorage.getItem('huangli.kept.v1')}`); } catch { return false; } };
 export const isSecretWord = (name: string, event?: string) => ((event === 'shangren' || name === '入职') && quit()) || (event === 'qiuyi' && !VAX.test(name)) || event === 'jiechu' || event === 'qiusi' || RE.test(name);

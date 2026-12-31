@@ -22,6 +22,8 @@ import { late, loadLunar } from '../toolBase';
 
 // 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
 const calc = late(() => Promise.all([loadLunar(), import('../../../services/wojia'), import('../../../domain/wojia')]).then(([a, b, c]) => ({ ...a, familyOf: b.familyOf, mingOf: c.mingOf })));
+/** 别的工具借这里的 nextOk、laterOf，先等这个：它们要用历法库（盲审六 x37m-H1：九宫格点格整页没了）。 */
+export const xiufangReady = () => calc.get();
 
 const MON = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
 /** 第九轮 T7（z12-T7、z13-A6）：简体同今日页叫冬月、腊月；繁体由字表换回十一月、十二月。 */
@@ -273,7 +275,7 @@ export default function XiufangTool() {
             <summary>更细：24 个方向</summary>
             <label><span className="sr">要动工的方位（24 个方向）</span>
               <select value={!atMid && SH24.includes(form.fang) ? form.fang : ''} onChange={(e) => pickFang(e.target.value)}>
-                <option value="">请选择</option>
+                <option value="" data-ask>请选择</option>
                 {[...SH24].map((s) => <option key={s} value={s}>{`${fangName(s)}（${s}山）`}</option>)}
               </select>
             </label>

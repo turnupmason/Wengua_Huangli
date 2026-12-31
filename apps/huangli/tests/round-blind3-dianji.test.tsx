@@ -95,17 +95,18 @@ it('翻到底就算读完：下次不再叫人接着读', async () => {
   delete (HTMLElement.prototype as { getBoundingClientRect?: unknown }).getBoundingClientRect;
 });
 
-it('九宫格没填生日：图下说清书桌要看生日；存不存那句还问着时先问那一句', async () => {
+it('九宫格没填生日：图下说清书桌要看生日；存不存还问着，生日那格也在；说了不用的，下回不再问', async () => {
   localStorage.clear();
   const { default: WojiaTool } = await import('../src/ui/dianji/tools/WojiaTool');
   const { container: c } = render(<WojiaTool />);
   const b = (re: RegExp) => [...c.querySelectorAll('button')].find((x) => re.test(x.textContent ?? ''))!;
   act(() => b(/^南$/).click());
-  await waitFor(() => expect(c.querySelector('.wj-note')?.textContent).toContain('在下面填了生日，图上会标出书桌放哪边（先选存不存）'));
-  expect(c.querySelector('.wj-birth')).toBeNull();
+  await waitFor(() => expect(c.querySelector('.wj-note')?.textContent).toContain('在下面填了生日，图上会标出书桌放哪边。'));
+  expect(c.querySelector('.wj-birth')).not.toBeNull(); expect(c.textContent).not.toContain('先选存不存');
   act(() => b(/^不用$/).click());
-  await waitFor(() => expect(c.querySelector('.wj-birth')).not.toBeNull());
-  expect(c.querySelector('.wj-note')?.textContent).toContain('图上会标出书桌放哪边。');
+  await waitFor(() => expect(c.textContent).not.toContain('存进「我家」')); expect(c.querySelector('.wj-birth')).not.toBeNull();
+  cleanup(); const { container: d } = render(<WojiaTool />);
+  await waitFor(() => expect(d.querySelector('.wj-birth')).not.toBeNull()); expect(d.textContent).not.toContain('存进「我家」');
 }, 60_000);
 
 it('搜「梦见水」只数真在说梦的几句，不把水德星算进来；不是问梦的照旧', async () => {

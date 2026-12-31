@@ -61,7 +61,7 @@ const Cell = ({ name, word, say }: { name: string; word: string; say: string }) 
 /** 点开的整句：两种说法的先给照做的那句，再说各家怎么说。 */
 const full = (x: Item, day: string) => sayOn(x.say.startsWith('两种说法') ? `${shortSay(x.say)}。${x.say.split('；')[0]}` : x.say, day);
 
-const Why = ({ item, day, who }: { item: Item; day: string; who: string }) => <p><Books t={`出处：${sayOn(item.why, day).replace('你的', `${who}的`)}`} /></p>;
+const Why = ({ item, day, who }: { item: Item; day: string; who: string }) => <p><Books t={`「${item.word}」的出处：${sayOn(item.why, day).replace('你的', `${who}的`)}`} /></p>;
 
 /**
  * 首屏那块。没填生日的平常不占地方，点了「填生日」（ask）就地只问生日，填完当场换成自己的（L01-4、r02-3）。
@@ -93,7 +93,7 @@ export function ForMe({ date, member = false, ask = false, lost, onClose, onDay,
   const on = items?.filter((x) => x.kind === open || (slow && open === 'all'));
   return (
     <section className={`leaf-extra leaf-foryou${only ? ' is-one' : ''}`} aria-label={`${day}对${me.name}`}>
-      <div className="fm-head"><b>{day}对{me.name}</b><small>平常小事看这里{day === '今天' && !flip && <span>，大事看上面</span>}</small>{other && <button type="button" onClick={() => { setSwap(!swapped); setOpen(null); }}>看{/^新[郎娘]$/.test(other.name) && doneDates(today).some((x) => x.name === '领证') ? '另一半' /* 领完证了，不再叫新郎新娘（r15-N4） */ : other.name}的</button>}{flip && <button type="button" onClick={() => { flip.go(); setOpen(null); }}>{flip.say}</button>}</div>
+      <div className="fm-head"><b>{day}对{me.name}</b><small>平常小事看这里{day === '今天' && !flip && <span>，大事看宜忌</span>}</small>{other && <button type="button" onClick={() => { setSwap(!swapped); setOpen(null); }}>看{/^新[郎娘]$/.test(other.name) && doneDates(today).some((x) => x.name === '领证') ? '另一半' /* 领完证了，不再叫新郎新娘（r15-N4） */ : other.name}的</button>}{flip && <button type="button" onClick={() => { flip.go(); setOpen(null); }}>{flip.say}</button>}</div>
       {best && !slow && <BestDay pre="往后看，" f={best} today={today} said={said} onDay={onDay} />}
       {failed && !f ? <p className="fm-why">{tidy('网络断了，连上再看。')}</p> : slow ? (
         <p className="fm-slow">{tidy(f?.fest ? `${f.fest}。` /* 过节那天不写「缓」（D-0047 第 173 条） */ : best ? ['四件都缓一缓。', '四件都不急。', '四件都慢慢来。'][Number(date.slice(8)) % 3] /* 连着几天别一个字不变（p16c-3） */ : `${day}不用赶，照平常过。`) /* 上面那句刚说过不用赶、小事放哪天（r31-30-6） */}{best && <BestDay pre="看" f={best} today={today} said={said} onDay={onDay} />}<button type="button" aria-expanded={open === 'all'} onClick={() => setOpen(open === 'all' ? null : 'all')}>{open === 'all' ? '收起' : withGo('一件件看')}</button></p>
@@ -109,12 +109,12 @@ export function ForMe({ date, member = false, ask = false, lost, onClose, onDay,
       )}
       {!!on?.length && f && (
         <div className="fm-why" role="status">
-          {on.map((x) => <div key={x.kind}><p><b>{tidy(`${on.length > 1 ? `${x.name}：` : ''}${full(x, day)}。`)}</b></p><Why item={x} day={day} who={me.name} /></div>)}
+          {on.map((x) => <div key={x.kind}><p><b>{tidy(`${on.length > 1 ? `${x.name}：` : ''}${full(x, day)}。`)}</b></p>{x.word === '缓一缓' && (x.kind === 'qian' || x.kind === 'men') && <p>{tidy('看病、交医药费照常，不用等。') /* 要去医院交押金的人看到「大额的先不付」会犹豫（盲审六 x10f-7） */}</p>}<Why item={x} day={day} who={me.name} /></div>)}
           <a href={`#/tuisuan/suyao?d=${date}${me.nv ? '&p=nv' : ''}`}>{me.name}是{f.xiu}宿，看怎么推的 ›</a>
         </div>
       )}
       {ta && (near || (taCal && date > today)) && (Ta ? <Ta on={date} /> : <div style={{ minHeight: 96 }} />) /* 存了 TA 的，不用往下翻（N17-5） */}
-      {(day === '今天' || flip) /* 夜里先给明天的，也要问（L02-F） */ && <AskDaily />}
+      {(day === '今天' || flip) /* 夜里先给明天的，也要问（L02-F） */ && !swapped /* 临时换过来看另一位的，每天那句说的不是他 */ && <AskDaily who={me.name} />}
     </section>
   );
 }
@@ -141,12 +141,13 @@ export function AskBirth({ day = '今天', onDone, onClose, lost }: { /** 看的
   const ok = ISO.test(birth) && birth >= '1901-01-01' && birth <= nowClock().day && (single || !!self);
   const put = () => { save(single ? { ...jia, single, birth, ...bd } : { ...jia, self, ...(self === '女' ? { nvBirth: birth, ...(bd.bd ? { nvBd: bd.bd } : {}) } : { birth, ...bd }) }); onDone(); };
   return (
-    <section ref={(el) => { if (el && onClose && !el.dataset.f) { el.dataset.f = '1'; el.focus({ preventScroll: true }); } } /* 点「填生日」打开的，读屏停到这里（r29-新3） */} tabIndex={-1} className="leaf-extra leaf-foryou" aria-label={`${day}对你`}>
+    <section ref={(el) => { if (el && onClose && !el.dataset.f) { el.dataset.f = '1'; el.focus({ preventScroll: true }); land(() => el.querySelector('form')?.scrollIntoView?.({ block: 'center' })) /* 小屏上输入框不藏在底栏后面（盲审六 x43f-L4） */; } } /* 点「填生日」打开的，读屏停到这里（r29-新3） */} tabIndex={-1} className="leaf-extra leaf-foryou" aria-label={`${day}对你`}>
       <div className="fm-head"><b>{day}对你怎样</b>{onClose && <button type="button" onClick={onClose}>收起</button>}</div>
         <form className="fm-ask" onSubmit={(e) => { e.preventDefault(); if (ok) put(); }}>
           {lost && <LostSay />}
           {!single && !jia.self && <div className="fm-side" role="group" aria-label="你是哪一位">{realNames(jia).map((n, i) => { const x = i ? '女' : '男'; return <button key={x} type="button" aria-pressed={self === x} onClick={() => setSelf(x)}>我是{n}</button>; })}</div>}
           <BirthInput label="你的生日" value={birth || undefined} bd={bd.bd} onChange={(v, l) => { setBirth(v); setBd(byLunar(v, l)); }} example="1998-03-15" />
+          {(birth > nowClock().day || (ISO.test(birth) && birth < '1901-01-01')) && <p role="alert">{tidy(birth < '1901-01-01' ? '生日最早填到1901年。' : '生日不能在今天以后。') /* 钮灰着，不说为什么（盲审六 x31m-15） */}</p>}
           <button type="submit" disabled={!ok}>看{day}对你怎样</button>
           <p>{tidy(`${stays('home', '生日')}，这里不发给服务器。`)}</p>
           {!lost && <LostSay />}
@@ -170,14 +171,14 @@ export function ForMeAhead({ member = false, onDay, up = false }: { member?: boo
   const best = up || !days ? undefined : bestOf(days[0], days);
   const said = new Set(best?.items.filter((x) => x.word === '顺').map((x) => ({ ren: '约人', shi: '', qian: '买东西', men: '' })[x.kind]));
   // 头一个合适的，后面有更好的一起说；和「今天和 TA」、提醒同一处（services/meet.ts）
-  const meet = met.dataKey === key && !(homeNow(today).sad?.(today) && met.data?.name === '约人') /* 过世一百天以内，不劝约人（D-0047 第 155 条） */ ? met.data?.days.find((d) => d > today) : undefined, better = met.data?.best.find((d) => d > today); // 自己有事的那天 meetOf 已经去掉，和「今天和 TA」「这一周」同一份（05h-4）
-  const week = !days || homeNow(today).yue?.(today) || (!met.data && !met.error) ? '' : weekLine([...(meet ? [{ name: met.data!.name === '约人' && days.find((x) => x.date === meet)?.items.find((x) => x.kind === 'ren')?.word !== '顺' ? '请客' /* 那天「和人」写着照常、是黄历宜请客才挑它的：照说请客（31i-4） */ : met.data!.name, date: meet, ...(better && better > meet && !met.data!.best.includes(meet) ? { best: better } : {}) }] : []), ...weekPicks(days.slice(1).filter((x) => !busyOn(today, x.date))).filter((x) => x.name !== '理发'), ...weekPicks(days.slice(1).filter((x) => !noLittle(today, x.date, 'titou'))).filter((x) => x.name === '理发') /* 理发和上面小格、理发页同一天（31d-1） */].filter((x) => !said.has(x.name) && (x.name !== '理发' || !(cut.rest || cut.next || homeNow(today).sad?.(today) /* 做七没完不推理发（N26-2） */))), today);
+  const meet = met.dataKey === key && !(homeNow(today).qi?.(today) && met.data?.name === '约人') /* 过世一百天以内，不劝约人（D-0047 第 155 条） */ ? met.data?.days.find((d) => d > today) : undefined, better = met.data?.best.find((d) => d > today); // 自己有事的那天 meetOf 已经去掉，和「今天和 TA」「这一周」同一份（05h-4）
+  const week = !days || homeNow(today).yue?.(today) || (!met.data && !met.error) ? '' : weekLine([...(meet ? [{ name: met.data!.name === '约人' && days.find((x) => x.date === meet)?.items.find((x) => x.kind === 'ren')?.word !== '顺' ? '请客' /* 那天「和人」写着照常、是黄历宜请客才挑它的：照说请客（31i-4） */ : met.data!.name, date: meet, ...(better && better > meet && !met.data!.best.includes(meet) ? { best: better } : {}) }] : []), ...weekPicks(days.slice(1).filter((x) => !busyOn(today, x.date))).filter((x) => x.name !== '理发'), ...weekPicks(days.slice(1).filter((x) => !noLittle(today, x.date, 'titou'))).filter((x) => x.name === '理发') /* 理发和上面小格、理发页同一天（31d-1） */].filter((x) => !said.has(x.name) && (x.name !== '理发' || !(cut.rest || cut.next || homeNow(today).qi?.(today) /* 做七没完不推理发（N26-2） */))), today);
   return (
     <div className="fm-ahead go-rows">
       {/* 「明天对你」「往后几天」「往后 30 天」「这一周」四行都是往后看，并成这一行（r31h-2、1.33）；没算好先只写行头 */}
       <button type="button" className="fm-more" aria-expanded={open} onClick={() => setOpen(!open)}><b>往后几天</b><span>{week || failed || met.data || met.error ? withGo((week || '哪天顺').replace(/(最近|更好的|上班日) (?=\d)/g, '$1\u00a0')) /* 「最近 23日」不从中间折（排版-c） */ : <span className="go" aria-hidden="true"> ›</span>}</span></button>
       {open && <Month jia={jia} me={me} member={member} today={today} onDay={onDay} onClose={() => setOpen(false)} /> /* 表紧跟着点开它的那一行（N32i-P2） */}
-      {open && <a href="#/zhou">{withGo('这一周怎么安排')}</a>}
+      {open && <a href="#/zhou">{withGo(new Date(`${today}T00:00:00Z`).getUTCDay() ? '这一周怎么安排' : '下周怎么安排')}</a>}
     </div>
   );
 }
@@ -200,7 +201,7 @@ function Month({ jia, me, member, today, onDay, onClose }: { jia: Jia; me: Who; 
   const word = (d: Day, k: Kind) => d.items.find((x) => x.kind === k)!.word;
   return (
     <div className="fm-30" ref={(e) => { if (e && two && !seen.current) { seen.current = true; land(() => e.scrollIntoView?.({ block: 'center' })); } }}>
-      {(all.length > 1 || mate) && <p>{all.map((w, n) => <button key={w.name + w.birth} type="button" aria-pressed={!two && n === i} onClick={() => { setI(n); setAt(''); setTwo(false); }}>{w.name}</button>)}{mate && <button type="button" aria-pressed={two} onClick={() => setTwo(true)}>两个人</button>}</p>}
+      {(all.length > 1 || mate) && <p>{all.map((w, n) => <button key={w.name + w.birth} type="button" aria-pressed={!two && n === i} onClick={() => { setI(n); setAt(''); setTwo(false); }}>{w.name}</button>)}{mate && <button type="button" aria-pressed={two} onClick={() => setTwo(true)}>{all.length > 2 ? `${me.name}和${mate.name}` /* 有孩子的，「两个人」猜不出是谁（盲审六 x12m-10） */ : '两个人'}</button>}</p>}
       {two && mate && !failed ? (
         <table aria-busy={!a2 || !b2}>
           <caption>{tidy('往后 7 天，点日期看那天')}</caption>

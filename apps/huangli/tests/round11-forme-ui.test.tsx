@@ -81,7 +81,7 @@ describe('今天对你', () => {
     await ready(c);
     await waitFor(() => expect(text(c, '.fm-ahead')).toContain('往后几天')); // 「明天对你」「往后 7 天」并进这一行（1.33）
     fireEvent.click(within(c as HTMLElement).getByText('看妻子的'));
-    await waitFor(() => { expect(text(c)).toMatch(/^今天对妻子平常小事看这里，大事看上面看你的/); });
+    await waitFor(() => { expect(text(c)).toMatch(/^今天对妻子平常小事看这里，大事看宜忌看你的/); });
     await ready(c);
     fireEvent.click(c.querySelector('.fm-four button')!);
     expect(c.querySelector('.fm-why a')!.getAttribute('href')).toBe(`#/tuisuan/suyao?d=${TODAY}&p=nv`);
@@ -116,7 +116,7 @@ describe('往前看', () => {
     fireEvent.click(c.querySelector('.fm-more')!);
     await waitFor(() => expect(c.querySelectorAll('.fm-30 tbody tr').length).toBe(30), { timeout: 15000 });
     expect(asked).not.toHaveBeenCalled();
-    expect([...c.querySelectorAll('.fm-30 > p button')].map((b) => b.textContent)).toEqual(['你', '妻子', '大宝', '两个人']); // 两口子并排看（第三十三批第 15 组）
+    expect([...c.querySelectorAll('.fm-30 > p button')].map((b) => b.textContent)).toEqual(['你', '妻子', '大宝', '你和妻子']); // 两口子并排看（第三十三批第 15 组）
     fireEvent.click(c.querySelectorAll('.fm-30 > p button')[2]);
     await waitFor(() => { expect(c.querySelectorAll('.fm-30 tbody tr').length).toBe(30); expect(text(c, '.fm-30 thead')).toBe('日期和人出门'); }, { timeout: 15000 });
     fireEvent.click(c.querySelector('.fm-30 tbody button')!);

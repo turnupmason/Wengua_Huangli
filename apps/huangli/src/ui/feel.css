@@ -98,7 +98,7 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .leaf-back .is-wide { displ
   .app .today-page .leaf-yiji > div > i + div { margin-top: 0; }
   .app .today-page .leaf-body { padding-bottom: 1px; }
   .app .today-page .leaf-foryou > .fm-daily { min-height: 44px; margin-block: -4px -10px; }
-  .app .leaf-foryou + :is(.leaf-hours, .leaf-hours-space) { min-height: 32px; margin-top: -4px; }
+  .app .leaf-foryou + :is(.leaf-hours, .leaf-hours-space) { min-height: 38px; margin-top: -4px; }
   .app .leaf-foryou + .leaf-hours > button { min-height: 38px; }
   .app .today-page .today-picked button { min-height: 40px; }
   .app .today-page .leaf-tags { margin-block: 1px 0; }

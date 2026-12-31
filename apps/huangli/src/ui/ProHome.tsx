@@ -95,9 +95,9 @@ export function ImportPanel({ list, onDone, word }: { word: string; list: Commis
     setReplace([]);
     setMessage('');
     try {
-      const m = await import('../domain/pro'), plan = m.previewImport(await file.text(), list);
+      const m = await import('../domain/pro'), text = await file.text(), plan = m.previewImport(text, list);
       setPro(m);
-      if (!plan?.rows.length) setMessage('文件里没有可供导入的单子。请选择日课单导出的文件。');
+      if (!plan?.rows.length) setMessage(/"kind":\s*"(keep|jia)"/.test(text) ? '这是「存一份资料」的文件，到「我的」里「存一份资料」那一页放。' : '文件里没有可供导入的单子。请选择日课单导出的文件。');
       else setPreview(plan);
     } catch {
       setMessage('文件读取失败，没有导入。请重新选择文件。');

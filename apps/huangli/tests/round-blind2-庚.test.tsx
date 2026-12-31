@@ -46,7 +46,7 @@ describe('记一个日子', () => {
     expect(readFamily().find((x) => x.id === ids[1])).toMatchObject({ name: '车险到期', m: 2, d: 10, lead: 30 });
     tap('改车险到期'); type('什么日子', '别的事'); tap('不改了');
     expect(readFamily().map((x) => x.name).sort()).toEqual(['岳母', '车险到期'].sort());
-    expect(document.querySelector('[aria-label="去掉岳母的农历生日"],[aria-label="去掉车险到期"]')).toBeTruthy(); // 撤回条照这个叫法写
+    expect(document.querySelector('[aria-label="去掉：岳母的农历生日"],[aria-label="去掉：车险到期"]')).toBeTruthy(); // 撤回条照这个叫法写
   });
   it('家人发来的没有年份：只改名字，几月几日照旧', () => {
     addFamily([{ kind: 'birth', name: '小雨', m: 5, d: 20, solar: true }]);
@@ -85,7 +85,7 @@ describe('人情账', () => {
     expect(byWho(readGifts()).length).toBe(2);
     cleanup(); render(<GiftsView />); expect(box('谁').value).toBe('');
     tap('细看，阿强的'); tap('改2019年3月18日白事'); expect(box('谁').value).toBe('阿强');
-    tap('删掉阿强 2019年3月18日白事');
+    tap('去掉：阿强白事 2019年3月18日');
     expect([box('谁').value, byWho(readGifts()).map((x) => x.who).join()]).toEqual(['', '二姨']);
     type('多少元', '3'); tap('记下'); expect(box('谁').getAttribute('aria-invalid')).toBe('true');
   });

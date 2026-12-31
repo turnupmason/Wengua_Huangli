@@ -17,7 +17,7 @@ import { dailyLeft, openDates, readDailyCal } from '../services/homeLine';
 import type { RemindSet } from '../domain/remind';
 import { bornKids, jiaDue, kidMarks, overdue, twinsOne, useJia } from '../services/jia';
 import { nowClock } from '../domain/almanacShared';
-import { isYa } from '../domain/ya';
+import { isYa, lunarMD } from '../domain/ya';
 import { hasNativeBridge, NO_NOTIFY } from '../services/platform';
 import { ownStuff } from '../services/startup';
 import { SettingsLink } from './NoNotify';
@@ -26,14 +26,7 @@ import { examDays, lastEvent, resultDays } from '../services/picked';
 const DAY = 86400000;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
-/** 「冬月十五」→ [11, 15]；闰月不算（书上没说闰月的神诞）。 */
-export function lunarMD(label: string): [number, number] | null {
-  const m = /^(正|二|三|四|五|六|七|八|九|十|冬|腊)月(初|十|廿|二十|三十)?(.*)$/.exec(label);
-  if (!m) return null;
-  const n = m[3] ? '一二三四五六七八九十'.indexOf(m[3]) + 1 : 0;
-  const d = m[2] === '初' ? n : m[2] === '十' ? 10 + n : m[2] === '三十' ? 30 : 20 + n;
-  return ['正二三四五六七八九十冬腊'.indexOf(m[1]) + 1, d];
-}
+export { lunarMD };
 /** 大家常拜的排前面。 */
 const KNOWN = /观音|关圣|玉皇|天妃|文昌|财神|土地|灶君|药王|孔子|释迦|阿弥陀|弥勒|王母|地藏|药师|月/;
 type Row = [number, number, number, 0 | 1, string];
@@ -122,20 +115,24 @@ export function useAsk(id: string, on: boolean, before: string[] = []): boolean 
 }
 const stored = (k: string) => { try { return JSON.parse(localStorage.getItem(k) ?? '{}') ?? {}; } catch { return {}; } };
 const remind = () => import('../services/remind');
+/** 「今天对你」下面那一行出问话、出链接，还是不出。 */
+const askWhich = (today: string): '' | 'ask' | 'link' => {
+  if (stored('huangli.remind.v1').daily) return '';
+  const { daily: was } = stored('huangli.askremind.v1'); // 点进去看了没选就退回来的，这一行留着（r26h；原来藏一个月，回来找不着）
+  if (was === 'x') return ''; // 点过「不用」的，原处什么都不留；「我的」里还能开（10-K）
+  return hasNativeBridge() && (!was || was === today) ? 'ask' : 'link';
+};
+/** 「今天对你」还没到时先占多高：四格 126，加底下那一行（盲审六 x42m-6：原来占 104，到了把宜忌往下推 70）。 */
+export const forMeRoom = (today: string, line: boolean) => 126 + (line ? { ask: 48, link: 30, '': 0 }[askWhich(today)] : 0);
 /**
  * 「今天对你」下面（L02-A）：App 里头一回看到自己那几格，就地问一次要不要每晚说一声明天，点一下就开；只在头一天问，答没答都不再问，留一行小字。网页发不了，给去订日历的小字。开了每天一句的不出。
  * 从每天那条提醒点进来的（#/today?me=1），先停在「今天对你」（N14-3）。
  * 说「不用」的只是不要每天这句：记着对象、家人的，接着问一声那两样要不要（N17g-5）。网页加到日历的快说完、说完了，在这里提一句（N34g-1）。
  */
-export function AskDaily({ plain = false }: { /** 没填生日、刚办完一件的：问的是大家通用那句（N03f-1） */ plain?: boolean } = {}) {
+export function AskDaily({ plain = false, who = '你' }: { /** 上面那块说的是谁 */ who?: string; /** 没填生日、刚办完一件的：问的是大家通用那句（N03f-1） */ plain?: boolean } = {}) {
   const today = nowClock().day;
   const [other, setOther] = useState<{ say: string; set: Partial<RemindSet>; done?: true }>();
-  const [st, setSt] = useState<'' | 'ask' | 'link' | '21:00' | '08:00' | 'no'>(() => {
-    if (stored('huangli.remind.v1').daily) return '';
-    const { daily: was } = stored('huangli.askremind.v1'); // 点进去看了没选就退回来的，这一行留着（r26h；原来藏一个月，回来找不着）
-    if (was === 'x') return ''; // 点过「不用」的，原处什么都不留；「我的」里还能开（10-K）
-    return hasNativeBridge() && (!was || was === today) ? 'ask' : 'link';
-  });
+  const [st, setSt] = useState<'' | 'ask' | 'link' | '21:00' | '08:00' | 'no'>(() => askWhich(today));
   const may = useAsk('daily', st === 'ask', ['picked', 'back']);
   useEffect(() => { if (may) void remind().then((m) => m.setAsked('daily', today), () => {}); }, [may]); // eslint-disable-line react-hooks/exhaustive-deps -- 真问出来那天才记
   useEffect(() => {
@@ -166,7 +163,7 @@ export function AskDaily({ plain = false }: { /** 没填生日、刚办完一件
   const h = nowClock().h, am = h >= 5 && h < 11;
   if (st === 'ask') return (
     <div className="fm-remind is-ask" role="group" aria-label="每天说一声">
-      <p><span className="alm-nw">{am ? '每早 8 点说一声' : '每晚 9 点说一声'}</span><Zw /><span className="alm-nw">{`${am ? '今天' : '明天'}${plain ? '宜什么' : '对你怎样'}？`}</span></p>
+      <p><span className="alm-nw">{am ? '每早 8 点说一声' : '每晚 9 点说一声'}</span><Zw /><span className="alm-nw">{`${am ? '今天' : '明天'}${plain ? '宜什么' : `对${who}怎样`}？`}</span></p>
       <span className="fm-yn"><button type="button" className="is-main" onClick={() => on(am ? '08:00' : '21:00')}>好</button><button type="button" className="is-quiet" onClick={() => { void remind().then((m) => { m.setAsked('daily', 'x'); setOther(m.otherAsk()); }, () => {}); setSt(''); }}>不用</button></span>
     </div>
   );

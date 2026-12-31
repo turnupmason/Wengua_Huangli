@@ -139,10 +139,11 @@ export function ZoneSelect() {
   const options = current && !zones.includes(current) ? [current, ...list] : list;
   // 只给这件事选过的（婚嫁在国内办），写明是哪件的：和别的页显示的不是同一个（盲审三 t18m-低3）
   const own = !!eventWhere(page), name = `${own ? '这件事的' : ''}办事地时区`;
-  return <label className="work-zone">{name}
+  return <label className="work-zone">{name.replace('办事地', '') /* 和框挤在一起（盲审六 x23f-13）；读屏照念全 */}
     <select aria-label={name} value={current ?? ''} onChange={e => {
-      if (setZone(e.target.value)) location.reload();
-      else setError(true);
+      if (!setZone(e.target.value)) return setError(true);
+      if (e.target.closest('.app-fs-menu')) try { sessionStorage.setItem('huangli.setopen', '1'); } catch { /* 存不了就收着 */ }
+      location.reload();
     }}>
       <option value="">跟随设备（{cityName(Intl.DateTimeFormat().resolvedOptions().timeZone || '本地')}）</option>
       {options.map(zone => <option key={zone} value={zone}>{zones.includes(zone) ? cityName(zone) : '已选的时区'}</option>)}

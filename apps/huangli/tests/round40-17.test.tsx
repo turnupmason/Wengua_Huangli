@@ -40,7 +40,7 @@ describe('这一页', () => {
     expect(cells(c)).toHaveProperty('房子正中'); // 正中那格写自己是哪一格，不写大门（盲审二 s28m-10）
     expect(c.querySelector('.wj-ask')).toBeNull();
     expect(JSON.parse(localStorage.getItem('huangli.jia.v2') ?? '{"sets":[]}').sets[0]?.shan).toBeUndefined();
-    expect(c.querySelector('.wj-birth'), '一次只问一样').toBeNull();
+    expect(c.querySelector('.wj-birth')).toBeTruthy(); // 上面写着「在下面填了生日」，那几格就要在（盲审六 x37m）
     fireEvent.click(btn(c, '保存'));
     expect(JSON.parse(localStorage.getItem('huangli.jia.v2')!).sets[0].shan).toBe('子');
     expect(Z(c.textContent)).toContain('已存进「我家」');

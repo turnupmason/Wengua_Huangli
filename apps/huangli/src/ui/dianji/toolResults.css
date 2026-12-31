@@ -370,10 +370,18 @@ html[data-fs='3'] .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):no
 .app .dj-tool .sd-pick.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .app .dj-tool .sd-pick > span { grid-column: 1 / -1; font: 600 var(--fs-md)/1.5 var(--sn); color: var(--mo); }
 .app .dj-tool .sd-pick button { padding: 0 4px; white-space: nowrap; }
+.app .dj-tool .sd-pick button[disabled]:not([aria-pressed='true']) { opacity: .5; cursor: default; } /* 点不了的看得出（盲审六 x47m-8） */
 html[data-fs='3'] .app .dj-tool .sd-pick { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5em), 1fr)); }
 html[data-fs='3'] .app .dj-tool .sd-pick.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* 「这一天／农历月／找神佛」都是三个字，超大字 320 宽也排得下：照常三格等分，不落成 2＋1 */
 @media (max-width: 360px) { .app .dj-tool .sd-pick button { padding-inline: 2px; } }
 html[data-fs='3'] .app .dj-tool .sd-pick.is-3:has(> [aria-pressed='true']) { grid-template-columns: repeat(3, minmax(max-content, 1fr)); } /* 320 宽超大字：选中那颗多一个「✓」，三格等分时「这一天」压到框边，让它自己宽一点 */
+/* 小屏（盲审六 x43f-M2）：合婚「✓ 准备结婚」、神诞「✓ 这一天」三格等分冲出或顶边；各按字宽排，放不下换行 */
+@media (max-width: 380px) {
+  .app.app .dj-tool .sd-pick:has(> button:nth-of-type(3)):not(.is-4, .bm-who) { display: flex; flex-wrap: wrap; }
+  .app.app .dj-tool .sd-pick:has(> button:nth-of-type(3)):not(.is-4, .bm-who) > :is(span, small) { flex: 1 0 100%; }
+  .app.app .dj-tool .sd-pick:has(> button:nth-of-type(3)):not(.is-4, .bm-who) > button { flex: 1 0 auto; padding-inline: 6px; }
+}
+@media (max-width: 359px) { html[data-fs='3'] .app.app.app .dj-tool .sd-pick.is-3 > button[aria-pressed='true']::before { content: none; } } /* 320 宽超大字还是一排三颗，加勾就掉下一行：靠底色和 aria-pressed 认（同 next.css 五格那排） */
 /* 几列短字的表按整张表均分，不挤在左边；大字照内容排 */
 html:not([data-fs='2'], [data-fs='3']) .app .dj-tool .dj-table.is-even table { width: 100%; table-layout: fixed; }
 /* 一项一短句的日子单：两栏 */

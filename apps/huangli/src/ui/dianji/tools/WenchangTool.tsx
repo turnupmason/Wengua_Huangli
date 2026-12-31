@@ -18,13 +18,13 @@ import { addDays } from '../../../domain/searchDays';
 import { CHONG, dayGz } from '../../../domain/ganzhi';
 import { laoJi } from '../../../domain/laoJi';
 import { PERIOD } from '../../../domain/hourSay';
-import { Bad, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth, TimeZh, shiSay, useRun } from '../toolKit';
+import { Bad, Form, Hint, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth, TimeZh, shiSay, useRun } from '../toolKit';
 import { PickLink } from '../../PickLink';
 import { BirthInput } from '../../BirthInput';
 import { DateBox } from '../../DateBox';
 import './Shendan.css';
 import './Benming.css';
-import { cnDate, late } from '../toolBase';
+import { bornSum, cnDate, late } from '../toolBase';
 
 /** 考试、面试约在上班日，和「最近哪天」（ahead.ts 的 aheadDay、soonFlat）同一条。放假表用到才下。 */
 const officeDay = async () => { const { isOfficeDay, publishedHoliday } = await import('../../../domain/holidayTables'); return (d: string) => isOfficeDay(d, publishedHoliday(d, holidayDefault() || 'cn')); };
@@ -157,7 +157,7 @@ export default function WenchangTool() {
         runLabel={desk ? '看放哪边' : '看文昌'}
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        sum={ran ? `${ran.who ? `${ran.who}，` : ''}${ran.birth > now.date ? `预产期${cnDate(ran.birth)}` : `${cnDate(ran.birth)}生`}${ran.exam ? `，${md(ran.exam, now.date.slice(0, 4)) /* 今年的不写年份，一行放得下（06j-P2） */}考试` : ''}` : undefined}
+        sum={ran ? `${ran.who ? `${ran.who}，` : ''}${ran.birth > now.date ? `预产期${cnDate(ran.birth)}` : bornSum(ran.birth, isLichunDay(ran.birth) ? ran.time : '')}${ran.exam ? `，${md(ran.exam, now.date.slice(0, 4)) /* 今年的不写年份，一行放得下（06j-P2） */}考试` : ''}` : undefined}
         note={`${desk ? '书桌放哪边按用的人' : '文昌位按学生'}出生那年定，立春前出生的算上一年。${onlyHere()}`}
       >
         {pickWho && (
@@ -168,7 +168,7 @@ export default function WenchangTool() {
           </div>
         )}
         <Bad at={at('birth')}><BirthInput label={!desk ? (pickWho && !kids.length ? '考试的人的生日' : '学生生日') : pickWho ? '生日' : '用桌子的人的生日'} value={form.birth} onChange={(v) => set({ birth: v, who: '', time: '' })} /></Bad>
-        {isLichunDay(form.birth) && <label>出生时刻（选填）<DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /><TimeZh t={form.time} /></label>}
+        {isLichunDay(form.birth) && <label>出生时刻（选填）<Hint>国外出生的，先在「我家」填好出生地，再到这里选这个人。</Hint><DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /><TimeZh t={form.time} /></label>}
         {(!desk || form.exam) && <Bad at={at('exam')}><label>考试日子（选填）<DateBox type="date" value={form.exam} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ exam: e.target.value })} /><ZhDate value={form.exam} /></label></Bad>}
       </Form>
       <Live say={res ? '文昌方位已列出' : ''} />

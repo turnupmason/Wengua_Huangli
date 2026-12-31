@@ -11,7 +11,7 @@ import { dayOnly } from '../domain/rank';
 import { addDays, md, nextTerm } from '../domain/searchDays';
 import { fetchLeaf, fetchOften, fetchWhy, type OftenItem } from '../services/api';
 import { useRemote } from './common';
-import { tidy } from './tidy';
+import { tidy, withGo } from './tidy';
 
 const RANK = ['上吉', '次吉', '平', '凶', '大凶'];
 const MOST = 16, CHUNK = 8; // often 一次最多八天
@@ -22,6 +22,18 @@ export function WedSay({ dates, tip, cert }: { dates: string[]; tip: (d: string)
   const say = (d: string, f?: { yi: string[]; ji: string[] }) => tip(d) || (cert || !f ? '' : f.ji.includes('诸事不宜') ? '诸事不宜' : f.ji.includes('嫁娶') ? '忌嫁娶' : f.yi.includes('订婚定亲') ? '宜办喜事' : '不好不坏');
   const s = say(dates[0], fs?.[0]), full = !s ? '' : tip(dates[0]) ? `${s}。` : s === '宜办喜事' ? '平常说来，这天宜办喜事。' : s === '不好不坏' ? '平常说来，这天办喜事不好不坏，老黄历没说宜，也没说忌。' : `平常说来，这天${s}，办喜事最好另挑。`;
   return <p className="alm-teaser is-flat" role="status">{tidy(one ? `你问的${md(dates[0])}：${full}先选好新人的生肖，只知道一方也行，就告诉你这天合不合你们俩。` : `你问的${dates.map((d, i) => `${md(d)}${say(d, fs?.[i])}`).join('、')}。先选好新人的生肖，只知道一方也行，就告诉你哪天合你们俩。`)}</p>;
+}
+/** 领证还没选生肖的：先给往后头一个平常说来宜办喜事的上班日，填了再细挑（盲审六 x34m-6）。看的是和 WedSay 同一栏宜忌，不另出等级。 */
+export const wedOk = (f: { yi: string[]; ji: string[] }) => f.yi.includes('订婚定亲') && !f.ji.includes('嫁娶') && !f.ji.includes('诸事不宜');
+/** 从 from 起一段一段找，七周里没有就给空。 */
+export async function wedNear(from: string, ok: (d: string) => boolean): Promise<string> {
+  for (let i = 0; i < 7; i++) for (const d of (await fetchOften(addDays(from, i * CHUNK), CHUNK, [{ e: 'dinghun' }])).days) if (/吉/.test(d.tiers[0].tier) && ok(d.date) && wedOk(await fetchLeaf(d.date))) return d.date;
+  return '';
+}
+export function WedNear({ from, ok, area, go }: { from: string; /** 登记处上班的日子 */ ok: (d: string) => boolean; /** 按哪里的假日 */ area: string; go: (d: string) => void }) {
+  const r = useRemote(`wednear:${from}:${area}`, () => wedNear(from, ok));
+  if (r.error || r.data === '') return null;
+  return <p className="alm-teaser is-flat" role="status">{r.data ? <>{tidy('不分生肖看，最近宜办喜事的上班日是')}<button type="button" className="dj-inline" onClick={() => go(r.data!)}>{withGo(md(r.data))}</button><span className="pick-sum-line">{tidy('填了生肖再替你们细挑。')}</span></> : tidy('正在找最近的好日子…')}</p>;
 }
 export function SpanSay({ span, item, loadKey, doL, zang, ok, none, clash, out, rest, first, turn, tip, avoid, warn, name, cert, go }: { /** 只去领证：老书说的是办婚礼，图好记的照常去（盲审五 w52f-2、3） */ cert?: boolean; span: Span; item: OftenItem; loadKey: string; doL: string; zang?: boolean; /** 这几天里最好的那天：在别的月份的翻过去，没有卡的月历也停在那天 */ turn?: (d: string) => void; /** 只列工作日的（领证） */ ok: (d: string) => boolean; /** 一天都不剩时怎么说（他自己要避开的） */ none?: string; /** 他说了属什么（「属猴」） */ clash?: string; /** 那一段里一天能办的都没有：外面离得最近的一天（往后一年都没有给 null）；说了这句，下面的日子都不在里头 */ out?: { date: string; tier: string } | null; /** 翻到那一段后面的月份了 */ rest?: boolean; /** 下面卡上头一行推的那天：一样好的先说它，两处同一天 */ first?: string; /** 只问一天的，先说这一句（调休那天领证） */ tip?: string; avoid: (d: string) => boolean; warn: (d: { date: string; tier: string; wg?: string[] }) => string[]; /** 他选的叫法（面试、开庭） */ name: string; go: (d: string) => void }) {
   const n = Math.round((Date.parse(span.to) - Date.parse(span.from)) / 864e5) + 1, few = !!span.days && span.days.length > 1 && span.days.length <= 6 /* 点名问了几天的，逐天答 */, near = few || n <= MOST;
@@ -54,12 +66,13 @@ export function SpanSay({ span, item, loadKey, doL, zang, ok, none, clash, out, 
   const notes = [...w, !zang && qm === best.date && '这天是清明，民间少办喜事', !bad && best.only && !w.some((x) => /点能用/.test(x)) && dayOnly(best.only)].filter(Boolean).join('，');
   const goes = item.e === 'kaoshi'; // 日子多半由对方定的（面试）
   const bestSay = few ? (days.length > 1 && days.every((d) => d.tier === best.tier) ? (days.length < span.days!.length ? '能挑的都差不多，先看' : '都差不多，先看') : '挑一个的话，选') : top && best.tier === '平' ? `最近能${doL}的是` : '先看';
+  if (!one && !few && flat && !top && !notes && best.date === first && item.e !== 'saomu') return null; // 下面那张卡头一行就是「照你说的，这几天没有好日子」加这一天，不说两遍（盲审六 x32m-13）
   const go1 = goAnyway(item.e, best.tier, name);
-  const say = one ? (fix ? `你问的${when}：${folkGo(item.e, fix.slice(3))}，不用另挑。想另外择日的，看下面的日子。` : go1 ? `你问的${when}：${go1.startsWith(best.tier) || item.e === 'qiuyi' /* 要做手术的人，头一个字不给他看「凶」（盲审 s27） */ ? '' : `${best.tier}，`}${go1}${notes ? `；${notes}` : ''}。` : best.bare && !bad ? `你问的${when}：平，但白天没有合适的时辰。约好了的照常办，没约的看下面的日子。` /* 和月历上「没吉时」、下面荐的日子一个说法（盲审五 w27m-4） */ : bad && cert ? `你问的${when}：老书按办婚礼看${best.bare ? '白天没有好钟点' : `是${best.tier}`}；只去登记、图好记的，上班时间照常去。想讲究的，看下面的日子。` : bad ? `你问的${when}：${best.bare ? '白天没有能用的钟点' : best.tier}，不适合${doL}。能换的，看下面的日子；换不了的，点那天看几点好。` : `你问的${when}：${best.tier}，${top ? `可以${doL}` : `不好不坏，能${doL}`}${notes ? `；${notes}` : ''}。`)
+  const say = one ? (fix && item.e === 'kaiye' ? `你问的${when}：老店年后开门，照习俗开工就好。新店头一次开张，这天${best.tier}${/吉/.test(best.tier) ? '' : '，看下面的日子'}。` /* 两种人两句话，挨着说（盲审六 x32m-5） */ : fix ? `你问的${when}：${folkGo(item.e, fix.slice(3))}，不用另挑。想另外择日的，看下面的日子。` : go1 ? `你问的${when}：${go1.startsWith(best.tier) || item.e === 'qiuyi' /* 要做手术的人，头一个字不给他看「凶」（盲审 s27） */ ? '' : `${best.tier}，`}${go1}${notes ? `；${notes}` : ''}。` : best.bare && !bad ? `你问的${when}：平，但白天没有合适的时辰。约好了的照常办，没约的看下面的日子。` /* 和月历上「没吉时」、下面荐的日子一个说法（盲审五 w27m-4） */ : bad && cert ? `你问的${when}：老书按办婚礼看${best.bare ? '白天没有好钟点' : `是${best.tier}`}；只去登记、图好记的，上班时间照常去。想讲究的，看下面的日子。` : bad ? `你问的${when}：${best.bare ? '白天没有能用的钟点' : best.tier}，不适合${doL}。能换的，看下面的日子；换不了的，点那天看几点好。` : `你问的${when}：${best.tier}，${top ? `可以${doL}` : `不好不坏，能${doL}`}${notes ? `；${notes}` : ''}。`)
     : item.e === 'saomu' && qm <= span.to && bad ? `你问的${when}：清明当天（${short(qm)}）照习俗扫墓就好。想错开的，这几天都不算好，看下面的日子。` : `${item.e === 'saomu' && qm <= span.to ? `清明当天（${short(qm)}）照习俗扫墓就好。想错开的，` : ''}${top ? `你问的${when}有 ${top} 天好日子，${bestSay}` : flat ? `你问的${when}没有好日子，不好不坏能办的有 ${flat} 天，先看` : goes ? `你问的${when}没有特别好的日子，定了哪天都照常去。${worst.length && worst.length < days.length ? `能挑的，避开${worst.map((d) => md(d.date).replace(/（.*/, '')).join('、')}。` : ''}` : `你问的${when}没有适合${doL}的日子。${worst.length && worst.length < days.length ? `${item.e === 'chuxing' ? '行程定了的照常走，能挑的' : '非这几天不可的，'}避开大凶的${worst.map((d) => md(d.date).replace(/（.*/, '')).join('、')}。` : ''}`}`;
   return (
     <p className={`alm-teaser${top ? '' : ' is-flat'}`} role="status">
-      {tidy(one && tip ? say.replace('：', `：${tip}。这天`) : few ? `你问的${span.days!.map((x) => ((d) => `${md(x)}${d ? (d.bare ? '平，白天没有好钟点' : d.tier) : none ? '在你要避开的里头' : '不是上班日'}`)(days.find((d) => d.date === x))).join('、')}。${bad ? goes ? '定了哪天都照常去。' : `都不适合${doL}。` : bestSay}` : say)}{!one && !bad && <> <button type="button" className="dj-inline" onClick={() => go(best.date)}>{tidy(`${md(best.date)}，${best.tier}`)}<span className="go" aria-hidden="true"> ›</span></button>{notes && tidy(`；${notes}。`)}</>}{bad && !fix && outSay}
+      {tidy(one && tip ? say.replace('：', `：${tip}。这天`) : few ? `你问的${span.days!.map((x) => ((d) => `${md(x)}${d ? (d.bare ? '平，白天没有好钟点' : d.tier) : none ? '在你要避开的里头' : '不是上班日'}`)(days.find((d) => d.date === x))).join('、')}。${bad ? goes ? '定了哪天都照常去。' : `都不适合${doL}。` : bestSay}` : say)}{!one && !bad && <> <button type="button" className="dj-inline" onClick={() => go(best.date)}>{tidy(`${md(best.date)}，${best.tier}`)}<span className="go" aria-hidden="true"> ›</span></button>{notes && <><br />{tidy(`${notes}。`)}</>}</>}{bad && !fix && outSay}
     </p>
   );
 }

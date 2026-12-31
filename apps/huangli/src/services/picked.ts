@@ -18,7 +18,7 @@ export const INFO = 'huangli.picked.info.v1';
 export const EVT = 'huangli:picked';
 /** 每件事定了哪几天，早的在前。 */
 export type Picked = Partial<Record<EventId, string[]>>;
-export interface Info { /** 换过日子：手机日历里还留着的旧那天 */ o?: string; /** 放进过手机日历 */ c?: 1; /** 那条换过一回 */ w?: 1; /** 那条里写的钟点（没有钟点是空串），后来算的不一样好叫人换掉（r36-A） */ h?: string; /** 等级变好的那句哪天看过，第二天起不再说（N21-6） */ v?: string; /** 对方发来的那条链接（签过名的一串，只有生肖）：等级、钟点照他那边的说 */ g?: string; /** 有几处房子的：按哪一处挑的，'' 是家 */ at?: string; n?: string; /** 自己起的叫法认不出是店名、人家、地方的：原话只在「改名字」那格和「我的」那一行，别处照原来的事名（mang5b） */ r?: string; t?: string; s?: string; j?: string; a?: string }
+export interface Info { /** 定下以后发给过人 */ u?: 1; /** 发出去以后又换了日子：发的是哪天 */ f?: string; /** 换过日子：手机日历里还留着的旧那天 */ o?: string; /** 放进过手机日历 */ c?: 1; /** 那条换过一回 */ w?: 1; /** 那条里写的钟点（没有钟点是空串），后来算的不一样好叫人换掉（r36-A） */ h?: string; /** 等级变好的那句哪天看过，第二天起不再说（N21-6） */ v?: string; /** 对方发来的那条链接（签过名的一串，只有生肖）：等级、钟点照他那边的说 */ g?: string; /** 有几处房子的：按哪一处挑的，'' 是家 */ at?: string; n?: string; /** 自己起的叫法认不出是店名、人家、地方的：原话只在「改名字」那格和「我的」那一行，别处照原来的事名（mang5b） */ r?: string; t?: string; s?: string; j?: string; a?: string }
 
 const readJson = (key: string): Record<string, unknown> => {
   try {
@@ -58,7 +58,9 @@ function save(event: EventId, dates: string[], name?: string, r?: string): boole
   const info = Object.fromEntries(Object.entries(infos()).filter(([k]) => { const [e, d] = k.split('|'); return all[e as EventId]?.includes(d); }));
   // 换了一天，旧的那天放进过手机日历：记在新的这天上，说到删了为止（r12-N1）
   const left = old.find((d) => !dates.includes(d) && infos()[`${event}|${d}`]?.c) ?? old.map((d) => infos()[`${event}|${d}`]?.o).find((x) => x && !dates.includes(x));
-  for (const d of dates) if (!old.includes(d)) info[`${event}|${d}`] = { ...(n ? { n } : {}), ...(at !== undefined ? { at } : {}), ...(r ? { r } : {}), a: nowClock().day, ...(left ? { o: left } : {}) };
+  // 发给过人的，换了日子再发要说是改期（盲审六 x58f-2）
+  const gone = old.filter((d) => !dates.includes(d)), told = gone.find((d) => infos()[`${event}|${d}`]?.u) ?? gone.map((d) => infos()[`${event}|${d}`]?.f).find((x) => x && !dates.includes(x));
+  for (const d of dates) if (!old.includes(d)) info[`${event}|${d}`] = { ...(n ? { n } : {}), ...(at !== undefined ? { at } : {}), ...(r ? { r } : {}), a: nowClock().day, ...(left ? { o: left } : {}), ...(told ? { f: told } : {}) };
   const was = localStorage.getItem(KEY);
   try {
     // 只有一天的仍存成一个日期，旧版也读得懂
@@ -79,6 +81,13 @@ function save(event: EventId, dates: string[], name?: string, r?: string): boole
 }
 /** 放进过手机日历的（或就是从日历点回来的）那一天：不再给「加到日历」（r02-M）。没定下的不记。 */
 export const inCal = (e: EventId, d: string): boolean => !!infos()[`${e}|${d}`]?.c;
+/** 已定的这天发出去过。 */
+export function markSent(e: EventId, d: string): void {
+  const all = infos(), k = `${e}|${d}`;
+  if (readPicked()[e]?.includes(d) && !all[k]?.u) try { localStorage.setItem(INFO, JSON.stringify({ ...all, [k]: { ...all[k], u: 1 } })); } catch { /* 记不下：下回少说一句改期 */ }
+}
+/** 上回发出去的是哪天，后来改到 d 的。 */
+export const sentOld = (e: EventId, d: string): string | undefined => infos()[`${e}|${d}`]?.f;
 /** 对方发来、点了「就定这天」的：他那边的等级、钟点，往后两台手机一个说法（r12h-1）。 */
 export const toldAt = (e: EventId, d: string): Told | null => toldOf(infos()[`${e}|${d}`]?.g ?? '');
 export function markTold(e: EventId, d: string, g: string): void {
@@ -242,9 +251,9 @@ export function usePicked(): Picked {
 export const biz = () => comingDates('').some((x) => x.event === 'kaiye' || /^(年后开工|放假收工)$/.test(x.name));
 
 /** 日子由不得自己挑的：等级变了也不叫人换。 */
-export const HELD = new Set<EventId>(['qiuyi', 'qiusi', 'kaoshi']);
+export const HELD = new Set<EventId>(['qiuyi', 'qiusi', 'kaoshi', 'shangren' /* 公司定的（盲审六 x55f-Z4） */]);
 /** 自己定的那天算凶时照实说一句（日子改不了的几件不说，D-0039、D-0042）；哪一页都是这一句。 */
-export const badSay = (tier: string, alone?: boolean, blank?: boolean) => (blank ? `这天算${tier}` /* 「我家」一样没填，不是按他家算的（盲审 s06） */ : `这天对${alone ? '你' : '你家'}算${tier}`);
+export const badSay = (tier: string) => `这天算${tier}`; // 不写「对你家算凶」：多半谁办都是凶，读着像冲着他来的（盲审六 x02m-3）
 /** 算凶的那天后面跟着钟点：先说能改就换，钟点是给改不了的（App 实拍 209-7）。 */
 export const badHour = (bad = '', hour = '') => (bad && hour ? `${bad}，能改就换一天；改不了的，${hour}` : bad || hour);
 /** 日子还改得了、该照实说的：出远门、丧事、看病、考试、领证不说。 */

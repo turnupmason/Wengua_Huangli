@@ -81,7 +81,7 @@ export function goodHours<T extends Hour>(all: T[], off?: { has(zhi: string): bo
   const jh = !good.length && after && isDayHour(after.zhi) ? after : undefined;
   const far = farAvoid(left as unknown as ZiliaoHour[]);
   const jie = all.map((x) => jieClock(x)).find(Boolean) ?? undefined;
-  return { good, level, past, jh, after, far, h: jh ? jieAfterSpan(jh) : spanSay(good.map((x) => x.zhi)), v: spanSay(far), w: spanSay(left.filter((x) => x.verdict === '大凶' && !jieTag(x) && !'子丑寅亥'.includes(x.zhi)).map((x) => x.zhi)), jie };
+  return { good, level, past, jh, after, far, h: jh ? jieAfterSpan(jh) : spanSay(good.map((x) => x.zhi)), v: spanSay(far), w: spanSay(all.filter((x) => !hourGone(x.zhi, h) /* 冲家里人的大凶更要避，照列（盲审六 x52f-Z8） */ && x.verdict === '大凶' && !jieTag(x) && !'子丑寅亥'.includes(x.zhi)).map((x) => x.zhi)), jie };
 }
 
 /** 盘上一样好的不止这几个，为什么只挑这几个（A旧44：五个大吉只推巳时）：不在白天的、跑长途要避的各说一声（避开几点只在「出远门」那行说，32j-9）；没有别的给空。 */

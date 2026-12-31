@@ -601,8 +601,8 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 .dj-tintro-more > .dj-tintro-h { margin-top: 10px; }
 /* 第九轮回归（ios17-8）：说明与出处挪到工具页底 */
 .dj-tintro-foot { margin: 16px 0 0; padding-inline: 4px; font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-2); }
-/* 出处里的书名点开就是那本：字色不变，只留一条淡线；上下补到整行高，好点 */
-.dj-tintro-foot a { display: inline-block; padding: 12px 0; color: inherit; text-decoration: none; }
+/* 出处里的书名点开就是那本：字色不变，只留一条淡线；上下各补 6px 好点，行距和正文差不多，不像断开的几条（盲审六 x41m-23、x40f-9） */
+.dj-tintro-foot a { display: inline-block; padding: 6px 0; color: inherit; text-decoration: none; }
 .dj-tintro-foot u { text-decoration-color: var(--mo-3); text-decoration-thickness: 1px; text-underline-offset: 4px; }
 @media print { .dj-tintro { display: none; } }
 /* 小白通读第三轮：说明段末不剩一两个字单独一行 */

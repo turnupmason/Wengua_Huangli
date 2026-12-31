@@ -48,7 +48,7 @@ describe.each(['网页', 'App'])('%s', (where) => {
     render(sheet('join', { ...USER, id: `tried-${where}` }, 'free')); await screen.findByRole('button', { name: '开通会员' });
     expect([title(), inside()]).toEqual(['开通会员', '开通会员']);
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: '开通会员' })); });
-    expect(document.body.textContent).toContain('正在同步会员状态'); expect([title(), inside()]).toEqual(['我的账号', '我的账号']);
+    expect(document.body.textContent).toContain('会员正在开通'); expect([title(), inside()]).toEqual(['我的账号', '我的账号']);
   });
   it('开着的时候登录上、退出，标题跟着换', async () => {
     const v = render(sheet('join', null, 'free')); await act(async () => {}); fireEvent.click(where === 'App' ? screen.getByRole('button', { name: '已有账号，登录' }) : document.querySelector('.acct-primary')!);

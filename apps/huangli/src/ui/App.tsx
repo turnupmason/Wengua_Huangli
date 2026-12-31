@@ -110,13 +110,14 @@ function preparePick(moduleOnly = false) {
  * 第九轮 U4（v1-B1）：栏目渲染出错（如分包没下载完整，React 报「Lazy element type must resolve to a class or function」）不整页黑屏：
  * 就地说一句、给「重试」（整页重载，坏掉的分包缓存不复用）。换页（nav 变）时再试着画一次；不用 key，免得日课单换层时整页重建丢状态。
  */
-export class PageBoundary extends Component<{ children: ReactNode; nav: number }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
+export class PageBoundary extends Component<{ children: ReactNode; nav: number }, { failed: boolean; bug?: boolean }> {
+  state = { failed: false, bug: false };
+  /** 分包没下到的照旧说网络；程序自己的错不赖网络（盲审六 x37m-H1）。 */
+  static getDerivedStateFromError(e?: unknown) { return { failed: true, bug: e instanceof TypeError && !/fetch|import|module|load/i.test(e.message) }; }
   componentDidUpdate(prev: { nav: number }) { if (prev.nav !== this.props.nav && this.state.failed) this.setState({ failed: false }); }
   render() {
     if (!this.state.failed) return this.props.children;
-    return <p className="alm-state is-error" role="alert">这一页没打开：网络可能断了或太慢。<button type="button" onClick={() => location.reload()}>重试</button> <a href="#/fankui?t=3">一直打不开，告诉我们</a></p>;
+    return <p className="alm-state is-error" role="alert">{this.state.bug ? '这一页没打开：程序出了点错，不是你的网络。' : '这一页没打开：网络可能断了或太慢。'}<button type="button" onClick={() => location.reload()}>重试</button> <a href="#/fankui?t=3">一直打不开，告诉我们</a></p>;
   }
 }
 // 「典籍」频道整块按需加载（知识库、工具与 lunar-javascript 不进首屏）。
@@ -261,7 +262,8 @@ function Display() {
   const [l, setL] = useState(initialLang);
   // 绘制前就转好（首屏、切换都不闪）；开机按默认的不写进本机记录
   const [saved, setSaved] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(() => { try { return !!sessionStorage.getItem('huangli.setopen'); } catch { return false; } });
+  useEffect(() => { try { sessionStorage.removeItem('huangli.setopen'); } catch { /* 本来就存不了 */ } }, []); // 在这里换了时区重新打开的，面板还开着
   const firstSize = useRef(true);
   useLayoutEffect(() => {
     // 首屏字号已由入口设置。日签随缓存同时到达时，不要为尚未读过的正文强制排版或滚动。
@@ -367,6 +369,13 @@ const ACCOUNT_HASH = /^#\/account\/?$/;
 const joinAsked = (): AccountReason | null => (/[?&]join=1\b/.test(location.hash) ? 'join' : ACCOUNT_HASH.test(location.hash) ? 'account' : null);
 
 export function App() {
+  // 页面一下变短（收起、放回资料以后），手机上滚动停在页面外，底下露一大块空：拉回来（盲审六 x22m）
+  useEffect(() => {
+    if (typeof ResizeObserver !== 'function') return;
+    const ro = new ResizeObserver(() => requestAnimationFrame(() => { if (scrollY > 0 && scrollY + innerHeight > document.documentElement.scrollHeight + 1) scrollBy(0, -1); }));
+    ro.observe(document.body);
+    return () => ro.disconnect();
+  }, []);
   const [route, setRoute] = useState<Route>(() => {
     const first = parseRoute(location.hash);
     // 快速月历即将卸载。只接续键盘焦点，方向键浏览过的日期不等于选中日期。
@@ -526,13 +535,15 @@ export function App() {
   };
   const tab = route.page, inMine = /^(tixing|cunfen|guonian|renqing|shun|zhou|yue|fankui)$/.test(tab); // 「我的」里面的几页：给一条回去的路，顶上「我的」亮着（a031、a110～118）
   const jiaFrom = ((q) => (route.page === 'today' && q.get('jia') && /^#\/(?!today)/.test(q.get('back') ?? '') ? q.get('back')! : ''))(new URLSearchParams(location.hash.split('?')[1])); // 从「我的」来填「我家」的
+  const lit = jiaFrom ? parseRoute(jiaFrom).page : tab; // 「我家」摆在今日页里，从哪页来就亮哪一格
   // App 里面几页：返回固定在顶栏左边（iOS 的样子），滚到哪都点得到；正文顶上那一行由 feel-more.css 收起。点的就是页里那一处，回哪一层照它
-  const inner = hasNativeBridge() && (inMine || !!jiaFrom || (route.page === 'pro' ? /(?:^|&)(?:c|sample)=/.test(route.query) : 'hash' in route && /^#?\/(?:tuisuan|dianji)\/\w/.test(route.hash)));
+  const fromToday = route.page === 'pick' && route.pick.event !== 'all' && /^\/today(?:\?|$)/.test(from.current); // 从今日「常看」点进来的
+  const inner = hasNativeBridge() && (inMine || !!jiaFrom || fromToday || (route.page === 'pro' ? /(?:^|&)(?:c|sample)=/.test(route.query) : 'hash' in route && /^#?\/(?:tuisuan|dianji)\/\w/.test(route.hash)));
   /** 填完「我家」回去：从那页点来的退一步，还停在原来的地方；不是的换过去（盲审 s22：回来落在页底） */
   const leaveJia = (to: string) => { if (`#${from.current}` === to) return history.back(); history.replaceState(null, ''); location.replace(to); };
   /** 上一页就是要回的那页的，退一步，停在原来翻到的地方，和手势返回一样（盲审五 w46m-1）。 */
   const upTo = (to: string, go: () => void) => { const at = (h: string) => { try { return decodeURIComponent(h); } catch { return h; } }; return at(to) === at(`#${from.current}`) ? history.back() : go(); };
-  const goUp = () => { if (jiaFrom) return leaveJia(jiaFrom); if (route.page === 'tuisuan' && /^\/pick(?:\?|$)/.test(from.current)) return history.back(); /* 从搜索点来的回搜索，字还在（盲审三 t27m-12） */ if (inMine && /^\/(?:today|pick|pro|tuisuan|dianji)(?:\?|$)/.test(from.current)) return history.back(); /* 从今日页的设置进来的回今日页（盲审二 s22m-7） */ const el = UP.map((x) => document.querySelector<HTMLElement>(x)).find((x) => x); const to = inMine ? '#/wode' : `#/${tab}`; if (el) upTo((el as HTMLAnchorElement).hash ?? '', () => el.click()); else upTo(to, () => { location.hash = to; }); };
+  const goUp = () => { if (jiaFrom) return leaveJia(jiaFrom); if (fromToday) return history.back(); if (route.page === 'tuisuan' && /^\/pick(?:\?|$)/.test(from.current)) return history.back(); /* 从搜索点来的回搜索，字还在（盲审三 t27m-12） */ if (inMine && /^\/(?:today|pick|pro|tuisuan|dianji)(?:\?|$)/.test(from.current)) return history.back(); /* 从今日页的设置进来的回今日页（盲审二 s22m-7） */ const el = UP.map((x) => document.querySelector<HTMLElement>(x)).find((x) => x); const to = inMine ? '#/wode' : `#/${tab}`; if (el) upTo((el as HTMLAnchorElement).hash ?? '', () => el.click()); else upTo(to, () => { location.hash = to; }); };
   // iPhone、iPad 网页上头一次存下资料时说一句怎么留住（D-0040 第三节）：首屏出完再下载，下载不到就不说
   const [Tip, setTip] = useState<ComponentType | null>(null);
   useEffect(() => {
@@ -562,10 +573,10 @@ export function App() {
         </a>}
         <Display />
         <nav className="app-tabs" aria-label="主要">
-          <TabLinks tab={tab} />
+          <TabLinks tab={lit} />
         </nav>
         {/* D-0040 第六节：右上角是「我的」，账号在那一页第一行；不登录也有定好的日子、家里的日子，不顶着「登录」两个字 */}
-        <a href="#/wode" className={`app-acct${user ? ` is-in is-${ent.state}` : ''}`} aria-current={tab === 'wode' ? 'page' : inMine ? 'true' : undefined} aria-label={user ? `我的：${displayName(user)}，${{ checking: '正在确认会员', free: '免费版', member: '会员', error: '会员状态未取到' }[ent.state]}` : '我的'}>
+        <a href="#/wode" className={`app-acct${user ? ` is-in is-${ent.state}` : ''}`} aria-current={lit === 'wode' ? 'page' : inMine ? 'true' : undefined} aria-label={user ? `我的：${displayName(user)}，${{ checking: '正在确认会员', free: '免费版', member: '会员', error: '会员状态未取到' }[ent.state]}` : '我的'}>
           {user ? <>
             {user.avatar ? <img src={user.avatar} alt="" /> : <span className="app-acct-i" aria-hidden="true">{displayName(user).slice(0, 1).toUpperCase()}</span>}
             <span className="app-acct-s" aria-hidden="true">{{ checking: '…', free: '免费', member: '会员', error: '未取到' }[ent.state]}</span>
@@ -618,7 +629,7 @@ export function App() {
       {More && <More />}
       {/* 手机：频道放到屏幕底部（顶栏有 backdrop-filter，fixed 子元素会相对顶栏定位，所以另放一份在顶栏外） */}
       <nav className="app-tabbar" aria-label="主要">
-        <TabLinks tab={tab} icons />
+        <TabLinks tab={lit} icons />
       </nav>
       {sheet && (
         <AccountFrame still={still} reason={sheet} user={user} entitlement={ent} onClose={closeAccount}>

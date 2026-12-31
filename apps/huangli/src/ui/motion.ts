@@ -1,10 +1,12 @@
+import { land } from './stay';
 export function scrollBehavior(): ScrollBehavior {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
 }
 
 /** 收起一段很长的内容后，标题若已翻到屏幕上方（或被吸顶的顶栏盖住），翻回来（2026-12-14 交互自查）。标题须有 scroll-margin-top。 */
 export function backIntoView(el: Element | null | undefined) {
-  if (el && el.getBoundingClientRect().top < (parseFloat(getComputedStyle(el).scrollMarginTop) || 90)) el.scrollIntoView?.({ behavior: scrollBehavior(), block: 'start' });
+  // 走 land：不然 useStay 还照着刚收掉的那几行补位，一下甩到页底（盲审六 x03m-17）
+  if (el) land(() => { if (el.getBoundingClientRect().top < (parseFloat(getComputedStyle(el).scrollMarginTop) || 90)) el.scrollIntoView?.({ behavior: scrollBehavior(), block: 'start' }); });
 }
 
 /** 光标放进一格日期、下拉。手机上不放：App 里一聚焦就弹出日历、菜单，盖住这张表和「公历／农历」（同 ProView、toolKit）。 */
@@ -21,4 +23,11 @@ export function toBlank(find: () => Element | null | undefined) {
     focusBox(at);
   };
   setTimeout(go, 60);
+}
+
+/** 换了画面的那一下，快点两下的第二下不算数：会落在新画面的按钮、开关上（盲审六 x46m-5、7）。单独点的不拦。 */
+export function noDouble() {
+  const stop = (e: MouseEvent) => { if (e.detail > 1) { e.preventDefault(); e.stopPropagation(); } };
+  addEventListener('click', stop, true);
+  setTimeout(() => removeEventListener('click', stop, true), 600);
 }

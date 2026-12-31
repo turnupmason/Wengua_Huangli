@@ -22,7 +22,7 @@ describe('第二十九批收尾', () => {
     vi.stubGlobal('Capacitor', { isNativePlatform: () => true });
     at('2026-12-24T10:05'); const hash = '#/pick?e=jisi&m=2026-12&d=2026-12-26&zq=头七', zq = { 'huangli.zuoqi': JSON.stringify('2026-12-20') };
     const a = (await see(hash, { ls: zq, tag: 'q1' })).txt; expect(a).toContain('记下这些日子，到时说一声'); expect(a).not.toContain('到时提醒我');
-    const b = (await see(hash, { ls: { ...zq, 'huangli.family.v1': JSON.stringify([{ id: 'j', kind: 'ji', name: '外婆', m: 11, d: 12, from: '2026-12-20' }]) }, tag: 'q2' })).txt; expect(b).toContain('外婆的头七到七七、百日、每年的忌日都记下了'); expect(b).toContain('到日子提醒我');
+    const b = (await see(hash, { ls: { ...zq, 'huangli.family.v1': JSON.stringify([{ id: 'j', kind: 'ji', name: '外婆', m: 11, d: 12, from: '2026-12-20' }]) }, tag: 'q2' })).txt; expect(b).toContain('外婆的头七到七七、百日、每年的忌日都记下了'); expect(b).toContain('到时提醒我');
     vi.unstubAllGlobals();
   }, 60000);
   it('周堂写明是怎么来的', () => {

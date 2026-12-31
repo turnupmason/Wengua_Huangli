@@ -104,7 +104,7 @@ export function BirthInput({ label, value, onChange, required, name, bd, note, e
       {lunar && lib ? (
         <div className="alm-jia-lunar">
           {/* 第四轮 B-35：从 2027 往下划 70 下才到 1957，改成直接填年份 */}
-          <input aria-label="农历年（填四位数字，如 1957）" inputMode="numeric" placeholder="如：1957" maxLength={4} value={year} aria-describedby={zid} aria-invalid={!!problem && !l.y} onChange={(e) => {
+          <input aria-label="农历年（填四位数字，如 1957）" inputMode="numeric" placeholder="年，如 1957" maxLength={4} value={year} aria-describedby={zid} aria-invalid={!!problem && !l.y} onChange={(e) => {
             const raw = e.target.value.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
             const y = /^\d{4}$/.test(raw) ? Number(raw) : 0;
             apply({ ...l, y: y >= 1901 && y <= lastYear ? y : 0 }, raw);

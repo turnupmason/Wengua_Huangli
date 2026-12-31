@@ -115,7 +115,7 @@ describe('神诞与斋日', () => {
     const copied: string[] = [];
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (s: string) => { copied.push(s); } } });
     const open = async (mode: RegExp, d: string, q?: string) => {
-      const { container: c } = render(<ShendanTool />); fireEvent.click(btn(c, mode)); setDate(c, d);
+      const { container: c } = render(<ShendanTool />); fireEvent.click(btn(c, /^这一天$/)); setDate(c, d); fireEvent.click(btn(c, mode));
       if (q) fireEvent.change(c.querySelector('input[type=search]')!, { target: { value: q } });
       fireEvent.click(btn(c, /查一查/)); await waitFor(() => expect(text(c)).toMatch(/农历/)); return c;
     };

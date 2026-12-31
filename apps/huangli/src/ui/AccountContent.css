@@ -9,6 +9,7 @@
 .acct-lede { color: var(--mo-2); margin-bottom: 14px !important; }
 .acct-fine { margin-top: 14px !important; color: var(--mo-3); font-size: var(--fs-xs); line-height: 1.6; }
 .acct-fine a, .acct-legal a { color: var(--mo-2); }
+.acct-legal a, .acct-fine a[href='#/cunfen'] { padding-block: 15px; } /* 字还是一行，上下能点到 44px（盲审六 x45m-16） */
 .acct-note { margin-top: 10px !important; padding: 9px 12px; border-radius: 10px; background: var(--ji-bg); color: var(--mo); }
 .acct-dev { margin-top: 10px !important; padding: 6px 10px; border-radius: 10px; border: 1px dashed var(--jin); color: var(--jin); font-size: var(--fs-xs); }
 
@@ -108,7 +109,7 @@
 .acct-help a { display: inline-block; max-width: 100%; color: var(--mo); text-decoration: underline; text-underline-offset: 3px; }
 .acct-help .acct-email { display: flex; align-items: center; min-height: 44px; width: fit-content; font-size: var(--fs-sm); }
 .acct-pending .acct-link { padding: 0; text-align: left; }
-.acct-pending .acct-primary { margin-top: 10px; }
+.acct-pending .acct-primary, .acct-pending .acct-ghost { margin-top: 10px; }
 @media (max-width: 480px) {
   html:is([data-fs='2'], [data-fs='3']) .acct-plans { grid-template-columns: minmax(0, 1fr); }
 }
@@ -132,6 +133,7 @@
 .acct-plan-save { color: var(--ji); font: 600 var(--fs-xs)/1.5 var(--sn); }
 .acct-steps { padding: 14px 16px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--leaf); }
 .acct-folds { margin-top: 16px; }
+.app .acct-help + .acct-actions { padding-top: 0; border-top: 0; } /* 上面那块自带底线，不两条线夹一截空白（盲审六 x38m-13） */
 .app .acct-folds + .acct-actions { margin-top: 4px; border-top: 0; }
 .acct-folds > .acct-help { margin: 0; }
 .acct-folds > .acct-help + .acct-help { border-top: 0; }

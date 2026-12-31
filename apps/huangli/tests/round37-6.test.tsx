@@ -626,7 +626,7 @@ describe('第四轮：书里的字一个不改，只动排法（真机走查）'
   });
   it('窄格里「五月、七月」「四月初八」不从中间断', () => {
     const c = md('## 甲\n\n| 月 | 日 |\n|---|---|\n| 正月、五月、七月、十月 | 四月初八 |');
-    expect([...c.querySelectorAll('td .alm-nw')].map((e) => bare(e.textContent))).toEqual(['正月、', '五月、', '七月、十月', '四月初八']);
+    expect([...c.querySelectorAll('td .dj-w')].map((e) => bare(e.textContent))).toEqual(['正月、', '五月、', '七月、', '十月', '四月初八']);
     expect([...c.querySelectorAll('td')].map((e) => bare(e.textContent))).toEqual(['正月、五月、七月、十月', '四月初八']);
   });
   it('搜到大表靠下的一行：滚到那一行眼前，不停在表头', async () => {
@@ -714,7 +714,7 @@ describe('第四轮补件：长格拆行、长篇折起、标题录入话、灶�
   });
   it('年份连着顿号，折行时顿号不单独占一行', () => {
     const { container: c } = render(<Markdown src={'| 年 | 公元 | 诗 |\n|---|---|---|\n| 甲子 | 1924、1984 | 太岁 |'} path="dianji/x.md" links={links} />);
-    expect([...c.querySelectorAll('td .nobr')].map((x) => x.textContent)).toEqual(expect.arrayContaining(['1924、', '1984']));
+    expect([...c.querySelectorAll('td .dj-w')].map((x) => x.textContent)).toEqual(expect.arrayContaining(['1924、', '1984']));
   });
 });
 

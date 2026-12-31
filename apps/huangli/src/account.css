@@ -43,6 +43,7 @@ html:is(.acct-open, :has(.acct-backdrop)) { overflow: hidden; }
 .acct-backdrop.is-still, .acct-backdrop.is-still .acct { animation: none; }
 
 .acct-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 6px; }
+.acct:has(.acct-ask) .acct-head h2 { font: 600 var(--fs-md) var(--sn); letter-spacing: 0; color: var(--mo-2); } /* 下面那行大字才是标题（盲审六 x23f-21） */
 .acct-head h2 { margin: 0; font: 600 var(--fs-xl) var(--hd); letter-spacing: 0.04em; }
 .acct-x { width: 44px; height: 44px; margin-right: -10px; border: 0; border-radius: 50%; background: none; color: var(--mo-3); font-size: var(--fs-lg); cursor: pointer; }
 @media (hover: hover) { .acct-x:hover { background: var(--rule); color: var(--mo); } }

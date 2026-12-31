@@ -116,8 +116,8 @@ const ROWS: Row[] = [
   [['qiuyi'], '证件、病历先放一起', '放宽心，慢慢来', { night: '辛苦了，早点歇', fin: '辛苦了，好好歇着，身体上的事听医生的' }],
 ];
 const SANG: Errand = { ...BASE, eve: '要备的先备好', day: '慢慢来，累了就歇一歇', night: '辛苦了，早点歇', fin: '这几天辛苦了，好好歇一歇' };
-/** 寿材、寿衣、生基：人还在，提前备下的，不说「这几天辛苦了」。 */
-const AHEAD = ['shoumu', 'shengji', 'caishouyi'];
+/** 寿材、寿衣、生基：人还在，提前备下的，不说「这几天辛苦了」，也不当成家里在办丧事（盲审六 x11m-H3）。 */
+export const AHEAD: readonly string[] = ['shoumu', 'shengji', 'caishouyi'];
 /** 都认不出的（自己写的、日课单里的叫法）。 */
 const OTHER: Errand = { ...BASE, eve: '要用的、要约的，今晚看一眼', day: '不赶，慢慢来' };
 export function errandOf(name: string, event?: string, sang = false): Errand {

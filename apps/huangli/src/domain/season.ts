@@ -16,6 +16,7 @@ const ROWS: Row[] = [
   ['weiya', '尾牙', [12, 16], '商家做牙，拜土地公、请员工吃饭。', '拜土地公'],
   ['xiaonian', '北方小年', [12, 23], '送灶君、扫尘，广东叫「谢灶」。北方多在这天（廿三），南方多在第二天（廿四）。送灶在傍晚以后就好，不用另挑时辰。', ''],
   ['xiaonian2', '南方小年', [12, 24], '和前一天的北方小年一样，送灶君、扫尘，广东叫「谢灶」。南方多在这天（廿四），傍晚以后就好。', ''],
+  ['nian28', '年廿八', [12, 28], '广东、港澳、新马一带这天大扫除，叫「洗邋遢」；北方多在廿四扫。', ''],
   ['chuxi', '除夕', [12, 30], '贴春联、拜祖先、吃团年饭、守岁。', '贴春联、拜祖先', '贴春联、拜祖先赶在团年饭以前就好'],
   ['chuyi', '大年初一', [1, 1], '拜年、派红包。', '拜年', '拜年多在上午'],
   ['chuer', '正月初二', [1, 2], '多在这天回娘家拜年，也有地方在初三、初四。', '拜年'],
@@ -37,8 +38,8 @@ const ROWS: Row[] = [
 /** 家里有白事的头一年，过年这三天换说法；过年安排、提醒、首页、我们家的一年同一处（N26g-2）。 */
 const MOURN: Record<string, string> = { chuxi: '拜祖先，一家人吃顿团年饭，照家里长辈说的办。', chuyi: '在家陪陪家里人，照家里长辈说的办。', chuer: '回不回娘家，照家里长辈说的办。', longtaitou: '北方有吃春饼的习俗。' /* 不劝理发 */ };
 export const inMourning = (s: Season): Season => (MOURN[s.key] ? { ...s, what: MOURN[s.key], hour: s.key === 'chuxi' ? '拜祖先' : '', usual: undefined, mourn: true } : s);
-const QUIET = new Set(['chuer', 'chusan', 'chuqi']);
-/** 从 today 起一年里的应景日子，近的在前。all：连初二、初三、初七也要（过年安排、我们家的一年）。zao：家里廿三还是廿四送灶（RemindSet.zao，由调用的地方读了传进来），给了只留那一天，叫「小年，送灶」；没给两天都在（N15-5）。 */
+const QUIET = new Set(['nian28', 'chuer', 'chusan', 'chuqi']);
+/** 从 today 起一年里的应景日子，近的在前。all：连廿八、初二、初三、初七也要（过年安排、我们家的一年）。zao：家里廿三还是廿四送灶（RemindSet.zao，由调用的地方读了传进来），给了只留那一天，叫「小年，送灶」；没给两天都在（N15-5）。 */
 export function seasons(today: string, all = false, zao?: '23' | '24'): Season[] {
   const y = Number(today.slice(0, 4)), ly = lunarOf(today).y;
   const on = (at: Row[2], k: number) => {

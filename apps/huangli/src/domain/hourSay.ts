@@ -361,7 +361,8 @@ export function noonSay(hours: (H & { range: string })[], ban: Set<string> = new
   const pm = [...'午未申'].map((z) => (has(z) ? z : ' ')).join('').trim();
   if (!pm || has('辰') || has('巳')) return '';
   const half = usableWhenNone(hours, ban, win).after.find((h) => '辰巳'.includes(h.zhi));
-  return `上午${half ? `只有${afterLabel(half)}可以用` : ' 7–11 点没有吉时'}，午后有 ${pm.split(/ +/).map(windowText).join('、')}`;
+  // 11 点起的叫「中午」：不说「午后有 11–13 点」，和下面「11–13 点，中午」一个叫法（盲审六 x35m-2）
+  return `上午${half ? `只有${afterLabel(half)}可以用` : ' 7–11 点没有吉时'}，${pm[0] === '午' ? (pm[1] === '未' ? '中午起' : '中午') : '午后'}有 ${pm.split(/ +/).map(windowText).join('、')}`;
 }
 /**
  * 创始人 2026-12-18（D-0035 追加，R-YXJ-2D0-009）：婚嫁时段里能推荐的、不凶的都没有，只剩和新人相刑、相破、相害（F19 不推荐）的时辰时，

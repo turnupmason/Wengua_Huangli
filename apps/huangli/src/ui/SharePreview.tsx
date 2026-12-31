@@ -1,6 +1,6 @@
 /** 分享图预览窗里的内容：图、换个样子、换一句、带不带二维码、发或存。点了分享才取，连样式一起，不占首屏（ShareButtons.tsx SharePreview 是外壳）。 */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { deliverPng, lookAt, looksOf, nextOf, noQr, redrawOf, saidOf, setLook, setNoQr, shortOf, tipOf, type Looks } from '../domain/shareDelivery';
+import { deliverPng, lookAt, looksOf, nextOf, noQr, putWords, redrawOf, saidOf, setLook, setNoQr, shortOf, tipOf, wordsOf, type Looks } from '../domain/shareDelivery';
 import { PAD } from '../domain/products';
 import { inChat } from '../services/platform';
 import { scrollBehavior } from './motion';
@@ -45,7 +45,7 @@ export default function SharePreviewBox({ file, close }: { file: File; close: ()
   const [long, setLong] = useState<File | null>(first.long);
   const [tall, setTall] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState('');
+  const [msg, setMsg] = useState(''), [fresh, setNew] = useState('');
   const cur = tall ? long : pics[at];
   const many = looks.names.length > 1 && !tall;
 
@@ -94,6 +94,8 @@ export default function SharePreviewBox({ file, close }: { file: File; close: ()
     setPics(l.names.map((_, i) => (!tall && i === at ? f : null)));
     setLong(tall ? f : null);
   };
+  const words = wordsOf.get(file);
+  const copy = () => putWords(words!).then((left) => setMsg(left ? '没能复制。关上这张图，到页面最下面再点「复制文字」' : '文字已复制'), () => setMsg('没能复制，请稍后再试'));
   const flipQr = () => { setNoQr(!noQr()); void redo(looks); };
   // 天天发的，不想每天开头都一样：换成当天别的一句（N13g-3）
   const next = nextOf.get(src);
@@ -101,7 +103,7 @@ export default function SharePreviewBox({ file, close }: { file: File; close: ()
     const f = await next!.go();
     if (!f) return null;
     const l = open(f).looks;
-    setSrc(f); setLooks(l); setTimeout(() => setMsg('换了一句'));
+    setSrc(f); setLooks(l); setTimeout(() => setMsg('换了一句')); setNew(saidOf.get(f) ?? '');
     return tall ? l.long!() : f;
   });
   // 第十轮 p38-6：短版发小红书、朋友圈不被裁；要全的换长图，点了才画
@@ -126,10 +128,10 @@ export default function SharePreviewBox({ file, close }: { file: File; close: ()
           </div>
         </>
       ) : <div className={`share-one${tall ? ' is-tall' : ''}`}><Pic file={cur} alt={['要分享的图片', cur && saidOf.get(cur)].filter(Boolean).join('：')} /></div>}
-      <p className="share-preview-tip" role="status">{msg ? tidy(msg) : tidyUser(hold ? `${tipOf.get(src) ?? ''}长按图片，就能发给朋友、存进相册。` : tipOf.get(src) ?? `${PAD ? '' : '手机上'}长按图片也能存。`)}{next && <button type="button" className="dj-inline" disabled={busy} onClick={another}>{next.say}</button>}{first.qr && <button type="button" className="dj-inline" disabled={busy} onClick={flipQr}>{noQr() ? '带上二维码' : '不带二维码'}</button>}</p>
+      <p className="share-preview-tip" role="status">{msg ? <>{tidy(`${msg.replace(/。$/, '')}。`)}{msg === '换了一句' && <span className="sr">{fresh}</span>}</> : tidyUser(hold ? `${tipOf.get(src) ?? ''}长按图片，就能发给朋友、存进相册。` : tipOf.get(src) ?? `${PAD ? '' : '手机上'}长按图片也能存。`)}{next && <button type="button" className="dj-inline" disabled={busy} onClick={another}>{next.say}</button>}{first.qr && <button type="button" className="dj-inline" disabled={busy} onClick={flipQr}>{noQr() ? '带上二维码' : '不带二维码'}</button>}{words && <button type="button" className="dj-inline" onClick={() => void copy()}>复制文字</button>}</p>
       <div className="share-preview-btns">
         {!hold && <button type="button" onClick={deliver} disabled={!cur}>{canShare ? '分享' : '存成图片'}</button>}
-        {looks.long && <button type="button" className="is-plain" disabled={busy} onClick={swap}>{tall ? '换短版' : '换长图'}</button>}
+        {looks.long && (tall || !at) /* 长图只有撕页一种，挑了大字的不给（盲审六 x58f-6） */ && <button type="button" className="is-plain" disabled={busy} onClick={swap}>{tall ? '换短版' : '换长图'}</button>}
         <button type="button" className="is-plain" onClick={close}>关闭</button>
       </div>
     </div>

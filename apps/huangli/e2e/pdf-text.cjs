@@ -57,7 +57,8 @@ function near(text, chunk) {
   if (text.includes(chunk)) return true;
   const cs = [...chunk]; if (cs.length < 6) return false;
   for (let i = 0; i < cs.length; i++) for (let j = i; j < cs.length; j++) if (text.includes(cs.filter((_, k) => k !== i && k !== j).join(''))) return true;
-  return false;
+  // 正文换成宋体后，「口」读出来是形近的部首（⼜、又）：只有这一个字认错算有，别的字照旧不许差（盲审六 x35m-19）
+  return cs.includes('口') && new RegExp(cs.map((c) => (c === '口' ? '.' : c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join('')).test(text);
 }
 
 module.exports = { pdfPages, plain, near };

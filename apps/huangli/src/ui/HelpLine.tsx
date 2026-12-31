@@ -39,7 +39,7 @@ export function HelpLine({ loud, from, bare }: { loud?: boolean; from?: string; 
   return (
     <div className="no-print" style={{ margin: '12px 0' }}>
       <button type="button" aria-expanded={on} onClick={() => setOn(!on)} style={{ minHeight: 44, padding: 0, border: 0, background: 'none', color: 'var(--mo-2)', font: '400 var(--fs-sm)/1.6 var(--sn)', textAlign: 'left', cursor: 'pointer' }}>
-        {from ? <span className="alm-nw">不方便让{from}知道的，</span> : bare ? <span className="alm-nw">遇到急事、难事：</span> : <><span className="alm-nw">心里撑不住，</span><span className="alm-nw">或者正有危险：</span></>}<span className="alm-nw" style={{ textDecoration: 'underline', textUnderlineOffset: 4 }}>{from ? '先看这里' : '找人帮忙'}</span><span aria-hidden="true"> {on ? '⌃' : '›'}</span>
+        {from ? <span className="alm-nw">不方便让{from}知道的，</span> : bare ? <span className="alm-nw">遇到急事、难事：</span> : <><span className="alm-nw">心里撑不住，</span><span className="alm-nw">或者正有危险：</span></>}<span className="alm-nw"><span style={{ textDecoration: 'underline', textUnderlineOffset: 4 }}>{from ? '先看这里' : '找人帮忙'}</span><span aria-hidden="true"> {on ? '⌃' : '›'}</span></span>
       </button>
       {on ? <HelpCard kind={from ? 'harm' : 'all'} /> : loud && <PhoneLine />}
     </div>

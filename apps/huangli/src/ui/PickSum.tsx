@@ -18,11 +18,11 @@ export function PickSum({ title, note, good, rows, more, wait, say, list, go, ne
     <button key={r.date} type="button" className={`pick-sum-row${first ? ' is-first' : ''}`} onClick={() => go(r.date)}>
       {/* 带年份的在 320 超大字号里一行放不下，括号前可以折；等级跟着「（周四）」走，不单剩一个「平」 */}
       <span>{r.pre}<b className="alm-nw">{day}</b>{wk && <span className="zw zh" />}<span className="alm-nw">{wk && <b><span className="pq-l">（</span>{wk}</b>} <em className={`seal${r.tier === '上吉' ? ' is-top' : ''}`} data-lv={r.tier}>{r.tier}</em></span></span>
-      <small>{tidy(r.say)}</small>
+      <small>{(r.say.match(/[^。]+。?/g) ?? []).map((x, i) => <span key={i} className="pick-sum-line">{tidy(x)}</span>) /* 一句一行，几件事不连成一串（盲审六 x34m-21、x04f-9） */}</small>
     </button>
   );
   const says = /^(为什么[^：]*)：(.+)$/.exec(say) ?? [], head = says[1] ?? (/部书/.test(say) ? '书上怎么说' : '');
-  const inner = [!!none && !(say === none && rows.length + (wait ? 1 : 0) < 2) && <p key="none">{tidy(none)}</p>, children];
+  const inner = [!!none && !(say === none && rows.length + (wait ? 1 : 0) < 2) && <p key="none">{tidy(none.replace(/^为什么：/, '')) /* 外面那颗钮就叫「为什么」（盲审六 x23f-2） */}</p>, ...Children.toArray(children).filter((x) => x !== '') /* 空字也算一个：折起来的点开是空的（盲审六 x10f-3） */];
   return (
     <div className={`alm-teaser pick-sum${good ? '' : ' is-flat'}`} role="status">
       <p className="pick-sum-title" role="heading" aria-level={2} /* 读屏按标题跳得到（盲审二 s20f-M5） */>{tidy(title)}{note && <small>{tidy(note)}</small>}</p>

@@ -21,7 +21,7 @@ describe('家里的日子', () => {
     render(<FamilyDays />);
     fireEvent.click(btn('＋ 记一个日子'));
     fireEvent.click(btn('记下'));
-    expect(screen.getByRole('alert').textContent).toMatch(/是谁/);
+    expect(screen.getAllByRole('alert').map((x) => x.textContent!.replace(/\u2060/g, '')).join('；')).toMatch(/写.*；选一下/); // 哪格没填，那格底下各写一句（盲审六）
     fireEvent.change(screen.getByLabelText('谁的'), { target: { value: '奶奶' } });
     fireEvent.change(screen.getByLabelText('农历几月'), { target: { value: '12' } });
     fireEvent.change(screen.getByLabelText('农历初几'), { target: { value: '20' } });
@@ -37,7 +37,7 @@ describe('家里的日子', () => {
     expect(readFamily()).toMatchObject([{ kind: 'birth', m: 12, d: 20 }, { kind: 'ji', m: 11, d: 24, from: '2024-01-05' }]);
     expect(text()).toMatch(/爸爸的忌日1月1日（周五），还有10天农历冬月廿四，三周年/);
     fireEvent.click(screen.getAllByRole('button').find((b) => b.textContent!.replace(/\s/g, '').startsWith('奶奶的农历生日'))!); // D-0042 L04-2：点开这一行才有「去掉」
-    fireEvent.click(btn('去掉奶奶的农历生日'));
+    fireEvent.click(btn('去掉：奶奶的农历生日'));
     expect(readFamily()).toHaveLength(1);
   });
   it('发给家人：先说清谁拿到都能看；自己那条要写家里人怎么叫', async () => {

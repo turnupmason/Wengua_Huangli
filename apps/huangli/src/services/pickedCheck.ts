@@ -9,7 +9,7 @@ import { plainXz, xzOwners } from '../domain/plain';
 import { say } from '../domain/say';
 import { fetchOften, fetchTeaser, fetchWhy } from './api';
 import { holidayDefault } from './holidayRegion';
-import { gzFor, leadBirth, loadStore, meBirth, type Jia, type JiaStore } from './jia';
+import { gzFor, loadStore, meBirth, type Jia, type JiaStore } from './jia';
 import type { Couple } from '../domain/almanacShared';
 import { pickDefaults } from './pickArgs';
 import { EVT, HELD, INFO, badSay, canBad, comingDates, daysTo, infos, readPicked, toldAt, useTick, type Coming, type Info } from './picked';
@@ -114,8 +114,8 @@ export async function badLines(list: Coming[] = comingDates(nowClock().day)): Pr
 }
 /** 没重算过的，照定的时候记下的等级。 */
 function linesOf(xs: Coming[], cs: PickChange[]): Map<string, string> {
-  const out = new Map<string, string>(), all = infos(), j = jiaNow();
-  for (const x of xs) { const t = cs.find((c) => c.event === x.event && c.date === x.date)?.to ?? all[`${x.event}|${x.date}`]?.t ?? nowTier.get(`${x.event}|${x.date}`); if (t?.includes('凶')) out.set(`${x.event}|${x.date}`, badSay(t, j.single && !j.kids?.length, !leadBirth(j) && !j.shan)); }
+  const out = new Map<string, string>(), all = infos();
+  for (const x of xs) { const t = cs.find((c) => c.event === x.event && c.date === x.date)?.to ?? all[`${x.event}|${x.date}`]?.t ?? nowTier.get(`${x.event}|${x.date}`); if (t?.includes('凶')) out.set(`${x.event}|${x.date}`, badSay(t)); }
   return out;
 }
 /** 页面用的同一份。 */

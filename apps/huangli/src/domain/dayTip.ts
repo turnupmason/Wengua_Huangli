@@ -90,12 +90,12 @@ export function plainTip(d: string, jianchu: string): DayTip {
 /** 换月的十二个节：交节前的时辰按上个月算，理发这类白天常常挑不出时辰，不拿它当这天能做的小事。 */
 const JIE = /^(立|惊蛰|清明|芒种|小暑|白露|寒露|大雪|小寒)/;
 /** 这天能做的一件小事。 */
-export function dayTip(leaf: Pick<AlmanacLeafData, 'date' | 'ji' | 'tiers' | 'xiao'> & { jianchu?: string; jieqi?: string }): DayTip {
+export function dayTip(leaf: Pick<AlmanacLeafData, 'date' | 'ji' | 'tiers' | 'xiao'> & { jianchu?: string; jieqi?: string; lunarLabel?: string }): DayTip {
   const n = dayNo(leaf.date) + 4, turn = Math.floor(n / 14); // 加 4：1970-01-01 是星期四
   const ok = (x: Small) => !x.ids.some((id) => /凶/.test(leaf.tiers?.[id] ?? '') || leaf.ji.includes(LABEL.get(id)!));
   const bad = leaf.ji.some((x) => /诸事不宜|月忌|杨公忌|月破/.test(x));
   const slot = at(SLOT, n);
   const xie = slot.xie?.find((x) => leaf.xiao?.includes(x.q) && ok(x) && !(x === TI && JIE.test(leaf.jieqi ?? '')));
-  const x = xie ? { ...xie, book: '协纪辨方书' } : slot.yao && !bad && ok(slot.yao) ? { ...slot.yao, book: '宿曜经' } : undefined;
+  const x = xie ? { ...xie, book: '协纪辨方书' } : slot.yao && !bad && ok(slot.yao) && !(slot.yao === XIN_YI && (/^(十月初一|七月十五)$/.test(leaf.lunarLabel ?? '') || leaf.jieqi === '清明')) /* 给先人送寒衣、祭祖的日子不叫人穿新衣（盲审六 x54m-10） */ ? { ...slot.yao, book: '宿曜经' } : undefined;
   return x ? { d: leaf.date, t: at(x.t, turn), s: at(x.s, turn), book: x.book, q: x.q, ...(x.ids[0] ? { k: showLabel(LABEL.get(x.ids[0])!) } : {}) } : plainTip(leaf.date, leaf.jianchu ?? '');
 }

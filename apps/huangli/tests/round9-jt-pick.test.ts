@@ -116,7 +116,7 @@ describe('A-25：日历读屏按实际原因写（禄日、贵人），不一律
   it('读屏、图例不再写死「相合，升了一等」', () => {
     const s = pickSource;
     expect(s).not.toMatch(/'相合，升了一等' : '不合，降了一等'/);
-    expect(s).toMatch(/ \$\{lv\}\$\{mv \? `（\$\{moveWhy\(c\.judged!\)\}）`/); // fix14 K12 补：节令当天读屏另写「节令，照习俗当天办」
+    expect(s).toMatch(/ \$\{moveWhy\(c\.judged!\)\}`/); // fix14 K12 补：节令当天读屏另写「节令，照习俗当天办」
   });
   it('禄日升等的原因句', () => {
     expect(plainXz('本命丁禄在午日', true, false, {}).replace(/^这天/, '').replace(/（[^）]*）/g, '').replace(/，古书说.*$/, '')).toMatch(/禄/);
@@ -169,7 +169,7 @@ describe('A-32 未改，维持 F-72（D-0022）：最好一天按等级叫', () 
     // fix14 K20（k12）：按远近排的（宝宝的事、丧事）第一天叫「最近能用」，「最吉／本月最好」只给等级排第一的那天
     expect(pickSource).toContain("const starWord = atWin ? '工作日里最好' : `${mWord}最好`;"); // 结论卡和名单同一处取（D-0047 第 257 条）
     expect(pickSource).toMatch(/<em className="seal is-best">\{tierOf\(f\) === '上吉' \? '最吉' : atWin \? starWord : filtering \? '筛选内最好' : zang \? '优先考虑' : starWord\}<\/em> : bestDates\.has\(f\.date\) && rank\.byDate && <em className="seal is-best">\{urgent \? urgentRank\.tag : kidFrom \? kidTag : '最近能用'\}<\/em>/);
-    expect(src('ui/ProView.tsx')).toMatch(/const bestSeal = rank\.best\.length \? \(rank\.byDate \? nearTag : tierOf\(rank\.best\[0\]\) === '上吉' && !tight \? '最吉' : poorBest \|\| tight \|\| tierOf\(rank\.best\[0\]\) === '平' \? '相对好一点' : '最好'\)/);
+    expect(src('ui/ProView.tsx')).toMatch(/const bestSeal = rank\.best\.length \? \(rank\.byDate \? nearTag : tierOf\(rank\.best\[0\]\) === '上吉' && !tight \? '最吉' : poorBest \|\| tierOf\(rank\.best\[0\]\) === '平' \? '相对好一点' : tight \? '候选里最好' : '最好'\)/);
   });
 });
 
@@ -220,7 +220,7 @@ describe('A-14：丧事按远近排后，总述按候选里最好的等级说', 
 
 describe('C-19（u5）：交节当天子时盘上写「前一天」', () => {
   it('时辰盘', () => {
-    expect(src('ui/HourViews.tsx')).toMatch(/h\.zhi === '子' \? <>前一天<br \/>23–1<\/>/); // 两行：一行装不下格子
+    expect(src('ui/HourViews.tsx')).toMatch(/h\.zhi === '子' \? <><span className=\"sr\">前一天 <\/span>23–1<\/>/); // 格里只留钟点，读屏和点开那格照写「前一天」（盲审六 x23f-17）
   });
 });
 

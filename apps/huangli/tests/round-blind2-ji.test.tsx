@@ -58,7 +58,7 @@ describe('出行：白天只有一两段能用的（s19m-4、s28m-18）', () => 
 
 it('付款页：App 里几处说的取消期限是同一个；写明最晚哪天、每个账户一次（s21f-1、8）', () => {
   const app = trialSteps(7, true, '2027-01-06').join('');
-  expect(app).toContain('提前至少 24 小时'); expect(app).toContain('最晚1月4日'); expect(app).toContain('只能试一次');
+  expect(app).toContain('至少提前 24 小时'); expect(app).toContain('最晚1月4日'); expect(app).toContain('只能试一次');
   expect(trialNote(true)).not.toContain('在那之前取消不收钱');
   expect(trialSteps(7, false, '2027-01-06').join('')).not.toContain('最晚');
 });

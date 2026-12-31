@@ -46,9 +46,9 @@ export function ShunView() {
         <p>{tidy(`${md(days[0])}到${md(days[days.length - 1])}。漏了的，点那天补上，往前 7 天都行。`) /* 几月写在这里，格子里只写日，不折行（iPhone 实拍 App-82） */}</p>
         <div className="shun-cal" role="group" aria-label="最近五周，点一天看或补记">
           {[...WEEK].map((w) => <span key={w} aria-hidden="true">{w}</span>)}
-          {days.map((d, i) => {
-            const week = Math.floor(i / 7) * 7, x = all[d], off = d > today || (!x && d < plus(today, -7)); // 补不了的那几格压暗，不像能点
-            return <button key={d} type="button" disabled={off} aria-pressed={d === at} data-v={x?.v} aria-label={`${md(d)}，${x ? SHUN_WORD[x.v] : d > today ? '还没到' : off ? '没记，过了 7 天补不了' : '没记'}`} onClick={() => { setAt(d); setErr(''); }}><b>{Number(d.slice(8))}</b>{days.slice(week, week + 7).some((v) => all[v]) && <small>{x ? SHUN_WORD[x.v] : ''}</small> /* 一整排都没记的，数字在格子正中（盲审五 w38m-L8） */}</button>;
+          {days.map((d) => {
+            const x = all[d], off = d > today || (!x && d < plus(today, -7)); // 补不了的那几格压暗，不像能点
+            return <button key={d} type="button" disabled={off} aria-pressed={d === at} aria-current={d === today ? 'date' : undefined} data-v={x?.v} aria-label={`${md(d)}，${x ? SHUN_WORD[x.v] : d > today ? '还没到' : off ? '没记，过了 7 天补不了' : '没记'}`} onClick={() => { setAt(d); setErr(''); }}><b>{Number(d.slice(8))}</b>{x && <small>{SHUN_WORD[x.v]}</small> /* 没记的，数字在格子正中（盲审五 w38m-L8、盲审六 x38m-12） */}</button>;
           })}
         </div>
         <div className="shun-ask"><b>{name}{all[at] ? '' : '还没记'}</b>{can ? <ShunButtons day={at} name={name} onErr={setErr} /> : <span>{all[at] ? SHUN_WORD[all[at].v] : tidy('过了 7 天，不补了')}</span>}</div>

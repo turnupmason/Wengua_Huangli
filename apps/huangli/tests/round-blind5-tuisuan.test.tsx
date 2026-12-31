@@ -61,7 +61,7 @@ it('出行：这天往那边不看好的，不说哪个时辰「更合适」；�
   open('chuxing'); fireEvent.change(dates()[0], { target: { value: '2027-02-10' } }); fill(/往哪边去/, '东南'); await press('看出行');
   await until(/往东南这天哪个钟点都不太顺，目的地改不了的挑巳时/);
   expect(result()).toContain('书上不看好这一边'); expect(result()).not.toContain('更合适'); expect(result()).not.toContain('有好有坏');
-  const t = await copy(); expect(t).toContain('2027年2月10日：出行'); expect(t).toContain('往东南：书上不看好这一边'); expect(t).toMatch(/能改就改到2027年2月\d+日（.吉）；日子定了的照常去/); expect(t).toContain('非去不可，几点出发好');
+  const t = await copy(); expect(t).toContain('2027年2月10日：出行'); expect(t).toContain('往东南：书上不看好这一边'); expect(t).toMatch(/能改就改到2027年2月\d+日（.吉）；日子定了的照常去/); expect(t).toMatch(/往东南去，几点出发好：/);
 }, 30000);
 
 it('宿曜两个人：推荐见面的日子，不又列进「要缓一缓」', async () => {
@@ -123,7 +123,7 @@ it('宿曜两个人有一方没满 18 岁：和合婚同一句提醒，不催见
 it('分享出去的说全：本命从最近的日子列起、说另有几天；宿曜选了谁写谁；迎亲带婚期和属相；做七不叫人扫空表（w48m-4～7）', async () => {
   put({ name: '我家', engaged: true, birth: '2000-08-12', nvBirth: '1995-03-20' });
   open('benming'); await press('新郎'); await press('看本命'); await waitFor(() => expect(document.querySelector('.bm-result .dj-ans-head')).toBeTruthy(), { timeout: 20000 });
-  expect(await copy()).toMatch(/大事避开的日子：1月7日（最正）、1月19日、1月31日，冲得最正的另有 \d+ 天/);
+  expect(await copy()).toMatch(/大事避开的日子：1月7日（最正）、1月19日、1月31日，冲得最正的还有\d+月\d+日、\d+月\d+日、\d+月\d+日等 \d+ 天/);
   cleanup(); drafts.clear(); open('suyao'); await press('新娘'); await press('看本命宿'); await until(/宿曜说宜不宜/);
   const t = await copy(); expect(t).toMatch(/新娘的本命宿是.宿/); expect(t).not.toMatch(/我的|朋友|from=1/);
   cleanup(); drafts.clear(); open('yingqin'); fireEvent.change(document.querySelector('.dj-tool form select')!, { target: { value: '亥' } }); fireEvent.change(dates()[0], { target: { value: '2027-05-24' } }); await act(async () => { fireEvent.submit(document.querySelector('.dj-tool form')!); }); await until(/新娘上下车面朝/);

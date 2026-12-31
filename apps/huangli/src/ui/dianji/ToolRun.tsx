@@ -1,12 +1,12 @@
 /** 推算每一项各自成包，打开哪一项只下哪一项；免费那次的说明和那次的结果也在这里管。 */
 import { useEffect, useState, type ComponentType } from 'react';
-import { dropSaved, markToolTried, toolLeft, toolSaved, toolTried, trialNote } from '../../domain/dianji';
+import { KEEP_LAST, dropSaved, keepLast, markToolTried, toolLeft, toolSaved, toolTried, trialNote } from '../../domain/dianji';
 import { CALENDAR_ONLY } from '../../domain/flags';
 import { useJiaStore } from '../../services/jia';
 import { afterFirstView } from '../../services/startup';
 import { lazyRetry } from '../shell';
 import { tidy } from '../tidy';
-import { SaveTa, TrialCtx, forgetTyped, zxOtherSet, type Trial } from './toolKit';
+import { KeepCtx, SaveTa, TrialCtx, forgetTyped, zxOtherSet, type Trial } from './toolKit';
 import { SetPick, readyLate } from './toolBase';
 import { readyShare } from './toolShareLazy';
 import './toolResults.css';
@@ -49,13 +49,16 @@ export default function Tools({ id, trial, spent }: { id: string; trial?: boolea
   // 第六轮 I-30：坐向那次是按别的一套算的，结果不在下面，页顶不说「下面是你那次算的结果」
   const below = !!trial && used && saved !== undefined && !(id === 'zuoxiang' && zxOtherSet(saved, store.sets[store.cur] ?? {}));
   const ctx: Trial = { spent: used, saved, tail: below ? tail : null, note: trialNote(id, used, below), spend: (input) => (markToolTried(id, input), setUsed(toolTried(id)), setSaved(input)) };
+  const [keep] = useState(() => (KEEP_LAST.has(id) ? (input: unknown) => { keepLast(id, input); setSaved(input); } : null));
+  const clear = <button type="button" className="dj-inline" onClick={() => { dropSaved(id); forgetTyped(); setSaved(undefined); setTurn((n) => n + 1); }}>清掉填的和结果</button>;
   // 会员状态是开页以后才核到的：trial 那一刻由有变无，工具要还在树上原来的位置，不然整个重挂，刚打的字、刚出的求助卡都没了（mang5a）
   return (
     <TrialCtx.Provider value={trial ? ctx : null}>
       {trial && used && !below && <p className="alm-state" role="note">{tidy(ctx.note)}</p>}
-      <ToolOf key={turn} id={id} />
+      <KeepCtx.Provider value={trial ? null : keep}><ToolOf key={turn} id={id} /></KeepCtx.Provider>
       {/* 有结果可看的，头一屏先是结果，「用过了」跟开通按钮放在结果后面 */}
-      {trial && below && <p className="alm-state" role="note">{tidy(ctx.note)}{!toolLeft(id) && <>{' '}<button type="button" className="dj-inline" onClick={() => { dropSaved(id); forgetTyped(); setSaved(undefined); setTurn((n) => n + 1); }}>清掉填的和结果</button></> /* 免费用完后锁住了，两个人的生日也要清得掉（盲审五 w60m-1） */}</p>}
+      {trial && below && <p className="alm-state" role="note">{tidy(ctx.note)}{!toolLeft(id) && <>{' '}{clear}</> /* 免费用完后锁住了，两个人的生日也要清得掉（盲审五 w60m-1） */}</p>}
+      {!trial && keep && saved !== undefined && <p className="alm-state no-print" role="note">{tidy('填的和结果留在这台设备上，下次打开还在。')} {clear}</p>}
       {trial && <div ref={setTail} />}
     </TrialCtx.Provider>
   );

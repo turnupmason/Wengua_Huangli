@@ -90,7 +90,7 @@ describe('N1–N10 与几条低的', () => {
   });
   it('N9、N5：核对单、定稿区不两个括号连着', () => {
     expect(pro).toContain("joinParen(proXz(x, pl).replace(/（小有不利）/, ''), '（降一等）')");
-    expect(pro).toContain('<li key={t}>{tidy(joinParen(t, '); // 第三十三批：定稿前核对改成列表，记号交给样式
+    expect(pro).toContain('chongs.map((t) => joinParen(t, '); // 第三十三批：定稿前核对改成列表，记号交给样式
   });
   it('N10：来不及排纳采、安床只说一遍', () => {
     expect(pro).not.toContain('前面排不下${soonLack');

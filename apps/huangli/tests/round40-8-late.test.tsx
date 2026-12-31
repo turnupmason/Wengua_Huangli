@@ -174,3 +174,26 @@ it('解梦：认急事的那套没到就点「解梦」，号码先摆着、不�
   expect(calls()).toBeGreaterThan(0);
   expect(out().textContent).toContain('别一个人扛着');
 }, 30000);
+
+// 盲审六 x37m-H1：九宫格借修房那份的 laterOf，那份自己要的历法库没人取，点「西北」整页没了。每样出了结果以后，再把结果里能点的都点一遍、折叠全打开：谁借了别处的、没等它，当场就报错。
+for (const id of ['wojia', ...ids]) it(`${id}：只有它自己等的那几份到了，结果里每颗钮、每格点过去都不报错`, async () => {
+  const { default: Tools, ONES } = await import(RUN);
+  await ONES[id].preload();
+  const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const { container } = render(<Tools id={id} />);
+  await act(async () => {});
+  if (id !== 'wojia') { await act(async () => { fill(container); }); await act(async () => { fireEvent.submit(container.querySelector('form')!); }); }
+  await release('ok');
+  const poke = async (sel: string) => { for (let k = 0; k < 60; k++) { const b = [...container.querySelectorAll<HTMLElement>(sel)][k]; if (!b) break; if (/罗盘|量|分享|日历|复制|保存|存进|记下|提醒|免费试|开通/.test(b.textContent ?? '')) continue; await act(async () => { fireEvent.click(b); }); } };
+  if (id === 'wojia') {
+    await vi.waitFor(() => expect(container.querySelectorAll('.wj-grid button')).toHaveLength(9), { timeout: 15000 });
+    for (const own of ['租的', '自己的']) for (const mon of [/^这个月/, /^下个月/]) {
+      for (const re of [new RegExp(own), mon]) await act(async () => { fireEvent.click([...container.querySelectorAll('.wj-own button, .wj-when button')].find((x) => re.test(x.textContent!))!); });
+      for (let k = 0; k < 9; k++) { await act(async () => { fireEvent.click(container.querySelectorAll('.wj-grid button')[k]); }); expect(container.querySelector('#wj-more h3'), `${own} 第 ${k} 格`).not.toBeNull(); }
+    }
+  }
+  await poke('.dj-result button:not(:disabled)'); await poke('.dj-result summary');
+  expect(errs(err)).toEqual([]);
+  expect(container.querySelector('.dj-tool'), id).not.toBeNull();
+  err.mockRestore();
+}, 60000);

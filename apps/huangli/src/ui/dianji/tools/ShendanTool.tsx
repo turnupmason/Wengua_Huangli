@@ -8,6 +8,7 @@ import { Say } from '../../Say';
 import { tidy, tidyUser } from '../../tidy';
 import { ZhDate } from '../../JiaParts';
 import { follow } from '../../../domain/lang';
+import { MON_CN, lunarOf, lunarToSolar, monthDays } from '../../../domain/lunarLite';
 import type { findShen, DayInfo, LunarDay } from '../../../domain/shendan';
 import { Answer, More, TagTable, Todo } from '../answer';
 import { Bad, Form, Hint, Live, ShareBar, Spend, linkDay, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, useRun } from '../toolKit';
@@ -48,13 +49,17 @@ const YS_GOOD = ['存亡受福', '吉'];
 const LEAP_NOTE = '闰月里没有神佛生日；斋日、北斗下降照常。';
 const shiftDay = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 /** 查到的日子对上「提醒」里常拜的哪几位。 */
-const godsOf = (hits: { m: number; d: number; text: string }[]) => calc.now!.SHEN.filter(([n, ds]) => ds.some(([m, d]) => hits.some((h) => h.m === m && h.d === d && h.text.includes(n.replace(/娘娘.*|菩萨|帝君$/, '').slice(0, 2))))).map(([n]) => n);
+const godsOf = (hits: { m: number; d: number; text: string }[]) => calc.now!.SHEN.filter(([n, ds]) => ds.some(([m, d]) => hits.some((h) => h.m === m && h.d === d && calc.now!.shenHas(h.text, n.replace(/娘娘.*|菩萨|帝君$/, '').slice(0, 2))))).map(([n]) => n);
 /** 名目：书上不是「圣诞」的那天叫「成道日」「降神日」，和提醒、首页、日历订阅同一个叫法（D-0047 第 55 条，lunarNext.ts 的 SHEN）；「这一天」「农历月」里照录书上原句的那一行不动。 */
-const dayName = (s: string) => (/(成道|降神|得道|出家|成佛|飞升|降世|下降)$/.test(s) ? `${s}日` : s).replace('天妃娘娘', '天妃娘娘（妈祖）'); // 书里的名号如今多不认得（盲审三 t17m-L6）
+const dayName = (s: string) => (s.startsWith('司命灶君上天') ? '灶君上天，报一家的好坏' /* 原句四十个字，标题截断在「天下人」（盲审六 x30f-3） */ : /(成道|降神|得道|出家|成佛|飞升|降世|下降)$/.test(s) ? `${s}日` : s).replace('天妃娘娘', '天妃娘娘（妈祖）').replace('玄坛赵元帅', '玄坛赵元帅（武财神赵公明）'); // 书里的名号如今多不认得（盲审三 t17m-L6）
+/** 一天的原文拆成一句一位；「斗母元君圣诞，玄天上帝飞升」也拆开（盲审六 x54m-6）。 */
+const partsOf = (text: string) => text.replace(/(圣诞)，(?=[^，。]+(?:圣诞|飞升)。)/g, '$1。').replace(/。$/, '').split('。');
+/** 「此日诵经一卷，比常日有十千万功德」是劝人念经，不是一位神（盲审六 x54m-11）。 */
+const URGE = /^此日/;
 /** 找神佛放进日历的标题：一天记了好几位的，只写查的那一位（原来整段截 24 个字，查的那位排在后面会被截掉）。 */
-export const titleOf = (text: string, q: string) => { const s = text.replace(/。$/, '').split('。'), hit = s.filter((x) => x.includes(calc.now!.shenKey(q))); return (hit.length ? hit : s).map((x) => dayName(x.replace(/，宜.*/, '')) /* 「宜诵《救劫章》一遍」留在原话里，标题只写名目 */).join('、').slice(0, 24); };
+export const titleOf = (text: string, q: string) => { const s = partsOf(text), hit = s.filter((x) => calc.now!.shenHas(x, q)); return (hit.length ? hit : s).map((x) => dayName(x.replace(/，宜.*/, '')) /* 「宜诵《救劫章》一遍」留在原话里，标题只写名目 */).join('、').slice(0, 24); };
 /** 找神佛：查的那位放前头，同一天的别位跟在「同日还有」后面。 */
-const own = (h: { text: string; ten: boolean }, q: string) => { const s = h.text.replace(/。$/, '').split('。'), k = calc.now!.shenKey(q), mine = s.filter((x) => x.includes(k)), rest = s.filter((x) => !x.includes(k)); const out = [...mine, ...rest].map(dayName); if (h.ten) out[0] = `十殿阎君，${out[0]}`; if (mine.length && rest.length) out[mine.length] = `同日还有${out[mine.length]}`; return out; };
+const own = (h: { text: string; ten: boolean }, q: string) => { const s = partsOf(h.text).filter((x) => !URGE.test(x)), mine = s.filter((x) => calc.now!.shenHas(x, q)), rest = s.filter((x) => !calc.now!.shenHas(x, q)); const out = [...mine, ...rest].map(dayName); if (h.ten) out[0] = `十殿阎君，${out[0]}`; if (mine.length && rest.length) out[mine.length] = `同日还有${out[mine.length]}`; return out; };
 /** 找神佛：为什么给的是下一年的日子（已过；或这一年那个月没有三十）。 */
 const nextWhy = (hits: { m: number; next?: true; none?: true }[]) => [...new Set(hits.filter((h) => h.next).map((h) => (h.none ? `${monCn(h.m)}没有三十的` : '已过的')))].join('、');
 /** 公历日子带星期；中间用不断行空格：tidy 句尾防孤字的小块（.alm-nw）在结果区是 inline-block（toolResults.css），小块以普通空格开头时空格被吃掉，成「17日周四」。公共件那头由主线改，改好以前这里留着。 */
@@ -76,7 +81,9 @@ const namesOf = (t: string) => {
 const tagOf = (shen: { text: string }[]) => (shen.some((s) => /诞/.test(s.text)) ? '神诞' : '神佛');
 /** 一天好几位的用「、」隔开；整句的话（不是名目）还是一句一句。 */
 /** 「宜诵《救劫章》一遍，消罪一劫」这类：下面补一句白话（大屏 18）。 */
-const songSay = (t: string) => ((m) => (m ? `${m[0]}是一篇经文：信的人这天念一遍，求个消灾积福，不念也没关系。` : ''))(/《[^》]+》/.exec(t.split('诵')[1] ?? ''));
+const songSay = (t: string) => (/腊之辰/.test(t) ? LA_SAY : /太阳升殿/.test(t) ? '「太阳升殿」说的是太阳神的日子，信的人早上敬香。' : ((m) => (m ? `${m[0]}是一篇经文：信的人这天念一遍，求个消灾积福，不念也没关系。` : ''))(/《[^》]+》/.exec(t.split('诵')[1] ?? '')));
+/** 盲审六 x54m-13：「天腊之辰」「王侯腊之辰」看不懂。 */
+const LA_SAY = '「某某腊之辰」：道家一年里有五个祭祖、拜神的日子，合起来叫「五腊」，这天是其中一个。';
 const listOf = (t: string) => { const s = t.replace(/。$/, '').split('。'); return s.join(s.every((x) => /^[^，]+(圣诞|成道|降神|得道|出家|飞升|下降|（.*）)$/.test(x)) ? '、' : '。'); };
 /** 正月初八到十五那句，书上没写是哪一位显神通：照引原话，不替它补名字。 */
 const spanSay = (t: string) => (t.startsWith('显大神通') ? '书上记「显大神通降魔」，没写是哪位神佛；这几天吃斋功德大' : t.replace(/。$/, ''));
@@ -85,7 +92,7 @@ const shortNames = (x: DayInfo) => {
   return all.slice(0, 2).join('、') + (all.length > 2 ? '等' : '');
 };
 /** 名字里都有查的那几个字、其实是好几位的（「真人」「菩萨」）：按「圣诞」数有几位；一两个日子同是一位（观音圣诞、成道）的是 1。 */
-export const gods = (hits: { text: string }[], q: string) => new Set(hits.flatMap((h) => h.text.split('。').filter((s) => s.includes(calc.now!.shenKey(q)) && /圣诞/.test(s)).map((s) => s.replace(/圣诞.*/, '')))).size;
+export const gods = (hits: { text: string }[], q: string) => new Set(hits.flatMap((h) => partsOf(h.text).filter((s) => calc.now!.shenHas(s, q) && /圣诞/.test(s)).map((s) => s.replace(/圣诞.*/, '')))).size;
 /** 神诞以外的几样，白话一句一项。 */
 function extras(x: DayInfo): string[] {
   const out: string[] = [];
@@ -138,6 +145,23 @@ function RemindMe({ gods = [], label }: { gods?: string[]; label: string }) {
   return <><button type="button" className="sd-remind" onClick={() => void go()}>{has ? `${label}（已勾上）` : label}</button>{say && <p role="status">{tidy(say)}{say === NO_NOTIFY && <SettingsLink />}<a href={`#/tixing?to=${gods.length ? 'gods' : 'moon'}`}>改<span className="go" aria-hidden="true"> ›</span></a></p>}</>;
 }
 
+/** 灶君廿四上天，祭送在头一天夜里；「过年安排」里选过哪天送的照他家的（盲审六 x30f-3）。 */
+const zaoSay = (d24: string) => ((z, d23) => (z ? `你家选的是腊月廿${z === 23 ? '三' : '四'}送灶，就是${cn(z === 23 ? d23 : d24)}晚上` : `书上说头一天夜里祭送：北方多在腊月廿三（${cn(d23)}）晚上，南方多在廿四晚上`))(Number(readRemind().zao ?? 0), shiftDay(d24, -1));
+/** 九皇爷诞书里没有，选日子里搜得到九月初九：两处说的一样（盲审六 x17m-7） */
+const next99 = (today: string) => { const y = lunarOf(today).y, d = lunarToSolar(y, 9, 9); return d >= today ? d : lunarToSolar(y + 1, 9, 9); };
+
+/** 哪一年、几月，直接点农历的（盲审六 x37m-M6：原来叫人先换成公历）；存的还是那个月初一的公历日子。 */
+function MonthPick({ date, onPick }: { date: string; onPick: (date: string) => void }) {
+  const { y, m } = lunarOf(date), months = MON_CN.flatMap((_, i) => (monthDays(y, -i - 1) ? [i + 1, -i - 1] : [i + 1]));
+  const go = (y: number, m: number) => onPick(lunarToSolar(y, monthDays(y, m) ? m : Math.abs(m), 1));
+  return (
+    <>
+      <label>哪一年（农历）<select value={y} onChange={(e) => go(Number(e.target.value), m)}>{Array.from({ length: 199 }, (_, i) => 1901 + i).map((x) => <option key={x} value={x}>{x}年</option>)}</select></label>
+      <label>几月（农历）<select value={m} onChange={(e) => go(y, Number(e.target.value))}>{months.map((x) => <option key={x} value={x}>{follow(`${x < 0 ? '闰' : ''}${MON_CN[Math.abs(x) - 1]}月`) /* 表单先画，不用后到的那份 */}</option>)}</select></label>
+    </>
+  );
+}
+
 export default function ShendanTool() {
   const now = nowParts();
   // 第十轮 p20-2：今日页点「神诞」带来那一天（?d=），直接出那天的结果
@@ -151,7 +175,7 @@ export default function ShendanTool() {
   const run = useRun([calc], (f: F = form) => {
     if (!f.date || !calc.now!.inRange(f.date)) {
       setRes(null);
-      return fail('date', f.date ? `日期请选 ${RANGE_SAY}。` : '先选一个日期。');
+      return fail('date', f.date ? `日期请选 ${RANGE_SAY}。` : '先选一个日期。', f.mode === 'name' && !f.name.trim() && ['name', '先填神佛的名字，如「观音」「关公」「土地」，或点上面常查的名字。']);
     }
     if (f.mode === 'name' && !f.name.trim()) {
       setRes(null);
@@ -194,7 +218,8 @@ export default function ShendanTool() {
           {COMMON.map((n) => <button key={n} type="button" aria-pressed={form.mode === 'name' && (form.name === n || (!!form.name && !!calc.now && calc.now.shenKey(form.name) === calc.now.shenKey(n)))} onClick={() => { const f: F = { ...form, mode: 'name', name: n }; setForm(f); run(f); }} /* 第十轮 p25-4 p20-7：点神名直接出结果，不用再找「查一查」 */>{n}</button>)}
         </div>
         {/* 设计复审 g5：用不上的不摆出来——名字框只在「找神佛」时出现；日期说明只说当前这一种 */}
-        <Bad at={at('date')}><label>日期（公历）{form.mode !== 'day' && <Hint>{form.mode === 'month' ? '选那个月里的任一天。' : '从这天起，往后找最近的一次。'}</Hint>}<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
+        {form.mode === 'month' ? <MonthPick date={form.date || now.date} onPick={(date) => set({ date })} />
+          : <Bad at={at('date')}><label>日期（公历）{form.mode !== 'day' && <Hint>从这天起，往后找最近的一次。</Hint>}<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>}
         {form.mode === 'name' && <Say max={20} value={form.name} onValue={(name) => set({ name })} note="这句不拿去查。平常的神名，换个写法就能查。">{(box, help) => <><Bad at={at('name')}><label>神佛的名字<input {...box} type="search" placeholder="如：观音、关公、土地" /></label></Bad>{help}</>}</Say>}
       </Form>
       <Live say={!stale && res ? (found ? '已列出' : '没有找到') : ''} />
@@ -259,7 +284,7 @@ export default function ShendanTool() {
                   ))(nextRows(res.next, x))}
                   <More title={`${x.yansheng ? '设醮、' : ''}北斗下降等老说法`}>
                     <p>{tidy(`这天的干支是${x.gz}（旧历给每天编的号，六十天一轮）。`)}</p>
-                    {x.yansheng && <p>{tidy(`想请道士做法事祈求长寿（旧时叫「建延生醮」）：${x.gz}日${YS_GOOD.includes(x.yansheng) ? '宜做' : '不宜，可另选一天'}。`)}</p>}
+                    {x.yansheng && <p>{tidy([`想请道士做法事祈求长寿（旧时叫「建延生醮」）：${x.gz}日${YS_GOOD.includes(x.yansheng) ? '宜做' : '不宜，可另选一天'}。这只是《臞仙肘后神枢》一部书按日子干支的说法；几部书合起来怎么说，看`, <a key="go" className="dj-inline" href={`#/pick?e=shezhai&m=${x.date.slice(0, 7)}&d=${x.date}`}>「设斋建醮」</a>, '。庙里定了日子的照庙里的办。'])}</p>}
                     {ten && <p>{tidy('十殿阎君是佛道传说里管阴间的十位阎王。')}</p>}
                     <p>{tidy(beidouSay())}</p>
                     {x.lunar.leap && <p>{tidy(LEAP_NOTE)}</p>}
@@ -279,6 +304,8 @@ export default function ShendanTool() {
                 own.forEach((s) => s.range && seen.add(s.text));
                 return { d, own };
               }).filter((r) => r.own.length);
+              // 初八江东神圣诞只一天，「初八到十五」是另一条，分两行写（盲审六 x54m-12）
+              const lines = rows.flatMap(({ d, own }) => [own.filter((s) => !s.range), own.filter((s) => s.range)].filter((l) => l.length).map((own) => ({ d, own, to: own[0].range })));
               const gs = res.days.filter((d) => d.gengshen).map((d) => calc.now!.dayCn(d.lunar.d));
               const solar = (d: number) => cn(shiftDay(ran.date, d - calc.now!.shendanDay(ran.date).lunar.d));
               const big = zd.filter(isBig);
@@ -308,10 +335,11 @@ export default function ShendanTool() {
                     <section>
                       <h3 className="dj-h">这个月的神佛生日</h3>
                       {rows.some(({ own }) => tagOf(own) !== '神诞') && <p className="alm-src">{tidy('「神诞」是神佛的生日；「神佛」是成道、降神这类日子。')}</p>}
-                      <TagTable caption="这个月的神佛生日" rows={rows.map(({ d, own }) => ({
+                      {rows.some(({ own }) => own.some((s) => /腊之辰/.test(s.text))) && <p className="alm-src">{tidy(LA_SAY)}</p>}
+                      <TagTable caption="这个月的神佛生日" rows={lines.map(({ d, own, to }) => ({
                         tone: 'ping',
                         tag: tagOf(own),
-                        main: `${own.some((s) => s.range) ? range(...own.find((s) => s.range)!.range!) : calc.now!.dayCn(d.lunar.d)}，${cn(d.date)}`,
+                        main: to ? `${range(...to)}，${cn(d.date).replace(/ .*/, '')}到${cn(shiftDay(d.date, to[1] - to[0])).replace(/ .*/, '')}` : `${calc.now!.dayCn(d.lunar.d)}，${cn(d.date)}`,
                         sub: own.map((s, i) => <span key={s.text} style={{ display: 'block', marginTop: i ? 8 : 0 }}>{tidy(s.range ? spanSay(s.text) : `${s.ten ? '十殿阎君，' : ''}${listOf(s.text)}`)}</span>),
                       }))} />
                     </section>
@@ -338,13 +366,13 @@ export default function ShendanTool() {
                 <>
                   <Answer
                     head={/财神/.test(res.q) ? `正月初五，民间迎财神：${ymdCn(calc.now!.jieCaishen(ran.date))}` /* 第十轮 p20-6：大家问的多是这一天；和「正月初五」那天的页面同一个说法 */ : res.hits[0].date ? `${who > 1 ? titleOf(res.hits[0].text, res.q) : res.q}：${ymdCn(res.hits[0].date)}` : `${res.q}：农历${monCn(res.hits[0].m)}${calc.now!.dayCn(res.hits[0].d)}`}
-                    say={/财神/.test(res.q) ? '《玉匣记》另记了财神圣诞，日子在下面。' : who > 1 ? `名字里有「${res.q}」的有 ${who} 位，${near}最近的排在前面。` : `${titleOf(res.hits[0].text, res.q)}${res.hits.length > 1 ? `；一年有 ${res.hits.length} 个日子，${near}最近的排在前面。` : ''}${res.hits[0].soon ? `${res.hits.length > 1 ? '' : '。'}${((now0) => `${now0 ? '今年' : `农历${res.y}年`}${monCn(res.hits[0].m)}没有三十，哪天办，问当地庙里；上面是${now0 ? '明年' : '下一年'}的。`)(res.y === calc.now!.shendanDay(now.date).lunar.y)}` : ''}`}
+                    say={/财神/.test(res.q) ? '《玉匣记》另记了两位财神的生日：武财神赵公明、增福财神，日子在下面。' : who > 1 ? `${/^三[官元界]/.test(res.q) ? '三官就是天官、地官、水官，' : `名字里有「${res.q}」的有 ${who} 位，`}${near}最近的排在前面。` : `${titleOf(res.hits[0].text, res.q)}${res.hits.length > 1 ? `；一年有 ${res.hits.length} 个日子，${near}最近的排在前面。` : ''}${res.hits[0].soon ? `${res.hits.length > 1 ? '' : '。'}${((now0) => `${now0 ? '今年' : `农历${res.y}年`}${monCn(res.hits[0].m)}没有三十，哪天办，问当地庙里；上面是${now0 ? '明年' : '下一年'}的。`)(res.y === calc.now!.shendanDay(now.date).lunar.y)}` : ''}`}
                     rows={(/财神/.test(res.q) ? [['民间迎财神', <>{ymdCn(calc.now!.jieCaishen(ran.date))}<small>{tidy('正月初五，迎财神、店铺开市，各地最常见的习俗')}</small></>]] as [ReactNode, ReactNode][] : []).concat(res.hits.slice(0, 5).map((h) => [
                       `农历${monCn(h.m)}${h.to ? range(h.d, h.to) : calc.now!.dayCn(h.d)}`,
-                      <>{h.date ? ymdCn(h.date) : '这一年这个月没有三十'}<small>{own(h, res.q).map((s, i, a) => <span key={i} className="alm-nw">{tidy(i < a.length - 1 ? `${s}${a[i + 1].startsWith('同日还有') ? '；' : '、'}` : s)}</span>) /* 一天几位的，一位一块：放不下整位换行，不把「郝真人」拆在两行 */}</small>{songSay(own(h, res.q).join('')) && <small>{tidy(songSay(own(h, res.q).join('')))}</small>}</>,
+                      <>{h.date ? ymdCn(h.date) : '这一年这个月没有三十'}<small>{own(h, res.q).map((s, i, a) => <span key={i} className="alm-nw">{tidy(i < a.length - 1 ? `${s}${a[i + 1].startsWith('同日还有') ? '；' : '、'}` : s)}</span>) /* 一天几位的，一位一块：放不下整位换行，不把「郝真人」拆在两行 */}</small>{partsOf(h.text).filter((s) => URGE.test(s)).map((s) => <small key={s}>{tidy(`书上说：${s}`)}</small>)}{songSay(own(h, res.q).join('')) && <small>{tidy(songSay(own(h, res.q).join('')))}</small>}{h.m === 12 && h.d === 24 && h.date && /灶/.test(res.q) && <small>{tidy(zaoSay(h.date))}</small>}</>,
                     ] as [ReactNode, ReactNode]))}
                   />
-                  <Todo items={[...(/观音/.test(res.q) ? ['民间一年拜三次观音，多的一次是农历九月十九（出家日）；《玉匣记》只记了上面这两次，所以没列。'] : []), '到时去庙里上香或在家敬香；各地不全一样，照当地庙里的来。']} />
+                  <Todo items={[...(/观音/.test(res.q) ? ['民间一年拜三次观音，多的一次是农历九月十九（出家日）；《玉匣记》只记了上面这两次，所以没列。'] : []), ...(calc.now!.shenKey(res.q) === '关圣' ? [`民间也有在农历六月廿四拜关公的，就是${ymdCn(calc.now!.nextLunar(6, 24, ran.date).date)}；书上没记这一天。`] : calc.now!.shenKey(res.q) === '孔子' ? ['民间也有在公历 9 月 28 日祭孔的；书上没记这一天。'] : []) /* 盲审六 x54m-5 */, '到时去庙里上香或在家敬香；各地不全一样，照当地庙里的来。']} />
                   <div className="dj-share no-print">
                     {godsOf(res.hits).length > 0 && <RemindMe gods={godsOf(res.hits)} label={EVE} />}
                     {((ds) => ds.length > 0 && <CalendarButton label={godsOf(res.hits).length ? '加到日历' : EVE} name={`${res.q}的日子`} days={() => ds} />)([...(/财神/.test(res.q) ? [{ title: '迎财神', date: calc.now!.jieCaishen(ran.date), note: '农历正月初五' }] : []), ...res.hits.filter((h) => h.date).map((h) => ({ title: titleOf(h.text, res.q), date: h.date!, note: `农历${monCn(h.m)}${h.to ? range(h.d, h.to) : calc.now!.dayCn(h.d)}` }))].filter((d) => d.date >= now.date))}
@@ -353,7 +381,7 @@ export default function ShendanTool() {
                     // 分享、复制：说最近的那一个日子（页面头一行）；财神头一行是民间的正月初五
                     const cai = /财神/.test(res.q), h = res.hits.find((x) => x.date);
                     const first = cai ? { title: '迎财神', date: calc.now!.jieCaishen(ran.date), lunar: '农历正月初五', src: `民间迎财神的习俗；《玉匣记》另记了 ${res.hits.length} 个财神的日子` } : h && { title: titleOf(h.text, res.q), date: h.date!, lunar: `农历${monCn(h.m)}${h.to ? range(h.d, h.to) : calc.now!.dayCn(h.d)}`, src: '出自《玉匣记》' };
-                    return first && <ShareBar tool="神诞与斋日" path="shendan" big={`${first.title}：${dayCn(first.date)}`} lines={[`${weekSay(first.date)}，${first.lunar}`, first.src, !cai && who < 2 && res.hits.length > 1 ? `一年有 ${res.hits.length} 个日子，这是最近的一个` : ''].filter(Boolean)} />;
+                    return first && <ShareBar key={res.q} tool="神诞与斋日" path="shendan" big={`${first.title}：${dayCn(first.date)}`} lines={[`${weekSay(first.date)}，${first.lunar}`, first.src, !cai && who < 2 && res.hits.length > 1 ? `一年有 ${res.hits.length} 个日子，这是最近的一个` : ''].filter(Boolean)} />;
                   })()}
                   <More title="公历日子怎么来的">
                     <p>{tidy(`神佛的日子按农历算，每年对应的公历日子不同。上面是从${ran.date === now.date ? '今天' : cn(ran.date).replace(/ .*/, '')}起最近的${nextWhy(res.hits) ? `（农历${res.y}年${nextWhy(res.hits)}，给的是下一年的日子）` : ''}。日子出自《玉匣记》。`)}</p>
@@ -370,7 +398,7 @@ export default function ShendanTool() {
                 <Answer
                   tone="ping"
                   head={`书里没有「${res.q}」`} // 第十一轮 r18-8：说清是书里没收，不是查错了
-                  say={/^老爷/.test(res.q) ? '「老爷」各村拜的不是同一位，写上是哪位再查一次，比如「三山国王」「玄天上帝」。书里没有的，照当地庙里的日子自己记一个，前一晚提醒你备香烛。' : '这里的神佛生日出自《玉匣记》，只收了一部分，各地自己拜的神多半没有。知道是农历几月几日的，自己记一个，前一晚提醒你备香烛；不知道的，问问当地庙里。'}
+                  say={/九皇/.test(res.q) ? `九皇爷诞是农历九月初九，${cnDate(next99(now.date))}。庙里多从九月初一办到初九，照庙方排的日子去。要前一晚提醒你备香烛的，自己记一个。` : /^老爷/.test(res.q) ? '「老爷」各村拜的不是同一位，写上是哪位再查一次，比如「三山国王」「玄天上帝」。书里没有的，照当地庙里的日子自己记一个，前一晚提醒你备香烛。' : '这里的神佛生日出自《玉匣记》，只收了一部分，各地自己拜的神多半没有。知道是农历几月几日的，自己记一个，前一晚提醒你备香烛；不知道的，问问当地庙里。'}
                   rows={[...readFamily().filter((d) => d.kind === 'god' && (d.name.includes(res.q) || res.q.includes(d.name))).map((d): [ReactNode, ReactNode] => ['你记过', <a className="dj-inline" href="#/wode">{tidyUser(`${d.name}：每年农历${monCn(d.m)}${calc.now!.dayCn(d.d)}`)}<span className="go" aria-hidden="true"> ›</span></a>]) /* 自己记过的也找得到（N15f-6） */, ['自己记', <a className="dj-inline" href={`#/wode?shen=${encodeURIComponent(res.q)}`}>{tidyUser(`记下「${res.q}」是哪天`)}<span className="go" aria-hidden="true"> ›</span></a>]]}
                 />
               ))(gods(res.hits, res.q))}

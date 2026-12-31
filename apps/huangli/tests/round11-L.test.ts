@@ -69,7 +69,7 @@ describe('一个文件带走，另一台拿回来', () => {
     vi.useFakeTimers({ now: new Date('2026-12-22T10:00:00'), toFake: ['Date'] });
     const f = readKeepFile(text)!;
     vi.useRealTimers();
-    expect(f.lines).toEqual(['我家：我家、爸妈家', '定好的日子 2 个', '办过的事 1 件' /* D-0042 r16-10：和「我的」一样分开数 */, '家里的日子 1 个', '提醒怎么设的', '起名收藏：李安然', '问过的事 1 件', '我的梦 1 个', '过世的人的生日', '办过的事顺不顺' /* 原来写「事办得怎么样」，看不出是什么（盲审三 t26m-13） */, '要准备的事打的勾', '常看的几件事']);
+    expect(f.lines).toEqual(['我家：我家、爸妈家', '定好的日子 2 个', '办过的事 1 件' /* D-0042 r16-10：和「我的」一样分开数 */, '家里的日子 1 个', '提醒的设置', '起名收藏：李安然', '问过的事 1 件', '我的梦 1 个', '过世的人的生日', '办过的事顺不顺' /* 原来写「事办得怎么样」，看不出是什么（盲审三 t26m-13） */, '要准备的事打过的勾', '常看的几件事']);
     expect(takeBack(f).ok).toBe(true);
     expect([get('huangli.after.v1'), get('huangli.prep.v1')]).toEqual([{ '搬新家|2027-01-03': 'ok', '宝宝出生|2026-12-01': 'seen' }, { '搬家|2027-02-05': ['水、电、燃气过户，网络移机'] }]);
     expect(readLocalItems()).toEqual(before);
@@ -109,7 +109,8 @@ describe('一个文件带走，另一台拿回来', () => {
     const f = readKeepFile(JSON.stringify({ kind: 'keep', at: '<b>', items: { [idOf('picked', 'banjia', '2027-01-03')]: {}, [idOf('dreams', '2026-12-22', 'x')]: { q: 1e999, html: '<img>' }, [idOf('asks', 'x')]: {} }, more: { 'huangli.pro.v1': { a: 1 }, 'huangli.wang': 'soon', 'wengua.auth.v1': 'x' } }))!;
     expect([f.at, f.lines]).toEqual(['', ['定好的日子 1 个']]);
     takeBack(f);
-    expect(Object.keys(localStorage).sort()).toEqual(['huangli.picked.v1']);
+    expect(Object.keys(localStorage).sort()).toEqual(['huangli.picked.info.v1', 'huangli.picked.v1']); // 还没到的带上哪天记下的，先办的几样才提醒得到（盲审六 x22m-3）
+    expect(localStorage.getItem('huangli.picked.info.v1')).toMatch(/^\{"banjia\|2027-01-03":\{"a":"2026-12-2\d"\}\}$/);
   });
   it('本机原来的读不出来：不碰它，照实说没放进来', () => {
     fill();

@@ -151,7 +151,7 @@ describe('我家、我的', () => {
     expect(swapSides({ birth: '1996-06-18', lead: '丈夫' })).toMatchObject({ nvBirth: '1996-06-18', lead: '妻子' });
   });
   it('L04-D：这个月过了的忌日、生日也列一行', () => {
-    const m = { done: [], coming: [], moons: [], good: [], asks: [], dreams: [] };
+    const m = { moons: [], good: [], asks: [], dreams: [] };
     expect(monthRows('2027-01-30', { ...m, gone: [{ name: '爷爷的忌日', date: '2027-01-02' }, { name: '奶奶的生日', date: '2027-01-27' }, { name: '妈妈的生日', date: '2027-01-31' }] })).toEqual([['过了的', '1月2日（周六）爷爷的忌日、1月27日（周三）奶奶的生日']]);
   });
   it('L01-F：定了考试日的，过了那天才问准不准；和考试不相干的照旧第二天问', () => {

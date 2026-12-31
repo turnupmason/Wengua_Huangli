@@ -150,7 +150,7 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
         { label: '月份', text: monName },
         { label: '纳音', text: page.nayin },
         { label: '建除', text: cell.jc || jc }, // 丁亥十二月格录入时漏了建除，按推算补
-        ...line('吉神', cell.ji.join('、')),
+        ...line('吉神', cell.ji.map((x: string) => (gz === '戊寅' && mon === 11 && x === '三合' ? '五合（书上印作「三合」，《协纪辨方书》同一天写「五合」）' : x)).join('、')), // 原书误刻，见 B066-cunyi.txt【Z-戊寅-2】（盲审六 x24m）
         ...line('凶神', cell.xiong.join('、')),
         { label: '宜', text: cell.yi.length ? cell.yi.join('、') : cell.yi_raw || '诸事不宜' },
         ...line('喜神方位', page.xishen),

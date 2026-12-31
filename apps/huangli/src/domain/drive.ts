@@ -9,11 +9,14 @@ export const tripSay = (tier: string | undefined, d: string): string => (tier ==
 /** 出远门的那天：s 那一句（空的不说）；road 'bad' 这天出远门是凶。 */
 export interface Trip { s: string; road?: 'bad' }
 /** 「跑长途避开几点」：常跑车的、「带上跑长途避开几点」开着的，每天打头就是这一句（r03g-1、r03h-2），首页、提醒、日历、小组件都从这里取。没有要避的也说一声（「特别」：盘上标「凶」的照旧别挑，「出远门」那行这么写）；good 好走的那天加在前面；at 平常几点走。清早 5 点以前的不写：早上看到已经过了，前一晚看又分不清是哪一夜。 */
-export const avoidSay = (v: string, good = '', at?: string) => `${avoidLeft(`${good ? `${good}，` : '今天'}跑长途${v ? `避开 ${v}` : '没有特别要避的钟点'}`, 5)}${at && leftOf(v, 5) ? `。${goTail(at, v)}` : ''}`;
+export const avoidSay = (v: string, good = '', at?: string, xiong = '') => `${avoidLeft(`${good ? `${good}，` : '今天'}跑长途${v ? `避开 ${v}` : '没有特别要避的钟点'}`, 5)}${at && (leftOf(v, 5) || inHours(at, xiong)) ? `。${goTail(at, v, xiong)}` : ''}`;
+const HARD = '这段钟点书上算凶：挪不了的照走，头一段慢一点';
+/** 出远门是凶的那天，常跑车的听到的同一句：首页、时辰盘、这一周都写它；「出远门」那格的凶说的是专门挑日子（盲审六 x25f-3）。 */
+const ANYWAY = '常跑的照常走';
 /** 他那个钟点怎样，跟在避开几点后面。 */
-function goTail(at: string, v: string): string {
+function goTail(at: string, v: string, xiong: string): string {
   const h = clockH(at), xs = spans(v).sort((a, b) => a[0] - b[0]), no = xs.find(([a, b]) => h >= a && h < b), next = xs.find(([a]) => a > h);
-  return `你 ${clockOf(at)}走，${no ? `正赶上 ${span(cut(no, h))} 点，头一段慢一点` : next ? `${span(next)} 点找地方歇一歇` : '照常走就行'}`;
+  return `你 ${clockOf(at)}走，${no ? `正赶上 ${span(cut(no, h))} 点，头一段慢一点` : inHours(at, xiong) ? HARD /* 他走的那段盘上标凶，打头就说，不等翻到时辰盘（盲审六 x25f-4） */ : next ? `${span(next)} 点找地方歇一歇` : '照常走就行'}`;
 }
 /** 说过这一句的，末尾不再接一遍避开几点。 */
 export const saidAvoid = (s: string) => /跑长途(避开|没有)/.test(s);
@@ -39,7 +42,7 @@ export const inOnly = (at: string, only: string): boolean => [...only.matchAll(/
 /** 23 点以后走的，算第二天的子时：看第二天那张盘清早那一段避不避（next 第二天要避开的），写成当晚的钟点；别的照当天的。 */
 export const lateBad = (at: string, v: string | undefined, next?: string): string | undefined => { if (at < '23:00' || next === undefined) return v; const z = spans(next).find(([a]) => a < 0); return z ? `23–${z[1] + 24} 点` : ''; };
 /** 「我 6 点走」那个钟点怎样。at「06:00」；bad 要避开的「5–7、15–19 点」；best 挑好的那段「…（15–17 点，下午）」。不带句号。bad 给 undefined 是还没算到那天。 */
-export function goSay(at: string, bad: string | undefined, best = '', car = false, /** 盘上标凶的几段（services/digest.ts mineHours） */ xiong = ''): string {
+export function goSay(at: string, bad: string | undefined, best = '', car = false, /** 盘上标凶的几段（services/digest.ts mineHours） */ xiong = '', /** 这天出远门是凶（driveSays 的 road） */ road = false): string {
   const h = clockH(at), clock = clockOf(at);
   const inside = (xs: number[][]) => xs.find(([a, b]) => h >= a && h < b);
   const no = inside(spans(bad)), yes = inside(spans(best));
@@ -50,13 +53,13 @@ export function goSay(at: string, bad: string | undefined, best = '', car = fals
   if (yes) return `你 ${clock}走，正在好钟点里`;
   if (bad === undefined) return `你 ${clock}走，近了再说要不要避开`;
   // 避开的几段里本来不列标凶的，盘上写着「大凶」，这里不能说照常走就行（盲审四 v02m-1）
-  if (inside(spans(xiong))) return `你 ${clock}走，这段钟点书上算凶：${car ? '挪不了的照走，头一段慢一点' : `票定了的照走，头一段慢一点；没定的${((x) => (x ? `改到 ${x}` : '换个钟点'))(/\d+–\d+ 点/.exec(best)?.[0])}`}`;
+  if (inside(spans(xiong))) return `你 ${clock}走，${car ? HARD : `这段钟点书上算凶：票定了的照走，头一段慢一点；没定的${((x) => (x ? `改到 ${x}` : '换个钟点'))(/\d+–\d+ 点/.exec(best)?.[0])}`}`;
   const next = spans(bad).filter(([a]) => a > h).sort((a, b) => a[0] - b[0])[0];
-  return `你 ${clock}走，照常走就行${next ? `，${car ? '' : '开车的 ' /* 坐飞机、坐车的没法找地方歇（盲审四 v18m-7） */}${span(next)} 点找地方歇一歇` : ''}`;
+  return `你 ${clock}走，${road ? ANYWAY : '照常走就行'}${next ? `，${car ? '' : '开车的 ' /* 坐飞机、坐车的没法找地方歇（盲审四 v18m-7） */}${span(next)} 点找地方歇一歇` : ''}`;
 }
-/** 一趟一行：「6 点走，不算好走，9–11 点歇」（N12 要什么、N12g-4）。at 没填的只写避开几点；v 没取到的不写钟点。 */
-export function tripLine(at: string | undefined, v: string | undefined, t?: Trip): string {
+/** 一趟一行：「6 点走，常跑的照常走，9–11 点歇」（N12 要什么、N12g-4）。at 没填的只写避开几点；v 没取到的不写钟点。 */
+export function tripLine(at: string | undefined, v: string | undefined, t?: Trip, xiong = ''): string {
   const h = at ? clockH(at) : 5, xs = spans(v).sort((a, b) => a[0] - b[0]), no = at ? xs.find(([a, b]) => h >= a && h < b) : undefined, next = xs.find(([a]) => a > h);
-  const way = t?.road ? '不算好走' : /合适|好日子|不错/.test(t?.s ?? '') ? '好走' : '';
-  return [at && `${clockOf(at)}走`, way, no && `赶上 ${span(cut(no, h))} 点，慢一点`, at ? next && `${span(next)} 点歇` : v && avoidSay(v).slice(5)].filter(Boolean).join('，');
+  const hard = !!at && !no && inHours(at, xiong), way = t?.road ? !hard && ANYWAY : /合适|好日子|不错/.test(t?.s ?? '') ? '好走' : '';
+  return [at && `${clockOf(at)}走`, way, no && `赶上 ${span(cut(no, h))} 点，慢一点`, hard && '这段钟点书上算凶，慢一点', at ? next && `${span(next)} 点歇` : v && avoidSay(v).slice(5)].filter(Boolean).join('，');
 }

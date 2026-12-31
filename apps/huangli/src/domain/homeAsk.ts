@@ -57,7 +57,7 @@ export function homeAsk(said: string, now: Date): HomeAns | null {
   if (/黄道吉?日/.test(q)) {
     const asked = askDays(said, today, 31), rest = toJian(asked ? asked.say.split('，').reduce((s, x) => s.replace(x, ''), q) : q);
     if (daoAll(rest) && (asked || /哪|几|时候|时|近|有|是不是|下一个|往后|接下来|[吗么]$/.test(rest))) return {
-      none: '黄道日是老说法里吉神当值的日子，讨个吉利。大事能不能办，还要看是什么事，先选一件：', hits: EVENT_GROUPS[0].ids.slice(0, 8).map((id) => ({ id })),
+      none: '黄道日是老说法里吉神当值的日子，讨个吉利。大事能不能办，还要看是什么事，在下面点一件。', hits: EVENT_GROUPS[0].ids.slice(0, 8).map((id) => ({ id })),
       extra: { days: asked?.days ?? Array.from({ length: 31 }, (_, i) => addDays(today, i)), say: asked?.say ?? '往后一个月', dao: true },
     };
   }

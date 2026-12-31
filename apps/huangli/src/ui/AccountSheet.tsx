@@ -30,8 +30,9 @@ import {
 import { isNative, signInWithAppleNative, signInWithGoogleNative, signInWithWechatNative, wechatReady } from '../services/native';
 import { TO_BROWSER, inChat } from '../services/platform';
 import { purchaseProvider as store, type Offers } from '../services/store';
-import { useCheckout } from '../services/checkout';
+import { GUEST_ID, usePayWaits, useCheckout } from '../services/checkout';
 import { CALENDAR_ONLY, HIDDEN_TOOLS } from '../domain/flags';
+import { isSang } from '../domain/eventGroup';
 import { REDO_TOOLS, TOOL_FREE } from '../domain/dianji';
 import type { IcsDay } from '../domain/ics';
 import { CalendarButton } from './AddToCalendar';
@@ -53,7 +54,7 @@ const PERKS = [
   // 第八轮 S8：TOOL_COUNT 和推算页 TOOLS 对数（tests/round8-share），常用的放前面
   `推算 ${TOOL_LOCKED} 项不限次数（天天免费的不算在里面）：八字合婚、起名、${CALENDAR_ONLY ? '' : '解梦、小六壬、'}文昌位与考试、出行看日子、本命与流年等`,
   '只有几天能办的，圈出来排先后；再加一两件事，挑同一天都合适的', // 选日子的会员卡上也有这两条，两处说一样的（w39f-11）
-  '「我们家的一年」全年写全：每天几点好、冲到家里谁，能打印', // 免费看最近一两个月（MineView 的 free）
+  '「我们家的一年」全年写全：哪天过、几点好、冲到家里谁，能打印', // 免费看最近一两个月（MineView 的 free）
   '每一天为什么宜、为什么忌，逐条列出原文',
   // fix16 E-24b：各书第一篇白话讲解免费试读，不算会员内容
   '典籍各篇、全文检索与数据表；录了原书全文的几部，全文也能读', // 不写「典籍全文」：多数书是逐篇整理，没录全文（盲审四 v21f-4）
@@ -94,9 +95,9 @@ export function AccountSheet(props: Props) {
 export function AccountContent({ reason, user, entitlement, onClose }: Props) {
   // 登录前挑的那一档，登录后还是它
   const [plan, setPlan] = useState<HuangliProductId>(() => requestedProduct()?.id ?? IDS[0]);
-  const [signing, setSigning] = useState(false), [skip, setSkip] = useState(false);
+  const waits = usePayWaits(), [signing, setSigning] = useState(false), [skip, setSkip] = useState(waits /* 查完没有这笔的，留在这页说清楚，不跳去登录 */);
   // iPhone 上不登录也能开通：为开通来的、这台手机没登录就开通过的、在登录单上点了「不登录」的，直接给开通和会员那一屏
-  const guest = isNative() && user === null && !signing && (reason === 'join' || skip || entitlement.state === 'member' /* 「取消续费在这里」点进来就是（盲审三 t02m-4） */);
+  const guest = isNative() && user === null && !signing && (reason === 'join' || skip || waits || entitlement.state === 'member' /* 「取消续费在这里」点进来就是（盲审三 t02m-4） */);
   const who = guest ? GUEST_USER : user, part = accountPart({ reason, user: who, entitlement }, signing);
   useAccountPart(who ? undefined /* 登录了的由 Account 报，它还要看付款核对到哪 */ : part);
   const turn = (on: boolean) => { setSigning(on); const box = document.querySelector<HTMLElement>('.acct'), body = box?.querySelector('.acct-body'); box?.focus({ preventScroll: true }); if (body) body.scrollTop = 0; };
@@ -106,14 +107,13 @@ export function AccountContent({ reason, user, entitlement, onClose }: Props) {
     : <>
       {(reason === 'join' || signing) && <button type="button" className="acct-link acct-back" onClick={() => turn(false)}>{reason === 'join' ? '‹ 会员有什么' : '‹ 返回'}</button>}
       {reason === 'join' && !isNative() && <p className="acct-lede">{tidy('先登录，再确认付款；只登录不扣款。')}</p>}
-      <SignIn />
-      {isNative() && reason === 'account' && !signing && <p className="acct-row acct-alt"><button type="button" className="acct-ghost" onClick={() => { setSkip(true); turn(false); }}>不登录，开通会员或恢复购买</button></p>}
+      <SignIn skip={isNative() && reason === 'account' && !signing ? () => { setSkip(true); turn(false); } : undefined} />
     </>;
 }
 
 const NO_CODE = () => (navigator.onLine === false ? '没连上网，验证码没发出去，连上再点一次。' : '验证码没发出去，请稍后再试。');
 /** 没登录就开通的：会员在这台手机上，界面里不当成一个账号。 */
-const GUEST_USER: CloudUser = { id: 'guest', email: null, phone: null, name: '没登录', avatar: null, anonymous: true, provider: 'guest' };
+const GUEST_USER: CloudUser = { id: GUEST_ID, email: null, phone: null, name: '没登录', avatar: null, anonymous: true, provider: 'guest' };
 const IDS = ['huangli.member.yearly', 'huangli.member.monthly'] as const;
 const planOf = (id: HuangliProductId) => HUANGLI_PRODUCTS.find((x) => x.id === id)!;
 const forEvent = [
@@ -122,17 +122,18 @@ const forEvent = [
   '十二个时辰逐个说哪个好，为什么好',
 ];
 /** 第一行说他刚才想看的那件事，那件事能多得什么也排最前。 */
-function asked(): { head: string; list: string[] } {
+function asked(mine?: boolean): { head: string; list: string[] } {
   const [path, q] = location.hash.split('?'), query = new URLSearchParams(q);
   if (path === '#/pick') {
     const label = showLabel(EVENT_LIST.find((x) => x.id === query.get('e'))?.label ?? '');
-    if (label) return { head: `${label}全年的日子，一次看全`, list: [...forEvent, PERKS[3], PERKS[1], PERKS[2], PERKS[4], PERKS.at(-1)!] }; // 那个月哪几天能用，免费就看得到；PERKS[0] 就是上面三条，不再说一遍
+    if (label && query.get('e') !== 'qiuyi' && !isSang(EVENT_LIST.find((x) => x.id === query.get('e'))!.label) /* 不拿病人、丧家挑日子当卖点（盲审六 x10f-5） */) return { head: `${label}全年的日子，一次看全`, list: [...forEvent, PERKS[3], PERKS[1], PERKS[2], PERKS[4], PERKS.at(-1)!] }; // 那个月哪几天能用，免费就看得到；PERKS[0] 就是上面三条，不再说一遍
   }
   const tool = path.startsWith('#/tuisuan/') && TOOLS.find((t) => t.id === path.slice(10));
   const first = (i: number) => [PERKS[i], ...PERKS.filter((_, k) => k !== i)];
   if (tool) return { head: tool.id === 'wojia' ? '看我家九宫格往后一年' : `${tool.label}想看几次看几次`, list: first(2) };
   if (path.startsWith('#/dianji')) return { head: '每一部书，每一篇都能读', list: first(PERKS.length - 1) };
   if (path === '#/pro') return { head: '定稿、打印你的日课单', list: first(1) };
+  if (path === '#/wode' && !mine) return { head: '我们家的一年，全年写全', list: first(4) }; // 「我的」里来开通的只有那张表
   return { head: '哪天好、几\u2060点\u2060办，一次看全', list: PERKS };
 }
 
@@ -147,11 +148,11 @@ function requestedProduct() {
 const big = () => document.documentElement.dataset.fs === '3', firstN = () => (big() ? 1 : 3);
 /** 开了能多得什么：一行大字、三条。 */
 function Gains({ mine }: { /** 「我的账号」里：不顶大标题，只写「会员有什么」 */ mine?: boolean }) {
-  const { head, list } = asked();
+  const { head, list } = asked(mine);
   return <>{mine ? <p className="acct-more-h">会员有什么</p> : <h3 className="acct-ask">{tidy(head)}</h3>}<Perks list={list.slice(0, firstN())} /></>;
 }
-const MoreGains = () => {
-  const { list } = asked();
+const MoreGains = ({ mine }: { mine?: boolean }) => {
+  const { list } = asked(mine);
   return <details className="acct-help"><summary>{tidy(`会员还有另外 ${list.length - firstN()} 样`)}</summary><Perks list={list.slice(firstN())} /></details>;
 };
 /** 两档并排：点哪档就选哪档，不扣钱；开通按底下那一颗。 */
@@ -219,7 +220,7 @@ export function trialSteps(days: number, native: boolean, d = after(days)): stri
   return [
     native ? '用苹果账户付款，当天不扣钱；每个苹果账户只能试一次。' : '先填付款方式，当天不扣钱；每个账号只能试一次。',
     `${on}起扣款，按你选的年度或月度自动续费；在那之前免费用。`,
-    `不想续，${native ? '提前至少 24 小时到 ' : `${on}以前到`}${cancelAt(native)}取消，就不收钱${native ? `；最晚${latest(d)}` : ''}。`,
+    `不想续，${native ? '至少提前 24 小时到 ' : `${on}以前到`}${cancelAt(native)}取消，就不收钱${native ? `；最晚${latest(d)}` : ''}。`,
     refundSay(native),
   ];
 }
@@ -246,7 +247,7 @@ export const stepLine = (x: string): ReactNode => {
 };
 const TrialSteps = ({ days, calendar }: { days: number; calendar?: boolean }) => (
   <div className="acct-steps">
-    <p className="acct-more-h">怎么试、怎么扣</p>
+    <p className="acct-more-h">怎么试用、怎么扣款</p>
     <ol>{trialSteps(days, isNative()).map((x) => <li key={x}>{stepLine(x)}</li>)}</ol>
     {calendar
       ? <CalendarButton label="怕忘：把试用到期加到日历" says={`点下面加进日历，${DUE_SAY}提醒你，还来得及取消。`} name="问卦黄历-试用到期" days={() => [dueDay(after(days))]} />
@@ -281,7 +282,7 @@ function BillingHelp() {
   return (
     <details className="acct-help">
       <summary tabIndex={0}>取消续费、退款和收据</summary>
-      <p>{tidy('取消续费只会停止下期扣款，退款需要另行申请。')}</p>
+      <p>{tidy('取消续费只会停止下期扣款，已付的这一期照样用到期满。退款需要另行申请。')}</p>
       {!isNative() && <p>{tidy([`网页购买可在${cancelAt(false)}取消续费。`, '申请退款请把订单号和扣款日期发到客服邮箱，请勿发送卡号或验证码。', <a className="acct-email" href="mailto:support@wengualabs.com?subject=问卦•黄历退款申请">support@wengualabs.com</a>])}</p>}
       <p>{tidy([`App Store 购买请在 ${cancelAt(true)}里取消续费，退款请`, <a href="https://reportaproblem.apple.com/" target="_blank" rel="noreferrer">向 Apple 申请</a>, '。'])}</p>
       <p>{tidy(isNative() ? RECEIPT() : '网页付款的，账单发到你付款时填的邮箱；在 App Store 买的，收据由 Apple 发。')}</p>
@@ -290,7 +291,7 @@ function BillingHelp() {
   );
 }
 
-function SignIn() {
+function SignIn({ skip }: { /** App 里：不登录，直接去看价钱、恢复购买 */ skip?: () => void }) {
   const [step, setStep] = useState<Step>({ via: 'email', sent: false });
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -458,6 +459,7 @@ function SignIn() {
         {step.via === 'phone' && sent && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'email', sent: false })}>邮箱验证码登录</button>}
         {step.via !== 'password' && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'password' })}>{'已设过密码的账号，用密码登录'.replace('用密码登录', (m) => [...m].join('\u2060')) /* 320 宽超大字折两行时「用密码登录」不拆开（字间垫不断行的零宽字，同 ProView 的 nobr） */}</button>}
       </p>
+      {skip && <p className="acct-row acct-alt"><button type="button" className="acct-ghost" onClick={skip}>不登录，开通会员或恢复购买</button></p>}
       <p className="acct-fine">
         首次登录会自动建立问卦账号，不用另设密码。登录即表示<span className="alm-nw">同意<a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a></span>与<a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a>。
       </p>
@@ -510,7 +512,7 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
   /** 点过「恢复购买」：认成会员了要说一声；为开通来的，这一页跟着就收起，说在外面。 */
   const [back, setBack] = useState(false);
   useEffect(() => { if (member && back && join) window.dispatchEvent(new CustomEvent('huangli:said', { detail: BACK_SAY })); }, [member]);
-  const restore = <button type="button" className={checkout.pending ? 'acct-primary' : 'acct-ghost'} disabled={busy} onClick={() => { setNote(null); setLow(!checkout.pending); setBack(true); void checkout.restore(); }}>恢复购买</button>;
+  const restore = <button type="button" className={checkout.pending && !checkout.none ? 'acct-primary' : 'acct-ghost'} disabled={busy} onClick={() => { setNote(null); setLow(!checkout.pending); setBack(true); void checkout.restore(); }}>恢复购买</button>;
   useEffect(() => {
     let live = true;
     void store.manageable?.().then(m => live && setManageable(m)).catch(() => {});
@@ -581,7 +583,7 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
       : state === 'error'
         ? '会员状态未取到'
         : !member
-          ? checkout.pending ? '还没开通，等确认' : '免费版'
+          ? checkout.pending ? checkout.none ? '还没开通，没查到付款' : '还没开通，等确认' : '免费版'
           : `${plan === 'permanent' ? '永久会员' : plan === 'yearly' ? '年度会员' : plan === 'monthly' ? '月度会员' : '已开通'}${detail?.until ? `（到${day(detail.until)}）` : ''}`;
 
   const said = (
@@ -629,11 +631,14 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
       {!low && said}
       {!member && checkout.pending && (
         <div className="acct-pending">
-          <p className="acct-note" role="status">{tidy(checkout.pending === 'unknown'
+          <p className="acct-note" role="status">{tidy(checkout.none
+            ? `没查到这笔付款，可以返回重新选套餐。${isNative() ? `扣没扣款，到 ${cancelAt(true)}里看，没有问卦•黄历就是没付成。` : ''}确实扣了款的先别再付：${isNative() ? '换回付款时用的苹果账户，当时登录过的先登录' : '看看是不是付款时用的那个问卦账号'}，再点「恢复购买」；还是没有，写信到 support@wengualabs.com。`
+            : checkout.pending === 'unknown'
             ? '还不知道这笔有没有付成。已经付了款的，点「恢复购买」，不要再付一次。'
-            : '已收到订阅记录，正在同步会员状态。请勿重复付款。若仍未开通，请点「恢复购买」。')}</p>
+            : '已收到订阅记录，会员正在开通；断了网的，连上会自己开通。不要再付一次。过一会儿还没开通，点「恢复购买」。')}</p>
+          {checkout.none && <button type="button" className="acct-primary" disabled={busy} onClick={checkout.dismiss}>返回套餐</button>}
           {store.available && restore}
-          {checkout.pending === 'unknown' /* 商店收到过记录的不给这条：一点就回到能再付一次的那页（w39f-4） */ && <button type="button" className="acct-link" disabled={busy} onClick={checkout.dismiss}>我没有付过款，返回套餐</button>}
+          {checkout.pending === 'unknown' && !checkout.none /* 商店收到过记录的不给这条：一点就回到能再付一次的那页（w39f-4） */ && <button type="button" className="acct-link" disabled={busy} onClick={checkout.dismiss}>我没有付过款，返回套餐</button>}
         </div>
       )}
       {offer && (
@@ -645,7 +650,7 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
           {store.available && !waiting && !none && tryDays <= 0 && <Refund note />}
           {tryDays > 0 && <TrialSteps calendar days={tryDays} />}
           <div className="acct-folds">
-            <MoreGains />
+            <MoreGains mine={part !== 'join'} />
             <details className="acct-help">
               <summary>哪些免费、怎么付款</summary>
               <Perks list={FREE_NOTE} />
@@ -671,7 +676,7 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
       </div>
       {guest && <p className="acct-fine">{tidy(`${member ? '' : '不登录也能开通。'}换了设备，用同一个苹果账户点「恢复购买」就有；登录以后跟着账号走，网页上也能用。`)}</p>}
       {leaving && <Suspense fallback={<p className="acct-muted">正在读取…</p>}><LeaveAsk signOut={async () => { await signOutAccount(); onDone(); }} cancel={() => setLeaving(false)} /></Suspense>}
-      <p className="acct-fine">{tidy([whereKept(), <a key="a" href="#/cunfen" onClick={(e) => { e.preventDefault(); onDone(); popLayer(() => { location.hash = '#/cunfen'; }); } /* 关弹层要退一条历史，退完再去，不然刚到就被退回来（v22f-1） */}>存一份资料</a>])}</p>
+      <p className="acct-fine">{tidy([whereKept(), <a key="a" href="#/cunfen" onClick={(e) => { e.preventDefault(); onDone(); popLayer(() => { location.hash = '#/cunfen'; }); } /* 关弹层要退一条历史，退完再去，不然刚到就被退回来（v22f-1） */}>存一份资料</a>, '。日课单不在里面，到「日课单」页底下另外导出。'])}</p>
 
       <BillingHelp />
       <p className="acct-legal">

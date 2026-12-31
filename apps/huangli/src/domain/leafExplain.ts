@@ -39,7 +39,7 @@ export function explainChongSha(chong: string, chongGanzhi: string, sha: string,
   const sha2 = `不吉的方位（凶煞）在${sha}方，这天不宜朝${sha}方动土、搬迁、出行（指动工、出门的方向，不是大门朝向）。「出行看日子」那张方位图是另一套说法，两边都不犯的方向最稳。`;
   return dayGz
     ? (() => { const ys = year ? zheng.flatMap((g) => gzBirthYears(g, year)).filter((x) => x.age <= 90).map((x) => x.year).sort((a, b) => a - b) : []; /* 第十轮 p03-10：先说是谁（哪几年出生的），再说为什么 */
-        return `${ys.length ? `${ys.join('、')}年出生` : `${zheng.join('、')}年生`}、属${animal}的，这天多留意；其他属${animal}的影响小，照常就好。为什么：${zheng.join('、')}年生的，出生年正好跟这天顶着，叫正冲；其余属${animal}的只是属相相冲，不是正冲。${year ? '生日在立春前的，按上一年的属相算。' : ''}${sha2}`; })()
+        return `${ys.length ? `${ys.join('、')}年出生` : `${zheng.join('、')}年生`}、属${animal}的，大事换一天，平常过日子没影响；其他属${animal}的影响小，照常就好。为什么：${zheng.join('、')}年生的，出生年正好跟这天顶着，叫正冲；其余属${animal}的只是属相相冲，不是正冲。${year ? '生日在立春前的，按上一年的属相算。' : ''}${sha2}`; })()
     : `这天和属${animal}的人相冲，生于「${chongGanzhi}」年的人尤其如此${yrs(chongGanzhi) ? `（公历${yrs(chongGanzhi)}${fold}）` : ''}，属${animal}的人这天办大事宜谨慎；${sha2}`;
 }
 const WX: Record<string, string> = { 甲: '木', 乙: '木', 丙: '火', 丁: '火', 戊: '土', 己: '土', 庚: '金', 辛: '金', 壬: '水', 癸: '水' };
@@ -78,7 +78,7 @@ export function explainZibai(zibai: string): string {
   const star = zibai.match(/[一二三四五六七八九][白黑碧绿黄赤紫]/)?.[0] ?? '';
   const good = ['一白', '六白', '八白', '九紫'].includes(star);
   const bad = ['二黑', '三碧', '五黄', '七赤'].includes(star);
-  return `九颗星轮流值日，这天轮到「${star}」。按日家紫白的说法，一白、六白、八白、九紫为吉，二黑、三碧、五黄、七赤为凶，四绿书上没说好坏。${good ? '这天值吉星。' : bad ? '这天值凶星。单看这一样的说法，不改这天的等级。' : ''}`;
+  return `九颗星轮流值日，这天轮到「${star}」。按紫白九星的说法，一白、六白、八白、九紫为吉，二黑、三碧、五黄、七赤为凶，四绿书上没说好坏。${good ? '这天值吉星。' : bad ? '这天值凶星。单看这一样的说法，不改这天的等级。' : ''}`;
 }
 
 /** 旺相：日干五行在当月的强弱（旺、相、休、囚、死）。 */

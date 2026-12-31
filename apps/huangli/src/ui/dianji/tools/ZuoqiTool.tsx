@@ -108,7 +108,7 @@ export function ZuoqiTool() {
                             <td>{tidy(x.label)}</td>
                             {/* 第六轮 L-19：WebKit 窄屏「第 14」「天」、「（农」「历冬月初七）」不拆开 */}
                             <td><span className="alm-nw">第 {x.day} 天</span></td>
-                            <td>{dayA(x, 'dj-inline')} <span className="alm-nw">{week(x.date)}</span><small className="alm-nw" style={{ display: 'block' }}>{lunar(x.date) /* 第八轮二 share#3（x20-B7）：农历日期整段一个文字块，繁体字表整段换成「十一月十三」（tidy 拆成「冬｜月十三」时漏换） */}{x.date < today && '，已过'}{zhuang.includes(x) && '，撞七'}</small></td>
+                            <td>{dayA(x, 'dj-inline')} <span className="alm-nw">{week(x.date)}</span><small className="alm-nw" style={{ display: 'block' }}>{lunar(x.date) /* 第八轮二 share#3（x20-B7）：农历日期整段一个文字块，繁体字表整段换成「十一月十三」（tidy 拆成「冬｜月十三」时漏换） */}{x.date < today && '，已过'}{x.date === today && '，今天'}{zhuang.includes(x) && '，撞七'}</small></td>
                           </tr>
                         ))}
                       </tbody>

@@ -175,15 +175,15 @@ it('「我的」：没到日子的给「换一天」，点了去换那一天；�
   let hash = '';
   const p = await open('2026-12-29T10:00', '#/wode', { 'huangli.picked.v1': { kaoshi: ['2027-01-01'], banjia: ['2026-12-29'] }, 'huangli.picked.info.v1': { 'kaoshi|2027-01-01': { n: '高数考试' } } }, async (c) => {
     expect(words(c, '高数考试')).toEqual(['换一天', '去掉']);
-    expect(words(c, '搬家')).toEqual(['办完了', '去掉']);
+    expect(words(c, '搬家')).toEqual(['办完了', '换一天' /* 当天下雨改期的也要换（盲审六） */, '去掉']);
     fireEvent.click([...c.querySelectorAll('button')].find((b) => /^换一天，高数考试/.test(b.getAttribute('aria-label') ?? ''))!);
     hash = location.hash;
   });
-  expect(hash).toBe('#/pick?e=kaoshi&m=2027-01&huan=2027-01-01');
+  expect(decodeURIComponent(hash)).toBe('#/pick?e=kaoshi&m=2027-01&huan=2027-01-01&n=高数考试'); // 带上自己起的名字，换那天的页头照样叫它
   await settle(p.el);
   let t = '';
   await open('2026-12-29T10:00', '#/pick?e=kaoshi&m=2027-01&d=2027-01-01', { 'huangli.picked.v1': { kaoshi: ['2027-01-01'] }, 'huangli.picked.info.v1': { 'kaoshi|2027-01-01': { n: '高数考试' } } }, (c) => { t = Z(c.textContent); });
-  expect(t).toContain('高数考试：已经办完了');
+  expect(t).toContain('高数考试已定'); expect(t).toContain('已经办完了');
 }, 180_000);
 
 it('过年安排：除夕以前没有好日子的，给年后最近那天，点得到', async () => {

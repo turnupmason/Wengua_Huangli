@@ -25,7 +25,7 @@ describe('F1 丧事回避名目、「请师傅」一种说法', () => {
   it('家庭版那一句和「没有算」的几句都说「在意的可以再请懂行的人看」，不叫人找师傅', () => {
     for (const s of [HUIBI_HOME, HUIBI_HOME_CHULING]) expect(s).toMatch(/按自家习惯；在意的可以再请懂行的人看）$/);
     const anzang = monthCautions('anzang', '2027-02').map(shown).join('｜');
-    expect(anzang).toContain('另有勾绞、土禁、八座冰消等讲究，在意的可以再请懂行的人看');
+    expect(anzang).toContain('另有几样少见的老讲究没有算（勾绞、土禁、八座冰消），在意的可以再请懂行的人看');
     expect(anzang).not.toMatch(/请师傅/);
     // v2-T2 认亲结拜页顶
     expect(judge('jiebai', '2026-12-20').cautions.map(shown).join()).toContain('另有五离、八绝、天败等讲究，在意的可以再请懂行的人看');

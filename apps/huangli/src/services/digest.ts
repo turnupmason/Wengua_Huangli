@@ -8,6 +8,7 @@ import { eveningAt } from '../domain/hourLabels';
 import { leafDay } from '../domain/leafDay';
 import { BIG_NAME } from '../domain/plain';
 import { goodHours, openHours, spanSay, type PackedHours } from '../domain/goodHours';
+import { AHEAD } from '../domain/errand';
 import { isMemo, awayDays, dueOn, LITTLE, type Home, type Step } from '../domain/homeSay';
 import { fetchOften, peekHoliday, readCalendar, tzName } from './api';
 import { hasNativeBridge } from './platform';
@@ -86,13 +87,15 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
   const babies = j.pregnant ? [] : (j.kids ?? []).map((k) => k.birth).filter((b) => /^\d{4}-\d{2}-\d{2}$/.test(b) && b <= today);
   const kai = own.filter((x) => x.event === 'kaiye' || x.name === '年后开工' /* 存着不带事项 */), isAgain = (x: { name: string }) => /开工|复工|开年|年后/.test(x.name);
   const open = kai.find((x) => x.date > today && !isAgain(x)), r = readRemind();
-  const sang = [...jiPast(), ...memo.filter((x) => x.sang).map((x) => x.date), ...own.filter((x) => x.sang).map((x) => x.date)];
-  const sad = (d: string) => sang.includes(d) || mournYear(d, 100) || own.some((x) => x.sang && Math.abs(gapDays(x.date, d)) <= 7);
+  const bai = own.filter((x) => x.sang && !AHEAD.includes(x.event ?? ''));
+  const sang = [...jiPast(), ...memo.filter((x) => x.sang).map((x) => x.date), ...bai.map((x) => x.date)];
+  const qi = (d: string) => mournYear(d, 100) || bai.some((x) => !/忌日|周年/.test(x.name) && Math.abs(gapDays(x.date, d)) <= 7), sad = (d: string) => sang.includes(d) || qi(d);
   return {
     born: memo.filter((x) => /生日$/.test(x.name)), // 首句已由倒数那行说了，只用来不说店里的事（r18c-3）
-    days: [...memo.filter((x) => x.sang), ...own.filter((x) => !(x.sang && memo.some((v) => v.sang && v.date === x.date && v.name.endsWith(x.name))) /* 「亲人头七」和「头七」是一件（盲审 s10） */).map((x) => ({ ...x, on: x.date, date: dayHere(x, today) /* 单按国内时间定的，照那边的今天、明天算 */, a: answerOf(x) })).filter((x) => x.date >= today && (!x.a || (x.date < nowClock().day && x.a !== 'moved') /* 补记前几天的，当天看到什么就写什么（r04-32-2） */) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, on, sang, event, every, mine, guest }) => ({ name, date, sang, event, every, mine, guest, ...(on === date ? {} : { on }), ...((o) => (o ? { out: o } : {}))(outOf({ name, date }, nowClock().day)) }))],
+    days: [...memo.filter((x) => x.sang), ...own.filter((x) => !(x.sang && memo.some((v) => v.sang && v.date === x.date && v.name.endsWith(x.name))) /* 「亲人头七」和「头七」是一件（盲审 s10） */).map((x) => ({ ...x, on: x.date, date: dayHere(x, today) /* 单按国内时间定的，照那边的今天、明天算 */, a: answerOf(x) })).filter((x) => x.date >= today && (!x.a || (x.date < nowClock().day && x.a !== 'moved') /* 补记前几天的，当天看到什么就写什么（r04-32-2） */) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, on, sang, event, every, mine, guest, sheet, hour }) => ({ name, date, sang, event, every, mine, guest, ...(sheet ? { sheet } : {}), ...(hour ? { hour } : {}), ...(on === date ? {} : { on }), ...((o) => (o ? { out: o } : {}))(outOf({ name, date }, nowClock().day)) }))],
     steps: memo.flatMap(({ date, step }) => (step ? [{ date, ...step }] : [])),
     kid: (d) => { for (const k of twinsOne(bornKids(j, today))) { const m = /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && kidMarks(k.birth).find(([, v]) => v === d); if (m) return { who: k.name, what: m[0] }; } return undefined; },
+    minor: (d) => !!mine && `${Number(mine.slice(0, 4)) + 18}${mine.slice(4)}` > d,
     preg: (d) => expecting(j, d),
     away: ((xs) => (d: string) => xs.some(([a, b]) => d > a && d < b))(awayDays(own)),
     homing: ((xs) => (d: string) => xs.some(([a, b]) => d >= a && d < b))(awayDays(own, true)),
@@ -100,8 +103,8 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
     open: open?.date,
     did: open && ticked(open),
     // 过世当天算第一天，满一百天为止（原来到七七，D-0047 第 155 条）
-    sad,
-    rested: (d) => ((x) => (!x ? '' : x.event === 'kaoshi' ? '考完就好，好好放松' : '辛苦了，好好歇着'))(own.find((x) => x.date === d && !!answerOf(x) && answerOf(x) !== 'moved' && (isCare(x.name, x.event) || isSecret(x.name, x.event) || x.event === 'kaoshi') && !VAX.test(x.name))),
+    sad, qi,
+    rested: (d) => ((x) => (!x ? '' : x.event === 'kaoshi' ? '考完就好，好好放松' : '辛苦了，好好歇着'))(own.find((x) => x.date === d && !!answerOf(x) && answerOf(x) !== 'moved' && (isCare(x.name, x.event) || (isSecret(x.name, x.event) && !AHEAD.includes(x.event ?? '') /* 备寿衣不是遭了难 */) || x.event === 'kaoshi') && !VAX.test(x.name))),
     year: mournYear,
     mourn: (d) => sad(d) || sang.some((x) => Math.abs(gapDays(d, x)) <= 7),
     shop: ((d) => (kai.some((x) => x.date === d && isAgain(x)) ? undefined : d))(eventState('kaiye', today).last),

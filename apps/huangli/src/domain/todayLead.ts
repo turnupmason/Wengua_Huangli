@@ -42,9 +42,10 @@ export function leadLine(t: Pick<Talk, 'say' | 'mute'>, f: Pick<AlmanacLeafData,
   // 过了钟点不再叫他带东西、别忘了去：homeSay.ts 当场换成晚上那句
   const said = onDay(o.fest && t.say.startsWith(o.fest) ? t.say.slice(o.fest.length) : t.say, day), say = day !== '明天' && f.date > nowClock().day ? memoAhead(said) : said;
   // 翻到家里人生日那天：顶上那行从今天倒数，不一定轮到他，这里说一声（盲审三 t19m-L2）
-  const born = day === '这天' ? o.home?.born?.find((x) => x.date === f.date)?.name : '';
+  const birth = (o.home?.born ?? []).filter((x) => x.date === f.date).map((x, i, a) => (i < a.length - 1 && a.every((v) => v.name.endsWith('的农历生日')) ? x.name.replace(/的农历生日$/, '') : x.name)).join('、') /* 同一天两个人过生日，都写上（盲审六 x13m-1） */, own = /^[你我]的/.test(birth) && !o.home?.sad?.(f.date) ? `吃饭聚会照常${/凶/.test(tiers?.yanke ?? '') ? '，摆酒席另挑一天' : ''}` : '' /* 自己生日，头一件想知道的是怎么过（盲审六 x01f-2） */;
+  const born = [day === '这天' && birth && `${day}是${birth}`, own && (day === '这天' ? own : `生日${own}`)].filter(Boolean).join('，');
   const late = bigLine(f, yi.filter((l) => !o.gone?.some((e) => EVENT_LIST.some((x) => x.id === e && x.label === l))) /* 钟点过了的不算今天还宜，和通知一样 */, tiers && o.gone?.length ? { ...tiers, ...Object.fromEntries(o.gone.map((e) => [e, '平' as const])) } : tiers, say, o);
   // 只是钟点过了，日子还是那个日子：白天不说「大事另挑」的，晚上也不说（盲审四 v29m-3）
   const big = /^大事/.test(late) && !/大事/.test(bigLine(f, yi, tiers, say, { ...o, h: 0 })) ? late.replace(/^大事[^；。]*/, `${day}办大事的好钟点过了`) : late;
-  return (born ? `${day}是${born}。` : '') + (t.mute ? say /* 除夕到初三只说过年的事，和通知一样（D-0044） */ : `${say}${big}`);
+  return (born ? `${born}。` : '') + (t.mute ? say /* 除夕到初三只说过年的事，和通知一样（D-0044） */ : `${say}${big}`);
 }

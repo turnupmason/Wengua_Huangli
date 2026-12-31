@@ -39,7 +39,7 @@ describe('1 发给对方的链接，两台手机一个说法（r12h-1）', () =>
     US();
     const hash = '#/pick?e=jiaqu&m=2027-05&d=2027-05-15', ls = { ...picked('jiaqu', '2027-05-15'), ...none };
     const mine = await see(hash, { jia: daniel, ls, tag: '他这边' });
-    expect(mine.txt).toContain(`${HOUR.replace('（', '（当地时间 ')}。上午接亲的，照当地习惯定时间。`); // 人在海外的写明是当地时间
+    expect(mine.txt).toContain(`${HOUR.replace('（', '（当地时间 ')}。上午接亲的，照当地习惯定时间，避开冲新人的 9–11 点、13–15 点。`); // 人在海外的写明是当地时间
     out = land(await copyOf(hash, { jia: daniel, ls }));
     const q = new URLSearchParams(out.hash.split('?')[1]);
     expect([q.get('v'), q.get('hs'), q.get('bd'), q.get('fx'), q.get('b'), q.get('g')]).toEqual(['次吉', '酉', '1', '1', '丑', '亥']);

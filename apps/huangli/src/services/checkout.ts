@@ -10,6 +10,8 @@ type Receipt = 'purchase' | 'restore' | 'unknown';
 type Checkout = {
   busy?: 'buy' | 'restore';
   pending?: Receipt;
+  /** 问过商店，没有等确认的这一笔：不再叫人点「恢复购买」原地打转（盲审六 x39f-4）。 */
+  none?: boolean;
   error?: string;
   message?: string;
 };
@@ -50,6 +52,12 @@ async function readPurchases() {
   }
 }
 
+/** App 里没登录就付款的那个身份。 */
+export const GUEST_ID = 'guest';
+/** 有一笔还不知道付成没有：「我的」那张卡、不登录点进账号页，都先说这一笔（盲审六 x21f-1、x39f-4）。查过没有的不算。 */
+const waits = (id: string) => { const x = sessions.get(id); return !!x?.pending && !x.none; };
+export const usePayWaits = (id = GUEST_ID) => useSyncExternalStore(subscribe, () => waits(id), () => false);
+
 export function useCheckout(id: string, member: boolean, refresh: Refresh) {
   const state = useSyncExternalStore(subscribe, () => sessions.get(id) ?? empty, () => empty);
   const { pending, busy } = state;
@@ -88,8 +96,9 @@ export function useCheckout(id: string, member: boolean, refresh: Refresh) {
       if (answer?.status === 'member') return update(id, empty);
       if (active) return update(id, { pending: 'restore' });
       const none = answer?.status === 'free' || isNative() /* App 里刚问过苹果，没有就是没有 */ || store.isTest;
+      if (previous?.pending && none) return update(id, { pending: 'unknown' /* 商店说没有这笔了：不再写「已收到订阅记录」，也能回套餐 */, none });
       update(id, {
-        pending: previous?.pending && none ? 'unknown' /* 商店说没有这笔了：不再写「已收到订阅记录」，也能说没付过、回套餐 */ : previous?.pending,
+        pending: previous?.pending,
         error: none
           ? `没有找到可恢复的购买。${isNative() ? '请换回开通时用的苹果账户再试；当时登录过的，先登录。' : '请换回开通时用的问卦账号再试。'}`
           : '暂时无法核对会员状态，请稍后再试。',

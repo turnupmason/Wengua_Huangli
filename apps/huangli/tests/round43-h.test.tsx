@@ -45,7 +45,7 @@ describe('加到日历', () => {
   it('一年到头：合同哪天到期填了没点「记下」，点「加到日历」一起记上、一起放（34i-2）', async () => {
     at('2027-01-12T09:00', { 'huangli.round.v1': 'shop' });
     history.replaceState(null, '', '#/wode');
-    const c = render(<App />).container, box = () => c.querySelector<HTMLInputElement>('section[aria-label="一年到头"] input[type=date]');
+    const c = render(<App />).container, box = () => c.querySelector<HTMLInputElement>('section[aria-label="提前要备的"] input[type=date]');
     await vi.waitFor(() => expect(box()).toBeTruthy(), { timeout: 20_000 });
     fireEvent.change(box()!, { target: { value: '2027-08-31' } });
     URL.createObjectURL = () => 'blob:x'; URL.revokeObjectURL = () => {};

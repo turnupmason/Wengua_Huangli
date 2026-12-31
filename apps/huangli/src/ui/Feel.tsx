@@ -172,7 +172,7 @@ export function Feel() {
       if (!gone && page() !== back!.at) return off(); // 慢机器上换页那一下可能早过了这里开始听，记着是哪一页点的再比
       const on = Date.now() - slid > 250 && place(el, !!gone);
       el.classList.toggle('is-on', on);
-      if (on && !el.contains(document.activeElement) && (seen += 100) >= (gone ? 7000 : 3000)) off();
+      if (on && !el.contains(document.activeElement) && (seen += 100) >= (gone && (gone.undo || gone.say.length > 8) ? 7000 : 3000)) off(); // 「存好了」三个字，不多盖着底下的提醒（盲审六 x43f-L2）
     }, 100);
     const away = (e: Event) => { if (!gone && !el.contains(e.target as Node)) off(); };
     window.addEventListener('scroll', slide, { passive: true }); document.addEventListener('click', away);

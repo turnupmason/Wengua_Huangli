@@ -20,7 +20,8 @@ export const nameWith = (event: EventId, base: string, what: string): string => 
   if (event === 'kaoshi') return examName(w, base === '面试');
   if (!w || event === 'qiusi' || w.includes(base)) return w;
   if (byCourt(event, base)) return `${w}${base}`; // 名字里留着「开庭」，才认得出日子是定的
-  if (event === 'yanke' && /[宴席酒]$/.test(w)) return w; // 不写成「爸爸寿宴请客」（盲审五 w18m-7）
+  if (event === 'yanke' && /([宴席酒饭会]|聚餐|聚会|活动|演出|典礼|联欢)$/.test(w)) return w; // 不写成「爸爸寿宴请客」（盲审五 w18m-7）「运动会请客」（盲审六 x26m-5）
+  if (event === 'ruxue' && /^(春季|秋季|新学期|学校|幼儿园)?(开学|报到)$/.test(w)) return w; // 带孩子名字的照旧接「入学」：同一天两个孩子要并成一条（homeLine.fixDay）
   if (event === 'qiyue' && /签(合同|租约)$/.test(w)) return w; // 不写成「签合同签约」
   if (event === 'kaiye') return /开[业张店工]|店庆/.test(w) ? w : `${w}开业`;
   if (event === 'chuxing') return /[去到回飞游玩差行接送]/.test(w) ? w : `去${w}`;
@@ -42,7 +43,7 @@ export const FIXED_NAME = /^(领证|婚礼|返程|出车|辞职|放假收工|年
 /** 要早办的几件（nextThing.ts Prep.far）提前多少天说一次（30 天验收 r19-2：碑要先定石料、碑文，提前一天才说就晚了）。 */
 export const FAR_DAYS = 45;
 /** 是个日子（生日、头七、除夕），不是一件要去做的事：前面能带「是」。「明天是交物业费」「周二是出差」不像话（5.11）。 */
-export const isDay = (name: string): boolean => !/烧七$/.test(name) && /(日|周年|[头一二三四五六七]七|\d ?天|[满弥]月|周岁|诞|寿|节|除夕|小年|送灶|初[一二三四五六七八九十]|十五|十六|腊八|[尾头]牙|元宵|端午|中秋|重阳|冬至|清明|中元|七夕|龙抬头|拜天公|预产期)$/.test(name);
+export const isDay = (name: string): boolean => !/烧七$/.test(name) && /(日|周年|[头一二三四五六七]七|\d ?天|[满弥]月|周岁|诞|寿|节|除夕|小年|送灶|初[一二三四五六七八九十]|十五|十六|腊八|年廿八|[尾头]牙|元宵|端午|中秋|重阳|冬至|清明|中元|七夕|龙抬头|拜天公|预产期)$/.test(name);
 /** 「搬家还有 12 天」「明天搬家」「今天是头七」；过了的不说明天、今天（06j-1）。 */
 /** 当天要办的（立碑、出殡）和做七、忌日撞在一天：「立碑，也是父亲五七」，不写成「是立碑、父亲五七」（盲审三 t11m-14）。 */
 const mixed = (name: string) => { const xs = name.split('、'), act = xs.filter((x) => !isDay(x)), ds = xs.filter(isDay); return act.length && ds.length ? `${act.join('、')}，也是${ds.join('、')}` : ''; };

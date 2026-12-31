@@ -139,8 +139,8 @@ describe('香港用户排日课（t16m）', () => {
   it('入伙已定、装修来不及的，不叫最好，直说先把入伙往后改（t16m-8）', async () => {
     const t = item(await open({ ...KD, items: ['qiyue', 'dongtu', 'banjia', 'kaiye'], choices: { banjia: { date: '2027-01-23' } } }, 't16来不及'), 'dongtu').textContent!;
     expect(t).toMatch(/拜神入伙已定1月23日，离1月14日只有 9 天，装修多半来不及/);
-    expect(t).not.toMatch(/候选里最好|最吉/);
-    expect(t).toContain('相对好一点');
+    expect(t).not.toContain('最吉');
+    expect(t).toContain('候选里最好'); // 盲审六 x53m-7：来不及写在上面那句，章不因此降成「相对好一点」
   });
   it('婚期没定时，纳采说清是照哪个婚期截的（t16m-6）', async () => {
     const t = item(await open({ ...HL, couple: { bride: '卯', groom: '寅', brideGz: '丁卯', groomGz: '丙寅' }, from: '2026-12', months: 6, items: ['nacai', 'jiaqu'] }, 't16纳采'), 'nacai').textContent!;

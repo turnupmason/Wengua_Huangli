@@ -67,7 +67,7 @@ export const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     label: '建房安葬日课', // 第五轮裁决 38（G-67）：原名「造葬日课」听着像丧事，自建房的人不会点
     items: [
       // 上梁另有「上梁」一件、吉日也另有一篇，这里按《起造吉日》看，不写「上梁」（盲审四 v05m-3：同一天一吉一凶）
-      { id: 'shuzao', label: '竖造（起房）', ancient: '竖造', ruleEvent: 'xiuzao', needs: ['shan'], note: `候选依${BOOKS_N}古书合看（《玉匣记》看《起造吉日》一篇，《剋择讲义》专查忌日）；选了坐山、填了主事人生日后再筛：岁破、坐三煞到山不宜，月建冲山不宜，日冲山稍有不利。另列《永吉通书》卷八该山本月竖造吉日与《剋择讲义》该山诸杀，供对照。` },
+      { id: 'shuzao', label: '竖造（起房）', ancient: '竖造', ruleEvent: 'xiuzao', needs: ['shan'], note: `候选依${BOOKS_N}古书合看（《玉匣记》看《起造吉日》一篇，《剋择讲义》专查忌日）；选了坐山、填了宅主生日后再筛：岁破、坐三煞到山不宜，月建冲山不宜，日冲山稍有不利。另列《永吉通书》卷八该山本月竖造吉日与《剋择讲义》该山诸杀，供对照。` },
       { id: 'anzang', label: '安葬', ancient: '安葬', ruleEvent: 'anzang', needs: ['shan'], note: '候选依《安葬吉日》等古书合看；选了坟的坐山后，按坐山筛：岁破、坐三煞到山不宜，月建冲山不宜，日冲山稍有不利；填了亡者或主祭者生日，另避天克地冲。另列《永吉通书》卷八该山本月安葬吉日与《剋择讲义》该山诸杀，供对照。' },
     ],
   },
@@ -432,7 +432,7 @@ export function isBlank(c0: Commission): boolean {
   // 第九轮回归 k21-B6：婚嫁新建时起始月已往后挪一个月（Q11 C），这里按挪之前的月份重建，不然新建的婚嫁永远不算空（不默认带入「我家」）
   const n = newCommission(c.type, c.type === 'marriage' ? shiftMonth(c.from, -1) : c.from, new Date(c.createdAt));
   // N39-7：馆号这几栏是照上一单带进来的，不算填过
-  return !c.finals.length && [n, { ...n, ...lastOffice(c.id) }].some((x) => JSON.stringify({ ...c, id: '', createdAt: '' }) === JSON.stringify({ ...x, id: '', createdAt: '' }));
+  return !c.finals.length && [n, { ...n, ...lastOffice(c.id, loadCommissions().filter((x) => x.createdAt < c.createdAt)) /* 只和比它早的比：后一张照它带的馆号，不能反过来把它当空的删了（盲审六 x53m-4） */ }].some((x) => JSON.stringify({ ...c, id: '', createdAt: '' }) === JSON.stringify({ ...x, id: '', createdAt: '' }));
 }
 
 export function deleteCommission(id: string) {

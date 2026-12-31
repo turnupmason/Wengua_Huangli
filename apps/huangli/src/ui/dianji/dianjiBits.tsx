@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { heldQ } from '../../domain/held';
 import { RISK, term } from '../../domain/askKind';
 import { toJian } from '../../domain/jianti';
+import { short4 } from '../../domain/short4';
 import { follow } from '../../domain/lang';
 import { helpScore } from '../../domain/qiuzhuScore';
 import { FIELDS, type DianjiBook, type DianjiIndex } from '../../domain/dianji';
@@ -47,7 +48,7 @@ export function SearchBox({ initial = '' }: { initial?: string }) {
       role="search"
       onSubmit={(e) => {
         e.preventDefault();
-        if (q.trim()) location.hash = `#/dianji/search?${heldQ(q.trim(), unsaid(q))}`;
+        if (q.trim()) location.hash = `#/dianji/search?${heldQ(short4(q.trim()), unsaid(q))}`;
         else e.currentTarget.querySelector('input')?.focus(); // 空着点的，把光标放进去
       }}
     >

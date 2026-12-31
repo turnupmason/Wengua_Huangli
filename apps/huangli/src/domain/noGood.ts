@@ -28,7 +28,7 @@ export function noneWhy(ds: AlmanacJudgedData[], filled = '生日、朝向'): st
   const month = badNames(ds).includes(MONTH_OFF);
   const rest = ds.length - none.length - jia.length;
   const parts = [none.length ? `${none.length} 天古书写明「诸事不宜」` : '', jia.length ? `${jia.length} 天和填的${filled}不合` : ''].filter(Boolean);
-  return `${month ? `${MONTH_OFF}；` : ''}${parts.length ? `${ds.length} 天里，${parts.join('，')}${rest ? '，其余的也各有不利' : ''}` : ds.length === 1 ? '只剩一天了，也不宜' : '每天都各有不利'}`;
+  return `${month ? `${MONTH_OFF}；` : ''}${parts.length && ds.length === 1 ? parts[0] /* 不写「1 天里，1 天……」（盲审六 x24m-20） */ : parts.length ? `${ds.length} 天里，${parts.join('，')}${rest ? (rest === 1 ? '，另 1 天也不利' : '，其余的也各有不利') : ''}` : ds.length === 1 ? '只剩一天了，也不宜' : '每天都各有不利'}`;
 }
 /** 冲本人生肖的那天：同样不好的里头，别拿它当「比别的好些」（N18-J）。 */
 const chongMe = (d: Pick<AlmanacJudgedData, 'zonghe'>) => [...(d.zonghe?.xz?.minor ?? []), ...(d.zonghe?.xz?.veto ?? [])].some((x) => /^日支\S冲(事主|女主人)本命|日冲本命/.test(x));

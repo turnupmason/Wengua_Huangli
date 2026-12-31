@@ -15,6 +15,7 @@ import { DIMU_BAIHUA, LIUQI, QIN_YAO, WUYUN, ZIBAI_MEANING, dimuNote, dimuText, 
 import { shichenOf } from './shichen';
 import { duizhaoOf } from './duizhao';
 import { stepFang } from '../src/domain/chuxing';
+import { jiaziIndex } from '../src/domain/ganzhi';
 import { taishenFang, taishenPlace } from '../src/domain/taishen';
 export { taishenPlace };
 import type { AlmanacZiliao, EventId, ZiliaoHour, ZiliaoSection } from '../src/domain/almanacShared';
@@ -25,6 +26,8 @@ const JIAZI = Array.from({ length: 60 }, (_, i) => GAN[i % 10] + ZHI[i % 12]);
 const ZIBAI = ['一白', '二黑', '三碧', '四绿', '五黄', '六白', '七赤', '八白', '九紫'];
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 const FANG: Record<string, string> = { 子: '正北', 丑: '东北', 寅: '东北', 卯: '正东', 辰: '东南', 巳: '东南', 午: '正南', 未: '西南', 申: '西南', 酉: '正西', 戌: '西北', 亥: '西北' };
+/** 《诹吉便览》六十日各日的「贵神」方位，甲子起；从 docs/sources/data/B066-zhuji.json 逐日抄，测试核对。 */
+const ZOUJI_GUI = '坤坤坤坤离坤坤乾巽坎乾乾乾乾坎离坎乾离震艮坤乾巽艮坤震乾离离艮乾乾乾坎乾坎艮艮巽坎坎乾离震坎离乾艮巽离坎坎乾坎乾乾乾乾巽';
 const GUA_FANG: Record<string, string> = { 艮: '东北', 乾: '西北', 坤: '西南', 离: '正南', 巽: '东南' };
 const MONTH_CN = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
 const dayNo = (date: string) => Date.parse(`${date}T00:00:00Z`) / 86400_000;
@@ -103,6 +106,7 @@ export const JIESU: Record<string, string> = {
   中秋节: '赏月、吃月饼，一家团圆。',
   重阳节: '登高、敬老；岭南有这天前后拜山扫墓的习俗。',
   寒衣节: '十月初一，旧俗给先人烧寒衣，北方多见。',
+  下元节: '十月十五，水官的生日，旧俗去庙里拜水官、在家祭祖。',
   腊八节: '喝腊八粥。',
   祭灶日: '旧俗送灶君上天，叫「小年」；北方多在腊月廿三，南方多在廿四。',
   除夕: '一年最后一晚，贴春联（粤港叫「挥春」）、吃团年饭、守岁、给小辈压岁钱。',
@@ -170,7 +174,7 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
   sections.push({
     id: 'qinxing',
     title: '七元禽星',
-    now: xiu ? `${xiu.name}值日，《鳌头通书》按七曜说：${QIN_YAO[xiu.yao].replace(/^.禽：/, '')}${'虚斗室女箕房角张鬼觜胃壁'['子丑寅卯辰巳午未申酉戌亥'.indexOf(f.zhi)] === f.xiu ? `；但${f.zhi}日逢${f.xiu}宿是伏断日，《禽星易见》说诸事不宜` : ''}。选日子里写的吉凶出自二十八宿歌，是另一套说法。` : `${f.xiu}宿值日。`,
+    now: xiu ? `${xiu.name}值日，《鳌头通书》按七曜说：${QIN_YAO[xiu.yao].replace(/^.禽：/, '')}${'虚斗室女箕房角张鬼觜胃壁'['子丑寅卯辰巳午未申酉戌亥'.indexOf(f.zhi)] === f.xiu ? `；但${f.zhi}日逢${f.xiu}宿是伏断日，《禽星易见》说诸事不宜` : ''}。二十八宿歌是另一套说法，好坏常和它不同。` : `${f.xiu}宿值日。`,
     rows: [
       ['值元', `第${'一二三四五六七'[yuan - 1]}元（这一元的甲子日值${qy.jiazi_xiu}宿）`],
       ['本元四将', Object.entries(qy.si_jiang).map(([k, v]) => `${k}日${v}`).join('、')],
@@ -203,9 +207,10 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
       ['财神', `${caiNow}（现在的黄历多用这个说法）`],
       ['财神·另一说', `${DONG_CAI[g]}（《董公选择日要览》）`],
       ['贵神·协纪', `白天（阳贵）在${yang}，${FANG[yang]}；夜里（阴贵）在${yin}，${FANG[yin]}`],
+      ['贵神·诹吉便览', `${{ ...GUA_FANG, 坎: '正北', 震: '正东' }[ZOUJI_GUI[jiaziIndex(f.ganzhi)]]}（逐日列的，不分白天夜里，书上没说怎么起）`],
       ['贵神·曹震圭说', `白天在${yin}，${FANG[yin]}；夜里在${yang}，${FANG[yang]}（与协纪相反，协纪认为不对）`],
     ],
-    src: '《协纪辨方书》卷七「喜神」（p280）、「天乙贵人」（p275）；《董公选择日要览》喜神、财神（段 181–183）',
+    src: '《协纪辨方书》卷七「喜神」（p280）、「天乙贵人」（p275）；《诹吉便览》六十日「贵神」；《董公选择日要览》喜神、财神（段 181–183）',
     note: '',
     ...(step ? { step } : {}),
   });

@@ -62,7 +62,7 @@ it('w58f-14：「发给一起过年的人」不叫「一个人过年」', async 
   const y = abroadYear('2026-12-30');
   for (const [solo, head] of [[true, '不回家过年，一周做一件'], [false, '在国外过年，一周做一件']] as const) {
     copied.length = 0; render(<AbroadYear x={{ y, at: 0, solo, done: () => false } as never} today="2026-12-30" redo={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: '发给一起过年的人' })); await waitFor(() => expect(copied.length).toBe(1)); expect(copied[0].split('\n')[0]).toBe(head); cleanup();
+    fireEvent.click(screen.getByRole('button', { name: solo ? '发给家人' : '发给一起过年的人' })); await waitFor(() => expect(copied.length).toBe(1)); expect(copied[0].split('\n')[0]).toBe(head); cleanup();
   }
 });
 

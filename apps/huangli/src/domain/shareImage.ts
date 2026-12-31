@@ -7,11 +7,12 @@ import { EVENT_LIST, YANKE_FEST, tierOf, tierWord, type AlmanacJudgedData, type 
 import { currentLang, follow } from './lang';
 import { sayLite, whoSay } from './say';
 import { PLAIN_DAY } from './plain';
-import { HOURS_LINE, tierPlain, BRAND_URL, shareClock, dateLabel, dayShareLines, goShare, noMore, fixedOf, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
+import { HOURS_LINE, tierPlain, BRAND_URL, shareClock, dateLabel, dayShareLines, goShare, MOVED, noMore, fixedOf, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
 import { elseWho } from './calendarShare';
 import { bigNo, calmDay } from './todayShare';
 import { lateHead } from './rank';
 import qrcode from 'qrcode-generator';
+import { AHEAD } from './errand';
 import { lookAt, looksOf, noQr, redrawOf, saidOf, shortOf, showPreview, tipOf } from './shareDelivery';
 export { PREVIEW_EVENT, deliverPng, setPreviewReady, showPreview } from './shareDelivery';
 
@@ -278,7 +279,7 @@ export function shareImageContent(opts: DayShareOpts & { eventLabel: string; jud
   const { date, eventLabel, judged: j, coupleLine } = opts;
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(date))!;
   const go = goShare(opts);
-  if (go) return { clock: '', date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: go.tier, lines: go.lines.map(sayLite), url: BRAND_URL, note: opts.note ? cutNote(opts.note) : undefined };
+  if (go) return { clock: '', date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: go.tier, lines: [...(opts.notes ?? []).filter((x) => MOVED.test(x)), ...go.lines.map(sayLite)], url: BRAND_URL, note: opts.note ? cutNote(opts.note) : undefined };
   // 和复制文字同一套几行（第五轮 E-31：两边说法不一）
   const s = dayShareLines(opts);
   // 第四轮 E-02、E-04、E-10、E-14：按谁算、升降等原因、要留意、冲煞都进图；图随内容加高，不截断（E-11、E-12）；第五轮 E-38：出行等带方位
@@ -286,7 +287,7 @@ export function shareImageContent(opts: DayShareOpts & { eventLabel: string; jud
   const lines = [coupleLine, opts.placeLine, ...s.why, noMore(s.heed) && `要留意：${noMore(s.heed)}`, s.chong, s.hours, s.fang, s.taishen, ...(opts.notes ?? [])].filter((x): x is string => !!x).map((l) => whoSay(sayLite(l), opts.who));
   // 第六轮 E-30：交节当天前后都没有能用的时辰而只到「平」的，印章下直说，不写「古书都说可以」
   const noHour = noHourSay(j); // 第六轮回归新发现 6：和升降一句、「要留意」同一句
-  return { clock: shareClock(date, s.hours), date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL, note: opts.note ? cutNote(opts.note) : undefined, flatDown: tierOf(j) === '平' && !!j.zonghe && !j.zonghe.no.length, ...(noHour ? { noHour } : {}), ...(opts.grave ? { sang: true } : {}), ...(fixedOf(opts.ev, j) ? { fixed: fixedOf(opts.ev, j), elseWho: elseWho(opts.ev) } : {}) /* D-0037 Q7 B：考试、面试也盖「照常办」 */, ...(lateHead(j.cautions) ? { late: lateHead(j.cautions) } : {}), ...(tierWord(tierOf(j), opts.ev) !== tierOf(j) ? { soft: true } : {}) };
+  return { clock: shareClock(date, s.hours), date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL, note: opts.note ? cutNote(opts.note) : undefined, flatDown: tierOf(j) === '平' && !!j.zonghe && !j.zonghe.no.length, ...(noHour ? { noHour } : {}), ...(opts.grave || AHEAD.includes(opts.ev ?? '') /* 寿衣、寿材、生基也用素的（盲审六 x11m-M5） */ ? { sang: true } : {}), ...(fixedOf(opts.ev, j) ? { fixed: fixedOf(opts.ev, j), elseWho: elseWho(opts.ev) } : {}) /* D-0037 Q7 B：考试、面试也盖「照常办」 */, ...(lateHead(j.cautions) ? { late: lateHead(j.cautions) } : {}), ...(tierWord(tierOf(j), opts.ev) !== tierOf(j) ? { soft: true } : {}) };
 }
 
 /** 印章（第三轮 E-04）：好日子写「好日子」（「次吉」不喜庆），等级小字写在章下；「平」不用红章；凶日写「不宜」。 */
@@ -777,7 +778,7 @@ export function shortLines(lines0: string[], tier = ''): string[] {
   const why = (x: string) => WHY_DOWN.test(x), alt = (x: string) => /^(还没按|备选|换到)/.test(x) /* 发给人看的，没按生肖算要说在前头；婚期另有一天可换（N04-8） */, swap = (x: string) => /^(备选|换到|更好的)/.test(x);
   const hour = isHourLine, am = (x: string) => x.startsWith('上午接亲') /* 只有下午钟点的，紧跟着说（N04-13） */;
   const book = (x: string) => /部古?书|部说[宜忌]/.test(x) && !x.startsWith('要留意');
-  return [(x: string) => /照定好的时间去$/.test(x), (x: string) => x.startsWith('前一晚：'), ...(/平|凶/.test(tier) ? [lines.some(why) ? why : book /* 没降过、本来就是书上说不宜的 */, swap] : []), (x: string) => !!must && x === must, hour, am, why, isWhoLine, alt, book, (x: string) => x.startsWith('要留意')]
+  return [(x: string) => MOVED.test(x) /* 收到过旧日子的，头一眼先看见 */, (x: string) => /照定好的时间去$/.test(x), (x: string) => x.startsWith('前一晚：'), ...(/平|凶/.test(tier) ? [lines.some(why) ? why : book /* 没降过、本来就是书上说不宜的 */, swap] : []), (x: string) => !!must && x === must, hour, am, why, isWhoLine, alt, book, (x: string) => x.startsWith('要留意')]
     .flatMap((ok) => lines.find(ok) ?? []).concat(lines).filter((x, i, all) => all.indexOf(x) === i);
 }
 /** 短图上「为什么」那条太长的（连着四五样，一条就占满）：只留前头写得下的几样，整样整样地去，不截半句；没有能用的时辰先说。全的在长图、页面上。 */
@@ -880,7 +881,7 @@ export const cardSaid = (x: ShareImageContent) => [`${x.event}，${x.date}`, sea
 export const dayImageFile = async (x: ShareImageContent) => {
   const more = x.sang ? null : await import('./shareLooks').catch(() => null); // 白事只有素的那一张
   const at = `问卦黄历-${x.event}-${x.date}`;
-  if (more) return withLooks(['撕页', '大字'], [(c) => drawDayShort(c, x), (c) => more.drawDayWord(c, x)], [`${at}-短版.png`, `${at}-大字.png`], follow(cardSaid(x)), () => renderPng((c) => drawShareImage(c, x), follow(`${at}.png`)));
+  if (more) return withLooks(['撕页', '大字'], [(c) => drawDayShort(c, x), (c) => more.drawDayWord(c, x)], [`${at}-短版.png`, `${at}-大字.png`], follow(cardSaid(x)), x.lines.length < 3 && x.lines.every((l) => l.length < 40) && sealOf(x.tier, x.flatDown, x.late, x).sub.length < 15 ? undefined /* 短图上都写下了，长图一句不多（盲审六 x58f-7） */ : () => renderPng((c) => drawShareImage(c, x), follow(`${at}.png`)));
   return withShort(
     renderPng((c) => drawShareImage(c, x), follow(`${at}.png`)),
     renderPng((c) => drawDayShort(c, x), follow(`${at}-短版.png`)),
@@ -900,7 +901,7 @@ export async function todayImageFile(x: TodayImageContent, first = lookAt()): Pr
   const more = await import('./shareLooks').catch(() => null); // 断网取不到：只有撕页这一个
   const names = more ? ['撕页', '大字', more.lookName(x)] : ['撕页'];
   const paint = [drawTodayShort, more?.drawWord, more?.drawScene];
-  return withLooks(names, names.map((_, i) => (c: HTMLCanvasElement) => paint[i]!(c, x)), names.map((n) => `问卦黄历-${x.date}-${n}.png`), '', () => renderPng((c) => drawTodayImage(c, x), follow(`问卦黄历-${x.date}.png`)), first);
+  return withLooks(names, names.map((_, i) => (c: HTMLCanvasElement) => paint[i]!(c, x)), names.map((n) => `问卦黄历-${x.date}-${n}.png`), follow(((w) => [x.date, w.lead, ...w.rows.map(([k, v]) => `${k}：${v}`)].join('，').replace(/。，/g, '。'))(shortWords(x))) /* 读屏听得到图上写了什么（盲审六 x20m-4） */, () => renderPng((c) => drawTodayImage(c, x), follow(`问卦黄历-${x.date}.png`)), first);
 }
 
 // ---------------------------------------------------------------- 出日课客户单存成图片（第四轮 G-30：发微信）

@@ -4,11 +4,13 @@ import { follow } from '../domain/lang';
 import { lunarOf } from '../domain/lunarLite';
 import { dayCn, MON_CN } from '../domain/lunarNext';
 import { putAsk, readAsk } from '../services/homeLine';
+import { useTick } from '../services/picked';
 import { hasNativeBridge } from '../services/platform';
 import { withGo } from './tidy';
 import './tear.css';
 
 export function Tear() {
+  useTick('huangli:lang'); // 换了字形当场跟着换（盲审六 x47m-12）
   const d = nowClock().day, l = lunarOf(d), up = (s: string) => <span>{[...s].map((c, i) => <i key={i}>{c}</i>)}</span>;
   return (
     <span className="tear" aria-hidden="true">

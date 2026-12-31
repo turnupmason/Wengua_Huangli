@@ -1,4 +1,5 @@
 /* 我家九宫格：外墙一圈粗线，大门那一边开个口。每格是按钮，点开在图下面说。 */
+.app .wj > .dj-result { scroll-margin-top: calc(var(--app-safe-top) + 76px); } /* 「这个月」那排不压在顶栏下 */
 .app .wj-ask { padding: 16px; border: 1px solid var(--rule-2); border-radius: 16px; background: var(--card); }
 .app .wj-ask > h2.dj-h { margin: 0; font: 600 var(--fs-xl)/1.4 var(--hd); }
 .app .wj-ask > p { margin: 6px 0 14px; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }

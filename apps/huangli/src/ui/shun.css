@@ -26,6 +26,7 @@
 .app .shun-cal > button[data-v='1'] { border-color: transparent; background: var(--ji-bg); color: var(--ji); }
 .app .shun-cal > button[data-v='0'] { background: var(--rule); }
 .app .shun-cal > button[data-v='-1'] { border-style: dashed; border-color: var(--mo-3); }
+.app .shun-cal > button[aria-current] > b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; } /* 今天是哪格（盲审六 x41m-15） */
 .app .shun-cal > button[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--mo); }
 .app .shun-save { display: grid; margin-top: 16px; }
 .app .shun-save span { color: var(--mo-2); font: var(--fs-sm) / 1.6 var(--sn); text-align: center; }

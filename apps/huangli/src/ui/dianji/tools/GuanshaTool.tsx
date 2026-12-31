@@ -6,14 +6,13 @@
 import { onlyHere } from '../../../services/stays';
 import { Fragment, useState, type ReactNode } from 'react';
 import { Bits, tidy } from '../../tidy';
-import { ANIMALS, Bad, BadTime, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, LATE_ZI, shiSay, useRun } from '../toolKit';
+import { Bad, BadTime, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, LATE_ZI, shiSay, useRun } from '../toolKit';
 import { BirthInput } from '../../BirthInput';
 import { Answer, More, TagTable, Todo } from '../answer';
-import { bornKids, normTime, overdue, useJia } from '../../../services/jia';
-import { ZHI } from '../../../domain/ganzhi';
+import { bornKids, isLichunDay, LICHUN_NOTE, normTime, overdue, useJia } from '../../../services/jia';
 import type { guansha, Bz, Hit } from '../../../domain/guansha';
 import { DateBox } from '../../DateBox';
-import { bornSum, late } from '../toolBase';
+import { bornSum, late, shuExtra } from '../toolBase';
 
 // 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
 const calc = late(() => import('../../../domain/guansha'));
@@ -70,7 +69,8 @@ const LAST = 'huangli.guansha.last';
 const lastForm = (): F | undefined => { try { const v = JSON.parse(localStorage.getItem(LAST) ?? 'null') as F | null; return v && typeof v.date === 'string' && typeof v.time === 'string' ? { ...v, name: String(v.name ?? '') } : undefined; } catch { return undefined; } };
 
 function cell(h: Hit | undefined) {
-  if (!h || h.zhis === '') return '—';
+  if (!h) return '—';
+  if (h.zhis === '') return '书上没写';
   if (h.hit === true) return h.off ? '不算在内' : '犯';
   if (h.hit === false) return '不犯';
   if (h.zhis === undefined) return h.say?.startsWith('要知道') ? '要填出生时刻' : '另有推法'; // 推算 B9、C3：不写「请先生看」，推法在「两部古书怎么说」
@@ -156,9 +156,10 @@ export default function GuanshaTool() {
           </div>
         )}
         {unborn && <p className="dj-lead pro-wide">{tidy(`${unborn.name || '宝宝'}还没出生，生了再看。`)}</p>}
-        <Bad at={at('date')}><BirthInput label="出生日期" value={form.date} onChange={(v) => set({ date: v, name: '' })} /></Bad>
+        <Bad at={at('date')}><BirthInput label={unborn && form.name && form.date ? `${form.name}的出生日期` /* 上一句说的是没出生的那个（盲审六 x60f-11） */ : '出生日期'} value={form.date} onChange={(v) => set({ date: v, name: '' })} /></Bad>
         <label>出生时刻（选填）<DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /><TimeZh t={form.time} /></label>
         <BadTime t={form.time} />
+        {isLichunDay(form.date) && !form.time && <p className="dj-lead pro-wide">{tidy(LICHUN_NOTE('孩子'))}</p>}
       </Form>
       <Live say={res ? '关煞已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
@@ -200,7 +201,7 @@ export default function GuanshaTool() {
             <More title="两部古书怎么说">
               {hits.length > 0 && <p>{tidy('上面的叮嘱，书里写了的照书说，没写的是照这个关的名字说的。')}</p>}
               {hits.some((r) => TOPIC[r.key]) && <p>{tidy('下面是书里的旧名字，有的听着吓人，只是从前的叫法。')}</p>}
-              <p>{tidy(`${who}是${res.bz.yGan}${res.bz.yZhi}年（属${ANIMALS[ZHI.indexOf(res.bz.yZhi)]}）、${res.bz.mZhi}月、${res.bz.dGan}${res.bz.dZhi}日${res.bz.tZhi ? `${res.bz.tZhi}时` : ''}生（年、月按节气算）。${ran && ran.time >= '23:00' ? LATE_ZI : ''}`)}</p>
+              <p>{tidy(`${who}是${res.bz.yGan}${res.bz.yZhi}年（${shuExtra(ran!.date, res.bz.yGan + res.bz.yZhi).slice(1).replace('（', '；').replace(/）$/, '')}）、${res.bz.mZhi}月、${res.bz.dGan}${res.bz.dZhi}日${res.bz.tZhi ? `${res.bz.tZhi}时` : ''}生（年、月按节气算）。${ran && isLichunDay(ran.date) && !okTime(ran.time) ? '这天正好立春，没填时刻，先当立春以后生的算；填上几点更准。' : ''}${ran && ran.time >= '23:00' ? LATE_ZI : ''}`)}</p>
               {!hits.length && !freed.length && res.bz.tZhi && <p>{tidy('两部书里都没有犯到的关。')}</p>}
               {/* 推算 B9：犯到的关和「另有推法」的关同在一张列表里，不一条列表、一条段落 */}
               {(hits.length > 0 || freed.length > 0 || later.length > 0 || fixRows.length > 0) && <ul className="dj-list">
@@ -210,12 +211,13 @@ export default function GuanshaTool() {
               </ul>}
             </More>
             <More title="两部书全部的关（对照表）">
+              <p>{tidy('关的名字有的听着吓人，只是从前的叫法。')}</p>
               <p>{tidy(`「鳌头」是《鳌头通书》，「臞仙」是《臞仙肘后神枢》。${res.bz.tZhi ? `「犯」是孩子的生辰正落在书上那一格${res.rows.some((r) => r.a?.off || r.q?.off) ? '；「不算在内」是落在那一格、书里又说可以不算的' : ''}` : '没填出生时刻，看时辰的关写的是生在哪几个时辰才算犯，看出生日、月的关直接写犯、不犯'}；「另有推法」的见上一段；「—」是这部书没有这一项。`)}</p>
               <div className="dj-table is-short1">
                 <table>
                   <thead><tr><th>关</th><th>鳌头</th><th>臞仙</th></tr></thead>
                   <tbody>
-                    {res.rows.map((r) => <tr key={r.key}><td>{tidy(nm((r.a ?? r.q)!.label))}</td><td>{tidy(cell(r.a))}</td><td>{tidy(cell(r.q))}</td></tr>)}
+                    {res.rows.map((r) => <tr key={r.key}><td>{tidy(((x, q) => (q && q !== x ? `${x}（臞仙作${q}）` : x))(nm((r.a ?? r.q)!.label), r.q && nm(r.q.label)))}</td><td>{tidy(cell(r.a))}</td><td>{tidy(cell(r.q))}</td></tr>)}
                   </tbody>
                 </table>
               </div>

@@ -94,9 +94,9 @@ describe('B1-06：时辰提醒措辞', () => {
 describe('B1-08：签约没选店铺不按合伙人提醒（源码）', () => {
   it('列表、最吉卡、详情、分享都要选了店铺', () => {
     // 第十一轮 r20-1：四处改用同一个函数 partnersHit；没选店铺的只看单独填的合伙人
-    expect(pickSource).toContain('partnersHit(jia, event, placeName,');
-    expect(pickSource.match(/partnersHit\(jia, ev, shop,/g)?.length).toBe(2);
-    expect(src('ui/AlmanacLeaf.tsx')).toContain('partnersHit(jia, event, placeName,');
+    expect(pickSource).toContain('partnersHit(jia, palEv(event, saidW), placeName,'); // 搬厂、搬店同动工，也提合伙人（盲审六 x07m-8）
+    expect(pickSource.match(/partnersHit\(jia, palEv\(ev, evL\), shop,/g)?.length).toBe(2);
+    expect(src('ui/AlmanacLeaf.tsx')).toContain('partnersHit(jia, palEv(event, evSay), placeName,');
     const j = { places: [{ name: '一店', shan: '子', shop: true, partner: { name: '老王', year: 1985 } }], partners: [{ name: '阿伟', year: 1997 }] };
     expect(partnersHit(j, 'qiyue', '', '?丑').map((p) => p.name)).toEqual(['阿伟']);
     expect(partnersHit(j, 'qiyue', '一店', '?丑').map((p) => p.name)).toEqual(['老王', '阿伟']);

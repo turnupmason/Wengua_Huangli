@@ -1,6 +1,7 @@
 import { graveWait } from '../domain/calendarShare';
 import { bjLocal, URGENT_SANG, sujiNames, tierOf, type EventId } from '../domain/almanacShared';
 import { FEN_ZUO, hunLax, hunPlain, mildHun, minnanJi } from '../domain/plain';
+import { isEve } from '../domain/nearBest';
 import { dayTags, fewSay, roadFlat, roadLate } from '../domain/rank';
 import { ZANG_EVENTS } from '../services/pickArgs';
 import type { YearAnswer } from '../services/api';
@@ -33,15 +34,18 @@ export function YearResults({ cert, data, all, days, event, today, label, span, 
   const rowV = (d: Judged) => (roadFlat(d, event) ? verdictOf(d, event) : lateOf(d) ? `${tierOf(d)}，但${lateOf(d)}` : verdictOf(d));
   // 2026-12-17：同一等级的说法只在第一行出现，后面的行看右边标签
   const firstV = (xs: Judged[], d: Judged, k: number) => (lateOf(d) || xs.findIndex((x) => tierOf(x) === tierOf(d) && !lateOf(x)) === k ? rowV(d) : '');
+  // 钟点和按月的单子一个写法；换哪天这里不逐行点名，单子上都有（盲审六 x33m-L9、L10）
+  const hourShort = (d: Judged) => { const back = /^＃.*可退一步用\S时（(\d+–\d+ 点)/.exec(d.few ?? ''); return back ? `好钟点都和新人不太合，非用这天的挑 ${back[1]}` : fewSay(d, days, md, event); };
+  const y0 = days.map((d) => d.date).sort()[0]?.slice(0, 4);
   // 第八轮 U2④：分隔的「·」跟前一段走（前面不断行空格），不落在行尾
-  const rowNote = (d: Judged) => [roadFlat(d, event) && bjLocal(roadLate(d.cautions), d.date), cert ? '' : fewSay(d, days, md) /* 第十轮复测 p13-2：领证不提接亲的时辰 */, ...dayTags(d), !cert && minnanJi(d.cautions) && '闽台通书另有忌' /* 和按月的单子同一标记（盲审三 t03m-5） */].filter(Boolean).join('；') || undefined; // 审图 2026-12-21：几条不同的理由用「；」隔开（原「、」把「另挑一天、中元节」「酉时（…）、忌回家的日子」连成一串） // 第八轮第二轮 pick#17
+  const rowNote = (d: Judged) => [roadFlat(d, event) && bjLocal(roadLate(d.cautions), d.date), cert ? '' : hourShort(d) /* 第十轮复测 p13-2：领证不提接亲的时辰 */, ...dayTags(d), !cert && minnanJi(d.cautions) && '闽台通书另有忌' /* 和按月的单子同一标记（盲审三 t03m-5） */].filter(Boolean).join('；') || undefined; // 审图 2026-12-21：几条不同的理由用「；」隔开（原「、」把「另挑一天、中元节」「酉时（…）、忌回家的日子」连成一串） // 第八轮第二轮 pick#17
   const row = (d: { date: string; lunarLabel?: string }, v: string, tier: string, note?: string) => (
     <li key={d.date}>
       <button type="button" onClick={() => onPick(d.date)}>
         <span className="d"><b>{tidy([Number(d.date.slice(5, 7)), "/", Number(d.date.slice(8))])}</b><small>{tidy(`周${WEEK[weekday(d.date)]}`)}</small></span>
         <span className="t">
           {v && <b className="v">{tidy(v)}</b>}
-          <small>{tidy(`${d.date.slice(0, 4)}年${Number(d.date.slice(5, 7))}月${Number(d.date.slice(8))}日${d.lunarLabel ? `，农历${d.lunarLabel}` : ''}${hol?.(d.date) ? `，${holText(d.date, hol(d.date)!, tw)}` : ''}`)}{note && <><span className="sr">，</span><span className="alm-row">{tidy(note.replace(/^农历七月（鬼月）/, '鬼月'))}</span></>}</small>{/* 走查 2026-12-20：备注另起一行，「·」不落在行尾行首；「农历七月」上面已说 */}
+          <small>{tidy([d.date.slice(0, 4) !== y0 && `${d.date.slice(0, 4)}年` /* 月日左边已写 */, d.lunarLabel && `农历${d.lunarLabel}`, isEve(d.date) && '除夕', hol?.(d.date) && holText(d.date, hol(d.date)!, tw)].filter(Boolean).join('，'))}{note && <><span className="sr">，</span><span className="alm-row">{tidy((/都和新人不合/.test(v) ? note.replace('好钟点都和新人不太合，', '') : note).replace(/农历七月（鬼月）/, '鬼月'))}</span></>}</small>{/* 走查 2026-12-20：备注另起一行，「·」不落在行尾行首；「农历七月」上面已说 */}
         </span>
         <span className="seals"><em className={`seal ${tier === '上吉' ? 'is-top' : ''}`} data-lv={tier}>{tier}</em></span>
       </button>
@@ -61,9 +65,9 @@ export function YearResults({ cert, data, all, days, event, today, label, span, 
   const house = (data.relief?.why ?? []).filter((w) => w.startsWith('房子'));
   const hunW = (data.relief?.why ?? []).filter((w) => !w.startsWith('房子')).map((w) => hunPlain(w.replace(/，降一等$/, '')));
   const reliefWhy = {
-    // 第六轮 F-44：不再一长句，写成「这两条：丙午年的「年运克」、丁未年的「阴府太岁」（都是房子坐向和那一年不合）」
-    long: [...(house.length ? [`这${house.length > 1 ? `${house.length === 2 ? '两' : house.length}条` : '一条'}：${house.map((w) => { const gz = /（(\S\S)年/.exec(w)?.[1]; const n = /阴府/.test(w) ? '阴府太岁' : /年克/.test(w) ? '年运克' : '整年那一条'; return gz ? `${gz}年的「${n}」` : `「${n}」`; }).join('、')}（都是${grave ? FEN_ZUO : `${place ?? ''}房子的坐向`}和那一年不合${house.some((w) => /阴府/.test(w)) ? '；「阴府太岁」是按坐向和那一年的天干推的整年忌，各书说法不一' : ''}）`] : []), ...hunW].join('；'),
-    short: [...house.map((w) => (/阴府/.test(w) ? '阴府太岁' : /年克/.test(w) ? '年运克' : '整年那一条')), ...hunW.map((w) => (/婚凶年/.test(w) ? '婚凶年' : /太岁冲/.test(w) ? '太岁冲新人' : '整年那一条'))].filter((x, i, a) => a.indexOf(x) === i).join('、'),
+    // 第六轮 F-44：不再一长句，写成「这两条：丙午年的「年克山家」、丁未年的「阴府太岁」（都是房子坐向和那一年不合）」
+    long: [...(house.length ? [`这${house.length > 1 ? `${house.length === 2 ? '两' : house.length}条` : '一条'}：${house.map((w) => { const gz = /（(\S\S)年/.exec(w)?.[1]; const n = /阴府/.test(w) ? '阴府太岁' : /年克/.test(w) ? '年克山家' : '整年那一条'; return gz ? `${gz}年的「${n}」` : `「${n}」`; }).join('、')}（都是${grave ? FEN_ZUO : `${place ?? ''}房子的坐向`}和那一年不合${house.some((w) => /阴府/.test(w)) ? '；「阴府太岁」是按坐向和那一年的天干推的整年忌，各书说法不一' : ''}）`] : []), ...hunW].join('；'),
+    short: [...house.map((w) => (/阴府/.test(w) ? '阴府太岁' : /年克/.test(w) ? '年克山家' : '整年那一条')), ...hunW.map((w) => (/婚凶年/.test(w) ? '婚凶年' : /太岁冲/.test(w) ? '太岁冲新人' : '整年那一条'))].filter((x, i, a) => a.indexOf(x) === i).join('、'),
   };
   const reliefN = house.length + hunW.length;
   return (

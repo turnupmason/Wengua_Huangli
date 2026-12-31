@@ -63,7 +63,7 @@ it.each([product, yearly])('%s：商店受理后等待服务端确认，不能�
   expect(button('管理订阅')).toBeTruthy();
   v.rerender(sheet(u, refresh, member));
   expect(document.body.textContent).toContain('月度会员');
-  expect(document.body.textContent).not.toContain('正在同步会员');
+  expect(document.body.textContent).not.toContain('会员正在开通');
   v.rerender(sheet(u, refresh, free));
   expect(button(/月度会员/)).toBeTruthy();
 });
@@ -92,7 +92,7 @@ it('商店结果未知先核账，不循环扣款，商店确认但服务端未�
   await buy(/月度会员/);
   expect(document.body.textContent).toContain('已经付了款的，点「恢复购买」，不要再付一次');
   await click('恢复购买');
-  expect(document.body.textContent).toContain('正在同步会员状态');
+  expect(document.body.textContent).toContain('会员正在开通');
   expect(document.body.textContent).not.toContain('已恢复会员');
   expect(store.buy).toHaveBeenCalledOnce();
   v.unmount();
@@ -102,7 +102,8 @@ it('商店结果未知先核账，不循环扣款，商店确认但服务端未�
   expect(screen.queryByRole('button', { name: '我没有付过款，返回套餐' })).toBeNull();
   store.restore = vi.fn(async () => false);
   await click('恢复购买');
-  await click('我没有付过款，返回套餐');
+  expect(document.body.textContent).toContain('没查到这笔付款');
+  await click('返回套餐');
   expect(button(/月度会员/)).toBeTruthy();
 });
 it('商品缺失、查不到订单和恢复异常分别给出可执行提示', async () => {

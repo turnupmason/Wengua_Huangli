@@ -108,7 +108,7 @@ const zangSay = (s: string, wang: boolean, zhuji: boolean) => {
   const t = zangChongSay(s, wang || !zhuji, zhuji);
   if (t !== s) return t;
   // 第九轮回归（n3-RT3）：没填过世的人（也没说冲主祭的人）的，和选日子详情同样不出假设句
-  return wang || !zhuji ? s.replace(/^这天冲(属.)的人：过世的人属.的，?(?:安葬|出殡)?差一些[^；]*；/, '这天冲$1的人：') : zhuji ? s.replace(/^(这天冲属.的人：过世的人属.的，?(?:安葬|出殡)?差一些[^；]*)；属.的孝子当天留意即可$/, '$1') : s;
+  return wang || !zhuji ? s.replace(/^这天冲(属.)的人：过世的人属.的，?(?:安葬|出殡)?差一些[^；]*；/, '这天冲$1的人：') : zhuji ? s.replace(/^(这天冲属.的人：过世的人属.的，?(?:安葬|出殡)?差一些[^；]*)；属.的子女当天留意即可$/, '$1') : s;
 };
 /** 第八轮 T6.2：六十女逢某日半吉／凶那句，选日子、分享说白话，名目（冲夫宫、犯破碎）不外露（日课单另由 ProView 合并）。 */
 export const minnanPlain = (t: string) => t.replace(/^按闽台通书的说法（《剋择讲义》引），(\S\S)年生的女方逢\S日「(凶|半吉)」（名目：[^）]*）/, (_m, gz: string, g: string) => `按闽台通书看女方的出生年（${gz}年生），这天只算${g === '凶' ? '「凶」' : '半吉'}`);
@@ -188,6 +188,12 @@ function goodKinds(xs: string[], jw: string, o: { single?: boolean; owners?: Rec
   const ks = [...new Set(xs.map((x) => (/贵人|禄/.test(x) ? `和${jw}很合` /* D-0023 第 25 点（P-05）：贵人、禄日是出生年的细节，分享不写 */ : /六合/.test(x) ? `和${at(x)}的生肖六合` : /三合/.test(x) ? `和${at(x)}的生肖三合` : plainXz(x, o.single, o.grave, o.owners).replace(/^这天/, '').replace(/（[^（）]*）$/, ''))))];
   // 第九轮 S3（z4-T2、z6-T6、x17-T4）：已说「和家里人的生肖六合／三合」的，「和爸妈家很合」同义，不再说
   return ks.filter((k) => !(k === `和${jw}很合` && ks.some((y) => /的生肖(六合|三合)$/.test(y)))).join('、');
+}
+/** 相合的几条是不是都落在同一位新人身上：是就给「新郎」「新娘」，两位都有、认不出的给空。 */
+export function niceWith(xs: string[], c: { groom?: string; bride?: string; groomGz?: string; brideGz?: string }): string {
+  const of = (k: string) => [[c.groomGz ?? c.groom, '新郎'], [c.brideGz ?? c.bride, '新娘']].filter(([gz]) => gz?.includes(k)).map(([, n]) => n);
+  const ns = xs.map((x) => of(/本命(\S)/.exec(x)?.[1] ?? '?'));
+  return ns.length && ns.every((n) => n.length === 1 && n[0] === ns[0][0]) ? ns[0][0]! : '';
 }
 /**
  * 升降一句（第八轮 T1、S2：不再「几部书本来算 X；升成 Y；降成 Z」逐级算账——等级第一行已说，这里只说好在哪、差在哪，结果说一次）：
@@ -503,19 +509,19 @@ export function chongLine(ganzhi: string, o: { names?: string[]; zheng?: string[
     return `${head}；${[zp, rp, pa.length ? spouseWay(pa.join('、'), o.ev) : ''].filter(Boolean).join('；')}`;
   }
   // 孝子不只「我家」里的人，填了我家也照说
-  return o.known && o.who !== '孝子' ? head : `${head}；属${a}的${o.who ?? '家人'}当天留意即可`;
+  return o.known && o.who !== '子女' ? head : `${head}；属${a}的${o.who ?? '家人'}当天留意即可`;
 }
 /** 服务器「日冲属×：……」那一条（安葬：过世的人降一等、孝子只提醒；上梁：宅主不用）。 */
 const CHONG_RULE = /^日冲属.：/;
 /**
- * 冲煞一句里补上这件事对冲的讲究（第二次回归 s4 新发现 4、s2：「要留意」说「属兔的孝子当天留意」，下一行又说「属兔的家人当天留意」；
+ * 冲煞一句里补上这件事对冲的讲究（第二次回归 s4 新发现 4、s2：「要留意」说「属兔的子女当天留意」，下一行又说「属兔的家人当天留意」；
  * 「过世的人属虎的，安葬降一等」下一行「属虎的家人当天留意即可」）。同一个冲只在这一句说一次。
  * dead：已填过世的人（升降一句已按他算过，不再说「过世的人属×的降一等」）。
  */
 export function chongRule(cautions: string[], dead = false): { lead?: string; who?: string } {
   const m = /^日冲属(.)：(过世的人|宅主)/.exec(cautions.find((c) => CHONG_RULE.test(c)) ?? '');
   if (!m) return {};
-  return m[2] === '宅主' ? { lead: `房主属${m[1]}的不要用这天`, who: '其他家人' } : { lead: dead ? undefined : `过世的人属${m[1]}的，安葬降一等`, who: '孝子' };
+  return m[2] === '宅主' ? { lead: `房主属${m[1]}的不要用这天`, who: '其他家人' } : { lead: dead ? undefined : `过世的人属${m[1]}的，安葬降一等`, who: '子女' };
 }
 /** 等级后面的白话（第四轮 E-28：复制文字第一行只写「—— 次吉」，长辈看不懂）。 */
 const TIER_SAY: Record<string, string> = { 上吉: '可以办，很好', 次吉: '可以办', 平: '可考虑', 凶: '不宜', 大凶: '很不宜' };
@@ -566,8 +572,9 @@ const FIXED_EV = new Set(['kaoshi', 'qiyue', 'chuxing']);
 /** 不是好日子时那一句（和详情 PickView 同一说法，D-0024 第 11 点：出行能改期的挑个好日子）。 */
 export const fixedSay = (ev: string, tier: string) => {
   const what = ev === 'kaoshi' ? '考试、面试' : ev === 'qiyue' ? '签约' : '出远门'; // 第九轮 X11（v8-T5）：平常出门照常，不宜的是出远门
-  const go = ev === 'kaoshi' ? '挑个好时辰出门' : '挑个好时辰';
-  return /凶/.test(tier) ? `这天不宜${what}；${ev === 'chuxing' ? '能改期的挑个好日子，' : ''}日子已定改不了的，${go}` : `这天不算好日子；${ev === 'chuxing' ? '出门能改期的挑个好日子，日子定了的，' : goAnyway(ev) ? `${what}的日子定了就照常去，` : `这天${what}的，`}${go}`;
+  if (ev === 'kaoshi') return `这天${/凶/.test(tier) ? '不宜' : '不算好日子'}${/凶/.test(tier) ? what : ''}；日子、钟点都定好的，照常去`; // 几点开始由不得自己挑（盲审六 x55f-Z1）
+  const go = '挑个好时辰';
+  return /凶/.test(tier) ? `这天不宜${what}；${ev === 'chuxing' ? '能改期的挑个好日子，' : ''}日子已定改不了的，${go}` : `这天不算好日子；${ev === 'chuxing' ? '出门能改期的挑个好日子，日子定了的，' : `这天${what}的，`}${go}`;
 };
 /** 分享图、复制文字共用的几行：理由、要留意、冲煞、好时辰、方位、胎神。heedCodes：链接里的「要留意」短码。 */
 /** 「另有 N 条小提醒」只在文字里说（点得开链接），图上不印（第十轮 p11-N1）。 */
@@ -598,9 +605,10 @@ export function dayShareLines(o0: DayShareOpts & { judged: AlmanacJudgedData }):
   // 第十轮 p11-N1：发给两家父母的，婚凶年、太岁冲新人几条合成一句缓的；本命三杀、羊刃这类名目只计数，打开链接看
   const si = items.findIndex((x) => YEAR_SLOW.test(x.text));
   if (si >= 0) items.splice(0, items.length, ...items.map((x, i) => (i === si ? { ...x, text: yearSlow(shareYear(o.date)) } : YEAR_SLOW.test(x.text) ? { ...x, text: '' } : x)));
-  const why = why0.map((w) => onlyHeed(w, items));
+  const nice = o.couple ? niceWith(o.judged.zonghe?.xz?.good ?? [], o.couple) : ''; // 「和新人很合」又「和新娘生肖相害」看着打架：是哪一位就写哪一位（盲审六 x48m-3）
+  const why = why0.map((w) => onlyHeed(nice ? w.replace(/和新人(?=很合|的生肖[六三]合)/g, `和${nice}`) : w, items));
   // 清明、冬至上坟祭祖、修坟立碑：大章写着照常办，下面不再列书上说忌、寅日不祭祀这些，长辈看了犯嘀咕（盲审四 v11m-11）
-  const folkBad = /^(saomu|jisi|qifu|libei|gaizang)$/.test(o.ev ?? '') && !!fixedDay(o.judged.cautions) && !isGood(o.judged);
+  const folkBad = /^(saomu|jisi|qifu|shezhai|libei|gaizang)$/.test(o.ev ?? '') && !!fixedDay(o.judged.cautions) && !isGood(o.judged);
   if (folkBad) items.splice(0, items.length, ...items.filter((x) => !/寅不祭祀|宿/.test(x.text)));
   // 第六轮 C-10：下拉选的新人生肖冲到的时辰也不进分享
   const ban = new Set([...bannedHours(o.judged.cautions), ...(o.ban ?? [])]);
@@ -684,9 +692,11 @@ export function goShare(o: DayShareOpts): { tier: string; good: boolean; lines: 
   const t = o.judged ? tierOf(o.judged) : o.previewTier ?? '', good = /吉/.test(t), book = good && o.judged ? dayShareLines({ ...o, judged: o.judged }).why.find((x) => /部/.test(x) && !/忌|不宜|凶|差一些/.test(x)) : undefined;
   return { tier: good ? t : '照常去', good, lines: [...go, ...(book ? [book] : [])] };
 }
+/** 改期那句：发给过人又换了日子的，图和文字都放最前（盲审六 x58f-2）。 */
+export const MOVED = /^改期了：/;
 export function shareText(opts: DayShareOpts): string {
   const { date, eventLabel, judged, coupleLine } = opts, go = goShare(opts), lunar = judged?.lunarLabel ?? opts.leaf?.lunarLabel;
-  if (go) return formatShare([`${opts.fixed ? `${opts.fixed}（已定）` : eventLabel}：${dateLabel(date)}${lunar ? `，农历${lunar}` : ''}${opts.fixed ? '' : `，${go.tier}`}`, ...go.lines], opts);
+  if (go) return formatShare([`${opts.fixed ? `${opts.fixed}（已定）` : eventLabel}：${dateLabel(date)}${lunar ? `，农历${lunar}` : ''}${opts.fixed ? '' : `，${go.tier}`}`, ...(opts.notes ?? []).filter((x) => MOVED.test(x)), ...go.lines], opts);
   if (!eventLabel || !judged || opts.asIs) return previewShareText(opts);
   const lines: string[] = [];
   // fix14 K12（x9）：冬至、清明、头七这类日子定了的，第一句先说照常办，等级是给另外择日的
@@ -710,6 +720,7 @@ export function shareText(opts: DayShareOpts): string {
   if (h) lines.push(h);
   if (s.fang) lines.push(s.fang);
   if (s.taishen) lines.push(s.taishen);
-  lines.push(...(opts.notes ?? []));
+  lines.splice(1, 0, ...(opts.notes ?? []).filter((x) => MOVED.test(x)));
+  lines.push(...(opts.notes ?? []).filter((x) => !MOVED.test(x)));
   return formatShare(lines, opts, h);
 }

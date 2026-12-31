@@ -207,6 +207,9 @@ export function toBeijing(date?: string, time?: string, tz?: string): [string | 
   }
 }
 
+/** 1986–1991 年夏天国内拨快一小时的那几个月（系统时区库里有）。 */
+export const cnFast = (date?: string) => !!date && date >= '1986' && date < '1992' && /^\d{4}-\d{2}-\d{2}$/.test(date) && offsetMin(Date.parse(`${date}T04:00:00Z`), 'Asia/Shanghai') === 540;
+
 /** 某人（nv：妻子一方）的生日与时刻，已换成北京时间。 */
 export const bjOf = (j: Jia, nv = false) => (nv ? toBeijing(j.nvBirth, j.nvTime, j.nvTz) : toBeijing(j.birth, j.time, j.tz));
 
@@ -251,6 +254,11 @@ export function bornOn(j: Jia, due: string | undefined, birth: string): Jia {
   const kids = j.kids ?? [];
   const has = !!due && kids.some((k) => k.birth === due);
   return { ...j, pregnant: undefined, kids: has ? kids.map((k) => (k.birth === due ? { ...k, birth } : k)) : [...kids, { name: '', birth }] };
+}
+/** 不再提：预产期和「家有孕妇」一起收走，不当成到日子就出生（盲审六 x56m-1、2）。 */
+export function noDue(j: Jia, due: string): Jia {
+  const kids = (j.kids ?? []).filter((k) => k.birth !== due);
+  return { ...j, pregnant: undefined, kids: kids.length ? kids : undefined };
 }
 /** 两个人怎么称呼：[丈夫一方, 妻子一方]。一个人就是「你」。 */
 export function jiaNames(j: Jia): [string, string] {
@@ -363,16 +371,20 @@ export function taisuiLight(j: Jia, yearZhi: string, today: string): { name: str
 /** 预产期过了、还没说生了的那个孩子（时刻、男女都没填，六周以内）：不当已出生，不数第几天（盲审 s12）。 */
 export const overdue = <T extends { birth: string; time?: string; sex?: string }>(j: { pregnant?: boolean; kids?: T[] }, today = ymd(new Date())): T | undefined => (j.pregnant ? (j.kids ?? []).find((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today && !k.time && !k.sex && Date.parse(today) - Date.parse(k.birth) <= 42 * 864e5) : undefined);
 /** 去掉上面那个还没生的（双胞胎同一个预产期，一起去掉）。 */
+/** 那天还没满月的孩子：冲着他也照常带，不标「正冲」吓人。 */
+export const newborns = (jia: Jia, d: string) => new Set(bornKids(jia).filter((k) => k.birth <= d && d < manyueDay(k.birth)).map((k) => k.name || '孩子'));
 export const bornKids = (j: Jia, today?: string) => { const w = overdue(j, today); return (j.kids ?? []).filter((k) => !w || k.birth !== w.birth); };
 /** 还没出生：日子没到，或过了预产期还没说生了。日子都是按预产期估的，各页都问它，不各自拿生日和今天比（盲审 t12m）。 */
 export const unborn = (j: Jia, k: { birth: string }, today: string) => k.birth > today || (!!k.birth && k.birth === overdue(j, today)?.birth);
 /** 过了预产期还没生的那句：过一周起说去医院（盲审 t12m：过了 23 天还说「常有的事」）。 */
-export const lateSay = (days: number) => (days >= 7 ? '满 41 周了，该去医院让医生安排，还没去的今天就联系。' : '按医院约的时间去检查就好。');
+export const lateSay = (days: number) => (days >= 7 ? `满 ${40 + Math.floor(days / 7)} 周了，该去医院让医生安排，还没去的今天就联系。` : '按医院约的时间去检查就好。');
 /** 「我家」的预产期：还没出生的孩子里最早的那个生日（today 以后）；没填为空。 */
 export const jiaDue = (j: Pick<Jia, 'kids'>, today = ymd(new Date())) => (j.kids ?? []).map((k) => k.birth).filter((b) => /^\d{4}-\d{2}-\d{2}$/.test(b) && b > today).sort()[0];
 /** 家里有孕妇：「我家」勾了「家有孕妇」才算（D-0021 第 23 点：勾了才显示胎神；第四轮按预产期推的不再用）。 */
 /** date：看的那一天——过了预产期（宝宝按期已出生）不再按孕妇提醒、排序（第八轮 R4-2，taishen.ts pregnantOn）；不给只看勾没勾。 */
-export const expecting = (j: Jia, date?: string) => (date ? pregnantOn(!!j.pregnant, date, jiaDue(j)) : !!j.pregnant);
+/** 勾着「家有孕妇」，可孩子已经按预产期算作出生了（半年内）：不再又说胎神、又数宝宝第几天（盲审六 x18m-6）。shortcut: 生完半年内又怀上、没填新预产期的也收起，填了预产期就照说。 */
+const since = (j: Jia, today = ymd(new Date())) => !jiaDue(j) && !overdue(j) && (j.kids ?? []).some((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today && Date.parse(today) - Date.parse(k.birth) < 183 * 864e5);
+export const expecting = (j: Jia, date?: string) => (date ? pregnantOn(!!j.pregnant && !since(j), date, jiaDue(j)) : !!j.pregnant);
 /**
  * 第九轮回归（k21-B1、z10-B2）：填了「我家」、到这天家里还没有出生的孩子（没孩子，或孩子还没生）——
  * 今日页宜栏、总评、分享不列满月酒、百日宴这些宝宝的事（通用宜忌照旧；选日子里那几件照常能查）。
@@ -659,17 +671,31 @@ export const jiaKept = () => !memoryOnly;
 export const putStore = (next: JiaStore): boolean => writeStore(next, true);
 /** 读取文件是异步的。合并时重读本机，保留其他标签页刚保存的资料及当前选择。 */
 /** 文件里同名、内容不一样的几套（盲审五 w22m-1、2）：say 说哪几样不一样；swap 为真时换成文件里的（原话只在本机，留着）。换不进去给 null。 */
-export function jiaClash(text: string, swap = false): string[] | null {
+/** 换成文件里的那套，这台原来的孩子、长辈、朝向、另一半会没掉的。只是改了数字的（生日、称呼）不算。 */
+const loses = (a: Jia, b: Jia): boolean => (['birth', 'nvBirth', 'shan'] as const).some((k) => a[k] && !b[k])
+  || !!(a.birth && a.birth !== b.birth && a.nanName !== b.nanName) || !!(a.nvBirth && a.nvBirth !== b.nvBirth && a.nvName !== b.nvName)
+  || !!a.kids?.some((x) => !b.kids?.some((y) => y.birth === x.birth || (x.name !== '宝宝' && y.name === x.name)))
+  || (['elders', 'partners', 'places'] as const).some((k) => (a[k] as { name: string }[] | undefined)?.some((x) => !(b[k] as { name: string }[] | undefined)?.some((y) => y.name === x.name)));
+/** kept：换的时候会没掉东西的，原来那套另外留着（盲审六 x22m-1：孩子、长辈不声不响没了），这里给出叫什么。 */
+export function jiaClash(text: string, swap = false, kept: string[] = []): string[] | null {
   let raw: { sets?: unknown };
   try { raw = JSON.parse(text) as { sets?: unknown }; } catch { return []; }
   const s = read(), sets = [...s.sets], says: string[] = [], bare = (x: Jia) => JSON.stringify(sanitizeJia({ ...x, name: '', said: undefined }));
   for (const r of Array.isArray(raw.sets) ? raw.sets : []) {
     const g = sanitizeJia(r), i = g ? s.sets.findIndex((x) => x.name === g.name) : -1;
     if (!g || i < 0 || s.sets.some((x) => rootName(x.name ?? '') === rootName(g.name ?? '') && bare(x) === bare(g))) continue;
+    const keep = loses(s.sets[i], g);
+    if (swap && keep && sets.length >= MAX_SETS) continue; // 没地方留：不换，restoreJia 会说放不下
     const a = s.sets[i] as unknown as Record<string, unknown>, b = g as unknown as Record<string, unknown>;
     const what = [...new Set(Object.entries(SAY_JIA).filter(([k]) => JSON.stringify(a[k]) !== JSON.stringify(b[k])).map(([, v]) => v))];
     says.push(`「${g.name || '我家'}」的${what.join('、') || '资料'}`);
     sets[i] = { ...g, ...(s.sets[i].said ? { said: s.sets[i].said } : {}) };
+    if (!keep || sets.length >= MAX_SETS) continue;
+    const base = rootName(g.name ?? '我家');
+    let n = 2;
+    while (sets.some((x) => x.name === `${base.slice(0, 10)}·${n}`)) n++;
+    kept.push(`${base.slice(0, 10)}·${n}`);
+    sets.push({ ...s.sets[i], name: kept.at(-1) });
   }
   if (swap && says.length && !writeStore({ ...s, sets })) return null;
   return says;

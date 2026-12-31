@@ -187,7 +187,7 @@ describe('L2、L5、L7–L9、L11、L12 说法', () => {
   it('L7 L8 L9', () => {
     const c = src('src/ui/common.tsx') + '\n' + src('src/ui/AlmanacLeaf.tsx');
     expect(c).toMatch(/\{lun && '，'\}<\/span>\{lun && <span className="alm-nw">农历/); // 走查 2026-12-20：「·」改逗号；2026-12-23 逗号跟着「周几」走，不单独落行
-    expect(c).toMatch(/tidy\('金符九星、日家紫白、旺相（老说法）'\)/);
+    expect(c).toMatch(/tidy\('金符九星、紫白九星、星宿、旺相（老说法）'\)/);
     expect(src('src/ui/TodayView.tsx')).toMatch(/你的设备按\$\{/);
   });
   it('L11 修房子一方', () => expect(EVENT_LIST.find((e) => e.id === 'xiufang')!.label).toBe('修房子一方'));

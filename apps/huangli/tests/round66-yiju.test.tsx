@@ -18,7 +18,7 @@ describe.each([true, false])('会员 %s', (member) => {
     expect(el.querySelector('.pick-now-row small, .pick-now-row .alm-why-note')).toBeNull();
     for (const b of el.querySelectorAll('#candidates li button.is-up')) {
       expect(up).toContain(flat(b.querySelector('.d b')));
-      expect(flat(b)).toMatch(/农历/); expect(flat(b)).toMatch(/上吉|次吉|平/); expect(flat(b)).not.toMatch(FAR);
+      expect(flat(b)).toMatch(/农历/); expect(flat(b)).toMatch(/上吉|次吉|平/); expect(flat(b).replace(flat(b.querySelector('.v')), '') /* 头一句「可以办」每行都写（盲审六 B），好在哪、差在哪才不说第二遍 */).not.toMatch(FAR);
     }
     // 几部说宜、几部说忌：卡上最多摊开一次、折着一次之内；卡外头一句都没有（折着的「为什么先推」不算）
     const rest = el.querySelector('main')!.cloneNode(true) as Element; rest.querySelectorAll('.pick-sum, .alm-rank, .alm-tierwhy').forEach((x) => x.remove());

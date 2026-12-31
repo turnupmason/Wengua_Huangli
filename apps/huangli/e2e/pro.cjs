@@ -143,8 +143,8 @@ async function freePro(page, ctx) {
   await anchuang.locator('.pro-cands li').nth(1).getByRole('button', { name: /^和.+比/ }).click();
   const cmp = await anchuang.locator('.pro-cmp').textContent();
   assert(cmp.includes('同日对「嫁娶（迎亲）」'), '比较表列出同日对嫁娶的结论');
-  const [c1, c2] = await Promise.all([0, 1].map((i) => anchuang.locator('.pro-cmp td').nth(i).boundingBox()));
-  assert(c2.y >= c1.y + c1.height && Math.abs(c2.x - c1.x) < 2 && (await noHScroll(page)), '390 宽：两日比较上下排');
+  const [c1, c2] = await Promise.all([0, 1].map((i) => anchuang.locator('.pro-cmp tr:not(.pro-cmp-top) td').nth(i).boundingBox()));
+  assert(c2.y >= c1.y + c1.height && Math.abs(c2.x - c1.x) < 2 && (await noHScroll(page)), '390 宽：两日比较逐条上下排（日期、定这天两栏并排）');
   await page.screenshot({ path: `${out}/pro-compare-390.png`, fullPage: false });
   await anchuang.locator('.pro-cands li').nth(1).getByRole('button', { name: '定为此日' }).click();
   assert((await anchuang.locator('.pro-cands li').count()) === 1 && (await anchuang.getByRole('button', { name: '换一天' }).count()) === 1, '定了日子只留那一天，另有「换一天」');
@@ -180,7 +180,7 @@ async function freePro(page, ctx) {
   const whyCells = await page.locator('.ps-table td[data-k="简要理由"]').allTextContents();
   assert(whyCells.every((t) => !/^(上吉|次吉|平|凶|大凶)/.test(t) && !/煞|利月|九星/.test(t)), `客户单不印等级、不印带煞的理由（G-09）：${whyCells.join(' | ')}`);
   assert(sheet.includes('双方家长都方便（示例）') && sheet.includes('馆址：某某路某号（虚构）') && (await page.locator('.print-sheet [aria-label="盖章处"]').count()) === 1, '客户单印师傅改过的理由、馆址与盖章处（G-09、G-32）');
-  assert(sheet.includes('另定') && !sheet.includes('师傅另定'), '客户单空时辰印「另定」');
+  assert(sheet.includes('时辰另定') && !sheet.includes('师傅另定'), '客户单空时辰印「时辰另定」');
   // 手机上每一用事排成小卡，栏名写在格子上方，不再一字一行（第三轮 n5）
   const cell = await page.locator('.ps-table tbody td[data-k="农历"]').first().boundingBox();
   assert(cell.width > 120, `手机打印预览按卡片排，农历格宽 ${Math.round(cell.width)}px`);
@@ -205,7 +205,7 @@ async function freePro(page, ctx) {
   const master = await page.textContent('.print-sheet');
   assert(master.includes('✓') && master.includes('核对单'), '师傅核对单列出逐条依据');
   assert(/周堂值\S（/.test(master), '核对单印嫁娶周堂');
-  assert(!INTERNAL.test(master) && master.includes('师傅另定'), '核对单不出内部话；空时辰印「师傅另定」');
+  assert(!INTERNAL.test(master) && master.includes('时辰另定'), '核对单不出内部话；空时辰印「时辰另定」');
   await page.emulateMedia({ media: 'print' });
   await page.pdf({ path: `${out}/rike-master.pdf`, format: 'A4', printBackground: true });
   await page.emulateMedia({ media: 'screen' });

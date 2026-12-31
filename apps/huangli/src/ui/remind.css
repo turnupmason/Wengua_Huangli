@@ -8,12 +8,13 @@
 .remind-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font: 600 var(--fs-md) / 1.5 var(--sn); color: var(--mo); cursor: pointer; }
 /* 开关只是样式，仍是原生勾选框 */
 .app .remind-switch input { appearance: none; position: relative; flex: none; width: 52px; height: 32px; margin: 0; border: 0; border-radius: 16px; background: var(--rule-2); cursor: pointer; transition: background 0.15s; }
-.remind-switch input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform 0.15s; }
+.remind-switch input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: var(--on-zhu); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform 0.15s; }
 .app .remind-switch input:checked { background: var(--zhu-bg); }
 .remind-switch input:checked::after { transform: translateX(20px); background: var(--on-zhu); }
 .remind-switch input:focus-visible { outline: 2px solid var(--mo); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .remind-switch input, .remind-switch input::after { transition: none; } }
 .remind-time { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font: var(--fs-md) / 1.5 var(--sn); color: var(--mo-2); }
+.remind-time > .is-lab { min-width: 5em; } /* 两个时间框上下对齐（盲审六 x38m-11） */
 .remind-time > :last-child { flex: 1 1 5.5em; } /* 放不下时框折到下一行，占满；一行排得下就把剩的占满 */
 .remind-time input, .remind-other input:not([type='checkbox']) { min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
 .remind-peek { display: grid; gap: 2px; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--rule); font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
@@ -38,7 +39,7 @@ html:not([data-fs='2'], [data-fs='3']) .remind-chips.is-3 { display: grid; grid-
 .remind-acts .is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .remind-other summary { display: flex; align-items: center; min-height: 44px; padding-block: 8px; font: var(--fs-md)/1.4 var(--sn); color: var(--mo-2); cursor: pointer; } /* 320 宽、大字时折两行，行距定下来 */
 .remind-other summary::after { content: '›'; margin-left: 6px; color: var(--mo-3); transition: transform .15s; }
-.remind-other[open] summary::after { transform: rotate(90deg); }
+.remind-other[open] > summary::after /* 摊开的里面还有合着的，箭头不跟着转（盲审六 x38m-10） */ { transform: rotate(90deg); }
 .app .remind-card > .add-cal > button { width: 100%; } /* 主按钮和下面两颗一样宽 */
 .remind-other textarea { padding: 10px 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) / 1.5 var(--sn); overflow-wrap: anywhere; resize: none; field-sizing: content; }
 .remind-other input[readonly] { text-overflow: ellipsis; }

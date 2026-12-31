@@ -9,7 +9,7 @@
 .luo-aims { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; width: 100%; }
 .luo-aims button { min-height: 44px; padding: 4px 8px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md)/1.4 var(--sn); cursor: pointer; }
 
-.luo-dial { position: relative; overflow: hidden; width: min(100%, 332px); padding-top: 16px; transition: opacity .2s; container-type: inline-size; } /* 裁掉方框转过来时伸出去的四个角，不然框里能滚的长度跟着盘变 */
+.luo-dial { position: relative; overflow: hidden; width: min(100%, 332px, max(200px, 100dvh - 320px)); /* 矮屏上盘缩小，一眼看全（盲审六 x43f-L7） */ padding-top: 16px; transition: opacity .2s; container-type: inline-size; } /* 裁掉方框转过来时伸出去的四个角，不然框里能滚的长度跟着盘变 */
 .luo-dial.is-off { opacity: .7; }
 .luo-dial svg { display: block; width: 100%; aspect-ratio: 1; will-change: transform; }
 .luo-dial text { text-anchor: middle; dominant-baseline: central; font-family: 'Wengua Compass', var(--hd); }

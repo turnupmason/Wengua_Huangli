@@ -22,7 +22,7 @@ describe('我的：家里的日子', () => {
     addFamily([{ kind: 'wed', name: '结婚', m: 5, d: 20, from: '2020-05-20' }, { kind: 'cert', name: '', m: 9, d: 9, from: '2019-09-09' }, { kind: 'god', name: '财神', m: 1, d: 5 }, { kind: 'birth', name: '妈妈', m: 11, d: 28 }, { kind: 'ji', name: '爷爷', m: 11, d: 10, from: '2026-12-18' }]);
     const r = render(<FamilyDays />);
     tap(r.container, '发给家人');
-    const said = [...r.container.querySelectorAll('.home-form label > span')].map((x) => text(x));
+    const said = [...r.container.querySelectorAll('.home-form label > span')].map((x) => text(x).replace(/，\d+月\d+日$/, '')); // 后面带着日期好核对（盲审六 x13m-9）
     // 行上的叫法（不带第几周年）就是发出去时看到的叫法
     for (const x of readFamily()) expect(said).toContain(occurrences({ ...x, from: undefined }, TODAY)[0].title);
     expect(said).toEqual(expect.arrayContaining(['结婚纪念日', '领证纪念日', '迎财神', '妈妈的农历生日', '爷爷的忌日']));

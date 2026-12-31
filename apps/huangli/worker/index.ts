@@ -111,7 +111,7 @@ export function isCommonAsk(path: string, raw: string): boolean {
   let b: Record<string, unknown>;
   try { b = JSON.parse(raw); } catch { return false; }
   return path.endsWith('/teaser')
-    ? only(b, ['m', 'e', 'from', 'scope', 'skip', 'h', 'tzn', 'wd', 'wo'])
+    ? only(b, ['m', 'e', 'from', 'scope', 'skip', 'h', 'td', 'tzn', 'wd', 'wo'])
     : only(b, ['d', 'n', 'tzn', 'items', 'h', 'why']) && Array.isArray(b.items) && b.items.every((i) => only(i, ['e']));
 }
 

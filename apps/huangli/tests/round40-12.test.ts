@@ -72,7 +72,7 @@ describe('点了落到那一行', () => {
 describe('名字和日子', () => {
   it('过年安排、首页倒数里的名字都认得；元旦、没写到的不硬凑', () => {
     const none = seasons('2026-12-24', true).filter((s) => !jieKey(s.name)).map((s) => s.name);
-    expect(none).toEqual(['正月初二', '正月初三', '正月初五', '正月初八']);
+    expect(none).toEqual(['年廿八', '正月初二', '正月初三', '正月初五', '正月初八']);
     expect(['元旦', '开业', '梦见灶'].map(jieKey)).toEqual([undefined, undefined, undefined]);
     expect(['小年', '祭灶', '腊八节', '过年', '粽子', '寒食', '数九', '三伏'].map(jieKey)).toEqual(['小年', '小年', '腊八', '春节', '端午', '清明', '冬至', '入伏']);
   });

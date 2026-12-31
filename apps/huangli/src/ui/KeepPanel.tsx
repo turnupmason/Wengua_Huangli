@@ -9,7 +9,7 @@ import { CALENDAR_ONLY } from '../domain/flags';
 import type { Part } from '../domain/keepList';
 import { useAccount, type CloudUser } from '../services/accounts';
 import { carry } from '../services/carry';
-import { clashSay, clearMine, describe, exportAll, hasMine, heldBack, markSaved, mineLines, readKeepFile, readLocalItems, sinceSaved, takeBack, type KeepFile } from '../services/keep';
+import { clashKept, clashSay, clearMine, describe, exportAll, hasMine, heldBack, markSaved, mineLines, readKeepFile, readLocalItems, sinceSaved, takeBack, type KeepFile } from '../services/keep';
 import { hasClientSets, leave, leftByOther, peek, sync, turnOff, turnOn, unsaved, useKeepState, type Cloud, type KeepState, type Trouble } from '../services/keepSync';
 import { hasNativeBridge, inChat } from '../services/platform';
 import { SettingsLink } from './NoNotify';
@@ -54,11 +54,12 @@ const OLD_PHONE = '那天以后在旧的那台上记的不在里面；旧的那�
 const showAsk = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: 'center', behavior: scrollBehavior() });
 /** 推算记着上回填的（STORE_KEYS 的 near），不进文件。 */
 const TOOL_KEYS = ['huangli.toolTrial.last', 'huangli.guansha.last', 'huangli.suyao.last'];
+const hasPro = () => !!readLocal<unknown[]>('huangli.pro.v1')?.length;
 function FileCard({ onDone }: { onDone: () => void }) {
   const [msg, setMsg] = useState('');
   const [found, setFound] = useState<KeepFile | null>(null);
-  const mine = mineLines(), saved = sinceSaved(), held = heldBack(), clash = found ? clashSay(found) : [];
-  const put = async (use?: 'file' | 'mine') => { const x = found!, fresh = !hasMine(); const r = takeBack(x, use); if (fresh && r.ok) markSaved(x.at || undefined, true); setFound(null); const say = `${r.ok ? '好了' : '有些没放进来'}：${r.notes.join('；')}。`; setMsg(say); onDone(); /* 换了手机：提醒跟着找回来，这台还没问过允许，不问就一条不响 */ if (hasNativeBridge() && Object.values(readRemind()).some(Boolean) && !await remindOn({})) setMsg(`${say}${NO_NOTIFY}`); };
+  const mine = mineLines(), saved = sinceSaved(), held = heldBack(), clash = found ? clashSay(found) : [], kept = found ? clashKept(found) : [];
+  const put = async (use?: 'file' | 'mine') => { const x = found!, fresh = !hasMine(); const r = takeBack(x, use); if (fresh && r.ok) markSaved(x.at || undefined, true); setFound(null); const say = `${r.ok ? '好了' : '有些没放进来'}：${r.notes.join('；').replace(/(\d) (?=[个件笔套条样])/g, '$1\u00a0')}。${hasPro() ? '' : '日课单不在这份文件里，旧的那台有单子的，在「日课单」页底下另外导出。'}`; setMsg(say); onDone(); /* 换了手机：提醒跟着找回来，这台还没问过允许，不问就一条不响 */ if (hasNativeBridge() && Object.values(readRemind()).some(Boolean) && !await remindOn({})) setMsg(`${say}${NO_NOTIFY}`); };
   const [raw, setRaw] = useState(false);
   // 「我的」里「看全部 19 个」比这里多：那边把照资料算出来的也数上了，写明，不叫人以为少存了（App-26）
   const today = ymd(new Date()), more = [familyAll(today).length > readFamily().length && '「我家」填的生日算出来的日子', followRows(today).some((x) => !x.reno) && '跟着来的日子（回门、续保这些）'].filter(Boolean);
@@ -85,7 +86,7 @@ function FileCard({ onDone }: { onDone: () => void }) {
           <p>{tidy(found.at ? `${dateLabel(found.at)}${found.tm ? `${found.tm} ` : ''}存的，里面有：` /* 同一天存两回分得出（盲审五 w22m-10） */ : '文件里有：')}</p>
           <Lines xs={found.lines} />
           {clash.length > 0 && <><p>{tidyUser('这几样两边记的不一样：')}</p><ul className="remind-lines">{clash.slice(0, 8).map((x) => <li key={x}>{tidyUser(x)}</li>)}{clash.length > 8 && <li>{tidy(`还有 ${clash.length - 8} 样`)}</li>}</ul></>}
-          <p className="remind-note">{tidy(`${clash.length ? '这台没有的都会添上。' : '这台设备上已经有的不动，只添没有的。'}${found.at && found.at < ymd(new Date()) ? OLD_PHONE : ''}`)}</p>
+          <p className="remind-note">{tidy(`${clash.length ? `这台没有的都会添上。${kept.length ? `用文件里的，这台原来那套「我家」也留着，叫${kept.map((x) => `「${x}」`).join('、')}。` : ''}` : '这台设备上已经有的不动，只添没有的。'}${found.at && found.at < ymd(new Date()) ? OLD_PHONE : ''}`)}</p>
           <div className="remind-acts keep-acts">
             {clash.length > 0
               ? <><button type="button" className="is-main" onClick={() => void put('file')}>不一样的用文件里的</button><button type="button" onClick={() => void put('mine')}>不一样的留这台的</button></>
@@ -94,8 +95,9 @@ function FileCard({ onDone }: { onDone: () => void }) {
           </div>
         </div>
       )}
-      {msg && <p ref={showAsk} /* 超大字压在底栏下面，没人看见（App-b） */ role={toldAs(msg)}>{tidy(msg)}{msg.endsWith(NO_NOTIFY) && <SettingsLink />}</p>}
-      <p className="remind-note">{tidy(`文件里有家里人的生日和称呼，自己收好。${TOOL_KEYS.some((k) => (localStorage.getItem(k)?.length ?? 0) > 2) ? '推算里临时填的生日不在里面，要留的记进「我家」。' : ''}`)}{!!readLocal<unknown[]>('huangli.pro.v1')?.length /* 没有单子的，那里也没有导出（a031-1） */ && tidy('日课单另外导出，在「日课单」页底下。')}</p>
+      {msg && <p ref={showAsk} /* 超大字压在底栏下面，没人看见（App-b） */ role={msg.endsWith(NO_NOTIFY) ? 'status' : toldAs(msg)}>{tidy(msg.replace(NO_NOTIFY, ''))}</p>}
+      {msg.endsWith(NO_NOTIFY) && <p role="alert">{tidy(NO_NOTIFY)}<SettingsLink /></p> /* 放好了的那句不跟着标红（盲审六 x22m-7） */}
+      <p className="remind-note">{tidy(`文件里有家里人的生日和称呼，自己收好。${TOOL_KEYS.some((k) => (localStorage.getItem(k)?.length ?? 0) > 2) ? '推算里临时填的生日不在里面，要留的记进「我家」。' : ''}`)}{hasPro() /* 没有单子的，那里也没有导出（a031-1） */ && tidy('日课单另外导出，在「日课单」页底下。')}</p>
     </section>
   );
 }

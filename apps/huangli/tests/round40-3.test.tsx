@@ -168,7 +168,7 @@ describe('本命与流年：值年星按岁数排（r24h-3）', () => {
     fireEvent.change(screen.getByLabelText('生日'), { target: { value: birth } });
     fireEvent.click(screen.getByRole('button', { name: '男' }));
     await press('看本命');
-    await until(/这一年怎么过/);
+    await until(/老书说这一年/);
     return result();
   };
   it('立春前、正月初一后生的：那一格说清岁数从正月初一算', async () => {
@@ -336,7 +336,7 @@ describe('同一类东西说得一样、次序一样（C13、G7）', () => {
     expect(bare(document.querySelector('.dj-ans-head')!.textContent!)).toMatch(/^\d{4}年安灶：灶口朝[西南]$/);
     const row = (k: string) => bare([...document.querySelectorAll('.dj-ans dt')].find((x) => x.textContent === k)!.nextElementSibling!.textContent!);
     expect(row('灶放哪边')).toMatch(/^北、东南、南、西、西北/);
-    expect(row('避开的方位')).toMatch(/^东北、东、西南/);
+    expect(row('灶别放在')).toMatch(/^东北、东、西南/);
   });
   it('大门：没选来龙时不列没内容的「五鬼运财」一行，大字说过的不再列一行', async () => {
     jia({ ...TWO, shan: '子' });

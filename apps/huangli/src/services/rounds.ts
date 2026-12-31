@@ -12,7 +12,7 @@ export const isAgain = (x: { name: string; event?: EventId; sang?: boolean }): b
 /** 常做的事，上回办过（没去成也算）、下回还没定的（39i-1：答完「钓得不错」没点「就定」就关掉，下回哪天整张没了）；理发半个月以后、出门的要两个月里走过两趟才算；坐月子、办丧事、病着的不提。 */
 export function openRounds(today: string): { event: EventId; name: string; date: string }[] {
   const h = homeNow(today), all = comingDates('');
-  if (h.sad?.(today) || h.yue?.(today) || eventState('titou', today).nurse) return [];
+  if (h.qi?.(today) || h.yue?.(today) || eventState('titou', today).nurse) return [];
   const go = trips().filter((x) => x.date <= today), often = !readDrive().on && go.length > 1 && daysTo(go.at(-1)!.date, go.at(-2)!.date) <= 60;
   return [...new Set(all.map((x) => x.event))].flatMap((event) => {
     const xs = all.filter((x) => x.event === event && !x.sang), x = xs.filter((v) => v.date < today || (v.date === today && !!answerOf(v))).pop();

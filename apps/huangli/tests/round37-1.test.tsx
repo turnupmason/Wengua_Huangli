@@ -39,7 +39,7 @@ describe('八字合婚：三组手推（《八字合婚》纳音配法、吕才�
     expect([r.male.year, r.male.month, r.male.day]).toEqual(['乙亥', '甲申', '癸未']);
     expect([r.female.year, r.female.month, r.female.day]).toEqual(['丁丑', '庚戌', '戊申']);
     expect(by(r, '纳音合婚').verdict).toBe('中');
-    expect(by(r, '吕才九宫合婚').text).toMatch(/男方命宫是 ?5 ?宫.*女方是 ?3 ?宫.*「五鬼」，属于下等婚/); // 这一批：正文和下面「下等婚」同一个说法，不一处「下婚」一处「下等婚」
+    expect(by(r, '吕才九宫合婚').text).toMatch(/男方命宫是\s?5\s?宫.*女方是\s?3\s?宫.*「五鬼」，属于下等婚/); // 这一批：正文和下面「下等婚」同一个说法，不一处「下婚」一处「下等婚」
     expect(by(r, '吕才九宫合婚').verdict).toBe('凶');
     expect(by(r, '属相合婚').verdict).toBe('中');
     expect(by(r, '八字对看').text).toMatch(/日干 ?癸、戊 ?正好「五合」/);
@@ -208,7 +208,7 @@ describe('这一批改的', () => {
     expect(t).toContain('书里说可以不算的');
     expect(t).toContain('鸡飞关：按生日有这一关，书里说夜里出生的无妨，不算在内。');
     expect(t).toContain('《鳌头通书》「鸡飞关」生时逢子时（23–1 点，半夜）。书里还说，夜里出生的无妨。所以不算在内。'); // 原文照旧点得开
-    expect([...document.querySelectorAll('.dj-result table tr')].find((r) => r.textContent!.startsWith('鸡飞关'))!.textContent).toBe('鸡飞关不算在内不犯');
+    expect([...document.querySelectorAll('.dj-result table tr')].find((r) => r.textContent!.startsWith('鸡飞关'))!.textContent).toBe('鸡飞关（臞仙作鸡飞落井关）不算在内不犯');
     expect(t).toContain('借汉朝名将李广射箭作比；三、六、九、十二岁这几年多留心磕碰书里叫「李广将军箭」；出自《鳌头通书》；书里说八字里有相冲才算；这个生辰午子相冲');
     expect(t).toContain(LATE_ZI);
   });
@@ -226,7 +226,7 @@ describe('这一批改的', () => {
     const t = look('2024-06-10', '02:00'); // 甲辰年丑时：《鳌头》鸡飞关夜生无妨，《臞仙》鸡飞落井关照算
     expect(t).toContain('出自《臞仙肘后神枢》；《鳌头通书》也有这一关，书里说夜里出生的无妨，那一部不算');
     expect(t).not.toContain('鸡飞关：按生日有这一关');
-    expect([...document.querySelectorAll('.dj-result table tr')].find((r) => r.textContent!.startsWith('鸡飞关'))!.textContent).toBe('鸡飞关不算在内犯');
+    expect([...document.querySelectorAll('.dj-result table tr')].find((r) => r.textContent!.startsWith('鸡飞关'))!.textContent).toBe('鸡飞关（臞仙作鸡飞落井关）不算在内犯');
     expect(t).toContain('「不算在内」是落在那一格、书里又说可以不算的');
   });
   it('关煞：过了周岁的百日关不计入，另列一行；满了百日没到周岁的也不计入', () => {
@@ -328,7 +328,7 @@ describe('这一批改的', () => {
     expect(s.match(/<span className="dj-heed">可斟酌<\/span>/g)!.length).toBe(2);
   });
   it('合婚「两人现在（刚认识的选「恋爱中」）」走 tidy：引号里的短词不拆在两行（D-0047 第 40 条）', () => {
-    expect(src('src/ui/dianji/tools/HehunTool.tsx')).toContain("<span>{tidy('两人现在（刚认识的选「恋爱中」）')");
+    expect(src('src/ui/dianji/tools/HehunTool.tsx')).toContain("<span>{tidy('两人现在（刚认识的选「恋爱中」，不选也按它说）')");
     render(<Tools id="hehun" />);
     const nw = [...document.querySelectorAll('.sd-pick > span .alm-nw')].map((x) => x.textContent);
     expect(nw.some((x) => x!.includes('「恋爱中」'))).toBe(true);

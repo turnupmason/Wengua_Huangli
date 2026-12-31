@@ -24,11 +24,16 @@
 }
 .app .today-page .leaf .today-hero .today-quick > div > .is-often > b { margin: 0; white-space: normal; max-width: 100%; box-sizing: border-box; padding-inline: min(6px, 1vw); line-height: 1.3; } /* 五格时「1月15日次吉」比格子宽，日期和等级分两行 */
 @media (max-width: 359px) { html:not([data-fs='2'], [data-fs='3']) .app.app .today-page .leaf .today-hero .today-quick > div > .is-often > b:not([data-tier]) { padding-inline: 1px; font-size: 12px; } } /* 「定 1月23日」不顶满格子 */
+/* 四五件时「定 1月23日」不垫底色，免得顶满格子（盲审六 x41m-4） */
+html:not([data-fs='2'], [data-fs='3']) .app.app .today-page .leaf .today-hero .today-quick > div:is([data-n='4'], [data-n='5']) > .is-often > b:not([data-tier]) { padding-inline: 0; background: none; }
+html:not([data-fs='2'], [data-fs='3']) .app.app .today-page .leaf .today-hero .today-quick > div[data-n='5'] > .is-often > b:not([data-tier]) { word-spacing: -0.15em; }
 /* 「平」、定了哪天的用灰；凶照别处用红，灰的分不出凶和平（盲审 s23、s30） */
 .app .today-page .leaf .today-hero .today-quick > div > .is-often > b:not(.is-yi, [data-tier='凶'], [data-tier='大凶']) { background: var(--rule); color: var(--mo-2); }
+.app .today-page .leaf .today-hero .today-quick > div > .is-often > b[data-tier='平']:not(.is-yi) { background: none; box-shadow: inset 0 0 0 1.5px var(--mo-3); }
 .app .today-page .leaf .today-hero > .today-often-tip { margin: 8px 0 0 !important; text-align: left; font-size: var(--fs-sm); line-height: 1.4; }
 /* 大字号四件放不下一排：两行两列，标题照留（p35-3） */
 html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf .today-hero .today-quick > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 681px) { html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf .today-hero .today-quick > div[data-n='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); } } /* 平板上三件排得下，不剩一格单占一行（盲审六 x30f-16） */
 html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf .today-hero .today-quick > div > .is-often { min-height: 48px; } /* 一律名字在上、日子在下：横排时「出远门」折两行、「理发」一行（003-4） */
 /* 标题折成两行时不压到格子 */
 html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf .today-hero > .today-often-head { margin: 4px 0; }
@@ -107,15 +112,15 @@ html[data-fs='3'] .app .today-page .leaf .today-hero > .today-often-head > butto
 .app .today-page .leaf .leaf-sum .dj-inline { margin-left: 0; padding-inline: 0; font-family: var(--sn); font-size: var(--fs-sm); }
 .app .today-page .leaf .leaf-sum .dj-inline::after { top: -14px; bottom: -6px; } /* 下一行紧跟着「太岁 ›」「改我家 ›」：往下只让 6px，两行能点的范围各够 40（原来上面占 46、下面只剩 36） */
 .app .leaf .sp { word-spacing: .5em; }
-/* 没有宜的日子：「宜」占一整行，不挤成窄窄一栏（r01-13） */
+/* 没有宜的日子：「宜」占一整行，不挤成窄窄一栏（r01-13）。选日子那张日卡也一样（盲审六） */
 @media (max-width: 680px) {
-  .app .today-page .leaf-yiji.leaf-yiji:has(> .is-yi .none):has(> .is-ji) { grid-template-columns: minmax(0, 1fr); }
-  .app .today-page .leaf-yiji.leaf-yiji:has(> .is-yi .none) > .is-yi { padding-bottom: 8px; }
-  .app .today-page .leaf-yiji.leaf-yiji:has(> .is-yi .none) > .is-ji { border-left: 0; border-top: 1px solid var(--rule); }
+  .app.app .leaf-yiji.leaf-yiji:has(> .is-yi .none):has(> .is-ji) { grid-template-columns: minmax(0, 1fr); }
+  .app.app .leaf-yiji.leaf-yiji:has(> .is-yi .none) > .is-yi { padding-bottom: 8px; }
+  .app.app .leaf-yiji.leaf-yiji:has(> .is-yi .none) > .is-ji { border-left: 0; border-top: 1px solid var(--rule); }
   /* 宜只有几件、忌一长串的也上下排，两样都排两列（排版-d） */
-  .app .today-page .leaf-yiji.leaf-yiji:has(> .is-few ~ .is-many) { grid-template-columns: minmax(0, 1fr); }
-  .app .today-page .leaf-yiji.leaf-yiji:has(> .is-few ~ .is-many) > .is-ji { padding-left: 16px; border-left: 0; border-top: 1px solid var(--rule); }
-  .app .today-page .leaf-yiji.leaf-yiji:has(> .is-few ~ .is-many) > :is(.is-yi, .is-ji) ul { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app.app .leaf-yiji.leaf-yiji:has(> .is-few ~ .is-many) { grid-template-columns: minmax(0, 1fr); }
+  .app.app .leaf-yiji.leaf-yiji:has(> .is-few ~ .is-many) > .is-ji { padding-left: 16px; border-left: 0; border-top: 1px solid var(--rule); }
+  .app.app .leaf-yiji.leaf-yiji:is(:has(> .is-yi .none), :has(> .is-few ~ .is-many)) > :is(.is-yi, .is-ji) ul { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* 宜、忌只有一两件时，「展开」不压住印章（r16-11、r39-4） */
 .app .today-page .leaf-yiji ul { min-height: 38px; align-content: start; }
@@ -125,10 +130,12 @@ html[data-fs='3'] .app .today-page .leaf .today-hero > .today-often-head > butto
 .app .zl-clock li.is-now .zl-ok { max-width: calc(100% + 10px); } /* 现在那一格边框粗，里头窄 */
 @media (max-width: 374px) { html[data-fs='3'] .app .zl-clock li .zl-ok { font-size: 15px; } }
 .app .zl-clock:has(.zl-ok) { row-gap: 1.9rem; }
+@container hour-panel (width >= 19rem) { html:not([data-fs='2'], [data-fs='3']) .app .zl-clock:has(.zl-ok):not(:has(li:nth-last-child(n+7) .zl-ok)) { row-gap: .8rem; } } /* 只有末一排挂着小签的，两排当中不用留那么宽（盲审六 x23f-17） */
 .app .zl-clock:has(li:nth-last-child(-n+6) .zl-ok) { margin-bottom: 1.9rem; } /* 末一排底下挂着「可理发」的，不压在下面的横线上 */
 /* 一排四格时末一排只有四个（和 app.css 改四格的两处同条件） */
 @container hour-panel (width < 19rem) { .app.app .zl-clock:not(:has(li:nth-last-child(-n+4) .zl-ok)) { margin-bottom: 10px; } }
 @media (max-width: 680px) { html:is([data-fs='2'], [data-fs='3']) .app .zl-clock:not(:has(li:nth-last-child(-n+4) .zl-ok)) { margin-bottom: 10px; } }
+.app .today-jia.is-back .alm-jia-fold { display: none; } /* 从「我的」来填的，回去是上面那颗「返回」（盲审六 x23f-10） */
 .app .zl-clock:has(.is-now .zl-ok) + :not(dl) { margin-top: calc(1.6rem + 8px); } /* 点开那格的说明不压在「避大事」上 */
  /* 上一格底下的「避大事」和下一格顶上的「冲你」不挤在一起 */
 .app .zl-clock:has(br) { grid-auto-rows: auto; } /* 子时多一行「前一天」，只那一排高 */
@@ -138,7 +145,7 @@ html[data-fs='3'] .app .today-page .leaf .today-hero > .today-often-head > butto
 .app .zl-clock li .zl-ok.is-heed { color: var(--xiong); font-weight: 600; }
 /* 日期旁的小三角、标签那行最右的「月历」（r36-3、r36-5） */
 @media (max-width: 420px) { html[data-fs='3'] .app .today-date > span > span:first-child:nth-last-child(3) { flex-basis: 100%; text-align: center; } } /* 一行放不下时「今天」自己一行，几号和周几不拆开（001-1） */
-.app .today-date .today-caret { align-self: center; font: normal 0.8em/1 var(--sn); color: var(--mo-3); }
+.app .today-date .today-caret { display: inline-block; width: 10px; height: 5px; margin-left: 6px; vertical-align: middle; background: linear-gradient(45deg, transparent 50%, var(--mo-2) 50%) left / 5px 5px no-repeat, linear-gradient(135deg, var(--mo-2) 50%, transparent 50%) right / 5px 5px no-repeat; } /* 和月历的年月一样大（盲审六 x41m-11） */
 .app .leaf-tags:has(> .leaf-cal) { position: relative; justify-content: flex-start; min-height: 26px; padding-right: calc(var(--fs-sm) * 3.25 + 32px); } /* 月历那颗固定在右上，标签多了自己折行（r26h） */
 .app .leaf-tags .leaf-cal { position: absolute; z-index: 3; top: 0; right: 0; display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--rule-2); border-radius: 4px; color: var(--mo-2); font: var(--fs-sm)/1.6 var(--sn); text-decoration: none; }
 .app.app .today-page .leaf-tags .leaf-cal > span { padding: 0; border: 0; background: none; }
@@ -171,17 +178,26 @@ html[data-fs='2'] .app .today-page .leaf-body > .leaf-foryou { order: 1; }
 @media (max-width: 359px) { .app.app .today-nav:has(+ .today-night) { translate: none; margin-bottom: 0; } .app.app .today-nav + .today-night { margin: -8px 0 0; } } /* 小屏日期折两行，半夜那句不压在「周五」上 */
 .app .zl-clock.is-tap li { cursor: pointer; }
 .app .zl-clock li[data-on] { outline: 2px solid var(--mo-3); outline-offset: 1px; }
-.app .zl-clock + .zl-hours { margin-bottom: 12px; }
+.app .today-page .leaf-tags span { word-break: keep-all; overflow-wrap: anywhere; } /* 在顿号后折，不把「满日」拆开（盲审六 x25f-14） */
+.app .zl-hit { margin-bottom: 12px; scroll-margin-block: calc(var(--app-safe-top) + 84px) calc(env(safe-area-inset-bottom, 0px) + 84px); }
 /* ---------- 盲审五：今日页 ---------- */
 .app .zl-hhead em:is(.is-daji, .is-daxiong) { padding: 0 5px; border-radius: 4px; color: var(--on-ji); background: var(--ji); } /* 大吉、大凶一样重，颜色同盘上（w31m-18、w40f-9、w42m-4） */
 .app .zl-hhead em.is-daxiong { color: var(--on-dx); background: var(--dx); }
+.app .zl-hhead em:is(.is-ping, .is-mixed, .is-xiong, .is-ji):not(.is-daji, .is-daxiong) { padding: 0 5px; border-radius: 4px; } /* 和选日子的五级章一个样（盲审六 x41m-2） */
+.app .zl-hhead em.is-ping { box-shadow: inset 0 0 0 1.5px var(--mo-3); }
+.app .zl-hhead em.is-mixed { box-shadow: inset 0 0 0 1.5px var(--ji); }
+.app .zl-hhead em.is-ji:not(.is-daji) { background: var(--ji-bg); }
+.app .zl-hhead em.is-xiong:not(.is-daxiong) { background: var(--xiong-bg); }
 .app .leaf-rest > p.leaf-xiang { margin: 6px 0 0; padding-bottom: 0; } /* 三段说明收成一档（w31m-20） */
 .app .leaf-rest > p + :not(p) { margin-top: 10px; }
-@media (min-width: 1000px) { .app .today-page > .today-jia { grid-column: 1 / -1; } } /* 平板、电脑上我家卡不挤半栏（w44m-L5） */
+/* 平板横着、电脑上：我家卡放右栏最上面，和左边日子牌并排、同宽，右半屏不空（盲审六 x44m-3） */
+@media (min-width: 1000px) { .app .today-page:has(> .today-jia) { grid-template-rows: auto 1fr; } .app .today-page > .today-main:has(~ .today-jia) { grid-row: 1 / span 2; } }
 .app .leaf-chong-top.is-warn { font-weight: 400; } /* 只粗冲谁那半句，后面怎么办用常规字（w31m-7） */
 .app .leaf-chong-top.is-warn > b { font-weight: 600; }
 .app .today-hours > .zone-settings > summary { padding-right: 3px; } /* 箭头和上面几行一条竖线（w31m-15、w44m-L10） */
-.app .today-page .today-often-pick div.alm-groups > button { border-radius: 0; } /* 「常用」底下那条线两头不翘，同选日子（w42m-11） */
+.app .today-page .today-often-pick div.alm-groups > button { border-radius: 0; }
+.app .today-page .today-often-pick div.alm-groups > button[aria-pressed='false'] { font-weight: 400; color: var(--mo-2); } /* 没选中的不粗黑，同选日子（盲审六 x41m-19） */
+/* 「常用」底下那条线两头不翘，同选日子（w42m-11） */
 .app .today-page .leaf-yiji.leaf-yiji > :is(.is-yi, .is-ji) { padding-bottom: 12px; } /* 末行的下划线不贴着分隔线（w31m-19） */
 @media screen and (prefers-color-scheme: dark) { .app .zl-hhead em.is-daji { color: var(--mo); background: color-mix(in srgb, var(--ji) 34%, var(--leaf)); } }
 .app .today-picked .pk-go { display: inline-block; margin-left: 5px; } /* 点开的转朝下，和全 App 的折叠一样（盲审五 w23f-4） */

@@ -7,7 +7,7 @@ import { tidy } from '../../tidy';
 import { CompassGo } from '../../CompassGo';
 import { ZhDate } from '../../JiaParts';
 import type { Yingqin } from '../../../domain/yingqin';
-import { ZHI } from '../../../domain/ganzhi';
+import { CHONG, ZHI } from '../../../domain/ganzhi';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
 import { useJia, yearGz } from '../../../services/jia';
 import { comingDates } from '../../../services/picked';
@@ -54,7 +54,7 @@ export default function YingqinTool() {
   const run = useRun([calc], () => {
     if (!form.zhi) {
       setRes(null);
-      return fail('zhi', '先选新娘的属相。');
+      return fail('zhi', '先选新娘的属相。', !form.date && ['date', '先选婚期。']);
     }
     if (!form.date || form.date < '1901-01-01' || form.date > '2099-12-31') {
       setRes(null);
@@ -76,7 +76,7 @@ export default function YingqinTool() {
       >
         <Bad at={at('zhi')}><label>新娘属相{nv && form.zhi === nv && <Hint>{`已按${mine ? '「我家」' : known.from}带入。`}</Hint> /* 设计复审 g5-33：真的带入了才说 */}
           <select value={form.zhi} onChange={(e) => set({ zhi: e.target.value })}>
-            {!form.zhi && <option value="">请选择</option>}
+            {!form.zhi && <option value="" data-ask>请选择</option>}
             {[...ZHI].map((z, i) => <option key={z} value={z}>属{ANIMALS[i]}</option>)}
           </select>
         </label></Bad>
@@ -91,6 +91,7 @@ export default function YingqinTool() {
           // 第十轮 p11-6：备选方向正好是太白那边时说清——站着朝一下可以，车别往那边开
           const both = (f: string) => (f === tbFang ? `；这天太白也在${f}，站着朝一下可以，车别迎着那边开` : '');
           const shu = ANIMALS[ZHI.indexOf(res.zhi)];
+          const hit = CHONG(res.dayGz[1]) === res.zhi; // 这天冲新娘：选日子里婚嫁最多算凶，这一页也要说（盲审六 x29m-2）
           // 页面上那几行，发出去的也从这里取：[哪一样, 结论, 小字说明]
           const head1 = `新娘上下车面朝${res.jiao}`;
           const rows: [string, string, string][] = [
@@ -105,13 +106,14 @@ export default function YingqinTool() {
             <>
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
-                tone="ji"
+                tone={hit ? 'ping' : 'ji'}
                 head={head1}
-                say={`接亲那天，婚车停好后，新娘面朝${res.jiao}上车、下车，老讲究图个吉利${both(res.jiao)}。这里说的是人上下车面朝哪边；${tbFang ? '婚车路上避开哪边，看下面「迎亲路上」' : '婚车往哪边开都行'}。`}
+                say={`${hit ? `这天冲新娘（属${shu}），老黄历说不宜结婚${ran.date >= nowParts().date ? '；日子还能改的，先看下面「可以这样用」' : ''}。` : ''}接亲那天，婚车停好后，新娘面朝${res.jiao}上车、下车，老讲究图个吉利${both(res.jiao)}。这里说的是人上下车面朝哪边；${tbFang ? '婚车路上避开哪边，看下面「迎亲路上」' : '婚车往哪边开都行'}。`}
                 rows={rows.map(([k, v, sub]) => [k, <>{v}<small>{tidy(sub)}</small></>])}
               />
               <Todo
                 items={[
+                  ...(hit && ran.date >= nowParts().date ? [tidy(['日子还没定死的，', <a key="p" className="dj-inline" href={`#/pick?e=jiaqu&m=${ran.date.slice(0, 7)}&d=${ran.date}`}>去选日子换一天</a>, '；定了的照常办。'])] : []),
                   tidy(['接亲前跟司机、伴娘说一声方向，到时', <CompassGo key="c" or="用手机指南针" title="罗盘" aims={[{ mark: '喜', name: '上下车面朝的一边', at: res.jiao, done: '新娘面朝这边' }]}>打开罗盘</CompassGo>, '对一下。']),
                   tidy(['布置婚房、摆拜堂的位置时，站在屋子正中，', <CompassGo key="c" or="用手机指南针" title="罗盘" aims={[{ mark: '床', name: '床头', at: res.chuang.zuo, where: dirOf(res.chuang.zuo), done: '床头靠这边' }, { mark: '头', name: '天狗头', at: head.zhi, where: dirOf(head.zhi), done: '进门、拜堂别踩这一处' }, { mark: '尾', name: '天狗尾', at: tail.zhi, where: dirOf(tail.zhi), done: '进门、拜堂别踩这一处' }]}>量床头和要避开的两处</CompassGo>, '。']),
                   '拜堂的垫子、敬茶的位置，别放在要避开的那两处。',

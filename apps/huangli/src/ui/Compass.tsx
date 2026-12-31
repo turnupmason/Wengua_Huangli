@@ -162,7 +162,7 @@ export function Compass({ title, how, aims = [], onPick, say, pick = '就是这�
             </div>
           )}
           <div className={`luo-dial${live || still ? '' : ' is-off'}${hit && live ? ' is-hit' : ''}`}>
-            <i className="luo-ptr" />
+            {!still && <i className="luo-ptr" /> /* 读不到方向的，不指着北（盲审六 x31m-13） */}
             <svg ref={disc} viewBox="-160 -160 320 320" aria-hidden="true">
               {DIAL}
               {live && <g className="luo-now" transform={spin(SHAN_RING.indexOf(shanOf(deg)) * 15)}><path d={CELL} /><text y="-126">{shanOf(deg)}</text></g>}
@@ -177,7 +177,7 @@ export function Compass({ title, how, aims = [], onPick, say, pick = '就是这�
           </div>
           <div className="luo-foot">
             <p className={`luo-say${hit && live ? ' is-hit' : ''}`} aria-hidden={hit && live}>{tidy(line ?? '')}</p>
-            {onPick && <button type="button" className="luo-go" disabled={!live} onClick={() => onPick(deg)}>{pick}</button>}
+            {onPick && (still ? <button type="button" className="luo-go" onClick={onClose}>关掉，自己点方向</button> /* 读不到的，灰着的主按钮没用（盲审六 x37m-L17） */ : <button type="button" className="luo-go" disabled={!live} onClick={() => onPick(deg)}>{pick}</button>)}
             <p className="luo-tip">{tidy(tip)}</p>
             {onFrom && <button type="button" className="luo-from" onClick={onFrom}>{withGo('看方位怎么来的')}</button>}
             {/* 读屏：对上时说一次，转的时候不念 */}

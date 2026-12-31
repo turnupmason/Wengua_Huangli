@@ -121,7 +121,7 @@ describe('安葬 1月18日坐酉山（N40-13）', () => {
     const only = '白天只有 11–13 点、17–19 点能用';
     expect(cards(p, 'anzang').find((x) => x.includes('2027年1月18日'))).toContain(only);
     const h = item(p, 'anzang').querySelector('.pro-hours')!;
-    expect(linesOf(h)[0]).toContain('上午 7–11 点没有吉时，午后有 11–13 点'); // 上午没有、午后有的照实说（盲审五 w51m-1）；酉时另列在下面
+    expect(linesOf(h)[0]).toContain('上午 7–11 点没有吉时，中午有 11–13 点'); // 上午没有、午后有的照实说（盲审五 w51m-1）；酉时另列在下面
     expect(h.textContent).not.toMatch(/没有好时辰|这天没有合适的时辰/);
     expect([...h.querySelectorAll(':scope > ul button')].map((x) => x.textContent![0])).toEqual(['午', '酉']);
     expect(kept().finals[0].items[0].dayHours).toContain(only);

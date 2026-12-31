@@ -2,7 +2,7 @@
  * 黄历在前端与服务器共用的名目（2026-12-03 用户定：黄历推算全部挪到服务器）。
  * 这里只有事项名、生肖与出处，没有任何择日规则；规则与原文在 server/yuxiaji.ts，只在服务器上运行。
  */
-import { isYa } from './ya';
+import { godDay, isYa } from './ya';
 export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https://zh.wikisource.org/zh-hans/%E7%8E%89%E5%8C%A3%E8%A8%98' };
 
 /**
@@ -465,7 +465,7 @@ export interface AlmanacLeafData {
   /** 第十一轮：《协纪》月表这天宜的日常小事（原词：扫舍宇、沐浴……），没有大事可办的日子拿来说能做什么（dayTip.ts）；不改等级、不进宜忌栏。 */
   xiao?: string[];
   /** 时令：数九、三伏第几天，七十二候到哪一候（dayMore.ts wuhou）；k：过节、交节气前后换成古书里的一句，点开是「古书里的××」（jieQuotes.ts）。 */
-  wu?: { n?: string; say: string; k?: string };
+  wu?: { n?: string; say: string; k?: string; hou?: string };
 }
 
 /** 「今日」古籍资料一项（免费，只作资料、不判吉凶；ZHENGLI 11.5 T1）：几行「名—值」，加出处与按语。 */
@@ -751,6 +751,7 @@ export function jumpBand<T>(xs: T[], band: (d: T) => number, jump: (d: T) => num
   const at = (d: T): [number, number] => { const b = band(d), k = b <= flat ? jump(d) : 0; return !k ? [b, 0] : [k === 2 ? b + 1 : Math.max(b, Math.min(b + 1, flat - 1)), k]; };
   return xs.map((d, i) => ({ d, i, r: at(d) })).sort((x, y) => x.r[0] - y.r[0] || x.r[1] - y.r[1] || x.i - y.i).map((x) => x.d);
 }
+export const CHIKOU = '逢赤口日，老书说不宜请客摆酒，不讲究的照用'; // 推荐卡、当天页一句话（盲审六 x16m-4）
 /** D-0037 Q3：同级排后的书点名之忌（宴客赤口、「会客主破家」日、伏断、横天伏断；服务器 zongOf 放进 zonghe.back）。 */
 export const shuBackOf = (d: Pick<AlmanacJudgedData, 'zonghe'>) => (d.zonghe?.back ?? []).filter((x) => /^(赤口日|「会客主破家」日|横天伏断|伏断日)/.test(x));
 /** 服务器给的喜事俗忌（zonghe.jump）。 */
@@ -866,10 +867,15 @@ export function folkFixedOf(event: EventId, lunarMonth: number, lunarDay: number
   if (event === 'kaiye' && lunarMonth === 1 && lunarDay >= 4 && lunarDay <= 8) return `正月初${'四五六七八'[lunarDay - 4]}`;
   // 第十一轮 r18-2：初二、十六做牙（二月初二头牙、腊月十六尾牙），日子也是定的
   if (event === 'jisi' && isYa(lunarMonth, lunarDay)) return lunarMonth === 12 && lunarDay === 16 ? '尾牙' : lunarMonth === 2 && lunarDay === 2 ? '头牙' : `做牙的日子（农历${lunarDay === 2 ? '初二' : '十六'}）`;
+  // 盲审六 x54m-1：送灶、神诞当天拜神，日子也是定的（原来佛诞当天写「大凶，另挑日子」）
+  if (event === 'jisi' && lunarMonth === 12 && (lunarDay === 23 || lunarDay === 24)) return `${lunarDay === 23 ? '北方' : '南方'}小年`;
+  if (event === 'jisi' || event === 'qifu') return godDay(lunarMonth, lunarDay);
+  // 庙里的醮、普渡跟着三元、神诞走，照庙方的日子（盲审六 x54m-3）
+  if (event === 'shezhai') return (lunarDay === 15 && ({ 1: '上元节', 7: '中元', 10: '下元节' } as Record<number, string>)[lunarMonth]) || godDay(lunarMonth, lunarDay);
   return '';
 }
 export const folkFixedSay = (event: EventId, day: string) =>
-  event === 'jisi' ? `这天是${day}：按节令做牙、拜土地公（闽台、广东商家的习俗）的，日子是定的，照常拜，下面帮你挑时辰` : event === 'jizao' ? `这天是${day}：按节令祭灶、送灶君的，日子是定的，照常办，下面帮你挑时辰` : `这天是${day}：按节令开市（民间正月初四到初八开工开市，各地不一）的，日子是定的，照常开门，下面帮你挑时辰`;
+  event === 'shezhai' ? `这天是${day}：按节令照庙方的日子做醮、普渡的，日子是定的，照常办，下面帮你挑时辰` : /小年/.test(day) ? `这天是${day}：按节令祭灶、送灶君的，日子是定的，照常办，下面帮你挑时辰` : event === 'qifu' || (event === 'jisi' && !/牙/.test(day)) ? `这天是${day}：按节令去庙里、在家拜神上香的，日子是定的，照常拜，下面帮你挑时辰` : event === 'jisi' ? `这天是${day}：按节令做牙、拜土地公（闽台、广东商家的习俗）的，日子是定的，照常拜，下面帮你挑时辰` : `这天是${day}：按节令开市（民间正月初四到初八开工开市，各地不一）的，日子是定的，照常开门，下面帮你挑时辰`;
 /**
  * D-0029（创始人 2026-12-15）：家庭版详情里「只提醒、不改等级」的一句收进「还有 N 条旧俗讲究 ›」折叠；改了等级的理由照常直接显示；
  * 师傅日课单、核对单照样全列。按文字认：写了只提醒／只附注／只说明／不另加分，又没说降等、不能用的。
