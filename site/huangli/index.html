@@ -336,7 +336,7 @@ section.sec :is(.more a, .baishi, .feat, .plan) { background: var(--card); }
 
 /* 推算 */
 .freebie { margin-top: 20px; border-top: 1px solid var(--rule-2); } /* 不限宽：单栏时和下面那张卡、上面的八部书名单一样宽，右边线对齐（原来限 34em，640–1023 宽时比卡窄一截） */
-.freebie div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); font: 16px/1.5 var(--sans); }
+.freebie div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); font: 16px/1.5 var(--sans); }
 .freebie .long { grid-template-columns: 5em minmax(0, 1fr); }
 .freebie .long dd { white-space: normal; }
 .freebie dd { color: var(--mo-2); text-align: right; white-space: nowrap; }
