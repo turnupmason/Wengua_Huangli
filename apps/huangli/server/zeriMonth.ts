@@ -131,6 +131,12 @@ export const swap = (a: string, b: string, today: string, h: number) => `${a.rep
 const cdHtml = (d: string, left: string, pre: string) => `<small data-cd="${d}">${pre}${left}</small>`;
 const away = (d: string, today: string) => ((n) => (n < 0 ? '' : n ? n === 1 ? '明天' : `还有 ${n} 天` : '就是今天'))((Date.parse(d) - Date.parse(today)) / 864e5);
 
+/** 几条旧讲究加起来才降等的：《剋择讲义》那条并进去只说一遍，不先说「不降」又说「降」（第二十八轮盲审 j01）。 */
+export const oneCount = (why: string) => {
+  const m = why.match(/；?《剋择讲义》有小忌（([^）]*)），不降等级/);
+  if (!m || !why.includes('叠在一起降一等')) return why;
+  return why.replace(m[0], '').replace(/^；/, '').replace(/条旧讲究说这天不太好(?:（([^）]*?)(等)?）)?/, (_x, ns: string | undefined, d: string | undefined) => { const all = [...new Set([...(ns ? ns.split('、') : []), ...m[1].split('、')])]; return `条旧讲究说这天不太好（${all.join('、')}${d ?? ''}）`; });
+};
 const SAYS = { yes: ['yes', '宜'], no: ['no', '忌'], mute: ['mu', '没提'], same: ['mu', '同协纪'] } as const;
 /**
  * 八部书的题签排一排，各盖宜、忌；没提到这件事的退后。哪部说什么和 App「每部书怎么说」同一个函数，几部说可以就是数章的个数
@@ -157,7 +163,7 @@ function booksSay(ev: EventId, j: AlmanacJudgedData, head = '', noHour = false /
   const tips = rows.find((r) => r.day === '有小忌')?.tips?.filter((t) => !why0.includes(t)) ?? [], why = tips.length ? `${why0.replace(/。$/, '')}；《剋择讲义》有小忌（${tips.join('、')}），不降等级` : why0;
   return `<div class="qian"><h3>${head || `八部书${n9 ? `加上${rows.map((r) => r.name).filter((x) => !(RATING_BOOKS as readonly string[]).includes(name(x))).join('')}，` : ''}怎么说这一天`}</h3>
 <ol${n9 ? ' class="nine"' : ''}>${[...RATING_BOOKS, ...rows.map((r) => name(r.name)).filter((x) => !(RATING_BOOKS as readonly string[]).includes(x))].map((b) => { const r = rows.find((x) => name(x.name) === b)!, [cls, t] = SAYS[r.says]; return `<li class="${cls}"><b class="shu">${b}</b><i${cls === 'mu' || (r.day && r.says === 'yes') ? ' class="shu"' : ''}>${r.also && r.says !== 'yes' /* 说宜的章里只写「宜」，另说的写在下面一句 */ ? '另说不宜' : r.day?.split('，')[0].replace(/^小用$/, '小事可用') ?? (b === '剋择讲义' && r.says === 'mute' ? '没说忌' /* 它专查忌日：那天查过，没查到，不是没提（第十三轮盲审） */ : t)}</i>${cls === 'mu' && /吉|凶|用/.test(r.day ?? '') ? '<span class="vh">，总评，不算票</span>' : ''}</li>`; }).join('')}</ol>
-<p>${esc((why.includes('叠在一起降一等') ? why.replace('，不降等级', '，单这一条不降等级') : why).replace(/差在有 (\d+ 条旧讲究)/, (_m, n: string) => (why.includes('不降等级') ? `连《剋择讲义》那条，一共 ${n}` : `另有 ${n}`)).replace(/叠在一起，?降一等/, '加在一起，降一等').replace(/差在(?=《剋择讲义》说|老通书说)/, '').replace('只有它提，降一等，成了', '只有它这么说，所以只降一等，定为').replace(/「大重日」(?!（)/, '「大重日」（巳日、亥日，老讲究办丧事避开）').replace(/差在(田痕日)，(.*?)说忌下种/, '这天是$1，$2都说忌下种').replace('另说这天不宜渔猎', '另说这天不宜渔猎，取放生的意思，只提醒，不减它那一票').replace('《鳌头通书》《永吉通书》说忌下种、插秧', '《鳌头通书》讲种植的一章和《永吉通书》说忌下种、插秧，降一等').replace(/。$/, ''))}。</p>${rows.some((r) => r.day) ? `<details class="why"><summary>这些字怎么看</summary><ul>${[
+<p>${esc(oneCount(why).replace(/差在有 (\d+ 条旧讲究)/, (_m, n: string) => (why.includes('不降等级') ? `有 ${n}` : `另有 ${n}`)).replace(/叠在一起，?降一等/, '加在一起，降一等').replace(/差在(?=《剋择讲义》说|老通书说)/, '').replace('只有它提，降一等，成了', '只有它这么说，所以只降一等，定为').replace(/「大重日」(?!（)/, '「大重日」（巳日、亥日，老讲究办丧事避开）').replace(/差在(田痕日)，(.*?)说忌下种/, '这天是$1，$2都说忌下种').replace('另说这天不宜渔猎', '另说这天不宜渔猎，取放生的意思，只提醒，不减它那一票').replace('《鳌头通书》《永吉通书》说忌下种、插秧', '《鳌头通书》讲种植的一章和《永吉通书》说忌下种、插秧，降一等').replace(/。$/, ''))}。</p>${rows.some((r) => r.day) ? `<details class="why"><summary>这些字怎么看</summary><ul>${[
     '没点名这件事、只提了小忌的（图上淡色），不算票；写着吉凶的，是那部书给这一天的总评',
     '写「另说不宜」「忌某某」的，说的是相近的事，只提醒，不算票',
     '《协纪》《诹吉便览》同源，合算一部',
@@ -315,7 +321,7 @@ ${main.ans}
 ${main.mid ?? ''}<div class="rt">${main.html}
 <nav class="pager" aria-label="上个月、下个月">${turn(win[i - 1], (x) => `‹ ${x}`)}${turn(win[i + 1], (x) => `${x} ›`)}</nav>
 ${main.mid ? '</div>\n<section class="plain few">' : '<section class="plain">'}<h2>${main.few}</h2>
-<p>别处常常一个月列十几天。这里${BOOKS_N}择日书一起看：说宜的比说忌的多，还有书说忌的，标「平」（《剋择讲义》专查忌日，不算在里头）；说忌的不比说宜的少，标「凶」；没有一部说宜的也标「凶」，意思是没人推荐。所以列得少，但每一天都说得出理由。</p>
+<p>${BOOKS_N}择日书一起看：说宜的比说忌的多，还有书说忌的，标「平」（《剋择讲义》专查忌日，不算在里头）；说忌的不比说宜的少，标「凶」；没有一部说宜的也标「凶」，意思是没人推荐。所以列得少，但每一天都说得出理由。</p>
 <p>按北京时间算，没有看你家的情况。人在海外，钟点照当地的钟表看，不用换算；只有交节气、上下弦、初一十五前后，哪天好、几点能办会不同（新加坡、马来西亚和港澳台同一钟点，不受影响）。填上${t.ev === 'jiaqu' ? '两人的出生年' : t.as ? '家人出生年' : whoSay(t.ev)}，同一天的等级也会变。</p>
 <p><a class="ml" href="/huangli/#method">等级怎么定 ›</a></p></section>${main.mid ? '' : '</div>'}
 </div>
@@ -580,7 +586,7 @@ ${togetherCard('jiaqu')}
 ${ctaCard(pickUrl('jiaqu'), '打开黄历，挑结婚的日子')}
 <section class="plain"><h2>${sibs.label}类的其他事</h2>${chips(sibs.ids.filter((x) => x !== 'jiaqu' && !HIDDEN_EVENTS.includes(x)).map((x) => [showLabel(EVENT_LIST.find((e) => e.id === x)!.label), `${BASE}/${x}`]))}<p><a class="ml" href="${BASE}/">全部 117 件事 ›</a></p></section>
 </div>`;
-  return { body, meta: { title: '结婚吉日怎么挑：按两人生肖看好日子｜问卦•黄历', desc: `结婚挑日子：先看这个月和下个月哪天合适的生肖最多，再选两人生肖看每月最好的一天，免费。${BOOKS_N}择日书一起看，每天写明理由。`, canon: `${BASE}/jiaqu` } };
+  return { body, meta: { title: '结婚吉日怎么挑：按两人生肖看好日子｜问卦•黄历', desc: `结婚挑日子：先看这个月和下个月哪天合适的生肖最多，再选两人生肖看每月最好的一天，免费。${BOOKS_N}择日书一起看，那天每部书怎么说都写明。`, canon: `${BASE}/jiaqu` } };
 }
 
 export const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);

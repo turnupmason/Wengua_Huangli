@@ -517,7 +517,7 @@ body { text-spacing-trim: space-all; }
   .hero-in > div { padding-bottom: 44px; }
   .hero .ctas { margin-top: 24px; }
   .shots { align-self: end; width: min(384px, 100%); }
-  .shots .phone { height: auto; aspect-ratio: 390 / 752; } /* 切口落在两行字中间 */
+  .shots .phone { height: auto; aspect-ratio: 390 / 708; } /* 切口落在两行字中间 */
   .tui { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 40px; margin-top: 32px; }
   .tui > .full { grid-column: 1 / -1; }
   .ri, .ye { min-height: 200px; } /* 两张并排一样高 */
@@ -582,7 +582,7 @@ body { text-spacing-trim: space-all; }
   .hero h1 { font-size: 44px; }
   .hero-in { grid-template-columns: minmax(0, 1fr) 440px; gap: 48px; }
   .shots { width: 360px; margin-right: 0; }
-  .shots .phone { height: 690px; } /* 切口落在宜忌单子里，不切到底下的菜单 */
+  .shots .phone { height: 655px; } /* 切口落在宜忌单子两行之间，不切到底下的菜单 */
   .hero .btn { min-width: min(100%, 10em); }
   .tomes { gap: 16px 20px; }
   .looks-row { grid-auto-columns: minmax(0, 1fr); gap: 0 32px; }
@@ -648,7 +648,7 @@ body { text-spacing-trim: space-all; }
   <div class="ridges" aria-hidden="true"></div>
   <div class="wrap hero-in">
     <div>
-      <p class="en-in" lang="en" hidden><a href="/about#en">In English ›</a></p><script>if(!/zh/i.test((navigator.languages||[navigator.language]).join()))document.querySelector('.en-in').hidden=false</script>
+      <p class="en-in" lang="en" hidden><a href="#en">In English ›</a></p><script>if(!/zh/i.test((navigator.languages||[navigator.language]).join()))document.querySelector('.en-in').hidden=false</script>
       <h1>这本说宜，那本说忌，<br>到底听谁的？</h1>
       <p class="lead">挑日子、看宜忌：八部择日书摆在一起看，哪天好、哪天别用、为什么，用白话告诉你。</p>
       <!-- 点一件事就看接下来最好的一天：取 App 的免费预告接口；没有脚本或断网时，每格都是直达 App 的链接。 -->
@@ -789,8 +789,8 @@ body { text-spacing-trim: space-all; }
       <tbody>
         <tr><th scope="row">依据</th><td>一家之书</td><td>多不写明</td><td class="us"><span class="nw">八部择日书</span><span class="nw">合看</span></td></tr>
         <tr><th scope="row">讲不讲为什么</th><td>少写出处</td><td>多只列宜忌</td><td class="us">写明理由与出处，<span class="nw">每月最好</span><span class="nw">那天免费</span></td></tr>
-        <tr><th scope="row">说法不一时</th><td>只有一家</td><td>看不出来</td><td class="us">几部说宜、几部说忌，<span class="nw">写明书名</span></td></tr>
-        <tr><th scope="row">逢坏日子</th><td>自己往后翻</td><td>自己往后翻</td><td class="us">写最近哪天好、<span class="nw">平常事照常能做</span></td></tr>
+        <tr><th scope="row">说法不一时</th><td>只有一家</td><td>多半看不出来</td><td class="us">几部说宜、几部说忌，<span class="nw">写明书名</span></td></tr>
+        <tr><th scope="row">逢坏日子</th><td>自己往后翻</td><td>有的能查吉日，多不写为什么</td><td class="us">写最近哪天好、<span class="nw">平常事照常能做</span></td></tr>
         <tr><th scope="row">看不看你家</th><td>看生肖冲煞</td><td>各家不同</td><td class="us">按家人出生年、房子朝向再筛，<span class="nw">推荐时辰（会员）</span></td></tr>
         <tr><th scope="row">怎么收费</th><td>买一本，管一年</td><td>免费</td><td class="us">每天宜忌、每月最好的一天免费；<span class="nw">其余会员</span></td></tr>
       </tbody>
@@ -1049,14 +1049,14 @@ body { text-spacing-trim: space-all; }
       <div class="plan hl">
         <h3 class="h3">会员</h3>
         <p class="p"><span class="nw">29.99&nbsp;美元 <small>/ 年，</small></span><small>或 5.99&nbsp;美元 / 月</small></p>
-        <p class="per">免费版的全部，再加上下面这些，月付、年付一样。只为办一件事，按月付，办完取消；家里、店里一年要挑几回，按年划算。一家人用一个账号，几家店也只要一份。</p>
+        <p class="per">免费版的全部，再加上下面这些，月付、年付一样。只为办一件事，按月付，办完取消；一年里要用满六个月的，按年划算。一家人用一个账号，几家店也只要一份。</p>
         <details class="fold" open>
           <summary>会员包含什么？</summary>
           <ul><li class="wide">按「我家」的出生年、房子朝向重算等级，<span class="nw">挑好时辰：</span>属兔的当家，4&nbsp;月 2&nbsp;日搬家就从「上吉」降成「次吉」</li><li class="wide">117&nbsp;件事，整月每天的等级一次标全；每一天都写明每部书怎么说、十二个时辰哪个好</li><li>日课单的筛日、两日比较、定日与定稿</li><li class="wide">推算不限次数：天天免费的 6&nbsp;项以外，其余 15&nbsp;项也随便用：八字合婚、起名、解梦、小六壬、出行、文昌位、本命与流年、修房动土方位、哪年哪月动工、大门与水路方位等</li><li>婚嫁按两人的生肖，看整月每一天</li><li>「今天对你」往后每一天</li><li>我们家的一年：全年家里的生日、忌日、过节和定好的事，带钟点，能打印<small>最近一两个月免费看</small></li><li class="wide">典籍其余篇目（各书第二篇起）与全文检索<small>第一篇是白话讲解，免费看</small></li></ul>
         </details>
         <div class="opts">
           <div class="opt">
-            <h4>年度会员<i class="chip free">比按月约省 58%</i></h4>
+            <h4>年度会员<i class="chip free">比按月付一年约省 58%</i></h4>
             <p class="p">29.99&nbsp;美元 <small>/ 年</small></p>
             <p class="per">一年只付一次，约合每月 2.50&nbsp;美元；按年以美元扣款<span id="estimate">，<span data-fx="CN" data-month="¥40">约合人民币 ¥201</span><span data-fx="HK" data-month="47" hidden>约合港币 235</span><span data-fx="MO" data-month="48" hidden>约合澳门币 242</span><span data-fx="TW" data-month="198" hidden>约合新台币 991</span><span data-fx="SG" data-month="7.80" hidden>约合新币 39</span><span data-fx="MY" data-month="25" hidden>约合马币（令吉） 125</span><span data-fx="CA" data-month="8.60" hidden>约合加元 43</span><span data-fx="AU" data-month="9.20" hidden>约合澳元 46</span><span data-fx="GB" data-month="£4.70" hidden>约合英镑 £23</span><span data-fx="EU" data-month="€5.70" hidden>约合欧元 €28</span></span></p>
             <p class="per try">先登录、填付款方式，当天不扣钱；第&nbsp;8&nbsp;天开始扣款，每年 29.99&nbsp;美元，之后自动续费。<span class="nw">在那以前到「我的账号」</span>里取消，就不收钱。</p>
@@ -1131,8 +1131,8 @@ body { text-spacing-trim: space-all; }
           <h3>117&nbsp;件事怎么数</h3>
           <p>「选日子」里能选的事共 117&nbsp;件，分 13&nbsp;类，「常用」一栏不另算。剃胎头、满月酒、百日宴、室内装修、入殓、出殡（移柩）、拾骨、立碑、安灵、修生基、烧灵屋、安灵屋、附葬祖坟、修房子一方、裁寿衣各算一件；古书里有、现在少有人办的教牛、穿牛鼻、教马驹、作羊栈不在选单里，不算在内。</p>
           <h3>历法</h3>
-          <p>时辰照办事当地的钟表排，夏令时不另减一小时，也不换算真太阳时；子时从前一晚 23&nbsp;点起，到当天 1&nbsp;点。交节气的那一刻起换月，之前的时辰仍按上个月算。日子的等级、建除、黄道，交节那天全天按新的月份算；年从立春那天换。黄道、黑道只在同一等里排先后，不改等级。</p>
-          <p>农历、节气的日期对过香港天文台的对照表，时刻按天文历法算到分钟。人在海外的，换月那天的日期照北京历书，几点换月按当地钟表。可查 1901&nbsp;年 2&nbsp;月 19&nbsp;日至 2099&nbsp;年 12&nbsp;月 31&nbsp;日，共 72,635&nbsp;天。</p>
+          <p>时辰照办事当地的钟表排，夏令时不另减一小时，也不换算真太阳时；子时从前一晚 23&nbsp;点起，到当天 1&nbsp;点，过了 23&nbsp;点算第二天，干支也跟着换。交节气的那一刻起换月，之前的时辰仍按上个月算。日子的等级、建除、黄道，交节那天全天按新的月份算；年从立春那天换。黄道、黑道只在同一等里排先后，不改等级。</p>
+          <p>农历、节气的日期对过香港天文台的对照表，时刻按天文历法算到分钟。人在海外的，农历初几、哪天交节照北京历书；交节、上下弦、朔望的时刻换成当地钟表来判，所以这几天前后，同一天的等级和能用的钟点可能和北京不同。可查 1901&nbsp;年 2&nbsp;月 19&nbsp;日至 2099&nbsp;年 12&nbsp;月 31&nbsp;日，共 72,635&nbsp;天。</p>
           <h3>典籍</h3>
           <p>「典籍」里收了 58&nbsp;部，分类和部数见上面<span class="nw">「<a class="ul" href="#books">典籍</a>」</span>那一节。</p>
         </div>
@@ -1149,7 +1149,7 @@ body { text-spacing-trim: space-all; }
     <p>Wengua Almanac (<span lang="zh-Hans">问卦•黄历</span>) helps you pick a good day for the things that matter: moving house, a wedding, opening a shop, a job interview, even a haircut. It reads eight Chinese date-selection books side by side and tells you, in plain Chinese, which days work, which to skip, and why. Every verdict names the book it comes from.</p>
     <p>Days are rated on five levels: <span lang="zh-Hans">上吉</span> (best), <span lang="zh-Hans">次吉</span> (good), <span lang="zh-Hans">平</span> (neutral), <span lang="zh-Hans">凶</span> (avoid) and <span lang="zh-Hans">大凶</span> (strongly avoid). There are also 21 other tools, from dream meanings to baby names, a library of 58 books (48 classics and 10 modern works), and a one-page date report you can print, for a wedding, a move or a funeral. Filling in the report is free; choosing its dates and finalizing it need membership.</p>
     <p>No ads, and no sign-in unless you buy membership on the web or save your data to an account. The daily almanac is free, and you can tap any day to see how it rates for your occasion; for the best day of each month you also get what every book says and which hours work. Of the 21 tools, 6 are always free; you also get 3 dream lookups and 1 Xiao Liu Ren (<span lang="zh-Hans">小六壬</span>) reading a day, and one free try of each of the other 13. Membership is US$5.99 a month or US$29.99 a year. Each account gets one free 7-day trial: you add a payment method first, you are charged on day 8 unless you cancel before then, and the plan renews automatically until you cancel. Membership adds what every book says and all twelve two-hour periods for all the other days, checks based on your family’s birth years and your home’s facing direction, unlimited use of the other tools, the rest of the classic texts, and finished date reports.</p>
-    <p>Hours follow local time wherever you are. The app is in Chinese, Simplified or Traditional. It runs in any browser today; the iPhone app is coming soon, on the US App Store first.</p>
+    <p>Hours follow local time wherever you are. The app is in Chinese, Simplified or Traditional. It runs in any browser today; the iPhone app is coming soon, on the US App Store first. This is traditional folk culture, for reference only.</p>
     <p class="links"><a href="/huangli/app/">Open the almanac (in Chinese) ›</a><a href="/huangli/zeri/banjia">Next good day to move (in Chinese) ›</a><a href="/about#en">About Wengua Labs ›</a><a href="/support#english">Help ›</a><a href="/terms#english">Terms ›</a><a href="/privacy#english">Privacy ›</a></p>
   </details>
 </section>

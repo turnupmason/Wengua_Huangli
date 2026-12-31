@@ -226,7 +226,8 @@ describe('第八轮盲审', () => {
     expect(why('fuzang')).toContain('逢母仓，算吉神');
   });
   it('几条旧讲究叠起来降一等的，写出是哪几条，不和「不降等级」打架', () => {
-    expect(why('shuzhu')).toMatch(/单这一条不降等级.*连《剋择讲义》那条，一共 2 条旧讲究说这天不太好（日干休囚、白虎日），加在一起，降一等/);
+    expect(why('shuzhu')).toMatch(/有 2 条旧讲究说这天不太好（日干休囚、白虎日），加在一起，降一等/);
+    expect(why('shuzhu')).not.toContain('不降等级');
   });
   it('书上另说不宜、可不算票的，给一天没有这一条的', () => {
     expect(text(/<section class="card ans">[\s\S]*?<\/section>/.exec(html('shezhai'))![0])).not.toContain('另说这天不宜建醮'); // 同级里先给没有这一条的（第十五轮）；下面几行的日子有这一条的照写

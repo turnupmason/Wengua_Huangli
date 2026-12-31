@@ -7,7 +7,7 @@ import { skipDays } from '../src/services/ahead';
 import { TU_WANG, isTuWang } from '../server/yuxiaji';
 import { URGENT_SANG, compareZonghe, tierOf, type EventId } from '../src/domain/almanacShared';
 import { answerOf, zeriPage } from '../server/zeri';
-import { MONTH_TOPICS, monthPage, monthWindow, wedMonth, type WedYear } from '../server/zeriMonth';
+import { MONTH_TOPICS, monthPage, monthWindow, wedMonth, type WedYear, oneCount } from '../server/zeriMonth';
 import { SAMPLES } from '../src/domain/sampleSheet';
 
 const first = (ev: EventId, m: string) => [...eventMonth(m, ev).days].sort(compareZonghe)[0];
@@ -222,6 +222,11 @@ describe('第二十八轮：农历七月、搜索词、样单', () => {
     expect(plain(h)).toContain('年后开工、复工看「开工吉日」');
   });
   it('拜天公：夜里拜的照旧', () => { expect(plain(page('/zeri/jisi'))).toContain('初八夜里到初九子时'); });
+  it('几条旧讲究加起来才降等的，《剋择讲义》那条只说一遍', () => {
+    expect(oneCount('5 部书说可以；《剋择讲义》有小忌（白虎日），不降等级；差在有 3 条旧讲究说这天不太好（小犯土日等），叠在一起降一等')).toBe('5 部书说可以；差在有 3 条旧讲究说这天不太好（小犯土日、白虎日等），叠在一起降一等');
+    expect(oneCount('5 部书说可以；《剋择讲义》有小忌（白虎日），不降等级')).toContain('不降等级');
+    expect(plain(page('/zeri/dongtu'))).not.toContain('单这一条不降等级');
+  });
   it('婚嫁样单三天都不刑、不冲新人', () => {
     const m = SAMPLES.marriage, zhi = [m.couple!.groom!, m.couple!.bride!], bad: Record<string, string> = { 巳: '亥寅申', 卯: '酉子' };
     for (const it of m.finals![0].items) expect(zhi.some((z) => bad[z].includes(it.judged!.ganzhi[1])), `${it.itemId} ${it.date}`).toBe(false);
