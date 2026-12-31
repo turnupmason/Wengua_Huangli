@@ -1,5 +1,6 @@
 // 官网第三轮盲审（2026-12-30）
 import { readFileSync } from 'node:fs';
+import { cardAt } from '../server/shareCard';
 import { describe, expect, it, vi } from 'vitest';
 import { duizhaoOf } from '../server/duizhao';
 import { answerTeaser, eventMonth, publicTopicMonth, teaserOf } from '../server/almanac';
@@ -533,6 +534,13 @@ describe('第十九轮盲审', () => {
     const li = (id: string) => new RegExp(`<li data-k="([^"]*)"[^>]*><a href="/huangli/zeri/${id}"`).exec(html(''))![1].split(' ');
     for (const w of ['修墓', '修祖坟', '修墓地']) expect(li('gaizang')).toContain(w);
     for (const w of ['旧房改造', '老房改造']) expect(li('zhuangxiu')).toContain(w);
+  });
+  it('按月页的分享图地址，出图的都认得（领证也是）', async () => {
+    for (const p of ['lingzheng/2027-02', 'jiaqu/2027-02', 'banjia/2027-02']) {
+      const img = /og:image" content="https:\/\/wengualabs\.com\/huangli\/app(\/s\/card\/[^"]+)/.exec(html(p))?.[1];
+      expect(img, p).toBeTruthy();
+      await cardAt(img!)!.catch(() => 0); // 认得这个地址就行；测试环境不画图
+    }
   });
   it('页头收窄的规则管到 384 以下（375 宽原来折成两行，第二十轮盲审；逐宽实量用 docs/site/header-width.cjs）', () => {
     const em = /@container almanac-nav \(max-width: ([\d.]+)em\) \{ \.sn-in \{ gap: 0/.exec(readFileSync('../../site/huangli/index.html', 'utf8'))![1];

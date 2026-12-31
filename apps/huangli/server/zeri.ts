@@ -120,7 +120,7 @@ export const seal = (t: ZongTier) => `<b class="seal ${TIER_CLS[t]}">${t}</b>`;
 /** 标题字（scripts/build-topic-font.py 改名）。 */
 const TOPIC_FONT = '/huangli/app/assets/topic-98ecfb44.woff2';
 /** 人不在东八区的：这页按北京时间，说清北京今天是哪天，一点就到黄历里按当地时间看（2026-12-30 盲审：同一件事两页两个日子，没说是时区）。 */
-const ABROAD = `<p class="bj" hidden><span class="bt">这页按北京时间，北京今天是<b>${md(beijingToday(new Date()))}</b>。</span><span class="say">「还有几天」按你当地的日期数；钟点照你当地的钟表看，不用换算；只有交节气那几天，哪天好、几点能用会不同。</span><a href="${APP}#/pick">按我这边的时间看 ›</a></p><script>(function(p){var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(x){}
+const ABROAD = `<p class="bj" hidden><span class="bt">这页按北京时间，北京今天是<b>${md(beijingToday(new Date()))}</b>。</span><span class="say">「还有几天」按你当地的日期数；钟点照你当地的钟表看，不用换算。只有交节气那几天，按你当地算出来会不一样。</span><a href="${APP}#/pick">按我这边的时间看 ›</a></p><script>(function(p){var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(x){}
 var same=new Date().getTimezoneOffset()===-480,rg={'Asia/Hong_Kong':'hk','Asia/Taipei':'tw','Asia/Singapore':'sg','Asia/Kuala_Lumpur':'my','Asia/Kuching':'my','Asia/Macau':'x'}[tz],wk=p.dataset.wk==='';
 if(same&&!rg)return;
 if(!rg)rg=/^(US\\/|Pacific\\/Honolulu|America\\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Juneau|Sitka|Nome|Adak|Menominee|Indiana\\/|Kentucky\\/|North_Dakota\\/))/.test(tz)?'us':/^America\\/(Vancouver|Toronto|Edmonton|Winnipeg|Halifax|Regina|St_Johns|Montreal)$/.test(tz)?'ca':'x';
@@ -617,7 +617,7 @@ a:active,summary:active{opacity:.6}
 .ic{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none;color:var(--ya);cursor:pointer}
 .ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .ln:focus{outline:none}.ln{display:none;color:var(--ya-2);white-space:nowrap}
-.ln a{display:flex;align-items:center;min-height:48px;padding:0 8px}
+.ln a[aria-current]{color:var(--gold)}.ln a{display:flex;align-items:center;min-height:48px;padding:0 8px}
 @media (max-width:959px){.mn{margin-right:-12px}.ln.on{position:absolute;top:100%;left:0;right:0;display:grid;padding:4px 16px 14px;border-bottom:1px solid #d8bd8647;background:var(--lu);color:var(--ya);font-size:16px}.ln a{min-height:50px;padding:0;border-bottom:1px solid #d8bd8620}.ln a::after{content:'›';margin-left:auto;color:var(--gold);font-size:20px}}
 @media (max-width:388px){.sn .in{gap:0}.go{padding:0 10px}.lang{padding:0 4px;min-width:40px}.brand{gap:6px}.brand b{font-size:17px;letter-spacing:0}}
 .bj{margin-top:12px;color:var(--ya-2)}.bj :is(b,a){white-space:nowrap}.bj b{color:var(--ya)}
