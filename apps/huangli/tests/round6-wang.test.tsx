@@ -22,8 +22,8 @@ describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () 
   it('件数、分类数按代码数（不写死）', () => {
     expect(PICK_COUNT).toBe(117); // 1.31.0 加裁寿衣（D-0027 第 7 条）；1.28.0 加百日宴、入殓、出殡（移柩）；1.29.0 加拾骨、立碑、安灵、修生基（D-0025 第 17 点）；1.30.0 加烧灵屋、安灵屋、附葬祖坟、修方（D-0026 第 5 条）
     const n = EVENT_GROUPS.length - 1; // 不算「常用」
-    expect(body).toContain(`选日子里共 ${PICK_COUNT} 件事，分 ${n} 类`);
-    expect(body).toContain(`<li>${PICK_COUNT} 件事，每一天都写明每部书怎么说`);
+    expect(body).toContain(`「选日子」里共 ${PICK_COUNT} 件事，分 ${n} 类`);
+    expect(body).toContain(`<li class="wide">${PICK_COUNT} 件事，整月每天的等级一次标全；每一天都写明每部书怎么说`);
     expect(body).toContain(`<h3>${PICK_COUNT} 件事怎么数</h3>`); // 2026-12-24：问答在二级标题下，这几条小标题改三级，不跳级
     expect(body).toContain(`「选日子」里能选的事共 ${PICK_COUNT} 件，分 ${n} 类`);
     expect(body).not.toMatch(/10[46] 件/);

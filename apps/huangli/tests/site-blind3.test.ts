@@ -1,5 +1,6 @@
 // 官网第三轮盲审（2026-12-30）
 import { readFileSync } from 'node:fs';
+import { cardAt } from '../server/shareCard';
 import { describe, expect, it, vi } from 'vitest';
 import { duizhaoOf } from '../server/duizhao';
 import { answerTeaser, eventMonth, publicTopicMonth, teaserOf } from '../server/almanac';
@@ -7,7 +8,7 @@ import { ZODIAC } from '../src/domain/almanacShared';
 import { bookRows, bookTally, bookOnly } from '../src/domain/booksSay';
 import { ziliaoOf } from '../server/b050';
 import { dayFacts } from '../server/yuxiaji';
-import { zhouTang } from '../src/domain/pro';
+import { shanText, zhouTang } from '../src/domain/pro';
 import { bookFree, dayCard, judged, weddingPick, zhouSay } from '../server/zeriMonth';
 import { typeset } from '../server/typeset';
 import { answerAt, introFan, whoSay, zeriPage, type TopicPreview } from '../server/zeri';
@@ -167,7 +168,7 @@ describe('第六轮盲审', () => {
     const first = (v: string) => { f.q.value = v; f.q.dispatchEvent(new Event('input')); return [...document.querySelectorAll<HTMLElement>('.grp')].filter((g) => !g.hidden).flatMap((g) => [...g.querySelectorAll<HTMLElement>('li')].filter((l) => !l.hidden).map((l) => [Number(g.style.order), Number(l.style.order), l.querySelector('.nm')!.textContent!] as const)).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0][2]; };
     expect(['面试', '买车', '扫墓', '过生日', '开网店', '领证'].map(first)).toEqual(['考试面试', '提车', '扫墓祭墓', '宴客开席', '开业开张', '领证']);
     // 第九轮：过年前后两页搜得到、排第一；正主排在顺带指过来的前面
-    expect(['开工吉日', '年后开工', '正月出行', '年后返程', '清明扫墓', '上坟', '注册结婚', '升学宴', '养鸡', '贴砖', '结婚'].map(first)).toEqual(['开工吉日', '开工吉日', '正月哪天出行', '正月哪天出行', '扫墓祭墓', '扫墓祭墓', '领证', '宴客开席', '买鸡鸭鹅', '室内装修', '结婚（婚嫁）']);
+    expect(['开工吉日', '年后开工', '正月出行', '年后返程', '清明扫墓', '上坟', '注册结婚', '升学宴', '养鸡', '贴砖', '结婚'].map(first)).toEqual(['开工吉日', '开工吉日', '过年哪天出行', '过年哪天出行', '扫墓祭墓', '扫墓祭墓', '领证', '宴客开席', '买鸡鸭鹅', '室内装修', '结婚（婚嫁）']);
   });
 });
 
@@ -182,7 +183,7 @@ describe('第七轮盲审', () => {
     new Function(js)(); await new Promise((r) => setTimeout(r, 20));
     const p = document.querySelector<HTMLElement>('.bj')!;
     expect(p.hidden).toBe(false);
-    expect(p.textContent).toMatch(/^这页按北京时间，北京今天是\d+月\d+日。按你当地时间，最近的上吉日子是 4月5日（周一），只有 7–9 点能用。在当地办，看这天；替国内家人办，看下面那张卡。看4月5日 ›$/);
+    expect(p.textContent).toMatch(/^这页按北京时间，北京今天\d+月\d+日。按你当地时间，最近的上吉日子是 4月5日（周一），只有 7–9 点能用。在当地办，看这天；替国内家人办，看下面那张卡。看4月5日 ›$/);
     tz.mockRestore(); vi.unstubAllGlobals();
   });
   it('海外那句和头一张卡同一天：同在一个时区时逐件一样（安葬、收养、受封原来不同）', async () => {
@@ -324,7 +325,7 @@ describe('第十一轮盲审', () => {
   }, 120000);
   it('领证不拿接亲钟点说「没有」；洗头先说照洗；祭灶不另给当地的好日子', () => {
     const t = text(page('lingzheng/2027-02'));
-    expect(t).toMatch(/女方属猪：平只登记、不接亲的，照样可以用/);
+    expect(t).toMatch(/女方属猪：平只登记的，照样能用/);
     expect(t).toContain('只去登记、不接亲的，照样可以用');
     expect(text(page('muyu'))).toContain('平常照洗，不用挑');
     expect(page('jizao')).not.toContain('class="bj" data-e');
@@ -390,7 +391,7 @@ describe('第十三轮盲审（30 位）', () => {
     expect(/<meta name="description" content="([^"]*)/.exec(page('jiaqu/2027-02'))![1]).toMatch(/新娘属兔、马、鸡最好/);
   });
   it('不逢民间忌讳的给一天；岁破说一声；清明要同一等的给一天', () => {
-    expect(text(page('lingzheng/2027-02'))).toMatch(/这天逢[^。]*披麻[^。]*，(介意的用\d+月\d+日（\d+个生肖合适）|2月没有不逢的好日子，介意的换个月)/);
+    expect(text(page('lingzheng/2027-02'))).toMatch(/这天逢[^。]*披麻[^。]*[，；](介意的用\d+月\d+日（\d+个生肖合适）|2月工作日里的好日子都逢上，介意的换个月)/);
     expect(text(page('qiyue/2027-12'))).toContain('这天冲当年太岁（岁破）');
     expect(text(page('kaiye'))).toMatch(/要上吉的等6月10日/);
   });
@@ -419,7 +420,7 @@ describe('第十六轮盲审', () => {
     expect(t).toMatch(/1月15日（周五）次吉/);
     expect(t).toMatch(/1月8日，亥日，老讲究叫「重日」/);
     expect(row(html('chuling'), '2月')).not.toMatch(/除夕|2月5日|2月8日/);
-    expect(row(html('chuling'), '2月')).toContain('2月2日（岁破）');
+    expect(row(html('chuling'), '2月')).toContain('2月2日（次吉，岁破）');
   });
   it('安葬、出殡的日子写明伏断日；没写钟点的说一声', () => {
     const t = text(html('anzang'));
@@ -434,7 +435,7 @@ describe('第十六轮盲审', () => {
   it('全年一览：只有「平」的和一天都没有的分开数', () => {
     const h = /<section class="card list" id="year">[^]*?<\/section>/.exec(html('kaoshi'))![0], n = (re: RegExp) => (h.match(re) ?? []).length;
     expect(text(h)).toContain(`有 ${n(/<li>(?:(?!<\/li>)[^])*?平<\/b>/g)} 个月只有「平」`);
-    expect(text(h)).toContain(`有 ${n(/<li>(?:(?!<\/li>)[^])*?class="yd none"/g)} 个月一天合适的都没有`);
+    expect(text(h)).toContain(`有 ${n(/<li>(?:(?!<\/li>)[^])*?class="yd none"/g)} 个月没有合适的日子`);
   });
   it('考试页：日子的链接直接当「自己挑」打开', () => {
     const h = html('kaoshi').replace(/<script[^]*?<\/script>/g, '');
@@ -534,6 +535,13 @@ describe('第十九轮盲审', () => {
     for (const w of ['修墓', '修祖坟', '修墓地']) expect(li('gaizang')).toContain(w);
     for (const w of ['旧房改造', '老房改造']) expect(li('zhuangxiu')).toContain(w);
   });
+  it('按月页的分享图地址，出图的都认得（领证也是）', async () => {
+    for (const p of ['lingzheng/2027-02', 'jiaqu/2027-02', 'banjia/2027-02']) {
+      const img = /og:image" content="https:\/\/wengualabs\.com\/huangli\/app(\/s\/card\/[^"]+)/.exec(html(p))?.[1];
+      expect(img, p).toBeTruthy();
+      await cardAt(img!)!.catch(() => 0); // 认得这个地址就行；测试环境不画图
+    }
+  });
   it('页头收窄的规则管到 384 以下（375 宽原来折成两行，第二十轮盲审；逐宽实量用 docs/site/header-width.cjs）', () => {
     const em = /@container almanac-nav \(max-width: ([\d.]+)em\) \{ \.sn-in \{ gap: 0/.exec(readFileSync('../../site/huangli/index.html', 'utf8'))![1];
     expect(Number(em) * 16).toBeGreaterThanOrEqual(384);
@@ -547,5 +555,36 @@ describe('第十九轮盲审', () => {
     const p = readFileSync('../../site/huangli/index.html', 'utf8');
     expect(p).toContain('会发送这个选项和填了的预产期');
     expect(p).toContain('日子已经定了、改不了的：点那天，也给一个合用的钟点');
+  });
+  it('总评不算票的，读屏也听得出来；出殡安葬只有同一个时辰的，写明要在那两小时里办完', () => {
+    expect(html('kaoshi')).toMatch(/<li class="mu"><b class="shu">[^<]+<\/b><i class="shu">(?:大吉|上吉|次吉|小事可用|大凶|凶)<\/i><span class="vh">，总评，不算票<\/span>/);
+    if (/出殡 (\d+–\d+ 点)；安葬 \1</.test(html('anzang').replace(/<\/?span[^>]*>|\u2060/g, ''))) expect(html('anzang')).toContain('要在那两小时里办完');
+  });
+  it('办白事几页的「周末」和黄历里免费预告是同一天', () => {
+    for (const e of ['chubin', 'rulian', 'anzang'] as const) {
+      const w = ['2026-12', '2027-01'].map((m) => teaserOf(m, e, undefined, '2026-12-31', undefined, undefined, false, '2026-12-31', undefined, 'now').weekend).find(Boolean)!;
+      const row = /<b class="lab">周末<\/b>[\s\S]*?<\/li>/.exec(zeriPage(`/zeri/${e}`, false, new Date('2026-12-31T04:00:00Z'))!.html)?.[0];
+      expect(row?.replace(/<[^>]+>|\u2060|\s/g, ''), e).toContain(`${Number(w.date.slice(5, 7))}月${Number(w.date.slice(8))}日`);
+    }
+  });
+  it('「定下这天」直接带到「就定这天」那里；日子已经定了的，各页都有入口；单子写「某山某向」', () => {
+    const kaiye = zeriPage('/zeri/kaiye', false, new Date('2026-12-31T04:00:00Z'))!.html;
+    expect(kaiye).toMatch(/&amp;ding=1">定下/);
+    expect(kaiye + zeriPage('/zeri/banjia', false, new Date('2026-12-31T04:00:00Z'))!.html).toContain('&amp;to=cal">日子已经定了，到月历上点那天');
+    expect(readFileSync('src/ui/PickView.tsx', 'utf8')).toContain("hashParam('ding') === '1' ? '.pick-this'");
+    expect(shanText({ shan: '艮', jian: '正向' })).toBe('坐艮山坤向（不兼）');
+    expect(shanText({ shan: '子', jian: '' })).toBe('坐子山午向');
+  });
+  it('提车、领证各月页的分享图写自己的名字，不写借来的那件事', () => {
+    for (const x of ['tiche', 'lingzheng']) {
+      const url = zeriPage(`/zeri/${x}/2027-03`, false, new Date('2026-12-31T04:00:00Z'))!.html.match(/og:image" content="[^"]*?app(\/s\/card\/[^"]*)/)![1];
+      expect(url).toContain(`-${x}.png`);
+      expect(cardAt(url)).not.toBeNull();
+    }
+  });
+  it('结婚月页的「婚期定了」带着那个月；没选生肖进来，先停在两个生肖框；深色只管屏幕，打印照浅色（第二十四轮）', () => {
+    expect(html('jiaqu/2027-10')).toMatch(/#\/pick\?e=jiaqu&lz=0&m=2027-10">婚期定了/);
+    expect(readFileSync('src/ui/PickView.tsx', 'utf8')).toContain('jumpTo.current && landing.current && needCouple && !why1');
+    for (const x of [html('banjia'), readFileSync('../../site/huangli/index.html', 'utf8')]) { expect(x).toContain('id="night" media="screen and (prefers-color-scheme: dark)"'); expect(x).not.toContain("'all'"); }
   });
 });

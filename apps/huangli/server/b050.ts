@@ -816,7 +816,7 @@ export function zuoxiangNotes(event: EventId, shan: string, jian: string | undef
     const jf = (s.剑锋杀 ?? '').split('（')[0];
     const ym = /(\S)年\s*(\S)月/.exec(jf);
     const hit = ym ? f.yearZhi === ym[1] || f.monthZhi === ym[2] : /^\S\S 月/.test(jf) ? GZ(jf)[0] === f.monthGanzhi : /^(\S)(\S) 年月/.test(jf) ? jf.slice(0, 2).includes(f.yearZhi) || jf.slice(0, 2).includes(f.monthZhi) : false;
-    if (hit) out.push(`${head}剑锋杀（${jf.trim()}），书说俗忌安葬、修填勿用；《选择求真》说这是后来新添的伪例`);
+    if (hit) out.push(`${head}剑锋杀（${(ym ? [f.yearZhi === ym[1] && `${ym[1]}年`, f.monthZhi === ym[2] && `${ym[2]}月`].filter(Boolean).join('、') : jf.trim()) /* 只写犯中的那一样 */}），书说俗忌安葬、修填勿用；《选择求真》说这是后来新添的伪例`);
     if (wang && event === 'anzang') {
       const ny = XMT[wang]?.nayin;
       const cx = new RegExp(`${side}([金木水火土])`).exec(s.刺穴杀 ?? '')?.[1];

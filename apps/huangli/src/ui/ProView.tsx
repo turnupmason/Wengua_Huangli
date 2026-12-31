@@ -2584,6 +2584,8 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
   const mid = Number(v.ruleset.split('.')[1] ?? 0);
   // 第十二轮回归 j2-3：1.29.0 起《剋择讲义》三级也改等级，算进依据（八部）
   const basis = `依据：${mid >= 29 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》《剋择讲义》八部择日书合看' : mid >= 14 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》七部古书综合' : mid >= 13 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》五部古书综合' : '许真君《玉匣记》'}。冲煞后的岁数是虚岁，按办事那年（立春换年）算。${kind === 'client' ? `${whereSay}择日为传统民俗，仅供参考。` : `${v.where ? whereSay : ''}${v.timeBasis.replace(TIME_BASIS.civilDate, '')}`}`;
+  // 官网第二十三轮盲审（择日师）：单上还引了八部以外的书（《永吉通书》等），依据只列八部对不上；竖排红单地方紧，不加
+  const basisH = /《(?!玉匣记|协纪|诹吉|鳌头|臞仙|董公|历学会通|剋择)[^》]+》/.test(JSON.stringify(v.items)) ? basis.replace(/合看。/, '合看；另引的书，在引处写明。') : basis;
   // 第八轮 K3-2（w8-B5）：「某年某月某日择」按这一版办事地的日子（北京已过零点就印北京那天）
   const atDay = ((p) => `${p.year}-${p.month}-${p.day}`)(Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(v.at)).map((x) => [x.type, x.value])));
   const day = `${Number(atDay.slice(0, 4))}年${Number(atDay.slice(5, 7))}月${Number(atDay.slice(8, 10))}日`;
@@ -2613,6 +2615,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
   const people = v.nvLead ? [v.nvGz && `宅主（女主人）${v.nvGz}年生`, v.zhuGz && `${zhuName}${v.zhuGz}年生`] : [v.zhuGz && `${zhuName}${v.zhuGz}年生${due}`, v.nvGz && `女主人${v.nvGz}年生`];
   // 第八轮 K14-13（z7-T5）：写给的就是孩子本人（称呼相同）的，合成「致 二宝（丙午年生）」
   const selfTo = !!(v.print.client && v.client && !v.nvLead && v.zhuGz && v.client === zhuName);
+  const toWho = (x: string) => (kind === 'master' && !home ? x.replace(/^致 /, '委托人：') : x); // 核对单是师傅自己留的
   const metas = [v.print.client && v.client && `致 ${v.client}${selfTo ? `（${v.zhuGz}年生${due}）` : ''}`, v.print.couple && v.couple && coupleText(v.couple), ...places, ...(selfTo ? people.slice(1) : people), v.wangGz && `${v.wangRole ?? '亡者或主祭'}${v.wangGz}年生`].filter((x): x is string => !!x);
   const meta = metas.join('　');
   // 嫁娶周堂（第五轮裁决 38，只作资料）：核对单都印；客户单只印值翁姑的那句旧俗提醒
@@ -2879,7 +2882,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
           <p className="ps-office">{v.office.split(/([总總分]店)/).map((x, k) => (k % 2 ? <span key={k} className="alm-nw">{x}</span> : <Fragment key={k}>{tidyUser(x)}</Fragment>)) /* 长馆号折行也不拆「总店」 */}</p>
           <h1><span className="alm-nw">{title}</span>{kind === 'master' && <><wbr /><span className="alm-nw">（核对单）</span></>}</h1>
           {/* 第三十三批 4：「致某某」自己一行，后面一块一块排，折行只在块与块之间（原来「新郎属狗（戊戌年／生）」折在括号里） */}
-          {meta && <p className="ps-meta ps-parts">{metas.map((x, k) => <Fragment key={x}>{k ? (/^致 /.test(metas[k - 1]) ? ' ' : '　') : ''}<span className={/^致 /.test(x) ? 'ps-to' : undefined}>{/^致 /.test(x) ? tidyUserWords(x) : tidyUser(x)}</span></Fragment>)}</p>}
+          {meta && <p className="ps-meta ps-parts">{metas.map((x, k) => <Fragment key={x}>{k ? (/^致 /.test(metas[k - 1]) && kind !== 'master' ? ' ' : '　') : ''}<span className={/^致 /.test(x) ? 'ps-to' : undefined}>{/^致 /.test(x) ? tidyUserWords(toWho(x)) : tidyUser(x)}</span></Fragment>)}</p>}
           {sequence && <p className="ps-meta"><Bits>{sequence}</Bits></p>}
           {fenjinLine}
         </header>
@@ -2889,7 +2892,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
             {/* 表头在每一页重复：哪张单、给谁的、委托号与版次都在这一行，第二页单独拿着也认得出（馆号在抬头，署名在末尾，各印一次）。 */}
             {kind === 'master' && <tr className="ps-running">
               {/* 单子名、致谁只给打印时的续页看：屏幕上紧挨着抬头，再说一遍像多出来的 */}
-              <td colSpan={5}><span className="ps-again">{tidyUserWords([`${title}（核对单）`, metas.find((x) => /^致 /.test(x))].filter(Boolean).join('　'))}{'　'}</span>{running.split('　').map((x, k) => <Fragment key={x}>{k > 0 && '　'}<span className="alm-nw">{x}</span></Fragment>)}</td>
+              <td colSpan={5}><span className="ps-again">{tidyUserWords([`${title}（核对单）`, toWho(metas.find((x) => /^致 /.test(x)) ?? '')].filter(Boolean).join('　'))}{'　'}</span>{running.split('　').map((x, k) => <Fragment key={x}>{k > 0 && '　'}<span className="alm-nw">{x}</span></Fragment>)}</td>
             </tr>}
             <tr>
               <th>用事</th>
@@ -2986,7 +2989,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
                             ...notes.filter((x) => !(home && LORE.test(x))).map((x) => softYearNote(x, [...(xz?.veto ?? []), ...(xz?.minor ?? [])])).filter(Boolean).map((x): [string, string] => ['·', `${/^(按[《新]|这天对|\S时别用)/.test(x) ? '' : '提醒：'}${x}`]),
                             ...(loreLine ? [['·', `提醒：${loreLine}`] as [string, string]] : []),
                             ['', '\u0000ck'],
-                            ...[...heed.filter((x) => !(lateOf(it) && x.startsWith(lateOf(it))) && !(home && LORE.test(x))), ...cau.minnan].filter((x) => !(huibi(it) && /^老规矩：/.test(x)) /* 第十轮 p19-11：上面「当天回避」已写出是哪几种人 */).map((x): [string, string] => ['·', x]),
+                            ...[...heed.filter((x) => !(lateOf(it) && x.startsWith(lateOf(it))) && !(home && LORE.test(x))), ...cau.minnan].filter((x) => !(huibi(it) && /^老规矩：/.test(x)) /* 第十轮 p19-11：上面「当天回避」已写出是哪几种人 */).map((x): [string, string] => ['·', home ? x : x.replace(/^另有(.+?)等讲究，在意的可以再请懂行的人看$/, '$1没有列入，请自行核对') /* 核对单就是给师傅看的（官网第二十轮盲审） */]),
                             ...(j.cautions.some((x) => x.startsWith(DALI)) ? [['·', DALIYUE_NOTE.replace('这里', '本单')] as [string, string]] : []),
                             // 第七轮 C13（x5）：月忌、杨公忌对这件事不算忌（上面已写「不算忌」）的，不再打 ✕ 说「诸事不宜」
                             // 第七轮 N11（y1）：只因行嫁月降等的（《玉匣记》名单里有这天），同候选卡合成一句「已降一等」，不打 ✕ 和上吉打架
@@ -2998,13 +3001,15 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
                           const lines1 = lines.flatMap(([m, x]): [string, string][] => (x === '\u0000ck' ? (ck ? [['✓', ck]] : []) : [[m, x]]));
                           const kept0 = dedupeLines(c.type === 'marriage' ? lines1.map(([m, x]): [string, string] => [m, unBuild(x)]) : lines1);
                           const kept = sameTopic(kept0.flatMap(([m, x]) => oneSay([x], kept0.map(([, y]) => y).filter((y) => y !== x)).map((y): [string, string] => [m, y]))); // 第八轮二轮 pro#12：核对单同卡片
+                          if (l2 && j.zonghe && j.zonghe.base !== tierOf(j)) for (const l of kept) l[1] = l[1].replace(/^(?:还有几条旧讲究说这天不太好|另有 ?\d+ ?条旧书讲究说这天不宜)（(.+)）[，,]?[^（）]*(?:差一些|降一等)[^（）]*$/, (_a, ns: string) => `几部书合看本是「${j.zonghe!.base}」，下面几条旧讲究叠在一起，降为「${tierOf(j)}」：${ns}（单有一条只提醒，不降）`);
                           const order = isGood(j) ? kept : [...kept.filter(([m]) => m === '✕'), ...kept.filter(([m]) => m !== '✕')];
                           // 补做2（v15-T1）：「·」多的（婚嫁一天十几条），按书上点名忌、提醒、旧俗俗例分三组，轻重分开
                           // 2026-12-25：天吏那句忌的是上任、出远门、打官司，「宜向某方」「坐向专忌」说的是方位，太岁冲生肖说的是整年，都不是点名忌这件事
-                          const cat = (x: string) => (l2 && /天吏|方位|宜向|坐向专忌|太岁\S*冲/.test(x) ? 1 : /旧俗|民间|俗例|习俗|闽台|闽南/.test(x) ? 2 : /忌|不宜/.test(x) && /《|书/.test(x) ? 0 : 1);
-                          const dots = order.filter(([m]) => m === '·');
+                          const stacked = (x: string) => x.startsWith('几部书合看本是'); // 旧讲究叠着降等的，不混在「提醒」里（官网第二十一轮盲审）
+                          const cat = (x: string) => (l2 && /彭祖百忌|天吏|方位|宜向|坐向专忌|太岁\S*冲/.test(x) ? 1 : /旧俗|民间|俗例|习俗|闽台|闽南/.test(x) ? 2 : /忌|不宜/.test(x) && /《|书/.test(x) ? 0 : 1);
+                          const dots = order.filter(([m, x]) => m === '·' && !stacked(x));
                           const groups = [0, 1, 2].map((k) => dots.filter(([, x]) => cat(x) === k));
-                          const grouped = dots.length >= 6 && groups.filter((g) => g.length).length > 1 ? [...order.filter(([m]) => m !== '·'), ...groups.flatMap((g, k): [string, string][] => (g.length ? [['§', ['书上点名忌这件事的', '提醒', '旧俗、俗例'][k]], ...(l2 ? g.map(([m, x]): [string, string] => [m, x.replace(/^提醒：/, '')]) : g)] : []))] : order;
+                          const grouped = dots.length >= 6 && (groups.filter((g) => g.length).length > 1 || order.some(([, x]) => stacked(x))) ? [...order.filter(([m, x]) => m !== '·' || stacked(x)), ...groups.flatMap((g, k): [string, string][] => (g.length ? [['§', ['书上点名忌这件事的', '提醒', '旧俗、俗例'][k]], ...(l2 ? g.map(([m, x]): [string, string] => [m, x.replace(/^提醒：/, '')]) : g)] : []))] : order;
                           return grouped.map(([m, x]) => (m === '§' ? <p key={m + x} className="ps-grp"><b>{tidy(`${x}：`)}</b></p> : <p key={m + x} className={m ? (l2 ? 'ps-li ps-tuck' : 'ps-li') : undefined}>{m && <><i>{m}</i> </>}{tidy(x)}</p>));
                         })()}
                       </>
@@ -3067,7 +3072,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
             </div>
             {kind === 'client' && !v.home && <span className="ps-seal" role="img" aria-label="盖章处">印</span>}
           </div>
-          <p className="ps-small ps-basis">{tidyWords(basis)}</p>
+          <p className="ps-small ps-basis">{tidyWords(basisH)}</p>
           {note && kind === 'master' && <p className="ps-small">{tidy(note)}</p>}
         </footer>
                     </div></td>
@@ -3229,7 +3234,7 @@ function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, sh
   const xingNote = (h: ZiliaoHour) => (/时\S相刑/.test(siZhuClash(date, `${h.zhi}时`)) ? '；这个时辰和年月日相刑，旧书说要有贵人、六合来解' : '');
   // 第十轮 p19-3：丧事不说财禄
   const sang = (s: string) => (URGENT_SANG.has(event) ? s.replace(/（主福气、财禄）/g, '').replace(/但主财禄(?!、)/, '但有吉神照着').replace(/、主财禄|主财禄、/g, '').replace(/，(?:又)?主财禄/g, '') : s);
-  const say = (h: ZiliaoHour) => named(sang(hourWhy(h, xzName, ppl, undefined, hours.includes(h))).replace(/我家房子朝向/g, '坐山').replace(/房子坐向/g, shop ? '店的坐向' : '房子坐向').replace(/我家人|我家/g, who)).replace(/([^、，；：。]+)(?:、\1)+(?=[、，；。]|$)/g, '$1').replace(/。?$/, (m) => `${xingNote(h)}${m}`);
+  const say = (h: ZiliaoHour) => named(sang(hourWhy(h, xzName, ppl, undefined, hours.includes(h))).replace(/贵人当值/g, home ? '贵人当值' : '贵人登天门') /* 同行看「贵人当值」会当成天乙贵人（官网两位择日师都这么问） */.replace(/我家房子朝向/g, '坐山').replace(/房子坐向/g, shop ? '店的坐向' : '房子坐向').replace(/我家人|我家/g, who)).replace(/([^、，；：。]+)(?:、\1)+(?=[、，；。]|$)/g, '$1').replace(/。?$/, (m) => `${xingNote(h)}${m}`);
   // 第三十批 7-15（第二轮）：只接「只是和某人相刑／破／害」这半句，不越过逗号分号——原来 \S 连标点也吃，「只是和这天稍有相犯，介意的可避开；这个时辰和年月日相刑」整段被接到「婚嫁不推荐、」后面
   const badSay = (h: ZiliaoHour) => [named(hourBads(h)), ...(/只是(和[^，；。\s]+?相[刑破害])/.exec(say(h))?.slice(1) ?? [])].filter(Boolean).join('、') || '这件事专门忌这个时辰';
   const tz = hourZhi(typed);

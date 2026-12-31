@@ -9,7 +9,7 @@ const { seeds } = require('./results/pro.cjs');
 const OUT = path.join(__dirname, '../../../site/huangli/img');
 const settle = async (page) => { for (let i = 0, last = -1, same = 0; i < 80 && same < 3; i++) { await page.clock.runFor(400); await page.waitForTimeout(120); const l = await page.evaluate(() => document.body.innerText.length); same = l === last ? same + 1 : 0; last = l; } };
 (async () => {
-  const b = await chromium.launch(), c = seeds.丧事;
+  const b = await chromium.launch(), c = { ...seeds.丧事, wangBirth: '1945-05-10', fen: { shan: '艮', jian: '正向' } }; // 师傅最看重的坐山资料也露出来（官网第二十轮盲审）
   for (const fan of ['', '-fan']) for (const [name, id] of [['sheet-client', '#pro-client-1'], ['sheet-master', '#pro-master-1']]) {
     const { page, ctx } = await open(b, process.argv[2], { name, hash: `#/pro?c=${c.id}`, ls: { 'huangli.pro.v1': JSON.stringify([c]).replace(/[构师号]/g, (x) => (fan ? { 构: '構', 师: '師', 号: '號' }[x] : x)).replace(/虚構/g, '虛構') /* 自己填的字不转换，繁体样张就填繁体 */, ...(fan ? { 'huangli.zt': 'fan' } : {}) }, at: '2026-12-24T10:05' }, { width: 1100, height: 1300, scale: 2 });
     await settle(page);

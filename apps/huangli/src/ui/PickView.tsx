@@ -1552,6 +1552,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     if (fromThem && jumpTo.current === selected) return void (jumpTo.current = ''); // 朋友点开的：那张卡就在页顶，停在最上面，不把「染发已定」滚到顶栏底下（38i-1）
     if ((settled || planHere) && jumpTo.current === selected && !why1) return void (jumpTo.current = '', toSent()); // 已定、办过的那天，答案在最上面那张卡
     if (jumpTo.current && plain && askDay && !why1) return void (jumpTo.current = ''); // 考试带着日子进来的：答话在最上面「哪天考」那张卡里，不滑到底
+    if (jumpTo.current && landing.current && needCouple && !why1) return void (jumpTo.current = '', land(() => document.querySelector('.alm-couple')?.scrollIntoView?.({ block: 'center', behavior: 'instant' }))); // 官网带着婚期进来、还没选生肖：先停在两个生肖框（官网第二十四轮盲审）
     if (!jumpTo.current || !eventReady && member && marking) return;
     let n = 0;
     const t = window.setInterval(() => {
@@ -1609,19 +1610,19 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     });
   };
   // 第十轮复测 p33-N1：点「每部书怎么说」，滚到书单本身，不停在日历牌顶上（那一块按需加载，等它出来）
-  const toBooks = (n = 0) => { const el = sideRef.current?.querySelector('.alm-duizhao'); if (el) requestAnimationFrame(() => requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }))); else if (n < 40) setTimeout(() => toBooks(n + 1), 100); };
-  // 官网「看1月23日每部书的原话」进来的（bk=1）：直接停在每部书怎么说那一块；网慢多等一会儿，等的时候自己先翻了就不动它
-  const [bk] = useState(() => hashParam('bk') === '1' && !!initial.date);
+  const toBooks = (n = 0, at = '.alm-duizhao') => { const el = sideRef.current?.querySelector(at); if (el) requestAnimationFrame(() => requestAnimationFrame(() => el.scrollIntoView({ block: at === '.pick-this' ? 'center' : 'start' }))); else if (n < 40) setTimeout(() => toBooks(n + 1, at), 100); };
+  // 官网「看1月23日每部书的原话」进来的（bk=1）：直接停在每部书怎么说那一块；「定下这天、加到日历」进来的（ding=1）停在「就定这天」；网慢多等一会儿，等的时候自己先翻了就不动它
+  const [bk] = useState(() => (!initial.date ? '' : hashParam('bk') === '1' ? '.alm-duizhao' : hashParam('ding') === '1' ? '.pick-this' : ''));
   useEffect(() => {
     if (!bk) return;
     let n = 0, seen = 0, last = NaN;
     const stop = () => { clearInterval(t); ['wheel', 'touchmove', 'keydown'].forEach((k) => removeEventListener(k, stop)); };
     // 上面的理由晚到（考试面试）会把书单往下推：出来以后再盯两秒，被推开了就跟过去
     const t = setInterval(() => {
-      const el = sideRef.current?.querySelector('.alm-duizhao');
+      const el = sideRef.current?.querySelector(bk);
       if (!el) { if (++n > 120) stop(); return; }
       const y = Math.round(el.getBoundingClientRect().top + window.scrollY);
-      if (y !== last) { last = y; toBooks(); }
+      if (y !== last) { last = y; toBooks(0, bk); }
       if (++seen > 20) stop();
     }, 100);
     ['wheel', 'touchmove', 'keydown'].forEach((k) => addEventListener(k, stop, { passive: true }));

@@ -70,11 +70,13 @@ export async function shareCardPng(date: string, tier: string, what = ''): Promi
   return out;
 }
 
-export const cardPath = (date: string, tier?: string, ev?: EventId | 'lingzheng') => `s/card/${date}-${tier ? TIERS.indexOf(tier as never) : 'x'}${ev ? `-${ev}` : ''}.png`;
+/** 借别的事的日子、自己另有一页的（领证看结婚，提车看签约）：图上写它自己的名字（官网第二十二轮盲审：提车的图写着「签约交易」）。 */
+const OWN: Record<string, string> = { lingzheng: '领证', tiche: '提车' };
+export const cardPath = (date: string, tier?: string, ev?: string) => `s/card/${date}-${tier ? TIERS.indexOf(tier as never) : 'x'}${ev ? `-${ev}` : ''}.png`;
 /** 图上写的事名：括号里的不写。 */
 export const cardName = (e: EventId) => showLabel(EVENT_LIST.find((x) => x.id === e)!.label).replace(/（.*/, '');
 /** 不是卡片配图的地址给 null。 */
 export function cardAt(path: string): Promise<Uint8Array> | null {
   const m = /^\/s\/card\/(\d{4}-\d{2}-\d{2})-([0-4x])(?:-(\w+))?\.png$/.exec(path), what = m?.[3] ? EVENT_LIST.find((e) => e.id === m[3]) : undefined;
-  return m && validDay(m[1]) && (!m[3] || what || m[3] === 'lingzheng') ? shareCardPng(m[1], TIERS[Number(m[2])] ?? '', what ? cardName(what.id) : m[3] && '领证') : null;
+  return m && validDay(m[1]) && (!m[3] || what || OWN[m[3]]) ? shareCardPng(m[1], TIERS[Number(m[2])] ?? '', what ? cardName(what.id) : m[3] && OWN[m[3]]) : null;
 }
