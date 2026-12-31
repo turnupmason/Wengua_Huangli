@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { eventMonth, suiPoOf } from '../server/almanac';
+import { eventMonth, suiPoOf, teaserOf } from '../server/almanac';
 import { TU_WANG, isTuWang } from '../server/yuxiaji';
 import { compareZonghe, tierOf, type EventId } from '../src/domain/almanacShared';
 import { zeriPage } from '../server/zeri';
@@ -32,4 +32,18 @@ describe('第二十五轮：头几位问到的', () => {
     expect(html('chaiwu')).toContain('href="/huangli/zeri/zhuangxiu">室内装修</a>');
     expect(html('chaiwu')).toMatch(/约不到人的看/);
   });
+});
+
+describe('第二十五轮：目录搜得到、先后说得清', () => {
+  const at = new Date('2026-12-31T04:00:00Z'), html = (p: string) => zeriPage(`/zeri/${p}`, false, at).html;
+  const keys = (href: string) => new RegExp(`<li data-k="([^"]*)"[^>]*><a href="${href}"`).exec(html(''))![1].split(' ');
+  it('各行各业常说的词落到该去的那件', () => {
+    for (const [ev, ws] of [['kaoshi', ['教师编', '教师招聘', '特岗']], ['qiyue', ['三方协议', '租厂房', '设备']], ['anji', ['买设备', '买机器']], ['banjia', ['搬工厂', '搬仓库']], ['kaiye', ['投产', '新厂开业']], ['titai', ['理胎发']]] as [string, string[]][]) for (const w of ws) expect(keys(`/huangli/zeri/${ev}`), `${ev} ${w}`).toContain(w);
+  });
+  it('正月剃头同级排后，写明有这个说法', () => {
+    const d = eventMonth('2027-03', 'titai').days.find((x) => x.date === '2027-03-06')!;
+    expect(d.zonghe!.back).toContain('正月（民间有正月不剃头的说法）'); expect(first('titai', '2027-03').date).not.toBe(d.date);
+  });
+  it('请客的周末让开赤口日，丧事照远近', () => expect(teaserOf('2027-02', 'bairi', undefined, '2026-12-31').weekend?.date).toBe('2027-02-21'));
+  it('开工五天逐天写等级', () => expect(html('kaigong')).toMatch(/单按择日书看：初[四五六七八、初]+是「(大凶|凶)」/));
 });

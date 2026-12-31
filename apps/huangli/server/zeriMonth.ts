@@ -280,11 +280,11 @@ export function yearCard(t: MonthTopic, today: string, known: Record<string, Par
     // 等级最高的不止一天、这行写了早的那天：另一天是周末的在 best 里，weekend 不再给（第十七轮盲审 y02：搬家 4 月漏了 17 日）
     const w = j && !WORK_FIRST.has(t.ev) && !/[六日]/.test(wk(j.date)) ? [p.best && { date: p.best.date, tier: tierOf(p.best) }, p.weekend].find((x) => !!x && /[六日]/.test(wk(x.date)) && x.tier === tierOf(j)) : undefined;
     const near = j && i < 4 && /^(manyue|bairi|titai)$/.test(t.ev) ? nearAlso(t.ev, m, today, j.date) : '';
-    return { good: p.top, flat: !!j, html: dayRow(`${Number(m.slice(5))}月`, t.solo ? topicUrl(t, m, j?.date) : `${BASE}/${t.slug}/${m}`, j && { date: j.date, tier: tierOf(j) }, j ? [lateSay(j, t.ev) ?? '', suiPoOf(t.ev, j.date) ? '逢岁破，讲究的人家另挑' : '', t.ev === 'dinghun' ? `冲${animals([chongZhi(j.ganzhi)])}` : '', tuWangOf(t.ev, j.date) ? '在土王用事期间' : '', folkSay(t, j), w && !near ? `周末有${md(w.date)}，也是${w.tier}${marksOf(t.ev, w.date).map((x) => `，${x}`).join('')}` : '', offDay(t.ev, m, m === today.slice(0, 7) ? today : null, j.date), near] : []) };
+    return { good: p.top, flat: !!j, html: dayRow(`${Number(m.slice(5))}月`, t.solo ? topicUrl(t, m, j?.date) : `${BASE}/${t.slug}/${m}`, j && { date: j.date, tier: tierOf(j) }, j ? [lateSay(j, t.ev) ?? '', suiPoOf(t.ev, j.date) ? '逢岁破，讲究的人家另挑' : '', t.ev === 'dinghun' ? `冲${animals([chongZhi(j.ganzhi)])}` : '', tuWangOf(t.ev, j.date) ? '在土王用事期间' : '', zhengSay(t.ev, j.date), chiKou(t.ev, j.date) ? '逢赤口日，老讲究忌请客' : '', folkSay(t, j), w && !near ? `周末有${md(w.date)}，也是${w.tier}${marksOf(t.ev, w.date).map((x) => `，${x}`).join('')}` : '', offDay(t.ev, m, m === today.slice(0, 7) ? today : null, j.date), near] : []) };
   });
   const none = rows.filter((r) => !r.good && r.flat).length, empty = rows.filter((r) => !r.good && !r.flat).length;
   return `<section class="card list" id="year"><h2><span class="nw">${year}年${t.name}吉日，</span><span class="nw">全年一览</span></h2>
-<p>每个月写等级最高的一天，一样高的先写早的。${t.ev === 'dinghun' ? '没分生肖，冲到你们哪一位的，换一天。' : ''}${WORK_FIRST.has(t.ev) ? '工作日按大陆的放假、调休算；人在海外的，看当地哪天办公。' : ''}${none ? `有 ${none} 个月只有「平」，可以考虑。` : ''}${empty ? `有 ${empty} 个月没有合适的日子。` : ''}</p>
+<p>每个月写等级最高的一天；一样高的，先写没忌讳的，再看早晚。${t.ev === 'dinghun' ? '没分生肖，冲到你们哪一位的，换一天。' : ''}${WORK_FIRST.has(t.ev) ? '工作日按大陆的放假、调休算；人在海外的，看当地哪天办公。' : ''}${none ? `有 ${none} 个月只有「平」，可以考虑。` : ''}${empty ? `有 ${empty} 个月没有合适的日子。` : ''}</p>
 <ul class="rows">${rows.map((r) => r.html).join('')}</ul>${none ? legend(rows.map((r) => r.html).join('')) : ''}
 <details class="why"><summary>一样高的，怎么选这一天</summary><p>先写不逢清明、过年、岁破和民间忌讳、白天有好钟点的，再看哪天早；逢上的都写明。${rows.some((r) => !r.good && r.flat) ? '只有「平」的月份，先写书上忌讳轻的那天。' : ''}</p></details>
 <p><a class="ml" href="${topicUrl(t)}${t.ev === 'kaoshi' ? '&zx=1' : ''}&year=1${n && `&n=${encodeURIComponent(n)}`}">存成一张长图 ›</a></p>
@@ -579,6 +579,8 @@ const KAIYE = MONTH_TOPICS.find((t) => t.ev === 'kaiye')!;
 /** 照习俗的几天，择日书另看是什么：只在上面说一句，不在每行挂「大凶」（2026-12-30 盲审：刚说不用另挑，又一排大凶）。 */
 const folkTiers = (ts: string[]) => (ts.some((t) => /凶/.test(t)) ? `单按择日书看，${ts.every((t) => /凶/.test(t)) ? `这${ts.length === 2 ? '两' : '几'}天都` : `这${ts.length === 2 ? '两' : '几'}天有的`}算不上好日子；照习俗办的不用理会。` : '');
 /** 习俗定的日子一行一天：写几点好（r18-5、r33-3、D-0039）。 */
+/** 初四到初八逐天的等级照实说（第二十五轮盲审：只写「算不上好日子」，像报喜不报忧）；等级说的是开业开张。 */
+const openTiers = (rs: { n: string; t: ZongTier }[]) => (rs.some((r) => /凶/.test(r.t)) ? `单按择日书看：${[...new Set(rs.map((r) => r.t))].map((t) => `${rs.filter((r) => r.t === t).map((r) => r.n).join('、')}是「${t}」`).join('，')}。老店照习俗开门的不用理会，新店头一次开张另挑一天。` : '');
 const fixedRow = (ev: EventId, d: string, name: string, sub = '') => `<li><a href="${pickUrl(ev, d.slice(0, 7))}&d=${d}"><b class="lab">${name}</b><span class="yd">${day(d)}<small class="hrs">${openAt(todayZiliao(d).hours, judged(ev, d).cautions, ev).replace(/^挑/, '').replace(/[上下]午 [\d–]+ 点|[^、]+ [\d–]+ 点/g, nw)}</small>${sub && `<small>${sub}</small>`}</span><i aria-hidden="true">›</i></a></li>`;
 /** 婚嫁另查什么，结婚、领证各页同一段（第十五轮盲审：方法里独缺婚嫁）。 */
 export const WED_HOW = '婚嫁另看两位新人：和其中一位生肖相冲、相刑（子卯、寅巳申、丑戌未）的日子不推荐；《玉匣记》行嫁月表说这个月出嫁不利新人或长辈的，降一等（月份按节气算，不按农历初一），逢新娘的当梁日、勾绞日的算忌；生肖相害、冲太岁只提醒。《剋择讲义》按新娘的生肖查「本命三杀」这类，逢上的降一等；填了出生年，再查她另外忌哪天。';
@@ -636,7 +638,7 @@ ${ctaCard(pickUrl(ev, start.slice(0, 7)), '打开黄历，看几点合适', ev)}
     return {
       body: `${hero(`${s.year}年开工吉日`, '年后哪天开门、几点开门好。', [HOME, [`${s.year}年开工吉日`]])}<div class="in two">
 <div>${rows.length ? `<section class="card list ans"><h2>初四到初八开工，照习俗来</h2>
-<p>民间正月初四到初八开工开市，日子是习俗定的，不用另挑。公司、店里定了哪天就哪天，挑个好时辰开门。${rows.length && rows.every((r) => r.h) ? '<span class="cnh">这几天大陆都还放假。</span>' : ''}${folkTiers(rows.map((r) => r.t))}</p>
+<p>民间正月初四到初八开工开市，日子是习俗定的，不用另挑。公司、店里定了哪天就哪天，挑个好时辰开门。${rows.length && rows.every((r) => r.h) ? '<span class="cnh">这几天大陆都还放假。</span>' : ''}${openTiers(rows)}</p>
 <ul class="rows">${rows.map((r) => fixedRow('kaiye', r.d, r.n, rows.every((x) => x.h) ? '' : r.h)).join('')}</ul></section>` : ''}
 ${(rows.length ? quiet : String)(seasonDay(j && !good(tierOf(j)) ? '<span class="nw">不照习俗、想另挑日子的，</span>正月里相对好的一天' : '<span class="nw">不照习俗、想另挑日子的，</span>正月里最好的一天', 'kaiye', j, '正月里没有合适的日子。照习俗那几天开门就行。', rows.length ? '' : today))}
 ${later ? alsoRow('出了正月', 'kaiye', later) : ''}</div>

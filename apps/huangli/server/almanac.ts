@@ -385,7 +385,7 @@ export function zongOf(event: EventId, j: Pick<Judged, 'date' | 'level'> & { cau
   const jc = j.cautions && j.ji ? { cautions: j.cautions, ji: j.ji } : judgeAs(event, j.date, couple);
   const cs = j.cautions ?? jc.cautions;
   // 官网第二十五轮盲审：同是次吉，逢岁破、写着「讲究的人家另挑」的排在没忌讳的前面。同级排后，等级不变；丧事不宜久等，仍先看远近
-  const sb = [...shuBack(event, z.why, cs, jc.ji), ...(!URGENT_SANG.has(event) && suiPoOf(event, j.date, f) ? ['岁破日（冲当年太岁，讲究的人家另挑）'] : []), ...(f.tuWang && TU_WANG[event] ? [`土王用事期间（《协纪》说忌${TU_WANG[event]}）`] : [])];
+  const sb = [...shuBack(event, z.why, cs, jc.ji), ...(!URGENT_SANG.has(event) && suiPoOf(event, j.date, f) ? ['岁破日（冲当年太岁，讲究的人家另挑）'] : []), ...(f.tuWang && TU_WANG[event] ? [`土王用事期间（《协纪》说忌${TU_WANG[event]}）`] : []), ...((event === 'titou' || event === 'titai') && f.lunarMonth === 1 ? ['正月（民间有正月不剃头的说法）'] : [])];
   const back = (none || hc.some((c) => LATE_RE.test(c)) ? 1 : 0) + (sujiOf(j.cautions) ? 1 : 0) + guiyue + nian + xb.length + (sb.length ? 1 : 0);
   // 1.34.0（D-0031，R-YXJ-1X0-001）：只提醒的旧书讲究放进结论——说忌的每条同级排后、说吉的排前；说忌的同一天两条以上降一等。
   const s = stackTips(z, cs, event);
@@ -1096,7 +1096,9 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
   // 丧事按最近排，更早（或就这两个月里）书上是上吉、次吉，只因白天能用的钟点按主祭的人不能用才没列的那天，说一声，不当它没有（2026-12-25）
   const noHr = ((l) => (l ? { noHr: { date: l.d.date, tier: tierOf(l.d), late: lateSay(l.d, event), ...(l.hit ? { hit: true as const } : {}) } } : {}))(scope === 'now' && zhu?.gz && sangDays.length ? [month, ...(month < MAX_MONTH ? [shiftMonthS(month, 1)] : [])].flatMap((mm) => { const mine = judgedMonth(mm, event, couple, zhu, tz); return judgedMonth(mm, event, couple, undefined, tz).filter((d, i) => (!from || d.date >= from) && (!cut || cut.ok(d.date)) && isGood(d) && tierOf(d) !== '平' && !noHourDay(d) && isGood(mine[i]) && noHourDay(mine[i])); }).map((d) => { const h = [...(lateSay(d, event) ?? '').matchAll(/(\d+)–\d+/g)]; return { d, hit: h.length === 1 && ZHI12.indexOf(zhu.gz![1]) === ((Number(h[0][1]) + 1) / 2 + 6) % 12 }; })[0] : undefined);
   // D-0023 第 31 点：免费另给「最近的周末好日子」一天（随手看的人多问周末）；最好的那天就是最近的周末，不另给
-  const wk = [...(good.length > flat ? pickable.filter((d) => tierOf(d) !== '平') : pickable)].sort((a, b) => (a.date < b.date ? -1 : 1)).find((d) => isWeekend(d.date) && !skip?.has(d.date));
+  const wk = [...(good.length > flat ? pickable.filter((d) => tierOf(d) !== '平') : pickable)].sort((a, b) => (a.date < b.date ? -1 : 1)).filter((d) => isWeekend(d.date) && !skip?.has(d.date)).reduce<AlmanacJudgedData | undefined>((w, d) => (!w ? d
+    // 最近那个周末逢俗忌、书上点名排后的，十天里另有一天同样好又没有的，给那天（第二十五轮盲审：百日给了逢赤口的周六，第二天周日同是次吉）；丧事赶日子，仍按远近
+    : !URGENT_SANG.has(event) && (sujiDay(w.cautions) || w.zonghe?.back?.length) && !sujiDay(d.cautions) && !d.zonghe?.back?.length && TIERS.indexOf(tierOf(d)) <= TIERS.indexOf(tierOf(w)) && Date.parse(d.date) - Date.parse(w.date) <= 10 * 864e5 ? d : w), undefined);
   // 回归 rg2 Q1、v10-B5：免费那一句也说这天逢的俗忌（元宵、大年初一、辰日……），和会员卡同一认法；入殓、出殡几天内照用的给 soon
   const sjOf = (d: AlmanacJudgedData) => sjName(d.cautions);
   const only = (d: AlmanacJudgedData) => (work && (event === 'jiaqu' || scope !== 'month' /* 介绍页首屏的面试、签约照写几点能用 */) ? {} /* 领证不说接亲的钟点（r14-5） */ : cut?.hour ? { hour: cut.hour(d.date) } : ((x, h) => (x ? { late: x, ...(bestIn(x, h.hour) ? { hour: h.hour } : {}) /* 整段里哪段最好一起给（N09f-5） */ } : h))(lateSay(d, event), hourAt(event, d.date, d.cautions, zhu, couple, tz))); // 点了名的好日子只有几点能用的，都写明

@@ -96,7 +96,7 @@ describe('官网列的日子和 App 一致', () => {
     expect(rows.map((r) => r[1]).join('')).toBe('四五六七八');
     for (const [, , at] of rows) expect(at).toMatch(/\d+–\d+ 点/);
     expect(rows.every(([, , , d]) => /凶/.test(app('kaiye', d).tier))).toBe(true);
-    expect(h).toContain('单按择日书看，这几天都算不上好日子；照习俗办的不用理会');
+    expect(h).toContain('老店照习俗开门的不用理会，新店头一次开张另挑一天');
     expect(h).not.toContain('另外择日看');
     expect(h.indexOf('照习俗来')).toBeLessThan(h.indexOf('class="seal'));
   });

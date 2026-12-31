@@ -512,7 +512,7 @@ describe('第十八轮盲审', () => {
   it('摆酒不挑钟点写一句；满月、百日近几个月多列几天，逢赤口、清明写明', () => {
     for (const e of ['yanke', 'manyue', 'bairi']) expect(text(html(e)), e).toContain('摆酒不挑钟点');
     expect(text(html('manyue'))).toMatch(/另有[^。]*4月5日（周一，清明，上吉）/);
-    expect(text(html('manyue'))).toContain('逢赤口日，老讲究忌请客');
+    expect(text(html('manyue'))).not.toContain('逢赤口日，老讲究忌请客'); // 第二十五轮起周末让开赤口日；逢上了仍会写明
   });
   it('入宅、安神位互相指过去，给同一天', () => {
     const both = (e: string) => /两件想同一天办，可以看([^（]+)/.exec(text(html(e)))?.[1];

@@ -1989,6 +1989,7 @@ export function d28Say(id: EventId, f: DayFacts, ji: string[] = []): string[] {
     is('shangren') && '辰卯寅丑子亥戌酉申未午巳'[m] === f.zhi && '六仪日：《选择求真》说上任宜六仪；等级照旧，只提醒',
     is('dongtu kaigou chuanjing cangku zuoce andui shigu') && f.tuWang && !isTuWang(Solar.fromYmd(...(f.date.split('-').map(Number) as [number, number, number])).next(-1).toYmd()) && '土王用事第一天：这里按太阳走到四立前十八度起算；也有书按四立前十八天起算，起点偶尔差一天',
     f.tuWang && TU_WANG[id] && `这天在「土王用事」期间（立春、立夏、立秋、立冬前约十八天）：《协纪辨方书》说忌${TU_WANG[id]}；同级先给别的日子，等级照旧，只说明`,
+    is('titou titai') && f.lunarMonth === 1 && '正月里：民间有正月不剃头的说法，古书照样排了日子；介意的年前剪，或等二月二，只说明',
     ji.some((x) => /^天贼/.test(x)) && '天贼日各书排法不全一样，这里是通书的排法（《协纪辨方书》《星历考原》另有一种排法），只说明' /* 第九轮 F2：页顶也会列这句，不以「天贼日：」起头（plain 会说成「这天是天贼日」） */,
     is('gaizang') && '改葬：《地理辨正疏》说曾葬凶地再改葬吉地，要等旧坟恶气全消，没法按年月算；这里仍按日子判，只说明',
     is('xietu') && [[6, 13], [20, 29], [36, 43], [50, 59]].some(([a, b]) => JIAZI.indexOf(f.ganzhi) > a && JIAZI.indexOf(f.ganzhi) < b) && '《造命宗镜集》说谢土宜庚午到丁丑、甲申到癸巳、庚子到丁未、甲寅到癸亥这四段（共三十六天），这天在段内；这里照《玉匣记》只取各段起讫的八天，只提醒',
