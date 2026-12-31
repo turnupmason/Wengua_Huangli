@@ -582,4 +582,9 @@ describe('第十九轮盲审', () => {
       expect(cardAt(url)).not.toBeNull();
     }
   });
+  it('结婚月页的「婚期定了」带着那个月；没选生肖进来，先停在两个生肖框；深色只管屏幕，打印照浅色（第二十四轮）', () => {
+    expect(html('jiaqu/2027-10')).toMatch(/#\/pick\?e=jiaqu&lz=0&m=2027-10">婚期定了/);
+    expect(readFileSync('src/ui/PickView.tsx', 'utf8')).toContain('jumpTo.current && landing.current && needCouple && !why1');
+    for (const x of [html('banjia'), readFileSync('../../site/huangli/index.html', 'utf8')]) { expect(x).toContain('id="night" media="screen and (prefers-color-scheme: dark)"'); expect(x).not.toContain("'all'"); }
+  });
 });

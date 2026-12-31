@@ -1552,6 +1552,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     if (fromThem && jumpTo.current === selected) return void (jumpTo.current = ''); // 朋友点开的：那张卡就在页顶，停在最上面，不把「染发已定」滚到顶栏底下（38i-1）
     if ((settled || planHere) && jumpTo.current === selected && !why1) return void (jumpTo.current = '', toSent()); // 已定、办过的那天，答案在最上面那张卡
     if (jumpTo.current && plain && askDay && !why1) return void (jumpTo.current = ''); // 考试带着日子进来的：答话在最上面「哪天考」那张卡里，不滑到底
+    if (jumpTo.current && landing.current && needCouple && !why1) return void (jumpTo.current = '', land(() => document.querySelector('.alm-couple')?.scrollIntoView?.({ block: 'center', behavior: 'instant' }))); // 官网带着婚期进来、还没选生肖：先停在两个生肖框（官网第二十四轮盲审）
     if (!jumpTo.current || !eventReady && member && marking) return;
     let n = 0;
     const t = window.setInterval(() => {

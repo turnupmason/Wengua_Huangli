@@ -661,7 +661,7 @@ h3{font:400 17px/1.4 var(--song);letter-spacing:.04em}
 .lab small{font:inherit;color:var(--mo-3)}
 .day{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}
 .d{font:400 28px/1.4 var(--song);font-variant-numeric:lining-nums}
-.d small{font-size:17px}
+.d small{font-size:17px}.yr .d small{margin-right:6px}.il small{font-size:inherit}
 .seal{display:inline-block;flex:none;padding:0 8px;border:1px solid currentColor;border-radius:4px;font:600 16px/1.6 var(--sans);letter-spacing:0;white-space:nowrap;color:var(--jin)}
 @media print{.skip{display:none!important}.sn{position:static!important}.btn,.btn *{color:#1d2c28!important}.hero,.hero *{color:#1d2c28!important;background:none!important;border-color:currentColor!important}h2,h3{break-after:avoid}.seal,.qian *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}/* 打印时底色照印，不然「上吉」是白纸上的白字 */
 .seal.ji,.seal.top{color:var(--ji)}.seal.xiong,.seal.worst{color:var(--xiong)}
@@ -788,7 +788,7 @@ footer a{display:flex;align-items:center;min-height:44px;white-space:nowrap}foot
 .fl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;padding-top:20px;border-top:1px solid #d8bd8647;font-size:13px}
 @media (hover:hover){.chips a:hover,.zoo a:hover{border-color:var(--mo-3)}.btn:hover,.go:hover{opacity:.9}.sn .lang:hover,.sn button:hover{color:var(--gold)}.btn:active,.go:active{opacity:.6}.ln a:hover{color:var(--gold)}.rows a:hover .yd,.events a:hover .nm{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rule-2)}footer a:hover,.lang:hover{color:var(--gold)}}
 @media (max-width:344px){.sn .brand svg{display:none}}
-@media (max-width:359px){h2>.nw{display:inline-block}.rows .seal.n{padding:0 4px;font-size:13px}.d{font-size:24px}.rows .yd{font-size:16px;white-space:nowrap}.rows .yd.none,.rows .yd small{white-space:normal}.qian ol{padding-inline:0}.qian .nine :is(.yes,.no) i{width:22px;font-size:16px;line-height:1.6}.rows a,.rows li>div{grid-template-columns:4em minmax(0,1fr) auto;column-gap:8px}}
+@media (max-width:359px){h2>.nw{display:inline-block}.rows .seal.n{padding:0 4px;font-size:13px}.d{font-size:24px}.rows .yd{font-size:16px;white-space:nowrap}.rows .yd.none,.rows .yd small{white-space:normal}.qian ol{padding-inline:0}.qian .nine :is(.yes,.no) i:not(.shu){width:22px;font-size:16px;line-height:1.6}.rows a,.rows li>div{grid-template-columns:4em minmax(0,1fr) auto;column-gap:8px}}
 @media (max-width:339px){.rows .yd{letter-spacing:-.02em}.ans h2.lab{text-wrap:wrap}.yy{display:block}.list h2 .nw{white-space:normal}.months .chips,.zoo{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:429px){.yr .d{font-size:28px}.yr .d small{display:block;margin-bottom:-4px;font-size:16px}}
 @media (max-height:420px){.sn{position:relative}html{scroll-padding-top:8px}}

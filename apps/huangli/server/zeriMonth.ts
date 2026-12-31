@@ -293,7 +293,7 @@ export function monthPage(t: MonthTopic, month: string, today: string, wed?: Wed
   const main = t.ev === 'jiaqu' ? weddingMonth(t, month, from, today) : plainMonth(t, month, from, today);
   const url = (m: string) => `${BASE}/${t.slug}/${m}`, parent = `${BASE}/${t.slug}`;
   const turn = (m: string | undefined, s: (x: string) => string) => (m ? `<a class="ml" href="${url(m)}">${s(ym(m))}</a>` : '<span></span>');
-  const body = `${hero(`${ym(month)}${t.name}吉日`, `${main.none ? '这个月没有合适的，看往后哪天好。' : '哪天好，为什么好。'}${t.ev === 'kaiye' && plus(springOf(`${month}-01`).from, 3).startsWith(month) ? `老店年后开门，照习俗正月初四到初八开就好，不用另挑，<a href="${BASE}/kaigong">看几点开门 ›</a>` : ''}`, [HOME, monthOnly(t) ? [t.name] : [t.name, parent], [ym(month)]], t.ev === 'jiaqu' && !t.cert ? fixed() : '')}<div class="in two${main.mid ? ' qu' : ''}">
+  const body = `${hero(`${ym(month)}${t.name}吉日`, `${main.none ? '这个月没有合适的，看往后哪天好。' : '哪天好，为什么好。'}${t.ev === 'kaiye' && plus(springOf(`${month}-01`).from, 3).startsWith(month) ? `老店年后开门，照习俗正月初四到初八开就好，不用另挑，<a href="${BASE}/kaigong">看几点开门 ›</a>` : ''}`, [HOME, monthOnly(t) ? [t.name] : [t.name, parent], [ym(month)]], t.ev === 'jiaqu' && !t.cert ? fixed(month) : '')}<div class="in two${main.mid ? ' qu' : ''}">
 ${main.ans}
 ${main.mid ?? ''}<div class="rt">${main.html}
 <nav class="pager" aria-label="上个月、下个月">${turn(win[i - 1], (x) => `‹ ${x}`)}${turn(win[i + 1], (x) => `${x} ›`)}</nav>
@@ -420,7 +420,7 @@ export type WedYear = Record<string, { d?: string; n: number; /** 没有上吉�
 /** 那天几点能接亲，按新娘生肖分开（白天哪段都行的给空）。 */
 const hoursBy = (m: string, w: Wedding) => { const g = new Map<string, string[]>(); for (const z of [...(w.good ?? []), ...(w.flat ?? [])]) { const l = lateSay(eventMonth(m, 'jiaqu', { bride: z }).days.find((x) => x.date === w.date)!, 'jiaqu') ?? ''; g.set(l, [...(g.get(l) ?? []), z]); } return g; };
 /** 婚期已定的多半先看见这一句（第十七轮盲审 y01：入口在卡片最底下）。 */
-const fixed = () => `<p class="ask"><a class="hb" href="${pickUrl('jiaqu')}">婚期定了，免费查那天和接亲钟点 ›</a></p>`;
+const fixed = (m?: string) => `<p class="ask"><a class="hb" href="${pickUrl('jiaqu', m)}">婚期定了，免费查那天和接亲钟点 ›</a></p>`;
 const SEE_BRIDE = '几点能接亲，看新娘生肖';
 /** 各生肖都一样才直接写钟点（第十五轮盲审：卡片和年表各拿一个生肖的来写，同一天两个说法）。 */
 const wedHours = (m: string, w: Wedding) => ((g) => (g.length > 1 ? SEE_BRIDE : g[0] ?? ''))([...hoursBy(m, w).keys()]);
