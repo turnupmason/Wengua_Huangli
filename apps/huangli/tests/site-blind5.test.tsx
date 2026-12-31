@@ -207,7 +207,7 @@ describe('冲到的是谁、放假的不写平日、搜日常词不答非所问'
 /** 第二十七轮盲审 i27：日子多由单位定的面试，反而没有「日子定了」的入口。 */
 it('介绍页点「面试」也有「日子定了」，考试页同一个去处', () => {
   const home = readFileSync('../../site/huangli/index.html', 'utf8');
-  expect(home).toMatch(/id="ask-kao" href="\/huangli\/app\/#\/pick\?e=kaoshi" hidden>日子定了，填上替你倒数/);
+  expect(home).toMatch(/id="ask-kao" href="\/huangli\/app\/#\/pick\?e=kaoshi" hidden>日子定了，去倒数/);
   expect(home).toContain("getElementById('ask-kao').hidden = a.dataset.e !== 'kaoshi'");
   expect(zeriPage('/zeri/kaoshi', false, new Date('2026-12-31T04:00:00Z')).html).toMatch(/pick\?e=kaoshi[^"]*">日子已经定了，填上替你倒数/);
 });

@@ -378,7 +378,7 @@ p.lead > .ml { margin-block: -9px; } /* 句子里的链接：点得到 44 高，
 .shelf dd { margin-top: 4px; font: 16px/1.6 var(--sans); color: var(--mo-2); }
 
 /* 日课单 */
-.pro { display: grid; gap: 24px; margin-top: 20px; }
+.pro { display: grid; gap: 24px; }
 .pro > * { min-width: 0; }
 .pro li { padding: 12px 0; border-top: 1px solid var(--rule); font: 16px/1.6 var(--sans); color: var(--mo-2); }
 .pro li b { color: var(--mo); font-weight: 600; }
@@ -536,7 +536,7 @@ body { text-spacing-trim: space-all; }
   .more { grid-template-columns: repeat(8, 1fr); }
   .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
   .shelf div:nth-last-child(-n+2) { border-bottom: 0; } /* 最后一排底下就是外框的线，不再各画一条（左半截会叠成粗线） */
-  .pro { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+  .pro { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; } .pro > div:first-child { padding-top: clamp(48px, 12vw, 144px); } /* 不用居中：展开那一折时，点的那行会往上跳 */
   .plans { gap: 16px; }
   .plan { padding: 24px; } .plan.hl { padding: 23px; }
   /* 清单分两栏时一行一行排（第三轮）：同一行两格一样高，两栏底边总是齐的；原来按栏排，左四条短、右三条长，左栏下面空一大截。
@@ -666,7 +666,7 @@ body { text-spacing-trim: space-all; }
         </div>
         <a class="ask-out" href="/huangli/app/#/pick?e=banjia" aria-live="polite" hidden
           data-l="周日|周一|周二|周三|周四|周五|周六|今年|明年|就是今天|明天|还有 # 天|# 月里最好的一天|结婚要看两人的生肖|填好看哪天合适；婚期定了的，也能查那天|接下来一年没有上吉、次吉的日子|打开月历，看看可以考虑的日子|正在查…|周末也有：|介意清明的，用|年前出门挑|年后出门挑|从开工到入住，五件事一次排好|还在算，稍等一下|不等了，直接去看|网络不太顺|点开看最近哪天好|，|急病不用挑日子|# 月工作日里最好的一天|领证要看两人的生肖|填好只列工作日|先看哪天适合的人多|日子已经定好的，照常去|（按你当地时间）|先选两人生肖|不分生肖，先看|在国内办（按北京时间）是「#」，钟点也不同|说的是进门那一刻|今天的钟点过了，点开看别的日子|看别的月份|最近的好日子|工作日里最近的好日子|更早|也是|逢|不限工作日：|（除夕）|看别的月份|看别的月份|看别的月份|是|不避节假日的话，|（元宵）|避开年节，最近的|装修开工|当地是不是公众假期，请先看一下|赶时间，|那天清明，讲究的另挑"><span class="ask-t"></span><b class="ask-d"></b><i class="ask-s"></i><span class="ask-b"></span><span class="ask-n"></span></a>
-        <div class="ask-2"><a class="ask-more" href="/huangli/app/#/pick" hidden></a><a class="ask-more" id="ask-lz" href="/huangli/zeri/lingzheng" hidden>只去领证 ›</a><a class="ask-more" id="ask-soon" href="/huangli/zeri/qiyue" hidden></a><a class="ask-more" id="ask-ding" href="/huangli/app/#/pick" hidden>日子定了，查那天 ›</a><a class="ask-more" id="ask-kao" href="/huangli/app/#/pick?e=kaoshi" hidden>日子定了，填上替你倒数 ›</a></div>
+        <div class="ask-2"><a class="ask-more" href="/huangli/app/#/pick" hidden></a><a class="ask-more" id="ask-lz" href="/huangli/zeri/lingzheng" hidden>只去领证 ›</a><a class="ask-more" id="ask-soon" href="/huangli/zeri/qiyue" hidden></a><a class="ask-more" id="ask-ding" href="/huangli/app/#/pick" hidden>日子定了，查那天 ›</a><a class="ask-more" id="ask-kao" href="/huangli/app/#/pick?e=kaoshi" hidden>日子定了，去倒数 ›</a></div>
       </section>
       <div class="ctas">
         <a class="btn zhu" href="/huangli/app/#/pick">选个日子</a>
@@ -848,10 +848,10 @@ body { text-spacing-trim: space-all; }
 
 <section class="sec" id="pro">
   <div class="wrap">
-    <h2 class="sec"><span class="nw">装修到入住，</span><span class="nw">五件事一次排好</span></h2>
-    <p class="lead">开工、安门、安灶、入宅、安床，各挑一天，排成一张「日课单」，能打印、能存图。婚嫁、宝宝、开业、建房、丧事也能排。替人择日的师傅，也能用它出单。</p>
     <div class="pro">
       <div>
+        <h2 class="sec"><span class="nw">装修到入住，</span><span class="nw">五件事一次排好</span></h2>
+        <p class="lead">开工、安门、安灶、入宅、安床，各挑一天，排成一张「日课单」，能打印、能存图。婚嫁、宝宝、开业、建房、丧事也能排。替人择日的师傅，也能用它出单。</p>
         <details class="fold" data-fold open>
         <summary><h3 class="tools-h">能排哪几种，单子上有什么</h3><span class="fold-hint">展开查看</span></summary>
         <ul>
