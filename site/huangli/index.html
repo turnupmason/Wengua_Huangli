@@ -247,7 +247,7 @@ a:active, summary:active, button:active { opacity: .6; }
 /* 一：公历这天，换成干支 */
 .ri { gap: 24px; padding: 16px; }
 .ri time { display: grid; justify-items: center; white-space: nowrap; font: 14px/1.5 var(--sans); color: var(--mo-2); }
-.ri b { font: 400 72px/1.2 'Times New Roman', 'Songti SC', serif; font-variant-numeric: lining-nums; letter-spacing: -.035em; color: var(--mo); } /* 大日期数字：当图看，不进字号表 */
+.ri b { font: 400 72px/1.2 var(--song); font-variant-numeric: lining-nums; letter-spacing: -.035em; color: var(--mo); } /* 大日期数字：当图看，不进字号表 */
 .ri > div { display: grid; justify-items: center; gap: 8px; padding-left: 24px; border-left: 1px solid var(--rule-2); font: 14px/1.5 var(--sans); color: var(--mo-2); }
 .gz { display: flex; flex-direction: column; white-space: nowrap; font: 400 20px/1.8 var(--song); letter-spacing: .08em; color: var(--mo-3); } /* 竖排里 column 是从右往左，照老黄历的次序 */
 .gz > * { padding: 8px 0 6px; }
@@ -699,6 +699,7 @@ body { text-spacing-trim: space-all; }
         <h3 class="h3"><i>二</i> 翻书，先看一部</h3>
         <figure class="ye"><blockquote class="shu"><b>入宅移居吉日</b><span>甲子</span><span>乙丑</span><mark>丙寅</mark><span>戊辰</span><span>庚午</span><span>丁丑</span><span>戊寅</span><span>乙酉</span><span>庚寅</span><span>壬辰</span><span>癸巳</span><span>乙未</span><span>壬寅</span><span>癸卯</span><span>甲辰</span><span>丙午</span><span>辛亥</span><span>癸丑</span><span>丙辰</span><span>丁巳</span><span>壬戌</span></blockquote></figure>
         <p>八部书都要翻，先拿《玉匣记》做例子：它讲搬家，列了 21&nbsp;个好日子，丙寅在里头，<span class="nw">记一票「宜」。</span></p>
+        <p class="fine">出自上卷，据文和堂藏版影印本。末一天原书刻作「壬成」，六十甲子里没有，认作「壬戌」。</p>
         <p><a class="ml" href="/huangli/app/#/dianji/book?b=B018&amp;d=dianji%2FB018.md">到「典籍」看《玉匣记》的讲解 ›</a></p>
       </li>
       <li class="full" data-choice="move">
@@ -752,12 +753,12 @@ body { text-spacing-trim: space-all; }
           </div>
           <div class="verdict" id="haircut" hidden>
             <ul class="says">
-              <li><i class="yi">宜</i><span>《玉匣记》说农历十一剃头「聪明」</span></li>
-              <li><i class="ji">忌</i><span>《鳌头通书》剃头篇说丙日、丁日不剃头</span></li>
+              <li><i class="yi">宜</i><span>《玉匣记》「小儿剃头吉日」里，农历十一是「聪明」</span></li>
+              <li><i class="ji">忌</i><span>《鳌头通书》「小儿剃头」篇说丙日、丁日不剃头</span></li>
             </ul>
             <div>
               <ol class="chi" aria-label="五等里定哪一等"><li>上吉</li><li>次吉</li><li>平</li><li aria-current="true">凶</li><li>大凶</li></ol>
-              <p>一票说宜，一票说忌。宜忌一样多，听忌的，所以是凶。这个月 15&nbsp;日是上吉，可以改那天。</p>
+              <p>一票说宜，一票说忌。宜忌一样多，听忌的，所以是凶。这个月 15&nbsp;日是上吉，可以改那天。古书只有小孩剃头的名单，大人理发借来看。</p>
               <a class="ml" href="/huangli/app/#/pick?e=titou&amp;m=2027-04&amp;d=2027-04-17">在日历里看这天理发 ›</a>
             </div>
           </div>
@@ -844,7 +845,7 @@ body { text-spacing-trim: space-all; }
 <section class="sec" id="pro">
   <div class="wrap">
     <h2 class="sec"><span class="nw">装修到入住，</span><span class="nw">五件事一次排好</span></h2>
-    <p class="lead">开工、安门、安灶、入宅、安床，各挑一天，排成一张「日课单」，能打印、能存图。婚嫁、宝宝、开业、丧事也能排。替人择日的师傅，也能用它出单。</p>
+    <p class="lead">开工、安门、安灶、入宅、安床，各挑一天，排成一张「日课单」，能打印、能存图。婚嫁、宝宝、开业、建房、丧事也能排。替人择日的师傅，也能用它出单。</p>
     <div class="pro">
       <div>
         <details class="fold" data-mfold open>
@@ -852,7 +853,7 @@ body { text-spacing-trim: space-all; }
         <ul>
           <li><b>婚嫁、入宅、装修入伙、建房安葬、开业开店、宝宝、</b><span class="nw"><b>丧事</b>七种日课，</span>几件事分别筛日；客户自己带来的日子也能填进去，照样逐条判。新建时先选自己家用还是替客户出单，自家、公司用的选「家用版」，馆号、署名不必填。</li>
           <li><b>两日比较</b>：并排看两个候选日，也看那两天办别的事好不好。</li>
-          <li><b>安葬</b>：填过世的人的出生年、坟的坐向，按仙命表另查忌日；核对单附坐山资料，照录《永吉通书》《剋择讲义》。</li>
+          <li><b>安葬</b>：填过世的人的出生年、坟的坐向（二十四山，兼向也能填），按仙命表另查忌日；核对单附坐山资料，照录《永吉通书》《剋择讲义》。</li>
           <li><b>定稿留档</b>：印四柱、冲煞与「这天要当心的是哪几个岁数」；记下当时的判语，日后重印不变。</li>
           <li><b>客户日课表（横排，或竖排红单；有安葬的为白底）、核对单</b>，A4&nbsp;纸打印或存成电子档，客户单也能存成图片发微信、WhatsApp；客户单和家用版上不印等级（上吉、次吉这些），核对单上有。</li>
           <li><b>完整的委托资料保存在你自己的设备上</b>，换手机可导出、再导入。</li>
@@ -868,7 +869,7 @@ body { text-spacing-trim: space-all; }
     <p class="say">客户拿到的是日子、时辰、冲煞和理由；等级和每部书的说法，留在自己的核对单上。日子、时辰和署名意见都由你自己定，这里只把各书怎么说列给你看。给客户出单，可以照常收你自己的费用。委托资料只在这台设备上，定稿后请导出一份存好。</p>
     <p><a class="ml" href="/huangli/app/#/pro?mode=client">择日师出单 ›</a></p></div>
     <div class="pro sheets">
-      <figure><a class="pro-zoom" href="/huangli/img/sheet-client-lg.webp"><img class="shot" data-fan src="/huangli/img/sheet-client.webp" width="794" height="1124" loading="lazy" decoding="async" alt="丧事日课单，白底：某某堂出，致甲先生；成服、出殡、安葬各写日期、四柱、冲煞、谁要回避和理由，下面列头七到七七，末尾有择日师署名、馆址、电话和盖章处（示例，虚构）"><span>点开放大 ›</span></a><figcaption>给客户的：印馆号、署名，留盖章处。有安葬的用白底，喜事可用红单</figcaption></figure>
+      <figure><a class="pro-zoom" href="/huangli/img/sheet-client-lg.webp"><img class="shot" data-fan src="/huangli/img/sheet-client.webp" width="794" height="1124" loading="lazy" decoding="async" alt="丧事日课单，白底：某某堂出，致甲先生；成服、出殡、安葬各写日期、四柱、冲煞、谁要回避和理由，下面列头七到七七，末尾有择日师署名、馆址、电话和盖章处（示例，虚构）"><span>点开放大 ›</span></a><figcaption>给客户的：印馆号、署名，留盖章处。有安葬的用白底，喜事可用红单。这一例出殡后先寄存，隔些天再安葬</figcaption></figure>
       <figure><a class="pro-zoom" href="/huangli/img/sheet-master-lg.webp"><img class="shot" data-fan src="/huangli/img/sheet-master.webp" width="794" height="2572" loading="lazy" decoding="async" alt="同一张日课的核对单：每件事一行，写四柱、冲煞、时辰和每一条依据与所忌，打勾打叉（示例，虚构）"><span>点开放大 ›</span></a><figcaption>自己留的核对单：等级、每部书的依据与所忌、时辰为什么这样挑，都在上面；填了坟或房子的坐向，坐山逢什么也一条条列出</figcaption></figure>
     </div>
     </div>
@@ -1087,7 +1088,7 @@ body { text-spacing-trim: space-all; }
       <details><summary><span>分享给别人时，会<span class="nw">带上</span>家人的资料吗？</span></summary><p>图片和文字可能写有家人称呼、生肖或生年干支，发送前请先核对。「今日」的二维码和链接只带日期和时差。选日链接还会带上事项和选日结果，婚嫁等事项可能带双方生肖、父母是否健在的选项。</p></details>
       <details><summary><span>支持哪些设备？需要下载吗？</span></summary><p>不用下载。网页版手机、电脑都能用，安卓手机也用网页版。iPhone 版将先在美区 App Store 上架，其他地区的 Apple 账号装不到，请用网页版。iPhone 版上架后，另有桌面小组件和手机本机的提醒。</p></details>
       <details><summary><span>iPhone 版什么时候上架？</span></summary><p>还没上架，上架那天会写在<span class="nw"><a class="ul" href="/huangli/app/gengxin">更新记录</a>里。</span>现在就能用：iPhone 在 Safari 里打开黄历，点「分享」再点「添加到主屏幕」；安卓在 Chrome 菜单里点「添加到主屏幕」。桌面上就有图标，点开<span class="nw">就是黄历。</span></p></details>
-      <details><summary><span>公司、店铺能用吗？<span class="nw">几家店要买几份？</span></span></summary><p>能。会员可以看你自己公司、店铺的事，几家店都用一份会员，不按店数收费。账号是你自己和家人用的，请不要给合伙人、店员登录；定好的日子发图、发链接给他们看就行，对方不用登录。</p></details>
+      <details><summary><span>公司、店铺能用吗？<span class="nw">几家店要买几份？</span></span></summary><p>能。会员可以看你自己公司、店铺的事，几家店都用一份会员，不按店数收费。账号是你自己和家人用的，请不要给合伙人、店员登录；定好的日子发图、发链接给他们看就行，对方不用登录。替客户择日的师傅，可以用它出日课单，收自己的费用。</p></details>
       <details><summary><span>我已经是<span class="nw">问卦•梅花易数</span><span class="nw">会员了，</span><span class="nw">还要再买吗？</span></span></summary><p>不用。梅花易数会员用同一个问卦账号登录（右上角「我的」›「登录」），黄历会员功能直接可用。反过来，只买黄历会员的，不含梅花易数的断语。</p></details>
       <details id="method"><summary><span>方法与依据</span></summary>
         <div class="method">
@@ -1151,7 +1152,7 @@ body { text-spacing-trim: space-all; }
   <nav aria-label="页脚">
     <div><b>产品</b><a href="/huangli/">问卦•黄历</a><a href="/huangli/zeri/">按事看吉日</a><a href="/meihua">问卦•梅花易数</a></div>
     <div><b>支持</b><a href="/support#almanac">帮助</a><a href="#faq">常见问题</a><a href="/huangli/app/gengxin">更新记录</a></div>
-    <div><b>公司</b><a href="/about">关于我们</a><a href="/terms#almanac">使用条款</a><a href="/privacy#almanac">隐私政策</a></div>
+    <div><b>公司</b><a href="/about">关于我们</a><a href="/terms#almanac">使用条款</a><a href="/privacy#almanac">隐私政策</a><a href="#en" lang="en">English</a></div>
   </nav>
   <p class="fl"><span>传统民俗文化，仅供参考。</span><span class="nw">© 2026 Wengua Labs LLC</span></p>
 </div></footer>
@@ -1163,8 +1164,8 @@ try { if (localStorage.getItem('huangli.trial.used') === '1') document.querySele
 // 字表只收本页用到的字和词，由 apps/huangli/tests/site-fanti.test.ts 从 App 的 src/domain/fanti.ts 生成：
 // 改了本页文字后跑 MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts 重做；没重做的话这个测试会失败。
 // <fanti>
-var FJ = '问黄历领证开业试个内么课单价见题帮关于们这说听谁择书摆别为话诉办结签约发装选过后门没广录几点费里会员钱样来给认农节气对记讲头换论变许传东晋协纪诹览庆编鳌枢总评权学凤义继复宁两贼级响写着张虑聪钟冲动时与据当矶图减师阳统国间纸处余坏筛荐买栏随边细针标绿属梦类还车订宝满账愿扫营杂项财务丧坟寿殡殓灵种户带进条馆号较并资档岁数语横竖红电设备机导盖长请连网浏苹词经腊码鸣诞斋宫读笔画欢虚构栋树温详亲儿报从适顺该辈现丢烫喷鹊残册页万祯旧辑陈删绍维吴线丰荣宽阴断叶实转钦谬镜乌华术训鉴运笺风诠诀铅弹罗检区货币汇马镑划续银暂阅体准误规则税确额邮销软吗参够释劝妇显钉医预产询称识隐链双载脑将组铺屡补库湾龄郑专脉废归调终杨离绝迁蚁灭诗克绞杀烧驹栈闭应仅浅络众饭远压脚';
-var FF = '問黃曆領證開業試個內麼課單價見題幫關於們這說聽誰擇書擺別為話訴辦結簽約發裝選過後門沒廣錄幾點費裡會員錢樣來給認農節氣對記講頭換論變許傳東晉協紀諏覽慶編鰲樞總評權學鳳義繼復寧兩賊級響寫著張慮聰鐘沖動時與據當磯圖減師陽統國間紙處餘壞篩薦買欄隨邊細針標綠屬夢類還車訂寶滿帳願掃營雜項財務喪墳壽殯殮靈種戶帶進條館號較並資檔歲數語橫豎紅電設備機導蓋長請連網瀏蘋詞經臘碼鳴誕齋宮讀筆畫歡虛構棟樹溫詳親兒報從適順該輩現丟燙噴鵲殘冊頁萬禎舊輯陳刪紹維吳線豐榮寬陰斷葉實轉欽謬鏡烏華術訓鑑運箋風詮訣鉛彈羅檢區貨幣匯馬鎊劃續銀暫閱體準誤規則稅確額郵銷軟嗎參夠釋勸婦顯釘醫預產詢稱識隱鏈雙載腦將組鋪屢補庫灣齡鄭專脈廢歸調終楊離絕遷蟻滅詩剋絞殺燒駒棧閉應僅淺絡眾飯遠壓腳';
+var FJ = '问黄历领证开业试个内么课单价见题帮关于们这说听谁择书摆别为话诉办结签约发装选过后门没广录几点费里会员钱样来给认农节气对记讲头据换论变许传东晋协纪诹览庆编鳌枢总评权学凤义继复宁两贼级响写着张虑儿聪钟冲动时与当矶图减师阳统国间纸处余坏筛荐买栏随边细针标绿属梦类还车订宝满账愿扫营杂项财务丧坟寿殡殓灵种户带进条馆号较并资档岁数语横竖红电设备机导盖长请连网浏苹词经腊码鸣诞斋宫读笔画欢虚构栋树温详亲报从适顺该辈现丢烫喷鹊残册页万祯旧辑陈删绍维吴线丰荣宽阴断叶实转钦谬镜乌华术训鉴运笺风诠诀铅弹罗检区货币汇马镑划续银暂阅体准误规则税确额邮销软吗参够释劝妇显钉医预产询称识隐链双载脑将组铺屡补库湾龄郑专脉废归调终杨离绝迁蚁灭诗克绞杀烧驹栈闭应仅浅络众饭远压脚';
+var FF = '問黃曆領證開業試個內麼課單價見題幫關於們這說聽誰擇書擺別為話訴辦結簽約發裝選過後門沒廣錄幾點費裡會員錢樣來給認農節氣對記講頭據換論變許傳東晉協紀諏覽慶編鰲樞總評權學鳳義繼復寧兩賊級響寫著張慮兒聰鐘沖動時與當磯圖減師陽統國間紙處餘壞篩薦買欄隨邊細針標綠屬夢類還車訂寶滿帳願掃營雜項財務喪墳壽殯殮靈種戶帶進條館號較並資檔歲數語橫豎紅電設備機導蓋長請連網瀏蘋詞經臘碼鳴誕齋宮讀筆畫歡虛構棟樹溫詳親報從適順該輩現丟燙噴鵲殘冊頁萬禎舊輯陳刪紹維吳線豐榮寬陰斷葉實轉欽謬鏡烏華術訓鑑運箋風詮訣鉛彈羅檢區貨幣匯馬鎊劃續銀暫閱體準誤規則稅確額郵銷軟嗎參夠釋勸婦顯釘醫預產詢稱識隱鏈雙載腦將組鋪屢補庫灣齡鄭專脈廢歸調終楊離絕遷蟻滅詩剋絞殺燒駒棧閉應僅淺絡眾飯遠壓腳';
 var FW = '理发 理髮 登录 登入 复核 複核 钟表 鐘錶 周年 週年 三周 三週 打印 列印 委托 委託 设备 裝置 导出 匯出 导入 匯入 一周 一週 反复 反覆 辟谬 闢謬 周末 週末 重复 重複 邮箱 電郵 默认 預設 链接 連結 合伙 合夥 注解 註解 注明 註明 周日 週日 周一 週一 周二 週二 周三 週三 周四 週四 周五 週五 周六 週六 回避 迴避 服务器 伺服器';
 function toFan(s) {
   var o = '', i, w, k, c, n;
@@ -1386,7 +1387,7 @@ document.querySelectorAll('[data-until]').forEach(function (x) { x.hidden = new 
     out.href = at(best.date);
     if (best.far && gap > 30) soon(e);
     var ends = (best.late || '').match(/\d+(?= 点)/g), over = gap === 0 && ends && ends.every(function (x) { return Number(x) <= now.getHours(); }); // 只有几点能用、都过了的，说一声
-    put((e === 'zhuangxiu' ? L[55] : cur.textContent) + '，' + (e === 'chuxing' && best.far && home && home.date < best.date ? L[54] + L[41].slice(3).replace('好', best.tier === '上吉' ? '上吉' : '好') : best.far ? L[WORK[e] ? 42 : 41].replace('好', best.tier === '上吉' ? '上吉' : '好') : L[WORK[e] ? 29 : 12].replace('#', a[1])) + (now.getTimezoneOffset() !== -480 ? L[34] : ''), wk(best.date), best.tier,
+    put((e === 'zhuangxiu' ? L[55] : cur.textContent) + '，' + ((e === 'chuxing' && best.far && home && home.date < best.date || best.far && best.over && !WORK[e]) ? L[54] + L[41].slice(3).replace('好', best.tier === '上吉' ? '上吉' : '好') : best.far ? (best.over ? L[54].slice(0, 5) : '') + L[WORK[e] ? 42 : 41].replace('好', best.tier === '上吉' ? '上吉' : '好') : L[WORK[e] ? 29 : 12].replace('#', a[1])) + (now.getTimezoneOffset() !== -480 ? L[34] : ''), wk(best.date), best.tier,
       (best.late ? fan(best.late).replace(/ /g, '\u00a0') + (e === 'banjia' ? L[27] + L[38] : '') + '。\n' : '') + // 只有几点能用，和 App 同一句（r27-9、r20-6）
       (over ? L[39] : gap <= 0 ? L[9] : gap === 1 ? L[10] : L[11].replace('#', gap).replace(/ /g, '\u00a0')) + (best.wk ? '。' + L[18] + a[1] + '\u00a0月\u00a0' + Number(best.wk.slice(8)) + '\u00a0日' + L[27] + best.wkt : '') + (e === 'qiuyi' ? '。' + L[28] : e === 'kaoshi' ? '。' + L[33] : '') + (WORK[e] && !/^(CN|HK|TW|SG|MY|US|CA)$/.test(placeOf()) ? '。' + L[56] : '') + (best.tzDiff ? '。' + L[37].replace('#', fan(best.tzDiff.bj)) : ''), best.say && fan(best.say));
     // 更早那天逢除夕、鬼月让开了的，写出来，介意不介意由他

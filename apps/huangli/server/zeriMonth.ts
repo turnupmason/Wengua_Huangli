@@ -8,7 +8,7 @@ import { BOOKS_N, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, RATING_BOOKS, ZODIAC,
 import { workAlt, workSay } from '../src/domain/altDay';
 import { bookOnly, bookRows, bookTally } from '../src/domain/booksSay';
 import { KID_EV, ZANG_EV, chongZhi } from '../src/domain/calendarShare';
-import { goneToday, leadReason, qingDay, qingSay, rowWhy } from '../src/domain/decisive';
+import { duskOnly, goneToday, leadReason, qingDay, qingSay, rowWhy } from '../src/domain/decisive';
 import { holidayOf, isOfficeDay } from '../src/domain/holidays';
 import { jiaojieOf } from '../src/domain/jiaojie';
 import { publishedHoliday } from '../src/domain/holidayTables';
@@ -180,7 +180,7 @@ export function dayCard(ev: EventId, j: AlmanacJudgedData, lab: string, href: st
   const left = today && away(j.date, today), say = (f: (x: string) => boolean) => more.filter((x) => x && f(x)).map((x) => `<p class="note">${x}。</p>`).join('');
   return `<section class="card ans"><h2 class="lab">${lab}${left ? cdHtml(j.date, left, /：$/.test(lab) ? '' : '，') : ''}</h2>
 <p class="day${year ? ' yr' : ''}"><b class="d">${year ? yearOf(j.date) : ''}${day(j.date)}</b>${seal(tierOf(j))}${onlySay(soonSay(ev, j.date))}</p>
-${end ? `<p class="note" hidden>今天的好钟点过了。</p><script>(function(n){n.hidden=!wgLate('${today}',${end})})(document.currentScript.previousElementSibling)</script>` : ''}${clockSay(ev, j)}<p>${chongLine(j, false, ev)}。</p>${say((x) => x.startsWith('今天（'))}${notes(ev, j)}${say((x) => !x.startsWith('今天（')) /* 说别的日子的放后面：原来后头接「这天逢杨公忌」，像在说别的那天（第十四轮盲审） */}
+${end ? `<p class="note" hidden>今天的好钟点过了。</p><script>(function(n){n.hidden=!wgLate('${today}',${end})})(document.currentScript.previousElementSibling)</script>` : ''}${duskNote(ev, j)}${clockSay(ev, j)}<p>${chongLine(j, false, ev)}。</p>${say((x) => x.startsWith('今天（'))}${notes(ev, j)}${say((x) => !x.startsWith('今天（')) /* 说别的日子的放后面：原来后头接「这天逢杨公忌」，像在说别的那天（第十四轮盲审） */}
 ${booksSay(ev, j)}
 <p>${bookFree(ev, j.date, today) ? `<a class="btn" href="${href}&amp;bk=1">看${md(j.date)}每部书的原话 ›</a><a class="ml" href="${href}&amp;ding=1">定下这天、加到日历 ›</a>` : `<a class="btn" href="${href}&amp;ding=1">定下${md(j.date)}、加到日历 ›</a>`}</p></section>`;
 }
@@ -230,6 +230,13 @@ const cleanAlt = (ev: EventId, j: AlmanacJudgedData, n = 3) => {
   // 先给别的书也没说这天不好、也不逢伏断的（第十六轮盲审：养猫的备选日《董公》写「不可用」）
   const d = ds.find((x) => !fuDuan(ev, x) && !bookRows(duizhaoOf(x.date, ruleOf(ev)), bookOnly(x), ev, '').some((r) => /凶|不/.test(r.day ?? ''))) ?? ds[0];
   return d ? `介意的用${md(d.date)}（${tierOf(d)}）` : '介意的另挑';
+};
+/** 只剩天快黑的钟点：说一声，再给往后三个月里白天能办的一天，先给上吉、次吉，没有再给平。 */
+const duskNote = (ev: EventId, j: AlmanacJudgedData): string => {
+  if (!duskOnly(ev, j.date, soonSay(ev, j.date))) return '';
+  const ds = monthWindow(j.date).slice(0, 3).flatMap((m) => eventMonth(m, ev).days).filter((x) => x.date > j.date && isGood(x) && !noHourDay(x) && !duskOnly(ev, x.date, soonSay(ev, x.date)));
+  const d = ds.find((x) => /吉/.test(tierOf(x))) ?? ds[0], h = d && soonSay(ev, d.date).replace(/^只有 |能用.*$/g, '');
+  return `<p class="note">这时候天快黑了${d ? `，要赶白天的，看<a class="ml il" href="${pickUrl(ev, d.date.slice(0, 7))}&amp;d=${d.date}">${md(d.date)}（${tierOf(d)}${h ? `，${h}` : ''}） ›</a>` : '，要赶白天的另挑。'}</p>`;
 };
 /** 逢周末却调休上班的。 */
 export const banSay = (d: string) => (/[六日]/.test(wk(d)) && publishedHoliday(d, 'cn')?.work ? '大陆调休上班' : '');

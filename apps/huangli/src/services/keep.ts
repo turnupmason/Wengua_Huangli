@@ -58,6 +58,19 @@ export function clearMine() {
   }
 }
 
+/**
+ * 删「我家」时，别处顺手记下的同一批人的资料一起清（官网第二十四轮盲审：删完了，小儿关煞那次填的称呼、生日还在本机）。
+ * 每次都清：推算里填过的、没存的草稿、照家里算出来的缓存。all（一套都不剩了）：两位新人的生肖、合婚的出生年、过世的人的生日和坟的朝向也清。
+ */
+export function forgetForms(all: boolean) {
+  const forms = ['huangli.guansha.last', 'huangli.suyao.last', 'huangli.toolTrial.last', 'huangli.lastShan', 'huangli.jia.v1', 'huangli.jia.draft', 'huangli.jia.bad', 'huangli.sx'];
+  const people = ['huangli.couple', 'huangli.hunGz', 'huangli.wang', 'huangli.fen'];
+  const hold = ['huangli.ent.last', 'huangli.trial.used', 'huangli.after-sign-in', 'huangli.keep.v1']; // 会员、登录、存到账号的状态，和家里的人无关
+  for (const s of [localStorage, sessionStorage]) for (const k of Object.keys(s)) {
+    if (forms.includes(k) || k.startsWith('huangli.who:') || (all && people.includes(k)) || (k.startsWith('huangli.') && kindOfKey(k) === 'cache' && !hold.includes(k))) s.removeItem(k);
+  }
+}
+
 // ---------------------------------------------------------------- 拆成一条一条
 
 export type Vals = Map<string, unknown>;
