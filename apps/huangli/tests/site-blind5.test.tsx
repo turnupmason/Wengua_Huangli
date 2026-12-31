@@ -171,11 +171,36 @@ describe('领证：图好记的那天、这个月没有的生肖、各月是哪�
   });
   it('全年一览写明是哪几个生肖', () => { expect(text('2027-02')).toContain('属兔、马、鸡、猪的另看'); });
   it('正好相冲的出生年列到一百岁出头，不把 1934 年的说成影响小', () => {
-    expect(zeriPage('/zeri/yanke', false, new Date('2026-12-31T04:00:00Z')).html.replace(/<[^>]*>/g, '')).toMatch(/1934、1946、1994、2006年出生的正好相冲/);
+    expect(zeriPage('/zeri/yanke', false, new Date('2026-12-31T04:00:00Z')).html.replace(/<[^>]*>/g, '')).toMatch(/做东的人（做寿看寿星）1934、1946、1994、2006年出生的正好相冲/);
   });
   it('搬家页：供神、孕妇两句在日子下面', () => {
     const h = zeriPage('/zeri/banjia', false, new Date('2026-12-31T04:00:00Z')).html;
     expect(h.indexOf('家里供神的')).toBeGreaterThan(h.indexOf('class="card ans'));
     expect(h.indexOf('看胎神在哪')).toBeGreaterThan(h.indexOf('class="card ans'));
+  });
+});
+/** 第二十七轮盲审 i10、i20、i23。 */
+describe('冲到的是谁、放假的不写平日、搜日常词不答非所问', () => {
+  const html = (p: string) => zeriPage(`/zeri/${p}`, false, new Date('2026-12-31T04:00:00Z')).html, text = (p: string) => html(p).replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]*>/g, '');
+  it('搬家看当家人、安灶看女主人，别人只提醒；签约这类不说「当家人」；入学不列上了年纪的', () => {
+    expect(text('banjia')).toMatch(/当家人[\d、]+年出生的正好相冲，换一天好；.*?家里其他人冲到，只提醒，照样能办/);
+    expect(text('anzao')).toMatch(/女主人[\d、]+年出生的正好相冲/);
+    expect(text('qiyue')).not.toContain('当家人');
+    expect(text('ruxue')).not.toMatch(/19[4-7]\d年?[^。]{0,12}出生的正好相冲/);
+  });
+  it('放假的那天写「放假」；工作日那行写明是上班日里最近的', () => {
+    expect(text('qiyue/2027-01')).toMatch(/放假1月1日（周五）元旦放假/);
+    expect(text('kaiye/2027-10')).toMatch(/放假10月5日（周二）大陆国庆放假/);
+    expect(text('qiyue/2027-02')).toContain('上班日里最近的上吉');
+  });
+  it('出行一月页：1 月 5 日也说到；养狗更早那天为什么没推', () => {
+    expect(text('chuxing/2027-01')).toContain('1月5日（周二）也是「平」，照常走；想挑钟点的，要到晚上 22:10 以后');
+    expect(text('naquan')).toContain('更早的1月15日也是次吉，《协纪辨方书》说这天忌纳畜');
+  });
+  it('跑步、走丢、本命年各有着落；劳动合同照常签', () => {
+    const h = html('');
+    expect(h).toMatch(/<li data-k="跑步 /); expect(h).toMatch(/宠物走丢/); expect(h).toMatch(/tuisuan\/benming/);
+    expect(new RegExp(/data-no="([^"]*)"/.exec(/<li data-k="[^"]*领狗[^"]*"[^>]*>/.exec(h)![0])![1]).test('狗狗走丢')).toBe(true);
+    expect(text('qiyue')).toContain('对方定了日子、有截止期的，照常签');
   });
 });

@@ -29,9 +29,9 @@ const KID = new Set<EventId>(['manyue', 'bairi', 'titai']);
 const PREG = (x: string, y = '') => `家有孕妇的也能${x}；<a href="${APP}#/today?jia=1">勾上「家有孕妇」，看胎神在哪${y}</a>。`;
 /** 题头接一句：哪些情形也看这件事、哪天不用另挑（第十四轮盲审）。 */
 const AIM: Partial<Record<EventId, string>> = {
-  qiyue: `买房、租房的合同都看这一件；过户、交钥匙看<a href="${'/huangli/zeri'}/maifang">买房置产</a>。`,
+  qiyue: `劳动合同、三方协议也看这一件：对方定了日子、有截止期的，照常签。买房、租房的合同都看这里；过户、交钥匙看<a href="${'/huangli/zeri'}/maifang">买房置产</a>。`,
   anchuang: '孩子换床、分房睡，也看这一件。',
-  banjia: '旧房重装后搬回去，也看这一件；日子已经定了的照常搬，挑个好钟点进门。',
+  banjia: '租的房子、旧房重装后搬回去，也看这一件；日子已经定了的照常搬，挑个好钟点进门。',
   zhuangxiu: '这里看的是开工那一天。',
   anzang: `殡仪馆、墓园已经定了日子的，照定的办；骨灰可以先寄存，再挑日子。自家开坟的，先看<a href="${BASE}/pochou">斩草破土</a>。`,
   chubin: '殡仪馆已经定了日子的，照定的办。',
@@ -53,7 +53,12 @@ const altarSay = (ev: EventId, today: string): string => {
   if (ev !== 'banjia' && ev !== 'chuhuo') return '';
   const o: EventId = ev === 'banjia' ? 'chuhuo' : 'banjia', ok = (d: ReturnType<typeof judged>) => isGood(d) && !noHourDay(d), ms = [today.slice(0, 7)]; while (ms.length < 6) ms.push(nextMonth(ms[ms.length - 1]));
   const both = ms.flatMap((m) => { const b = eventMonth(m, 'chuhuo').days; return eventMonth(m, 'banjia').days.map((a, i) => [a, b[i]] as const); }).filter(([a, b]) => a.date >= today && ok(a) && ok(b) && !yearEnd('', a.date)), d = both.find(([a, b]) => /吉/.test(tierOf(a) + tierOf(b))) ?? both[0];
-  return `${ev === 'banjia' ? '家里供神的，也要挑日子安神位，见' : '搬家那天一起安的，搬家的日子见'}<a href="${BASE}/${o}">${labelOf(o)}</a>${d ? `；两件想同一天办，可以看${md(d[0].date)}（${wk(d[0].date)}，搬家${tierOf(d[0])}、安神位${tierOf(d[1])}）` : ''}。`;
+  return `${ev === 'banjia' ? '家里供神的，也要挑日子安神位，见' : '搬家那天一起安的，搬家的日子见'}<a class="nw" href="${BASE}/${o}">${labelOf(o)}</a>${d ? `；两件想同一天办，可以看${md(d[0].date)}（${wk(d[0].date)}，搬家${tierOf(d[0])}、安神位${tierOf(d[1])}）` : ''}。`;
+};
+/** 摆酒要提前请人：头一天离得近的，给十天以后头一个好日子（第二十七轮盲审 i20）。 */
+const askEarly = (today: string): string => {
+  const at = plus(today, 10), ds = [today, nextMonth(today.slice(0, 7)), nextMonth(nextMonth(today.slice(0, 7)))].flatMap((m) => eventMonth(m.slice(0, 7), 'yanke').days).filter((d) => /吉/.test(tierOf(d)) && isGood(d) && !noHourDay(d) && !sujiNames(d.cautions).length && !yearEnd('', d.date)), far = ds.filter((x) => x.date >= at), d = far.find((x) => tierOf(x) === '上吉' && x.date <= plus(at, 14)) ?? far[0];
+  return d && ds.some((x) => x.date >= today && x.date < at) ? `<section class="card"><p>要提前发请帖的，看${md(d.date)}（${wk(d.date)}，${tierOf(d)}）。</p></section>` : '';
 };
 /** 没有按月页、也给一张全年一览的几件：装修、安门、安灶、安床、订婚，前后常隔几个月（第十四轮盲审）。 */
 const YEAR_TOO = new Set<EventId>(['zhuangxiu', 'dongtu', 'ruxue', 'anmen', 'anzao', 'anchuang', 'dinghun', 'kaoshi', 'xiuchu', 'zuoce', 'shoucai', 'maifang', 'shangren', 'chuhuo', 'gaizang', 'anji', 'duanru', 'yanke', 'xiezhen', 'manyue', 'bairi', 'titai' /* 刚出生的，百日在三个多月后（第十七轮盲审 y05） */]);
@@ -107,7 +112,7 @@ const bedWithMove = (today: string) => { const ok = (ev: EventId, m: string) => 
 const BOTH = '{{both}}', fillBoth = (h: string, today?: string) => h.replace(BOTH, () => { const ds = today && bedWithMove(today); return ds && ds.length ? `，两样都合适的有${ds.map((d) => `<span class="nw">${md(d)}（${wk(d)}）</span>`).join('、')}` : ''; });
 export const togetherCard = (ev: EventId, more: [string, string][] = [], today?: string) => fillBoth(((t) => (t ? `<section class="plain"><h2>${t.h}</h2>${more.length ? `<p>出殡、安葬都能用的几天${more.some(([l]) => !/点/.test(l)) ? '（没写钟点的，白天多数时辰都能用）' : ''}：</p>${chips(more)}${more.some(([l]) => /出殡 (\d+–\d+ 点)；安葬 \1$/.test(l)) ? '<p>两样都只有同一个时辰能用的，要在那两小时里办完；路远、赶不及的，看后面几天。</p>' : ''}` : ''}<p>${t.p}</p>${chips(t.links)}</section>` : ''))(together(ev)), /^(banjia|anchuang)$/.test(ev) ? today : undefined);
 /** 搜这些字时不列这一件：做寿是寿宴，做寿衣、寿材是后事（第十七轮盲审 y30）。 */
-const NOT_WORDS: Partial<Record<EventId, string>> = { yanke: '寿[衣裤材木坟]', manyue: '寿[衣裤材木坟]', fuzang: '^祖坟$', shoumu: '^做寿$', caishouyi: '^做寿$' };
+const NOT_WORDS: Partial<Record<EventId, string>> = { yanke: '寿[衣裤材木坟]', manyue: '寿[衣裤材木坟]', fuzang: '^祖坟$', shoumu: '^做寿$|狗|猫|宠物', caishouyi: '^做寿$|狗|猫|宠物', ...Object.fromEntries(['namao', 'naquan'].map((x) => [x, '丢|走失|不见|去世|过世|死|火化'])), ...Object.fromEntries(['rulian', 'chubin', 'chengfu', 'chuling', 'anling', 'anzang'].map((x) => [x, '狗|猫|宠物'])) };
 const WEEK = '日一二三四五六';
 /** 往后最近的清明：来看扫墓的多半想先知道是哪天（第九轮盲审）。 */
 const qingmingDay = (today: string) => { const y = Number(today.slice(0, 4)) + (today.slice(5) > '04-06' ? 1 : 0), d = ['04', '05', '06'].map((x) => `${y}-04-${x}`).find((x) => folkDay(x) === '清明')!; return d; };
@@ -130,7 +135,7 @@ export const beijingToday = (now: Date) => new Date(now.getTime() + 8 * 3600e3).
 const TIER_CLS: Record<string, string> = { 上吉: 'top', 次吉: 'ji', 平: 'ping', 凶: 'xiong', 大凶: 'worst' };
 export const seal = (t: ZongTier) => `<b class="seal ${TIER_CLS[t]}">${t}</b>`;
 /** 标题字（scripts/build-topic-font.py 改名）。 */
-const TOPIC_FONT = '/huangli/app/assets/topic-25781b53.woff2';
+const TOPIC_FONT = '/huangli/app/assets/topic-f0f29d60.woff2';
 /** 人不在东八区的：这页按北京时间，说清北京今天是哪天，一点就到黄历里按当地时间看（2026-12-30 盲审：同一件事两页两个日子，没说是时区）。 */
 const GO = '@GO@';
 const ABROAD = `<p class="bj" hidden><span class="bt">这页按北京时间，北京今天是<b>${md(beijingToday(new Date()))}</b>。</span><span class="say">钟点照办事那边的钟表看；回国办的，照这页就好。${GO}</span><a href="${APP}#/pick">按我这边的时间看 ›</a></p><script>(function(p){var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(x){}
@@ -345,7 +350,7 @@ ${!main.includes('正好相冲') ? '' /* 卡片里没有这个词 */ : '<p>「�
 ${xiaonian ? `<div>${xiaonian}
 ${quiet(main)}</div>` : main}
 <div class="rt">
-${ev === 'banjia' ? `<section class="card"><p>${altarSay(ev, today)}</p><p>${PREG('搬，老讲究只避开胎神那天在的地方')}</p></section>` /* 放在日子下面，不把日子压低（第二十七轮盲审 i26） */ : ev === 'anchuang' ? `<section class="card"><p>${PREG('装', '，胎神在床的日子也替你避开')}</p></section>` : ''}${rows && `<section class="card list"><h2>再看别的日子</h2><ul class="rows">${rows}</ul>${monthly ? '' : `<p><a class="ml" href="${pickUrl(ev, nextMonth(months[2]))}">${mon(nextMonth(months[2]))}以后的，到黄历里看 ›</a></p>`}${/data-h/.test(rows) ? '<script>wgOver()</script>' : ''}${legend(rows, EASY.has(ev), ZANG_EV.has(ev))}${monthly ? '' : chiKouSay(rows)}</section>`}
+${ev === 'banjia' ? `<section class="card"><p>${altarSay(ev, today)}</p><p>${PREG('搬，老讲究只避开胎神那天在的地方')}</p></section>` /* 放在日子下面，不把日子压低（第二十七轮盲审 i26） */ : ev === 'yanke' ? askEarly(today) : ev === 'anchuang' ? `<section class="card"><p>${PREG('装', '，胎神在床的日子也替你避开')}</p></section>` : ''}${rows && `<section class="card list"><h2>再看别的日子</h2><ul class="rows">${rows}</ul>${monthly ? '' : `<p><a class="ml" href="${pickUrl(ev, nextMonth(months[2]))}">${mon(nextMonth(months[2]))}以后的，到黄历里看 ›</a></p>`}${/data-h/.test(rows) ? '<script>wgOver()</script>' : ''}${legend(rows, EASY.has(ev), ZANG_EV.has(ev))}${monthly ? '' : chiKouSay(rows)}</section>`}
 ${monthly ? yearCard(monthly, today, Object.fromEntries(months.map((m, i) => [m, previews[i]]))) : how}</div>
 ${monthly ? how : ''}${ev === 'dinghun' ? chongCard : ''}
 </div>
@@ -446,11 +451,11 @@ const EXTRA: Partial<Record<EventId, string[]>> = {
   gaizang: ['祖坟', '做风水', '修墓', '修祖坟', '修祖墓', '修墓地', '整修墓地', '修缮墓地', '修缮祖坟', '重修祖坟', '修坟墓', '维修坟墓'], gaiwu: ['换屋顶'], xiuzao: ['换屋顶', '起造', '竖造', '造屋', '起屋', '造房子'], chuhuo: ['安神位', '安神', '归火', '神明', '神明厅', '神桌', '神台', '神枱', '祖先牌位', '公妈', '拜拜', '安地主', '装地主', '地主公', '安土地公', '请土地公', '门口土地', '安门口土地'], jisi: ['神明', '拜拜', '土地公', '拜土地公', '福德正神', '土地公生日', '七月半', '中元', '做牙', '头牙', '尾牙'], qifu: ['神明', '拜拜', '发财', '安太岁', '拜太岁', '犯太岁', '点太岁灯'], xiuchu: ['翻新厨房', '翻修厨房'], anmen: ['换防盗门', '防盗门', '入户门', '换入户门'],
   yanke: ['同学会', '大寿', '办寿', '老人生日', '生日酒', '给老人过生日', '过生日', '生日', '生日聚会'], zuoce: ['修厕所', '翻新厕所'], anji: ['换油烟机', '装油烟机', '换空调'],
   shoucai: ['收债', '收货款', '结货款', '发财', '赚钱'],
-  kaiye: ['公司登记', '公司设立登记', '设立登记', '设立公司', '营业登记', '商业登记', '工商登记', '工商注册', '公司注册', '成立公司', '公司成立', '注册公司', '办执照', '营业执照', '领执照', '开公司', '试营运', '试业', '开舖', '铺头', 'shop', 'open shop', 'opening', 'store', 'business'], qiyue: ['三方协议', '签三方', '三方', '就业协议', '劳动合同', '签劳动合同', '签offer', 'offer', '融资', '加盟', '入股', '家具', '买家具', '沙发', '买沙发', '家电', '买家电', '设备', '买设备', '大件', 'contract', 'sign'],
+  kaiye: ['公司登记', '公司设立登记', '设立登记', '设立公司', '营业登记', '商业登记', '工商登记', '工商注册', '公司注册', '成立公司', '公司成立', '注册公司', '办执照', '营业执照', '领执照', '开公司', '试营运', '试业', '开舖', '铺头', 'shop', 'open shop', 'opening', 'store', 'business'], qiyue: ['录用', '录用通知', '三方协议', '签三方', '三方', '就业协议', '劳动合同', '签劳动合同', '签offer', 'offer', '融资', '加盟', '入股', '家具', '买家具', '沙发', '买沙发', '家电', '买家电', '设备', '买设备', '大件', 'contract', 'sign'],
   duanru: ['断母乳', '回奶', '离乳'], titai: ['剪胎发', '剪胎毛', '胎毛笔'], maifang: ['closing', 'close', '收楼', '交割', 'settlement'],
   kaoshi: ['事业单位', '事业编', '考编', '教师编', '教师招聘', '教招', '特岗', '特岗教师', '考教师', '教师资格', '教师资格证', '教资', '试讲', '说课', '结构化面试', '国考', '省考', '考公', '选调', '选调生', '三支一扶', '军队文职', '笔试', '资格复审', '校招', '秋招', '春招', '群面', '复试', '考研', '考证'], shangren: ['事业单位', '教师招聘', '编制', '入编', '报到证'],
-  zhuangxiu: ['旧房改造', '老房改造', '旧屋改造', '老屋翻新', '老房翻新', '二手房装修', '厨房改造', '卫生间改造', '拆旧', '拆除', '砸墙', '敲墙', '换窗', '换窗户', '贴壁纸', '贴墙纸', '拆墙', 'renovation', 'renovate'], banjia: ['归火', '家具', '家具进场', '搬家具', '组屋', '办公室搬迁', '办公室搬家', '公司搬迁', 'condo', 'hdb', 'bto', 'move', 'moving', 'house moving'], jiaqu: ['wedding', 'marriage'], chuxing: ['出去玩', '去玩', 'travel', 'trip', '订酒店', '装货', '发货', '送货'],
-  zaizhong: ['养花', '种花', '盆栽', '换盆', '绿植', '养绿植', '花草', '买花', '移栽'], zaihua: ['养花', '种花', '嫁接', '扦插'], saomu: ['祖坟', '挂纸', '过纸', '挂青', '七月半', '中元'], caiyi: ['做旗袍', '旗袍', '做西装', '订做衣服', '改衣服'], kaitang: ['养鱼', '鱼塘', '挖鱼塘'], anchuang: ['儿童房', '分房睡', '分床', '搬房间', '换房间'], pochou: ['打墓', '开坟', '挖墓'], dinghun: ['过礼', '送日子', '送日头', '请期', '看日子'], libei: ['安碑', '竖碑'], anzang: ['造葬', '埋人', '入土', '做风水', '入塔', '上山', '出葬'], dongtu: ['竖造', '起房', '起房子'], shangliang: ['竖造'], shuzhu: ['竖造'], chubin: ['移灵', '上山', '出葬', '送葬', '起灵'], jizao: ['送神', '送灶', '灶神', '谢灶', '辞灶'], qiuyi: ['剖腹产', '剖宫产', '出院', '住院'], titou: ['剪指甲'],
+  zhuangxiu: ['旧房改造', '老房改造', '旧屋改造', '老屋翻新', '老房翻新', '二手房装修', '厨房改造', '卫生间改造', '拆旧', '拆除', '砸墙', '敲墙', '换窗', '换窗户', '贴壁纸', '贴墙纸', '拆墙', 'renovation', 'renovate'], banjia: ['搬出去', '搬出租屋', '归火', '家具', '家具进场', '搬家具', '组屋', '办公室搬迁', '办公室搬家', '公司搬迁', 'condo', 'hdb', 'bto', 'move', 'moving', 'house moving'], jiaqu: ['wedding', 'marriage'], chuxing: ['出去玩', '去玩', 'travel', 'trip', '订酒店', '装货', '发货', '送货'],
+  zaizhong: ['养花', '种花', '盆栽', '换盆', '绿植', '养绿植', '移盆', '多肉', '养多肉', '花草', '买花', '移栽'], zaihua: ['养花', '种花', '嫁接', '扦插'], saomu: ['祖坟', '挂纸', '过纸', '挂青', '七月半', '中元'], caiyi: ['做旗袍', '旗袍', '做西装', '订做衣服', '改衣服'], kaitang: ['养鱼', '鱼塘', '挖鱼塘'], anchuang: ['儿童房', '分房睡', '分床', '搬房间', '换房间'], pochou: ['打墓', '开坟', '挖墓'], dinghun: ['过礼', '送日子', '送日头', '请期', '看日子'], libei: ['安碑', '竖碑'], anzang: ['造葬', '埋人', '入土', '做风水', '入塔', '上山', '出葬'], dongtu: ['竖造', '起房', '起房子'], shangliang: ['竖造'], shuzhu: ['竖造'], chubin: ['移灵', '上山', '出葬', '送葬', '起灵'], jizao: ['送神', '送灶', '灶神', '谢灶', '辞灶'], qiuyi: ['剖腹产', '剖宫产', '出院', '住院'], titou: ['剪指甲'],
 };
 /** 搜到了先说一句怎么看：和 App 选日子同一份说明（第十五轮盲审：搜「沙发」「进货」出来两件，不知道看哪件）。只说 App 里才有的那几处的不带。 */
 const HINTS = () => ALIAS.filter((a) => a.note && a.to.length && !/今日页|点进去|下面这几天|「我的」|搜「|九宫格/.test(a.note)).map((a) => `<li data-w="${esc(a.words.join(' '))}">${esc(a.note!)}</li>`).join('');
@@ -470,10 +475,13 @@ const ELSE: [string, string, string, string][] = [
   ['神主、牌位进祠堂', `${BASE}/chuhuo`, '古书没有单列；和请神位、移香火一样看', '进主 晋主 入祠 进祠 点主 神主 牌位进祠 祖先牌位 祠堂落成'],
   ['养鱼、买鱼、摆鱼缸', '#/today', '平常小事，不用挑日子；挖鱼塘的，看「开池塘」', '养鱼 买鱼 鱼缸 摆鱼缸 水族箱 金鱼'],
   ['冲生肖、属相', '#/today', '今天冲哪个生肖、谁要避一避，看今天这一页；定好了日子的，点哪件事都写着那天冲谁', '冲 相冲 犯冲 生肖 属相 冲生肖 冲太岁 冲鼠 属鼠 冲牛 属牛 冲虎 属虎 冲兔 属兔 冲龙 属龙 冲蛇 属蛇 冲马 属马 冲羊 属羊 冲猴 属猴 冲鸡 属鸡 冲狗 属狗 冲猪 属猪'],
-  ['想问一件事成不成', '#/tuisuan/xiaoliuren', '用小六壬掐一课，每天免费 1 次', '小六壬 算卦 占卜 算命 起卦 卜卦 问卦 占卦 求卦 问事 测吉凶 运势 找东西 丢东西 失物'],
+  ['本命年、流年', '#/tuisuan/benming', '填生日，看今年和你的属相合不合', '本命年 流年 犯太岁 值太岁 本命'],
+  ['想问一件事成不成', '#/tuisuan/xiaoliuren', '用小六壬掐一课，每天免费 1 次', '小六壬 算卦 占卜 算命 起卦 卜卦 问卦 占卦 求卦 问事 测吉凶 运势 运气 找东西 丢东西 失物'],
+  ['宠物走丢', '#/tuisuan/xiaoliuren', '先去附近找、贴寻物启事；心里没底的，用小六壬掐一课，每天免费 1 次', '宠物走丢 宠物丢了 走丢 走失 狗丢了 猫丢了 狗走丢 猫走丢 狗狗走丢 猫咪走丢 找猫 找狗 丢猫 丢狗'],
+  ['宠物去世', '#/today', '古书里没有这一件，不用挑日子', '宠物去世 狗狗去世 猫咪去世 狗去世 猫去世 狗死了 猫死了 宠物火化 埋狗 埋猫'],
   ['离婚、办离婚手续', '#/today', '古书里没有这一件，不用挑日子；照约好的那天去办', '离婚 办离婚 协议离婚 离婚登记 离婚手续 离婚证 领离婚证'],
   ['摆收银台', `${BASE}/kaiye`, '平常摆就好，不用挑日子；想讨彩头的，跟开业挑同一天', '收银台 收银 摆收银台 收银机'],
-  ['平常小事', '#/today', '古书里没有这一件，不用挑日子；想讲究的，看今天的宜忌和钟点', '进原料 验厂 换厂长 停工 发红包 预订会 买股票 炒股 买基金 买彩票 彩票 刮刮乐 申请专利 填志愿 返校 见父母 纪念日 清洗空调 验车 打小人 放生 受戒 皈依 打药 灌溉 配种 杀猪 宰猪 阉猪 放牧 打猎 做腊肉 文身 纹身 医美 串门 探病 游泳 断舍离 扔东西 写遗嘱 立遗嘱 送走猫 挂钟 学走路 囤货 促销 双十一 清仓 报税 辞职 离职 漏水 通下水道 除甲醛 换灯 家长会 补课 寄件 寄快递 寄东西 寄护照 取快递 送礼 送东西 遛狗 买菜 逛街 约会 表白 洗车 修车 健身 减肥 戒烟 晒被子 剃须 刮胡子 晒书 存钱 挂画 挂镜子 路演 试吃 首映 纹身 上户口 注册商标 转学 看电影 唱歌 睡觉'],
+  ['平常小事', '#/today', '古书里没有这一件，不用挑日子；想讲究的，看今天的宜忌和钟点', '跑步 晨跑 夜跑 单车 自行车 骑自行车 买自行车 骑摩托 浇花 进原料 验厂 换厂长 停工 发红包 预订会 买股票 炒股 买基金 买彩票 彩票 刮刮乐 申请专利 填志愿 返校 见父母 纪念日 清洗空调 验车 打小人 放生 受戒 皈依 打药 灌溉 配种 杀猪 宰猪 阉猪 放牧 打猎 做腊肉 文身 纹身 医美 串门 探病 游泳 断舍离 扔东西 写遗嘱 立遗嘱 送走猫 挂钟 学走路 囤货 促销 双十一 清仓 报税 辞职 离职 漏水 通下水道 除甲醛 换灯 家长会 补课 寄件 寄快递 寄东西 寄护照 取快递 送礼 送东西 遛狗 买菜 逛街 约会 表白 洗车 修车 健身 减肥 戒烟 晒被子 剃须 刮胡子 晒书 存钱 挂画 挂镜子 路演 试吃 首映 纹身 上户口 注册商标 转学 看电影 唱歌 睡觉'],
   ['办签证、护照', `${BASE}/chuxing`, '递材料、等批不用挑日子；动身那天看「出行远行」', 'visa passport 护照 办护照 换护照 签证 办签证 递签 港澳通行证'],
   ['关店、停业', `${BASE}/qiyue`, '不用挑日子；转让、退租要签合同的，看「签约交易」', '关店 关门 停业 歇业 撤店 关张 倒闭 收店 退店 店不开了 注销公司'],
   ['发工资', '#/today', '到日子照常发，不用挑日子', '发工资 发薪 发薪水 发奖金'],
@@ -607,7 +615,7 @@ export const legend = (rows: string, /** 剪头发、种花这类小事 */ easy 
 // 绿只给宜、吉，红只给忌、凶。弹性、网格排版的框里不直接放字（server/typeset.ts 会把字拆成几截）。tests/round40-7.test.ts 核字号、圆角。
 // 繁体标题的宋体（iPhone、安卓没有自带的）：和 App 繁体用同一份文件（scripts/build-ui-fonts.py），只写进繁体页，简体页一个字不多；省流量、网慢的不下，条件同介绍页。
 const FAN = `
-<style>@font-face{font-family:'WG Fan';src:url('/huangli/app/assets/fan-600-dfb7fd25.woff2') format('woff2');font-weight:600;font-display:swap}
+<style>@font-face{font-family:'WG Fan';src:url('/huangli/app/assets/fan-600-e4fb42e0.woff2') format('woff2');font-weight:600;font-display:swap}
 :root:lang(zh-Hant):not([data-local-fonts]){--song:'WenguaDot','Noto Serif TC','Songti TC','Source Han Serif TC','WG Fan','Times New Roman','MingLiU','SimSun',serif}</style>
 <script>(function(n){if(n&&(n.saveData||/^(slow-2g|2g)$/.test(n.effectiveType)||n.downlink>0&&n.downlink<=2.5))document.documentElement.dataset.localFonts=''})(navigator.connection);if(/^zh-(hk|mo)\\b/i.test(navigator.language))document.addEventListener('DOMContentLoaded',function(){var w=document.createTreeWalker(document.body,4),n;while(n=w.nextNode())if(n.data.indexOf('裡')>=0&&n.parentNode.nodeName!=='SCRIPT')n.data=n.data.replace(/裡/g,'裏')/* 介绍页对港澳写「裏」，这里一样 */})</script>`;
 const CSS = `

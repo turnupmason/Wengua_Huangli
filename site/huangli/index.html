@@ -37,10 +37,10 @@
    圆角 4 等级章、10 按钮与小格、12 卡内块、16 卡、999 标签；页边 16（宽屏 24），卡内 16（字从 33 起）；按钮高 44 字 16，主按钮高 52 字 17；能点的都不小于 44。
    例外只有四处：顶栏标志（和公司站同一个）、示例卡的大日期数字、分段选择内层圆角 8、首屏手机外框。
    先按手机写，再往宽处展开。简繁切换、段尾不剩孤字、标点挤压见页尾脚本。 */
-@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-fe5ad13daa.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-9339dacdf0.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 @font-face { font-family: 'WenguaDot'; src: url('/huangli/app/intro/dot-e3b7af52bf.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+2022; } /* 产品名中间的「•」各处一样大（docs/site/make-dot-font.py） */
 /* 繁体的宋体，和网页版繁体用同一份（scripts/build-ui-fonts.py 改名）；只写在繁体的字体里，看简体的不下 */
-@font-face { font-family: 'WG Fan'; src: url('/huangli/app/assets/fan-600-dfb7fd25.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'WG Fan'; src: url('/huangli/app/assets/fan-600-e4fb42e0.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 :root {
   --xuan: #f8f5ec; --xuan-2: #f1ebdd; --card: #fffdf7; --mo: #211f1a; --mo-2: #4a453c; --mo-3: #665f52; --rule: rgba(31, 28, 23, .1); --rule-2: rgba(31, 28, 23, .18);
   --ji: #226243; --xiong: #9e382c; --jin: #805713; --zhu-2: #1d2c28; --on-zhu: #f8f5ec; --hong-bg: rgba(31, 28, 23, .05);
@@ -1047,7 +1047,7 @@ body { text-spacing-trim: space-all; }
       <div class="plan hl">
         <h3 class="h3">会员</h3>
         <p class="p"><span class="nw">29.99&nbsp;美元 <small>/ 年，</small></span><small>或 5.99&nbsp;美元 / 月</small></p>
-        <p class="per">免费版的全部，再加上下面这些，月付、年付一样。只为办一件事，按月付，办完取消；家里、店里一年要挑几回，按年划算；几家店也只要一份。</p>
+        <p class="per">免费版的全部，再加上下面这些，月付、年付一样。只为办一件事，按月付，办完取消；家里、店里一年要挑几回，按年划算。一家人用一个账号，几家店也只要一份。</p>
         <details class="fold" open>
           <summary>会员包含什么？</summary>
           <ul><li class="wide">按「我家」的出生年、房子朝向重算等级，<span class="nw">挑好时辰：</span>属兔的当家，4&nbsp;月 2&nbsp;日搬家就从「上吉」降成「次吉」</li><li class="wide">117&nbsp;件事，整月每天的等级一次标全；每一天都写明每部书怎么说、十二个时辰哪个好</li><li>日课单的筛日、两日比较、定日与定稿</li><li class="wide">推算不限次数：天天免费的 6&nbsp;项以外，其余 15&nbsp;项也随便用：八字合婚、起名、解梦、小六壬、出行、文昌位、本命与流年、修房动土方位、哪年哪月动工、大门与水路方位等</li><li>婚嫁按两人的生肖，看整月每一天</li><li>「今天对你」往后每一天</li><li>我们家的一年：全年家里的生日、忌日、过节和定好的事，带钟点，能打印<small>最近一两个月免费看</small></li><li class="wide">典籍其余篇目（各书第二篇起）与全文检索<small>第一篇是白话讲解，免费看</small></li></ul>
@@ -1095,7 +1095,7 @@ body { text-spacing-trim: space-all; }
       <details><summary><span>分享给别人时，会<span class="nw">带上</span>家人的资料吗？</span></summary><p>图片和文字可能写有家人称呼、生肖或生年干支，发送前请先核对。「今日」的二维码和链接只带日期和时差。选日链接还会带上事项和选日结果，婚嫁等事项可能带双方生肖、父母是否健在的选项。</p></details>
       <details><summary><span>支持哪些设备？需要下载吗？</span></summary><p>不用下载。网页版手机、电脑都能用，安卓手机也用网页版。iPhone 版将先在美区 App Store 上架，其他地区的 Apple 账号装不到，请用网页版。iPhone 版上架后，另有桌面小组件和手机本机的提醒。</p></details>
       <details><summary><span>iPhone 版什么时候上架？</span></summary><p>还没上架，上架那天会写在<span class="nw"><a class="ul" href="/huangli/app/gengxin">更新记录</a>里。</span>现在就能用：iPhone 在 Safari 里打开黄历，点「分享」再点「添加到主屏幕」；安卓在 Chrome 菜单里点「添加到主屏幕」。桌面上就有图标，点开<span class="nw">就是黄历。</span></p></details>
-      <details><summary><span>公司、店铺能用吗？<span class="nw">几家店要买几份？</span></span></summary><p>能。会员可以看你自己公司、店铺的事，几家店都用一份会员，不按店数收费。账号是你自己和家人用的，请不要给合伙人、店员登录；定好的日子发图、发链接给他们看就行，对方不用登录。替客户择日的师傅，可以用它排日课单，收自己的费用。</p></details>
+      <details><summary><span>一家人、公司店铺能共用吗？<span class="nw">要买几份？</span></span></summary><p>能，一份就够。父母、配偶的手机上，登录同一个账号就能用。会员也可以看你自己公司、店铺的事，几家店都用一份会员，不按店数收费。账号只给你自己和家人用，请不要给合伙人、店员登录；定好的日子发图、发链接给他们看就行，对方不用登录。替客户择日的师傅，可以用它排日课单，收自己的费用。</p></details>
       <details><summary><span>我已经是<span class="nw">问卦•梅花易数</span><span class="nw">会员了，</span><span class="nw">还要再买吗？</span></span></summary><p>不用。梅花易数会员用同一个问卦账号登录（右上角「我的」›「登录」），黄历会员功能直接可用。反过来，只买黄历会员的，不含梅花易数的断语。</p></details>
       <details id="method"><summary><span>方法与依据</span></summary>
         <div class="method">
