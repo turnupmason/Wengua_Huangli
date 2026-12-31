@@ -1,5 +1,5 @@
 /** 自带宋体：iPhone 的 WebKit 碰到这一档缺的字，会从同一家族别的粗细里借，一句里忽粗忽细（2026-12-24：「吃饭」的「吃」、「看病」的「病」）。 */
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 import { EVENTS } from '../server/yuxiaji';
@@ -37,4 +37,10 @@ describe('宋体', () => {
     const bad = css.flatMap(([f, s]) => [...s.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, , b]) => /font: *(7|8|9)00[^;]*var\(--hd\)/.test(b) || (/font-family: *var\(--hd\)/.test(b) && /font-weight: *(7|8|9)00/.test(b))).map(([, sel]) => `${f} ${sel.trim().slice(-60)}`));
     expect(bad).toEqual([]);
   });
+});
+/** 字体重做一次就改一次名：样式里写了新名、文件没提交，线上标题会退回黑体（2026-12-31 漏过一次）。 */
+it('页面和样式里点名的字体文件都在', () => {
+  const names = ['src/serif-fan.css', 'server/zeri.ts', '../../site/huangli/index.html'].flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/(?:fan-[46]00|topic|heading|dot)-[0-9a-f]{8,10}\.woff2/g)].map((m) => m[0]));
+  expect(new Set(names).size).toBeGreaterThan(3);
+  expect([...new Set(names)].filter((n) => !existsSync(`public/assets/${n}`) && !existsSync(`../../site/huangli/${n}`))).toEqual([]);
 });
