@@ -105,6 +105,13 @@ describe('第二十七轮：择日师、丧家、编审', () => {
     expect(html('')).toMatch(/离婚、办离婚手续[\s\S]{0,200}照约好的那天去办/);
   });
   it('考试那天自己就是次吉，不说往后这些天里没有', () => { expect(html('kaoshi')).toContain('在这之前没有上吉、次吉的工作日'); });
+  it('装修、安门好日子在周末的月份另给工作日；调休上班写明；表里写的是等级最高里最早的一天', () => {
+    const y = html('zhuangxiu').split('id="year"')[1].replace(/<[^>]+>/g, ''); expect(y).toContain('要工作日，用6月16日（次吉）'); expect(y).toContain('大陆调休上班'); expect(y).toContain('等级最高里最早的一天');
+    expect(html('anmen').split('id="year"')[1].replace(/<[^>]+>/g, '')).toContain('要工作日，用3月9日（上吉）');
+  });
+  it('安床和入宅谁先谁后写明，给两样都合适的日子', () => { for (const p of ['banjia', 'anchuang']) { const t = html(p).replace(/<[^>]+>/g, ''); expect(t, p).toContain('安床可以和入宅同一天，也可以早几天先安好，两样都合适的有1月23日（周六）、4月17日（周六）'); expect(t).not.toContain('{{'); } });
+  it('搜安财神、财神爷指到安神位；铺面指到签约；收银台有着落', () => { for (const w of ['安财神', '财神爷']) expect(keys('/huangli/zeri/chuhuo'), w).toContain(w); expect(keys('/huangli/zeri/qiyue')).toContain('铺面'); expect(html('')).toContain('摆收银台'); });
+  it('海外会不同的不只交节气', () => expect(html('banjia/2027-11')).toContain('交节气、上下弦、初一十五前后'));
   it('盖房三件能排单、看样单；白事图例不说好日子', () => {
     for (const p of ['xiuzao', 'shangliang', 'shuzhu']) expect(html(p), p).toContain('#/pro?sample=zaozang');
     expect(html('chubin').match(/<p class="legend">.*?<\/p>/)![0]).not.toContain('好日子');
