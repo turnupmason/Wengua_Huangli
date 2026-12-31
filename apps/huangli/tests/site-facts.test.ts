@@ -52,8 +52,8 @@ describe('数字', () => {
     expect(text(body)).toContain(`${groups.length} 类是：${groups.join('、')}。`);
   });
   it('推算免费几次：和 App 里记次数的同一份', () => {
-    expect(body).toContain(`<div><dt>解梦</dt><dd>每天免费 ${DAILY_COUNT.jiemeng} 个梦</dd></div>`);
-    expect(body).toContain(`<div><dt>小六壬</dt><dd>每天免费 ${DAILY_COUNT.xiaoliuren} 次</dd></div>`);
+    expect(body).toContain(`<div><dt><a class="ml" href="/huangli/app/#/tuisuan/jiemeng">解梦 ›</a></dt><dd>每天免费 ${DAILY_COUNT.jiemeng} 个梦</dd></div>`);
+    expect(body).toContain(`<div><dt><a class="ml" href="/huangli/app/#/tuisuan/xiaoliuren">小六壬 ›</a></dt><dd>每天免费 ${DAILY_COUNT.xiaoliuren} 次</dd></div>`);
     const row = text(/<div><dt>((?:(?!<\/dt>).)*)<\/dt><dd>天天免费<\/dd><\/div>/.exec(body)![1]).split('、');
     const label = (id: string) => TOOLS.find((t) => t.id === id)!.label;
     expect(new Set(row)).toEqual(new Set([...REDO_TOOLS].map(label)));

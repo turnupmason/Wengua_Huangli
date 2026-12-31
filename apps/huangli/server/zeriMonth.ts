@@ -665,7 +665,7 @@ ${seasonDay('年后出门、返程', 'chuxing', after, '正月里没有合适的
 ${soon && soon.date < after!.date ? alsoRow('年后最早', 'chuxing', soon) : ''}${xiao ? `${alsoRow('过完元宵', 'chuxing', xiao)}<p class="note">${md(after!.date)}是元宵，想在家过完节再走的，看${md(xiao.date)}；行程定了的照常走。</p>` : ''}`;
   return {
     body: `${hero(`${s.year}年过年哪天出行`, '年前回家、年后返程，各看一天。', [HOME, ['过年哪天出行']])}<div class="in two">
-${today <= eve ? `<div>${seasonDay('年前回家', 'chuxing', before, '年前一个月没有合适的日子。行程定了照常走，挑个好时辰出门。', today).replace('赶着回家的选这天。', '赶着回家的选这天；从海外飞回来常要跨一天，这天走，到家多半已是初一。')}
+${today <= eve ? `<div>${seasonDay('年前回家', 'chuxing', before, '年前一个月没有合适的日子。行程定了照常走，挑个好时辰出门。', today).replace('赶着回家的选这天。', '赶着回家的选这天；从海外飞回来常要跨一天，这天走，到家多半已是初一。' + (before?.date === eve ? `想赶年夜饭的，从美国、加拿大直飞也要<span class="nw">${md(plus(eve, -1))}</span>上午走，转机的再早一天。` : ''))}
 ${earlier ? `<section class="card list"><h2>想早点走的</h2><ul class="rows">${[earlier, ...[-2, -1].map((n) => judged('chuxing', plus(eve, n))).filter((d) => d.date >= today)].map((d) => dayRow(d === earlier ? '早些走' : dayFacts(d.date).lunarLabel.replace(/^农历/, ''), `${pickUrl('chuxing', d.date.slice(0, 7))}&d=${d.date}`, { date: d.date, tier: tierOf(d) }, [lateSay(d, 'chuxing') ?? '', banSay(d.date), /凶/.test(tierOf(d)) ? '票定了的照常走' : ''])).join('')}</ul>${((a, b) => (a <= b && !eachDay(a, b).some((d) => isGood(judged('chuxing', d))) ? `<p class="note">${md(a)}到${md(b)}没有合适的，票定了的照常走。</p>` : ''))(plus(earlier.date, 1), plus(eve, -3))}</section>` : ''}</div>
 <div class="rt">${back}</div>` : `<div>${back}</div>`}
 <section class="plain"><h2>票已经买好了，那天不好怎么办</h2><p>照常走，不用改签。古书说的「出行」是古时出远门，如今坐车、坐飞机，看好天气和时间就行；想图个吉利，挑当天的好时辰出门。${md(s.from)}是正月初一，走亲戚拜年不用挑日子。</p>
