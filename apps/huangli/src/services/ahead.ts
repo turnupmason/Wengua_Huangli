@@ -6,7 +6,7 @@ import type { Near } from '../domain/nearBest';
 import { ZANG_EV } from '../domain/calendarShare';
 import { cardBase, cardRows, cutBefore, nearBetter, type CardOpts } from '../domain/pickCard';
 import { fetchOften, fetchTeaser, type OftenItem, type Teaser } from './api';
-import { kidSkip, springSkip, yearEnd } from '../domain/nearBest';
+import { kidSkip, offSkip, springSkip, yearEnd } from '../domain/nearBest';
 import { readFamily } from './family';
 import { holidayDefault } from './holidayRegion';
 import { LITTLE } from '../domain/homeSay';
@@ -44,7 +44,7 @@ export const skipDays = (e: EventId, from: string, jia: Jia, today: string, off:
   if (due) return Array.from({ length: 62 }, (_, i) => plus(due, i - 21)).filter((d) => d >= from);
   if (e !== 'zhuangxiu') {
     const ding = e === 'jiaqu' ? openDates(today).find((x) => x.event === 'dinghun')?.date : undefined; // 定了订婚的，婚礼从订婚以后推（N25f-5）
-    const spring = ZANG_EV.has(e) /* 丧事等不得 */ ? undefined : springSkip(e, from, 400) /* 选日子从这个月 1 日数起：十二月里只数 62 天，数不到二月的过年，推了正月初三（N23f-2） */;
+    const spring = ZANG_EV.has(e) /* 丧事等不得 */ ? undefined : [...new Set([...offSkip(e, from, off), ...springSkip(e, from, 400)])] /* 选日子从这个月 1 日数起：十二月里只数 62 天，数不到二月的过年，推了正月初三（N23f-2） */;
     // 考试、手术、婚礼那天（和考前一天）不推去理发、约饭：首页小格、「往后几天」、理发页同一天（31d-1、r06-32-2）
     const big = LITTLE.has(e) ? [...openDates(today).flatMap((x) => [plus(x.date, -1), x.date]), ...Array.from({ length: 62 }, (_, i) => plus(from, i))].filter((d, i, all) => d >= from && all.indexOf(d) === i && noLittle(today, d, e)) : [];
     if (!jia.kids?.some((k) => k.birth)) big.push(...kidSkip(e, from, 400)); // 填了宝宝生日的，冲不冲按那个生日判

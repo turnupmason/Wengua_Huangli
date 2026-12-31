@@ -54,8 +54,11 @@ export const springSkip = (e: string, from: string, n: number) => Array.from({ l
 const yearFrom = (d: string) => Number(d.slice(0, 4)) - (d.slice(5) < '02-04' ? 1 : 0); // 立春只差一天，多大本来就是约数，不为它把立春时刻表带进首屏
 const KID_AGE: Record<string, [number, number]> = { manyue: [28, 45], bairi: [95, 115], titai: [28, 115] };
 export const kidSkip = (e: string, from: string, n: number): string[] => (KID_AGE[e] ? Array.from({ length: n }, (_, i) => new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)).filter((d) => KID_AGE[e].some((age) => zhiAt(yearFrom(new Date(Date.parse(d) - age * 864e5).toISOString().slice(0, 10)) - 4) === CHONG(dayGz(d)[1]))) : []);
+/** 请工人到家里来做的几件：放假约不到人、邻居在家，那几天不当头一个推，和室内装修一样（第二十八轮盲审 j22：修厨房推了正月初四）。只动先后，等级不变。 */
+export const HOME_WORK: ReadonlySet<string> = new Set(['zhuangxiu', 'anmen', 'xiuchu', 'zuoce', 'nibi', 'chaiwu']);
+export const offSkip = (e: string, from: string, off: (d: string) => boolean): string[] => (HOME_WORK.has(e) ? Array.from({ length: 400 }, (_, i) => new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)).filter(off) : []);
 /** 什么资料都没有的人，选日子不推的那几天（全的在 services/ahead.ts skipDays，没资料时两处一样，tests/first-load.test.tsx）。 */
-export const skipPlain = (e: string, from: string, off: (d: string) => boolean): string[] | undefined => (e === 'zhuangxiu' ? Array.from({ length: 62 }, (_, i) => new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)).filter(off) : ZANG_EV.has(e) ? undefined : [...springSkip(e, from, 400), ...kidSkip(e, from, 400)]);
+export const skipPlain = (e: string, from: string, off: (d: string) => boolean): string[] | undefined => (e === 'zhuangxiu' ? Array.from({ length: 62 }, (_, i) => new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)).filter(off) : ZANG_EV.has(e) ? undefined : [...new Set([...offSkip(e, from, off), ...springSkip(e, from, 400), ...kidSkip(e, from, 400)])]);
 /** 这天是不是除夕：推到它就写明（N18-G）。 */
 export const isEve = (d: string) => nextSpring(d) === new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10);
 /** 同一个月写「23日」，别的月写「1月23日」。 */

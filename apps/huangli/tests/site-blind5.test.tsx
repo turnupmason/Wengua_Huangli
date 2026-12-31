@@ -6,9 +6,11 @@ import { kidSkip, skipPlain } from '../src/domain/nearBest';
 import { approxBoth, fxRegion } from '../src/domain/products';
 import { skipDays } from '../src/services/ahead';
 import { TU_WANG, isTuWang } from '../server/yuxiaji';
-import { URGENT_SANG, compareZonghe, tierOf, type EventId } from '../src/domain/almanacShared';
+import { URGENT_SANG, compareZonghe, noHourDay, tierOf, type EventId } from '../src/domain/almanacShared';
 import { answerOf, zeriPage } from '../server/zeri';
-import { MONTH_TOPICS, monthPage, monthWindow, wedMonth, type WedYear, oneCount } from '../server/zeriMonth';
+import { MONTH_TOPICS, monthPage, monthWindow, weddingPick, wedMonth, type WedYear, oneCount } from '../server/zeriMonth';
+import { publishedHoliday } from '../src/domain/holidayTables';
+import { WORK_FIRST } from '../src/services/pickArgs';
 import { SAMPLES } from '../src/domain/sampleSheet';
 
 const first = (ev: EventId, m: string) => [...eventMonth(m, ev).days].sort(compareZonghe)[0];
@@ -35,9 +37,9 @@ describe('第二十五轮：头几位问到的', () => {
     expect(html('')).toContain('兔鸡相冲');
   });
   it('订婚全年表每行写冲谁', () => expect(html('dinghun').match(/冲[鼠牛虎兔龙蛇马羊猴鸡狗猪]/g)!.length).toBeGreaterThanOrEqual(11));
-  it('拆旧和室内装修分得清；元旦约不到人的给上班日', () => {
+  it('拆旧和室内装修分得清；元旦工人不开工，头一个推后面的', () => {
     expect(html('chaiwu')).toContain('href="/huangli/zeri/zhuangxiu">室内装修</a>');
-    expect(html('chaiwu')).toMatch(/约不到人的看/);
+    expect(html('chaiwu')).toContain('那天放假，工人多半不开工');
   });
 });
 
@@ -287,4 +289,48 @@ describe('第二十八轮盲审 j18、j20', () => {
     expect(page('chuxing')).toMatch(/7月11日（周日）[^上]{0,40}这个钟点赶不上的，用7月23日（周五，也是上吉）/);
   });
   it('没列全的好日子，说清月历上要逐天点', () => { expect(page('chuxing/2027-07')).toContain('其余1天在月历上逐天点开看，免费；会员整月一次标全'); });
+});
+
+describe('第二十八轮盲审 j21、j22、j23', () => {
+  const now = new Date('2026-12-31T04:00:00Z');
+  const html = (p: string) => zeriPage(`/zeri/${p}`, false, now)!.html;
+  const page = (p: string) => html(p).replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>|\u2060/g, '').replace(/\s+/g, '');
+  it('要上班办的事：头一张卡「要工作日用」、标题、全年表给同一天', () => {
+    let n = 0;
+    for (const t of MONTH_TOPICS.filter((x) => WORK_FIRST.has(x.ev))) for (const m of monthWindow('2026-12-31')) {
+      const s = page(`${t.slug}/${m}`), title = /<title>([^<]*)/.exec(html(`${t.slug}/${m}`))![1], alt = /工作日看(\d+月\d+日)/.exec(title)?.[1], say = /放假，要工作日用(.*?（.*?）(?:，等得及用\d+月\d+日（.*?）)?)/.exec(s)?.[1];
+      if (!say) continue;
+      n++;
+      if (alt) expect(say, `${t.slug} ${m}`).toContain(alt);
+      const row = page(t.slug).match(/要工作日，用\d+月\d+日/g)?.map((x) => x.slice(6)).find((x) => x.startsWith(`${Number(m.slice(5))}月`));
+      if (row) expect(say, `${t.slug} ${m} 全年表`).toContain(row);
+    }
+    expect(n).toBeGreaterThan(3);
+  });
+  it('全年一览：周六那天是「平」的，工作日也有「平」就写出来', () => {
+    const s = page('shangren');
+    expect(s).toContain('要工作日，用2月26日（平）');
+    expect(s).not.toContain('这个月工作日没有好日子');
+  });
+  it('请工人到家里做的，放假那天不当头一个推，官网、App 同一份', () => {
+    const off = (d: string) => ((h) => !!h && !h.work)(publishedHoliday(d, 'cn'));
+    for (const ev of ['zhuangxiu', 'anmen', 'xiuchu', 'zuoce', 'nibi', 'chaiwu'] as EventId[]) {
+      expect(skipPlain(ev, '2026-12-01', off), ev).toEqual(skipDays(ev, '2026-12-01', {}, '2026-12-31', off));
+      const d = answerOf(ev, '2026-12-31', monthWindow('2026-12-31').slice(0, 3).map((m, i) => teaserOf(m, ev, undefined, i ? null : '2026-12-31', undefined, undefined, false, '2026-12-31', undefined, 'month'))).date!;
+      expect(off(d), `${ev} ${d}`).toBe(false);
+    }
+  });
+  it('「更早的那天也是」只用在同一等级', () => {
+    for (const ev of ['anzao', 'zhuanglian', 'anmen', 'xiuchu']) { const m = /<b class="seal[^>]*>(上吉|次吉|平)<\/b>/.exec(html(ev))![1], x = /更早的.{0,14}也是「(..?)」/.exec(page(ev))?.[1]; if (x) expect(x, ev).toBe(m); }
+  });
+  it('结婚：新郎的生肖让这天再降一等的，页面写的和两人都填上的一样', () => {
+    for (const m of ['2027-02', '2027-05', '2027-06', '2027-09']) {
+      const w = weddingPick(m, null), solo = Object.fromEntries(w.good!.map((b) => [b, tierOf(eventMonth(m, 'jiaqu', { bride: b }).days.find((d) => d.date === w.date)!)]));
+      const him = [...'子丑寅卯辰巳午未申酉戌亥'].filter((g) => !w.groomBad!.includes(g));
+      const low = him.filter((g) => w.good!.some((b) => { const j = eventMonth(m, 'jiaqu', { bride: b, groom: g }).days.find((d) => d.date === w.date)!; return tierOf(j) !== solo[b] && !noHourDay(j); }));
+      expect(w.lowHim, m).toEqual(low);
+    }
+    expect(page('jiaqu/2027-02')).toContain('新郎属鼠、龙、猴：再降一等');
+    expect(page('jiaqu/2027-02')).toContain('填上新郎的生肖，钟点可能变');
+  });
 });
