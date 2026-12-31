@@ -215,7 +215,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
   const startedHomeId = useRef<string | null>(null);
   const [list, setList] = useState<Commission[]>(() => loadCommissions());
   // 出过单子的照上一张先选好（还能改），不用每张再答一遍
-  const [startHome, setStartHome] = useState<boolean | null>(() => (new URLSearchParams(query).get('mode') === 'family' ? true : list[0] ? !!list[0].home : null));
+  const [startHome, setStartHome] = useState<boolean | null>(() => (new URLSearchParams(query).get('mode') === 'family' ? true : new URLSearchParams(query).get('mode') === 'client' ? false : list[0] ? !!list[0].home : null));
   // 刚删掉的一份（可撤回）；存不下时提示（第三轮 u5、m2）
   const [trash, setTrash] = useState<Commission | null>(null);
   const [saveErr, setSaveErr] = useState(false);

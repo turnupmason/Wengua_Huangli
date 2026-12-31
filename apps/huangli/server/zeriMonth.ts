@@ -154,14 +154,24 @@ function booksSay(ev: EventId, j: AlmanacJudgedData, head = '', noHour = false /
   const why = lead ? [lead, fd].filter(Boolean).join('；') : [no ? `${rows.filter((r) => r.says === 'yes').length} 部书说可以，${no}说不宜${((o) => (o ? `；${o.name}说这天「${o.day}」，没点名这件事，不算票` : ''))(rows.find((r) => r.says === 'mute' && /凶|不/.test(r.day ?? '') && !r.name.includes('剋择')))}` : also.includes('差在') ? tally.replace('，没有说忌的', '') : fd ? tally.replace('，没有说忌的', '') : tally, fell ? twoSay : '', fell ? also.replace(/^好在[^；]*；/, '' /* 正说为什么降，不插一句好话 */).replace('只有它提，降一等', `只有它提，降一等，成了${tierOf(j)}`) : ev === 'fuzang' ? also.replace(/差在(.宿)值日，安葬古书说忌/, '这天$1值日，古书说忌安葬；附葬也算下葬，所以降一等') : also, su && !also.includes('老说法不吉') && !also.includes(su.slice(3, 5)) /* 前头「差在虚宿值日」已说过，不再说「只提醒」 */ ? /[奎昴星]宿|星日马/.test(su) && !ZANG_EV.has(ev) && !/^(jiaqu|dinghun)$/.test(ev) ? '' /* 这三宿歌诀说造作大吉，忌的是安葬、婚嫁 */ : `${ZANG_EV.has(ev) ? su.replace(/，老说法不吉/, /[牛娄鬼]宿/.test(su) ? `是殡葬忌用的七宿之一${su.includes('鬼') ? '，也有歌诀说安葬吉' : ''}` : '，老说法安葬不吉') : su}，只提醒${ZANG_EV.has(ev) && /[房虚昴星]宿/.test(su) ? '（安葬、附葬才因此降一等）' : /^(anzang|fuzang)$/.test(ev) ? '（逢房、虚、昴、星四宿才降一等）' : ''}` : '', /* 介绍页写「一两票宜通常是次吉」：两票就上吉的说明白 */ fell ? '' : twoSay, fd].filter(Boolean).join('；');
   return `<div class="qian"><h3>${head || `八部书${n9 ? `加上${rows.map((r) => r.name).filter((x) => !(RATING_BOOKS as readonly string[]).includes(name(x))).join('')}，` : ''}怎么说这一天`}</h3>
 <ol${n9 ? ' class="nine"' : ''}>${[...RATING_BOOKS, ...rows.map((r) => name(r.name)).filter((x) => !(RATING_BOOKS as readonly string[]).includes(x))].map((b) => { const r = rows.find((x) => name(x.name) === b)!, [cls, t] = SAYS[r.says]; return `<li class="${cls}"><b class="shu">${b}</b><i${cls === 'mu' || (r.day && r.says === 'yes') ? ' class="shu"' : ''}>${r.also && r.says !== 'yes' /* 说宜的章里只写「宜」，另说的写在下面一句 */ ? '另说不宜' : r.day?.split('，')[0].replace(/^小用$/, '小事可用') ?? (b === '剋择讲义' && r.says === 'mute' ? '没说忌' /* 它专查忌日：那天查过，没查到，不是没提（第十三轮盲审） */ : t)}</i>${cls === 'mu' && /吉|凶|用/.test(r.day ?? '') ? '<span class="vh">，总评，不计数</span>' : ''}</li>`; }).join('')}</ol>
-<p>${esc((why.includes('叠在一起降一等') ? why.replace('，不降等级', '，单这一条不降等级') : why).replace(/差在有 (\d+ 条旧讲究)/, (_m, n: string) => (why.includes('不降等级') ? `连《剋择讲义》那条，一共 ${n}` : `另有 ${n}`)).replace(/叠在一起，?降一等/, '加在一起，降一等').replace(/差在(?=《剋择讲义》说|老通书说)/, '').replace('只有它提，降一等，成了', '只有它这么说，所以只降一等，定为').replace(/「大重日」(?!（)/, '「大重日」（巳日、亥日，老讲究办丧事避开）').replace(/差在(田痕日)，(.*?)说忌下种/, '这天是$1，$2都说忌下种').replace('另说这天不宜渔猎', '另说这天不宜渔猎，取放生的意思，只提醒，不减它那一票').replace('《鳌头通书》《永吉通书》说忌下种、插秧', '《鳌头通书》讲种植的一章和《永吉通书》说忌下种、插秧，降一等').replace(/。$/, ''))}。</p>${rows.some((r) => r.day) ? `<details class="why"><summary>这些字怎么看</summary><p>没点名这件事、只提了小忌的（图上淡色），不计数；《协纪》《诹吉便览》同源，合算一部；写着吉凶的，是那部书给这一天的总评；写「另说不宜」「忌某某」的，说的是相近的事，只提醒，不计数。黄道、黑道只在同一等里排先后，不改等级；《剋择讲义》专查忌日，写「没说忌」的，是那天没有它的忌。干支后面的「某日」（如开日、成日）是十二值日的名字；「煞南」是说这天煞在南方。《臞仙》只评日子：评到「上吉」算一票宜，评到凶日算一票忌，其余不算。${/小忌|只提醒|旧讲究/.test(why) ? '某某日、某宿，是老书给忌日、星宿起的名字；写着「只提醒」的不影响等级，「小忌」单独一条也不影响。' : ''}${lateSay(j, ev) && !noHour ? '写「只有几点能用」的，是白天别的时辰评下来不宜；点进去看每个时辰为什么。' : ''}</p></details>` : ''}</div>`;
+<p>${esc((why.includes('叠在一起降一等') ? why.replace('，不降等级', '，单这一条不降等级') : why).replace(/差在有 (\d+ 条旧讲究)/, (_m, n: string) => (why.includes('不降等级') ? `连《剋择讲义》那条，一共 ${n}` : `另有 ${n}`)).replace(/叠在一起，?降一等/, '加在一起，降一等').replace(/差在(?=《剋择讲义》说|老通书说)/, '').replace('只有它提，降一等，成了', '只有它这么说，所以只降一等，定为').replace(/「大重日」(?!（)/, '「大重日」（巳日、亥日，老讲究办丧事避开）').replace(/差在(田痕日)，(.*?)说忌下种/, '这天是$1，$2都说忌下种').replace('另说这天不宜渔猎', '另说这天不宜渔猎，取放生的意思，只提醒，不减它那一票').replace('《鳌头通书》《永吉通书》说忌下种、插秧', '《鳌头通书》讲种植的一章和《永吉通书》说忌下种、插秧，降一等').replace(/。$/, ''))}。</p>${rows.some((r) => r.day) ? `<details class="why"><summary>这些字怎么看</summary><ul>${[
+    '没点名这件事、只提了小忌的（图上淡色），不计数；写着吉凶的，是那部书给这一天的总评',
+    '写「另说不宜」「忌某某」的，说的是相近的事，只提醒，不计数',
+    '《协纪》《诹吉便览》同源，合算一部',
+    `《剋择讲义》专查忌日，写「没说忌」的，是那天没有它的忌${/^(chubin|rulian)$/.test(ev) ? '；《永吉通书》这里只列要避开的日子，都没犯就算宜' : ''}`,
+    '《臞仙》只评日子：评到「上吉」算一票宜，评到凶日算一票忌，其余不算',
+    '黄道、黑道只在同一等里排先后，不改等级',
+    `干支后面的「某日」（如开日、成日）是十二值日的名字；「煞${dayFacts(j.date).sha}」是老讲究说这天的凶煞在${dayFacts(j.date).sha}边，动土、搬动别往那边去，说的不是大门朝哪，这里不因它改等级`,
+    /小忌|只提醒|旧讲究/.test(why) ? '某某日、某宿，是老书给忌日、星宿起的名字；写着「只提醒」的不影响等级，「小忌」单独一条也不影响' : '',
+    lateSay(j, ev) && !noHour ? '写「只有几点能用」的，是白天别的时辰评下来不宜；点进去看每个时辰为什么' : '',
+  ].filter(Boolean).map((x) => `<li>${x}。</li>`).join('')}</ul></details>` : ''}</div>`;
 }
 /** 钟点说的是哪一刻：几件要忙一整天的写明，免得以为整天都要卡在那几个钟点里（第十四轮盲审）。 */
 const MOMENT: Partial<Record<EventId, string>> = { banjia: '钟点说的是一家人进新家门那一刻，家具前后搬都行', zhuangxiu: '钟点说的是开工动手那一刻，之后照常施工', dongtu: '钟点说的是头一锹下去那一刻，之后照常施工', anmen: '钟点说的是把门装上去那一刻', anzao: '钟点说的是灶台落位那一刻', anchuang: '钟点说的是把床摆到位那一刻' };
 /** 请客吃酒不排钟点（decisive.ts NO_HOUR），卡片上说一句，免得以为漏了（第十八轮盲审 z05）。 */
 const PARTY = new Set<EventId>(['yanke', 'manyue', 'bairi']);
 /** 没有「只有几点能用」的，给一段好钟点，和免费预告里那一段同一个（hourAt）。 */
-const clockSay = (ev: EventId, j: AlmanacJudgedData) => { if (PARTY.has(ev)) return '<p>摆酒不挑钟点，中午、晚上都行。</p>'; const h = soonSay(ev, j.date) ? '' : hourAt(ev, j.date, j.cautions).hour ?? '', at = /点$/.test(h) ? `挑钟点的，可选 ${nw(h)}` : '', m = MOMENT[ev]; return at || (m && soonSay(ev, j.date)) ? `<p>${[at, m].filter(Boolean).join('；')}。</p>` : ''; };
+const clockSay = (ev: EventId, j: AlmanacJudgedData) => { if (PARTY.has(ev)) return '<p>摆酒不挑钟点，中午、晚上都行。</p>'; const h = soonSay(ev, j.date) ? '' : hourAt(ev, j.date, j.cautions).hour ?? '', at = /点$/.test(h) ? `挑钟点的，可选 ${nw(h)}` : '', m = MOMENT[ev] ?? (/^(rulian|chubin|anzang|fuzang)$/.test(ev) && !h && !soonSay(ev, j.date) ? '白天多数时辰都能用，照家里和殡仪馆排的来' : ''); return at || (m && (!MOMENT[ev] || soonSay(ev, j.date))) ? `<p>${[at, m].filter(Boolean).join('；')}。</p>` : ''; };
 /** 黄历里不登录就能看每部书原话的那几天：当月最好的一天、头一行推的那天（同一个 teaserOf）。别的日子按钮不说「原话」（第十五轮盲审：点进去写要会员）。 */
 export const bookFree = (ev: EventId, d: string, today: string): boolean => ((t) => t.best?.date === d || t.lead?.date === d)(teaserOf(d.slice(0, 7), ev, undefined, today || null, undefined, undefined, false, today || undefined, undefined, 'now', undefined, undefined, siteSkip(ev, d.slice(0, 7))));
 /** 一个日子的答案：大日期、等级、几点能用、冲谁，八部书各说什么，点进去看原话。按事页、按月页、应季页同一张。today 给了才写还有几天。 */
@@ -172,12 +182,12 @@ export function dayCard(ev: EventId, j: AlmanacJudgedData, lab: string, href: st
 <p class="day${year ? ' yr' : ''}"><b class="d">${year ? yearOf(j.date) : ''}${day(j.date)}</b>${seal(tierOf(j))}${onlySay(soonSay(ev, j.date))}</p>
 ${end ? `<p class="note" hidden>今天的好钟点过了。</p><script>(function(n){n.hidden=!wgLate('${today}',${end})})(document.currentScript.previousElementSibling)</script>` : ''}${clockSay(ev, j)}<p>${chongLine(j, false, ev)}。</p>${say((x) => x.startsWith('今天（'))}${notes(ev, j)}${say((x) => !x.startsWith('今天（')) /* 说别的日子的放后面：原来后头接「这天逢杨公忌」，像在说别的那天（第十四轮盲审） */}
 ${booksSay(ev, j)}
-<p>${bookFree(ev, j.date, today) ? `<a class="btn" href="${href}&amp;bk=1">看${md(j.date)}每部书的原话 ›</a><a class="ml" href="${href}">定下这天、加到日历 ›</a>` : `<a class="btn" href="${href}">定下${md(j.date)}、加到日历 ›</a>`}</p></section>`;
+<p>${bookFree(ev, j.date, today) ? `<a class="btn" href="${href}&amp;bk=1">看${md(j.date)}每部书的原话 ›</a><a class="ml" href="${href}&amp;ding=1">定下这天、加到日历 ›</a>` : `<a class="btn" href="${href}&amp;ding=1">定下${md(j.date)}、加到日历 ›</a>`}</p></section>`;
 }
 /** 一行一个日子：左边哪一段，中间日期和小字，右边等级，整行能点。notes 头一句说几点能用的标赭色。 */
 export const dayRow = (lab: string, href: string, d: { date: string; tier: ZongTier } | undefined | null, notes: string[] = [], none = '没有合适的日子', year = false) => ((wide: string) => `<li><a href="${href}"><b class="lab">${lab}</b>${d
   ? `<span class="yd">${year ? `<span class="yy">${d.date.slice(0, 4)}年</span>` : ''}${day(d.date)}${notes.filter((x) => x && x !== wide).flatMap((x) => x.split(/；(?=[^；大]*放假)/)).map((x) => `<small${/能用$/.test(x) ? ' class="only"' : /^大陆|^[^；]{2,6}放假/.test(x) && CNH(x) ? ' class="cnh"' : ''}>${lastHour(x)}</small>`).join('')}</span>${seal(d.tier)}${wide ? `<small class="wide">${lastHour(wide)}</small>` : ''}`
-  : `<span class="yd none">${none}</span>`}</a></li>`)(notes.find((x) => /^也能用|另有.*、|^另有/.test(x)) ?? '' /* 列好几天的，另起一行占满，不挤在中间一窄条 */);
+  : `<span class="yd none">${none}</span>`}</a></li>`)(notes.find((x) => /^也能用|另有.*、|^另有|^共/.test(x)) ?? '' /* 列好几天的，另起一行占满，不挤在中间一窄条 */);
 /** 给在世的老人备的几件：正冲的年份往回列到一百来岁，年轻人不列（第十六轮盲审：漏了 1936 年）。 */
 const OLD = /^(shoumu|shengji|caishouyi)$/;
 /** 冲谁：正冲的那几年出生的写出来，其他同属相的影响小，和 App 冲煞栏同一个口径（leafExplain.ts）。 */
@@ -270,7 +280,7 @@ export function yearCard(t: MonthTopic, today: string, known: Record<string, Par
   });
   const none = rows.filter((r) => !r.good && r.flat).length, empty = rows.filter((r) => !r.good && !r.flat).length;
   return `<section class="card list" id="year"><h2><span class="nw">${year}年${t.name}吉日，</span><span class="nw">全年一览</span></h2>
-<p>每个月写等级最高的一天。${WORK_FIRST.has(t.ev) ? '工作日按大陆的放假、调休算；人在海外的，看当地哪天办公。' : ''}${none ? `有 ${none} 个月只有「平」，可以考虑。` : ''}${empty ? `有 ${empty} 个月一天合适的都没有。` : ''}</p>
+<p>每个月写等级最高的一天，一样高的先写早的。${WORK_FIRST.has(t.ev) ? '工作日按大陆的放假、调休算；人在海外的，看当地哪天办公。' : ''}${none ? `有 ${none} 个月只有「平」，可以考虑。` : ''}${empty ? `有 ${empty} 个月一天合适的都没有。` : ''}</p>
 <ul class="rows">${rows.map((r) => r.html).join('')}</ul>${none ? legend(rows.map((r) => r.html).join('')) : ''}
 <details class="why"><summary>一样高的，怎么选这一天</summary><p>先写不逢清明、过年和民间忌讳、白天有好钟点的，再看哪天早；逢上的都写明。${rows.some((r) => !r.good && r.flat) ? '只有「平」的月份，先写书上忌讳轻的那天。' : ''}</p></details>
 <p><a class="ml" href="${topicUrl(t)}${t.ev === 'kaoshi' ? '&zx=1' : ''}&year=1${n && `&n=${encodeURIComponent(n)}`}">存成一张长图 ›</a></p>
@@ -353,7 +363,7 @@ ${p.flat ? `<p>${p.top ? '另有' : '有'} ${p.flat} 天是「平」${((ds) => (
   };
   const tier = tierOf(here), ny = (d: string) => (d.slice(0, 4) === month.slice(0, 4) ? '' : `${d.slice(0, 4)}年`);
   return {
-    ans: ansOr, html, few, card: cardPath(here.date, tier, t.ev), title: soon ? `最近能办的是${ny(here.date)}${day(here.date)}` : off ? `${day(here.date)}${p.lead ? early : good(tier) ? '最好' : '可以考虑'}，工作日看${ny(off.date)}${md(off.date)}` : p.lead ? `${day(here.date)}${early}、${md(p.best!.date)}${tier === tierOf(p.best!) ? `也是${tier}` : '最好'}` : `${day(here.date)}${good(tier) ? '最好' : '可以考虑'}`,
+    ans: ansOr, html, few, card: cardPath(here.date, tier, t.slug), title: soon ? `最近能办的是${ny(here.date)}${day(here.date)}` : off ? `${day(here.date)}${p.lead ? early : good(tier) ? '最好' : '可以考虑'}，工作日看${ny(off.date)}${md(off.date)}` : p.lead ? `${day(here.date)}${early}、${md(p.best!.date)}${tier === tierOf(p.best!) ? `也是${tier}` : '最好'}` : `${day(here.date)}${good(tier) ? '最好' : '可以考虑'}`,
     desc: `${ym(month)}${t.doing}，${soon ? `${rest && '剩下的日子'}没有上吉、次吉，最近能办的` : p.lead ? `${early}的${tier}日子` : good(tier) ? '最好的一天' : '没有上吉、次吉，相对好的'}是${ny(here.date)}${day(here.date)}${p.lead && !soon ? '' : `，${tier}`}${lateOf(t.ev, here)}：${plainVotes(here.zonghe!).replace('只有《玉匣记》说不宜', '只有《玉匣记》不取这天').replace(/^说到的 (\d+) 部古书都说可以$/, '$1 部书说可以')}，冲${animals([chongZhi(here.ganzhi)])}。${BOOKS_N}择日书一起看，说法不一也照实写。`,
   };
 }
@@ -390,7 +400,7 @@ const plainDay = (d: AlmanacJudgedData) => !sujiNames(d.cautions).length && !qin
 export const zhouSay = (f: { lunarDay: number; lunarMonthDays: number }) => { const k = (f.lunarDay - 1) % 8, p = '夫姑堂翁第灶妇厨'[f.lunarMonthDays === 30 ? k : (14 - k) % 8]; return p === '翁' || p === '姑' ? `<p class="note">嫁娶周堂值「${p}」：老规矩新人进门时${p === '翁' ? '公公' : '婆婆'}先避一避，等新人坐了床再回来；${p === '翁' ? '公公' : '婆婆'}已不在的不用管。只提醒，不改等级。</p>` : ''; };
 const CN = (n: number) => ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'][n];
 /** 「这天逢披麻日，……；介意的用哪天」。 */
-const wedSuji = (w: { date?: string; sj?: string; good?: string[]; clean?: [string, string[]] }, she: string, url: (d: string) => string) => { const [, sj, why] = /^(.*?)(?:（(.*)）)?$/.exec(w.sj ?? '')!; return sj ? `<p class="note">这天逢${sj}，${/不/.test(why ?? '') ? why : '民间有忌讳'}，${w.clean ? `介意的用<a class="ml il" href="${url(w.clean[0])}">${day(w.clean[0])}</a>，属${animals(w.clean[1])}的${she}合适` : `${Number(w.date!.slice(5, 7))}月${w.good?.length ? '没有不逢的好日子，介意的换个月' : '里介意的，看下面各生肖哪天可以考虑，或换个月'}`}。</p>` : ''; };
+const wedSuji = (w: { date?: string; sj?: string; good?: string[]; clean?: [string, string[]] }, she: string, url: (d: string) => string) => { const [, sj, why] = /^(.*?)(?:（(.*)）)?$/.exec(w.sj ?? '')!; return sj ? `<p class="note">这天逢${sj}，${/不/.test(why ?? '') ? why : '民间有忌讳'}，${w.clean ? `介意的用<a class="ml il" href="${url(w.clean[0])}">${day(w.clean[0])}</a>，属${animals(w.clean[1])}的${she}合适` : `${Number(w.date!.slice(5, 7))}月${w.good?.length ? `的好日子都逢${sj}，介意的换个月` : '里介意的，看下面各生肖哪天可以考虑，或换个月'}`}。</p>` : ''; };
 function weddingMonthPick(month: string, from: string | null, cert: boolean) {
   const brides = ZODIAC.map((z) => { const r = teaserOf(month, 'jiaqu', { bride: z.zhi }, from, undefined, undefined, false, undefined, undefined, 'month', cert ? office : undefined); return { ...z, best: r.best, weekend: r.weekend }; });
   const n = new Map<string, number>();
@@ -415,7 +425,7 @@ const SEE_BRIDE = '几点能接亲，看新娘生肖';
 /** 各生肖都一样才直接写钟点（第十五轮盲审：卡片和年表各拿一个生肖的来写，同一天两个说法）。 */
 const wedHours = (m: string, w: Wedding) => ((g) => (g.length > 1 ? SEE_BRIDE : g[0] ?? ''))([...hoursBy(m, w).keys()]);
 export const wedMonth = (m: string, cert: boolean) => { const w = weddingPick(m, null, cert), l = !cert && w.date && wedHours(m, w), s = w.sj?.replace(/（.*/, ''); return { ...(w.date ? { d: w.date } : {}), n: w.good?.length ?? 0, ...(!w.good?.length && w.flat?.length ? { f: w.flat } : {}), ...(l ? { l } : {}), ...(s ? { s } : {}), ...(!cert && w.sat && !/[六日]/.test(wk(w.date!)) ? { k: w.sat[0] } : {}) }; };
-const wedYearCard = (t: MonthTopic, win: string[], wed: WedYear, today: string, now?: string) => `<section class="card list" id="year"><h2><span class="nw">往后一年，</span><span class="nw">每个月哪天${t.doing}好</span></h2><p>每个月写合适的${t.cert ? '女方' : '新娘'}生肖最多的那天；没有上吉、次吉的月份，写可以考虑的「平」。${t.cert ? '' : '写的是周一到周五、又没另写周末的，那个月周末没有好日子。'}${t.cert ? '' : `${SEE_BRIDE}，点开那个月按生肖写。`}</p>
+const wedYearCard = (t: MonthTopic, win: string[], wed: WedYear, today: string, now?: string) => `<section class="card list" id="year"><h2><span class="nw">往后一年，</span><span class="nw">每个月哪天${t.doing}好</span></h2><p>每个月写合适的${t.cert ? '女方' : '新娘'}生肖最多的那天；没有上吉、次吉的月份，写可以考虑的「平」。${t.cert ? '' : '只写了周一到周五的，是那个月周末没有好日子。'}${t.cert ? '' : '几点能接亲，因新娘的生肖而不同；点开那个月，里面按生肖列出。'}</p>
 <ul class="rows">${win.map((m) => { const yy = (k: string) => (k.slice(5) === '01' || k === win[0] || k === win[win.length - 1] ? `<span class="yy">${k.slice(0, 4)}年</span>` : ''), x0 = wed[`${m}${t.cert ? 'c' : ''}`], x = x0?.d && x0.d < today ? undefined : x0 /* 这个月那天已经过了 */; return `<li><a href="${BASE}/${t.slug}/${m}"${m === now ? ' aria-current="page"' : ''}><b class="lab">${yy(m)}${Number(m.slice(5))}月</b>${x?.d && (x.n || x.f) ? `<span class="yd">${day(x.d)}${x.n ? (x.s ? `<small>逢${x.s}</small>` : '') : `<small>属${animals(x.f!)}可以考虑${x.s ? `；逢${x.s}` : ''}</small>`}${x.k ? `<small>周末有${md(x.k)}</small>` : ''}${x.l && x.l !== SEE_BRIDE /* 上面说过一次，不逐行重复 */ ? `<small class="only">${lastHour(esc(x.l))}</small>` : ''}</span>${x.n ? `<b class="seal ji n">${x.n} 个合适</b>` : seal('平')}` : `<span class="yd none">${x0 && !x ? ((w) => (w.good?.length ? '剩下的日子，点开看' : w.flat?.length ? '剩下的只有「平」，点开看' : '剩下的日子没有合适的'))(weddingPick(m, today, t.cert)) : '没有合适的'}</span>`}</a></li>`; }).join('')}</ul>${t.cert ? '' : `<p><a class="ml" href="${BASE}/lingzheng">只是去领证的，看领证的日子 ›</a></p>`}</section>`;
 /** 提车、领证不带月份的，去最近有好日子的那个月。 */
 export const monthTo = (t: MonthTopic, today: string, wed?: WedYear): string => (t.cert ? (wed && monthWindow(today).find((m) => ((x) => x?.n && x.d! >= today)(wed[`${m}c`]))) || weddingAt(today.slice(0, 7), today, true).m : (nearestGood(t.ev, today)?.date ?? plus(today, 4)).slice(0, 7));
@@ -438,7 +448,7 @@ const keNameOf = (d: AlmanacJudgedData) => d.zonghe!.why.map((x) => /^《剋择�
 const badOf = (m: string, date: string, her: string[], him: string[], she: string, he: string): string => {
   const why = (c: { bride?: string; groom?: string }) => {
     const d = eventMonth(m, 'jiaqu', c).days.find((x) => x.date === date)!, say = [...d.zonghe!.why, ...d.ji].join('；'), dl = /女命(当梁|勾绞)日/.exec(d.ji.join('；'))?.[1];
-    return /这天冲新[娘郎]的生肖/.test(say) ? '这天冲到这个生肖' : /这天刑新[娘郎]的生肖/.test(say) ? '这天和这个生肖相刑' : dl ? `《玉匣记》说这天是她的「${dl}日」，不宜${MOON.test(say) ? '，行嫁月表又说这个月出嫁不利' : ''}` : MOON.test(say) ? '这天本来就不算好，行嫁月表又说这个月出嫁不利，再降一等' : '几部书合看不宜';
+    return /这天冲新[娘郎]的生肖/.test(say) ? '和这天相冲' : /这天刑新[娘郎]的生肖/.test(say) ? '和这天相刑' : dl ? `《玉匣记》说这天是她的「${dl}日」，不宜${MOON.test(say) ? '，行嫁月表又说这个月出嫁不利' : ''}` : MOON.test(say) ? '这天本来就不算好，行嫁月表又说这个月出嫁不利，再降一等' : '几部书合看不宜';
   };
   const g = new Map<string, string[]>(), add = (w: string, s: string) => g.set(w, [...(g.get(w) ?? []), s]);
   const hers = new Map(her.map((z) => [z, why({ bride: z })])), his = new Map(him.map((z) => [z, why({ groom: z })]));
@@ -471,8 +481,8 @@ export function weddingCard(month: string, from: string | null, today: string, h
   // 「上吉的新娘」「要避开的新娘」像在说人：先说谁，再说这天怎样（第十三轮盲审）
   const line = (who: string, zs: string[], say: string) => (zs.length ? `<div><dt>${who}属${animals(zs)}：</dt><dd>${say}</dd></div>` : '');
   const good = [line(she, by('上吉'), seal('上吉')), line(she, by('次吉'), seal('次吉')), line(she, w.flat, `${seal('平')} 可以考虑`)], avoid = [line(she, w.bad, NO_DAY), line(he, w.groomBad, NO_DAY)];
-  const rest = [line(she, w.lateHer, cert ? `${seal('平')} 只登记、不接亲的，照样可以用` : '白天没有好钟点'), line(he, cert ? [] /* 去登记不看接亲的钟点 */ : w.lateHim, '白天没有好钟点')], fitDl = (xs: string[]) => (xs.some(Boolean) ? `<dl class="fit">${xs.join('')}</dl>` : '');
-  return `<section class="card ans"><h2 class="lab">${moved ? `${none}。往后最近的好日子：` : zooed && !w.good.length ? `${Number(m.slice(5))}月相对好的一天` : head}${left ? cdHtml(w.date, left, moved ? '' : '，') : ''}</h2>
+  const rest = [line(she, w.lateHer, cert ? `${seal('平')} 只登记的，照样能用` : '白天没有好钟点'), line(he, cert ? [] /* 去登记不看接亲的钟点 */ : w.lateHim, '白天没有好钟点')], fitDl = (xs: string[]) => (xs.some(Boolean) ? `<dl class="fit">${xs.join('')}</dl>` : '');
+  return `<section class="card ans"><h2 class="lab">${moved ? `${none.replace(/<\/span>$/, '。</span>') /* 句号不掉到行首 */}往后最近的好日子：` : zooed && !w.good.length ? `${Number(m.slice(5))}月相对好的一天` : head}${left ? cdHtml(w.date, left, moved ? '' : '，') : ''}</h2>
 <p class="day${moved ? ' yr' : ''}"><b class="d">${moved ? yearOf(w.date) : ''}${day(w.date)}</b>${late0}</p>${cert ? `<p><a class="ml" href="${!moved ? '#zoo' : monthWindow(today).includes(m) ? `${BASE}/lingzheng/${m}#zoo` : wedUrl(cert, m) /* 那个月还没有按月页，直接去选生肖 */}">点${she}的生肖，看她哪天最好 ›</a></p>` : ''}
 <p>${chongLine(f, true)}。${w.good.length ? `${Number(m.slice(5))}月${cert ? '的工作日' : ''}里，合适的${she}生肖最多的一天，共 ${w.good.length} 个。` : `${Number(m.slice(5))}月${from ? '剩下的日子' : ''}没有上吉、次吉的，这天是「平」${w.flat.length ? `，${she}属${animals(w.flat)}的可以考虑` : ''}。${((l) => (l ? `想要好一点的，往后最近的是<a class="ml il" href="${monthWindow(today).includes(l.m) ? `${BASE}/${cert ? 'lingzheng' : 'jiaqu'}/${l.m}` : wedUrl(cert, l.m, l.w.date)}">${yearOf(l.w.date!)}${day(l.w.date!)}</a>，${l.w.good!.length} 个生肖合适。` : ''))(zooed ? laterWedding(month, cert) : undefined)}`}</p>${cert ? '' : zhouSay(f)}${wedSuji(w, she, (d) => wedUrl(cert, m, d))}
 ${fitDl([...good, ...(cert ? rest : []), ...avoid, ...(cert ? [] : rest)])}

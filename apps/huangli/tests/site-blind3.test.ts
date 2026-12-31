@@ -8,7 +8,7 @@ import { ZODIAC } from '../src/domain/almanacShared';
 import { bookRows, bookTally, bookOnly } from '../src/domain/booksSay';
 import { ziliaoOf } from '../server/b050';
 import { dayFacts } from '../server/yuxiaji';
-import { zhouTang } from '../src/domain/pro';
+import { shanText, zhouTang } from '../src/domain/pro';
 import { bookFree, dayCard, judged, weddingPick, zhouSay } from '../server/zeriMonth';
 import { typeset } from '../server/typeset';
 import { answerAt, introFan, whoSay, zeriPage, type TopicPreview } from '../server/zeri';
@@ -183,7 +183,7 @@ describe('第七轮盲审', () => {
     new Function(js)(); await new Promise((r) => setTimeout(r, 20));
     const p = document.querySelector<HTMLElement>('.bj')!;
     expect(p.hidden).toBe(false);
-    expect(p.textContent).toMatch(/^这页按北京时间，北京今天是\d+月\d+日。按你当地时间，最近的上吉日子是 4月5日（周一），只有 7–9 点能用。在当地办，看这天；替国内家人办，看下面那张卡。看4月5日 ›$/);
+    expect(p.textContent).toMatch(/^这页按北京时间，北京今天\d+月\d+日。按你当地时间，最近的上吉日子是 4月5日（周一），只有 7–9 点能用。在当地办，看这天；替国内家人办，看下面那张卡。看4月5日 ›$/);
     tz.mockRestore(); vi.unstubAllGlobals();
   });
   it('海外那句和头一张卡同一天：同在一个时区时逐件一样（安葬、收养、受封原来不同）', async () => {
@@ -325,7 +325,7 @@ describe('第十一轮盲审', () => {
   }, 120000);
   it('领证不拿接亲钟点说「没有」；洗头先说照洗；祭灶不另给当地的好日子', () => {
     const t = text(page('lingzheng/2027-02'));
-    expect(t).toMatch(/女方属猪：平只登记、不接亲的，照样可以用/);
+    expect(t).toMatch(/女方属猪：平只登记的，照样能用/);
     expect(t).toContain('只去登记、不接亲的，照样可以用');
     expect(text(page('muyu'))).toContain('平常照洗，不用挑');
     expect(page('jizao')).not.toContain('class="bj" data-e');
@@ -391,7 +391,7 @@ describe('第十三轮盲审（30 位）', () => {
     expect(/<meta name="description" content="([^"]*)/.exec(page('jiaqu/2027-02'))![1]).toMatch(/新娘属兔、马、鸡最好/);
   });
   it('不逢民间忌讳的给一天；岁破说一声；清明要同一等的给一天', () => {
-    expect(text(page('lingzheng/2027-02'))).toMatch(/这天逢[^。]*披麻[^。]*，(介意的用\d+月\d+日（\d+个生肖合适）|2月没有不逢的好日子，介意的换个月)/);
+    expect(text(page('lingzheng/2027-02'))).toMatch(/这天逢[^。]*披麻[^。]*，(介意的用\d+月\d+日（\d+个生肖合适）|2月的好日子都逢[^。]*披麻[^。]*，介意的换个月)/);
     expect(text(page('qiyue/2027-12'))).toContain('这天冲当年太岁（岁破）');
     expect(text(page('kaiye'))).toMatch(/要上吉的等6月10日/);
   });
@@ -420,7 +420,7 @@ describe('第十六轮盲审', () => {
     expect(t).toMatch(/1月15日（周五）次吉/);
     expect(t).toMatch(/1月8日，亥日，老讲究叫「重日」/);
     expect(row(html('chuling'), '2月')).not.toMatch(/除夕|2月5日|2月8日/);
-    expect(row(html('chuling'), '2月')).toContain('2月2日（岁破）');
+    expect(row(html('chuling'), '2月')).toContain('2月2日（次吉，岁破）');
   });
   it('安葬、出殡的日子写明伏断日；没写钟点的说一声', () => {
     const t = text(html('anzang'));
@@ -559,5 +559,27 @@ describe('第十九轮盲审', () => {
   it('总评不计数的，读屏也听得出来；出殡安葬只有同一个时辰的，写明要在那两小时里办完', () => {
     expect(html('kaoshi')).toMatch(/<li class="mu"><b class="shu">[^<]+<\/b><i class="shu">(?:大吉|上吉|次吉|小事可用|大凶|凶)<\/i><span class="vh">，总评，不计数<\/span>/);
     if (/出殡 (\d+–\d+ 点)；安葬 \1</.test(html('anzang').replace(/<\/?span[^>]*>|\u2060/g, ''))) expect(html('anzang')).toContain('要在那两小时里办完');
+  });
+  it('办白事几页的「周末」和黄历里免费预告是同一天', () => {
+    for (const e of ['chubin', 'rulian', 'anzang'] as const) {
+      const w = ['2026-12', '2027-01'].map((m) => teaserOf(m, e, undefined, '2026-12-31', undefined, undefined, false, '2026-12-31', undefined, 'now').weekend).find(Boolean)!;
+      const row = /<b class="lab">周末<\/b>[\s\S]*?<\/li>/.exec(zeriPage(`/zeri/${e}`, false, new Date('2026-12-31T04:00:00Z'))!.html)?.[0];
+      expect(row?.replace(/<[^>]+>|\u2060|\s/g, ''), e).toContain(`${Number(w.date.slice(5, 7))}月${Number(w.date.slice(8))}日`);
+    }
+  });
+  it('「定下这天」直接带到「就定这天」那里；日子已经定了的，各页都有入口；单子写「某山某向」', () => {
+    const kaiye = zeriPage('/zeri/kaiye', false, new Date('2026-12-31T04:00:00Z'))!.html;
+    expect(kaiye).toMatch(/&amp;ding=1">定下/);
+    expect(kaiye + zeriPage('/zeri/banjia', false, new Date('2026-12-31T04:00:00Z'))!.html).toContain('&amp;to=cal">日子已经定了，到月历上点那天');
+    expect(readFileSync('src/ui/PickView.tsx', 'utf8')).toContain("hashParam('ding') === '1' ? '.pick-this'");
+    expect(shanText({ shan: '艮', jian: '正向' })).toBe('坐艮山坤向（不兼）');
+    expect(shanText({ shan: '子', jian: '' })).toBe('坐子山午向');
+  });
+  it('提车、领证各月页的分享图写自己的名字，不写借来的那件事', () => {
+    for (const x of ['tiche', 'lingzheng']) {
+      const url = zeriPage(`/zeri/${x}/2027-03`, false, new Date('2026-12-31T04:00:00Z'))!.html.match(/og:image" content="[^"]*?app(\/s\/card\/[^"]*)/)![1];
+      expect(url).toContain(`-${x}.png`);
+      expect(cardAt(url)).not.toBeNull();
+    }
   });
 });

@@ -2999,13 +2999,15 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
                           const lines1 = lines.flatMap(([m, x]): [string, string][] => (x === '\u0000ck' ? (ck ? [['✓', ck]] : []) : [[m, x]]));
                           const kept0 = dedupeLines(c.type === 'marriage' ? lines1.map(([m, x]): [string, string] => [m, unBuild(x)]) : lines1);
                           const kept = sameTopic(kept0.flatMap(([m, x]) => oneSay([x], kept0.map(([, y]) => y).filter((y) => y !== x)).map((y): [string, string] => [m, y]))); // 第八轮二轮 pro#12：核对单同卡片
+                          if (l2 && j.zonghe && j.zonghe.base !== tierOf(j)) for (const l of kept) l[1] = l[1].replace(/^(?:还有几条旧讲究说这天不太好|另有 ?\d+ ?条旧书讲究说这天不宜)（(.+)）[，,]?[^（）]*(?:差一些|降一等)[^（）]*$/, (_a, ns: string) => `几部书合看本是「${j.zonghe!.base}」，下面几条旧讲究叠在一起，降为「${tierOf(j)}」：${ns}（单有一条只提醒，不降）`);
                           const order = isGood(j) ? kept : [...kept.filter(([m]) => m === '✕'), ...kept.filter(([m]) => m !== '✕')];
                           // 补做2（v15-T1）：「·」多的（婚嫁一天十几条），按书上点名忌、提醒、旧俗俗例分三组，轻重分开
                           // 2026-12-25：天吏那句忌的是上任、出远门、打官司，「宜向某方」「坐向专忌」说的是方位，太岁冲生肖说的是整年，都不是点名忌这件事
-                          const cat = (x: string) => (l2 && /天吏|方位|宜向|坐向专忌|太岁\S*冲/.test(x) ? 1 : /旧俗|民间|俗例|习俗|闽台|闽南/.test(x) ? 2 : /忌|不宜/.test(x) && /《|书/.test(x) ? 0 : 1);
-                          const dots = order.filter(([m]) => m === '·');
+                          const stacked = (x: string) => x.startsWith('几部书合看本是'); // 旧讲究叠着降等的，不混在「提醒」里（官网第二十一轮盲审）
+                          const cat = (x: string) => (l2 && /彭祖百忌|天吏|方位|宜向|坐向专忌|太岁\S*冲/.test(x) ? 1 : /旧俗|民间|俗例|习俗|闽台|闽南/.test(x) ? 2 : /忌|不宜/.test(x) && /《|书/.test(x) ? 0 : 1);
+                          const dots = order.filter(([m, x]) => m === '·' && !stacked(x));
                           const groups = [0, 1, 2].map((k) => dots.filter(([, x]) => cat(x) === k));
-                          const grouped = dots.length >= 6 && groups.filter((g) => g.length).length > 1 ? [...order.filter(([m]) => m !== '·'), ...groups.flatMap((g, k): [string, string][] => (g.length ? [['§', ['书上点名忌这件事的', '提醒', '旧俗、俗例'][k]], ...(l2 ? g.map(([m, x]): [string, string] => [m, x.replace(/^提醒：/, '')]) : g)] : []))] : order;
+                          const grouped = dots.length >= 6 && (groups.filter((g) => g.length).length > 1 || order.some(([, x]) => stacked(x))) ? [...order.filter(([m, x]) => m !== '·' || stacked(x)), ...groups.flatMap((g, k): [string, string][] => (g.length ? [['§', ['书上点名忌这件事的', '提醒', '旧俗、俗例'][k]], ...(l2 ? g.map(([m, x]): [string, string] => [m, x.replace(/^提醒：/, '')]) : g)] : []))] : order;
                           return grouped.map(([m, x]) => (m === '§' ? <p key={m + x} className="ps-grp"><b>{tidy(`${x}：`)}</b></p> : <p key={m + x} className={m ? (l2 ? 'ps-li ps-tuck' : 'ps-li') : undefined}>{m && <><i>{m}</i> </>}{tidy(x)}</p>));
                         })()}
                       </>
@@ -3230,7 +3232,7 @@ function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, sh
   const xingNote = (h: ZiliaoHour) => (/时\S相刑/.test(siZhuClash(date, `${h.zhi}时`)) ? '；这个时辰和年月日相刑，旧书说要有贵人、六合来解' : '');
   // 第十轮 p19-3：丧事不说财禄
   const sang = (s: string) => (URGENT_SANG.has(event) ? s.replace(/（主福气、财禄）/g, '').replace(/但主财禄(?!、)/, '但有吉神照着').replace(/、主财禄|主财禄、/g, '').replace(/，(?:又)?主财禄/g, '') : s);
-  const say = (h: ZiliaoHour) => named(sang(hourWhy(h, xzName, ppl, undefined, hours.includes(h))).replace(/我家房子朝向/g, '坐山').replace(/房子坐向/g, shop ? '店的坐向' : '房子坐向').replace(/我家人|我家/g, who)).replace(/([^、，；：。]+)(?:、\1)+(?=[、，；。]|$)/g, '$1').replace(/。?$/, (m) => `${xingNote(h)}${m}`);
+  const say = (h: ZiliaoHour) => named(sang(hourWhy(h, xzName, ppl, undefined, hours.includes(h))).replace(/贵人当值/g, home ? '贵人当值' : '贵人登天门') /* 同行看「贵人当值」会当成天乙贵人（官网两位择日师都这么问） */.replace(/我家房子朝向/g, '坐山').replace(/房子坐向/g, shop ? '店的坐向' : '房子坐向').replace(/我家人|我家/g, who)).replace(/([^、，；：。]+)(?:、\1)+(?=[、，；。]|$)/g, '$1').replace(/。?$/, (m) => `${xingNote(h)}${m}`);
   // 第三十批 7-15（第二轮）：只接「只是和某人相刑／破／害」这半句，不越过逗号分号——原来 \S 连标点也吃，「只是和这天稍有相犯，介意的可避开；这个时辰和年月日相刑」整段被接到「婚嫁不推荐、」后面
   const badSay = (h: ZiliaoHour) => [named(hourBads(h)), ...(/只是(和[^，；。\s]+?相[刑破害])/.exec(say(h))?.slice(1) ?? [])].filter(Boolean).join('、') || '这件事专门忌这个时辰';
   const tz = hourZhi(typed);

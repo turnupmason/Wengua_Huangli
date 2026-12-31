@@ -11,8 +11,8 @@ const page = readFileSync(resolve(__dirname, '../../../site/huangli/index.html')
 
 it('黄历官网的事项总数、示例链接及票数与选日结果一致', () => {
   // 第三十三批：计票的表换成八本书封（逐本和程序对的在 round40-7.test.ts）
-  expect(page).toContain('《剋择讲义》不计票，只复核忌日');
-  expect(page).toContain(`选日子里共 ${PICK_COUNT} 件事`);
+  expect(page).toContain('《剋择讲义》不算票，只复核忌日');
+  expect(page).toContain(`「选日子」里共 ${PICK_COUNT} 件事`);
   for (const [event, yes, no] of [['banjia', 3, 0], ['kaiye', 3, 1], ['titou', 1, 1]] as const) {
     const day = eventMonth('2027-04', event).days[16];
     const link = `e=${event}&amp;m=2027-04&amp;d=${day.date}`;

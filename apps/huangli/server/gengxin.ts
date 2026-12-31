@@ -71,7 +71,8 @@ const day = (d: string) => `${d.slice(0, 4)}年${Number(d.slice(5, 7))}月${Numb
 
 export function gengxinPage(hant: boolean): string {
   const fan = hant ? '-fan' : '';
-  const body = `${hero('更新记录', '最近改了什么，一条一句。', [['产品介绍', '/huangli/'], ['更新记录']])}<div class="in">
+  const body = `${hero('更新记录', '最近改了什么，一条一句。', [['产品介绍', '/huangli/'], ['更新记录']], '', false /* 这页没有日子，不说时区 */)}<div class="in">
+<div class="card"><h2>还没上线的</h2><p>iPhone 版还没上架 App Store，现在请用网页版。问卦•梅花易数还没开放起卦。哪天上线，会写在下面。</p></div>
 <div class="card log">${GENGXIN.map((g) => `<section><h2><time datetime="${g.date}">${day(g.date)}</time></h2><ul>${g.items.map((x) => `<li>${x}</li>`).join('')}</ul></section>`).join('')}</div>
 <p><a class="btn" href="/huangli/app/">打开黄历 ›</a></p>
 <section class="plain" id="media"><h2>媒体素材</h2>

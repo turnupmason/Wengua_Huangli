@@ -31,7 +31,7 @@ export const EVENT_PLAIN: Record<EventId, string> = {
   rulian: '把遗体装进棺木（大殓）',
   chubin: '灵柩从家里或殡仪馆抬出，送往墓地（古书叫移柩、发引）',
   anzang: '把灵柩或骨灰放进墓穴、封土（下葬）',
-  chuling: '撤去灵位的仪式，具体时间依当地习俗',
+  chuling: '撤去灵位的仪式，多在满七、百日或周年，依当地习俗',
   guanji: '成年礼（古时男子加冠、女子插笄）',
   qiusi: '求子祈愿，属于传统民俗',
   fenjia: '兄弟分家、分开过日子',

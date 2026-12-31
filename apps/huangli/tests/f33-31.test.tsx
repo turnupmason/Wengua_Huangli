@@ -38,7 +38,7 @@ it('定了日子：推荐那张和候选合成一张，日期只写一遍', asyn
 it('核对单抬头：重复的那半句只在屏上藏，打印续页还要', async () => {
   const p = await see('#/pro?c=20261227-0001', { member: true, ls: { 'huangli.pro.v1': [pro('ruzhai', ['banjia'], { choices: { banjia: { date: '2026-12-24', hour: '未时（13–15 点，下午）' } } })] }, tag: '核对单', act: async (el) => { await settle(el); el.querySelector<HTMLInputElement>('.pro-sure input')?.click(); await tap(/^定稿$/)(el); await tap(/^师傅核对单$/)(el); } });
   const run = p.el.querySelector('.ps-running');
-  expect(flat(run!.querySelector('.ps-again'))).toMatch(/入宅.*致 甲先生/);
+  expect(flat(run!.querySelector('.ps-again'))).toMatch(/入宅.*委托人：甲先生/);
   expect([...run!.querySelectorAll('.alm-nw')].map(flat).join('|')).toMatch(/委托 20261227-0001\|第 1 版定稿/);
 });
 
