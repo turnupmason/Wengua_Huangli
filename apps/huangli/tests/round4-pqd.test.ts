@@ -83,7 +83,8 @@ describe('D 区：约合本地价、付款与试用说明', () => {
     expect(fxRegion(['zh-TW'], 'Asia/Shanghai')).toBe('CN');
     expect(fxRegion(['zh-HK'], 'America/Vancouver')).toBe('CA');
     expect(fxRegion(['zh-CN'], 'Australia/Sydney')).toBe('AU');
-    expect(fxRegion(['zh-HK'], 'Europe/Paris')).toBe('HK');
+    expect(fxRegion(['zh-HK'], 'Europe/Paris')).toBe('EU'); // 第二十七轮盲审 i04：欧元区按欧元
+    expect(fxRegion(['zh-HK'], 'Europe/Zurich')).toBe('HK');
   });
   it('D-04：锁卡价格一句带约合；D-0023：试用只一句（订阅先试用 7 天）', () => {
     expect(approxBoth('CN')).toBe('约合人民币 ¥201 / 年、¥40 / 月');

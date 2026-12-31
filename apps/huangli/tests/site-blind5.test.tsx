@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { eventMonth, siteSkip, suiPoOf, teaserOf, yearCount } from '../server/almanac';
 import { kidSkip, skipPlain } from '../src/domain/nearBest';
+import { approxBoth, fxRegion } from '../src/domain/products';
 import { skipDays } from '../src/services/ahead';
 import { TU_WANG, isTuWang } from '../server/yuxiaji';
 import { URGENT_SANG, compareZonghe, tierOf, type EventId } from '../src/domain/almanacShared';
@@ -144,5 +145,8 @@ describe('冲宝宝的日子不推；官网和 App 没填资料时同一天', ()
     expect(html('')).toMatch(/#\/today\?jia=1"[^>]*>(?:<[^>]+>)*胎神在哪/);
   });
   it('按月的结婚页，两张卡直接挨着排，不另套一层（套了就贴在一起）', () => { for (const p of ['lingzheng/2027-02', 'jiaqu/2027-04']) expect(html(p), p).not.toContain('<div id="yue"'); });
+  it('更早那天没推的理由各写各的：只有装修说工人不开工', () => { for (const p of ['chuhuo', 'qiyue', 'qiuyi', 'yangzi']) expect(html(p), p).not.toContain('工人多半不开工'); expect(html('chuhuo')).toContain('逢除夕，老辈人多避开'); });
+  it('大寿、祖坟找得到对的那件；扫墓写明清明单按书看是什么', () => { const t = html(''), row = (e: string) => t.match(new RegExp(`<li[^>]*data-e="${e}"[^>]*>`))?.[0] ?? t.match(new RegExp(`<li(?:(?!</li>)[\\s\\S])*/zeri/${e}"`))![0]; expect(row('yanke')).toContain('大寿'); expect(row('gaizang')).toContain('祖坟'); expect(html('yanke')).toContain('老人做寿也看这一件'); expect(html('saomu')).toContain('照习俗去的不用理会'); });
+  it('欧元区按欧元折算，页面和 App 同一个数', () => { expect(fxRegion(['en-IE'], 'Europe/Dublin')).toBe('EU'); expect(approxBoth('EU')).toBe('约合欧元 €28 / 年、€5.70 / 月'); const t = readFileSync('../../site/huangli/index.html', 'utf8'); expect(t).toContain('data-fx="EU" data-month="€5.70" hidden>约合欧元 €28'); });
   it('比一比那张表三家都有', () => { const t = readFileSync('../../site/huangli/index.html', 'utf8').match(/<table class="cmp">[\s\S]*?<\/table>/)![0]; for (const r of t.match(/<tr>[\s\S]*?<\/tr>/g)!.slice(1)) expect(r.match(/<td/g), r).toHaveLength(3); });
 });

@@ -26,7 +26,7 @@ export const APP = '/huangli/app/';
 const SHOWN = EVENT_LIST.filter((e) => !HIDDEN_EVENTS.includes(e.id));
 const KID = new Set<EventId>(['manyue', 'bairi', 'titai']);
 /** 家有孕妇的最常问能不能（第二十七轮盲审 i25）。 */
-const PREG = (x: string, y = '') => `家有孕妇的也能${x}；<a href="${APP}#/today?jia=1">勾上「家有孕妇」，看胎神在哪${y} ›</a>`;
+const PREG = (x: string, y = '') => `家有孕妇的也能${x}；<a href="${APP}#/today?jia=1">勾上「家有孕妇」，看胎神在哪${y}</a>。`;
 /** 题头接一句：哪些情形也看这件事、哪天不用另挑（第十四轮盲审）。 */
 const AIM: Partial<Record<EventId, string>> = {
   qiyue: `买房、租房的合同都看这一件；过户、交钥匙看<a href="${'/huangli/zeri'}/maifang">买房置产</a>。`,
@@ -39,6 +39,7 @@ const AIM: Partial<Record<EventId, string>> = {
   chuhuo: '安好以后平常拜，看<a href="' + BASE + '/jisi">祭祀拜神</a>。',
   zaihua: `只是种下去、移栽、给盆花换盆的，看<a href="${BASE}/zaizhong">栽种</a>。`,
   pochou: `现成的墓穴、骨灰格位不用另挑；自家开坟的，要在<a href="${BASE}/anzang">下葬</a>以前挑好。`,
+  yanke: '习惯生日当天办的照办，不用另挑。',
   manyue: '满月从出生那天起算满三十天（1月1日生的，1月30日满月），当天在家过，照过就好；要摆酒，或者想往后挪几天的，看下面哪天好。',
   bairi: '百日从出生那天起算第一百天（1月1日生的，4月10日百日）；当天在家过，照过就好；要摆酒，或者想挪几天的，看下面哪天好。',
 };
@@ -55,7 +56,7 @@ const altarSay = (ev: EventId, today: string): string => {
   return `${ev === 'banjia' ? '家里供神的，也要挑日子安神位，见' : '搬家那天一起安的，搬家的日子见'}<a href="${BASE}/${o}">${labelOf(o)}</a>${d ? `；两件想同一天办，可以看${md(d[0].date)}（${wk(d[0].date)}，搬家${tierOf(d[0])}、安神位${tierOf(d[1])}）` : ''}。`;
 };
 /** 没有按月页、也给一张全年一览的几件：装修、安门、安灶、安床、订婚，前后常隔几个月（第十四轮盲审）。 */
-const YEAR_TOO = new Set<EventId>(['zhuangxiu', 'dongtu', 'ruxue', 'anmen', 'anzao', 'anchuang', 'dinghun', 'kaoshi', 'xiuchu', 'zuoce', 'shoucai', 'maifang', 'shangren', 'chuhuo', 'anji', 'duanru', 'yanke', 'xiezhen', 'manyue', 'bairi', 'titai' /* 刚出生的，百日在三个多月后（第十七轮盲审 y05） */]);
+const YEAR_TOO = new Set<EventId>(['zhuangxiu', 'dongtu', 'ruxue', 'anmen', 'anzao', 'anchuang', 'dinghun', 'kaoshi', 'xiuchu', 'zuoce', 'shoucai', 'maifang', 'shangren', 'chuhuo', 'gaizang', 'anji', 'duanru', 'yanke', 'xiezhen', 'manyue', 'bairi', 'titai' /* 刚出生的，百日在三个多月后（第十七轮盲审 y05） */]);
 /** 丧葬几件不看坟的坐向的。 */
 const NO_FEN = new Set<EventId>(['rulian', 'chubin', 'chengfu', 'chuling', 'saomu', 'anling', 'hulingcuo', 'rulingcuo']);
 /** 会员再按谁、按什么筛：丧事看过世的人和坟，店看店主和店门，宝宝的事看宝宝。 */
@@ -75,7 +76,7 @@ const FOLK_DAY: Partial<Record<EventId, [string, string]>> = {
   chengfu: ['照礼办，一般是过世后第三天，不用挑日子', '过世那天算第一天。《协纪辨方书》说入殓、成服「各有礼制，不问阴阳」。家里想另挑的，再看下面'],
   rulian: ['照礼办，家里和殡仪馆定了哪天就哪天', '《协纪辨方书》说入殓、成服「各有礼制，不问阴阳」。家里想另挑的，再看下面'],
   // 随手的事：平常照做，不叫人为一天「凶」不敢剪头发
-  titou: ['平常照剪，不用挑', '想讨个好彩头的，看下面哪天好'],
+  titou: ['平常照剪，不用挑', '想讨个好彩头的，看下面哪天好。「正月不剃头」是民间说法，古书照样给正月排了剃头的好日子；家里讲究的，赶在年前剪，或者等二月二'],
   caiyi: ['平常做衣服照做，不用挑', '想讨个好彩头的，看下面哪天好'],
   xiezhen: ['平常照拍，不用挑', '拍婚纱照、全家福想挑个好日子的，看下面'],
   diaoyu: ['平常照去，不用挑', '想讨个好彩头的，看下面哪天好'],
@@ -106,7 +107,7 @@ const bedWithMove = (today: string) => { const ok = (ev: EventId, m: string) => 
 const BOTH = '{{both}}', fillBoth = (h: string, today?: string) => h.replace(BOTH, () => { const ds = today && bedWithMove(today); return ds && ds.length ? `，两样都合适的有${ds.map((d) => `<span class="nw">${md(d)}（${wk(d)}）</span>`).join('、')}` : ''; });
 export const togetherCard = (ev: EventId, more: [string, string][] = [], today?: string) => fillBoth(((t) => (t ? `<section class="plain"><h2>${t.h}</h2>${more.length ? `<p>出殡、安葬都能用的几天${more.some(([l]) => !/点/.test(l)) ? '（没写钟点的，白天多数时辰都能用）' : ''}：</p>${chips(more)}${more.some(([l]) => /出殡 (\d+–\d+ 点)；安葬 \1$/.test(l)) ? '<p>两样都只有同一个时辰能用的，要在那两小时里办完；路远、赶不及的，看后面几天。</p>' : ''}` : ''}<p>${t.p}</p>${chips(t.links)}</section>` : ''))(together(ev)), /^(banjia|anchuang)$/.test(ev) ? today : undefined);
 /** 搜这些字时不列这一件：做寿是寿宴，做寿衣、寿材是后事（第十七轮盲审 y30）。 */
-const NOT_WORDS: Partial<Record<EventId, string>> = { yanke: '寿[衣裤材木坟]', manyue: '寿[衣裤材木坟]', shoumu: '^做寿$', caishouyi: '^做寿$' };
+const NOT_WORDS: Partial<Record<EventId, string>> = { yanke: '寿[衣裤材木坟]', manyue: '寿[衣裤材木坟]', fuzang: '^祖坟$', shoumu: '^做寿$', caishouyi: '^做寿$' };
 const WEEK = '日一二三四五六';
 /** 往后最近的清明：来看扫墓的多半想先知道是哪天（第九轮盲审）。 */
 const qingmingDay = (today: string) => { const y = Number(today.slice(0, 4)) + (today.slice(5) > '04-06' ? 1 : 0), d = ['04', '05', '06'].map((x) => `${y}-04-${x}`).find((x) => folkDay(x) === '清明')!; return d; };
@@ -292,7 +293,7 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview, all?: Rec
     // 丧事按离今天近的排（App 同）；更早的几天也能用，但有俗忌或冲过世的人，写明为什么排后
     near?.before?.length ? `更早还有能用的日子，因为有讲究排在后面：${near.before.map((b) => `<span class="nw">${md(b.date)}</span>，${esc(b.why)}`).join('；')}` : '',
     over && date === far?.date ? overSay(over, tierOf(j!)) : '',
-    skipped && date === a1.date ? `更早的<span class="nw">${md(skipped)}（${wk(skipped)}）</span>也是「${tierOf(judged(ev, skipped))}」，那天放假，工人多半不开工，所以先列上面大字这天` : '',
+    skipped && date === a1.date ? `更早的<span class="nw">${md(skipped)}（${wk(skipped)}）</span>也是「${tierOf(judged(ev, skipped))}」，${skipSay(ev, skipped)}，所以先列上面大字这天` : '',
     graveSay(ev, j.date, today), shopSay(ev, j), zhongSang(ev, j.date) ? '这天是重丧日：成服照礼办，不挑日子；介意的另择一天' : '',
     ev === 'kaoshi' && /吉/.test(tierOf(j)) && date! > plus(today, 30) ? '在这之前没有上吉、次吉的工作日，约到哪天就照常去考' : '',
     any ? `不限工作日的，更早还有<span class="nw">${md(any.date)}（${wk(any.date)}，${any.tier}）</span>` : '',
@@ -395,6 +396,8 @@ function liveDay(ev: EventId, today: string): { date: string; tier: ZongTier; so
 }
 const nwMd = (d: string) => `<span class="nw">${md(d)}</span>`;
 /** 目录右边要先说一声的几天：清明、除夕、大年初一。 */
+/** 更早那天为什么没推：装修逢放假、除夕到初三、满月百日冲宝宝（siteSkip 让开的三样）。 */
+const skipSay = (ev: EventId, d: string) => (ev === 'zhuangxiu' ? '那天放假，工人多半不开工' : yearEnd(ev, d) ? (folkDay(d) === '除夕' ? '逢除夕，老辈人多避开，不讲究的照用' : '那天还在过年，不讲究的照用') : '那天冲这阵子的宝宝');
 export function folkDay(date: string): string {
   const [y, m, d] = date.split('-').map(Number), l = Solar.fromYmd(y, m, d).getLunar();
   return l.getJieQi() === '清明' ? '清明' : l.getMonth() === 1 && l.getDay() === 1 ? '大年初一' : l.next(1).getMonth() === 1 && l.next(1).getDay() === 1 ? '除夕' : '';
@@ -440,14 +443,14 @@ const SAID: Partial<Record<EventId, string>> = {
 };
 /** 第十五轮盲审：搜了落空、或只出了不相干的那件。 */
 const EXTRA: Partial<Record<EventId, string[]>> = {
-  gaizang: ['做风水', '修墓', '修祖坟', '修祖墓', '修墓地', '整修墓地', '修缮墓地', '修缮祖坟', '重修祖坟', '修坟墓', '维修坟墓'], gaiwu: ['换屋顶'], xiuzao: ['换屋顶', '起造', '竖造', '造屋', '起屋', '造房子'], chuhuo: ['安神位', '安神', '归火', '神明', '神明厅', '神桌', '神台', '神枱', '祖先牌位', '公妈', '拜拜', '安地主', '装地主', '地主公', '安土地公', '请土地公', '门口土地', '安门口土地'], jisi: ['神明', '拜拜', '土地公', '拜土地公', '福德正神', '土地公生日', '七月半', '中元', '做牙', '头牙', '尾牙'], qifu: ['神明', '拜拜', '发财', '安太岁', '拜太岁', '犯太岁', '点太岁灯'], xiuchu: ['翻新厨房', '翻修厨房'], anmen: ['换防盗门', '防盗门', '入户门', '换入户门'],
-  yanke: ['同学会'], zuoce: ['修厕所', '翻新厕所'], anji: ['换油烟机', '装油烟机', '换空调'],
+  gaizang: ['祖坟', '做风水', '修墓', '修祖坟', '修祖墓', '修墓地', '整修墓地', '修缮墓地', '修缮祖坟', '重修祖坟', '修坟墓', '维修坟墓'], gaiwu: ['换屋顶'], xiuzao: ['换屋顶', '起造', '竖造', '造屋', '起屋', '造房子'], chuhuo: ['安神位', '安神', '归火', '神明', '神明厅', '神桌', '神台', '神枱', '祖先牌位', '公妈', '拜拜', '安地主', '装地主', '地主公', '安土地公', '请土地公', '门口土地', '安门口土地'], jisi: ['神明', '拜拜', '土地公', '拜土地公', '福德正神', '土地公生日', '七月半', '中元', '做牙', '头牙', '尾牙'], qifu: ['神明', '拜拜', '发财', '安太岁', '拜太岁', '犯太岁', '点太岁灯'], xiuchu: ['翻新厨房', '翻修厨房'], anmen: ['换防盗门', '防盗门', '入户门', '换入户门'],
+  yanke: ['同学会', '大寿', '办寿', '老人生日', '生日酒', '给老人过生日', '过生日', '生日', '生日聚会'], zuoce: ['修厕所', '翻新厕所'], anji: ['换油烟机', '装油烟机', '换空调'],
   shoucai: ['收债', '收货款', '结货款', '发财', '赚钱'],
   kaiye: ['公司登记', '公司设立登记', '设立登记', '设立公司', '营业登记', '商业登记', '工商登记', '工商注册', '公司注册', '成立公司', '公司成立', '注册公司', '办执照', '营业执照', '领执照', '开公司', '试营运', '试业', '开舖', '铺头', 'shop', 'open shop', 'opening', 'store', 'business'], qiyue: ['三方协议', '签三方', '三方', '就业协议', '劳动合同', '签劳动合同', '签offer', 'offer', '融资', '加盟', '入股', '家具', '买家具', '沙发', '买沙发', '家电', '买家电', '设备', '买设备', '大件', 'contract', 'sign'],
   duanru: ['断母乳', '回奶', '离乳'], titai: ['剪胎发', '剪胎毛', '胎毛笔'], maifang: ['closing', 'close', '收楼', '交割', 'settlement'],
   kaoshi: ['事业单位', '事业编', '考编', '教师编', '教师招聘', '教招', '特岗', '特岗教师', '考教师', '教师资格', '教师资格证', '教资', '试讲', '说课', '结构化面试', '国考', '省考', '考公', '选调', '选调生', '三支一扶', '军队文职', '笔试', '资格复审', '校招', '秋招', '春招', '群面', '复试', '考研', '考证'], shangren: ['事业单位', '教师招聘', '编制', '入编', '报到证'],
   zhuangxiu: ['旧房改造', '老房改造', '旧屋改造', '老屋翻新', '老房翻新', '二手房装修', '厨房改造', '卫生间改造', '拆旧', '拆除', '砸墙', '敲墙', '换窗', '换窗户', '贴壁纸', '贴墙纸', '拆墙', 'renovation', 'renovate'], banjia: ['归火', '家具', '家具进场', '搬家具', '组屋', '办公室搬迁', '办公室搬家', '公司搬迁', 'condo', 'hdb', 'bto', 'move', 'moving', 'house moving'], jiaqu: ['wedding', 'marriage'], chuxing: ['出去玩', '去玩', 'travel', 'trip', '订酒店', '装货', '发货', '送货'],
-  zaizhong: ['养花', '种花', '盆栽', '换盆', '绿植', '养绿植', '花草', '买花', '移栽'], zaihua: ['养花', '种花', '嫁接', '扦插'], saomu: ['挂纸', '过纸', '挂青', '七月半', '中元'], caiyi: ['做旗袍', '旗袍', '做西装', '订做衣服', '改衣服'], kaitang: ['养鱼', '鱼塘', '挖鱼塘'], anchuang: ['儿童房', '分房睡', '分床', '搬房间', '换房间'], pochou: ['打墓', '开坟', '挖墓'], dinghun: ['过礼', '送日子', '送日头', '请期', '看日子'], libei: ['安碑', '竖碑'], anzang: ['造葬', '埋人', '入土', '做风水', '入塔', '上山', '出葬'], dongtu: ['竖造', '起房', '起房子'], shangliang: ['竖造'], shuzhu: ['竖造'], chubin: ['移灵', '上山', '出葬', '送葬', '起灵'], jizao: ['送神', '送灶', '灶神', '谢灶', '辞灶'], qiuyi: ['剖腹产', '剖宫产', '出院', '住院'], titou: ['剪指甲'],
+  zaizhong: ['养花', '种花', '盆栽', '换盆', '绿植', '养绿植', '花草', '买花', '移栽'], zaihua: ['养花', '种花', '嫁接', '扦插'], saomu: ['祖坟', '挂纸', '过纸', '挂青', '七月半', '中元'], caiyi: ['做旗袍', '旗袍', '做西装', '订做衣服', '改衣服'], kaitang: ['养鱼', '鱼塘', '挖鱼塘'], anchuang: ['儿童房', '分房睡', '分床', '搬房间', '换房间'], pochou: ['打墓', '开坟', '挖墓'], dinghun: ['过礼', '送日子', '送日头', '请期', '看日子'], libei: ['安碑', '竖碑'], anzang: ['造葬', '埋人', '入土', '做风水', '入塔', '上山', '出葬'], dongtu: ['竖造', '起房', '起房子'], shangliang: ['竖造'], shuzhu: ['竖造'], chubin: ['移灵', '上山', '出葬', '送葬', '起灵'], jizao: ['送神', '送灶', '灶神', '谢灶', '辞灶'], qiuyi: ['剖腹产', '剖宫产', '出院', '住院'], titou: ['剪指甲'],
 };
 /** 搜到了先说一句怎么看：和 App 选日子同一份说明（第十五轮盲审：搜「沙发」「进货」出来两件，不知道看哪件）。只说 App 里才有的那几处的不带。 */
 const HINTS = () => ALIAS.filter((a) => a.note && a.to.length && !/今日页|点进去|下面这几天|「我的」|搜「|九宫格/.test(a.note)).map((a) => `<li data-w="${esc(a.words.join(' '))}">${esc(a.note!)}</li>`).join('');
@@ -460,7 +463,7 @@ const SEASON_WORDS: Record<SeasonId, string> = { kaigong: '开工 年后开工 �
 /** 不是挑日子、可常有人来这里搜的：直接指到黄历里那一处（第十三轮盲审：搜「起名」「头七」「今天」「除夕」都落空）。 */
 const ELSE: [string, string, string, string][] = [
   ['初一十五、初二十六提醒', '#/tixing?to=moon', '前一晚提醒，也能订到日历；做牙拜初二、十六', '初一 十五 初一十五 吃斋 斋日 初二 十六 初二十六 初二、十六 做牙 土地公 拜土地公'],
-  ['神诞是哪几天', '#/tuisuan/shendan', '观音、妈祖、关公、财神等，逐位列日子', '神诞 观音诞 观音生日 妈祖诞 关公诞 财神诞 菩萨生日 神明生日 佛诞'],
+  ['神诞是哪几天', '#/tuisuan/shendan', '观音、妈祖、关公、财神等，逐位列日子', '神诞 妈祖 天后 观音诞 观音生日 妈祖诞 关公诞 财神诞 菩萨生日 神明生日 佛诞'],
   ['做七的日期', '#/tuisuan/zuoqi', '过世的人头七到七七、过世百日、周年是哪天', '做七 头七 二七 三七 五七 七七 断七 尾七 满七 百日祭 周年 忌日 百日 烧七 对年 三周年 撤灵'],
   ['圆坟', '#/tuisuan/zuoqi', '照习俗在下葬后第三天，不用挑日子；头七、百日这些哪天，点进去算', '圆坟 复山 三天圆坟 复三'],
   ['祠堂、家庙动工', `${BASE}/xiuzao`, '古书没有单列；动工看「修造起房」，上梁另看「上梁」', '祠堂 宗祠 家庙 修祠堂 建祠堂 盖祠堂 祠堂动工 祠堂落成 建寺庙 修庙 修寺庙'],
@@ -632,8 +635,8 @@ a:active,summary:active{opacity:.6}
 :lang(zh-Hant) .pq-m{margin-inline-end:-.25em}
 .pq-l{margin-inline-start:-.5em}
 .zh{padding-inline-start:.5em}.zh::before{content:'\\200B'}
-.in{width:100%;max-width:1200px;margin:0 auto;padding:0 16px}
-.skip{position:absolute;left:16px;top:-60px;z-index:3;padding:10px 16px;border-radius:0 0 10px 10px;background:var(--ya);color:#171f1d}.skip:focus{top:0}main:focus{outline:0}
+.in{width:100%;max-width:1200px;margin:0 auto;padding:0 16px}:is(.in,.ln.on){border-left:env(safe-area-inset-left,0px) solid transparent;border-right:env(safe-area-inset-right,0px) solid transparent}
+.skip{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:-60px;z-index:3;padding:10px 16px;border-radius:0 0 10px 10px;background:var(--ya);color:#171f1d}.skip:focus{top:0}main:focus{outline:0}
 
 .sn{container:nav/inline-size;position:sticky;top:0;z-index:2;padding-top:env(safe-area-inset-top,0px);border-bottom:1px solid #d8bd8647;background:var(--lu);color:var(--ya)}
 .sn .in{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px;min-height:60px}

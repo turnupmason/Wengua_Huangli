@@ -104,7 +104,7 @@ export const EVENT_PLAIN: Record<EventId, string> = {
   chuhuo: '把神位、祖先牌位的香火请出来，或安到新地方，都看这一件',
   chaiwu: '拆旧房子、旧屋，整栋、整间拆的看这件；楼房里敲墙、拆旧柜旧砖，看「室内装修」',
   muyu: '洗头、洗澡（古人讲究挑日子）',
-  yanke: '请客、办酒席',
+  yanke: '请客、办酒席；过生日、老人做寿也看这一件',
   chengfu: '丧事中家属穿上孝服',
   gaizang: '修坟、迁坟',
   yangzi: '收养子女、招女婿上门',

@@ -136,7 +136,7 @@ describe('介绍页', () => {
       return currency.value;
     };
     for (const [tz, l] of [['Asia/Shanghai', ['en-US']], ['Asia/Hong_Kong', ['zh-CN']], ['Asia/Singapore', ['en']], ['America/Vancouver', ['zh-CN']], ['Australia/Sydney', ['zh-CN']], ['Europe/London', ['zh-TW']], ['America/Los_Angeles', ['en-US']], ['America/Los_Angeles', ['zh-TW']], ['America/Los_Angeles', ['zh-CN']], ['America/New_York', ['zh-CN']], ['Europe/Paris', ['fr-FR', 'en-GB']], ['', ['bad_tag', 'zh-Hant']]] as [string, string[]][]) expect(run(tz, l), `${tz} ${l}`).toBe(fxRegion(l, tz) ?? '');
-    expect(values).toHaveLength(9);
+    expect(values).toHaveLength(10);
   });
   it('起名例子：字都带木、人格、地格、总格都吉', () => {
     const D = (f: string) => JSON.parse(readFileSync(resolve('../../docs/sources/data', f), 'utf8'));

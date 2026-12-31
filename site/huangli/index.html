@@ -92,6 +92,8 @@ a { color: inherit; text-decoration: none; }
 a, button, summary, select { -webkit-tap-highlight-color: transparent; }
 img { display: block; max-width: 100%; height: auto; }
 .wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+/* iPhone 横屏：左右让开灵动岛（第二十七轮盲审 i19） */
+:is(.wrap, .sn-in, .sn-links, .looks-row) { border-left: env(safe-area-inset-left, 0px) solid transparent; border-right: env(safe-area-inset-right, 0px) solid transparent; }
 .nw { display: inline-block; } /* 短语不拆行 */
 #month-estimate > span, #estimate > span { white-space: nowrap; } /* 「约合人民币 ¥40」是脚本换的字，整句不拆 */
 @media (max-width: 299px) { .btn, a .nw, .kw, .nw { white-space: normal !important; } blockquote { overflow-wrap: anywhere; } } /* 手机上再放大一倍：让它折行，不切字 */
@@ -163,7 +165,7 @@ a:active, summary:active, button:active { opacity: .6; }
   @keyframes stamp { from { transform: scale(1.3); opacity: .4; } }
   @keyframes unfold { from { transform: translateY(-4px); opacity: .8; } }
 }
-.skip { position: fixed; top: 8px; left: 12px; z-index: 30; transform: translateY(-160%); }
+.skip { position: fixed; top: 8px; left: max(12px, env(safe-area-inset-left, 0px)); z-index: 30; transform: translateY(-160%); }
 .skip:focus { transform: none; }
 
 /* 顶栏：吸顶；主按钮「打开黄历」固定在最右，手机上其余收进菜单。高度同公司首页，左边线同正文 */
@@ -204,6 +206,7 @@ a:active, summary:active, button:active { opacity: .6; }
 .hero-in > * { min-width: 0; }
 .hero h1 { font: 400 clamp(27px, 8.6vw, 34px)/1.36 var(--song); }
 .hero .lead { color: var(--ya-2); }
+.en-in a { display: inline-block; padding: 10px 0; margin: -10px 0 -4px; color: var(--ya-2); text-decoration: underline; text-underline-offset: 4px; }
 .hero .btn { border-color: #f1ebdd66; color: var(--ya); }
 .hero .btn.zhu { background: var(--ya); border-color: var(--ya); color: #171f1d; }
 /* 点一件事，当场看最近的好日子 */
@@ -539,7 +542,7 @@ body { text-spacing-trim: space-all; }
   /* 清单分两栏时一行一行排（第三轮）：同一行两格一样高，两栏底边总是齐的；原来按栏排，左四条短、右三条长，左栏下面空一大截。
      每栏够十六个字（240）才分两栏，最多两栏；最长的那条（.wide）独占一行 */
   .plan .fold ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(240px, calc(50% - 16px)), 1fr)); column-gap: 32px; }
-  .plan .fold li.wide { grid-column: 1 / -1; }
+  .plan .fold li.wide, .plan.hl .fold li { grid-column: 1 / -1; } /* 会员八条长短差得多：两栏排出来右边空一半，横线也断，一条一行 */
   .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
   .opt + .opt { margin-top: 0; }
   /* 月度、年度两列逐行对齐（第三轮）：名字、价钱、扣款说明、试用说明、按钮各占一行，哪一列的字多，另一列在同一行等它，「包月：」「包年：」一条线起头。不认子网格的旧浏览器照旧各排各的，按钮仍然对齐 */
@@ -645,6 +648,7 @@ body { text-spacing-trim: space-all; }
   <div class="ridges" aria-hidden="true"></div>
   <div class="wrap hero-in">
     <div>
+      <p class="en-in" lang="en" hidden><a href="/about#en">In English ›</a></p><script>if(!/zh/i.test((navigator.languages||[navigator.language]).join()))document.querySelector('.en-in').hidden=false</script>
       <h1>这本说宜，那本说忌，<br>到底听谁的？</h1>
       <p class="lead">挑日子、看宜忌：八部择日书摆在一起看，哪天好、哪天别用、为什么，用白话告诉你。</p>
       <!-- 点一件事就看接下来最好的一天：取 App 的免费预告接口；没有脚本或断网时，每格都是直达 App 的链接。 -->
@@ -1018,7 +1022,7 @@ body { text-spacing-trim: space-all; }
     <h2 class="sec">免费版和会员有什么区别？</h2>
     <p class="lead">先免费用：每天的宜忌、每个月最好的一天，都免费。想在其余日子里挑、十二个时辰逐个看、<span class="nw">按你家细算，</span>再开会员：<span class="nw">每年 29.99&nbsp;美元，</span><span class="nw">或每月 5.99&nbsp;美元，</span><span class="nw">先免费试 7&nbsp;天</span><span class="nw">（要先填付款方式）。</span></p>
     <p class="note fx-row"><label for="currency">换算成别的货币看看<span class="nw">（按 2026&nbsp;年 12&nbsp;月汇率估）</span></label>
-      <span class="currency-select"><select id="currency"><option value="">美元</option><option value="CN">人民币</option><option value="HK">港币</option><option value="MO">澳门币</option><option value="TW">新台币</option><option value="SG">新币</option><option value="MY">马币</option><option value="CA">加元</option><option value="AU">澳元</option><option value="GB">英镑</option></select></span>
+      <span class="currency-select"><select id="currency"><option value="">美元</option><option value="CN">人民币</option><option value="HK">港币</option><option value="MO">澳门币</option><option value="TW">新台币</option><option value="SG">新币</option><option value="MY">马币</option><option value="CA">加元</option><option value="AU">澳元</option><option value="GB">英镑</option><option value="EU">欧元</option></select></span>
       <output for="currency" id="fx-readout" aria-live="polite"></output>
     </p>
     <div class="plans">
@@ -1052,7 +1056,7 @@ body { text-spacing-trim: space-all; }
           <div class="opt">
             <h4>年度会员<i class="chip free">比按月约省 58%</i></h4>
             <p class="p">29.99&nbsp;美元 <small>/ 年</small></p>
-            <p class="per">一年只付一次，约合每月 2.50&nbsp;美元；按年以美元扣款<span id="estimate">，<span data-fx="CN" data-month="¥40">约合人民币 ¥201</span><span data-fx="HK" data-month="47" hidden>约合港币 235</span><span data-fx="MO" data-month="48" hidden>约合澳门币 242</span><span data-fx="TW" data-month="198" hidden>约合新台币 991</span><span data-fx="SG" data-month="7.80" hidden>约合新币 39</span><span data-fx="MY" data-month="25" hidden>约合马币（令吉） 125</span><span data-fx="CA" data-month="8.60" hidden>约合加元 43</span><span data-fx="AU" data-month="9.20" hidden>约合澳元 46</span><span data-fx="GB" data-month="£4.70" hidden>约合英镑 £23</span></span></p>
+            <p class="per">一年只付一次，约合每月 2.50&nbsp;美元；按年以美元扣款<span id="estimate">，<span data-fx="CN" data-month="¥40">约合人民币 ¥201</span><span data-fx="HK" data-month="47" hidden>约合港币 235</span><span data-fx="MO" data-month="48" hidden>约合澳门币 242</span><span data-fx="TW" data-month="198" hidden>约合新台币 991</span><span data-fx="SG" data-month="7.80" hidden>约合新币 39</span><span data-fx="MY" data-month="25" hidden>约合马币（令吉） 125</span><span data-fx="CA" data-month="8.60" hidden>约合加元 43</span><span data-fx="AU" data-month="9.20" hidden>约合澳元 46</span><span data-fx="GB" data-month="£4.70" hidden>约合英镑 £23</span><span data-fx="EU" data-month="€5.70" hidden>约合欧元 €28</span></span></p>
             <p class="per try">先登录、填付款方式，当天不扣钱；第&nbsp;8&nbsp;天开始扣款，每年 29.99&nbsp;美元，之后自动续费。<span class="nw">在那以前到「我的账号」</span>里取消，就不收钱。</p>
             <a class="btn zhu" data-try aria-label="免费试 7 天，年度会员" href="/huangli/app/#/pick?join=1&amp;plan=year">免费试 7&nbsp;天</a>
           </div>
@@ -1167,8 +1171,8 @@ try { if (localStorage.getItem('huangli.trial.used') === '1') document.querySele
 // 字表只收本页用到的字和词，由 apps/huangli/tests/site-fanti.test.ts 从 App 的 src/domain/fanti.ts 生成：
 // 改了本页文字后跑 MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts 重做；没重做的话这个测试会失败。
 // <fanti>
-var FJ = '问黄历领证开业试个内么课单价见题帮关于们这说听谁择书摆别为话诉办结签约发装选过后门没广录几点费里会员钱样来给认农节气对记讲头据换论变许传东晋协纪诹览庆编鳌枢总评权学凤义继复宁两贼级响写着张虑儿聪钟冲动时与当矶图减师阳统国间纸处坏筛荐买余随细针标绿属梦类还车订宝满账愿扫营杂项财务丧坟寿殡殓灵种户带进条馆号较并绞杀请岁克阴归竖诸无连资档数语横红电设备机导盖长现网浏苹词经腊码鸣诞斋宫读笔画欢虚构栋树温详亲边报从适顺该辈丢烫喷鹊残册页万祯旧辑陈删绍维吴线丰荣宽断叶实转钦谬镜乌华术训鉴运笺济风诠诀铅弹罗检区货币汇马镑划续银暂税阅邮体准误错额规则确销软吗参栏够释劝妇显钉医预产询称识隐链双载脑将组铺屡补库湾龄郑专脉废调终杨离绝迁晖蚁灭诗烧驹栈闭应仅浅络众赶饭远压脚';
-var FF = '問黃曆領證開業試個內麼課單價見題幫關於們這說聽誰擇書擺別為話訴辦結簽約發裝選過後門沒廣錄幾點費裡會員錢樣來給認農節氣對記講頭據換論變許傳東晉協紀諏覽慶編鰲樞總評權學鳳義繼復寧兩賊級響寫著張慮兒聰鐘沖動時與當磯圖減師陽統國間紙處壞篩薦買餘隨細針標綠屬夢類還車訂寶滿帳願掃營雜項財務喪墳壽殯殮靈種戶帶進條館號較並絞殺請歲剋陰歸豎諸無連資檔數語橫紅電設備機導蓋長現網瀏蘋詞經臘碼鳴誕齋宮讀筆畫歡虛構棟樹溫詳親邊報從適順該輩丟燙噴鵲殘冊頁萬禎舊輯陳刪紹維吳線豐榮寬斷葉實轉欽謬鏡烏華術訓鑑運箋濟風詮訣鉛彈羅檢區貨幣匯馬鎊劃續銀暫稅閱郵體準誤錯額規則確銷軟嗎參欄夠釋勸婦顯釘醫預產詢稱識隱鏈雙載腦將組鋪屢補庫灣齡鄭專脈廢調終楊離絕遷暉蟻滅詩燒駒棧閉應僅淺絡眾趕飯遠壓腳';
+var FJ = '问黄历领证开业试个内么课单价见题帮关于们这说听谁择书摆别为话诉办结签约发装选过后门没广录几点费里会员钱样来给认农节气对记讲头据换论变许传东晋协纪诹览庆编鳌枢总评权学凤义继复宁两贼级响写着张虑儿聪钟冲动时与当矶图减师阳统国间纸处坏筛荐买余随细针标绿属梦类还车订宝满账愿扫营杂项财务丧坟寿殡殓灵种户带进条馆号较并绞杀请岁克阴归竖诸无连资档数语横红电设备机导盖长现网浏苹词经腊码鸣诞斋宫读笔画欢虚构栋树温详亲边报从适顺该辈丢烫喷鹊残册页万祯旧辑陈删绍维吴线丰荣宽断叶实转钦谬镜乌华术训鉴运笺济风诠诀铅弹罗检区货币汇马镑欧划续银暂税阅邮体准误错额规则确销软吗参栏够释劝妇显钉医预产询称识隐链双载脑将组铺屡补库湾龄郑专脉废调终杨离绝迁晖蚁灭诗烧驹栈闭应仅浅络众赶饭远压脚';
+var FF = '問黃曆領證開業試個內麼課單價見題幫關於們這說聽誰擇書擺別為話訴辦結簽約發裝選過後門沒廣錄幾點費裡會員錢樣來給認農節氣對記講頭據換論變許傳東晉協紀諏覽慶編鰲樞總評權學鳳義繼復寧兩賊級響寫著張慮兒聰鐘沖動時與當磯圖減師陽統國間紙處壞篩薦買餘隨細針標綠屬夢類還車訂寶滿帳願掃營雜項財務喪墳壽殯殮靈種戶帶進條館號較並絞殺請歲剋陰歸豎諸無連資檔數語橫紅電設備機導蓋長現網瀏蘋詞經臘碼鳴誕齋宮讀筆畫歡虛構棟樹溫詳親邊報從適順該輩丟燙噴鵲殘冊頁萬禎舊輯陳刪紹維吳線豐榮寬斷葉實轉欽謬鏡烏華術訓鑑運箋濟風詮訣鉛彈羅檢區貨幣匯馬鎊歐劃續銀暫稅閱郵體準誤錯額規則確銷軟嗎參欄夠釋勸婦顯釘醫預產詢稱識隱鏈雙載腦將組鋪屢補庫灣齡鄭專脈廢調終楊離絕遷暉蟻滅詩燒駒棧閉應僅淺絡眾趕飯遠壓腳';
 var FW = '理发 理髮 登录 登入 复核 複核 钟表 鐘錶 周年 週年 三周 三週 打印 列印 委托 委託 设备 裝置 导出 匯出 导入 匯入 一周 一週 反复 反覆 辟谬 闢謬 周末 週末 重复 重複 邮箱 電郵 默认 預設 链接 連結 合伙 合夥 注解 註解 注明 註明 周日 週日 周一 週一 周二 週二 周三 週三 周四 週四 周五 週五 周六 週六 回避 迴避 服务器 伺服器';
 function toFan(s) {
   var o = '', i, w, k, c, n;
@@ -1235,7 +1239,10 @@ var FWL = [];
   asked = /[?&]lang=zh-Hant\b/.test(location.search);
   if (asked) { var cn = document.querySelector('link[rel=canonical]'); if (cn) cn.href = 'https://wengualabs.com/huangli/?lang=zh-Hant'; }
   set(asked ? 'fan' : saved === 'fan' || saved === 'jian' ? saved : /^zh-(hk|tw|mo|hant)\b/i.test(navigator.language || '') ? 'fan' : 'jian', false);
-  btn.addEventListener('click', function () { set(cur === 'fan' ? 'jian' : 'fan', true); });
+  btn.addEventListener('click', function () {
+    set(cur === 'fan' ? 'jian' : 'fan', true);
+    var u = new URL(location.href); if (cur === 'fan') u.searchParams.set('lang', 'zh-Hant'); else u.searchParams.delete('lang'); history.replaceState(null, '', u); // 复制地址给家人，打开也是这个字形
+  });
   document.addEventListener('click', function (e) { if (asked && !saved && e.target.closest('a[href^="/huangli/app/"]')) try { localStorage.setItem(KEY, 'fan'); } catch (x) { /* 私密窗口 */ } }, true); // 从繁体网址进来的，点进黄历还是繁体
 })();
 // 手机时区在哪个地区：价格的参考币种、首屏「工作日」照哪里的假日，共用（同 src/domain/products.ts fxRegion、US_TZ）；认不出给 ''
@@ -1244,6 +1251,7 @@ function placeOf() {
   var tz = '';
   try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* 认不出 */ }
   if (/^Australia\//.test(tz)) return 'AU';
+  if (/^(Asia\/Nicosia|Europe\/(Dublin|Paris|Berlin|Madrid|Rome|Amsterdam|Brussels|Vienna|Lisbon|Athens|Helsinki|Luxembourg|Malta|Vilnius|Riga|Tallinn|Ljubljana|Bratislava|Zagreb|Sofia|Monaco|Andorra|San_Marino|Vatican))$/.test(tz)) return 'EU';
   if (/^(US\/|Pacific\/Honolulu|America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Juneau|Sitka|Nome|Adak|Menominee|Indiana\/|Kentucky\/|North_Dakota\/))/.test(tz)) return 'US';
   return zones[tz.split('/')[1]] || '';
 }

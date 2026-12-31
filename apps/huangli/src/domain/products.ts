@@ -49,7 +49,7 @@ export function joinLabel(about = ''): string {
 // fix16 E-24c 原写银联；D-0024 第 27 条：先不写银联，创始人在 Stripe 后台核实后再加（与介绍页同一句）
 export const PAY_NOTE = '网页版用银行卡（信用卡、借记卡）或 Apple Pay、Google Pay 付款，按美元扣款；具体哪些卡能付，以付款页和发卡行为准；暂时不能用微信支付、支付宝。';
 /** 退款一句（第十一轮 r34-2）：照使用条款第五条，介绍页、开通页同一说法。 */
-export const REFUND_NOTE = '扣款后，已开始的这一期一般不退剩余天数；重复扣、误扣，或因我们的原因用不了的，扣款后 30 天内写信到 support@wengualabs.com，核实后原路退。';
+export const REFUND_NOTE = '扣款后，已开始的这一期一般不退剩余天数；重复扣、误扣（扣错金额，或取消以后还扣；忘了取消的不算），或因我们的原因用不了的，扣款后 30 天内写信到 support@wengualabs.com，核实后原路退，几天到账看发卡行。';
 /** 价钱底下那一句：先试、哪天扣、怎么不扣。没试过的才说；完整的条件在 trialNote（同一张卡里点开看）。 */
 export const trialLine = (native: boolean) => `先免费试 ${YEARLY.trialDays} 天，第 ${YEARLY.trialDays + 1} 天起扣款并自动续费${native ? '；至少提前 24 小时取消，不收钱' : '，之前取消不收钱'}。`;
 /** 付费卡上那一句，各处都从这里取：能试的说先免费试几天（丧事的按钮不写「免费试」，这一句照说），试过的只说自动续费。 */
@@ -92,6 +92,8 @@ const FX: Record<string, { name: string; sign: string; rate: number }> = {
   CA: { name: '加元', sign: 'CA$', rate: 1.434 },
   AU: { name: '澳元', sign: 'A$', rate: 1.534 },
   GB: { name: '英镑', sign: '£', rate: 0.782 },
+  // 官网第二十七轮盲审 i04：欧元区，欧洲央行 2026-12-30 参考价 0.94366
+  EU: { name: '欧元', sign: '€', rate: 0.944 },
 };
 /**
  * 第四轮 D-09：先按所在时区认地区（人在厦门用繁体界面也给人民币，k21；住温哥华给加元，u4），认不出再看浏览器语言。
@@ -101,7 +103,8 @@ const TZ_REGION: Record<string, string> = {
   'Asia/Singapore': 'SG', 'Asia/Kuala_Lumpur': 'MY', 'Asia/Kuching': 'MY', 'Europe/London': 'GB',
   'America/Vancouver': 'CA', 'America/Toronto': 'CA', 'America/Edmonton': 'CA', 'America/Winnipeg': 'CA', 'America/Halifax': 'CA', 'America/Regina': 'CA', 'America/St_Johns': 'CA', 'America/Montreal': 'CA',
 };
-const tzRegion = (tz?: string) => (tz && (TZ_REGION[tz] ?? (tz.startsWith('Australia/') ? 'AU' : undefined))) || null;
+const EURO_TZ = /^(Asia\/Nicosia|Europe\/(Dublin|Paris|Berlin|Madrid|Rome|Amsterdam|Brussels|Vienna|Lisbon|Athens|Helsinki|Luxembourg|Malta|Vilnius|Riga|Tallinn|Ljubljana|Bratislava|Zagreb|Sofia|Monaco|Andorra|San_Marino|Vatican))$/;
+const tzRegion = (tz?: string) => (tz && (TZ_REGION[tz] ?? (tz.startsWith('Australia/') ? 'AU' : EURO_TZ.test(tz) ? 'EU' : undefined))) || null;
 /** 美国各时区：标美国假日（services/holidayRegion.ts）、价格不写「约合」（r32-7：在洛杉矶用中文手机，原来默认折成人民币）。 */
 export const US_TZ = /^(US\/|Pacific\/Honolulu|America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Juneau|Sitka|Nome|Adak|Menominee|Indiana\/|Kentucky\/|North_Dakota\/))/;
 /** 所在时区认得出就按时区；否则浏览器语言里第一个认得出地区的（zh-Hant 算台湾、zh 算大陆）；认不出给 null。 */
