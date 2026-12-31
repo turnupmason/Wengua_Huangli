@@ -56,3 +56,19 @@ describe('第二十五轮：目录搜得到、先后说得清', () => {
   it('请客的周末让开赤口日，丧事照远近', () => expect(teaserOf('2027-02', 'bairi', undefined, '2026-12-31').weekend?.date).toBe('2027-02-21'));
   it('开工五天逐天写等级', () => expect(html('kaigong')).toMatch(/单按择日书看：初[四五六七八、初]+是「(大凶|凶)」/));
 });
+
+describe('第二十六轮', () => {
+  const at = new Date('2026-12-31T04:00:00Z'), html = (p: string) => zeriPage(`/zeri/${p}`, false, at).html;
+  it('写了赤口日的页，说清赤口是什么、算没算进等级', () => {
+    for (const p of ['yanke', 'manyue', 'bairi']) expect(html(p), p).toContain('等级已经降了一等');
+  });
+  it('宴客、拍照有全年一览，搜散伙饭找得到', () => {
+    for (const p of ['yanke', 'xiezhen']) expect(html(p), p).toContain('全年一览');
+    expect(html('')).toContain('散伙饭');
+  });
+  it('生肖格换了一天的，写明上面那天也是同一等', () => {
+    expect(html('jiaqu/2027-10').replace(/<[^>]+>/g, '')).toMatch(/新娘属猪[^新]*10月30日周六也是平/);
+    expect(html('jiaqu/2027-12').replace(/<[^>]+>/g, '')).toMatch(/新娘属龙[^新]*12月16日周四也是平/);
+  });
+  it('比较要会员、两天各查一次等级免费，都写清', () => { expect(html('jiaqu')).toContain('挑日子、比较、定稿要会员'); expect(html('jiaqu')).toContain('家里给了日子，免费查等级'); });
+});

@@ -503,7 +503,7 @@ describe('第十八轮盲审', () => {
   it('结婚按月：长假、周末能考虑的「平」列出来，格子里也写休息日', () => {
     const t = text(html('jiaqu/2027-10'));
     expect(t).toMatch(/别的休息日，可以考虑（平）：10月1日（周五，国庆放假）/);
-    expect(t).toContain('放假有10月1日');
+    expect(t).toContain('10月30日周六也是平');
   });
   it('调休上班的周六写明；全年一览说清工作日按大陆算', () => {
     expect(text(html('qiyue'))).toContain('用10月9日（调休上班，次吉）');
