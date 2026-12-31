@@ -2863,7 +2863,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
                   <section key={it.itemId} className="ps-red-item">
                     <h2>{whatOf(it) /* 补做2（m2-B2）：和横排客户单同一叫法 */}</h2>
                     {/* 第四轮 G-40：台湾习惯印民国年；年干支在年月日里。第五轮 G-43：一项的几样接着排，一栏写满再换栏；第六轮 G-15：括号、数字不拆栏 */}
-                    <p><b className="ps-red-day">{tidyUser(nobr(redDay(it)))}</b>{'　'}{tidyUser(nobr(redText(it)))}{redText(it, 'more') ? <><br />{tidyUser(nobr(redText(it, 'more')))}</> : null}{'　'}<small className="ps-red-chong">{tidyUser(nobr(sayLite(cnNums(chongNamed(it)))))}</small></p>
+                    <p><b className="ps-red-day">{tidyUser(nobr(redDay(it)))}</b>{redText(it).split('　').map((x, k) => <Fragment key={k}>{'　'}{x.length > 24 ? tidyUser(nobr(x)) : <span className="ps-nb">{tidyUser(nobr(x))}</span> /* 短的一条整条换栏，不剩「这天」两个字独占一栏（官网第二十八轮盲审 j28） */}</Fragment>)}{redText(it, 'more') ? <><br />{tidyUser(nobr(redText(it, 'more')))}</> : null}{'　'}<small className="ps-red-chong">{tidyUser(nobr(sayLite(cnNums(chongNamed(it)))))}</small></p>
                   </section>
                 ))}
                 {(!two || pg === 1) && redQi.length > 0 && (

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { eventMonth, siteSkip, suiPoOf, teaserOf, yearCount } from '../server/almanac';
 import { kidSkip, skipPlain } from '../src/domain/nearBest';
 import { approxBoth, fxRegion } from '../src/domain/products';
@@ -210,4 +210,24 @@ it('介绍页点「面试」也有「日子定了」，考试页同一个去处'
   expect(home).toMatch(/id="ask-kao" href="\/huangli\/app\/#\/pick\?e=kaoshi" hidden>日子定了，去倒数/);
   expect(home).toContain("getElementById('ask-kao').hidden = a.dataset.e !== 'kaoshi'");
   expect(zeriPage('/zeri/kaoshi', false, new Date('2026-12-31T04:00:00Z')).html).toMatch(/pick\?e=kaoshi[^"]*">日子已经定了，填上替你倒数/);
+});
+/** 第二十八轮盲审 j01（高雄）、j28（梅州择日师）。 */
+describe('第二十八轮：农历七月、搜索词、样单', () => {
+  const now = new Date('2026-12-31T04:00:00Z'), page = (p: string) => zeriPage(p, false, now).html, plain = (h: string) => h.replace(/<[^>]+>/g, '');
+  it('安神位的全年一览也写农历七月', () => { expect(plain(page('/zeri/chuhuo'))).toMatch(/8月3日[^›]{0,60}农历七月，民间有忌讳/); });
+  it('尾牙写日子，日课、完婚、起基、春酒搜得到；开工指到开工那页', () => {
+    const h = page('/zeri/'), k = (w: string) => [...h.matchAll(/data-k="([^"]*)"/g)].some((m) => m[1].split(' ').includes(w));
+    expect(plain(h)).toContain('尾牙是1月23日（周六）');
+    for (const w of ['牙祭', '日课', '完婚', '起基', '春酒', '开工动土']) expect(k(w), w).toBe(true);
+    expect(plain(h)).toContain('年后开工、复工看「开工吉日」');
+  });
+  it('拜天公：夜里拜的照旧', () => { expect(plain(page('/zeri/jisi'))).toContain('初八夜里到初九子时'); });
+  it('婚嫁样单三天都不刑、不冲新人', () => {
+    const m = SAMPLES.marriage, zhi = [m.couple!.groom!, m.couple!.bride!], bad: Record<string, string> = { 巳: '亥寅申', 卯: '酉子' };
+    for (const it of m.finals![0].items) expect(zhi.some((z) => bad[z].includes(it.judged!.ganzhi[1])), `${it.itemId} ${it.date}`).toBe(false);
+  });
+  it('替客户出的单先看婚嫁，丧事两张也点得开', () => {
+    const h = readFileSync('../../site/huangli/index.html', 'utf8');
+    for (const f of ['sheet-wed-client', 'sheet-wed-master', 'sheet-client-lg', 'sheet-master-lg']) { expect(h).toContain(`/huangli/img/${f}.webp`); expect(existsSync(`../../site/huangli/img/${f}-fan.webp`), f).toBe(true); }
+  });
 });

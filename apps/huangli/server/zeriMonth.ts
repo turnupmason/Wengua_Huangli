@@ -270,8 +270,8 @@ const springRows = (sp: Picked['spring'], ...skip: (string | undefined)[]) => ([
 /** 出行没有好日子的月份，离春节不到三个月时带上年前、年后。 */
 const springAhead = (month: string, skip?: string) => { const s = springOf(`${month}-01`).from.slice(0, 7); return s > month && s <= nextMonth(nextMonth(nextMonth(month))) ? springRows(teaserOf(s, 'chuxing', undefined, null, undefined, undefined, false, undefined, undefined, 'month').spring, skip) : ''; };
 /** 列表一行里带上当天逢的俗忌：「除夕」「正月初一，一般不搬家」。 */
-const GUI_TOO = /^(qiyue|maifang|zhuangxiu|dongtu|anmen|anzao|dinghun)$/; // 鬼月的俗忌规则只列婚嫁、搬家、开业这几件；这些事也有人避，照写（第十七轮盲审 y08）
-const folkSay = (t: MonthTopic, j: AlmanacJudgedData) => esc((sujiNames(j.cautions)[0]?.replace(/（.*?）/g, '') ?? (GUI_TOO.test(t.ev) && dayFacts(j.date).lunarMonth === 7 ? '农历七月，有的人也避开' : '')).replace(/^农历七月$/, '农历七月，民间有忌讳').replace(/^正月初一$/, `正月初一，${nianAlt(t.ev, j) || `一般不${t.doing}`}`));
+const GUI_TOO = /^(qiyue|maifang|zhuangxiu|dongtu|anmen|anzao|dinghun|chuhuo)$/; // 鬼月的俗忌规则只列婚嫁、搬家、开业这几件；这些事也有人避，照写（第十七轮盲审 y08）
+const folkSay = (t: MonthTopic, j: AlmanacJudgedData) => esc((sujiNames(j.cautions)[0]?.replace(/（.*?）/g, '') ?? (GUI_TOO.test(t.ev) && dayFacts(j.date).lunarMonth === 7 ? (t.ev === 'chuhuo' ? '农历七月' /* 闽台忌鬼月入厝、安神（第二十八轮盲审 j01） */ : '农历七月，有的人也避开') : '')).replace(/^农历七月$/, '农历七月，民间有忌讳').replace(/^正月初一$/, `正月初一，${nianAlt(t.ev, j) || `一般不${t.doing}`}`));
 /** 月份按钮：一行三个、一样宽（r33-10）。 */
 export const monthGrid = (slug: string, win: string[], now?: string) => `<div class="months">${chips(win.map((m) => [ym(m), `${BASE}/${slug}/${m}`]), now && `${BASE}/${slug}/${now}`)}</div>`;
 /** 全年一览看哪一年：年底看的是明年。 */
@@ -624,7 +624,7 @@ export function jizaoCard(today: string): string {
 /** 祭祀页最上面：过年拜神的三天是定的，先说照习俗拜，再给钟点（第十八轮盲审 z10）。离得还远的不摆。 */
 export function chuxiCard(today: string): string {
   const g = guonian(today), tian = plus(g.spring, 8), rows = ([[g.eve, '除夕'], [g.spring, '大年初一'], [tian, '拜天公', '正月初九']] as const).filter(([d]) => d >= today);
-  return (Date.parse(g.eve) - Date.parse(today)) / 864e5 > 70 || !rows.length ? '' : `<section class="card list ans"><h2>过年拜神，照习俗来</h2><p>日子是习俗定的，不用另挑；各家习惯几点拜的照旧，想挑钟点的看下面。${folkTiers(rows.map(([d]) => tierOf(judged('jisi', d))))}</p><ul class="rows">${rows.map(([d, n, sub]) => fixedRow('jisi', d, n, sub)).join('')}</ul></section>`;
+  return (Date.parse(g.eve) - Date.parse(today)) / 864e5 > 70 || !rows.length ? '' : `<section class="card list ans"><h2>过年拜神，照习俗来</h2><p>日子是习俗定的，不用另挑；各家习惯几点拜的照旧，想挑钟点的看下面。${tian >= today ? '拜天公多在初八夜里到初九子时（23 点到 1 点）摆供，夜里拜的不用改到白天。' : ''}${folkTiers(rows.map(([d]) => tierOf(judged('jisi', d))))}</p><ul class="rows">${rows.map(([d, n, sub]) => fixedRow('jisi', d, n, sub)).join('')}</ul></section>`;
 }
 /** 扫墓页最上面：清明那天照去，写钟点；前后十天里书上也合适的一起列（第十五轮盲审：来看的多半想知道清明）。离得还远的不摆。 */
 export function qingCard(today: string, q: string): string {
