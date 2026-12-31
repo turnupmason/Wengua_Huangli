@@ -7,6 +7,7 @@ import { skipDays } from '../src/services/ahead';
 import { TU_WANG, isTuWang } from '../server/yuxiaji';
 import { URGENT_SANG, compareZonghe, tierOf, type EventId } from '../src/domain/almanacShared';
 import { answerOf, zeriPage } from '../server/zeri';
+import { MONTH_TOPICS, monthPage, monthWindow, wedMonth, type WedYear } from '../server/zeriMonth';
 import { SAMPLES } from '../src/domain/sampleSheet';
 
 const first = (ev: EventId, m: string) => [...eventMonth(m, ev).days].sort(compareZonghe)[0];
@@ -149,4 +150,32 @@ describe('冲宝宝的日子不推；官网和 App 没填资料时同一天', ()
   it('大寿、祖坟找得到对的那件；扫墓写明清明单按书看是什么', () => { const t = html(''), row = (e: string) => t.match(new RegExp(`<li[^>]*data-e="${e}"[^>]*>`))?.[0] ?? t.match(new RegExp(`<li(?:(?!</li>)[\\s\\S])*/zeri/${e}"`))![0]; expect(row('yanke')).toContain('大寿'); expect(row('gaizang')).toContain('祖坟'); expect(html('yanke')).toContain('老人做寿也看这一件'); expect(html('saomu')).toContain('照习俗去的不用理会'); });
   it('欧元区按欧元折算，页面和 App 同一个数', () => { expect(fxRegion(['en-IE'], 'Europe/Dublin')).toBe('EU'); expect(approxBoth('EU')).toBe('约合欧元 €28 / 年、€5.70 / 月'); const t = readFileSync('../../site/huangli/index.html', 'utf8'); expect(t).toContain('data-fx="EU" data-month="€5.70" hidden>约合欧元 €28'); });
   it('比一比那张表三家都有', () => { const t = readFileSync('../../site/huangli/index.html', 'utf8').match(/<table class="cmp">[\s\S]*?<\/table>/)![0]; for (const r of t.match(/<tr>[\s\S]*?<\/tr>/g)!.slice(1)) expect(r.match(/<td/g), r).toHaveLength(3); });
+});
+/** 第二十七轮盲审 i09、i26。 */
+describe('领证：图好记的那天、这个月没有的生肖、各月是哪些生肖', () => {
+  const today = '2026-12-31', wed: WedYear = {}, L = MONTH_TOPICS.find((t) => t.slug === 'lingzheng')!;
+  for (const m of monthWindow(today)) wed[`${m}c`] = wedMonth(m, true);
+  const text = (m: string) => monthPage(L, m, today, wed).body.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]*>/g, '');
+  it('2 月 14 日、5 月 20 日照实写上不上班、按书看怎么样', () => {
+    expect(text('2027-02')).toContain('想 2 月 14 日去领的：那天周日，大陆调休上班，去以前先问当地民政局开不开；按书看，十二个生肖都算不上好日子。图这天好记的，照常去。');
+    expect(text('2027-05')).toContain('想 5 月 20 日去领的：按书看');
+    expect(text('2027-03')).not.toContain('去领的：');
+    expect(zeriPage('/zeri/', false, new Date('2026-12-31T04:00:00Z')).html).toMatch(/lingzheng\/2027-02"[^]{0,60}2 月 14 日领证/);
+  });
+  it('没有的那格写最近哪天有，点过去那天对得上', () => {
+    const html = monthPage(L, '2027-02', today, wed).body, m = /<li><a href="([^"]*)"><b class="nm">女方属马<\/b>([^]*?)<\/li>/.exec(html)!;
+    expect(m[2].replace(/<[^>]*>/g, '')).toBe('2月没有，最近6月16日次吉');
+    expect(m[1]).toContain('2027-06');
+    const b = teaserOf('2027-06', 'jiaqu', { bride: '午' }, null, undefined, undefined, false, undefined, undefined, 'month', (d) => d !== '').best!;
+    expect([b.date, b.tier]).toEqual(['2027-06-16', '次吉']);
+  });
+  it('全年一览写明是哪几个生肖', () => { expect(text('2027-02')).toContain('属兔、马、鸡、猪的另看'); });
+  it('正好相冲的出生年列到一百岁出头，不把 1934 年的说成影响小', () => {
+    expect(zeriPage('/zeri/yanke', false, new Date('2026-12-31T04:00:00Z')).html.replace(/<[^>]*>/g, '')).toMatch(/1934、1946、1994、2006年出生的正好相冲/);
+  });
+  it('搬家页：供神、孕妇两句在日子下面', () => {
+    const h = zeriPage('/zeri/banjia', false, new Date('2026-12-31T04:00:00Z')).html;
+    expect(h.indexOf('家里供神的')).toBeGreaterThan(h.indexOf('class="card ans'));
+    expect(h.indexOf('看胎神在哪')).toBeGreaterThan(h.indexOf('class="card ans'));
+  });
 });
