@@ -3,6 +3,7 @@ import { eventMonth, suiPoOf, teaserOf } from '../server/almanac';
 import { TU_WANG, isTuWang } from '../server/yuxiaji';
 import { compareZonghe, tierOf, type EventId } from '../src/domain/almanacShared';
 import { zeriPage } from '../server/zeri';
+import { SAMPLES } from '../src/domain/sampleSheet';
 
 const first = (ev: EventId, m: string) => [...eventMonth(m, ev).days].sort(compareZonghe)[0];
 /** 官网第二十五轮盲审：同级里先给没忌讳的；逢上的写明，等级不变。 */
@@ -71,4 +72,16 @@ describe('第二十六轮', () => {
     expect(html('jiaqu/2027-12').replace(/<[^>]+>/g, '')).toMatch(/新娘属龙[^新]*12月16日周四也是平/);
   });
   it('比较要会员、两天各查一次等级免费，都写清', () => { expect(html('jiaqu')).toContain('挑日子、比较、定稿要会员'); expect(html('jiaqu')).toContain('家里给了日子，免费查等级'); });
+});
+
+describe('第二十七轮', () => {
+  const at = new Date('2026-12-31T04:00:00Z'), html = (p: string) => zeriPage(`/zeri/${p}`, false, at).html;
+  it('全年一览每行写冲谁，考试除外', () => {
+    for (const p of ['anchuang', 'zhuangxiu', 'manyue', 'yanke']) { const y = html(p).split('id="year"')[1]; expect((y.match(/冲[鼠牛虎兔龙蛇马羊猴鸡狗猪]/g) ?? []).length, p).toBeGreaterThanOrEqual(9); expect(y, p).toContain('换一天'); }
+    expect(html('kaoshi').split('id="year"')[1].split('</section>')[0]).not.toMatch(/冲[鼠牛虎兔龙蛇马羊猴鸡狗猪]/);
+  });
+  it('一次排好的几张单，都能先看样单', () => { for (const [p, k] of [['jiaqu', 'marriage'], ['anchuang', 'marriage'], ['zhuangxiu', 'zhuangxiu'], ['kaiye', 'kaidian'], ['manyue', 'baobao'], ['chubin', 'sangshi']]) { expect(html(p), p).toContain(`#/pro?sample=${k}`); expect(Object.keys(SAMPLES), k).toContain(k); } });
+  it('搜送日子、请期，指到结婚、订婚', () => {
+    for (const w of ['送日子', '请期']) for (const p of ['jiaqu', 'dinghun']) expect(new RegExp(`<li data-k="([^"]*)"[^>]*><a href="/huangli/zeri/${p}"`).exec(html(''))![1].split(' '), `${p} ${w}`).toContain(w);
+  });
 });

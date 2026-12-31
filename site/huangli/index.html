@@ -1350,7 +1350,7 @@ document.querySelectorAll('[data-until]').forEach(function (x) { x.hidden = new 
   // 繁体页换事后重写的链接也带着繁体（第八轮盲审）
   function lk(h) { return document.documentElement.lang === 'zh-Hant' && /^\/huangli\/zeri/.test(h) ? h.replace(/(?=#|$)/, '?lang=zh-Hant') : h; }
   function extra(t, href) { more.hidden = !t; more.textContent = ''; if (!t) return; more.appendChild(document.createElement('span')).textContent = t; more.href = lk(href); if (window.keepTail) window.keepTail(more); if (window.keepWords) window.keepWords(more); }
-  var lz0 = lz.textContent;
+  var lz0 = '只去领证 ›'; // 写死简体，显示时再转：读页面上的字，切过繁简就串了
   function side(t, href) { lz.hidden = !t; lz.textContent = t; lz.href = lk(href); }
   // 结婚、领证：不分生肖的那天就取「按事看吉日」那一页头一张卡，两处同一天；取不到就留着「先看哪天适合的人多」
   function first(e) {
@@ -1377,7 +1377,7 @@ document.querySelectorAll('[data-until]').forEach(function (x) { x.hidden = new 
     if (pair) { extra(L[32] + ' ›', '/huangli/zeri/' + e); first(e); } // 结婚、领证：没填生肖也先有日子看（r15-11）
     else if (e === 'zhuangxiu') extra(L[22] + ' ›', '/huangli/app/#/pro?new=zhuangxiu'); // p17-8
     else extra(L[SOME[e] ? 49 : 40] + ' ›', '/huangli/zeri/' + e + (SOME[e] ? '' : '#year')); // 每件都有一行，换一件事下面不上下跳（2026-12-30 盲审）
-    side(e === 'jiaqu' ? lz0 : '', '/huangli/zeri/lingzheng');
+    side(e === 'jiaqu' ? fan(lz0) : '', '/huangli/zeri/lingzheng');
     if (best === undefined) return put(L[17], '', '', '');
     if (pair) return put(L[e === 'jiaqu' ? 13 : 30], L[35], '', L[e === 'jiaqu' ? 14 : 31]);
     if (!best) return put(L[15], cur.textContent, '', L[16]);
@@ -1391,7 +1391,7 @@ document.querySelectorAll('[data-until]').forEach(function (x) { x.hidden = new 
     var ends = (best.late || '').match(/\d+(?= 点)/g), over = gap === 0 && ends && ends.every(function (x) { return Number(x) <= now.getHours(); }); // 只有几点能用、都过了的，说一声
     put((e === 'zhuangxiu' ? L[55] : cur.textContent) + '，' + ((e === 'chuxing' && best.far && home && home.date < best.date || best.far && best.over && !WORK[e]) ? L[54] + L[41].slice(3).replace('好', best.tier === '上吉' ? '上吉' : '好') : best.far ? (best.over ? L[54].slice(0, 5) : '') + L[WORK[e] ? 42 : 41].replace('好', best.tier === '上吉' ? '上吉' : '好') : L[WORK[e] ? 29 : 12].replace('#', a[1])) + (now.getTimezoneOffset() !== -480 ? L[34] : ''), wk(best.date), best.tier,
       (best.late ? fan(best.late).replace(/ /g, '\u00a0') + (e === 'banjia' ? L[27] + L[38] : '') + '。\n' : '') + // 只有几点能用，和 App 同一句（r27-9、r20-6）
-      (over ? L[39] : gap <= 0 ? L[9] : gap === 1 ? L[10] : L[11].replace('#', gap).replace(/ /g, '\u00a0')) + (best.wk ? '。' + L[18] + a[1] + '\u00a0月\u00a0' + Number(best.wk.slice(8)) + '\u00a0日' + L[27] + best.wkt : '') + (e === 'qiuyi' ? '。' + L[28] : e === 'kaoshi' ? '。' + L[33] : '') + (WORK[e] && !/^(CN|HK|TW|SG|MY|US|CA)$/.test(placeOf()) ? '。' + L[56] : '') + (best.tzDiff ? '。' + L[37].replace('#', fan(best.tzDiff.bj)) : ''), best.say && fan(best.say));
+      (over ? L[39] : gap <= 0 ? L[9] : gap === 1 ? L[10] : L[11].replace('#', gap).replace(/ /g, '\u00a0')) + (best.wk ? '。\u200b' /* 窄屏在句号后折 */ + L[18] + a[1] + '\u00a0月\u00a0' + Number(best.wk.slice(8)) + '\u00a0日' + L[27] + best.wkt : '') + (e === 'qiuyi' ? '。' + L[28] : e === 'kaoshi' ? '。' + L[33] : '') + (WORK[e] && !/^(CN|HK|TW|SG|MY|US|CA)$/.test(placeOf()) ? '。' + L[56] : '') + (best.tzDiff ? '。' + L[37].replace('#', fan(best.tzDiff.bj)) : ''), best.say && fan(best.say));
     // 更早那天逢除夕、鬼月让开了的，写出来，介意不介意由他
     if (best.over) extra(L[43] + ' ' + md(best.over.date) + ' ' + L[best.over.tier === best.tier ? 44 : 51] + best.over.tier + L[27] + L[45] + fan(best.over.sj) + ' ›', at(best.over.date));
     // 面试多在工作日，可也有约周末的：更早那天写出来

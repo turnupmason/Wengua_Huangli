@@ -338,7 +338,7 @@ describe('第十一轮盲审', () => {
     expect(text(page('banjia'))).toContain('评到凶日算一票忌');
   });
   it('签约全年一览：最好那天逢长假的写放假，另给上班日', () => {
-    expect(text(page('qiyue'))).toContain('5月3日（周一）大陆放假；要工作日，用5月21日（上吉）');
+    expect(text(page('qiyue'))).toMatch(/5月3日（周一）冲.；大陆放假；要工作日，用5月21日（上吉）/);
     expect(page('qiyue/2027-05')).not.toContain('劳动假期');
   });
 });
