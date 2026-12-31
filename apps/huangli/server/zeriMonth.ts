@@ -13,7 +13,7 @@ import { holidayOf, isOfficeDay } from '../src/domain/holidays';
 import { jiaojieOf } from '../src/domain/jiaojie';
 import { publishedHoliday } from '../src/domain/holidayTables';
 import { plainVotes, plainZonghe } from '../src/domain/plain';
-import { yearEnd } from '../src/domain/nearBest';
+import { kidSkip, yearEnd } from '../src/domain/nearBest';
 import { SOON_EV, soonFirst } from '../src/domain/pickCard';
 import { chunCount, GUA_NIAN, lunarYearOf, nearYear } from '../src/domain/guaNian';
 import { gzBirthYears, gzYearOf, zhengOf } from '../src/domain/leafExplain';
@@ -278,8 +278,8 @@ const weekdayToo = (ev: EventId, m: string, from: string | null, d: string) => {
 /** 全年一览（r33-4；known：按事页已经算好的那几个月，不重算）：每个月最好的一天，一屏截得下，好转发。 */
 /** 满月、百日只能前后挪几天：近四个月把别的好日子也列出来（第十八轮盲审 z05）。 */
 const nearAlso = (ev: EventId, m: string, today: string, d0: string): string => {
-  const all = eventMonth(m, ev).days.filter((d) => d.date >= today && d.date !== d0 && /吉/.test(tierOf(d)) && isGood(d) && !noHourDay(d)), ds = all.filter((d) => !chiKou(ev, d.date)), n = all.length - ds.length;
-  return ds.length && ds.length < 9 ? `另有${ds.map((d) => `<span class="nw">${md(d.date)}（${[wk(d.date), folkDay(d.date), tierOf(d)].filter(Boolean).join('，')}）</span>`).join('、')}${n ? `；还有 ${n} 天逢赤口日，没列` : ''}` : '';
+  const all = eventMonth(m, ev).days.filter((d) => d.date >= today && d.date !== d0 && /吉/.test(tierOf(d)) && isGood(d) && !noHourDay(d)), baby = new Set(kidSkip(ev, `${m}-01`, 31)), mine = all.filter((d) => !baby.has(d.date)), ds = mine.filter((d) => !chiKou(ev, d.date)), n = mine.length - ds.length, k = all.length - mine.length;
+  return ds.length && ds.length < 9 ? `另有${ds.map((d) => `<span class="nw">${md(d.date)}（${[wk(d.date), folkDay(d.date), tierOf(d)].filter(Boolean).join('，')}）</span>`).join('、')}${n || k ? `；还有 ${[n && `${n} 天逢赤口日`, k && `${k} 天冲这阵子的宝宝`].filter(Boolean).join('、')}，没列` : ''}` : '';
 };
 export function yearCard(t: MonthTopic, today: string, known: Record<string, Parameters<typeof pickMonth>[3]> = {}, year = yearShown(today), n = ''): string {
   const rows = Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, '0')}`).filter((m) => m >= today.slice(0, 7)).map((m, i) => {
@@ -291,7 +291,7 @@ export function yearCard(t: MonthTopic, today: string, known: Record<string, Par
   });
   const none = rows.filter((r) => !r.good && r.flat).length, empty = rows.filter((r) => !r.good && !r.flat).length;
   return `<section class="card list" id="year"><h2><span class="nw">${year}年${t.name}吉日，</span><span class="nw">全年一览</span></h2>
-<p>每个月写等级最高里最早的一天，有忌讳的让开。${t.ev === 'jiaqu' || t.ev === 'kaoshi' ? '' : /^(dinghun|anchuang)$/.test(t.ev) ? '没分生肖，冲到你们哪一位的，换一天。' : `「冲猴」是说冲属猴的人，${/^(manyue|bairi|titai)$/.test(t.ev) ? '宝宝' : '办事的人'}正好属这个的，换一天。`}${WORK_FIRST.has(t.ev) ? '工作日按大陆的放假、调休算；人在海外的，看当地哪天办公。' : ''}${none ? `有 ${none} 个月只有「平」，可以考虑。` : ''}${empty ? `有 ${empty} 个月没有合适的日子。` : ''}</p>
+<p>每个月写等级最高里最早的一天，有忌讳的让开。${t.ev === 'jiaqu' || t.ev === 'kaoshi' ? '' : /^(dinghun|anchuang)$/.test(t.ev) ? '没分生肖，冲到你们哪一位的，换一天。' : `「冲猴」是说冲属猴的人，${/^(manyue|bairi|titai)$/.test(t.ev) ? '宝宝' : '办事的人'}正好属这个的，换一天。`}${/^(yanke|manyue|bairi|titai)$/.test(t.ev) ? '头四个月把别的好日子也列上，再往后的，到黄历里翻到那个月看。' : ''}${WORK_FIRST.has(t.ev) ? '工作日按大陆的放假、调休算；人在海外的，看当地哪天办公。' : ''}${none ? `有 ${none} 个月只有「平」，可以考虑。` : ''}${empty ? `有 ${empty} 个月没有合适的日子。` : ''}</p>
 <ul class="rows">${rows.map((r) => r.html).join('')}</ul>${none ? legend(rows.map((r) => r.html).join('')) : ''}${chiKouSay(rows.map((r) => r.html).join(''))}
 <details class="why"><summary>一样高的，怎么选这一天</summary><p>先写不逢清明、过年、岁破和民间忌讳、白天有好钟点的，再看哪天早；逢上的都写明。点进黄历，「最好的一天」是同一等里说宜的书更多的那天，有时比这天晚，两天都能用。${rows.some((r) => !r.good && r.flat) ? '只有「平」的月份，先写书上忌讳轻的那天。' : ''}</p></details>
 <p><a class="ml" href="${topicUrl(t)}${t.ev === 'kaoshi' ? '&zx=1' : ''}&year=1${n && `&n=${encodeURIComponent(n)}`}">存成一张长图 ›</a></p>
@@ -304,7 +304,7 @@ export function monthPage(t: MonthTopic, month: string, today: string, wed?: Wed
   const main = t.ev === 'jiaqu' ? weddingMonth(t, month, from, today) : plainMonth(t, month, from, today);
   const url = (m: string) => `${BASE}/${t.slug}/${m}`, parent = `${BASE}/${t.slug}`;
   const turn = (m: string | undefined, s: (x: string) => string) => (m ? `<a class="ml" href="${url(m)}">${s(ym(m))}</a>` : '<span></span>');
-  const body = `${hero(`${ym(month)}${t.name}吉日`, `${main.none ? '这个月没有合适的，看往后哪天好。' : ''}${t.ev === 'kaiye' && plus(springOf(`${month}-01`).from, 3).startsWith(month) ? `老店年后开门，照习俗正月初四到初八开就好，不用另挑，<a href="${BASE}/kaigong">看几点开门 ›</a>` : ''}`, [HOME, monthOnly(t) ? [t.name] : [t.name, parent], [ym(month)]], `${t.ev !== 'jiaqu' ? '' : t.cert ? `<p class="ask"><a class="hb" href="${topicUrl(t, month)}">日子定了，免费查那天 ›</a></p>` : fixed(month)}<nav class="hturn" aria-label="换个月">${turn(win[i - 1], (x) => `‹ ${x}`)}<a class="ml" href="#yue">换个月</a>${turn(win[i + 1], (x) => `${x} ›`)}</nav>`)}<div class="in two${main.mid ? ' qu' : ''}">
+  const body = `${hero(`${ym(month)}${t.name}吉日`, `${main.none ? '这个月没有合适的，看往后哪天好。' : ''}${t.ev === 'kaiye' && plus(springOf(`${month}-01`).from, 3).startsWith(month) ? `老店年后开门，照习俗正月初四到初八开就好，不用另挑，<a href="${BASE}/kaigong">看几点开门 ›</a>` : ''}`, [HOME, monthOnly(t) ? [t.name] : [t.name, parent], [ym(month)]], `${t.ev !== 'jiaqu' ? '' : t.cert ? `<p class="ask"><a class="hb" href="${topicUrl(t, month)}">日子定了，免费查那天 ›</a></p>` : fixed(month)}<nav class="hturn" aria-label="换个月">${turn(win[i - 1], (x) => `‹ ${x}`)}<a class="ml" href="#${t.ev === 'jiaqu' && wed ? 'year' : 'yue'}">换个月</a>${turn(win[i + 1], (x) => `${x} ›`)}</nav>`)}<div class="in two${main.mid ? ' qu' : ''}">
 ${main.ans}
 ${main.mid ?? ''}<div class="rt">${main.html}
 <nav class="pager" aria-label="上个月、下个月">${turn(win[i - 1], (x) => `‹ ${x}`)}${turn(win[i + 1], (x) => `${x} ›`)}</nav>
@@ -315,7 +315,7 @@ ${main.mid ? '</div>\n<section class="plain few">' : '<section class="plain">'}<
 </div>
 <div class="in">
 ${togetherCard(t.as ? 'jisi' /* 提车不接开店 */ : t.ev).replace('lz=0', t.cert ? 'lz=1' : 'lz=0')}${ctaCard(topicUrl(t, month), t.as ? `打开黄历，<span class="nw">看${t.name}（照${t.as}）</span>` : `打开黄历，<span class="nw">挑${t.name}的日子</span>`, t.as ? undefined : t.ev).replace(t.cert ? '、最近的周末好日子' /* 领证只列工作日 */ : /$^/, '')}
-${t.ev === 'jiaqu' && wed ? `<div id="yue">${wedYearCard(t, win, wed, today, month)}</div>` : `<section class="plain" id="yue"><h2>换个月看${t.name}</h2>${monthGrid(t.slug, win, month)}${monthOnly(t) || t.ev === 'jiaqu' ? '' : `<p><a class="ml" href="${parent}#year">全年一览，一次看完 ›</a></p>`}</section>`}
+${t.ev === 'jiaqu' && wed ? wedYearCard(t, win, wed, today, month) : `<section class="plain" id="yue"><h2>换个月看${t.name}</h2>${monthGrid(t.slug, win, month)}${monthOnly(t) || t.ev === 'jiaqu' ? '' : `<p><a class="ml" href="${parent}#year">全年一览，一次看完 ›</a></p>`}</section>`}
 <section class="plain"><h2>${ym(month)}办别的事</h2>${chips(MONTH_TOPICS.filter((x) => x !== t).map((x) => [x.name, `${BASE}/${x.slug}/${month}`]))}<p><a class="ml" href="${BASE}/">全部 117 件事 ›</a></p></section>
 </div>`;
   return { body: t.ev === 'jiaqu' ? body : body.replace('<p class="bj"', `<p class="bj" data-e="${t.ev}" data-m="${month}"`), meta: { title: `${ym(month)}${t.name}吉日：${main.title.replace(/，共 \d+ 个$/, '')}｜问卦•黄历`, desc: main.desc, canon: url(month), card: main.card, go: topicUrl(t, month) } };

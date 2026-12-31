@@ -4,7 +4,7 @@ import type { EventId } from './almanacShared';
 export const EVENT_PLAIN: Record<EventId, string> = {
   jiaqu: '办婚礼或迎亲。领证为现代事项，仅供参考',
   chuxing: '出远门、长途旅行，不含日常通勤',
-  kaiye: '店铺、公司开张营业；年初开工、过年后开门营业也按这一项看（《剋择讲义》开市一章连年初开张、开工一起说）',
+  kaiye: '店铺、公司开张营业。老店年后开门，照习俗初四到初八开就好；想挑日子的也按这一项看（《剋择讲义》开市一章连年初开张、开工一起说）',
   qiyue: '签合同、租房租铺、做买卖成交',
   banjia: '搬进新家、入住新房',
   maifang: '买房、买地；过户、交钥匙也看这件。签合同那天，请选「签约交易」',

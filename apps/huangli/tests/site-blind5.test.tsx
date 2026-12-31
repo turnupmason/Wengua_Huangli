@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { eventMonth, suiPoOf, teaserOf, yearCount } from '../server/almanac';
+import { readFileSync } from 'node:fs';
+import { eventMonth, siteSkip, suiPoOf, teaserOf, yearCount } from '../server/almanac';
+import { kidSkip, skipPlain } from '../src/domain/nearBest';
+import { skipDays } from '../src/services/ahead';
 import { TU_WANG, isTuWang } from '../server/yuxiaji';
 import { URGENT_SANG, compareZonghe, tierOf, type EventId } from '../src/domain/almanacShared';
 import { answerOf, zeriPage } from '../server/zeri';
@@ -116,4 +119,30 @@ describe('第二十七轮：择日师、丧家、编审', () => {
     for (const p of ['xiuzao', 'shangliang', 'shuzhu']) expect(html(p), p).toContain('#/pro?sample=zaozang');
     expect(html('chubin').match(/<p class="legend">.*?<\/p>/)![0]).not.toContain('好日子');
   });
+});
+/** 官网第二十七轮盲审后半（i17、i25）。 */
+describe('冲宝宝的日子不推；官网和 App 没填资料时同一天', () => {
+  const html = (p: string) => zeriPage(`/zeri/${p}`, false, new Date('2026-12-31T04:00:00Z')).html;
+  it('满月酒、百日宴、剃胎头推的那天，不冲那阵子的宝宝', () => {
+    for (const ev of ['manyue', 'bairi', 'titai'] as EventId[]) for (const y of [2027, 2028]) for (let i = 1; i <= 12; i++) {
+      const m = `${y}-${String(i).padStart(2, '0')}`, t = teaserOf(m, ev, undefined, null, undefined, undefined, false, undefined, undefined, 'month'), hit = new Set(kidSkip(ev, `${m}-01`, 31));
+      for (const d of [t.lead?.date, t.best?.date]) expect(!!d && hit.has(d), `${ev} ${d}`).toBe(false);
+    }
+    expect(kidSkip('manyue', '2027-10-01', 1)).toEqual(['2027-10-01']); // 冲羊，那阵子满月的全属羊
+    expect(kidSkip('banjia', '2027-10-01', 31)).toEqual([]);
+  });
+  it('过年前后，两边让开的是同一批日子', () => {
+    for (const ev of ['anchuang', 'yangzi', 'famu', 'titai', 'jizao'] as EventId[]) expect([...siteSkip(ev, '2027-02')], ev).toEqual(skipPlain(ev, '2027-02-01', () => false));
+  });
+  it('填了宝宝生日的，按那个生日判，不再按大概的月份让开', () => {
+    const off = () => false, one = skipDays('manyue', '2027-10-01', { kids: [{ name: '', birth: '2026-09-01' }] } as never, '2026-12-31', off);
+    expect(one).not.toContain('2027-10-01');
+    expect(skipDays('manyue', '2027-10-01', {}, '2026-12-31', off)).toContain('2027-10-01');
+  });
+  it('搬家、安床页答得了「家里有孕妇」；胎神那条点过去就能勾', () => {
+    for (const p of ['banjia', 'anchuang']) expect(html(p), p).toContain('#/today?jia=1">勾上「家有孕妇」');
+    expect(html('')).toMatch(/#\/today\?jia=1"[^>]*>(?:<[^>]+>)*胎神在哪/);
+  });
+  it('按月的结婚页，两张卡直接挨着排，不另套一层（套了就贴在一起）', () => { for (const p of ['lingzheng/2027-02', 'jiaqu/2027-04']) expect(html(p), p).not.toContain('<div id="yue"'); });
+  it('比一比那张表三家都有', () => { const t = readFileSync('../../site/huangli/index.html', 'utf8').match(/<table class="cmp">[\s\S]*?<\/table>/)![0]; for (const r of t.match(/<tr>[\s\S]*?<\/tr>/g)!.slice(1)) expect(r.match(/<td/g), r).toHaveLength(3); });
 });

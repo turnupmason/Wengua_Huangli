@@ -123,7 +123,7 @@ describe('第五轮盲审', () => {
     expect(chu).toContain('过世的人属');
     expect(chu).not.toContain('出生的正好相冲');
     expect(text(html('manyue'))).toContain('冲猴。满月、百日前后的宝宝都不属猴，不用管'); // 2026 年底满月的只会属马
-    expect(text(zeriPage('/zeri/bairi', false, new Date('2027-05-10T04:00:00Z')).html)).toMatch(/宝宝属.的，换一天好|不在此列/);
+    expect(text(zeriPage('/zeri/bairi', false, new Date('2027-05-10T04:00:00Z')).html)).toMatch(/冲.。满月、百日前后的宝宝都不属./); // 冲到的那天已经让开，不再推
   });
   it('只因白天没有好钟点的属相：领证另挑、接亲单列，不说成「冲到」', () => {
     const lz = text(html('lingzheng/2027-02'));

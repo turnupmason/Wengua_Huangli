@@ -1,4 +1,6 @@
 import { ZANG_EV } from './calendarShare';
+import { CHONG, dayGz, zhiAt } from './ganzhi';
+import { lichunYear } from './lichun';
 /**
  * 一件事往后哪天好，只算这一处（D-0042 第八节，L02-D）：最近的一天，加它后面七天里更好的一天。
  * 常看、最近的好日子、「往后几天」、「这一周」、过年安排、选日子都从这里取，几页说同一天。
@@ -45,12 +47,15 @@ export function yearEnd(e: string, d: string): boolean {
   const n = SPRING[Number(d.slice(0, 4)) - 2026];
   if (!n || YEAR_OK.has(e)) return false;
   const gap = (Date.parse(d) - Date.UTC(Number(d.slice(0, 4)), n > 31 ? 1 : 0, n > 31 ? n - 31 : n)) / 864e5;
-  return gap >= -1 && gap <= 2;
+  return gap >= (e === 'titai' ? 0 /* 过年前剃头是老习惯，除夕照推 */ : -1) && gap <= 2;
 }
 /** 除夕到初三不当「最好」「最近」推（N18-G），和首页同一条；选日子的预告、会员的排行用它让开。 */
 export const springSkip = (e: string, from: string, n: number) => Array.from({ length: n }, (_, i) => new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)).filter((d) => yearEnd(e, d));
+/** 满月酒、百日宴、剃胎头：没填宝宝生日，也算得出这阵子办的宝宝多大、属什么；冲到这个属相的那天不推（2026-12-31 官网盲审：10 月 1 日冲羊，那阵子满月的全属羊）。 */
+const KID_AGE: Record<string, [number, number]> = { manyue: [28, 45], bairi: [95, 115], titai: [28, 115] };
+export const kidSkip = (e: string, from: string, n: number): string[] => (KID_AGE[e] ? Array.from({ length: n }, (_, i) => new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)).filter((d) => KID_AGE[e].some((age) => zhiAt(lichunYear(new Date(Date.parse(d) - age * 864e5).toISOString().slice(0, 10)) - 4) === CHONG(dayGz(d)[1]))) : []);
 /** 什么资料都没有的人，选日子不推的那几天（全的在 services/ahead.ts skipDays，没资料时两处一样，tests/first-load.test.tsx）。 */
-export const skipPlain = (e: string, from: string, off: (d: string) => boolean): string[] | undefined => (e === 'zhuangxiu' ? Array.from({ length: 62 }, (_, i) => new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)).filter(off) : ZANG_EV.has(e) ? undefined : springSkip(e, from, 400));
+export const skipPlain = (e: string, from: string, off: (d: string) => boolean): string[] | undefined => (e === 'zhuangxiu' ? Array.from({ length: 62 }, (_, i) => new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)).filter(off) : ZANG_EV.has(e) ? undefined : [...springSkip(e, from, 400), ...kidSkip(e, from, 400)]);
 /** 这天是不是除夕：推到它就写明（N18-G）。 */
 export const isEve = (d: string) => nextSpring(d) === new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10);
 /** 同一个月写「23日」，别的月写「1月23日」。 */

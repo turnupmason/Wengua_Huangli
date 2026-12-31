@@ -1048,8 +1048,8 @@ export function teaserOf(month: string, event: EventId, couple?: Couple, from?: 
   return { ...r, ...(r.top ? {} : { none: noneWhy(open.filter((d) => !ok.includes(d))).replace(/^(?=\d)/, open.some((d) => ok.includes(d)) ? '其余 ' : '') }), ...(least ? { least: { ...day(least), ...(event === 'chuxing' ? late(least) : {}) } } : {}) /* 出远门的日子常由不得自己，凶的那天也给钟点（N18-B） */, ...(event === 'qiuyi' || r.flat ? { days: ok.filter((d) => event === 'qiuyi' || tierOf(d) === '平').map((d) => ({ ...day(d), ...((x) => (x ? { late: x } : {}))(event === 'chuxing' && !cut?.hour ? (late(d) as { late?: string }).late : '') /* 只有几点能走的，卡上就写明 */ })) } : {}), ...(off ? { office: { ...day(off), ...late(off) } } : {}) };
 }
 
-/** 官网推哪天，和没填资料的人在 App 里看到的同一天：装修放假动不了工，放假的日子让开（第十五轮盲审：官网推元旦，App 推 1 月 14 日，点进去还要会员）。 */
-export const siteSkip = (event: EventId, from: string /* 月份或日期，往后 62 天 */): ReadonlySet<string> | undefined => (event === 'zhuangxiu' ? new Set(skipPlain(event, from.length < 10 ? `${from}-01` : from, (d) => ((h) => !!h && !h.work)(holidayOf(d, 'cn')))) : undefined);
+/** 官网推哪天，和没填资料的人在 App 里看到的同一天：装修放假动不了工，放假的日子让开；除夕到初三、冲这阵子宝宝的日子也让开（第十五轮盲审：官网推元旦，App 推 1 月 14 日，点进去还要会员）。 */
+export const siteSkip = (event: EventId, from: string /* 月份或日期 */): ReadonlySet<string> => new Set(skipPlain(event, from.length < 10 ? `${from}-01` : from, (d) => ((h) => !!h && !h.work)(holidayOf(d, 'cn'))));
 /** 仅供构建公开专题。每个事项每月只判一次，仍须按每个北京日期重排（包括丧事的就近规则）。 */
 export function publicTopicMonth(month: string, event: EventId) {
   const days = judgedMonth(month, event);
