@@ -2613,6 +2613,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
   const people = v.nvLead ? [v.nvGz && `宅主（女主人）${v.nvGz}年生`, v.zhuGz && `${zhuName}${v.zhuGz}年生`] : [v.zhuGz && `${zhuName}${v.zhuGz}年生${due}`, v.nvGz && `女主人${v.nvGz}年生`];
   // 第八轮 K14-13（z7-T5）：写给的就是孩子本人（称呼相同）的，合成「致 二宝（丙午年生）」
   const selfTo = !!(v.print.client && v.client && !v.nvLead && v.zhuGz && v.client === zhuName);
+  const toWho = (x: string) => (kind === 'master' && !home ? x.replace(/^致 /, '委托人：') : x); // 核对单是师傅自己留的
   const metas = [v.print.client && v.client && `致 ${v.client}${selfTo ? `（${v.zhuGz}年生${due}）` : ''}`, v.print.couple && v.couple && coupleText(v.couple), ...places, ...(selfTo ? people.slice(1) : people), v.wangGz && `${v.wangRole ?? '亡者或主祭'}${v.wangGz}年生`].filter((x): x is string => !!x);
   const meta = metas.join('　');
   // 嫁娶周堂（第五轮裁决 38，只作资料）：核对单都印；客户单只印值翁姑的那句旧俗提醒
@@ -2879,7 +2880,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
           <p className="ps-office">{v.office.split(/([总總分]店)/).map((x, k) => (k % 2 ? <span key={k} className="alm-nw">{x}</span> : <Fragment key={k}>{tidyUser(x)}</Fragment>)) /* 长馆号折行也不拆「总店」 */}</p>
           <h1><span className="alm-nw">{title}</span>{kind === 'master' && <><wbr /><span className="alm-nw">（核对单）</span></>}</h1>
           {/* 第三十三批 4：「致某某」自己一行，后面一块一块排，折行只在块与块之间（原来「新郎属狗（戊戌年／生）」折在括号里） */}
-          {meta && <p className="ps-meta ps-parts">{metas.map((x, k) => <Fragment key={x}>{k ? (/^致 /.test(metas[k - 1]) ? ' ' : '　') : ''}<span className={/^致 /.test(x) ? 'ps-to' : undefined}>{/^致 /.test(x) ? tidyUserWords(x) : tidyUser(x)}</span></Fragment>)}</p>}
+          {meta && <p className="ps-meta ps-parts">{metas.map((x, k) => <Fragment key={x}>{k ? (/^致 /.test(metas[k - 1]) && kind !== 'master' ? ' ' : '　') : ''}<span className={/^致 /.test(x) ? 'ps-to' : undefined}>{/^致 /.test(x) ? tidyUserWords(toWho(x)) : tidyUser(x)}</span></Fragment>)}</p>}
           {sequence && <p className="ps-meta"><Bits>{sequence}</Bits></p>}
           {fenjinLine}
         </header>
@@ -2889,7 +2890,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
             {/* 表头在每一页重复：哪张单、给谁的、委托号与版次都在这一行，第二页单独拿着也认得出（馆号在抬头，署名在末尾，各印一次）。 */}
             {kind === 'master' && <tr className="ps-running">
               {/* 单子名、致谁只给打印时的续页看：屏幕上紧挨着抬头，再说一遍像多出来的 */}
-              <td colSpan={5}><span className="ps-again">{tidyUserWords([`${title}（核对单）`, metas.find((x) => /^致 /.test(x))].filter(Boolean).join('　'))}{'　'}</span>{running.split('　').map((x, k) => <Fragment key={x}>{k > 0 && '　'}<span className="alm-nw">{x}</span></Fragment>)}</td>
+              <td colSpan={5}><span className="ps-again">{tidyUserWords([`${title}（核对单）`, toWho(metas.find((x) => /^致 /.test(x)) ?? '')].filter(Boolean).join('　'))}{'　'}</span>{running.split('　').map((x, k) => <Fragment key={x}>{k > 0 && '　'}<span className="alm-nw">{x}</span></Fragment>)}</td>
             </tr>}
             <tr>
               <th>用事</th>
@@ -2986,7 +2987,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
                             ...notes.filter((x) => !(home && LORE.test(x))).map((x) => softYearNote(x, [...(xz?.veto ?? []), ...(xz?.minor ?? [])])).filter(Boolean).map((x): [string, string] => ['·', `${/^(按[《新]|这天对|\S时别用)/.test(x) ? '' : '提醒：'}${x}`]),
                             ...(loreLine ? [['·', `提醒：${loreLine}`] as [string, string]] : []),
                             ['', '\u0000ck'],
-                            ...[...heed.filter((x) => !(lateOf(it) && x.startsWith(lateOf(it))) && !(home && LORE.test(x))), ...cau.minnan].filter((x) => !(huibi(it) && /^老规矩：/.test(x)) /* 第十轮 p19-11：上面「当天回避」已写出是哪几种人 */).map((x): [string, string] => ['·', x]),
+                            ...[...heed.filter((x) => !(lateOf(it) && x.startsWith(lateOf(it))) && !(home && LORE.test(x))), ...cau.minnan].filter((x) => !(huibi(it) && /^老规矩：/.test(x)) /* 第十轮 p19-11：上面「当天回避」已写出是哪几种人 */).map((x): [string, string] => ['·', home ? x : x.replace(/^另有(.+?)等讲究，在意的可以再请懂行的人看$/, '$1没有列入，请自行核对') /* 核对单就是给师傅看的（官网第二十轮盲审） */]),
                             ...(j.cautions.some((x) => x.startsWith(DALI)) ? [['·', DALIYUE_NOTE.replace('这里', '本单')] as [string, string]] : []),
                             // 第七轮 C13（x5）：月忌、杨公忌对这件事不算忌（上面已写「不算忌」）的，不再打 ✕ 说「诸事不宜」
                             // 第七轮 N11（y1）：只因行嫁月降等的（《玉匣记》名单里有这天），同候选卡合成一句「已降一等」，不打 ✕ 和上吉打架

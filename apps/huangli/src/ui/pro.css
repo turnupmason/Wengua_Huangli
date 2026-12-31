@@ -288,6 +288,7 @@ div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em;
 /* J-16：「依据与所忌」最长，农历栏收窄一些让给它，格子上下留白也收一点 */
 .print-sheet.ps-check .ps-table .ps-c-lunar { width: 8.4em; }
 .print-sheet.ps-check .ps-table :is(th, td) { padding-block: 2mm; }
+@media screen and (min-width: 700px) { .print-sheet.ps-check .ps-table { table-layout: fixed; } .print-sheet.ps-check .ps-table .ps-c-ev { width: 9%; } .print-sheet.ps-check .ps-table .ps-c-day { width: 18.5%; } .print-sheet.ps-check .ps-table .ps-c-lunar { width: 17.5%; } .print-sheet.ps-check .ps-table col:nth-child(4) { width: 14%; } } /* 「依据与所忌」字最多，留最宽的一栏 */
 @page hedui {
   size: A4;
   margin: 12mm;

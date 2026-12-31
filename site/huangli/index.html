@@ -221,6 +221,7 @@ a:active, summary:active, button:active { opacity: .6; }
 .ask-s { grid-column: 2; grid-row: 2; white-space: nowrap; padding: 0 8px; border: 1px solid var(--ji); border-radius: 4px; color: var(--ji); font: 600 16px/1.6 var(--sans); }
 .ask-s.top { background: var(--ji); color: var(--card); }
 .ask-s:empty { display: none; }
+.vh.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* 只给读屏念 */
 .ask-2 { display: flex; flex-wrap: wrap; column-gap: 16px; }
 .ask-more:not([hidden]) { display: flex; align-items: center; min-height: 44px; padding: 8px 0 0; font: 400 16px/1.5 var(--sans); color: var(--ya); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #f1ebdd66; }
 .ask-season span { flex: 0 0 auto; } @media (max-width: 719px) { .ask-season span { flex-basis: 100%; } .ask-season { justify-content: space-between; } }
@@ -684,7 +685,7 @@ body { text-spacing-trim: space-all; }
       <li>
         <h3 class="h3"><i>一</i> 先认日子</h3>
         <figure class="ri">
-          <time datetime="2027-04-17"><span>2027&nbsp;年 4&nbsp;月</span><b>17</b><span>星期六</span></time>
+          <time datetime="2027-04-17"><span>2027&nbsp;年 4&nbsp;月</span><b>17<span class="vh">日</span></b><span>星期六</span></time>
           <div>农历三月十一<div class="gz shu"><span>丁未年</span><span>甲辰月</span><mark>丙寅日</mark></div></div>
         </figure>
         <p>古书挑日子，多半看干支和节气月。这天是丙寅日，按节气在三月，值「开」日，又是黄道日，老黄历里都算好日子。</p>
@@ -863,7 +864,7 @@ body { text-spacing-trim: space-all; }
     <p><a class="ml" href="/huangli/app/#/pro">择日师出单 ›</a></p></div>
     <div class="pro sheets">
       <figure><a class="pro-zoom" href="/huangli/img/sheet-client-lg.webp"><img class="shot" data-fan src="/huangli/img/sheet-client.webp" width="794" height="1124" loading="lazy" decoding="async" alt="丧事日课单，白底：某某堂出，致甲先生；成服、出殡、安葬各写日期、四柱、冲煞、谁要回避和理由，下面列头七到七七，末尾有择日师署名、馆址、电话和盖章处（示例，虚构）"><span>点开放大 ›</span></a><figcaption>给客户的：印馆号、署名，留盖章处。有安葬的用白底，喜事可用红单</figcaption></figure>
-      <figure><a class="pro-zoom" href="/huangli/img/sheet-master-lg.webp"><img class="shot" data-fan src="/huangli/img/sheet-master.webp" width="794" height="2178" loading="lazy" decoding="async" alt="同一张日课的核对单：每件事一行，写四柱、冲煞、时辰和每一条依据与所忌，打勾打叉（示例，虚构）"><span>点开放大 ›</span></a><figcaption>自己留的核对单：等级、每部书的依据与所忌、时辰为什么这样挑，都在上面</figcaption></figure>
+      <figure><a class="pro-zoom" href="/huangli/img/sheet-master-lg.webp"><img class="shot" data-fan src="/huangli/img/sheet-master.webp" width="794" height="2577" loading="lazy" decoding="async" alt="同一张日课的核对单：每件事一行，写四柱、冲煞、时辰和每一条依据与所忌，打勾打叉（示例，虚构）"><span>点开放大 ›</span></a><figcaption>自己留的核对单：等级、每部书的依据与所忌、时辰为什么这样挑，都在上面；填了坟或房子的坐向，坐山逢什么也一条条列出</figcaption></figure>
     </div>
     </div>
   </div>
@@ -1128,9 +1129,9 @@ body { text-spacing-trim: space-all; }
 <section class="sec en-sec" lang="en">
   <details class="wrap fold en" id="en">
     <summary><h2 class="h3">In English</h2></summary>
-    <p>Wengua Almanac (问卦•黄历) helps you pick a good day for the things that matter: moving house, a wedding, opening a shop, a job interview, even a haircut. It reads eight Chinese date-selection books side by side and tells you, in plain Chinese, which days work, which to skip, and why. Every verdict names the book it comes from.</p>
-    <p>Days are rated on five levels: 上吉 (best), 次吉 (good), 平 (neutral), 凶 (avoid) and 大凶 (strongly avoid). There are also 21 other tools, from dream meanings to baby names, a library of 58 books (48 classics and 10 modern works), and a one-page date report you can print, for a wedding, a move or a funeral. Filling in the report is free; choosing its dates and finalizing it need membership.</p>
-    <p>No ads, and no sign-in unless you buy membership on the web or save your data to an account. The daily almanac is free, and you can tap any day to see how it rates for your occasion; for the best day of each month you also get what every book says and which hours work. Of the 21 tools, 6 are always free; you also get 3 dream lookups and 1 Xiao Liu Ren (小六壬) reading a day, and one free try of each of the other 13. Membership is US$5.99 a month or US$29.99 a year. Each account gets one free 7-day trial: you add a payment method first, you are charged on day 8 unless you cancel before then, and the plan renews automatically until you cancel. Membership adds what every book says and all twelve two-hour periods for every other day, checks based on your family’s birth years and your home’s facing direction, unlimited use of the other tools, the rest of the classic texts, and finished date reports.</p>
+    <p>Wengua Almanac (<span lang="zh-Hans">问卦•黄历</span>) helps you pick a good day for the things that matter: moving house, a wedding, opening a shop, a job interview, even a haircut. It reads eight Chinese date-selection books side by side and tells you, in plain Chinese, which days work, which to skip, and why. Every verdict names the book it comes from.</p>
+    <p>Days are rated on five levels: <span lang="zh-Hans">上吉</span> (best), <span lang="zh-Hans">次吉</span> (good), <span lang="zh-Hans">平</span> (neutral), <span lang="zh-Hans">凶</span> (avoid) and <span lang="zh-Hans">大凶</span> (strongly avoid). There are also 21 other tools, from dream meanings to baby names, a library of 58 books (48 classics and 10 modern works), and a one-page date report you can print, for a wedding, a move or a funeral. Filling in the report is free; choosing its dates and finalizing it need membership.</p>
+    <p>No ads, and no sign-in unless you buy membership on the web or save your data to an account. The daily almanac is free, and you can tap any day to see how it rates for your occasion; for the best day of each month you also get what every book says and which hours work. Of the 21 tools, 6 are always free; you also get 3 dream lookups and 1 Xiao Liu Ren (<span lang="zh-Hans">小六壬</span>) reading a day, and one free try of each of the other 13. Membership is US$5.99 a month or US$29.99 a year. Each account gets one free 7-day trial: you add a payment method first, you are charged on day 8 unless you cancel before then, and the plan renews automatically until you cancel. Membership adds what every book says and all twelve two-hour periods for every other day, checks based on your family’s birth years and your home’s facing direction, unlimited use of the other tools, the rest of the classic texts, and finished date reports.</p>
     <p>Hours follow local time wherever you are. The app is in Chinese, Simplified or Traditional. It runs in any browser today; the iPhone app is coming soon, on the US App Store first.</p>
     <p class="links"><a href="/huangli/app/">Open the almanac (in Chinese) ›</a><a href="/huangli/zeri/banjia">Next good day to move (in Chinese) ›</a><a href="/about#en">About Wengua Labs ›</a><a href="/support#english">Help ›</a><a href="/terms#english">Terms ›</a><a href="/privacy#english">Privacy ›</a></p>
   </details>
@@ -1155,8 +1156,8 @@ try { if (localStorage.getItem('huangli.trial.used') === '1') document.querySele
 // 字表只收本页用到的字和词，由 apps/huangli/tests/site-fanti.test.ts 从 App 的 src/domain/fanti.ts 生成：
 // 改了本页文字后跑 MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts 重做；没重做的话这个测试会失败。
 // <fanti>
-var FJ = '问黄历领证开业试个内么课单价见题帮关于们这说听谁择书摆别为话诉办结签约发装过后门选没广录几点费里会员钱样来给认农节气对记讲头换论变许传东晋协纪诹览庆编鳌枢权学凤义继计复宁评两贼级响写着张虑聪钟冲动时与据当矶图减师阳统国间纸处余坏筛荐买针标绿属梦类还车订宝满账愿扫营杂项财务丧坟寿殡殓灵种户带进条馆号较并资档岁数语横竖红电设备机导盖长连网浏请苹词经腊码鸣诞斋宫读笔画欢虚构栋总树温详亲儿边报从适顺该辈现丢烫喷鹊残册页万祯旧辑陈删吴线丰荣宽阴断叶实转钦谬镜乌华术训鉴运笺风诠诀铅弹罗绍检区细货币汇马镑划随续银暂阅体准误规则税确额邮销软吗参栏够释劝妇显钉医预产询称识隐维链双载脑将组铺屡补库湾龄郑专脉废归调终杨离绝迁蚁灭诗克绞烧驹栈闭应仅浅络饭远压脚';
-var FF = '問黃曆領證開業試個內麼課單價見題幫關於們這說聽誰擇書擺別為話訴辦結簽約發裝過後門選沒廣錄幾點費裡會員錢樣來給認農節氣對記講頭換論變許傳東晉協紀諏覽慶編鰲樞權學鳳義繼計復寧評兩賊級響寫著張慮聰鐘沖動時與據當磯圖減師陽統國間紙處餘壞篩薦買針標綠屬夢類還車訂寶滿帳願掃營雜項財務喪墳壽殯殮靈種戶帶進條館號較並資檔歲數語橫豎紅電設備機導蓋長連網瀏請蘋詞經臘碼鳴誕齋宮讀筆畫歡虛構棟總樹溫詳親兒邊報從適順該輩現丟燙噴鵲殘冊頁萬禎舊輯陳刪吳線豐榮寬陰斷葉實轉欽謬鏡烏華術訓鑑運箋風詮訣鉛彈羅紹檢區細貨幣匯馬鎊劃隨續銀暫閱體準誤規則稅確額郵銷軟嗎參欄夠釋勸婦顯釘醫預產詢稱識隱維鏈雙載腦將組鋪屢補庫灣齡鄭專脈廢歸調終楊離絕遷蟻滅詩剋絞燒駒棧閉應僅淺絡飯遠壓腳';
+var FJ = '问黄历领证开业试个内么课单价见题帮关于们这说听谁择书摆别为话诉办结签约发装选过后门没广录几点费里会员钱样来给认农节气对记讲头换论变许传东晋协纪诹览庆编鳌枢权学凤义继计复宁评两贼级响写着张虑聪钟冲动时与据当矶图减师阳统国间纸处余坏筛荐买针标绿属梦类还车订宝满账愿扫营杂项财务丧坟寿殡殓灵种户带进条馆号较并资档岁数语横竖红电设备机导盖长连网浏请苹词经腊码鸣诞斋宫读笔画欢虚构栋总树温详亲儿边报从适顺该辈现丢烫喷鹊残册页万祯旧辑陈删吴线丰荣宽阴断叶实转钦谬镜乌华术训鉴运笺风诠诀铅弹罗绍检区细货币汇马镑划随续银暂阅体准误规则税确额邮销软吗参栏够释劝妇显钉医预产询称识隐维链双载脑将组铺屡补库湾龄郑专脉废归调终杨离绝迁蚁灭诗克绞烧驹栈闭应仅浅络饭远压脚';
+var FF = '問黃曆領證開業試個內麼課單價見題幫關於們這說聽誰擇書擺別為話訴辦結簽約發裝選過後門沒廣錄幾點費裡會員錢樣來給認農節氣對記講頭換論變許傳東晉協紀諏覽慶編鰲樞權學鳳義繼計復寧評兩賊級響寫著張慮聰鐘沖動時與據當磯圖減師陽統國間紙處餘壞篩薦買針標綠屬夢類還車訂寶滿帳願掃營雜項財務喪墳壽殯殮靈種戶帶進條館號較並資檔歲數語橫豎紅電設備機導蓋長連網瀏請蘋詞經臘碼鳴誕齋宮讀筆畫歡虛構棟總樹溫詳親兒邊報從適順該輩現丟燙噴鵲殘冊頁萬禎舊輯陳刪吳線豐榮寬陰斷葉實轉欽謬鏡烏華術訓鑑運箋風詮訣鉛彈羅紹檢區細貨幣匯馬鎊劃隨續銀暫閱體準誤規則稅確額郵銷軟嗎參欄夠釋勸婦顯釘醫預產詢稱識隱維鏈雙載腦將組鋪屢補庫灣齡鄭專脈廢歸調終楊離絕遷蟻滅詩剋絞燒駒棧閉應僅淺絡飯遠壓腳';
 var FW = '理发 理髮 登录 登入 复核 複核 钟表 鐘錶 周年 週年 三周 三週 打印 列印 委托 委託 设备 裝置 导出 匯出 导入 匯入 一周 一週 反复 反覆 辟谬 闢謬 周末 週末 重复 重複 邮箱 電郵 默认 預設 链接 連結 合伙 合夥 注解 註解 注明 註明 周日 週日 周一 週一 周二 週二 周三 週三 周四 週四 周五 週五 周六 週六 回避 迴避 服务器 伺服器';
 function toFan(s) {
   var o = '', i, w, k, c, n;
@@ -1290,7 +1291,7 @@ document.querySelectorAll('[data-until]').forEach(function (x) { x.hidden = new 
     };
     // lead：同样好的挑最早，和 App 结论卡、按事看吉日同一天
     var one = function (m) {
-      return get(m, wd + '&scope=month').then(function (x) { var b = x.lead || x.best; return x.top && b ? { date: b.date, tier: b.tier, say: b.say, wk: x.weekend && x.weekend.tier !== '平' && x.weekend.date > b.date ? x.weekend.date : '', qm: b.qm, qmt: b.qmt, late: b.late, tzDiff: b.tzDiff, spring: x.spring } : null; });
+      return get(m, wd + '&scope=month').then(function (x) { var b = x.lead || x.best; return x.top && b ? { date: b.date, tier: b.tier, say: b.say, wk: x.weekend && x.weekend.tier !== '平' && x.weekend.date > b.date ? x.weekend.date : '', wkt: x.weekend && x.weekend.tier, qm: b.qm, qmt: b.qmt, late: b.late, tzDiff: b.tzDiff, spring: x.spring } : null; });
     };
     // 这个月没有的，问 App 自己那份「往后一年最近哪天」，不逐月自己挑：逢除夕、鬼月让开的规矩和事项页才一样（2026-12-30：签约首屏给除夕，事项页给 3 月 29 日）
     var far = function () {
@@ -1300,7 +1301,7 @@ document.querySelectorAll('[data-until]').forEach(function (x) { x.hidden = new 
         // 几部书说可以、当地和北京差在哪，照那个月的预告；取不到、不是同一天就不写
         return one(d.date.slice(0, 7)).catch(function () { return null; }).then(function (b) {
           b = b || {}; var same = b.date === d.date;
-          return { date: d.date, tier: d.tier, late: d.late, qm: d.qm, qmt: d.qmt, over: y.over, spring: b.spring, say: same ? b.say : '', any: region && y.near && y.near.date < d.date ? y.near : null, wk: same ? b.wk : '', tzDiff: same ? b.tzDiff : undefined, far: true };
+          return { date: d.date, tier: d.tier, late: d.late, qm: d.qm, qmt: d.qmt, over: y.over, spring: b.spring, say: same ? b.say : '', any: region && y.near && y.near.date < d.date ? y.near : null, wk: same ? b.wk : '', wkt: b.wkt, tzDiff: same ? b.tzDiff : undefined, far: true };
         });
       });
     };
@@ -1370,7 +1371,7 @@ document.querySelectorAll('[data-until]').forEach(function (x) { x.hidden = new 
     var ends = (best.late || '').match(/\d+(?= 点)/g), over = gap === 0 && ends && ends.every(function (x) { return Number(x) <= now.getHours(); }); // 只有几点能用、都过了的，说一声
     put((e === 'zhuangxiu' ? L[55] : cur.textContent) + '，' + (e === 'chuxing' && best.far && home && home.date < best.date ? L[54] + L[41].slice(3).replace('好', best.tier === '上吉' ? '上吉' : '好') : best.far ? L[WORK[e] ? 42 : 41].replace('好', best.tier === '上吉' ? '上吉' : '好') : L[WORK[e] ? 29 : 12].replace('#', a[1])) + (now.getTimezoneOffset() !== -480 ? L[34] : ''), wk(best.date), best.tier,
       (best.late ? fan(best.late).replace(/ /g, '\u00a0') + (e === 'banjia' ? L[27] + L[38] : '') + '。\n' : '') + // 只有几点能用，和 App 同一句（r27-9、r20-6）
-      (over ? L[39] : gap <= 0 ? L[9] : gap === 1 ? L[10] : L[11].replace('#', gap).replace(/ /g, '\u00a0')) + (best.wk ? '。' + L[18] + a[1] + '\u00a0月\u00a0' + Number(best.wk.slice(8)) + '\u00a0日' : '') + (e === 'qiuyi' ? '。' + L[28] : e === 'kaoshi' ? '。' + L[33] : '') + (best.tzDiff ? '。' + L[37].replace('#', fan(best.tzDiff.bj)) : ''), best.say && fan(best.say));
+      (over ? L[39] : gap <= 0 ? L[9] : gap === 1 ? L[10] : L[11].replace('#', gap).replace(/ /g, '\u00a0')) + (best.wk ? '。' + L[18] + a[1] + '\u00a0月\u00a0' + Number(best.wk.slice(8)) + '\u00a0日' + L[27] + best.wkt : '') + (e === 'qiuyi' ? '。' + L[28] : e === 'kaoshi' ? '。' + L[33] : '') + (best.tzDiff ? '。' + L[37].replace('#', fan(best.tzDiff.bj)) : ''), best.say && fan(best.say));
     // 更早那天逢除夕、鬼月让开了的，写出来，介意不介意由他
     if (best.over) extra(L[43] + ' ' + md(best.over.date) + ' ' + L[best.over.tier === best.tier ? 44 : 51] + best.over.tier + L[27] + L[45] + fan(best.over.sj) + ' ›', at(best.over.date));
     // 面试多在工作日，可也有约周末的：更早那天写出来

@@ -556,4 +556,8 @@ describe('第十九轮盲审', () => {
     expect(p).toContain('会发送这个选项和填了的预产期');
     expect(p).toContain('日子已经定了、改不了的：点那天，也给一个合用的钟点');
   });
+  it('总评不计数的，读屏也听得出来；出殡安葬只有同一个时辰的，写明要在那两小时里办完', () => {
+    expect(html('kaoshi')).toMatch(/<li class="mu"><b class="shu">[^<]+<\/b><i class="shu">(?:大吉|上吉|次吉|小事可用|大凶|凶)<\/i><span class="vh">，总评，不计数<\/span>/);
+    if (/出殡 (\d+–\d+ 点)；安葬 \1</.test(html('anzang').replace(/<\/?span[^>]*>|\u2060/g, ''))) expect(html('anzang')).toContain('要在那两小时里办完');
+  });
 });
