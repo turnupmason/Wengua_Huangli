@@ -719,7 +719,7 @@ h3{font:400 17px/1.4 var(--song);letter-spacing:.04em}
 .d{font:400 28px/1.4 var(--song);font-variant-numeric:lining-nums}
 .d small{font-size:17px}.yr .d small{margin-right:6px}.il small{font-size:inherit}
 .seal{display:inline-block;flex:none;padding:0 8px;border:1px solid currentColor;border-radius:4px;font:600 16px/1.6 var(--sans);letter-spacing:0;white-space:nowrap;color:var(--jin)}
-@media print{.skip{display:none!important}.sn{position:static!important}.btn,.btn *{color:#1d2c28!important}.hero,.hero *{color:#1d2c28!important;background:none!important;border-color:currentColor!important}h2,h3{break-after:avoid}.seal,.qian *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}/* 打印时底色照印，不然「上吉」是白纸上的白字 */
+@media print{.skip{display:none!important}.sn{position:static!important}.btn,.btn *{color:#1d2c28!important;background:none!important}.btn{border:1px solid!important}.sn button{display:none!important}.hero,.hero *{color:#1d2c28!important;background:none!important;border-color:currentColor!important}h2,h3{break-after:avoid}.seal,.qian *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}/* 打印时底色照印，不然「上吉」是白纸上的白字 */
 .seal.ji,.seal.top{color:var(--ji)}.seal.xiong,.seal.worst{color:var(--xiong)}
 .seal.top{background:var(--ji);border-color:var(--ji);color:var(--card)}
 .seal.worst{background:var(--xiong);border-color:var(--xiong);color:var(--card)}

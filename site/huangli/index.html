@@ -614,7 +614,7 @@ body { text-spacing-trim: space-all; }
 }
 .hero-in, .tools, .plans, .pro, .faq, .trust, .shelf { overflow-wrap: anywhere; }
 /* 打印：跳转链接、页头是固定的，每张纸都会印一遍、盖住正文；手机图不跨页切断 */
-@media print { .skip { display: none !important; } .sn { position: static !important; } .btn, .btn * { color: #1d2c28 !important; } .hero, .hero h1, .hero p, .hero a, .hero span { color: #1d2c28 !important; background: none !important; } h2, h3 { break-after: avoid; } .looks-row { grid: auto / repeat(3, minmax(0, 1fr)); overflow: visible; break-inside: avoid; } .looks-row li { display: block; } figure, .cmp tr { break-inside: avoid; } }
+@media print { .skip { display: none !important; } .sn { position: static !important; } .btn, .btn * { color: #1d2c28 !important; background: none !important; } .btn { border: 1px solid !important; } .sn-menu, .sn-th, .sn-zt { display: none !important; } .hero, .hero h1, .hero p, .hero a, .hero span { color: #1d2c28 !important; background: none !important; } h2, h3 { break-after: avoid; } .looks-row { grid: auto / repeat(3, minmax(0, 1fr)); overflow: visible; break-inside: avoid; } .looks-row li { display: block; } figure, .cmp tr { break-inside: avoid; } }
 </style>
 <noscript><style>.sn-menu, .fx-row, .sn #theme { display: none; }</style></noscript><!-- 点了没反应的几样，没有脚本时不摆出来 -->
 </head>
