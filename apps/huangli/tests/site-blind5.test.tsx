@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { searchEvents } from '../src/domain/eventSearch';
 import { existsSync, readFileSync } from 'node:fs';
 import { eventMonth, siteSkip, suiPoOf, teaserOf, yearCount } from '../server/almanac';
 import { kidSkip, skipPlain } from '../src/domain/nearBest';
@@ -189,8 +190,8 @@ describe('冲到的是谁、放假的不写平日、搜日常词不答非所问'
     expect(text('ruxue')).not.toMatch(/19[4-7]\d年?[^。]{0,12}出生的正好相冲/);
   });
   it('放假的那天写「放假」；工作日那行写明是上班日里最近的', () => {
-    expect(text('qiyue/2027-01')).toMatch(/放假1月1日（周五）元旦放假/);
-    expect(text('kaiye/2027-10')).toMatch(/放假10月5日（周二）大陆国庆放假/);
+    expect(text('qiyue/2027-01')).toMatch(/放假(?:平日)?1月1日（周五）元旦放假/);
+    expect(text('kaiye/2027-10')).toMatch(/放假平日10月5日（周二）大陆国庆放假/);
     expect(text('qiyue/2027-02')).toContain('上班日里最近的上吉');
   });
   it('出行一月页：1 月 5 日也说到；养狗更早那天为什么没推', () => {
@@ -227,6 +228,36 @@ describe('第二十八轮：农历七月、搜索词、样单', () => {
     expect(oneCount('5 部书说可以；《剋择讲义》有小忌（白虎日），不降等级')).toContain('不降等级');
     expect(plain(page('/zeri/dongtu'))).not.toContain('单这一条不降等级');
   });
+  it('活人做寿不出丧事（j03）：目录、黄历两处的搜索都认', () => {
+    for (const q of ['做七十大寿', '妈妈做七十大寿', '做七十岁', '老人做七十']) expect(searchEvents(q).hits[0]?.id, q).toBe('yanke');
+    expect(searchEvents('做七').hits[0]?.id).not.toBe('yanke');
+    const re = page('/zeri/').match(/norm\(q\.value\)\.replace\(\/(.+?)\/,'做寿'\)/)![1]!;
+    for (const q of ['做七十大寿', '做七十岁', '过80']) expect(q.replace(new RegExp(re), '做寿'), q).toBe('做寿');
+    for (const q of ['做七', '做七的日期', '过二十天']) expect(q.replace(new RegExp(re), '做寿'), q).toBe(q);
+  });
+  it('只有「平」的月份逐天列全，写冲什么；说了共几天的，没列的写明在哪儿看（j09、j02）', () => {
+    const m3 = plain(page('/zeri/banjia/2027-03'));
+    expect(m3).toContain('能考虑的有 5 天');
+    for (const d of ['3月4日', '3月6日', '3月8日', '3月9日', '3月29日']) expect(m3.split('这个月只有「平」')[1], d).toContain(d);
+    expect(m3).toContain('只有《玉匣记》不取这天，冲蛇');
+    expect(plain(page('/zeri/qiyue/2027-05'))).toContain('其余 1 天，到月历上点开看，免费');
+  });
+  it('大陆的放假、调休在海外收起，日子照列（j02）', () => {
+    expect(page('/zeri/tiche/2027-10')).toMatch(/cnh">工作日<\/span><span class="abo">另一天/);
+    expect(page('/zeri/kaiye/2027-10')).toMatch(/cnh">放假<\/span><span class="abo">平日/);
+    expect(plain(page('/zeri/jiaqu/2027-10'))).toContain('大陆国庆放假');
+  });
+  it('白事（j08）：除灵先指到满七、百日；成服排在入殓后面，不给日期', () => {
+    expect(page('/zeri/chuling')).toMatch(/tuisuan\/zuoqi">先算满七、百日是哪天/);
+    const g = page('/zeri/').split('丧葬</h2>')[1]!.split('</details>')[0]!, names = [...g.matchAll(/class="nm">([^<]+)/g)].map((x) => x[1]);
+    expect(names.slice(0, 5)).toEqual(['入殓', '成服戴孝', '出殡（移柩）', '斩草破土（葬）', '安葬']);
+    expect(plain(g.split('class="nm">成服戴孝')[1]!.split('</li>')[0]!)).not.toMatch(/\d月\d/);
+  });
+  it('养猫：大字是平日的，「周末」那行给 2 月 20 日；相亲是平常小事（j10）', () => {
+    expect(plain(page('/zeri/namao'))).toMatch(/周末2月20日（周六）/);
+    expect(page('/zeri/')).toMatch(/data-k="跑步 相亲 /);
+  });
+  it('二月二写公历（j06）', () => { expect(plain(page('/zeri/titou'))).toContain('等二月二（2027年3月9日）'); });
   it('婚嫁样单三天都不刑、不冲新人', () => {
     const m = SAMPLES.marriage, zhi = [m.couple!.groom!, m.couple!.bride!], bad: Record<string, string> = { 巳: '亥寅申', 卯: '酉子' };
     for (const it of m.finals![0].items) expect(zhi.some((z) => bad[z].includes(it.judged!.ganzhi[1])), `${it.itemId} ${it.date}`).toBe(false);

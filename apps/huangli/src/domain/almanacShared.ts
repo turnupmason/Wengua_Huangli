@@ -222,7 +222,7 @@ export const EVENT_GROUPS: { label: string; ids: EventId[] }[] = [
   { label: '生活', ids: ['caiyi', 'titou', 'qiuyi', 'namao', 'naquan', 'xiezhen', 'ranbu', 'zaojiu', 'hejiang', 'chuchong', 'muyu', 'yanke'] },
   { label: '祭祀', ids: ['qifu', 'jizao', 'jisi', 'chuhuo', 'saomu', 'suxiang', 'kaiguang', 'shezhai'] },
   // 1.30.0：丧葬加了灵屋两件、附葬祖坟，一组超过 12 个，修坟与给在世的人做的寿材、生基另成一组（两组都算丧事，src/domain/plain.ts isSang、PickView SANG）
-  { label: '丧葬', ids: ['rulian', 'chubin', 'anzang', 'pochou', 'chengfu', 'chuling', 'anling', 'hulingcuo', 'rulingcuo', 'fuzang', 'libei', 'shigu'] },
+  { label: '丧葬', ids: ['rulian', 'chengfu', 'chubin', 'pochou', 'anzang', 'chuling', 'anling', 'hulingcuo', 'rulingcuo', 'fuzang', 'libei', 'shigu'] },
   { label: '修坟寿材', ids: ['gaizang', 'shoumu', 'shengji', 'caishouyi'] },
   { label: '农事', ids: ['zaizhong', 'jingu', 'xiayang', 'zaihe', 'gehe', 'rucang', 'yangcan', 'famu', 'gemi', 'shixin', 'zaihua'] },
   { label: '畜牧', ids: ['maima', 'maoniu', 'majiu', 'niulan', 'maizhu', 'zhujuan', 'maiqin', 'qinshe', 'baochu'] },
