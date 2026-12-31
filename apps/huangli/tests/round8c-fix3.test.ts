@@ -96,7 +96,7 @@ describe('H2：剃头丁日两句合一，不写卷数', () => {
 
 describe('H3：海外选的不是今天时，标题不挂「北京已是」', () => {
   it('只在选的是当地今天时说', () => {
-    expect(pickSource).toMatch(/here !== bj && date === here \? `（北京已是/);
+    expect(pickSource).toMatch(/here !== bj && date === here \? `（北京/);
   });
 });
 

@@ -104,14 +104,18 @@ const nightOnly = (ev: EventId, d: string) => /以后/.test(lateSay(judged(ev, d
 export const soonSay = (ev: EventId, d: string) => ((x) => [x, offWork(ev, d)].filter(Boolean).join('；'))(soonSay0(ev, d));
 /** 逢周末、放假的，改用哪个上班日：当月有上吉、次吉的写它；没有就写当月的「平」，再写往后最近的好日子。头一张卡、下面几行、全年表同一份（第二十八轮盲审 j23：同一页一处 5 月 10 日、一处 5 月 21 日）。only：只说当月。 */
 export function workday(ev: EventId, m: string, from: string | null, d: string, only = false): string {
-  const o = officeFirst(ev, m, from, d), say = (x: Off) => `${md(x.date)}（${[...(/[六日]/.test(wk(x.date)) ? ['调休上班'] : []), x.tier, ...marksOf(ev, x.date)].join('，')}）`;
+  const o = officeFirst(ev, m, from, d), say = (x: Off) => `${md(x.date)}（${[...(/[六日]/.test(wk(x.date)) ? [wk(x.date), '调休上班'] : []), x.tier, ...marksOf(ev, x.date)].join('，')}）`;
   if (o && o.date.startsWith(m)) return say(o);
   const fs = eventMonth(m, ev).days.filter((x) => (!from || x.date >= from) && x.date !== d && office(x.date) && isGood(x) && !noHourDay(x)), f = fs.find((x) => x.date > d) ?? fs[0];
   return [f && say({ date: f.date, tier: tierOf(f) }), !only && o && `${f ? '等得及用' : ''}${say(o)}`].filter(Boolean).join('，');
 }
 /** 要对方上班的事，「赶时间」那天放假：写明，再给最近的工作日（第十五轮盲审：签约给了元旦）。 */
-export const offWork = (ev: EventId, d: string) => { const h = WORK_FIRST.has(ev) && !/[六日]/.test(wk(d)) && publishedHoliday(d, 'cn'); if (!h || h.work) return ''; if (tierOf(judged(ev, d)) !== '平') { const w = workday(ev, d.slice(0, 7), d, d); return `${h.name.replace(/，.*$/, '')}放假${w ? `，要工作日用${w}` : ''}`; } const o = [d.slice(0, 7), nextMonth(d.slice(0, 7))].flatMap((m) => eventMonth(m, ev).days).find((x) => x.date > d && office(x.date) && isGood(x) && !noHourDay(x)); return `${h.name.replace(/，.*$/, '')}放假${o ? `，要工作日用${md(o.date)}（${tierOf(o)}）` : ''}`; };
-const soonSay0 = (ev: EventId, d: string) => ((x) => (ev === 'chuxing' && x && nightOnly(ev, d) ? `不好不坏，照常走；想挑钟点的，要到晚上 ${x.replace(/^只有|能用$|北京时间/g, '').trim()}${((t) => (t ? `（那时交${t}）` : ''))(/交([^：；，]+)/.exec(jiaojieOf(d))?.[1])}` : x))(lateSay(judged(ev, d), ev));
+export const offWork = (ev: EventId, d: string) => { const h = WORK_FIRST.has(ev) && !/[六日]/.test(wk(d)) && publishedHoliday(d, 'cn'); if (!h || h.work) return ''; if (tierOf(judged(ev, d)) !== '平') { const w = workday(ev, d.slice(0, 7), d, d); return `${h.name.replace(/假期|，.*$/g, '')}放假${w ? `，要工作日用${w}` : ''}`; } const o = [d.slice(0, 7), nextMonth(d.slice(0, 7))].flatMap((m) => eventMonth(m, ev).days).find((x) => x.date > d && office(x.date) && isGood(x) && !noHourDay(x)); return `${h.name.replace(/假期|，.*$/g, '')}放假${o ? `，要工作日用${md(o.date)}（${tierOf(o)}）` : ''}`; };
+/** 考试不挑钟点；晚上才交节的那天，写明「平」按交节以后算（第二十八轮盲审 j27：点进去写着 22:10 以前仍按上个月算）。 */
+export const lateJie = (d: string) => ((m) => (m && +m[1] >= 17 ? `；「${tierOf(judged('kaoshi', d))}」按晚上 ${m[1]}:${m[2]} 交${m[3]}以后算` : ''))(/(\d{1,2}):(\d\d) 交([^：；，]+)/.exec(jiaojieOf(d)));
+/** 白天没有好钟点、要等晚上交节以后的。 */
+const nightSay = (ev: EventId, d: string) => (nightOnly(ev, d) ? `要到晚上 ${(lateSay(judged(ev, d), ev) ?? '').replace(/^只有|能用$|北京时间/g, '').trim()}${((t) => (t ? `（那时交${t}）` : ''))(/交([^：；，]+)/.exec(jiaojieOf(d))?.[1])}` : '');
+const soonSay0 = (ev: EventId, d: string) => ((x) => (ev === 'chuxing' && x && nightOnly(ev, d) ? `不好不坏，照常走；想挑钟点的，${nightSay(ev, d)}` : x))(lateSay(judged(ev, d), ev));
 /** 出门、签约这类等不了的，好日子还远：先给最近能办的那天，和选日子卡头一行同一天（G2）。 */
 export function soonDay(ev: EventId, from: string | null, far?: { date: string }): string | undefined {
   const w = from && far && SOON_EV.has(ev) ? yearCount(from.slice(0, 7), ev, undefined, from).wait : undefined;
@@ -203,10 +207,12 @@ ${booksSay(ev, j)}
 }
 /** 一行一个日子：左边哪一段，中间日期和小字，右边等级，整行能点。notes 头一句说几点能用的标赭色。 */
 export const dayRow = (lab: string, href: string, d: { date: string; tier: ZongTier } | undefined | null, notes: string[] = [], none = '没有合适的日子', year = false) => ((wide: string) => `<li><a href="${href}"><b class="lab">${lab}</b>${d
-  ? `<span class="yd">${year ? `<span class="yy">${d.date.slice(0, 4)}年</span>` : ''}${day(d.date)}${notes.filter((x) => x && x !== wide).flatMap((x) => x.split(/；(?=[^；大]*放假)/)).map((x) => `<small${/能用$/.test(x) ? ' class="only"' : /^大陆|^[^；]{2,6}放假/.test(x) && CNH(x) ? ' class="cnh"' : ''}>${lastHour(x)}</small>`).join('')}</span>${seal(d.tier)}${wide ? `<small class="wide">${lastHour(wide)}</small>` : ''}`
+  ? `<span class="yd">${year ? `<span class="yy">${d.date.slice(0, 4)}年</span>` : ''}${day(d.date)}${notes.filter((x) => x && x !== wide).flatMap((x) => x.split(/；(?=[^；大]*放假)/)).map((x) => `<small${/能用$/.test(x) ? ' class="only"' : /^大陆|^[^；]{2,6}放假/.test(x) && CNH(x) || /^要工作日.*调休上班/.test(x) /* 只有大陆调休的那天，海外不写（第二十八轮盲审 j26） */ ? ' class="cnh"' : ''}>${lastHour(x)}</small>`).join('')}</span>${seal(d.tier)}${wide ? `<small class="wide">${lastHour(wide)}</small>` : ''}`
   : `<span class="yd none">${none}</span>`}</a></li>`)(notes.find((x) => /^也能用|另有.*、|^另有|^共/.test(x)) ?? '' /* 列好几天的，另起一行占满，不挤在中间一窄条 */);
 /** 给在世的老人备的几件：正冲的年份往回列到一百来岁，年轻人不列（第十六轮盲审：漏了 1936 年）。 */
 const OLD = /^(shoumu|shengji|caishouyi)$/;
+/** 只有这个岁数的人办的事：别的年份不列（求子列到 1933 年、成人礼列到 1950 年，不像话）。 */
+const AGE: Partial<Record<string, [number, number]>> = { qiusi: [18, 55], dinghun: [18, 80], guanji: [12, 30], shangren: [16, 75], shoufeng: [16, 80], xingfan: [16, 80], jiechu: [16, 105], yangzi: [0, 80], shoucai: [16, 105], qiyue: [16, 105], kaiye: [16, 85] };
 /** 冲谁：正冲的那几年出生的写出来，其他同属相的影响小，和 App 冲煞栏同一个口径（leafExplain.ts）。 */
 /** 农历＋日干支、建除：能和家里的纸本黄历对得上（第十轮盲审：行家没法复核）。 */
 const lunarOf = (j: Pick<AlmanacJudgedData, 'date' | 'ganzhi' | 'lunarLabel'>) => { const f = dayFacts(j.date), h = dayHuangHei(f); return `农历${j.lunarLabel}（${nw(`${j.ganzhi}日，${f.jianchu}日`)}，${nw(`${h.shen.replace('元武', '玄武') /* 清代避讳字，多数人当错字 */}${h.label}`)}，煞${f.sha}）`; };
@@ -218,8 +224,9 @@ const chongLine = (j: Pick<AlmanacJudgedData, 'date' | 'ganzhi' | 'lunarLabel'>,
   // 满月、百日的宝宝只会是这一百来天里生的，断奶、学坐的不过两岁：不冲的写不冲，不叫人去想不会有的属相（2026-12-30 官网盲审）
   const baby = !!ev && !/^(duanru|zuolan)$/.test(ev);
   if (ev && KID_EV.has(ev)) return `${lunarOf(j)}，冲${a}。${(baby ? [-110, 0] : [-730, -365, 0]).map((n) => plus(j.date, n)).some((d) => dayFacts(d).yearGanzhi[1] === chongZhi(j.ganzhi)) ? `${nw(`宝宝属${a}的，`)}${nw('换一天好')}` : `${nw(`${baby ? '满月、百日前后' : '两岁以内'}的宝宝`)}${nw(`都不属${a}，`)}${nw('不用管；')}大人属${a}的，${nw('只提醒')}`}`;
-  const ys = zhengOf(j.ganzhi).flatMap((g) => gzBirthYears(g, gzYearOf(j.date, dayFacts(j.date).yearGanzhi))).filter((x) => (OLD.test(ev ?? '') ? x.age >= 50 && x.age <= 105 : x.age <= (ev === 'ruxue' ? 40 : ev === 'kaoshi' ? 90 : 105) && x.age >= (/人$/.test(chongWho(ev)) && ev !== 'yanke' ? 18 : 0)) && x.year < Number(j.date.slice(0, 4)) /* 当年才出生的不列 */).map((x) => x.year).sort((x, y) => x - y);
+  const ys = zhengOf(j.ganzhi).flatMap((g) => gzBirthYears(g, gzYearOf(j.date, dayFacts(j.date).yearGanzhi))).filter((x) => (AGE[ev ?? ''] ? x.age >= AGE[ev!]![0] && x.age <= AGE[ev!]![1] : OLD.test(ev ?? '') ? x.age >= 50 && x.age <= 105 : x.age <= (ev === 'ruxue' ? 40 : ev === 'kaoshi' ? 90 : 105) && x.age >= (/人$/.test(chongWho(ev)) && ev !== 'yanke' ? 18 : 0)) && x.year < Number(j.date.slice(0, 4)) /* 当年才出生的不列 */).map((x) => x.year).sort((x, y) => x - y);
   const who = chongWho(ev);
+  if (!ys.length) return `${lunarOf(j)}，冲${a}。属${a}的${nw('影响小')}`; // 办这件事的岁数里，没有正好相冲的年份
   if (who) return `${lunarOf(j)}，冲${a}。${nw(who)}${nw(`${ys.join('、')}年`)}出生的${nw('正好相冲，')}${nw('换一天好；')}别的年份属${a}的${nw('影响小。')}${ev === 'yanke' ? '来的客人' : '家里其他人'}冲到，${nw('只提醒，')}${nw('照样能办')}${ev === 'banjia' ? `；${nw('一个人住、合租的，')}${nw('看你自己')}` : ''}`;
   return `${lunarOf(j)}，冲${a}。${/^(namao|naquan)$/.test(ev ?? '') ? '家里' : ''}${nw(`${ys.join('、')}年`)}出生的${/^(namao|naquan)$/.test(ev ?? '') ? '人' : ''}${nw('正好相冲，')}${/^(qiuyi|kaoshi|shangren|chuxing)$/.test(ev ?? '') ? `${nw('还没定日子的换一天好，')}${nw('定好了的照常去；')}` : nw('换一天好；')}其他属${a}的${nw('影响小')}`;
 };
@@ -242,7 +249,7 @@ export const tuWangOf = (ev: EventId, d: string): string | undefined => (isTuWan
 /** 页上写了「赤口日」的，下面说清是什么、算没算进等级（第二十六轮盲审 h27）。 */
 export const chiKouSay = (html: string): string => (html.includes('赤口') ? '<p class="note">「赤口日」是按农历月日推的，老讲究说这天请客容易起口角：等级已经降了一等，同样等级的也排在后面。不讲究的，照等级用就好。</p>' : '');
 export const chiKou = (ev: EventId, d: string): boolean => PARTY.has(ev) && !!judged(ev, d).zonghe?.back?.some((x) => x.startsWith('赤口日'));
-export const marksOf = (ev: EventId, d: string): string[] => ((j) => [suiPoOf(ev, d) ? '岁破' : '', tuWangOf(ev, d) ? '土王用事' : '', chiKou(ev, d) ? '赤口日' : '', kidSkip(ev, d, 1).length ? '冲这阵子的宝宝' : '', ...(ZANG_EV.has(ev) ? [...sujiNames(j.cautions).map((x) => x.replace(/（.*/, '')), chongRi(j) ? `${j.ganzhi[1]}日` : '', fuDuan(ev, j) ? '伏断日' : ''] : [])].filter(Boolean))(judged(ev, d));
+export const marksOf = (ev: EventId, d: string): string[] => ((j) => [suiPoOf(ev, d) ? '岁破' : '', tuWangOf(ev, d) ? '土王用事' : '', chiKou(ev, d) ? '赤口日' : '', kidSkip(ev, d, 1).length ? '冲这阵子的宝宝' : '', yearEnd('', d) ? folkDay(d) || dayFacts(d).lunarLabel : '' /* 除夕到初三排在后面，列到时写明（伐木 2 月：大字「次吉」，旁边除夕「上吉」没说为什么） */, ...(ZANG_EV.has(ev) ? [...sujiNames(j.cautions).map((x) => x.replace(/（.*/, '')), chongRi(j) ? `${j.ganzhi[1]}日` : '', fuDuan(ev, j) ? '伏断日' : ''] : [])].filter(Boolean))(judged(ev, d));
 /** 头一张卡那天有书另说不宜、可不算票的：往后两个月里给一天没有这一条的好日子。 */
 const cleanAlt = (ev: EventId, j: AlmanacJudgedData, n = 3) => {
   const flawed = (d: AlmanacJudgedData) => bookRows(duizhaoOf(d.date, ruleOf(ev)), bookOnly(d), ev, '').some((r) => r.also || r.day?.startsWith('忌'));

@@ -145,7 +145,7 @@ describe('冲宝宝的日子不推；官网和 App 没填资料时同一天', ()
     expect(skipDays('manyue', '2027-10-01', {}, '2026-12-31', off)).toContain('2027-10-01');
   });
   it('搬家、安床页答得了「家里有孕妇」；胎神那条点过去就能勾', () => {
-    for (const p of ['banjia', 'anchuang']) expect(html(p), p).toContain('#/today?jia=1">勾上「家有孕妇」');
+    for (const p of ['banjia', 'anchuang']) expect(html(p), p).toContain('#/today?jia=1"><span class="nw">勾上「家有孕妇」');
     expect(html('')).toMatch(/#\/today\?jia=1"[^>]*>(?:<[^>]+>)*胎神在哪/);
   });
   it('按月的结婚页，两张卡直接挨着排，不另套一层（套了就贴在一起）', () => { for (const p of ['lingzheng/2027-02', 'jiaqu/2027-04']) expect(html(p), p).not.toContain('<div id="yue"'); });
@@ -329,6 +329,13 @@ describe('第二十八轮盲审 j21、j22、j23', () => {
     expect(page('kaiye/2027-04')).toMatch(/4月5日（周一）上吉逢清明[^。]{0,20}这天是清明[^。]*介意的用5月24日/);
     expect(page('kaiye/2027-04').match(/这天是清明/g)).toHaveLength(1);
   });
+  it('要等晚上交节以后才算「平」的，考试页和出行页都写明', () => {
+    expect(page('kaoshi')).toContain('1月5日（周二）不好不坏，照常去考；「平」按晚上22:10交小寒以后算');
+    expect(page('chuxing')).toContain('1月5日（周二）不好不坏，照常走；想挑钟点的，要到晚上22:10以后（那时交小寒）');
+  });
+  it('只有大陆调休上班的那天：写明周六，海外不显示', () => {
+    for (const ev of ['maifang', 'qiyue']) expect(html(ev), ev).toMatch(/<small class="cnh">要工作日，用[^（]*10月9日[^（]*（周六，调休上班，次吉）/);
+  });
   it('「更早的那天也是」只用在同一等级', () => {
     for (const ev of ['anzao', 'zhuanglian', 'anmen', 'xiuchu']) { const m = /<b class="seal[^>]*>(上吉|次吉|平)<\/b>/.exec(html(ev))![1], x = /更早的.{0,14}也是「(..?)」/.exec(page(ev))?.[1]; if (x) expect(x, ev).toBe(m); }
   });
@@ -341,5 +348,24 @@ describe('第二十八轮盲审 j21、j22、j23', () => {
     }
     expect(page('jiaqu/2027-02')).toContain('新郎属鼠、龙、猴：再降一等');
     expect(page('jiaqu/2027-02')).toContain('填上新郎的生肖，钟点可能变');
+  });
+});
+/** 2026-12-31 自查：117 件事的头一张卡、「再看别的日子」逐页读过，把扫出的几类写成断言。 */
+describe('逐页自查：说得出为什么', () => {
+  const text = (ev: string) => zeriPage(`/zeri/${ev}`, false, new Date('2026-12-31T04:00:00Z'))!.html.replace(/<[^>]+>/g, '').replace(/\u2060/g, '');
+  it('列到除夕、初一到初三的，写明那天是什么日子', () => {
+    expect(text('famu')).toContain('2月5日（上吉，除夕）');
+    expect(text('suxiang')).toContain('2月6日（次吉，大年初一）');
+    expect(text('muyu')).toContain('2月8日（次吉，正月初三）');
+  });
+  it('丧葬的事：同一等里有没讲究的，先写没讲究的', () => expect(text('saomu')).toMatch(/2月20日（周六）[^上吉]*次吉[^]*?2月23日（次吉，伏断日）/));
+  it('只列办得了这件事的岁数', () => {
+    expect(text('qiusi')).not.toContain('1933');
+    expect(text('guanji')).toContain('2010年出生的');
+    expect(text('guanji')).not.toContain('1950');
+  });
+  it('放假的周末也算放假；这个月只有「平」的工作日，照样给', () => {
+    expect(text('zuoce')).toContain('1月2日（周六）也是「次吉」，那天放假，工人多半不开工');
+    expect(text('shangshu')).toContain('要工作日，用1月6日（平）');
   });
 });

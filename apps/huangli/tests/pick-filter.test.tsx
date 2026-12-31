@@ -294,7 +294,7 @@ it('奥克兰结束夏令时的凌晨，按当地此刻显示与北京的日期�
   vi.useFakeTimers({ toFake: ['Date'] });
   try {
     vi.setSystemTime(new Date('2027-04-03T11:15:00Z'));
-    expect(pickClock('2027-04-04')).toContain('北京已是4月3日');
+    expect(pickClock('2027-04-04')).toContain('北京还是4月3日');
     expect(pickClock('2027-04-03')).not.toContain('北京已是');
     vi.setSystemTime(new Date('2027-04-03T16:15:00Z'));
     expect(pickClock('2027-04-04')).not.toContain('北京已是');

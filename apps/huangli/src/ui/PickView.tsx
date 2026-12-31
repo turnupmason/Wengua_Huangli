@@ -220,7 +220,7 @@ export function pickClock(date: string) {
   const bj = new Date(now.getTime() + 480 * 60000).toISOString().slice(0, 10);
   const here = nowClock(now).day;
   // 第八轮三 H3（m5、z4）：只在选的是当地今天时说，别的日子挂「北京已是」读着像在说那一天
-  return `${clock}${here !== bj && date === here ? `（北京已是${Number(bj.slice(5, 7))}月${Number(bj.slice(8))}日）` : ''}`;
+  return `${clock}${here !== bj && date === here ? `（北京${bj < here ? '还是' : '已是'}${Number(bj.slice(5, 7))}月${Number(bj.slice(8))}日）` : ''}`;
 }
 
 /** 免费预告全年那句的「最近在哪个月」（第五轮 D-14）：好日子与可以考虑的分开说。 */

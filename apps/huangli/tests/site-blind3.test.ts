@@ -508,7 +508,7 @@ describe('第十八轮盲审', () => {
     expect(t).toContain('10月30日周六也是平');
   });
   it('调休上班的周六写明；全年一览说清工作日按大陆算', () => {
-    expect(text(html('qiyue'))).toContain('用10月9日（调休上班，次吉）');
+    expect(text(html('qiyue'))).toContain('用10月9日（周六，调休上班，次吉）');
     expect(text(html('maifang'))).toContain('人在海外的，看当地哪天办公');
   });
   it('摆酒不挑钟点写一句；满月、百日近几个月多列几天，逢赤口、清明写明', () => {
