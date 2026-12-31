@@ -309,7 +309,7 @@ ${main.mid ? '</div>\n<section class="plain few">' : '<section class="plain">'}<
 <p><a class="ml" href="/huangli/#method">等级怎么定 ›</a></p></section>${main.mid ? '' : '</div>'}
 </div>
 <div class="in">
-${togetherCard(t.as ? 'jisi' /* 提车不接开店 */ : t.ev)}${ctaCard(topicUrl(t, month), t.as ? `打开黄历，<span class="nw">看${t.name}（照${t.as}）</span>` : `打开黄历，<span class="nw">挑${t.name}的日子</span>`, t.as ? undefined : t.ev).replace(t.cert ? '、最近的周末好日子' /* 领证只列工作日 */ : /$^/, '')}
+${togetherCard(t.as ? 'jisi' /* 提车不接开店 */ : t.ev).replace('lz=0', t.cert ? 'lz=1' : 'lz=0')}${ctaCard(topicUrl(t, month), t.as ? `打开黄历，<span class="nw">看${t.name}（照${t.as}）</span>` : `打开黄历，<span class="nw">挑${t.name}的日子</span>`, t.as ? undefined : t.ev).replace(t.cert ? '、最近的周末好日子' /* 领证只列工作日 */ : /$^/, '')}
 ${t.ev === 'jiaqu' && wed ? wedYearCard(t, win, wed, today, month) : `<section class="plain"><h2>换个月看${t.name}</h2>${monthGrid(t.slug, win, month)}${monthOnly(t) || t.ev === 'jiaqu' ? '' : `<p><a class="ml" href="${parent}#year">全年一览，一次看完 ›</a></p>`}</section>`}
 <section class="plain"><h2>${ym(month)}办别的事</h2>${chips(MONTH_TOPICS.filter((x) => x !== t).map((x) => [x.name, `${BASE}/${x.slug}/${month}`]))}<p><a class="ml" href="${BASE}/">全部 117 件事 ›</a></p></section>
 </div>`;

@@ -2659,6 +2659,13 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
   const CHECK_NAMES: [string, RegExp][] = [['岁破', /岁破/], ['三煞', /(^|[^月])三煞/], ['月三煞', /月三煞/], ['年克山家', /年克/], ['阴府太岁', /阴府/], ['月建冲山', /月建\S*冲/], ['当日冲山', /当日\S*冲|这天和\S+相冲/]];
   // 第六轮 A-28：yearNote＝上面另印了整年的太岁冲、婚凶年，核查句写明只查当天
   // 第二次回归 s3 新发现：others＝同一格上面各条，已列了冲、刑谁的，「已查」不再说没有
+  // 官网第二十六轮盲审（择日师）：安葬按仙命表查了八样，单上只写「没有天克地冲」；1.30.0 起八样才查全
+  const XIAN = ['寸土无光', '真三杀', '入地空亡', '三刑', '回头贡杀', '箭刃', '冷地空亡', '禄去空亡'];
+  const xianming = (it: FinalVersion['items'][number]) => {
+    if (it.itemId !== 'anzang' || !/亡|过世/.test(v.wangRole ?? '') || Number(v.ruleset.split('.')[1] ?? 0) < 30) return '';
+    const said = JSON.stringify(it.judged?.zonghe?.xz ?? {}), no = XIAN.filter((x) => !said.includes(x));
+    return no.length ? `；《剋择讲义》仙命表：${no.join('、')}都没有犯` : '';
+  };
   const checked = (it: FinalVersion['items'][number], cls: string, place: string, notes: string[] = [], yearNote = false, chonged: string[] = [], others: string[] = []) => {
     const who = c.type === 'marriage' ? '新人' : [it.itemId === 'anzang' || c.type === 'sangshi' ? v.wangGz && (v.wangRole ?? '亡者或主祭') /* fix16 C1-18：照选的写，同抬头 */ : v.zhuGz && zhuName, isZhai(c.type) && v.nvGz && '女主人'].filter(Boolean).join('、');
     const rule = KE_TYPES[c.type].items.find((x) => x.id === it.itemId)?.ruleEvent;
@@ -2671,7 +2678,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
     const mainChong = hit.chong.some((w) => (two ? w === main : who.split('、').includes(w)));
     const parts = [
       // 第五轮 A-05：婚嫁降等项（太岁冲新人等）另外印着，这里不说「没有降等的项目」
-      who && (c.type === 'marriage' ? newlywedChecked(hit, yearNote) : cls === '葬事' ? `${who}的生年：没有天克地冲` : two ? `${main}的生年：没有${mainChong ? '' : '冲、'}羊刃、四煞、空亡${chonged.includes(other) || hit.chong.includes(other) ? '' : `；${other}的生肖：没有冲`}` : `${who}的生年：没有${mainChong ? '' : '冲、'}羊刃、四煞、空亡`),
+      who && (c.type === 'marriage' ? newlywedChecked(hit, yearNote) : cls === '葬事' ? `${who}的生年：没有天克地冲${xianming(it)}` : two ? `${main}的生年：没有${mainChong ? '' : '冲、'}羊刃、四煞、空亡${chonged.includes(other) || hit.chong.includes(other) ? '' : `；${other}的生肖：没有冲`}` : `${who}的生年：没有${mainChong ? '' : '冲、'}羊刃、四煞、空亡`),
       // 第五轮 A-27：室内装修不按坐向查，不写「都没有犯」
       // fix16 C2-09：带了合伙人的，也写查过合伙人（只看冲；冲到的上面已列「这天冲合伙人……」）
       ((pt) => pt.length > 0 && `${pt.map((p) => partnerLabel(p.name)).join('、')}的生肖：没有冲`)((c.family ?? []).filter((p) => p.rel === '合伙人' && !!it.judged && !chongFamilyOf({ family: [p] }, it.judged.ganzhi).length)),

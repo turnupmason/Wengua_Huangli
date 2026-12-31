@@ -351,7 +351,7 @@ describe('第十二轮盲审', () => {
     for (const [m, cert] of [...Array.from({ length: 12 }, (_, i): [string, boolean] => [`2027-${String(i + 1).padStart(2, '0')}`, false]), ['2027-02', true] as [string, boolean]]) {
       const w = weddingPick(m, null, cert), t = text(page(`${cert ? 'lingzheng' : 'jiaqu'}/${m}`)), say = /别用这天的：(属[^。]*)。/.exec(t)?.[1] ?? '';
       if (!w.good?.length) continue; // 换到别的月份的，那个月自己也查
-      for (const z of [...w.bad, ...w.groomBad]) expect(say, `${m} ${z}`).toContain(`属${ZODIAC.find((x) => x.zhi === z)!.animal}的`);
+      for (const z of [...w.bad, ...w.groomBad]) expect(say, `${m} ${z}`).toMatch(new RegExp(`属([^的]、)*${ZODIAC.find((x) => x.zhi === z)!.animal}(、[^的])*的`));
       expect(say).not.toContain('几部书合看不宜');
     }
   }, 120000);
