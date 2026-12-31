@@ -85,8 +85,8 @@ const FOLK_DAY: Partial<Record<EventId, [string, string]>> = {
   gaizang: ['清明修坟，照习俗办就好', '迁坟，或别的时候修坟的，看下面哪天好；迁坟还要看过世的人的出生年、新坟的坐向，到黄历里填'],
   libei: ['清明立碑、修坟，照习俗办就好', '下葬当天一起立的，照安葬那天；别的时候立碑的，看下面哪天好'],
   // 《协纪》卷三十五「入殓、成服各有礼制，不问阴阳」，和选日子、丧事日课单同一句（第十三轮盲审：家属会以为要等一周才能戴孝）
-  chengfu: ['照礼办，一般是过世后第三天，不用挑日子', '过世那天算第一天。《协纪辨方书》说入殓、成服「各有礼制，不问阴阳」。家里想另挑的，再看下面'],
-  rulian: ['照礼办，家里和殡仪馆定了哪天就哪天', '《协纪辨方书》说入殓、成服「各有礼制，不问阴阳」。家里想另挑的，再看下面'],
+  chengfu: ['照礼办，一般是过世后第三天，不用挑日子', '过世那天算第一天。《协纪辨方书》卷三十五说入殓、成服「各有礼制，不问阴阳」。家里想另挑的，再看下面'],
+  rulian: ['照礼办，家里和殡仪馆定了哪天就哪天', '《协纪辨方书》卷三十五说入殓、成服「各有礼制，不问阴阳」。家里想另挑的，再看下面'],
   // 随手的事：平常照做，不叫人为一天「凶」不敢剪头发
   titou: ['平常照剪，不用挑', '想讨个好彩头的，看下面哪天好。「正月不剃头」是民间说法，古书照样给正月排了剃头的好日子；家里讲究的，赶在年前剪，或者等二月二'],
   caiyi: ['平常做衣服照做，不用挑', '想讨个好彩头的，看下面哪天好'],
@@ -143,7 +143,7 @@ export const beijingToday = (now: Date) => new Date(now.getTime() + 8 * 3600e3).
 const TIER_CLS: Record<string, string> = { 上吉: 'top', 次吉: 'ji', 平: 'ping', 凶: 'xiong', 大凶: 'worst' };
 export const seal = (t: ZongTier) => `<b class="seal ${TIER_CLS[t]}">${t}</b>`;
 /** 标题字（scripts/build-topic-font.py 改名）。 */
-const TOPIC_FONT = '/huangli/app/assets/topic-1d514ae1.woff2';
+const TOPIC_FONT = '/huangli/app/assets/topic-4d408fb2.woff2';
 /** 人不在东八区的：这页按北京时间，说清北京今天是哪天，一点就到黄历里按当地时间看（2026-12-30 盲审：同一件事两页两个日子，没说是时区）。 */
 const GO = '@GO@';
 const ABROAD = `<p class="bj" hidden><span class="bt">这页按北京时间，北京今天是<b>${md(beijingToday(new Date()))}</b>。</span><span class="say">钟点照办事那边的钟表看；回国办的，照这页就好。${GO}</span><a href="${APP}#/pick">按我这边的时间看 ›</a></p><script>(function(p){var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(x){}
@@ -151,7 +151,7 @@ var same=new Date().getTimezoneOffset()===-480,rg={'Asia/Hong_Kong':'hk','Asia/T
 if(same&&!rg)return;
 if(!rg)rg=/^(US\\/|Pacific\\/Honolulu|America\\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Juneau|Sitka|Nome|Adak|Menominee|Indiana\\/|Kentucky\\/|North_Dakota\\/))/.test(tz)?'us':/^America\\/(Vancouver|Toronto|Edmonton|Winnipeg|Halifax|Regina|St_Johns|Montreal)$/.test(tz)?'ca':'x';
 var land={hk:'香港',tw:'台湾',sg:'新加坡',my:'马来西亚'}[rg]||'当地',t=new Date(),z=function(n){return(n<10?'0':'')+n},f=t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate()),nm=new Date(t.getFullYear(),t.getMonth()+1,1),fan=document.documentElement.lang==='zh-Hant';
-if(!same){var d=new Date(Date.now()+288e5),go=document.querySelector('.sn .go');p.querySelector('b').textContent=(d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日';if(go&&/pick/.test(go.href))p.querySelector('a').href=go.href;p.hidden=false;
+if(!same){var d=new Date(Date.now()+288e5),go=document.querySelector('.sn .go');p.querySelector('b').textContent=(d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日';if(d.getUTCDate()===t.getDate())p.querySelector('.say').hidden=true; /* 两边同一天，少说一句 */if(go&&/pick/.test(go.href))p.querySelector('a').href=go.href;p.hidden=false;
 /* 交节那种「22:10 以后」是北京的钟点，写明 */
 document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('.yd small').forEach(function(x){if(/照常走；.*\\d:\\d\\d/.test(x.textContent))x.textContent=x.textContent.split('；')[0]});document.querySelectorAll('.only,.yd small,.ans .note').forEach(function(x){if(!/北京/.test(x.textContent))x.innerHTML=x.innerHTML.replace(/((晚上|早上|上午|下午|凌晨|半夜)(\\s|&nbsp;|<[^>]+>)*)?\\d+:\\d\\d/g,'北京时间$&')});document.querySelectorAll('.rows .lab').forEach(function(x){if(x.textContent==='今天')x.textContent='北京今天'})})}
 if(!window.fetch)return;
@@ -170,7 +170,7 @@ var a=p.querySelector('a'),s=p.querySelector('.say'),n=document.createElement('s
 row=!same1&&[].some.call(document.querySelectorAll('.rows .yd'),function(x){return x.textContent.replace(/^\\s*(\\d+年)?\\s*/,'').indexOf(md(b))===0});
 n.className='nw';n.textContent=day(b);if(same)p.querySelector('.bt').textContent='下面的工作日照大陆的假日算。';
 if(same&&same1)return;
-if(same1&&!m){s.textContent=wk&&land!=='当地'?'照'+land+'的假日，也是下面这一天':'你当地看，也是下面这一天';s.append(b.late?'，'+late(b)+'。':'。');if(wk&&rg==='x')s.append('当地是不是公众假期，请先看一下。')}
+s.hidden=!same&&same1&&!m&&!wk&&!b.late&&t.getDate()===new Date(Date.now()+288e5).getUTCDate();if(same1&&!m){s.textContent=wk&&land!=='当地'?'照'+land+'的假日，也是下面这一天':'你当地看，也是下面这一天';s.append(b.late?'，'+late(b)+'。':'。');if(wk&&rg==='x')s.append('当地是不是公众假期，请先看一下。')}
 else if(row&&!same&&!wk)s.textContent='你当地看，这个月也是下面列的'+md(b)+'（'+b.tier+'）'+(b.late?'，'+late(b):'')+'。';
 else{s.textContent=(same?'照'+land+'的假日，':'按你当地时间，')+(m?(+m.slice(5))+'月'+(b.tier==='上吉'||b.tier==='次吉'?'里可以用':'相对好的一天是'):(wk?'最近的工作日好日子是':'最近'+(sang||p.dataset.zang===''?'能用的日子':b.tier==='平'?'的一天':b.tier==='上吉'?'的上吉日子':'的好日子')+'是'))+' ';
 s.append(n,(!m&&!wk&&!sang&&b.tier==='上吉'?'':'，'+b.tier)+(b.qm!=null?'，那天清明':'')+(b.late?'，'+late(b):'')+(same?'。':same1?'。和下面那张卡同一天。':'。在当地办，看这天；替国内家人办，看下面那张卡。'))}
@@ -358,7 +358,8 @@ ${!main.includes('正好相冲') ? '' /* 卡片里没有这个词 */ : '<p>「�
 ${xiaonian ? `<div>${xiaonian}
 ${quiet(main)}</div>` : main}
 <div class="rt">
-${ev === 'banjia' ? `<section class="card"><p>${altarSay(ev, today)}</p><p>${PREG('搬，老讲究只避开胎神那天在的地方')}</p></section>` /* 放在日子下面，不把日子压低（第二十七轮盲审 i26） */ : ev === 'yanke' ? askEarly(today) : ev === 'anchuang' ? `<section class="card"><p>${PREG('装', '，胎神在床的日子也替你避开')}</p></section>` : ''}${rows && `<section class="card list"><h2>再看别的日子</h2><ul class="rows">${rows}</ul>${monthly ? '' : `<p><a class="ml" href="${pickUrl(ev, nextMonth(months[2]))}">${mon(nextMonth(months[2]))}以后的，到黄历里看 ›</a></p>`}${/data-h/.test(rows) ? '<script>wgOver()</script>' : ''}${legend(rows, EASY.has(ev), ZANG_EV.has(ev))}${monthly ? '' : chiKouSay(rows)}</section>`}
+${ev === 'yanke' ? askEarly(today) : ev === 'anchuang' ? `<section class="card"><p>${PREG('装', '，胎神在床的日子也替你避开')}</p></section>` : ''}${rows && `<section class="card list"><h2>再看别的日子</h2><ul class="rows">${rows}</ul>${monthly ? '' : `<p><a class="ml" href="${pickUrl(ev, nextMonth(months[2]))}">${mon(nextMonth(months[2]))}以后的，到黄历里看 ›</a></p>`}${/data-h/.test(rows) ? '<script>wgOver()</script>' : ''}${legend(rows, EASY.has(ev), ZANG_EV.has(ev))}${monthly ? '' : chiKouSay(rows)}</section>`}
+${ev === 'banjia' ? `<section class="card"><p>${altarSay(ev, today)}</p><p>${PREG('搬，老讲究只避开胎神那天在的地方')}</p></section>` : ''}
 ${monthly ? yearCard(monthly, today, Object.fromEntries(months.map((m, i) => [m, previews[i]]))) : how}</div>
 ${monthly ? how : ''}${ev === 'dinghun' ? chongCard : ''}
 </div>
@@ -379,7 +380,7 @@ export const quiet = (card: string) => card.replace(' ans"', '"');
 export const ctaCard = (href: string, label: string, ev?: EventId) => `<section class="card cta">
 <h2>想看得更细？</h2>
 <dl><div><dt>免费</dt><dd>点哪天都能看那天是什么等级；每个月最好的一天，写全每部书怎么说；最近的周末好日子、每天的宜忌。没有广告，不用登录。</dd></div>
-<div><dt>会员</dt><dd>其余每一天也写明每部书怎么说、十二个时辰哪个好；按${whoSay(ev)}再筛。<small>${PRICE_SHORT}。每个账号可先免费试 7 天，限一次；要先填付款方式（银行卡、Apple Pay、Google Pay，暂不能用微信、支付宝），第 8 天起扣款，之后自动续费；第 8 天前取消不收钱。<a class="nw" style="padding-block:12px" href="/huangli/#price">价格说明 ›</a></small></dd></div></dl>
+<div><dt>会员</dt><dd>其余每一天也写明每部书怎么说、十二个时辰哪个好；按${whoSay(ev)}再筛。${ev === 'banjia' ? '比如当家人属兔，4月2日搬家就从「上吉」降成「次吉」。' : ''}<small>${PRICE_SHORT}。每个账号可先免费试 7 天，限一次；要先填付款方式（银行卡、Apple Pay、Google Pay，暂不能用微信、支付宝），第 8 天起扣款，之后自动续费；第 8 天前取消不收钱。<a class="nw" style="padding-block:12px" href="/huangli/#price">价格说明 ›</a></small></dd></div></dl>
 <p><a class="btn" href="${href}">${label} ›</a></p>
 </section>`;
 
@@ -631,7 +632,7 @@ export const legend = (rows: string, /** 剪头发、种花这类小事 */ easy 
 // 绿只给宜、吉，红只给忌、凶。弹性、网格排版的框里不直接放字（server/typeset.ts 会把字拆成几截）。tests/round40-7.test.ts 核字号、圆角。
 // 繁体标题的宋体（iPhone、安卓没有自带的）：和 App 繁体用同一份文件（scripts/build-ui-fonts.py），只写进繁体页，简体页一个字不多；省流量、网慢的不下，条件同介绍页。
 const FAN = `
-<style>@font-face{font-family:'WG Fan';src:url('/huangli/app/assets/fan-600-0a139a6d.woff2') format('woff2');font-weight:600;font-display:swap}
+<style>@font-face{font-family:'WG Fan';src:url('/huangli/app/assets/fan-600-1402c2ed.woff2') format('woff2');font-weight:600;font-display:swap}
 :root:lang(zh-Hant):not([data-local-fonts]){--song:'WenguaDot','Noto Serif TC','Songti TC','Source Han Serif TC','WG Fan','Times New Roman','MingLiU','SimSun',serif}</style>
 <script>(function(n){if(n&&(n.saveData||/^(slow-2g|2g)$/.test(n.effectiveType)||n.downlink>0&&n.downlink<=2.5))document.documentElement.dataset.localFonts=''})(navigator.connection);if(/^zh-(hk|mo)\\b/i.test(navigator.language))document.addEventListener('DOMContentLoaded',function(){var w=document.createTreeWalker(document.body,4),n;while(n=w.nextNode())if(n.data.indexOf('裡')>=0&&n.parentNode.nodeName!=='SCRIPT')n.data=n.data.replace(/裡/g,'裏')/* 介绍页对港澳写「裏」，这里一样 */})</script>`;
 const CSS = `
@@ -840,7 +841,7 @@ footer a{display:flex;align-items:center;min-height:44px;white-space:nowrap}foot
 .fl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;padding-top:20px;border-top:1px solid #d8bd8647;font-size:13px}
 @media (hover:hover){.chips a:hover,.zoo a:hover{border-color:var(--mo-3)}.btn:hover,.go:hover{opacity:.9}.sn .lang:hover,.sn button:hover{color:var(--gold)}.btn:active,.go:active{opacity:.6}.ln a:hover{color:var(--gold)}.rows a:hover .yd,.events a:hover .nm{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rule-2)}footer a:hover,.lang:hover{color:var(--gold)}}
 @media (max-width:344px){.sn .brand svg{display:none}}
-@media (max-width:359px){h2>.nw{display:inline-block}.rows .seal.n{padding:0 4px;font-size:13px}.d{font-size:24px}.rows .yd{font-size:16px;white-space:nowrap}.rows .yd.none,.rows .yd small{white-space:normal}.qian ol{padding-inline:0}.qian .nine :is(.yes,.no) i:not(.shu){width:22px;font-size:16px;line-height:1.6}.rows a,.rows li>div{grid-template-columns:var(--lab,4em) minmax(0,1fr) auto;column-gap:8px}}@media (max-width:379px){.rows:has(.yy):has(.seal.n){--lab:3em}}
+@media (max-width:359px){h2>.nw{display:inline-block}.rows .seal.n{padding:0 4px;font-size:13px}.d{font-size:24px}.rows .yd{font-size:16px;white-space:nowrap}.rows .yd.none,.rows .yd small{white-space:normal}.qian ol{padding-inline:5px}.qian .nine :is(.yes,.no) i:not(.shu){width:22px;font-size:16px;line-height:1.6}.rows a,.rows li>div{grid-template-columns:var(--lab,4em) minmax(0,1fr) auto;column-gap:8px}}@media (max-width:379px){.rows:has(.yy):has(.seal.n){--lab:3em}}
 @media (max-width:339px){.rows .yd{letter-spacing:-.04em}.ans h2.lab{text-wrap:wrap}.yy{display:block}.list h2 .nw{white-space:normal}.months .chips,.zoo{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:429px){.yr .d{font-size:28px}.yr .d small{display:block;margin-bottom:-4px;font-size:16px}}
 @media (max-height:420px){.sn{position:relative}html{scroll-padding-top:8px}}

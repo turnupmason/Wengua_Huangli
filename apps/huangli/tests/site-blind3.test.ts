@@ -1,4 +1,5 @@
 // 官网第三轮盲审（2026-12-30）
+import { Blob as NodeBlob } from 'node:buffer';
 import { readFileSync } from 'node:fs';
 import { cardAt } from '../server/shareCard';
 import { describe, expect, it, vi } from 'vitest';
@@ -236,7 +237,7 @@ describe('第八轮盲审', () => {
   });
   it('结婚写明周末有没有；正月理发、调休上班写一声', () => {
     expect(text(html('jiaqu/2027-05'))).toContain('这个月的周末、放假没有上吉、次吉的');
-    expect(text(html('titou'))).toContain('（次吉，正月里）');
+    expect(text(html('titou'))).toMatch(/2月2月2日（周二）冲马/); // 理发加了全年一览：2 月给年前那天，不给正月里的
     expect(text(html('chunjie-chuxing'))).toMatch(/2月14日（周日）.{0,20}大陆调休上班/);
   });
 });
@@ -503,7 +504,7 @@ describe('第十八轮盲审', () => {
   });
   it('结婚按月：长假、周末能考虑的「平」列出来，格子里也写休息日', () => {
     const t = text(html('jiaqu/2027-10'));
-    expect(t).toMatch(/别的休息日，可以考虑（平）：10月1日（周五，国庆放假）/);
+    expect(t).toMatch(/别的休息日，可以考虑（平）：10月1日（周五，大陆国庆放假）/);
     expect(t).toContain('10月30日周六也是平');
   });
   it('调休上班的周六写明；全年一览说清工作日按大陆算', () => {
@@ -530,6 +531,8 @@ describe('第十八轮盲审', () => {
   });
 });
 
+globalThis.Blob = NodeBlob as unknown as typeof Blob; // jsdom 的 Blob 没有 stream，画不了分享图
+
 describe('第十九轮盲审', () => {
   it('修墓、旧房改造搜得到，领到修坟改葬、室内装修', () => {
     const li = (id: string) => new RegExp(`<li data-k="([^"]*)"[^>]*><a href="/huangli/zeri/${id}"`).exec(html(''))![1].split(' ');
@@ -540,7 +543,7 @@ describe('第十九轮盲审', () => {
     for (const p of ['lingzheng/2027-02', 'jiaqu/2027-02', 'banjia/2027-02']) {
       const img = /og:image" content="https:\/\/wengualabs\.com\/huangli\/app(\/s\/card\/[^"]+)/.exec(html(p))?.[1];
       expect(img, p).toBeTruthy();
-      await cardAt(img!)!.catch(() => 0); // 认得这个地址就行；测试环境不画图
+      expect((await cardAt(img!)!).length, p).toBeGreaterThan(5000);
     }
   });
   it('页头收窄的规则管到 384 以下（375 宽原来折成两行，第二十轮盲审；逐宽实量用 docs/site/header-width.cjs）', () => {
@@ -576,11 +579,11 @@ describe('第十九轮盲审', () => {
     expect(shanText({ shan: '艮', jian: '正向' })).toBe('坐艮山坤向（不兼）');
     expect(shanText({ shan: '子', jian: '' })).toBe('坐子山午向');
   });
-  it('提车、领证各月页的分享图写自己的名字，不写借来的那件事', () => {
+  it('提车、领证各月页的分享图写自己的名字，不写借来的那件事', async () => {
     for (const x of ['tiche', 'lingzheng']) {
       const url = zeriPage(`/zeri/${x}/2027-03`, false, new Date('2026-12-31T04:00:00Z'))!.html.match(/og:image" content="[^"]*?app(\/s\/card\/[^"]*)/)![1];
       expect(url).toContain(`-${x}.png`);
-      expect(cardAt(url)).not.toBeNull();
+      expect((await cardAt(url)!).length, url).toBeGreaterThan(5000);
     }
   });
   it('结婚月页的「婚期定了」带着那个月；没选生肖进来，先停在两个生肖框；深色只管屏幕，打印照浅色（第二十四轮）', () => {

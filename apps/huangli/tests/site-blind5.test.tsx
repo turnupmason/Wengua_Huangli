@@ -267,3 +267,11 @@ describe('第二十八轮：农历七月、搜索词、样单', () => {
     for (const f of ['sheet-wed-client', 'sheet-wed-master', 'sheet-client-lg', 'sheet-master-lg']) { expect(h).toContain(`/huangli/img/${f}.webp`); expect(existsSync(`../../site/huangli/img/${f}-fan.webp`), f).toBe(true); }
   });
 });
+
+describe('第二十八轮盲审 j16、j17', () => {
+  it('介绍页：两个主按钮排在答案上面，答案晚到不会把它们往下顶', () => {
+    const h = readFileSync('../../site/huangli/index.html', 'utf8');
+    expect(h.indexOf('<div class="ctas">')).toBeGreaterThan(0);
+    expect(h.indexOf('<div class="ctas">')).toBeLessThan(h.indexOf('class="ask-out"'));
+  });
+});

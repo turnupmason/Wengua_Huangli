@@ -191,7 +191,7 @@ export function dayCard(ev: EventId, j: AlmanacJudgedData, lab: string, href: st
 <p class="day${year ? ' yr' : ''}"><b class="d">${year ? yearOf(j.date) : ''}${day(j.date)}</b>${seal(tierOf(j))}${onlySay(soonSay(ev, j.date))}</p>
 ${end ? `<p class="note" hidden>今天的好钟点过了。</p><script>(function(n){n.hidden=!wgLate('${today}',${end})})(document.currentScript.previousElementSibling)</script>` : ''}${duskNote(ev, j)}${clockSay(ev, j)}<p>${chongLine(j, false, ev)}。</p>${say((x) => x.startsWith('今天（'))}${notes(ev, j)}${say((x) => !x.startsWith('今天（')) /* 说别的日子的放后面：原来后头接「这天逢杨公忌」，像在说别的那天（第十四轮盲审） */}
 ${booksSay(ev, j)}
-<p>${bookFree(ev, j.date, today) ? `<a class="btn" href="${href}&amp;bk=1">看${md(j.date)}每部书的原话 ›</a><a class="ml" href="${href}&amp;ding=1">定下这天、加到日历 ›</a>` : `<a class="btn" href="${href}&amp;ding=1">定下${md(j.date)}、加到日历 ›</a>`}</p></section>`;
+<p>${bookFree(ev, j.date, today) ? `<a class="btn" href="${href}&amp;bk=1">看${md(j.date)}每部书怎么说 ›</a><a class="ml" href="${href}&amp;ding=1">定下这天、加到日历 ›</a>` : `<a class="btn" href="${href}&amp;ding=1">定下${md(j.date)}、加到日历 ›</a>`}</p></section>`;
 }
 /** 一行一个日子：左边哪一段，中间日期和小字，右边等级，整行能点。notes 头一句说几点能用的标赭色。 */
 export const dayRow = (lab: string, href: string, d: { date: string; tier: ZongTier } | undefined | null, notes: string[] = [], none = '没有合适的日子', year = false) => ((wide: string) => `<li><a href="${href}"><b class="lab">${lab}</b>${d
