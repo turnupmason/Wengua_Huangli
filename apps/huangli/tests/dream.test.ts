@@ -16,9 +16,19 @@ describe('解梦', () => {
     expect(all.length).toBeGreaterThan(900);
     expect(all.filter((d) => d.theme).length).toBeGreaterThan(880);
   });
+  it('2026-12-18：每个象征都用改好的白话整句，不留速记、半截句和重复句', async () => {
+    const all = await dreamIndex(files, {});
+    const shuo: Record<string, string> = JSON.parse(readFileSync(path.resolve('../../docs/sources/data/B086-shuo.json'), 'utf8')).shuo;
+    expect(all.filter((d) => d.text !== shuo[d.name]).map((d) => d.name)).toEqual([]);
+    const bad = all.filter((d) => {
+      const s = d.text.split(/(?<=。)/);
+      return !d.text.endsWith('。') || /[=＝→/]|——|…|[；，、]。|梦者|积极面|消极面/.test(d.text) || new Set(s).size < s.length || readable(d.text) !== d.text;
+    });
+    expect(bad.map((d) => `${d.name}：${d.text}`)).toEqual([]);
+  });
   it('象征表里没有页码、封底这类整理稿记号', async () => {
     const all = await dreamIndex(files, {});
-    expect(all.filter((d) => /^[pP]\d|封底|封面/.test(d.name)).map((d) => d.name)).toEqual([]);
+    expect(all.filter((d) => /^[pP]\d|封底|封面|第.条/.test(d.name)).map((d) => d.name)).toEqual([]);
   });
   it('描述里出现的象征都找得到，长名优先', async () => {
     const all = await dreamIndex(files, {});
