@@ -10,7 +10,7 @@ export function fewDays(sel: string, seen: string[], hol: (d: string) => Holiday
   const span = [sel];
   if (off(sel)) { while (span.length < 10 && off(plus(span[0], -1))) span.unshift(plus(span[0], -1)); while (span.length < 10 && off(plus(span[span.length - 1], 1))) span.push(plus(span[span.length - 1], 1)); }
   const days = span.filter((d) => d >= today), mine = [...new Set([...seen, sel])].filter((d) => d >= today && (!open || open(d))).sort();
-  if (!open && days.length > 2 && mine.every((d) => days.includes(d))) return { say: `${hol(days[days.length - 1])!.name.replace(/(节|假期)$/, '').replace('劳动', '五一')}这 ${days.length} 天`, days, long: true };
+  if (!open && days.length > 2 && mine.every((d) => days.includes(d))) return { say: `${hol(days[days.length - 1])!.name.replace(/(节|假期)$/, '').replace(/劳动节?/, '五一')}这 ${days.length} 天`, days, long: true };
   if (mine.length > 1) return { say: mine.length < 8 ? `看过的这 ${mine.length} 天` : '最近看过的 8 天' /* 只比最近 8 天，不说成全部（盲审六 x06f-4） */, days: mine.slice(-8) };
   if (open) return null;
   const w = weekOf(sel), two = w === '周六' ? [sel, plus(sel, 1)] : w === '周日' ? [plus(sel, -1), sel] : [];

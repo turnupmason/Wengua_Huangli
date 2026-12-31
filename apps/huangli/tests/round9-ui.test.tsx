@@ -98,7 +98,7 @@ describe('U5：官网介绍页', () => {
   });
   it('示例卡不再一边「上吉」一边「不宜搬家」（ios17-4；2026-12-22 旁人试看仍说最劝退，换成没有老讲究说不宜的一天）', () => {
     const move = page.slice(page.indexOf('id="move"'), page.indexOf('id="open-shop"'));
-    expect(move).toContain('没有一部说忌，所以是上吉');
+    expect(move).toContain('没有一票说忌，所以是上吉');
     expect(move).not.toMatch(/不宜|老讲究/);
   });
   it('推算免费说明和 App 同一套分法（k19-B7、D-0038 第 3 条）；讲出生年空亡（x12-RS2）', () => {

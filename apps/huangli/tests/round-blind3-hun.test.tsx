@@ -82,14 +82,14 @@ describe('每部书怎么说（t16m-4、t03m-12）', () => {
     const r = row('2027-05-24');
     expect(r).toMatchObject({ says: 'mute', what: '列为嫁娶忌（披麻日、拦路虎日），只算提醒' });
     const s = bookTally([{ name: '《玉匣记》', says: 'yes', what: '' }, r]);
-    expect(s).toContain('《剋择讲义》列为嫁娶忌');
+    expect(s).toContain('《剋择讲义》有小忌');
     expect(s).not.toContain('没有一部');
     expect(bookNos([r])).toBe(''); // 不算票的不当「说忌的」
   });
   it('只领证的不点披麻的名（创始人早定的领证首屏），也不说「没有一部说不好」', () => {
-    const s = bookTally([{ name: '《玉匣记》', says: 'yes', what: '' }, row('2027-05-24')], true);
+    const s = bookTally([{ name: '《玉匣记》', says: 'yes', what: '' }, row('2027-05-24')]);
     expect(s).not.toMatch(/披麻|拦路虎|没有一部说不好/);
-    expect(s).toContain('小毛病');
+    expect(s).toContain('有小忌');
   });
   it('同一部书宜栏、忌栏都写了的，带上宜栏那几个字好说明；算票照旧（t24m-7）', () => {
     const b = basisOf('2027-03-01', 'jiaqu', TIGER).duizhao!.books.find((x) => x.id === 'aotou')!;

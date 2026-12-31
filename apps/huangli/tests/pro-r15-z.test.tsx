@@ -164,7 +164,7 @@ describe('低级的几条（N39-10～13、N40-7～9）', () => {
       vi.spyOn(navigator, 'languages', 'get').mockReturnValue([l]);
       expect(holidayDefault()).toBe('tw');
     }
-    expect(holidayOf('2027-05-03', 'cn')?.name).toBe('劳动假期');
+    expect(holidayOf('2027-05-03', 'cn')?.name).toBe('劳动节假期');
     expect(holidayOf('2027-05-03', 'tw')).toBeNull();
   });
 });

@@ -10,7 +10,7 @@ import { phaseOn } from './astro';
 import { EVENTS, baishiJi, dayFacts, dayHuangHei, type DayFacts } from './yuxiaji';
 import type { AlmanacDuizhao, EventId } from '../src/domain/almanacShared';
 
-type BookDay = { jishen: string[]; xiongshen: string[]; yi: string[]; ji?: string[]; buyi?: boolean; xi?: string; xl?: string; j35?: string[]; jiao?: { jishen: string[]; xiongshen: string[] } };
+type BookDay = { jishen: string[]; xiongshen: string[]; yi: string[]; ji?: string[]; buyi?: boolean; xi?: string; xl?: string; zd?: string; j35?: string[]; jiao?: { jishen: string[]; xiongshen: string[] } };
 type Cell = { xieji: BookDay; aotou: BookDay; zhuji: BookDay; quxian: string; dong: BookDay; lixue: BookDay };
 const MONTHS = DZ.months as unknown as Record<string, Record<string, Cell>>;
 // 1.32.0（D-0028 Q57）：《协纪》月表 26 格印本神名与推法不合，判定、排序、页面都用推算校正名（数据里 jiao；印本名照存）
@@ -160,7 +160,7 @@ export function duizhaoOf(date: string, event?: EventId, f: DayFacts = dayFacts(
     if (one) note = `这部书的专门名单已在上面算了一票；逐日表这天${verdict === '宜' ? '说可以' : '说不宜'}，同一部书只算一票，以专门名单为准`;
     // 同一部书两处说法相反（宜栏写嫁娶、忌栏写结婚）：只给页面说明用，票数照旧从忌
     const both = verdict === '忌' && !!al && hits.length > 0 && hits.every((h) => b.ji?.includes(h)) ? hit(b.yi, al) : [];
-    return { id, title: BOOKS[id], short: SHORT[id], grade: null, ...(both.length ? { both } : {}), jishen: b.jishen, xiongshen: b.xiongshen, yi: b.yi, ji: b.ji ?? [], verdict, hits, buyi: !!b.buyi && !(yy && id === 'xieji'), ...(note ? { note } : {}), ...(xi && !xi.named ? { xi: xi.v } : {}), ...(one ? { one: true as const } : {}) };
+    return { id, title: BOOKS[id], short: SHORT[id], grade: null, ...(both.length ? { both } : {}), jishen: b.jishen, xiongshen: b.xiongshen, yi: b.yi, ji: b.ji ?? [], verdict, hits, buyi: !!b.buyi && !(yy && id === 'xieji'), ...(note ? { note } : {}), ...(xi && !xi.named ? { xi: xi.v } : {}), ...(id === 'dong' && (verdict === '未提' || verdict === null) && b.zd ? { zd: b.zd } : {}), ...(one ? { one: true as const } : {}) };
   });
   const gaps = books.filter((b) => b.verdict === '忌').map((b) => `《${b.short}》${b.hits.join('、')}`);
   return { monthNo: f.monthNo, ganzhi: f.ganzhi, mapped: !!al, books, gaps };

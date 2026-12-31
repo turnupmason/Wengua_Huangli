@@ -4,7 +4,7 @@
 // 用法（在 apps/huangli 下，需 Playwright 与 Python 的 Pillow）：
 //   HUANGLI_DEV_ENTITLEMENT=member npx vite --host 127.0.0.1 --port 5243
 //   HUANGLI_URL=http://127.0.0.1:5243 node ../../docs/site/site-shots.cjs <输出目录>      # ONLY=hero,la 只拍几张
-//   python ../../docs/site/shots-to-webp.py <输出目录>      # 转 webp 放进 site/huangli/img/（分享图缩到 720 宽）；页面里 <img> 的宽高由 tests/site-facts.test.ts 核
+//   python ../../docs/site/shots-to-webp.py <输出目录>      # 转 webp 放进 site/huangli/img/；页面里 <img> 的宽高由 tests/site-facts.test.ts 核
 const { chromium } = require('playwright');
 const B = process.env.HUANGLI_URL || 'http://127.0.0.1:5243';
 const OUT = (process.argv[2] || '.') + '/';
@@ -17,7 +17,7 @@ const SHOTS = [
   ['la', '/#/today', '2027-04-17T13:30:00-07:00', 'America/Los_Angeles', 1000, async (p) => {
     await p.evaluate(() => document.querySelectorAll('.app-tabs, .app-top, header').forEach((e) => (e.style.visibility = 'hidden')));
     await scrollTo_('.today-hours', 0)(p);
-  }, () => { const s = document.querySelector('.today-hours'); return [Math.max(0, s.getBoundingClientRect().top), s.querySelector('.zl-clock').getBoundingClientRect().bottom + 16]; }],
+  }, () => { const s = document.querySelector('.today-hours'); return [Math.max(0, s.getBoundingClientRect().top) + 13 /* 只取框里面的，不带半截外框 */, s.querySelector('.zl-clock').getBoundingClientRect().bottom + 7, 23, 367]; }],
   // 公司首页（原仓库 WebWelcome.tsx）直接用本目录的 hero.webp、today.webp，它写着「2026 年 12 月 24 日的示例」；只要简体浅色，转 webp 时别的不用收
   ['today', '/#/today', '2026-12-24T06:30:00+08:00', 'Asia/Shanghai', 1000, undefined, () => { const r = document.querySelector('.today-nav').getBoundingClientRect(); return [r.top - 12, r.top + 693]; }],
   ['app-month', '/#/pick?e=banjia&m=2027-04', '2026-12-24T06:30:00+08:00', 'Asia/Shanghai', 800, scrollTo_('.alm-calnav, .alm-cal', 76)],
@@ -34,30 +34,8 @@ const SHOTS = [
 const PRO = [{ id: 'site', type: 'zhuangxiu', createdAt: '2026-12-22T00:00:00.000Z', office: '', master: '', client: '', home: true, couple: null, print: { client: true, couple: false }, from: '2027-02', months: 3, finals: [],
   items: ['dongtu', 'anmen', 'anzao', 'banjia', 'anchuang'],
   choices: { dongtu: { date: '2027-02-17', hour: '午时' }, anmen: { date: '2027-03-06', hour: '巳时' }, anzao: { date: '2027-04-02', hour: '辰时' }, banjia: { date: '2027-04-17', hour: '未时' }, anchuang: { date: '2027-04-17', hour: '未时' } } }];
-// 「能做成图发朋友」三张（第十一轮 r25-9、r38-9）：就是 App 里点「分享图片」出来的那张，原样取；图是纸色，深浅色同一张。
-// 图上的二维码跟着网址走：按正式网址打开、内容仍从开发服务器取，码才扫得开（不连外网）
-const CARDS = [
-  ['card-xiaoliuren', '/#/tuisuan/xiaoliuren', async (p) => { await p.getByPlaceholder(/能不能[过過]/).fill('钥匙丢哪了'); await p.getByRole('button', { name: /起一[课課]/ }).click(); }],
-  ['card-jiemeng', '/#/tuisuan/jiemeng?q=' + encodeURIComponent('梦见掉牙'), async (p) => { await p.click('form.pro-form button[type=submit]'); await p.waitForSelector('.dj-ans'); }],
-  ['card-today', '/#/today', async () => {}],
-];
 (async () => {
   const b = await chromium.launch();
-  for (const zt of ['jian', 'fan']) for (const [name, url, prep] of CARDS) {
-    if (ONLY && !ONLY.includes(name)) continue;
-    const c = await b.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2, locale: 'zh-CN', timezoneId: 'Asia/Shanghai' });
-    await c.addInitScript((z) => { try { localStorage.setItem('huangli.zt', z); } catch { /* 私密窗口 */ } }, zt);
-    const p = await c.newPage();
-    await p.route('https://wengualabs.com/**', async (r) => { const u = new URL(r.request().url()); try { await r.fulfill({ response: await r.fetch({ url: B + u.pathname.replace(/^\/huangli\/app/, '') + u.search }) }); } catch { /* 页面已经关了，在途的请求不管（原来整个脚本在这里退出） */ } });
-    await p.clock.setFixedTime(new Date('2027-04-17T15:30:00+08:00'));
-    await p.goto('https://wengualabs.com/huangli/app' + url); await p.waitForTimeout(4000); await prep(p); await p.waitForTimeout(1500);
-    await p.getByRole('button', { name: /^分享[图圖]片/ }).first().click();
-    await p.waitForSelector('img[src^="blob:"]', { timeout: 20000 });
-    const png = await p.evaluate(async () => { const r = await fetch(document.querySelector('img[src^="blob:"]').src).then((x) => x.arrayBuffer()); let s = ''; new Uint8Array(r).forEach((x) => { s += String.fromCharCode(x); }); return btoa(s); });
-    require('fs').writeFileSync(`${OUT}${name}${zt === 'fan' ? '-fan' : ''}.png`, Buffer.from(png, 'base64'));
-    console.log(name, zt);
-    await c.close();
-  }
   for (const zt of ['jian', 'fan']) for (const scheme of ['light', 'dark']) for (const [name, url, now, tz, h, prep, box] of SHOTS) {
     if ((ONLY && !ONLY.includes(name)) || (name === 'today' && (zt === 'fan' || scheme === 'dark'))) continue;
     const c = await b.newContext({ viewport: { width: 390, height: h }, deviceScaleFactor: 2, colorScheme: scheme, locale: 'zh-CN', timezoneId: tz });
@@ -69,7 +47,7 @@ const CARDS = [
     await p.waitForTimeout(800);
     const clip = box && await p.evaluate(box);
     const file = `${name}${zt === 'fan' ? '-fan' : ''}${scheme === 'dark' ? '-dark' : ''}`;
-    await p.screenshot({ path: `${OUT}${file}.png`, ...(clip ? { clip: { x: 0, y: clip[0], width: 390, height: clip[1] - clip[0] } } : {}) });
+    await p.screenshot({ path: `${OUT}${file}.png`, ...(clip ? { clip: { x: clip[2] ?? 0, y: clip[0], width: (clip[3] ?? 390) - (clip[2] ?? 0), height: clip[1] - clip[0] } } : {}) });
     console.log(file, clip ? Math.round(clip[1] - clip[0]) : h);
     await c.close();
   }

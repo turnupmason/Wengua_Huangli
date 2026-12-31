@@ -18,7 +18,7 @@ export async function yearRows(event: EventId, today: string, zhu?: Zhu, /** 冲
   // 只有「平」、又正好落在过年那几天的，让给同是「平」的别的日子：按事页也不推大年初一（盲审五 w35m-6）
   const got = await Promise.all(ms.map(async (m) => { const t = await ask(m, pals?.(`${m}-01`)); return t.best?.tier === '平' && yearEnd(event, t.best.date) ? await ask(m, [...(pals?.(`${m}-01`) ?? []), ...Array.from({ length: 31 }, (_, i) => `${m}-${String(i + 1).padStart(2, '0')}`).filter((d) => !Number.isNaN(Date.parse(d)) && yearEnd(event, d))]) : t; }));
   return got.map((t, i) => {
-    const b = t.best, tag = b && [b.late?.replace(/^只有 ?(.+?) ?能用$/, '只宜 $1') /* 「能用」不单掉一行（盲审五 w35m-19） */, b.sj?.replace(/（.*?）/g, '')].filter(Boolean).join('，');
+    const b = t.lead ?? t.best /* 同样好的取最早，和按事页那张表、头一行同一天 */, tag = b && [b.late?.replace(/^只有 ?(.+?) ?能用$/, '只宜 $1') /* 「能用」不单掉一行（盲审五 w35m-19） */, b.sj?.replace(/（.*?）/g, '')].filter(Boolean).join('，');
     return { good: t.top > 0, line: b ? `${mdOf(b.date)}（${weekOf(b.date)}）${b.tier}${tag ? `，${tag}` : ''}` : `${Number(ms[i].slice(5))}月没有` };
   });
 }

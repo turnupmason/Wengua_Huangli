@@ -311,8 +311,8 @@ describe('让开的那天比给的好，要说一声', () => {
 describe('官网按事页和 App 一样：单位、法院放假递不了的，头一张卡先给上班日', () => {
   const big = (id: string, day: string) => { const h = zeriPage(`/zeri/${id}`, false, new Date(`${day}T04:00:00Z`)).html; return h.slice(h.indexOf('class="card ans"')).replace(/<[^>]+>/g, '').replace(/\s+/g, '').slice(0, 60); };
   it('上书陈情不当头给元旦，诉讼不当头给周六；收养照旧（招女婿不看窗口）', () => {
-    expect(big('shangshu', '2026-12-25')).toMatch(/要上班日办的.*3月4日（周四）上吉/);
-    expect(big('susong', '2026-12-25')).toMatch(/要上班日办的.*12月30日（周三）次吉/);
+    expect(big('shangshu', '2026-12-25')).toMatch(/工作日里最近.*3月4日（周四）上吉/);
+    expect(big('susong', '2026-12-25')).toMatch(/工作日里最近.*12月30日（周三）次吉/);
     expect(big('yangzi', '2026-12-25')).toMatch(/1月1日（周五）上吉/);
   }, 60_000);
 });

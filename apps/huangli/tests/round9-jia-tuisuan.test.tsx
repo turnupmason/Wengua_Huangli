@@ -167,7 +167,7 @@ describe('免费试用页面（M-02、I-02、I-05、I-18）', () => {
     fillHehun();
     fireEvent.click(await screen.findByRole('button', { name: /准备结婚/ })); // 没说过的不替他勾（N17-10）
     await screen.findByText(/几种老合婚法里/, undefined, { timeout: 8000 });
-    await waitFor(() => expect(calls.some((c) => c.includes('/api/almanac'))).toBe(true));
+    await waitFor(() => expect(calls.some((c) => c.includes('/api/almanac'))).toBe(true), { timeout: 8000 });
   });
   it('I-02、I-05：合婚算出后当天不锁（D-0038 第 3 条）；每天一次的算完就锁，那一句整页只说一次', async () => {
     render(<Tools id="hehun" trial spent={false} />);

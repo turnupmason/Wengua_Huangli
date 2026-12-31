@@ -838,7 +838,7 @@ export interface AlmanacDuizhao {
   /** 所选之事在各书有无对应名目可查。 */
   mapped: boolean;
   /** note：这部书这一票另有依据时的白话说明（1.24.0 起剃头的《鳌头》按卷三剃头篇）。 */
-  books: { id: string; title: string; short: string; grade: string | null; jishen: string[]; xiongshen: string[]; yi: string[]; ji: string[]; verdict: '宜' | '忌' | '未提' | null; hits: string[]; /** 算说忌、可宜栏里也写了这件事的那几个字 */ both?: string[]; buyi?: boolean; note?: string; /** 《董公》干支细判说到这件事、但没算票（fix14 K1；1.28.0 起只剩笼统说「百事皆吉」这类）。 */ xi?: '宜' | '忌'; /** 和《玉匣记》那一栏用的同一部书的专门名单合成一票、这一行不另算（1.28.0，D-0024 第 1 点：《鳌头通书》逐日表）。 */ one?: true }[];
+  books: { id: string; title: string; short: string; grade: string | null; jishen: string[]; xiongshen: string[]; yi: string[]; ji: string[]; verdict: '宜' | '忌' | '未提' | null; hits: string[]; /** 算说忌、可宜栏里也写了这件事的那几个字 */ both?: string[]; buyi?: boolean; note?: string; /** 《董公》没点名这件事时，书上给这天的总断（「大凶」「次吉」），只照写、不记票 */ zd?: string; /** 《董公》干支细判说到这件事、但没算票（fix14 K1；1.28.0 起只剩笼统说「百事皆吉」这类）。 */ xi?: '宜' | '忌'; /** 和《玉匣记》那一栏用的同一部书的专门名单合成一票、这一行不另算（1.28.0，D-0024 第 1 点：《鳌头通书》逐日表）。 */ one?: true }[];
   /** 查漏补缺：哪几部书对所选之事说「忌」。 */
   gaps: string[];
 }

@@ -55,6 +55,9 @@ for mo in json.loads((D / "B015-dong-yueri.json").read_text(encoding="utf-8"))["
                 ji = [t for t in ji if t not in ("婚姻", "起造（不载）")]
             dong[(m, gz)] = {"jishen": [], "xiongshen": [], "yi": yi, "ji": ji,
                              "buyi": any("百事" in t or "诸事" in t for t in ji)}
+            # 2026-12-30（官网盲审）：这天的总断照录，只供页面如实写「说这天大凶，没点名这件事」，不记票（D-0010）
+            if lv in DONG_BAD | DONG_GOOD | {"慎用", "平", "小用"}:
+                dong[(m, gz)]["zd"] = lv.replace("（按语）", "") + ("，宜慎" if "宜慎" in (det.get("why") or "") else "")
             # fix14 K1：干支细判原话（「同上」「同甲申」照所指那条展开），只给页面如实说明，不记票（不改等级）
             why = det.get("why") or ""
             keys = list(day["ganzhi"])
@@ -116,6 +119,10 @@ for m in range(1, 13):
         # 1.32.0（D-0028 Q57、C-B007-21）：十二月乙巳「破土、安葬、启攒」另起一段、无宜忌字，复日逢德合「不忌亦不注宜」→不算宜
         if (m, gz) == (12, "乙巳"):
             xj["yi"] = [t for t in xj["yi"] if t not in ("破土", "安葬", "启攒")]
+        # 2026-12-30：三月丙寅，四库本书影（卷二十二）「问名移徙解除求医疗病裁衣修造动土」，《诹吉便览》同；2012 年排印本漏「移徙」、衍「筑堤防」。印本照存 B007-yuebiao.json
+        if (m, gz) == (3, "丙寅"):
+            i = xj["yi"].index("解除")
+            xj["yi"] = [t for t in [*xj["yi"][:i], "移徙", *xj["yi"][i:]] if t != "筑堤防"]
         # 1.32.0（D-0028 Q57、C-B007-23）：月表与推法不合的 26 格，另存「推算校正名」jiao（印本名照存 jishen/xiongshen），判定、排序读 jiao
         if "与推算不合" in x:
             jiao = {"jishen": list(xj["jishen"]), "xiongshen": list(xj["xiongshen"])}

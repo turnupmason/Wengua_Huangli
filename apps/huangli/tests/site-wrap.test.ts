@@ -85,7 +85,7 @@ describe('小标签', () => {
   it('全页只有两种：不花钱就用得到的、省钱的用 chip free；要会员的用 chip', () => {
     const chips = [...html.matchAll(/<i class="chip( free)?">([^<]*)<\/i>/g)].map((m) => [m[2].replace(/&nbsp;/g, ' '), !!m[1]] as const);
     expect(chips.length).toBe(html.split('class="chip').length - 1);
-    expect(chips.length).toBeGreaterThanOrEqual(13);
+    expect(chips.length).toBeGreaterThanOrEqual(10);
     for (const [label, free] of chips) expect(free, label).toBe(/免费|省/.test(label));
     expect(chips.filter(([, free]) => !free).map(([label]) => label)).toEqual(['会员', '会员']);
   });

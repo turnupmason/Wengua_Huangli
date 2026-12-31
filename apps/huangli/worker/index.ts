@@ -13,7 +13,7 @@ import { handleAlmanacRequest, leafAnswer } from '../server/almanac';
 import type { LeafFor } from '../server/digest';
 import { feedAnswer } from '../server/ical';
 import { handleKnowledgeRequest, type KnowledgeFiles, type Prebuilt } from '../server/knowledge';
-import { zeriSitemap } from '../server/zeri';
+import { introFan, zeriSitemap } from '../server/zeri';
 import { serveTopic } from './topics';
 import { cardAt } from '../server/shareCard';
 import { appPage } from '../server/sharePage';
@@ -148,7 +148,8 @@ export default {
     if (url.pathname === '/api/almanac' || url.pathname.startsWith('/api/almanac/') || url.pathname === '/api/entitlement') {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
       // 头一回来、没填资料的人问的都一样（「往后哪天最好」现算要 1 到 4 秒）：算一次存边缘缓存，换版、过了世界时零点就重算。带生日生肖的不存
-      const asked = request.method === 'POST' && COMMON.test(url.pathname) ? await request.text() : null;
+      // 介绍页首屏用 GET 问同一件事（2026-12-30 盲审：海外点「开业」偶尔等十秒，就是没存），换成同样的写法一起存
+      const asked = !COMMON.test(url.pathname) ? null : request.method === 'POST' ? await request.text() : request.method === 'GET' ? JSON.stringify(Object.fromEntries([...url.searchParams].sort())) : null;
       const cache = (globalThis as unknown as { caches?: { default: Cache } }).caches?.default;
       const open = request.method === 'GET' && OPEN.test(url.pathname);
       const saved = { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': open ? 'public, max-age=86400' : 'no-store' };
@@ -200,6 +201,12 @@ export default {
     if (url.pathname === '/zeri/sitemap.xml') return new Response(zeriSitemap(), { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });
     if (url.pathname === '/zeri' || url.pathname.startsWith('/zeri/')) {
       return serveTopic(url, env.ASSETS, ctx);
+    }
+    // 介绍页的繁体网址：分享出去的标题、简介也是繁体
+    if (url.pathname === '/intro/' && url.searchParams.get('lang') === 'zh-Hant') {
+      const page = await env.ASSETS.fetch(new Request(`${url.origin}/intro/`)); // 不带浏览器手里的旧标签，免得回 304 没有正文
+      if (!page.ok) return page;
+      return new Response(introFan(await page.text()), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': page.headers.get('Cache-Control') ?? 'public, max-age=0, must-revalidate' } });
     }
     // 分享落地 /s/<事>/<日期>、更新记录 /gengxin（官网 /huangli/app/… 去掉前缀转来）
     const card = cardAt(url.pathname);

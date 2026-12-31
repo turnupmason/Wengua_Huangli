@@ -30,7 +30,7 @@ describe('数字', () => {
     expect(body).toContain(`约合每月 ${(usd(yearly) / 12).toFixed(2)} 美元`);
     expect(body).toContain(`比按月约省 ${Math.round((1 - usd(yearly) / (usd(monthly) * 12)) * 100)}%`);
     expect(body).toContain(`US$${usd(monthly)} a month or US$${usd(yearly)} a year`);
-    expect(body).toContain(`${monthly.trialDays}-day free trial, once per account`);
+    expect(body).toContain(`Each account can try it free for ${monthly.trialDays} days, once.`);
     const ld = JSON.parse(/<script type="application\/ld\+json">\n([^\n]+)\n<\/script>/.exec(page)![1]);
     expect(ld.name).toBe('问卦•黄历');
     expect(ld.offers.map((o: { price: string }) => o.price)).toEqual(['0', String(usd(monthly)), String(usd(yearly))]);
@@ -72,7 +72,7 @@ describe('每个结论都有出处', () => {
     expect(text(/<blockquote class="shu">(.*?)<\/blockquote>/.exec(body)![1])).toBe(rule.section + quote.replace(/[，。、：\s]/g, '').replace(rule.section!, ''));
     const gz = dayFacts('2027-04-17').ganzhi;
     expect(body).toContain(`<mark>${gz}</mark>`);
-    expect(text(body)).toContain(`列了 ${quote.match(/[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]/g)!.length} 个日子，${gz}在里头`);
+    expect(text(body)).toContain(`列了 ${quote.match(/[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]/g)!.length} 个好日子，${gz}在里头`);
     expect(rule.listQuote).toContain(gz);
   });
   it('八部书：名字、次序同评级用的那八部；年代照典籍书目', () => {
@@ -137,8 +137,8 @@ describe('链接、图', () => {
       const v = b.readUInt32LE(21); // VP8L
       return [(v & 0x3fff) + 1, ((v >> 14) & 0x3fff) + 1];
     };
-    const imgs = [...body.matchAll(/<img ([^>]+)>/g)].map((m) => m[1]);
-    expect(imgs.length).toBe(9);
+    const imgs = [...body.matchAll(/<img ([^>]+)>/g)].map((m) => m[1]).filter((a) => a.includes('src=')); // 看大图那个空框点开才填
+    expect(imgs.length).toBe(6);
     for (const a of imgs) {
       const name = /src="\/huangli\/img\/([\w-]+)\.webp"/.exec(a)![1];
       const [w, h] = [Number(/width="(\d+)"/.exec(a)![1]), Number(/height="(\d+)"/.exec(a)![1])];
@@ -184,24 +184,24 @@ describe('排版一套', () => {
     for (const [sel, decl] of rules) for (const m of decl.matchAll(re)) found.set(m[1], [...(found.get(m[1]) ?? []), sel]);
     return found;
   };
-  it('字号：黑体 13／14／15／17，宋体 15／17／20／24，大标题 28／34／44；例外只有标志和大日期数字', () => {
-    only(collect(/font(?:-size)?:[^;]*?\b(\d+)px(?=[\s/;]|$)/g), ['13', '14', '15', '17', '20', '24', '28', '34', '44'], { 11: /\.sn-brand small/, 18: /\.sn-brand b/, 72: /\.ri b/ });
-    for (const [sel, decl] of rules) for (const m of decl.matchAll(/font:[^;]*?\b(\d+)px[^;]*?var\(--(song|song-body|sans)\)/g)) {
-      if (/sn-brand|\.ri b/.test(sel)) continue;
-      expect(m[2] === 'sans' ? ['13', '14', '15', '17', '24'] : ['15', '17', '20', '24', '28', '34', '44'], `${sel} ${m[0]}`).toContain(m[1]); // 黑体 24 只有「+」「›」两个记号
+  it('字号：和官网首页同一套——黑体 13／14／16／17，宋体 16／17／20／24，标题 28／36，大标题 34／44／48；例外只有标志和大日期数字', () => {
+    only(collect(/font(?:-size)?:[^;]*?\b(\d+)px(?=[\s/;]|$)/g), ['13', '14', '16', '17', '20', '24', '28', '34', '36', '44', '48'], { 18: /\.sn-brand b|\.fb b/, 72: /\.ri b/ });
+    for (const [sel, decl] of rules) for (const m of decl.matchAll(/font:[^;]*?\b(\d+)px[^;]*?var\(--(song|sans)\)/g)) {
+      if (/sn-brand|\.fb b|\.ri b/.test(sel) || /clamp\(/.test(m[0])) continue; // clamp 的上限在上面那条查过
+      expect(m[2] === 'sans' ? ['13', '14', '16', '17', '20', '24'] : ['16', '17', '20', '24', '28', '34', '36', '44', '48'], `${sel} ${m[0]}`).toContain(m[1]); // 黑体 20、24 只有「+」「›」两个记号
     }
   });
   it('字重只有 400、600；行距、字距、圆角各只有那几种', () => {
     only(collect(/font(?:-weight)?:\s*(?:normal\s+)?(\d{3})\b/g), ['400', '600']);
-    only(collect(/font:[^;]*?px\/([\d.]+(?:px)?)/g), ['1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.8'], { '44px': /\.pro-zoom > span/ });
+    only(collect(/font:[^;]*?px\/([\d.]+(?:px)?)/g), ['1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.8'], { '1.7': /\.gfoot|\.fb b/, '44px': /\.pro-zoom > span/ });
     only(collect(/line-height:\s*([\d.]+)/g), ['1.3']);
-    only(collect(/letter-spacing:\s*([^;]+);/g), ['0', '.04em', '.08em'], { '.1em': /\.sn-brand small/, '-.035em': /\.ri b/, '-.5em': /^\.pq-r$/, normal: /^\.shu \.pq-r$/ });
+    only(collect(/letter-spacing:\s*([^;]+);/g), ['0', '.04em', '.08em'], { '-.035em': /\.ri b/, '-.5em': /^\.pq-r$/, normal: /^\.shu \.pq-r$/, '.12em': /\.fb b/ });
     const radius = new Map<string, string[]>();
     for (const [sel, decl] of rules) for (const m of decl.matchAll(/border-radius:\s*([^;]+);/g)) for (const v of m[1].split(/\s+/)) radius.set(v, [...(radius.get(v) ?? []), sel]);
     only(radius, ['0', '4px', '10px', '12px', '16px', '999px'], { '8px': /\.sample-switch button/, '30px': /\.phone/, '50%': /^$/ });
   });
   it('能点的不小于 44：按钮、整格的链接、折叠标题都写了最小高度', () => {
-    for (const sel of ['.btn', '.links > *', '.ask-list a', '.more a', '.sn-links a', '.gfoot nav a', '.fold > summary', '.faq summary', '.sample-switch button', '.ask-season a', '#currency']) {
+    for (const sel of ['.btn', '.links > *', '.ask-list a', '.more a', '.sn-links a', '.gfoot a', '.fold > summary', '.faq summary', '.sample-switch button', '.ask-season a', '#currency']) {
       const decl = rules.find(([s]) => s === sel)?.[1] ?? '';
       expect(Number(/min-height:\s*(\d+)px/.exec(decl)?.[1] ?? 0), sel).toBeGreaterThanOrEqual(44);
     }

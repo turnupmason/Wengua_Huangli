@@ -1711,6 +1711,16 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   };
   // 第十轮复测 p33-N1：点「每部书怎么说」，滚到书单本身，不停在日历牌顶上（那一块按需加载，等它出来）
   const toBooks = (n = 0) => { const el = sideRef.current?.querySelector('.alm-duizhao'); el?.querySelector('details')?.setAttribute('open', '') /* 就是来看书的，不叫人再点一次（盲审五 w50m-10） */; if (el) requestAnimationFrame(() => requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }))); else if (n < 40) setTimeout(() => toBooks(n + 1), 100); };
+  // 官网「看1月23日每部书的原话」进来的（bk=1）：直接停在每部书怎么说那一块；网慢多等一会儿，等的时候自己先翻了就不动它
+  const [bk] = useState(() => hashParam('bk') === '1' && !!initial.date);
+  useEffect(() => {
+    if (!bk) return;
+    let n = 0;
+    const stop = () => { clearInterval(t); ['wheel', 'touchmove', 'keydown'].forEach((k) => removeEventListener(k, stop)); };
+    const t = setInterval(() => { if (sideRef.current?.querySelector('.alm-duizhao')) { stop(); toBooks(); } else if (++n > 120) stop(); }, 100);
+    ['wheel', 'touchmove', 'keydown'].forEach((k) => addEventListener(k, stop, { passive: true }));
+    return stop;
+  }, [bk]); // eslint-disable-line react-hooks/exhaustive-deps
   // 第十轮 p08-1：从今日页点进来正落在不宜的那天，首屏只有「另挑日子」；当场接一天能点的（和页顶、预告说的是同一天）
   // 第十一轮（D-0038 第五节「坏日子给出路」）：丧事、宝宝的事、从分享打开的也给；丧事按先后排，叫「最近可用」
   const best0 = ((d) => (d && !guiyueDay(d.cautions) ? d : undefined))(event === 'all' ? rank.best[0] : [...rank.best, ...good].find((d) => !skip?.includes(d.date)) /* 上面那张卡说「家里那几天有事」没推的，「换到」也不推（盲审五 w26m-1） */);
@@ -2237,7 +2247,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const none = tNone ? `${cards[0] && !cards[0].day.date.startsWith(month) ? `为什么${mWord}没有` : '为什么'}：${tNone}。` : '';
   const alsoIn = (ds: string[]) => alsoSay(ds, month, yearGot?.later, yearGot?.laterTop && teaserData?.best?.tier !== '上吉', yearGot?.laterDay);
   const cardT = cardOn && span && hop?.to === month && hop.out ? `${span.say}没有能${cardOpts.verb}的日子` /* 翻到离得最近的那个月了，标题说的还是他问的那几天（问二月，标题不写 6 月） */ : cardOn && teaserData!.top && cards[0] && !/吉/.test(cards[0].day.tier) ? `${teaserData!.out ? '离你说的' : ''}最近能${cardOpts.verb}的${teaserData!.out ? '一天' : '，更好的在后面'}` /* 标题说「有几天好日子」，头一行就得是好日子（第十二次盲测） */ : cardOn ? cardTitle(teaserData!, cardOpts, cert ? '领证' : saidW ? `适合${saidDo}` /* 「没有上幼儿园的好日子」拗口 */ : dayName(event as EventId, evL), cert && !wkOnly) + (teaserData!.top ? alsoIn(cards.slice(0, seen).map((c) => c.day.date)) : '') /* 底下列着别的月份的，说一声（盲审 s27「明天请客」、盲审三 t27m-10） */ : ''; // 下面两行就是最近的、更好的，标题不再念一遍日子
-  const cardSay = ((d) => (d ? `${bookTally(bookRows(d.books!.duizhao, d.books!.judged, event as EventId, doL), cert)}。` : none || '点月历上的日子，就能看到那天的等级和怎么办。'))(cardOn && cards.length ? [teaserData!.lead, teaserData!.best].find((d) => d?.books && d.date === cards[0].day.date) : undefined);
+  const cardSay = ((d) => (d ? `${bookTally(bookRows(d.books!.duizhao, d.books!.judged, event as EventId, doL), cert ? undefined /* 只领证：不点披麻、接亲这类嫁娶老讲究的名 */ : d.books!.judged)}。` : none || '点月历上的日子，就能看到那天的等级和怎么办。'))(cardOn && cards.length ? [teaserData!.lead, teaserData!.best].find((d) => d?.books && d.date === cards[0].day.date) : undefined);
   // 不在卡里的（看病、丧事、考试）：选了哪天就只说哪天，别的日子的话不拿来（r10-2）
   // 同一天的结论整页各说各的（2026-12-27）：上面那张卡给结论、一句为什么、几部书怎么说；月历下只留「哪天、几等、按钮」；候选列表那一行只留日期、等级、农历；下面大卡给细看的
   /** 几部说宜、几部说忌，上面那张卡已经说了的那天：依据里不再用同一句开头。 */
@@ -2246,7 +2256,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const upDays = new Set(op ? good.map((g) => g.date) : [...(cardOn ? cards.slice(0, seen).map((c) => c.day.date) : []), ...[...soloRows, ...bareRows].map((r) => r.date)].filter((d) => !SANG.has(event) /* 丧事每行都写全，同是寅日不一行有一行没有（盲审六 x51m-11） */ && !good.some((g) => g.date === d && tierOf(g) === '平'))); // 「平」的差在哪，列表里照写，不叫人回上面找（盲审六 x03m-8、x33m-M2）
   // tallied：卡上第二格已经写了几部宜几部忌，折着的只说是哪几部
   const tallied = cardOn && /部书/.test(cardSay) && cards.slice(0, seen).length < 2 && !!(teaserData!.top || yearGot || !yearAsk);
-  const booksSay = () => ((d) => d && !snap && !needKid && (cardOn || !selected || d.date === selected) && ((rows) => <p className="alm-why-note pick-books-say">{tidy(((x) => x && `${md(d.date).replace(/（.*$/, '')}：${x}` /* 上面已数过、又没有书说忌的，不留一个空的「8月25日：」（盲审三 t04f-8） */)(`${tallied ? ((ys) => (ys.length ? `说可以的是${ys.map((r) => r.name).join('')}。` : '') /* 标题问的是几部书，点开就写是哪几部（盲审六 x34m-9） */)(rows.filter((r) => r.says === 'yes')) : `${bookTally(rows, cert)}。`}${bookNos(rows) ? `${bookNos(rows)}。` : ''}`))}<button type="button" className="dj-inline" onClick={() => { showDay(d.date); toBooks(); }}><span>{withGo('每部书怎么说')}</span></button></p>)(bookRows(d.books!.duizhao, d.books!.judged, event as EventId, doL)))([teaserData?.lead, teaserData?.best].find((d) => d?.books));
+  const booksSay = () => ((d) => d && !snap && !needKid && (cardOn || !selected || d.date === selected) && ((rows) => <p className="alm-why-note pick-books-say">{tidy(((x) => x && `${md(d.date).replace(/（.*$/, '')}：${x}` /* 上面已数过、又没有书说忌的，不留一个空的「8月25日：」（盲审三 t04f-8） */)(`${tallied ? ((ys) => (ys.length ? `说可以的是${ys.map((r) => r.name).join('')}。` : '') /* 标题问的是几部书，点开就写是哪几部（盲审六 x34m-9） */)(rows.filter((r) => r.says === 'yes')) : `${bookTally(rows, cert ? undefined : d.books!.judged)}。`}${bookNos(rows) ? `${bookNos(rows)}。` : ''}`))}<button type="button" className="dj-inline" onClick={() => { showDay(d.date); toBooks(); }}><span>{withGo('每部书怎么说')}</span></button></p>)(bookRows(d.books!.duizhao, d.books!.judged, event as EventId, doL)))([teaserData?.lead, teaserData?.best].find((d) => d?.books));
   const dayBooks = [teaserData?.lead, teaserData?.best].find((d) => d?.books && d.date === selected)?.books;
   const dayBtn = (d: string, say = `${nextYr(d)}${md(d)}`) => <button key={d} type="button" className="alm-teaser-day" onClick={() => showDay(d)}>{say}</button>;
   const noneIn = tNone && !snap && !needKid ? `（${tNone}）` : '';
@@ -3318,7 +3328,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       {sangNotice}
       {!plain && <details className="alm-foot">
         <summary>{tidy("结论依据哪几部古书")}</summary>
-        {tidy(['依据', ...['《玉匣记》', '《协纪辨方书》', '《诹吉便览》', '《鳌头通书》', '《臞仙肘后神枢》', '《董公选择日要览》', '《历学会通》'].map((b) => <a key={b} className="dj-inline" href={bookFront(b)!}>{b}</a>), '，再加', <a key="k" className="dj-inline" href={bookFront('《剋择讲义》')!}>《剋择讲义》</a>, '（查每件事的大忌、俗忌），共八部古书综合来看。别的通书（如《象吉通书》）说法可能不同。月份按节气分，从立春那天起算正月。'])}{/* 第十一轮：书名都能点进典籍； 走查 2026-12-20：和「综合八部古书来看」同一个数；「只供参考」页脚已说 */}
+        {tidy(['依据', ...['《玉匣记》', '《协纪辨方书》', '《诹吉便览》', '《鳌头通书》', '《臞仙肘后神枢》', '《董公选择日要览》', '《历学会通》'].map((b) => <a key={b} className="dj-inline" href={bookFront(b)!}>{b}</a>), '，再加', <a key="k" className="dj-inline" href={bookFront('《剋择讲义》')!}>《剋择讲义》</a>, '（查每件事的大忌、俗忌），共八部择日书合看。别的通书（如《象吉通书》）说法可能不同。月份按节气分，从立春那天起算正月。'])}{/* 第十一轮：书名都能点进典籍； 走查 2026-12-20：和「综合八部古书来看」同一个数；「只供参考」页脚已说 */}
       </details>}
 
       {showBar && !quiet && (

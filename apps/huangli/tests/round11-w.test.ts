@@ -36,7 +36,7 @@ describe('按月看吉日', () => {
     expect(status).toBe(200);
     expect(t).toMatch(/\d+月\d+日（周[一二三四五六日]）/);
     expect(t).toMatch(/冲[鼠牛虎兔龙蛇马羊猴鸡狗猪]|往后最近/);
-    expect(t).toContain('有书说忌的就往下降') /* 原写「不算好日子」：《剋择讲义》只说稍有不利的那天仍可能是次吉（第三十三批，5 月 24 日开业），说准 */;
+    expect(t).toContain('说忌的不比说宜的少，标「凶」') /* 原写「不算好日子」：《剋择讲义》只说稍有不利的那天仍可能是次吉（第三十三批，5 月 24 日开业），说准 */;
     expect(t).not.toMatch(INNER);
     expect(t).not.toContain('最准');
     expect(html).toContain(`<link rel="canonical" href="https://wengualabs.com/huangli/zeri/${slug}/2027-01">`);
@@ -159,14 +159,14 @@ describe('介绍页', () => {
     expect(page.match(/class="(?:phone|peek)"/g)).toEqual(['class="phone"']);
     expect(tierOf(eventMonth('2027-01', 'banjia').days[22])).toBe('上吉');
     expect(tierOf(eventMonth('2027-04', 'kaiye').days[4])).toBe('上吉');
-    expect(tierOf(eventMonth('2027-04', 'titou').days[28])).toBe('次吉');
+    expect(tierOf(eventMonth('2027-04', 'titou').days[14])).toBe('上吉');
     expect(page).toContain('这个月 5&nbsp;日是上吉');
-    expect(page).toContain('这个月 29&nbsp;日是次吉');
+    expect(page).toContain('这个月 15&nbsp;日是上吉');
     for (const s of ['没有广告，不用登录', '为什么，用白话告诉你', '每部书怎么说']) expect(page.slice(0, page.indexOf('id="example"'))).toContain(s);
   });
   it('链接都落得到：按月页、更新记录', () => {
     for (const [, id] of page.matchAll(/href="\/huangli\/zeri\/([\w-]+)"/g)) expect([200, 302], id).toContain(zeriPage(`/zeri/${id}`, false, NOW).status);
     // 顶栏外多了两处：常见问题「iPhone 版什么时候上架」和价格下面那句（第十一轮 r33-6）
-    expect(page.match(/href="\/huangli\/app\/gengxin/g)).toHaveLength(4);
+    expect(page.match(/href="\/huangli\/app\/gengxin/g)).toHaveLength(3);
   });
 });
