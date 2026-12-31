@@ -241,7 +241,7 @@ a:active, summary:active, button:active { opacity: .6; }
 /* 一个日子从头推一遍：四步。手机上一步接一步；宽屏一、二两步并排，三占整行 */
 .tui { display: grid; gap: 32px; margin-top: 24px; }
 .tui > li { min-width: 0; }
-.tui h3 i { margin-right: 8px; font-style: normal; color: var(--jin); }
+.tui h3 i { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: 8px; border: 1px solid currentColor; border-radius: 50%; font: 600 14px/1 var(--sans); vertical-align: .15em; color: var(--jin); } /* 单个「一」像破折号，套个圈 */
 .tui p { margin-top: 12px; max-width: 40em; font: 16px/1.6 var(--sans); color: var(--mo-2); }
 .tui p.fine { font-size: 14px; color: var(--mo-3); }
 .tui p:has(> .ml) { margin-top: 4px; }
@@ -462,7 +462,8 @@ section.en-sec { padding-block: 8px; }
 .gfoot .wrap { display: grid; gap: 28px; }
 .gfoot a { display: flex; align-items: center; min-height: 44px; white-space: nowrap; }
 .fb { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; color: var(--ya); }
-.fb b { font: 400 18px/1.7 var(--song); letter-spacing: .12em; }
+.fb b { font: 400 18px/1.2 var(--song); letter-spacing: .18em; }
+.fb b::after { content: 'WENGUA LABS'; display: block; margin-top: 2px; color: var(--gold); font: 600 13px/1.2 var(--sans); letter-spacing: .06em; } /* 和首页页头同一套标志（第二十九轮盲审 k15） */
 .gfoot nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; }
 .gfoot p a { overflow-wrap: anywhere; }
 .gfoot nav b { display: block; margin-bottom: 4px; font-weight: 600; color: var(--gold); }
@@ -676,7 +677,7 @@ body { text-spacing-trim: space-all; }
         <div class="ask-2"><a class="ask-more" href="/huangli/app/#/pick" hidden></a><a class="ask-more" id="ask-lz" href="/huangli/zeri/lingzheng" hidden>只去领证 ›</a><a class="ask-more" id="ask-soon" href="/huangli/zeri/qiyue" hidden></a><a class="ask-more" id="ask-ding" href="/huangli/app/#/pick" hidden>日子定了，查那天 ›</a><a class="ask-more" id="ask-kao" href="/huangli/app/#/pick?e=kaoshi" hidden>日子定了，去倒数 ›</a></div>
       </section>
       <!-- shortcut: 过年这一行到 2027 年正月过完自动收起，明年入冬改 data-until 再放出来 -->
-      <p class="ask-season" data-until="2027-03-07"><span>过年前后</span><a href="/huangli/zeri/jizao">小年祭灶 ›</a><a href="/huangli/zeri/chunjie-chuxing">哪天出门 ›</a><a href="/huangli/zeri/kaigong">开工 ›</a><a href="/huangli/app/#/guonian">过年安排 ›</a></p>
+      <p class="ask-season" data-until="2027-03-07"><span>过年前后</span><a href="/huangli/zeri/jizao">小年祭灶 ›</a><a href="/huangli/zeri/chunjie-chuxing">哪天出行 ›</a><a href="/huangli/zeri/kaigong">开工 ›</a><a href="/huangli/app/#/guonian">每天做什么 ›</a></p>
       <p class="hero-note">共 117&nbsp;件事可选。没有广告，不用登录；<span class="nw">每月最好那天，</span><span class="nw">几点能用、</span><span class="nw">每部书怎么说都免费看。</span></p>
       <p class="hero-note"><a class="quiet" href="#baishi">家里办白事，看这里 ›</a> <a class="quiet" href="#price">会员多少钱 ›</a></p>
     </div>
@@ -718,14 +719,14 @@ body { text-spacing-trim: space-all; }
           <button type="button" aria-pressed="false" aria-controls="haircut">理发</button>
         </div>
         <ol class="tomes" aria-label="八部择日书，这一天怎么说">
-          <li><span class="tome"><b class="shu">玉匣记</b><i class="yi">宜</i><i class="yi">宜</i><i class="yi">宜</i></span><small>题许真君<small>传为东晋</small></small></li>
+          <li><span class="tome"><b class="shu">玉匣记</b><i class="yi">宜</i><i class="yi">宜</i><i class="yi">宜</i></span><small>传为东晋<small>题许真君</small></small></li>
           <li><span class="tome"><b class="shu">协纪辨方书</b><i class="yi">宜</i><i class="yi">宜</i><i class="mu shu">没提</i></span><small>清乾隆官修<small>1741&nbsp;年成书</small></small></li>
           <li><span class="tome"><b class="shu">诹吉便览</b><i class="mu shu">同协纪</i><i class="mu shu">同协纪</i><i class="mu shu">没提</i></span><small>清嘉庆<small>照《协纪》编</small></small></li>
           <li><span class="tome"><b class="shu">鳌头通书</b><i class="mu shu">没提</i><i class="ji">忌</i><i class="ji">忌</i></span><small>明代<small>熊宗立原著</small></small></li>
           <li><span class="tome"><b class="shu">臞仙肘后神枢</b><i class="mu shu">中吉<span class="vh">，总评，不算票</span></i><i class="mu shu">中吉<span class="vh">，总评，不算票</span></i><i class="mu shu">中吉<span class="vh">，总评，不算票</span></i></span><small>明初<small>朱权著</small></small></li>
           <li><span class="tome"><b class="shu">董公选择日要览</b><i class="mu shu">次吉<span class="vh">，总评，不算票</span></i><i class="mu shu">次吉<span class="vh">，总评，不算票</span></i><i class="mu shu">次吉<span class="vh">，总评，不算票</span></i></span><small>清嘉庆<small>1817&nbsp;年序本</small></small></li>
           <li><span class="tome"><b class="shu">历学会通</b><i class="yi">宜</i><i class="yi">宜</i><i class="mu shu">没提</i></span><small>清初<small>薛凤祚著</small></small></li>
-          <li><span class="tome"><b class="shu">剋择讲义</b><i class="mu shu">有小忌</i><i class="mu shu">有小忌</i><i class="mu shu">没说忌</i></span><small>继成堂传本<small>近代</small></small></li>
+          <li><span class="tome"><b class="shu">剋择讲义</b><i class="mu shu">有小忌</i><i class="mu shu">有小忌</i><i class="mu shu">没说忌</i></span><small>近代<small>继成堂传本</small></small></li>
         </ol>
         <p class="fine">八部算六票：《协纪》《诹吉》同源，合算一票；《剋择讲义》不算票，只复核忌日。没点名这件事的，不算票。</p>
         <details class="fold note"><summary><span>哪几部没算票，为什么</span></summary>
@@ -902,7 +903,7 @@ body { text-spacing-trim: space-all; }
       <li><b>今天对你</b><i class="chip free">今天、明天免费</i><span>填了生日，与人相处、办事、花钱、<span class="nw">出门各给一个词，</span>点开看出自《宿曜经》哪一句。<a class="ml" href="/huangli/app/#/today">看今天 ›</a></span></li>
       <li><b>我们家的一年</b><i class="chip free">最近一两个月免费</i><span>生日、忌日、过节和定好的事<span class="nw">排在一张上，</span>写明哪天过、几点好、冲到家里谁。</span></li>
     </ul>
-    <p class="links season" data-until="2027-03-07"><span><span>快过年了：腊八到元宵<span class="nw">每天做什么</span></span></span><a href="/huangli/app/#/guonian">看过年安排 ›</a></p>
+    <p class="links season" data-until="2027-03-07"><span><span>快过年了：腊八到元宵<span class="nw">每天做什么</span></span></span><a href="/huangli/app/#/guonian">过年每天做什么 ›</a></p>
     <div class="go"><a class="btn" href="/huangli/app/#/wode">去记家里的日子</a><a class="btn" href="/huangli/app/#/tixing">去订日历提醒</a></div>
   </div>
 </section>
@@ -1075,7 +1076,7 @@ body { text-spacing-trim: space-all; }
         </div>
       </div>
     </div>
-    <p class="note">在网页上开会员要先登录。网页版用银行卡、Apple Pay 或 Google Pay 付款，暂时不能用微信支付、支付宝。免费试用每个账号一次；哪天开始扣款、要不要另加税费，付款页会写明；扣款后一般不退剩余天数。「我的账号」在「我的」里，点「管理订阅」，按付款邮箱收信登录后取消，看到哪天结束才算取消好，<a class="ul" href="/support#cancel">怎么点</a>。试用到期前、续费前，不一定有邮件提醒；怕忘，开通时可以把「试用到期」加到日历，提前两天的晚上 8 点提醒；按年续费那天，也请自己记一笔。</p>
+    <p class="note">在网页上开会员要先登录。网页版用银行卡、Apple Pay 或 Google Pay 付款，暂时不能用微信支付、支付宝。免费试用每个账号一次；哪天开始扣款、要不要另加税费，付款页会写明；扣款后一般不退剩余天数。「我的账号」在「我的」里，点「管理订阅」，按付款邮箱收信登录后取消，看到哪天结束才算取消好，<a class="ul" href="/support#cancel">怎么点</a>。怕忘了取消：开通时点一下，把「试用到期」加到日历，到期前两天的晚上 8 点手机就提醒你。到期前、续费前我们不一定另发邮件，按年的，续费那天也顺手记进日历。</p>
     <details class="fold note fx-d"><summary><span>怎么付、怎么取消、<span class="nw">退款和收据</span></span></summary>
       <p>网页版用银行卡（信用卡、借记卡）或 Apple Pay、Google Pay 付款，按美元扣款；具体<span class="nw">哪些卡能付，</span>以付款页和发卡行为准；暂时不能用微信支付、支付宝。</p>
       <p>可到「我的」›「我的账号」›「管理订阅」里取消；试用期里取消不收钱，剩下几天照常能用，到试用结束那天为止。每一步怎么点，见<a class="ul" href="/support#cancel">取消订阅</a>。扣款后，已开始的这一期一般不退剩余天数；重复扣、误扣（扣错金额，或取消以后还扣；忘了取消的不算），或因我们的原因用不了的，扣款后 30&nbsp;天内写信到 <a class="ul" href="mailto:support@wengualabs.com">support@wengualabs.com</a>，核实后原路退，几天到账看发卡行。退款规则见<a class="ul" href="/terms#refund">使用条款</a>；法律给你的退款权利不受影响。</p>
@@ -1160,7 +1161,7 @@ body { text-spacing-trim: space-all; }
 </main>
 <dialog class="zoom" tabindex="-1" aria-label="日课单大图"><div><span>滑动着看</span><button class="btn" type="button">关闭</button></div><div class="zoom-pan" tabindex="0" role="group" aria-label="日课单，可以拖动"><img alt=""></div></dialog>
 <footer class="gfoot"><div class="wrap">
-  <div><p class="fb"><svg viewBox="20 18 60 66" aria-hidden="true"><path d="M20 18h13v7h-6v59h-7zM39 18h41v66h-7V25H39zM35 38h12v6H35zM53 38h12v6H53zM35 51h30v6H35zM35 64h30v6H35z"/></svg><b>Wengua Labs</b></p><p>做有出处的黄历与易学应用。</p><a href="mailto:support@wengualabs.com">support@wengualabs.com</a></div>
+  <div><p class="fb"><svg viewBox="20 18 60 66" aria-hidden="true"><path d="M20 18h13v7h-6v59h-7zM39 18h41v66h-7V25H39zM35 38h12v6H35zM53 38h12v6H53zM35 51h30v6H35zM35 64h30v6H35z"/></svg><b>问卦</b></p><p>做有出处的黄历与易学应用。</p><a href="mailto:support@wengualabs.com">support@wengualabs.com</a></div>
   <nav aria-label="页脚">
     <div><b>产品</b><a href="/huangli/">问卦•黄历</a><a href="/huangli/zeri/">按事看吉日</a><a href="/meihua">问卦•梅花易数</a></div>
     <div><b>支持</b><a href="/support#almanac">帮助</a><a href="#faq">常见问题</a><a href="/huangli/app/gengxin">更新记录</a></div>
@@ -1176,8 +1177,8 @@ try { if (localStorage.getItem('huangli.trial.used') === '1') document.querySele
 // 字表只收本页用到的字和词，由 apps/huangli/tests/site-fanti.test.ts 从 App 的 src/domain/fanti.ts 生成：
 // 改了本页文字后跑 MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts 重做；没重做的话这个测试会失败。
 // <fanti>
-var FJ = '问黄历领证开业试个么课单价见题帮关于们这说听谁择书摆别为话诉选办结签约发装数过后门没广录几点费里会员钱样来给认农节气对记讲头据换论变许传东晋协纪诹览庆编鳌枢总评权学凤义继复宁两贼级响写着张虑儿聪钟冲动时与当矶图减师阳统国内间罗盘纸处坏筛荐买余随细针标绿属梦类还车订宝满账愿扫营杂项财务丧坟寿殡殓灵斩种户带进条馆号较并绞杀请岁克阴归规则竖诸无连资档语横红电设备机导盖长网浏苹词经腊码鸣诞斋宫读笔画欢虚构栋树温详亲边报从适顺该辈现丢烫喷鹊残册页万祯旧辑陈删绍维吴线丰荣宽断叶实亿转钦谬镜乌华术训鉴运笺济风诠诀铅弹检区货币汇马镑欧划续银暂税阅邮体准误错额确销软吗参栏够释劝妇显钉医预产询称识隐链双载脑将组铺屡补库湾龄郑专脉废调终杨离绝迁晖蚁灭诗烧驹栈闭应仅浅络众赶饭远压礼脚';
-var FF = '問黃曆領證開業試個麼課單價見題幫關於們這說聽誰擇書擺別為話訴選辦結簽約發裝數過後門沒廣錄幾點費裡會員錢樣來給認農節氣對記講頭據換論變許傳東晉協紀諏覽慶編鰲樞總評權學鳳義繼復寧兩賊級響寫著張慮兒聰鐘沖動時與當磯圖減師陽統國內間羅盤紙處壞篩薦買餘隨細針標綠屬夢類還車訂寶滿帳願掃營雜項財務喪墳壽殯殮靈斬種戶帶進條館號較並絞殺請歲剋陰歸規則豎諸無連資檔語橫紅電設備機導蓋長網瀏蘋詞經臘碼鳴誕齋宮讀筆畫歡虛構棟樹溫詳親邊報從適順該輩現丟燙噴鵲殘冊頁萬禎舊輯陳刪紹維吳線豐榮寬斷葉實億轉欽謬鏡烏華術訓鑑運箋濟風詮訣鉛彈檢區貨幣匯馬鎊歐劃續銀暫稅閱郵體準誤錯額確銷軟嗎參欄夠釋勸婦顯釘醫預產詢稱識隱鏈雙載腦將組鋪屢補庫灣齡鄭專脈廢調終楊離絕遷暉蟻滅詩燒駒棧閉應僅淺絡眾趕飯遠壓禮腳';
+var FJ = '问黄历领证开业试个么课单价见题帮关于们这说听谁择书摆别为话诉选办结签约发装数过后没广录几点费里会员钱样来给认农节气对记讲头据换论变传东晋许协纪诹览庆编鳌枢总评权学凤义继复宁两贼级响写着张虑儿聪钟门冲动时与当矶图减师阳统国内间罗盘纸处坏筛荐买余随细针标绿属梦类还车订宝满账愿扫营杂项财务丧坟寿殡殓灵斩种户带进条馆号较并绞杀请岁克阴归规则竖诸无连资档语横红电设备机导盖长网浏苹词经腊码鸣诞斋宫读笔画欢虚构栋树温详亲边报从适顺该辈现丢烫喷鹊残册页万祯旧辑陈删绍维吴线丰荣宽断叶实亿转钦谬镜乌华术训鉴运笺济风诠诀铅弹检区货币汇马镑欧划续银暂税阅邮体准误错额确销软吗参栏够释劝妇显钉医预产询称识隐链双载脑将组铺屡补库湾龄郑专脉废调终杨离绝迁晖蚁灭诗烧驹栈闭应仅浅络众赶饭远压礼脚';
+var FF = '問黃曆領證開業試個麼課單價見題幫關於們這說聽誰擇書擺別為話訴選辦結簽約發裝數過後沒廣錄幾點費裡會員錢樣來給認農節氣對記講頭據換論變傳東晉許協紀諏覽慶編鰲樞總評權學鳳義繼復寧兩賊級響寫著張慮兒聰鐘門沖動時與當磯圖減師陽統國內間羅盤紙處壞篩薦買餘隨細針標綠屬夢類還車訂寶滿帳願掃營雜項財務喪墳壽殯殮靈斬種戶帶進條館號較並絞殺請歲剋陰歸規則豎諸無連資檔語橫紅電設備機導蓋長網瀏蘋詞經臘碼鳴誕齋宮讀筆畫歡虛構棟樹溫詳親邊報從適順該輩現丟燙噴鵲殘冊頁萬禎舊輯陳刪紹維吳線豐榮寬斷葉實億轉欽謬鏡烏華術訓鑑運箋濟風詮訣鉛彈檢區貨幣匯馬鎊歐劃續銀暫稅閱郵體準誤錯額確銷軟嗎參欄夠釋勸婦顯釘醫預產詢稱識隱鏈雙載腦將組鋪屢補庫灣齡鄭專脈廢調終楊離絕遷暉蟻滅詩燒駒棧閉應僅淺絡眾趕飯遠壓禮腳';
 var FW = '理发 理髮 登录 登入 复核 複核 钟表 鐘錶 周年 週年 三周 三週 打印 列印 委托 委託 设备 裝置 导出 匯出 导入 匯入 一周 一週 反复 反覆 辟谬 闢謬 周末 週末 邮箱 電郵 重复 重複 默认 預設 链接 連結 合伙 合夥 注解 註解 注明 註明 周日 週日 周一 週一 周二 週二 周三 週三 周四 週四 周五 週五 周六 週六 服务器 伺服器';
 function toFan(s) {
   var o = '', i, w, k, c, n;

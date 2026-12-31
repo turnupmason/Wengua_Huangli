@@ -411,3 +411,28 @@ describe('第二十九轮盲审（k06、k08）', () => {
     expect(s).toContain('清明是4月5日'); expect(s).toContain('2027年拾骨');
   });
 });
+describe('第二十九轮盲审（k13）：搜到轻生一类的话', () => {
+  const html = () => zeriPage('/zeri/', false, new Date('2026-12-31T04:00:00Z'))!.html;
+  it('不出日子、不说换种说法，给关心的话和当地电话；梦见的、平常的不算', () => {
+    const h = html(), re = /=!\/(.+?)\/i\.test\(v0/.exec(h)![1], life = new RegExp(re, 'i');
+    for (const q of ['不想活了', '想死', '轻生', '輕生', '自杀', '自殺', '跳楼', '跳樓', '活着没意思', 'suicide', 'killmyself']) expect(life.test(q), q).toBe(true);
+    for (const q of ['想死你了', '搬家', '白事', '安葬', '跳槽', '死人', '丧事', '生日']) expect(life.test(q), q).toBe(false);
+    const doc = new DOMParser().parseFromString(h, 'text/html'), box = doc.getElementById('qiuzhu')!;
+    expect(box.hidden).toBe(true); expect(box.textContent).toContain('别一个人扛着');
+    const t = JSON.parse(box.dataset.t!) as [string, string, [string, string][]][], tel = (tz: string) => (t.find((x) => x[0] && new RegExp(x[0]).test(tz)) ?? t[t.length - 1])[2].map((x) => x[1]);
+    expect(tel('Asia/Shanghai')).toEqual(['12356', '120', '110']); expect(tel('America/Los_Angeles')).toEqual(['988', '911']); expect(tel('Mars/Base')).toEqual(['+86-10-12308']);
+  });
+});
+describe('第二十九轮盲审（k16）：找得到、回得去', () => {
+  const now = new Date('2026-12-31T04:00:00Z'), html = (p: string) => zeriPage(p, false, now)!.html;
+  it('提车页列往后每个月哪天好；提车、领证的面包屑点得动', () => {
+    const h = html('/zeri/tiche/2027-03'), y = h.slice(h.indexOf('id="year"'), h.indexOf('</section>', h.indexOf('id="year"')));
+    expect((y.match(/<li>/g) ?? []).length).toBeGreaterThanOrEqual(11); expect(y).toContain('class="seal'); expect(y).not.toContain('存成一张长图');
+    for (const x of ['tiche', 'lingzheng']) { const p = html(`/zeri/${x}/2027-03`); expect(p).toContain('href="#year"'); expect(p.match(/id="year"/g)).toHaveLength(1); }
+  });
+  it('开工、过年出行两页回得到那件事和全部；书桌、方位搜得到', () => {
+    expect(html('/zeri/kaigong')).toMatch(/href="\/huangli\/zeri\/kaiye">/); expect(html('/zeri/chunjie-chuxing')).toMatch(/href="\/huangli\/zeri\/chuxing">/);
+    for (const p of ['/zeri/kaigong', '/zeri/chunjie-chuxing']) expect(html(p)).toContain('全部 117 件事');
+    const all = html('/zeri/'); for (const w of ['文昌位', '风水', '方位']) expect(all).toContain(w);
+  });
+});
