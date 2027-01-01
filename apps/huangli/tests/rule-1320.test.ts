@@ -282,7 +282,7 @@ describe('R-YXJ-1V0-009、010 只提醒（d28Tips、xiangjiNote、d28Hun）', ()
   it('Q25 建醮不宜日、Q37 长短星忌开店、Q60 三九月己日、Q62 复日两干、Q63 日游神', () => {
     expect(tips('shezhai', find((x) => x.ganzhi === '丙子'))).toContain('不宜建醮');
     expect(tips('shezhai', find((x) => x.ganzhi === '甲子'))).not.toContain('不宜建醮');
-    expect(tips('anzang', find((x) => x.monthNo === 3 && x.gan === '己'))).toContain('重丧日（这里照《永吉通书》取戊日）');
+    expect(tips('anzang', find((x) => x.monthNo === 3 && x.gan === '己'))).toContain('《永吉通书》说是戊日，这里照');
     expect(tips('anzang', find((x) => x.monthNo === 1 && x.gan === '庚'))).toContain('复日');
     expect(tips('anzang', find((x) => x.monthNo === 1 && x.gan === '甲'))).not.toContain('复日');
     expect(tips('banjia', find((x) => x.ganzhi === '癸巳'))).toContain('日游神');

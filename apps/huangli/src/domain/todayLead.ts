@@ -32,7 +32,7 @@ export function bigLine(f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], t
   const long = say.length > 22, why = bad && mark && !o.told ? `（逢${mark}）` : '';
   if (ok.length) return `${[...ok.slice(0, 2), ...(hair === '理发可以' ? ['理发'] : [])].join('、')}可以，别的大事另挑${why}${hair && hair !== '理发可以' ? `；${hair}` : ''}。`;
   // 宜栏里还列着签约，只是他签过了、或今天晚了：不说成一件都不行
-  const big = bigOk(tiers).length ? `大事多半另挑日子${why}` : bad && !flat ? `大事别专门挑${why}` : `大事${long ? '' : '最好'}另挑日子${why}`;
+  const big = bigOk(tiers).length ? `大事多半另挑日子${why}` : bad && !flat ? `大事别特意挑这天${why}` : `大事${long ? '' : '最好'}另挑日子${why}`;
   // 考试、看病的日子多半是定的，照常去；洗澡是每天的事：都不在这一句里说改天（D-0042 第三条）；刚剪过的不用说（N14-7），做七的不提。那句里已说了大事的，理发看忌栏（A3）
   return `${big}${hair && `；${hair}`}。`;
 }

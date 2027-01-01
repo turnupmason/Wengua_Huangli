@@ -11,7 +11,7 @@ describe('G-01 师傅自定日期', () => {
   const bad = eventMonth('2027-01', 'banjia').days.find((d) => !isGood(d))!;
   it('自定的日子须写意见；写了才能定稿，快照标「师傅自定」并照存判语', () => {
     const c = { ...base(), choices: { banjia: { date: bad.date, custom: true } } };
-    expect(finalizeProblems(c)).toContain('入宅（搬家入宅）是自定的日子，须写明意见：填在这一项的「师傅意见」栏');
+    expect(finalizeProblems(c)).toContain('入宅（搬家入宅）是自己定的日子，请在这一项的「师傅意见」里写明意见');
     const v = finalize({ ...c, choices: { banjia: { ...c.choices.banjia, note: '宅主另有安排（示例）' } } }, () => bad).finals[0];
     expect(v.items[0].dateSource).toBe('师傅自定');
     expect(v.items[0].judged?.zonghe?.tier).toBe(bad.zonghe?.tier);
@@ -30,8 +30,8 @@ describe('G-06 冲煞加岁数', () => {
     // 2027-02-04 甲寅日冲戊申，丁未年：1968 年生，虚岁 60
     // 第五轮 G-69、G-74：不说「回避」；再大一轮到 100 岁也列
     // 第八轮 K13-4、R12（k18-T8、x19-T2、w2-T5）：和今日页同一套——两个正冲干支都列，九十岁以上不列
-    expect(chongLine('2027-02-04')).toBe('冲猴（戊申、庚申正冲），煞北，属猴 48、60 岁者当天宜谨慎');
-    expect(chongLine('2027-03-06')).toMatch(/^冲\S（\S\S、\S\S正冲），煞[东南西北]，属\S \d+(、\d+)* 岁者当天宜谨慎$/);
+    expect(chongLine('2027-02-04')).toBe('冲猴（戊申、庚申正冲），煞北，属猴 48、60 岁的人当天多留意');
+    expect(chongLine('2027-03-06')).toMatch(/^冲\S（\S\S、\S\S正冲），煞[东南西北]，属\S \d+(、\d+)* 岁的人当天多留意$/);
   });
   it('红单日期写汉字', () => {
     expect(cnDate('2027-03-15')).toBe('二〇二七年三月十五日');
@@ -66,7 +66,7 @@ describe('G-09 客户单理由', () => {
 describe('G-14 婚嫁次序提醒', () => {
   const at = (d: Record<string, string>) => (id: string) => d[id];
   it('过大礼应早于安床；安床离婚期超过 7 天提醒一句，7 天以内不提醒', () => {
-    expect(orderWarnings('marriage', at({ nacai: '2027-03-10', anchuang: '2027-03-08' }))[0].text).toContain('过大礼（纳采）应早于安床');
+    expect(orderWarnings('marriage', at({ nacai: '2027-03-10', anchuang: '2027-03-08' }))[0].text).toContain('纳采（过大礼）应早于安床');
     const far = orderWarnings('marriage', at({ anchuang: '2027-03-01', jiaqu: '2027-03-17' }));
     expect(far).toHaveLength(1);
     // 第八轮 K8-6（z15-T4）：不说「可不必理会」

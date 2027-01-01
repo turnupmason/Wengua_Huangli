@@ -54,10 +54,10 @@ const PERKS = [
   '婚嫁按双方生肖推算',
   '每一天为什么宜、为什么忌，逐条列出原文',
   // fix16 E-24b：各书第一篇白话讲解免费试读，不算会员内容
-  '典籍全文、全文检索与数据表',
+  '典籍全文随便看、随便搜，还有数据表',
 ];
 // 第五轮：定稿要会员（出日课页锁卡、官网同一说法），免费的是先填委托资料、打印已定稿的单子；推算试用一句（D-15）
-const FREE_NOTE = `免费照常可用：每日宜忌、冲煞、十二时辰、月历；日课单的资料可以先填好，已定稿的单子照常能打印；选日子里先告诉你这个月哪天最好，从「今日」点进来的那天行不行也写明（会员看整月每一天，还有好时辰和理由）；推算里${TOOL_FREE}；典籍里每本书的白话讲解也免费。`;
+const FREE_NOTE = `这些一直免费：每日宜忌、冲煞、十二时辰和月历；选日子里这个月最好的一天，还有从「今日」点进来的那天行不行（整月每一天、好时辰和理由要会员）；推算里${TOOL_FREE}；典籍里每本书的白话讲解；日课单可以先填资料，已定稿的照常打印。`;
 // 创始人 2026-12-07：黄历页面不出现梅花易数的内容（梅花易数会员照样可用，只是不在这里说）。
 // 第六轮 D-11：「我家」、日课委托只存本机（与使用条款、隐私政策一致），只说会员随账号走。
 // fix16 E-25：日课委托可以导出、导入带到新设备
@@ -211,7 +211,7 @@ export const DUE_SAY = '提前两天的晚上 8 点';
 export const dueDay = (due: string, what: '试用' | '会员' = '试用', native = isNative()): IcsDay => {
   const back = (n: number) => new Date(Date.parse(`${due}T00:00:00Z`) - n * 864e5).toISOString().slice(0, 10), md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
   return {
-    title: `问卦•黄历${what}${md(due)}到期，${what === '试用' ? '当天起扣款' : '自动续费的当天扣款'}`,
+    title: `问卦•黄历${what}${md(due)}到期，${what === '试用' ? '当天起扣款' : '开着自动续费的，当天扣款'}`,
     date: back(1),
     ring: DUE_SAY,
     note: `不想续，最晚${md(back(2))}取消：${native ? '' : '打开问卦•黄历，'}${cancelAt(native)}里取消。`,
@@ -264,7 +264,7 @@ function BillingHelp() {
   return (
     <details className="acct-help">
       <summary tabIndex={0}>取消续费、退款和收据</summary>
-      <p>{tidy('取消续费只会停止下期扣款，退款需要另行申请。')}</p>
+      <p>{tidy('取消续费，只是下期不再扣款；要退款，得另外申请。')}</p>
       {!isNative() && <p>{tidy([`网页购买可在${cancelAt(false)}取消续费。`, '申请退款请把订单号和扣款日期发到客服邮箱，请勿发送卡号或验证码。', <a className="acct-email" href="mailto:support@wengualabs.com?subject=问卦•黄历退款申请">support@wengualabs.com</a>])}</p>}
       <p>{tidy([`App Store 购买请在 ${cancelAt(true)}里取消续费，退款请`, <a href="https://reportaproblem.apple.com/" target="_blank" rel="noreferrer">向 Apple 申请</a>, '。'])}</p>
       <p>{tidy(isNative() ? RECEIPT() : '网页付款的，账单发到你付款时填的邮箱；在 App Store 买的，收据由 Apple 发。')}</p>
@@ -297,7 +297,7 @@ function SignIn() {
   }, [wait]);
 
   if (!accountsReady() && !DEV_ACCOUNTS) {
-    return <p className="acct-note">{tidy("账号服务尚未接入，暂时不能登录。每日宜忌、月历照常免费可用。")}</p>;
+    return <p className="acct-note">{tidy("现在还不能登录。每日宜忌、月历照常免费看。")}</p>;
   }
   const e164 = `${country}${phone.replace(/\D/g, '').replace(/^0+/, '')}`;
   const run = async (action: () => Promise<string | null>, failed: string) => {
@@ -533,21 +533,21 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
     await deleteAccount();
     onDone();
     return null;
-  }, '暂时无法确认删除结果。请先核对账号状态，如有疑问请联系支持。');
+  }, '暂时无法确认删除结果。请先核对账号状态，有疑问请联系客服。');
 
   const name = displayName(user);
   const status =
     state === 'checking'
       ? '正在确认会员…'
       : state === 'error'
-        ? '会员状态未取到'
+        ? '会员状态没加载出来'
         : !member
           ? checkout.pending ? '正在核对订阅' : '免费版'
           : `${plan === 'permanent' ? '永久会员' : plan === 'yearly' ? '年度会员' : plan === 'monthly' ? '月度会员' : '会员'}${detail?.until ? `（到${day(detail.until)}）` : ''}`;
 
   const said = (
     <>
-      {checkout.busy && <p className="acct-note" role="status">{checkout.busy === 'buy' ? '正在处理订阅，请勿重复提交。' : '正在核对购买记录…'}</p>}
+      {checkout.busy && <p className="acct-note" role="status">{checkout.busy === 'buy' ? '正在处理订阅，请不要再点。' : '正在核对购买记录…'}</p>}
       {member && checkout.restored && <p role="status" className="acct-note">已核对，当前账号的会员有效。</p>}
       {checkout.error && <p role="alert" className="acct-note is-bad">{stepLine(checkout.error)}</p>}
       {checkout.message && <p role="status" className="acct-note">{tidy(checkout.message)}</p>}
@@ -566,7 +566,7 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
 
       <div className={`acct-status is-${state}`}>
         <p className="acct-status-line">
-          {/* 后面的字自己说得清的（免费版、会员状态未取到、只写「会员」）不再加小标 */}
+          {/* 后面的字自己说得清的（免费版、会员状态没取到、只写「会员」）不再加小标 */}
           {member && status !== '会员' && <span className="acct-badge">会员</span>}
           {status}
         </p>
@@ -590,16 +590,16 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
       {!member && checkout.pending && (
         <div className="acct-pending">
           <p className="acct-note" role="status">{tidy(checkout.pending === 'unknown'
-            ? '暂时无法确认开通结果。请先核对订阅记录，已付款请点「恢复购买」，不要重复付款。'
+            ? '还查不到开通成功没有。先看一下订阅记录，付过款的点「恢复购买」，别再付一次。'
             : '已收到订阅记录，正在同步会员状态。请勿重复付款。若仍未开通，请点「恢复购买」。')}</p>
-          <button type="button" className="acct-link" disabled={busy} onClick={checkout.dismiss}>已核对无有效订阅，返回套餐</button>
+          <button type="button" className="acct-link" disabled={busy} onClick={checkout.dismiss}>确认没有订阅，回去选套餐</button>
         </div>
       )}
       {offer && (
         <>
           <Plans on={chosen} pick={pick} money={price} off={unavailable} wait={waiting ? '正在查价…' : ''} />
           {missing && !none && <p className="acct-muted" role="status">部分套餐暂时无法加载。<button className="acct-link" type="button" disabled={busy} onClick={() => setAttempt(n => n + 1)}>重新查价</button></p>}
-          {!store.available && <p className="acct-note">{tidy(isNative() ? '暂时还不能开通，请稍后再来。' : '网页付款尚未接入，请稍后再来。')}</p>}
+          {!store.available && <p className="acct-note">{tidy(isNative() ? '暂时还不能开通，请稍后再来。' : '网页上现在还不能付款，请过些日子再来。')}</p>}
           {store.available && !waiting && <p className="acct-fine">{tidy(missing ? `订阅按所选周期自动续费，可在${isNative() ? ` ${cancelAt()}里` /* App 里没有「订阅管理页」 */ : '订阅管理页'}取消。` : store.isTest ? '开发测试购买，不会扣款。' : `按所选的年度或月度自动续费${tryDays > 0 ? '' : `，随时可在${isNative() ? ' ' : ''}${cancelAt()}里取消`}。付款由 ${isNative() ? 'App Store 处理。' : 'Stripe 处理，我们看不到你的卡号。'}`)}</p>}
           {store.available && !waiting && !none && tryDays <= 0 && <Refund note />}
           {tryDays > 0 && <TrialSteps calendar days={tryDays} />}
@@ -609,7 +609,7 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
               <summary>哪些免费、怎么付款</summary>
               <p>{tidy(FREE_NOTE)}</p>
               {!isNative() && (!needsOffers || (offers && !missing)) && approxLocal(price('huangli.member.yearly'), FX_REGION) && <p>{tidy(APPROX_NOTE)}</p>}
-              <p>{tidy("确认付款前请核对周期、币种、试用资格和首次扣款日，以付款确认页为准。")}</p>
+              <p>{tidy("付款前看一眼确认页：按年还是按月、用什么币种、有没有试用、哪天开始扣款，都以那一页为准。")}</p>
               {!isNative() && <p>{tidy(usd ? PAY_NOTE : '网页版可用银行卡、Apple Pay 或 Google Pay。付款方式和扣款币种以付款确认页为准，暂不支持微信支付和支付宝。')}</p>}
             </details>
           </div>
@@ -623,7 +623,7 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
       <div className="acct-actions">
         {store.available && <button type="button" className="acct-ghost" disabled={busy} onClick={() => { setNote(null); setLow(true); void checkout.restore(); }}>恢复购买</button>}
         {/* 付了款但服务器还没认成会员时也要能取消：商店里有订阅就给入口 */}
-        {store.manage && (manageable || (!!checkout.pending && !isNative()) || (member && detail?.source === 'huangli' && plan !== 'permanent')) && <button type="button" className="acct-ghost" disabled={busy} onClick={() => void perform(async () => { await store.manage!(); return null; }, '未能打开管理页面，请从原购买渠道管理或取消订阅。')}>管理订阅</button>}
+        {store.manage && (manageable || (!!checkout.pending && !isNative()) || (member && detail?.source === 'huangli' && plan !== 'permanent')) && <button type="button" className="acct-ghost" disabled={busy} onClick={() => void perform(async () => { await store.manage!(); return null; }, '管理页面没打开。当初在哪里买的，就到哪里管理或取消订阅。')}>管理订阅</button>}
         {guest ? <button type="button" className="acct-ghost" disabled={busy} onClick={signIn}>已有账号，登录</button>
           : <button type="button" className="acct-ghost" disabled={busy} onClick={() => (keptParts().length ? setLeaving(true) : void signOut())}>退出登录</button>}
       </div>
@@ -649,7 +649,7 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
         </div>
       )}
       {offer && (
-        <Bar say={none ? '价钱没取到，连上网再试一次。' : waiting ? '' : chargeSay(price(chosen), tryDays)}>
+        <Bar say={none ? '价钱没加载出来，连上网再试一次。' : waiting ? '' : chargeSay(price(chosen), tryDays)}>
           {none ? <button type="button" className="acct-primary" disabled={busy} onClick={() => setAttempt((n) => n + 1)}>重新查价</button>
             : <button type="button" className="acct-primary" disabled={busy || waiting || !store.available} onClick={() => { setNote(null); setLow(false); void checkout.buy(chosen); }}>{waiting ? '正在查价…' : tryDays > 0 ? `免费试 ${tryDays} 天` : '开通会员'}</button>}
         </Bar>

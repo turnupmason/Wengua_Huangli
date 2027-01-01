@@ -39,7 +39,7 @@ describe('A 规则（仍 1.29.0）', () => {
     // 1.34.0（D-0031）时这天三条说忌的提醒叠在一起降一等（次吉→平）；1.40.0（D-0035 F03 B）搬家不动土，只排序不降等，回到次吉
     expect(d.zonghe!.tier).toBe('次吉');
     expect(d.zonghe!.why.filter((w) => /降一等/.test(w))).toEqual([]);
-    expect(d.cautions).toContain('《剋择讲义》：这天入宅周堂值「离」（凶位，《永吉通书》也这样排）；周堂是轮值俗例，只提醒（等级不变）');
+    expect(d.cautions).toContain('《剋择讲义》：这天入宅周堂值「离」（凶位，《永吉通书》也这样排）；周堂是按日子轮着排的老俗，只提醒（等级不变）');
     for (const x of days('2027-01-01', 31)) expect(has([...b5('banjia', x).down, ...b5('banjia', x).veto], '周堂'), x).toBe(false);
     // 安香周堂（出火）仍降一等
     expect(has(b5('chuhuo', '2026-12-12').down, '安香周堂')).toBe(true);
@@ -93,7 +93,7 @@ describe('B 说法与显示（不改等级）', () => {
   });
   it('6 入殓、出殡平收说明不说成「歌诀说」', () => {
     const r = eventMonth('2026-12', 'rulian').days.find((x) => x.date === '2026-12-19')!.cautions.find((c) => c.startsWith('平日：'))!;
-    expect(plainLine(r)).toBe('这天是「平」日：入殓不忌平日、收日只是《永吉通书》一说（《剋择讲义》也不列）；几部书合看时《臞仙》说忌，所以等级未必比出殡好');
+    expect(plainLine(r)).toBe('这天是「平」日：《永吉通书》说平日、收日可以入殓，《剋择讲义》也没列为忌；《臞仙》说忌，所以等级不一定高');
     const c = eventMonth('2026-12', 'chubin').days.find((x) => x.date === '2026-12-25')!.cautions.find((x) => x.startsWith('收日：'))!;
     expect(plainLine(c)).not.toContain('歌诀');
     expect(plainLine('平日：宜平治道涂')).toContain('歌诀说'); // 真歌诀照旧
@@ -149,16 +149,16 @@ describe('B 说法与显示（不改等级）', () => {
   it('13 金山冬至后不算年克：坟坐酉 2026-12 分段写日期；日课卡不说「这一年」；我家坐乾提醒不说整年（换资料：坐丁、亥）', () => {
     for (const s of ['酉', '丁', '乾']) {
       const m = eventMonth('2026-12', 'anzang', undefined, { fen: s });
-      expect(zangRunsSay(zangYearRuns(m.days)), s).toBe('（丙午年，12月1日到12月21日）犯年克山家（新安葬不选，最多只算凶）');
+      expect(zangRunsSay(zangYearRuns(m.days)), s).toBe('（丙午年，12月1日到12月21日）犯年克山家（新安葬不选，再好也只算凶）');
     }
     // 坐亥：三煞整年、年克到冬至前，两段分开写
-    expect(zangRunsSay(zangYearRuns(eventMonth('2026-12', 'anzang', undefined, { fen: '亥' }).days))).toBe('（丙午年，12月1日到12月21日）犯三煞（不选，最多只算凶）、年克山家（新安葬不选，最多只算凶）；（丙午年，12月22日起）犯三煞（不选，最多只算凶）');
+    expect(zangRunsSay(zangYearRuns(eventMonth('2026-12', 'anzang', undefined, { fen: '亥' }).days))).toBe('（丙午年，12月1日到12月21日）犯三煞（不选，再好也只算凶）、年克山家（新安葬不选，再好也只算凶）；（丙午年，12月22日起）犯三煞（不选，再好也只算凶）');
     // 坐子（岁破、三煞整年）照旧不分段
     expect(zangRunsSay(zangYearRuns(eventMonth('2026-12', 'anzang', undefined, { fen: '子' }).days))).toMatch(/^丙午年犯/);
     expect(yearXzLine(['房子坐向（乾山）今年逢年克山家（丙午年）'], '房子')).toBe('房子的朝向这一段逢年运克（坐乾山的年克按冬至前后分开算，不是整年），这段时间动工都受影响，不是这天本身不好');
     expect(yearXzLine(['房子坐向（子山）今年逢岁破（日支冲太岁）'], '房子')).toContain('这一年动工都受影响');
     const n = eventMonth('2026-12', 'xiuzao', undefined, { shan: '乾' }).days.find((x) => x.date === '2026-12-18')!.zonghe!.xz!.notes.find((x) => x.startsWith('年克山家'))!;
-    expect(plainXz(n)).toContain('不是整年');
+    expect(plainXz(n)).toContain('不管一整年');
     expect(plainXz(n)).not.toContain('整年都在');
     const pv = pickSource;
     expect(pv).toContain("(month.endsWith('-02') || month.endsWith('-12'))");
@@ -167,7 +167,7 @@ describe('B 说法与显示（不改等级）', () => {
     expect(pv).not.toContain('冬至为止');
   });
   it('14 安门债木一句照实情', () => {
-    expect(plainLine('安门周堂值「债木」：《剋择讲义》《永吉通书》（债不星日）均忌安门；专项按《玉匣记》门光星，只作提醒')).toBe('安门的「周堂」这天落在凶位「债木」：《剋择讲义》《永吉通书》（债不星日）忌安门；安门周堂里只有「争讼」降等，「债木」照旧只提醒，等级不变');
+    expect(plainLine('安门周堂值「债木」：《剋择讲义》《永吉通书》（债不星日）均忌安门；专项按《玉匣记》门光星，只作提醒')).toBe('安门的「周堂」这天落在凶位「债木」：《剋择讲义》《永吉通书》说忌安门，但不影响等级');
   });
   it('15 页脚、客户单依据、说明把《剋择讲义》算进去（八部）', () => {
     expect(pickSource).toContain(`《剋择讲义》</a>, '（查每件事的大忌、俗忌），共八部择日书合看` /* 第十一轮：书名改成能点进典籍的链接，句子拆开写；八部与《剋择讲义》照查 */); // 第九轮 X11（v13-T5）
@@ -197,19 +197,19 @@ describe('第十三轮回归 k 与创始人 2026-12-13 裁决', () => {
   it('1 金山冬至前逐日说明不说「整年都在」（坐乾修造 12-14、坟坐酉安葬 12-21、坟坐乾安葬 12-18、坟坐酉修坟 12-16；换资料：己酉年冬至后）', () => {
     const xz = (d: string, ev: EventId, z: object) => { const x = xiangzhuOf(d, ev, dayFacts(d), z); return [...x.veto, ...x.minor].find((w) => /今年逢年克/.test(w))!; };
     const a = plainXz(xz('2026-12-14', 'xiuzao', { shan: '乾' }));
-    expect(a).toContain('这一条到冬至前一天为止（坐乾、亥、酉、丁冬至起换用新的山运），这段时间在这处房子动土、修造、上梁这类动工的事都降一等');
+    expect(a).toContain('这一条到冬至前一天为止（坐乾、亥、酉、丁的，冬至起按下一年算），这段时间在这处房子动土、修造、上梁都差一些');
     expect(a).not.toContain('整年');
     for (const [d, ev, s] of [['2026-12-21', 'anzang', '酉'], ['2026-12-18', 'anzang', '乾']] as const) {
       const t = plainXz(xz(d, ev, { fen: s }), false, true);
-      expect(t, `${ev} ${d} ${s}`).toContain('这一条到冬至前一天为止（坐乾、亥、酉、丁冬至起换用新的山运），这段时间新安葬逢年克山家不选，在这处坟地安葬的日子最多只算凶');
+      expect(t, `${ev} ${d} ${s}`).toContain('这一条到冬至前一天为止（坐乾、亥、酉、丁的，冬至起按下一年算），这段时间碰上「年克山家」不做新安葬，在这处坟地安葬，哪天都是「凶」或更差');
       expect(t).not.toContain('整年');
     }
     const g = plainXz(xz('2026-12-16', 'gaizang', { fen: '酉' }), false, true);
-    expect(g).toContain('这段时间在这处坟地安葬、修坟的事都降一等');
+    expect(g).toContain('这段时间在这处坟地安葬、修坟都差一些');
     expect(g).not.toContain('整年');
-    expect(plainXz(xz('2029-12-25', 'xiuzao', { shan: '乾' }))).toContain('这一条从冬至起到立春前一天');
+    expect(plainXz(xz('2029-12-25', 'xiuzao', { shan: '乾' }))).toContain('这一条从冬至管到立春前一天');
     // 整年都克的照旧（坐子丁未年）
-    expect(plainXz('房子坐向（子山）今年逢年克山家（丁未年）')).toContain('这一条整年都在');
+    expect(plainXz('房子坐向（子山）今年逢年克山家（丁未年）')).toContain('这一条管一整年');
     // 横幅、日课单照截这半句
     expect(plainXz(xz('2026-12-14', 'xiuzao', { shan: '乾' })).replace(YEAR_TAIL_RE, '')).not.toContain('这一条');
     // 选日子卡首句（逐日）

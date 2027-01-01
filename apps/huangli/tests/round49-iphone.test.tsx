@@ -43,7 +43,7 @@ const hits = (re: RegExp) => SRC.flatMap(([f, s]) => (s.match(new RegExp(re, 'g'
 
 describe('全站一句话', () => {
   it('病句和两样写法不再出现', () => {
-    expect(hits(/离婚(期|礼)|列前三名|算你是本命年|你是本命年|那天没取到|已用过，明天可再用|学生还没出生|来求你问事|留意[^，。`]{0,8}这一方|看下一个这天/)).toEqual([]);
+    expect(hits(/离婚(期|礼)|列前三名|算你是本命年|你是本命年|那天没取到|那天没加载出来|已用过，明天可再用|学生还没出生|来求你问事|留意[^，。`]{0,8}这一方|看下一个这天/)).toEqual([]);
     expect(hits(/这天对\$\{?[^`]{0,20}算|这天对你家算/)).toHaveLength(1); // 只有 picked 里 badSay 那一处
   });
   it('年份、日期前后不空格', () => {
@@ -94,7 +94,7 @@ describe('顺不顺：没取到', () => {
     localStorage.setItem('huangli.shun.v1', JSON.stringify(Object.fromEntries(['20', '21', '22', '23', '24'].map((d) => [`2026-12-${d}`, { v: 1 }]))));
     const { container: c } = render(<ShunView />);
     await waitFor(() => expect(btn(c, /^重试$/)).toBeTruthy(), { timeout: 15000 });
-    expect(text(c).match(/没取到/g)).toHaveLength(1);
+    expect(text(c).match(/没加载出来/g)).toHaveLength(1);
     expect(c.querySelectorAll('.home-rows small')).toHaveLength(0);
   }, 20000);
   it('格子里只写日，几月到几月写在上面那句', () => {

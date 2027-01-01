@@ -20,7 +20,7 @@ describe('只知道男方（属鼠）', () => {
       const j = judgeMarriage(dayFacts(d), c);
       expect(j.monthClass).toBe('');
       expect(j.ji.join()).not.toMatch(/当梁|勾绞|妨夫主|妨本身/);
-      expect(j.cautions[0]).toMatch(/^只按新郎（属鼠）一方算：不知道新娘的生肖，按女方生肖查的行嫁月.*当梁、勾绞/);
+      expect(j.cautions[0]).toMatch(/^只按新郎（属鼠）算：还不知道新娘的生肖，凡是看新娘生肖的讲究都没算/);
     }
   });
   it('反例：填了女方（属兔）就照查行嫁月、当梁', () => {
@@ -74,7 +74,7 @@ describe('只知道女方（属鸡）', () => {
       expect([...k.veto, ...k.minor, ...k.tips].join()).not.toMatch(GROOM_SIDE);
       const j = judgeMarriage(dayFacts(d), c);
       expect(j.ji.join()).not.toContain('男方');
-      expect(j.cautions[0]).toMatch(/^只按新娘（属鸡）一方算：不知道新郎的生肖，男方婚凶年，以及冲、刑、害新郎的日子都没有算/);
+      expect(j.cautions[0]).toMatch(/^只按新娘（属鸡）算：还不知道新郎的生肖，凡是看新郎生肖的讲究都没算/);
     }
   });
   it('反例：填了男方（属鼠）就照查男方婚凶年、太岁冲新郎', () => {

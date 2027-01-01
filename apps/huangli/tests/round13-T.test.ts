@@ -140,7 +140,7 @@ describe('准不准（N08-15）', () => {
   });
   it('话和数对得上', () => {
     const say = (a: number, b: number) => shunSays(make([...rep(a, [1, '2111'] as [1, string]), ...rep(10 - a, [0, '2111'] as [0, string]), ...rep(b, [1, '1111'] as [1, string]), ...rep(10 - b, [0, '1111'] as [0, string])])).join('');
-    expect(say(8, 3)).toMatch(/挺准/); expect(say(6, 4)).toMatch(/大致对得上/); expect(say(5, 5)).toMatch(/差不多/); expect(say(3, 6)).toMatch(/反过来/);
+    expect(say(8, 3)).toMatch(/挺准/); expect(say(6, 4)).toMatch(/大致对得上/); expect(say(5, 5)).toMatch(/差不多/); expect(say(3, 6)).toMatch(/说反了/);
   });
   it('没填生日的按黄历说的吉利比；冲本人的那天不算说了吉利', () => {
     const s = shunSays(make([...rep(6, [1, undefined, '未', true] as [1, undefined, string, boolean]), ...rep(9, [0, undefined, '子', false] as [0, undefined, string, boolean])]), '未').join('');

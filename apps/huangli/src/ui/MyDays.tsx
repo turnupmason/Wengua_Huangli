@@ -114,7 +114,7 @@ export function WhichDay({ ask, value, min, max, go, found, picked, loadKey, loa
       <label>{ask}<DateBox value={value} min={min} max={max} onChange={(e) => { const v = e.target.value; if (v >= min && v <= max) go(v); }} />{!value && <small>{tidy('点框选日期，也可以直接点月历')}</small>}</label>
       {show && found && <p>{tidy(found.kind === 'go' ? `${cn(show.date)}（${wk(show.date)}）：${still}${at}。` /* 考试、看病：不比前后几天（D-0042） */ : !still && p3 && found.kind !== 'week' ? [found.kind === 'none' ? `${p3}${/凶/.test(tierOf(show)) ? '也没有好日子' : '没有更好的'}` : `${p3}${found.kind === 'ahead' ? '等级都不比它高，同级里排前一点的是' : '最好的是'}`, ...(found.kind !== 'none' ? end : [tail])]
         : found.kind === 'none' ? `${cn(show.date)}前后三天${/凶/.test(tierOf(show)) ? '也没有好日子，不用改，照常去' /* r08-3：不指去另一个凶日 */ : '没有更好的，照常去'}${at}。`
-        : [found.kind === 'week' ? (/凶/.test(tierOf(show)) ? '往后 7 天都不算好，相对轻一点的是' : '往后 7 天里相对好的是')
+        : [found.kind === 'week' ? (/凶/.test(tierOf(show)) ? '往后 7 天都不算好，相对好一点的是' : '往后 7 天里相对好的是')
           : found.kind === 'ahead' ? `${cn(picked!.date)}前后三天没有等级更高的，照常去就行；能挪的，` : `日子定了的照常去；能挪一两天的，${cn(picked!.date)}前后更好的是`, ...(found.kind === 'ahead' ? [btn, '在同级里排前一点', tail] : end)])}</p>}
       {free && value && !show && <p>{tidy(`${cn(value)}（${wk(value)}）：${free}`)}</p>}
       {extra}

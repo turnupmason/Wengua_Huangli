@@ -148,7 +148,7 @@ export function AskBirth({ day = '今天', onDone, onClose, lost }: { /** 看的
           {!single && !jia.self && <div className="fm-side" role="group" aria-label="你是哪一位">{realNames(jia).map((n, i) => { const x = i ? '女' : '男'; return <button key={x} type="button" aria-pressed={self === x} onClick={() => setSelf(x)}>我是{n}</button>; })}</div>}
           <BirthInput label="你的生日" value={birth || undefined} bd={bd.bd} onChange={(v, l) => { setBirth(v); setBd(byLunar(v, l)); }} example="1998-03-15" />
           <button type="submit" disabled={!ok}>看{day}对你</button>
-          <p>{tidy(`${stays('home', '生日')}，不发给服务器；联网查时只发出生年的干支。`)}</p>
+          <p>{tidy(`${stays('home', '生日')}；查日子时不发生日，只发出生年的干支。`)}</p>
           {!lost && <LostSay />}
         </form>
     </section>

@@ -168,7 +168,7 @@ describe('60 天：每一条拿首页同一天的忌对一遍（N36h-1，和 N32
         if (/(^|[。，；])(要紧的)?大事(最好)?(另挑|换一天|往后|不赶|别排|改天|过几天)/.test(x.body) && !/冲你/.test(x.body)) { told++; expect(lead, why).not.toMatch(/还能办/); }
       }
       // 首页叫他大事另挑的，早上那条七天里最多说两回，冲他的照说（D-0047 第 155 条；原来天天都得说）。不说的那几天，上面那道照样管：说能做的，首页不能写着忌
-      if (NO.test(a!.body) && /^周/.test(a!.title)) { off.push(i); expect(lead, `${who} ${day}\n通知：${a!.body}\n首页：${lead}`).toMatch(new RegExp(`${NO.source}|别专门挑`)); if (!/冲你/.test(a!.body)) expect(off.filter((v) => i - v < 7).length, `${who} ${day}\n${a!.body}`).toBeLessThanOrEqual(2); }
+      if (NO.test(a!.body) && /^周/.test(a!.title)) { off.push(i); expect(lead, `${who} ${day}\n通知：${a!.body}\n首页：${lead}`).toMatch(new RegExp(`${NO.source}|别(专门|特意)挑`)); if (!/冲你/.test(a!.body)) expect(off.filter((v) => i - v < 7).length, `${who} ${day}\n${a!.body}`).toBeLessThanOrEqual(2); }
       // 前一晚叫他别办的，明天首页真是大事都不宜，或者冲他
       if (NO.test(b!.body)) expect(`${all}${lead}`, `${who} ${day}\n前一晚：${b!.body}\n首页：${lead}\n忌：${all || ji.join('、')}`).toMatch(/大事(都|多半)不宜|冲你/);
     }
@@ -251,7 +251,7 @@ describe('老黄历小问题：写明哪本书、分段、接着能看老书（N
       seen.add(x.q.replace(/交../, '交').replace(/是..前一天/, '前一天'));
       expect(x.a, `${d} ${x.q}`).toMatch(/《(协纪辨方书|星历考原)》/);
       for (const s of [x.a, x.more ?? '']) { expect(s, d).not.toMatch(/。$/); expect(s.length, `${d} ${s}`).toBeLessThanOrEqual(90); }
-      if (/^今天交/.test(x.q)) expect(x.more, d).toBe(l.jieqi === '立春' ? `老黄历交节那天整天写新的年、新的月，所以上面已经是${l.yearGanzhi}年、${l.monthGanzhi}月；挑时辰才分前后` : `老黄历交节那天整天写新的月，所以上面已经是${l.monthGanzhi}月；挑时辰才分前后`);
+      if (/^今天交/.test(x.q)) expect(x.more, d).toBe(l.jieqi === '立春' ? `老黄历交节那天，整天都写新的年、新的月，所以上面写的是${l.yearGanzhi}年、${l.monthGanzhi}月；只有挑时辰才分交节前、交节后` : `老黄历交节那天，整天都写新的月，所以上面写的是${l.monthGanzhi}月；只有挑时辰才分交节前、交节后`);
       if (process.env.OUT) put(`问 ${d}｜${x.q}｜${x.a}｜${x.more ?? ''}`);
     }
     expect(seen.size).toBeGreaterThanOrEqual(21);
@@ -263,7 +263,7 @@ describe('老黄历小问题：写明哪本书、分段、接着能看老书（N
     const { el } = await see('#/today?d=2027-01-05&why=1', { jia, tag: 'why' }), ps = [...el.querySelectorAll('.leaf-sum small')].map(bare);
     expect(ps[0]).toBe('今天交小寒，二十四节气，为什么只有一半能换月？');
     expect(ps[1]).toMatch(/^《协纪辨方书》/);
-    expect(ps[2]).toBe('老黄历交节那天整天写新的月，所以上面已经是辛丑月；挑时辰才分前后。');
+    expect(ps[2]).toBe('老黄历交节那天，整天都写新的月，所以上面写的是辛丑月；只有挑时辰才分交节前、交节后。');
     expect(ps.at(-1)).toBe('几本老书各自怎么说这天›');
     expect(bare(el)).toContain('丙午年辛丑月');
     // 前一晚从锁屏点进来，看的是第二天：过去还是第二天的，不用再点「看结果」。工具页是按需加载的，先取好

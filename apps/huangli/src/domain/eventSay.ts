@@ -2,7 +2,7 @@
 import { EVENT_LIST, showLabel, type EventId } from './almanacShared';
 
 export const eventLabel = (id: EventId | 'all') => showLabel(EVENT_LIST.find((e) => e.id === id)?.label ?? '');
-/** 「平」但这件事的时段里没有能用的时辰：会员、免费同一句。 */
+/** 「平」但办这件事的钟点里没有能用的时辰：会员、免费同一句。 */
 export const NO_HOUR_SAY = '但白天没有合适的时辰：约好了的照常办，没约的另挑一天' /* 和红框「约好了的，照常办也行」一个主意（r36c-3） */;
 /**
  * 出远门几点走，全站只有这一句（32j-1：同一天一处叫避开、一处说钟点不用挑、一处说按方便的钟点）：时辰盘、今日、选日子、出行看日子、定好那张卡、提醒都用它。

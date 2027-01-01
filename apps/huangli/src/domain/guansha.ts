@@ -28,7 +28,7 @@ const NIGHT = '戌亥子丑寅', DUSK = '酉卯';
 /** 百日关：《鳌头》「俗忌百日不出大門；或云忌過週歲；或云止忌百日」。过了周岁，哪种说法都已过；满百日没到周岁，两说，页面写了「可以放下」，就不计入个数。 */
 const BAIRI: Rule['free'] = (_b, days) => (days == null || days < 100 ? undefined : days >= 365
   ? { off: true, say: '书里说的是出生后一百天里别出大门（也有说到周岁），已经过了' }
-  : { off: true, say: '书里说只忌出生后一百天，也有说忌到周岁；已经满了百日，可以放下' });
+  : { off: true, say: '书里说只忌出生后一百天，也有说忌到周岁；孩子已经满了百日，不用放在心上' });
 const GAN_CHONG = ['甲庚', '乙辛', '丙壬', '丁癸'];
 /** 四柱里相冲的一对：先找地支六冲，再找天干四冲。 */
 function chongIn(b: Bz): { zhi?: string; gan?: string } {
@@ -48,7 +48,7 @@ export function deSay(b: Bz): string {
   const [a, d] = [has(td), has(yd)];
   const where = b.tZhi ? '四柱里' : '没填出生时辰，只看年、月、日三柱：';
   const found = td === yd ? (a ? `${where}${a}带这个字` : `${where}没有这个字`) : a || d ? `${where}${[a && `${a}带天德`, d && `${d}带月德`].filter(Boolean).join('，')}` : `${where}没有这两个字`;
-  return `书里说带「天德」「月德」的可以化解；按出生月，${td === yd ? `天德、月德都是${td}` : `天德是${td}、月德是${yd}`}，${found}；算不算化解，各家看哪几柱说法不一，这里只列出来`;
+  return `书里说带「天德」「月德」的可以化解；按出生月，${td === yd ? `天德、月德都是${td}` : `天德是${td}、月德是${yd}`}，${found}；算不算化解，各家说法不一样`;
 }
 
 /** 《鳌头通书》（B013-v3-guansha.json「關」） */
@@ -58,8 +58,8 @@ const A: Record<string, Rule> = {
   铁蛇关: { label: '铁蛇关', zhis: (b) => pick({ 金: '戌', 火: '未申', 木: '辰', 水土: '丑寅' }, b.nayin) },
   短命关: {
     label: '短命关', zhis: (b) => pick({ 寅午戌: '辰', 巳酉丑: '寅', 申子辰: '巳', 亥卯未: '未' }, b.yZhi),
-    doubt: (b) => ('寅午戌亥卯未'.includes(b.yZhi) ? '这一格原书圈注字小，看不太清；《臞仙肘后神枢》同一格写得清楚，两书相同。' : undefined),
-    fix: '日干健旺就无事。',
+    doubt: (b) => ('寅午戌亥卯未'.includes(b.yZhi) ? '这一格原书的小字看不太清，照《臞仙肘后神枢》同一格的字。' : undefined),
+    fix: '出生那天的天干旺就没事。',
     free: (b) => (b.tZhi ? { off: false, say: '书里说出生那天的天干旺就没事；旺不旺要看整个八字，这里看不出，当个参考就好' } : undefined),
   },
   夜啼关: { label: '夜啼关', zhis: (b) => pick({ 春: '午', 夏: '酉', 秋: '子', 冬: '卯' }, SEASON(b.mZhi)) },
@@ -73,15 +73,15 @@ const A: Record<string, Rule> = {
   },
   断桥关: { label: '断桥关', zhis: (b) => by12('寅 卯 申 丑 戌 酉 辰 巳 午 未 亥 子', b.mZhi, '寅卯辰巳午未申酉戌亥子丑') },
   落井关: { label: '落井关', zhis: (b) => pick({ 甲己: '巳', 乙庚: '子', 丙辛: '申', 丁壬: '戌', 戊癸: '卯' }, b.dGan) },
-  阎王关: { label: '阎王取命关', zhis: (b) => pick({ 春: '丑未', 夏: '辰戌', 秋: '子午', 冬: '寅卯' }, SEASON(b.mZhi)), fix: '日主旺就不妨。', free: (b) => (b.tZhi ? { off: false, say: '书里说出生那天的天干旺就不妨；旺不旺要看整个八字，这里看不出，当个参考就好' } : undefined) },
+  阎王关: { label: '阎王取命关', zhis: (b) => pick({ 春: '丑未', 夏: '辰戌', 秋: '子午', 冬: '寅卯' }, SEASON(b.mZhi)), fix: '出生那天的天干旺就不妨。', free: (b) => (b.tZhi ? { off: false, say: '书里说出生那天的天干旺就不妨；旺不旺要看整个八字，这里看不出，当个参考就好' } : undefined) },
   鬼门关: { label: '鬼门关', zhis: (b) => by12('酉 午 未 申 亥 戌 丑 寅 卯 子 巳 辰', b.yZhi), fix: '旧俗忌出远门。' },
   李广箭: { label: '李广将军箭', zhis: (b) => pick({ 春: '酉戌辰', 夏: '未卯子', 秋: '午寅丑', 冬: '亥申巳' }, SEASON(b.mZhi)), fix: '八字里有相冲才算（「弓」）。',
     // 「弓：八字有相沖則凶」：地支有冲，条件齐了；地支没有、只天干有，算不算两说；都没有（月干、时干也知道时），有箭无弓，不计入
-    free: (b) => { if (!b.tZhi) return undefined; const c = chongIn(b); return c.zhi ? { off: false, say: `书里说八字里有相冲才算；这个生辰${c.zhi}相冲` } : c.gan ? { off: false, say: `书里说八字里有相冲才算；这个生辰地支不冲，只有天干${c.gan}相冲，算不算说法不一` } : b.mGan && b.tGan ? { off: true, say: '书里说八字里有相冲才算（有箭无弓不算），这个生辰四柱没有相冲' } : undefined; },
+    free: (b) => { if (!b.tZhi) return undefined; const c = chongIn(b); return c.zhi ? { off: false, say: `书里说八字里有相冲才算；这个生辰${c.zhi}相冲` } : c.gan ? { off: false, say: `书里说八字里有相冲才算；这个生辰地支不冲，只有天干${c.gan}相冲，算不算，各家说法不一样` } : b.mGan && b.tGan ? { off: true, say: '书里说八字里有相冲才算（有箭无弓不算），这个生辰四柱没有相冲' } : undefined; },
   },
   流霞: { label: '流霞', zhis: (b) => pick({ 甲: '酉', 乙: '戌', 丙: '未', 丁: '申', 戊: '巳', 己: '午', 庚: '辰', 辛: '卯', 壬: '亥', 癸: '寅' }, b.dGan) },
   白虎关: { label: '白虎关', zhis: (b) => pick({ 火: '子', 金: '卯', 水土: '午', 木: '酉' }, b.nayin) },
-  雷公关: { label: '雷公打脑关', zhis: (b) => pick({ 甲: '丑', 乙: '午', 丙丁: '子', 戊己: '戌', 庚辛: '寅', 壬: '酉', 癸: '亥' }, b.dGan), fix: '生辰里有天德、月德可解。', free: (b) => ({ off: false, say: deSay(b) }) },
+  雷公关: { label: '雷公打脑关', zhis: (b) => pick({ 甲: '丑', 乙: '午', 丙丁: '子', 戊己: '戌', 庚辛: '寅', 壬: '酉', 癸: '亥' }, b.dGan), fix: '生辰里有天德、月德的，可以化解。', free: (b) => ({ off: false, say: deSay(b) }) },
   天狗关: { label: '天狗关', zhis: (b) => ZHI[(zi(b.yZhi) + 10) % 12] },
   浴盆关: { label: '浴盆关', zhis: (b) => pick({ 春: '辰', 夏: '未', 秋: '戌', 冬: '丑' }, SEASON(b.mZhi)), fix: '旧俗出生时不用脚盆洗，改用铁锅、火盆；满一个月以后不忌。',
     free: (_b, days) => (days == null ? undefined : days >= 30 ? { off: true, say: '书里说满月以后不忌，已经满月' } : { off: false, say: '书里说满月以后就不忌' }),
@@ -100,7 +100,7 @@ const A: Record<string, Rule> = {
   },
   金锁关: {
     label: '金锁关',
-    calc: () => ({ hit: null, say: '要按年、月、日、时依次数宫，男落辰、戌，女落丑、未为犯，请当地先生对着原书数。' }),
+    calc: () => ({ hit: null, say: '要按年、月、日、时一宫一宫数：男孩数到辰、戌，女孩数到丑、未，就算犯。可以请当地的先生对着原书数。' }),
     fix: '旧俗忌给孩子戴金银锁、纽扣、串绳。',
   },
   锁铁蛇关: {
@@ -109,7 +109,7 @@ const A: Record<string, Rule> = {
     calc: (b) => {
       if (!b.tZhi) return { hit: null, say: '要知道出生时辰才能数。' };
       const p = ZHI[(((10 + zi(b.yZhi) - (b.lm - 1) + (b.ld - 1) - zi(b.tZhi)) % 12) + 12) % 12];
-      return '辰戌'.includes(p) ? { hit: true, say: `按书数到${p}宫，算犯。` } : '丑未'.includes(p) ? { hit: true, say: `按书数到${p}宫，书说「有救」，比辰、戌宫轻。`, freeSay: '书里说数到这一宫「有救」，比另两宫轻' } : { hit: false, say: `按书数到${p}宫，不在丑、未、辰、戌，不犯。` };
+      return '辰戌'.includes(p) ? { hit: true, say: `按书数到${p}宫，算犯。` } : '丑未'.includes(p) ? { hit: true, say: `按书数到${p}宫，书上说「有救」，比辰、戌宫轻。`, freeSay: '书里说数到这一宫「有救」，比另两宫轻' } : { hit: false, say: `按书数到${p}宫，不在丑、未、辰、戌，不犯。` };
     },
   },
 };

@@ -146,7 +146,7 @@ describe('N4（y2）、N11（y1）：师傅核对单不自相矛盾（源码守�
   it('只因行嫁月降等的：核对单合成一句「已降一等」，不打 ✕；表单不再说生年「只提醒、不改吉凶」', () => {
     expect(pv).toMatch(/yxjMonthOnly\(j\) \? \[\['·', yxjMonthLine\(/);
     expect(pv).not.toContain('只提醒、不改吉凶');
-    expect(pv).toContain('所以等级可能和只选生肖时不同');
+    expect(pv).toContain('好坏可能和只填生肖时不同');
   });
   it('y1：生年确实改等级——只选女方属马 3/5 是平；带入阿玲 2002（壬午）后六合升次吉（说明照实写的依据）', () => {
     const d = (c: object) => (eventMonth('2027-03', 'jiaqu', c as never).days as AlmanacJudgedData[]).find((x) => x.date === '2027-03-05')!;

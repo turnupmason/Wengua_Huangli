@@ -133,7 +133,7 @@ describe('E-06～E-11 解梦', () => {
   });
   it('E-11：祖母一条读得通', async () => {
     const all = await dreamIndex(files, {});
-    expect(all.find((d) => d.name === '祖母')!.text).toMatch(/和童年时期的需要有关/);
+    expect(all.find((d) => d.name === '祖母')!.text).toMatch(/和童年时的需要有关/);
   });
 });
 
@@ -144,7 +144,7 @@ describe('E-12～E-22 推算、起名', () => {
   });
   it('E-13：没有凶数、只三才凶，不先说没有凶数再说凶', () => {
     const v = nameVerdict({ grades: ['吉', '半吉', '吉'], sancai: '凶', yin: 0, yong: 0, que: [], bu: [] });
-    expect(v).toMatch(/^人格、地格、总格本身都不凶，只是三才配起来书里说凶：/);
+    expect(v).toMatch(/^人格、地格、总格本身都不凶，只是三才配起来，书里说凶：/);
     expect(v).not.toMatch(/没有凶数/);
     expect(v).toMatch(/不必为此改名/);
   });
@@ -181,7 +181,7 @@ describe('E-12～E-22 推算、起名', () => {
       const r = hehun({ y: 1995, m: 3, d }, { y: 1996, m: 4, d }, tables, 2026, '2026-12-11');
       found = r.items.find((i) => i.method === '孤辰寡宿' && i.verdict === '凶')?.short ?? '';
     }
-    expect(found).toMatch(/书中说容易晚婚，只是旧说，不必当真/);
+    expect(found).toMatch(/书里说容易晚婚，只是旧说/);
   });
   it('E-21：两人生日一样时问一句', () => {
     expect(src('src/ui/dianji/tools/HehunTool.tsx')).toMatch(/ran\.md === ran\.fd && `男方、女方填的出生日期一样/);

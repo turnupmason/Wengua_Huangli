@@ -35,7 +35,7 @@ describe('F1 丧事回避名目、「请师傅」一种说法', () => {
 describe('F2 页顶不出「这天」「伪说」', () => {
   it('天贼、红纱、披麻、正绝烟火这几句纯说明照旧是 S 类（页顶说一次），读出来不带「这天」「伪说」，也不两个冒号连着', () => {
     const cs = [...monthCautions('anzang', '2027-02'), ...monthCautions('banjia', '2027-04'), ...monthCautions('zhuangxiu', '2027-03')].filter((c) => tipKind(c) === 'S');
-    const want = ['天贼日各书排法不全一样', '红纱日这一条', '正绝烟火这一条'];
+    const want = ['各书排的天贼日不全一样', '红纱日这一条', '正绝烟火这一条'];
     for (const w of want) expect(cs.some((c) => c.startsWith(w)), w).toBe(true);
     for (const c of cs.filter((x) => want.some((w) => x.startsWith(w)))) {
       expect(shown(c), c).not.toMatch(/这天|伪说|^《剋择讲义》：[^：]+：/);
@@ -45,7 +45,7 @@ describe('F2 页顶不出「这天」「伪说」', () => {
     const cs = [...monthCautions('anzang', '2027-02'), ...monthCautions('banjia', '2027-04')];
     expect(cs.join()).not.toContain('伪说');
     const dt = cs.find((c) => c.includes('大退日'))!;
-    expect(dt).toContain('多数地方不忌，只有闽广一带避');
+    expect(dt).toContain('只有福建、广东一带避，多数地方不忌');
     expect(tipKind(dt)).toBe('J');
   });
 });
@@ -77,8 +77,8 @@ describe('F3 其他原句', () => {
 describe('大凶不说「最多只算凶」（v8-B2、v9-B1）', () => {
   it('选日子「和你家的配合」、推算房子朝向配日子按等级换说法', () => {
     expect(pickSource).toContain("const dx = !!j && tierOf(j) === '大凶';"); // 合并修2：同一处修2 写法（dx），意思不变
-    expect(pickSource).toContain("capSay = dx ? '单这一条就不宜' : '最多只算凶'");
-    expect(pickSource).toContain('dx ? "✕ 不宜：" : "✕ 不宜（最多只算凶）："');
+    expect(pickSource).toContain("capSay = dx ? '单这一条就不宜' : '再好也只算凶'");
+    expect(pickSource).toContain('dx ? "✕ 不宜：" : "✕ 不宜（再好也只算凶）："');
     // 合并修5：推算房子朝向这句修5（T6）已改成按等级说哪一条，大凶说「这一天本身就是大凶」，不再有「最多算凶」
     expect(toolsSrc()).toContain("lv === '大凶' ? `几部古书合看，这一天本身就是大凶");
     expect(toolsSrc()).not.toContain("，这天最多算凶'"); // 注释里提到的不算

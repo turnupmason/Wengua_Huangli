@@ -32,7 +32,7 @@ describe('日子改不了的事，第一句只说照常去（D-0039；r06-2、r0
     const good = { cautions: [], level: '宜', zonghe: { tier: '上吉' } } as never;
     for (const e of ['kaoshi', 'qiuyi', 'chuxing']) { expect(goAnyway(e)).toMatch(/照常/); expect(fixedOf(e, bad)).not.toBe(''); expect(fixedOf(e, good)).toBe(''); }
     expect(fixedOf('qiyue', bad)).toBe('');
-    expect(elseSay('凶')).toBe('还能挑日子的看这里：这天凶');
+    expect(elseSay('凶')).toBe('还能挑日子的看这里：这天是「凶」');
   });
   it('前后三天最好的也是凶，不劝人改过去', async () => {
     const { whichDay } = await import('../src/domain/decisive');
@@ -75,7 +75,7 @@ describe('坏消息的说法（r19-1、r19-2、r31-1、r02-5）', () => {
   it('坟的坐向整年犯忌：免费给原因、这个月相对好的一天、往后最早能办的一天，后一天和会员「最早要到」同一天', () => {
     const zhu = { fen: '子' } as never;
     const now = teaserOf('2026-12', 'fuzang', undefined, '2026-12-22', zhu, undefined, false, '2026-12-22', undefined, 'now');
-    expect(now.none).toMatch(/^坟的坐向今年犯了整年的忌，叫「岁破」「三煞」，/);
+    expect(now.none).toMatch(/^坟的坐向，老书说今年犯了整年的忌，叫「岁破」「三煞」，/);
     expect(now.least).toMatchObject({ date: '2026-12-24' });
     const y = teaserOf('2026-12', 'fuzang', undefined, '2026-12-22', zhu, undefined, false, '2026-12-22', undefined, 'year').year!;
     expect([y.first, y.next]).toEqual([null, { date: '2028-05-12', tier: '平' }]);
@@ -99,7 +99,7 @@ describe('坏消息的说法（r19-1、r19-2、r31-1、r02-5）', () => {
 it('合并后（D-0039）：各处不再写「婚凶年」，电脑上月历下那颗「就定这天」收起，两颗同一个条件', async () => {
   const { readFileSync } = await import('node:fs');
   const { plainLine } = await import('../src/domain/plain');
-  for (const who of ['虎的新郎不宜娶亲', '鸡的新娘不宜出嫁']) expect(plainLine(`今年（未年）是属${who}的年份（合婚说的婚凶年），只提醒（等级不变）`)).toBe('今年（未年）有老讲究说新人宜缓，讲究的先问长辈');
+  for (const who of ['虎的新郎不宜娶亲', '鸡的新娘不宜出嫁']) expect(plainLine(`今年（未年）是属${who}的年份（合婚说的婚凶年），只提醒（等级不变）`)).toBe('今年（未年）新人缓一缓，介意的先问长辈');
   expect(plainLine('今年是新人的婚凶年（男厄、女产年）：《剋择讲义》说逢三德、三奇、贵人登天门可化，这天值天德（只说明）')).toBe('说新人宜缓的那条老讲究可以化解：《剋择讲义》说逢三德、三奇、贵人登天门可化，这天值天德');
   expect(readFileSync('src/ui/pick.css', 'utf8')).toMatch(/min-width: 1000px\) \{ .*\.app \.pick-now-row > button \{ display: none/);
   expect(readFileSync('src/ui/PickView.tsx', 'utf8')).toMatch(/const canFix = !!pickRow &&/);

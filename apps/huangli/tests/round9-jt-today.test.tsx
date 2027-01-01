@@ -118,9 +118,9 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
     expect(tkdc('丙辰', '甲戌')).toBe(false);
     expect(chongFamily(ZHANG, '庚戌', NOW, '丙辰')).toMatchObject([{ name: '丈夫', zheng: true, gz: '壬戌' }]);
     const t = explainChongSha('狗', '庚戌', '南', 2027, '丙辰');
-    expect(t).toMatch(/庚戌[^；]*、壬戌[^；]*年生的，出生年正好跟这天顶着，叫正冲/);
+    expect(t).toMatch(/庚戌[^；]*、壬戌[^；]*年生的，出生年正好跟这天顶着，叫「正冲」/);
     expect(t).toMatch(/^1970、1982年出生、属狗的，这天多留意；其他属狗的影响小，照常就好/); // 第十轮 p03-10：先说和谁有关、怎么做
-    expect(t).toMatch(/其余属狗的只是属相相冲，不是正冲/);
+    expect(t).not.toMatch(/甲戌|丙戌|戊戌/); // 其余属狗的不算正冲，只说「影响小，照常就好」
     const r = await page('2027-02-06', { jia: ZHANG });
     expect(txt(r, '.leaf-chong-top')).toMatch(/^(今天|这天)冲丈夫（属狗），平常过日子没影响。/); // 十七轮 r08-N3：先写看得懂的，为什么冲点一下就有（免费）
     fireEvent.click(r.container.querySelector('.leaf-chong-more')!);
@@ -211,10 +211,10 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
     const a = leafSummary('黄道', [], ['月忌日']).text;
     const b = leafSummary('黄道', [], ['诸事不宜']).text;
     // 第七轮 J1：大结论同一句；后半句月忌另说「月忌不管理发、洗澡、看病」
-    // 第十轮 p01-7：两种日子同一句「大事别专门挑」，逢什么放括号
+    // 第十轮 p01-7：两种日子同一句「大事别特意挑这天」，逢什么放括号
     // 第九轮 D3（ios17pm-2、x20-T2）：月忌只管大事，改说「大事逢月忌别办」，不再和诸事不宜同一句「老说法诸事不宜，大事别办」（后半句「理发照常」字面打架）
-    expect(a).toContain('大事别专门挑（逢月忌）；');
-    expect(b).toContain('大事别专门挑。'); // 第十轮复测 p28-1：照常的话放最前
+    expect(a).toContain('大事别特意挑这天（逢月忌）；');
+    expect(b).toContain('大事别特意挑这天。'); // 第十轮复测 p28-1：照常的话放最前
   });
   it('H-29、A-20（页面 12/19）', async () => {
     const r = await page('2026-12-19');
@@ -308,7 +308,7 @@ describe('其余（H-02、H-05、H-07、H-17、H-35、H-36、H-37、H-42）', ()
   it('H-17、H-35、H-36：冲煞、彭祖长解释折起；先说白话；「或 1950」有空格', async () => {
     const r = await page('2027-01-16');
     await waitFor(() => expect(txt(r, '.today-lore')).toMatch(/冲煞.*彭祖百忌/)); // 1.33：两样都收进「今天的老讲究」，一行一样，点开看
-    expect(txt(r, '.today-lore')).toMatch(/未日有服药的旧忌讳，仅作民俗参考，服药请遵医嘱/); // 第十轮 p10-9：白话直接写出来，原话再点一层
+    expect(txt(r, '.today-lore')).toMatch(/未日老话说不吃药，当民俗看就好，吃药听医生的/); // 第十轮 p10-9：白话直接写出来，原话再点一层
     expect(txt(r, '.today-lore')).not.toMatch(/该吃药、该看病照常/);
     expect(explainChongSha('猴', '庚申', '北', 2026)).not.toMatch(/或\d/);
   });

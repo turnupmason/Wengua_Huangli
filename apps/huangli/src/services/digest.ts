@@ -74,7 +74,7 @@ export const noLittle = (today: string, d: string, e?: EventId): boolean => bigO
 /** 小事让开的那天是为什么：定了哪件说哪件。 */
 export const littleWhy = (today: string, d: string): string => {
   const h = homeNow(today), x = dueOn(h, d), n = dueOn(h, new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10));
-  return x && !x.sang ? `那天你定了${x.name}` : x || h.sad?.(d) ? '家里那几天有事' : n?.event === 'kaoshi' ? `第二天有${n.name}` : dayGz(d)[1] === hitsZhi('titou', today) ? '这天冲你' : '挨着定好的正事';
+  return x && !x.sang ? `那天你定了${x.name}` : x || h.sad?.(d) ? '家里那几天有事' : n?.event === 'kaoshi' ? `第二天有${n.name}` : dayGz(d)[1] === hitsZhi('titou', today) ? '这天冲你' : '和定好的事挨太近';
 };
 /** 家里的情况，每天一句和今日页首句都照它说（domain/homeSay.ts）。memo：忌日、做七这些要翻农历算的，首页用存好的那份（homeLine.ts）。 */
 export function homeNow(today: string, memo: { name: string; date: string; sang?: boolean; step?: Step }[] = soonSaid()): Home {

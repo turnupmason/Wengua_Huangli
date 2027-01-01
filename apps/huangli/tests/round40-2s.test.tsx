@@ -164,7 +164,7 @@ describe('家里怎么摆：同一段话，带书桌、挪床（H1）', () => {
       expect(ids(r).filter((x) => FILL.includes(x)), q).toEqual([]);
       expect(hrefs(r).slice(0, 4), q).toEqual(['#/tuisuan/wojia', '#/tuisuan/wenchang?desk=1', '#/today?to=fang', '#/tuisuan/zuoxiang']);
     }
-    for (const q of HOME) expect(searchEvents(q, NOW).none, q).toMatch(/收进来的古书没写，这里不编/);
+    for (const q of HOME) expect(searchEvents(q, NOW).none, q).toMatch(/古书里没查到，住着舒服、走动不磕碰就好/);
   });
   it('书里写过的几样照书里答；财位写今天财神在哪边', () => {
     expect(searchEvents('厕所对门', NOW).none).toMatch(/不对着前门、后门，也不挨着井和灶/);
@@ -315,13 +315,13 @@ describe('入股、六曜、采访（K4、K5、G4）', () => {
   });
   // 2026-12-25 第 12 组：在日本的人今日页写六曜了，不再说没有收
   it('六曜说在哪看，给典籍里讲它怎么轮的那一段', () => {
-    for (const q of w('六曜 大安 友引 仏滅')) { const r = searchEvents(q, NOW); expect(r.none, q).toMatch(/是日本历注.*手机时区在日本的，今日页农历那行/); expect(r.link, q).toEqual({ href: `#/dianji/book?b=B081&d=${encodeURIComponent('dianji/B081.md')}&s=${encodeURIComponent('五、六曜择吉术')}`, label: '《中华择吉》：六曜怎么轮' }); }
+    for (const q of w('六曜 大安 友引 仏滅')) { const r = searchEvents(q, NOW); expect(r.none, q).toMatch(/是日本历注.*手机时区设在日本的，「今日」里农历那行/); expect(r.link, q).toEqual({ href: `#/dianji/book?b=B081&d=${encodeURIComponent('dianji/B081.md')}&s=${encodeURIComponent('五、六曜择吉术')}`, label: '《中华择吉》：六曜怎么轮' }); }
     expect(docText('B081')).toMatch(/^#+ 五、六曜择吉术$/m);
     expect(hrefs(searchEvents('一粒万倍日', NOW))).toEqual(['#/today']);
   });
   it('采访：那句「只列今天和最近的周末」和别的一样大', async () => {
     const { t, el } = await box('采访');
-    expect(t).toMatch(/只列今天和最近的周末，(还有.+，)?别的日子在今日页翻到那天看。/);
+    expect(t).toMatch(/只列今天和最近的周末，(还有.+，)?别的日子在「今日」翻到那天看。/);
     expect(el.querySelector('.pick-meet small')).toBeNull();
   });
 });
@@ -378,7 +378,7 @@ describe('App 首版一样答得上，不提没有的那三样', () => {
     }
     for (const q of [...WHO, ...THING]) expect(ids(app(q, NOW)), q).toEqual([]);
     for (const q of ['梦见考试迟到', '又梦见他了', '解梦', '前任']) expect(hrefs(app(q, NOW)).filter((h) => /dianji/.test(h)), q).toEqual([]); // 首版不列梦书
-    expect(app('眼皮跳', NOW).none).toBe('多半是没睡够、眼睛累了，歇一歇就好。这里没有这一样；想看这一周哪天对你顺，看宿曜。');
+    expect(app('眼皮跳', NOW).none).toBe('多半是没睡够、眼睛累了，歇一歇就好。这里查不了这个；想看这一周哪天对你顺，看宿曜。');
     expect(app('塔罗', NOW).none).toMatch(/最近的是12月28日（周一）、1月9日（周六）。塔罗牌这里没有。想看这一周哪天对你顺，看宿曜。/);
   });
 });

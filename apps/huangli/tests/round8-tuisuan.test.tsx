@@ -55,7 +55,7 @@ describe('P1 出行看日子（F32：大字照选日子，专书作另一说）'
     const t = box.textContent!;
     expect(t).toMatch(/2月20日：出行上吉/);
     expect(t).not.toMatch(/不宜出门/);
-    expect(t).toMatch(/出行专书另有一说，仅供参考/); // D-0040：别的书说法不同，统一写「另有一说，仅供参考」
+    expect(t).toMatch(/讲出行的书里另有一说，仅供参考/); // D-0040：别的书说法不同，统一写「另有一说，仅供参考」
     expect(t).toMatch(/黄沙日/);
     await vi.waitFor(() => expect(box.textContent).toMatch(/几点出发好[^。]*卯/)); // 「和「今日」、定好日子那张卡同一份」这类对内的话不上页面（第三十三批）
     vi.doUnmock('../src/services/api');
@@ -282,7 +282,7 @@ describe('P9 起名、P10 本命、P11 古书论日、P13 零碎', () => {
 describe('P12 门水（F35 按书计票）', () => {
   it('《永吉通书》两处只算一票：坐乾取《罗经解定》《铅弹子》都说的乙、丙', () => {
     expect(menMain(menshui('乾')).hq).toEqual(['乙', '丙']);
-    expect(toolsSrc()).toMatch(/一部书算一次，同一部书说了两处也只算一次/);
+    expect(toolsSrc()).toMatch(/上面列的，是下面这几部书说得最多的方位/);
   });
 });
 

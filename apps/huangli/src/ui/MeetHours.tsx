@@ -37,7 +37,7 @@ export default function MeetHours({ name, q = '' }: { name: string; /** 搜的�
   const names = new Map(loveDays(day)), fest = mine?.length || asked.length ? [] : days.flatMap((d) => names.get(d) ?? []);
   return (
     <div className="pick-meet">
-      <p>{tidy(asked.length ? `只列你说的${said!.say}${inSpan(said!, shift(asked[asked.length - 1], 1)) ? '，先看头七天' : ''}。` : mine?.length ? `只列今天，和往后七天里适合约人的日子${meetTa() ? `，按你和${meetTa()!.name}两个人算` : ''}。${days.some((d) => weekday(d) % 6 === 0) ? '' : '这个周末不算特别合适，照常见也行。'}` : `只列今天和最近的周末${fest.length ? `，还有${fest.join('、')}` : ''}，别的日子在今日页翻到那天看。`)}</p>
+      <p>{tidy(asked.length ? `只列你说的${said!.say}${inSpan(said!, shift(asked[asked.length - 1], 1)) ? '，先看头七天' : ''}。` : mine?.length ? `只列今天，和往后七天里适合约人的日子${meetTa() ? `，按你和${meetTa()!.name}两个人算` : ''}。${days.some((d) => weekday(d) % 6 === 0) ? '' : '这个周末不算特别合适，照常见也行。'}` : `只列今天和最近的周末${fest.length ? `，还有${fest.join('、')}` : ''}，别的日子在「今日」翻到那天看。`)}</p>
       {days.map((d, i) => {
         // 和首页、时辰盘同一处挑（goodHours.ts），只留上午 9 点以后的
         const x = hoursFor(r.data!.zl[i].hours, jia), g = goodHours(x.hours, new Set(x.off.map((o) => o.zhi)), d === day ? h : undefined);

@@ -46,7 +46,7 @@ export async function goodOf(dates: string[], jia: Jia = yueNow(), whyNot?: Map<
     const mine = zhuFor(jia) ? (await Promise.all(yms.map((ym) => myDigest(false, all.filter((x) => x.d.startsWith(ym)), true, jia)))).flat() : mineDays(all, () => undefined, homeNow(today));
     return new Set(mine.filter((x) => {
       const t = talkOn(x, (me && forMe(me, x.d, {})) || undefined, [], false, undefined, false, jia)!, ok = nice(x.yi).some((v) => !/理发|吃饭/.test(v)) && canPush(x, t);
-      if (!ok) whyNot?.set(x.d, t.hold ? '办事缓一缓' : '没有大事合适办'); // 办事缓一缓：和那天「今天对你」里「办事」那格同一句
+      if (!ok) whyNot?.set(x.d, t.hold ? '办事缓一缓' : '没有适合办的大事'); // 办事缓一缓：和那天「今天对你」里「办事」那格同一句
       return ok;
     }).map((x) => x.d));
   } catch { return undefined; }
@@ -61,7 +61,7 @@ export async function keepHao(m: YueMonth, hao: string[], today: string, birth: 
   const why = new Map<string, string>(), ok = birth && left.length ? await goodOf(left, birth, why) : undefined, keep = left.filter((d) => !ok || ok.has(d));
   if (!left.length) return { ...m, was: m.good?.length ? `日历上写的 ${days}过了，这个月还有：` : `日历上写的 ${days}过了。` };
   // 存了生日以后少了一天的，说一句为什么（r24k-1）
-  const off = left.filter((d) => !keep.includes(d)), whyOf = (d: string) => (m.chong.includes(d) ? '冲你' : why.get(d) ?? '没有大事合适办'), cut = [...new Set(off.map(whyOf))].map((w) => `${off.filter((d) => whyOf(d) === w).map((d) => Number(d.slice(8))).join('、')}日${w.replace('你', who)}`).join('，'), again = `日历上写的日子，照${who}的生日又算了一遍：`;
+  const off = left.filter((d) => !keep.includes(d)), whyOf = (d: string) => (m.chong.includes(d) ? '冲你' : why.get(d) ?? '没有适合办的大事'), cut = [...new Set(off.map(whyOf))].map((w) => `${off.filter((d) => whyOf(d) === w).map((d) => Number(d.slice(8))).join('、')}日${w.replace('你', who)}`).join('，'), again = `日历上写的日子，照${who}的生日又算了一遍：`;
   if (!keep.length) return { ...m, off: true, was: `${again}${cut}，没再列。${m.good?.length ? '换成：' : ''}` };
   if (off.length) return { ...m, good: keep, off: true, was: `${gone.length ? `日历上写的 ${days}过了。` : ''}${again}${cut}，没再列。还剩：` };
   return { ...m, good: keep, ...(gone.length ? { was: `日历上写的 ${days}过了，还剩：` } : {}) };
@@ -92,7 +92,7 @@ const day = (d: string) => `${Number(d.slice(8))}日`, wd = (d: string) => `${da
 const BIG = /除夕|清明|端午|中秋|元宵|冬至|重阳|七夕|腊八|元旦/;
 /** 这个月他自己定好的事，最多写两件。 */
 const mineOf = (m: YueMonth) => m.own.filter((x) => x.mine);
-const NONE = '没有特别突出的日子，办事按事挑';
+const NONE = '没有特别好的日子，要办事的，按那件事单独挑';
 /** 一条的标题：「2月：4日立春，从这天起你冲太岁；9日、21日冲你，办事挑 14日（周日）」。十二条轮三种说法。有自己定好的事的那个月，先说它（r24i）；不想让人看见的只写「你记下的事」。 */
 export function yueTitle(m: YueMonth, who = '你'): string {
   const n = Number(m.ym.slice(5)), fest = m.fests.find((f) => BIG.test(f.name)) ?? m.fests[0] ?? m.jq, c = m.chong, g = (m.good ?? []).slice(0, 2);

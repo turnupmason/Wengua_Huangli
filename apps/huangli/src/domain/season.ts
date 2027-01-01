@@ -61,5 +61,5 @@ export function seasonHour(s: Season, h?: string): string {
 }
 /** 除夕前 35 天说的那句：App 的通知和加到日历的过年安排同一处（N34：网页的头一声要等到腊八前一晚）。away：人在国外的，说寄回家的、约人、请假。 */
 export const EVE_FAR = 35;
-export const eveFar = (away: boolean) => (away ? '寄回家的东西，现在寄还赶得上；年夜饭约谁、在哪吃，先说好；要回国的看看机票，那几天先请假。' : '要寄的东西、年夜饭、机票，现在定还不挤；火车票看好哪天开卖。');
+export const eveFar = (away: boolean) => (away ? '寄回家的东西，现在寄还赶得上；年夜饭约谁、在哪吃，先说好；要回国的看看机票，那几天先请假。' : '年夜饭、机票，现在定还不挤，要寄的东西也早点寄；火车票看好哪天开卖。');
 export const seasonSay = (s: Season, today: string, h?: string) => { const at = seasonHour(s, h); return { lead: leftSay(s.name, gap(s.date, today), true), what: `老习俗：${s.what}${at && `${at}。`}` }; };

@@ -32,7 +32,7 @@ describe('D-0037 Q7 B：日子定死的事先说照常办，等级放后（等�
     expect(f.lunarMonth).toBe(12);
     expect(f.lunarDay).toBe(23);
     const d = dayOf('2027-01', 'jizao', '2027-01-30');
-    expect(jieLingOf(d.cautions)).toMatch(/^这天是北方小年：按节令祭灶、送灶君的，日子是定的，照常办，下面帮你挑时辰；下面的等级是给另外择日办的人看的$/);
+    expect(jieLingOf(d.cautions)).toMatch(/^这天是北方小年：按节令祭灶、送灶君就在这天，照常办，下面帮你挑时辰；上面的等级，是给想另挑日子的人看的$/);
     expect(fixedDay(d.cautions)).toBe('这天是北方小年');
   });
   it('正月初四到初八开市：开业开张照节令认，初三、初九不认；别的事不认', () => {
@@ -43,10 +43,10 @@ describe('D-0037 Q7 B：日子定死的事先说照常办，等级放后（等�
     const d = dayOf('2027-02', 'kaiye', '2027-02-13'); // 正月初八（v6：大凶）
     expect(d.lunarLabel).toBe('正月初八');
     expect(fixedDay(d.cautions)).toBe('这天是正月初八');
-    expect(folkNotes('kaiye', dayFacts('2027-02-13')).join()).toMatch(/按节令开市（民间正月初四到初八开工开市，各地不一）的，日子是定的，照常开门，下面帮你挑时辰/);
+    expect(folkNotes('kaiye', dayFacts('2027-02-13')).join()).toMatch(/按节令这几天开市（民间多在正月初四到初八，各地不一），照常开门，下面帮你挑时辰/);
   });
   it('清明扫墓：照习俗当天办，也说下面帮你挑时辰', () => {
-    expect(folkNotes('saomu', dayFacts('2027-04-05')).join()).toMatch(/这天是清明：按节令扫墓、上坟的，照习俗当天办，不必另挑日子，下面帮你挑时辰；/);
+    expect(folkNotes('saomu', dayFacts('2027-04-05')).join()).toMatch(/这天是清明：按节令扫墓、上坟，照习俗当天办就好，不用另挑日子，下面帮你挑时辰；/);
   });
   it('考试面试：分享第一行先说照常去考，等级放括号；不再说「这天不宜考试、面试」；印章写「照常去」', () => {
     const j = dayOf('2027-06', 'kaoshi', '2027-06-07'); // v1 高考第一天
@@ -69,7 +69,7 @@ describe('D-0037 Q7 B：日子定死的事先说照常办，等级放后（等�
     const common = src('ui/AlmanacLeaf.tsx');
     expect(common).toMatch(/const go = [^\n]*goAnyway\(event[^)]*\);/); // 平的考试、入职也只说照常去（N01-4）
     expect(common).toMatch(/\) : go \? \(/);
-    expect(elseSay('凶', 'kaoshi')).toBe('还能挑日子的看这里：这天凶'); // 等级放后一行；原来找源码里的字样，写法一改就红
+    expect(elseSay('凶', 'kaoshi')).toBe('还能挑日子的看这里：这天是「凶」'); // 等级放后一行；原来找源码里的字样，写法一改就红
     expect(src('ui/TodayView.tsx')).toMatch(/考试的日子是定的，照常去考\$\{member && [^}]*'，点它挑时辰'/ /* 第十轮复测 p01-N2：时辰会员才看得到，免费不说 */) // 第九轮 iOS 终版：收成一行;
     expect(pickSource).not.toMatch(/这天不宜考试、面试；考试、面试的时间多是对方定的/);
     const wc = src('ui/dianji/tools/WenchangTool.tsx');
@@ -110,7 +110,7 @@ describe('D-0037 Q9 A：安门坐山逢今年三煞，卡上直说要等明年�
   const sha = '房子坐向（酉山）今年逢坐三煞（丁未年三煞在申酉戌、坐煞丙丁）';
   it('每一天都因坐山三煞挑不出：说坐几山、哪一年、要等明年；有入宅的说跟着等', () => {
     const s = shaWait([day('2027-03-01', [sha]), day('2027-03-02', [sha])], '2027-02-20', { ruzhai: true });
-    expect(s).toBe('房子坐酉山（大门朝东），丁未年犯三煞：按坐山算，今年不宜装大门，要等明年（立春以后）；要先装好门再入宅的，也跟着等明年（下面的入宅先没算装门，照常排）。这是整年的讲究，不是这些天本身不好');
+    expect(s).toBe('房子坐酉山（大门朝东），丁未年犯三煞：按坐山算，今年不宜装大门，要等明年（立春以后）；要先装好门再入宅的，也得等明年（下面排入宅时没把装门算进去）。这是整年的讲究，不是这些天本身不好');
     expect(shaWait([day('2027-03-01', [sha])], '2027-02-20', { shop: true })).toMatch(/^店坐酉山（店门朝东），丁未年犯三煞：按坐山算，今年不宜装店门，要等明年（立春以后）。/);
   });
   it('有一天不是因三煞（别的原因）就不说', () => {

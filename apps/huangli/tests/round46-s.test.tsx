@@ -21,7 +21,7 @@ afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 it('退一步用的，直接说是几点（j-2）', () => {
   expect(nhSay('11–13 点')).toBe('钟点挑 11–13 点（跟新人不算最合）');
-  expect(nhSay()).toMatch(/退一步挑/);
+  expect(nhSay()).toMatch(/只能挑个差不多的$/);
 });
 
 it('两个人的单子：谁勾的写在后面；没勾也能发，写着还差几样、先办哪样（j-3、j-6）', () => {

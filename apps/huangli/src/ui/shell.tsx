@@ -145,7 +145,7 @@ export function ZoneSelect() {
       {options.map(zone => <option key={zone} value={zone}>{zones.includes(zone) ? cityName(zone) : '已选的时区'}</option>)}
     </select>
     {!current && !overseas() && <span className="zone-cn">{tidy('西藏、新疆也按北京时间，手表几点就看几点。') /* N18-6、N18-C */}</span>}
-    {error && <span role="alert">未能保存，仍用原时区。请检查本机存储设置。</span>}
+    {error && <span role="alert">没存上，还是按原来的时区算。请检查手机或电脑的存储设置。</span>}
   </label>;
 }
 /** 按需加载的那块没下载下来（断网、弱网）：说清楚，给「重试」（第三轮 M-05：整页白屏）。重试要重新载入页面，lazy 不会再下第二次。 */

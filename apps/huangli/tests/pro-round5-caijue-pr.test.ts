@@ -53,12 +53,12 @@ describe('第 37 点：家用版自定日期备注选填（G-39）、说法不�
   const c: Commission = { ...newCommission('ruzhai', '2026-12'), items: ['banjia'], choices: { banjia: { date: bad.date, custom: true } } };
   it('家用版不写备注也能定稿；职业版仍须写意见', () => {
     expect(finalizeProblems({ ...c, home: true })).toEqual([]);
-    expect(finalizeProblems({ ...c, office: '某某堂', master: '某师傅' })[0]).toContain('须写明意见');
+    expect(finalizeProblems({ ...c, office: '某某堂', master: '某师傅' })[0]).toContain('里写明意见');
   });
   it('整年都犯的：说是整年的讲究，不是这些天不好', () => {
     const day = (date: string) => ({ date, zonghe: { tier: '平', key: [], yes: [], no: [], dengdi: null, why: [], xz: { cls: '山重', veto: ['房子朝向今年逢岁破'], minor: [], good: [], notes: [] } } }) as never;
     const t = noCandWhy([day('2026-12-10'), day('2026-12-11')], '2026-12-08', { type: 'kaiye', shan: '子' });
-    expect(t).toContain('不是这些天本身不好');
+    expect(t).toContain('这些天本身没有不好');
     expect(t).not.toContain('所以没有合适的日子');
   });
 });

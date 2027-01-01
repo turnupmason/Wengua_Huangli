@@ -50,7 +50,7 @@ describe('R37 R38 R39 R41 提醒', () => {
   it('合寿木：纳音木建日加注', () => {
     const MU = ['庚寅', '辛卯', '戊辰', '己巳', '壬午', '癸未', '庚申', '辛酉', '戊戌', '己亥', '壬子', '癸丑'];
     const d = find((x) => { const f = dayFacts(x); return MU[f.monthNo - 1] === f.ganzhi; });
-    expect(has(judge('shoumu', d).cautions, '胡晖《选择求真》列为合寿木吉日')).toBe(true);
+    expect(has(judge('shoumu', d).cautions, '胡晖《选择求真》说做寿材吉')).toBe(true);
   });
 });
 

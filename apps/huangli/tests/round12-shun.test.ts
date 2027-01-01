@@ -26,7 +26,7 @@ describe('今天顺不顺', () => {
   it('对得上、对不上、差不多都照数说', () => {
     const pick = (jv: (i: number) => 1 | 0 | -1, ov: (i: number) => 1 | 0 | -1) => shunSays(make(20, (i) => (i < 10 ? { v: jv(i), j: true } : { v: ov(i), j: false }))).join('');
     expect(pick(() => 1, () => 0)).toMatch(/^对得上，对你说得挺准。黄历说吉利的 10 天，你顺了 10 天；别的日子 10 天，你一天也没顺。/); // 首页问的是准不准，先答准不准（L01h-3）
-    expect(pick(() => -1, () => 1)).toContain('和说的反过来');
+    expect(pick(() => -1, () => 1)).toContain('正好说反了');
     expect(pick((i) => (i % 2 ? 1 : 0), (i) => (i % 2 ? 1 : 0))).toContain('两边差不多');
   });
   it('一边不满 5 天不下结论；冲属相满 3 天才说', () => {

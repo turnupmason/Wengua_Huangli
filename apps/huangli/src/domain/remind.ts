@@ -67,7 +67,7 @@ const CALM = ['照常过，', '平常事照做，', '平常日子照过，'];
  */
 const nightAsk = (q: string, head: string, tip = '', big = ''): string[] => {
   const calms = CALM.map((v) => `${v}${big && '大事改天，'}`), calm = PLAIN.test(head) || (tip && head.includes(tip)) ? calms[q.length % 3] : '', how = head.replace(PLAIN, '$1。').replace('；大事另挑日子', '');
-  const ask = (c: string, to = c && '明天') => q.replace(/^今天(?:是|逢)(杨公忌|月忌|破日)，(什么都不宜)?/, (_m, n: string, no?: string) => `${to}${c}老黄历里叫${n}，${no ? '样样不挑' : ''}`).replace(/^今天是(.+?前一天)，为什么也要避？$/, `明天${c}是$1，老黄历里叫什么？`);
+  const ask = (c: string, to = c && '明天') => q.replace(/^今天(?:是|逢)(杨公忌|月忌|破日)，(什么都不宜)?/, (_m, n: string, no?: string) => `${to}${c}老黄历里叫${n}，${no ? '大事都不挑这天' : ''}`).replace(/^今天是(.+?前一天)，为什么也要避？$/, `明天${c}是$1，老黄历里叫什么？`);
   return ask('') === q ? [how, q.replace(/今天/g, '明天')] : [calm ? '' : how, ask(calm, calm || !/明天/.test(how) ? '明天' : '') /* 「腊月廿三：北方小年，送灶君照常」没说是哪天 */, ask(calms[q.length % 3])];
 };
 export const yaName = (lunar: string) => (/^二月初二/.test(lunar) ? '头牙' : /^(腊|十二)月十六/.test(lunar) ? '尾牙' : '做牙');
@@ -96,7 +96,7 @@ export const MAX_NOTICES = 60;
 export interface PickedDay { /** 上回记的那句（钓鱼：在哪、几斤），前一晚带出来；自己勾了不写是什么事的不带 */ last?: string; /** 按他家算这天是凶（services/picked.ts badPicks）：不说「顺顺利利」；ask：问换不换，点开去哪 */ bad?: { ask?: string }; /** 只是记着哪天的（出成绩、发工资、付款）：提前几天、说哪句（after.ts memoOf） */ memo?: Memo; /** 屏上怎么叫：给宝宝办周岁请客的，和周岁那天分开（N19-4） */ show?: string; /** 不想让旁人看见的（domain/secret.ts）；own：自己勾的「不写是什么事」，开了「写明」也照样不写 */ hide?: true | 'own'; name: string; event?: string; date: string; hash: string; sang?: boolean; still?: boolean; small?: boolean; set?: string; /** 三个月以前就要办的：定下三天后说，还远的每两个月再说一次（N04-1）；d90：提前三个月 */ now?: string[]; d90?: string[]; far?: string[]; d14?: string[]; week?: string[]; eve?: string[]; hour?: string; chong?: string; /** 自己填的几点走（N12-6） */ go?: string; /** 常跑车的出车日：避开几点那一句（N12-2、r03h-2），只当天早上说 */ drive?: string }
 /** 几点以后响的算晚上，说的是明天（D-0042 第六条）。 */
 /** 和 TA 合适见的日子怎么说：加 TA 的那页、提醒页同一句（35h-3）；真的不超三回见 domain/duo.ts duoNotes。 */
-export const TA_RING = '合适的前一晚说一声，一周最多三回。';
+export const TA_RING = '有合适的日子，前一晚说一声，一周最多三回。';
 export { eveningAt };
 const BAI = '香烛果品今晚先备好。';
 /** 初一十五、做牙，一样一句的各备三种，一周一换。 */
@@ -346,5 +346,5 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
   // 手机最多排这么多条：每天一句排到头的那条说明白，不悄悄停（L04-6）
   const last = list.filter((x) => x.say).pop();
   const cut = last ? fitTo(LINE - 17 /* 后面这句的字数 */, last.body) : '';
-  return list.map((x): Notice => ({ at: x.at, title: x.title, hash: x === last && !cut.includes('？点开看') ? x.hash.replace(/&why=1$/, '') /* 那一问截掉了，点开也不展开 */ : x.hash, body: x === last ? `${cut}往后的，打开一下 App 才接着说。` : x.body, ...(x.daily ? { daily: true as const } : {}), ...(x.wait ? { wait: x.wait } : {}), ...(x.of ? { of: x.of } : {}) }));
+  return list.map((x): Notice => ({ at: x.at, title: x.title, hash: x === last && !cut.includes('？点开看') ? x.hash.replace(/&why=1$/, '') /* 那一问截掉了，点开也不展开 */ : x.hash, body: x === last ? `${cut}打开一次 App，后面的才会接着提醒。` : x.body, ...(x.daily ? { daily: true as const } : {}), ...(x.wait ? { wait: x.wait } : {}), ...(x.of ? { of: x.of } : {}) }));
 }

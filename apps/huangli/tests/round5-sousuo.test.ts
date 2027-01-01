@@ -22,7 +22,7 @@ describe('D-0021 第 29 条：搜索', () => {
     expect(ids('百日宴')).toEqual(['bairi']);
     expect(ids('抓周')).toEqual(['yanke']); // D-0035 F42（B）：抓周在周岁当天办，另挑日子请客按宴客开席
     expect(ids('车子开光')).toEqual(ids('提车'));
-    expect(searchEvents('车子开光').hits[0].note).toMatch(/^古书里没有「车子开光」，和提车一起看/);
+    expect(searchEvents('车子开光').hits[0].note).toMatch(/^签单付款、过户按「签约交易」看；.*只给车子求平安的，看「祈福还愿」$/);
     expect(ids('开光')).toContain('kaiguang');
   });
   it('F-20 面试同时给考试面试和上任入职', () => {

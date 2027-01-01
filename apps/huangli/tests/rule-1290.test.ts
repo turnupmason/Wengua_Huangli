@@ -175,7 +175,7 @@ describe('第 6、13 条：其他丧葬事照本书忌例三级', () => {
     expect(has(b5('chubin', d).veto, '大重日')).toBe(true);
     const ss = Array.from({ length: 28 }, (_, i) => `2027-04-${String(i + 1).padStart(2, '0')}`).find((x) => dayFacts(x).monthNo === 3 && dayFacts(x).zhi === '辰')!;
     expect(has(b5('chubin', ss).down, '三丧')).toBe(true);
-    expect(has(judge('chubin', '2026-12-06').cautions, '《剋择讲义》移柩只忌月破')).toBe(true);
+    expect(has(judge('chubin', '2026-12-06').cautions, '《永吉通书》说平日、收日不宜出殡，所以算不宜；《剋择讲义》不忌')).toBe(true);
   });
   it('入殓：三丧降一等；重丧、巳亥本书可制化只提醒（《永吉》那一票照旧忌）', () => {
     const ss = Array.from({ length: 28 }, (_, i) => `2027-04-${String(i + 1).padStart(2, '0')}`).find((x) => dayFacts(x).monthNo === 3 && dayFacts(x).zhi === '辰')!;
@@ -310,9 +310,9 @@ describe('第 16、18、19 条：说法、提醒', () => {
     expect(d.cautions.some((c) => /\d|年生/.test(c) && c.includes('回避'))).toBe(false);
     expect(huibiOf('kaiye', dayFacts('2026-12-17'))).toEqual([]);
   });
-  it('入殓平、收日说明「入殓不忌平收只是《永吉》一说」', () => {
+  it('入殓平、收日说明「可以入殓」是《永吉》说的，《臞仙》说忌', () => {
     const d = Array.from({ length: 31 }, (_, i) => `2026-12-${String(i + 1).padStart(2, '0')}`).find((x) => dayFacts(x).jianchu === '平')!;
-    expect(has(judge('rulian', d).cautions, '只是《永吉通书》一说')).toBe(true);
+    expect(has(judge('rulian', d).cautions, '《永吉通书》说平日、收日可以入殓')).toBe(true);
   });
 });
 
@@ -390,7 +390,7 @@ describe('1.29.0 相对 1.28.0：每个变化都由某一条解释（计数）',
           const r = [
             (b.veto.length || b.down.length) && '剋择三级',
             !b.veto.length && !b.down.length && !!old && (old.veto.length > 0 || old.down.length > 0) && '剋择三级（交节前按上个月）',
-            HOUR_EV.has(rule) && z.why.some((w) => w.startsWith('这件事的时段里没有能用的时辰')) && '按事忌时',
+            HOUR_EV.has(rule) && z.why.some((w) => /^(这件事的时段里|办这件事的钟点里)没有能用的时辰/.test(w)) && '按事忌时',
           ].filter(Boolean).join('+');
           expect(r, `${id} ${d} ${was[i]}→${now[i]}`).not.toBe('');
           why[r] = (why[r] ?? 0) + 1;

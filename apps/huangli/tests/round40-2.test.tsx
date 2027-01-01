@@ -241,7 +241,7 @@ describe('结论卡：一天一行，话只说一遍（第三十三批第 2 组�
       const t = await face(`#/pick?e=kaiye&m=2027-02&d=${d}`, { member: true, tag: `习俗${n}`, act: async (c) => { for (let i = 0; i < 400 && !(/照习俗开工就好，挑/.test(c.textContent ?? '') && c.querySelector('.alm-verdict-sum')); i++) await tick(10); } });
       const at = /老店年后开门，照习俗开工就好，挑([^。\n]+)/.exec(t)?.[1];
       expect(at, n).toBeTruthy();
-      expect(t, n).toMatch(/新店头一次开张看这里：这天(大凶|凶|平)/);
+      expect(t, n).toMatch(/新店头一次开张看这里：这天是「(大凶|凶|平)」/);
       expect(web.replace(/\s+/g, ' '), n).toContain(`${n}${Number(d.slice(5, 7))}月${Number(d.slice(8))}日（周${'日一二三四五六'[new Date(d).getUTCDay()]}）${at}`);
       expect(await hourSay({ name: '年后开工', date: d }), n).toBe(`开门挑${at}`);
     }
@@ -254,7 +254,7 @@ describe('结论卡：一天一行，话只说一遍（第三十三批第 2 组�
 
 describe('原来读源码找字样的几条，改看页面', () => {
   it('出殡：早的日子不优先选，写明为什么；三天内的说不能等（round19-fix 7、round9-rf2）', async () => {
-    expect((await see('#/pick?e=chubin&m=2027-01', { tag: 'cb1' })).txt).toMatch(/更早的日子不优先选，原因是1月1日（周五）逢辰日/);
+    expect((await see('#/pick?e=chubin&m=2027-01', { tag: 'cb1' })).txt).toMatch(/更早的日子没排在前面，因为1月1日（周五）逢辰日/);
     at('2026-12-19T10:05');
     expect((await see('#/pick?e=chubin&m=2026-12', { tag: 'cb2' })).txt).toMatch(/12月20日[^\n]*逢辰日[^\n]*入殓、出殡不能等，3 天内的照用/);
   }, 60_000);

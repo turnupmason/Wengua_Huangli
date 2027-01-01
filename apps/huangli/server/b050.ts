@@ -357,10 +357,10 @@ const SAN_EV: Record<string, San> = {
 };
 /** 只提醒的几样另写的整句（1.31.0）。 */
 const TIP_EV: Record<string, Item['tip']> = {
-  天贼日: () => '这天逢天贼日：书说用丙日丙时、明星时或娄金狗时可制，只提醒（等级不变）',
-  卧尸日: () => '这天逢卧尸日：漳州、泉州两本通书排法不同、各重其一，只提醒（等级不变）',
+  天贼日: () => '这天逢天贼日：书上说用丙日丙时、明星时或娄金狗时可以化解，只提醒（等级不变）',
+  卧尸日: () => '这天逢卧尸日：漳州、泉州两本通书排的日子不一样，只提醒（等级不变）',
   开星日: () => '这天逢开星日：书说只忌合帐，裁衣不忌，只提醒',
-  朱雀坤: () => '这天逢朱雀坤：书说损翁（男方父亲），没有公公在不忌；逢天德或凤凰日可解，只提醒',
+  朱雀坤: () => '这天逢朱雀坤：书上说对公公不利；公公不在世的不忌，逢天德或凤凰日也能化解，只提醒',
 };
 /** 「不宜哭泣」这类不是三级用语的，只提醒。 */
 const NOTE_ONLY = new Set(['除灵罢服|辰日']);
@@ -419,7 +419,7 @@ const taishen = (chu: string, months: number[], diff: number[]): Item => ({
 });
 /** 修栏凶日（书页 516，大忌勿用）：正二三月子戌亥、四五六月丑寅卯、七八九月辰巳午、十至十二月未申酉——表里已有，这里不另列。 */
 /** 牛神出入（书页 516）：三月初一出栏宜修作，九月初一入栏不宜修作；书没写级别词，只提醒（AI 推定在栏时段为九月初一至三月初一，R-YXJ-1T0-001）。 */
-const NIUSHEN: Item = { name: '牛神在栏', grade: '九月初一入栏，不宜修作', san: '制', hit: (f) => Math.abs(f.lunarMonth) >= 9 || Math.abs(f.lunarMonth) <= 2, tip: () => '牛神九月初一入栏、三月初一出栏，书说牛神在栏时不宜修作牛栏（书没写轻重，只提醒）' };
+const NIUSHEN: Item = { name: '牛神在栏', grade: '九月初一入栏，不宜修作', san: '制', hit: (f) => Math.abs(f.lunarMonth) >= 9 || Math.abs(f.lunarMonth) <= 2, tip: () => '牛神九月初一入栏、三月初一出栏，书上说牛神在栏时不宜修作牛栏（书没写轻重，只提醒）' };
 /** 冰消瓦解（书页 446–447，按年支起例）：「大忌上梁」；天空日（443–444）「单忌上梁，宜金火日制」。 */
 const BX = (Q46 as unknown as { bingxiao_wajie: { table: Record<string, Record<string, Record<string, string[]>>> }; tiankong: { table: Record<string, Record<string, string[]>> } });
 const grpOf = (t: Record<string, unknown>, z: string) => Object.keys(t).find((k) => k.includes(z))!;
@@ -439,18 +439,18 @@ export const naxuZt = (f: DayFacts): NaxuPos => {
   return f.lunarMonthDays === 30 && p.pos === 2 ? { ...p, zhi: '姑' } : p;
 };
 const EXTRA: Partial<Record<EventId | 'gongde', Item[]>> = {
-  // 1.31.0（D-0027 第 2 条，R-YXJ-1U0-002）：纳采周堂、纳婿周堂值凶最多降一等；安床周堂只提醒（一个月约一半日子值凶）
+  // 1.31.0（D-0027 第 2 条，R-YXJ-1U0-002）：纳采周堂、纳婿周堂值凶最多降一等；安床周堂只提醒（一个月里约一半日子都这样）
   dinghun: [{ name: '纳采周堂', grade: ZT_CAP, san: '俗', act: 'down', hit: (f) => nacaiZt(f) === '杀', say: '纳采周堂值杀' }],
-  anchuang: [{ name: '安床周堂', grade: '凶位', san: '俗', act: 'note', hit: (f) => '疾凶倒病'.includes(anchuangZt(f)), tip: (f) => `这天安床周堂值「${anchuangZt(f)}」，不太好；一个月约一半日子值凶，只提醒（等级不变）` /* 第九轮 z10-T1：化解办法（贴黄纸）只印核对单资料，见 ziliaoOf */ }],
+  anchuang: [{ name: '安床周堂', grade: '凶位', san: '俗', act: 'note', hit: (f) => '疾凶倒病'.includes(anchuangZt(f)), tip: (f) => `这天安床周堂值「${anchuangZt(f)}」，不太好；一个月里约一半日子都这样，只提醒（等级不变）` /* 第九轮 z10-T1：化解办法（贴黄纸）只印核对单资料，见 ziliaoOf */ }],
   yangzi: [
     // 1.32.0（D-0028 Q105 选 B）：入口不分收养、入赘，值夫也只提醒，入赘的自己避开
-    { name: '纳婿周堂值夫', grade: ZT_CAP, san: '俗', act: 'note', hit: (f) => naxuZt(f).zhi === '夫', tip: () => '这天纳婿周堂值「夫」：书说入赘的忌这天（女家招婿进门），收养不论；入赘的请避开这天，只提醒（等级不变）' },
-    { name: '纳婿周堂', grade: '少避', san: '制', hit: (f) => naxuZt(f).zhi !== '夫' && naxuZt(f).mark !== '○', tip: (f) => `这天纳婿周堂值「${naxuZt(f).zhi}」：书注「${naxuZt(f).zhu}」；入赘才论，只提醒（等级不变）` },
+    { name: '纳婿周堂值夫', grade: ZT_CAP, san: '俗', act: 'note', hit: (f) => naxuZt(f).zhi === '夫', tip: () => '这天纳婿周堂值「夫」：招女婿进门的避开这天，收养孩子不受影响，只提醒（等级不变）' },
+    { name: '纳婿周堂', grade: '少避', san: '制', hit: (f) => naxuZt(f).zhi !== '夫' && naxuZt(f).mark !== '○', tip: (f) => `这天纳婿周堂值「${naxuZt(f).zhi}」：书上注「${naxuZt(f).zhu}」；只管招女婿，收养孩子不受影响，只提醒（等级不变）` },
   ],
   // D-0025 第 7 条：祭祀拜神补天狗、游祸（《鳌头》原文已列，本书给逐月值），不能用；填了过世的人时改按做功德整表（下面 itemsOf）
   jisi: [{ name: '天狗', grade: '俗忌不用', san: '俗', hit: TIANGOU, also: AT }, { name: '游祸', grade: '俗忌不用', san: '俗', hit: YOUHUO, also: AT }],
   banjia: [
-    { name: '入宅周堂', grade: '俗忌', san: '俗', act: 'note', hit: (f) => '徙亡耗离刑'.includes(ruzhaiZt(f)), also: YJ, say: '入宅周堂值凶', tip: (f) => `这天入宅周堂值「${ruzhaiZt(f)}」（凶位，《永吉通书》也这样排）；周堂是轮值俗例，只提醒（等级不变）` },
+    { name: '入宅周堂', grade: '俗忌', san: '俗', act: 'note', hit: (f) => '徙亡耗离刑'.includes(ruzhaiZt(f)), also: YJ, say: '入宅周堂值凶', tip: (f) => `这天入宅周堂值「${ruzhaiZt(f)}」（凶位，《永吉通书》也这样排）；周堂是按日子轮着排的老俗，只提醒（等级不变）` },
   ],
   chuhuo: [{ name: '安香周堂', grade: ZT_CAP, san: '俗', act: 'down', hit: (f) => '害杀灾'.includes(anxiangZt(f)), also: `${YJ}${AT}`, say: '安香周堂值凶' }],
   shangliang: [
@@ -527,7 +527,7 @@ const ANKAN: Item[] = Q46T.ankan
     const n = norm(it.name);
     if (acc.some((x) => x.name === `安砛${n}`)) return acc;
     const hit = it.months ? (f: DayFacts) => cellHit(it, f, 0, 'ankan') : ruleHit(it)!;
-    return [...acc, { name: `安砛${n}`, grade: it.grade, san: '制' as San, hit, tip: (f: DayFacts, c: B5Ctx) => `若同时安门前台阶（门砛），安砛另忌${sayOf({ name: n, say: SAY[n] }, f, c)}，书说${gradeShow(it.grade) || '即土府日'}，只提醒` }];
+    return [...acc, { name: `安砛${n}`, grade: it.grade, san: '制' as San, hit, tip: (f: DayFacts, c: B5Ctx) => `要是同一天安门前台阶（门砛），台阶还忌${sayOf({ name: n, say: SAY[n] }, f, c)}，只提醒` }];
   }, []);
 
 /** 某事某天按《剋择讲义》三级：veto（不能用）、down（降一等）、notes（只提醒）。说明文字已写成页面用的白话。c：办事地时区、填没填过世的人。 */
@@ -544,7 +544,7 @@ export function b050Of(event: EventId, f: DayFacts, c: B5Ctx = {}): { veto: stri
     // 日月食（D-0026 第 4 条）：办事地看不见的不忌；办事地不在 16 个城市里的只提醒
     if (it.name === '日月食') {
       const es = eclipse(f, c);
-      if (es.some((e) => e.seen === null)) { tips.push(`这天有${es.map((e) => e.k).join('、')}，书说能看见的地方忌办（不见则不忌）；办事地能否看见请留意（只提醒）`); continue; }
+      if (es.some((e) => e.seen === null)) { tips.push(`这天有${es.map((e) => e.k).join('、')}，书上说看得见的地方忌办，看不见就不忌；留意一下办事的地方看不看得见（只提醒）`); continue; }
       if (!es.some((e) => e.seen)) continue;
     }
     const also = typeof it.also === 'function' ? it.also(f) : it.also ?? null;
@@ -552,7 +552,7 @@ export function b050Of(event: EventId, f: DayFacts, c: B5Ctx = {}): { veto: stri
     // 1.40.0（D-0035 F01 ①、F02 B，R-YXJ-2D0-001）：归忌对婚嫁回到 D-0023 第 3 点——只提醒（《协纪》卷十归忌只忌般移、远回，不忌嫁娶）
     if (event === 'jiaqu' && /^归忌/.test(it.name)) { tips.push('归忌日：这部书列为嫁娶俗忌；官修《协纪辨方书》说归忌只忌搬家、远行回家，不忌嫁娶，只提醒'); continue; }
     // 杨公忌综合评级已另降一等（D-0019 第 2 条），本书只说时不再降（同说照样不能用）
-    if (it.name === '杨公忌' && act === 'down') { tips.push(`这天逢杨公忌：这部书也列为${gradeShow(it.grade)}，已按杨公忌降一等，不重复降`); continue; }
+    if (it.name === '杨公忌' && act === 'down') { tips.push(`这天逢杨公忌：这部书也说不宜用`); continue; }
     const g = gradeShow(it.grade);
     if (act === 'veto') veto.push(also && it.san === '俗' ? `${nm}（${g}，${also}也这么说）` /* 第二十轮 M1：不说「本书」 */ : `${nm}（${g}）`);
     // 他书也说、创始人定最多降一等的（安香周堂）：写明他书也说，「只这一部书说」不用（第十二轮回归 j2-4）
@@ -565,10 +565,10 @@ export function b050Of(event: EventId, f: DayFacts, c: B5Ctx = {}): { veto: stri
   if (notes.some((n) => /虎/.test(n)) && '井尾牛壁'[ssn] === f.xiu) tips.push(`这天是麒麟日（${'春夏秋冬'[ssn]}${f.xiu}宿值日），书说逢麒麟日可制白虎`);
   if (notes.some((n) => /朱雀/.test(n)) && '危昴胃毕'[ssn] === f.xiu) tips.push(`这天是凤凰日（${'春夏秋冬'[ssn]}${f.xiu}宿值日），书说逢凤凰日可制朱雀`);
   // 罗天大退（ZHENGLI 16B-43）：书说「伪退」，闽广一带避，浙皖等地不忌
-  if (notes.some((n) => /大退/.test(n))) tips.push('大退日（罗天大退）：多数地方不忌，只有闽广一带避；书说这是「伪退」（不是真的退气），日子合生旺、进补就可用（只提醒）。《选择求真》也认为不可靠，所列日子与本书不全同'); // 第九轮 w5-T2
+  if (notes.some((n) => /大退/.test(n))) tips.push('大退日（罗天大退）：只有福建、广东一带避，多数地方不忌；书上说是「伪退」（不是真的退气），日子别的地方都好就能用（只提醒）。《选择求真》也说不可靠'); // 第九轮 w5-T2
   // 1.32.0（D-0028 Q79）：《选择求真》的反方说明（等级照本书三级，不变）
   const all = [...veto, ...down, ...notes];
-  if (all.some((n) => /绝烟/.test(n))) tips.push('正绝烟火这一条：《剋择讲义》列为忌，《选择求真》列表后斥为「以伪传伪」，还说有名家作灶专取这种日子（绝处逢生），只说明');
+  if (all.some((n) => /绝烟/.test(n))) tips.push('正绝烟火这一条：《剋择讲义》说忌，《选择求真》说是「以伪传伪」，还说有名家砌灶专挑这种日子（绝处逢生），只说明');
   if (all.some((n) => /红纱|红沙/.test(n))) tips.push('红纱日这一条：《剋择讲义》列为忌，《选择求真》引胡晖说是后人附会、不可靠，只说明'); // 第九轮 F2（x6-T3）：不再「《剋择讲义》：红纱：」两个冒号连着；页顶也会列，不说「这天」
   if (all.some((n) => /披麻/.test(n))) tips.push('披麻日这一条：《剋择讲义》列为忌，《选择求真》引胡晖说是后人附会、不可靠，只说明');
   // 古墓杀（第十、十一期各山小注「此忌祖坟傍附而葬，他事不忌」）：附葬祖坟填了坟的坐向才提醒（D-0026 第 5 条）
@@ -677,7 +677,7 @@ export function b050Ming(event: EventId, f: DayFacts, zhu?: Zhu, couple?: Couple
   if (event === 'caishouyi') {
     const m = mingsOf(event, zhu, couple)[0];
     if (m && MU[m.zhi] === f.zhi) notes.push(`${f.zhi}日是属${ANIMAL[m.zhi]}的本人三合入墓的日子：书说裁寿衣加忌三合入墓（只提醒）`);
-    if (f.xiu === '娄') notes.push('娄宿值日：书说裁寿衣宜娄宿');
+    if (f.xiu === '娄') notes.push('娄宿值日：书上说裁寿衣宜逢娄宿');
   }
   return { veto: [...new Set(veto)], down: [...new Set(down)], notes: [...new Set(notes)] };
 }
@@ -774,8 +774,8 @@ export function ziliaoOf(event: EventId, f: DayFacts, fen?: string): string[] {
     const start = '子午卯酉'.includes(f.yearZhi) ? GONG_NO.艮 : '辰戌丑未'.includes(f.yearZhi) ? GONG_NO.中 : GONG_NO.坤;
     const big = (((start - f.monthNo) % 9) + 9) % 9 + 1;
     const small = ('子寅辰午申戌'.includes(f.yearZhi) ? ZTX.小月建.yang : ZTX.小月建.yin)[f.monthNo - 1];
-    out.push(`本月大月建在${GONG[big]}：《剋择讲义》大忌在这一方修方、修坟（新地、新葬及别事不忌）`);
-    out.push(`本月小月建在${GONG[GONG_NO[small]]}：《剋择讲义》说到此一宫忌动（伤小儿）`);
+    out.push(`本月大月建在${GONG[big]}：《剋择讲义》大忌在这一方修方、修坟（新坟地、新下葬和别的事不忌）`);
+    out.push(`本月小月建在${GONG[GONG_NO[small]]}：《剋择讲义》说这一方忌动（伤小孩）`);
   }
   return out;
 }
@@ -807,16 +807,16 @@ export function zuoxiangNotes(event: EventId, shan: string, jian: string | undef
   const head = `坐向专忌（《剋择讲义》${shan}山）：`;
   const out: string[] = [];
   const cd = new RegExp(`${side}([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥])`).exec(s.冲丁杀 ?? '')?.[1];
-  if (cd === f.ganzhi) out.push(`${head}冲丁杀日（冲${side === '正线' ? '正线' : side}分金），书说修方最凶、造葬亦忌；《选择求真》说这是后来新添的伪例`);
+  if (cd === f.ganzhi) out.push(`${head}冲丁杀日（冲${side === '正线' ? '正线' : side}分金），书说修方最凶、造葬亦忌；《选择求真》说是后人添的，不可信`);
   for (const k of ['山方杀', '星曜杀', '曜杀'] as string[])
-    if (GZ((s[k] ?? '').split('（')[0]).includes(f.ganzhi)) out.push(`${head}${k}日，书说日犯大忌`);
+    if (GZ((s[k] ?? '').split('（')[0]).includes(f.ganzhi)) out.push(`${head}${k}日，书上说犯了大忌`);
   const xun = GZ((s.日流太岁 ?? '').split('（')[0])[0];
-  if (xun) { const i = JIAZI.indexOf(xun), j = JIAZI.indexOf(f.ganzhi); if ((j - i + 60) % 60 < 10) out.push(`${head}日流太岁（${xun}旬），书说初次旬凶`); }
+  if (xun) { const i = JIAZI.indexOf(xun), j = JIAZI.indexOf(f.ganzhi); if ((j - i + 60) % 60 < 10) out.push(`${head}日流太岁（${xun}旬）：书上说开头这十天凶`); }
   if (ZANG_FEN.has(event)) {
     const jf = (s.剑锋杀 ?? '').split('（')[0];
     const ym = /(\S)年\s*(\S)月/.exec(jf);
     const hit = ym ? f.yearZhi === ym[1] || f.monthZhi === ym[2] : /^\S\S 月/.test(jf) ? GZ(jf)[0] === f.monthGanzhi : /^(\S)(\S) 年月/.test(jf) ? jf.slice(0, 2).includes(f.yearZhi) || jf.slice(0, 2).includes(f.monthZhi) : false;
-    if (hit) out.push(`${head}剑锋杀（${(ym ? [f.yearZhi === ym[1] && `${ym[1]}年`, f.monthZhi === ym[2] && `${ym[2]}月`].filter(Boolean).join('、') : jf.trim()) /* 只写犯中的那一样 */}），书说俗忌安葬、修填勿用；《选择求真》说这是后来新添的伪例`);
+    if (hit) out.push(`${head}剑锋杀（${(ym ? [f.yearZhi === ym[1] && `${ym[1]}年`, f.monthZhi === ym[2] && `${ym[2]}月`].filter(Boolean).join('、') : jf.trim()) /* 只写犯中的那一样 */}），书说俗忌安葬、修填勿用；《选择求真》说是后人添的，不可信`);
     if (wang && event === 'anzang') {
       const ny = XMT[wang]?.nayin;
       const cx = new RegExp(`${side}([金木水火土])`).exec(s.刺穴杀 ?? '')?.[1];

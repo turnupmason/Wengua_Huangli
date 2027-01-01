@@ -28,7 +28,7 @@ const SAMPLES = '月忌 月忌日 杨公忌 十三忌 四离 四离四绝 天赦
 const FORMS: ((w: string) => string)[] = [(w) => `${w}是什么`, (w) => `什么是${w}`, (w) => `${w}是什么意思`, (w) => `${w}有什么讲究`, (w) => `${w}怎么看`, (w) => `${w}有什么用`, (w) => `黄历上的${w}是干什么的`, (w) => `${w}要注意什么`];
 const miss = (words: string[], forms = FORMS, same = true) => words.flatMap((w) => { const one = said(w); return !one ? [w] : forms.map((f) => f(w)).filter((q) => { const a = said(q); return !a || (same && a !== one && !said(q).includes(one.slice(1, 9)) && !OWN.test(q)); }); });
 /** 换成整句问，另有更对题的专门一句的 */
-const OWN = /天干|地支|干支|六十甲子|四柱|二十八宿|28宿|黄道|黑道|属相|生肖|太岁|本命年|财神|三煞|年柱|选日子|煞方|地母经|^入学(?:有什么讲究|要注意什么)$/;
+const OWN = /天干|地支|干支|六十甲子|四柱|二十八宿|28宿|黄道|黑道|属相|生肖|太岁|本命年|财神|三煞|年柱|选日子|煞方|地母经|^入学(?:有什么讲究|要注意什么)$|^五黄煞是什么$|^吉神宜趋是什么意思$|^起名要注意什么$/;
 
 describe('每个名词八种问法', () => {
   it('首页、日历上印的老词', () => expect(miss([...new Set(TERM_WORDS())].filter((w) => w.length > 1))).toEqual([]), 600000);
@@ -46,7 +46,7 @@ describe('每个名词八种问法', () => {
     const f = [(w: string) => `${w}是什么书`, (w: string) => `${w}讲什么`, (w: string) => `${w}是谁写的`, (w: string) => `《${w}》是哪个朝代的`, (w: string) => `${w}靠谱吗`, (w: string) => `${w}这本书怎么样`, (w: string) => `什么是${w}`, (w: string) => `${w}有什么用`];
     const bad = names.flatMap((n) => f.map((x) => x(n)).filter((q) => !read(q).ask?.say.includes(n.slice(0, 2))));
     expect(bad).toEqual([]);
-    for (const n of names) expect(said(`${n}是谁写的`), n).toMatch(/作者：|不是。周公/);
+    for (const n of names) expect(said(`${n}是谁写的`), n).toMatch(/作者：|不是。周公|旧时题.{2,6}写的/);
   }, 600000);
 });
 

@@ -40,6 +40,6 @@ it('正文里那几处返回只在 App 里收起，网页照旧', () => {
   expect(css).toMatch(/\.native \.app :is\(\.app-back, [^)]*\) \{ display: none; \}/);
 });
 
-it('出行时辰表：凶时写「不拿来挑」，不写「不看方向」（和上面「照常走」不打架）', () => {
-  expect(hourRow('寅', { say: '', zs: [], able: [], why: { 寅: '凶时' } })).toEqual({ off: true, say: '这天是凶时，不拿来挑' });
+it('出行时辰表：凶时写「别挑这个」，不写「不看方向」（和上面「照常走」不打架）', () => {
+  expect(hourRow('寅', { say: '', zs: [], able: [], why: { 寅: '凶时' } })).toEqual({ off: true, say: '这天是凶时，别挑这个' });
 });

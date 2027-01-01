@@ -26,8 +26,8 @@ const T = `
 伯伯|也叫大爷、大伯 妻=伯母 哥=伯伯 弟=叔叔 姐=姑姑 妹=姑姑 子=堂兄弟 女=堂姐妹
 叔叔|当面叫叔叔 妻=婶婶 哥=伯伯 弟=叔叔 姐=姑姑 妹=姑姑 子=堂兄弟 女=堂姐妹
 姑姑|也叫姑妈 夫=姑父 子=表兄弟 女=表姐妹
-舅舅|当面叫舅舅 妻=舅妈 子=表兄弟 女=表姐妹
-姨妈|小的叫小姨 夫=姨父 子=表兄弟 女=表姐妹
+舅舅| 妻=舅妈 子=表兄弟 女=表姐妹
+姨妈|年纪小的叫小姨 夫=姨父 子=表兄弟 女=表姐妹
 伯母|也叫大妈、大娘 夫=伯伯 子=堂兄弟 女=堂姐妹
 婶婶|也叫婶子 夫=叔叔 子=堂兄弟 女=堂姐妹
 姑父|南方叫姑丈 妻=姑姑 子=表兄弟 女=表姐妹
@@ -122,8 +122,8 @@ export function kinAsk(s: string): { say: string; w: string } | null {
   const older = /哥|姐(?!妹)|兄$/.test([m[1], ...steps].slice(-2)[0]), younger = /弟|妹/.test([m[1], ...steps].slice(-2)[0]);
   if (/嫂、|姐夫、/.test(me) && older !== younger) me = me.split('、')[older ? 0 : 1];
   const one = base(me), first = me.split('、')[0].replace(/（.*/, '');
-  if (back) { const b = BACK[first] ?? BACK[first.replace(/女$/, '')]; return b ? { say: `${said}叫你：你是男的，叫${b[0]}；你是女的，叫${b[1]}。反过来，你说起来是「${me}」，当面叫名字就行。`, w: '称呼' } : null; }
+  if (back) { const b = BACK[first] ?? BACK[first.replace(/女$/, '')]; const he = b && older !== younger && /^(?:[堂表]?叔叔?、[堂表]?伯伯?)$/.test(b[0]) ? b[0].split('、')[older ? 0 : 1] : b?.[0]; return b ? { say: `${said}叫你：你是男的，叫${he}；你是女的，叫${b[1]}。你跟别人说起对方，说「${me}」；当面叫名字就行。`, w: '称呼' } : null; }
   const face = map().get(first)?.say ?? (/侄|甥|孙/.test(first) ? '当面叫名字就行' : /^[表堂]/.test(first) ? `当面${/叔|伯/.test(one) ? '叫叔叔、伯伯' : /姑/.test(one) ? '叫姑姑' : /舅/.test(one) ? '叫舅舅' : /姨/.test(one) ? '叫阿姨' : /嫂/.test(one) ? '叫嫂子' : /弟妹/.test(one) ? '叫弟妹、叫名字' : /妹夫/.test(first) ? '叫名字' : '叫姐夫、叫哥'}就行` : '');
-  return { say: with_ ? `跟着${with_}叫「${me.replace(/、/g, '」「')}」就行，不用另起叫法。跟别人说起来，说「${said}」最清楚。` : `叫「${me.replace(/、/g, '」「')}」${face ? `，${face}` : ''}。${/^老[公婆]/.test(m[1]) ? `平常跟着${head}叫就不会错。` : '各地叫法不一样，照家里长辈教的叫最稳当。'}`, w: '称呼' };
+  return { say: with_ ? `跟着${with_}叫「${me.replace(/、/g, '」「')}」就行，不用另起叫法。跟别人说起来，说「${said}」最清楚。` : `叫「${me.replace(/、/g, '」「')}」${face ? `，${face}` : ''}。${/^当面跟着/.test(face) ? '' : /^老[公婆]/.test(m[1]) ? `平常跟着${head}叫就不会错。` : '各地叫法不一样，照家里长辈教的叫最稳当。'}`, w: '称呼' };
 }
 const BASE: Record<string, string> = { 堂伯: '伯伯', 堂叔: '叔叔', 堂侄: '侄子', 表侄: '侄子' };

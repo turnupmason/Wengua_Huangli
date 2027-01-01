@@ -249,7 +249,7 @@ function BusySay({ busy }: { busy: boolean }) {
 export function Fetching({ what, busy, net, retry }: { what: string; busy: boolean; net: boolean; retry: () => void }) {
   const [again, setAgain] = useState(false);
   useNetOnce(net && !busy && Error(), 0);
-  if (net && !busy) return <p className="alm-state is-error" role="alert">{tidy(`${what}没取到，网络可能断了或太慢。`)}<button type="button" onClick={() => { setAgain(true); retry(); retryAll(); }}>重试</button></p>;
+  if (net && !busy) return <p className="alm-state is-error" role="alert">{tidy(`${what}没加载出来，网络可能断了或太慢。`)}<button type="button" onClick={() => { setAgain(true); retry(); retryAll(); }}>重试</button></p>;
   return busy && again ? <p className="alm-state">正在查…</p> : null;
 }
 
@@ -374,7 +374,7 @@ export function SaveBirth({ me, pair, couple }: { me?: Someone; pair?: [Someone,
     : [['我是男方', () => putBirth(jia, { ...pair![0], sex: '男' })], ['我是女方', () => putBirth(jia, { ...pair![1], sex: '女' })]];
   return (
     <section className="dj-save no-print" aria-label="存进「我家」">
-      <p>{tidy(`把${couple ? '两人的生日' : pair ? '自己的生日' : '这个生日'}存进「我家」？每天说冲不冲。`)}</p>
+      <p>{tidy(`把${couple ? '两人的生日' : pair ? '自己的生日' : '这个生日'}存进「我家」？每天告诉你冲不冲。`)}</p>
       <div className="dj-share">
         {opts.map(([t, j]) => <button key={t} type="button" onClick={() => put(j())}>{t}</button>)}
         <button type="button" onClick={() => { try { localStorage.setItem(NO_SAVE, '1'); } catch { /* 存不了：只是这次不问 */ } setState('no'); }}>不用</button>

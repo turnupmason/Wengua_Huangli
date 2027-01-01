@@ -191,7 +191,7 @@ export default function WenchangTool() {
             ...(baby || exam /* 几天后就考的，不推大半年后的文昌日（r06-32-6） */ ? [] : good && days.length ? [
               ['拜师、开课的日子', <>{study.length ? dates(study) : '往后三个月没有合适的'}<small>{tidy('文昌日 12 天一次，黄历说不宜的已经去掉')}</small></>],
               ['约考试、面试', good.soon ? <>{tidy(md(good.soon, year) + wk(good.soon))}<small>{tidy(`最近能约的上班日：不是文昌日，黄历算「平」。${test.length ? `想等文昌日，最近合适的是${list(test)}。${NEAR}` : ''}`)}</small></> : test.length ? <>{dates(test)}{good.soon !== undefined && <small>{tidy(NEAR)}</small>}</> : !('exam' in good) ? '正在对照黄历…' : <>{good.exam === '' ? '往后近一年的文昌日都不宜' : '往后三个月没有合适的'}，<a className="dj-inline" href="#/pick?e=kaoshi">{withGo('到「选日子」挑')}</a></>],
-            ] as [string, ReactNode][] : [['拜师、开课的日子', good === undefined ? <>正在对照黄历…</> : good === null ? <>没取到，网络可能断了。<button type="button" className="dj-inline" onClick={() => { look(m.zhi); retryAll(); }}>重试</button><small>{tidy('要对照黄历，去掉不宜考试、入学的日子')}</small></> : <>{chong ? '不用挑文昌日' : '这三个月没有合适的'}<small>{tidy(chong ? `逢「${m.zhi}」的日子都冲${kidWord}的属相，哪个月都一样；报到、上课照通知的时间去` : '逢文昌的日子黄历都说不宜考试、入学，不用特意挑；报到、上课照通知的时间去')}</small></>] as [string, ReactNode]]),
+            ] as [string, ReactNode][] : [['拜师、开课的日子', good === undefined ? <>正在对照黄历…</> : good === null ? <>没加载出来，网络可能断了。<button type="button" className="dj-inline" onClick={() => { look(m.zhi); retryAll(); }}>重试</button><small>{tidy('要对照黄历，去掉不宜考试、入学的日子')}</small></> : <>{chong ? '不用挑文昌日' : '这三个月没有合适的'}<small>{tidy(chong ? `逢「${m.zhi}」的日子都冲${kidWord}的属相，哪个月都一样；报到、上课照通知的时间去` : '逢文昌的日子黄历都说不宜考试、入学，不用特意挑；报到、上课照通知的时间去')}</small></>] as [string, ReactNode]]),
             // 第十轮 z7-N3：夜里的时辰用不上，不占一行（收在「各部古书怎么说」）；那几天时辰盘上凶的也不列
             ...(good?.hour && !night ? [['挑时辰', PERIOD[m.zhi]] as [string, ReactNode]] : []),
           ];
@@ -224,14 +224,14 @@ export default function WenchangTool() {
               <More title={m.others.length ? '各部古书怎么说（有一处不同）' : '各部古书怎么说'}>
                 <h4>按出生那年排的</h4>
                 <ul className="dj-list">
-                  <li>{tidy(`《永宁通书》：${zhiSay(by('《永宁通书》'))}。书上说修屋用这一方，或用这一支的日子、时辰。`)}</li>
-                  <li>{tidy(`《选择求真》：也按出生那年，取「${by('《选择求真》')}」；用的时候要把修造那年的太岁放进九宫，看它飞到哪一方，是修房子的办法，这里不排。`)}</li>
+                  <li>{tidy(`《永宁通书》：${zhiSay(by('《永宁通书》'))}。书上说，修屋在这一方动手，或挑这一支的日子、时辰。`)}</li>
+                  <li>{tidy(`《选择求真》：也按出生那年，取「${by('《选择求真》')}」；不过要把修造那年的太岁放进九宫，看它飞到哪一方，是修房子时才用的。`)}</li>
                 </ul>
                 {m.others.length > 0 && <p>{tidy(`《永宁通书》把甲、乙两年合在一起说「巳午」，${m.others.map((o) => zhiSay(o.zhi)).join('、')}也算文昌位，放那边也行。`)}</p>}
                 <p>{tidy(`老书还说逢「${m.zhi}」的时辰（${PERIOD[m.zhi]}）也是文昌时${night ? '，只是在夜里，一般用不上' : ''}。`)}</p>
                 <h4>按当年排的</h4>
                 <p>{tidy(`${exam ? '考试那年' : '今年'}（${res.year.gz}年）：${res.year.wenchang.map((x) => `${x.books.join('')}排在${zhiSay(x.zhis)}`).join('，')}。`)}</p>
-                <p>{tidy(`这几部是按当年的天干排，修房子、动土选方位用的，每年换；书上没说拿来挑日子，和按出生那年的不是一回事。《协纪辨方书》还说这是算命的办法，官方的历书不用。`)}</p>
+                <p>{tidy(`这几部按当年的天干排，每年换，是修房子、动土时选方位用的，和按出生那年排的是两回事。《协纪辨方书》还说这是算命的办法，官方的历书不用。`)}</p>
               </More>
               <More title="另外几种老说法（一般用不上）">
                 <p>{tidy(`这几样是旧时修房子、动土时才用的：在这一方修整，说是有利功名。现在一般不必照做，了解一下就好。`)}</p>

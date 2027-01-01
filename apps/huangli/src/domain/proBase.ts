@@ -45,9 +45,9 @@ export const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     items: [
       // 第十一轮 r11-8：订婚、过大礼、结婚三个日子排一张单子；挑法同「选日子」的订婚定亲，默认不勾
       { id: 'dinghun', label: '订婚', ancient: '纳采', ruleEvent: 'dinghun', needs: [], note: '排在过大礼、婚期之前。冲、刑新郎或新娘生肖的日子不列。' },
-      { id: 'nacai', label: '纳采（过大礼）', ancient: '纳采', ruleEvent: 'dinghun', needs: [], note: '依《纳婿定亲吉日》干支表、定成日宜、建破日忌。冲、刑新郎或新娘生肖的日子不列。' },
-      { id: 'anchuang', label: '安床', ancient: '安床', ruleEvent: 'anchuang', needs: [], note: '依《安床吉日》干支表、开危日宜、建破平收与申日忌、造床忌宿歌。冲新郎或新娘生肖的日子不列。' },
-      { id: 'jiaqu', label: '嫁娶（迎亲）', ancient: '嫁娶', ruleEvent: 'jiaqu', needs: ['couple'], note: `候选依${BOOKS_N}古书合看（《剋择讲义》专查忌日；《玉匣记》的女命行嫁大利月、当梁勾绞、亥不嫁娶与九星只算其中一部的说法）；要选生肖：冲、刑新人生肖的日子不列，这个月对新人或长辈不利的降一等；和新人生肖相害的日子、老讲究说新人宜缓的年份只提醒，同样好的日子里排后。只知一方生肖的，先按这一方挑。` },
+      { id: 'nacai', label: '纳采（过大礼）', ancient: '纳采', ruleEvent: 'dinghun', needs: [], note: '按《纳婿定亲吉日》列的日子挑：定日、成日宜，建日、破日忌。冲、刑新郎或新娘生肖的日子不列。' },
+      { id: 'anchuang', label: '安床', ancient: '安床', ruleEvent: 'anchuang', needs: [], note: '按《安床吉日》列的日子挑：开日、危日宜，建、破、平、收日和申日忌，再避开造床歌诀里忌的星宿。冲新郎或新娘生肖的日子不列。' },
+      { id: 'jiaqu', label: '嫁娶（迎亲）', ancient: '嫁娶', ruleEvent: 'jiaqu', needs: ['couple'], note: `按${BOOKS_N}古书合着看。要先选生肖：冲、刑新人生肖的日子不列，这个月对新人或长辈不利的差一些；和新人生肖相害的日子、老讲究说新人宜缓的年份，会注明，同样好的日子里排后面。只知道一方生肖的，先按这一方挑。` },
     ],
   },
   ruzhai: {
@@ -56,9 +56,9 @@ export const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     items: [
       // 第十一轮 r16-10：买房的签约、交房也排得进来，默认不勾；古书没有「交房」，两件都按「买房置产」挑（同选日子搜「收楼」）
       { id: 'qianyue', label: '签约（买房）', ancient: '置产', ruleEvent: 'maifang', needs: [], note: '买房签合同按「选日子」里的「买房置产」挑。' },
-      { id: 'jiaofang', label: '交房（收楼）', ancient: '置产', ruleEvent: 'maifang', needs: [], note: '古书里没有「交房」：办手续、拿钥匙按「买房置产」挑；日子由开发商定的，填在「自己定日期」里就行。' },
-      { id: 'banjia', label: '入宅（搬家入宅）', ancient: '入宅、移徙', ruleEvent: 'banjia', needs: [], note: '依《入宅移居吉日》干支表、破日与九星所害、四离四绝。填了宅主生日、选了大门朝向，再按生年、朝向看：冲宅主生肖不宜，房子朝向的年家忌只提醒。' },
-      { id: 'anchuang', label: '安床', ancient: '安床', ruleEvent: 'anchuang', needs: [], note: '依《安床吉日》。' },
+      { id: 'jiaofang', label: '交房（收楼）', ancient: '置产', ruleEvent: 'maifang', needs: [], note: '办手续、拿钥匙按「买房置产」挑；日子由开发商定的，填在「自己定日期」里就行。' },
+      { id: 'banjia', label: '入宅（搬家入宅）', ancient: '入宅、移徙', ruleEvent: 'banjia', needs: [], note: '按《入宅移居吉日》列的日子挑，避开破日、九星凶日和四离四绝。填了宅主生日、选了大门朝向的，再看生年和朝向：冲宅主生肖的不宜；朝向今年犯忌的会注明，不影响等级。' },
+      { id: 'anchuang', label: '安床', ancient: '安床', ruleEvent: 'anchuang', needs: [], note: '按《安床吉日》列的日子挑。' },
     ],
   },
   zaozang: {
@@ -66,8 +66,8 @@ export const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     label: '建房安葬日课', // 第五轮裁决 38（G-67）：原名「造葬日课」听着像丧事，自建房的人不会点
     items: [
       // 第六轮 G-58：自建房上梁的一眼找得到
-      { id: 'shuzao', label: '竖造（起房、上梁）', ancient: '竖造', ruleEvent: 'xiuzao', needs: ['shan'], note: `候选依${BOOKS_N}古书合看（《玉匣记》看《起造吉日》一篇，《剋择讲义》专查忌日）；选了坐山、填了主事人生日后再筛：岁破、坐三煞到山不宜，月建冲山不宜，日冲山稍有不利。另列《永吉通书》卷八该山本月竖造吉日与《剋择讲义》该山诸杀，供对照。` },
-      { id: 'anzang', label: '安葬', ancient: '安葬', ruleEvent: 'anzang', needs: ['shan'], note: '候选依《安葬吉日》等古书合看；选了坟的坐山后，按坐山筛：岁破、坐三煞到山不宜，月建冲山不宜，日冲山稍有不利；填了亡者或主祭者生日，另避天克地冲。另列《永吉通书》卷八该山本月安葬吉日与《剋择讲义》该山诸杀，供对照。' },
+      { id: 'shuzao', label: '竖造（起房、上梁）', ancient: '竖造', ruleEvent: 'xiuzao', needs: ['shan'], note: `按${BOOKS_N}古书合着看。选了坐山、填了主事人生日，再往下筛：坐山逢岁破、三煞的不宜，月建冲坐山的不宜，当天冲坐山的稍有不利。另外列出《永吉通书》卷八这座山本月的竖造吉日、《剋择讲义》说的各种煞，供对照。` },
+      { id: 'anzang', label: '安葬', ancient: '安葬', ruleEvent: 'anzang', needs: ['shan'], note: '按《安葬吉日》等古书合着看。选了坟的坐山，再往下筛：坐山逢岁破、三煞的不宜，月建冲坐山的不宜，当天冲坐山的稍有不利；填了过世的人或主祭的人的生日，再避开天克地冲的日子。另外列出《永吉通书》卷八这座山本月的安葬吉日、《剋择讲义》说的各种煞，供对照。' },
     ],
   },
   // 装修入伙日课（第四轮裁决 28：G-09、F-25、F-29）：动土→安门→安灶→入宅→安床先后联排；各项用现有事项的规则筛日，不新增规则。
@@ -76,10 +76,10 @@ export const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     label: '装修入伙日课',
     items: [
       { id: 'dongtu', label: '装修开工', ancient: '动土', ruleEvent: 'zhuangxiu', needs: [], note: '按「室内装修」挑：只看日子，不论坐山、大门朝向；自建、新建要破土的，另看「破土动工」。填了宅主生日，再按生年看冲合。' },
-      { id: 'anmen', label: '安门（装大门）', ancient: '安门', ruleEvent: 'anmen', needs: [], note: '依《门光星吉日》（大小月各有其日）、庚寅日忌。选了大门朝向，按朝向筛：今年朝向逢岁破、三煞不宜，本月冲朝向不宜，当天冲朝向稍有不利；填了宅主生日，冲宅主生肖的日子稍有不利。四季不作某方门只作提醒，请师傅按大门朝向自定。' },
+      { id: 'anmen', label: '安门（装大门）', ancient: '安门', ruleEvent: 'anmen', needs: [], note: '按《门光星吉日》挑（大月、小月日子不同），庚寅日忌。选了大门朝向，今年逢岁破、三煞的不宜，本月冲朝向的不宜，当天冲朝向的稍有不利；填了宅主生日，冲宅主生肖的稍有不利。每季都有一方不宜安门，会注明，请师傅按大门朝向定。' },
       { id: 'anzao', label: '安灶', ancient: '安灶', ruleEvent: 'anzao', needs: [], note: '灶口朝哪边、要避开的方位，在推算「安灶方位」里看。' },
-      { id: 'banjia', label: '入宅（入伙）', ancient: '入宅、移徙', ruleEvent: 'banjia', needs: [], note: '依《入宅移居吉日》干支表、破日与九星所害、四离四绝；冲宅主生肖不宜。' },
-      { id: 'anchuang', label: '安床', ancient: '安床', ruleEvent: 'anchuang', needs: [], note: '依《安床吉日》。' },
+      { id: 'banjia', label: '入宅（入伙）', ancient: '入宅、移徙', ruleEvent: 'banjia', needs: [], note: '按《入宅移居吉日》列的日子挑，避开破日、九星凶日和四离四绝；冲宅主生肖的不宜。' },
+      { id: 'anchuang', label: '安床', ancient: '安床', ruleEvent: 'anchuang', needs: [], note: '按《安床吉日》列的日子挑。' },
     ],
   },
   // 开业开店日课（D-0023 第 20 点，G-02：原「开业日课」「开店日课」合成一个，进去勾要哪几项）：签约→装修开工→安门→拜神入伙→开张；
@@ -88,11 +88,11 @@ export const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     id: 'kaidian',
     label: '开业开店日课',
     items: [
-      { id: 'qiyue', label: '签约交易', ancient: '立契交易', ruleEvent: 'qiyue', needs: [], note: '租铺、买铺落订签约，或开业当天和客户签单：依《立契交易吉日》干支表、天德月德与执成日宜、破日与长短星忌。填了店主生日，冲店主生肖的日子不列。店门朝向不影响签约日，只用来排推荐时辰。' },
+      { id: 'qiyue', label: '签约交易', ancient: '立契交易', ruleEvent: 'qiyue', needs: [], note: '租铺、买铺落订签约，或开业当天和客户签单，都按《立契交易吉日》挑：天德、月德和执日、成日宜，破日、长短星忌。填了店主生日，冲店主生肖的日子不列。店门朝向不影响签约日，只用来排时辰。' },
       { id: 'dongtu', label: '装修开工', ancient: '动土', ruleEvent: 'zhuangxiu', needs: [], note: '按「室内装修」挑：只看日子，不论坐山；新建铺面要破土的，另看「破土动工」。' },
-      { id: 'anmen', label: '安门（装店门）', ancient: '安门', ruleEvent: 'anmen', needs: [], note: '依《门光星吉日》（大小月各有其日）、庚寅日忌。选了店门朝向，按朝向筛：今年朝向逢岁破、三煞不宜，本月冲朝向不宜，当天冲朝向稍有不利；填了店主生日，冲店主生肖的日子稍有不利。四季不作某方门只作提醒，请师傅按店门朝向自定。' },
-      { id: 'banjia', label: '拜神入伙', ancient: '入宅、移徙', ruleEvent: 'banjia', needs: [], note: '入伙（搬进铺子、安神拜神）按「搬家入宅」挑：《入宅移居吉日》干支表、破日与九星所害、四离四绝；选了店门朝向、填了店主生日，再按朝向、生年看。' },
-      { id: 'kaiye', label: '开业开张', ancient: '开张店肆', ruleEvent: 'kaiye', needs: [], note: '依《开张店肆吉日》干支表、成满开日宜、闭破日忌、九星开店所忌。填了店主生日，和店主生肖相冲的日子不列为候选，另有几种对店主不利的日子降一等；和店主生肖相合、逢店主禄或贵人、又没有不利的日子升一等。店门朝向对开业日没有影响，只用来排推荐时辰。' },
+      { id: 'anmen', label: '安门（装店门）', ancient: '安门', ruleEvent: 'anmen', needs: [], note: '按《门光星吉日》挑（大月、小月日子不同），庚寅日忌。选了店门朝向，今年逢岁破、三煞的不宜，本月冲朝向的不宜，当天冲朝向的稍有不利；填了店主生日，冲店主生肖的稍有不利。每季都有一方不宜安门，会注明，请师傅按店门朝向定。' },
+      { id: 'banjia', label: '拜神入伙', ancient: '入宅、移徙', ruleEvent: 'banjia', needs: [], note: '入伙（搬进铺子、安神拜神）按「搬家入宅」挑：用《入宅移居吉日》列的日子，避开破日、九星凶日和四离四绝；选了店门朝向、填了店主生日的，再看朝向和生年。' },
+      { id: 'kaiye', label: '开业开张', ancient: '开张店肆', ruleEvent: 'kaiye', needs: [], note: '按《开张店肆吉日》列的日子挑：成日、满日、开日宜，闭日、破日忌，再避开九星里忌开店的日子。填了店主生日，冲店主生肖的日子不列，碰上对店主不利的几种情形，差一些；和店主生肖相合、逢店主的禄或贵人、又没有不利的更好。店门朝向不影响开业日，只用来排时辰。' },
     ],
   },
   // 丧事日课（第八轮 F18，D-0035「推荐 B」）：成服、出殡、安葬三件按日子先后联排（同一天可以），各用选日子里同名事项的规则；
@@ -101,9 +101,9 @@ export const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     id: 'sangshi',
     label: '丧事日课',
     items: [
-      { id: 'chengfu', label: '成服（戴孝）', ancient: '成服', ruleEvent: 'chengfu', needs: [], note: '成服照礼办：旧礼在大殓以后，一般是过世后第三天（过世当天算第一天）；《协纪辨方书》说入殓、成服「各有礼制，不问阴阳」。这里从第三天（已过了就从今天）起列 5 天，按日子先后，等级照通书成服吉日表写，供参考；没填过世的日子从今天起列。' },
+      { id: 'chengfu', label: '成服（戴孝）', ancient: '成服', ruleEvent: 'chengfu', needs: [], note: '成服照礼办：旧礼在大殓以后，一般是过世后第三天（过世当天算第一天）；《协纪辨方书》说入殓、成服「各有礼制，不问阴阳」。下面从第三天起列 5 天，过了第三天或没填过世日子的，从今天起列；吉凶照通书的成服吉日表，供参考。' },
       { id: 'chubin', label: '出殡（移柩）', ancient: '出殡、移柩', ruleEvent: 'chubin', needs: [], note: '按离今天近的排；填了过世的人生日，冲过世的人生肖的差一些。' },
-      { id: 'anzang', label: '安葬（下葬）', ancient: '安葬', ruleEvent: 'anzang', needs: ['shan'], note: '与建房安葬日课的「安葬」挑法相同：候选依《安葬吉日》等古书合看；选了坟的坐山，按坐山筛；填了过世的人生日，另避天克地冲。另列《永吉通书》卷八该山本月安葬吉日与《剋择讲义》该山诸杀，供对照。' },
+      { id: 'anzang', label: '安葬（下葬）', ancient: '安葬', ruleEvent: 'anzang', needs: ['shan'], note: '按《安葬吉日》等古书合着看。选了坟的坐山，再看坐山合不合；填了过世的人的生日，再避开天克地冲的日子。另外列出《永吉通书》卷八这座山本月的安葬吉日、《剋择讲义》说的各种煞，供对照。' },
     ],
   },
   // 宝宝日课（第五轮裁决 38，G-19）：满月酒、剃胎头、百日；各项用选日子里同名事项的规则筛日（百日按满月酒），宝宝生日从「我家」带入。
@@ -112,7 +112,7 @@ export const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     label: '宝宝日课',
     items: [
       { id: 'manyue', label: '满月酒', ancient: '宴客', ruleEvent: 'manyue', needs: [], note: '填了宝宝生日，按宝宝的出生年看冲合，从满月那天（出生第 30 天）起挑。' },
-      { id: 'titai', label: '剃胎头', ancient: '剃头', ruleEvent: 'titai', needs: [], note: '填了宝宝生日，按宝宝的出生年看冲合，从满月那天起挑，满月逢丁日则提前一天开始看。' },
+      { id: 'titai', label: '剃胎头', ancient: '剃头', ruleEvent: 'titai', needs: [], note: '填了宝宝生日，按宝宝的出生年看冲合，从满月那天起挑，满月碰上丁日的，提前一天开始看。' },
       { id: 'bairi', label: '百日', ancient: '宴客', ruleEvent: 'bairi', needs: [], note: '百日宴和满月酒同是请客的喜宴，按满月酒的讲究挑；填了宝宝生日，从出生第 100 天起挑，排在满月之后。' },
     ],
   },

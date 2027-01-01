@@ -174,13 +174,13 @@ describe('在国外过年，一周做一件（N34）', () => {
   it('首页那两行：这周哪件；做好了收走，下周一换；除夕写国内零点是这边几点；国内没有；换年重来', async () => {
     const { abroad, abroadPut, abroadRow, abroadTodo } = await import('../src/services/abroad');
     const at = (d: string, tz = 'Europe/London', ls = {}) => { go(tz, `${d}T12:30:00`, { ...ls }); return [abroadTodo(d), abroadRow(d)]; };
-    expect(at('2026-12-23')).toEqual(['这周：回不回家，定下来', '除夕还有 44 天，这周做一件']);
+    expect(at('2026-12-23')).toEqual(['这周：回不回家，定下来', '离除夕还有 44 天，这周做一件']);
     abroadPut('2027', '回不回', '2026-12-23');
-    expect([abroadTodo('2026-12-23'), abroadRow('2026-12-23')]).toEqual(['', '除夕还有 44 天，这周的做好了']);
+    expect([abroadTodo('2026-12-23'), abroadRow('2026-12-23')]).toEqual(['', '离除夕还有 44 天，这周的做好了']);
     expect(abroadTodo('2026-12-28')).toBe('这周：寄东西回家');
     abroadPut('2027', '回不回');
     expect(abroadTodo('2026-12-23')).toBe('这周：回不回家，定下来');
-    expect(at('2027-01-01')).toEqual(['这周：寄东西回家', '除夕还有 35 天，这周做一件']);
+    expect(at('2027-01-01')).toEqual(['这周：寄东西回家', '离除夕还有 35 天，这周做一件']);
     expect(at('2027-02-05')).toEqual(['国内零点是这边下午 4 点', '今天除夕，国内零点是这边下午 4 点']);
     go('America/Los_Angeles', '2027-02-05T07:00:00');
     expect(abroadTodo('2027-02-05')).toBe('国内零点是这边早上 8 点');
@@ -195,7 +195,7 @@ describe('在国外过年，一周做一件（N34）', () => {
     // 去年做过的、说过不用的，到了明年从头来
     const old = { 'huangli.abroad.v1': { '2027|回不回': '2026-12-23', '2027|off': 'x' } };
     expect(at('2026-12-23', 'Europe/London', old)).toEqual(['', '']);
-    expect(at('2027-12-07', 'Europe/London', old)).toEqual(['这周：回不回家，定下来', '除夕还有 49 天，这周做一件']);
+    expect(at('2027-12-07', 'Europe/London', old)).toEqual(['这周：回不回家，定下来', '离除夕还有 49 天，这周做一件']);
     expect(abroad('2027-12-07')!.done('回不回')).toBe(false);
   });
   it('首页最上面那行：点了就去单子；妈妈生日排在前头的，小字写过年这件', async () => {

@@ -70,7 +70,7 @@ describe('C 区：推荐时辰', () => {
     expect(bestHours(hs).hours.map((h) => h.zhi)).toEqual(['巳']);
     expect(dayOthers(hs).flawed.map((h) => h.zhi)).toEqual(['未', '申']);
     expect(hourWhy(hs[2])).toContain('坐车、开车出远门犯忌');
-    expect(hourWhy(hs[1])).toContain('孤辰寡宿');
+    expect(hourWhy(hs[1])).toContain('孤辰、寡宿');
   });
   it('C-06：时段里没轮上的次吉另列', () => {
     const hs = [hour({ zhi: '巳' }), hour({ zhi: '辰', range: '07–09点', verdict: '次吉' })];
@@ -79,13 +79,13 @@ describe('C 区：推荐时辰', () => {
   it('A-20、C-08、C-31：交节前的时辰说清不作数；子时写前一天', () => {
     const note = '交节注意：巳时在 22:10 交小寒之前，仍属上个月（十一月）';
     const hs = [hour({ zhi: '巳', notes: [note] }), hour({ zhi: '子', range: '23–01点', verdict: '凶', notes: [note.replace('巳', '子')] })];
-    expect(jieSay(hs)).toMatch(/^这天 22:10 交小寒，交节以前的巳、子时仍属上个月，按上个月算的好坏见时辰盘，不推荐/); // 第六轮回归 C-20；第八轮 F20
+    expect(jieSay(hs)).toMatch(/^这天 22:10 交小寒，交节以前的巳、子时还算上个月，别挑；想看好坏，看时辰盘/); // 第六轮回归 C-20；第八轮 F20
     expect(hourLabel(hs[1])).toBe('子时（前一天 23 点到 1 点，半夜，交节前，按上月）'); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词 // 2026-12-19 钟点统一：原断言「前一天23点到1点」
     expect(jieSay([hour({})])).toBe('');
   });
   it('A-48：午宴、晚宴时辰全凶时不只说「落在不凶的时辰」', () => {
     const bad = ['午', '未', '酉', '戌'].map((zhi) => hour({ zhi, verdict: '凶' }));
-    expect(banquetLine(bad)).toMatch(/午宴（11–15 点）、晚宴（17–21 点）的时辰都标凶.*按习惯的时间开席就行；介意的另挑一天/); // 第九轮 S3（v7-T3）：不说「请师傅再看」
+    expect(banquetLine(bad)).toMatch(/午宴（11–15 点）、晚宴（17–21 点）的时辰都是凶.*按平常的钟点开席就行；介意的另挑一天/); // 第九轮 S3（v7-T3）：不说「请师傅再看」
     expect(banquetLine([hour({ zhi: '午', verdict: '吉' })])).toBe(BANQUET_LINE);
   });
   // fix15 T8（D-0023 补记 C-15：推荐了又叫人避开属错误）：改说出远门挑哪个

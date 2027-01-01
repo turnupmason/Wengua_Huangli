@@ -8,7 +8,8 @@ import { EVENT_LIST } from './almanacShared';
 import { CALENDAR_ONLY } from './flags';
 import { ZHI, dayGz, zhiAt, zi } from './ganzhi';
 import { kinAsk } from './kin';
-import { MULU } from './muluTable';
+import { lichunYear } from './lichun';
+import { MULU, OWN } from './muluTable';
 import { addDays, eveSay, iso, lunarMD, lunarSay, nextDays, nextLunarDay, nextTerm, TERMS, ymdSay } from './searchDays';
 import { doc, type Go } from './searchTerms';
 
@@ -114,14 +115,18 @@ function dayAt(k: string, from: string): string {
   };
   return [y0, y0 + 1].map(f[k]).find((d) => d >= from)!;
 }
+let own: Map<string, string> | undefined;
+/** 这一句单有答话的，照那句答；没有给 null */
+export const ownSay = (q: string, now: Date): string | null => { own ??= new Map(OWN.trim().split(/\r?\n/).map((l) => l.split(' | ') as [string, string])); const s = own.get(q.replace(/[？?。！!\s]+$/, '')); return s ? fillDay(s, now) : null; };
 /** 「{立春}」换成「下一次是2027年2月4日（周四）」；正好今天的说今天就是；「{=立春}」只写日子 */
 export function fillDay(say: string, now: Date, s = ''): string {
   const today = iso(now), from = yearOf(s, now);
   return say.replace(/\{(=?)([^}]+)\}/g, (_, eq: string, k: string) => {
     if (k === '除夕') return `${eq ? '' : '下一次是'}${eveSay(now).say}`;
+    if (k === '太岁' || k === '三煞') { const z = (lichunYear(iso(now)) + 8) % 12, y = `今年（${SHU[z]}年）`; return k === '太岁' ? `${y}太岁在${['正北', '东北', '东北', '正东', '东南', '东南', '正南', '西南', '西南', '正西', '西北', '西北'][z]}` : `${y}三煞在${'南东北西'[z % 4]}边`; }
     if (k === '腊月小') return eveSay(now).short ? '这个腊月没有三十，廿九就是除夕。' : '';
     const d = dayAt(k, from ?? today);
-    return eq ? ymdSay(d) : d === today ? '今天就是' : `${from ? `${from.slice(0, 4)}年的是${ymdSay(d).replace(/^\d+年/, '')}` : `下一次是${ymdSay(d)}`}`;
+    return eq ? ymdSay(d) : d === today ? '今天就是' : `${from ? `${from.slice(0, 4)}年的${/^\d/.test(k) ? '那天' : k}是${ymdSay(d).replace(/^\d+年/, '')}` : `下一次是${ymdSay(d)}`}`;
   });
 }
 
@@ -130,7 +135,7 @@ const SHU = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
 function mate(s: string): Mulu | null {
   const m = new RegExp(`属(?:相是)?([${SHU}])`).exec(s); if (!m || !/配|合|找|贵人|旺/.test(s) || new RegExp(`属?[${SHU}]`).test(s.replace(m[0], '')) || !/什么|啥|哪|谁/.test(s) || /今年|明年|年份|名字|起名|哪天|日子|颜色|数字|佛/.test(s)) return null;
   const i = SHU.indexOf(m[1]), z = ZHI[i], b = (n: number) => `属${SHU[(n + 24) % 12]}`;
-  return { say: `属${m[1]}的，老说法合得来的是${b(i + 4)}、${b(i + 8)}、${b(zi(zhiAt(13 - zi(z))))}（前两个是三合，后一个是六合）；相冲的是${b(i + 6)}。属相只看出生年一个字，合不合还看人处得来。`, go: [GO.合], w: '六合', rest: 0 };
+  return { say: `属${m[1]}的，老说法合得来的是${b(i + 4)}、${b(i + 8)}、${b(zi(zhiAt(13 - zi(z))))}（前两个是三合，后一个是六合）；相冲的是${b(i + 6)}。属相只看是哪一年生的，合不合，还要看两个人处不处得来。`, go: [GO.合], w: '六合', rest: 0 };
 }
 /** 现在是什么节气、下一个节气 */
 function nowTerm(s: string, now: Date): Mulu | null {

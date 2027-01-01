@@ -109,7 +109,7 @@ export default function AnzaoTool() {
           </p>
         )}
         <ShanPick at={at('shan')} value={form.shan} onChange={(s) => set({ shan: s, place: places.find((p) => p.name === form.place)?.shan === s ? form.place : '' })} />
-        <Bad at={at('nv')}><label><span>{tidy('女主人出生年份（选填）')}</span><Hint>{`管做饭的那一位。${fromSay(form.nv, '出生') || '填好年份，这里写明1月、2月初出生的该填哪年。'}`}</Hint><input inputMode="numeric" maxLength={4} placeholder="如：1975" value={form.nv} onChange={(e) => set({ nv: e.target.value.replace(/\D/g, '') })} /></label></Bad>
+        <Bad at={at('nv')}><label><span>{tidy('女主人出生年份（选填）')}</span><Hint>{`管做饭的那一位。${fromSay(form.nv, '出生') || '先填年份；1月、2月初出生的该填哪年，填好后这里会说明。'}`}</Hint><input inputMode="numeric" maxLength={4} placeholder="如：1975" value={form.nv} onChange={(e) => set({ nv: e.target.value.replace(/\D/g, '') })} /></label></Bad>
         <Bad at={at('year')}><label>哪一年安灶<Hint>{ke && form.year === String(zaoYear(ke)) ? `日课单里安灶定在${cnY(ke)}，${ke.startsWith(form.year) ? '先按这一年看' : `还没到立春，按${form.year}年看`}。` : fromSay(form.year, '装') || '填四位年份，如2027。'}</Hint><input inputMode="numeric" maxLength={4} value={form.year} onChange={(e) => set({ year: e.target.value.replace(/\D/g, '') })} /></label></Bad>
       </Form>
       <Live say={res ? '灶位已列出' : ''} />
@@ -175,7 +175,7 @@ export default function AnzaoTool() {
                 />
                 <ul className="fz-key k3">
                   <li><Tag tone="ji">宜</Tag><span>{tidy("宜安灶：灶放在这里好")}</span></li>
-                  <li><Tag tone="xiong">不宜</Tag><span>{tidy("不宜安灶：灶不放这里")}</span></li>
+                  <li><Tag tone="xiong">不宜</Tag><span>{tidy("不宜安灶：灶别放在这里")}</span></li>
                   {ring.length > goodOnly.length + badOnly.length && <li><Tag tone="ping">两说</Tag><span>{tidy("吉、凶两种说法都有，避开更稳妥")}</span></li>}
                 </ul>
               </More>
@@ -188,7 +188,7 @@ export default function AnzaoTool() {
                   <p>{tidy(`《剋择讲义》：按她的出生年推出「食神」（管饮食的吉星，书里叫遁真食神），是${z.dun}；和它相冲的${z.chong}日不安灶。往后三次${z.chong}日：${cnDays([0, 60, 120].map((n) => addDay(from, ((JIAZI.indexOf(z.chong) - JIAZI.indexOf(dayGz(from)) + 60) % 60) + n)), nowParts().date).join('、')}（每 60 天一次）。`)}</p>
                   <p>{tidy(`书上又说，冲她生肖的日子、时辰也不用：${z.zhiChong}日（生肖属${ANIMALS[ZHI.indexOf(z.zhiChong)]}的日子）、${PERIOD[z.zhiChong]}。`)}</p>
                   {/* 2026-12-17：《宗镜》说的好日子正好是冲她生肖的日子时，说清听哪一说（原来上面说避开、这里说好，前后打架） */}
-                  <p>{tidy(z.lu === z.zhiChong ? `《造命宗镜集》另说逢${z.lu}日、${z.lu}时安灶好；可${z.lu}正好冲她的生肖，两说相反，这里按避开算，稳妥些。` : `《造命宗镜集》另说逢${z.lu}日、${PERIOD[z.lu]}安灶好，挑日子时可以优先。`)}</p>
+                  <p>{tidy(z.lu === z.zhiChong ? `《造命宗镜集》说逢${z.lu}日、${z.lu}时安灶好，可${z.lu}正好冲她的生肖，还是避开稳妥。` : `《造命宗镜集》另说逢${z.lu}日、${PERIOD[z.lu]}安灶好，挑日子时可以优先。`)}</p>
                   <p>{tidy(`两部书都说安灶不用${TAIWEI.join('、')}这五种日子（每 60 天各轮到一次）。`)}</p>
                 </More>
               )}
@@ -199,12 +199,12 @@ export default function AnzaoTool() {
                   ? `水井：书上一条说宜开在房子的生旺方，一条逐个方向断吉凶（袁天罡断）。两条说法都合的是${words(jing.ok)}${jing.li.length ? `，其中${words(jing.li)}袁天罡断也说利` : ''}${shen.length ? `；${words(shen)}书上另说「透泉深」（泉水在深处）` : ''}。`
                   : `水井：按「宜开生旺方」和袁天罡断两条合看，没有两说都合的方位；袁天罡断自己说利的是${words(jing.yuan)}。`)}</p>
                 {/* 第三轮 6：原话字面吓人（「子上出颠人」「乾宫应坏腿」），主行只说白话，原话收进下面「书里怎么说」 */}
-                {jing.split.length > 0 && <p>{tidy(`${words(jing.split.map(([c]) => c))}：按生旺方可以，《剋择讲义》里的袁天罡断说这${jing.split.length > 1 ? '几' : '一'}方不利，不取。`)}</p>}
+                {jing.split.length > 0 && <p>{tidy(`${words(jing.split.map(([c]) => c))}：按生旺方可以，但《剋择讲义》里的袁天罡断说这${jing.split.length > 1 ? '几' : '一'}方不利，还是别选。`)}</p>}
                 <p>{tidy(`${jing.split.some(([, q]) => q.includes('兑方')) ? '' : '书上还说西边（兑方）宜静，不宜打井；'}井和灶不宜正对。`)}</p>
               </More>
               {jing.split.length > 0 && (
                 <More title="水井不取的方位，古书怎么说">
-                  <p>{tidy('《剋择讲义》里袁天罡断的原话，照录：')}</p>
+                  <p>{tidy('《剋择讲义》里袁天罡断的原话：')}</p>
                   {[...new Set(jing.split.map(([, q]) => q))].map((q) => <p key={q}>{tidy(`${words(jing.split.filter(([, x]) => x === q).map(([c]) => c))}：「${q}」`)}</p>)}
                 </More>
               )}

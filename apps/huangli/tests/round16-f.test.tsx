@@ -120,10 +120,10 @@ describe('选日子（F-09、F-10）', () => {
     });
     const route: PickRoute = { event: 'anzang' as EventId, month: '2026-12', date: null, bride: '', groom: '' };
     const r = render(<PickView entitlement="member" onRetryEntitlement={() => {}} initial={route} onRoute={() => {}} />);
-    await waitFor(() => expect(r.container.textContent).toContain('正在查后续日期'), { timeout: 20000 });
+    await waitFor(() => expect(r.container.textContent).toContain('正在往后找最近的'), { timeout: 20000 });
     expect(r.container.textContent).not.toMatch(/往后 12 个月也没有|丧事不能久等|最早要到/);
     release();
-    const retry = await r.findByText('后续日期查询失败。', { exact: false }, { timeout: 5000 });
+    const retry = await r.findByText('后面的日子没查到。', { exact: false }, { timeout: 5000 });
     expect(r.container.textContent).not.toMatch(/往后 12 个月也没有|丧事不能久等|最早要到/);
     fireEvent.click(retry.querySelector('button')!);
     await waitFor(() => expect(r.container.textContent ?? '').toMatch(/丧事不能久等/), { timeout: 20000 });

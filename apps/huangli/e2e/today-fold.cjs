@@ -41,7 +41,7 @@ async function ctx(opts) {
   const browser = await webkit.launch();
   const c = await browser.newContext({ ...(DEVS[opts.dev] || Object.values(DEVS)[0]), locale: 'zh-CN', timezoneId: opts.tz || 'Asia/Shanghai', ...(process.env.APP ? { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' } : {}) });
   if (process.env.APP) await c.addInitScript(require('./screens.cjs').NATIVE, { notify: 'granted' });
-  // App 里头一天会就地问一次「每晚 9 点说一声…要不要」（TodayExtras.tsx 的 AskDaily），只那一天占地方。默认量平常的日子（当作早几天问过了）；HL_FIRSTDAY=1 量头一天
+  // App 里头一天会就地问一次「每晚 9 点提醒我…要不要」（TodayExtras.tsx 的 AskDaily），只那一天占地方。默认量平常的日子（当作早几天问过了）；HL_FIRSTDAY=1 量头一天
   if (process.env.APP && !process.env.HL_FIRSTDAY) await c.addInitScript(() => { localStorage.getItem('huangli.askremind.v1') ?? localStorage.setItem('huangli.askremind.v1', JSON.stringify({ daily: '2026-01-01' })); });
   await c.addInitScript(([j, hol, fs, heavy, picked]) => { if (picked) localStorage.setItem('huangli.picked.v1', picked); localStorage.setItem('huangli.fs', fs); if (heavy) localStorage.setItem('huangli.often', JSON.stringify(['chuxing', 'titou', 'qiyue', 'banjia', 'kaoshi'])); if (j) localStorage.setItem('huangli.jia.v2', j); if (hol) localStorage.setItem('huangli.holiday', JSON.stringify(hol)); }, [opts.jia ? JSON.stringify({ cur: 0, sets: [opts.jia] }) : null, opts.hol || null, FS, !!process.env.HL_HEAVY, PICKED]);
   const p = await c.newPage();

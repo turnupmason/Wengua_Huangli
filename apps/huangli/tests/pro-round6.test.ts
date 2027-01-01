@@ -95,8 +95,8 @@ describe('D-0023 第 20 点：开业开店日课（G-02）', () => {
 
 describe('第 10 点、G-70：胎神、预产期', () => {
   it('预产期前后一个月的入宅、安床提醒；别的事不提', () => {
-    expect(dueNear({ due: '2027-04-10' }, 'anzao', '2027-04-17')).toContain('按实际情况商量安灶安排');
-    expect(dueNear({ due: '2027-04-10' }, 'banjia', '2027-04-17')).toBe('这天在预产期（4月10日）后 7 天，请家人按实际情况商量搬家安排（只作提醒）');
+    expect(dueNear({ due: '2027-04-10' }, 'anzao', '2027-04-17')).toContain('很近（后 7 天），安灶怎么安排，家里先商量好');
+    expect(dueNear({ due: '2027-04-10' }, 'banjia', '2027-04-17')).toBe('这天离预产期（4月10日）很近（后 7 天），搬家怎么安排，家里先商量好');
     expect(dueNear({ due: '2027-04-10' }, 'anchuang', '2027-03-20')).toContain('前 21 天');
     expect(dueNear({ due: '2027-04-10' }, 'anchuang', '2027-06-20')).toBe('');
     expect(dueNear({ due: '2027-04-10' }, 'kaiye', '2027-04-10')).toBe('');
@@ -157,7 +157,7 @@ describe('G-12 单子上的冲煞句点名', () => {
     // 寅日冲猴：女主人 1968 年（戊申）、妈妈都属猴
     const d = eventMonth('2027-01', 'banjia').days.find((x) => x.ganzhi[1] === '寅')!;
     const s = chongNamedLine(c, 'banjia', d.date, d.ganzhi, true);
-    expect(s).toMatch(/^冲猴（\S\S、\S\S正冲），煞北，属猴 .+ 岁者当天宜谨慎；/); // 第八轮 R12：两个正冲干支
+    expect(s).toMatch(/^冲猴（\S\S、\S\S正冲），煞北，属猴 .+ 岁的人当天多留意；/); // 第八轮 R12：两个正冲干支
     expect(s).toContain('女主人（属猴）、家里的妈妈（属猴）当天也留意');
     expect(chongNamedLine(c, 'banjia', d.date, d.ganzhi, false)).not.toContain('妈妈');
   });

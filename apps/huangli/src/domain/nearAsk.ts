@@ -74,5 +74,5 @@ function wordOf(s: string, w: string): string {
 export function missSay(raw: string, half: Half): string {
   const s = toJian(raw), ws = [...new Set(things(s).map((w) => wordOf(s, w)))].filter((w) => !/^[一\d]/.test(w)).slice(0, 2), pt = POINT.map(([re]) => new RegExp(`(?:${re.source})[边里儿面天个]?`).exec(s)?.[0]).find(Boolean), kind = kindOf(s);
   const what = ws.length > 1 ? `没找到把「${ws[0]}」和「${ws[1]}」放在一起说的` : ws[0] ? `没找到「${ws[0]}」${pt && !/^为|完|还是/.test(pt) && !pt.includes(ws[0]) ? pt : '这一问'}的说法` : '没找到这一问的说法';
-  return `收进来的书里，${what}。${/孕|怀胎|月子|产后|医院|药/.test(s) || kind === '孕妇' ? '身体上的事听医生的，别的照家里长辈的来就行。' : /手机|微信|电脑|头像|壁纸|路由|奶茶|外卖|[a-z]{3}/i.test(s) ? '这是后来才有的东西，老辈人没传下什么说法，照自己喜欢的来就行。' : /纳音|干支|[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]|[年月日时]柱|藏干|值日|星宿/.test(s) ? '' : half.length || kind ? '各地说法不一，照家里长辈的来就行。' : ''}`;
+  return `典籍里${what}。${/孕|怀胎|月子|产后|医院|药/.test(s) || kind === '孕妇' ? '身体上的事听医生的，别的照家里长辈的来就行。' : /手机|微信|电脑|头像|壁纸|路由|奶茶|外卖|[a-z]{3}/i.test(s) ? '这是后来才有的东西，老辈人没传下什么说法，照自己喜欢的来就行。' : /纳音|干支|[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]|[年月日时]柱|藏干|值日|星宿/.test(s) ? '' : half.length || kind ? '各地说法不一，照家里长辈的来就行。' : ''}`;
 }

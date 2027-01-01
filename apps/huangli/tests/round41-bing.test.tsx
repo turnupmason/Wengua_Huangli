@@ -90,7 +90,7 @@ describe('别的几条', () => {
   });
 });
 
-// r03h-P3：320 宽、超大字，「每晚 9 点说一声」和两颗钮放不下时，钮成组折到第二行，不压字（文字块不许缩到比字还窄）
+// r03h-P3：320 宽、超大字，「每晚 9 点提醒我」和两颗钮放不下时，钮成组折到第二行，不压字（文字块不许缩到比字还窄）
 it('每天说一声那格：两颗钮包成一组，字那块不缩', async () => {
   const css = (await import('node:fs')).readFileSync('src/ui/ForMe.css', 'utf8'), tsx = (await import('node:fs')).readFileSync('src/ui/TodayExtras.tsx', 'utf8');
   expect(css).toMatch(/\.fm-remind\.is-ask > p \{[^}]*min-width: min-content/);

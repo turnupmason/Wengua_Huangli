@@ -108,8 +108,8 @@ describe('已经过去的一件（N40-12）', () => {
   });
   it('还没到的日子因资料改了不在候选里，照旧要意见；师傅自己填的过去日子也照旧', () => {
     const c = (ch: object) => ({ ...AZ, choices: { anzang: ch } }) as unknown as Commission;
-    expect(finalizeProblems(c({ date: '2027-01-18', custom: true, fell: true }), '2027-01-10').join()).toContain('须写明意见');
-    expect(finalizeProblems(c({ date: '2027-01-18', custom: true }), '2027-01-22').join()).toContain('须写明意见');
+    expect(finalizeProblems(c({ date: '2027-01-18', custom: true, fell: true }), '2027-01-10').join()).toContain('里写明意见');
+    expect(finalizeProblems(c({ date: '2027-01-18', custom: true }), '2027-01-22').join()).toContain('里写明意见');
     expect(finalizeProblems(c({ date: '2027-01-18', custom: true, fell: true }), '2027-01-22')).toEqual([]);
   });
 });

@@ -129,7 +129,7 @@ export function PickThis({ typed, event, date, label, swapTo, driveUp, onDone, f
       {!at.length && !fixedHome && holdOn(date, today) && event !== 'kaoshi' && event !== 'qiuyi' && !byCourt(event, label) && !isSang(label) && <p className="pick-small">{held
         ? <>{tidy(`先放着${!held.at ? '，不催你了' : held.now ? '' : `，${dateLabel(held.at).replace(/^\d{4}年/, '')}在「今日」页问你一声${slowHold(event, held.name) && held.asks.length > 2 ? '，往后每月一回' : ''}`}。月历上这天圈着。`)}<button type="button" className="dj-inline" onClick={() => dropHold(held)}>不用问了</button></>
         : <button type="button" className="dj-inline" onClick={async () => holdDay(event, date, name ?? dayName(event, label), today, await import('../services/remind').then((m) => m.workDay()).catch(() => undefined))}>先放着，到时问我</button>}</p>}
-      {held && !at.length && <Suspense fallback={null}><RemindMe kind="picked" how="那天上午手机上也说一声" bare /></Suspense>}
+      {held && !at.length && <Suspense fallback={null}><RemindMe kind="picked" how="那天上午手机上也提醒你" bare /></Suspense>}
       {home && <p>{tidyUser(home)}</p>}
       <p role="status">{tidy((it && sos ? '' /* 写在格子底下了 */ : on || !say.includes('倒数') /* 点了「已经办完了」就不再倒数 */ ? say : '') || (!on && at.length && !from /* 换日子时页顶已说还定在哪天（r31h-2） */ && !exam /* 考试那张卡下面紧接着就有「已定」那一行 */ ? `${label}已经定了 ${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && !car && it.name !== '返程' && MORE[event] && tidy(/面试$/.test(it.name) ? MORE[event].replace('科目', '面试') : MORE[event])}</p>
       {on && at.length > 1 && <Pins lead="还定了" xs={mine.filter((x) => x !== it)} />}
@@ -140,7 +140,7 @@ export function PickThis({ typed, event, date, label, swapTo, driveUp, onDone, f
       {event === 'chuxing' && <DriveAsk date={it || driveDay(date) ? date : undefined} clocked={!!it} up={driveUp} />}
       {it && event === 'kaiye' && date > today && <p className="pick-small"><a href={forShop(`#/pro?new=kaidian&kaiye=${date}`, shopOf(it.name))}>{withGo('签约、装修、安门想一起排，用日课单')}</a></p> /* 34h-1 */}
       {writing === 'end' && nameBox}
-      {it && <p className="pick-small">{date !== today && finBtn('dj-inline')}{swapTo ? <button type="button" className="dj-inline" onClick={swapTo}>换一天</button> : <a href={`#/pick?e=${event}&m=${date.slice(0, 7)}`}>换一天</a>}{!writing && !((exam || open1) && it.name === base) && !it.sang && !isSang(label) && !FIXED_NAME.test(it.name) && <button type="button" className="dj-inline" onClick={() => write('end')}>改名字</button>}<button type="button" className="dj-inline" onClick={() => { const cal = old([date]), ok = dropPicked(event, date); /* 去掉以后就查不到放没放过手机日历了 */ if (ok && onDrop) onDrop({ ...it, cal: !!cal }); else done(ok, at.length > 1 ? `这天取消了，别的照旧倒数。${cal}` : `已取消，今日页不再倒数。${cal}`); }}>取消定日</button></p>}
+      {it && <p className="pick-small">{date !== today && finBtn('dj-inline')}{swapTo ? <button type="button" className="dj-inline" onClick={swapTo}>换一天</button> : <a href={`#/pick?e=${event}&m=${date.slice(0, 7)}`}>换一天</a>}{!writing && !((exam || open1) && it.name === base) && !it.sang && !isSang(label) && !FIXED_NAME.test(it.name) && <button type="button" className="dj-inline" onClick={() => write('end')}>改名字</button>}<button type="button" className="dj-inline" onClick={() => { const cal = old([date]), ok = dropPicked(event, date); /* 去掉以后就查不到放没放过手机日历了 */ if (ok && onDrop) onDrop({ ...it, cal: !!cal }); else done(ok, at.length > 1 ? `这天取消了，别的照旧倒数。${cal}` : `已取消，「今日」不再倒数。${cal}`); }}>取消定日</button></p>}
     </section>
   );
 }

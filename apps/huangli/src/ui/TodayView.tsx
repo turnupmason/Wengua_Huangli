@@ -258,16 +258,16 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
       return <button key={id} type="button" className="is-often" onClick={() => onPick(id, next ?? date)} aria-description={next ? `${nameOf(id)}：定了${cnDay(next)[0].slice(5)}，点开看那天` : `${nameOf(id)}：${did}，点开看看`}>{n}<b className={rest || badNext.includes(`${id}|${next}`) ? '' : 'is-yi'}>{next === date ? (id === 'kaoshi' && day === '今天' && nowClock().h >= 18 ? (/面试/.test(name ?? '') ? '面过了' : '考过了') /* N07d-2 */ : `就是${day}`) : next ? <>定 <span className="alm-nw">{shortDay(next, near)}</span></> : did}</b></button>;
     }
     // 日子定死的考试、看病不劝改天（第十轮复测 p01-N2）
-    if (allOff && DATED[id]) return <button key={id} type="button" className="is-often" onClick={() => onPick(id, date)} aria-description={`${nameOf(id)}：${day}按这件事合看是${t!.tier}，日子定了的${DATED[id]}，点开看${day}`}>{short(id)}<b>{DATED[id]}</b></button>;
+    if (allOff && DATED[id]) return <button key={id} type="button" className="is-often" onClick={() => onPick(id, date)} aria-description={`${nameOf(id)}：${day}办这件事算${t!.tier}，日子定了的${DATED[id]}，点开看${day}`}>{short(id)}<b>{DATED[id]}</b></button>;
     if (clash.includes(id)) return <button key={id} type="button" className="is-often" onClick={() => onPick(id, date)} aria-description={`${nameOf(id)}：${day}冲你，另挑日子，点开看哪天合适`}>{short(id)}<b>冲你</b></button>;
     const gd = allOff && !early(id) ? goodDay(id) : undefined;
     if (allOff && !early(id)) return (
-      <button key={id} type="button" className="is-often" onClick={() => onPick(id, gd?.d)} aria-description={`${nameOf(id)}：${day}按这件事合看是${tierWord(t!.tier, id)}${t!.none ? '，没有能用的时辰' : ''}，${gd ? `最近${GOOD.has(gd.t) ? '的好日子' : '可考虑的'}是${cnDay(gd.d)[0].slice(5)}（${gd.t}），点开看那天` : gd === null ? '半年内没有合适的，点开看看' : '正在找最近的好日子'}`}>
+      <button key={id} type="button" className="is-often" onClick={() => onPick(id, gd?.d)} aria-description={`${nameOf(id)}：${day}办这件事算${tierWord(t!.tier, id)}${t!.none ? '，没有能用的时辰' : ''}，${gd ? `最近${GOOD.has(gd.t) ? '的好日子' : '可考虑的'}是${cnDay(gd.d)[0].slice(5)}（${gd.t}），点开看那天` : gd === null ? '半年内没有合适的，点开看看' : '正在找最近的好日子'}`}>
         {short(id)}<b className={gd && GOOD.has(gd.t) ? 'is-yi' : ''}>{gd ? <><span className="alm-nw">{shortDay(gd.d, near)}</span> <span className="alm-nw">{gd.t}</span></> : gd === null ? '半年内没有' : failed || soon.failed ? '看别天' : '…'}</b>
       </button>
     );
     return (
-      <button key={id} type="button" className="is-often" onClick={() => onPick(id, date)} aria-description={`${nameOf(id)}${early(id) ? `：还没满月（满月是${cnDay(myDay)[0].slice(5)}）` : t ? `：${day}按这件事合看是${tierWord(t.tier, id)}${t.none ? (id === 'chuxing' ? '，照常走' : '，没有能用的时辰') : ''}` : ''}，${noPair(id) ? '填两人的生肖就按你们算，点开挑日子' : '点开看为什么、这个月哪天合适'}`}>
+      <button key={id} type="button" className="is-often" onClick={() => onPick(id, date)} aria-description={`${nameOf(id)}${early(id) ? `：还没满月（满月是${cnDay(myDay)[0].slice(5)}）` : t ? `：${day}办这件事算${tierWord(t.tier, id)}${t.none ? (id === 'chuxing' ? '，照常走' : '，没有能用的时辰') : ''}` : ''}，${noPair(id) ? '填两人的生肖就按你们算，点开挑日子' : '点开看为什么、这个月哪天合适'}`}>
         {/* 第九轮 D1（ios17-1）：白天没有能用时辰的不单标「平」「次吉」（下面一句又说没时辰，读着打架），标「无时辰」 */}
         {short(id)}{early(id) ? <b>{shortDay(myDay, near)}</b> /* 第十轮复测 p15-N1：写哪天满月，不写「未满月」 */ : !t ? <b>{noPair(id) || !loading ? '看日子' : '…'}</b> /* 没有等级的不空着：结婚没填两人属相算不了、断网取不到 */ : (t.none && id !== 'kaoshi' && id !== 'chuxing' && !/凶/.test(t.tier) ? <b data-tier="平">另挑</b> /* 第十轮 p28-5：「无时辰」像没加载出来 */ : <b data-tier={t.tier} className={GOOD.has(t.tier) && !past(id, t) ? 'is-yi' : ''}>{past(id, t) ? <><span className="alm-nw">{t.tier}</span> <span className="alm-nw">钟点过了</span></> : id === 'titou' && GOOD.has(t.tier) && t.only?.match(/\d+–\d+ 点/g)?.length === 1 ? <><span className="alm-nw">{t.tier}</span> <span className="alm-nw">{tidy(/\d+–\d+ 点/.exec(t.only)![0])}</span></> : tidy(id === 'kaoshi' ? '照常考' /* 考试的日子是定的，不写凶（N11-新3） */ : id === 'yanke' && off(id) ? '照常约' /* 平常见面吃饭不用挑，摆酒席才挑（L03-3：「约饭 大凶」和「和人 顺」打架） */ : tierWord(t.tier, id)) /* r02-5：理发、洗澡这类小事不写「凶」 */}</b>)}
       </button>
@@ -318,7 +318,7 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
       {/* 标「凶」的不再跟一句没时辰（等级已说不宜），只说标「无时辰」的那几件 */}
       {/* 第九轮 iOS 终版：理发、洗澡、看病、考试没时辰的总评已点名（连交节那半句），这里只补总评没说的几件，说「也」，两处列的事不再对不上 */}
       {!allOff && ((xs) => ((rest) => rest.length > 0 && <p className="today-often-tip">{tidy([rest.map(short).join('、'), day, xs.length > rest.length ? '也没有合适的时辰，另挑一天。' : `没有合适的时辰${jieTail.replace('这几件', rest.length > 1 ? '这几件' : '它')}，另挑一天。`])}</p>)(xs.filter((id) => !SMALL_IDS.includes(id))))(noneIds.filter((id) => !/凶/.test(tierOn(id)?.tier ?? '')))}
-      {fixedBad.some((id) => id === 'qiuyi' || member || !allOff) && <p className="today-often-tip">{tidy([[fixedBad.includes('kaoshi') && (member || !allOff) && `考试的日子是定的，照常去考${member && !tierOn('kaoshi')?.none ? '，点它挑时辰' : '' /* 第十轮复测 p01-N2：时辰会员才看得到，免费不这么说 */}` /* 第十轮：少两个字，「大」字号收成一行；D-0037 Q7 B：先说照常去，等级在上面的格子里；第九轮 iOS 终版：收成一行，首屏「忌」回到底栏上方 */, fixedBad.includes('qiuyi') && '看病听医院安排，不必择时'].filter(Boolean).join('；'), "。"])}</p>}
+      {fixedBad.some((id) => id === 'qiuyi' || member || !allOff) && <p className="today-often-tip">{tidy([[fixedBad.includes('kaoshi') && (member || !allOff) && `考试的日子是定的，照常去考${member && !tierOn('kaoshi')?.none ? '，点它挑时辰' : '' /* 第十轮复测 p01-N2：时辰会员才看得到，免费不这么说 */}` /* 第十轮：少两个字，「大」字号收成一行；D-0037 Q7 B：先说照常去，等级在上面的格子里；第九轮 iOS 终版：收成一行，首屏「忌」回到底栏上方 */, fixedBad.includes('qiuyi') && '看病听医院安排，不用挑时辰'].filter(Boolean).join('；'), "。"])}</p>}
       {edit && (
         <div className="today-often-pick">
           {/* 第七轮 J1：不说「古书说宜」——月忌本身不管这几件，但别的书这天另说不宜的，等级照样标出来 */}
@@ -837,7 +837,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
             <Ahead today={today} say={tmSay} up={eve} onDay={goTop} onPick={onPick}>{born ? Fa && <Fa member={member} onDay={goTop} up={eve} /> : Go && <Go today={today} />}</Ahead>
             {Nian && <Nian today={today} />}
             {Ta && <Ta />}
-            {(!born || !readFamily().length || overseas()) && <nav className="go-rows" aria-label="提醒">{((row) => (Call && overseas() ? <Call today={today}>{row}</Call> /* 在国外、记过家里人的，换成下次给谁打电话 */ : row))(!readFamily().length && <a href="#/wode"><b>家里的日子</b>{withGo('生日、忌日，到时说一声')}</a>)}{!born && <a href="#/tixing?to=day"><b>每天说一句</b>{withGo('早上说今天，晚上说明天')}</a> /* 没填生日的第 1 天也找得到（N09-4） */}</nav>}
+            {(!born || !readFamily().length || overseas()) && <nav className="go-rows" aria-label="提醒">{((row) => (Call && overseas() ? <Call today={today}>{row}</Call> /* 在国外、记过家里人的，换成下次给谁打电话 */ : row))(!readFamily().length && <a href="#/wode"><b>家里的日子</b>{withGo('生日、忌日，到时提醒你')}</a>)}{!born && <a href="#/tixing?to=day"><b>每天说一句</b>{withGo('早上说今天，晚上说明天')}</a> /* 没填生日的第 1 天也找得到（N09-4） */}</nav>}
             {Shun && !eve /* 夜里跟着上面明天那张 */ && <Shun />}
             {TearGo && <TearGo />}
           </>}
@@ -865,7 +865,7 @@ const EXPLAIN: Record<string, string> = {
   tianmen: '古书说「贵人登天门」的时辰凶神都会躲开，是选时辰的头一件事；同时又犯五不遇这类忌的，就只是一般。白天、夜里各看一位贵人，所以可能有两个时辰。',
   wubuyu: '「五不遇」是不顺的时辰，办事、出门尽量避开。',
   jielu: '「截路空亡」只忌走陆路出门，办事易受阻；坐船、修造、安葬不忌。',
-  fangwei: '喜神、财神、贵神每天在不同方向。喜神管喜事，迎亲、出门时常先朝喜神的方向走第一步、车头朝这边，那天不宜往喜神方的换财神方；财神管钱财，求财、开张时坐下来面朝财神的方向；贵神主贵人相助，求人办事、见上司时可朝这边。都是旧俗讨个好意头。',
+  fangwei: '喜神、财神、贵神每天在不同方向。喜神管喜事，迎亲、出门时常先朝喜神的方向走第一步、车头朝这边，碰上那天不宜往喜神方向走的，就改朝财神的方向；财神管钱财，求财、开张时坐下来面朝财神的方向；贵神主贵人相助，求人办事、见上司时可朝这边。都是旧俗，讨个好彩头。',
   zhuyue: '明代朱权的逐日吉凶表：「天和、地和、人和」最好，「天宁、地宁、人宁」次之，遇「建、破、天罡、河魁、受死」宜避开。',
   taishen: '胎神是旧说护着胎儿的神，每天、每月待在家里不同的地方。家有孕妇，这些地方、这个方位不宜动土、钉钉子、搬重物、修整。',
   jinfu: '《玉匣记》金符经的九颗星（妖星、惑星、禾刀、煞贡、直星、卜木、角己、人专、立早）按日轮值，三颗吉星、六颗凶星，主要管修造、嫁娶、开店、上任。和上面的紫白九星不是一回事。',
@@ -958,7 +958,7 @@ function TodayHours({ date, z, error, go, clock, big, late = false, cut = '' }: 
   const showHours = (list: string[]) => clockSay(list).map((x, i, a) => <span key={x} style={{ display: 'inline-block' }}>{hourText(x + (i < a.length - 1 ? '、' : ''))}</span>); // 一个时辰连它的钟点一起挪行，比一行还长才在里头折
   const hrs = (re: RegExp) => z?.hours.filter((h) => re.test(h.verdict) && !jieTag(h) && !offZhi.has(h.zhi)).map((h) => h.zhi) ?? [];
   const ok = hrs(/吉/).filter((x) => !best.includes(x) && !(isToday && hourGone(x, clock.h)));
-  const away = (xs: string[]) => { const b = xs.filter((x) => farZhi.has(x)); const rank = ['次吉', '吉', '大吉'], lv = (x: string) => rank.indexOf(z?.hours.find((h) => h.zhi === x)?.verdict ?? ''), same = xs === ok ? b.filter((x) => lv(x) >= rank.indexOf(g.level)) : [], top = same.length ? rank[Math.max(...same.map(lv))] : ''; /* 一样是大吉却没列在最好里，说清为什么（r27b-D2、r27d-3） */ return b.length ? `；跑长途避开${b.map((x) => `${x}时`).join('、')}${same.length ? `，${same.length < b.length ? `${same.map((x) => `${x}时`).join('、')}` : ''}办别的事${top === g.level ? '也' : ''}是${top}，只是先列不用避的` : ''}` : ''; };
+  const away = (xs: string[]) => { const b = xs.filter((x) => farZhi.has(x)); const rank = ['次吉', '吉', '大吉'], lv = (x: string) => rank.indexOf(z?.hours.find((h) => h.zhi === x)?.verdict ?? ''), same = xs === ok ? b.filter((x) => lv(x) >= rank.indexOf(g.level)) : [], top = same.length ? rank[Math.max(...same.map(lv))] : ''; /* 一样是大吉却没列在最好里，说清为什么（r27b-D2、r27d-3） */ return b.length ? `；跑长途避开${b.map((x) => `${x}时`).join('、')}${same.length ? `，${same.length < b.length ? `${same.map((x) => `${x}时`).join('、')}` : ''}办别的事${top === g.level ? '也' : ''}是${top}` : ''}` : ''; };
   const bad = hrs(/凶/);
   // 第四轮 A-25：这天忌出行时，「出远门」那行先说不宜
   const { leaf, far, noFar } = useNoFar(date);

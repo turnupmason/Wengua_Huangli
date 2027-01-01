@@ -61,7 +61,7 @@ export function useCheckout(id: string, member: boolean, refresh: Refresh) {
     try {
       const result = await store.buy(product);
       if (result.cancelled) return update(id, empty);
-      if (result.error === 'product-not-found') return update(id, { error: '套餐暂不可用，未扣款。请稍后重试。' });
+      if (result.error === 'product-not-found') return update(id, { error: '这个套餐现在买不了，没有扣款，请稍后再试。' });
       if (!result.ok) throw Error('checkout');
       if (store.isTest) return update(id, { message: '开发测试购买，未扣款；服务器上的会员状态仍由开发开关决定。' });
       update(id, { pending: 'purchase' });
@@ -83,11 +83,11 @@ export function useCheckout(id: string, member: boolean, refresh: Refresh) {
       update(id, {
         pending: previous?.pending,
         error: answer?.status === 'free' || store.isTest
-          ? `没有找到可恢复的购买。请换回开通时用的${isNative() ? '苹果账户和' : ''}问卦账号再试。`
-          : '暂时无法核对会员状态，请稍后再试。',
+          ? `没找到以前买过的记录。请换回开通时用的${isNative() ? '苹果账户和' : ''}问卦账号再试。`
+          : '现在查不到会员状态，请稍后再试。',
       });
     } catch {
-      update(id, { pending: previous?.pending, error: '恢复购买未完成，请检查网络后重试。' });
+      update(id, { pending: previous?.pending, error: '没恢复成，看看网络再试一次。' });
     }
   }
 

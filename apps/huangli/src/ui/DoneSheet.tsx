@@ -13,7 +13,7 @@ import { OLD, Say } from './Say';
 import { withGo, tidy, tidyUser } from './tidy';
 
 export { NOTE_KEY, NOTE_MAX };
-const MINE = '这句不存，下回的单子、提醒里也不写。平常的话，换个说法就能写。';
+const MINE = '这句不存，下回的单子、提醒里也不写。要是没别的意思，换个说法就能写。';
 export function DoneSheet({ x, today }: { x: DoneItem; today: string }) {
   const [notes, setNotes] = useState(readNotes), [err, setErr] = useState(false);
   const rows = [x, ...doneDates(today).filter((y) => sameRun(x, y))].sort((a, b) => a.date.localeCompare(b.date)), next = openDates(today).find((y) => sameRun(x, y));

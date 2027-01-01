@@ -72,7 +72,7 @@ export function YearResults({ cert, data, all, days, event, today, label, span, 
       {(flat.length > 0 || (weekend && allFlat > 0)) && (
         <>
           <h3>可考虑（{flat.length} 天，都有些不足）</h3>
-          {flat.length ? <ul>{flat.map((d, k) => row(d, firstV(flat, d, k), tierOf(d), rowNote(d)))}</ul> : <p className="alm-why-note">{tidy([wkWord, "没有可考虑的日子（工作日里有 ", allFlat, " 天，取消「只看", wkWord, "」可见）。"])}</p>}
+          {flat.length ? <ul>{flat.map((d, k) => row(d, firstV(flat, d, k), tierOf(d), rowNote(d)))}</ul> : <p className="alm-why-note">{tidy([wkWord, "没有可考虑的日子（工作日里有 ", allFlat, " 天，取消「只看", wkWord, "」就能看到）。"])}</p>}
         </>
       )}
       {relief.length > 0 && (
@@ -80,20 +80,20 @@ export function YearResults({ cert, data, all, days, event, today, label, span, 
           {/* 第五轮 F-78：标题说人话；F-29：「大门朝 X，房子坐的那一方」只说一次；F-35：印章写实际等级 */}
           <h3>如果不算「{reliefWhy.short}」{reliefN > 1 ? `这${reliefN === 2 ? '两' : reliefN}条` : '这一条'}，这些周末可以考虑（只作参考）</h3>{/* fix16 B3-18（y3）：和下面「如果不算这两条」同一说法、同一条数 */}
           <p className="alm-why-note">{tidy(["下面这些周末只犯了", reliefWhy.long, "，括号里是不算这一条时的结论；要不要办，可以请择日师看。"])}</p>
-          <ul>{relief.slice(0, 12).map((d) => row(d, `实际：凶（不算这一条时${d.tier}）`, '凶'))}</ul>
+          <ul>{relief.slice(0, 12).map((d) => row(d, `实际：凶（不算这一条，是「${d.tier}」）`, '凶'))}</ul>
         </>
       )}
       {downOne.length > 0 && (
         <>
-          <h3>婚嫁降等后为「凶」的周末</h3>
-          <p className="alm-why-note">{tidy(`${span}里没有符合条件的周末。下列日期因婚嫁条件降等，实际等级仍是凶。括号里是未计入这些条件时的等级。`)}</p>
+          <h3>碰上婚嫁讲究、算成「凶」的周末</h3>
+          <p className="alm-why-note">{tidy(`${span}里没有合适的周末。下面这些周末是碰上婚嫁的讲究才算成「凶」，括号里是不算这些讲究时的等级。`)}</p>
           <ul>{downOne.slice(0, 12).map((d) => row(d, `实际：凶（降等前${d.tier}）`, '凶', d.why.map(mildHun).join('；')))}</ul>
         </>
       )}
       {tui.length > 0 && (
         <>
           <h3>{grave ? '丧事不能等：退一步可用的几天' : (event === 'jiaqu' ? '退一步：只犯一条的日子' : '退一步：只犯整年一条的日子')}（等级没有放宽）</h3>
-          <p className="alm-why-note">{tidy([grave ? `${span}一天都没有。下面是不算${FEN_ZUO}整年那几条时不凶、离今天最近的几天；可以先请师傅看能不能调整兼向，调不了的民间常先暂厝，请和师傅商量。` : `${span}一天都没有。下面这些日子只犯了整年的一条${event === 'jiaqu' ? '（或对新人、长辈不利的月份一条）' : ''}，其余都吉（右边是不算这一条时的等级）。`, "实际等级仍是凶，这是退一步的选择，办不办请自己斟酌，或请择日师看。"])}</p>
+          <p className="alm-why-note">{tidy([grave ? `${span}一天都没有。下面几天离今天最近，除了${FEN_ZUO}整年犯的那几条，别的都不凶。可以先请师傅看看能不能调整兼向；调不了的，民间常先暂厝。` : `${span}一天都没有。下面这些日子只犯了整年的一条${event === 'jiaqu' ? '（或对新人、长辈不利的月份一条）' : ''}，其余都吉（右边是不算这一条时的等级）。`, "实际等级仍是凶，这是退一步的选择，办不办请自己斟酌，或请择日师看。"])}</p>
           {/* 1.26.0（D-0022 第 6 点）：婚嫁写明是哪一条、有几部书不讲究 */}
           {/* 第九轮 X11（w6-R3）：丧事写的是「离今天最近的几天」，就按日子先后列（俗忌那天在理由里说） */}
           <ul>{(grave ? [...tui].sort((a, b) => (a.date < b.date ? -1 : 1)) : tui).map((d) => row(d, `实际：${tierOf(d)}（不算这${d.zonghe!.unYear!.why.length > 1 ? '几' : '一'}条时${d.zonghe!.unYear!.tier}）`, tierOf(d), oneHead([...d.zonghe!.unYear!.why.map((w) => `${yearWhyPlain(w, grave)}${hunLax(w) ? `（${hunLax(w)}）` : ''}`), ...(grave && sujiNames(d.cautions)[0] ? [`又逢${sujiNames(d.cautions)[0]}`] : [])])))}</ul>

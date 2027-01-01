@@ -35,7 +35,7 @@ export function saidShort(t: { say: string; mute?: true }, left?: string[]): str
   return [main, big].filter(Boolean).join('；').slice(0, SAID_MAX);
 }
 /** 存下的那句说没说「吉利」（talk.ts JI_HEAD、JI_SMALL 的开头）：对不对得上只照说过的数。 */
-export const saidJi = (s: string) => /日子吉利|好日子|日子好|平常事(吉利|好办)|平常小事好/.test(s);
+export const saidJi = (s: string) => /日子吉利|好日子|日子好|平常事(吉利|好办)|平常小事好|今天办(平常的事|点小事)不错/.test(s);
 /** 那天黄历叫大事另挑日子：照存下的那句认，和下面一行行列出来的对得上数；以前记的没有那句，看 b。 */
 const saidNo = (x: Shun) => (x.s ? !!x.b?.startsWith('逢') || (/(大事|要紧的事)[^；]*(另挑|换一天|别排|往后放|不赶|再办)/.test(x.s) && !/还能办|可以，别的大事/.test(x.s)) : !!x.b);
 /** 问哪天：下午五点以前问昨天，以后问今天。23 点以后还是问今天（按日历日，不按子时换日）。 */
@@ -98,7 +98,7 @@ export function shunSays(all: Shuns, zhi = ''): string[] {
     else {
       // 相差一成半以内才叫差不多（1/3 对 9/16 差两成多，不叫差不多）。问的是准不准，先答准不准
       const d = gap(s);
-      out.unshift(d >= 0.3 ? '对得上，对你说得挺准。' : d >= 0.15 ? '大致对得上。' : d > -0.15 ? '两边差不多，说不上准不准。' : '和说的反过来，对你说得不准。');
+      out.unshift(d >= 0.3 ? '对得上，对你说得挺准。' : d >= 0.15 ? '大致对得上。' : d > -0.15 ? '两边差不多，说不上准不准。' : '正好说反了，对你不准。');
     }
   }
   if (s) out.push(sum);

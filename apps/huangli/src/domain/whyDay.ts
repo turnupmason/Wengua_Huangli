@@ -19,7 +19,7 @@ export function whyDay(f: Pick<AlmanacLeafData, 'lunarLabel' | 'ganzhi' | 'jianc
   const said = (o.lead ?? '').split('大事')[0], named = [...NICE.keys()].filter((l) => said.includes(l) && /吉/.test(tiers?.[NICE.get(l)!] ?? '')).sort((a, b) => said.indexOf(a) - said.indexOf(b));
   // 首句没说「还能办」的，别的吉的大事一起说；说了的，放在后面单说为什么还能办。叫法只用首句那几样（安床、买房不举）
   const can = /还能办|可以，别的大事/.test(o.lead ?? ''), ok = nice(bigOk(tiers)).filter((l) => !named.includes(l)).slice(0, 2), good = can ? named : [...named, ...ok];
-  if (good.length) out.push(`${good.join('、')}${day}几部书合起来看是吉的`);
+  if (good.length) out.push(`几部书合起来看，${day}${good.join('、')}是吉的`);
   if (o.me) out.push(`${day}是${f.ganzhi[1]}日，正好冲属${f.chong}的，${o.me}属${f.chong}，所以大事另挑`);
   // 后面另说理发逢什么的，这里不先说「理发不在内」（r33e-4）
   const asked = /月忌|杨公忌/.exec(o.q ?? '')?.[0];
@@ -33,22 +33,22 @@ export function whyDay(f: Pick<AlmanacLeafData, 'lunarLabel' | 'ganzhi' | 'jianc
   if (!out.length) {
     // 有宜办的先说宜办的，不说「没有哪件特别合适」：下一行就写着宜什么（N14f-1、N19f-2）
     const bad = commonJi(f.ji.map(showLabel)).slice(0, 3).map((l) => nice([l])[0] ?? l).join('、'), good = nice(EVENT_LIST.filter((e) => /吉/.test(tiers?.[e.id] ?? '')).map((e) => showLabel(e.label))).slice(0, 3), dark = f.huangHei === '黑道' ? `${day}是黑道日，老说法里凶神当值，办大事差一些` : '';
-    out.push([dark, named.length || dark ? '' : good.length ? `${good.join('、')}${day}几部书合起来看是吉的` : `${day}几部书合起来看，没有哪件大事特别合适`, bad && `书上点名忌${bad}`].filter(Boolean).join('；') || `别的大事${day}没有特别合适的`);
+    out.push([dark, named.length || dark ? '' : good.length ? `几部书合起来看，${day}${good.join('、')}是吉的` : `${day}几部书合起来看，没有哪件大事特别合适`, bad && `书上点名忌${bad}`].filter(Boolean).join('；') || `别的大事${day}没有特别合适的`);
   }
   if (o.ask && /吉/.test(o.ask.tier) && !out.some((x) => x.includes(o.ask!.name) && x.includes('是吉的')) /* 后面刚要说它吉，不连说两遍 */) out.unshift(`你在看的${o.ask.name}，${day}${o.ask.tier}`);
   const still = can ? ok.filter((l) => !out.some((x) => x.includes(l) && x.includes('是吉的'))) : [];
-  if (still.length) out.push(`${still.join('、')}几部书合起来看是吉的，所以还能办`);
+  if (still.length) out.push(`${still.join('、')}，几部书合起来看是吉的，所以还能办`);
   // 四格写「平」、首句写「大事多半不宜」：到底行不行说清（L06-6）
   const flat = ([['qiyue', '签约'], ['banjia', '搬家'], ['kaiye', '开业']] as const).filter(([id]) => tiers?.[id] === '平').map(([, l]) => l);
   if (flat.length) out.push(`${flat.join('、')}是「平」：定了的照办，还没定的挑个更好的日子`);
   if (o.off) {
     const w = f.smallWhy?.titou ?? [], book = w.find((n) => n.startsWith('《')), n = w.find((x) => !x.startsWith('《'));
     const hair = o.hair?.replace(/这天/g, day), same = !!hair && [/破日/, /最末一等/, /冲/, /月忌/].some((re) => re.test(hair) && re.test(out.join('。'))); // 上面刚说过的，不再说一遍
-    out.push(!/凶/.test(tiers?.titou ?? '') ? f.ji.includes('理发剃头') ? '理发另说：书上点名忌理发，不急的改天' : `理发是${day}白天没有合适的时辰` : hair ? (same ? '理发也一样，不急的改天' : `理发另说：${hair}，不急的改天`) : n ? `理发另有一条：逢「${n}」，老书说不宜，不急的改天` : `理发是${book ?? '老书'}说${day}不宜`);
+    out.push(!/凶/.test(tiers?.titou ?? '') ? f.ji.includes('理发剃头') ? '理发另说：书上点名忌理发，不急的改天' : `理发改天，是因为${day}白天没有合适的时辰` : hair ? (same ? '理发也一样，不急的改天' : `理发另说：${hair}，不急的改天`) : n ? `理发另有一条：逢「${n}」，老书说不宜，不急的改天` : `理发改天，是因为${book ?? '老书'}说${day}不宜`);
   }
   const tip = o.tip && (!o.lead || o.lead.includes(o.tip.t.replace('适合', ''))) ? o.tip : undefined;
-  if (tip?.book) out.push(`「${tip.t.replace('适合', '')}」照的是《${tip.book}》${tip.book === '宿曜经' ? `星期${'日一二三四五六'[new Date(`${tip.d}T00:00:00Z`).getUTCDay()]}` : f.monthGanzhi ? `${f.monthGanzhi[1]}月${f.ganzhi}日` : day}宜「${tip.q}」`) /* 写明星期几、哪个月哪一日，点过去对得上那一行（r26i-1） */;
+  if (tip?.book) out.push(`「${tip.t.replace('适合', '')}」出自《${tip.book}》：${tip.book === '宿曜经' ? `星期${'日一二三四五六'[new Date(`${tip.d}T00:00:00Z`).getUTCDay()]}` : f.monthGanzhi ? `${f.monthGanzhi[1]}月${f.ganzhi}日` : day}宜「${tip.q}」`) /* 写明星期几、哪个月哪一日，点过去对得上那一行（r26i-1） */;
   else if (o.small && o.lead?.includes(o.small)) out.push(`「${o.small}」是平常小事，不是书上排的，哪天做都行`); // N36-C：点开得说凭什么
   else if (tip && f.jianchu !== '破') out.push(`${day}是${f.jianchu}日，${JIANCHU_SAY[f.jianchu]?.split(/[，。]/)[0] ?? ''}，所以说${tip.t}`);
-  return `${out.join('。')}。${eve ? '' /* 那一问答的就是「近处走动、上班不管」 */ : '上班、平常出门照常。'}`;
+  return `${out.join('。')}。${eve ? '' /* 那一问答的就是「近处走动、上班不用管」 */ : '上班、平常出门照常。'}`;
 }

@@ -112,7 +112,7 @@ export function ZuoqiTool() {
                   <Todo
                     items={[
                       ...(next && !passed ? [tidy(next.date === today ? `今天就是${next.label}。` : `下一次是${next.label}：${md(next.date)} ${week(next.date)}，可以提前约好家人。`)] : []),
-                      tidy('日子不用另挑；点日期，看那天几点祭拜合适。'), /* 第六轮 I-38：每一次都能点到选日子看那天祭祀拜神 */
+                      tidy('点日期，看那天几点祭拜合适。'), /* 第六轮 I-38：每一次都能点到选日子看那天祭祀拜神 */
                     ]}
                   />
                   <fieldset className="dj-share dj-exports no-print" disabled={ran !== date} aria-label="分享排期">

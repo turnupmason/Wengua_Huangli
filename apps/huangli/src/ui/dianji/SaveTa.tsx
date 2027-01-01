@@ -31,11 +31,11 @@ export function SaveTa({ me, ta, pair, call }: { me?: Someone; ta?: Someone; pai
     if (askSide(jia)) { const self = a.birth === jia.birth ? '男' : a.birth === jia.nvBirth ? '女' : undefined; if (self) save({ ...jia, self }); } else if (!mine) save(putBirth(jia, a));
     setState('saved');
   };
-  if (state === 'saved' && had) return <p className="dj-save no-print" role="status">{tidyUser(gapName(had.quiet ? `好，${had.name}只记着，不提醒。想看哪天，今日页「今天和${had.name}」里点一下。` : `存好了。每天打开今日页，最上面那块就有「今天和${had.name}」：合不合适见，往后哪天约。`))}<a className="dj-inline" href="#/today">去看看</a>{hasNativeBridge() && !had.quiet && (ok === undefined ? !ring && <button type="button" className="dj-inline" onClick={() => void turnOn({ ta: true, birth: true }).then(setOk)}>{tidyUser(gapName(`${had.name}的生日、合适见的日子，到时说一声`))}</button> : <><br />{tidy(ok ? '好，到时说一声。' : NO_NOTIFY)}{!ok && <SettingsLink />}</>)}</p>;
+  if (state === 'saved' && had) return <p className="dj-save no-print" role="status">{tidyUser(gapName(had.quiet ? `好，${had.name}记下了，不提醒。想看哪天，到「今日」的「今天和${had.name}」里点一下。` : `存好了。每天打开「今日」，最上面那块就有「今天和${had.name}」：今天合不合适见面，往后哪天好约。`))}<a className="dj-inline" href="#/today">去看看</a>{hasNativeBridge() && !had.quiet && (ok === undefined ? !ring && <button type="button" className="dj-inline" onClick={() => void turnOn({ ta: true, birth: true }).then(setOk)}>{tidyUser(gapName(`${had.name}的生日、合适见面的日子，到时提醒我`))}</button> : <><br />{tidy(ok ? '好，到时候提醒你。' : NO_NOTIFY)}{!ok && <SettingsLink />}</>)}</p>;
   if (had || state === 'no' || no() === 'ta' || (no() && !mine) || (other ? !other.birth || (!!mine && self?.birth !== mine) || self?.birth === other.birth : !pair || !!mine)) return null;
   return (
     <section className="dj-save no-print" aria-label="把对方存下">
-      <p>{tidyUser(gapName(`存下${name.trim() || call}，每天告诉你们哪天适合见面。`))}</p>
+      <p>{tidyUser(gapName(`存下${name.trim() || call}，每天打开都能看到你们哪天适合见面。`))}</p>
       {/* f30-1：这一格原来是没样式的小框（高 30、圆 5），套上表单的类，和别的输入框一个样 */}
       <Say max={8} value={name} onValue={setName}>{(box, help) => <><div className="pro-form"><label>怎么称呼（选填）<input {...box} placeholder="如：小林" /></label></div>{help}</>}</Say>
       <div className="dj-share">

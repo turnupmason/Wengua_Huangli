@@ -27,9 +27,23 @@ const dayAt = (i: number) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().sl
 /** 每个时辰三句：「不推荐」那行用的、时辰说明、推荐时辰的说明。 */
 function rows(): string[] {
   const out: string[] = [];
-  for (const e of EVENTS) for (const w of WHO) for (let i = 0; i < 60; i++) for (const h of basisOf(dayAt(i), e, w.couple, w.zhu).hours ?? []) out.push(hourBads(h), hourWhy(h), hourWhy(h, undefined, undefined, undefined, true));
+  for (const e of EVENTS) for (const w of WHO) for (let i = 0; i < 60; i++) for (const h of basisOf(dayAt(i), e, w.couple, w.zhu).hours ?? []) out.push(...[hourBads(h), hourWhy(h), hourWhy(h, undefined, undefined, undefined, true)].map((s) => was(s, h.verdict)));
   return out;
 }
+/**
+ * 2026-12-31 整句改顺过一遍，意思没变：把现在的说法换回对照里的旧词再比，对照文件不重做。
+ * 「；不过」「，又」原来按等级是两种连词（吉「；但」、次吉「；又」；平、黑道「，但」），所以要看这个时辰的等级。
+ */
+const WAS: [string, string][] = [
+  ['是过世的人忌的「真三杀」时（看出生年）', '犯过世的人出生年忌的「真三杀」'], ['碰上孤辰、寡宿，办喜事忌用', '逢时家孤辰寡宿（按日排，婚嫁忌）'],
+  ['能化掉这天和我家的相冲', '能化解这天冲我家的不利'], ['能缓和这天和我家出生年的相克', '能调和这天天干克我家出生年的不利'],
+  ['能缓和这天和坐向的相克', '能调和这天五行克坐向的不利'], ['能补上这天对坐向的消耗', '能补这天泄坐向的不利'], ['正适合办这件事', '正宜办这件事'],
+  ['婚嫁、搬家这类大事别挑这个时辰', '婚嫁、搬家等大事不用'], ['（照样能用）', '（只作提醒，不影响推荐）'],
+];
+const was = (s: string, verdict: string) => {
+  const t = WAS.reduce((x, [now, old]) => x.replaceAll(now, old), s).replace('；不过', verdict === '吉' ? '；但' : '；又');
+  return verdict === '平' ? t.replace(/^(黑道|已入夜（[^）]*）)，又/, '$1，但') : t;
+};
 const sha = (xs: number[]) => createHash('sha256').update(xs.join(',')).digest('hex');
 /** 这次改的就是这一下：同一位新人的两样不合（相害和相刑、相冲和相刑），只点一次名，并成一句。 */
 const merged = (t: string) => t.replace(/和(新[郎娘]（属.）)的生肖(相.)(?:，婚嫁不推荐)?；和\1的生肖(相.)，婚嫁不推荐/, '和$1的生肖$2、$3，婚嫁不推荐');

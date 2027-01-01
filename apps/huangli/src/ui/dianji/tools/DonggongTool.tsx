@@ -110,7 +110,7 @@ const YI: Record<string, string> = { 巳酉: '己酉' };
 const notGz = (c: string) => /^[甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥]{2}$/.test(c) && !JIAZI.includes(c);
 export const yongjiSay = (v: string) => {
   if (/^无/.test(v)) return '没有好日子';
-  if (v === '（无）') return '原表这一格只印了凶的记号，没印字，不列日子；同山安葬表同月作「犯坐三煞凶」'; // 全表只有戌山二月这一格（核过图）；不替书补字，只加一句对照（D-0047 第 49 条）
+  if (v === '（无）') return '原书这一格只印了凶的记号，没写日子'; // 全表只有戌山二月这一格（核过图）；不替书补字，只加一句对照（D-0047 第 49 条）
   if (/犯|冲|煞/.test(v)) return `写「${v}」，不列日子`;
   const out: string[] = [], odd: string[] = [];
   for (const t of v.split(/\s+/)) {
@@ -256,11 +256,11 @@ export default function DonggongTool() {
           const yearRow = (y: DgYear): [string, ReactNode] => {
             const lvs = flat.filter((x) => x.y === y && x.m.to >= cut).map((x) => x.lv);
             const allNo = lvs.length > 0 && lvs.every((l) => l === '不宜');
-            const why = y.bad.length ? `这一年这个朝向逢${plain(y.bad, seen)}${ran.jian && y.bad.every((x) => nameOf(x) === '兼向三煞') ? `；这是按你选的「门往${jianDir(ran.jian)}偏一点」算的，门不偏就不算这一条（「选日子」按「我家」填的正向看）` : ''}` : y.minor.length ? `${plain(y.minor, seen)}；不算大忌` : '';
+            const why = y.bad.length ? `这一年这个朝向逢${plain(y.bad, seen)}${ran.jian && y.bad.every((x) => nameOf(x) === '兼向三煞') ? `；这是因为你选了「门往${jianDir(ran.jian)}偏一点」，门不偏就没有这一条` : ''}` : y.minor.length ? `${plain(y.minor, seen)}；不算大忌` : '';
             return [
               yearsOf(y),
               <>{yearSay(y)}<small>{tidy(y.bad.length ? why
-                : allNo ? `${why ? `${why.replace(/；不算大忌$/, '') /* 结论是「都不宜动工」，不接一句「不算大忌」 */}；` : ''}逐月看没有「平」以上的日子`
+                : allNo ? `${why ? `${why.replace(/；不算大忌$/, '') /* 结论是「都不宜动工」，不接一句「不算大忌」 */}；` : ''}没有能动工的日子`
                   : y.minor.length ? why : '看下面每个月的标记')}</small></>,
             ];
           };
@@ -271,9 +271,9 @@ export default function DonggongTool() {
                 tone={!w0 ? 'xiong' : shao ? 'ping' : 'ji'}
                 head={head}
                 // 第九轮 T3（x12-B1）：一个能用的月都没有时，不说「『平』月也能用」
-                say={`说的是起房：立柱上梁、盖起整栋、翻建。${where}${live ? '接下来的月份里' : '这三年里'}${count('好') ? '有书上看好的月份，下面标「好」' : count('平') ? '没有「好」月，「平」月也能用' : count('稍差') ? '没有「好」「平」月，「稍差」不算大忌' : '每个月都不宜动工，原因见下面各年'}。` /* 2026-12-17：不报各等几个月 */}
+                say={`这里这里说的是起房：立柱上梁、盖起整栋、翻建。${where}${live ? '接下来的月份里' : '这三年里'}${count('好') ? '有书上看好的月份，下面标「好」' : count('平') ? '没有标「好」的，标「平」的月份也能用' : count('稍差') ? '没有标「好」「平」的，标「稍差」的月份也不算大忌' : '每个月都不宜动工，原因见下面各年'}。` /* 2026-12-17：不报各等几个月 */}
                 rows={[
-                  ...(w0 ? [[e0 && e0 < w0 ? `${ymd(w0)}起` : '这段时间', <>{win.length > 1 ? `${new Set(win.map((x) => x.m.monthGz)).size} 个月里${nOk <= 6 ? `只有 ${nOk} 天能用` : '都有能用的日子'}` : shao ? `${monthName(win[0].m)}稍差，不算大忌` : `${monthName(win[0].m)}能用`}{/* 审图 2026-12-21：「这个月」说的是最早能用的那个月，不一定是本月（本月格子标「不宜」，读着前后矛盾）；写出月名 */}<small>{tidy(`${win.length > 1 || nOk > 1 ? `到${w1.slice(0, 4) === w0.slice(0, 4) ? md(w1) : ymd(w1)}为止，` : ''}${win.length > 1 ? `${nOk <= 6 ? `逐日看「平」以上的：${win.flatMap((x) => (x.m.okDays ?? []).filter((d) => d >= cut)).map(md).join('、')}` : `逐日看有 ${nOk} 天「平」以上`}${shao ? '，但都稍差' : ''}` : `逐日看有 ${nOk} 天「平」以上，下个月${up[up.indexOf(win[0]) + 1]?.lv ?? ''}`}`)}</small></>] as [string, ReactNode]] : []),
+                  ...(w0 ? [[e0 && e0 < w0 ? `${ymd(w0)}起` : '这段时间', <>{win.length > 1 ? `${new Set(win.map((x) => x.m.monthGz)).size} 个月里${nOk <= 6 ? `只有 ${nOk} 天能用` : '都有能用的日子'}` : shao ? `${monthName(win[0].m)}稍差，不算大忌` : `${monthName(win[0].m)}能用`}{/* 审图 2026-12-21：「这个月」说的是最早能用的那个月，不一定是本月（本月格子标「不宜」，读着前后矛盾）；写出月名 */}<small>{tidy(`${win.length > 1 || nOk > 1 ? `到${w1.slice(0, 4) === w0.slice(0, 4) ? md(w1) : ymd(w1)}为止，` : ''}${win.length > 1 ? `${nOk <= 6 ? `能动工的日子：${win.flatMap((x) => (x.m.okDays ?? []).filter((d) => d >= cut)).map(md).join('、')}` : `有 ${nOk} 天能动工`}${shao ? '，但都稍差' : ''}` : `有 ${nOk} 天能动工${up[up.indexOf(win[0]) + 1] ? `，下个月标「${up[up.indexOf(win[0]) + 1]?.lv}」` : ''}`}`)}</small></>] as [string, ReactNode]] : []),
                   ...(e0 && w0 && e0 < w0 ? [['等不及的', <><Ymd d={e0} />{eRun.length > 1 ? `到${eEnd.slice(0, 4) === e0.slice(0, 4) ? md(eEnd) : ymd(eEnd)}` : ''}（稍差）<small>{tidy(`${eRun.length > 1 ? `这一段有 ${eRun.length} 天` : '只有这一天'}；有小的不利，不算大忌`)}</small></>] as [string, ReactNode]] : []),
                   ...(best && best !== win[0] ? [['书上最看好', <><Ymd d={okFrom(best.m, cut) ?? best.m.from} />到{md(best.m.to)}<small>{tidy(`${monthName(best.m)}里，有吉星照到房子的朝向，又没有忌${((ok) => (ok && ok !== best.m.from ? `；这个月从${md(best.m.from)}算起，头一个能动工的是${md(ok)}` : ''))(okFrom(best.m, cut))}`) /* 格子里写的是这个月头一天，这里写的是头一个能动工的日子 */}</small></>] as [string, ReactNode]] : []),
                   ...a.years.filter((y) => !flatYears.includes(y) || y === flatYears[0]).map(yearRow),
@@ -315,7 +315,7 @@ export default function DonggongTool() {
                     </div>
                   );
                 })}
-                <p className="dj-scope">{tidy('「好」「平」「稍差」的月份里，至少有一天逐日看是「平」以上；「不宜」的月份一天都没有。')}</p>
+                <p className="dj-scope">{tidy('标「好」「平」「稍差」的月份，至少有一天能动工；标「不宜」的，一天都没有。')}</p>
                 <ul className="fz-key k2">
                   {(['好', '平', '稍差', '不宜'] as Lv[]).map((lv) => <li key={lv}><LvTag lv={lv} /><span>{tidy(LV_SAY[lv])}</span></li>)}
                   {live && <li><span className="dg-key-now" aria-hidden="true" /><span>{tidy('粗框：本月') /* 设计复审 g5-46：当前月的粗框原来图例里没说 */}</span></li>}
@@ -339,17 +339,17 @@ export default function DonggongTool() {
                           // 第八轮 F33：整月没有忌、只是逐日看没有「平」以上的日子
                           // 推算 C5：几个月合一行时不说「这个月」；「日子本身多是凶日」只在第一次说
                           // 整年逢岁破、三煞的，每个月不宜就是因为整年那几样，不说成「日子本身多是凶日」；整年稍差的，日子是被整年那几样降了一等
-                          const why = lv === '不宜' && y.bad.length ? (own.length ? `逢${plain(own, seen)}，加上整年那几样` : '只有整年那几样')
-                            : lv === '不宜' && !m.bad.length ? `逐日看${m.to >= cut && m.from < cut ? '剩下的日子' : ''}没有「平」以上的日子${y.minor.length ? '（整年那几样让每天都降一等）' : '§'}，不动工`
+                          const why = lv === '不宜' && y.bad.length ? (own.length ? `逢${plain(own, seen)}，再加上整年犯的那几条` : '这个月没有别的忌，只是整年犯了上面那几条')
+                            : lv === '不宜' && !m.bad.length ? `${m.to >= cut && m.from < cut ? '剩下的日子' : ''}没有能动工的日子${y.minor.length ? '（整年犯的那几条，让每天都差一些）' : '§'}`
                             : lv === '不宜' ? `逢${plain(m.bad, seen)}，不动工`
-                            : lv === '稍差' ? (y.minor.length ? (m.minor.length ? `${plain(m.minor, seen)}，加上整年那几样` : '只有整年那几样') : plain(m.minor, seen)) /* 整年的上一句已说 */
+                            : lv === '稍差' ? (y.minor.length ? (m.minor.length ? `${plain(m.minor, seen)}，再加上整年犯的那几条` : '这个月没有别的忌，只是整年犯了上面那几条') : plain(m.minor, seen)) /* 整年的上一句已说 */
                               : lv === '好' ? `有 ${m.good.length + y.good.length} 样吉星照到房子的朝向，又没有忌（下一段有细目）`
                                 : '没有整月的大忌，可以用';
                           const t = `${lv}。${why}`;
                           const last = acc.at(-1);
                           if (last && last.t === t && lv !== '好') last.b = m; else acc.push({ a: m, b: m, t });
                           return acc;
-                        }, []).filter((g, _k, gs) => !(gs.length === 1 && g.t.endsWith('只有整年那几样')) /* 整年同一个原因：上面「整年：」已说 */).map(({ a: m0, b: m1, t }) => (
+                        }, []).filter((g, _k, gs) => !(gs.length === 1 && g.t.endsWith('这个月没有别的忌，只是整年犯了上面那几条')) /* 整年同一个原因：上面「整年：」已说 */).map(({ a: m0, b: m1, t }) => (
                           <li key={m0.from}>{tidy(`${monthSpan(m0, m1)}：${t.replace('§', () => (seen.has('凶日') ? '' : (seen.add('凶日'), '（日子本身多是凶日）')) /* 用函数：没有 § 的行不该把「第一次」占掉（原来头一行不是这句时，后面再也不解释） */)}。`)}</li>
                         ))}
                       </ul>

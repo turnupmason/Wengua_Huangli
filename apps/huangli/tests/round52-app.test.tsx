@@ -64,7 +64,7 @@ describe('出行：先答填的钟点，方向上不挂「凶」', () => {
     await waitFor(() => expect(bare(document.querySelector('.dj-ans-rows > div')?.textContent)).toMatch(/^你填的9点半/), { timeout: 15000 });
     expect(bare(document.querySelector('.dj-ans-rows > div')?.textContent)).toMatch(/巳时书上算这天的凶时，定了的照走/); // 下面时辰表写着凶时，上面不能只说照常走（2026-12-27 iPhone 实拍）
     for (const x of document.querySelectorAll('.cx-plan .is-xiong')) expect(bare(x.textContent)).toBe('不宜'); // 2026-12-27 起方向的「不宜」和安灶、修房同一个红底；等级「凶」不挂在方向上
-    expect(result()).toContain('讲究方向的人才看，不讲究的照常走');
+    expect(result()).toContain('不讲究方向的，照常走');
     const off = [...document.querySelectorAll('tr.cx-off')];
     expect(off.length).toBeGreaterThan(0);
     for (const x of off) expect(bare(x.textContent)).not.toMatch(/都吉/);
@@ -95,7 +95,7 @@ describe('房子朝向配日子', () => {
     await press('看结果');
     await until(/最近2027年1月15日周五（冲妻子，当天留意即可）/);
     expect(bare(document.querySelector('.dj-ans')!.textContent).split('「空亡」日').length - 1).toBe(1);
-    expect(result()).toMatch(/本来只够「平」，再加这一条就只算「凶」/);
+    expect(result()).toMatch(/本来就是「平」，再加这一条就只算「凶」/);
   }, 40000);
   it('可选的日子按日期排；没填生日的不每行写一遍「可以办」；要避开的点一下就展开', async () => {
     open('zuoxiang');

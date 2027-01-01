@@ -150,7 +150,7 @@ describe('大事不宜的日子，通知也说（D-0047）', () => {
   // 60 天 × 三种人：真的接口、真的排法、真的今日页。全年 365 天、没填生日的在 round40-5
   /** 大事说到什么范围：没提、大事另挑、哪几件还能办（N32-20）。 */
   const scope = (s: string) => ((can) => (can ? `还能办：${can}` : /大事/.test(s) ? '大事' : ''))(/([^。；，]+)(?:还能办|可以，别的大事)/.exec(s.replace(/不过/g, '，').replace('、理发可以，别的', '可以，别的'))?.[1]);
-  it.each([['没填生日', undefined], ['上班的', { single: true, birth: '1994-07-09' }], ['骑手', { single: true, birth: '1996-08-14' }]] as const)('今日页首句说「大事别专门挑／另挑」的那天，早上那条通知也是这个意思：%s', async (who, jia) => {
+  it.each([['没填生日', undefined], ['上班的', { single: true, birth: '1994-07-09' }], ['骑手', { single: true, birth: '1996-08-14' }]] as const)('今日页首句说「大事别特意挑这天／另挑」的那天，早上那条通知也是这个意思：%s', async (who, jia) => {
     const { syncRemind } = await import('../src/services/remind');
     let keep: Record<string, string> = { 'huangli.remind.v1': JSON.stringify({ daily: '08:00' }) };
     let said = 0;
@@ -167,7 +167,7 @@ describe('大事不宜的日子，通知也说（D-0047）', () => {
       expect(n, `${who} ${day} 早上没排上`).toBeTruthy();
       // 通知一周最多说两回大事（D-0047 第 155 条，数在 round40-5c），可以不提；提了，范围就和今日页一样
       if (scope(n!.body)) expect(scope(n!.body), `${who} ${day}｜今日页：${lead}｜通知：${n!.body}`).toBe(scope(lead));
-      if (/大事(最好)?(别专门挑|另挑)/.test(lead)) said++;
+      if (/大事(最好)?(别特意挑|另挑)/.test(lead)) said++;
       expect(n!.body, `${who} ${day}`).not.toMatch(/凶|诸事不宜|不吉|别的不受影响|别的不用操心/);
       // 要紧的在前：紧跟头一句，在好时辰、「点开看」前面
       const m = /[^。；]*大事(最好)?(另挑日子|换一天|往后放一放|不赶今天|别排今天|改天再办|过几天再办)[，。]/.exec(n!.body);
@@ -227,7 +227,7 @@ describe('网页上打开看', () => {
     let asked = 0;
     vi.stubGlobal('fetch', (u: string, i?: RequestInit) => (String(u).includes('/api/entitlement') ? (asked++, Promise.reject(new Error('没连上'))) : real(u, i)));
     try {
-      await see('#/wode', { jia: { birth: '1990-05-01', nvBirth: '1992-08-08', shan: '子' }, ls: { 'huangli.family.v1': FAM }, tag: '没取到', act: async (c) => {
+      await see('#/wode', { jia: { birth: '1990-05-01', nvBirth: '1992-08-08', shan: '子' }, ls: { 'huangli.family.v1': FAM }, tag: '没加载出来', act: async (c) => {
         fireEvent.click([...c.querySelectorAll('.mine-year button')].find((x) => /^看这一年/.test(txt(x)))!); await settle(c); // 平常收着
         const year = c.querySelector('.mine-year')!, b = [...year.querySelectorAll('button')].find((x) => /刚才没连上/.test(txt(x)))!;
         expect(txt(b)).toBe('刚才没连上，点这里重试');

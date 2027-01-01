@@ -22,7 +22,7 @@ describe('婚嫁分享不吓人、写明哪一年', () => {
       const img = shareImageContent(o).lines.join('\n');
       for (const t of [text, img]) expect(t, j.date).not.toMatch(/男厄|女产|婚凶年|「三杀」|今年/); // 羊刃日是压低等级的原因，照说（round6-fx E-26）
       expect(img, j.date).not.toMatch(/另有 ?\d+ ?条/);
-      if (/2027年有老讲究说新人宜缓，讲究的先问长辈/.test(text)) slow += 1;
+      if (/2027年新人缓一缓，介意的先问长辈/.test(text)) slow += 1;
       for (const h of heedFromCodes(dayShareLines(o).heedCodes, couple)) expect(h).not.toMatch(/婚凶年|太岁冲/);
     }
     expect(slow).toBeGreaterThan(20);

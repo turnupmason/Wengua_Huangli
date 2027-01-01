@@ -194,7 +194,7 @@ describe('第 6 条：婚嫁只提醒的旧俗讲究', () => {
   });
   it('孤辰寡宿（属鼠：寅、戌）两字全提醒大凶，缺一字提醒时辰勿取', () => {
     const two = find((f) => [f.yearZhi, f.monthZhi, f.zhi].includes('寅') && [f.yearZhi, f.monthZhi, f.zhi].includes('戌'));
-    expect(has(hunFolk(two, c), '孤辰寡宿：书说大凶')).toBe(true);
+    expect(has(hunFolk(two, c), '孤辰寡宿：书上说大凶')).toBe(true);
   });
   it('吞胎：属鸡的胎在卯，未年太岁起第九位白虎落卯；属鼠的胎在午，申年第十一位天狗落午；巳年属鼠的不犯', () => {
     const wei = find((f) => f.yearZhi === '未');

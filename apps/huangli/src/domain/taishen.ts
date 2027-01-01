@@ -62,7 +62,7 @@ export function taishenHeed(lunarLabel: string, ganzhi: string, what: string): s
   const d = taishenDayHit(ganzhi, w);
   if (!m && !d) return '';
   const at = w === 'anzao' ? '灶' : '床';
-  const head = m && d ? `这个月胎神在${at}，这天胎神也正在${at}` : m ? `这个月胎神在${at}、这天不在` /* 第十轮复测 z7-N1 */ : `这天胎神正在${at}`;
+  const head = m && d ? `这个月胎神在${at}，这天胎神也正在${at}` : m ? `这个月胎神在${at}，这天不在` /* 第十轮复测 z7-N1 */ : `这天胎神正在${at}`;
   if (what === 'banjia') return `${head}：搬家时床先不动，安床${m ? '可提前或延后' : '另挑一天'}`;
   // fix16 B3-12（y3）：这天就是本月最好的一天时，「另挑一天」和「最吉」自相矛盾——说清只是老说法提醒、等级不变，介意的再另挑
   // 1.28.0（D-0024 第 13 点）：安灶胎神在灶的月份同安床排后，同一句
@@ -81,7 +81,7 @@ export function dueNear(c: { due?: string; type?: string }, itemId: string, date
   // fix16 D-21b：选日子搬家、安床、安灶、装修也用这一句（x13：装修也要提醒）
   if (!c.due || !['banjia', 'anchuang', 'anzao', 'zhuangxiu'].includes(itemId)) return '';
   const gap = Math.round((Date.parse(date) - Date.parse(c.due)) / 86_400_000);
-  return Math.abs(gap) <= 30 ? `这天在预产期（${Number(c.due.slice(5, 7))}月${Number(c.due.slice(8, 10))}日）${gap < 0 ? '前' : gap > 0 ? '后' : '当天'}${gap ? ` ${Math.abs(gap)} 天` : ''}，请家人按实际情况商量${itemId === 'zhuangxiu' ? '如何减少装修的噪声、气味' : itemId === 'anzao' ? '安灶安排' : itemId === 'anchuang' ? '安床安排' : /^kai/.test(c.type ?? '') ? '谁去店里拜神入伙' /* 第九轮 X7（x1-B5）：开店日课的拜神入伙不是搬家 */ : '搬家安排'}（只作提醒）` : '';
+  return Math.abs(gap) <= 30 ? `这天离预产期（${Number(c.due.slice(5, 7))}月${Number(c.due.slice(8, 10))}日）很近（${gap < 0 ? '前' : gap > 0 ? '后' : '当天'}${gap ? ` ${Math.abs(gap)} 天` : ''}），${itemId === 'zhuangxiu' ? '装修的噪声、气味怎么少一点，' : itemId === 'anzao' ? '安灶怎么安排，' : itemId === 'anchuang' ? '安床怎么安排，' : /^kai/.test(c.type ?? '') ? '谁去店里拜神入伙，' /* 第九轮 X7（x1-B5）：开店日课的拜神入伙不是搬家 */ : '搬家怎么安排，'}家里先商量好` : '';
 }
 
 /**
@@ -108,7 +108,7 @@ export const pregnantOn = (pregnant: boolean, date: string, due?: string) => pre
 /** rank.ts rankMonth 的 Prefer：notTop 只让开 ≤ 0（月胎神）那几天。due：预产期，过了的日子不按孕妇排（第八轮 R4-2）。 */
 export const taishenPrefer = (what: 'anchuang' | 'anzao', due?: string) => ({
   of: (d: { lunarLabel: string; ganzhi: string; date?: string }) => (d.date && !pregnantOn(true, d.date, due) ? 2 : taishenRank(d.lunarLabel, d.ganzhi, what)),
-  loss: (d: { lunarLabel: string; ganzhi: string }) => ((at) => (taishenRank(d.lunarLabel, d.ganzhi, what) === 1 ? `这天胎神正在${at}（家有孕妇，安${at}排后）` : taishenRank(d.lunarLabel, d.ganzhi, what) === -1 ? `这个月胎神在${at}，这天胎神也正在${at}（家有孕妇，安${at}排后）` : `这个月胎神在${at}（家有孕妇，安${at}排后）`))(what === 'anzao' ? '灶' : '床'),
+  loss: (d: { lunarLabel: string; ganzhi: string }) => ((at) => (taishenRank(d.lunarLabel, d.ganzhi, what) === 1 ? `这天胎神正在${at}（家有孕妇，安${at}的日子排在后面）` : taishenRank(d.lunarLabel, d.ganzhi, what) === -1 ? `这个月胎神在${at}，这天胎神也正在${at}（家有孕妇，安${at}的日子排在后面）` : `这个月胎神在${at}（家有孕妇，安${at}的日子排在后面）`))(what === 'anzao' ? '灶' : '床'),
   notTop: true,
   // D-0037 Q2 B：这天胎神正在床、灶的跨档排后（2，有低一档的日子时不当第一张）；只是胎神月的照 D-0023 第 10 点不当最好、不拿「平」顶（1）。等级不变
   jump: (d: { lunarLabel: string; ganzhi: string; date?: string }) => (d.date && !pregnantOn(true, d.date, due) ? 0 : ({ 2: 0, 1: 2, 0: 1, [-1]: 2 } as Record<number, number>)[taishenRank(d.lunarLabel, d.ganzhi, what)]),

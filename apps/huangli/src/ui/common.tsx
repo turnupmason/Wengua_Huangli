@@ -113,7 +113,7 @@ export function useLeafTiers(leaf: AlmanacLeafData | null, date: string | null, 
   const at = (label: string, sk?: EventId | 'all') => {
     const id = EVENT_LIST.find((e) => e.label === label)?.id;
     const t = id && id !== sk && o.tierOn(id);
-    // none：这件事的时段里没有能用的时辰（交节当天，第七轮 J3），总评不说「照常」
+    // none：办这件事的钟点里没有能用的时辰（交节当天，第七轮 J3），总评不说「照常」
     return id && t && date ? { tier: t.tier, go: () => onPick(id, date), ...(t.none ? { none: true as const } : {}) } : undefined;
   };
   const f = (label: string) => at(label, skip);
@@ -170,14 +170,14 @@ export const FIXED_DAY = new Set<EventId | 'all'>(['kaoshi', 'qiuyi', 'qiyue', '
 /** 出行页顶第一句（D-0024 第 11 点：出行多半能改期，先说挑日子）。 */
 export const CHUXING_LEAD = '能改期的挑个好日子；日子定了的，挑个好时辰。';
 export const FIXED_BAD = '；日子已定改不了的，挑个好时辰';
-// 第六轮回归 C-11：看病不说「挑个好时辰」（D-0023 第 24 点：看病听医院安排，不必择时）
+// 第六轮回归 C-11：看病不说「挑个好时辰」（D-0023 第 24 点：看病听医院安排，不用挑时辰）
 // 第七轮 J2：凶、大凶日不说「日子定了就照常去」（D-0023 第 13 点：正冲古书说最要避开），说「日子已定改不了的」再挑时辰
 export const tierSay = (t: string, ev?: EventId | 'all') => ((ev === 'manyue' || ev === 'bairi') && /凶/.test(t) ? '不适合摆酒，家里自己过照常' /* 和上面那句同一个说法（r13-B3） */ : tierWord(t, ev) !== t ? '改天就行' /* r02-5 */ : ev && FIXED_DAY.has(ev) ? VERDICT[t]?.replace('，另挑日子', ev === 'qiuyi' ? '，看病听医院安排，急病照常去' : FIXED_BAD) : VERDICT[t]) ?? '';
 /** 第十一轮 r20-6：好日子只有一两个时辰能用的，和等级写在同一句（「可以办，但只有 13–15 点能用」）；免费、会员同一句。 */
 export const goodSay = (tier: string, only: string, ev?: EventId | 'all') => (only && !/凶/.test(tier) ? `${tier === '平' ? '可考虑' : '可以办'}${only.startsWith('钟点挑') ? '；' : '，但'}${only}` : tierSay(tier, ev));
-/** 回归 A-33：这件事的时段里没有能用的时辰的「平」，不说「可考虑」。 */
+/** 回归 A-33：办这件事的钟点里没有能用的时辰的「平」，不说「可考虑」。 */
 export const verdictOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'> & { cautions?: string[]; few?: string; date?: string; till?: number; best?: string }, ev?: EventId | 'all', /** 出远门避开几点（homePlan roadAt） */ road?: string) =>
-  tierOf(j) === '平' && (noHourDay({ cautions: j.cautions ?? [] }) || !!j.zonghe?.why?.some((w) => w.startsWith('这件事的时段里没有能用的时辰'))) ? noHourSay(ev, road) : ev && ev !== 'all' && !/凶/.test(tierOf(j)) && onlyNow(ev, j, onlyHours(j, ev)) ? goodSay(tierOf(j), onlyBest(onlyNow(ev, j, onlyHours(j, ev)), j.best, j.date), ev) : tierOf(j) === '平' && j.zonghe && !j.zonghe.no.length ? '可考虑，有些小不利'
+  tierOf(j) === '平' && (noHourDay({ cautions: j.cautions ?? [] }) || !!j.zonghe?.why?.some((w) => /^(这件事的时段里|办这件事的钟点里)没有能用的时辰/.test(w))) ? noHourSay(ev, road) : ev && ev !== 'all' && !/凶/.test(tierOf(j)) && onlyNow(ev, j, onlyHours(j, ev)) ? goodSay(tierOf(j), onlyBest(onlyNow(ev, j, onlyHours(j, ev)), j.best, j.date), ev) : tierOf(j) === '平' && j.zonghe && !j.zonghe.no.length ? '可考虑，有些小不利'
     // 第七轮 J2（x16 B4）：日子定死的事凶日又没有能用的时辰，不叫人「挑个好时辰」
     : ev && ev !== 'qiuyi' && FIXED_DAY.has(ev) && /凶/.test(tierOf(j)) && noHourDay({ cautions: j.cautions ?? [] }) ? `${VERDICT[tierOf(j)].replace('，另挑日子', '')}；时段里也没有能用的时辰，能改就改一天` : tierSay(tierOf(j), ev);
 /**
@@ -562,7 +562,7 @@ export function localJie(date: string): string {
   if (local.getUTCDate() !== d) return '';
   // 第六轮回归新发现 7：看的不是今天时说「次日」「这天」，不说「明天」「今天」
   const [ming, jin] = date === ymd(new Date()) ? ['明天', '今天'] : ['次日', '这天'];
-  return `北京时间${ming} ${mm[1]}:${mm[2]} 交${mm[3]}，就是当地${jin} ${local.getUTCHours()}:${String(local.getUTCMinutes()).padStart(2, '0')}：当地${jin}这个钟点以后的时辰已按${mm[4]}算；日子的宜忌仍按北京的${jin}。`;
+  return `北京时间${ming} ${mm[1]}:${mm[2]} 交${mm[3]}，就是当地${jin} ${local.getUTCHours()}:${String(local.getUTCMinutes()).padStart(2, '0')}。这个钟点以后的时辰已按${mm[4]}算；日子的宜忌仍按北京的${jin}。`;
 }
 /**
  * 开业、签约冲到合伙人一句（第七轮 C3 写他自己的生年；N15：和家里人那句 chongSay 同一句式）：
@@ -586,7 +586,7 @@ export function noChongWho(jia: Jia): string {
   if (!jia.birth && !jia.nvBirth && ppl.length) return [...new Set(ppl.map(([n]) => n))].slice(0, 3).join('、');
   return ppl.length === 1 ? `${ppl[0][0]}（属${animalOf(ppl[0][1])}）` : who === '你' || jia.single ? `${who}和家里人` : '家里人';
 }
-const NOT_SAVED = '未能保存，仍用原时区。请检查本机存储设置。';
+const NOT_SAVED = '没存上，还是按原来的时区算。请检查手机或电脑的存储设置。';
 const reloadIf = (ok: boolean) => { if (ok) location.reload(); else alert(NOT_SAVED); };
 /** 海外等级和北京不同的那天（第七轮 C1）：说一句，旁边就给「改按北京时间」。第十一轮 r12-3：只改这几件事，别的页不跟着变；events 不给就是选日子正看的那件。 */
 export function TzDiffNote({ text, lead = '', events = [pageEvent()] }: { text: string; lead?: string; events?: string[] }) {
@@ -633,20 +633,18 @@ const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日�
 // 丧事按日期排，但首推可能会避开更早的俗忌日或冲亡命日。
 export const urgentRank = {
   tag: '优先考虑',
-  text: (d: AlmanacJudgedData) => `离今天近、能用的一天（「${tierOf(d)}」；有别的日子可选时，已避开冲过世的人的日子，逢俗忌的让给一样好的日子）`,
+  text: (d: AlmanacJudgedData) => `离今天近、能用的一天（「${tierOf(d)}」；和过世的人相冲、碰上俗忌的日子，有别的可选就往后放）`,
 };
 
 /** 通用那句去掉「考试」（考试页已先说照常去考，回归 rg2 N2）：「理发、考试这天不宜」→「理发这天不宜」，只剩考试的整段去掉。 */
 export const noKao = (t: string) => t.replace(/、考试|考试、/g, '').replace(/；?考试(?:(?:这天)?也?不宜|照常去|白天没有能用的时辰)[^；。]*/g, '');
 /** 「怎么比出来的」只说和这件事有关的几句（2026-12-18：原来 117 件事一字不差同一大段，理发页也讲孕妇安床、出行搬家逢往亡）。 */
-const WG_TAIL = /出行、搬家碰上古书说忌出远门、忌搬家的日子（往亡、气往亡）或忌远行回家、搬家的日子（归忌），嫁娶碰上往亡、气往亡的，已直接降一等。$/;
 export const rankRuleFor = (t: string, label: string) => t
-  .replace('这件事一般办的时段里一个能用的时辰都没有的（不限交节当天），最多算「平」，不当最好的一天，也不列进「可考虑」。', '当天办这件事的时段里一个好时辰都没有的，不算好日子，也不列进「可考虑」。')
   .replace('；家有孕妇的，这个月胎神在床的安床。', /安床/.test(label) ? '；家有孕妇的，这个月胎神在床的安床。' : '。')
   // 走查 2026-12-20：搬家页不列嫁娶忌、丧事忌，婚嫁页不列丧事忌
   .replace('、闽台通书另列的嫁娶忌', /婚嫁|嫁娶/.test(label) ? '、闽台通书另列的嫁娶忌' : '')
   .replace('，丧事逢辰日、寅日', /安葬|破土|成服|入殓|出殡|移柩|丧|拾骨|立碑|安灵/.test(label) ? '，丧事逢辰日、寅日' : '')
-  .replace(WG_TAIL, /出行/.test(label) ? '出行碰上往亡、气往亡、归忌的日子算差一些。' : /搬家|入宅/.test(label) ? '搬家碰上往亡、气往亡、归忌的日子算差一些。' : /婚嫁|嫁娶/.test(label) ? '嫁娶碰上往亡、气往亡的日子算差一些。' : ''); // 第八轮 T3：不说「已算」
+  .replace(/^出行、搬家碰上.+$/, /出行|搬家|入宅/.test(label) ? '碰上往亡、气往亡、归忌的日子，算差一些。' : /婚嫁|嫁娶/.test(label) ? '碰上往亡、气往亡的日子，算差一些。' : '');
 export function RankCard({ skip, poor, flaw, rank, label, scope, onPick, owners, single, say = (s) => s, foldWorst, gentle, jiaWord, heed, first, near, after, folds }: { /** 「要留意」里别处已说过的那一条（日课单：整年的讲究在候选前头说了） */ skip?: RegExp; /** 全折起来，接在候选列表后面（选日子：哪天最好，页头那张卡说过了） */ folds?: boolean; /** 接在最上面那张后面的（日课单的候选列表） */ after?: ReactNode; /** 「要留意」头一句先说的（新床冲嫁日） */ first?: (d: AlmanacJudgedData) => string; /** 没有上吉、排第一的也有明显不利（日课单嫁娶，第十一轮 r11-3）：不叫「最好」 */ poor?: boolean; /** 排第一的这天自己也有要让的地方：写「候选里最好」，一句说清为什么还排第一 */ flaw?: boolean; rank: ReturnType<typeof rankMonth>; label: string; scope: string; onPick: (date: string) => void; owners?: Record<string, string>; single?: boolean; say?: (s: string, date: string) => string; foldWorst?: boolean; gentle?: boolean; jiaWord?: string; heed?: (d: AlmanacJudgedData) => string[]; near?: { tag: string; text: (d: AlmanacJudgedData) => string } }) {
   // 第二次回归 F 新 1：卡上第一句已说的降等原因，「要留意」不再说一遍
   const heedOf = (d: AlmanacJudgedData) => [first?.(d), bestCaution(d, { owners, single, said: bestWhy(d, { owners, single, jiaWord }) }), ...(heed?.(d) ?? [])].filter(Boolean).join('；').split('；').filter((x) => !skip?.test(x)).join('；');
@@ -670,7 +668,7 @@ export function RankCard({ skip, poor, flaw, rank, label, scope, onPick, owners,
           {/* 第六轮 F-19：标签和后面的句子隔开（读屏、复制时不黏成「最吉2」「本月最好本月办」）；F-72：标签按等级叫，点开说明里写清 */}
           <i>{kind === 'best' && rank.byDate ? tidy(near?.tag ?? '最近能用') : ghost(kind, days) ? '可考虑' : kind === 'best' ? (poor || tierOf(days[0]) === '平' ? '相对好一点' : flaw ? '候选里最好' : tierOf(days[0]) === '上吉' ? '最吉' : /^(本月|\d+月)$/.test(scope) ? `${scope}最好` : '最好') : gentle ? '请避开' : '最凶'}<span style={{ fontSize: 0 }}>：</span></i>{/* 第九轮 J5（y4-T5 等）：冒号并进标签、留在行内（.sr 是绝对定位，复制、读出来单独成一行） */}{/* 冒号留给读屏、复制；眼睛看标签本身已隔开，不再空一格再冒号 */}
           {/* 第十轮 v12-N3、v10-N5：按日子先后排的，卡头只留标签，日期、等级放第一行，怎么挑的写在日期下面（原来日期上面压着四到七行） */}
-          {!(kind === 'best' && rank.byDate) && tidy([...(after ? [] /* 日课单里这张就在「安床」标题下面，几个月内、办什么都说过了 */ : [`${!rank.byDate && kind === 'best' && tierOf(days[0]) === '次吉' && /^(本月|\d+月)$/.test(scope) && days.length === 1 && !ghost(kind, days) ? '' : scope}办`, <NwFit key="l">{`「${label}」`}</NwFit> /* 320 宽不拆成「搬／家入宅」 */]), ghost(kind, days) ? `等级最好的${days.length > 1 ? `并列 ${days.length} 天` : '一天'}，但正逢${guiyueDay(days[0].cautions) ? '农历七月（鬼月）' : `${jumpName(days[0]) || (qing(days[0]) ? '清明' : '正月初三赤狗日')}（民间多不办喜事${qing(days[0]) ? '' : '；没有不逢俗忌的低一档日子'}）`}` : days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? (rank.skipped ? `能用的一天（平）。${rank.skipped}` /* 回归 rg2 y2-T2：标签已带冒号，不再冒号连冒号 */ : gentle ? '能用的一天（只是「平」，可以和懂行的人、家里长辈商量）' : <span className="alm-nw">能用的一天（平）</span> /* 复审 g2-15：390 宽断成「能用的／一天」，整块不拆、括号缩短 */ /* 走查 2026-12-20：出行这类「日子定了照常办」月历上方已说，卡头不说第二遍 */ /* 2026-12-17：卡上下一句就说哪几部书不赞成，这里不再说「说法不一」 */) : flaw ? '等级最高，所以排第一' : tierOf(days[0]) === '上吉' ? (after ? '' : '最好的一天') /* 日课单里标签已写「最吉」，不再说第二遍 */ : poor ? '没有上吉，这天相对好些' : (rank.skipped ? `最合适的一天。${rank.skipped}` /* 第十轮 z7-T3 */ /* 回归 rg2 y2-T2（测试锁定） */ : after ? '没有上吉，次吉里它排第一' : '最合适的一天（没有上吉，这天在次吉里排第一）' /* 走查 2026-12-20：标签已写「本月最好」，不再说第二个「最好」，也不混用「这段时间」 */)) : gentle ? '古书都不赞成的一天' : '最该避开的一天'], 4)}{/* 走查 2026-12-20：前半句一起交给 tidy，句尾「最好的一天」不再在 320 宽剩一个「天」 */}{kind === 'best' && days[0].nh && tidy(`${rank.byDate ? '' : '。'}这天没有好钟点`)}
+          {!(kind === 'best' && rank.byDate) && tidy([...(after ? [] /* 日课单里这张就在「安床」标题下面，几个月内、办什么都说过了 */ : [`${!rank.byDate && kind === 'best' && tierOf(days[0]) === '次吉' && /^(本月|\d+月)$/.test(scope) && days.length === 1 && !ghost(kind, days) ? '' : scope}办`, <NwFit key="l">{`「${label}」`}</NwFit> /* 320 宽不拆成「搬／家入宅」 */]), ghost(kind, days) ? `等级最好的${days.length > 1 ? `并列 ${days.length} 天` : '一天'}，但正逢${guiyueDay(days[0].cautions) ? '农历七月（鬼月）' : `${jumpName(days[0]) || (qing(days[0]) ? '清明' : '正月初三赤狗日')}（民间多不办喜事${qing(days[0]) ? '' : '；次一等的日子也都避不开'}）`}` : days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? (rank.skipped ? `能用的一天（平）。${rank.skipped}` /* 回归 rg2 y2-T2：标签已带冒号，不再冒号连冒号 */ : gentle ? '能用的一天（只是「平」，可以和懂行的人、家里长辈商量）' : <span className="alm-nw">能用的一天（平）</span> /* 复审 g2-15：390 宽断成「能用的／一天」，整块不拆、括号缩短 */ /* 走查 2026-12-20：出行这类「日子定了照常办」月历上方已说，卡头不说第二遍 */ /* 2026-12-17：卡上下一句就说哪几部书不赞成，这里不再说「说法不一」 */) : flaw ? '等级最高，所以排第一' : tierOf(days[0]) === '上吉' ? (after ? '' : '最好的一天') /* 日课单里标签已写「最吉」，不再说第二遍 */ : poor ? '没有上吉，这天相对好些' : (rank.skipped ? `最合适的一天。${rank.skipped}` /* 第十轮 z7-T3 */ /* 回归 rg2 y2-T2（测试锁定） */ : after ? '没有上吉，次吉里它排第一' : '最合适的一天（没有上吉，这天在次吉里排第一）' /* 走查 2026-12-20：标签已写「本月最好」，不再说第二个「最好」，也不混用「这段时间」 */)) : gentle ? '古书都不赞成的一天' : '最该避开的一天'], 4)}{/* 走查 2026-12-20：前半句一起交给 tidy，句尾「最好的一天」不再在 320 宽剩一个「天」 */}{kind === 'best' && days[0].nh && tidy(`${rank.byDate ? '' : '。'}这天没有好钟点`)}
         </p>}
         {days.map((d) => (
           <button key={d.date} type="button" onClick={() => onPick(d.date)}>
@@ -709,7 +707,7 @@ export function RankCard({ skip, poor, flaw, rank, label, scope, onPick, owners,
       )}
       <details className="alm-rank-rule">
         <summary>{tidy("这些日子是怎么比出来的")}</summary>
-        <ul>{RANK_RULE.filter((t) => ((rank.byDate && gentle) || !t.startsWith('丧事')) && (!t.startsWith('婚嫁、订婚') || /婚嫁|嫁娶|订婚|纳采|入宅|搬家|入伙|开业|开张|宴客|满月|百日|安床|安灶/.test(label)) /* D-0037：跨档排后那条只在相关的事说 */) /* 2026-12-17：丧事那条只在丧事页说；第九轮 X8（w5-B1、m3-T1）：宝宝的事也按日子先后排，不出丧事这句 */.map((t) => <li key={t}>{tidy(rankRuleFor(t, label).replace('，丧事逢辰日、寅日', gentle ? '，丧事逢辰日、寅日' : '') /* 回归 rg2 w5-B1、m3-T1：不是丧事的页不说丧事俗忌 */.replace(/和我家出生年/, `和${single && jiaWord ? `${jiaWord}的` : '我家'}出生年` /* 第九轮 X8（w7-R2） */))}</li>)}</ul>
+        <ul>{RANK_RULE.filter((t) => ((rank.byDate && gentle) || !t.startsWith('丧事')) && (!t.startsWith('婚嫁、订婚') || /婚嫁|嫁娶|订婚|纳采|入宅|搬家|入伙|开业|开张|宴客|满月|百日|安床|安灶/.test(label)) /* D-0037：跨档排后那条只在相关的事说 */) /* 2026-12-17：丧事那条只在丧事页说；第九轮 X8（w5-B1、m3-T1）：宝宝的事也按日子先后排，不出丧事这句 */.filter((t) => rankRuleFor(t, label)).map((t) => <li key={t}>{tidy(rankRuleFor(t, label).replace('，丧事逢辰日、寅日', gentle ? '，丧事逢辰日、寅日' : '') /* 回归 rg2 w5-B1、m3-T1：不是丧事的页不说丧事俗忌 */.replace(/和我家出生年/, `和${single && jiaWord ? `${jiaWord}的` : '我家'}出生年` /* 第九轮 X8（w7-R2） */))}</li>)}</ul>
       </details>
     </div>
   );

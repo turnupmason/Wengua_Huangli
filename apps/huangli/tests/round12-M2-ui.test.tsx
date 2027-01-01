@@ -30,7 +30,7 @@ const saved = () => JSON.parse(localStorage.getItem('huangli.jia.v2')!).sets.at(
 describe('要不要提醒，就地问一次', () => {
   it('L02-A：看到「今天对你」就问，点「好」就开每晚 9 点；第二天不再问，留一行小字', async () => {
     render(<AskDaily />);
-    expect(text()).toMatch(/每晚9点说一声明天对你怎样？/);
+    expect(text()).toMatch(/每晚9点提醒我明天对你怎样？/);
     expect(screen.queryAllByRole('button').map((b) => bare(b.textContent!))).toEqual(['好', '不用']); // D-0047 第 78 条：只两颗按钮，排得进一行
     expect(readRemind().daily).toBeUndefined(); // 没点之前不替他开
     tap('好');
@@ -49,14 +49,14 @@ describe('要不要提醒，就地问一次', () => {
   it('D-0047 第 78 条：早上 5 点到 11 点来的问早上那句，点「好」开的是早上 8 点；别的钟点（半夜也算）问晚上那句', async () => {
     hour = 9;
     render(<AskDaily />);
-    expect(text()).toMatch(/每早8点说一声今天对你怎样？/);
+    expect(text()).toMatch(/每早8点提醒我今天对你怎样？/);
     tap('好');
     await waitFor(() => expect(text()).toMatch(/好，每早8点说今天。改钟点/)); // 和问话同一个说法，402 宽才放得进一行
     expect(readRemind().daily).toBe('08:00');
-    for (const h of [11, 1, 4]) { cleanup(); localStorage.clear(); hour = h; render(<AskDaily />); expect(text(), `${h} 点`).toMatch(/每晚9点说一声明天对你怎样？/); }
+    for (const h of [11, 1, 4]) { cleanup(); localStorage.clear(); hour = h; render(<AskDaily />); expect(text(), `${h} 点`).toMatch(/每晚9点提醒我明天对你怎样？/); }
     cleanup(); localStorage.clear(); hour = 9;
     render(<AskDaily plain />);
-    expect(text()).toMatch(/每早8点说一声今天宜什么？/);
+    expect(text()).toMatch(/每早8点提醒我今天宜什么？/);
   });
   it('手机没允许通知的，照实说发不出来；网页不问，给去订日历的小字', async () => {
     perm = 'denied';

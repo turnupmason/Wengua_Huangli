@@ -69,7 +69,7 @@ describe('H1：免费八字合婚先列最近能办的月份（k11：男 1998 �
   // 第九轮 T5（k11-B2）：婚凶年只提醒后，书上大利月不再跳到 2032，2027 年就有（注明这年新人宜缓）
   it('书上大利月不跳过婚凶年：2027 年就有', () => {
     expect(r.plan.bestAt[0].startsWith('2027')).toBe(true);
-    expect(r.plan.best[0]).toContain('有老讲究说这年新人宜缓');
+    expect(r.plan.best[0]).toContain('老讲究说这年新人缓一缓');
   });
   it('分享（还没一天天核对时）先说大利月（2027 年起）', () => {
     const w = hehunWhen(r.plan);

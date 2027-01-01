@@ -66,7 +66,7 @@ describe('B2-06a、b 婚嫁落地页的降等原因、归忌', () => {
     const s = dayShareLines(o);
     expect(s.heedCodes.split('.')).not.toContain('tb');
     expect(tierLine(o.judged, { jiaWord: '新人' })).not.toContain('太岁冲新娘');
-    expect(heedFromCodes('tb', { bride: '丑', groom: '亥' }, '次吉')).toEqual(['这一年有老讲究说新人宜缓，讲究的先问长辈']); // 第十轮 p11-N1：太岁冲、婚凶年合成一句缓的，旧链接同
+    expect(heedFromCodes('tb', { bride: '丑', groom: '亥' }, '次吉')).toEqual(['这一年新人缓一缓，介意的先问长辈']); // 第十轮 p11-N1：太岁冲、婚凶年合成一句缓的，旧链接同
   });
   it('m5：5/22 归忌只是闽台通书的嫁娶忌，落地页写「婚嫁不降级」（和全年列表同一说法）', () => {
     const o = opts('jiaqu', '2027-05-22', { bride: '辰', groom: '卯' });
@@ -76,8 +76,8 @@ describe('B2-06a、b 婚嫁落地页的降等原因、归忌', () => {
     expect(heedFromCodes('gm')).toEqual(['这天是忌远行回家的日子（归忌），婚嫁照常']); // 第八轮三 A5：不说「不降级」
   });
   it('忌月、婚凶年、相害各有短码；已是凶的不说「已降一等」', () => {
-    expect(heedFromCodes('f2.kb.hg', { bride: '午', groom: '子' }, '次吉')).toEqual(['这个月不是新娘的大利月，已降一等' /* r14h-1：不写对谁不利 */, '这一年有老讲究说新人宜缓，讲究的先问长辈', '这天和新郎（属鼠）生肖相害，已降一等']);
-    expect(heedFromCodes('tb0.f30', { bride: '丑' }, '凶')).toEqual(['这一年有老讲究说新人宜缓，讲究的先问长辈', '这个月不是新娘的大利月' /* r14h-1：不写对谁不利 */]);
+    expect(heedFromCodes('f2.kb.hg', { bride: '午', groom: '子' }, '次吉')).toEqual(['这个月不是新娘的大利月，已降一等' /* r14h-1：不写对谁不利 */, '这一年新人缓一缓，介意的先问长辈', '这天和新郎（属鼠）生肖相害，已降一等']);
+    expect(heedFromCodes('tb0.f30', { bride: '丑' }, '凶')).toEqual(['这一年新人缓一缓，介意的先问长辈', '这个月不是新娘的大利月' /* r14h-1：不写对谁不利 */]);
   });
 });
 
@@ -217,17 +217,17 @@ describe('B2-05、B2-06c、B2-10 落地页', () => {
     open('#/pick?e=anzang&m=2026-12&d=2026-12-12&v=%E5%B9%B3&fz=1&s=abc', { event: 'anzang' });
     expect(await screen.findByText(whole(/这是分享的人按过世的人（或主祭的人）的出生年和坟背靠的方向（坐山）算的/))).toBeTruthy();
   });
-  it('c（x8）：订婚分享的好时辰和新娘相破，落地页也说（只作提醒，不影响推荐）', async () => {
+  it('c（x8）：订婚分享的好时辰和新娘相破，落地页也说（照样能用）', async () => {
     open('#/pick?e=dinghun&m=2027-02&d=2027-02-08&b=%E5%8D%AF&g=%E8%BE%B0&v=%E4%B8%8A%E5%90%89&hs=%E5%8D%88&h=cg.xbp&s=abc', { event: 'dinghun', month: '2027-02', date: '2027-02-08', bride: '卯', groom: '辰' });
     expect(await screen.findByText(whole('好时辰：午时（11–13 点，中午）；午时和新娘（属兔）相破，不碍事') /* 第九轮 RF5：时段词 */)).toBeTruthy();
   });
   it('d（y1）：去掉签名的链接不说成「旧版」', async () => {
     open('#/pick?e=titou&m=2026-12&d=2026-12-12&v=%E6%AC%A1%E5%90%89', {});
-    expect(await screen.findByText(byText(/这个链接缺了核对用的末尾一段（可能是旧版链接，或复制时少了一截）/))).toBeTruthy();
+    expect(await screen.findByText(byText(/这个链接不完整，\s*可能是旧的，\s*也可能复制时少了一截/))).toBeTruthy();
   });
   it('B2-10（x6）：v= 空值也出分享卡，说分享内容未通过核对', async () => {
     open('#/pick?e=titou&m=2026-12&d=2026-12-12&v=&s=abc', {});
-    expect(await screen.findByText(/分享内容未通过核对，暂不显示原结论/)).toBeTruthy();
+    expect(await screen.findByText(/这条链接对不上，\s*先不显示分享时的结果/)).toBeTruthy();
     expect(screen.getByText(whole('有人分享给你的日子'))).toBeTruthy();
   });
   it('b、e、f（会员）：「为什么」一行带你这里的等级和同不同，下面不再各说一遍（源码守住，页面见 e2e 证据）', () => {

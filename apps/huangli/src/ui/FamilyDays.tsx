@@ -72,7 +72,7 @@ function CallRow({ today }: { today: string }) {
       <button type="button" className="home-open" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span><b>{tidyUser(`下次给${x.who}打电话`)}</b><span>{tidy(`${callWhen(x)}，${x.birth ? '生日' : x.why}`)}</span></span><span className="home-turn" aria-hidden="true">›</span>
       </button>
-      {open && <div className="home-more"><p>{tidyUser(callSay(x))}</p><div className="home-acts">{hasNativeBridge() ? <RemindMe kind={x.birth ? 'birth' : 'call'} day={x.birth ? undefined : x.on} how="到点说一声" /> : <CallCal key={x.on} x={x} />}<button type="button" className="is-quiet" onClick={() => { putAsk('call', 'x'); setOff(true); }}>不用列</button></div><CallNote put={!!readAsk()[callIcs(x).mark!]} /><div className="home-acts"><CallAgain x={x} today={today} /></div></div>}
+      {open && <div className="home-more"><p>{tidyUser(callSay(x))}</p><div className="home-acts">{hasNativeBridge() ? <RemindMe kind={x.birth ? 'birth' : 'call'} day={x.birth ? undefined : x.on} how="到点提醒我" /> : <CallCal key={x.on} x={x} />}<button type="button" className="is-quiet" onClick={() => { putAsk('call', 'x'); setOff(true); }}>不用列</button></div><CallNote put={!!readAsk()[callIcs(x).mark!]} /><div className="home-acts"><CallAgain x={x} today={today} /></div></div>}
     </li></ul>
   );
 }
@@ -95,7 +95,7 @@ function AddForm({ today, done }: { today: string; done: (said: string, picked?:
   const save = () => {
     const n = cleanName(name);
     if (!n && (isLunar(kind) || kind === 'other')) return setErr(kind === 'other' ? '给这个日子起个名字。' : kind === 'god' ? '写一下拜哪位。' : '写一下是谁。');
-    if (sos) return setErr('这句不存。是平常的日子，点上面那颗「照样写」。'); // 电话还在上面（盲测七乙：以前照存在本机，备份里带得出去）
+    if (sos) return setErr('这句不存。是平常的日子，点上面的「照样写」。'); // 电话还在上面（盲测七乙：以前照存在本机，备份里带得出去）
     if (month) {
       if (!/^20\d{2}-\d{2}-\d{2}$/.test(date)) return setErr('选一下哪天。');
       if (often === '只这一回' && date < today) return setErr('这天已经过了。每年都要记的，上面选「每年」。');
@@ -260,9 +260,9 @@ export function FamilyDays() {
         <div className="home-two">
         {open === 'share' ? <Share list={list} today={today} close={() => setOpen('')} /> /* 只摆这一块，不插在几颗按钮中间（a210） */ : open === 'add' ? <AddForm today={today} done={(s, p, x) => { setOpen(''); setPicked(!!p); say(s, x && readFamily().find((v) => v.kind === x.kind && v.name === x.name && v.m === x.m && v.d === x.d && !v.solar === !x.solar)?.id); }} /> : <div className="home-acts"><button type="button" className={list.length ? undefined : 'is-main'} onClick={() => { setOpen('add'); say(''); }}>＋ 记一个日子</button>{list.length > 0 && <button type="button" onClick={() => { setOpen('share'); say(''); }}>发给家人</button>}</div>}
         {said && !on && <div ref={sayAt}><p role="status">{tidyUser(said)}</p></div>}
-        {open !== 'share' && <>{picked && <RemindMe kind="picked" how="到日子说一声" />}
+        {open !== 'share' && <>{picked && <RemindMe kind="picked" how="到日子提醒我" />}
         {/* 没开的一直能开（N26-7），开着的一直写在这儿，能一下关掉（N14-1：默认替他开的，要看得见） */}
-        {list.length > 0 && (hasNativeBridge() ? !picked && <RemindMe kind="birth" how={list.every((x) => x.kind === 'god') ? '前一晚 8 点说一声' : undefined /* 只记了拜的神（N15f-4） */} /> : said && <KeepNote cal={cal} />)}
+        {list.length > 0 && (hasNativeBridge() ? !picked && <RemindMe kind="birth" how={list.every((x) => x.kind === 'god') ? '前一晚 8 点提醒我' : undefined /* 只记了拜的神（N15f-4） */} /> : said && <KeepNote cal={cal} />)}
         {list.length > 0 && (!said || hasNativeBridge()) && (fresh.length ? <CalendarButton key={cal.label} {...cal} /> : <p><small>{tidy('都加到日历了。')}</small><button type="button" className="dj-inline" onClick={() => setHad([])}>再加一次</button></p>)}</>}
         </div>
       </section>

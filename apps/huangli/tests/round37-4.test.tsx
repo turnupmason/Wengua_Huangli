@@ -228,12 +228,12 @@ describe('出行看日子：和选日子同一句，往前也找，空标题补�
   }, 30000);
   it('断网：选日子的结论取不到就说取不到，不拿出行专书的说法顶上；重试取回来', async () => {
     net = false;
-    const r = await go('2027-03-10', '', '', /没取到/);
-    expect(head(r)).toBe('2027年3月10日：出行的结论没取到');
+    const r = await go('2027-03-10', '', '', /没加载出来/);
+    expect(head(r)).toBe('2027年3月10日：出行的结论没加载出来');
     const card = r.container.querySelector('.dj-ans')!;
     expect(card.textContent).not.toMatch(/出行(大凶|凶|平|次吉|上吉)|专书说|宜出门|好日子|照常去，挑/);
     expect(card.querySelector('.dj-ans-say')!.textContent).toBe('网络可能断了或太慢，连上网后这里显示「选日子」里「出行」这一天的结论。方向和老书的说法不用联网，下面照列，仅供参考。重试');
-    await waitFor(() => expect(card.querySelector('.dj-ans-rows > div')!.textContent).toBe('几点出发好没取到连上网后显示'), { timeout: 8000 });
+    await waitFor(() => expect(card.querySelector('.dj-ans-rows > div')!.textContent).toBe('几点出发好没加载出来连上网后显示'), { timeout: 8000 });
     expect([...r.container.querySelectorAll('.dj-result button')].map((b) => b.textContent)).toEqual(['重试']); // 没有结论就不给分享
     net = true;
     fireEvent.click([...r.container.querySelectorAll('button')].find((b) => b.textContent === '重试')!);

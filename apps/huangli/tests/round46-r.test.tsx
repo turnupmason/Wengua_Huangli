@@ -45,7 +45,7 @@ describe('一串事按先后挑（34j-1）', () => {
     const o = orderOf('zhuangxiu', '', '旺角店', NOW);
     expect(orderSay(o, ['2027-01-01'])).toBe('1月11日开业前只有 ');
     expect(orderSay(o, [])).toBe('1月11日开业，那以前没有能办的日子了。');
-    expect(orderSay(o)).toBe('签约 12月30日、开业 1月11日都定了，这里只给中间的。');
+    expect(orderSay(o)).toBe('签约 12月30日、开业 1月11日都定了，下面只列中间的日子。');
     expect(orderSay({ lo: o.lo })).toBe('签约定在12月30日，从12月31日列起。');
   });
   it('屏上：只推开业以前的那一天，点「都看」才往后', async () => {

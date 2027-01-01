@@ -358,7 +358,7 @@ describe('1.30.0 相对 1.29.0：每个变化都由某一类解释（计数）',
               // 1.32.0（D-0028 Q87）起忌例表杨公忌按农历月取，1.30.0 当时按节令月取（现行不再判的日子按当时口径认）
               b131 && '剋择三级',
               !b131 && !!old && (old.veto.length > 0 || old.down.length > 0) && '剋择三级（交节前按上个月）',
-              z.why.some((w) => w.startsWith('这件事的时段里没有能用的时辰')) && '按事忌时',
+              z.why.some((w) => w.startsWith('办这件事的钟点里没有能用的时辰')) && '按事忌时',
             ].filter(Boolean).join('+');
           } else r = b.veto.length ? '' : '变好（不能用改降一等或只提醒）';
           expect(r, `${id} ${d} ${was[i]}→${now[i]}`).not.toBe('');

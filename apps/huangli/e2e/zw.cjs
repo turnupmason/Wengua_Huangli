@@ -569,7 +569,7 @@ const tasks = {
     await page.goto(F + '/#/tuisuan/jiemeng');
     await wait(3000);
     const t = await page.locator('main').innerText().catch(() => '');
-    check('M-18', /网络断了|没连上/.test(t) && !/会员状态未取到/.test(t), // 现在的话是「刚才没连上，先按免费的算；开过会员的，点重试。」，同样直说没连上
+    check('M-18', /网络断了|没连上/.test(t) && !/会员状态没取到/.test(t), // 现在的话是「刚才没连上，先按免费的算；开过会员的，点重试。」，同样直说没连上
       (t.match(/[^\n]*(网络|会员状态)[^\n]*/) ?? ['（无提示）'])[0]);
     await shot(page, 'offline-jiemeng');
     await ctx.close();

@@ -78,10 +78,10 @@ export function finalizeProblems(c: Commission, today = ymd(new Date())): string
     if (!c.items.includes(it.id)) continue;
     const ch = c.choices[it.id] ?? {};
     if (!ch.date) out.push(`${it.label}还没有定日`);
-    if (!it.ruleEvent && !ch.note?.trim()) out.push(`${it.label}为待考证项，师傅自定日期须写明意见`);
+    if (!it.ruleEvent && !ch.note?.trim()) out.push(`${it.label}书上还没查到依据，师傅自己定日子的，请写明意见`);
     // 第五轮 G-30、G-01：写明意见要填在哪一栏；家用版不说「师傅」
     // 第五轮裁决 37（G-39）：家用版自定日期，备注选填
-    else if (ch.date && ch.custom && !pastKept(ch, today) && !c.home && !ch.note?.trim()) out.push(`${it.label}${ch.fell ? `原定的${md(ch.date)}按现在的资料（生日、朝向、以谁为主）已不在候选里，算` : '是'}自定的日子，须写明意见：填在这一项的「师傅意见」栏`);
+    else if (ch.date && ch.custom && !pastKept(ch, today) && !c.home && !ch.note?.trim()) out.push(`${it.label}${ch.fell ? `原定的${md(ch.date)}按现在的资料（生日、朝向、以谁为主）已不在候选里，算` : '是'}自己定的日子，请在这一项的「师傅意见」里写明意见`);
   }
   // 第五轮 G-14：嫁娶只知一方生肖也能挑（同选日子，D-0021 第 23 点）
   if (neededInputs(c).has('couple') && !c.couple?.bride && !c.couple?.groom) out.push('嫁娶至少要选一方的生肖');
@@ -174,7 +174,7 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
  * 客户单理由的默认（页面输入框与定稿同一个，第五轮 G-08 u2）：自定的日子冲到主事人、新人（第四轮 G-08 u5），
  * 或自定的日子本身不是吉日（第五轮 G-08：别让客户以为「有书说可以」），默认留空，要写再写。
  */
-/** 第七轮 R14（u2）：自定的日子不是吉日，或是「这件事的时段里没有能用的时辰、最多算平」的日子（noHourDay）：理由默认留空、「此日另有不宜」默认勾，平、凶一样。 */
+/** 第七轮 R14（u2）：自定的日子不是吉日，或是「办这件事的钟点里没有能用的时辰、最多算平」的日子（noHourDay）：理由默认留空、「此日另有不宜」默认勾，平、凶一样。 */
 const oddDay = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'> & Partial<Pick<AlmanacJudgedData, 'cautions'>>) => !isGood(j) || noHourDay({ cautions: j.cautions ?? [] });
 export function defaultReasons(c: Commission, itemId: string, ch: ItemChoice, j: (Pick<AlmanacJudgedData, 'level' | 'reasons' | 'zonghe' | 'ganzhi' | 'date'> & Partial<Pick<AlmanacJudgedData, 'ji' | 'cautions'>>) | null): string[] {
   if (j && !ch.custom && liChengfu(c, itemId) && !isGood(j)) return [CHENGFU_LI]; // 第九轮：成服照礼排的日子
@@ -470,7 +470,7 @@ export function siZhuClash(date: string, hour = '', old = false): string {
   // 第八轮 K14-5（m2-T4、k23-T5）：只有相冲说相冲、只有相刑说相刑，不前后各讲一样
   const chong = out.some((x) => x.endsWith('相冲'));
   const xing = out.some((x) => x.endsWith('相刑'));
-  return out.length ? `四柱之间${out.join('、')}：${[chong && '旧书说择日四柱不可互冲', xing && '相刑旧书说要有贵人、六合来解', out.some((x) => x.endsWith('合中带刑')) && '巳申是六合，也相刑'].filter(Boolean).join('；')}` : '';
+  return out.length ? `四柱之间${out.join('、')}：${[chong && '旧书说择日四柱不可互冲', xing && '旧书说相刑要有贵人、六合来解', out.some((x) => x.endsWith('合中带刑')) && '巳申是六合，也相刑'].filter(Boolean).join('；')}` : '';
 }
 /** 时辰里手填的钟点（22:30、22点30分）：在这个时辰的两个钟头里才认（子时 23 点起算这一天的，取不了前一天，不认 23 点）。 */
 function clockIn(hour: string, zhi: string): [number, number] | null {
@@ -488,7 +488,7 @@ export function chongSha(date: string): string {
 }
 const gzIdx = (gz: string) => [...Array(60).keys()].find((k) => '甲乙丙丁戊己庚辛壬癸'[k % 10] + ZHI[k % 12] === gz) ?? 0;
 /**
- * 单子上的冲煞一句（第三轮 G-06）：「冲马（庚午）煞南，属马 38、98 岁者当天宜谨慎」。
+ * 单子上的冲煞一句（第三轮 G-06）：「冲马（庚午）煞南，属马 38、98 岁的人当天多留意」。
  * 岁数是虚岁：生在所冲干支那一年、到办事这天所在的年（立春为界）的岁数；第五轮 G-74 再大一轮（60 岁）的也列；第八轮 R12-2 起到 90 岁为止，和今日页、落地页同一截断。
  * 第五轮 G-69：和选日子、分享同一口径，不说「回避」。
  */
@@ -498,7 +498,7 @@ export function chongLine(date: string): string {
   const zs = zhengOf(l.getDayInGanZhi());
   const yIdx = gzIdx(yearGzOf(date));
   const ages = zs.flatMap((gz) => { const a = ((yIdx - gzIdx(gz) + 60) % 60) + 1; return [a, a + 60]; }).filter((a) => a <= 90).sort((a, b) => a - b);
-  return `冲${chongAnimal(l.getDayInGanZhi())}（${zs.join('、')}正冲），煞${l.getDaySha()}${ages.length ? `，属${chongAnimal(l.getDayInGanZhi())} ${ages.join('、')} 岁者当天宜谨慎` : ''}`;
+  return `冲${chongAnimal(l.getDayInGanZhi())}（${zs.join('、')}正冲），煞${l.getDaySha()}${ages.length ? `，属${chongAnimal(l.getDayInGanZhi())} ${ages.join('、')} 岁的人当天多留意` : ''}`;
 }
 
 const CN_DIGIT = '〇一二三四五六七八九';
@@ -688,7 +688,7 @@ export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; g
       const tail = o.later ? '最早能办的日子见下面' : '可以再往后看看，不用等到换年';
       // 补做2（z12-A2）：连「平」都没有的（年克再加这些天本身的不利），不说「没有一天到次吉」（读着像有「平」可退）
       const anyFlat = future.some((d) => d.zonghe?.tier === '平');
-      return `${inSpan}里，${sd}：这一年办都要差一些（不是不能办），${anyFlat ? '所以没有一天到「次吉」以上' : '加上这些天本身的不利，没有一天到「平」以上'}；${tail}。${hourNote}`;
+      return `${inSpan}里，${sd}：这一年哪天办都要差一些（不是不能办），${anyFlat ? '所以没有一天到「次吉」以上' : '加上这些天本身的不利，没有一天到「平」以上'}；${tail}。${hourNote}`;
     }
     // 第九轮 J3（m3-B6）：只降一等的（年克山家等）不列进「挑不出」的原因，只说真正挡住的那几条
     const hard = items.filter((x) => vetoed.has(x));
@@ -698,7 +698,7 @@ export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; g
     const nGz = o.nextDown ? yearGzOf(`${o.nextDown.year}-06-01`) : '';
     const nx = [...new Set((o.nextDown?.why ?? []).map((w) => (/今年逢(.+?)（/.exec(w)?.[1] ?? '').replace(/^坐三煞$/, '三煞')))].filter((x) => x && !items.some((y) => y.includes(`${nGz}年`) && y.includes(x)));
     const after = o.later && o.later >= lc ? (nx.length ? `；${o.nextDown!.year}年（立春起）又犯${nx.join('、')}${o.grave ? '' : '（差一些）'}，最早能办的日子见下面` : (o.nextDown?.why ?? []).some((w) => /今年逢/.test(w)) ? '；最早能办的日子见下面' /* 换年后犯的前面已说过 */ : '；换年后仍有讲究，最早能办的日子见下面') : o.later ? '；最早能办的日子见下面' : yearly ? `；到${yearGzOf(lc)}年立春（${Number(lc.slice(0, 4))}年${md(lc)}）换年后再看，那时可能另有讲究` : '，可以再往后看';
-    return `${inSpan}里，${said}：这是整年的讲究，不是这些天本身不好，只是按它挑不出日子${after}。${hourNote}`;
+    return `${inSpan}里，${said}：这条讲究管一整年，照它就挑不出日子，这些天本身没有不好${after}。${hourNote}`;
   }
   const n = (t: string) => future.filter((d) => d.zonghe?.tier === t).length;
   const parts = (['平', '凶', '大凶'] as const).map((t) => (n(t) ? `${t} ${n(t)} 天` : '')).filter(Boolean);
@@ -722,7 +722,7 @@ export function shaWait(days: DayLike[], today: string, o: { shop?: boolean; ruz
   const home = o.shop ? '店' : '房子';
   const sh = shanOf(fut[0])!;
   const [yr, till, too] = shaYears(fut[0].date, today);
-  return `${home}坐${sh}山（${o.shop ? '店' : '大'}门朝${menXiang(sh).dir}），${yearGzOf(fut[0].date)}年犯三煞：按坐山算，${yr === '今年' ? '今年' : '这一年'}不宜装${o.shop ? '店' : '大'}门，要等${till}${yr === '今年' ? '（立春以后）' : ''}${o.ruzhai ? `；要先装好门再${o.shop ? '拜神入伙' : '入宅'}的，也跟着等${too}（下面的${o.shop ? '拜神入伙' : '入宅'}先没算装门，照常排）` : ''}。这是整年的讲究，不是这些天本身不好`;
+  return `${home}坐${sh}山（${o.shop ? '店' : '大'}门朝${menXiang(sh).dir}），${yearGzOf(fut[0].date)}年犯三煞：按坐山算，${yr === '今年' ? '今年' : '这一年'}不宜装${o.shop ? '店' : '大'}门，要等${till}${yr === '今年' ? '（立春以后）' : ''}${o.ruzhai ? `；要先装好门再${o.shop ? '拜神入伙' : '入宅'}的，也得等${too}（下面排${o.shop ? '拜神入伙' : '入宅'}时没把装门算进去）` : ''}。这是整年的讲究，不是这些天本身不好`;
 }
 
 /** 重印：总是按定稿快照，注明与现行规则是否一致。 */
@@ -737,7 +737,7 @@ const ORDER: Record<KeTypeId, [string, string, boolean, string][]> = {
     ['dinghun', 'anchuang', false, '订婚应早于安床'],
     ['dinghun', 'jiaqu', false, '订婚应早于嫁娶'],
     // 第四轮 G-57：同一天不提醒
-    ['nacai', 'anchuang', true, '过大礼（纳采）应早于安床'],
+    ['nacai', 'anchuang', true, '纳采（过大礼）应早于安床'],
     ['nacai', 'jiaqu', false, '纳采应早于嫁娶'],
     ['anchuang', 'jiaqu', false, '安床应在嫁娶之前（通常婚前几天）'],
   ],
@@ -813,7 +813,7 @@ export function candBound(c: Commission, itemId: string, dateOf: (itemId: string
   const dt = gq && ['banjia', 'anchuang', 'anmen', 'anzao'].includes(itemId) && (c.type === 'zhuangxiu' || itemId !== 'anchuang') ? dateOf('dongtu') : undefined;
   const half = itemId === 'anmen' || itemId === 'anzao';
   const span = half ? Math.round(gq! / 2) : gq!;
-  const done = dt ? { date: plusDays(dt, span), strict: false, label: half ? `装修后段（开工后约 ${span} 天${c.gongqi ? '' : '，工期没填按约一个月算'}，${md(plusDays(dt, span))}）` : `装修完工（开工后${yue(gq!)}${c.gongqi ? '' : '，工期没填按这么算'}，${md(plusDays(dt, gq!))}）` } : undefined;
+  const done = dt ? { date: plusDays(dt, span), strict: false, label: half ? `装修后段（开工后约 ${span} 天${c.gongqi ? '' : '，工期没填，先按一个月左右算'}，${md(plusDays(dt, span))}）` : `装修完工（开工后${yue(gq!)}${c.gongqi ? '' : '，工期没填，先按这个算'}，${md(plusDays(dt, gq!))}）` } : undefined;
   const prev = done && (!prev0 || done.date > prev0.date) ? done : prev0;
   const bb = c.type === 'baobao' ? babyDays(c) : null;
   // 第七轮 R6（n3）：剃胎头满月逢丁，按《选择》前移一天，那一天也列（同选日子 dingShift）
@@ -864,7 +864,7 @@ export function chengfuSpan(c: Pick<Commission, 'type' | 'death'>, itemId: strin
   return { from, to: plusDays(from, CHENGFU_SPAN - 1), ...(third ? { third } : {}) };
 }
 /** 成服照礼定的日子不是吉日时，单子上的理由（不印「另有不宜」）。 */
-export const CHENGFU_LI = '成服照礼在大殓以后办，一般是过世后第三天；官修《协纪辨方书》说「不问阴阳」';
+export const CHENGFU_LI = '成服照礼在大殓以后办，一般是过世后第三天；官修《协纪辨方书》说「不问阴阳」，意思是照礼数定日子，不讲究吉凶';
 /** 这一天在不在下限之后（已定的那天另算）。 */
 export const afterBound = (date: string, b?: { date: string; strict: boolean }) => !b || date > b.date || (!b.strict && date === b.date);
 /** 宝宝日课最多看到满月、百日后几天（D-0023 第 15 点）。 */
@@ -1090,7 +1090,7 @@ export function zhouTangText(date: string, noWengGu?: boolean): string {
   const { pos, big } = zhouTang(date);
   const head = `周堂值${pos}（${big ? '大月从夫顺数' : '小月从妇逆数'}）`;
   if (pos !== '翁' && pos !== '姑') return pos === '夫' || pos === '妇' ? `${head}：古书忌嫁娶` : `${head}：值第、堂、厨、灶，古书说可用`;
-  return `${head}：旧俗新人进门时，${pos === '翁' ? '公公' : '婆婆'}暂时出门回避，等新人坐床后再回来${noWengGu ? '（男方父母已不在，不必理会）' : '（旧俗，照不照办由家里定）'}`;
+  return `${head}：旧俗新人进门时，${pos === '翁' ? '公公' : '婆婆'}暂时出门回避，等新人坐床后再回来${noWengGu ? '（男方父母已不在，不必理会）' : '（照不照办由家里定）'}`;
 }
 
 /** 当日冲的生肖（日支对冲）：打印「属 X 者回避」。 */
@@ -1254,7 +1254,7 @@ export function previewImport(text: string, list: Commission[]) {
     const { c: clean, dropped } = sanitizeImport(x);
     if (noFrom) dropped.unshift('从哪个月起（改成本月）');
     const file = fixTimes(clean);
-    if (seen.has(file.id)) return { status: '重复', file, reason: '文件内同号，只取第一份' };
+    if (seen.has(file.id)) return { status: '重复', file, reason: '文件里有两份编号一样，只取了第一份' };
     seen.add(file.id);
     const fixed = dropped.length ? { fixed: dropped } : {};
     const local = byId.get(file.id);
@@ -1423,7 +1423,7 @@ export function headNotes(xs: HeadNote[], fold: boolean): [HeadNote[], HeadNote[
 export const CHONG_DOWN_RE = /^日支.冲\S+本命.$/;
 export function chongHead(who: string[], type: KeTypeId, wangDown: boolean, good: boolean, acts: boolean): string {
   const ws = who.map((w) => w.replace(/^亡者（/, '过世的人（')).join('、');
-  return `这天冲${ws}${type === 'marriage' ? (!acts && good ? '（等级没算相冲，请掂量）' : '') : wangDown ? '，已降一等' : good ? '，留意即可' /* 第八轮 K13-2：不说「只作提醒」 */ : ''}`;
+  return `这天冲${ws}${type === 'marriage' ? (!acts && good ? '（等级里没算相冲，请自己掂量）' : '') : wangDown ? '，已降一等' : good ? '，留意即可' /* 第八轮 K13-2：不说「只作提醒」 */ : ''}`;
 }
 /** 婚嫁行嫁月那一条降等（server zonghe「这个月（节气月X月）对某某不利，降一等」）。 */
 export const HUN_MONTH_RE = /^这个月（节气月\S+?月）对\S+?不利，降一等$/;

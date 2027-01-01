@@ -67,11 +67,11 @@ describe('6.08 恢复购买', () => {
     const plans = document.querySelector('.acct-plans')!, acts = document.querySelector('.acct-actions')!;
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: '恢复购买' })); });
     let alert = screen.getByRole('alert');
-    expect(alert.textContent).toMatch(/没有找到可恢复的购买。请换回开通时用的问卦账号再试。/);
+    expect(alert.textContent).toMatch(/没找到以前买过的记录。请换回开通时用的问卦账号再试。/);
     expect([after(plans, alert), alert.nextElementSibling === acts]).toEqual([true, true]);
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: '开通会员' })); });
     alert = screen.getByRole('alert');
-    expect([alert.textContent, after(alert, plans)]).toEqual([expect.stringContaining('未扣款'), true]);
+    expect([alert.textContent, after(alert, plans)]).toEqual([expect.stringContaining('没有扣款'), true]);
     expect(src('src/ui/AccountContent.css')).not.toMatch(/is-(bad|error)[^{]*\{[^}]*--xiong/);
     expect(src('src/ui/remind.css')).not.toMatch(/remind-warn[^{]*\{[^}]*--xiong/);
   });

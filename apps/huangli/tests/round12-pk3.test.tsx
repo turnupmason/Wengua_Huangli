@@ -25,7 +25,7 @@ const H = (zhi: string, verdict: string, x: Partial<ZiliaoHour> = {}): ZiliaoHou
 describe('C-15（D-0023 补记）：推荐的时辰任何地方都不再叫人避开', () => {
   const mind = H('未', '大吉', { notes: ['刑破害注意：未时与房子坐向（子山）相害（只提醒，不改等级）'] });
   it('逐时说明：推荐里的写「只作提醒，不影响推荐」，没推荐的照旧「介意的可避开」', () => {
-    expect(hourWhy(mind, undefined, undefined, '小吃门面', true)).toContain('（只作提醒，不影响推荐）');
+    expect(hourWhy(mind, undefined, undefined, '小吃门面', true)).toContain('（照样能用）');
     expect(hourWhy(mind, undefined, undefined, '小吃门面', true)).not.toContain('介意的可避开');
     expect(hourWhy(mind, undefined, undefined, '小吃门面')).toContain('介意的可避开');
     const r = render(<HourList hours={[mind, H('寅', '大吉', { notes: mind.notes.map((n) => n.replace('未时', '寅时')) })]} shop="小吃门面" rec={new Set(['未'])} />);
@@ -144,7 +144,7 @@ describe('新发现 3：「点开看怎么比出来的」和 1.27.0 一致', () 
   const t = RANK_RULE.join('');
   it('不限交节当天；俗忌含除夕、丧事辰日；胎神在床', () => {
     expect(t).not.toContain('交节当天没有能用的时辰的，最多算「平」');
-    expect(t).toContain('不限交节当天');
+    expect(t).toContain('当天平常办这件事的钟点里一个好时辰都没有的');
     expect(t).toContain('除夕');
     expect(t).toContain('辰日');
     expect(t).toContain('胎神在床');

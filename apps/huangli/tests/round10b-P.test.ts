@@ -112,7 +112,7 @@ describe('p24-N2：日子好、时辰都和新人不合的，先说日子好，�
         expect(t).toMatch(/^日子好，只是/);
         if (!x) continue;
         alt++;
-        expect(t).toMatch(/时辰介意的看\d+月\d+日（周，(上吉|次吉)）$/);
+        expect(t).toMatch(/介意时辰的看\d+月\d+日（周，(上吉|次吉)）$/);
         expect(x.few?.startsWith('＃')).toBeFalsy();
       }
     }

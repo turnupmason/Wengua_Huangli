@@ -76,7 +76,7 @@ it('搜「明天洗车几点好」这种小事，给的钟点也去掉冲家里�
     const d = plus(NOW, i), g = goodHours((await fetchZiliao(d)).hours, new Set(hoursFor((await fetchZiliao(d)).hours, j).off.map((o) => o.zhi))).good.map((x) => zhiRange(x.zhi));
     const { container, unmount } = render(createElement(SearchMore, { days: [d], say: '那天', hour: true }));
     await waitFor(() => expect(container.textContent).toContain('点'));
-    expect(container.textContent!.replace(/\s/g, '')).toContain(g.length ? `钟点挑${g.join('、')}。`.replace(/\s/g, '') : '照你方便');
+    expect(container.textContent!.replace(/\s/g, '')).toContain(g.length ? `钟点挑${g.join('、')}。`.replace(/\s/g, '') : '看你方便');
     unmount();
   }
 }, 60_000);

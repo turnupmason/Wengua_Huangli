@@ -142,7 +142,7 @@ describe('修方四档', () => {
     const q = xiufang(2026, '午', { shan: '子', where: '前' });
     expect(q.extra.some((e) => e.grade === 'bu' && /岁破/.test(e.text))).toBe(true);
     const h = xiufang(2026, '子', { shan: '子', where: '后' });
-    expect(h.extra.some((e) => /太岁在向/.test(e.text))).toBe(true);
+    expect(h.extra.some((e) => /太岁在大门这一边（午）/.test(e.text))).toBe(true);
     // 中宫忌戊己日，辰戌丑未月尤忌
     expect(xiufang(2027, '中', { m: 3 }).extra.some((e) => /尤其要忌/.test(e.text))).toBe(true);
   });

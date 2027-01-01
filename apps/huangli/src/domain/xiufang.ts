@@ -171,15 +171,15 @@ export type YueShen = ReturnType<typeof yueShen>;
 // ---------------- 修方判断 ----------------
 
 export type Grade = 'bu' | 'zhi' | 'kong' | 'ji';
-export const GRADE_SAY: Record<Grade, string> = { bu: '书上说不宜动', zhi: '有煞，书说制化后可修', kong: '空利方，挑好日子即可', ji: '吉方，书说宜修' };
+export const GRADE_SAY: Record<Grade, string> = { bu: '书上说不宜动', zhi: '有煞，书上说化解了才能修', kong: '空利方，挑个好日子就行', ji: '吉方，书上说宜修' };
 /** 一条：哪位神、年还是月、怎么看（必不可修／中煞要制／小煞不必制／吉）。 */
 export type Item = { name: string; yue?: boolean; kind: 'bu' | 'zhi' | 'xiao' | 'ji'; say?: string };
 
 /** 各神制法与轻重（卷三十四制煞各条，33-34:455–700；白话、只取书中说法）。 */
 const ZHI_FA: Record<string, string> = {
-  劫煞: '三煞最凶，书说只能在它休囚的月份用三合局克制；三煞在北方时无土局可制',
-  灾煞: '三煞最凶，书说只能在它休囚的月份用三合局克制；三煞在北方时无土局可制',
-  岁煞: '三煞最凶，书说只能在它休囚的月份用三合局克制；三煞在北方时无土局可制',
+  劫煞: '三煞最凶，书上说只能等它弱下去的月份，用三合局去克；三煞在北方时，没有土局能克',
+  灾煞: '三煞最凶，书上说只能等它弱下去的月份，用三合局去克；三煞在北方时，没有土局能克',
+  岁煞: '三煞最凶，书上说只能等它弱下去的月份，用三合局去克；三煞在北方时，没有土局能克',
   伏兵: '次于三煞，制法同三煞',
   大祸: '次于三煞，制法同三煞',
   天官符: '用三合局或年月纳音克制，再得太阳、紫白、三奇照',
@@ -189,7 +189,7 @@ const ZHI_FA: Record<string, string> = {
   金神: '用丙丁、九紫、寅午戌火局制，秋天金旺难制',
   大将军: '要真太阳或吉星到方；与太阴同方（群丑）更凶',
   岁刑: '太阳、天月德等六德可化',
-  太岁: '只宜四柱合太岁、八节三奇等吉星同到；编者说兴造可缓，不如不动',
+  太岁: '只宜四柱合太岁、八节三奇等吉星同到；编书的人说盖房可以缓一缓，不如不动',
   飞天官符: '月家飞宫官符小凶，有吉星到方即可',
   飞地官符: '月家飞宫官符小凶，有吉星到方即可',
   飞大煞: '即月家打头火，用月家一白或壬癸水德制',
@@ -329,42 +329,42 @@ export function xiufang(y: number, fang: string, opt: { m?: number; shan?: strin
     const sha = shansOf(n.三煞);
     if (where === '后') {
       // 修山：忌开山凶神兼修方凶神；向上只论太岁、三煞（33-34:298）
-      if (n.太岁 === xiang) extra.push({ grade: 'bu', say: '今年的太岁正在大门那一边，屋后动工也要避开', text: `太岁在向（${xiang}）：书说太岁可坐不可向，屋后修造也忌` });
-      if (sha.includes(xiang)) extra.push({ grade: 'zhi', say: '今年最凶的方向（三煞）在大门那一边，屋后要等它弱下去的月份才好动', text: `三煞在向（${xiang}）：书说须等三煞休囚的月份才可修屋后` });
+      if (n.太岁 === xiang) extra.push({ grade: 'bu', say: '今年的太岁正在大门那一边，屋后动工也要避开', text: `太岁在大门这一边（${xiang}）：书上说太岁可坐不可向，屋后修造也忌` });
+      if (sha.includes(xiang)) extra.push({ grade: 'zhi', say: '今年最凶的方向（三煞）在大门那一边，屋后要等它弱下去的月份才好动', text: `三煞在大门这一边（${xiang}）：书上说要等三煞弱下去的月份，才能修屋后` });
       const kai = [
         shansOf(n.阴府太岁).includes(shan) && '阴府太岁',
         n.六害 === shan && '六害',
         n.死符 === shan && '死符',
-        n.灸退 === shan && '灸退',
+        n.灸退 === shan && '炙退',
       ].filter(Boolean) as string[];
       const k = KAISHAN[nf.gz];
       const ke = shansOf(k[0]).includes(shan);
       const kd = k[1] ? shansOf(k[1]).includes(shan) : false;
       if (ke) kai.unshift('年克山家');
-      if (kai.length) extra.push({ grade: 'zhi', say: '房子背后那一边今年有凶神，屋后动工要避开', text: `坐山${shan}今年逢${kai.join('、')}：屋后修造算修山，书说要避开山凶神` });
+      if (kai.length) extra.push({ grade: 'zhi', say: '房子背后那一边今年有凶神，屋后动工要避开', text: `坐山${shan}今年逢${kai.join('、')}：屋后修造算「修山」，书上说要避开管坐山的凶神` });
       if (!ke && kd) extra.push({ grade: 'zhi', say: '冬至到立春前，房子背后那一边有忌', text: `坐山${shan}冬至起换用新山运，冬至到立春前逢年克山家` });
       if (n.破败五鬼 && shansOf(n.破败五鬼).includes(shan)) extra.push({ grade: 'zhi', say: '房子背后那一边今年有凶神，屋后动工要避开', text: `坐山逢破败五鬼：《协纪辨方书》引《选择宗镜》说修山兼方论，忌大将军、大月建、小儿煞、破败五鬼、金神` });
     }
     if (where === '前') {
       // 修向：忌立向凶神兼修方凶神；坐山只论岁破、三煞（33-34:299）
-      if (n.岁破 === shan || sha.includes(shan)) extra.push({ grade: 'bu', say: '房子背后那一边今年最忌动，屋前动工也跟着不利', text: `坐山${shan}逢${n.岁破 === shan ? '岁破' : '三煞'}：书说山既大不利，屋前修造也不利` });
+      if (n.岁破 === shan || sha.includes(shan)) extra.push({ grade: 'bu', say: '房子背后那一边今年最忌动，屋前动工也跟着不利', text: `坐山${shan}逢${n.岁破 === shan ? '岁破' : '三煞'}：书上说坐山大不利，屋前修造也跟着不利` });
       const li = [n.巡山罗睺 === xiang && '巡山罗睺', n.病符 === xiang && '病符'].filter(Boolean) as string[];
-      if (li.length) extra.push({ grade: 'zhi', say: '大门那一边今年有凶神，屋前动工要避开', text: `向首${xiang}逢${li.join('、')}：屋前修造算修向，书说要避立向凶神` });
+      if (li.length) extra.push({ grade: 'zhi', say: '大门那一边今年有凶神，屋前动工要避开', text: `大门这一边（${xiang}）逢${li.join('、')}：屋前修造算「修向」，书上说要避开管朝向的凶神` });
     }
     if (isZhong) {
       // 中宫（33-34:324–332）
       const yearBad = [n.太岁 === xiang && `太岁在向（${xiang}）`, ...[shan, xiang].filter((s) => shansOf(n.戊己煞).includes(s)).map((s) => `戊己煞占${s === shan ? '山' : '向'}`), ...[shan, xiang].filter((s) => sha.includes(s)).map((s) => `三煞占${s === shan ? '山' : '向'}`)].filter(Boolean) as string[];
-      if (yearBad.length) extra.push({ grade: 'bu', say: `今年最忌动的神正在${[/向/, /山/].flatMap((re, i) => (yearBad.some((t) => re.test(t)) ? [['大门那一边', '房子背后'][i]] : [])).join('和')}，屋子正中也跟着别动`, text: `${yearBad.join('，')}：书说中宫今年不可修` });
+      if (yearBad.length) extra.push({ grade: 'bu', say: `今年最碰不得的凶神正在${[/向/, /山/].flatMap((re, i) => (yearBad.some((t) => re.test(t)) ? [['大门那一边', '房子背后'][i]] : [])).join('和')}，屋子正中也跟着别动`, text: `${yearBad.join('，')}：书上说今年房子正中不能修` });
     }
   }
   if (isZhong) {
     const bad = zhong.filter((i) => ['大月建', '小月建（小儿煞）', '飞大煞（月打头火）'].includes(i.name));
-    if (bad.length) extra.push({ grade: 'bu', say: '这个月最凶的神正落在屋子正中，这个月别动', text: `${bad.map((i) => i.name).join('、')}入中宫：书说这个月中宫不可修` });
+    if (bad.length) extra.push({ grade: 'bu', say: '这个月最凶的神正落在屋子正中，这个月别动', text: `${bad.map((i) => i.name).join('、')}入中宫：书上说这个月房子正中不能修` });
     const fu = zhong.filter((i) => /官符/.test(i.name));
     const bai = zhong.some((i) => i.kind === 'ji');
-    if (fu.length) extra.push({ grade: bai ? 'kong' : 'zhi', say: bai ? '屋子正中有凶神，也有吉神，书上说可以修' : '屋子正中有凶神，书上说要等吉神也到了才好修', text: `${fu.map((i) => i.name).join('、')}入中宫${bai ? '，有紫白同到，书说可修' : '：书说有年月紫白、三奇或本命禄马贵人到中宫才可修'}` });
+    if (fu.length) extra.push({ grade: bai ? 'kong' : 'zhi', say: bai ? '屋子正中有凶神，也有吉神，书上说可以修' : '屋子正中有凶神，书上说要等吉神也到了才好修', text: `${fu.map((i) => i.name).join('、')}入中宫${bai ? '，有紫白一起到，书上说可以修' : '：书上说要有年月紫白、三奇或本命禄马贵人到中宫，才能修'}` });
     const wuji = m && [3, 6, 9, 12].includes(m);
-    extra.push({ grade: 'kong', say: '', text: `修中宫忌戊日、己日${wuji ? '；这个月是辰戌丑未月，书说尤其要忌' : '，辰戌丑未月（三、六、九、十二月）尤忌'}` });
+    extra.push({ grade: 'kong', say: '', text: `修中宫忌戊日、己日${wuji ? '；这个月是辰戌丑未月，书上说尤其要忌' : '，辰戌丑未月（三、六、九、十二月）尤忌'}` });
     zhongGrade = extra.some((e) => e.grade === 'bu') ? 'bu' : extra.some((e) => e.grade === 'zhi') ? 'zhi' : bai ? 'ji' : 'kong';
   }
   // 他书异说：同名神这一年所在与《协纪》推法不同的才列

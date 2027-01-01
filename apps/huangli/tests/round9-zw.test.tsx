@@ -146,7 +146,7 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
   it('选日 FAQ 区分本机完整资料、查询条件和主动分享，不保证相合一定升等', () => {
     const faq = body.slice(body.indexOf('id="faq"'));
     expect(faq).toContain('完整资料默认只在当前设备');
-    expect(faq).toContain('时区标识或与世界标准时间的时差');
+    expect(faq).toContain('办事地的时区或时差');
     expect(faq).toContain('勾选「家有孕妇」的，免费看安床、安灶、搬家每月最好的一天时，会发送这个选项');
     expect(faq).toContain('家人称呼、生肖或生年干支');
     expect(faq).toContain('二维码和链接只带日期和时差');
@@ -168,7 +168,7 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
     expect(body).toContain('看这天对你家房子和家里人好不好'); // 2026-12-16 小白通读改写 // 句尾四字不拆行（2026-12-14）
     expect(body).toMatch(/今年犯不犯太岁/);
     expect(body).toContain('href="/huangli/app/#/tuisuan/zuoqi"');
-    expect(body).toContain('竖排红单；有安葬的为白底');
+    expect(body).toContain('也可以竖排成红单，有安葬的用白底');
     expect(body).toContain('发微信、WhatsApp');
     expect(body).not.toMatch(/冲到另一位(家人的)?降一等/);
     expect(body).toMatch(/冲到其他家人（[^）]+）只提醒、不降等/g);

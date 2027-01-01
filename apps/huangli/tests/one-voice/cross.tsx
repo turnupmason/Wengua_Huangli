@@ -396,7 +396,7 @@ export const CROSS: Cross[] = [
   { id: '网页最好×App最好', say: '按月网页说的最好一天、等级、几点才能用，和 App 同月不同', group: 'W/P', samples: ['r07-3', 'r09-1', 'r27-4', 'r27-9', 'r33-1'], run: async ({ full }) => {
     const out: Hit[] = [];
     // 头一句：头一个「几月几日（周几）＋等级＋只有几点能用」。网页按月页取头一张卡，按事页取那个月那行，App 取月历上面那段预告
-    const head = (t: string) => /(\d+)月(\d+)日（周.），?(上吉|次吉|平)(?:，?但?((?:接亲)?只有[^能]+能用))?/.exec(t.replace(/\s/g, ''));
+    const head = (t: string) => /(\d+)月(\d+)日（周.），?(上吉|次吉|平)(?:逢[^只，。]{1,6})?(?:，?但?((?:接亲)?只有[^能]+能用))?/.exec(t.replace(/\s/g, ''));
     const say = (x: RegExpExecArray | null) => (x ? `${x[1]}月${x[2]}日 ${x[3]}${x[4] ? `，${x[4]}` : ''}` : '没说哪天');
     const ms = ['2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05'];
     for (const [slug, ev, pick] of [['banjia', 'banjia', [1, 4]], ['kaiye', 'kaiye', [0, 4]], ['chuxing', 'chuxing', [0, 2, 4]], ['qiyue', 'qiyue', [2, 4]], ['tiche', 'qiyue', [1, 2, 4]], /* 考试：App 不推哪天，只请人记下来（D-0042 L01-6） */ ['maifang', 'maifang', [0]], ['zhuangxiu', 'zhuangxiu', [0]]] as [string, EventId, number[]][]) {

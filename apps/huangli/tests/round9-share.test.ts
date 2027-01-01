@@ -168,7 +168,7 @@ describe('S4 今日分享与页面一致', () => {
     const h = (zhi: string, verdict: ZiliaoHour['verdict']) => ({ zhi, verdict, notes: [], range: '', dao: '', huang: true, yiBy: [], jiBy: [], yi: '', good: [], bad: [], ref: [], other: [] }) as ZiliaoHour;
     const t = babyDayHours([h('巳', '大吉'), h('戌', '大吉')]);
     expect(t).not.toContain('白天剃头');
-    expect(t).toMatch(/挑巳时.*；晚上的话戌时/);
+    expect(t).toMatch(/挑巳时.*；晚上挑戌时/);
   });
   it('v6-T3：时段外能用的都在清早，说「最好赶早」', () => {
     const h = (zhi: string, verdict: ZiliaoHour['verdict']) => ({ zhi, verdict, notes: [], range: '', dao: '', huang: true, yiBy: [], jiBy: [], yi: '', good: [], bad: [], ref: [], other: [] }) as ZiliaoHour;

@@ -109,7 +109,7 @@ describe('App 里说得通的话（D-0047 交主线 B1、B3）', () => {
   });
 });
 
-describe('点了不允许通知：开关虽然存下了，不写「好，到时说一声」（2026-12-24 走查）', () => {
+describe('点了不允许通知：开关虽然存下了，不写「好，到时候提醒你」（2026-12-24 走查）', () => {
   it('出车「每趟早上叫我」：照实说发不出来，带「打开手机设置」，不写「早上说一声」', async () => {
     asApp();
     vi.doMock('@capacitor/local-notifications', () => ({ LocalNotifications: { checkPermissions: async () => ({ display: 'prompt' }), requestPermissions: async () => ({ display: 'denied' }), getPending: async () => ({ notifications: [] }), cancel: async () => {}, schedule: async () => {} } }));
@@ -122,15 +122,15 @@ describe('点了不允许通知：开关虽然存下了，不写「好，到时�
     expect(bare(c.textContent!)).not.toMatch(/早上\d+:\d+说一声/);
     vi.doUnmock('@capacitor/local-notifications');
   });
-  it('宝宝的日子「到时说一声」：点了不允许要说一句，不是没反应', async () => {
+  it('宝宝的日子「到时提醒我」：点了不允许要说一句，不是没反应', async () => {
     asApp();
     vi.doMock('@capacitor/local-notifications', () => ({ LocalNotifications: { checkPermissions: async () => ({ display: 'prompt' }), requestPermissions: async () => ({ display: 'denied' }), getPending: async () => ({ notifications: [] }), cancel: async () => {}, schedule: async () => {} } }));
     const { fireEvent, waitFor } = await import('@testing-library/react');
     const { BabyAsk } = await import('../src/ui/Nexts');
     const { container: c } = render(<BabyAsk />);
-    fireEvent.click([...c.querySelectorAll('button')].find((b) => bare(b.textContent!) === '到时说一声')!);
+    fireEvent.click([...c.querySelectorAll('button')].find((b) => bare(b.textContent!) === '到时提醒我')!);
     await waitFor(() => expect(bare(c.textContent!)).toMatch(/手机没允许通知.*打开手机设置/));
-    expect(bare(c.textContent!)).not.toMatch(/好，到时说一声/);
+    expect(bare(c.textContent!)).not.toMatch(/好，到时候提醒你/);
     vi.doUnmock('@capacitor/local-notifications');
   });
 });

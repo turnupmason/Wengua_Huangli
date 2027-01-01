@@ -39,8 +39,8 @@ export function explainChongSha(chong: string, chongGanzhi: string, sha: string,
   const sha2 = `不吉的方位（凶煞）在${sha}方，这天不宜朝${sha}方动土、搬迁、出行（指动工、出门的方向，不是大门朝向）。`;
   return dayGz
     ? (() => { const ys = year ? zheng.flatMap((g) => gzBirthYears(g, year)).filter((x) => x.age <= 90).map((x) => x.year).sort((a, b) => a - b) : []; /* 第十轮 p03-10：先说是谁（哪几年出生的），再说为什么 */
-        return `${ys.length ? `${ys.join('、')}年出生` : `${zheng.join('、')}年生`}、属${animal}的，这天多留意；其他属${animal}的影响小，照常就好。为什么：${zheng.join('、')}年生的，出生年正好跟这天顶着，叫正冲；其余属${animal}的只是属相相冲，不是正冲。${year ? '生日在立春前的，按上一年的属相算。' : ''}${sha2}`; })()
-    : `这天和属${animal}的人相冲，生于「${chongGanzhi}」年的人尤其如此${yrs(chongGanzhi) ? `（公历${yrs(chongGanzhi)}${fold}）` : ''}，属${animal}的人这天办大事宜谨慎；${sha2}`;
+        return `${ys.length ? `${ys.join('、')}年出生` : `${zheng.join('、')}年生`}、属${animal}的，这天多留意；其他属${animal}的影响小，照常就好。${zheng.join('、')}年生的，出生年正好跟这天顶着，叫「正冲」。${year ? '生日在立春前的，按上一年的属相算。' : ''}${sha2}`; })()
+    : `这天和属${animal}的人相冲，生于「${chongGanzhi}」年的人尤其如此${yrs(chongGanzhi) ? `（公历${yrs(chongGanzhi)}${fold}）` : ''}，属${animal}的人这天办大事慎重些；${sha2}`;
 }
 const WX: Record<string, string> = { 甲: '木', 乙: '木', 丙: '火', 丁: '火', 戊: '土', 己: '土', 庚: '金', 辛: '金', 壬: '水', 癸: '水' };
 const KE: Record<string, string> = { 木: '土', 土: '水', 水: '火', 火: '金', 金: '木' };
@@ -54,7 +54,7 @@ const PENGZU_GAN: Record<string, string> = {
 // 第五轮 A-29：丑日原白话「远赴他乡」和出行上吉同页打架
 const PENGZU_ZHI: Record<string, string> = {
   子: '不宜占卜问事', 丑: '不宜戴冠、上任（不是说这天不能出门）', 寅: '不宜祭祀', 卯: '不宜打井', 辰: '不宜哭泣', 巳: '不宜远行',
-  午: '不宜修盖屋顶', 未: '有服药的旧忌讳，仅作民俗参考，服药请遵医嘱', 申: '不宜安床', 酉: '不宜请客喝酒', 戌: '不宜吃狗肉', 亥: '不宜嫁娶',
+  午: '不宜修盖屋顶', 未: '老话说不吃药，当民俗看就好，吃药听医生的', 申: '不宜安床', 酉: '不宜请客喝酒', 戌: '不宜吃狗肉', 亥: '不宜嫁娶',
 };
 /** 单一个字的那条：甲 → 甲日… */
 export const pengzuOne = (x: string) => PENGZU_GAN[x] ?? PENGZU_ZHI[x];
@@ -84,15 +84,15 @@ export function explainZibai(zibai: string): string {
 /** 旺相：日干五行在当月的强弱（旺、相、休、囚、死）。 */
 const STATE: Record<string, string> = {
   旺: '正当令，力量最强',
-  相: '得到当月之气的生扶，力量较强',
-  休: '力量泄给了当月，弱下来，处在「休」',
-  囚: '去克当月之气，反被困住，力量较弱',
-  死: '被当月之气所克，力量最弱',
+  相: '有当月的五行来生，力量较强',
+  休: '把力气分给了当月，弱了下来，叫「休」',
+  囚: '去克当月的五行，反被困住，力量较弱',
+  死: '被当月的五行克住，力量最弱',
 };
 const GAN_WX: Record<string, string> = { 甲: '木', 乙: '木', 丙: '火', 丁: '火', 戊: '土', 己: '土', 庚: '金', 辛: '金', 壬: '水', 癸: '水' };
 export function explainWangxiang(wangxiang: string): string {
   const m = wangxiang.match(/^(.)日(.)于(.)月/);
   if (!m) return '';
   const [, gan, st, monthZhi] = m;
-  return `看这天的天干在这个月强不强：「${gan}」属${GAN_WX[gan]}，在${monthZhi}月${STATE[st] ?? ''}。旺、相的日子做事更有力，休、囚、死的日子宜守不宜进。`;
+  return `看这天的天干在这个月强不强：「${gan}」属${GAN_WX[gan]}，在${monthZhi}月${STATE[st] ?? ''}。老书说旺、相的日子做事更有力，休、囚、死的日子稳着点来。`;
 }

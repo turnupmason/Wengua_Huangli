@@ -110,7 +110,7 @@ export function ImportPanel({ list, onDone, word }: { word: string; list: Commis
     const result = pro.importText(preview, new Set(replace))!;
     const fixed = preview.rows.filter((r) => r.fixed && r.file && (r.status === '新增' || replace.includes(r.file.id))).length;
     setMessage(result.ok ? `导入 ${result.added} 份，其中覆盖 ${replace.length} 份，跳过 ${result.skipped + result.bad} 份。${result.added && fixed ? `其中 ${fixed} 份有看不懂的资料，已略去，打开后请补填。` : ''}` :
-      'changed' in result ? '本机的单子有变化，没有导入。请重新选文件核对。' : '无法读写本机的单子，没有导入。请检查存储空间和权限。');
+      'changed' in result ? '这台设备上的单子刚改过，没有导入。请重新选文件，再核对一遍。' : '这台设备上的单子读不出来，也存不进去，没有导入。看一下是不是存满了，或没给存储权限。');
     setPreview(null);
     onDone(loadCommissions());
   };
@@ -120,7 +120,7 @@ export function ImportPanel({ list, onDone, word }: { word: string; list: Commis
       {/* 设计复审 g3-13：说明删成一句，不再讲别处（委托页底下）的操作 */}
       <p className="pro-why">{tidy(list.length ? '导出的文件含称呼、生日等资料，请妥善保管；导入前先核对，已有的同一份不会被覆盖。' : '选以前导出的那个文件，先给你核对一遍，再存进来。')}</p>
       {list.length > 0 && <button type="button" onClick={() => {
-        void saveFile(exportText(list), `huangli-weituo-${ymd(new Date())}.json`).then((ok) => ok && setMessage(hasNativeBridge() ? `共 ${list.length} 份。在弹出的单子里选「存储到“文件”」才算存好。` /* App 里没有「下载」，走系统分享 */ : `已发起下载，共 ${list.length} 份。请确认文件已保存。`));
+        void saveFile(exportText(list), `huangli-weituo-${ymd(new Date())}.json`).then((ok) => ok && setMessage(hasNativeBridge() ? `共 ${list.length} 份。在弹出的单子里选「存储到“文件”」才算存好。` /* App 里没有「下载」，走系统分享 */ : `已经开始下载，共 ${list.length} 份。看一眼文件存好了没有。`));
       }}>导出全部{word}</button>}
       <label>
         导入{word}文件
@@ -143,7 +143,7 @@ export function ImportPanel({ list, onDone, word }: { word: string; list: Commis
             </>}
           </li>)}
         </ol>
-        {replace.length > 0 && <p className="pro-warn" role="alert">{tidy("将替换勾选的整份单子，包括草稿和全部定稿。建议先导出本机备份。")}</p>}
+        {replace.length > 0 && <p className="pro-warn" role="alert">{tidy("勾选的单子会整份换掉，草稿和全部定稿都在内。最好先把这台设备上的导出一份。")}</p>}
         <button type="button" disabled={!total} onClick={confirm}>确认导入 {total} 份{replace.length ? `（含覆盖 ${replace.length} 份）` : ''}</button>
         <button type="button" onClick={() => { setPreview(null); setMessage('已取消，未导入。'); }}>取消</button>
       </div>}
@@ -346,9 +346,9 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
       {has && (
         <section className="pro-list">
           <h3 aria-level={2}>我的{word}（{list.length}）</h3>
-          {list.length > 6 && <Say value={find} onValue={setFind} note="这句不拿去找。">{(box, help) => <><label className="pro-find"><span className="sr">找单子</span><input {...box} type="search" placeholder="找客人、电话、编号、日子" /></label>{help}</>}</Say>}
+          {list.length > 6 && <Say value={find} onValue={setFind} note="这句没法找。">{(box, help) => <><label className="pro-find"><span className="sr">找单子</span><input {...box} type="search" placeholder="找客人、电话、编号、日子" /></label>{help}</>}</Say>}
           {!found.length && <p className="pro-why" role="status">{tidy('没有对得上的。换个称呼，或只打一个字试试。')}</p>}
-          {list.length > MANY_COMMISSIONS && <p className="pro-warn">{tidy(["本机已存 ", list.length, ` 份${word}，存满后新的改动会存不下；用不着的旧${word}可以打印存档后删掉。`])}</p>}
+          {list.length > MANY_COMMISSIONS && <p className="pro-warn">{tidy(["这台设备上已存 ", list.length, ` 份${word}，存满后新的改动会存不下；用不着的旧${word}可以打印存档后删掉。`])}</p>}
           <ul>
             {shown.map((c) => (
               <li key={c.id}>

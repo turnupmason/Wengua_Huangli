@@ -344,7 +344,7 @@ export function baishiJi(f: DayFacts): Warning[] {
   const group = Object.keys(SHIE).find((k) => k.includes(f.yearGan))!;
   if (SHIE[group][f.monthNo]?.includes(f.ganzhi)) {
     // ZHENGLI R19（1.8.0）：只加注异文，判定从《玉匣记》。
-    const alt = group === '甲己' && f.monthNo === 12 ? '（《元经》（见《永吉通书》）与《董公选择日要览》作十一月丁亥；专项按《玉匣记》作十二月。）' : '';
+    const alt = group === '甲己' && f.monthNo === 12 ? '（《元经》（见《永吉通书》）与《董公选择日要览》作十一月丁亥；这里照《玉匣记》作十二月。）' : '';
     out.push({ name: '十恶大败日', quote: `十干无禄……人依禄养生，禄空何以养命？所以谓「十恶大败」。百事忌。${alt}（《禽星易见》《六壬大全》所列十恶日另有出入；这里照《玉匣记》。）` });
   }
   if (f.siLiJue) out.push({ name: f.siLiJue, quote: '四离日：春分、秋分、夏至、冬至，俱前一日；四绝日：立春、立夏、立秋、立冬，俱前一日。忌行军、出行、上官、赴任、嫁娶、进人口、迁移。' });
@@ -618,7 +618,7 @@ function AO_EVENTS(): EventRule[] {
       listQuote: `${AO}卷四《祭祀鬼神通用日》：宜祭祀、祈神、作福；忌天狗、游祸、寅日，建、破日。`,
       extraJi: (f) => (f.zhi === '寅' ? '寅日：祭祀所忌（《鳌头通书》）' : null),
       // 1.29.0（D-0025 第 7 点）：天狗、游祸照《剋择讲义》逐月值补判，在综合评级里不能用（server/b050.ts）
-      notes: () => ['祭灶另见「祭灶」'],
+      notes: () => ['送灶、祭灶看「祭灶」那一项'],
     },
     {
       id: 'saomu', label: '扫墓祭墓', section: `祭墓吉日（${AO}）`, list: aoList('祭墓吉日'),
@@ -660,7 +660,7 @@ function AO_EVENTS(): EventRule[] {
       id: 'gaizang', label: '修坟改葬', section: `会同改墓吉日（${AO}）`, list: new Set(gaimu.會同改墓吉日), ji: '建破',
       listQuote: `${AO}卷五《五音改墓吉月吉日》会同改墓吉日；忌月建、转杀同日。`,
       extraJi: (f) => (ZHUAN_SHA[jiOf(f)].includes(f.ganzhi) ? '转杀日：改墓所忌' : null),
-      notes: (f) => [...(new Set(fazan.通用).has(f.ganzhi) ? ['发攒棺厝鸣吠对日：启攒、移棺尤宜'] : []), '五音（宫商角徵羽）改墓吉月需墓主五音，未计'],
+      notes: (f) => [...(new Set(fazan.通用).has(f.ganzhi) ? ['发攒棺厝鸣吠对日：特别适合捡骨、移棺'] : []), '五音（宫商角徵羽）改墓吉月需墓主五音，未计'],
     },
     // E2 次常用
     {
@@ -793,7 +793,7 @@ export const EVENTS: EventRule[] = [
       return out;
     },
     notes: (f) => [
-      f.tuWang && '土王用事：胡晖《选择求真》只忌此段内戊己日（并忌修中宫）；这里从《协纪辨方书》，整段都忌',
+      f.tuWang && '土王用事：胡晖《选择求真》只忌此段内戊己日（并忌修中宫）；《协纪辨方书》说整段都忌，这里按《协纪》算',
       ZHONG_YOU.includes(f.ganzhi) && `${f.ganzhi}日：太岁神煞出游到中宫（戊子至壬辰五日），不宜修中宫（《选择求真》；已出火移居者不拘）`,
       f.ganzhi === '癸未' && '癸未日：《永吉通书》称土公死日，忌动土（一书之说，只作提醒）',
     ].filter((x): x is string => !!x),
@@ -855,8 +855,8 @@ export const EVENTS: EventRule[] = [
     notes: (f) => [
       ...(f.siLiJue ? [`${f.siLiJue}：《剋择讲义》列为大忌，合看不宜`] : []),
       // 1.30.0（ZHENGLI N4「按建议执行」，R-YXJ-1T0-008）：槟榔杀只忌纳采、送聘，不忌嫁娶日（《剋择讲义》上册书页 90–91）
-      ...(BINLANG_XIAN.includes(f.ganzhi) ? [`${f.ganzhi}日是闽台俗说的槟榔杀日（只忌订婚纳采、送聘）：官修宪书不忌；台湾最嫌，漳州、厦门一带不拘（只提醒）`] : []),
-      ...(BINLANG_HUA.includes(f.ganzhi) ? [`${f.ganzhi}日是闽台俗说的槟榔杀日（只忌订婚纳采、送聘）：取禄、贵人化解就可以用；台湾最嫌，漳州、厦门一带不拘（只提醒）`] : []),
+      ...(BINLANG_XIAN.includes(f.ganzhi) ? [`${f.ganzhi}日是闽台俗说的槟榔杀日（只忌订婚纳采、送聘）：官修宪书不忌；台湾最讲究，漳州、厦门一带不太管（只提醒）`] : []),
+      ...(BINLANG_HUA.includes(f.ganzhi) ? [`${f.ganzhi}日是闽台俗说的槟榔杀日（只忌订婚纳采、送聘）：取禄、贵人化解就可以用；台湾最讲究，漳州、厦门一带不太管（只提醒）`] : []),
     ],
   },
   {
@@ -900,7 +900,7 @@ export const EVENTS: EventRule[] = [
     // 1.30.0（ZHENGLI 16B-14，16C-15）：换燃气灶不算作灶；灶的坐向另有一说；拆旧灶另忌（综合评级里的《剋择讲义》拆灶凶日）
     notes: (f) => [
       '《玉匣记》说作灶宜向西南、忌向东北，只是这一部书的说法；灶口朝哪边看「推算」里的「安灶方位」',
-      `灶的坐向另有一说（《剋择讲义》）：申子辰寅午戌年灶坐东向西，巳酉丑亥卯未年坐北向南；今年${f.yearZhi}年，${'申子辰寅午戌'.includes(f.yearZhi) ? '坐东向西' : '坐北向南'}`,
+      `灶的坐向，《剋择讲义》按年定：申子辰、寅午戌年灶坐东向西，巳酉丑、亥卯未年坐北向南；今年${f.yearZhi}年，${'申子辰寅午戌'.includes(f.yearZhi) ? '坐东向西' : '坐北向南'}`,
       '只换燃气灶（电磁炉同理）的不必另择日：古书说的「作灶」指砌的灶，《剋择讲义》注解本注明「现时瓦斯炉非灶」',
     ],
   },
@@ -949,8 +949,8 @@ export const EVENTS: EventRule[] = [
     // ZHENGLI R15（创始人 2026-12-06「按建议」）：判定从《玉匣记》，只加注官修说法。
     notes: (f) => [
       f.lunarDay === 5 && '初五日剃胎头，主儿黑（原文指婴儿胎发）',
-      f.lunarDay === 15 && '官修《星历考原》（引《天宝历》）剃头忌每月十五日（人神在头）；专项按《玉匣记》「十五大吉」',
-      f.jianchu === '建' && '官修《星历考原》剃头忌建日；专项按《玉匣记》，不忌',
+      f.lunarDay === 15 && '官修《星历考原》（引《天宝历》）剃头忌每月十五日（人神在头）；《玉匣记》却说「十五大吉」',
+      f.jianchu === '建' && '官修《星历考原》剃头忌建日；《玉匣记》不忌',
       // 1.24.0（B-30，D-0020 追加）：《鳌头》那一票已按卷三剃头篇（server/duizhao.ts aoTitou），这里只提醒
       ('丙丁'.includes(f.gan) || f.jianchu === '建' || f.jianchu === '破' || f.lunarDay === 15) && '《鳌头通书》卷三剃头篇忌丙丁、建破、十五',
     ].filter((x): x is string => !!x),
@@ -995,7 +995,7 @@ export const EVENTS: EventRule[] = [
     match: (f) => (QIUSI.has(f.ganzhi) ? { top: true, reason: `${f.ganzhi}日：${qifu(f).quote}` } : null),
     miss: (f) => `${f.ganzhi}日不在《许真君〈玉匣记〉日期》明写「求男乞女」之列`,
     listQuote: '乙丑日：诸神在地，若人建醮还愿，求男乞女祈福音，受福十倍。丁卯、戊辰、己巳日：诸神在地，若人求福，拜表祭祀，召魂代命设醮，求男乞女，度厄拜章，收福十倍。壬申日：诸神在天，止于地府，若人求福祭祀，上表拜章，求男乞女，收福十倍，大吉。',
-    notes: () => ['只作民俗参考；《玉匣记》无求嗣专篇，此据许真君日期中明写「求男乞女」之日'],
+    notes: () => ['只作民俗参考；《玉匣记》没有专讲求子的一篇，这里用的是许真君日期里写明「求男乞女」的日子'],
   },
   {
     id: 'fenjia', label: '分家', section: '分家产吉日',
@@ -1131,7 +1131,7 @@ export const EVENTS: EventRule[] = [
     // ZHENGLI R14（创始人 2026-12-06「按建议」）：判定不限季节，立春至立冬前（节气月寅至戌）加注官修与《四民月令》。
     // 2026-12-15：《四民月令》只禁正月至季夏（段 44–45），十一月说「伐竹木」（段 165）；原在七至九月也引本书、十一月不提，改正（只改提示文字）
     notes: (f) =>
-      f.monthNo < 10 ? [`官修《协纪辨方书》《星历考原》说伐木最好在立冬后、立春前${f.monthNo <= 6 ? '；《四民月令》说正月到六月伐的竹木容易生蛀' : ''}。这里按日子吉凶挑，木料要存放的能等到冬天更好，只说明`]
+      f.monthNo < 10 ? [`官修《协纪辨方书》《星历考原》说伐木最好在立冬后、立春前${f.monthNo <= 6 ? '；《四民月令》说正月到六月伐的竹木容易生蛀' : ''}。木料要存放的，能等到冬天更好，只说明`]
         : f.monthNo === 11 ? ['《四民月令》十一月「伐竹木」，官修《星历考原》也说立冬后、立春前宜伐'] : [],
   },
   // ---------------- 1.9.0 新增（创始人「确定入口如果有新的就加新的」；规则记录 docs/rules/R-YXJ-C41-001.md）。均据《玉匣记》本篇。
@@ -1292,7 +1292,7 @@ export const EVENTS: EventRule[] = [
     notes: (f) => [
       ...(f.zhi === '申' ? ['申日：新船下水不宜'] : []),
       '新船下水：《选择求真》宜天德、月德、天月德合，要安平、定、成日，忌触水龙；与出行同',
-      ...(isFuduan(f) ? ['《永吉通书》「验船日」（试水）反宜伏断，与成造船只不同事'] : []),
+      ...(isFuduan(f) ? ['《永吉通书》说新船试水反而宜用伏断日，和造船不是一回事'] : []),
     ],
   },
   {
@@ -1412,7 +1412,7 @@ export const EVENTS: EventRule[] = [
     id: 'niulan', label: '建牛栏', section: '作牛栏吉日',
     list: ganzhiList('甲子，己巳，庚午，甲戌，乙亥，丙子，庚辰，壬午，癸未，庚寅，庚子，戊辰，戊午，己未，辛酉。'),
     listQuote: '甲子，己巳，庚午，甲戌，乙亥，丙子，庚辰，壬午，癸未，庚寅，庚子。《牛黄经》又有四吉日：戊辰，戊午，己未，辛酉。',
-    notes: (f) => (f.gan === '癸' ? ['《永吉通书》称作牛栏「癸日不用」，与本表癸未相悖；专项按《玉匣记》'] : []),
+    notes: (f) => (f.gan === '癸' ? ['《永吉通书》说作牛栏「癸日不用」，《玉匣记》的吉日里却有癸未日，这里照《玉匣记》'] : []),
   },
   {
     id: 'maizhu', label: '买猪', section: '买猪吉日',
@@ -1484,10 +1484,10 @@ export const EVENTS: EventRule[] = [
     },
     // 1.11.0（ZHENGLI 11.1 D7）：《永吉通书》另忌土府、土符、土王用事后戊己，只作提醒。
     notes: (f) => [
-      '房尾斗室壁胃毕鬼张轸'.includes(f.xiu) ? `${f.xiu}宿值日，破土吉宿` : !'角亢奎娄牛星'.includes(f.xiu) && `${f.xiu}宿值日：《斩草破土》云「余宿不利」，只提醒`,
-      f.jianchu === '建' && '土府日（月建）：《永吉通书》斩草破土另忌（只作提醒）',
-      TUFU[f.monthZhi] === f.zhi && '土符日：《永吉通书》斩草破土另忌（只作提醒）',
-      f.tuWang && '戊己'.includes(f.gan) && '土王用事后戊己日：《永吉通书》斩草破土另忌（只作提醒）',
+      '房尾斗室壁胃毕鬼张轸'.includes(f.xiu) ? `${f.xiu}宿值日，破土吉宿` : !'角亢奎娄牛星'.includes(f.xiu) && `${f.xiu}宿值日：《玉匣记》说这种星宿的日子不利破土，只提醒`,
+      f.jianchu === '建' && '土府日（月建）：《永吉通书》说也不宜破土（只作提醒）',
+      TUFU[f.monthZhi] === f.zhi && '土符日：《永吉通书》说也不宜破土（只作提醒）',
+      f.tuWang && '戊己'.includes(f.gan) && '土王用事后戊己日：《永吉通书》说也不宜破土（只作提醒）',
     ].filter((x): x is string => !!x),
   },
   {
@@ -1498,9 +1498,9 @@ export const EVENTS: EventRule[] = [
     listQuote: '宜大小空亡、正四废、傍四废、通天窍日，吉。忌天瘟、重丧、受死、月建、转杀、木呼、木髓及建、破日，凶。',
     extraJi: (f) => (ZHONGSANG[f.monthNo - 1] === f.gan ? `重丧日（${MONTH_CN[f.monthNo]}月${f.gan}日）：合寿木所忌` : null),
     notes: (f) => [
-      '做寿材以正四废、傍四废、空亡日为吉，和别的事相反', // 第二十轮 L10：不说「未计」这类内部话
+      '做寿材专挑四废、空亡这些平常不吉的日子，和别的事相反', // 第二十轮 L10：不说「未计」这类内部话
       ...(SHOUSI[f.monthNo - 1] === f.zhi ? ['受死日：合寿木所忌（原文列）'] : []),
-      ...(MU_JIAN[f.monthNo - 1] === f.ganzhi ? [`${f.ganzhi}为本月纳音木之建日：胡晖《选择求真》列为合寿木吉日；专项按《玉匣记》忌建日`] : []),
+      ...(MU_JIAN[f.monthNo - 1] === f.ganzhi ? [`${f.ganzhi}是这个月纳音属木的「建」日：胡晖《选择求真》说做寿材吉；《玉匣记》说忌建日`] : []),
     ],
   },
   {
@@ -1568,8 +1568,8 @@ export const EVENTS: EventRule[] = [
       // 1.29.0（D-0025 第 9 点）：《剋择讲义》入殓忌丙时（天兵时，吉不能抵制），吉时里逢丙的注明
       `${YONGJI}逐日大殓吉时：${DALIAN[f.ganzhi].split('').join('、')}时${((b) => (b.length ? `（其中${b.join('、')}时逢丙，《剋择讲义》说入殓忌天兵时）` : ''))(DALIAN[f.ganzhi].split('').filter((z) => GAN[((GAN.indexOf(f.gan) % 5) * 2 + ZHI.indexOf(z)) % 10] === '丙'))}`,
       // 1.29.0（D-0025 第 19 点）
-      ...('平收'.includes(f.jianchu) ? [`${f.jianchu}日：入殓不忌平日、收日只是《永吉通书》一说（《剋择讲义》也不列）；几部书合看时《臞仙》说忌，所以等级未必比出殡好`] : []),
-      '官修《协纪辨方书》卷三十五说入殓、成服「各有礼制，不问阴阳」，日子照礼俗定，只取吉时；这里给要另挑日子、时辰的人参考',
+      ...('平收'.includes(f.jianchu) ? [`${f.jianchu}日：《永吉通书》说平日、收日可以入殓，《剋择讲义》也没列为忌；《臞仙》说忌，所以等级不一定高`] : []),
+      '官修《协纪辨方书》卷三十五说入殓、成服「各有礼制，不问阴阳」，日子照礼俗定，只挑时辰；想另挑日子的再看这里',
       // 1.30.0（ZHENGLI 16B-35）：重丧、巳亥那天说一句制化法
       ...(ZHONGSANG[f.monthNo - 1] === f.gan || f.zhi === '巳' || f.zhi === '亥' ? ['《剋择讲义》《永吉通书》都记有制化法：用黄纸朱笔写本月月令四字装小函，入殓时放在棺下，下葬时放在棺上；当天必须入殓的照俗例办'] : []),
     ],
@@ -1585,7 +1585,7 @@ export const EVENTS: EventRule[] = [
     // 与安葬同（1.27.0 D-0023 第 6 点）；直接写成白话，src/domain/plain.ts deadKnownSay 认「出殡降一等」
     notes: (f) => [`这天冲属${f.chong}的人：过世的人属${f.chong}的，出殡降一等（填了过世的人的生日会自动算进去）；属${f.chong}的孝子当天留意即可`,
       // 1.29.0（D-0025 第 13 点）：平、收维持不用，写明《剋择讲义》不忌
-      ...('平收'.includes(f.jianchu) ? [`${f.jianchu}日：《剋择讲义》移柩只忌月破等，不忌平日、收日；这里照《永吉通书》仍算不宜`] : [])],
+      ...('平收'.includes(f.jianchu) ? [`${f.jianchu}日：《永吉通书》说平日、收日不宜出殡，所以算不宜；《剋择讲义》不忌`] : [])],
   },
 ];
 
@@ -1831,13 +1831,13 @@ export function d28Tips(id: EventId, f: DayFacts): string[] {
     is('shezhai') && (() => { const k = Object.keys(JIAN_ZHAI).find((x) => JIAN_ZHAI[x].includes(f.ganzhi)); return k && `${f.ganzhi}日：《臞仙肘后神枢》说不宜建醮（${k === '不宜凶' ? '凶' : k === '天火' ? '天火，百事凶' : k}），只提醒`; })(),
     // Q37、Q38 长短星
     is('kaiye') && (isLongShort(f) || (lm === 11 && ld === 23)) && '长短星日：《永宁通书》说忌开店，只提醒',
-    is('qiyue shoucai caiyi') && [8, 9, 11].includes(lm) && (isLongShort(f) || (lm === 11 && ld === 23)) && '长短星的日子各本写法不一（八、九、十一月尤多，《永宁通书》《玉匣记》刻本另有写法），这里照《协纪辨方书》，只提醒',
+    is('qiyue shoucai caiyi') && [8, 9, 11].includes(lm) && (isLongShort(f) || (lm === 11 && ld === 23)) && '各本书写的长短星日子不一样，这里用的是《协纪辨方书》那一种，只提醒',
     // Q51 狐狸煞
     is('qinshe') && f.jianchu === (big ? '定' : '危') && `这天是狐狸煞日（${big ? '大月定日' : '小月危日'}）：《造命宗镜集》说造鸡鸭舍忌，只提醒`,
     // Q53 日月食后七日
     is('xiuzao anzang') && afterEclipse(f) && '这天在日食或月食后七天内：《天元乌兔经》说食后七天动工、安葬也忌，只提醒',
     // Q60 重丧三、九月己日；Q62 复日两干
-    is('anzang rulian chubin') && (f.monthNo === 3 || f.monthNo === 9) && f.gan === '己' && '三月、九月的己日：《玉匣记》刻本、《鳌头通书》把它算作重丧日（这里照《永吉通书》取戊日），只提醒',
+    is('anzang rulian chubin') && (f.monthNo === 3 || f.monthNo === 9) && f.gan === '己' && '三月、九月的己日：《玉匣记》刻本、《鳌头通书》把它算作重丧日；《永吉通书》说是戊日，这里照它，只提醒',
     is('anzang rulian chubin') && fd && `这天是复日${is('rulian chubin') && suiPo(f) ? '，又逢岁破（冲当年太岁）' : ''}：有的书把这一天也算作重丧日（重丧另说），只提醒`,
     // Q61 冬至、夏至当日
     ((f.jieqi === '冬至' && is('chuanjing dongtu pingji')) || (f.jieqi === '夏至' && is('pingji gaiwu shangliang'))) && `${f.jieqi}当天：古书说这天不宜${f.jieqi === '冬至' ? '穿井、破土、平基' : '平基、盖屋、上梁'}，只提醒`,
@@ -1848,49 +1848,49 @@ export function d28Tips(id: EventId, f: DayFacts): string[] {
     is('qiuyi') && ['戊午', '甲午'].includes(f.ganzhi) && `${f.ganzhi}日：《千金要方》说忌放血、服药、针灸；看病照常去，只提醒`,
     is('qiuyi') && (() => { const w = ZHENJIU.filter(([, s]) => s.match(/../g)!.includes(f.ganzhi)).map(([x]) => x); return w.length > 0 && `${f.ganzhi}日：《千金要方》列为${w.includes('') ? '' : w.join('、')}针灸忌日；只管针灸，看病照常去，只提醒${['丙辰', '壬辰'].includes(f.ganzhi) ? '（《玉匣记》却把这天列为求医吉日，两说不同）' : ''}`; })(),
     is('qiuyi') && (f.jianchu === '除' || f.zhi === '戌' || f.jianchu === '破' || f.zhi === '巳') && `《千金要方》说${((m1, f1) => (m1 && f1 ? '男子看病避除日、戌日，女子看病避破日、巳日' : m1 ? '男子看病避除日、戌日（只说男子，女子不论）' : '女子看病避破日、巳日（只说女子，男子不论）'))(f.jianchu === '除' || f.zhi === '戌', f.jianchu === '破' || f.zhi === '巳')}；看病照常去，只提醒` /* 第九轮 y4-T4：写明只管哪一方，男的看到「女子」那句不必当回事 */,
-    is('qiuyi') && (ld === 1 || ld === f.lunarMonthDays) && '月初一、月底月亮看不见：《黄帝内经·素问》说这时不宜针刺治疗，《星历考原》也说看病忌月初、月底；身体不适照常就医，只提醒',
+    is('qiuyi') && (ld === 1 || ld === f.lunarMonthDays) && '月初、月底看不见月亮：《黄帝内经·素问》说这时不宜针刺治疗，《星历考原》也说看病忌月初、月底；身体不适照常就医，只提醒',
     is('qiuyi') && phaseOn(f.date) === 2 && '这天是满月：《星历考原》说看病忌满月这天；身体不适照常就医，只提醒',
     // Q69 《解梦灵书》俗忌
     is('jiechu fenjia') && (big ? [3, 11, 19, 27] : [2, 10, 18, 26]).includes(ld) && '这天是「债不」日：民间杂占书《解梦灵书》说最忌放债、分家，只提醒',
     is('qiyue') && HUANGWU[m] === f.zhi && '这天是天地荒芜日：民间杂占书《解梦灵书》说立契交易忌这天，只提醒',
     is('qiyue kaiye') && ((ld + ((lm - 1) % 6) + 1) % 8 === 7 || (ld + (lm - 1) % 8) % 8 === 2) && `这天是${(ld + ((lm - 1) % 6) + 1) % 8 === 7 ? '大' : '小'}空亡日：民间杂占书《解梦灵书》说立契、开张忌空亡，只提醒` /* 第九轮 k4-RT1、u5-T2：说明出处是什么性质的书 */,
     is('maoniu maima maizhu maiqin') && '寅午戌巳酉丑申子辰亥卯未'[m] === f.zhi && '这天是六畜瘦日：民间杂占书《解梦灵书》说忌买进牲畜，只提醒',
-    is('muyu') && [1, 4, 5, 6, 12, 16, 17, 18, 19, 20, 21, 24, 25, 28, 29, 30].includes(ld) && '民间杂占书《解梦灵书》说农历这天洗头不吉，是民间俗说，只提醒',
+    is('muyu') && [1, 4, 5, 6, 12, 16, 17, 18, 19, 20, 21, 24, 25, 28, 29, 30].includes(ld) && '《解梦灵书》说农历这天洗头不吉，是民间俗说，只提醒',
     // Q71 动土凶日六种、犯土、土痕（《中华择吉》《臞仙肘后神枢》《鳌头通书》）
     is('dongtu xiuzao') && fan.length > 0 && `这天是${fan.join('、')}日：《中华择吉》引旧通书说动土建屋忌这天，只提醒`,
     is('dongtu xiuzao pingji') && (ZS.includes(f.ganzhi) || XS.includes(f.ganzhi)) && `这天是${ZS.includes(f.ganzhi) ? '大' : '小'}犯土日：《中华择吉》引旧通书说忌动土，只提醒`,
     is('dongtu xiuzao pingji') && (big ? [3, 5, 7, 15, 18] : [1, 2, 6, 22, 26]).includes(ld) && '这天是土痕日：《臞仙肘后神枢》《鳌头通书》都说忌动土，只提醒',
     // Q74 其余单项
-    ((ld === 25 && is('banjia chuhuo')) || (ld === 17 && is('anzang libei'))) && '横天朱雀日：《选择求真》考证认为不可靠、屡用无验；这里仍照多部通书算，只附注',
+    ((ld === 25 && is('banjia chuhuo')) || (ld === 17 && is('anzang libei'))) && '横天朱雀日：多部通书说忌，《选择求真》说不可靠，只附注',
     is('anzang pochou rulian chubin gaizang libei') && ld === 1 && lm !== 1 && '初一（朔日）：《葬书》注说「藏神合朔」，日月交会的日子下葬为吉；等级照旧，只提醒',
     is('anzang') && ZHONGSANG[m] === f.gan && '这天是重丧日：如果是两位先人一起下葬（双棺合葬），《地理正义铅弹子砂水要诀》说重丧无害；等级照旧，只提醒',
-    is('gaizang') && TIANNIU.has(f.ganzhi) && `这天是「天牛不守坟」的吉日：《永宁通书》《鳌头通书》说开坟、改葬、修墓都吉；等级照旧，只提醒${[1, 3, 5, 6, 7, 9].includes(f.monthNo) ? '（另一书说这个月天牛守冢，两说不同）' : ''}`,
+    is('gaizang') && TIANNIU.has(f.ganzhi) && `这天是「天牛不守坟」的吉日：《永宁通书》《鳌头通书》说开坟、改葬、修墓都吉；等级照旧，只提醒${[1, 3, 5, 6, 7, 9].includes(f.monthNo) ? '；另有一部书说这个月天牛守坟' : ''}`,
     is('chuxing shangren anzang kaiye xingfan zaizhong xiuzao') && HENGTIAN_FD[m].includes(f.xiu) && '这天逢横天伏断（按月看值日星宿）：《禽星易见》说出行、上任、安葬、经营、栽种、起造都忌；只此一书，只提醒',
     is('xingchuan zaochuan') && ['丁丑', '戊寅', '己卯', '戊子', '乙卯'].includes(f.ganzhi) && `${f.ganzhi}日：《六壬大全》《造命宗镜集》把这天也算作渡水、行船的忌日，只提醒`,
     is('xingchuan') && '箕毕翼轸'.includes(f.xiu) && `这天${f.xiu}宿值日（风日）：《造命宗镜集》说坐船过江留意风浪，只提醒`,
     is('qifu qiusi') && ['戊辰', '戊戌'].includes(f.ganzhi) && !(([1, 7].includes(f.lunarMonth) && [7, 15].includes(ld)) || (f.lunarMonth === 10 && ld === 15) || ['立春', '春分', '立夏', '夏至', '立秋', '秋分', '立冬', '冬至'].includes(f.jieqi)) && '戊辰、戊戌日：《道门定制》说不可上章拜表（逢三元、三会、八节或本命日不忌）；要做法事上章的留意，只提醒',
     is('muyu') && inSanfu(f.date) && '这天在三伏里：《鳌头通书》说洗头沐浴忌三伏，只提醒',
     is('muyu') && she >= 0 && `这天是${she ? '秋' : '春'}社日：《鳌头通书》说洗头沐浴忌社日，只提醒`,
-    is('jingu') && f.ganzhi === '乙亥' && '乙亥日：古说「稻忌亥日」，浸稻种、下种忌亥日（《开元占经》引神农）；这里仍按浸种吉日算，只提醒',
+    is('jingu') && f.ganzhi === '乙亥' && '乙亥日：古说「稻忌亥日」，浸稻种、下种忌亥日（《开元占经》引神农）；《玉匣记》的浸种吉日里有这天，所以还算吉，只提醒',
     is('yangcan') && '巳未申酉丑'.includes(f.yearZhi) && f.monthNo <= 3 && `今年太岁在${f.yearZhi}：《开元占经》引京房说这一年早蚕不好、晚蚕好，只提醒`,
     is('saomu') && (sheRi(Number(prev.slice(0, 4))).includes(prev) || dayFacts(prev).jieqi === '夏至') && `这天是${sheRi(Number(prev.slice(0, 4))).includes(prev) ? '社日' : '夏至'}的第二天：汉代习俗这天上坟祭扫（《四民月令》）；按习俗办的不必另挑日子，只提醒`,
-    is('zaizhong') && f.ganzhi === '戊辰' && '戊辰日：《四民月令》说种瓜宜戊辰日；栽种表不分作物，等级照旧，只提醒',
+    is('zaizhong') && f.ganzhi === '戊辰' && '戊辰日：《四民月令》说种瓜宜戊辰日；只提醒',
     is('qiusi') && nearQiusiTerm(y, f.date) && '这天在春分、夏至或冬至前后五天内：古俗这几天夫妻分房（《四民月令》），只提醒',
-    is('shoufeng ruxue') && '子卯午酉'[Math.floor(m / 3)] === f.zhi && '这天是「不举」日（春子、夏卯、秋午、冬酉）：《三台通书》说升官、考试最嫌；官修《协纪辨方书》已删去这一说，只提醒',
+    is('shoufeng ruxue') && '子卯午酉'[Math.floor(m / 3)] === f.zhi && '这天是「不举」日（春子、夏卯、秋午、冬酉）：《三台通书》说升官、考试最忌；官修《协纪辨方书》已删去这一说，只提醒',
     is('banjia anzang kaiye dongtu') && chong6(f.yearZhi, f.zhi) && (KE_GAN[f.gan] === f.yearGan || KE_GAN[f.yearGan] === f.gan) && '这天与今年太岁地支相冲、天干又相克（冲魁太岁）：《诹吉便览》说不宜用，只提醒',
     is('banjia anzang kaiye dongtu') && chong6(f.monthZhi, f.zhi) && (KE_GAN[f.gan] === f.monthGanzhi[0] || KE_GAN[f.monthGanzhi[0]] === f.gan) && '这天与本月月建相冲、天干又相克（冲魁月令）：《诹吉便览》说不宜用，只提醒',
     is('shangren banjia') && kongTian() === '午' && '这天是天空亡：《臞仙肘后神枢》说上任、搬家入宅忌，只提醒',
     is('anzang') && kongTian() === '子' && '这天是地空亡：《臞仙肘后神枢》说安葬忌，只提醒',
     ((is('saomu gaizang') && dayFacts(ymdNext(f.date, 1)).jieqi === '清明') || (is('gaizang') && f.jieqi === '清明')) && `这天是${f.jieqi === '清明' ? '清明' : '寒食'}：《选择求真》说寒食、清明之间修墓不论山向和日子；照习俗办的不必另挑，只提醒`,
     // Q75 《中华择吉》
-    is('xiuzao anzang banjia') && ['丁卯', '甲子', '癸酉', '庚午'][m % 4] === f.ganzhi && '这天是绝烟火日：旧通书说忌造房、安葬、搬家，《中华择吉》作者也批这是吓人的说法，只提醒',
+    is('xiuzao anzang banjia') && ['丁卯', '甲子', '癸酉', '庚午'][m % 4] === f.ganzhi && '这天是绝烟火日：旧通书说忌造房、安葬、搬家，《中华择吉》的作者说这是吓人的话，只提醒',
     hongsha(id, f),
     is('chubin rulian') && '角亢奎娄鬼牛星'.includes(f.xiu) && `这天${f.xiu}宿值日：旧书说殡葬忌角、亢、奎、娄、鬼、牛、星七宿，只提醒`,
     // 田痕 1.38.0 起降一等（server/zonghe.ts d28Down，R-YXJ-2B0-001 第 5 条）
     is('famu') && (big ? [2, 8, 12, 17, 20] : [5, 14, 16, 22, 23]).includes(ld) && '这天是山痕日：旧书说忌进山伐木，只提醒',
     is('famu') && (big ? [3, 11, 15, 18, 24, 26, 30] : [1, 5, 13, 16, 26, 28]).includes(ld) && '这天是《酉阳杂俎》所说的入山忌日，只提醒',
-    (({ ruxue: '丙寅', qiuyi: '辛未', zaizhong: '丁亥', xingchuan: '庚申' }) as Record<string, string>)[id] === f.ganzhi && `${f.ganzhi}日：旧说「圣贤死日」，这件事忌这天，只提醒`,
-    is('caiyi') && (ld === 1 || ld === f.lunarMonthDays || '申申申酉酉酉未未未酉酉酉'[m] === f.zhi || f.ganzhi === '丁巳' || f.zhi === '申' || (lm === 8 && [6, 16, 22].includes(ld)) || (lm === 10 && ld === 10)) && '敦煌旧历书说裁衣忌这天（各条本身有出入），只提醒',
+    (({ ruxue: '丙寅', qiuyi: '辛未', zaizhong: '丁亥', xingchuan: '庚申' }) as Record<string, string>)[id] === f.ganzhi && `${f.ganzhi}日：旧说是「圣贤死日」，不宜办这件事，只提醒`,
+    is('caiyi') && (ld === 1 || ld === f.lunarMonthDays || '申申申酉酉酉未未未酉酉酉'[m] === f.zhi || f.ganzhi === '丁巳' || f.zhi === '申' || (lm === 8 && [6, 16, 22].includes(ld)) || (lm === 10 && ld === 10)) && '敦煌旧历书说裁衣忌这天，只提醒',
     is('jiechu') && '巳午未'.includes(f.zhi) && '敦煌旧历书说这天不借钱给人，只提醒',
     is('shangren shoufeng') && [1, 5, 9].includes(lm) && '唐代旧俗说农历正、五、九月不上任，只提醒',
     is('gaiwu') && lm === 5 && '《荆楚岁时记》旧俗说农历五月不盖屋，只提醒',
@@ -1899,19 +1899,19 @@ export function d28Tips(id: EventId, f: DayFacts): string[] {
     // 1.40.0（D-0035 F47 A，R-YXJ-2D0-003）：旧书上兀下兀和《造命宗镜集》兀法同一天都落在兀日的，合成一条（同一种讲究不算两条）
     is('shangren') && !zongWu && (() => { const p = wuJiu(); return (p === 1 || p === 3) && `这天是${p === 1 ? '上' : '下'}兀日：旧书说忌赴任，只提醒`; })(),
     // Q76 《造命宗镜集》
-    is('ruxue shangren banjia') && (xlr === 3 || xlr === 5) && `这天按小六壬排是「${xlr === 3 ? '赤口' : '空亡'}」：《造命宗镜集》说入学、上任、入宅都忌，《协纪辨方书》斥为不经，只提醒`,
+    is('ruxue shangren banjia') && (xlr === 3 || xlr === 5) && `这天按小六壬排是「${xlr === 3 ? '赤口' : '空亡'}」：《造命宗镜集》说入学、上任、入宅都忌，《协纪辨方书》说没有根据，只提醒`,
     is('ruxue shangren banjia') && (yangYear ? [4, 0] : [1, 3]).includes(xlr) && '这天是「六轮兀日」：《造命宗镜集》说入学、上任、入宅忌，只提醒',
-    is('shangren ruxue') && zongWu && `按《造命宗镜集》的兀法，这天落在${zongWu}兀${is('shangren') && [1, 3].includes(wuJiu()) ? `（旧书另一种兀法也是${wuJiu() === 1 ? '上' : '下'}兀，算一条）` : ''}，《造命宗镜集》说上任、入学忌；官修《协纪辨方书》《诹吉便览》说兀日是不经之说、已删不用，所以只排在同级后面，只提醒`,
-    is('xiuzao banjia') && (() => { const p = ZHI[(ZHI.indexOf(f.yearZhi) + lm - 1 + ld - 1) % 12]; return (p === '子' && f.zhi === '午') || (p === '午' && f.zhi === '子'); })() && '这天按《造命宗镜集》的起例是冰消瓦解日：书说修造、入宅忌，只提醒',
+    is('shangren ruxue') && zongWu && `按《造命宗镜集》的兀法，这天落在${zongWu}兀${is('shangren') && [1, 3].includes(wuJiu()) ? `（旧书另一种兀法也是${wuJiu() === 1 ? '上' : '下'}兀，算一条）` : ''}，《造命宗镜集》说上任、入学忌；官修《协纪辨方书》《诹吉便览》说兀日不可信，已经删去，所以只排在同级后面，只提醒`,
+    is('xiuzao banjia') && (() => { const p = ZHI[(ZHI.indexOf(f.yearZhi) + lm - 1 + ld - 1) % 12]; return (p === '子' && f.zhi === '午') || (p === '午' && f.zhi === '子'); })() && '这天按《造命宗镜集》的推法是冰消瓦解日：书上说修造、入宅忌，只提醒',
     ((is('anzang') && f.zhi === '戌') || (is('xiuzao') && f.zhi === '辰')) && '《造命宗镜集》说「葬埋不用戌，起造不用辰」，只提醒',
     is('shangren shoufeng') && '闭收危执平除'[m % 6] === f.jianchu && '这天逢游神：《造命宗镜集》说上任、受封不宜，只提醒',
     is('chuxing') && (() => { const [n, bad, nm] = bada; const k = (ld - 1) % n; return bad.includes(k) && `按农历日排「八天」，这天是「${nm[k]}」：《造命宗镜集》说不宜出行，只提醒`; })(),
     is('chuxing') && (ld === 7 || ld === 8 || f.zhi === '酉') && (ld === 7 ? '初七：老话「七不往」，只提醒' : ld === 8 ? '初八：老话「八不归」，回家的避开，只提醒' : '酉日：老话「酉日不离」，只提醒'),
-    is('anmen') && BAIHU_ZHONG.includes(f.ganzhi) && '这天白虎大杀入中宫：《造命宗镜集》说安大门忌（入宅另见《剋择讲义》白虎中），只提醒',
+    is('anmen') && BAIHU_ZHONG.includes(f.ganzhi) && '这天白虎大杀入中宫：《造命宗镜集》说安大门忌，只提醒',
     is('banjia xiuzao anzang dongtu kaiye chuxing shangren anmen anchuang') && CHANGGUI.includes(f.ganzhi) && '这天是《造命宗镜集》说的「猖鬼日」，书说百事不宜，别的书没这说法，只提醒',
     is('xiuzao anzang') && (['申子辰', '亥卯未', '寅午戌', '巳酉丑'].some((g) => [...g].every((z) => [f.yearZhi, f.monthZhi, f.zhi].includes(z)))) && '这天年、月、日三支合成三合局：《造命宗镜集》叫「成局」，说是好格局，只提醒',
     is('shangliang dingsang caihua shoufeng') && TIANXI[m] === f.zhi && '这天是天喜日（日支与月支三合）：《造命宗镜集》说极吉，只提醒',
-    is('xiuzao') && JIANZAO22.has(f.ganzhi) && '这天在通书「监造二十二吉日」里：《造命宗镜集》也说不必拘泥，只提醒',
+    is('xiuzao') && JIANZAO22.has(f.ganzhi) && '这天是通书「监造二十二吉日」之一；《造命宗镜集》说不必死守这张单子，只提醒',
     is('chuanjing') && ['壬午', '戊戌'].includes(f.ganzhi) && `${f.ganzhi}日：《造命宗镜集》说是通泉日，打井好，只提醒`,
     is('niulan') && '申子辰亥卯未'.includes(f.yearZhi) && `今年是${f.yearZhi}年：《造命宗镜集》说这几年建牛栏不论朝向都好，只提醒`,
     is('anzao') && ['戊戌', '己亥', '庚子', '辛丑', '壬寅'].includes(f.ganzhi) && '戊戌到壬寅这五天：《造命宗镜集》说作灶忌，只提醒',
@@ -1939,22 +1939,22 @@ export function d28Hun(f: DayFacts, c: Couple): string[] {
   const sides = ([['新娘', c.bride], ['新郎', c.groom]] as const).filter((x): x is readonly ['新娘' | '新郎', string] => !!x[1]);
   const hard = (z: string) => CHONG[z] === f.zhi || xingOf(z, f.zhi);
   return [
-    bujiang(f) && '这天是不将日：《协纪辨方书》列为宜嫁娶的日子之一，但逢月厌等凶神时书里仍不取；这里不另加分，只说明',
+    bujiang(f) && '这天是不将日：《协纪辨方书》说宜嫁娶，但碰上月厌这类凶神，书里照样不用；这里不另加分，只说明',
     JIAZI.indexOf(f.ganzhi) >= 29 && JIAZI.indexOf(f.ganzhi) <= 44 && '这天日游神在屋里（癸巳到戊申十六天）：有的书说这几天屋里不宜办喜事，只提醒',
     hongsha('jiaqu', f),
-    (xlr === 3 || xlr === 5) && `这天按小六壬排是「${xlr === 3 ? '赤口' : '空亡'}」：《造命宗镜集》说嫁娶忌，《协纪辨方书》斥为不经，只提醒`,
+    (xlr === 3 || xlr === 5) && `这天按小六壬排是「${xlr === 3 ? '赤口' : '空亡'}」：《造命宗镜集》说嫁娶忌，《协纪辨方书》说没有根据，只提醒`,
     (yangYear ? [4, 0] : [1, 3]).includes(xlr) && '这天是「六轮兀日」：《造命宗镜集》说嫁娶忌，只提醒',
     CHANGGUI.includes(f.ganzhi) && '这天是《造命宗镜集》说的「猖鬼日」，书说百事不宜，别的书没这说法，只提醒',
     chong6(f.yearZhi, f.zhi) && (KE_GAN[f.gan] === f.yearGan || KE_GAN[f.yearGan] === f.gan) && '这天与今年太岁地支相冲、天干又相克（冲魁太岁）：《诹吉便览》说不宜用，只提醒',
     chong6(f.monthZhi, f.zhi) && (KE_GAN[f.gan] === f.monthGanzhi[0] || KE_GAN[f.monthGanzhi[0]] === f.gan) && '这天与本月月建相冲、天干又相克（冲魁月令）：《诹吉便览》说不宜用，只提醒',
     HENGTIAN_FD[f.monthNo - 1].includes(f.xiu) && '这天逢横天伏断（按月看值日星宿）：《禽星易见》说嫁娶忌；只此一书，只提醒',
-    f.lunarDay === 1 && '横天朱雀（初一）：《选择求真》考证认为不可靠、屡用无验；这里仍照多部通书算，只附注',
+    f.lunarDay === 1 && '横天朱雀（初一）：多部通书说忌，《选择求真》说不可靠，只附注',
     // 1.39.0（D-0034 第 2 条）：几部书都按新娘出生年的三合推（《玉匣记》注「原是女命本生年」，《诹吉便览》「今凡选择多以女命生年三合论」），不按今年太岁
     !!c.bride && `送亲的人：按新娘的生肖（属${ANIMAL[c.bride]}）算，属${[...G[(G.findIndex((g) => g.includes(c.bride!)) + 1) % 4]].map((z) => ANIMAL[z]).join('、')}的不去送亲，只提醒`,
     ...sides.flatMap(([w, z]) => [
       !hard(z) && MX[z]?.includes(f.zhi) && `这天是属${ANIMAL[z]}的${w}的「命嫌日」（《造命宗镜集》嫁娶歌诀），只提醒`,
       !hard(z) && HS[Object.keys(HS).find((k) => k.includes(z))!].includes(f.zhi) && `这天逢属${ANIMAL[z]}的${w}的「河上翁杀」，只《造命宗镜集》一书这样说，只提醒`,
-      z === f.zhi && '辰午酉亥'.includes(z) && `这天是属${ANIMAL[z]}的${w}的「自刑」日：《奇门遁甲统宗》说自刑之日尤不可用；这里照多数书不算刑，只提醒`,
+      z === f.zhi && '辰午酉亥'.includes(z) && `这天是属${ANIMAL[z]}的${w}的「自刑」日：《奇门遁甲统宗》说最好别用，多数书不算刑，只提醒`,
       w === '新娘' && !hard(z) && (LIUHE_Z[z] === f.zhi || G.some((g) => g.includes(z) && g.includes(f.zhi) && z !== f.zhi)) && `这天和新娘的生肖${LIUHE_Z[z] === f.zhi ? '六合' : '三合'}：《造命宗镜集》说婚娶宜取本命合，只提醒`,
     ]),
   ].filter((x): x is string => !!x);
@@ -1976,21 +1976,21 @@ export function d28Say(id: EventId, f: DayFacts, ji: string[] = []): string[] {
   const [sui0, sui1] = suiGuan(Number(f.date.slice(0, 4))), sui = f.date >= sui0 && f.date < sui1;
   return [
     is('rulian') && `大殓吉时另两说（只作资料）：《中华择吉》${shiSay(DALIAN_ZH[f.ganzhi])}；官修《协纪辨方书》卷三十五${shiSay(DALIAN_XJ[f.ganzhi])}`,
-    is('anchuang') && '建平收'.includes(f.jianchu) && `这天是${f.jianchu}日：《选择求真》说安床只忌破日，建、平、收日不忌；这里照多部书仍忌`,
-    is('anzao') && f.gan === '丙' && '丙日：「丙不修灶」本说的是修灶，《选择求真》引胡晖说和新作灶无关；这里照旧书仍忌',
+    is('anchuang') && '建平收'.includes(f.jianchu) && `这天是${f.jianchu}日：《选择求真》说安床只忌破日，别的几部书多说这天也忌`,
+    is('anzao') && f.gan === '丙' && '丙日：「丙不修灶」原本说的是修灶，《选择求真》引胡晖说和砌新灶无关；旧书说砌新灶也忌，所以算不宜',
     // 1.40.0（D-0035 F23 A，R-YXJ-2D0-005）：修厨房逢丙日，《玉匣记》修厨房篇虽列丙寅，彭祖百忌「丙不修灶」——要动灶台的留意（只提醒，同级排后）
     is('xiuchu') && f.gan === '丙' && '丙日：彭祖百忌说「丙不修灶」，修厨房要动到灶台的，介意的另挑一天，只提醒',
     is('banjia') && ('建平收'.includes(f.jianchu) || YUEYAN[m] === f.zhi) && `这天是${YUEYAN[m] === f.zhi ? '月厌日' : `${f.jianchu}日`}：《选择求真》也说入宅忌建、平、收日和月厌，和这里的判断一致`,
-    is('xiuzao dongtu') && sui && '这天在「岁官交承」期间（大寒后第五天到立春前一天）：《选择求真》说新旧岁神交接，修造动土可以不拘；等级照旧，只提醒',
-    is('pochou') && isSiFei(f) && '正四废日：《选择求真》说开圹（挖墓穴）反宜四废日，和别的书相反；这里照多部书仍算',
+    is('xiuzao dongtu') && sui && '这天在「岁官交承」期间（大寒后第五天到立春前一天）：《选择求真》说这几天新旧岁神交接，修造动土可以不用太讲究；等级照旧，只提醒',
+    is('pochou') && isSiFei(f) && '正四废日：《选择求真》说开圹（挖墓穴）反而宜用四废日；多部书说忌，所以算不宜',
     is('caiyi famu jiama caihua ranbu') && isHuoxing(f) && '火星日：《选择求真》说火星不是凶日；这里照《玉匣记》等书仍算，只说明',
     is('qiuyi') && '巳辰卯寅丑子亥戌酉申未午'[m] === f.zhi && '月害日：《选择求真》说请医忌月害；看病照常去，只提醒',
     is('xiuzao') && f.jianchu === '建' && '这天是建日：《选择求真》说建日不宜修造（建日不动土），和这里的判断一致',
     is('shangren') && '辰卯寅丑子亥戌酉申未午巳'[m] === f.zhi && '六仪日：《选择求真》说上任宜六仪；等级照旧，只提醒',
-    is('dongtu kaigou chuanjing cangku zuoce andui shigu') && f.tuWang && !isTuWang(Solar.fromYmd(...(f.date.split('-').map(Number) as [number, number, number])).next(-1).toYmd()) && '土王用事第一天：这里按太阳走到四立前十八度起算；也有书按四立前十八天起算，起点偶尔差一天',
-    f.tuWang && TU_WANG[id] && `这天在「土王用事」期间（立春、立夏、立秋、立冬前约十八天）：《协纪辨方书》说忌${TU_WANG[id]}；同级先给别的日子，等级照旧，只说明`,
+    is('dongtu kaigou chuanjing cangku zuoce andui shigu') && f.tuWang && !isTuWang(Solar.fromYmd(...(f.date.split('-').map(Number) as [number, number, number])).next(-1).toYmd()) && '土王用事第一天：有的书起算的日子会差一天',
+    f.tuWang && TU_WANG[id] && `这天在「土王用事」期间（立春、立夏、立秋、立冬前约十八天）：《协纪辨方书》说忌${TU_WANG[id]}；有一样好的日子，先挑别的，只说明`,
     is('titou titai') && f.lunarMonth === 1 && '正月里：民间有正月不剃头的说法，古书照样排了日子；介意的年前剪，或等二月二，只说明',
-    ji.some((x) => /^天贼/.test(x)) && '天贼日各书排法不全一样，这里是通书的排法（《协纪辨方书》《星历考原》另有一种排法），只说明' /* 第九轮 F2：页顶也会列这句，不以「天贼日：」起头（plain 会说成「这天是天贼日」） */,
+    ji.some((x) => /^天贼/.test(x)) && '各书排的天贼日不全一样，《协纪辨方书》《星历考原》就是另一种排法，只说明' /* 第九轮 F2：页顶也会列这句，不以「天贼日：」起头（plain 会说成「这天是天贼日」） */,
     is('gaizang') && '改葬：《地理辨正疏》说曾葬凶地再改葬吉地，要等旧坟恶气全消，没法按年月算；这里仍按日子判，只说明',
     is('xietu') && [[6, 13], [20, 29], [36, 43], [50, 59]].some(([a, b]) => JIAZI.indexOf(f.ganzhi) > a && JIAZI.indexOf(f.ganzhi) < b) && '《造命宗镜集》说谢土宜庚午到丁丑、甲申到癸巳、庚子到丁未、甲寅到癸亥这四段（共三十六天），这天在段内；这里照《玉匣记》只取各段起讫的八天，只提醒',
   ].filter((x): x is string => !!x);
@@ -2060,8 +2060,8 @@ const sidesOf = <W extends string>(c: Couple, nv: W, nan: W) => ([[nv, c.bride],
 export function oneSideNote(c: Couple): string {
   if (c.bride && c.groom) return '';
   return c.groom
-    ? `只按新郎（属${ANIMAL[c.groom]}）一方算：不知道新娘的生肖，按女方生肖查的行嫁月（大利月、对谁不利的月份）、当梁、勾绞、女方婚凶年，以及冲、刑、害新娘的日子都没有算；知道了新娘的生肖请再核一次`
-    : `只按新娘（属${ANIMAL[c.bride!]}）一方算：不知道新郎的生肖，男方婚凶年，以及冲、刑、害新郎的日子都没有算；知道了新郎的生肖请再核一次`;
+    ? `只按新郎（属${ANIMAL[c.groom]}）算：还不知道新娘的生肖，凡是看新娘生肖的讲究都没算；知道了填上，再看一次`
+    : `只按新娘（属${ANIMAL[c.bride!]}）算：还不知道新郎的生肖，凡是看新郎生肖的讲究都没算；知道了填上，再看一次`;
 }
 
 /**
@@ -2124,7 +2124,7 @@ export function hunFolk(f: DayFacts, c: Couple, monthClass = ''): string[] {
   // 孤辰寡宿（书页 189）：年月日两字全大凶，缺一字则时辰勿取那一字；填了新娘生年的，六十女逐女已说（nvNotes），不重复
   const gg = c.brideGz ? [] : [...grp(GUCHEN, b)];
   const have = gg.filter((x) => yz.includes(x));
-  if (gg.length && have.length === 2) out.push(`年月日${gg.join('、')}两字全，${shu}犯孤辰寡宿：书说大凶、吉不能抵制（只提醒）`);
+  if (gg.length && have.length === 2) out.push(`年月日${gg.join('、')}两字全，${shu}犯孤辰寡宿：书上说大凶，别的吉神也化解不了（只提醒）`);
   else if (gg.length && have.length === 1) out.push(`年月日已有${have[0]}，${shu}孤辰寡宿只差一字：时辰勿取${gg.find((x) => x !== have[0])}时（只提醒）`);
   // 绝房杀月（书页 184）：逢利月不忌
   if (grp(JUEFANG, b) && grp(JUEFANG, b) === f.monthZhi && monthClass !== '大利' && monthClass !== '小利') out.push(`这个月（${f.monthZhi}月）是${shu}的绝房杀月：书说逢利月不忌，或取食神有气（只提醒）`);
@@ -2226,14 +2226,14 @@ export function judgeMarriage(f: DayFacts, c: Couple): Judged & { monthClass: st
   const yz = [f.yearZhi, f.monthZhi, f.zhi];
   for (const [who, z] of sidesOf(c, '女方', '男方')) {
     // 1.31.0（D-0027 第 3 条）：嫁娶表三杀写「非真亦少用」，合看降一等（server/b050.ts b050Ming）；这里是《玉匣记》专项，只说一句
-    if (SANSHA[z] === f.zhi) cautions.push(`${f.zhi}日为${who}本命（属${ANIMAL[z]}）三杀：《剋择讲义》说非真三杀也少用，合看降一等`);
+    if (SANSHA[z] === f.zhi) cautions.push(`${f.zhi}日为${who}本命（属${ANIMAL[z]}）三杀：《剋择讲义》说就算不是真三杀，也少用，合看降一等`);
     // 1.28.0（D-0024 第 19 点追加，照 D-0022 第 17 点）：自刑（辰午酉亥逢同支）不算，同 xingOf 与选日子刑破害一句
     if (xingOf(z, f.zhi)) cautions.push(`${f.zhi}日与${who}本命（属${ANIMAL[z]}）相刑：《剋择讲义》称有三合、六合、贵人可化`);
-    else if (z === '戌' && f.zhi === '丑') cautions.push(`丑日：《剋择讲义》多处作戌刑丑未（通行戌只刑未），${who}属狗，并列两说`);
+    else if (z === '戌' && f.zhi === '丑') cautions.push(`丑日：《剋择讲义》好几处写戌刑丑、未（一般只说戌刑未），${who}属狗，两种说法都有`);
     const hit = HUITOU[z];
     if (hit) {
       const have = [...hit].filter((x) => yz.includes(x));
-      if (have.length === 3) cautions.push(`年月日三合${hit}全，犯${who}本命（属${ANIMAL[z]}）回头贡杀：《剋择讲义》称大凶不能制化，合看不宜`);
+      if (have.length === 3) cautions.push(`年月日三合${hit}全，犯${who}本命（属${ANIMAL[z]}）回头贡杀：《剋择讲义》说是大凶，化解不了，合看不宜`);
       else if (have.length === 2) cautions.push(`年月日已有${have.join('')}，${who}属${ANIMAL[z]}：时辰勿取${[...hit].find((x) => !yz.includes(x))}时（回头贡杀，《剋择讲义》）`);
     }
   }
@@ -2263,7 +2263,7 @@ export function judgeMarriage(f: DayFacts, c: Couple): Judged & { monthClass: st
   for (const [name, on] of folk) if (on) cautions.push(`${name.endsWith('日') || name.includes('同日') || name.includes('（') ? name : name + '日'}：《剋择讲义》列为嫁娶忌（官修不忌）`);
   // 可制的两样只提醒，不算俗忌（拦路虎「麟宿制或麟符贴轿」、咸池「正官正印或长生制」）
   if (f.lunarDay % 12 === (f.monthNo + 3) % 12) cautions.push('拦路虎日：《剋择讲义》说嫁娶忌，用麒麟宿值日或贴麒麟符可制（只提醒）');
-  if ('卯子酉午'[m % 4] === f.zhi) cautions.push('咸池日：《剋择讲义》说嫁娶忌，四柱有正官、正印或长生可制（只提醒）');
+  if ('卯子酉午'[m % 4] === f.zhi) cautions.push('咸池日：《剋择讲义》说嫁娶忌，四柱里有正官、正印或长生就能化解（只提醒）');
   // 1.27.0（D-0023 第 3、4 点）：往亡、气往亡《协纪》卷十明文忌嫁娶，合看降一等（server/zonghe.ts）
   if (WANGWANG[m] === f.zhi || isQiWang(f)) cautions.push(`${WANGWANG[m] === f.zhi ? '往亡' : '气往亡'}日：《协纪辨方书》《剋择讲义》均忌嫁娶；《玉匣记》不忌，合看降一等`);
   // ZHENGLI R37、R44（1.10.0，只提醒）：白虎入中宫日、麒麟凤凰日（《选择求真》卷四、卷七）。

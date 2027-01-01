@@ -43,7 +43,7 @@ describe('X1 室内装修不借《玉匣记》动土篇（D-0035 F03 D）', () =
   });
   it('页顶不再说「借动土修造……和破土动工很像」；每部书怎么说不列玉匣记那一格', () => {
     expect(pick).not.toMatch(/和「破土动工」很像/);
-    expect(pick).toMatch(/这里不借破土动工的吉日表，挑出的日子和「破土动工」常常不一样/);
+    expect(pick).toMatch(/古书没有专讲室内装修的，所以挑出的日子和「破土动工」常常不一样/);
     expect(pick).toMatch(/const noY = NO_YXJ\.has\(ev\)/);
   });
 });
@@ -94,18 +94,18 @@ describe('X7 同级排后合在一起数（F08 B、D-0024 第 7 条）', () => {
   });
   it('开店日课拜神入伙不说「搬家安排」', () => {
     expect(dueNear({ due: '2027-04-01', type: 'kaidian' }, 'banjia', '2027-03-29')).toMatch(/谁去店里拜神入伙/);
-    expect(dueNear({ due: '2027-04-01', type: 'ruzhai' }, 'banjia', '2027-03-29')).toMatch(/搬家安排/);
+    expect(dueNear({ due: '2027-04-01', type: 'ruzhai' }, 'banjia', '2027-03-29')).toMatch(/搬家怎么安排/);
   });
 });
 
 describe('X6、X8、X9、X11 说法', () => {
   it('大凶不写「最多只算凶」；折叠标题括号收进提示里', () => {
-    expect(pick).toMatch(/const capSay = dx \? '单这一条就不宜' : '最多只算凶'/);
+    expect(pick).toMatch(/const capSay = dx \? '单这一条就不宜' : '再好也只算凶'/);
     expect(pick).not.toMatch(/（<Shut t=/);
   });
   it('婚凶年说明照 F01：只提醒、同级排后', () => {
     expect(pick).not.toMatch(/一般的日子就别用了/);
-    expect(pick).toMatch(/有老讲究说新人宜缓的年份只提醒，同样好的日子里排后/);
+    expect(pick).toMatch(/有的年份，老讲究说新人最好缓一缓，这里只提醒，同样好的日子里排在后面/);
   });
   it('上任、看病不提还没出生的孩子；圈的日子换事项也在；分享图那行字按事项记、复制文字不带', () => {
     expect(pick).toMatch(/const unbornSay = \(\(ks\) => \(\['titou', 'chuaner'\]\.includes\(event\)/);

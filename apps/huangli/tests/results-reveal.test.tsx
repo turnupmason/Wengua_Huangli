@@ -100,7 +100,7 @@ describe('推算结果定位', () => {
     fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: '2024-12-30' } });
     fireEvent.click(screen.getByRole('button', { name: '排日期' }));
     const table = document.querySelector('.dj-zuoqi')!;
-    expect(document.querySelector('.dj-result .dj-todo')!.textContent).toContain('日子不用另挑');
+    expect(document.querySelector('.dj-result .dj-todo')!.textContent).toContain('点日期，看那天几点祭拜合适');
     expect(table.querySelector('a')!.getAttribute('href')).toBe('#/pick?e=jisi&m=2025-01&d=2025-01-05&zq=' + encodeURIComponent('头七'));
   });
 });

@@ -581,7 +581,7 @@ function Table({ head, rows, il, show, line, cut, onAll, gz, readRow, tail }: { 
   };
   return (
     <div className="dj-table-block" data-line={line} data-read-row={wide ? row : null}>
-      {monthly && <p className="dj-table-how">{tidy("怎么读：找你办事那个月（按节气分）那一行，看那天的干支在不在里面。点干支可以看那个月里下一个这天是几月几日。")}</p>}
+      {monthly && <p className="dj-table-how">{tidy("怎么读：找你办事那个月（按节气分）那一行，看那天的干支在不在里面。点一下干支，可以看它在那个月里是几月几日。")}</p>}
       {wide && <div className="dj-swipe">
         {rows.length > 0 && <button type="button" aria-expanded={row !== null} onClick={toggleRow}>{row === null ? '逐行读' : '收起逐行读'}</button>}
         {row === null && <div className="dj-page-pair">
@@ -801,7 +801,7 @@ function Toc({ heads, jump, root, shown, path, length, back, from, rest }: {
   const matches = term ? heads.filter(h => toJian(h.text).includes(term)) : heads;
   const list = (
     <>
-    {heads.length > 8 && <Say value={filter} onValue={setFilter} skip={(t) => heads.some((h) => toJian(h.text).includes(toJian(t.trim())))} note="这里只找这一篇的标题，这句不拿去找。">{(box, help) => <><input {...box} type="search" className="dj-find" aria-label="查找章节或表名" placeholder="查找章节或表名" />{help}</>}</Say>}
+    {heads.length > 8 && <Say value={filter} onValue={setFilter} skip={(t) => heads.some((h) => toJian(h.text).includes(toJian(t.trim())))} note="这里只能找这一篇的标题，这句没法找。">{(box, help) => <><input {...box} type="search" className="dj-find" aria-label="查找章节或表名" placeholder="查找章节或表名" />{help}</>}</Say>}
     {!matches.length && <p role="status">{tidy("本篇没有相符的标题。")}</p>}
     <ol>
       {matches.map((h) => (

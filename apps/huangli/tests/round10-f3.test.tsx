@@ -134,9 +134,9 @@ describe('典籍', () => {
     expect(cleanDoc('郭璞（276–324）字景纯。', {}, 'knowledge/zeri/B007/33-34-卷三十三至三十四-利用.md')).toContain('276–324'); // 生卒年不动
   });
   it('标「有原文」的几部确实有原文；依据里的书名能点进典籍（p26-1、p26-6）', () => {
-    expect(cleanDoc(doc('knowledge/zeri/B068-造命千金歌.md'), {}, 'knowledge/zeri/B068-造命千金歌.md')).toContain('天機妙訣值千金');
+    expect(cleanDoc(doc('knowledge/zeri/B068-造命千金歌.md'), {}, 'knowledge/zeri/B068-造命千金歌.md')).toContain('天机妙诀值千金');
     expect(cleanDoc(doc('dianji/B097-表.md'), {}, 'dianji/B097-表.md')).toContain('登天上屋得高官');
-    expect(cleanDoc(doc('knowledge/minsu/B101-解梦灵书-梦象.md'), {}, 'knowledge/minsu/B101-解梦灵书-梦象.md')).toContain('天晴雨散百憂去');
+    expect(cleanDoc(doc('knowledge/minsu/B101-解梦灵书-梦象.md'), {}, 'knowledge/minsu/B101-解梦灵书-梦象.md')).toContain('天晴雨散百忧去');
     expect(cleanDoc(doc('knowledge/minsu/B102-03-卷三-地理部.md'), {}, 'knowledge/minsu/B102-03-卷三-地理部.md')).toContain('占曰');
     // 第十轮余项 p26-1：逐部清点后补地母经、四民月令、素问、宿曜经、武经总要（各部原文核对在 round11-T）
     expect(Object.keys(ORIGINAL_BOOKS).sort()).toEqual(['B020', 'B051', 'B056', 'B064', 'B068', 'B097', 'B099', 'B101', 'B102']);

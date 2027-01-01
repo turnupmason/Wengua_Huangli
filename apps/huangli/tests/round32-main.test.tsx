@@ -85,7 +85,7 @@ describe('键盘', () => {
   });
 });
 
-it('婚嫁日课：婚期的资料没到，安床先说正在筛日；到了一次列好，不换次序', async () => {
+it('婚嫁日课：婚期的资料没到，安床先说正在挑日子；到了一次列好，不换次序', async () => {
   vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-24T04:00:00Z'));
   const day = (date: string, level: '上吉' | '次吉') => ({ date, ganzhi: '庚子', lunarLabel: '四月十六', jianchu: '定', level, reasons: [], cautions: [], ji: [] });
   let come = () => {};
@@ -101,7 +101,7 @@ it('婚嫁日课：婚期的资料没到，安床先说正在筛日；到了一�
   const card = () => within(container.querySelector<HTMLElement>('#pro-item-anchuang')!);
   await waitFor(() => expect(api.fetchEvent).toHaveBeenCalled());
   await new Promise((f) => setTimeout(f, 80));
-  expect(card().getByText(/正在筛日/)).toBeTruthy();
+  expect(container.querySelector('#pro-item-anchuang .alm-wait')?.textContent).toMatch(/正在挑日子/); // 不拆行的 span 把这句分成两段，读整段
   expect(container.querySelector('#pro-item-anchuang .pro-cands')).toBeNull();
   come();
   const list = () => [...container.querySelectorAll('#pro-item-anchuang .pro-cands li .pro-d b')].map((x) => x.textContent).join();

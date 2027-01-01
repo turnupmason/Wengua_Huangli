@@ -99,7 +99,7 @@ describe('请客、看病、国庆', () => {
   it('婚礼想放国庆、10 月没有好日子：答案卡底下就能把国庆 7 天挨个比（N25f-1、N25 要什么）', async () => {
     at('2026-12-24T21:07');
     for (const member of [false, true]) {
-      const r = await see('#/pick?e=jiaqu&m=2027-10', { member, jia: jj, tag: `gq${member}`, act: tap(/国庆这 7 天都不算好，挨个比/) });
+      const r = await see('#/pick?e=jiaqu&m=2027-10', { member, jia: jj, tag: `gq${member}`, act: tap(/国庆这 7 天都不算好，比一比哪天强些/) });
       const i = r.lines.indexOf('国庆这 7 天'), seg = r.lines.slice(i, i + 40);
       expect(i, String(member)).toBeGreaterThan(0);
       expect(seg.join('\n')).toMatch(/国庆这 7 天都不在新娘的大利月里.*都不算好，非办不可的，10月\d日（周.）相对轻一点（凶）：/);

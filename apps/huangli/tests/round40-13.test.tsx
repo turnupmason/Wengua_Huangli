@@ -76,7 +76,7 @@ describe('N34h-1：日历里那句和首页大字不打架（往后 400 天，�
         const home = leadLine(talkOf(leafDay(l), undefined), l, l.yi, l.tiers, '今天');
         const nian = /除夕|大年初一|正月初[二三]/.test(cal); // 过年四天日历只说过年的事
         if (/别的不|不用操心|不用多想|别的.{0,4}照常/.test(cal)) bad.push(`${date} 打包票｜${cal}`);
-        if (/大事(最好)?(另挑|别专门挑)/.test(home) && !nian) { big++; if (!/大事/.test(cal) && /吉利|好日子|日子好|办大事/.test(cal)) bad.push(`${date} 首页说大事另挑，日历说日子好｜首页：${home}｜日历：${cal}`); }
+        if (/大事(最好)?(另挑|别特意挑)/.test(home) && !nian) { big++; if (!/大事/.test(cal) && /吉利|好日子|日子好|办大事/.test(cal)) bad.push(`${date} 首页说大事另挑，日历说日子好｜首页：${home}｜日历：${cal}`); }
         if (/(^|。|｜)大事(另挑日子|换一天|往后放一放|不赶今天|别排今天)。/.test(cal) && /还能办/.test(home)) bad.push(`${date} 日历说大事别挑，首页说能办｜首页：${home}｜日历：${cal}`);
       }
     }
@@ -174,7 +174,7 @@ describe('第 7 条：从日历哪条进过年安排，那件就在最前', () =
   it('尾牙说几点拜、书上怎么写；没写的照实说', async () => {
     const [, first] = await open('weiya', '2027-01-22T20:05');
     await vi.waitFor(() => expect(document.querySelector('.guonian > section')!.textContent!.replace(/[\u200b\u2060]/g, '')).toMatch(/拜土地公挑 7–9 点/), { timeout: 20_000 });
-    expect(first).toMatch(/尾牙专门怎么摆书上没写/);
+    expect(first).toMatch(/尾牙怎么摆，书上没单说/);
   }, 60_000);
 });
 
@@ -264,13 +264,13 @@ describe('32h-2：生日、忌日、周年记回「家里的日子」；随礼�
     for (const x of all) for (const o of await familyIcs([{ ...x, id: 'x' }], '2027-01-02')) expect(dayFrom(o.title, o.date, o.note, /yr=1/.test(o.url!)), `${o.title} ${o.date}`).toMatchObject(x);
     expect(dayFrom('考试出成绩', '2027-01-14')).toBeUndefined();
   }, 60_000);
-  it('点「记回来，每年都有」进「家里的日子」，不当一件定好的事；过后不问谁随了多少', async () => {
+  it('点「重新记上，每年都提醒」进「家里的日子」，不当一件定好的事；过后不问谁随了多少', async () => {
     const { familyIcs } = await import('../src/services/homePlan'), { withBits } = await import('../src/services/calBits');
     at('2026-12-24T10:00');
     const [x] = await familyIcs([{ id: 'm', kind: 'birth', name: '妈妈', m: 12, d: 12 }], '2026-12-24');
     const p = await visit(hashOf((await withBits(x)).url!), '2027-01-18T20:05');
     await p.sees(/明天是妈妈的农历生日/);
-    await p.tap(/^记回来，每年都有$/);
+    await p.tap(/^重新记上，每年都提醒$/);
     expect(kept('huangli.family.v1')).toMatchObject([{ kind: 'birth', name: '妈妈', m: 12, d: 12 }]);
     expect(kept('huangli.kept.v1')?.next ?? []).toEqual([]);
     for (const n of ['妈妈的农历生日', '外婆百日', '入职', '还款']) expect(giftOf(n), n).toBe('');

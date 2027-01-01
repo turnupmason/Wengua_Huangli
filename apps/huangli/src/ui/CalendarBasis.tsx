@@ -10,7 +10,7 @@ import { tidy } from './tidy';
 type Status = { checking: boolean; entError?: boolean };
 
 export function PublicBasis({ checking, entError, what, sang, children }: Status & { /** 丧事：不在正文里叫人开通，会员入口只在页尾一行小字（D-0039 第 7 条） */ sang?: boolean; /** 选了哪件事：免费说清下面通用宜忌不是按它看的（第十一轮） */ what?: string; children: ReactNode }) {
-  const general = what ? `上面的「通用宜忌」是不论办什么事的说法，不是按「${what}」看的。` : '';
+  const general = what ? `上面的「通用宜忌」不分办什么事，没按「${what}」看。` : '';
   if (sang && !checking && !entError) return <>{general && <p className="alm-why-note">{tidy(general)}</p>}{children}</>;
   return (
     <section className="alm-basis">
@@ -28,7 +28,7 @@ export function LeafNotice({ day }: { day: ReturnType<typeof useLeaf> }) {
   const say = useNetOnce(day.error, 5);
   if (day.error && !say) return quiet;
   return day.error
-    ? <p className="alm-state is-error" role="alert">这天的宜忌暂时没取到，无法复制。<button type="button" onClick={day.retry}>重试</button></p>
+    ? <p className="alm-state is-error" role="alert">这天的宜忌暂时没加载出来，无法复制。<button type="button" onClick={day.retry}>重试</button></p>
     : <p className="alm-wait" role="status">{tidy("正在读取这天的宜忌，稍后可复制。")}</p>;
 }
 
@@ -37,8 +37,8 @@ export function FamilyNotice({ tiers }: { tiers: ReturnType<typeof useYiTier> })
   const say = useNetOnce(tiers.failed && Error(), 5);
   if (tiers.failed && !say) return quiet;
   return tiers.failed
-    ? <p className="alm-state is-error" role="alert">暂时没取到我家的宜忌，核对后才能复制。<button type="button" onClick={tiers.retry}>重试</button></p>
-    : <p className="alm-wait" role="status">{tidy("正在核对我家的宜忌，稍后可复制。")}</p>;
+    ? <p className="alm-state is-error" role="alert">我家的宜忌暂时没加载出来，等出来了才能复制。<button type="button" onClick={tiers.retry}>重试</button></p>
+    : <p className="alm-wait" role="status">{tidy("正在加载我家的宜忌，出来就能复制。")}</p>;
 }
 
 // 普通月历没有专项判语、图片或签名链接。复用日签与分享格式，不等会员详情分包。

@@ -102,12 +102,12 @@ export function TaLine({ on }: { on?: string }) {
       {known.length > 0 && <div className="home-acts" role="group" aria-label="存过的人">{known.map(([n, b]) => <button key={b} type="button" onClick={() => { if (putTa({ name: [...n].slice(0, 8).join(''), birth: b })) { setAsk(false); setJust(true); setOpen(true); } }}>{n}</button>)}</div>}
       <Say max={8} value={name} onValue={setName}>{(box, help) => <><label><span>怎么称呼</span><input {...box} placeholder="如：对象、妈妈、小林" /></label>{help}</>}</Say>
       <BirthInput label="TA 的生日" value={birth || undefined} onChange={setBirth} example="1998-03-15" />
-      <label className="ta-quiet"><input type="checkbox" checked={quiet ?? exName(name)} onChange={(e) => setQuiet(e.target.checked)} /><span>{tidy('只记着，不劝约、不提醒')}</span></label>
+      <label className="ta-quiet"><input type="checkbox" checked={quiet ?? exName(name)} onChange={(e) => setQuiet(e.target.checked)} /><span>{tidy('只记着，不提醒，也不催你约')}</span></label>
       {!(quiet ?? exName(name)) && !farElder({ name, birth }) && hasNativeBridge() && taOn() && <p><small>{tidy(`不勾的话，${TA_RING}`)}</small></p>}
       {err && <p role="alert">{tidy(err)}</p>}
       <div className="home-acts"><button type="submit" className="is-main">看{when}</button><button type="button" onClick={() => { setAsk(false); setErr(''); }}>取消</button></div>
       {ta && <p><button type="button" className="dj-inline" aria-label={`去掉${ta.name}`} /* 带这个名字的，点了底下能撤回（Feel.tsx） */ onClick={() => { putTa(null); putAsk('ta-off', today); setAsk(false); }}>去掉{ta.name}</button></p>}
-      <p><small>{tidy(`${stays('home', '生日')}，这里不发给服务器。`)}</small></p>
+      <p><small>{tidy(`${stays('home', '生日')}；这一页算日子，不往外发。`)}</small></p>
     </form>
     {ta && !ta.quiet && <Together name={ta.name} today={today} pick />}
   </>);

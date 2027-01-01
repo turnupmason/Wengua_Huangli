@@ -63,7 +63,7 @@ export function leadReason(j: AlmanacJudgedData, o: Opts = {}): string {
   const v0 = z.xz ? tierTrace({ ...j, zonghe: { ...z, xz: undefined } }, o).final : '';
   const mid = v0 && v0 !== t.base && v0 !== t.final ? `不看${o.jiaWord ?? '我家'}的情况是「${v0}」，` : '';
   const up = ups[0]?.split('；')[0].replace(/^这天/, '').replace(/（[^（）]*）/g, '');
-  return `${uniq.slice(0, 2).map(softMonth).join('；又').replace(MONTH_OFF, `$&（老讲究，不讲究的照常办）`)}${uniq.length > 2 ? '，另外还有别的不利' : ''}。${up && t.base === t.final ? `好在${up}，好坏相抵，还是「${t.final}」` : `几部书合看${t.base === '平' && n && y > n ? '，多数说可以、也有书说不宜，本来只够「平」' /* 第十轮复测 p07-1：5 比 1 为什么本来是平，说清 */ : `本来是「${t.base}」`}，${mid}${up ? `虽然${up}，` : ''}${uniq.length > 1 ? '加上这些' : '再加这一条'}就只算「${t.final}」`}`;
+  return `${uniq.slice(0, 2).map(softMonth).join('；又').replace(MONTH_OFF, `$&（老讲究，不在意的照常办）`)}${uniq.length > 2 ? '，另外还有别的不利' : ''}。${up && t.base === t.final ? `好在${up}，好坏相抵，还是「${t.final}」` : `几部书合看${t.base === '平' && n && y > n ? '，说可以的多，也有说不宜的，本来就是「平」' /* 第十轮复测 p07-1：5 比 1 为什么本来是平，说清 */ : `本来是「${t.base}」`}，${mid}${up ? `虽然${up}，` : ''}${uniq.length > 1 ? '加上这些' : '再加这一条'}就只算「${t.final}」`}`;
 }
 
 /** 候选列表每行那半句（p09-5：八天都写「也有书不太赞成」）：好处一条，谁说不宜、说了什么。 */
@@ -81,7 +81,7 @@ export function rowWhy(j: AlmanacJudgedData, o: Opts = {}): string {
 /** 填了生日以后这天的等级变了，一句说清从什么变成什么、为什么（D-0042 r10-6、r16-9）。只有「小不利」的写明是低了一级，免得「小不利」和「凶」对不上；看病不写「凶」。 */
 export function movedSay(from: string, to: string, why: string, ev?: string): string {
   const w = why.replace(/。$/, '');
-  if (ev === 'qiuyi' && /凶/.test(to)) return `这天没列进「能去的」${w ? `：${w}` : ''}；约好了的照常去`;
+  if (ev === 'qiuyi' && /凶/.test(to)) return `这天看病不算好日子${w ? `：${w}` : ''}；约好了的照常去`;
   // 往上变的先说为什么好了，再说还差在哪（N01-12：「从凶变成平：逢杨公忌」因果是反的）
   if ((TIERS as string[]).indexOf(to) < (TIERS as string[]).indexOf(from) && !/好在/.test(w)) return `这天从「${from}」变成「${to}」：和出生年合得来，所以好一些${w ? `；还差在${w.replace(/^差在/, '')}` : ''}`;
   const down = (TIERS as string[]).indexOf(to) > (TIERS as string[]).indexOf(from) && /小不利|小有不利|差一些/.test(w) && !/降了?一等/.test(w);
@@ -141,7 +141,7 @@ export const duskOnly = (ev: string, date: string, only: string) => OUTDOOR.has(
 /** 今天的好钟点过了时，接在「可以办，但」后面；没过的照旧说只有几点能用。 */
 /** 理发只有清早能用的，定之前就说清店没开门怎么办（r02f-3：先说只有 7–9 点，定了又说按店里开门去）。 */
 export const onlyNow = (ev: string, d: { date?: string; till?: number }, only: string) => ((n) => (d.date === n.day && goneToday(ev, d, n.h) ? GONE : ev === 'titou' && /–[79] 点能用$/.test(only) && !/、/.test(only) ? `${only}，店没开门的按开门时间去` : OFFICE.has(ev) && /^只有 .+点能用$/.test(only) && [...only.matchAll(/(\d+)(?::\d+)?–(\d+)/g)].every(([, a, b]) => +b <= 9 || +a >= 17) ? `${only}，${offHours(ev)}` /* 定了又换一个说法（34i-5） */ : duskOnly(ev, d.date ?? '', only) ? `${only}，那时天快黑了的另挑` : only))(nowClock());
-const offHours = (ev: string) => `上班时间没有好钟点，照约好的${ev === 'shangren' ? '报到' : ev === 'qiyue' ? '签' : '办'}就行`;
+const offHours = (ev: string) => `上班时间没有好钟点，照约好的时间${ev === 'shangren' ? '报到' : ev === 'qiyue' ? '签' : '办'}就行`;
 /** 理发只剩清早能剪的：店多半没开门，首句、提醒、小组件都不拿它打头；宜栏和理发页照写几点（N09f-3）。 */
 export const cutEarly = (ev: string, t: { only?: string; till?: number }) => ev === 'titou' && !!t.only && !!t.till && t.till <= 9;
 export const GONE = '今天的好钟点过了';

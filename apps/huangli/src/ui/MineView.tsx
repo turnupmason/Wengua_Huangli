@@ -107,7 +107,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
     <div className="remind-page mine-page">
       <h1>我的</h1>
       <button type="button" className="mine-acct" onClick={(e) => { e.currentTarget.focus(); openAccount(); }}>
-        <span><b>{user ? tidyUser(displayName(user)) : '登录'}</b><small>{tidy(user ? { checking: '正在确认会员', free: '免费版', member: '会员', error: '会员状态没取到，点开重试' }[state] : state === 'member' ? '会员已经开通。登录一下，换手机也能用。' /* 页脚写着「现在是会员」，这里不再说「登录一下就接上」 */ : '不登录也能用；开过会员的，登录一下就接上。')}</small></span><span aria-hidden="true">›</span>
+        <span><b>{user ? tidyUser(displayName(user)) : '登录'}</b><small>{tidy(user ? { checking: '正在确认会员', free: '免费版', member: '会员', error: '会员状态没加载出来，点开重试' }[state] : state === 'member' ? '会员已经开通。登录一下，换手机也能用。' /* 页脚写着「现在是会员」，这里不再说「登录一下就接上」 */ : '不登录也能用；开过会员的，登录一下就接上。')}</small></span><span aria-hidden="true">›</span>
       </button>
 
       {!ready && <section className="remind-card"><ul className="mine-list">{home}</ul></section> /* 还没填的放最上面：原来在最底下，新来的翻三屏才看到 */}
@@ -181,7 +181,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
           {ready && home}
           <CallRow today={today} />
           {jia.shan && <Line href="#/tuisuan/wojia" name="我家九宫格" say="书桌、床头、动工各在哪一边，每个月换" />}
-          <Line href="#/tixing" name={hasNativeBridge() ? '提醒与小组件' : '日历提醒'} say={hasNativeBridge() ? '到日子说一声，桌面上看得到倒数' : '加到日历，到日子说一声'} />
+          <Line href="#/tixing" name={hasNativeBridge() ? '提醒与小组件' : '日历提醒'} say={hasNativeBridge() ? '到日子提醒你，桌面上看得到倒数' : '加到日历，到日子提醒你'} />
           <Line href="#/cunfen" name="存一份资料" cls={keepSay() === CLEARED ? 'is-clears' : undefined /* 上面那几张卡说过的，这行小字收起 */} say={(keepSay() === CLEARED && iosSafari() ? `${CLEARED}，加到主屏幕就不会` : keepSay()) || (hasNativeBridge() ? '换手机以前，先存一份' : '换手机、换浏览器以前，先存一份')} />
           <Line href="#/fankui" name="哪里不好，告诉我们" say="结论不对、看不懂、想要什么，写一句就行" />
         </ul>

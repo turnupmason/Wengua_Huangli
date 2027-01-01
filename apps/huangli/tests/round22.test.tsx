@@ -120,7 +120,7 @@ describe('第二十二批', () => {
     expect(dark).toEqual(light);
   });
   it('太岁冲新人的那年，选日子和合婚同一句「宜缓」（r12-N8）', () => {
-    expect(slowSay('2027-05-24', { groom: '亥', bride: '丑' } as never)).toContain('2027年有老讲究说新人宜缓');
+    expect(slowSay('2027-05-24', { groom: '亥', bride: '丑' } as never)).toContain('2027年新人缓一缓');
     expect(slowSay('2027-05-24', { groom: '亥', bride: '辰' } as never)).toBe('');
   });
   it('签完合同答了「顺利」、付款没记的，首页接着问；点了不用就收（r27-D4）', () => {

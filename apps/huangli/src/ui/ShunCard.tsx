@@ -40,7 +40,7 @@ export function ShunNote({ day }: { day: string }) {
   const { day: today, h } = nowClock(), now = day === askDay(today, h);
   const keep = () => { if (same) return; const { n: _, ...rest } = x, t = cutSaid(n.trim(), NOTE_MAX); setN(t); setSaid(putShun(day, { ...rest, ...(t ? { n: t } : {}) }) ? (now && day !== today ? '记下了，写在昨天那格' /* 早上记的梦（r21i-2） */ : '记下了') : NO_SAVE); };
   return (<>
-    <Say max={NOTE_MAX} value={n} onValue={(v) => { setN(v); setSaid(''); if (!v && !same) putShun(day, (({ n: _, ...rest }) => rest)(x)); /* 等着看口气时先存下的，认出来就去掉 */ }} note={fieldHelp(x.n) ? OLD : '这句不存。平常的话，换个说法就能写。'}>{(box, help) => <><form className="shun-note" onSubmit={(e) => { e.preventDefault(); keep(); }}>
+    <Say max={NOTE_MAX} value={n} onValue={(v) => { setN(v); setSaid(''); if (!v && !same) putShun(day, (({ n: _, ...rest }) => rest)(x)); /* 等着看口气时先存下的，认出来就去掉 */ }} note={fieldHelp(x.n) ? OLD : '这句不存。要是没别的意思，换个说法就能写。'}>{(box, help) => <><form className="shun-note" onSubmit={(e) => { e.preventDefault(); keep(); }}>
       <input {...box} aria-label="写一句（选填）" placeholder={noteHint(CALENDAR_ONLY && now)} onBlur={() => { box.onBlur(); keep(); }} /* 写完没点「记下」就走开的，替他存下（05h-10） */ />
       {!same && <button type="submit">记下</button>}
       {said && <small role="status">{said}</small>}
@@ -67,7 +67,7 @@ export function ShunCard() {
   const [had] = useState(() => day !== today && !!all[day]); // 昨晚答过的，早上不再问（N34-9），只留看规律那行
   const x = all[day], n = Object.keys(all).length;
   const name = day === today ? '今天' : '昨天';
-  // 正问着「每晚 9 点说一声」「昨天那一课准不准」的，这句先让着；今天点过的照样能改
+  // 正问着「每晚 9 点提醒我」「昨天那一课准不准」的，这句先让着；今天点过的照样能改
   const [sad] = useState(() => { const h = homeNow(today); return !!h.sad?.(today) || !!h.sad?.(day); }); // 做七没完、忌日当天和第二天不问（N26-5）
   const may = useAsk('shun', ask && !sad && !x, ['back', 'daily']);
   if (!ask || (!x && !may)) return null;

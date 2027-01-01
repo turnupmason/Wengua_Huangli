@@ -139,7 +139,7 @@ const ALL: Record<string, Quote[]> = {
   人日: [['占经', '卷一百十一·八谷占', '正月一日为鸡，二日狗，三日羊，四日猪，五日牛，六日马，七日人，八日谷', '正月初一到初八，一天管一样，初七轮到人。']],
   正月初九: [['玉匣', DAN, '初九日：玉皇上帝聖誕', '正月初九是玉皇大帝的生日。']],
   元宵: [
-    ['玉匣', LIAN, '八月十五雲遮月，準備來年雪打燈', '去年中秋要是云遮了月，今年元宵就会下雪打花灯。'],
+    ['玉匣', LIAN, '八月十五雲遮月，準備來年雪打燈', '去年中秋要是云遮了月，今年元宵就会下着雪看花灯。'],
     ['梦二', '卷二·时令', '上元之節，觀燈之會', '元宵节，就是看灯的聚会。'],
     ['梦十七', '卷十七·五谷', '食圓子……此團圓之象也', '元宵吃圆子，取的是团圆的样子。'],
     ['月令', '正月', '唯有果實者，及望而止。……過十五日，果少實也', '移栽果树要赶在正月十五以前，过了十五，结的果就少。'],
@@ -178,7 +178,7 @@ const ALL: Record<string, Quote[]> = {
   中秋: [
     ['玉匣', DAN, '十五日：太陰朝元之辰。宜守夜焚香', '月神这天去朝拜天帝，书里叫人夜里守着，上炷香。'],
     ['梦二', '卷二·时令', '中秋玩月……家室重圓之兆', '中秋赏月，是一家人要团圆的兆头。'],
-    ['玉匣', LIAN, '八月十五雲遮月，準備來年雪打燈', '中秋云遮了月，来年元宵就会下雪打花灯。'],
+    ['玉匣', LIAN, '八月十五雲遮月，準備來年雪打燈', '中秋云遮了月，来年元宵就会下着雪看花灯。'],
   ],
   重阳: [
     ['梦二', '卷二·时令', '重九，九重也；登高，高登也', '「重九」倒过来是「九重」，「登高」倒过来是「高登」，图的是步步高。'],
@@ -243,7 +243,7 @@ export const yuanIn = (id: string, text: string): Quote[] => { const t = han(tex
 /** 落到书里那一行：会员去原书那一篇，免费的去讲解篇。读书页（DianjiView lineOf）照先后找：先连标点的一长段，原书分条写、对不上的再找其中一小段；繁简都给，换了简体也标得黄。 */
 export function quoteHref([shu, , yuan]: Quote, member: boolean): string {
   const [id, , doc] = SHU[shu], segs = yuan.split('……').filter((x) => x.length > 4), seg = segs[0], parts = seg.split(/[^\p{Script=Han}]+/u);
-  const w = [...segs /* 整句标黄，不只标头几个字（r28k-8） */, seg.slice(0, 12), parts.find((x) => x.length > 3) ?? parts.reduce((a, b) => (b.length > a.length ? b : a))];
+  const w = [...segs /* 整句标黄，不只标头几个字（r28k-8） */, seg.slice(0, 12), parts.reduce((a, b) => (b.length >= a.length ? b : a))];
   return `#/dianji/book?b=${id}&d=${encodeURIComponent((member && doc) || `dianji/${id}.md`)}&h=${encodeURIComponent([...new Set(w.flatMap((x) => [x, toJian(x)]))].join(' '))}`;
 }
 

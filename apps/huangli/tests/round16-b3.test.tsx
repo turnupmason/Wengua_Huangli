@@ -21,7 +21,7 @@ describe('B3-02 排序参考不接「照常可以办」', () => {
   it('上吉、次吉、平的日子都不说', () => {
     for (const tier of ['上吉', '次吉', '平'] as const) {
       const s = plainZonghe(z({ tier, why: ['说宜：玉匣记；说忌：无', '协纪宜忌等第：上次（闭日）'] })).bad.join('\n');
-      expect(s).toMatch(/排序参考：这天逢闭日/);
+      expect(s).toMatch(/排序参考：这天是闭日/);
       expect(s).not.toMatch(/照常可以办/);
     }
   });
@@ -163,7 +163,7 @@ describe('B3-21、B3-25 详情理由分组', () => {
 describe('B3-27 降一等又封顶平，两步都说', () => {
   it('不再只说「因此降了一等」（读出来是次吉）', () => {
     const t = downWhy(z({ tier: '平', base: '上吉', why: ['说宜：玉匣记；说忌：无', '这件事的时段里没有能用的时辰，最多算「平」'], xz: { cls: '通用', veto: [], minor: ['本命旬空日'], good: [], notes: [] } }));
-    expect(t).toMatch(/本是「上吉」，降一等成「次吉」；这件事一般办的时段里又没有能用的时辰，所以最多只算「平」/);
+    expect(t).toMatch(/本来是「上吉」，降一等成「次吉」；平常办这件事的钟点里又没有能用的时辰，所以最多只算「平」/);
     const u = downWhy(z({ tier: '次吉', base: '上吉', why: ['说宜：玉匣记；说忌：无'], xz: { cls: '通用', veto: [], minor: ['本命旬空日'], good: [], notes: [] } }));
     expect(u).toMatch(/因此降了一等$/);
   });
@@ -184,7 +184,7 @@ describe('B3-10、B3-14、B3-16、B3-18、B3-19、B3-22、B3-24、B3-26 页面�
   it('安床、安灶页三煞不说「只搬进去」', () => expect(s).toMatch(/ev === 'anchuang' \? '只安床、不动工就不受影响'/));
   it('今日「现在」按北京时间的设定走', () => expect(src('src/ui/TodayView.tsx')).toMatch(/const clock = nowClock\(\);/));
   it('婚嫁降等参考不写成可办的周末', () => {
-    expect(s).toContain('婚嫁降等后为「凶」的周末');
+    expect(s).toContain('碰上婚嫁讲究、算成「凶」的周末');
     expect(s).not.toContain('降一等也能办');
   });
   it('全年列表标题和正文同一说法、同一条数', () => expect(s).toMatch(/如果不算「\{reliefWhy\.short\}」\{reliefN > 1/));

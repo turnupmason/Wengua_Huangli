@@ -90,7 +90,7 @@ it('商店结果未知先核账，不循环扣款，商店确认但服务端未�
   const u = user();
   const v = render(sheet(u));
   await buy(/月度会员/);
-  expect(document.body.textContent).toContain('请先核对订阅记录');
+  expect(document.body.textContent).toContain('先看一下订阅记录');
   await click('恢复购买');
   expect(document.body.textContent).toContain('正在同步会员状态');
   expect(document.body.textContent).not.toContain('已恢复会员');
@@ -98,19 +98,19 @@ it('商店结果未知先核账，不循环扣款，商店确认但服务端未�
   v.unmount();
   render(sheet(u));
   expect(screen.queryByRole('button', { name: /月度会员/ })).toBeNull();
-  await click('已核对无有效订阅，返回套餐');
+  await click('确认没有订阅，回去选套餐');
   expect(button(/月度会员/)).toBeTruthy();
 });
 it('商品缺失、查不到订单和恢复异常分别给出可执行提示', async () => {
   store.buy = vi.fn(async () => ({ ok: false, error: 'product-not-found' }));
   const v = render(sheet(user()));
   await buy(/年度会员/);
-  expect(screen.getByRole('alert').textContent).toContain('未扣款');
+  expect(screen.getByRole('alert').textContent).toContain('没有扣款');
   await click('恢复购买');
-  expect(screen.getByRole('alert').textContent).toContain('没有找到可恢复的购买');
+  expect(screen.getByRole('alert').textContent).toContain('没找到以前买过的记录');
   store.restore = vi.fn(async () => { throw Error('offline'); });
   await click('恢复购买');
-  expect(screen.getByRole('alert').textContent).toContain('检查网络');
+  expect(screen.getByRole('alert').textContent).toContain('看看网络');
   v.unmount();
 });
 it('已受理仅在两次自动复查中读权益，不会再次下单', async () => {
@@ -187,7 +187,7 @@ it('恢复购买长时间无回应可重试，服务器确认有效才提示成�
   render(sheet(user(), refresh, member));
   await click('恢复购买');
   await act(async () => { await vi.advanceTimersByTimeAsync(15001); });
-  expect(screen.getByRole('alert').textContent).toContain('检查网络');
+  expect(screen.getByRole('alert').textContent).toContain('看看网络');
   await click('恢复购买');
   expect(document.body.textContent).toContain('当前账号的会员有效');
   expect(screen.queryByRole('alert')).toBeNull();

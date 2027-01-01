@@ -85,7 +85,7 @@ describe('存下的是前任，或自己冲日（N31-3、4、5）', () => {
     expect(text()).not.toMatch(/会提醒/);
     fireEvent.click([...r.container.querySelectorAll('button')].find((b) => b.textContent === '只记着，不提醒')!);
     expect(readTa()).toMatchObject({ birth: '1998-03-02', quiet: true });
-    await waitFor(() => expect(text()).toContain('只记着，不提醒'));
+    await waitFor(() => expect(text()).toContain('记下了，不提醒'));
     cleanup(); localStorage.clear(); localStorage.setItem('huangli.remind.v1', JSON.stringify({ daily: '21:00', birth: true }));
     vi.stubGlobal('Capacitor', { isNativePlatform: () => true });
     render(<SaveTa me={{ birth: '1999-05-05' } as never} ta={{ birth: '1998-03-02' } as never} call="他" />);

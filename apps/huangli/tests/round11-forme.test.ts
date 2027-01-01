@@ -60,7 +60,7 @@ describe('八个生日连看 60 天', () => {
       expect(f.items.map((x) => x.name)).toEqual(['和人', '办事', '花钱', '出门']);
       if (ren.word === '顺' && bad(t.yanke)) expect(ren.small).toBe(true);
       if (qian.word === '顺' && bad(t.qiyue)) expect(qian.small).toBe(true);
-      if ([t.qiyue, t.kaiye, t.banjia].some(bad)) { expect(shi.small).toBe(true); expect(shi.why).toMatch(/这里只说平常的事/); }
+      if ([t.qiyue, t.kaiye, t.banjia].some(bad)) { expect(shi.small).toBe(true); expect(shi.why).toMatch(/平常的事照做/); }
       if (FOR_ME_EVENTS.every((e) => t[e] === '大凶')) expect(f.items.map((x) => x.word), f.date).not.toContain('顺');
       expect(forMeLine(f)).toBe(forMeLine(forMe(f.birth, f.date, t)!));
     }

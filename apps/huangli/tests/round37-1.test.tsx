@@ -138,7 +138,7 @@ describe('关煞：书上自带的免除条件（D-0047）', () => {
   it('百日关（「俗忌百日……或云忌过周岁，或云止忌百日」）：过了周岁不计入，满百日没到周岁两说，也不计入，两书同表同样处理', () => {
     const r = (days: number | null) => row('2026-07-10', '06:00', '百日关', days); // 未月卯时
     expect([r(50).a!.hit, r(50).a!.off, r(50).a!.freeSay]).toEqual([true, undefined, undefined]);
-    expect(r(200).a).toMatchObject({ off: true, freeSay: '书里说只忌出生后一百天，也有说忌到周岁；已经满了百日，可以放下' });
+    expect(r(200).a).toMatchObject({ off: true, freeSay: '书里说只忌出生后一百天，也有说忌到周岁；孩子已经满了百日，不用放在心上' });
     expect([counts(r(400).a), counts(r(400).q)]).toEqual([false, false]);
     expect(r(400).q!.freeSay).toContain('已经过了');
   });
@@ -165,7 +165,7 @@ describe('关煞：书上自带的免除条件（D-0047）', () => {
   });
   it('雷公打脑关「解：天月二德」：不自动免，列出天德、月德是哪个字、哪一柱带了；没带照实说没有', () => {
     const say = (d: string, t?: string) => deSay(bzOf(d, t));
-    const tail = '；算不算化解，各家看哪几柱说法不一，这里只列出来';
+    const tail = '；算不算化解，各家说法不一样';
     // 正例：乙巳年戊寅月丁未日庚子时，寅月天德丁、月德丙，日干丁
     expect(say('2025-02-07', '00:30')).toBe(`书里说带「天德」「月德」的可以化解；按出生月，天德是丁、月德是丙，四柱里日柱带天德${tail}`);
     // 正例：乙巳年辛巳月丁丑日庚子时，巳月天德辛、月德庚
@@ -238,7 +238,7 @@ describe('这一批改的', () => {
     expect(old).toMatch(/对上了\s5\s个/);
     cleanup();
     const mid = look('2026-07-10', '06:00');
-    expect(mid).toContain('百日关：按生日有这一关，书里说只忌出生后一百天，也有说忌到周岁；已经满了百日，可以放下，不算在内。');
+    expect(mid).toContain('百日关：按生日有这一关，书里说只忌出生后一百天，也有说忌到周岁；孩子已经满了百日，不用放在心上，不算在内。');
     expect(mid).toMatch(new RegExp(`对上了\\s${document.querySelectorAll('.dj-result .dj-tt li').length}\\s个`));
     vi.useRealTimers();
   });
@@ -358,7 +358,7 @@ describe('这一批改的', () => {
     fireEvent.click(screen.getByRole('button', { name: '看结果' }));
     await waitFor(() => expect(document.querySelector('.dj-result')!.textContent).toContain('2027年1月23日'), { timeout: 15000 });
     const t = document.querySelector('.dj-result')!.textContent!;
-    expect(t).toMatch(/2026\s*年有老讲究说新人宜缓/);
+    expect(t).toMatch(/2026\s*年新人缓一缓/);
     expect(t).toMatch(/2027年1月23日（周六）女方生肖的大利月；还没到立春，算\s*2026\s*年/);
     expect(t).not.toMatch(/2027年5月9日[^上次]*还没到立春/);
     expect(t).toContain(MONTH_SAY);

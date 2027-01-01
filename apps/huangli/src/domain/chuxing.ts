@@ -27,24 +27,24 @@ const SHANG: KM[] = [
   ['堂房', true, '求财称心，能遇到贵人'],
   ['金库', false, '书上说这天出门车马不顺，求财反倒破费，宜改日'],
   ['金堂', true, '能遇贵人，财路通达，办事说理顺利'],
-  ['顺阳', true, '去处通达，遇到好人，求财如意，争执有理'],
+  ['顺阳', true, '去哪儿都走得通，能遇到好人，求财如意，和人争执占理'],
   ['贼盗', false, '书上说这天出门诸事不顺，宜避开'],
   ['宝仓', true, '宜见尊长，求财顺心，百事如意'],
 ];
 // 第五格刻本作「天離[?]」，断语作「天侯」：八格对八名，只此一格与一条断语互不相配，定作「天侯」（见文档）
 const ZHONG: KM[] = [
   ['天盗', false, '书上说求财难成，容易有损失，宜改日'],
-  ['天门', true, '凡事顺心，所求和合，去处通达'],
+  ['天门', true, '凡事顺心，求什么都顺，去哪儿都走得通'],
   ['天堂', true, '所求顺遂，有贵人接引，买卖亨通'],
   ['天财', true, '最宜求财，遇到好人，百事和顺'],
   ['天侯', false, '书上说吉少凶多，容易有口角是非，宜改日'],
   ['天阳', true, '求财得财，求婚得婚，百事和合'],
   ['天贼', false, '书上说求财难成，容易有损失，宜改日'],
-  ['天仓', true, '见官顺利，钱粮丰足，凡事顺利'],
+  ['天仓', true, '见官顺当，钱粮丰足，凡事顺利'],
 ];
 const XIA: KM[] = [
   ['朱雀', false, '书上说求财不得，反易破费，宜改日'],
-  ['白虎头', true, '宜远行，求财可得，去处通达'],
+  ['白虎头', true, '宜出远门，求财能得，去哪儿都走得通'],
   ['白虎胁', true, '求财如意，东西南北都好走，遇到好人'],
   ['白虎足', false, '书上说不宜远行，办事难成，宜改日'],
   ['玄武', false, '书上说容易招口舌，诸事不顺，宜改日'],
@@ -212,8 +212,8 @@ export function facing(r: Chuxing, f: Fang): string[] {
  * 第八轮 D-0035 F32：页面大字照选日子出行的等级，这里只作「出行专书另一说」；黄沙日是《董公》一说，算一条不好，不再一票否决。
  */
 export function dayVerdict(r: Chuxing): { v: '宜' | '平' | '不宜'; good: string[]; bad: string[] } {
-  const good = [r.kongming.good && `诸葛出行图是「${r.kongming.name}」吉日`, r.jue.hit && '出行诀说这天宜出门', r.huanghei === '黄道' && '出行歌算黄道日', ...r.shun.map((s) => `四顺日「${s}」`)].filter((x): x is string => !!x);
-  const bad = [!r.kongming.good && `诸葛出行图是「${r.kongming.name}」日，不宜出门`, r.jue.si && '巳日各月都不宜出门', (r.huanghei === '黑道' || r.huanghei === '不当') && '出行歌算不宜出行', ...r.ni.map((s) => `四逆日「${s}」`), r.huangsha && '《董公选择日要览》说是黄沙日，最忌出行'].filter((x): x is string => !!x);
+  const good = [r.kongming.good && `诸葛出行图是「${r.kongming.name}」吉日`, r.jue.hit && '出行诀说这天宜出门', r.huanghei === '黄道' && '出行歌里算黄道日', ...r.shun.map((s) => `四顺日「${s}」`)].filter((x): x is string => !!x);
+  const bad = [!r.kongming.good && `诸葛出行图是「${r.kongming.name}」日，不宜出门`, r.jue.si && '哪个月的巳日都不宜出门', (r.huanghei === '黑道' || r.huanghei === '不当') && '出行歌里说不宜出行', ...r.ni.map((s) => `四逆日「${s}」`), r.huangsha && '《董公选择日要览》说是黄沙日，最忌出行'].filter((x): x is string => !!x);
   const d = good.length - bad.length;
   return { v: d <= -2 ? '不宜' : d >= 2 ? '宜' : '平', good, bad };
 }

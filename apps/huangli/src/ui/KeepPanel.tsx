@@ -199,10 +199,10 @@ function AccountCard({ user }: { user: CloudUser }) {
           {theirs.length > 0 && <><p>{tidy('账号里已经有一份：')}</p><Lines xs={theirs} /></>}
           <p>{tidy(mine.length ? (theirs.length ? '这台设备上有：' : '会存上去的：') : '这台设备上还没有这些，以后记下的会存上去。')}</p>
           {mine.length > 0 && <Lines xs={mine} />}
-          {theirs.length > 0 && mine.length > 0 && <p className="remind-note">{tidy('两边合在一起，都不丢。「我家」填得不一样的，两套都留着，你再删。')}</p>}
+          {theirs.length > 0 && mine.length > 0 && <p className="remind-note">{tidy('两边合在一起，都不丢。「我家」填得不一样的，两套都留着，不要的你再删。')}</p>}
           {other && (mine.length > 0 || hasMine()) && (
             <div className="remind-warn">
-              <p>{tidy('这台设备上的资料，是另一个账号的人留下的。不是你的，请先清掉。')}</p>
+              <p>{tidy('这台设备上的资料，是另一个账号留下的。如果不是你的，请先清掉。')}</p>
               {clear
                 ? <div className="remind-acts keep-acts"><button type="button" onClick={() => { clearMine(); location.reload(); }}>确定清掉，找不回来</button><button type="button" onClick={() => setClear(false)}>先不清</button></div>
                 : <div className="remind-acts keep-acts"><button type="button" onClick={() => setClear(true)}>从这台设备清掉</button></div>}
@@ -233,7 +233,7 @@ function AccountCard({ user }: { user: CloudUser }) {
         <p>{tidy('存在问卦•黄历自己的服务器上，传送和存放都加密，只用来还给你，不拿去分析，也不给别人。为了能还给你，服务器读得出来，所以不是「连我们也看不到」的那种加密。')}</p>
         <p>{tidy('定好的日子，连同准备的事打的勾、办完怎么答的，一起存。')}</p>
         <p>{tidy(`日课单和客户资料永远不存${hasClientSets() ? '，「我家」里名字带「客户」的那套也不存' : ''}。过世的人的生日、坟的朝向、家里有没有孕妇、预产期、拜哪几位神，还有字号这些设置，只留在这台设备上。比较私人的那几句话，原话也只留在这台设备上。`)}</p>
-        <p>{tidy('删掉以后马上就取不到了；机房防故障的备份最多再留 30 天，到期自动没。注销账号会一起删，一年没有设备来存取过也会自动删。')}</p>
+        <p>{tidy('删掉以后马上就取不到了；机房防故障的备份最多再留 30 天，到期自动清掉。注销账号会一起删，一年没有设备来存取过也会自动删。')}</p>
       </details>
     </section>
   );

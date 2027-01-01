@@ -92,8 +92,8 @@ describe('C2-10：相合不升等写清原因', () => {
 describe('C2-11：时辰「调和」说清克在哪', () => {
   it('日干克出生年、五行克坐向分开说', () => {
     const h = (g: string) => hourWhy({ zhi: '辰', range: '07-09', verdict: '吉', huang: true, dao: '青龙', good: [g], bad: [], notes: [] } as never);
-    expect(h('你家：通关：日干癸克本命丙，甲时属木，化克为生')).toContain('能调和这天天干克我家出生年的不利');
-    expect(h('你家：通关：日柱吊到子山（坎宫水）的是土，辰时吊到的是金，化克为生')).toContain('能调和这天五行克坐向的不利');
+    expect(h('你家：通关：日干癸克本命丙，甲时属木，化克为生')).toContain('能缓和这天和我家出生年的相克');
+    expect(h('你家：通关：日柱吊到子山（坎宫水）的是土，辰时吊到的是金，化克为生')).toContain('能缓和这天和坐向的相克');
   });
 });
 
@@ -101,7 +101,7 @@ describe('C2-13：安床上吉都在胎神月', () => {
   it('最吉卡不说「没有上吉的日子」，说上吉的都碰上胎神在床', () => {
     const mk = (date: string, tier: string, lunar: string) => ({ date, level: '吉', lunarLabel: lunar, cautions: [], ji: [], reasons: [], zonghe: { tier, yes: [], no: [], why: [], key: [0] } }) as unknown as J;
     const days = [mk('2027-02-26', '上吉', '正月廿一'), mk('2027-01-01', '次吉', '冬月廿三')];
-    const r = rankMonth(days, true, { of: (d) => (d.date === '2027-02-26' ? 0 : 1), loss: '这个月胎神在床（家有孕妇，安床排后）', notTop: true });
+    const r = rankMonth(days, true, { of: (d) => (d.date === '2027-02-26' ? 0 : 1), loss: '这个月胎神在床（家有孕妇，安床的日子排在后面）', notTop: true });
     expect(r.best[0].date).toBe('2027-01-01');
     expect(r.skipped).toBe('2月26日虽是「上吉」，但碰上胎神在床（家有孕妇），所以不排第一'); // 第十轮 z7-T3：说成一句人话 // 第九轮 X9（z7-T3）：一句一层；D-0037 Q1、Q2 起只有一天的写日子
     expect(src('ui/common.tsx')).toContain('rank.skipped ? `最合适的一天。${rank.skipped}`'); // 回归 rg2 y2-T2：不再冒号连冒号；第十轮 z7-T3 改短
@@ -128,7 +128,7 @@ describe('C2-15：安门卡降等说一次、说全', () => {
 
 describe('C2-18：债木日只提醒（ZHENGLI R28，已定不改），白话写明等级不变', () => {
   it('不再只剩「均忌安门」', () => {
-    expect(plainLine('安门周堂值「债木」：《剋择讲义》《永吉通书》（债不星日）均忌安门；专项按《玉匣记》门光星，只作提醒')).toBe('安门的「周堂」这天落在凶位「债木」：《剋择讲义》《永吉通书》（债不星日）忌安门；安门周堂里只有「争讼」降等，「债木」照旧只提醒，等级不变'); // 第十二轮回归 j2-2
+    expect(plainLine('安门周堂值「债木」：《剋择讲义》《永吉通书》（债不星日）均忌安门；专项按《玉匣记》门光星，只作提醒')).toBe('安门的「周堂」这天落在凶位「债木」：《剋择讲义》《永吉通书》说忌安门，但不影响等级'); // 第十二轮回归 j2-2
   });
 });
 
@@ -168,7 +168,7 @@ describe('C2-31、C2-34：自定日的认法', () => {
   });
   it('C2-34：资料改了以后候选里没有原定的日子，定稿区说清', () => {
     const c: Commission = { ...newCommission('zhuangxiu', '2026-12'), office: '某某堂', master: '某师傅', items: ['banjia'], choices: { banjia: { date: '2027-03-21', custom: true, fell: true } } };
-    expect(finalizeProblems(c).join()).toContain('入宅（入伙）原定的3月21日按现在的资料（生日、朝向、以谁为主）已不在候选里，算自定的日子，须写明意见');
+    expect(finalizeProblems(c).join()).toContain('入宅（入伙）原定的3月21日按现在的资料（生日、朝向、以谁为主）已不在候选里，算自己定的日子，请在这一项的「师傅意见」里写明意见');
   });
 });
 
@@ -185,7 +185,7 @@ describe('其余几条（源码）', () => {
     expect(s).toContain("(tierOf(top0) === '平' || guiyueDay(top0.cautions)) ? '最近能用的一天'"); // 第三十三批：等级章就在日期旁边，不再括号里说一遍
   });
   it('C2-17：两日比较也列刑破害', () => expect(s).toContain("...(hx.xph.length ? [['·', xphLine(hx.xph)] as [Mark, string]] : [])"));
-  it('C2-22：「只有……以后能用」和「时段里没有能用的时辰」不说两遍', () => expect(s).toContain('!(lateOf(it) && /^(这件事的时段里|交节当天)没有能用的时辰/.test(l))'));
+  it('C2-22：「只有……以后能用」和「时段里没有能用的时辰」不说两遍', () => expect(s).toContain('!(lateOf(it) && /^(这件事的时段里|办这件事的钟点里|交节当天)没有能用的时辰/.test(l))'));
   it('C2-23、C2-24：开业开店只带店铺', () => expect(s).toContain('.filter(([p]) => !isShop(c.type) || p.shop)'));
   it('C2-25：「当天起」同页首', () => expect(s).toContain("bound!.strict ? `排在「${shortLabel(bound!.label)}」之后` : bound!.date < today ? '从今天起' : (/前 \\d+ 天（[^）]*）$/.test(bound!.label) ? `从「${shortLabel(bound!.label).replace(/前 (\\d+) 天$/, '」前 $1 天起')}` /* 第九轮回归 z6-B4：安床可在入宅前几天 */ : `从「${/是丁日/.test(bound!.label) ? '满月前一天' : shortLabel(bound!.label)}」当天起`")); // 第九轮 J5
   // 第三十三批：装修多久在上面资料里填（没填按约一个月），这里直接说从哪天排起，不再每张卡提醒「装修要几个月的，往后挑」

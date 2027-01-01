@@ -218,7 +218,7 @@ describe('推算二十项里的书名：页脚、出处行、折叠标题、正�
     const ORIGINAL = new Set(['《救劫章》', '《感应篇》']);
     /** 正文当场写明了是哪本书录的，不进页脚：入梅出梅那段写着「《协纪辨方书》两说都录」。 */
     const INPLACE: Record<string, string[]> = { riqi: ['《神枢经》', '《碎金》'] };
-    expect(read('src/domain/dayMore.ts')).toContain('《协纪辨方书》两说都录、没有定论：《神枢经》');
+    expect(read('src/domain/dayMore.ts')).toContain('《协纪辨方书》两种算法都收了，没说哪种对：《神枢经》');
     expect(Object.keys(OWN).sort()).toEqual(Object.keys(footRaw).sort());
     const bad: string[] = [];
     const check = (id: string, where: string, text: string, footText: string) => {
@@ -461,7 +461,7 @@ describe('眼跳耳鸣占：原句里意思拿不准的几个字不硬译（D-00
     for (const [s, plain, kept] of two) {
       expect(calmOf(s)).toBe(plain);
       expect(calmOf(s)).not.toMatch(/女人|默|亨|退/); // 不硬译
-      expect(keptNote(s)).toBe(`「${kept}」这几个字拿不准意思，照原文摆着，上面只说拿得准的`);
+      expect(keptNote(s)).toBe(`「${kept}」这几个字意思不明，保留原文`);
       expect(s).toContain(kept);
       expect(toneOf(s)).toBe('ji');
     }
@@ -475,7 +475,7 @@ describe('眼跳耳鸣占：原句里意思拿不准的几个字不硬译（D-00
     fireEvent.click(view.getByRole('button', { name: '看看' }));
     const result = view.container.querySelector<HTMLElement>('.dj-tool .dj-result')!;
     await waitFor(() => expect(result.textContent).toContain('打喷嚏：有客人来求你办事'));
-    expect(result.textContent!.replace(/\s/g, '')).toContain('「女人默息」这几个字拿不准意思，照原文摆着，上面只说拿得准的。');
+    expect(result.textContent!.replace(/\s/g, '')).toContain('「女人默息」这几个字意思不明，保留原文。');
     view.unmount();
   });
 });

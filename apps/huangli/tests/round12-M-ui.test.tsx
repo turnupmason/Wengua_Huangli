@@ -250,7 +250,7 @@ it('提醒页：周几响、早晚两颗、没取到会自己再试；宝宝的�
   await act(async () => {});
   expect(text()).toMatch(/家里的日子生日、忌日、纪念日、宝宝满月这些：提前几天/);
   expect(screen.getAllByRole('switch').map((x) => x.closest('label')!.textContent)).not.toContain('宝宝满月、百日、周岁');
-  expect(text()).toMatch(/没取到往后的日子，过一会儿自动再试/);
+  expect(text()).toMatch(/往后的日子没加载出来，过一会儿自动再试/);
   await act(async () => { fireEvent.click(btn('晚上说明天')); });
   await act(async () => { fireEvent.click(btn('周六')); });
   expect(JSON.parse(localStorage.getItem('huangli.remind.v1')!)).toEqual({ daily: '21:00', wd: '123457' });

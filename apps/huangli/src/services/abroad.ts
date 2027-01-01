@@ -59,7 +59,7 @@ export function abroadRow(today: string): string {
   if (!s || s.off || today > s.y.eve) return '';
   const x = s.y.items[s.at], n = gap(s.y.eve, today);
   if (!n) return `今天除夕，${s.solo ? x.short : eveShort(s.y.eve, undefined, nowClock().h)}`;
-  const left = n === 1 ? '明天除夕' : `除夕还有 ${n} 天`;
+  const left = n === 1 ? '明天除夕' : `离除夕还有 ${n} 天`;
   if (x.on > today) return gap(x.on, today) > 7 ? '' : `${left}，${mdOf(x.on)}起一周做一件`;
   return `${left}，${spanSay(s.y, s.at, today)}${s.done(x.key) ? '的做好了' : '做一件'}`;
 }

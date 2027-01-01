@@ -31,9 +31,9 @@ const READ: Record<string, { tone: Tone; tag: string; head: string; say: string;
   大安: { tone: 'ji', tag: '吉', head: '平稳，照常就好', say: '书上比作「身不动」：一切安稳，按部就班就好。', ban: '能成，稳着来', zhao: '没丢远，就在家里或附近', deng: '还没出门，得再等等', cai: '有，往西南方向求', todo: '照平常的步子过就好。' },
   留连: { tone: 'ping', tag: '平', head: '事情会拖，慢慢来', say: '书上比作「出门的人还没回来」：事情没着落，要多等些时候。', ban: '一时办不成，别催', zhao: '往南边、东南边找，抓紧去找', deng: '人还没往回走，要多等些时候' /* f30-5：原文「去者未回程」，不是已经在路上 */, cai: '来得慢，要多催', todo: '不急的事放一放，等准备好了再办。' },
   速喜: { tone: 'ji', tag: '吉', head: '喜事来得快', say: '书上比作「人就要到」：好消息近在眼前。', ban: '快，很快有好消息', zhao: '往南、西南找，路上问问人', deng: '快到了，很快有消息', cai: '往南边去求，有收获', todo: '有话早点说，留意着消息。' },
-  赤口: { tone: 'xiong', tag: '凶', head: '留心口舌是非', say: '书上说这一宫口舌多：说话做事，多留一分心。', ban: '容易起争执，少说多听', zhao: '赶紧去找，晚了难找回', deng: '路上可能有点惊扰，打个电话问问', cai: '防为钱起口角，借钱签字先缓缓', todo: '说话缓一缓，别急着拍板。' },
+  赤口: { tone: 'xiong', tag: '凶', head: '留心口舌是非', say: '书上说这一宫口舌多：说话做事，多留一分心。', ban: '容易起争执，少说多听', zhao: '赶紧去找，晚了难找回', deng: '路上可能有点惊扰，打个电话问问', cai: '小心为钱起口角，借钱签字先缓缓', todo: '说话缓一缓，别急着拍板。' },
   小吉: { tone: 'ji', tag: '吉', head: '和和气气，好商量', say: '书上比作「有人来报喜」：诸事和顺，还会有女性亲友带来好消息。', ban: '好商量，谈得成', zhao: '往西南边找', deng: '马上就到', cai: '买卖、交易很顺', todo: '要谈的事，和和气气地谈。' },
-  空亡: { tone: 'xiong', tag: '凶', head: '时机未到，先缓一缓', say: '书上比作「音信稀」：事情还没落到实处，不必急在这一时。', ban: '眼下还不成，先等等', zhao: '一时找不着，先别急', deng: '音信少，可以主动联系', cai: '这会儿难有收获', todo: '先把材料、话都备齐，晚点再推。' },
+  空亡: { tone: 'xiong', tag: '凶', head: '时机未到，先缓一缓', say: '书上比作「音信稀」：事情还没落到实处，不必急在这一时。', ban: '眼下还不成，先等等', zhao: '一时找不着，先别急', deng: '音信少，可以主动联系', cai: '这会儿难有收获', todo: '先把材料备齐、要说的话想好，晚点再办。' },
 };
 
 /** 没认出问什么的，只说这一宫在书上管哪一样，不劝做什么、不说好坏（盲测十二乙：「先把材料备齐」不对题）。 */
@@ -58,7 +58,7 @@ export function answerOf(gong: string, q: string, /** 点了「你盼的是？�
   // 归不到哪一类的用这一宫的总断语，不硬套（第十一轮复走）。写了字却没认出来的，只说快慢顺逆，不说「有人来报喜」「好消息近在眼前」：认不出的话里可能有人在说难受（r28h-1）
   const gist = `这一课是${gong}，书上拿它说${GIST[gong]}。`;
   if (kind === 'other' && q && !LUCK.test(q)) return { head: '没认出问的是哪类事', say: `下面点一个最像的，就照那件事答。这一课的大意：${gist}`, kind, plain: true, loose: true };
-  if (kind === 'day' || kind === 'which') return { head: kind === 'day' ? '挑哪天，一课答不了' : '选哪个、为什么，一课答不了', say: gist, kind, plain: true, loose: true };
+  if (kind === 'day' || kind === 'which') return { head: kind === 'day' ? '挑哪天，起课答不了' : '选哪个、为什么，起课答不了', say: gist, kind, plain: true, loose: true };
   return { head: r.head, say: r.say, kind };
 }
 /** 猫狗绝育是约好的平常事，没说不舒服的照常起课，不当急病拦（301 句新测：答成「不吃不喝，今天就带去看」）。 */
@@ -196,12 +196,12 @@ export default function XiaoliurenTool() {
         <Bad at={at('date')}><label>日期（公历）<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => setForm({ ...form, date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
         <Bad at={at('time')}><label>时刻<DateBox type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /><TimeZh t={form.time} /></label></Bad>
         </div>
-        <p className="dj-lead pro-wide">{tidy(`按${phoneZone()}。${form.time >= '23' ? '这一课按《鳌头通书》，23 点到 0 点仍算当天；今日页的时辰盘从 23 点起算明天的子时，是另一种算法。0 点以前问什么都是同一课，过了 0 点再问才会变。' : '同一个时辰里，问什么都是同一课；换个时辰再问才会变。'}`)}</p>
+        <p className="dj-lead pro-wide">{tidy(`按${phoneZone()}。${form.time >= '23' ? '按《鳌头通书》，23 点到 0 点还算当天；「今日」里的时辰从 23 点起就算明天，那是另一种算法。0 点以前问什么都是同一课，过了 0 点再问才会变。' : '同一个时辰里，问什么都是同一课；换个时辰再问才会变。'}`)}</p>
       </Form>
       {stale && <p className="dj-lead" role="status">{tidy('上一次的结果收起来了，再点「起一课」看新的。')}</p>}
       <Live say={g && !stale ? `落在${g.name}${ran?.want && ran.q ? `：${answerOf(g.name, ran.q.trim(), ran.want).head}` : ''}` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result" hidden={stale}>
-        {help && <CrisisHelp kind={help} {...(help === 'meet' && CAN_MEET.test(ran?.q ?? '') && { head: '可以见，挑白天、人多的地方。', last: true })} lead={help === 'ill' || help === 'harm' ? '这种事别等一课。' : ''} onGo={aboutWork(ran?.q ?? '') ? () => { setHelp(null); setWhich(true); } : !!calc.now?.soft(ran?.q ?? '', help) && (() => run(undefined, true))} go={aboutWork(ran?.q ?? '') ? undefined : '没有危险，接着问'} />}
+        {help && <CrisisHelp kind={help} {...(help === 'meet' && CAN_MEET.test(ran?.q ?? '') && { head: '可以见，挑白天、人多的地方。', last: true })} lead={help === 'ill' || help === 'harm' ? '这种事别等算出来再说。' : ''} onGo={aboutWork(ran?.q ?? '') ? () => { setHelp(null); setWhich(true); } : !!calc.now?.soft(ran?.q ?? '', help) && (() => run(undefined, true))} go={aboutWork(ran?.q ?? '') ? undefined : '没有危险，接着问'} />}
         {care && <Care who={care} q={ran?.q} tel={!calc.now?.plainAsk(ran?.q ?? '') && !commonAsk(ran?.q ?? '') /* 原话有一点求助样子的，从先问那屏点过来，电话跟着 */} />}
         {which && <WhichKind key={ran?.q} q={ran?.q?.trim() ?? ''} near={asked || !calc.now || calc.now.tense(ran?.q ?? '')} ready={calc.now?.readyFor(ran?.q ?? '') ?? []} onPick={(x) => (hurtBy(ran?.q ?? '') ? (setWhich(false), setCare('kin')) /* 问的是人伤着了能不能好：点了平常的也不起课（D-0047 第 241 条） */ : run(x))} onBody={(x) => { setWhich(false); setCare(x); }} onEdit={() => { setWhich(false); box0.current?.focus(); }} />}
         {dream && <div className="go-rows">
@@ -230,10 +230,10 @@ export default function XiaoliurenTool() {
               {!friend && a.loose && a.kind !== 'day' && <div className="dj-chips no-print" style={{ marginTop: 0 }} role="group" aria-label="最像哪一样"><span>最像哪一样</span>{calc.now!.readyFor(q).slice(0, 4).map((x) => <button key={x} type="button" onClick={() => run(x)}>{x}</button>)}</div>}
               {!friend && a.ask && <div className="dj-chips xl-want no-print" role="group" aria-label="你盼的是哪一样"><span>你盼的是？</span>{calc.now!.WANTS.map(([w, l]) => <button key={w} type="button" aria-pressed={ran.want === w} onClick={() => choose(w, answerOf(g.name, by, w).head)}>{l.length > 5 ? <><span className="alm-nw">{l.slice(0, 4)}</span><wbr /><span className="alm-nw">{l.slice(4)}</span></> : l}</button>)}</div>}
               {(friend ? form.q?.trim() : q && !up) && <div style={{ margin: '-16px 0' }}><HelpLine loud={a.topic === 'home' || (!friend && !calc.now!.whole(q) && !commonAsk(q) && !calc.now!.waitsPaper(q))} /></div>}{/* 紧跟在答案卡下面，不夹在表单和答案中间 */}
-              <Todo items={[a.kind === 'other' && !a.topic && !a.loose ? r.todo : a.kind === 'day' ? <>想挑哪一天，<a className="dj-inline" href="#/pick">去选日子</a></> : '', ...calc.now!.askTodo(g.name, by, a.kind, ran.want), q && a.kind === 'money' && !a.topic && /往/.test(r.cai) ? <small>{tidy(['说的是往哪边去找；坐哪边、朝哪边，看', <a key="c" className="dj-inline" href="#/today">今日的财神方位</a>])}</small> : '']} />
+              <Todo items={[a.kind === 'other' && !a.topic && !a.loose ? r.todo : a.kind === 'day' ? <>想挑哪一天，<a className="dj-inline" href="#/pick">去选日子</a></> : '', ...calc.now!.askTodo(g.name, by, a.kind, ran.want), q && a.kind === 'money' && !a.topic && /往/.test(r.cai) ? <small>{tidy(['这里说的是往哪边去找；想知道坐哪边、朝哪边，看', <a key="c" className="dj-inline" href="#/today">今日的财神方位</a>])}</small> : '']} />
               {(ran.as ?? q) === '有没有回信' && <Missing />}
               {!friend && q && !unpicked /* 没答的不问准不准 */ && <ResultDay key={`${q}${ran.date}${ran.time}`} q={q} today={phoneNow().date} onSet={(d) => { const x = readAsks().find((y) => y.q === q && y.date === ran.date && y.time === ran.time); if (x) setAsks(askLater(x, d)); }} />}
-              {!friend && <ShareBar tool="小六壬" path={`xiaoliuren?from=1&d=${ran.date}&t=${ran.time}`} big={unpicked ? `${g.name}：${GIST[g.name]}` : share} lines={[...(q && !askPrivate(q) /* 私话不印在发出去的图上（r28i-2） */ ? [`问：${ran.as ?? q}${a.ask && ran.want ? `（${calc.now!.WANTS.find(([w]) => w === ran.want)![1]}）` : ''}`] : []), ...(q && unpicked ? [] /* 「没认出」「一课答不了」「换个问法」是对问的人说的，不发出去 */ : [a.say]), whenLine(res, ran.date, phoneNow().date)]} />}
+              {!friend && <ShareBar tool="小六壬" path={`xiaoliuren?from=1&d=${ran.date}&t=${ran.time}`} big={unpicked ? `${g.name}：${GIST[g.name]}` : share} lines={[...(q && !askPrivate(q) /* 私话不印在发出去的图上（r28i-2） */ ? [`问：${ran.as ?? q}${a.ask && ran.want ? `（${calc.now!.WANTS.find(([w]) => w === ran.want)![1]}）` : ''}`] : []), ...(q && unpicked ? [] /* 「没认出」「起课答不了」「换个问法」是对问的人说的，不发出去 */ : [a.say]), whenLine(res, ran.date, phoneNow().date)]} />}
               {q && (
                 <More title={`${g.name}这一宫看别的事`}>
                   <dl className="dj-ans-rows">{rest.filter(([k]) => k !== a.kind && !(k === 'ok' && a.kind === 'do')).map(([k, l, t]) => <div key={k}><dt>{l}</dt><dd>{tidy(t)}</dd></div>)}</dl>

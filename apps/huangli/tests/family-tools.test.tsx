@@ -134,7 +134,7 @@ describe('专项推算 · 家庭用户', () => {
     change(document.querySelectorAll('input[type=date]')[1], judged.date);
     submit();
     expect(await screen.findByText(byText(/这个月都只是「平」/))).toBeTruthy();
-    expect(document.querySelector('.dj-tool')!.textContent).toContain('填了家人生日，可再看合不合');
+    expect(document.querySelector('.dj-tool')!.textContent).toContain('填上家人的生日，还能看合不合');
   });
   it('再次测算坐向，等待期间不沿用上次的结果', async () => {
     const judged = { date: '2035-12-20', zonghe: { tier: '平', no: [], why: [] }, cautions: [] };

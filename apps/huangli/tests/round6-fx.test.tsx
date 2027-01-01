@@ -58,7 +58,7 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
       const steps = tierTrace(j, { jiaWord: o.jiaWord, owners: o.owners, single: true }).steps.filter((x) => !/不再往上升/.test(x));
       const line = sayYear(noDownSay(tierLine(j, { jiaWord: o.jiaWord, owners: o.owners, single: true, grave: o.grave })), d); // 第十轮 p11-10：分享写明哪一年，不写「今年」 // 2026-12-17：分享不说「不再往下降」
       if (steps.some((x) => STEP_UP.test(x) || STEP_DOWN.test(x))) {
-        expect(text.replace('（老讲究，不讲究的照常办）' /* 凶的那天另接的半句（r14h-1） */, ''), at).toContain(onlyHeed(line, items)); // 第十轮 p12-6：「要留意」已说的名目，升降一句不再说
+        expect(text.replace('（老讲究，不在意的照常办）' /* 凶的那天另接的半句（r14h-1） */, ''), at).toContain(onlyHeed(line, items)); // 第十轮 p12-6：「要留意」已说的名目，升降一句不再说
         // 第八轮 T1：不再逐级报等级（原断言「最后一条写到这天的等级」「升了几次写几次」）；升过的说「更好」，降过的说「差一些」或「好坏相抵」
         expect(line, at).not.toMatch(/(?:降成|升成|升回|最多只算|已是|最后是)「/);
         if (steps.some((x) => STEP_UP.test(x))) expect(line, at).toMatch(/更好|好坏相抵|好一些|所以不宜|出发可以/); // 第九轮 S1：收尾按最终结论说
@@ -132,7 +132,7 @@ describe('分享文字（E 区）', () => {
     const o = opts('chuxing', '2026-12-18', undefined, { gz: '甲戌' });
     const s = dayShareLines(o);
     expect(s.heedCodes).toMatch(/^gj(\.o\d)?$/); // 第十一轮 r12-6：「另有 N 条」也带短码
-    expect(heedFromCodes('gj.cg.mt.J2210.J.n1.xbp', { bride: '卯' })).toEqual([HEED_CODE.gj, HEED_CODE.cg, say(HEED_CODE.mt), '这天交节，只有北京时间 22:10 以后能用', '这天交节，前后都没有能用的时辰', '有 1 部古书说不宜（说可以的更多）', '和新娘（属兔）相破（只提醒）']);
+    expect(heedFromCodes('gj.cg.mt.J2210.J.n1.xbp', { bride: '卯' })).toEqual([HEED_CODE.gj, HEED_CODE.cg, say(HEED_CODE.mt), '这天交节，只有北京时间 22:10 以后能用', '这天交节，前后都没有能用的时辰', '有 1 部古书说不宜（说可以的更多）', '和新娘（属兔）相破（照样能用）']);
     expect(heedFromCodes('zz.x')).toEqual([]);
   });
   it('E-23 赤狗日写明意思；E-36 不再两个冒号连着', () => {
@@ -231,7 +231,7 @@ const open = (hash: string, r: Partial<PickRoute>, ent: 'free' | 'member' | 'che
 describe('落地页（E 区）', () => {
   it('E-02 等级改成不存在的值：照样出分享卡，说「分享内容未通过核对」', async () => {
     open('#/pick?e=banjia&m=2026-12&d=2026-12-24&v=%E5%A4%A7%E5%90%89&s=abc', {});
-    expect(await screen.findByText(/分享内容未通过核对，暂不显示原结论/)).toBeTruthy();
+    expect(await screen.findByText(/这条链接对不上，\s*先不显示分享时的结果/)).toBeTruthy();
     expect(screen.getByText(whole('有人分享给你的日子'))).toBeTruthy();
   });
   it('E-21、根因①：还停在分享的那天就不改写地址（刷新后分享卡还在）', async () => {

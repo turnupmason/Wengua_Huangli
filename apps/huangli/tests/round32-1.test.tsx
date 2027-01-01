@@ -160,7 +160,7 @@ describe('日课单存成的图和预览一样（N39g-7）', () => {
     expect(b.log.texts.some((x) => x.color === '#8a2c22')).toBe(false);
   });
   it('竖排：分栏线两边都让开字，「冲猴……」那行小字不压线；一栏不只剩一个字', () => {
-    const one = (what: string): RedBlock[] => [{ text: what, kind: 'head' }, { text: '二〇二七年一月二十三日　巳时（九至十一点，上午）', kind: 'day' }, { text: '农历腊月十六　四柱：丙午年　辛丑月　壬寅日　乙巳时　这天（壬寅日）在《玉匣记》「纳婿定亲吉日」的名单里；这天值金匮黄道', kind: 'body' }, { text: '冲猴（丙申、戊申正冲），煞北，属猴十一、五十九、七十一岁者当天宜谨慎', kind: 'small' }];
+    const one = (what: string): RedBlock[] => [{ text: what, kind: 'head' }, { text: '二〇二七年一月二十三日　巳时（九至十一点，上午）', kind: 'day' }, { text: '农历腊月十六　四柱：丙午年　辛丑月　壬寅日　乙巳时　这天（壬寅日）在《玉匣记》「纳婿定亲吉日」的名单里；这天值金匮黄道', kind: 'body' }, { text: '冲猴（丙申、戊申正冲），煞北，属猴十一、五十九、七十一岁的人当天多留意', kind: 'small' }];
     const { log, canvas } = pen(); drawRedSheet(canvas, [{ text: '婚嫁日课', kind: 'title' }, ...one('纳采（过大礼）'), ...one('安床'), ...one('嫁娶（迎亲）'), { text: '二〇二六年十二月二十九日择', kind: 'small', end: true }, { text: '某某堂', kind: 'head', end: true, join: true }, { text: '印', kind: 'seal', end: true, join: true }]);
     expect(log.lines).toHaveLength(3); // 第一件前面不画，同预览；落款前面有一道
     // 落款一栏靠底：盖章处贴着栏底，馆号在它上面、同一栏
@@ -185,8 +185,8 @@ describe('日课单存成的图和预览一样（N39g-7）', () => {
       sealAir(log);
     }
   });
-  it('「71 岁者」「当天」「名单里」「吉神」不拆成两半（横排、竖排）', () => {
-    const say = '冲猴（丙申、戊申正冲），煞北，属猴 11、59、71 岁者当天宜谨慎。这天有月德吉神；这天（壬寅日）在《玉匣记》「纳婿定亲吉日」的名单里', words = ['71 岁者', '当天', '名单里'];
+  it('「71 岁的人」「当天」「名单里」「吉神」不拆成两半（横排、竖排）', () => {
+    const say = '冲猴（丙申、戊申正冲），煞北，属猴 11、59、71 岁的人当天多留意。这天有月德吉神；这天（壬寅日）在《玉匣记》「纳婿定亲吉日」的名单里', words = ['71 岁的人', '当天', '名单里'];
     for (let w = 90; w < 400; w += 10) { const rows = wrapRows((x) => [...x].length * 10, say, w); for (const k of words) expect(rows.some((r) => r.includes(k)), `${w} ${k}\n${rows.join('\n')}`).toBe(true); }
     const u = unitsOf(cellsOf('这天有月德吉神；这天（丙寅日）在《玉匣记》「安床吉日」的名单里')).map((x) => x.join(''));
     expect(u).toContain('吉神；'); expect(u).toContain('名单里');
