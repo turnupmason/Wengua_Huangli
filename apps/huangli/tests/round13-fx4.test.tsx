@@ -282,10 +282,11 @@ describe('页面（组件）：同一屏同一说法', () => {
       localStorage.clear();
     }
   }, 120_000);
-  it('新发现 1：k23 坟午 安葬全年「不算这一条」的周末说明说坟，不说房子', async () => {
+  // 1.43.0 换例：坟坐午的，不算年忌也没有能葬的周末了，这段不出；换坟坐乾的（2027 年逢阴府太岁，7月4日、8月22日不算这条是平）
+  it('新发现 1：k23 坟乾 安葬全年「不算这一条」的周末说明说坟，不说房子', async () => {
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [K23] }));
     localStorage.setItem('huangli.wang', '"1956-03-10"');
-    localStorage.setItem('huangli.fen', '"午"');
+    localStorage.setItem('huangli.fen', '"乾"');
     const r = render(<PickView entitlement="member" onRetryEntitlement={() => {}} initial={{ event: 'anzang', month: '2026-12', date: null, bride: '', groom: '' }} onRoute={() => {}} />);
     await waitFor(() => expect(r.container.querySelector('details.alm-year')).not.toBeNull(), { timeout: 15000 });
     const el = r.container.querySelector<HTMLDetailsElement>('details.alm-year')!;
@@ -301,8 +302,8 @@ describe('页面（组件）：同一屏同一说法', () => {
     const r = render(<PickView entitlement="free" onRetryEntitlement={() => {}} initial={{ event: 'dongtu', month: '2027-04', date: null, bride: '', groom: '' }} onRoute={() => {}} />);
     await waitFor(() => expect(r.container.textContent).toContain('4月起最近的好日子，也是周末'), { timeout: 15000 });
     const t = r.container.textContent ?? '';
-    // 第十一轮结论卡：周末好日子给 5月15日（上吉）；4月17日（周六）是平，不叫好日子
-    expect(t).toMatch(/5月15日（周六） 上吉4月起最近的好日子，也是周末/);
+    // 第十一轮结论卡：周末好日子给 5月15日（1.43.0 起次吉，原上吉）；4月17日（周六）是平，不叫好日子
+    expect(t).toMatch(/5月15日（周六） 次吉4月起最近的好日子，也是周末/);
     expect(t).not.toMatch(/4月17日（周六）[^。]{0,8}好日子/);
     r.unmount();
   }, 60_000);

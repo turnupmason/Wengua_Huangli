@@ -115,23 +115,23 @@ describe('第 10 条：安床同级都排后时，除夕排在冲夫妻一方那
 });
 
 describe('第 11 条：点不出凶日名的，说出是哪部书的逐日表说不宜', () => {
-  it('2027-04-20 月忌：洗澡是《玉匣记》说不宜，记着出处，总评、分享不说（D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说）', () => {
-    expect(smallWhyOf('2027-04-20', leafAnswer('2027-04-20').tiers ?? {}, dayFacts('2027-04-20'))).toMatchObject({ muyu: ['《玉匣记》'] });
-    const l = leafAnswer('2027-04-20');
+  it('2027-04-29 月忌（1.43.0 换例，原 4-20 洗澡变平）：洗澡是《玉匣记》说不宜，记着出处，总评、分享不说（D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说）', () => {
+    expect(smallWhyOf('2027-04-29', leafAnswer('2027-04-29').tiers ?? {}, dayFacts('2027-04-29'))).toMatchObject({ muyu: ['《玉匣记》'] });
+    const l = leafAnswer('2027-04-29');
     const sum = leafSummary(l.huangHei, l.yi, l.ji, '这天', l.tiers, [], { smallWhy: l.smallWhy }).text;
     expect(sum).not.toMatch(/洗澡|另有老书说/);
     expect(todayShare(l).summary).not.toMatch(/洗澡/);
     // 免费接口同一份
-    expect(answerFree('/api/almanac/day', new URLSearchParams('d=2027-04-20')).body).toEqual(l);
+    expect(answerFree('/api/almanac/day', new URLSearchParams('d=2027-04-29')).body).toEqual(l);
   });
-  it('不限《玉匣记》《鳌头》：只因《剋择讲义》俗忌降等的也说书名（2027-07-08 理发逢天瘟日），会员、免费、分享同一句', () => {
-    const l = leafAnswer('2027-07-08');
+  it('不限《玉匣记》《鳌头》：只因《剋择讲义》俗忌降等的也说书名（2031-12-27 理发逢天瘟日；1.43.0 换例，原 2027-07-08 看病也变凶），会员、免费、分享同一句', () => {
+    const l = leafAnswer('2031-12-27');
     expect(l.smallWhy?.titou).toEqual(['天瘟']); // 回归 rg3 z8-B2：《剋择讲义》俗忌压到凶的点出凶日名，和选日子结论同一主因
     const sum = leafSummary(l.huangHei, l.yi, l.ji, '这天', l.tiers, [], { smallWhy: l.smallWhy }).text;
     expect(sum).toMatch(/理发逢「天瘟」凶日，老书说不宜（不是月忌）/);
     expect(todayShare(l).summary).toMatch(/理发[^；。]*这天不宜/); // 发出去的不写凶神名字（N13g-1）
     expect(todayShare(l).summary).not.toContain('天瘟');
-    expect(answerFree('/api/almanac/day', new URLSearchParams('d=2027-07-08')).body).toEqual(l);
+    expect(answerFree('/api/almanac/day', new URLSearchParams('d=2031-12-27')).body).toEqual(l);
   });
   // 2025–2028 逐日核过一遍（四年 1461 天，交付记录）；这里只核 2027 一年，免得全量跑时超时
   it('2027 撕页总评里不再有「另有老书说」（每一天都说得出是哪部书或哪个凶日）', async () => {

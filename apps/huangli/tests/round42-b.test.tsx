@@ -80,8 +80,11 @@ it('按他算宜理发的那天，每天一句和首页一样提理发；刚剪�
 });
 
 it('下回收账跳到七周后，说清中间那一段没有（p04i-1）；隔得近的不说', async () => {
-  at('2026-12-30T18:33:00+08:00');
+  at('2027-01-08T18:33:00+08:00'); // 1.43.0 换例：12 月 30 日收的，下回 1 月 24 日就有了；换 1 月 8 日收的
   localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ single: true, birth: '1995-03-12', where: 'local', name: '我' }] }));
   const { nextAgain } = await import('../src/services/goodDays');
-  expect(await nextAgain('shoucai', '2026-12-30')).toMatchObject({ date: '2027-02-17', skip: '1月24日到2月16日没有合适的日子，等不及的照常办' });
+  expect(await nextAgain('shoucai', '2027-01-08')).toMatchObject({ date: '2027-02-26', skip: '2月2日到2月25日没有合适的日子，等不及的照常办' });
+  at('2026-12-30T18:33:00+08:00');
+  const near = (await nextAgain('shoucai', '2026-12-30'))!;
+  expect(near.date).toBe('2027-01-24'); expect(near.skip).toBeUndefined();
 }, 60_000);

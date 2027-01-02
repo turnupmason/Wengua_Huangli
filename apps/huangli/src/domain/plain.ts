@@ -354,14 +354,15 @@ export function leafSummary(huangHei: string, yi0: string[], ji: string[], day: 
   // 按家里算只剩丧事能办的，不说「吉利的一天，宜立碑、修坟改葬」（N13f-3：首页说大事另挑，发出去的图说吉利）
   if (huang && yi.length && yi.every(isSang)) return { text: `总的来说：${day}上班、平常出门照常；没有特别宜办的大事；家里有丧事的，${top(yi)}可以办。`, good: true };
   // 第七轮 J4：吉利的一天里理发、洗澡、看病、考试有不宜的（如 2027 年春节），跟一句，不和常看的「凶」打架；等级不改
-  if (huang && yi.length && !ji.some((x) => /^四[离绝]日/.test(x)) /* 立夏等的前一天，月历上是红点（2027-05-05） */) {
+  // 宜的里头没有一件常办的大事，今日页首句说「大事另挑」（digest.ts bigLeft）：总评、分享也不说「吉利的一天」，走下面那句
+  if (huang && yi.length && (!tiers || commonYi(yi.map(showLabel)).length) && !ji.some((x) => /^四[离绝]日/.test(x)) /* 立夏等的前一天，月历上是红点（2027-05-05） */) {
     const off = smallOff(tiers, o), go = off.filter((x) => /看病|考试/.test(x)), no = off.filter((x) => !go.includes(x));
     return { text: `总的来说：吉利的一天，宜${top(yi)}${no.length ? `；${no.join('、')}这天不宜` : ''}${go.length ? `；${go.join('、')}照常去` : ''}。`, good: true };
   }
   // fix16 A09（k16 表姐家）：按家里算合适的只剩丧事（除灵）时，不说「但宜除灵」（家里刚生宝宝读着刺眼），先说大事另挑，丧事放后面
   if (yi.length && yi.every(isSang)) return { text: `总的来说：不算吉日，大事另挑日子；家里有丧事的，${top(yi)}可以办。`, good: true };
   // 第十一轮 r01-9、r39-1：先说能做的，不拿「不算吉日」开头（一周里三天都是这句）；PLAIN_DAY 认这一句，颜色用中性的
-  if (yi.length) return { text: `总的来说：宜${top(yi)}；上班、出门照常，别的大事另挑日子。` /* 第十轮复测 p03-5 */, good: true };
+  if (yi.length) return { text: `总的来说：宜${top(yi)}；上班、出门照常，别的大事另挑日子${huang ? smallTail(tiers, o) : ''}。` /* 第十轮复测 p03-5 */, good: true };
   // 2026-12-16：只有吉的进宜栏，黄道日宜栏空、忌一大串的（如 2026-12-16），也点出都忌的几件，不只说「没有特别宜办的大事」
   if (huang && fewYi(yi, ji)) {
     const bad = yiTop(ji.filter((x) => LEAF_EVENT.has(x))).filter((x) => COMMON.includes(LABEL_ID.get(x)!) && !GO.has(LABEL_ID.get(x)!) && !/^理发|^洗头/.test(x) /* 后半句会说 */).slice(0, 3).map(showLabel);
@@ -982,12 +983,12 @@ export function xzFixWhat(raw: string): string | null {
 
 /**
  * 「每部书怎么说」每一行算不算一票（与 server/zonghe.ts 的数法相同，第三轮 A-06：标题部数要和列表数得上）：
- * 《诹吉便览》照《协纪》逐日编成，《协纪》有说法时合算一部；《臞仙》天和、地和、人和算说可以，天宁、地宁、人宁不算，其余算说不宜。
+ * 《诹吉便览》照《协纪》逐日编成，《协纪》有说法时合算一部；《臞仙》天宁、地宁、人宁（上吉）算说可以，天和、地和、人和（中吉）不算，其余算说不宜。
  */
 export type BookVote = 'yes' | 'no' | 'none' | 'merged';
 export function bookVote(b: { id: string; verdict: string | null; grade: string | null; one?: boolean }, books: { id: string; verdict: string | null }[]): BookVote {
   if (b.one) return 'merged'; // 1.28.0（D-0024 第 1 点）：《鳌头》逐日表和那一栏的专门名单合成一票
-  if (b.id === 'quxian') { const g = (b.grade ?? '').replace(/（.*/, ''); return !g ? 'none' : /和/.test(g) ? 'yes' : /宁/.test(g) ? 'none' : 'no'; }
+  if (b.id === 'quxian') { const g = (b.grade ?? '').replace(/（.*/, ''); return !g ? 'none' : /宁/.test(g) ? 'yes' : /和/.test(g) ? 'none' : 'no'; }
   const v = b.verdict === '宜' ? 'yes' : b.verdict === '忌' ? 'no' : 'none';
   const xj = books.find((x) => x.id === 'xieji');
   return b.id === 'zhuji' && v !== 'none' && (xj?.verdict === '宜' || xj?.verdict === '忌') ? 'merged' : v;
@@ -1365,5 +1366,5 @@ function plainXz0(s: string, single: boolean, owners: Record<string, string>): s
 export function suDup(line: string, j: { ji?: string[]; cautions?: string[] }): boolean {
   const su = /^值日的(\S)宿，老说法不吉/.exec(line)?.[1];
   // 第二十轮 L3：婚嫁「柳土獐值日，宿歌于婚姻不利」已说的也算
-  return !!su && [...(j.ji ?? []), ...(j.cautions ?? [])].some((x) => (/忌/.test(x) && x.includes(`（今日${su}宿）`)) || x.startsWith(`${su}`) && /^\S{3}值日，宿歌于婚姻不利$/.test(x));
+  return !!su && [...(j.ji ?? []), ...(j.cautions ?? [])].some((x) => (/忌/.test(x) && x.includes(`（今日${su}宿）`)) || x.startsWith(`这天值日的星宿是${su}`) || x.startsWith(`${su}`) && /^\S{3}值日，宿歌于婚姻不利$/.test(x));
 }

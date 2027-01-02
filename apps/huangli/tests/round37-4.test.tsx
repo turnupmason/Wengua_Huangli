@@ -248,8 +248,8 @@ describe('出行看日子：和选日子同一句，往前也找，空标题补�
     expect(h4.nextElementSibling!.textContent).toBe('鹤神、太白这天都不在这一边，《碧玉经》也没说忌；巳时往这边，书上没有另外的说法。');
   }, 30000);
   it('好日子只有一两个时辰能用的：钟点写在头一行「几点出发好」，大字不写「只有…能用」（12-25 清单二高 10：和「照常出门」打架）', async () => {
-    const r = await go('2027-02-05'); // 除夕，上吉
-    expect(r.container.querySelector('.dj-ans-head')!.textContent).toBe('2027年2月5日：出行上吉，适合出门');
+    const r = await go('2027-02-05'); // 除夕，次吉（1.43.0 前是上吉）
+    expect(r.container.querySelector('.dj-ans-head')!.textContent).toBe('2027年2月5日：出行次吉，适合出门');
     await waitFor(() => expect(r.container.querySelector('.dj-ans-rows > div')!.textContent!.replace(/[\s\u200b\u2060]/g, '')).toMatch(/^几点出发好最好卯时（5–7点.*19–21点/), { timeout: 8000 });
   }, 30000);
   it('白天没有能用的时辰的那天，和选日子同一句「照常走」，钟点照时辰盘', async () => {

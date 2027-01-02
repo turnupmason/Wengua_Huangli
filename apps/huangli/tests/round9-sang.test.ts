@@ -9,41 +9,43 @@ import { zuoqi } from '../src/domain/zuoqi';
 
 const TODAY = '2026-12-19';
 const DEATH = '2026-12-18';
+// 1.43.0 换例（原过世 12-18、今天 12-19）：12 月中下旬没有能安葬的日子了
+const DEATH1 = '2027-01-12', TODAY1 = '2027-01-13';
 const cache = new Map<EventId, AlmanacJudgedData[]>();
-const daysOf = (ev: EventId) => cache.get(ev) ?? cache.set(ev, ['2026-12', '2027-01'].flatMap((m) => eventMonth(m, ev).days)).get(ev)!;
+const daysOf = (ev: EventId) => cache.get(ev) ?? cache.set(ev, ['2027-01', '2027-02'].flatMap((m) => eventMonth(m, ev).days)).get(ev)!;
 
 /** 照日课单（ProView ItemCard）的排法：成服按 chengfuSpan 列第一张；出殡、安葬按丧事 nearOrder、前一件定的日子为下限，取第一张定下。 */
 function plan(home: boolean, death?: string): Commission {
-  const c: Commission = { ...newCommission('sangshi', '2026-12', new Date(`${TODAY}T08:30:00+08:00`)), ...(death ? { death } : {}), ...(home ? { home: true } : { office: '某某堂', master: '某师傅' }) };
+  const c: Commission = { ...newCommission('sangshi', '2027-01', new Date(`${TODAY1}T08:30:00+08:00`)), ...(death ? { death } : {}), ...(home ? { home: true } : { office: '某某堂', master: '某师傅' }) };
   const dateOf = (id: string) => c.choices[id]?.date;
-  const li = chengfuSpan(c, 'chengfu', TODAY)!;
+  const li = chengfuSpan(c, 'chengfu', TODAY1)!;
   const cf = daysOf('chengfu').filter((d) => d.date >= li.from && d.date <= li.to);
   expect(cf.length).toBe(5);
   c.choices.chengfu = { date: cf[0].date };
   for (const id of ['chubin', 'anzang'] as const) {
     const b = candBound(c, id, dateOf);
-    const g = nearOrder(daysOf(id).filter((d) => d.date >= TODAY && isGood(d) && !noHourDay(d) && afterBound(d.date, b)), true, true, TODAY);
+    const g = nearOrder(daysOf(id).filter((d) => d.date >= TODAY1 && isGood(d) && !noHourDay(d) && afterBound(d.date, b)), true, true, TODAY1);
     c.choices[id] = { date: g[0].date };
   }
   return c;
 }
 
-describe('丧事日课：成服照礼排，出殡、安葬不被拖后（过世 2026-12-18，今天 12-19）', () => {
+describe('丧事日课：成服照礼排，出殡、安葬不被拖后（过世 2027-01-12，今天 1-13）', () => {
   for (const home of [true, false])
     it(home ? '家用版' : '专业版', () => {
-      const c = plan(home, DEATH);
+      const c = plan(home, DEATH1);
       const [cf, cb, az] = ['chengfu', 'chubin', 'anzang'].map((id) => c.choices[id]!.date!);
-      const touqi = zuoqi(DEATH)[0].date; // 头七
-      expect(touqi).toBe('2026-12-24');
-      expect(cf).toBe('2026-12-20'); // 过世后第三天（过世当天算第一天）
+      const touqi = zuoqi(DEATH1)[0].date; // 头七
+      expect(touqi).toBe('2027-01-18');
+      expect(cf).toBe('2027-01-14'); // 过世后第三天（过世当天算第一天）
       expect(cb >= cf).toBe(true);
-      expect(cb.slice(0, 7)).toBe('2026-12');
-      expect(cb <= touqi).toBe(true); // 改前出殡 1/9（五七）
-      expect(az >= cb && az.slice(0, 7) === '2026-12').toBe(true);
+      expect(cb.slice(0, 7)).toBe('2027-01');
+      expect(cb <= touqi).toBe(true); // 改前（过世 12-18 那例）出殡 1/9（五七）
+      expect(az >= cb && az.slice(0, 7) === '2027-01').toBe(true);
       expect(orderWarnings('sangshi', (id) => c.choices[id]?.date, home)).toEqual([]);
       // 定稿：成服那天按吉日表不是吉日的，单子上写照礼，不印「另有不宜」
       const j = (id: string, date: string) => daysOf(id as EventId).find((d) => d.date === date) ?? null;
-      const f = finalize(c, j, new Date(`${TODAY}T09:00:00+08:00`)).finals[0];
+      const f = finalize(c, j, new Date(`${TODAY1}T09:00:00+08:00`)).finals[0];
       const it0 = f.items.find((x) => x.itemId === 'chengfu')!;
       expect(isGood(j('chengfu', cf)!)).toBe(false);
       expect(it0.clientReasons).toEqual([CHENGFU_LI]);

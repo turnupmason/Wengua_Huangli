@@ -85,8 +85,8 @@ describe('坏消息的说法（r19-1、r19-2、r31-1、r02-5）', () => {
   it('同级里说不宜的书更少却排在后面的，说清输在哪', async () => {
     const { leadWhy, compareWith } = await import('../src/domain/rank');
     const { isGood, noHourDay } = await import('../src/domain/almanacShared');
-    const ds = eventMonth('2027-01', 'qiyue').days.filter((d) => isGood(d) && !noHourDay(d)).sort(compareWith());
-    expect(leadWhy(ds[0], ds)).toContain('1月11日说不宜的书虽然少，但');
+    const ds = eventMonth('2027-05', 'kaiye').days.filter((d) => isGood(d) && !noHourDay(d)).sort(compareWith());
+    expect(leadWhy(ds[0], ds)).toContain('5月24日说不宜的书虽然少，但'); // 1.43.0 换例（原 2027-01 签约）
   });
   it('剪头发、洗澡这类小事只写「不宜」；别的事照写等级，好日子不变', async () => {
     const { tierWord } = await import('../src/domain/almanacShared');

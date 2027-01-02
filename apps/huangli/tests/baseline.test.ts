@@ -57,6 +57,7 @@
  * 39. 1.40.1（D-0036 追加，R-YXJ-2D0-010）：单身女性安床时辰不看六十女——只在填了「我家」一个人时起作用，基线逐日与 1.40.0 相同（只换版本号）；正反例见 tests/rule-1401.test.ts。
  * 40. 1.41.0（D-0037 Q5，R-YXJ-2E0-001）：女方 50 岁以上不看天嗣——要生年干支，基线（不填「我家」、新人只填生肖）各事综合等级逐日与 1.40.1 相同；
  *     Q1、Q3 只动排序（zonghe.jump、排序键第一项），2026-12 搬家样例里 zonghe 多 back、key 变的几天见 CHANGES；正反例见 tests/round9-da.test.ts。
+ * 43. 1.43.0（D-0050，R-YXJ-2G0-001）：《臞仙》宁为上吉、和为中吉（原先录反）——《玉匣记》专项、时辰逐日不变；综合等级只在表中写和、宁的日子变，宁的不降、和的不升（见末尾那条）。
  * 42. 1.42.0（官网第二十七轮盲审择日师，R-YXJ-2F0-001、D-0049）：安葬填了过世的人的，时柱犯真三杀最多算凶、官符时与回头贡杀凑全只提醒——不填资料逐日、逐时与 1.41.1 相同（另见 tests/rule-1420.test.ts）。
  * 41. 1.41.1（第九轮收尾，创始人 2026-12-21 交 Claude 定）：事项「应试赴考」改叫「考试面试」（和今日页快捷按钮一致）——只改名字，各事综合等级、《玉匣记》专项、月历、时辰逐日与 1.41.0 相同，撕页宜忌栏里的名字跟着变。
  * 15. 1.15.0（D-0011）相主扶山只在填了「我家」资料时起作用，不填时逐日与 1.14.0 相同（另见 tests/xiangzhu.test.ts）。
@@ -66,7 +67,8 @@
  *    出现解释不了的变化，测试失败。有意修正规则时，先按 docs/rules/RULE_PROCESS.md 升版本、记 CHANGES.md，
  *    再用 MAKE_BASELINE=1 重做新版本基线（旧基线保留），不要直接改断言。
  */
-import base from './fixtures/baseline-yuxiaji-compat-1.42.0.json';
+import base from './fixtures/baseline-yuxiaji-compat-1.43.0.json';
+import v1420 from './fixtures/baseline-yuxiaji-compat-1.42.0.json';
 import v1280 from './fixtures/baseline-yuxiaji-compat-1.28.0.json';
 import v1270 from './fixtures/baseline-yuxiaji-compat-1.27.0.json';
 import v1260 from './fixtures/baseline-yuxiaji-compat-1.26.0.json';
@@ -880,4 +882,25 @@ describe('1.28.0：第七轮裁决（D-0024，R-YXJ-1R0-001～018）；变化都
     expect(nj).toBe(NJ_1280);
     expect(n).toBe(N_1280);
   });
+});
+
+it('1.43.0：专项与时辰不变；综合等级只在《臞仙》写和、宁的日子变，宁不降、和不升', () => {
+  expect(base.events).toEqual(v1420.events);
+  expect(base.jiaqu).toEqual(v1420.jiaqu);
+  expect(base.hours2026_12).toEqual(v1420.hours2026_12);
+  let n = 0;
+  const cmp = (now: Record<string, Record<string, string>>, was: Record<string, Record<string, string>>) => {
+    for (const [e, ms] of Object.entries(now)) for (const [mo, s] of Object.entries(ms)) [...s].forEach((c, i) => {
+      const o = was[e][mo][i];
+      if (c === o) return;
+      const at = new Date(Date.parse(`${mo}-01`) + i * 864e5), dayOf = (x: Date) => dayFacts(x.toISOString().slice(0, 10)).monthNo;
+      if (dayOf(at) !== dayOf(new Date(+at - 864e5))) return; // 交节那天，交节前的时辰按上个月的表算，两张表都牵连
+      n++;
+      const g = duizhaoOf(`${mo}-${String(i + 1).padStart(2, '0')}`).books.find((b) => b.id === 'quxian')!.grade!;
+      expect(g, `${e} ${mo}-${i + 1} ${o}→${c}`).toMatch('ABPXZ'.indexOf(c) < 'ABPXZ'.indexOf(o) ? /^.宁（上吉）$/ : /^.和（中吉）$/);
+    });
+  };
+  cmp(base.zonghe, v1420.zonghe);
+  cmp(base.zongheJiaqu, v1420.zongheJiaqu);
+  expect(n).toBeGreaterThan(1000);
 });

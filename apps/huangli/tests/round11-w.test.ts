@@ -159,9 +159,12 @@ describe('介绍页', () => {
     expect(page.match(/class="(?:phone|peek)"/g)).toEqual(['class="phone"']);
     expect(tierOf(eventMonth('2027-01', 'banjia').days[22])).toBe('上吉');
     expect(tierOf(eventMonth('2027-04', 'kaiye').days[4])).toBe('上吉');
-    expect(tierOf(eventMonth('2027-04', 'titou').days[14])).toBe('上吉');
-    expect(page).toContain('这个月 15&nbsp;日是上吉');
-    expect(page).toContain('这个月 15&nbsp;日是上吉');
+    // 1.43.0 换例：三件事的第三件从理发（改 15 日）换成祭祀（改 24 日，也是星期六）
+    expect(tierOf(eventMonth('2027-04', 'jisi').days[16])).toBe('凶');
+    expect(tierOf(eventMonth('2027-04', 'jisi').days[23])).toBe('上吉');
+    expect(new Date('2027-04-24').getUTCDay()).toBe(6);
+    expect(page).toContain('这个月 24&nbsp;日也是星期六，是上吉');
+    expect(page).toContain('这个月 5 日是上吉');
     for (const s of ['没有广告，不用登录', '为什么，用白话告诉你', '每部书怎么说']) expect(page.slice(0, page.indexOf('id="example"'))).toContain(s);
   });
   it('链接都落得到：按月页、更新记录', () => {

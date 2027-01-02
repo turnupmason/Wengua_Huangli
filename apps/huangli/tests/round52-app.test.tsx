@@ -89,11 +89,12 @@ describe('修房动土方位：说清管到哪天', () => {
 
 describe('房子朝向配日子', () => {
   it('推荐的那天冲谁当场说；原因只说一遍；不是今年的带年份', async () => {
-    localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', birth: '1994-06-15', nvBirth: '1996-03-03', shan: '子' }] }));
+    // 1.43.0 换例：推荐的从 1 月 15 日（成了凶）换成 1 月 14 日（癸巳，冲猪），妻子改属猪
+    localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', birth: '1994-06-15', nvBirth: '1995-09-03', shan: '子' }] }));
     open('zuoxiang');
     fill('要办的事', 'banjia');
     await press('看结果');
-    await until(/最近2027年1月15日周五（冲妻子，当天留意即可）/);
+    await until(/最近2027年1月14日周四（冲妻子，当天留意即可）/);
     expect(bare(document.querySelector('.dj-ans')!.textContent).split('「空亡」日').length - 1).toBe(1);
     expect(result()).toMatch(/本来只够「平」，再加这一条就只算「凶」/);
   }, 40000);

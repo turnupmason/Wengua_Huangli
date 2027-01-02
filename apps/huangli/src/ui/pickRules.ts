@@ -68,7 +68,7 @@ export let cutBefore: typeof R.cutBefore = (t) => t;
 export let laterDay: typeof R.laterDay = () => undefined;
 export let nearBetter: typeof R.nearBetter = () => undefined;
 export let nhSay: typeof R.nhSay = none;
-export let offGhost: typeof R.offGhost = (rows) => rows;
+export let offGhost: typeof R.offGhost = none;
 export let rowSay: typeof R.rowSay = none;
 export let swapDay: typeof R.swapDay = () => undefined;
 export let warnSay: typeof R.warnSay = none;

@@ -13,7 +13,7 @@ import TAISHEN from './data/B050-taishen.json';
 import { dayFacts, nianZibai, riZibai } from './yuxiaji';
 import { DIMU_BAIHUA, LIUQI, QIN_YAO, WUYUN, ZIBAI_MEANING, dimuText, toJian } from './today-explain';
 import { shichenOf } from './shichen';
-import { duizhaoOf } from './duizhao';
+import { duizhaoOf, quxianLevel } from './duizhao';
 import { stepFang } from '../src/domain/chuxing';
 import { taishenFang, taishenPlace } from '../src/domain/taishen';
 export { taishenPlace };
@@ -213,7 +213,7 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
   // 9 臞仙逐月吉凶日
   const zy = ZHUYUE as unknown as ZhuyueData;
   const grade = zy.days[f.ganzhi][f.monthNo - 1];
-  const level = /和$/.test(grade) ? '上吉' : /宁$/.test(grade) ? '中吉' : '凶';
+  const level = quxianLevel(grade);
   // 第九轮 v15-B7：表里一格只写一个名，十月申日、冬月卯日受死与天罡同位，把受死也说出来（受死：正戌二辰三亥四巳……）
   const alsoShousi = level === '凶' && grade !== '受死' && '戌辰亥巳子午丑未寅申卯酉'[f.monthNo - 1] === f.zhi;
   sections.push({

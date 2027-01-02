@@ -117,7 +117,7 @@ describe('等不了的事、年后开工、过年（N02-1、N02-2、N02-4、N05-
     const q = { m: '2026-12', from: '2026-12-23', e: 'qiyue' };
     const t = { ...teaser({ ...q, scope: 'now' }), year: teaser({ ...q, scope: 'year' }).year };
     const [a, b] = cardRows(t, o);
-    expect([a.day.date, a.day.tier, b.day.date, b.pre]).toEqual(['2026-12-23', '平', '2027-03-29', '更好的：']);
+    expect([a.day.date, a.day.tier, b.day.date, b.pre]).toEqual(['2026-12-30', '平', '2027-03-29', '更好的：']); // 1.43.0：23 日变凶，最近能办的是 30 日，仍在两周内
     expect(cardRows(t, { ...o, soon: undefined })[0].day.date).toBe('2027-03-29');
   });
   it('点到凶日，换到后面最近能办的那天', async () => {

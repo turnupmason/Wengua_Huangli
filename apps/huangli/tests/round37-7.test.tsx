@@ -90,16 +90,18 @@ describe('7-7：客户单理由不到两条的，拿和事主相合的好处补�
   const c: Commission = { ...newCommission('kaidian', '2026-12', new Date('2026-12-24T10:05:00')), items: ['qiyue', 'kaiye'], shan: { shan: '卯', jian: '' }, zhuBirth: '1985-07-15' } as Commission;
   const it0 = KE_TYPES.kaidian.items.find((x) => x.id === 'qiyue')!;
   const zhu = zhuOfItemOf(c, it0);
-  const j = eventMonth('2027-01', it0.ruleEvent!, undefined, zhu).days.find((d) => d.date === '2027-01-09')!;
-  it('名单里没有这天、书上没有可印的好处：原来整格空着，现在印六合、贵人', () => {
+  // 1.43.0 换例：1 月 9 日签约成了凶，换 5 月 18 日（次吉，酉丑三合，书上没有可印的好处）；六合、贵人的另用 2 月 2 日
+  const j = eventMonth('2027-05', it0.ruleEvent!, undefined, zhu).days.find((d) => d.date === '2027-05-18')!;
+  it('名单里没有这天、书上没有可印的好处：原来整格空着，现在印三合、六合、贵人', () => {
     expect(zhu?.gz).toBe('乙丑');
     expect(j.zonghe?.xz?.good.length).toBeGreaterThan(0);
     expect(clientReasons(j)).toEqual([]); // 「只印好的、没有就空着」这个函数本身不变（N39-3、N40-6）
     const rs = defaultReasons(c, 'qiyue', { date: j.date }, j);
-    expect(rs.length).toBeGreaterThan(0);
-    expect(rs.length).toBeLessThanOrEqual(2);
-    expect(rs.join('')).toMatch(/店主（属牛）/);
-    expect(rs.join('')).toMatch(/六合|贵人/);
+    expect(rs).toEqual(['这天和店主（属牛）的生肖三合（三个生肖相配成一组）']);
+    const he = eventMonth('2027-02', it0.ruleEvent!, undefined, zhu).days.find((d) => d.date === '2027-02-02')!;
+    expect(he.zonghe!.xz!.good).toEqual(['日支子与本命丑六合', '本命乙天乙贵人在子日']);
+    expect(clientReasons(he)).toHaveLength(1);
+    expect(defaultReasons(c, 'qiyue', { date: he.date }, he)).toEqual([listSay(clientReasons(he)[0]), '这天和店主（属牛）的生肖六合（十二生肖里最相配的一对）']);
     expect(rs.join('')).not.toMatch(/不宜|降一等|事主|本命/);
   });
   it('自己定的不好的日子、既六合又相破的，照旧不补', () => {

@@ -125,7 +125,7 @@ a.ml { display: inline-flex; align-items: center; min-height: 44px; text-decorat
 .links.plain a { font-weight: 400; }
 /* 等级章：绿只给吉，红只给凶，平用赭色 */
 .verdict p:first-child b { flex: none; white-space: nowrap; min-width: 3em; padding: 0 8px; text-align: center; border: 1px solid currentColor; border-radius: 4px; font: 600 16px/1.6 var(--sans); letter-spacing: 0; color: var(--jin); }
-#move b { color: var(--ji); } #haircut b { color: var(--xiong); }
+#move b { color: var(--ji); } #worship b { color: var(--xiong); }
 /* 标签：会员、免费多少 */
 .chip { justify-self: start; align-self: start; display: inline-block; padding: 0 8px; border: 1px solid var(--rule-2); border-radius: 999px; font: 400 13px/1.6 var(--sans); color: var(--mo-2); white-space: nowrap; }
 .chip.free { border-color: var(--mo); color: var(--mo); font-weight: 600; } /* 绿只给宜、吉；免费用墨色。全页只这两种（第三轮定）：不花钱就用得到的（限量写在字上）和省钱的用这一种；要会员的用上面灰框细字那种 */
@@ -279,8 +279,8 @@ a:active, summary:active, button:active { opacity: .6; }
 .tome i { display: none; position: absolute; right: calc(12% + 4px); bottom: 8px; color: #f1ebdd; font: normal 13px/1.2 var(--sans); }
 .tome i:is(.yi, .ji) { width: 28px; border-radius: 4px; background: #226243; color: #fffdf7; font: normal 17px/1.6 var(--song); box-shadow: 0 0 0 1px #fffdf755; }
 .tome i.ji { background: #9e382c; }
-[data-choice="move"] .tome i:nth-of-type(1), [data-choice="open-shop"] .tome i:nth-of-type(2), [data-choice="haircut"] .tome i:nth-of-type(3) { display: block; }
-.by { display: none; } [data-choice="move"] .by-m, [data-choice="open-shop"] .by-o, [data-choice="haircut"] .by-h { display: inline; }
+[data-choice="move"] .tome i:nth-of-type(1), [data-choice="open-shop"] .tome i:nth-of-type(2), [data-choice="worship"] .tome i:nth-of-type(3) { display: block; }
+.by { display: none; } [data-choice="move"] .by-m, [data-choice="open-shop"] .by-o, [data-choice="worship"] .by-h { display: inline; }
 /* 说了宜、忌的几部抽出来一点，没说话的退后一层 */
 /* 说了话的几部，各一行；右边（手机上在下面）是五等里定哪一等 */
 @media (min-width: 720px) { .results { display: grid; } .results > .verdict { grid-area: 1 / 1; } .results > .verdict[hidden] { display: grid; visibility: hidden; } } /* 三件叠在同一格：换一件，下面不跳；手机上叠着会空出一截，照各自的高 */
@@ -293,7 +293,7 @@ a:active, summary:active, button:active { opacity: .6; }
 .chi li { padding: 8px 0; border: 1px solid var(--rule-2); border-radius: 4px; text-align: center; white-space: nowrap; font: 16px/1.2 var(--sans); color: var(--mo-3); }
 .chi li[aria-current] { border-color: var(--jin); color: var(--jin); font-weight: 600; box-shadow: inset 0 0 0 1px var(--jin); }
 #move .chi li[aria-current] { border-color: var(--ji); background: var(--ji); color: var(--xuan); box-shadow: none; }
-#haircut .chi li[aria-current] { border-color: var(--xiong); color: var(--xiong); box-shadow: inset 0 0 0 1px var(--xiong); }
+#worship .chi li[aria-current] { border-color: var(--xiong); color: var(--xiong); box-shadow: inset 0 0 0 1px var(--xiong); }
 .verdict > div > p { margin-top: 12px; font: 16px/1.6 var(--sans); color: var(--mo-2); }
 /* 四 */
 .four > * { min-width: 0; }
@@ -681,7 +681,7 @@ body { text-spacing-trim: space-all; }
       <p class="hero-note"><a class="quiet" href="#baishi">家里办白事，看这里 ›</a> <a class="quiet" href="#price">会员多少钱 ›</a></p>
     </div>
     <figure class="shots">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="/huangli/img/hero-dark.webp"><img class="phone" data-fan src="/huangli/img/hero.webp" width="390" height="800" fetchpriority="high" decoding="async" alt="问卦•黄历「今日」页：2027 年 4 月 17 日，周六，农历三月十一，黄道日。先用一句话说结论：这天日子吉利，要请客吃饭、出远门的可以办，理发改天；平常办事挑未时，下午 13 到 15 点。下面分宜、忌两栏，宜搬家入宅、出行远行、宴客开席，忌理发、乘船出行"></picture>
+      <picture><source media="(prefers-color-scheme: dark)" srcset="/huangli/img/hero-dark.webp"><img class="phone" data-fan src="/huangli/img/hero.webp" width="390" height="800" fetchpriority="high" decoding="async" alt="问卦•黄历「今日」页：2027 年 4 月 17 日，周六，农历三月十一，黄道日。先用一句话说结论：这天日子吉利，要请客吃饭、出远门的可以办，也适合收账报销；平常办事挑未时，下午 13 到 15 点。下面分宜、忌两栏，宜搬家入宅、出行远行、宴客开席，忌乘船出行、祭祀拜神"></picture>
     </figure>
   </div>
 </section>
@@ -711,26 +711,26 @@ body { text-spacing-trim: space-all; }
       </li>
       <li class="full" data-choice="move">
         <h3 class="h3"><i>三</i> 八部都这样翻</h3>
-        <p>说宜记一票，说忌也记一票，没提到的不算。搬家这类事，《玉匣记》有吉日名单，<span class="nw">不在名单里的日子算忌。</span>同一天换件事，结论可能就不一样，<span class="nw">点「开业」「理发」看看。</span></p>
+        <p>说宜记一票，说忌也记一票，没提到的不算。搬家这类事，《玉匣记》有吉日名单，<span class="nw">不在名单里的日子算忌。</span>同一天换件事，结论可能就不一样，<span class="nw">点「开业」「祭祀」看看。</span></p>
         <div class="sample-switch" role="group" aria-label="换一件事，看同一天的结果" hidden>
           <button type="button" aria-pressed="true" aria-controls="move">搬家</button>
           <button type="button" aria-pressed="false" aria-controls="open-shop">开业</button>
-          <button type="button" aria-pressed="false" aria-controls="haircut">理发</button>
+          <button type="button" aria-pressed="false" aria-controls="worship">祭祀</button>
         </div>
         <ol class="tomes" aria-label="八部择日书，这一天怎么说">
-          <li><span class="tome"><b class="shu">玉匣记</b><i class="yi">宜</i><i class="yi">宜</i><i class="yi">宜</i></span><small>传为东晋<small>题许真君</small></small></li>
-          <li><span class="tome"><b class="shu">协纪辨方书</b><i class="yi">宜</i><i class="yi">宜</i><i class="mu shu">没提</i></span><small>清乾隆官修<small>1741&nbsp;年成书</small></small></li>
+          <li><span class="tome"><b class="shu">玉匣记</b><i class="yi">宜</i><i class="yi">宜</i><i class="mu shu">没提</i></span><small>传为东晋<small>题许真君</small></small></li>
+          <li><span class="tome"><b class="shu">协纪辨方书</b><i class="yi">宜</i><i class="yi">宜</i><i class="ji">忌</i></span><small>清乾隆官修<small>1741&nbsp;年成书</small></small></li>
           <li><span class="tome"><b class="shu">诹吉便览</b><i class="mu shu">同协纪</i><i class="mu shu">同协纪</i><i class="mu shu">没提</i></span><small>清嘉庆<small>照《协纪》编</small></small></li>
           <li><span class="tome"><b class="shu">鳌头通书</b><i class="mu shu">没提</i><i class="ji">忌</i><i class="ji">忌</i></span><small>明代<small>熊宗立原著</small></small></li>
-          <li><span class="tome"><b class="shu">臞仙肘后神枢</b><i class="mu shu">中吉<span class="vh">，总评，不算票</span></i><i class="mu shu">中吉<span class="vh">，总评，不算票</span></i><i class="mu shu">中吉<span class="vh">，总评，不算票</span></i></span><small>明初<small>朱权著</small></small></li>
+          <li><span class="tome"><b class="shu">臞仙肘后神枢</b><i class="yi">宜</i><i class="yi">宜</i><i class="yi">宜</i></span><small>明初<small>朱权著</small></small></li>
           <li><span class="tome"><b class="shu">董公选择日要览</b><i class="mu shu">次吉<span class="vh">，总评，不算票</span></i><i class="mu shu">次吉<span class="vh">，总评，不算票</span></i><i class="mu shu">次吉<span class="vh">，总评，不算票</span></i></span><small>清嘉庆<small>1817&nbsp;年序本</small></small></li>
           <li><span class="tome"><b class="shu">历学会通</b><i class="yi">宜</i><i class="yi">宜</i><i class="mu shu">没提</i></span><small>清初<small>薛凤祚著</small></small></li>
           <li><span class="tome"><b class="shu">剋择讲义</b><i class="mu shu">有小忌</i><i class="mu shu">有小忌</i><i class="mu shu">没说忌</i></span><small>近代<small>继成堂传本</small></small></li>
         </ol>
         <p class="fine">八部算六票：《协纪》《诹吉》同源，合算一票；《剋择讲义》不算票，只复核忌日。</p>
         <details class="fold note"><summary><span>哪几部没算票，为什么</span></summary>
-          <p>《臞仙》说这天是「人宁」，只算中吉，要评到上吉（天和、地和、人和）才算一票。《董公》说这天「次吉」，又说「宜慎」，可没点名办哪件事，所以不算票。</p>
-          <p>《剋择讲义》<span class="by by-m">说这天搬家有「天贼」「朱雀中」两样小忌，不降等级。</span><span class="by by-o">说这天开业有一样小忌「天贼」，不降等级。</span><span class="by by-h">没说这天忌理发。</span></p>
+          <p>《董公》说这天「次吉」，又说「宜慎」，可没点名办哪件事，所以不算票。</p>
+          <p>《剋择讲义》<span class="by by-m">说这天搬家有「天贼」「朱雀中」两样小忌，不降等级。</span><span class="by by-o">说这天开业有一样小忌「天贼」，不降等级。</span><span class="by by-h">没说这天忌祭祀。</span></p>
         </details>
         <div class="results" aria-live="polite" aria-atomic="true">
           <div class="verdict" id="move">
@@ -738,10 +738,11 @@ body { text-spacing-trim: space-all; }
               <li><i class="yi">宜</i><span>《玉匣记》「入宅移居吉日」里有丙寅日</span></li>
               <li><i class="yi">宜</i><span>《协纪》《诹吉》都写着宜「移徙」，就是搬家，合算一票</span></li>
               <li><i class="yi">宜</i><span>《历学会通》也写着宜「移徙」</span></li>
+              <li><i class="yi">宜</i><span>《臞仙》把这天评为上吉（人宁），不论办哪件事</span></li>
             </ul>
             <div>
               <ol class="chi" aria-label="五等里定哪一等"><li aria-current="true">上吉</li><li>次吉</li><li>平</li><li>凶</li><li>大凶</li></ol>
-              <p>三票说宜，没有一票说忌，所以是上吉，可以办。</p>
+              <p>四票说宜，没有一票说忌，所以是上吉，可以办。</p>
               <a class="ml" href="/huangli/app/#/pick?e=banjia&amp;m=2027-04&amp;d=2027-04-17">在日历里看这天搬家 ›</a>
             </div>
           </div>
@@ -750,23 +751,25 @@ body { text-spacing-trim: space-all; }
               <li><i class="yi">宜</i><span>《玉匣记》「开张店肆吉日」里有丙寅日</span></li>
               <li><i class="yi">宜</i><span>《协纪》《诹吉》都写着宜「开市」，合算一票</span></li>
               <li><i class="yi">宜</i><span>《历学会通》也写着宜「开市」</span></li>
+              <li><i class="yi">宜</i><span>《臞仙》把这天评为上吉（人宁），不论办哪件事</span></li>
               <li><i class="ji">忌</i><span>《鳌头通书》写着忌「开市」</span></li>
             </ul>
             <div>
               <ol class="chi" aria-label="五等里定哪一等"><li>上吉</li><li>次吉</li><li aria-current="true">平</li><li>凶</li><li>大凶</li></ol>
-              <p>三票说宜，一票说忌。说法不一，所以定「平」，可以考虑。想要更好的，这个月 5 日是上吉；那天是清明，介意就另挑。</p>
+              <p>四票说宜，一票说忌。说法不一，所以定「平」，可以考虑。想要更好的，这个月 5 日是上吉；那天是清明，介意就另挑。</p>
               <a class="ml" href="/huangli/app/#/pick?e=kaiye&amp;m=2027-04&amp;d=2027-04-17">在日历里看这天开业 ›</a>
             </div>
           </div>
-          <div class="verdict" id="haircut" hidden>
+          <div class="verdict" id="worship" hidden>
             <ul class="says">
-              <li><i class="yi">宜</i><span>《玉匣记》「小儿剃头吉日」里，农历十一写着「聪明」，是好日子</span></li>
-              <li><i class="ji">忌</i><span>《鳌头通书》「小儿剃头」篇说丙日、丁日不剃头</span></li>
+              <li><i class="ji">忌</i><span>《鳌头通书》说寅日不宜祭祀，这天正是寅日</span></li>
+              <li><i class="ji">忌</i><span>《协纪》写着忌「祭祀」</span></li>
+              <li><i class="yi">宜</i><span>《臞仙》把这天评为上吉（人宁），不论办哪件事</span></li>
             </ul>
             <div>
               <ol class="chi" aria-label="五等里定哪一等"><li>上吉</li><li>次吉</li><li>平</li><li aria-current="true">凶</li><li>大凶</li></ol>
-              <p>一票说宜，一票说忌。宜忌一样多，听忌的，所以是凶。这个月 15&nbsp;日是上吉，可以改那天。古书只列了小孩剃头的日子，大人理发也照着看。</p>
-              <a class="ml" href="/huangli/app/#/pick?e=titou&amp;m=2027-04&amp;d=2027-04-17">在日历里看这天理发 ›</a>
+              <p>一票说宜，两票说忌。忌票多，所以是凶，换一天祭祀。这个月 24&nbsp;日也是星期六，是上吉，可以改那天。清明、忌日这类定好的日子，照常祭祀，不用另挑。</p>
+              <a class="ml" href="/huangli/app/#/pick?e=jisi&amp;m=2027-04&amp;d=2027-04-17">在日历里看这天祭祀 ›</a>
             </div>
           </div>
         </div>
@@ -810,8 +813,8 @@ body { text-spacing-trim: space-all; }
     <p class="lead">标「会员」的，可先免费试 7&nbsp;天：要先填付款方式，第&nbsp;8&nbsp;天起扣款、自动续费，在那之前取消不收钱。<a class="ml" href="#price">看价格 ›</a></p>
   </div>
   <ul class="looks-row" tabindex="0" aria-label="三张软件画面，可左右滑动">
-    <li><picture><source media="(prefers-color-scheme: dark)" srcset="/huangli/img/app-month-dark.webp"><img data-fan src="/huangli/img/app-month.webp" width="390" height="800" loading="lazy" decoding="async" alt="2027 年 4 月搬家入宅的月历：上面写这个月好日子 2 天、另有 2 天可以考虑；2 日、17 日标绿写「上吉」，5 日、29 日写「平」，其余的日子点开再看"></picture><i class="chip free">免费</i><h3>好日子先标出来，<span class="nw">别的点开看</span></h3><p>不登录就能看：好日子标绿、写上等级，别的日子点一下也能看等级。开了会员，整月的等级一次标全。</p></li>
-    <li><picture><source media="(prefers-color-scheme: dark)" srcset="/huangli/img/app-mine-dark.webp"><img data-fan src="/huangli/img/app-mine.webp" width="390" height="800" loading="lazy" decoding="async" alt="填了出生年（1987 年，属兔）以后，2027 年 4 月 2 日搬家写成「次吉」：讲到搬家的 4 部古书都说可以；这天是他出生年的「空亡」日，老书算小不利；这天和属兔的三合，又有他出生年的「贵人」"></picture><i class="chip">会员</i><h3>填了出生年，<span class="nw">按你家重算一遍</span></h3><p>4 月 2 日搬家，本来是「上吉」。当家的要是 1987 年生、属兔，这天是他的「空亡」日（古书说办事容易落空），就降成「次吉」。十二个时辰也按他的出生年看，哪个合、哪个冲都写明。</p></li>
+    <li><picture><source media="(prefers-color-scheme: dark)" srcset="/huangli/img/app-month-dark.webp"><img data-fan src="/huangli/img/app-month.webp" width="390" height="800" loading="lazy" decoding="async" alt="2027 年 4 月搬家入宅的月历：2 日、17 日标绿写「上吉」，5 日、20 日、29 日写「平」，其余的日子点开再看"></picture><i class="chip free">免费</i><h3>好日子先标出来，<span class="nw">别的点开看</span></h3><p>不登录就能看：好日子标绿、写上等级，别的日子点一下也能看等级。开了会员，整月的等级一次标全。</p></li>
+    <li><picture><source media="(prefers-color-scheme: dark)" srcset="/huangli/img/app-mine-dark.webp"><img data-fan src="/huangli/img/app-mine.webp" width="390" height="800" loading="lazy" decoding="async" alt="填了出生年（1987 年，属兔）以后，2027 年 4 月 2 日搬家写成「次吉」：讲到搬家的 3 部古书都说可以；这天是他出生年的「空亡」日，老书算小不利；这天和属兔的三合，又有他出生年的「贵人」"></picture><i class="chip">会员</i><h3>填了出生年，<span class="nw">按你家重算一遍</span></h3><p>4 月 2 日搬家，本来是「上吉」。当家的要是 1987 年生、属兔，这天是他的「空亡」日（古书说办事容易落空），就降成「次吉」。十二个时辰也按他的出生年看，哪个合、哪个冲都写明。</p></li>
     <li><picture><source media="(prefers-color-scheme: dark)" srcset="/huangli/img/app-dream-dark.webp"><img data-fan src="/huangli/img/app-dream.webp" width="390" height="800" loading="lazy" decoding="async" alt="解梦「梦见掉牙」的结果：多半是压力大，不用怕；下面写算好还是不好、老书怎么说、可以怎么做"></picture><i class="chip free">每天免费 3&nbsp;个梦</i><h3>做了怪梦，<span class="nw">用大白话讲给你听</span></h3><p>先说可能是什么缘故，再看老书怎么说。</p></li>
   </ul>
 </section>
@@ -843,7 +846,7 @@ body { text-spacing-trim: space-all; }
     <details class="fold feat baishi" id="baishi" data-mfold open>
       <summary><h3 class="h3"><span class="nw">家里办白事</span></h3><span class="fold-hint">出殡、做七</span></summary>
       <p>入殓、出殡、安葬可以分别挑日子。头七到七七、百日、周年和三周年是哪天，填上过世的日子就能排出来。</p>
-      <p class="links"><a href="/huangli/zeri/rulian">入殓哪天、几点 ›</a><a href="/huangli/zeri/chubin">挑出殡的日子 ›</a><a href="/huangli/zeri/anzang">挑安葬的日子 ›</a><a href="/huangli/app/#/tuisuan/zuoqi">算做七的日期 ›</a><a href="/huangli/app/#/pro?new=sangshi">几件事一起排 ›</a></p>
+      <p class="links"><a href="/huangli/zeri/rulian">入殓要不要挑日子 ›</a><a href="/huangli/zeri/chubin">挑出殡的日子 ›</a><a href="/huangli/zeri/anzang">挑安葬的日子 ›</a><a href="/huangli/app/#/tuisuan/zuoqi">算做七的日期 ›</a><a href="/huangli/app/#/pro?new=sangshi">几件事一起排 ›</a></p>
       <p class="links"><a href="/huangli/zeri/chengfu">成服 ›</a><a href="/huangli/zeri/chuling">除灵 ›</a><a href="/huangli/zeri/anling">安灵 ›</a><a href="/huangli/zeri/libei">立碑 ›</a><a href="/huangli/zeri/gaizang">修坟改葬 ›</a><a href="/huangli/zeri/pochou">斩草破土 ›</a><a href="/huangli/zeri/shigu">拾骨 ›</a><a href="/huangli/zeri/saomu">扫墓 ›</a></p>
     </details>
   </div>
@@ -882,7 +885,7 @@ body { text-spacing-trim: space-all; }
     <p class="mls" style="margin-top:12px"><a class="ml pro-zoom-t" href="/huangli/img/sheet-client-lg.webp" data-say="丧事日课单，白底：某某堂出，致甲先生；成服、出殡、安葬各写日期、四柱、冲煞、谁要回避和理由，下面列头七到七七，末尾有择日师署名、馆址、电话和盖章处（示例，虚构）">看丧事客户单 ›</a><a class="ml pro-zoom-t" href="/huangli/img/sheet-master-lg.webp" data-say="同一例丧事的核对单：每件事一行，写四柱、冲煞、时辰和每一条依据与所忌，打勾打叉（示例，虚构）">丧事核对单 ›</a></p></div>
     <div class="pro sheets">
       <figure><a class="pro-zoom" href="/huangli/img/sheet-wed-client-lg.webp"><img class="shot" data-fan src="/huangli/img/sheet-wed-client.webp" width="794" height="1124" loading="lazy" decoding="async" alt="婚嫁日课单：某某堂出，致甲先生、乙女士；过大礼、安床、迎亲各写日期、四柱、冲煞和理由，末尾有择日师署名、馆址、电话和盖章处（示例，虚构）"><span>点开放大 ›</span></a><figcaption>给客户的：印馆号、署名，留盖章处。</figcaption></figure>
-      <figure><a class="pro-zoom" href="/huangli/img/sheet-wed-master-lg.webp"><img class="shot" data-fan src="/huangli/img/sheet-wed-master.webp" width="794" height="2008" loading="lazy" decoding="async" alt="同一例婚嫁的核对单：每件事一行，写四柱、冲煞、时辰和每一条依据与所忌，打勾打叉（示例，虚构）"><span>点开放大 ›</span></a><figcaption>自己留的核对单：等级、每部书的依据与所忌、时辰为什么这样挑，都在上面；填了坟或房子的坐向，这个坐向碰上什么忌，也一条条列出。</figcaption></figure>
+      <figure><a class="pro-zoom" href="/huangli/img/sheet-wed-master-lg.webp"><img class="shot" data-fan src="/huangli/img/sheet-wed-master.webp" width="794" height="1945" loading="lazy" decoding="async" alt="同一例婚嫁的核对单：每件事一行，写四柱、冲煞、时辰和每一条依据与所忌，打勾打叉（示例，虚构）"><span>点开放大 ›</span></a><figcaption>自己留的核对单：等级、每部书的依据与所忌、时辰为什么这样挑，都在上面；填了坟或房子的坐向，这个坐向碰上什么忌，也一条条列出。</figcaption></figure>
     </div>
     </div>
   </div>
@@ -1110,7 +1113,7 @@ body { text-spacing-trim: space-all; }
             <li><b>《钦定协纪辨方书》</b>清乾隆四年（1739）奉敕编，六年（1741）成书；官修的择日总典。用四库全书本原文，中医古籍出版社 2012&nbsp;年排印</li>
             <li><b>《诹吉便览》</b>俞荣宽编，清嘉庆二年（1797）序，照《协纪》编的速查本。用咸丰十年（1860）以后印的刻本</li>
             <li><b>《鳌头通书》</b>明代，熊宗立原著、熊秉懋增补；就是典籍里的《鳌头通书大全》。用台湾武陵出版社 2001&nbsp;年排印本，钟义明校</li>
-            <li><b>《臞仙肘后神枢》</b>明初编，成化八年（1472）刊，宁王朱权著。用的就是这个刻本；缺月占、看天气几节，评日用的逐月吉凶日都在</li>
+            <li><b>《臞仙肘后神枢》</b>明初编，成化八年（1472）刊，宁王朱权著。用的就是这个刻本；中卷原书注明「不刊」，没有刻；另缺月占、看天气几节，评日用的逐月吉凶日都在</li>
             <li><b>《董公选择日要览》</b>相传出自董公，清嘉庆二十二年（1817）序本。用的是今人录入的电子本（没写录入的人）</li>
             <li><b>《历学会通》</b>清初，薛凤祚著；用其中的「中法选择」，华龄出版社 2008&nbsp;年郑同点校本；收在典籍的《选择》里</li>
             <li><b>《剋择讲义》</b>近代传本，出自泉州洪潮和继成堂一系。用天星居士注解本，进源书局排印</li>
@@ -1118,11 +1121,11 @@ body { text-spacing-trim: space-all; }
           <h3 id="dengji">等级怎么定</h3>
           <p>八部书逐日合看，一共六票。《剋择讲义》不算票，专查忌日；《协纪》《诹吉》一脉相承，算一票，两书都有说法时，<span class="nw">以《协纪》为准。</span></p>
           <p>碰上岁破（冲当年太岁）的日子：搬家、动土、安葬、签约这类大事会提醒你，出行、理发这类平常事不提。</p>
-          <p>《玉匣记》给搬家、签约这类事列了吉日名单，名单里没有的日子，就当它说忌，算一票。《臞仙》只评日子好坏，不讲办哪件事：评到上吉（天和、地和、人和）算一票宜，评到受死、四废这类凶日算一票忌。《董公》会点名哪件事能办、哪件不能，点了名才算票；只说这天好不好的，原话照写出来，不算票。</p>
+          <p>《玉匣记》给搬家、签约这类事列了吉日名单，名单里没有的日子，就当它说忌，算一票。《臞仙》只评日子好坏，不讲办哪件事：评到上吉（天宁、地宁、人宁）算一票宜，中吉（天和、地和、人和）不算票，评到受死、四废这类凶日算一票忌。《董公》会点名哪件事能办、哪件不能，点了名才算票；只说这天好不好的，原话照写出来，不算票。</p>
           <p>先数票。忌票跟宜票一样多，或者更多，先定「凶」；哪部书都没提到的日子也算「凶」，意思是没有书推荐，那天不一定有凶煞。宜票多，但也有忌票的，先定「平」；没有忌票的，一两票宜通常是「次吉」，三票以上通常是「上吉」；只有一部书讲到的事，那部书和《臞仙》都评「上吉」，两票也定「上吉」。</p>
           <p>《剋择讲义》按具体事项复核忌日，可能调整等级。遇到大忌，当天最高只定「凶」。书里标「俗忌」的（民间沿用的忌），只有这本书提到就降一等，别的书也提到，最高也只定「凶」。值日的星宿不吉，一般只提醒；安葬、附葬逢房、虚、昴、星四宿降一等。页面上写「小忌」的（书里注明有办法化解），和其他书里的零散讲究一样，一般不降等级，只在同一等级里排在后面；动土、起造、下葬这类事，一天里有两条以上说不宜，降一等。</p>
           <p>还有几条也会改等级：《协纪辨方书》把这天的宜忌评成「下下」的，或者一票宜都没有、忌票有三票以上的，先定「大凶」。有的事另有规矩，家人资料、能用的时辰也会影响等级，最后以那件事当天的页面为准。</p>
-          <p>几个常听说的忌日。杨公忌日：办大事降一等，理发、看病、考试这类日常事只提醒。四离、四绝（春分、秋分、夏至、冬至和立春、立夏、立秋、立冬的前一天）：《玉匣记》只忌出行、上任、嫁娶、搬迁这几样，记一票忌。伏断日、金神七煞：只提醒，不降等级。</p>
+          <p>几个常听说的忌日。杨公忌日：办大事降一等，理发、看病、考试这类日常事只提醒。四离、四绝（春分、秋分、夏至、冬至和立春、立夏、立秋、立冬的前一天）：《玉匣记》只点名行军、出行、上任、嫁娶、添人口（收养、入赘）、搬迁这几样，记一票忌。伏断日、金神七煞：只提醒，不降等级。</p>
           <h3>其余的书用在哪</h3>
           <p>《永吉通书》（清李泰来编，乾隆三十六年序，武陵出版社校正标点本）、《选择求真》（清胡晖《精订选择求真》，嘉庆十四年序，武陵出版社排印本）等补充忌日规则。入殓、出殡还要查《永吉通书》的专门条目，那两件事它也算一票；除白蚁灭鼠，《选择求真》也算一票。</p>
           <p>「今日」里的好时辰、喜神财神方位、年景诗等，各注明出自哪部书。</p>
@@ -1174,9 +1177,9 @@ try { if (localStorage.getItem('huangli.trial.used') === '1') document.querySele
 // 字表只收本页用到的字和词，由 apps/huangli/tests/site-fanti.test.ts 从 App 的 src/domain/fanti.ts 生成：
 // 改了本页文字后跑 MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts 重做；没重做的话这个测试会失败。
 // <fanti>
-var FJ = '问黄历领证开业试个么课单价见题帮关于们这说听谁择书摆别为话诉选办结签约发装数过后没广录几点费里会员钱样来给认农节气对记讲头应该类换论传东晋许协纪诹览庆编鳌枢总评权学凤义继复宁贼两级写着张虑儿聪钟门冲动续与据当矶时图还减国内间纸处坏筛荐买余随细标绿属梦缘车订宝满师户愿扫营杂项财务丧坟寿殡殓灵斩种带进条馆号较并绞杀请岁克阴归规则竖诸无连资档语变横红电机导长设备盖适苹词经从腊统浏账码鸣诞斋宫读笔画欢虚构栋树温详亲边报顺辈现丢烫喷鹊残册页万祯旧辑陈删绍维吴线丰荣宽阳断亿转钦谬镜乌华术训鉴运笺济风诠诀铅弹罗实检区货币汇马镑欧划网银暂税阅邮体准误错额响销软吗参栏够释劝妇显钉医称预产隐链双载脑将组铺屡补库湾龄郑专脉废调杨离绝迁晖蚁灭诗闭络仅浅众赶饭远贵压礼脚';
-var FF = '問黃曆領證開業試個麼課單價見題幫關於們這說聽誰擇書擺別為話訴選辦結簽約發裝數過後沒廣錄幾點費裡會員錢樣來給認農節氣對記講頭應該類換論傳東晉許協紀諏覽慶編鰲樞總評權學鳳義繼復寧賊兩級寫著張慮兒聰鐘門沖動續與據當磯時圖還減國內間紙處壞篩薦買餘隨細標綠屬夢緣車訂寶滿師戶願掃營雜項財務喪墳壽殯殮靈斬種帶進條館號較並絞殺請歲剋陰歸規則豎諸無連資檔語變橫紅電機導長設備蓋適蘋詞經從臘統瀏帳碼鳴誕齋宮讀筆畫歡虛構棟樹溫詳親邊報順輩現丟燙噴鵲殘冊頁萬禎舊輯陳刪紹維吳線豐榮寬陽斷億轉欽謬鏡烏華術訓鑑運箋濟風詮訣鉛彈羅實檢區貨幣匯馬鎊歐劃網銀暫稅閱郵體準誤錯額響銷軟嗎參欄夠釋勸婦顯釘醫稱預產隱鏈雙載腦將組鋪屢補庫灣齡鄭專脈廢調楊離絕遷暉蟻滅詩閉絡僅淺眾趕飯遠貴壓禮腳';
-var FW = '理发 理髮 登录 登入 复核 複核 钟表 鐘錶 周年 週年 三周 三週 打印 列印 委托 委託 导出 匯出 导入 匯入 设备 裝置 一周 一週 反复 反覆 辟谬 闢謬 周末 週末 邮箱 電郵 重复 重複 默认 預設 链接 連結 合伙 合夥 注解 註解 注明 註明 周日 週日 周一 週一 周二 週二 周三 週三 周四 週四 周五 週五 周六 週六 服务器 伺服器';
+var FJ = '问黄历领证开业试个么课单价见题帮关于们这说听谁择书摆别为话诉选办结签约发装数过后没广录几点费里会员钱样来给认农节气对记讲头应该类换论传东晋许协纪诹览庆编鳌枢权总评学凤义继复贼两级写着宁张虑钟门冲动续与据当矶时图还减国内间纸处坏筛荐买余随细标绿属梦缘车订宝满师户愿扫营杂项财务丧坟寿殡殓灵斩种带进条馆号较并绞杀请岁克阴归规则竖诸无连资档语变横红电机导长设备盖适苹词经从腊统浏账码鸣诞斋宫读笔画欢虚构栋树温详亲儿边报顺辈现丢烫喷鹊残册页万祯旧辑陈删绍维吴线丰荣宽阳断亿转钦谬镜乌华术训鉴运笺济风诠诀铅弹罗实检区货币汇马镑欧划网银暂税阅邮体准误错额响销软吗参栏够释劝妇显钉医称预产隐链双载脑将组铺屡补库湾龄郑专脉废调杨离绝军养赘迁晖蚁灭诗闭络仅浅众赶饭远贵压礼脚';
+var FF = '問黃曆領證開業試個麼課單價見題幫關於們這說聽誰擇書擺別為話訴選辦結簽約發裝數過後沒廣錄幾點費裡會員錢樣來給認農節氣對記講頭應該類換論傳東晉許協紀諏覽慶編鰲樞權總評學鳳義繼復賊兩級寫著寧張慮鐘門沖動續與據當磯時圖還減國內間紙處壞篩薦買餘隨細標綠屬夢緣車訂寶滿師戶願掃營雜項財務喪墳壽殯殮靈斬種帶進條館號較並絞殺請歲剋陰歸規則豎諸無連資檔語變橫紅電機導長設備蓋適蘋詞經從臘統瀏帳碼鳴誕齋宮讀筆畫歡虛構棟樹溫詳親兒邊報順輩現丟燙噴鵲殘冊頁萬禎舊輯陳刪紹維吳線豐榮寬陽斷億轉欽謬鏡烏華術訓鑑運箋濟風詮訣鉛彈羅實檢區貨幣匯馬鎊歐劃網銀暫稅閱郵體準誤錯額響銷軟嗎參欄夠釋勸婦顯釘醫稱預產隱鏈雙載腦將組鋪屢補庫灣齡鄭專脈廢調楊離絕軍養贅遷暉蟻滅詩閉絡僅淺眾趕飯遠貴壓禮腳';
+var FW = '理发 理髮 登录 登入 复核 複核 钟表 鐘錶 周年 週年 三周 三週 打印 列印 委托 委託 导出 匯出 导入 匯入 设备 裝置 一周 一週 反复 反覆 辟谬 闢謬 周末 週末 邮箱 電郵 重复 重複 默认 預設 链接 連結 合伙 合夥 注明 註明 注解 註解 周日 週日 周一 週一 周二 週二 周三 週三 周四 週四 周五 週五 周六 週六 服务器 伺服器';
 function toFan(s) {
   var o = '', i, w, k, c, n;
   for (i = 0; i < s.length; ) {

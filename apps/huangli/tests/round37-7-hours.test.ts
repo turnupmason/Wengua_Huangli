@@ -4,6 +4,7 @@
  * 改后只有「同一位说两遍」的句子变了，别的句子一个字不变。
  * 对照 tests/fixtures/hour-say-before-f30.json 是在提交 b68699c5（改 join2 之前）跑出来的：
  *   MAKE_HOUR_BEFORE=1 npx vitest run tests/round37-7-hours.test.ts
+ * 1.43.0（D-0050）重做：仍用 b68699c5 的代码，只把《臞仙》「宁、和」两处对调；变的只有 2027-01-05 安床交节前那几个时辰（上个月那天是「地和」，不再算票，成了不宜）。
  * 存的是改前出现过的每一句（uniq）和整串次序的指纹（order）。以后时辰的说法另有裁决要改，照当时的代码重做对照，并改下面「变了几句」的数。
  */
 import { createHash } from 'node:crypto';
@@ -67,6 +68,6 @@ it.skipIf(!!process.env.MAKE_HOUR_BEFORE)('五件事 × 60 天 × 三种资料�
   expect(sha(now.map((s) => at.get(s)!)), '句子都认得，但出现的地方和改前不一样').toBe(before.order);
   // 确实有要并的，而且改后一句都不剩
   const twice = before.uniq.filter((s) => merged(s) !== s);
-  expect(twice.length).toBe(48); // 改前 1029 句里有 48 句：相害又相刑 44 句、相冲又相刑 4 句
+  expect(twice.length).toBe(48); // 改前 1032 句里有 48 句：相害又相刑 44 句、相冲又相刑 4 句
   expect(now.filter((s) => /和(新[郎娘]（属.）)的生肖相.[^；。]*；和\1的生肖相./.test(s))).toEqual([]);
 });

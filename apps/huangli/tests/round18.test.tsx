@@ -51,9 +51,9 @@ it('这一周：钟点写明是平常办事的（N16-18）', async () => {
   expect(await face('#/zhou', { tag: 'w' })).toMatch(/钟点是平常办事用的/);
 });
 it('从该理发了那条点进来，那天排第一（N16-15）', async () => {
-  at('2027-01-22', '20:05');
-  const t = await face(`#/pick?e=titou&m=2027-01&d=2027-01-23&n=${encodeURIComponent('该理发了')}&from=cal`, { tag: 'c15' });
-  const a = t.search(/1月23日[^\n]*(?:\n[^\n]*)?次吉/), b = t.search(/1月29日[^\n]*(?:\n[^\n]*)?上吉/);
+  at('2027-01-20', '20:05'); // 1.43.0 换例：23 日成了上吉，换 21 日（次吉，后面 23 日是上吉）
+  const t = await face(`#/pick?e=titou&m=2027-01&d=2027-01-21&n=${encodeURIComponent('该理发了')}&from=cal`, { tag: 'c15' });
+  const a = t.search(/1月21日[^\n]*(?:\n[^\n]*)?次吉/), b = t.search(/1月23日[^\n]*(?:\n[^\n]*)?上吉/);
   expect(a).toBeGreaterThan(-1); expect(b === -1 || a < b).toBe(true);
 });
 it('只有晚上一段的，叫人先问店里（r02-T、N16-16）', async () => {
@@ -89,10 +89,14 @@ describe('还钱那天（N32-14、15）', () => {
 });
 it('都不好的几天里，不推冲本人的，不说大凶「比别的好些」（N18-J、N32-13）', async () => {
   const { teaserOf } = await import('../server/almanac');
-  const least = (gz: string) => { const t = teaserOf('2027-01', 'chuxing', undefined, '2027-01-22', { gz }, undefined, false, '2027-01-22', undefined, 'now') as { best?: { date: string; tier: string }; least?: { date: string; tier: string } }; return t.best ?? t.least; };
-  // 有「平」、只是白天没有好钟点的，先给「平」（D-0045 第十节）；属子的不推丙午日，属申的不推壬寅日
-  expect(least('丙子')).toMatchObject({ date: '2027-01-23', tier: '平' });
-  expect(least('壬申')).toMatchObject({ date: '2027-01-27', tier: '凶' });
+  const least = (from: string, gz?: string) => { const t = teaserOf(from.slice(0, 7), 'chuxing', undefined, from, gz ? { gz } : undefined, undefined, false, from, undefined, 'now') as { best?: { date: string; tier: string }; least?: { date: string; tier: string } }; return t.best ?? t.least; };
+  // 有「平」、只是白天没有好钟点的，先给「平」（D-0045 第十节）。1.43.0 换例：1 月 24 日有好钟点了，换 2 月 22 日起（只剩 26 日是「平」）
+  expect(least('2027-02-22', '丙子')).toMatchObject({ date: '2027-02-26', tier: '平' });
+  // 都是凶的：平常推 26 日乙巳、27 日丙午，属亥的不推巳日，属子的不推午日
+  expect(least('2027-01-25')).toMatchObject({ date: '2027-01-26', tier: '凶' });
+  expect(least('2027-01-25', '乙亥')).toMatchObject({ date: '2027-01-27', tier: '凶' });
+  expect(least('2027-01-27')).toMatchObject({ date: '2027-01-27', tier: '凶' });
+  expect(least('2027-01-27', '丙子')).toMatchObject({ date: '2027-01-29', tier: '凶' });
 });
 it('交节当天第一屏写几点交（N36-B）', async () => {
   at('2027-01-05', '12:15');

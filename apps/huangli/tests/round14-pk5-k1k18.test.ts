@@ -22,7 +22,7 @@ const zOf = (date: string, ev: EventId) => {
 
 describe('K1 董公干支细判', () => {
   // 1.28.0（D-0024 第 2 点）起细判点名的事、「诸事」「百事」忌记票（原来只如实写出、不算票）
-  it('2027-01-14 搬家：细判「入宅不宜」，1.28.0 起记一票说不宜，次吉→凶', () => {
+  it('2027-01-14 搬家：细判「入宅不宜」，1.28.0 起记一票说不宜，次吉→平', () => {
     const dong = duizhaoOf('2027-01-14', 'banjia').books.find((b) => b.id === 'dong')!;
     expect(dong.verdict).toBe('忌');
     expect(dong.xi).toBeUndefined();
@@ -30,8 +30,8 @@ describe('K1 董公干支细判', () => {
     expect(dong.note).toContain('入宅、定磉拴架不宜');
     expect(dong.note).toContain('所以算不宜');
     const z = zOf('2027-01-14', 'banjia');
-    expect(z.tier).toBe('凶');
-    expect(z.no).toContain('董公选择日要览');
+    expect(z.tier).toBe('平'); // 1.43.0：「天宁」算一票宜，二宜一忌（原来一宜一忌是凶）
+    expect(z.no).toEqual(['董公选择日要览']);
     const s = plainVotes(z);
     expect(s).not.toContain('没有提到');
     expect(s).not.toContain('没算票');

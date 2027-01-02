@@ -36,7 +36,8 @@ it('立春前算上一年；「今年（未年）」按那个字认', () => {
 });
 
 it('v12-B4：安床分享点名是谁', () => {
-  const day = eventMonth('2027-06', 'anchuang', undefined, { gz: '庚午', nv: '壬申' } as Zhu).days.find((d) => d.date === '2027-06-30')!;
+  // 1.43.0 换例：6 月 30 日成了凶，不说相合；同月 6 日丙辰也是辰日、三合
+  const day = eventMonth('2027-06', 'anchuang', undefined, { gz: '庚午', nv: '壬申' } as Zhu).days.find((d) => d.date === '2027-06-06')!;
   expect(shareText({ date: day.date, eventLabel: '安床', judged: day, ev: 'anchuang', owners: { 午: '你', 申: '小林' }, jiaWord: '我家' })).toContain('和小林的生肖三合');
 });
 

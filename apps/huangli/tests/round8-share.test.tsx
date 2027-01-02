@@ -38,12 +38,12 @@ const FAM: Zhu = { gz: '壬寅', nv: '甲辰', shan: '子' };
 const FAM_O = { jiaWord: '爸妈家', fam: '家里人', owners: { 寅: '丈夫', 辰: '妻子' } };
 
 describe('S2、T1 分享升降一句：不逐级报等级，和落地页同一个「不看家里的情况」', () => {
-  it('z4、k1 搬家 2027-01-15（爸妈家新房朝南）：不说「本来算平」，补「不看家里的情况时是「凶」」，和链接 v0、免费看那天同一个数', () => {
-    const j = day('banjia', '2027-01-15', undefined, FAM);
+  it('z4、k1 搬家 2027-02-20（爸妈家新房朝南；1.43.0 换例，原 01-15 家里的情况不再抬等）：不说「本来算平」，补「不看家里的情况时是「平」」，和链接 v0、免费看那天同一个数', () => {
+    const j = day('banjia', '2027-02-20', undefined, FAM);
     const line = tierLine(j, FAM_O);
     expect(line).not.toMatch(/本来算|合看本是|降成「|升成「|升回「|最多只算「|最后是/);
     expect(line).toContain(`不看家里的情况时是「${v0Of(j)}」`);
-    expect(v0Of(j)).toBe(tierOf(day('banjia', '2027-01-15'))); // 免费（不按我家）看那天也是这一等
+    expect(v0Of(j)).toBe(tierOf(day('banjia', '2027-02-20'))); // 免费（不按我家）看那天也是这一等
     expect(say(line)).toContain('所以更好'); // 1.40.0（D-0035 F03）：搬家不再因旧书讲究叠加降等
   });
   it('换资料：一个人 2001-05-20 理发 12/30——「和小美很合，所以更好」，不写贵人（D-0023 第 25 点）', () => {

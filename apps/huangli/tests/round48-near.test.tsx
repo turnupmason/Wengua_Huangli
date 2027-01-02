@@ -78,7 +78,7 @@ it('屏上：首页小格、接着看、选日子头两行、出行看日子叫�
 it('会员那页也一样：卡上荐的那天，月历上不写「不列」，列表里排头一个（32k-5）', async () => {
   set('2027-01-06');
   const s = (await see('#/pick?e=chuxing&m=2027-01', { jia: BEN, ls: {}, member: true, tag: '会员' })).txt;
-  expect(s).toMatch(/1月15日[^月]*平/);
-  expect(s).toMatch(/共 2 天/);
+  expect(s).toMatch(/1月11日[^月]*平/); // 1.43.0：1月11日从凶升成平，成了最近能走的（原来是 1月15日）
+  expect(s).toMatch(/共 3 天/);
   expect(s).not.toMatch(/没有能用的时辰，不列|没吉时|为什么先推/);
 }, 200_000);

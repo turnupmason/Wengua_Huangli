@@ -28,7 +28,7 @@ function said(h: string, month: string): Said[] {
     const [y0] = month.split('-').map(Number);
     const date = (y ? [y] : [y0, y0 + 1, y0 - 1]).map((k) => `${k}-${pad(mo)}-${pad(d)}`).find((k) => '日一二三四五六'[new Date(`${k}T00:00:00Z`).getUTCDay()] === w)!;
     expect(date, m[0]).toBeTruthy();
-    out.push({ date, tier, only: only?.replace(/(^|；)[^；]*放假.*/, '') /* 放假另给的上班日不比 */ ?? (/(?:只有[^，<]*能用)/.exec(small ?? '')?.[0] ?? '') });
+    out.push({ date, tier, only: only?.replace(/(^|；)[^；]*放假.*/, '').replace(/^不好不坏，照常走；想挑钟点的，要到晚上\s*\d+:\d+\s*以后.*$/, '') /* 放假另给的上班日不比；出行那天只有夜里有吉时的，App 同一行只写等级、点开才说钟点（D-0047） */ ?? (/(?:只有[^，<]*能用)/.exec(small ?? '')?.[0] ?? '') });
   }
   return out;
 }

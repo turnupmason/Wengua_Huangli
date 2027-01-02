@@ -14,12 +14,13 @@ it('r24i-2、r24j-3：冲他那天，大事不列在宜栏里，底下一句说�
   const t = Z((await text('2027-01-12T08:10', '#/today?d=2027-02-21&sx=丑&from=cal' /* 从每月一条点进来的 */)).textContent);
   expect(t).toMatch(/出行远行、[^。]*等9项，书上写着宜，这天冲你，另挑日子。/);
   const yi = /宜祭祀拜神(.*?)忌理发/.exec(t)![1]!; expect(yi).not.toMatch(/出行|装修|修造|上梁|买房/);
-  expect(t).not.toMatch(/出远门(上吉|次吉|平)/); expect(t).toContain('出远门冲你'); expect(t).toContain('这天冲你，出远门另挑日子。');
+  expect(t).not.toMatch(/出远门(上吉|次吉|平)/); expect(t).toContain('出远门冲你'); expect(t).toContain('签约冲你'); expect(t).toContain('这天冲你，出远门、签约另挑日子。'); // 1.43.0：这天签约也好了，一起冲
 }, 60_000);
-it('r26i-4：「理发改天，周四可以」和下面常看那一格同一天', async () => {
-  const t = Z((await text('2027-01-12T12:30', '#/today')).textContent);
-  expect(t).toContain('理发改天，周四可以，周五更好');
-  expect(t).toMatch(/理发14日次吉/);
+// 1.43.0 换例：1 月 12 日签约成了「平」，常看那几格写当天的；换 3 月 7 日（三样当天都不合适，理发 11 日次吉、12 日上吉）
+it('r26i-4：「理发改天，下周四可以」和下面常看那一格同一天', async () => {
+  const t = Z((await text('2027-03-07T12:30', '#/today')).textContent);
+  expect(t).toContain('理发改天，下周四可以，下周五更好');
+  expect(t).toMatch(/理发11日次吉/);
 }, 60_000);
 it('r24i-6：搜拜太岁看过二月的，首页接着看二月，不推立春前的', async () => {
   const t = Z((await text('2026-12-20T08:10', '#/today', { name: '我', birth: '1998-01-15', single: true }, { 'huangli.last.v1': { e: 'qifu', d: '2026-12-20', m: '2027-02' } })).textContent);

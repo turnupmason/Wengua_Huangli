@@ -186,7 +186,7 @@ describe('30 天重走里报的（r24h-1、r10h-1、N16h、L01h-4）', () => {
     const ls = (n: string) => ({ 'huangli.picked.v1': { titou: '2026-12-27' }, 'huangli.picked.info.v1': { 'titou|2026-12-27': { n } }, 'huangli.after.v1': { [`${n}|2026-12-27`]: 'done' }, 'huangli.said': { e: 'titou', w: '染发' } });
     const hash = '#/pick?e=titou&m=2027-01'; // 搜「染发」点进来的，叫法记在 huangli.said
     expect((await face(hash, { ls: ls('染发'), tag: '染' })).split('为什么')[0]).not.toMatch(/1月1[3-6]日/); // 上回 12月27日染的，满三周是1月17日
-    expect((await face(hash, { ls: ls('理发'), tag: '剪' })).split('为什么')[0]).toMatch(/1月15日/);
+    expect((await face(hash, { ls: ls('理发'), tag: '剪' })).split('为什么')[0]).toMatch(/1月14日/);
   });
   it('返程那天问「我几点往回走」，去的那天问几点出家门（r25h-7）', async () => {
     const two = { 'huangli.picked.v1': { chuxing: ['2027-02-04', '2027-02-11'] }, 'huangli.picked.info.v1': { 'chuxing|2027-02-04': { n: '回老家' }, 'chuxing|2027-02-11': { n: '返程' } }, 'huangli.drive.v1': { far: true } };
@@ -295,25 +295,25 @@ describe('让开的那天比给的好，要说一声', () => {
     for (const member of [false, true]) expect(await face('#/pick?e=anzang', { jia, member })).toMatch(/1月11日.{0,8}上吉，但白天只有 7–9 点能用，冲主祭（\S{1,4}，属狗），没列。换人主祭，那天照用/);
     expect(await face('#/pick?e=anzang')).not.toMatch(/换人主祭/); // 没填资料的，11日本来就列着
   }, 60_000);
-  it('让开的那天排在后面、等级更高：拍照 3月6日上吉定了考试，给次吉时写明', () => {
-    const skip = ['2027-03-06'], t = teaserOf('2027-03', 'xiezhen', undefined, '2027-03-01', undefined, undefined, false, '2027-03-01', undefined, 'now', undefined, undefined, new Set(skip));
-    const rows = cardRows(t as never, { ...cardBase('xiezhen', '2027-03-01'), month: '2027-03', today: '2027-03-01', skip, skipWhy: () => '那天你定了考试', weekend: () => false });
-    expect(rows[0].day.date).toBe('2027-03-04'); expect(rows[0].note).toBe('3月6日（周六）是上吉，那天你定了考试');
+  it('让开的那天排在后面、等级更高：拍照 8月17日上吉定了考试，给次吉时写明', () => {
+    const skip = ['2027-08-17'], t = teaserOf('2027-08', 'xiezhen', undefined, '2027-08-10', undefined, undefined, false, '2027-08-10', undefined, 'now', undefined, undefined, new Set(skip));
+    const rows = cardRows(t as never, { ...cardBase('xiezhen', '2027-08-10'), month: '2027-08', today: '2027-08-10', skip, skipWhy: () => '那天你定了考试', weekend: () => false });
+    expect(rows[0].day.date).toBe('2027-08-13'); expect(rows[0].note).toBe('8月17日（周二）是上吉，那天你定了考试');
     // 这个月没有、往后才有的，前面让开的也说
     const y = teaserOf('2027-03', 'qiyue', undefined, '2027-03-01', undefined, undefined, false, '2027-03-01', undefined, 'year', undefined, undefined, new Set(['2027-03-29'])).year!;
     expect(y.passed).toEqual({ date: '2027-03-29', tier: '上吉' });
   }, 60_000);
   it('理发让开的那天，写的是定了什么', async () => {
-    at('2027-02-25T10:05');
-    expect(await face('#/pick?e=titou&m=2027-03', { ls: { 'huangli.picked.v1': { kaoshi: '2027-03-06' } } })).toMatch(/3月6日（周六）也?是上吉，那天你定了考试/);
+    at('2028-08-01T10:05');
+    expect(await face('#/pick?e=titou&m=2028-08', { ls: { 'huangli.picked.v1': { kaoshi: '2028-08-03' } } })).toMatch(/8月3日（周四）也?是上吉，那天你定了考试/);
   }, 60_000);
 });
 describe('官网按事页和 App 一样：单位、法院放假递不了的，头一张卡先给上班日', () => {
   const big = (id: string, day: string) => { const h = zeriPage(`/zeri/${id}`, false, new Date(`${day}T04:00:00Z`)).html; return h.slice(h.indexOf('class="card ans"')).replace(/<[^>]+>/g, '').replace(/\s+/g, '').slice(0, 60); };
   it('上书陈情、收养不当头给元旦，诉讼不当头给周六', () => {
-    expect(big('shangshu', '2026-12-25')).toMatch(/工作日里最近.*3月4日（周四）上吉/);
+    expect(big('shangshu', '2026-12-25')).toMatch(/工作日里最近.*3月4日（周四）次吉/);
     expect(big('susong', '2026-12-25')).toMatch(/工作日里最近.*12月30日（周三）次吉/);
-    expect(big('yangzi', '2026-12-25')).toMatch(/工作日里最近.*1月11日（周一）次吉/);
+    expect(big('yangzi', '2026-12-25')).toMatch(/工作日里最近.*1月11日（周一）上吉/);
   }, 60_000);
 });
 

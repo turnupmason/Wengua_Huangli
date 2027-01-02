@@ -35,8 +35,10 @@ describe('第 1 点：《鳌头通书》专门名单与逐日表合成一票', (
     expect([...z.yes, ...z.no]).not.toContain('鳌头通书');
     expect(z.slot).toBe('鳌头通书');
   });
-  it('满月酒 2027-01-23：1.27.0 上吉（专门名单、逐日表各一票，3 票）→ 次吉（2 部书）；1.32.0 再逢赤口降一等', () => {
-    const d = day('manyue', '2027-01-23');
+  // 1.43.0 换例：1 月 23 日天宁也算一票宜，成了上吉；2 月 14 日（甲子）仍是两部书说宜、逢赤口
+  it('满月酒 2027-02-14：1.27.0 上吉（专门名单、逐日表各一票，3 票）→ 次吉（2 部书）；1.32.0 再逢赤口降一等', () => {
+    const d = day('manyue', '2027-02-14');
+    expect(duizhaoOf('2027-02-14', 'yanke').books.find((b) => b.id === 'aotou')!.one).toBe(true);
     // 1.32.0（D-0028 Q22）：这天赤口，宴客（满月酒同）降一等，次吉→平；几部书合看仍是次吉（base），票数照旧
     expect(d.zonghe!.base).toBe('次吉');
     expect(d.zonghe!.tier).toBe('平');
@@ -49,11 +51,11 @@ describe('第 1 点：《鳌头通书》专门名单与逐日表合成一票', (
 });
 
 describe('第 2 点：《董公》干支细判点名的事记票，「百事皆吉」不记', () => {
-  it('搬家 2027-01-14（癸巳）：细判「娶亲、开张、出行、入宅…不宜」→ 记一票说不宜，次吉→凶', () => {
+  it('搬家 2027-01-14（癸巳）：细判「娶亲、开张、出行、入宅…不宜」→ 记一票说不宜，次吉→平', () => {
     const dong = duizhaoOf('2027-01-14', 'banjia').books.find((b) => b.id === 'dong')!;
     expect(dong.verdict).toBe('忌');
     expect(dong.hits[0]).toMatch(/^干支细判：/);
-    expect(day('banjia', '2027-01-14').zonghe!.tier).toBe('凶');
+    expect(day('banjia', '2027-01-14').zonghe!.tier).toBe('平'); // 1.43.0：「天宁」算一票宜，二宜一忌（原来一宜一忌是凶）
   });
   it('笼统「百事」「诸事」说忌照记（D-0010）；只笼统说吉的不记', () => {
     expect(dongXi('banjia', { xi: '诸事不利', xl: '凶' })).toEqual({ v: '忌', named: true });
@@ -93,7 +95,7 @@ describe('第 3 点：只写「破土」不算赞成安葬；另加入殓、出�
     const si = eventMonth('2026-12', 'rulian').days.find((x) => x.ganzhi[1] === '巳')!;
     expect(si.ji.some((x) => x.startsWith('重复日'))).toBe(true);
   });
-  it('只列忌、不列宜：《永吉》那一栏最多「吉」；上吉只在九星能解诸凶、又有《臞仙》说和的日子（各书无名目的事两部即上吉，同 1.13.0）', () => {
+  it('只列忌、不列宜：《永吉》那一栏最多「吉」；上吉只在九星能解诸凶、又有《臞仙》说宁的日子（各书无名目的事两部即上吉，同 1.13.0）', () => {
     for (const ev of ['rulian', 'chubin'] as Ev[])
       for (const d of eventMonth('2027-03', ev).days)
         if (d.zonghe!.tier === '上吉') expect([d.reasons.some((r) => r.startsWith('九星值')), d.zonghe!.yes.length, d.zonghe!.mapped], `${ev} ${d.date}`).toEqual([true, 2, false]);

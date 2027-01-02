@@ -525,6 +525,6 @@ describe('装修那条线（N24g-1、N24g-2、N24g-6）', () => {
     const p = await page(hash, '2027-03-08', ls, { act: async (c) => { a = [cell(c, '2027-03-09'), cell(c, '2027-03-27')]; await tap(/能早办的，看近的/)(c); await settle(c); b = [cell(c, '2027-03-09')]; } });
     expect(p.txt).toContain('装门');
     expect(a[0]).toContain('is-past'); expect(a[0]).not.toMatch(/lv-/); expect(a[1]).toMatch(/lv-/);
-    expect(b[0]).toMatch(/lv-top/);
+    expect(b[0]).toMatch(/lv-yi/); // 1.43.0：9 日上吉变次吉
   }, 60_000);
 });

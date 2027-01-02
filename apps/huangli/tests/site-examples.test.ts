@@ -14,7 +14,7 @@ it('黄历官网的事项总数、示例链接及票数与选日结果一致', (
   // 第三十三批：计票的表换成八本书封（逐本和程序对的在 round40-7.test.ts）
   expect(page).toContain('《剋择讲义》不算票，只复核忌日');
   expect(page).toContain(`「选日子」里共 ${PICK_COUNT} 件事`);
-  for (const [event, yes, no] of [['banjia', 3, 0], ['kaiye', 3, 1], ['titou', 1, 1]] as const) {
+  for (const [event, yes, no] of [['banjia', 4, 0], ['kaiye', 4, 1], ['jisi', 1, 2]] as const) {
     const day = eventMonth('2027-04', event).days[16];
     const link = `e=${event}&amp;m=2027-04&amp;d=${day.date}`;
     const card = page.split('<div class="verdict"').find(block => block.includes(link))!;
@@ -23,7 +23,7 @@ it('黄历官网的事项总数、示例链接及票数与选日结果一致', (
     expect(day.zonghe?.no).toHaveLength(no);
     // 搬家、开业逢《剋择讲义》的小忌，都是可化解、不改等级的；搬家没有别的提醒
     const kz = day.cautions.filter((c) => c.startsWith('《剋择讲义》'));
-    expect(kz.length > 0).toBe(event !== 'titou');
+    expect(kz.length > 0).toBe(event !== 'jisi');
     expect(kz.every((c) => c.includes('等级不变'))).toBe(true);
     if (event === 'banjia') expect(day.cautions).toEqual(kz);
   }
@@ -34,13 +34,13 @@ it('首屏画面、海外那段、日课单样张写的日期、等级、时辰�
   const D = '2027-04-17', leaf = leafOf(D);
   const hero = /问卦•黄历「今日」页：[^"]*/.exec(page)![0];
   expect(hero).toContain(`2027 年 4 月 17 日，周六`);
-  const tier = (e: 'banjia' | 'chuxing' | 'qiyue' | 'titou') => tierOf(eventMonth('2027-04', e).days[16]);
+  const tier = (e: 'banjia' | 'chuxing' | 'qiyue' | 'titou' | 'jisi') => tierOf(eventMonth('2027-04', e).days[16]);
   // 2026-12-24 重拍：「今日」首屏先是一句总评，再是宜、忌两栏（原来那排「这天常看」不在首屏了）。图说里点到的事，等级要对得上
-  expect([tier('banjia'), tier('chuxing'), tier('titou')]).toEqual(['上吉', '次吉', '凶']);
-  expect(hero).toContain('要请客吃饭、出远门的可以办，理发改天');
+  expect([tier('banjia'), tier('chuxing'), tier('titou')]).toEqual(['上吉', '次吉', '平']);
+  expect(hero).toContain('要请客吃饭、出远门的可以办，也适合收账报销');
   const said = /，宜([^，；]+)，忌(.+)$/.exec(hero)!;
   for (const x of said[1].split('、')) expect(leaf.yi, x).toContain(x);
-  for (const x of said[2].split('、')) expect([...leaf.ji, '理发'], x).toContain(x); // 理发不在黄历的忌栏里，是综合评级判凶后页面排进去的（上一行已核）
+  for (const x of said[2].split('、')) expect([...leaf.ji, ...(tier('jisi') === '凶' ? ['祭祀拜神'] : [])], x).toContain(x); // 祭祀不在黄历的忌栏里的话，是综合评级判凶后页面排进去的
   expect(leaf.yi).toContain('搬家入宅');
   // 好时辰国内、洛杉矶都只有未时；洛杉矶（夏令时，比北京晚 15 小时）下午 13–15 点，北京是次日 4–6 点
   const at = (shift = 0) => hoursLine(todayZiliao(D, shift).hours);
@@ -92,7 +92,7 @@ it('软件画面的说明和现行结论一致：2027 年 4 月搬家', () => {
   const days = eventMonth('2027-04', 'banjia').days;
   const on = (t: string) => days.filter((d) => tierOf(d) === t).map((d) => Number(d.date.slice(8)));
   expect(on('上吉')).toEqual([2, 17]);
-  expect(on('平')).toEqual([5, 29]);
+  expect(on('平')).toEqual([5, 20, 29]);
   expect(on('次吉')).toEqual([]);
   // 第二张（会员，第十五轮换的）：填 1987 年属兔的当家，4 月 2 日由上吉降成次吉，是他的空亡日
   expect(page.replace(/&nbsp;/g, ' ')).toContain('4 月 2 日搬家，本来是「上吉」。当家的要是 1987 年生、属兔，这天是他的「空亡」日');
@@ -101,6 +101,6 @@ it('软件画面的说明和现行结论一致：2027 年 4 月搬家', () => {
   for (const gz of ['辛卯', '癸卯', '乙卯', '己卯']) expect(tierOf(eventMonth('2027-04', 'banjia', undefined, { gz }).days[1]), gz).toBe('上吉');
   for (const x of [page, zeriPage('/zeri/banjia', false, new Date('2026-12-31T04:00:00Z'))!.html]) { expect(x).not.toMatch(/(?<!年)属兔的当家|当家人属兔/); expect(x.replace(/&nbsp;/g, ' ')).toMatch(/1987 年(?:生、属兔|属兔的)/); }
   expect([tierOf(his), JSON.stringify(his.zonghe)]).toEqual(['次吉', expect.stringContaining('本命旬空日')]);
-  expect(days[16].zonghe?.yes).toHaveLength(3);
+  expect(days[16].zonghe?.yes).toHaveLength(4);
   expect(days[16].zonghe?.no).toHaveLength(0);
 });

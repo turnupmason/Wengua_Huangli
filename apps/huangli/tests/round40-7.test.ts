@@ -24,8 +24,8 @@ describe('介绍页「从头推一遍」：每一格都是程序算的', () => {
     const era: Record<string, string> = { 玉匣记: 'B018', 协纪辨方书: 'B007', 诹吉便览: 'B066', 鳌头通书: 'B013', 臞仙肘后神枢: 'B079', 董公选择日要览: 'B015', 剋择讲义: 'B050' };
     for (const [, name, , a, b] of covers) for (const said of [a, b]) if (era[name] && said && /\d{4}|[晋唐宋元明清]/.test(said)) expect(BOOKS[era[name]].era.replace(/[为，]/g, ''), name).toContain(/\d{4}/.exec(said)?.[0] ?? said.replace('官修', '').replace('为', ''));
   });
-  it('搬家、开业、理发三件，八部书各盖什么章，和「每部书怎么说」一格不差', () => {
-    ([['banjia', '搬家'], ['kaiye', '开业'], ['titou', '理发']] as [EventId, string][]).forEach(([e, label], i) => {
+  it('搬家、开业、祭祀三件，八部书各盖什么章，和「每部书怎么说」一格不差', () => {
+    ([['banjia', '搬家'], ['kaiye', '开业'], ['jisi', '祭祀']] as [EventId, string][]).forEach(([e, label], i) => {
       const day = eventMonth('2027-04', e).days[16] as AlmanacJudgedData;
       const rows = bookRows(duizhaoOf('2027-04-17', e) as AlmanacDuizhao, day, e, label);
       const says = new Map(rows.map((r) => [r.name.replace(/[《》]/g, ''), r]));
@@ -36,8 +36,8 @@ describe('介绍页「从头推一遍」：每一格都是程序算的', () => {
         expect(stamp[1]).toBe(({ 宜: 'yi', 忌: 'ji' } as Record<string, string>)[want] ?? 'mu');
       }
       // 下面逐条写的，正好是说了话的那几部
-      const list = page.split(`<div class="verdict" id="${['move', 'open-shop', 'haircut'][i]}"`)[1].split('</ul>')[0];
-      for (const r of rows) if (r.says === 'yes' || r.says === 'no') expect(list, r.name).toContain(r.name.replace('《协纪辨方书》', '《协纪》'));
+      const list = page.split(`<div class="verdict" id="${['move', 'open-shop', 'worship'][i]}"`)[1].split('</ul>')[0];
+      for (const r of rows) if (r.says === 'yes' || r.says === 'no') expect(list, r.name).toContain(r.name.replace('《协纪辨方书》', '《协纪》').replace('《臞仙肘后神枢》', '《臞仙》'));
       expect((list.match(/<i class="yi">/g) ?? []).length, label).toBe(day.zonghe!.yes.length);
       expect((list.match(/<i class="ji">/g) ?? []).length, label).toBe(day.zonghe!.no.length);
     });
@@ -79,7 +79,7 @@ describe('择吉专页（第三十三批重做）', () => {
   });
   it('盖「宜」的章数就是下面说的几部书；大日期和等级同一个答案', () => {
     const card = html.split('class="card ans"')[1].split('</section>')[0];
-    expect(card.match(/<i>宜<\/i>/g)).toHaveLength(Number(/(\d) 部书说可以/.exec(card)![1]));
+    expect(card.match(/<i>宜<\/i>|臞仙肘后神枢<\/b><i class="shu">上吉/g) /* 《臞仙》写「上吉」，算一票宜 */).toHaveLength(Number(/(\d) 部书说可以/.exec(card)![1]));
     expect(card).toContain('1月23日（周六）');
   });
   it('字号、圆角只用定好的几种；繁体不用 PMingLiU', () => {

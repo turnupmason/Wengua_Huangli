@@ -8,7 +8,7 @@ import { skipDays } from '../src/services/ahead';
 import { TU_WANG, isTuWang } from '../server/yuxiaji';
 import { URGENT_SANG, compareZonghe, noHourDay, tierOf, type EventId } from '../src/domain/almanacShared';
 import { answerOf, zeriPage } from '../server/zeri';
-import { MONTH_TOPICS, monthPage, monthWindow, weddingPick, wedMonth, type WedYear, oneCount } from '../server/zeriMonth';
+import { MONTH_TOPICS, chiKou, monthPage, monthWindow, weddingPick, wedMonth, type WedYear, oneCount } from '../server/zeriMonth';
 import { publishedHoliday } from '../src/domain/holidayTables';
 import { WORK_FIRST } from '../src/services/pickArgs';
 import { SAMPLES } from '../src/domain/sampleSheet';
@@ -62,7 +62,15 @@ describe('第二十五轮：目录搜得到、先后说得清', () => {
     const d = eventMonth('2027-03', 'titai').days.find((x) => x.date === '2027-03-06')!;
     expect(d.zonghe!.back).toContain('正月（民间有正月不剃头的说法）'); expect(first('titai', '2027-03').date).not.toBe(d.date);
   });
-  it('请客的周末让开赤口日，丧事照远近', () => expect(teaserOf('2027-02', 'bairi', undefined, '2026-12-31').weekend?.date).toBe('2027-02-21'));
+  it('请客的周末让开赤口日：给了逢赤口的，十天里一定没有一样好又不逢的', () => {
+    for (let m = 1; m <= 12; m++) {
+      const ym = `2027-${String(m).padStart(2, '0')}`, w = teaserOf(ym, 'bairi', undefined, '2026-12-31').weekend;
+      if (!w || !chiKou('bairi', w.date)) continue;
+      const as = ['上吉', '次吉', '平'], near = eventMonth(ym, 'bairi').days.filter((d) => d.date > w.date && Date.parse(d.date) - Date.parse(w.date) <= 10 * 864e5 && [0, 6].includes(new Date(d.date).getUTCDay()) && as.includes(d.zonghe!.tier) && as.indexOf(d.zonghe!.tier) <= as.indexOf(w.tier));
+      expect(near.filter((d) => !chiKou('bairi', d.date)).map((d) => d.date), w.date).toEqual([]);
+    }
+    expect(teaserOf('2027-02', 'bairi', undefined, '2026-12-31').best?.date).toBe('2027-02-21'); // 20 日逢赤口又是元宵，给 21 日
+  });
   it('开工五天逐天写等级', () => expect(html('kaigong')).toMatch(/单按择日书看：初[四五六七八、初]+是「(大凶|凶)」/));
 });
 
@@ -76,8 +84,7 @@ describe('第二十六轮', () => {
     expect(html('')).toContain('散伙饭');
   });
   it('生肖格换了一天的，写明上面那天也是同一等', () => {
-    expect(html('jiaqu/2027-10').replace(/<[^>]+>/g, '')).toMatch(/新娘属猪[^新]*10月30日周六也是平/);
-    expect(html('jiaqu/2027-12').replace(/<[^>]+>/g, '')).toMatch(/新娘属龙[^新]*12月16日周四也是平/);
+    expect(html('jiaqu/2027-12').replace(/<[^>]+>/g, '')).toMatch(/新娘属羊[^新]*12月3日周五也是平/);
   });
   it('比较要会员、两天各查一次等级免费，都写清', () => { expect(html('jiaqu')).toContain('挑日子、比较、定稿要会员'); expect(html('jiaqu')).toContain('家里给了日子，免费查等级'); });
 });
@@ -115,7 +122,7 @@ describe('第二十七轮：择日师、丧家、编审', () => {
   it('考试那天自己就是次吉，不说往后这些天里没有', () => { expect(html('kaoshi')).toContain('在这之前没有上吉、次吉的工作日'); });
   it('装修、安门好日子在周末的月份另给工作日；调休上班写明；表里写的是先挑等级最高的，一样高就挑最早的', () => {
     const y = html('zhuangxiu').split('id="year"')[1].replace(/<[^>]+>/g, ''); expect(y).toContain('要工作日，用6月16日（次吉）'); expect(y).toContain('大陆调休上班'); expect(y).toContain('先挑等级最高的，一样高就挑最早的');
-    expect(html('anmen').split('id="year"')[1].replace(/<[^>]+>/g, '')).toContain('要工作日，用3月9日（上吉）');
+    expect(html('anmen').split('id="year"')[1].replace(/<[^>]+>/g, '')).toContain('要工作日，用12月28日（次吉）');
   });
   it('安床和入宅谁先谁后写明，给两样都合适的日子', () => { for (const p of ['banjia', 'anchuang']) { const t = html(p).replace(/<[^>]+>/g, ''); expect(t, p).toContain('安床可以和入宅同一天，也可以早几天先安好，两样都合适的有1月23日（周六）、4月17日（周六）'); expect(t).not.toContain('{{'); } });
   it('搜安财神、财神爷指到安神位；铺面指到签约；收银台有着落', () => { for (const w of ['安财神', '财神爷']) expect(keys('/huangli/zeri/chuhuo'), w).toContain(w); expect(keys('/huangli/zeri/qiyue')).toContain('铺面'); expect(html('')).toContain('摆收银台'); });
@@ -192,7 +199,6 @@ describe('冲到的是谁、放假的不写平日、搜日常词不答非所问'
     expect(text('ruxue')).not.toMatch(/19[4-7]\d年?[^。]{0,12}出生的正好相冲/);
   });
   it('放假的那天写「放假」；工作日那行写明是上班日里最近的', () => {
-    expect(text('qiyue/2027-01')).toMatch(/放假(?:平日)?1月1日（周五）元旦放假/);
     expect(text('kaiye/2027-10')).toMatch(/放假平日10月5日（周二）大陆国庆放假/);
     expect(text('qiyue/2027-02')).toContain('上班日里最近的上吉');
   });
@@ -239,13 +245,13 @@ describe('第二十八轮：农历七月、搜索词、样单', () => {
   });
   it('只有「平」的月份逐天列全，写冲什么；说了共几天的，没列的写明在哪儿看（j09、j02）', () => {
     const m3 = plain(page('/zeri/banjia/2027-03'));
-    expect(m3).toContain('可以考虑的有 5 天');
-    for (const d of ['3月4日', '3月6日', '3月8日', '3月9日', '3月29日']) expect(m3.split('这个月只有「平」')[1], d).toContain(d);
+    expect(m3).toContain('可以考虑的有 4 天');
+    for (const d of ['3月6日', '3月8日', '3月9日', '3月29日']) expect(m3.split('这个月只有「平」')[1], d).toContain(d);
     expect(m3).toContain('只有《玉匣记》说不宜；冲蛇');
     expect(plain(page('/zeri/qiyue/2027-05'))).toContain('1 天没列在这里，到月历上一天天点开看，免费');
   });
   it('大陆的放假、调休在海外收起，日子照列（j02）', () => {
-    expect(page('/zeri/tiche/2027-10')).toMatch(/cnh">工作日<\/span><span class="abo">另一天/);
+    expect(page('/zeri/tiche/2027-05')).toMatch(/cnh">工作日<\/span><span class="abo">另一天/);
     expect(page('/zeri/kaiye/2027-10')).toMatch(/cnh">放假<\/span><span class="abo">平日/);
     expect(plain(page('/zeri/jiaqu/2027-10'))).toContain('大陆国庆放假');
   });
@@ -322,11 +328,11 @@ describe('第二十八轮盲审 j21、j22、j23', () => {
   });
   it('学坐、断奶也让开冲这阵子宝宝的日子；列到的写明', () => {
     for (const ev of ['zuolan', 'duanru'] as EventId[]) expect(kidSkip(ev, '2027-01-01', 90).length, ev).toBeGreaterThan(0);
-    expect(page('zuolan')).toMatch(/2月26日（上吉，冲这阵子出生的宝宝）/);
+    expect(page('zuolan')).toMatch(/2月26日（次吉，冲这阵子出生的宝宝）/);
     expect(page('duanru')).toContain('宝宝属猴就换一天');
   });
   it('开业逢清明：大字旁边写，介意的用哪天紧跟着', () => {
-    expect(page('kaiye/2027-04')).toMatch(/4月5日（周一）上吉逢清明[^。]{0,20}这天是清明[^。]*介意的用5月24日/);
+    expect(page('kaiye/2027-04')).toMatch(/4月5日（周一）上吉逢清明[^。]{0,20}这天是清明[^。]*介意的用6月10日/);
     expect(page('kaiye/2027-04').match(/这天是清明/g)).toHaveLength(1);
   });
   it('要等晚上交节以后才算「平」的，考试页和出行页都写明', () => {
@@ -334,7 +340,7 @@ describe('第二十八轮盲审 j21、j22、j23', () => {
     expect(page('chuxing')).toContain('1月5日（周二）不好不坏，照常走；想挑钟点的，要到晚上22:10以后（那时交小寒）');
   });
   it('只有大陆调休上班的那天：写明周六，海外不显示', () => {
-    for (const ev of ['maifang', 'qiyue']) expect(html(ev), ev).toMatch(/<small class="cnh">要工作日，用[^（]*10月9日[^（]*（周六，调休上班，次吉）/);
+    for (const ev of ['caiyi', 'caishouyi']) expect(html(ev), ev).toMatch(/10月9日（周六）<\/span><small>冲兔<\/small><small class="cnh">大陆调休上班<\/small>/);
   });
   it('「更早的那天也是」只用在同一等级', () => {
     for (const ev of ['anzao', 'zhuanglian', 'anmen', 'xiuchu']) { const m = /<b class="seal[^>]*>(上吉|次吉|平)<\/b>/.exec(html(ev))![1], x = /更早的.{0,14}也是「(..?)」/.exec(page(ev))?.[1]; if (x) expect(x, ev).toBe(m); }
@@ -346,7 +352,7 @@ describe('第二十八轮盲审 j21、j22、j23', () => {
       const low = him.filter((g) => w.good!.some((b) => { const j = eventMonth(m, 'jiaqu', { bride: b, groom: g }).days.find((d) => d.date === w.date)!; return tierOf(j) !== solo[b] && !noHourDay(j); }));
       expect(w.lowHim, m).toEqual(low);
     }
-    expect(page('jiaqu/2027-02')).toContain('新郎属鼠、龙、猴：再降一等');
+    expect(page('jiaqu/2027-02')).toContain('新郎属鼠、龙、猴：比按新娘看的再低一等');
     expect(page('jiaqu/2027-02')).toContain('填上新郎的生肖，钟点可能变');
   });
 });
@@ -355,9 +361,9 @@ describe('逐页自查：说得出为什么', () => {
   const text = (ev: string) => zeriPage(`/zeri/${ev}`, false, new Date('2026-12-31T04:00:00Z'))!.html.replace(/<[^>]+>/g, '').replace(/\u2060/g, '');
   it('列到除夕、初一到初三的，写明那天是什么日子', () => {
     expect(text('famu')).toMatch(/2月5日（(上吉，)?除夕/);
-    expect(text('suxiang')).toMatch(/2月6日（(周六，)?次吉，大年初一）/);
+    expect(text('suxiang')).toMatch(/2月6日（(周六，)?上吉，大年初一）/);
   });
-  it('丧葬的事：同一等里有没讲究的，先写没讲究的', () => expect(text('saomu')).toMatch(/2月20日（周六）[^上吉]*次吉[^]*?2月23日（次吉，伏断日）/));
+  it('丧葬的事：同一等里有没讲究的，先写没讲究的', () => expect(text('chuling')).toMatch(/2月26日（周五）[^]{0,30}次吉另有2月2日（次吉，岁破）/));
   it('只列办得了这件事的岁数', () => {
     expect(text('qiusi')).not.toContain('1933');
     expect(text('guanji')).toContain('2010年出生的');
@@ -373,7 +379,7 @@ describe('第二十九轮：周末一行、只有「平」的月份、搜索', (
   const text = (u: string) => zeriPage(`/zeri/${u}`, false, new Date('2026-12-31T04:00:00Z'))!.html.replace(/<[^>]+>/g, '').replace(/\u2060/g, '');
   it('周末先给没忌讳的；更早那天只因调休跳过的，说一声', () => {
     expect(text('qiyue')).toMatch(/周末1月23日（周六）平/);
-    expect(text('jisi')).toMatch(/周末2月21日（周日）更早的2月14日（周日）也是同一等，只是大陆那天调休上班/);
+    expect(text('namao')).toMatch(/周末2月20日（周六）更早的2月14日（周日）也是同一等，只是大陆那天调休上班/);
   });
   it('按月页只有「平」的几天照日期排', () => {
     const ds = [...text('qiyue/2027-01').split('这个月只有「平」')[1].split('算不上好日子')[0].matchAll(/1月(\d+)日（/g)].map((m) => +m[1]);

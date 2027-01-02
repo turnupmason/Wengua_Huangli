@@ -3,7 +3,7 @@
  * 六票合看定等级（1.14.0，D-0010）：玉匣记专项、协纪（与诹吉便览合一票）、鳌头、臞仙逐月吉凶日、董公、历学会通；
  * 同一等级内依说宜减说忌的书数、《协纪辨方书》卷十「宜忌等第表」、大吉神、吉凶神数、臞仙等级、黄道、二十八宿依次比较排先后。
  */
-import { YUEJI_YI, duizhaoOf } from './duizhao';
+import { YUEJI_YI, duizhaoOf, quxianLevel } from './duizhao';
 import { classOf, xiangzhuOf, type Zhu } from './xiangzhu';
 import { B050_BOOK, b050Ming, b050Of, b050Why } from './b050';
 import { EVENTS, TIANZEI, isAnjinFuduan, XIU, XIU_HUN, XIU_ZANG, baishiJi, coupleChecks, dayFacts, dayHuangHei, jieInHours, judge, judgeMarriage, oldMonthFacts, wangGuiOf, type DayFacts } from './yuxiaji';
@@ -106,9 +106,9 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   for (const b of dz.books) {
     if (b.one) continue; // 1.28.0（D-0024 第 1 点）：《鳌头》逐日表和那一栏的《鳌头》专门名单合成一票（duizhao.ts AO_SLOT）
     if (b.id === 'quxian') {
-      const g = (b.grade ?? '').replace(/（.*/, '');
-      if (/和/.test(g)) yes.push(`臞仙（${g}）`);
-      else if (!/宁/.test(g)) no.push(`臞仙（${g}）`);
+      const g = (b.grade ?? '').replace(/（.*/, ''), l = quxianLevel(g);
+      if (l === '上吉') yes.push(`臞仙（${g}）`);
+      else if (l === '凶') no.push(`臞仙（${g}）`);
     } else if (b.verdict === '宜') yes.push(b.short);
     else if (b.verdict === '忌') no.push(b.short);
   }
@@ -187,7 +187,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
     -(grade ? DENG.indexOf(grade) : 0),
     big.length,
     xj.jishen.length - xj.xiongshen.length,
-    /和/.test(qx) ? 2 : /宁/.test(qx) ? 1 : 0,
+    { 上吉: 2, 中吉: 1, 凶: 0 }[quxianLevel(qx)],
     hh === '黄道' ? 1 : 0,
     xiu?.luck === '吉' ? 1 : 0,
     level === '上吉' && opt.ui !== 'zhuangxiu' ? 1 : 0, // 第九轮 X1：室内装修不借动土篇，最后一键也不看它

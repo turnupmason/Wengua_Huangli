@@ -196,7 +196,8 @@ it('开业好日子与通用日评不同，先明确开业以专项结果为准'
 }, 15000);
 
 it('官网开业示例为凶但通用忌栏未列出，仍解释专项结论', async () => {
-  const { node } = setup('kaiye', '2027-01-23', false, '2027-01', undefined, 'America/Denver');
+  // 1.43.0 换例：1 月 23 日成了「平」，换 21 日（凶，当天通用忌栏也没列开业）
+  const { node } = setup('kaiye', '2027-01-21', false, '2027-01', undefined, 'America/Denver');
   await waitFor(() => expect(node('.alm-side .leaf-sum')?.textContent)
     .toMatch(/对「开业开张」来说：凶/), { timeout: WAIT });
   expect(node('.alm-side .leaf-sum')?.textContent).not.toMatch(/下表只列|为准/); // 2026-12-17 第七批：第一句已说凶，不再绕
@@ -240,9 +241,9 @@ it.each([null, '2026-12-24'])('访客换事项时只保留主动指定的日期�
   await waitFor(() => expect(current()).toBe('2026-12-24'));
   fireEvent.click(getByText('更换事项'));
   fireEvent.click(getByText('安床', { selector: '[role=radio]' }));
-  // 1.40.0：安床不动土、叠讲究只排序，12/18（周五）回到上吉，免费预告最好的一天是 18 日
-  await waitFor(() => expect(node('.pick-sum-row.is-first' /* 第十一轮结论卡：等级最高里最早的一天 */)?.textContent).toContain('12月18日'), { timeout: WAIT });
-  const expected = date ?? '2026-12-18';
+  // 1.43.0：18 日「人和」不再算一票，和 17 日同是次吉，先列早的 17 日（1.40.0 起是 18 日上吉）
+  await waitFor(() => expect(node('.pick-sum-row.is-first' /* 第十一轮结论卡：等级最高里最早的一天 */)?.textContent).toContain('12月17日'), { timeout: WAIT });
+  const expected = date ?? '2026-12-17';
   await waitFor(() => expect(current()).toBe(expected));
   expect(node(`[data-date="${expected}"]`)?.getAttribute('aria-pressed')).toBe('true');
 }, 20000);
@@ -256,8 +257,9 @@ it('平日预告和周末候选均标注实际等级，卡片不套用吉日底�
   const teaser = node('.pick-sum')!;
   const labels = Array.from(teaser.querySelectorAll('em.seal'));
   // 第十一轮结论卡：第一行往后最近的好日子、第二行当月的「平」、第三行最近的周末好日子
-  expect(labels.map(x => x.textContent)).toEqual(['次吉', '平', '次吉']);
-  expect(labels.map(x => x.getAttribute('data-lv'))).toEqual(['次吉', '平', '次吉']);
+  // 1.43.0：4 月 8 日从次吉到了上吉
+  expect(labels.map(x => x.textContent)).toEqual(['上吉', '平', '次吉']);
+  expect(labels.map(x => x.getAttribute('data-lv'))).toEqual(['上吉', '平', '次吉']);
 });
 
 it('出生第 30 天和农历满月相邻，丁日说明要指明哪一天', async () => {

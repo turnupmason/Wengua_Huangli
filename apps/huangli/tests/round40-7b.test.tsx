@@ -19,7 +19,7 @@ const more = async (e: EventId, d: string, v: string) => {
 
 describe('照习俗定的日子不拿「大凶」当头一句', () => {
   it('正月初四开工：落地页、朋友那张卡、开工专页同一个钟点，先说照习俗', async () => {
-    const c = card('kaiye/2027-02-09'), m = await more('kaiye', '2027-02-09', '大凶');
+    const c = card('kaiye/2027-02-09'), m = await more('kaiye', '2027-02-09', '凶');
     expect(c.title).toContain('照习俗开工就好');
     expect(c.title + c.body).not.toMatch(/凶|另挑/);
     expect(c.img).toMatch(/-x\.png$/);
@@ -28,8 +28,8 @@ describe('照习俗定的日子不拿「大凶」当头一句', () => {
     expect(m.why.join()).not.toContain('照常办'); // 第一句说过了，理由里不再说一遍
     const row = /正月初四([\s\S]*?)<\/li>/.exec(zeriPage('/zeri/kaigong', false, new Date('2026-12-25T04:00:00Z'))!.html)![1];
     expect(plain(row)).toMatch(/上午 9–11 点/);
-    const h = plain(renderToStaticMarkup(<SnapMore more={m} fold={folkElse('kaiye', '大凶')} />));
-    expect(h.startsWith('新店头一次开张看这里：这天大凶理由：')).toBe(true);
+    const h = plain(renderToStaticMarkup(<SnapMore more={m} fold={folkElse('kaiye', '凶')} />));
+    expect(h.startsWith('新店头一次开张看这里：这天凶理由：')).toBe(true); // 1.43.0：正月初四从大凶升成凶
   });
   it.each([['jizao', '2027-01-30', '凶', '照习俗祭灶就好'], ['saomu', '2027-04-05', '凶', '照习俗扫墓就好'], ['jisi', '2027-01-23', '凶', '照习俗做牙就好'], ['libei', '2027-04-05', '凶', '照习俗立碑、修坟就好'], ['yanke', '2027-02-06', '平', '一家人聚餐，照常办就好']] as const)('%s %s', async (e, d, v, say) => {
     const m = await more(e, d, v);
@@ -40,7 +40,7 @@ describe('照习俗定的日子不拿「大凶」当头一句', () => {
   it('考试、看病照常去；能挑日子的照旧写等级', () => {
     expect(card('kaoshi/2027-01-12').title).toContain('照常去考');
     expect(card('qiuyi/2027-01-12').title + card('qiuyi/2027-01-12').body).not.toMatch(/凶/);
-    expect(card('banjia/2027-01-12').title).toContain('搬家：大凶');
+    expect(card('banjia/2027-01-13').title).toContain('搬家：大凶'); // 1.43.0 换例：1月12日从大凶升成凶
   });
 });
 
@@ -79,7 +79,7 @@ describe('按事、按月专页不前后打架', () => {
   });
   it('这个月还有「平」的，不说「没有合适的」；调休的周六写明上班', () => {
     expect(plain(page('jiaqu/2027-03'))).toContain('3月没有上吉、次吉，这天是「平」');
-    expect(plain(page('qiyue/2027-10'))).toMatch(/10月9日（周六）大陆调休，这天上班/);
+    expect(plain(page('qiyue/2027-10'))).toMatch(/10月9日（周六）\s*上吉[\s\S]*10月9日大陆调休上班。/); // 1.43.0：10月9日升成上吉，成了头一张卡，调休写在卡上
     expect(plain(page('qiyue/2027-07'))).toContain('7月的好日子都在周末');
   });
   it('丧事不把除夕到初三列成「也能用」；「加看」的书不是八部里已有的那部', () => {

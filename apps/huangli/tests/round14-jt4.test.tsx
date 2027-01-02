@@ -174,8 +174,8 @@ describe('J2：凶、大凶日（含正冲本人）不说「日子定了就照�
     member = true;
     seed(X16);
     localStorage.setItem('huangli.often', JSON.stringify(['chuxing', 'titou', 'qiyue', 'banjia', 'kaoshi']));
-    at(NOW);
-    const r = render(<TodayView date={NOW} onDate={() => {}} onPick={() => {}} member free={false} />);
+    at('2026-12-18'); // 1.43.0 换例（原 12-11，那天五件四件不宜，格子改写最近能挑的日子，不出这句）
+    const r = render(<TodayView date="2026-12-18" onDate={() => {}} onPick={() => {}} member free={false} />);
     await waitFor(() => expect(r.container.querySelector('.today-often-tip')).not.toBeNull(), { timeout: 10000 });
     expect(T(r, '.today-often-tip')).toMatch(/(^| \| )考试的日子是定的，照常去考，点它挑时辰。$/); // 第十一轮 r06-10：前面多一句「平」是什么意思 // D-0037 Q7 B：先说照常去，等级在格子里；iOS 终版收成一行
   }, 30000);

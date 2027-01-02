@@ -80,7 +80,7 @@ export function bookRows(d: AlmanacDuizhao, j: BookJudged, ev: EventId, lbl: str
         return xj?.verdict === b.verdict ? { name, says: 'same', what: '' } : { name, says: 'same', what: `说${b.verdict === '忌' ? '忌' : '宜'}` };
       }
       const near = v !== 'no' && b.id === 'xieji' ? NEAR_JI[ev]?.find((t) => b.ji.some((x) => x.includes(t))) : undefined;
-      const day = near ? `忌${near}` : b.id === 'quxian' ? (v === 'yes' ? '上吉' : '中吉') /* 序：「天宁、地宁、人宁临直之日为中吉」 */ : b.zd;
+      const day = near ? `忌${near}` : b.id === 'quxian' ? (v === 'yes' ? '上吉' : '中吉') /* 序：「若遇天宁、地宁、人宁临直之日乃为上吉，天和、地和、人和为中吉」 */ : b.zd;
       if (v !== 'no') return { name, says: v === 'yes' ? 'yes' : 'mute', what: '', ...((v !== 'yes' || b.id === 'quxian') && day ? { day } : {}) };
       if (b.id === 'quxian') return { name, says: 'no', what: /死/.test(b.grade ?? '') ? '说这天不好' /* 「受死」吓人（N20-7），原名在典籍里 */ : `说这天是「${(b.grade ?? '').replace(/（.*/, '')}」，不好` };
       const hits = b.note ? [] : b.hits.map((h) => h.replace(/^干支细判：/, ''));

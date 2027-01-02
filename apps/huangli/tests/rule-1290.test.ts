@@ -87,6 +87,7 @@ describe('第 2 条：丁酉乾亥四山冬至后年克换用；冬至取本年�
     const ch = nianke.changes as unknown as Record<string, [string, string]>;
     const T = ['上吉', '次吉', '平', '凶', '大凶'];
     let a = 0, b = 0;
+    const moved: string[] = [];
     for (const [k, [was, now]] of Object.entries(ch)) {
       const [shan, ev, d] = k.split('|');
       // 1.32.0（D-0028 Q05、Q07、Q08、Q34）起竖造、新安葬另看月克山家等，逢这几样的日子等级可能再降，只核其余日子
@@ -95,13 +96,21 @@ describe('第 2 条：丁酉乾亥四山冬至后年克换用；冬至取本年�
       const tier = z.why.some((w) => /^另有 \d+ 条旧书讲究说这天不宜/.test(w)) ? T[T.indexOf(z.tier) - 1] : z.tier;
       const fam = (v: typeof v1310) => (v.zonghe as Record<string, Record<string, string>>)[ev][d.slice(0, 7)]?.[+d.slice(8) - 1];
       // 不填坐山时这天这件事在 1.32.0 也变了的（董公、冲岁日、修造补忌等），同样只核其余日子
-      if (!(z.xz?.minor ?? []).some((w) => /^(月克山家|年家|日家三煞|坐山忌日)/.test(w)) && fam(v1310) !== undefined && fam(v1310) === fam(v1320)) expect(tier, k).toBe(now); // 基线只到 2028 年，2029 年的只核计数
+      if (!(z.xz?.minor ?? []).some((w) => /^(月克山家|年家|日家三煞|坐山忌日)/.test(w)) && fam(v1310) !== undefined && fam(v1310) === fam(v1320)) {
+        // 1.43.0（D-0050）《臞仙》和、宁对调：和日少一票宜，只可能更低；宁日多一票宜，只可能更高；别的日子照旧一模一样
+        const qx = duizhaoOf(d).books.find((x) => x.id === 'quxian')!.grade!, up = T.indexOf(now) - T.indexOf(tier);
+        if (/和/.test(qx)) expect(up, k).toBeLessThanOrEqual(0);
+        else if (/宁/.test(qx)) expect(up, k).toBeGreaterThanOrEqual(0);
+        else expect(tier, k).toBe(now);
+        if (up) moved.push(k);
+      } // 基线只到 2028 年，2029 年的只核计数
       expect(T.indexOf(now) < T.indexOf(was), k).toBe(true);
       if (d >= '2026-12-22' && d <= '2027-02-03') a++;
       else if (d >= '2029-12-07' && d <= '2029-12-20') b++;
       else throw new Error(`解释不了：${k}`);
     }
     expect([a, b]).toEqual([51, 32]);
+    expect(moved).toEqual(['乾|anzang|2026-12-24', '酉|anzang|2026-12-24', '酉|xiuzao|2027-01-15']); // 都是和日
   });
 });
 

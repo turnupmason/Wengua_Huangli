@@ -648,7 +648,7 @@ function Duizhao({ d, ev, yxjNo, sb, why = '', month = '', more = '', list, rows
   /** 没点名这件事、可忌相近的（买房：《协纪》忌立券交易）：单列一行，和官网同一句 */
   const nearOf = (b: AlmanacDuizhao['books'][number]) => /^忌/.exec(rows?.find((r) => r.name === `《${b.short}》` && r.says === 'mute')?.day ?? '')?.input;
   const quiet = d.books.filter((b, i) => votes[i] !== 'yes' && votes[i] !== 'no' && votes[i] !== 'merged' && !b.grade && !b.note && !b.xi && !b.zd && sb !== `《${b.short}》` && !nearOf(b));
-  const kzQuiet = !!rows?.some((r) => r.name === '《剋择讲义》' && r.says !== 'no' && !r.what) && !more;
+  const kzQuiet = !!rows?.some((r) => r.name === '《剋择讲义》' && r.says !== 'no' && !r.what && !r.day) && !more;
   return (
     <section className="alm-duizhao">
       {/* 整块折起，只露部数（第三轮 L-14：搬家页太长） */}
@@ -692,7 +692,7 @@ function Duizhao({ d, ev, yxjNo, sb, why = '', month = '', more = '', list, rows
           </li>
         )))}
         {/* 第十一轮：《剋择讲义》也算进等级，原来不在这一栏里，数不到八部 */}
-        {((k) => k && !(k.says !== 'no' && !k.what && !more) && <li>
+        {((k) => k && !(k.says !== 'no' && !k.what && !k.day && !more) && <li>
           <p className="alm-row-head"><b><BookName t={k.name} ev={ev} m={mz} /></b><span className={`alm-tag ${k.says === 'no' ? 'is-ji' : ''}`}>{tidy(k.says === 'no' ? `说不宜${lbl}` : k.day ? '有小忌' : '这天没说忌')}</span></p>
           {(k.what || k.day) && <p className="alm-src">{tidy(k.says === 'no' ? `这天${k.what}。` : k.day ? `这部书只列忌。这天的小忌：${(k.tips ?? []).join('、')}，不影响等级。` : '这部书只列忌；另有几条小提醒，不影响等级。')}</p>}
           {more && <p className="alm-src">{tidy(`${more}。不讲究的照常办。`)}</p>}

@@ -10,10 +10,11 @@ vi.mock('../src/services/api', async (orig) => ({ ...(await orig() as object), f
 afterEach(cleanup);
 
 describe('v10-N3：「N 部书里」和下面列出的本数一致', () => {
+  // 1.43.0 换例：3 月 18 日「天和」不再算一票，好多事只有一部书说到、不报总数；换 3 月 2 日「地宁」（几乎每件都有宜有忌）
   it('全部事项各一天', async () => {
     for (const { id } of EVENT_LIST) {
       const couple = id === 'jiaqu' ? { bride: '丑', groom: '亥' } : undefined;
-      const r = render(<DayDetail date="2027-03-18" event={id} couple={couple as never} member judged={null as never} checking={false} owners={{} as never} />);
+      const r = render(<DayDetail date="2027-03-02" event={id} couple={couple as never} member judged={null as never} checking={false} owners={{} as never} />);
       await waitFor(() => expect(r.container.querySelector('.alm-books'), id).toBeTruthy(), { timeout: 5000 });
       // 第三十三批：折叠标题只写「每部书怎么说」，几部宜、几部忌挪到上面结论里
       const sum = r.container.querySelector('.alm-basis')!.textContent!.replace(r.container.querySelector('.alm-duizhao')!.textContent!, '');

@@ -109,6 +109,8 @@ const yuejiYi = (event: EventId | undefined, f: DayFacts) => {
   return ns.includes('月忌日') && !ns.some((n) => n.startsWith('月破'));
 };
 
+/** 《臞仙》逐月吉凶日：天宁、地宁、人宁为上吉，天和、地和、人和为中吉，其余（建、破、天罡、河魁……）为凶（成化本神机鬼藏章序、《图书集成》本、《玉匣记》刻本三处同；D-0050 更正：此前两组录反）。 */
+export const quxianLevel = (g: string): '上吉' | '中吉' | '凶' => (/宁/.test(g) ? '上吉' : /和/.test(g) ? '中吉' : '凶');
 export function duizhaoOf(date: string, event?: EventId, f: DayFacts = dayFacts(date)): AlmanacDuizhao {
   const cell = MONTHS[String(f.monthNo)][f.ganzhi];
   const al = event ? ALIASES[event] : undefined;
@@ -116,7 +118,7 @@ export function duizhaoOf(date: string, event?: EventId, f: DayFacts = dayFacts(
   const books = ORDER.map((id) => {
     if (id === 'quxian') {
       const g = cell.quxian;
-      const level = /和/.test(g) ? '上吉' : /宁/.test(g) ? '中吉' : '凶';
+      const level = quxianLevel(g);
       return { id, title: BOOKS[id], short: SHORT[id], grade: `${g}（${level}）`, jishen: [], xiongshen: [], yi: [], ji: [], verdict: null as AlmanacDuizhao['books'][number]['verdict'], hits: [] as string[] };
     }
     const b = cell[id];

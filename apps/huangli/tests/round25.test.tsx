@@ -68,7 +68,7 @@ describe('第六批重走', () => {
     vi.setSystemTime(new Date('2027-01-21T09:30:00+08:00'));
     const near = (birth: string) => { const a = pickDefaults('chuxing', { birth, single: true } as never, '2027-01-21'); return teaserOf('2027-01', 'chuxing', a.couple, '2027-01-21', a.zhu, undefined, false, '2027-01-21', undefined, 'now'); };
     expect(near('1984-06-01')).toMatchObject({ flat: 1, days: [{ date: '2027-01-23', tier: '平' }] }); // 原来推 1月22日「凶」
-    expect(near('1992-05-05').least!.tier).toBe('凶'); // 一天「平」都没有的，照旧说相对好的那天
+    expect(near('2004-06-01').least!.tier).toBe('凶'); // 一天「平」都没有的，照旧说相对好的那天
     const f = (await see('#/pick?e=chuxing&m=2027-01&d=2027-01-23', { ls: { 'huangli.jia.v2': JSON.stringify({ cur: 0, sets: [{ name: '我家', birth: '1984-06-01', single: true }] }) }, tag: 'r25-ping' })).face.join('\n');
     expect(f).toMatch(/最近能走的，不好不坏/); expect(f).toMatch(/照常走/); expect(f).not.toMatch(/没约的另挑一天/); expect(f).not.toMatch(/1月22日（周五）[^\n]*非走不可/);
   }, 60000);

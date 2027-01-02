@@ -124,8 +124,8 @@ describe('页面', () => {
     // 过年停工那三个星期不算工期（N24g-1）：两个月的从 3月18日列起，原来是 2月23日
     expect((await see('#/pick?e=banjia', { tag: '28-reno', member: true, ls })).txt).toMatch(/从3月18日列起[\s\S]*\n2027年3月29日（周一） 次吉\n/);
     const quick = { ...ls, 'huangli.nextask.v1': { 工期: '30' } };
-    expect((await see('#/pick?e=banjia', { tag: '28-reno1', member: true, ls: quick })).txt).toMatch(/从1月25日列起，头一个好日子在3月[\s\S]*\n3月6日（周六），搬家入宅：次吉\n/);
-    expect((await see('#/pick?e=banjia', { tag: '28-reno2', member: true, ls: quick, act: async (c) => { await tap(/^‹$|上个?月/)(c); await tap(/^‹$|上个?月/)(c); } })).txt).toMatch(/\n1月25日（周一），搬家入宅：/);
+    expect((await see('#/pick?e=banjia', { tag: '28-reno1', member: true, ls: quick })).txt).toMatch(/从1月25日列起，头一个好日子在2月[\s\S]*\n2月21日（周日），搬家入宅：次吉\n/); // 1.43.0：2月21日从平升成次吉，原来是 3月6日
+    expect((await see('#/pick?e=banjia', { tag: '28-reno2', member: true, ls: quick, act: tap(/^‹$|上个?月/) /* 1.43.0：停在 2月，翻回去一次 */ })).txt).toMatch(/\n1月25日（周一），搬家入宅：/);
   }, 90_000);
   it('没填生日、刚办完一件的，App 里问要不要每晚说一声（N03f-1）', async () => {
     at('2026-12-24', 18); vi.stubGlobal('Capacitor', { isNativePlatform: () => true });

@@ -175,14 +175,14 @@ describe('分享、复制的文字和页面同一句', () => {
     jia(TWO);
     render(<Tools id="zuoxiang" />);
     fireEvent.change(screen.getByLabelText(/要办的事/), { target: { value: 'banjia' } });
-    fireEvent.change(document.querySelectorAll('input[type=date]')[1], { target: { value: '2027-01-15' } });
+    fireEvent.change(document.querySelectorAll('input[type=date]')[1], { target: { value: '2027-05-15' } }); // 1.43.0 换例：1 月 15 日成了凶，换同冲妻子的 5 月 15 日（甲午）
     click('看结果');
     await waitFor(() => expect(result()).toContain('好时辰'), { timeout: 30000 });
     const x = await copy();
     expect(x[0]).toBe('房子朝向配日子（问卦•黄历）');
-    expect(x[1]).toBe('2027年1月15日搬家入宅：次吉'); // 发到群里的先说哪天办什么事（第三十三批第 11 组第二轮），等级和页面大字同一个
-    expect(head()).toContain('1月15日：次吉');
-    expect(x).toContain('好时辰：申时（15–17 点）；酉时（17–19 点）也很好'); // 图上一条最多两行（D-0047 第 53 条）：钟点留着，「下午」「傍晚」省掉
+    expect(x[1]).toBe('2027年5月15日搬家入宅：次吉'); // 发到群里的先说哪天办什么事（第三十三批第 11 组第二轮），等级和页面大字同一个
+    expect(head()).toContain('5月15日：次吉');
+    expect(x).toContain('好时辰：未时（13–15 点）、申时（15–17 点）；酉时（17–19 点）也很好'); // 图上一条最多两行（D-0047 第 53 条）：钟点留着，「下午」「傍晚」省掉
     expect(result()).toContain('申时（15–17 点，下午）'); // 页面上照旧
     expect(x).toContain('这天冲妻子（属鼠），当天留意即可');
     for (const l of x.slice(2, -2)) if (/^这天/.test(l) && !/办「/.test(l)) expect(result()).toContain(l); // 提醒和页面一字不差
@@ -269,9 +269,9 @@ describe('分享、复制的文字和页面同一句', () => {
     click('看年月');
     await waitFor(() => expect(result()).toContain('每个月为什么这样标'), { timeout: 30000 });
     const x = await copy();
-    expect(x[1]).toBe('最好等到：2028年3月5日'); // 图上在冒号后折行，日期、「动工」都不拆
+    expect(x[1]).toBe('最好等到：2028年5月3日'); // 1.43.0：3 月 5 日「人和」不再算一票，两宜两忌成了凶，最好的换成 5 月 3 日； 图上在冒号后折行，日期、「动工」都不拆
     expect(head()).toContain(x[1].replace('：', '')); // 大字是页面头一句里的那个判断
-    expect(x[2]).toMatch(/^最近只有2027年6月3日能动工起房（稍差）；最好等2028年3月5日/); // 整句留给发出去的，页面大字只留最好的一个日子
+    expect(x[2]).toMatch(/^最近只有2027年6月3日能动工起房（稍差）；最好等2028年5月3日/); // 整句留给发出去的，页面大字只留最好的一个日子
     expect(x[3]).toBe('说的是起房（盖整栋、翻建），大门朝南'); // 图上一行放 21 个字：朝向最长的「大门朝东南偏东」也是一行，不再断成「大｜门朝南」
     expect('说的是起房（盖整栋、翻建），大门朝东南偏东'.length).toBeLessThanOrEqual(21);
     expect(x.slice(4, 7)).toEqual(['2026年：整年不宜动工', '2027年：能动，但整年稍差', '2028年：没有整年的大忌']);
@@ -333,16 +333,16 @@ describe('房子朝向配日子', () => {
     return result();
   };
   it('选日子说「酉时也很好」的，这里也说；当天冲妻子的提醒不只藏在展开里', async () => {
-    const t = await run('banjia', '2027-01-15');
+    const t = await run('banjia', '2027-05-15'); // 1.43.0 换例：1 月 15 日成了凶
     const top = t.slice(0, t.indexOf('可以这样用'));
     expect(top).toContain('申时（15–17 点，下午）');
     expect(top).toContain('酉时（17–19 点，傍晚）也很好');
     expect(top).toContain('这天冲妻子（属鼠），当天留意即可');
   }, 60000);
   it('填了时刻，也列出要避开的是哪几个时辰', async () => {
-    const t = await run('banjia', '2027-01-15', '09:30');
+    const t = await run('banjia', '2027-05-15', '09:30'); // 1.43.0 换例：1 月 15 日成了凶
     expect(t).toContain('你填的时辰');
-    expect(t).toMatch(/另有 5 个时辰要避开，看是哪几个、为什么/);
+    expect(t).toMatch(/另有 4 个时辰要避开，看是哪几个、为什么/);
     expect(t).toMatch(/避开：辰时（7–9 点，早上），和丈夫（属狗）的生肖相冲/);
   }, 60000);
 });
