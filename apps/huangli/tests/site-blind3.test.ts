@@ -432,7 +432,7 @@ describe('第十六轮盲审', () => {
   });
   it('备选日先给别的书也没说不好的', () => expect(text(html('namao'))).toContain('介意的用2月20日（次吉）'));
   it('提车翻到后面的月份，不插眼下的日子', () => {
-    for (const m of ['2027-04', '2027-12']) expect(text(html(`tiche/${m}`)), m).not.toMatch(/更早的2月5日|赶时间的/);
+    for (const m of ['2027-04', '2027-12']) expect(text(html(`tiche/${m}`)), m).not.toMatch(/更早的2月5日|赶时间的(?!可以办)/);
   });
   it('全年一览：只有「平」的和一天都没有的分开数', () => {
     const h = /<section class="card list" id="year">[^]*?<\/section>/.exec(html('kaoshi'))![0], n = (re: RegExp) => (h.match(re) ?? []).length;

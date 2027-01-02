@@ -379,7 +379,7 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview, all?: Rec
   const box = togetherCard(ev, /^(anzang|chubin)$/.test(ev) ? sameDay(ev, previews, today, all) : [], today), cta = ctaCard(`${pickUrl(ev)}${ev === 'kaoshi' ? '&zx=1' : ''}`, `打开黄历，<span class="nw">挑${esc(name.replace(/（.*/, ''))}的日子</span>`, ev); // 右边有全年一览的，这张卡放左栏，电脑上左边不空一大块
   const sibs = (ev === 'qiuyi' ? (['qifu', ...(group?.ids ?? [])] as EventId[]) : group?.ids ?? []).filter((x) => x !== ev && !HIDDEN_EVENTS.includes(x) && !together(ev)?.links.some(([, u]) => u === `${BASE}/${x}`) /* 上面「一起排」已经列了 */);
   const how = `<section class="plain"><h2>怎么挑出来的</h2>
-<p>${BOOKS_N}择日书，每一天都合起来看：说宜的越多、说忌的越少，等级越高。没有一部书说宜的也标「凶」，不一定是犯了忌。<span class="nw">《剋择讲义》</span><span class="nw">只用来查忌日。</span>${j?.zonghe?.slot ? `这件事《玉匣记》里没有，${j.zonghe.slot === '鳌头通书' /* 本来就在八部里 */ ? '看另外七部' : `加看《${j.zonghe.slot}》`}。` : ''}${ev === 'titou' ? '《玉匣记》《鳌头通书》的剃头日子原是给小孩列的，没有专给大人的，大人理发也照着看。' : ''}</p>
+<p>${BOOKS_N}择日书，每一天都合起来看：说宜的越多、说忌的越少，等级越高。「平」是有书说忌、但说宜的更多：不好不坏，可以办${sang || ZANG_EV.has(ev) ? '' : '，等得起就挑上吉、次吉'}。没有一部书说宜的也标「凶」，不一定是犯了忌。<span class="nw">《剋择讲义》</span>只用来查忌日。${j?.zonghe?.slot ? `这件事《玉匣记》里没有，${j.zonghe.slot === '鳌头通书' /* 本来就在八部里 */ ? '看另外七部' : `加看《${j.zonghe.slot}》`}。` : ''}${ev === 'titou' ? '《玉匣记》《鳌头通书》的剃头日子原是给小孩列的，没有专给大人的，大人理发也照着看。' : ''}</p>
 ${!main.includes('正好相冲') ? '' /* 卡片里没有这个词 */ : '<p>「正好相冲」指天干、地支都相冲相克，冲得最重；也有师傅把天干相同的一起避开。</p>'}
 <p>以上按北京时间算，没算你家的情况。人在海外的，农历日期照北京不变；节气、上下弦、新月满月的时刻换成当地时间，前后几天的等级可能不一样（港澳台、新加坡、马来西亚没有时差，不受影响）。${KID.has(ev) ? '宝宝的事要看宝宝的出生年，到黄历里填上，结果更准。' : `在黄历里填上${whoSay(ev).replace('和房子', '、房子')}${whoToo(ev, true)}，同一天的等级可能不同。`}${sang ? ev === 'chengfu' ? '先推荐离今天近的；逢重丧日、辰日（老口诀说「辰不哭泣」）的，日子旁边写着。' : /^(anling|hulingcuo|rulingcuo)$/.test(ev) ? '先推荐离今天近的；逢辰日（老口诀说「辰不哭泣」）、岁破（冲当年太岁）的，不先推荐。' : '丧事等不得，先推荐离今天近的。日子旁边写着「寅日」「辰日」的，老口诀说「寅不祭祀、辰不哭泣」，介意的另挑；逢岁破（冲当年太岁）、伏断日（有的书说诸事难成）的也写着' + (/^(chubin|rulian)$/.test(ev) ? '；岁破又逢复日的，不先推荐' : '') + '。这些都不影响等级。' : ''}${/^(anzang|fuzang|chubin|rulian)$/.test(ev) ? `「重丧日」和逢巳、亥的「重日」都标凶或大凶，不会推荐${/^(anzang|fuzang)$/.test(ev) ? '' : '；「复日」有的书也算重丧，介意的避开'}。` : ''}</p>
 <!--yin--><p><a class="ml" href="/huangli/#method">方法与依据 ›</a></p>${monthly ? cta : ''}</section>`; // 没有全年一览的放右栏，电脑上右边不空一大块
@@ -659,7 +659,7 @@ ${keep(body)}
 <footer><div class="in">
 <div class="ft"><p class="fb">${LOGO}<b>问卦</b></p><p>做有出处的黄历与易学应用。</p><p><a href="mailto:support@wengualabs.com">support@wengualabs.com</a></p></div>
 <nav aria-label="页脚">${keep(`<div><b>产品</b><a href="/huangli/">问卦•黄历</a><a href="${BASE}/">按事看吉日</a><a href="/meihua">问卦•梅花易数</a></div><div><b>支持</b><a href="/support#almanac">帮助</a><a href="/huangli/#faq">常见问题</a><a href="/huangli/app/gengxin">更新记录</a></div><div><b>公司</b><a href="/about">关于我们</a><a href="/terms#almanac">使用条款</a><a href="/privacy#almanac">隐私政策</a><a href="/huangli/#en" lang="en">English</a></div>`)}</nav>
-<p class="fl"><span>传统民俗文化，仅供参考。</span><span class="nw">© 2026 Wengua Labs LLC</span></p>
+<p class="fl"><span>传统民俗文化，仅供参考。</span><span class="nw">© 2026–2027 Wengua Labs LLC</span></p>
 </div></footer>
 <script>${TOP}</script>
 <script async src="/huangli/app/pick-intent.js"></script>
@@ -692,7 +692,7 @@ export const LOGO = '<svg viewBox="20 18 60 66" aria-hidden="true"><path d="M20 
 
 /** 等级怎么读：放在头一张列表底下。 */
 /** 等级章的意思；列表里没有凶的就不提。 */
-export const legend = (rows: string, /** 剪头发、种花这类小事 */ easy = false, /** 白事不说「好日子」 */ zang = false) => `<p class="legend"><span class="nw">${seal('上吉')}${seal('次吉')}${zang ? '合适' : '好日子'}</span>${rows && !/平(?:<\/b>|）|，)/.test(rows) ? '' : `<span class="nw">${seal('平')}可以考虑</span>`}${/凶<\/b>/.test(rows) ? `<span class="nw">${seal('凶')}${seal('大凶')}${easy ? '讲究的避开' : '不推荐'}</span>` : ''}${rows.includes('土王用事') ? '<span>「土王用事」是立春、立夏、立秋、立冬前约十八天，老书说忌动工，介意的避开</span>' : ''}</p>`;
+export const legend = (rows: string, /** 剪头发、种花这类小事 */ easy = false, /** 白事不说「好日子」 */ zang = false) => `<p class="legend"><span class="nw">${seal('上吉')}${seal('次吉')}${zang ? '合适' : '好日子'}</span>${rows && !/平(?:<\/b>|）|，)/.test(rows) ? '' : `<span class="nw">${seal('平')}可以考虑</span>`}${/凶<\/b>/.test(rows) ? `<span class="nw">${seal('凶')}${seal('大凶')}${easy ? '讲究的避开' : '不推荐'}</span>` : ''}${rows.includes('土王用事') ? '<span class="say">「土王用事」是立春、立夏、立秋、立冬前约十八天，老书说忌动工，介意的避开</span>' : ''}</p>`;
 
 // 样子照官网介绍页（site/huangli/index.html）和 D-0046 第七节：黑体 13／14／16／17，宋体 16／17／20／24，大标题 28／44／48（和公司首页同一套）；字重 400、600；圆角 4／10／12／16；按钮高 44 字 16，主按钮高 52 字 17。
 // 绿只给宜、吉，红只给忌、凶。弹性、网格排版的框里不直接放字（server/typeset.ts 会把字拆成几截）。tests/round40-7.test.ts 核字号、圆角。
@@ -820,11 +820,12 @@ main p a.btn{text-decoration:none}
 .rows .yd{font:400 17px/1.5 var(--song);font-variant-numeric:lining-nums}
 .rows .yd.none{font:400 16px/1.6 var(--sans);color:var(--mo-3)}
 .rows small{display:block;font:14px/1.6 var(--sans);color:var(--mo-2)}
-.rows .wide{grid-column:1/-1;margin-top:4px}
+.rows .wide{grid-column:1/-1;margin-top:4px}.rows .wide .nw{display:inline-block;max-width:100%;white-space:normal} /* 放得下不拆，放不下就在里头折行 */
 .rows small.only{color:var(--jin)}
 .rows small.hrs{font-size:16px;font-weight:600;color:var(--mo)}
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule);font:14px/1.6 var(--sans);color:var(--mo-3)}
 .legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.legend .say{display:block;white-space:normal}
 .legend .seal{padding:0 6px;font-size:13px}
 .src{font-size:13px;color:var(--mo-3)}
 
@@ -845,7 +846,7 @@ main p a.btn{text-decoration:none}
 
 /* 十二生肖一格一个：找到自己那格就是答案 */
 .zoo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.zoo :is(a,div){display:grid;align-content:center;justify-items:center;gap:2px;min-height:88px;height:100%;padding:8px 4px;border:1px solid var(--rule-2);border-radius:12px;background:var(--card);text-align:center}
+.zoo :is(a,div){display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;gap:2px;min-height:88px;height:100%;padding:8px 4px;border:1px solid var(--rule-2);border-radius:12px;background:var(--card);text-align:center}
 .zoo .nm{font:400 17px/1.4 var(--song);letter-spacing:.04em}
 .zoo .desc{font:14px/1.5 var(--sans);color:var(--mo-2)}
 .zoo .seal{margin-top:2px;font-size:13px}

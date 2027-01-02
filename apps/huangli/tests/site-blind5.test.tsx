@@ -160,7 +160,7 @@ describe('领证：图好记的那天、这个月没有的生肖、各月是哪�
   for (const m of monthWindow(today)) wed[`${m}c`] = wedMonth(m, true);
   const text = (m: string) => monthPage(L, m, today, wed).body.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]*>/g, '');
   it('2 月 14 日、5 月 20 日照实写上不上班、按书看怎么样', () => {
-    expect(text('2027-02')).toContain('想2月14日去领的：那天周日，大陆调休上班，去以前先问当地民政局开不开；按书看，十二个生肖都算不上好日子。图这天好记的，照常去。');
+    expect(text('2027-02')).toContain('想2月14日去领的：那天周日，大陆调休上班，去以前先问当地民政局开不开；按书看，对哪个生肖都算不上好日子。图这天好记的，照常去。');
     expect(text('2027-05')).toContain('想5月20日去领的：按书看');
     expect(text('2027-03')).not.toContain('去领的：');
     expect(zeriPage('/zeri/', false, new Date('2026-12-31T04:00:00Z')).html).toMatch(/lingzheng\/2027-02"[^]{0,60}2月14日(?:<[^>]+>)*领证/);
