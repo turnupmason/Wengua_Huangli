@@ -39,12 +39,12 @@ function DaysSay({ days, say = '', hour, cut, near, pick }: { days: string[]; sa
     const list = (ys: typeof xs) => ys.slice(0, 4).map((x) => md(x.d)).join('、'), good = xs.filter((x) => x.good), bad = xs.filter((x) => x.bad);
     if (one) {
       const x = xs[0], d = md(x.d), next = near ? good.filter((y) => y !== x).slice(0, 3) : [];
-      return `${near ? `今天（${d.replace(/（.*/, '')}）` : say.replace(/[号日]?$/, '日') === d.replace(/（.*/, '') ? `${d}：` : `${say}是${d}：`}${x.bad ? `老黄历说这天大事不宜，${near ? '这种小事照办' : '小事照办，日子定了的也照办；想图个顺，前后错开一天' /* 接亲、出海也走这一行，不说成小事 */}。` : x.good ? '是黄道日，顺，照办就好。' : '平平常常，照办就好。'}${hour ? (g.length ? `钟点挑 ${g.join('、')}。` : days[0] === day ? '今天好的钟点已经过了，照你方便。' : '钟点照你方便。') : ''}${next.length ? `往后想图个顺，最近的是${list(next)}。` : ''}`;
+      return `${near ? `今天（${d.replace(/（.*/, '')}）` : say.replace(/[号日]?$/, '日') === d.replace(/（.*/, '') ? `${d}：` : `${say}是${d}：`}${x.bad ? `老黄历说这天大事不宜，${near ? '这种小事照办' : '小事和定好的日子照办，能改的前后错开一天' /* 接亲、出海也走这一行，不说成小事 */}。` : x.good ? '是黄道日，顺，照办就好。' : '不好不坏，照办。'}${hour ? (g.length ? `钟点挑 ${g.join('、')}。` : days[0] === day ? '今天好的钟点已经过了，照你方便。' : '钟点照你方便。') : ''}${next.length ? `往后最近的好日子是${list(next)}。` : ''}`;
     }
     const lead = `${say}${cut ? '，先看头两周' : ''}：`, but = bad.length ? `${list(bad)}${bad.length > 4 ? '这几天' : ''}老黄历说大事不宜，能错开就错开` : '';
-    if (pick && xs.length < 5) return `你问的${xs.map((x) => `${md(x.d)}${x.bad ? '老黄历说大事不宜' : x.good ? '是黄道日，顺' : '平平常常'}`).join('；')}。${good.length ? `就挑${md(good[0].d)}。` : '哪天方便哪天去。'}`;
+    if (pick && xs.length < 5) return `你问的${xs.map((x) => `${md(x.d)}${x.bad ? '老黄历说大事不宜' : x.good ? '是黄道日，顺' : '不好不坏'}`).join('；')}。${good.length ? `就挑${md(good[0].d)}。` : '哪天方便哪天去。'}`;
     if (good.length) return `${lead}想图个顺，挑${list(good)}${but && `；${but}`}。`;
-    return `${lead}${bad.length === xs.length ? '老黄历说这几天大事都不宜，平常小事照办，不急的往后放一放' : but ? `没有特别顺的。${but}，别的日子平平常常，照办就好` : '没有特别顺的，哪天都平平常常，照办就好'}。`;
+    return `${lead}${bad.length === xs.length ? '老黄历说这几天大事都不宜，小事照办，不急的往后放' : but ? `没有特别顺的。${but}，别的日子不好不坏，照办就好` : '没有特别顺的，哪天都不好不坏，照办就好'}。`;
   });
   return r.dataKey === k && r.data ? <p className="alm-why-note" role="status">{tidy(r.data)}</p> : null;
 }

@@ -1,0 +1,1339 @@
+[
+ {
+  "at": "src/ui/dianji/DianjiBook.tsx:176",
+  "old": "书里的吉日多用干支写，今天是${dayGz(localDate())}日；表里带框、带虚线的干支点得开，能看下一次轮到这个干支那天的黄历。",
+  "new": "今天是${dayGz(localDate())}日。表里带框、带虚线的干支可以点，看下一次轮到它那天的黄历。",
+  "why": "前半句是铺垫，绕",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/DianjiBook.tsx:489",
+  "old": "老书写得重，是古人的说法，不用当真；梦见它不是真要出事。",
+  "new": "老书写得重，梦见它不是真要出事。",
+  "why": "「不用当真」和后半句一个意思",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/DianjiBook.tsx:491",
+  "old": "书里叫「想梦」：忽吉忽凶，好坏都不用当真。",
+  "new": "书里叫「想梦」，好坏都不用当真。",
+  "why": "「忽吉忽凶」前后接不上",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/DianjiBook.tsx:524",
+  "old": "正在检索，第一次要几秒，之后就快了。",
+  "new": "正在查，第一次要几秒。",
+  "why": "「之后就快了」是给自己找补",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/DianjiView.tsx:268",
+  "old": "照古书的老方法算一件具体的事，结论用白话说。",
+  "new": "",
+  "why": "下面每张卡片都写着算什么，这句没信息",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/Markdown.tsx:804",
+  "old": "这里只找这一篇的标题，这句不拿去找。",
+  "new": "这里只找这一篇的标题。",
+  "why": "后半句是系统自言自语",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/Markdown.tsx:654",
+  "old": "〔某?〕是字迹模糊、按字形认的字，不敢说一定对",
+  "new": "〔某?〕是字迹模糊、按字形认的字，可能有误",
+  "why": "「不敢说一定对」是口头找补",
+  "sure": 1
+ },
+ {
+  "at": "src/ui/dianji/ToolPage.tsx:22",
+  "old": "，每项按书中的方法算，用白话讲清楚。",
+  "new": "。",
+  "why": "空话，不说也不少什么",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/toolKit.tsx:246",
+  "old": "网络有点慢，还在查，可以接着等",
+  "new": "网络有点慢，还在查",
+  "why": "「可以接着等」是废话",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/toolKit.tsx:419",
+  "old": "这要用罗盘细量，手机常差几度，定不了；没细量过的选第一项。",
+  "new": "手机常差几度，要用罗盘量；没量过的选第一项。",
+  "why": "绕着说",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/AnzaoTool.tsx:191",
+  "old": "；可${z.lu}正好冲她的生肖，两说相反，这里按避开算，稳妥些。",
+  "new": "；可${z.lu}正好冲她的生肖，还是避开。",
+  "why": "「两说相反，这里按避开算」是讲系统怎么处理",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/BenmingIntro.ts:5",
+  "old": "选性别才排得出值年星；不选，别的照样看得到。",
+  "new": "选性别才排得出值年星。",
+  "why": "后半句不说也知道",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/BenmingTool.tsx:215",
+  "old": "这一年不用担心太岁，照常过就好。",
+  "new": "",
+  "why": "大字刚说「不犯太岁」，又说一遍",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/BenmingTool.tsx:215",
+  "old": "老说法里这一年做事宜稳当些，别的照常。",
+  "new": "老说法里这一年做事宜稳当些。",
+  "why": "「别的照常」没信息",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/BenmingTool.tsx:215",
+  "old": "不用怕，比本命年、冲太岁轻得多，照常过。",
+  "new": "比本命年、冲太岁轻得多。",
+  "why": "「不用怕」「照常过」是安慰话；下一行又说一遍「比值太岁、冲太岁轻」",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/BenmingTool.tsx:217",
+  "old": "太岁），比值太岁、冲太岁轻",
+  "new": "太岁）",
+  "why": "紧挨着上一句已说过轻得多",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/BenmingTool.tsx:243",
+  "old": "平常过日子，民间多是这一年做事稳当些，拜一拜太岁，求个心安。",
+  "new": "",
+  "why": "上面结论和「可以这样做」都说过了，第三遍",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/BenmingTool.tsx:230",
+  "old": "老习俗是年初去庙里拜太岁，求个心安。",
+  "new": "老习俗是年初去庙里拜太岁。",
+  "why": "「求个心安」是套话",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/BenmingTool.tsx:249",
+  "old": "是旧时民俗，图个心安就好。",
+  "new": "",
+  "why": "前面已说「老规矩」，后半是套话",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/ChuxingIntro.ts:16",
+  "old": "路上平安还要看天气和交通。",
+  "new": "",
+  "why": "谁都知道的话（note 为空时页脚不出这行）",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/ChuxingTool.tsx:225",
+  "old": "网络可能断了或太慢，连上网后这里显示「选日子」里「出行」这一天的结论。方向和老书的说法不用联网，下面照列，仅供参考。",
+  "new": "网络断了或太慢，这天出行的结论没取到。下面的方向和老书说法照样能看。",
+  "why": "讲系统哪部分联网，啰嗦",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/ChuxingTool.tsx:226",
+  "old": "，路上多留心就好。在附近走动照常。",
+  "new": "。在附近走动照常。",
+  "why": "「路上多留心就好」是套话",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/ChuxingTool.tsx:249",
+  "old": "八个方向书上都有忌讳。讲究方向的人才看，不讲究的照常走。",
+  "new": "八个方向书上都有忌讳，不讲究的照常走。",
+  "why": "一件事正反说两遍",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/ChuxingTool.tsx:255",
+  "old": "；「煞」是这天冲煞在哪边，和走哪边是两套说法。",
+  "new": "；「煞」说的是这天冲煞在哪边，和走哪边无关。",
+  "why": "「两套说法」是解释系统",
+  "sure": 1
+ },
+ {
+  "at": "src/ui/dianji/tools/ChuxingTool.tsx:235",
+  "old": "出行专书另有一说，这天不看好这一边${hourBad ? `，${runZhi}时也不宜往这边` : ''}，仅供参考。",
+  "new": "讲出行的书不看好这天走这一边${hourBad ? `，${runZhi}时也不宜` : ''}。",
+  "why": "「另有一说…仅供参考」是找补",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/ChuxingTool.tsx:259",
+  "old": "讲出行的书里另有一说，仅供参考：",
+  "new": "讲出行的书另有一说：",
+  "why": "「仅供参考」全站页脚已有",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/ChuxingTool.tsx:272",
+  "old": "这几样有好有坏，只作参考，不影响上面的大字。",
+  "new": "",
+  "why": "和「只说明，不加分」同一种自言自语",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/ChuxingTool.tsx:287",
+  "old": "两说不一，这里算「平」。",
+  "new": "两说不一，图上标「平」。",
+  "why": "「这里算」是讲系统怎么算",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/ChuxingTool.tsx:303",
+  "old": "这一处这天不宜安床、扫屋，和出门无关。",
+  "new": "这一处这天不宜安床、扫屋。",
+  "why": "自己说了「和出门无关」，整条放在出行页其实可删",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/ChuxingTool.tsx:306",
+  "old": "灰字的这天不拿来挑，缘由写在后面。",
+  "new": "灰字的这天别用，缘由写在后面。",
+  "why": "「不拿来挑」是说系统怎么挑",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/ChuxingTool.tsx:307",
+  "old": "书上说顺的还有${lost}，这天不拿来挑。",
+  "new": "书上说顺的还有${lost}，这天别用。",
+  "why": "同上",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/ChuxingTool.tsx:307",
+  "old": "书上说顺的白天时辰是${lost}，这天都不拿来挑",
+  "new": "书上说顺的白天时辰是${lost}，这天都别用",
+  "why": "同上",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/DayTool.tsx:120",
+  "old": "下面几部老书没说这天特别好，也没说不好。",
+  "new": "",
+  "why": "等于没说",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/DayTool.tsx:148",
+  "old": "只是这一部书的说法；大字是几部书合看以后的",
+  "new": "只是这一部书的说法",
+  "why": "后半句是解释页面怎么来的",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/DayTool.tsx:151",
+  "old": "《禽星易见》另有一说，书里说诸事不宜，仅供参考",
+  "new": "《禽星易见》说诸事不宜",
+  "why": "「另有一说」「仅供参考」是找补",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/DayTool.tsx:146",
+  "old": "，以这个为准",
+  "new": "",
+  "why": "同一格里没有别的说法可比，指代不清",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/DayTool.tsx:162",
+  "old": "生日、纪念日在这天，图个好彩头。",
+  "new": "",
+  "why": "没信息的凑数话",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/DayTool.tsx:162",
+  "old": "老书说的是办大事，生日、纪念日碰上这天不必在意。",
+  "new": "生日、纪念日碰上这天不必在意。",
+  "why": "前半句是解释",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/DayTool.tsx:167",
+  "old": "各书各说各的，和最上面的结论不一样时，以最上面的为准。",
+  "new": "和上面的结论不一样时，以上面的为准。",
+  "why": "「各书各说各的」废话",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/DonggongTool.tsx:287",
+  "old": "开工、上梁放在下面标「稍差」的月份，不算大忌；标「不宜」的月份不开工。",
+  "new": "开工、上梁放在下面标「稍差」的月份；标「不宜」的月份不开工。",
+  "why": "「不算大忌」上一段刚说过",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/DonggongTool.tsx:289",
+  "old": "标「稍差」的月份不算大忌，实在要用也可以；能等的，用${",
+  "new": "急着用的，「稍差」的月份也行；能等的，用${",
+  "why": "「不算大忌」全页说了四五遍",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/DonggongTool.tsx:277",
+  "old": "；有小的不利，不算大忌",
+  "new": "",
+  "why": "前面已标「稍差」，图例里也解释了",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/DonggongTool.tsx:347",
+  "old": "没有整月的大忌，可以用",
+  "new": "没有整月的大忌",
+  "why": "「可以用」标记「平」已说",
+  "sure": 1
+ },
+ {
+  "at": "src/ui/dianji/tools/DonggongTool.tsx:361",
+  "old": "「也提到的凶星」「另有一说」只照录，不影响上面每个月的标记。",
+  "new": "",
+  "why": "自言自语，和「只说明，不加分」一样",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/DonggongTool.tsx:361",
+  "old": "这一段照录书上列的吉星、凶星，主要给择日师傅核对。几个词：",
+  "new": "给择日师傅核对用。几个词：",
+  "why": "标题已写「给懂行的人看」「吉星凶星细目」",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/DreamTool.tsx:296",
+  "old": "梦多和白天的经历、心情有关，不是预告，也不是你做错了什么。",
+  "new": "梦多和白天的经历、心情有关，不是预告。",
+  "why": "过度体贴，硬加的安慰",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/DreamTool.tsx:340",
+  "old": "几百年前的人常拿梦说生死、官司，写的是那时候的担心，不是说你家要出事。当老话看就好。",
+  "new": "古人常拿梦说生死、官司，不是说你家要出事。",
+  "why": "「不是…是…」加「当老话看就好」，说了三遍",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/DreamTool.tsx:466",
+  "old": "原话写得更细，这里只按这几个字看，说法会差一点。想解自己的梦，点上面的「改」。",
+  "new": "这是按朋友写的几个字解的。想解自己的梦，点上面的「改」。",
+  "why": "「说法会差一点」是给自己找补",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/DreamTool.tsx:559",
+  "old": "这里只找梦里的东西，这句不拿去找。",
+  "new": "这里只找梦里的东西。",
+  "why": "后半句是系统自言自语",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/JiemengIntro.ts:5",
+  "old": "可以这样用：梦提醒你的一两件小事。",
+  "new": "梦提醒你的一两件小事。",
+  "why": "「可以这样用」接不上",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/GuanshaIntro.ts:5",
+  "old": "按两部旧通书查一查，了解旧俗。",
+  "new": "按两部旧通书查一查。",
+  "why": "「了解旧俗」空话",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/GuanshaTool.tsx:133",
+  "old": "关煞是旧时看小孩子的说法，不用放在心上。",
+  "new": "",
+  "why": "大字刚说「长大了就不论」，下面又有「说的都是小时候的事」",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/GuanshaTool.tsx:133",
+  "old": "不用特别做什么，照常带孩子就好。",
+  "new": "",
+  "why": "大字已说没有关煞",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/GuanshaTool.tsx:135",
+  "old": "老书只列了时辰，没说要做什么，平常照看就好。",
+  "new": "老书只列了时辰，没说要做什么。",
+  "why": "「平常照看就好」套话",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/GuanshaTool.tsx:196",
+  "old": "家里老人问起犯了什么关，可以把这页给他们看，求个心安。",
+  "new": "",
+  "why": "没用的建议，凑数",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/GuanshaTool.tsx:197",
+  "old": "这些和孩子的健康无关；身体不舒服，去看医生。",
+  "new": "身体不舒服，去看医生。",
+  "why": "「和孩子的健康无关」本页已有一处（151 行）",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/GuanshaTool.tsx:202",
+  "old": "上面的叮嘱，有的是书里写的，有的是看这个关的名字说的。",
+  "new": "",
+  "why": "解释页面怎么写出来的；这句若要留作来源说明可不动",
+  "sure": 1
+ },
+ {
+  "at": "src/ui/dianji/tools/GuanshaTool.tsx:203",
+  "old": "下面是书里的旧名字，有的听着吓人，只是从前的叫法。",
+  "new": "下面是书里的旧名字，有的听着吓人。",
+  "why": "「只是从前的叫法」重复「旧名字」",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/HehunIntro.ts:11",
+  "old": "「选日子」里的「婚嫁」把两人的生肖和对新人不利的月份都算进去，一天天细看后最近的上吉、次吉日子。",
+  "new": "按两人的生肖挑、避开对新人不利的月份，离现在最近的上吉、次吉日子。",
+  "why": "句子不通（主语和后半接不上），又在讲系统怎么算",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/HehunIntro.ts:14",
+  "old": "合不合，最要紧的还是两人处得来。",
+  "new": "",
+  "why": "「处得来最要紧」整页说了六七遍",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/HehunTool.tsx:94",
+  "old": "有合的也有要留意的，两人处得来最要紧",
+  "new": "有合的，也有要留意的",
+  "why": "同上，套话",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/HehunTool.tsx:94",
+  "old": "几种合婚法说法不一，两人处得来最要紧",
+  "new": "几种合婚法说法不一",
+  "why": "同上",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/HehunTool.tsx:94",
+  "old": "大多平常，${heed}，两人处得来最要紧",
+  "new": "大多平常，${heed}",
+  "why": "同上",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/HehunTool.tsx:94",
+  "old": "要留意的多一些，两人处得来最要紧",
+  "new": "要留意的多一些",
+  "why": "同上；这四句留一处即可",
+  "sure": 1
+ },
+ {
+  "at": "src/ui/dianji/tools/HehunTool.tsx:46",
+  "old": "老说法，看看就好",
+  "new": "老说法",
+  "why": "「看看就好」套话",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/HehunTool.tsx:371",
+  "old": "（${GONG_OFTEN[/(.等)婚$/.exec(it.short)?.[1] ?? '上等']}）",
+  "new": "",
+  "why": "「十对里约有四对是这样」和创始人点名的「一个月里约一半日子都这样」是同一种话，99 行三句连同删掉",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/HehunTool.tsx:99",
+  "old": "十对里约有四对是这样",
+  "new": "",
+  "why": "同上",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/HehunTool.tsx:99",
+  "old": "四对里约有一对是这样",
+  "new": "",
+  "why": "同上",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/HehunTool.tsx:446",
+  "old": "按两人的生肖和出生年一天天细看，${since}三年里只找到这一天上吉、次吉：",
+  "new": "按两人的生肖和出生年，${since}三年里只有这一天是上吉、次吉：",
+  "why": "「一天天细看」「只找到」是讲系统在忙",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/HehunTool.tsx:447",
+  "old": "按两人的生肖和出生年一天天细看，",
+  "new": "按两人的生肖和出生年，",
+  "why": "同上",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/HehunTool.tsx:448",
+  "old": "合婚看的是两人合不合，婚期另要一天天挑：${since}三年没有上吉、次吉的日子。婚嫁要同时照顾两人的生肖、出生年和对新人不利的月份，都能避开的日子本来就少。",
+  "new": "按两人的生肖和出生年，${since}三年没有上吉、次吉的日子。",
+  "why": "前后两句都是替自己解释为什么没有",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/HehunTool.tsx:471",
+  "old": "老书也说单凭哪一项都不能下结论。",
+  "new": "",
+  "why": "下面 481、487 又各说一遍「不能单凭」，留 487 一处",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/HehunTool.tsx:481",
+  "old": "这一条只看出生年，和你们同年生的人都一样，是合婚里最粗的一层；老书说要看两人整个八字，不能单凭生肖说不合。",
+  "new": "这一条只看出生年，是合婚里最粗的一层。",
+  "why": "同一个意思说了三遍",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/HehunTool.tsx:487",
+  "old": "已经结婚的，照常过日子。",
+  "new": "",
+  "why": "废话",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/HehunTool.tsx:487",
+  "old": "照常相处就好。",
+  "new": "",
+  "why": "废话",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/HehunTool.tsx:487",
+  "old": "想结婚照常结，婚期挑个好日子就行。",
+  "new": "婚期挑个好日子就行。",
+  "why": "「想结婚照常结」硬凑口语",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/HehunTool.tsx:488",
+  "old": "先处着，合得来最要紧。到谈婚事时，",
+  "new": "到谈婚事时，",
+  "why": "套话，又一遍「最要紧」",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/HehunTool.tsx:530",
+  "old": "只当参考：选日子不因此降等，只是同样等级的日子排在后面。",
+  "new": "",
+  "why": "和「只说明，不加分」一模一样的自言自语",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/HehunTool.tsx:532",
+  "old": "挑具体哪一天还要看两人的生肖和当天的宜忌，所以大利月里不一定有好日子，别的月份也可能有。",
+  "new": "大利月里不一定天天好，别的月份也可能有好日子。",
+  "why": "前半句讲怎么算",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/QimingIntro.ts:13",
+  "old": "五格是近代的算法，只作参考；名字最后还要念着顺、意思好。",
+  "new": "五格是近代才有的算法，名字还要念着顺、意思好。",
+  "why": "「只作参考」找补",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/QimingTool.tsx:418",
+  "old": "书上要笔画数都吉、读音也顺，${rf.xing}姓",
+  "new": "笔画数都吉、读音也顺的，${rf.xing}姓",
+  "why": "绕；后接「…里合得上的就这么多」",
+  "sure": 1
+ },
+ {
+  "at": "src/ui/dianji/tools/QimingTool.tsx:486",
+  "old": "有两本起名书说三才不如笔画数要紧，不必为它改名。名字主要看意思、读音和字形。",
+  "new": "有两本起名书说三才不如笔画数要紧，不必为它改名。",
+  "why": "「看意思、读音和字形」三个分支都说一遍",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/QimingTool.tsx:487",
+  "old": "家里老人常看这个，所以列出来，当个参考就好。",
+  "new": "",
+  "why": "解释为什么显示，典型自言自语",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/QimingTool.tsx:487",
+  "old": "笔画算法只作参考，名字好不好，主要看意思、读音和字形。",
+  "new": "名字好不好，主要看意思、读音和字形。",
+  "why": "「只作参考」找补",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/QimingTool.tsx:495",
+  "old": "另一种算法，和上面的笔画数分开看。",
+  "new": "",
+  "why": "讲页面怎么摆",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/QimingTool.tsx:501",
+  "old": "和家人一起把两三个名字念一念、写一写，再比较。",
+  "new": "",
+  "why": "凑数的建议",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/QimingTool.tsx:599",
+  "old": "《姓名判断术批判》认为凭笔画断吉凶没有根据，断语看看就好。",
+  "new": "《姓名判断术批判》认为凭笔画断吉凶没有根据。",
+  "why": "「看看就好」套话",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/QimingTool.tsx:674",
+  "old": "，和平时手写的笔画数不一样是正常的",
+  "new": "",
+  "why": "159 行已说过同一句",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/ShendanTool.tsx:81",
+  "old": "信的人这天念一遍，求个消灾积福，不念也没关系。",
+  "new": "信的人这天念一遍，求消灾积福。",
+  "why": "「不念也没关系」废话",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/ShendanTool.tsx:103",
+  "old": "吃十斋的，每月有十天。两样都行。",
+  "new": "吃十斋的，每月有十天。",
+  "why": "「两样都行」废话",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/ShendanTool.tsx:199",
+  "old": "这句不拿去查。平常的神名，换个写法就能查。",
+  "new": "换成神佛的名字再查。",
+  "why": "系统自言自语，后半句不通",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/ShendanTool.tsx:239",
+  "old": "这天照常过就好。",
+  "new": "",
+  "why": "大字已说没有神诞、不是斋日",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/ShendanTool.tsx:348",
+  "old": "民间一年拜三次观音，多的一次是农历九月十九（出家日）；《玉匣记》只记了上面这两次，所以没列。",
+  "new": "民间还在农历九月十九（出家日）拜观音，《玉匣记》没记。",
+  "why": "「所以没列」是给自己解释",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/SuyaoTool.tsx:113",
+  "old": "两卷说法相反，照常过就好；《选择》说的和卷上一样。",
+  "new": "两卷说法相反；《选择》说的和卷上一样。",
+  "why": "「照常过就好」套话",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/SuyaoTool.tsx:256",
+  "old": "；已经定好的照常去，不用怕。",
+  "new": "；已经定好的照常去。",
+  "why": "「不用怕」过度体贴",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/SuyaoTool.tsx:256",
+  "old": "。已经定好的照常去，不用怕。",
+  "new": "。已经定好的照常去。",
+  "why": "同上",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/SuyaoTool.tsx:257",
+  "old": "这一周没有特别顺、也没有特别要缓的日子，照常过就好。",
+  "new": "这一周没有特别顺、也没有特别要缓的日子。",
+  "why": "「照常过就好」套话",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/SuyaoTool.tsx:265",
+  "old": "性情是书里说的，看看就好。",
+  "new": "",
+  "why": "前面已写「《宿曜经》说」",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/SuyaoTool.tsx:269",
+  "old": "为准；宿曜多一个参考就好。",
+  "new": "为准。",
+  "why": "找补的话",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/SuyaoTool.tsx:276",
+  "old": "没连上网，上面只是经书的说法，还没和黄历对过；要办这些事，以选日子为准。",
+  "new": "没连上网，还没和黄历对过。",
+  "why": "222 行同屏已说，一句话绕三层",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/SuyaoTool.tsx:292",
+  "old": "书里这一节讲的是交朋友；一家人处得好不好，还是看平日。",
+  "new": "书里这一节讲的是交朋友。",
+  "why": "空话",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/SuyaoTool.tsx:292",
+  "old": "这里讲的是交朋友合不合，不是婚配；两人怎样相处，还是看平日的为人。",
+  "new": "这里讲的是交朋友合不合，不是婚配。",
+  "why": "空泛总结",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/WenchangIntro.ts:13",
+  "old": "考得好靠平时用功和考前休息好。",
+  "new": "",
+  "why": "大道理（note 为空时页脚不出这行）",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/WenchangTool.tsx:204",
+  "old": "孩子还小，先知道以后书桌放哪边就好，不用挑日子。",
+  "new": "孩子还小，不用挑日子。",
+  "why": "前半句已说「以后上学了，书桌放…」",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/WenchangTool.tsx:207",
+  "old": "；考试、面试的日子改不了，照常去就好。",
+  "new": "",
+  "why": "218 行「考试、面试…是别人定的，照常去就好」又说一遍，留一处",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/WenchangTool.tsx:237",
+  "old": "这几样是旧时修房子、动土时才用的：在这一方修整，说是有利功名。现在一般不必照做，了解一下就好。",
+  "new": "这几样是旧时修房子、动土时才用的：在这一方修整，说是有利功名。",
+  "why": "标题已写「一般用不上」",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/XiaoliurenIntro.ts:4",
+  "old": "想按老辈人掐指的小六壬算一下，图个心里有数。",
+  "new": "想按老辈人掐指的小六壬算一下。",
+  "why": "套话",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/XiaoliurenTool.tsx:88",
+  "old": "小六壬是老法子，当个参考",
+  "new": "小六壬怎么算",
+  "why": "「当个参考」找补；下面讲的正是怎么算",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/XiaoliurenTool.tsx:88",
+  "old": "过后回来点一下「准」或「不准」，几次下来自己心里有数。",
+  "new": "过后回来点一下「准」或「不准」。",
+  "why": "套话",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/XiaoliurenTool.tsx:89",
+  "old": "身上不舒服，心里也跟着累",
+  "new": "身上不舒服，先看医生",
+  "why": "过度体贴，大字没说事",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/XiaoliurenTool.tsx:90",
+  "old": "家里有人病着，你也辛苦了",
+  "new": "家里有人病着，听医生的",
+  "why": "过度体贴，大字没说事",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/XiaoliurenTool.tsx:90",
+  "old": "陪着的人轮着来，自己也吃好睡好。",
+  "new": "陪着的人轮着来。",
+  "why": "过度体贴",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/XiaoliurenTool.tsx:92",
+  "old": "等报告的这几天，不好熬",
+  "new": "报告出来，听医生的",
+  "why": "过度体贴，大字没说事",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/XiaoliurenTool.tsx:94",
+  "old": "盼孩子的日子不好等，辛苦了",
+  "new": "怀孕的事，听医生的",
+  "why": "过度体贴，大字没说事",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/XiaoliurenTool.tsx:97",
+  "old": "这一类不起课，结果准不准都只会添心事。",
+  "new": "这一类不起课。",
+  "why": "替自己解释为什么不算",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/XiaoliurenTool.tsx:199",
+  "old": "「今日」里的时辰从 23 点起就算明天，那是另一种算法。0 点以前问什么都是同一课，过了 0 点再问才会变。",
+  "new": "「今日」里的时辰从 23 点起就算明天。0 点以前问什么都是同一课。",
+  "why": "「那是另一种算法」「过了再问才会变」多余",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/XiaoliurenTool.tsx:199",
+  "old": "同一个时辰里，问什么都是同一课；换个时辰再问才会变。",
+  "new": "同一个时辰里，问什么都是同一课。",
+  "why": "正反说两遍",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/XiufangIntro.ts:3",
+  "old": "老辈人说的「今年这边不能动土」，就是查这个。",
+  "new": "",
+  "why": "前一句已说清",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/XiufangTool.tsx:403",
+  "old": "上面照官修的《协纪辨方书》；别的书说得不一样的，列在下面，供参考。",
+  "new": "上面照官修的《协纪辨方书》，别的书说得不一样的列在下面。",
+  "why": "「供参考」多余",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/YearTool.tsx:86",
+  "old": "过年时把「几龙治水」、春牛颜色这些老风俗讲给家里人听听。",
+  "new": "",
+  "why": "凑数的建议",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/YearTool.tsx:87",
+  "old": "种地、出远门请看天气预报。",
+  "new": "",
+  "why": "上面刚说「不是天气预报」",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/YingqinTool.tsx:110",
+  "old": "上车、下车，老讲究图个吉利${",
+  "new": "上车、下车${",
+  "why": "「图个吉利」套话",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/YingqinTool.tsx:118",
+  "old": "走的，照常走，稳稳当当接到人就好。",
+  "new": "走的，照常走。",
+  "why": "硬凑的吉利话",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/ZhanyanIntro.ts:13",
+  "old": "都是旧时的说法，有的话说得重，听听就好，不必放在心上。",
+  "new": "都是旧时的说法，有的话说得重，不必放在心上。",
+  "why": "「听听就好」「不必放在心上」一个意思",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/ZhanyanTool.tsx:72",
+  "old": "换个时辰就不同。听听就好。",
+  "new": "换个时辰就不同。",
+  "why": "套话",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/ZhanyanTool.tsx:79",
+  "old": "开开心心过这一天。",
+  "new": "",
+  "why": "废话",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/ZhanyanTool.tsx:79",
+  "old": "照平常过就好。",
+  "new": "",
+  "why": "废话",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/ZuoqiTool.tsx:93",
+  "old": "；日子是定的，不必另挑。",
+  "new": "。",
+  "why": "115 行又说「日子不用另挑」，留一处",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/ZuoqiTool.tsx:131",
+  "old": "哪一次最要紧、由谁来办，各地也不同。拿不准的照家乡习惯，问问家里长辈。",
+  "new": "哪一次最要紧、由谁来办，各地不同，问问家里长辈。",
+  "why": "「照家乡习惯」前面几段已说四遍",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/ZuoxiangIntro.ts:15",
+  "old": "只按这里填的朝向和生日算；填的和「我家」不一样，结果也会不一样。日子还没定的，先去选日子挑。",
+  "new": "日子还没定的，先去选日子挑。",
+  "why": "填的不一样结果当然不一样",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/ZuoxiangTool.tsx:244",
+  "old": "这一年太岁相冲，整年留意就好（不影响这天的好坏）",
+  "new": "这一年太岁相冲，整年留意",
+  "why": "括号里和「不加分」同一种自言自语",
+  "sure": 3
+ },
+ {
+  "at": "src/ui/dianji/tools/ZuoxiangTool.tsx:77",
+  "old": "但按老规矩，室内装修不会因为生肖相合就算高一等",
+  "new": "室内装修不看生肖相合",
+  "why": "讲等级怎么算",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/ZuoxiangTool.tsx:261",
+  "old": "几部古书合着看过，又和${jw}有点不合${where}，${isXiong ? '这天就不宜办了' : '所以再差一些'}。",
+  "new": "这天和${jw}有点不合${where}${isXiong ? '，不宜办' : ''}。",
+  "why": "讲系统一步步怎么扣的",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/ZuoxiangTool.tsx:327",
+  "old": "生日或朝向改过，按这里填的算，不按「我家」",
+  "new": "按这里填的生日、朝向算",
+  "why": "一件事正反说",
+  "sure": 2
+ },
+ {
+  "at": "src/ui/dianji/tools/ZuoxiangTool.tsx:381",
+  "old": "免费列最好的三天，会员最多列五天，都按日期先后排。",
+  "new": "免费列最好的三天，会员最多五天。",
+  "why": "「都按日期先后排」看得见",
+  "sure": 1
+ },
+ {
+  "at": "src/domain/askFit.ts:73",
+  "old": "没有一条正好说到这一点，相近的是：",
+  "new": "相近的说法：",
+  "why": "替搜索找补",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/askTopic.ts:21",
+  "old": "去医院做一次检查，心里有底。",
+  "new": "去医院做一次检查。",
+  "why": "套话",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/askTopic.ts:21",
+  "old": "挑一件拖着的小事先做完，早点睡，心里会松快些。",
+  "new": "挑一件拖着的小事先做完，早点睡。",
+  "why": "空安慰",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/askTopic.ts:23",
+  "old": "男孩女孩，生下来就知道。眼下按时产检、吃好睡好最要紧。",
+  "new": "按时产检、吃好睡好最要紧。",
+  "why": "「生下来就知道」废话，还像顶嘴",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/askTopic.ts:33",
+  "old": "拿不准就带把折叠的，不占地方。",
+  "new": "拿不准就带把折叠的。",
+  "why": "尾巴多余",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/askTopic.ts:73",
+  "old": "想想对方最近用得上什么，心意到了就好。",
+  "new": "想想对方最近用得上什么。",
+  "why": "套话",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/askTopic.ts:77",
+  "old": "一样样比，心里就有数了。",
+  "new": "一样样比。",
+  "why": "套话（231 行同一句，一起改）",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/askTopic.ts:231",
+  "old": "一样样比，心里就有数了。",
+  "new": "一样样比。",
+  "why": "同上",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/askTopic.ts:114",
+  "old": "过与不过都有路走，下一步先想一想。",
+  "new": "没过怎么办，先想一想。",
+  "why": "空泛的安慰",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/askTopic.ts:215",
+  "old": "两样都先想一想：会了怎么办，不会怎么办。",
+  "new": "会了怎么办，不会怎么办，都先想好。",
+  "why": "同一意思说两遍",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/askTopic.ts:267",
+  "old": "会、不会都先想一步：会了怎么办，不会怎么办。",
+  "new": "会了怎么办，不会怎么办，都先想好。",
+  "why": "同上",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/askTopic.ts:242",
+  "old": "小事一桩，照自己舒服的来就行。",
+  "new": "照自己舒服的来就行。",
+  "why": "硬凑口语",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/bookDay.ts:237",
+  "old": "这只是旧时针灸的讲究，不作医疗建议，也不管办事的吉凶。",
+  "new": "这是旧时针灸的讲究，不作医疗建议。",
+  "why": "末句和「不加分」一类",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/bookDay.ts:187",
+  "old": "与黄历的二十八宿值日是两套，常常不一样。",
+  "new": "和黄历的二十八宿值日是两套。",
+  "why": "两套自然不一样",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/bookDay.ts:208",
+  "old": "按这本书，这天没有暗金、伏断这两种大忌。",
+  "new": "这天没有暗金、伏断这两种大忌。",
+  "why": "「按这本书」多余，标题就是书名",
+  "sure": 1
+ },
+ {
+  "at": "src/domain/bookHas.ts:39",
+  "old": "讲。${t}里有一篇「${bare(p)}」，里头就讲「${what}」这类事，点下面直接翻到。",
+  "new": "讲。在「${bare(p)}」这一篇，点下面直接翻到。",
+  "why": "一句话绕了三截",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/bookHas.ts:38",
+  "old": "${t}把各样要办的事放在「${bare(p)}」这一篇里一起讲，找「${what}」，点下面翻到那里看。",
+  "new": "「${what}」在「${bare(p)}」这一篇里找，点下面直接翻到。",
+  "why": "绕",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/bookHas.ts:37",
+  "old": "的目录里没有单列「${what}」这一篇，别的篇里提没提到要翻开看。在上面只打「${what}」两个字，能看到别的书有没有说到。",
+  "new": "的目录里没有「${what}」这一篇。在上面只打「${what}」两个字，看看哪些书说到它。",
+  "why": "绕",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/booksSay.ts:110",
+  "old": "另说这天${also[0].also}，没算进等级",
+  "new": "另说这天${also[0].also}",
+  "why": "「没算进等级」就是创始人骂的那种",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/booksSay.ts:110",
+  "old": "；《玉匣记》只讲了动土，动土的好日子里没有这天，所以评不到「上吉」",
+  "new": "；《玉匣记》动土的好日子里没有这天",
+  "why": "「所以评不到」讲系统怎么评",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/booksSay.ts:72",
+  "old": "的吉日名单里没有这天，按不宜算",
+  "new": "的吉日名单里没有这天",
+  "why": "「按不宜算」讲系统怎么算",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/booksSay.ts:56",
+  "old": "没说忌，另有几条小提醒",
+  "new": "没说忌",
+  "why": "「几条小提醒」没说是什么，等于没说（下面另列时更不用说）",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/booksSay.ts:120",
+  "old": "另逢岁破，低一等",
+  "new": "另逢岁破",
+  "why": "「低一等」讲扣分",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/calendarShare.ts:75",
+  "old": "这天冲过世的人的生肖，发给你的结论已经算上这一条",
+  "new": "这天冲过世的人的生肖",
+  "why": "解释系统算没算",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/calendarShare.ts:77",
+  "old": "这天是忌搬家的日子（归忌），所以低一等",
+  "new": "这天是忌搬家的日子（归忌）",
+  "why": "「所以低一等」讲扣分；82–84 行已有不带这句的写法",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/calendarShare.ts:78",
+  "old": "这天逢往亡，古书说忌嫁娶，所以低一等",
+  "new": "这天逢往亡，古书说忌嫁娶",
+  "why": "同上",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/calendarShare.ts:80",
+  "old": "古书说和往亡一样忌讳，所以低一等",
+  "new": "古书说和往亡一样忌讳",
+  "why": "同上",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/calendarShare.ts:171",
+  "old": "交节以前的时辰不推荐，交节以后也只是相对好一点",
+  "new": "交节以前的时辰别用，交节以后稍好一点",
+  "why": "「不推荐」「相对」是机器话",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/calendarShare.ts:178",
+  "old": "另有 ${more[2]} 条${more[1] === 'o' ? '旧俗讲究' : more[1] === 'p' ? '小提醒' : '小提醒和旧俗讲究'}",
+  "new": "",
+  "why": "只报条数，不说是什么，等于没说",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/calendarShare.ts:305",
+  "old": "（只是这天通用的宜忌，没单看这件事）",
+  "new": "（这天通用的宜忌）",
+  "why": "后半句自言自语",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/decisive.ts:56",
+  "old": "说不宜`}，所以只算「平」`",
+  "new": "说不宜`}`",
+  "why": "前面大字已是「平」；104 行的正则、tests 也认这半句，改时要一起动",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/decisive.ts:66",
+  "old": "，多数说可以、也有书说不宜，本来只够「平」",
+  "new": "多数说可以、也有书说不宜，是「平」",
+  "why": "「本来只够」讲打分过程",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/decisive.ts:66",
+  "old": "${uniq.length > 1 ? '加上这些' : '再加这一条'}就只算「${t.final}」",
+  "new": "所以是「${t.final}」",
+  "why": "整句是「本来是…再加这一条就只算…」，把算分过程念给人听；整句建议只留原因",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/decisive.ts:86",
+  "old": "这天从「${from}」变成「${to}」：和出生年合得来，所以好一些",
+  "new": "和出生年合得来，是「${to}」",
+  "why": "「从…变成…」讲系统升等",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/decisive.ts:208",
+  "old": "；书上另有忌出行的说法，仅供参考",
+  "new": "；也有书说忌出行",
+  "why": "「仅供参考」找补",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/dianji.ts:334",
+  "old": "典籍里的古书没有这个说法，挑日子碰上了会提醒一句。",
+  "new": "典籍里的古书没有这个说法。",
+  "why": "讲系统会做什么",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/dianji.ts:336",
+  "old": "选订婚、结婚的日子碰上这几天，这里会提醒一句，讲究的人家自己避开。",
+  "new": "讲究的人家避开这几天。",
+  "why": "同上",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/dianji.ts:428",
+  "old": "五格算名从日本传来，读了心里有数",
+  "new": "五格算名怎么从日本传来",
+  "why": "套话",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dianjiBooks.ts:45",
+  "old": "北宋官修兵书，因这段残卷多讲六壬占军情，放在六壬这一类。内容有",
+  "new": "北宋官修兵书。内容有",
+  "why": "解释为什么这样分类",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/dianjiBooks.ts:70",
+  "old": "原书已佚，今本是后人从《玉烛宝典》《齐民要术》等书的引文中辑出的。",
+  "new": "原书已佚。",
+  "why": "版本一栏刚说过从哪几部书辑出",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/dayTip.ts:47",
+  "old": "顺手帮人一个忙，心里也舒坦",
+  "new": "顺手帮人一个忙",
+  "why": "套话",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dayTip.ts:78",
+  "old": "这个月花了多少，心里有个数",
+  "new": "这个月花了多少，记一记",
+  "why": "套话；标签就是「记记账」",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/duo.ts:36",
+  "old": "两人都慢半拍，各忙各的，要紧的事隔天说",
+  "new": "各忙各的，要紧的事隔天说",
+  "why": "「慢半拍」指什么不清楚",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/duo.ts:112",
+  "old": "这两天平平常常，想聊的先记着，下周再说。",
+  "new": "",
+  "why": "凑数，没说事",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/errand.ts:50",
+  "old": "收竿早点回，辛苦了",
+  "new": "收竿早点回",
+  "why": "钓鱼不用说辛苦，硬凑（51 行同）",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/errand.ts:51",
+  "old": "收竿早点回，辛苦了",
+  "new": "收竿早点回",
+  "why": "同上",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/errand.ts:28",
+  "old": "证领到就好，辛苦了",
+  "new": "证领到就好",
+  "why": "领证说辛苦，不像人话",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/eventPlain.ts:5",
+  "old": "领证是现在才有的，老书没写，参考着看",
+  "new": "领证老书没写，可参考",
+  "why": "绕",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/eventPlain.ts:7",
+  "old": "照习俗初四到初八开就好；想挑日子的也按这一项看（《剋择讲义》开市一章连年初开张、开工一起说）",
+  "new": "照习俗初四到初八开就好；想挑日子的也按这一项看",
+  "why": "括号是给自己找依据",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkTerms.ts:5",
+  "old": "我们不批命，当个知识看就好。",
+  "new": "",
+  "why": "十几条词条后面都挂这句，自言自语；删掉要把 MING 置空",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkTerms.ts:17",
+  "old": "我们不批命，想细看的可以翻这本书。",
+  "new": "想细看的可以翻这本书。",
+  "why": "同上",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkTerms.ts:25",
+  "old": "各家算法不一样，看个意思就好。",
+  "new": "各家算法不一样。",
+  "why": "套话",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkTerms.ts:26",
+  "old": "也叫离火运。平常过日子不用管。",
+  "new": "也叫离火运。",
+  "why": "找补的话",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkTerms.ts:41",
+  "old": "图个心安就好；住着不踏实，先查门锁、燃气和漏水。",
+  "new": "住着不踏实，先查门锁、燃气和漏水。",
+  "why": "套话",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkTerms.ts:45",
+  "old": "图个心安就好；别烧了冲水喝",
+  "new": "别烧了冲水喝",
+  "why": "套话",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/almanacShared.ts:29",
+  "old": "黄道黑道、天德月德、出嫁的吉利月这些要看月份的，月份从节气那天换，不看农历初一：",
+  "new": "黄道黑道、天德月德、出嫁的吉利月，月份从节气那天换，不看农历初一：",
+  "why": "「这些要看月份的，月份」绕",
+  "sure": 2
+ }
+]

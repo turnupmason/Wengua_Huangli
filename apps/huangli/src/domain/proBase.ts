@@ -47,7 +47,7 @@ export const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
       { id: 'dinghun', label: '订婚', ancient: '纳采', ruleEvent: 'dinghun', needs: [], note: '排在过大礼、婚期之前。冲、刑新郎或新娘生肖的日子不列。' },
       { id: 'nacai', label: '纳采（过大礼）', ancient: '纳采', ruleEvent: 'dinghun', needs: [], note: '按《纳婿定亲吉日》列的日子挑：定日、成日宜，建日、破日忌。冲、刑新郎或新娘生肖的日子不列。' },
       { id: 'anchuang', label: '安床', ancient: '安床', ruleEvent: 'anchuang', needs: [], note: '按《安床吉日》列的日子挑：开日、危日宜，建、破、平、收日和申日忌，再避开造床歌诀里忌的星宿。冲新郎或新娘生肖的日子不列。' },
-      { id: 'jiaqu', label: '嫁娶（迎亲）', ancient: '嫁娶', ruleEvent: 'jiaqu', needs: ['couple'], note: `按${BOOKS_N}古书合着看。要先选生肖：冲、刑新人生肖的日子不列，这个月对新人或长辈不利的差一些；和新人生肖相害的日子、老讲究说新人别急着结婚的年份，会注明，同样好的日子里排后面。只知道一方生肖的，先按这一方挑。` },
+      { id: 'jiaqu', label: '嫁娶（迎亲）', ancient: '嫁娶', ruleEvent: 'jiaqu', needs: ['couple'], note: `按${BOOKS_N}古书合着看。要先选生肖：冲、刑新人生肖的日子不列，这个月对新人或长辈不利的差一些；和新人生肖相害的日子、老讲究说新人别急着结婚的年份，会注明。只知道一方生肖的，先按这一方挑。` },
     ],
   },
   ruzhai: {
@@ -57,7 +57,7 @@ export const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
       // 第十一轮 r16-10：买房的签约、交房也排得进来，默认不勾；古书没有「交房」，两件都按「买房置产」挑（同选日子搜「收楼」）
       { id: 'qianyue', label: '签约（买房）', ancient: '置产', ruleEvent: 'maifang', needs: [], note: '买房签合同按「选日子」里的「买房置产」挑。' },
       { id: 'jiaofang', label: '交房（收楼）', ancient: '置产', ruleEvent: 'maifang', needs: [], note: '办手续、拿钥匙按「买房置产」挑；日子由开发商定的，填在「自己定日期」里就行。' },
-      { id: 'banjia', label: '入宅（搬家入宅）', ancient: '入宅、移徙', ruleEvent: 'banjia', needs: [], note: '按《入宅移居吉日》列的日子挑，避开破日、九星凶日和四离四绝。填了宅主生日、选了大门朝向的，再看生年和朝向：冲宅主生肖的不宜；朝向今年犯忌的会注明，不影响等级。' },
+      { id: 'banjia', label: '入宅（搬家入宅）', ancient: '入宅、移徙', ruleEvent: 'banjia', needs: [], note: '按《入宅移居吉日》列的日子挑，避开破日、九星凶日和四离四绝。填了宅主生日、选了大门朝向的，再看生年和朝向：冲宅主生肖的不宜；朝向今年犯忌的会注明。' },
       { id: 'anchuang', label: '安床', ancient: '安床', ruleEvent: 'anchuang', needs: [], note: '按《安床吉日》列的日子挑。' },
     ],
   },

@@ -801,7 +801,7 @@ function Toc({ heads, jump, root, shown, path, length, back, from, rest }: {
   const matches = term ? heads.filter(h => toJian(h.text).includes(term)) : heads;
   const list = (
     <>
-    {heads.length > 8 && <Say value={filter} onValue={setFilter} skip={(t) => heads.some((h) => toJian(h.text).includes(toJian(t.trim())))} note="这里只找这一篇的标题，这句不拿去找。">{(box, help) => <><input {...box} type="search" className="dj-find" aria-label="查找章节或表名" placeholder="查找章节或表名" />{help}</>}</Say>}
+    {heads.length > 8 && <Say value={filter} onValue={setFilter} skip={(t) => heads.some((h) => toJian(h.text).includes(toJian(t.trim())))} note="这里只找这一篇的标题。">{(box, help) => <><input {...box} type="search" className="dj-find" aria-label="查找章节或表名" placeholder="查找章节或表名" />{help}</>}</Say>}
     {!matches.length && <p role="status">{tidy("本篇没有相符的标题。")}</p>}
     <ol>
       {matches.map((h) => (

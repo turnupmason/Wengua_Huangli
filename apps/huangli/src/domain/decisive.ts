@@ -83,7 +83,7 @@ export function movedSay(from: string, to: string, why: string, ev?: string): st
   const w = why.replace(/。$/, '');
   if (ev === 'qiuyi' && /凶/.test(to)) return `这天看病不算好日子${w ? `：${w}` : ''}；约好了的照常去`;
   // 往上变的先说为什么好了，再说还差在哪（N01-12：「从凶变成平：逢杨公忌」因果是反的）
-  if ((TIERS as string[]).indexOf(to) < (TIERS as string[]).indexOf(from) && !/好在/.test(w)) return `这天从「${from}」变成「${to}」：和出生年合得来，所以好一些${w ? `；还差在${w.replace(/^差在/, '')}` : ''}`;
+  if ((TIERS as string[]).indexOf(to) < (TIERS as string[]).indexOf(from) && !/好在/.test(w)) return `和出生年合得来，是「${to}」${w ? `；还差在${w.replace(/^差在/, '')}` : ''}`;
   const down = (TIERS as string[]).indexOf(to) > (TIERS as string[]).indexOf(from) && /小不利|小有不利|差一些/.test(w) && !/降了?一等/.test(w);
   return `这天从「${from}」变成「${to}」${w ? `：${w}` : ''}${down ? `，比「${from}」低一级就是「${to}」` : ''}`;
 }
@@ -205,7 +205,7 @@ export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'c
   return { t: '', say: out ? `${none}，${hourLabel(out)}可以用` : `${none}，按方便的钟点办` };
 }
 /** 出行是「平」的那天怎么办：全站只有这一句（r07-4：同是「平」，一天说照常、一天说另挑）。other：忌栏另有忌出行（月忌、诸事不宜）的，写明是另一说。 */
-export const flatGo = (other = false) => `${FLAT}，照常出门就好${other ? '；书上另有忌出行的说法，仅供参考' : ''}`;
+export const flatGo = (other = false) => `${FLAT}，照常出门就好${other ? '；也有书说忌出行' : ''}`;
 /** 喜事最近（最好）的一天正逢清明（第十轮复测 p34-N1、p34-5）：选日子、免费预告、官网同一句；alt 是下一个不逢俗忌的上吉、次吉。 */
 export const qingDay = (d?: { cautions?: string[] } | null) => isQing(d?.cautions ? { cautions: d.cautions } : undefined); // 和 altDay.ts 同一处认
 /** 清明只在卡上提醒、不排后（D-0037 Q1），算「逢不逢俗忌」时不算它。 */

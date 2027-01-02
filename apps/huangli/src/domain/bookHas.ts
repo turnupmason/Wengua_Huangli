@@ -34,9 +34,9 @@ export function hasIt(b: TocBook, what: string): { say: string; go: Go[] } {
   if (!CALENDAR_ONLY && /^(?:B097|B102|B086|B101)$/.test(b.id)) return { say: `想知道${b.title}怎么说「${what}」，到「解梦」里打「梦见${what}」，书里对得上的原话会一条条列出来。`, go: [{ href: '#/tuisuan/jiemeng', label: '解梦：查这个梦' }, open(b)] };
   const p = partOf(b, what), t = b.id === 'B085' ? '《历学会通》的《选择》' : b.title;
   if (!p && /[婚嫁娶葬坟埋丧]|盖房|建房|造房|起屋|动土|动工|上梁|搬家|入宅|开业|开张|开市|出行/.test(what) && (b.toc?.filter((x) => /^[正一二三四五六七八九十冬腊]+月/.test(x)).length ?? 0) >= 6) return { say: `讲。${t}按月、按日讲，「${what}」这类事写在每一天底下，没有单独一篇；翻到要办事的那个月，找那一天看。`, go: [open(b)] };
-  if (!p) return { say: `${t}的目录里没有单列「${what}」这一篇，别的篇里提没提到要翻开看。在上面只打「${what}」两个字，能看到别的书有没有说到。`.replace('两个字', what.length === 2 ? '两个字' : '这几个字'), go: [open(b)] };
-  if (EACH.test(p) && !p.includes(what)) return { say: `${t}把各样要办的事放在「${bare(p)}」这一篇里一起讲，找「${what}」，点下面翻到那里看。`, go: [go(b, p), open(b)] };
-  return { say: `讲。${t}里有一篇「${bare(p)}」，里头就讲「${what}」这类事，点下面直接翻到。`, go: [go(b, p), open(b)] };
+  if (!p) return { say: `${t}的目录里没有「${what}」这一篇。在上面只打「${what}」两个字，看看哪些书说到它。`.replace('两个字', what.length === 2 ? '两个字' : '这几个字'), go: [open(b)] };
+  if (EACH.test(p) && !p.includes(what)) return { say: `「${what}」在「${bare(p)}」这一篇里找，点下面直接翻到。`, go: [go(b, p), open(b)] };
+  return { say: `讲。在「${bare(p)}」这一篇，点下面直接翻到。`, go: [go(b, p), open(b)] };
 }
 /** 哪几本讲 what：目录里单列着的先说，最多两本；except：问的那本这里没收 */
 export function whichHas(books: TocBook[], what: string, except = ''): { say: string; go: Go[] } | null {

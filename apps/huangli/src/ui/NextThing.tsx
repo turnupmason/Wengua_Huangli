@@ -622,7 +622,7 @@ export function DoneEarly({ item, today, close, top }: { item: Pick<LineItem, 'k
     </div>
   );
 }
-const InMine = () => <p><small>{tidy('记在「我的」里了，以后想看，翻得到。')}</small> <a href="#/wode?done=1">去看<span className="go" aria-hidden="true"> ›</span></a></p>;
+const InMine = () => <p><small>{tidy('记在「我的」里了。')}</small> <a href="#/wode?done=1">去看<span className="go" aria-hidden="true"> ›</span></a></p>;
 
 /** 选日子里打开一件办过的：还没答顺不顺利的接着问（16-G），答了留在原处；别的直接给办完那张卡。 */
 export function DoneAsk({ item, today, jot }: { item: Coming; today: string; /** 从日历「哪天付款？记一下」点进来的：不问顺不顺利，直接给要记的那几格（34d-4） */ jot?: boolean }) {
@@ -654,7 +654,7 @@ export function AfterAsk({ item, today, onAns, jot, bare, solo }: { item: LineIt
   if (a === 'moved') {
     const go = item.event ? `#/pick?e=${item.event}&m=${today.slice(0, 7)}` : item.hash;
     const more = isAgain({ name: real, event: item.event });
-    return <div className="next-thing"><p>{tidyUser(vax ? '改天打也行，重新定一天。' : odd ? '没关系，想去了再定一天。' : `${shown(real)}改期了，没关系，重新定一天。`)}<a href={go} onClick={() => {
+    return <div className="next-thing"><p>{tidyUser(vax ? '改天打也行，重新定一天。' : odd ? '想去了再定一天。' : `${shown(real)}改期了，重新定一天。`)}<a href={go} onClick={() => {
       if (!item.event) return;
       dropPicked(item.event, item.date);
       if (real === '领证') try { localStorage.setItem('huangli.lingzheng', 'true'); } catch { /* 记不下就算了 */ }
@@ -799,7 +799,7 @@ function HoldAsk({ item, today, solo }: { item: LineItem; today: string; solo: b
   return (
     <div className="next-thing">
       <h3 className={solo ? 'sr' : undefined}>{tidyUser(item.name)}</h3>
-      <div className="home-acts"><button type="button" className="is-main" onClick={() => { location.hash = item.hash; }}>去定</button><button type="button" onClick={() => { const d = holdLater(x, today); setSay(d ? `好，${when(d, today)}再问你。` : '好，不催你了，日子还给你留着。'); }}>再放放</button><button type="button" onClick={() => { dropHold(x); setSay('好，不再问了。'); }}>{/^(jiaqu|dinghun|banjia|zhuangxiu|maifang|kaiye)$/.test(item.event!) ? '不要这天了' : '不去了'}</button></div>
+      <div className="home-acts"><button type="button" className="is-main" onClick={() => { location.hash = item.hash; }}>去定</button><button type="button" onClick={() => { const d = holdLater(x, today); setSay(d ? `好，${when(d, today)}再问你。` : '好，日子还留着。'); }}>再放放</button><button type="button" onClick={() => { dropHold(x); setSay('好，不再问了。'); }}>{/^(jiaqu|dinghun|banjia|zhuangxiu|maifang|kaiye)$/.test(item.event!) ? '不要这天了' : '不去了'}</button></div>
     </div>
   );
 }

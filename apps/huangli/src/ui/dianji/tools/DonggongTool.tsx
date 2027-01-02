@@ -274,7 +274,7 @@ export default function DonggongTool() {
                 say={`说的是起房：立柱上梁、盖起整栋、翻建。${where}${live ? '接下来的月份里' : '这三年里'}${count('好') ? '有书上看好的月份，下面标「好」' : count('平') ? '没有「好」月，「平」月也能用' : count('稍差') ? '没有「好」「平」月，「稍差」不算大忌' : '每个月都不宜动工，原因见下面各年'}。` /* 2026-12-17：不报各等几个月 */}
                 rows={[
                   ...(w0 ? [[e0 && e0 < w0 ? `${ymd(w0)}起` : '这段时间', <>{win.length > 1 ? `${new Set(win.map((x) => x.m.monthGz)).size} 个月里${nOk <= 6 ? `只有 ${nOk} 天能用` : '都有能用的日子'}` : shao ? `${monthName(win[0].m)}稍差，不算大忌` : `${monthName(win[0].m)}能用`}{/* 审图 2026-12-21：「这个月」说的是最早能用的那个月，不一定是本月（本月格子标「不宜」，读着前后矛盾）；写出月名 */}<small>{tidy(`${win.length > 1 || nOk > 1 ? `到${w1.slice(0, 4) === w0.slice(0, 4) ? md(w1) : ymd(w1)}为止，` : ''}${win.length > 1 ? `${nOk <= 6 ? `能动工的日子：${win.flatMap((x) => (x.m.okDays ?? []).filter((d) => d >= cut)).map(md).join('、')}` : `有 ${nOk} 天能动工`}${shao ? '，但都稍差' : ''}` : `有 ${nOk} 天能动工${up[up.indexOf(win[0]) + 1] ? `，下个月标「${up[up.indexOf(win[0]) + 1]?.lv}」` : ''}`}`)}</small></>] as [string, ReactNode]] : []),
-                  ...(e0 && w0 && e0 < w0 ? [['等不及的', <><Ymd d={e0} />{eRun.length > 1 ? `到${eEnd.slice(0, 4) === e0.slice(0, 4) ? md(eEnd) : ymd(eEnd)}` : ''}（稍差）<small>{tidy(`${eRun.length > 1 ? `这一段有 ${eRun.length} 天` : '只有这一天'}；有小的不利，不算大忌`)}</small></>] as [string, ReactNode]] : []),
+                  ...(e0 && w0 && e0 < w0 ? [['等不及的', <><Ymd d={e0} />{eRun.length > 1 ? `到${eEnd.slice(0, 4) === e0.slice(0, 4) ? md(eEnd) : ymd(eEnd)}` : ''}（稍差）<small>{tidy(`${eRun.length > 1 ? `这一段有 ${eRun.length} 天` : '只有这一天'}`)}</small></>] as [string, ReactNode]] : []),
                   ...(best && best !== win[0] ? [['书上最看好', <><Ymd d={okFrom(best.m, cut) ?? best.m.from} />到{md(best.m.to)}<small>{tidy(`${monthName(best.m)}里，有吉星照到房子的朝向，又没有忌${((ok) => (ok && ok !== best.m.from ? `；这个月从${md(best.m.from)}算起，头一个能动工的是${md(ok)}` : ''))(okFrom(best.m, cut))}`) /* 格子里写的是这个月头一天，这里写的是头一个能动工的日子 */}</small></>] as [string, ReactNode]] : []),
                   ...a.years.filter((y) => !flatYears.includes(y) || y === flatYears[0]).map(yearRow),
                 ]}
@@ -284,9 +284,9 @@ export default function DonggongTool() {
                 items={[
                   // 第十轮 p22-11：没有「好」「平」月时不再叫人挑「好」「平」
                   ...(jianTip ? ['没选门偏哪边（兼向），这里只按正向看。门要是往三煞那边偏，那一年就不宜动工；拿罗盘量一下，在上面点「改」选好再看。'] : []),
-                  !w0 ? '这三年都先不开工；能等的，过后再来看。等不了的，到「日课单」排好日子，给师傅核对。' : count('好') + count('平') ? `开工、上梁这类大事，放在下面标${(['好', '平'] as const).filter((l) => count(l)).map((l) => `「${l}」`).join('')}的月份；标「不宜」的月份不开工。` : '开工、上梁放在下面标「稍差」的月份，不算大忌；标「不宜」的月份不开工。',
+                  !w0 ? '这三年都先不开工；能等的，过后再来看。等不了的，到「日课单」排好日子，给师傅核对。' : count('好') + count('平') ? `开工、上梁这类大事，放在下面标${(['好', '平'] as const).filter((l) => count(l)).map((l) => `「${l}」`).join('')}的月份；标「不宜」的月份不开工。` : '开工、上梁放在下面标「稍差」的月份；标「不宜」的月份不开工。',
                   tidy(["月份定了，再看具体哪一天：", <a className="dj-inline" href={`#/pick?e=xiuzao&m=${(w0 && w0 > today ? w0 : today).slice(0, 7)}${w0 ? `&d=${w0}` : ''}`}>去挑修造起房的日子</a>, "。"]), /* 设计复审 g5-19：链接说去做什么 */
-                  ...(count('好') + count('平') && up.some((x) => x.lv === '稍差') ? [`标「稍差」的月份不算大忌，实在要用也可以；能等的，用${(['好', '平'] as const).filter((l) => count(l)).map((l) => `「${l}」`).join('')}的月份更稳。`] : []),
+                  ...(count('好') + count('平') && up.some((x) => x.lv === '稍差') ? [`急着用的，「稍差」的月份也行；能等的，用${(['好', '平'] as const).filter((l) => count(l)).map((l) => `「${l}」`).join('')}的月份更稳。`] : []),
                 ]}
               />
               {ran && <ShareBar key={`s${JSON.stringify(ran)}`} tool="哪年哪月动工" path="donggong" big={!w0 ? head : e0 && e0 < w0 ? `最好等到：${ymd(w0)}` : `最近能动工${shao ? '（稍差）' : ''}：${ymd(w0)}` /* 图上大字只有两行，整句放不下会截成「…」，整句放在第一条；写成「……：日期」，图上在冒号后折行（原来「2027年4月20日能动／工（稍差）」拆在词中间） */} lines={[...(w0 && e0 && e0 < w0 ? [full] : [] /* 大字已经说全的，不再写一遍 */), `说的是起房（盖整栋、翻建），${dir(a.shan)}` /* 图上一行 21 个字：原来带「立柱上梁」折成两行，断在「大｜门朝南」；朝向最长的「大门朝东南偏东」也正好一行 */, ...a.years.filter((y) => !flatYears.includes(y) || y === flatYears[0]).map((y) => `${yearsOf(y)}：${yearSay(y)}`)]} />}
@@ -344,7 +344,7 @@ export default function DonggongTool() {
                             : lv === '不宜' ? `逢${plain(m.bad, seen)}，不动工`
                             : lv === '稍差' ? (y.minor.length ? (m.minor.length ? `${plain(m.minor, seen)}，再加上整年犯的那几条` : '这个月没有别的忌，只是整年犯了上面那几条') : plain(m.minor, seen)) /* 整年的上一句已说 */
                               : lv === '好' ? `有 ${m.good.length + y.good.length} 样吉星照到房子的朝向，又没有忌（下一段有细目）`
-                                : '没有整月的大忌，可以用';
+                                : '没有整月的大忌';
                           const t = `${lv}。${why}`;
                           const last = acc.at(-1);
                           if (last && last.t === t && lv !== '好') last.b = m; else acc.push({ a: m, b: m, t });
@@ -358,7 +358,7 @@ export default function DonggongTool() {
                 })}
               </More>
               <More title="吉星凶星细目（给懂行的人看）">{((seen: Set<string>) => <div className="dg-detail">
-                <p>{tidy('这一段照录书上列的吉星、凶星，主要给择日师傅核对。几个词：三奇是乙、丙、丁三个天干，书上说到了房子的朝向能压住凶神；紫白是九颗星，每年每月轮到各方，到房子背靠一方的是生气、旺气就好，煞气、退气就差；真禄、真马、真贵人是按当家人出生年推出的吉星；《永吉通书》月家吉星、凶星是这部书按卦列的每月星表。「也提到的凶星」「另有一说」只照录，不影响上面每个月的标记。')}</p>
+                <p>{tidy('给择日师傅核对用。几个词：三奇是乙、丙、丁三个天干，书上说到了房子的朝向能压住凶神；紫白是九颗星，每年每月轮到各方，到房子背靠一方的是生气、旺气就好，煞气、退气就差；真禄、真马、真贵人是按当家人出生年推出的吉星；《永吉通书》月家吉星、凶星是这部书按卦列的每月星表。')}</p>
                 {a.years.map((y) => {
                   const ms = y.months.filter((m) => m.to >= cut);
                   if (!ms.length) return null;

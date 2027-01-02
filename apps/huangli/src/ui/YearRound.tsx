@@ -37,7 +37,7 @@ export function YearRound() {
   return (
     <section ref={box} className="remind-card" aria-label="一年到头">
       <h2>一年到头</h2>
-      <p className="remind-note">{tidy(kind ? '一年就这几件要提前备。加到日历，到时候自己响，平常不用记着来看。' : '清明、端午、中秋这些，提前几天说一声该备什么。家里用，还是开店开厂用？')}</p>
+      <p className="remind-note">{tidy(kind ? '一年就这几件要提前备。加到日历，到时候自己响。' : '清明、端午、中秋这些，提前几天说一声该备什么。家里用，还是开店开厂用？')}</p>
       <div className="home-acts" role="group" aria-label="给谁用">{NAMES.map(([k, t]) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => pick(k)}>{t}</button>)}</div>
       {kind && <>
         <ul className="home-rows">{rows.slice(0, all ? undefined : 3).map((r) => (

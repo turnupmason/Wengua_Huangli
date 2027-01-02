@@ -37,7 +37,7 @@ export function nextSpring(today: string, last = 8): string {
 export function kaigongSay(today: string): string {
   const s = nextSpring(today);
   const at = (n: number) => { const d = new Date(Date.parse(s) + (n - 1) * 864e5); return `初${'四五六七八'[n - 4]}${d.getUTCMonth() + 1}月${d.getUTCDate()}日（周${'日一二三四五六'[d.getUTCDay()]}）`; };
-  return `年后开工、开门多在初四到初八，照习俗的日子办就好，不用另挑${s ? `：${[4, 5, 6, 7, 8].map(at).join('、')}` : ''}。`;
+  return `年后开工、开门多在初四到初八，不用另挑${s ? `：${[4, 5, 6, 7, 8].map(at).join('、')}` : ''}。`;
 }
 /** 本来就是过年办的：约饭宴客、上香、祈福、出远门（回娘家），除夕到初三照推。 */
 const YEAR_OK = new Set(['yanke', 'manyue', 'bairi', 'jisi', 'qifu', 'chuxing']);

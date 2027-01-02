@@ -186,7 +186,7 @@ export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: s
       s = (h.huang ? `黄道${goods ? `，${goods}` : ''}` : `虽是黑道，但${goods || '有吉神照着'}`) + (hourBads(h, name) ? `；不过${hourBads(h, name)}，所以差一点` : '');
       break;
     case '次吉':
-      s = tianmen && bads ? `有贵人当值，本来很好，但${bads}，所以差一点` : h.huang ? `黄道${goods ? `，${goods}` : ''}，但${bads || '古书说法不一'}${bads ? '，所以差一点' : ''}` : `虽是黑道，但${goods || '有吉神照着'}${bads ? `；不过${bads}，所以差一点` : ''}`;
+      s = tianmen && bads ? `有贵人当值，但${bads}，差一点` : h.huang ? `黄道${goods ? `，${goods}` : ''}，但${bads || '古书说法不一'}${bads ? '，所以差一点' : ''}` : `虽是黑道，但${goods || '有吉神照着'}${bads ? `；不过${bads}，所以差一点` : ''}`;
       break;
     case '平':
       s = bads && goods ? `${goods}，又${bads}，好坏相抵` : bads ? `${dao}，${h.huang ? '但' : '又'}${bads}` : goods ? `${dao}，${goods}，但古书说法不一` : before ? '没有特别的吉凶' : '没有特别的吉凶，小事可以';
@@ -203,7 +203,7 @@ export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: s
   if (jieTag(h).startsWith('跨交节')) s = s.replace(/[；，、]又?还没交节，按上个月算这天不宜|还没交节，按上个月算这天不宜[；，、]?/g, '');
   // 司命黄道入夜不算黄道、按黑道定级（D-0021 第 18 点，C-10）：开头就说清，不说「黑道」免得读成两套
   // 第五轮 C-11、A-37：「司命只管白天」一般人不懂，说成「已入夜，晚上按黑道算」
-  if (!h.huang && h.dao.startsWith('司命')) s = s.replace(/^(虽是)?黑道/, (_m, x: string | undefined) => `${x ? '虽' : ''}已入夜（这天的吉神「司命」只管白天，晚上按黑道算）`);
+  if (!h.huang && h.dao.startsWith('司命')) s = s.replace(/^(虽是)?黑道/, (_m, x: string | undefined) => `${x ? '虽' : ''}已入夜（这天的吉神「司命」只管白天）`);
   // 好时辰只对某些事要留意的，补半句（大事冲太岁、走陆路截路、嫁娶上任修造逢旬空）
   if (['大吉', '吉', '次吉'].includes(h.verdict)) {
     const also = [

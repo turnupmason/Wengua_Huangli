@@ -107,7 +107,7 @@ export default function YingqinTool() {
               <Answer
                 tone="ji"
                 head={head1}
-                say={`接亲那天，婚车停好后，新娘面朝${res.jiao}上车、下车，老讲究图个吉利${both(res.jiao)}。只管人面朝哪边，婚车往哪边开都行。`}
+                say={`接亲那天，婚车停好后，新娘面朝${res.jiao}上车、下车${both(res.jiao)}。只管人面朝哪边，婚车往哪边开都行。`}
                 rows={rows.map(([k, v, sub]) => [k, <>{v}<small>{tidy(sub)}</small></>])}
               />
               <Todo
@@ -115,7 +115,7 @@ export default function YingqinTool() {
                   tidy(['接亲前跟司机、伴娘说一声方向，到时', <CompassGo key="c" or="用手机指南针" title="罗盘" aims={[{ mark: '喜', name: '上下车面朝的一边', at: res.jiao, done: '新娘面朝这边' }]}>打开罗盘</CompassGo>, '对一下。']),
                   tidy(['布置婚房、摆拜堂的位置时，站在屋子正中，', <CompassGo key="c" or="用手机指南针" title="罗盘" aims={[{ mark: '床', name: '床头', at: res.chuang.zuo, where: dirOf(res.chuang.zuo), done: '床头靠这边' }, { mark: '头', name: '天狗头', at: head.zhi, where: dirOf(head.zhi), done: '进门、拜堂别踩这一处' }, { mark: '尾', name: '天狗尾', at: tail.zhi, where: dirOf(tail.zhi), done: '进门、拜堂别踩这一处' }]}>量床头和要避开的两处</CompassGo>, '。']),
                   '拜堂的垫子、敬茶的位置，别放在要避开的那两处。',
-                  ...(tbFang ? [`路只能往${tbFang}走的，照常走，稳稳当当接到人就好。`] : []), // 余项 9
+                  ...(tbFang ? [`路只能往${tbFang}走的，照常走。`] : []), // 余项 9
                   tidy(['新房里书桌放哪边、哪边别动工，', <a key="j" className="dj-inline" href="#/tuisuan/wojia">看我家九宫格</a>, '。']),
                 ]}
               />

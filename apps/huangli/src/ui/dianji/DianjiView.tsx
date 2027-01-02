@@ -265,7 +265,7 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
     <div className="dj-page dj-tuisuan">
       <header className="dj-head">
         <H1 name="推算" />
-        <p className="pro-intro">{tidy(`照古书的老方法算一件具体的事，结论用白话说。${full ? '' : '每一项都能免费用，次数写在各项下面。' /* f30-5：原来把二十项的次数念一遍，三行；每张卡片上已经各写了 */}`)}</p>
+        <p className="pro-intro">{tidy(`${full ? '' : '每一项都能免费用，次数写在各项下面。' /* f30-5：原来把二十项的次数念一遍，三行；每张卡片上已经各写了 */}`)}</p>
       </header>
       {recent.length > 0 && <p className="dj-recent">刚用过<span>{recent.map((t) => <a key={t.id} className="dj-inline" href={`#/tuisuan/${t.id}`}>{t.label}</a>)}</span></p>}
       {group('top', '常用', top)}

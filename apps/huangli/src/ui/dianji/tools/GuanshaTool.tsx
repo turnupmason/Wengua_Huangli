@@ -130,9 +130,9 @@ export default function GuanshaTool() {
   const grown = !!ran && !ran.name && ran.date <= `${Number(now.date.slice(0, 4)) - 16}${now.date.slice(4)}`;
   const who = ran?.name || (grown ? '这个生日' : '孩子');
   const head = !res ? '' : hits.length ? (grown ? `按老书有 ${hits.length} 个关，长大了就不论` : '老书的意思：小时候多照看些就好') /* 第十轮 p28-9：大字先说怎么办，不先报「有 5 个关」吓人 */ : res.bz.tZhi ? (freed.length ? `按老书，${who}没有要算的关` : `按老书，${who}没有关煞`) : `按出生日期看的几个关，${who}都没犯；填上出生时刻才看得全`;
-  const say = !res ? '' : grown ? '关煞是旧时看小孩子的说法，不用放在心上。' : hits.length ? `老书把「小时候哪样多留心」叫作「关」，${who}对上了 ${hits.length} 个；过了童年就不再论。` : '不用特别做什么，照常带孩子就好。';
+  const say = res && !grown && hits.length ? `老书把「小时候哪样多留心」叫作「关」，${who}对上了 ${hits.length} 个；过了童年就不再论。` : '';
   // 页面上逐个说的那几行；发出去的只带名目（见下）
-  const topics = hits.map((r) => ({ key: r.key, tag: TOPIC[r.key] ?? short((r.a?.hit ? r.a : r.q)!.label), main: PLAIN[r.key] ?? '老书只列了时辰，没说要做什么，平常照看就好。' }));
+  const topics = hits.map((r) => ({ key: r.key, tag: TOPIC[r.key] ?? short((r.a?.hit ? r.a : r.q)!.label), main: PLAIN[r.key] ?? '老书只列了时辰，没说要做什么。' }));
   const real = [...new Set(topics.filter((t) => !VAGUE.includes(t.key)).map((t) => t.tag))].join('、'), vague = topics.filter((t) => VAGUE.includes(t.key)).length;
   const vagueSay = !vague ? '' : real ? `另外 ${vague} 个只是叫人平常多照看` : '都只是叫人平常多照看';
   const freedSay = freed.map((r) => { const h = (r.a?.off ? r.a : r.q)!; return `${short(h.label)}：按生日有这一关，${h.freeSay}，不算在内。`; });
@@ -193,14 +193,13 @@ export default function GuanshaTool() {
             <Todo title="书里说可以不算的" items={freedSay} />
             <Todo
               items={[
-                ...(hits.length ? ['家里老人问起犯了什么关，可以把这页给他们看，求个心安。'] : []), // 不加引号：引号里那几个字不拆，窄屏超大字第一行只剩半行
-                ...(grown ? [] : ['这些和孩子的健康无关；身体不舒服，去看医生。']), // 填的是大人的生日就不说这句（同上面第九轮 T7）
+                ...(grown ? [] : ['身体不舒服，去看医生。']), // 填的是大人的生日就不说这句（同上面第九轮 T7）
               ]}
             />
             <ShareBar key={`s${JSON.stringify(ran)}`} tool="小儿关煞" path="guansha" big={head} lines={shareLines} note="旧时民俗，和孩子的健康无关" />
             <More title="两部古书怎么说">
               {hits.length > 0 && <p>{tidy('上面的叮嘱，有的是书里写的，有的是看这个关的名字说的。')}</p>}
-              {hits.some((r) => TOPIC[r.key]) && <p>{tidy('下面是书里的旧名字，有的听着吓人，只是从前的叫法。')}</p>}
+              {hits.some((r) => TOPIC[r.key]) && <p>{tidy('下面是书里的旧名字，有的听着吓人。')}</p>}
               <p>{tidy(`${who}是${res.bz.yGan}${res.bz.yZhi}年（属${ANIMALS[ZHI.indexOf(res.bz.yZhi)]}）、${res.bz.mZhi}月、${res.bz.dGan}${res.bz.dZhi}日${res.bz.tZhi ? `${res.bz.tZhi}时` : ''}生（年、月按节气算）。${ran && ran.time >= '23:00' ? LATE_ZI : ''}`)}</p>
               {!hits.length && !freed.length && res.bz.tZhi && <p>{tidy('两部书里都没有犯到的关。')}</p>}
               {/* 推算 B9：犯到的关和「另有推法」的关同在一张列表里，不一条列表、一条段落 */}

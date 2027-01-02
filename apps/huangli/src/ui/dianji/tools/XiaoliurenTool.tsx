@@ -85,16 +85,16 @@ const REPORT = /(?:结果|报告|片子|化验单)[^，。]*(?:时候|几天|多
 /** 发烧几时退：看几度、几天，不看一课。 */
 const FEVER = /发(?:高|低)?烧|退烧|烧[^，。]{0,4}退/;
 const CARE: Record<BodyAsk | 'report' | 'fever' | 'how', { head: string; say?: string; todo: string[]; links: [string, string][] }> = {
-  how: { head: '小六壬是老法子，当个参考', say: '按农历的月、日、时辰，在六个名字里一步步数，数到哪一个，就看书上那一句。没有人证明过它准。', todo: ['正月从「大安」数起，数到这个月；从那里接着数到今天；再接着数到现在的时辰。', '问一件具体的事，答得最清楚，像「钥匙丢哪了」「面试能不能过」。', '过后回来点一下「准」或「不准」，几次下来自己心里有数。'], links: [] },
-  self: { head: '身上不舒服，心里也跟着累', todo: ['哪里不舒服、从哪天起、吃着什么药，先记下来，看医生时照着说。', '一直不见好的，早点去看。'], links: [['#/today', '约好了手术、复查的，看那天的黄历']] },
-  kin: { head: '家里有人病着，你也辛苦了', todo: ['想问医生的先一条条记下来，查房、复诊时照着问。', '陪着的人轮着来，自己也吃好睡好。'], links: [['#/pick?e=chuxing', '挑哪天去探望'], ['#/today', '手术、复查定了日子，看那天的黄历']] },
+  how: { head: '小六壬怎么算', say: '按农历的月、日、时辰，在六个名字里一步步数，数到哪一个，就看书上那一句。没有人证明过它准。', todo: ['正月从「大安」数起，数到这个月；从那里接着数到今天；再接着数到现在的时辰。', '问一件具体的事，答得最清楚，像「钥匙丢哪了」「面试能不能过」。', '过后回来点一下「准」或「不准」。'], links: [] },
+  self: { head: '身上不舒服，先看医生', todo: ['哪里不舒服、从哪天起、吃着什么药，先记下来，看医生时照着说。', '一直不见好的，早点去看。'], links: [['#/today', '约好了手术、复查的，看那天的黄历']] },
+  kin: { head: '家里有人病着，听医生的', todo: ['想问医生的先一条条记下来，查房、复诊时照着问。', '陪着的人轮着来。'], links: [['#/pick?e=chuxing', '挑哪天去探望'], ['#/today', '手术、复查定了日子，看那天的黄历']] },
   fever: { head: '发烧先看精神，再看几度、几天', todo: ['不满三个月的，一发烧就去医院。', '大一点的，烧到 40 度、烧了三天还不退，当天去看。', '没精神、不肯喝水、喘得快、抽搐、叫不醒，别等，马上去急诊。', '隔几个钟头量一次，记下度数和吃药的钟点，看医生时用得上。'], links: [] },
-  report: { head: '等报告的这几天，不好熬', todo: ['报告一般写着取的日子，也可以在医院公众号上查；过了日子没出，打电话问。', '拿到了给医生看，有不明白的当面问。'], links: [['#/today', '约好了复诊的，看那天的黄历']] },
+  report: { head: '报告出来，听医生的', todo: ['报告一般写着取的日子，也可以在医院公众号上查；过了日子没出，打电话问。', '拿到了给医生看，有不明白的当面问。'], links: [['#/today', '约好了复诊的，看那天的黄历']] },
   test: { head: '想确认，就用验孕棒', todo: ['月经晚了几天再测更准，早上起来测。', '测出来有，或者肚子疼、出血，去医院看。'], links: [] },
-  hope: { head: '盼孩子的日子不好等，辛苦了', todo: ['试了一年还没怀上，过了 35 岁的试了半年，两个人一起去医院查一查。', '月经哪天来的，记下来，看医生时用得上。'], links: [['#/today', '约好了检查的，看那天的黄历']] },
+  hope: { head: '怀孕的事，听医生的', todo: ['试了一年还没怀上，过了 35 岁的试了半年，两个人一起去医院查一查。', '月经哪天来的，记下来，看医生时用得上。'], links: [['#/today', '约好了检查的，看那天的黄历']] },
 };
 const Care = ({ who: who0, q = '', tel }: { who: BodyAsk | 'how'; q?: string; tel?: boolean }) => ((who: keyof typeof CARE) => <>
-  <Answer head={CARE[who].head} say={CARE[who].say ?? (who === 'test' ? '有没有怀上，一课说不准，所以不起课。' : '这一类不起课，结果准不准都只会添心事。')} />
+  <Answer head={CARE[who].head} say={CARE[who].say ?? (who === 'test' ? '有没有怀上，一课说不准，所以不起课。' : '这一类不起课。')} />
   {who !== 'how' && <PhoneLine lead={who === 'test' || who === 'hope' ? '疼得厉害、出血多，别等' : '忽然加重了别等'} only={tel ? /急救|心理|情绪|安心/ : /急救/} />}
   <Todo title="这几样做得到" items={CARE[who].todo} />
   {CARE[who].links.length > 0 && <div className="go-rows">{CARE[who].links.map(([h, l]) => <a key={l} href={h}>{withGo(l)}</a>)}</div>}
@@ -196,7 +196,7 @@ export default function XiaoliurenTool() {
         <Bad at={at('date')}><label>日期（公历）<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => setForm({ ...form, date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
         <Bad at={at('time')}><label>时刻<DateBox type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /><TimeZh t={form.time} /></label></Bad>
         </div>
-        <p className="dj-lead pro-wide">{tidy(`按${phoneZone()}。${form.time >= '23' ? '按《鳌头通书》，23 点到 0 点还算当天；「今日」里的时辰从 23 点起就算明天，那是另一种算法。0 点以前问什么都是同一课，过了 0 点再问才会变。' : '同一个时辰里，问什么都是同一课；换个时辰再问才会变。'}`)}</p>
+        <p className="dj-lead pro-wide">{tidy(`按${phoneZone()}。${form.time >= '23' ? '按《鳌头通书》，23 点到 0 点还算当天；「今日」里的时辰从 23 点起就算明天。0 点以前问什么都是同一课。' : '同一个时辰里，问什么都是同一课。'}`)}</p>
       </Form>
       {stale && <p className="dj-lead" role="status">{tidy('上一次的结果收起来了，再点「起一课」看新的。')}</p>}
       <Live say={g && !stale ? `落在${g.name}${ran?.want && ran.q ? `：${answerOf(g.name, ran.q.trim(), ran.want).head}` : ''}` : ''} />

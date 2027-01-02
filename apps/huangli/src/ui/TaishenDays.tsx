@@ -48,7 +48,7 @@ export default function TaishenDays({ from }: { from?: string }) {
           })}
         </tbody>
       </table>
-      <p className="alm-why-note">{tidy(`${next ? `这两周卧室每天都有讲究：能等的，${+next.slice(5, 7)}月${+next.slice(8)}日起卧室可以动；等不了的，打孔、钉钉子避开写着的那一边` : '约师傅打孔、钉钉子、挪家具，挑卧室「可以动」的日子'}。这张表只看每天的胎神。旧时说法，没有医学依据，孕期身体上的事听医生的。`)}</p>
+      <p className="alm-why-note">{tidy(`${next ? `这两周卧室每天都有讲究：能等的，${+next.slice(5, 7)}月${+next.slice(8)}日起卧室可以动；等不了的，打孔、钉钉子避开写着的那一边` : '约师傅打孔、钉钉子、挪家具，挑卧室「可以动」的日子'}。旧时说法，没有医学依据，孕期身体上的事听医生的。`)}</p>
     </div>
   );
 }

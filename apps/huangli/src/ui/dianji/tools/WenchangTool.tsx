@@ -201,10 +201,10 @@ export default function WenchangTool() {
               <Answer
                 tone="ji"
                 head={desk ? `${ran.who && ran.who !== '你' ? `${ran.who}的` : ''}书桌放${dir}那一边` : `${ran.who ? `${ran.who}的` : ''}文昌位：${dir}`}
-                say={[...(desk ? put : [`${baby ? '以后上学了，' : ''}书桌放在${adult ? '房间' : '家里或孩子房间'}${dir}那一边。`]), `老书说文昌星管读书、考试，方位按${desk && adult ? '' : kidWord}出生那年定，罗盘上叫「${m.zhi}」位。${desk ? '挪桌子不动工，哪天都行。' : baby ? '孩子还小，先知道以后书桌放哪边就好，不用挑日子。' : ''}`]}
+                say={[...(desk ? put : [`${baby ? '以后上学了，' : ''}书桌放在${adult ? '房间' : '家里或孩子房间'}${dir}那一边。`]), `老书说文昌星管读书、考试，方位按${desk && adult ? '' : kidWord}出生那年定，罗盘上叫「${m.zhi}」位。${desk ? '挪桌子不动工，哪天都行。' : baby ? '孩子还小，不用挑日子。' : ''}`]}
                 rows={[
                   // 填了考试那天的，先答这一天（N29-8）
-                  ...(exam && exam.date < now.date ? [['考试那天', <>{md(exam.date, year)}<small>{tidy('这天已经过了，是不是填错了？')}</small></>] as [string, ReactNode]] : exam ? [['考试那天', <>{examSay}<small>{tidy(`${examOk ? `逢「${m.zhi}」的好兆头日子` : examAlso ? `按${exam.books.join('')}的说法，逢「${exam.dayGz[1]}」也是文昌日` : '文昌日 12 天才一次，不逢也不要紧'}；考试、面试的日子改不了，照常去就好。`)} <a className="dj-inline" href={`#/pick?e=kaoshi&m=${exam.date.slice(0, 7)}&d=${exam.date}` /* 不带去时辰盘：考试的钟点改不了，不给看一片「大凶」（N07e-1） */}>看那天</a>{/* 第十轮 z7-N2：改不了的日子只留「照常去」，不把「凶」摆在好兆头旁边（D-0037 Q7 B 的等级到「选日子」里看） */}</small></>] as [string, ReactNode]] : []),
+                  ...(exam && exam.date < now.date ? [['考试那天', <>{md(exam.date, year)}<small>{tidy('这天已经过了，是不是填错了？')}</small></>] as [string, ReactNode]] : exam ? [['考试那天', <>{examSay}<small>{tidy(`${examOk ? `逢「${m.zhi}」的好兆头日子` : examAlso ? `按${exam.books.join('')}的说法，逢「${exam.dayGz[1]}」也是文昌日` : '文昌日 12 天才一次，不逢也不要紧'}`)} <a className="dj-inline" href={`#/pick?e=kaoshi&m=${exam.date.slice(0, 7)}&d=${exam.date}` /* 不带去时辰盘：考试的钟点改不了，不给看一片「大凶」（N07e-1） */}>看那天</a>{/* 第十轮 z7-N2：改不了的日子只留「照常去」，不把「凶」摆在好兆头旁边（D-0037 Q7 B 的等级到「选日子」里看） */}</small></>] as [string, ReactNode]] : []),
                   ...(desk ? [] : pick),
                 ]}
               />
@@ -234,7 +234,7 @@ export default function WenchangTool() {
                 <p>{tidy(`这几部按当年的天干排，每年换，是修房子、动土时选方位用的，和按出生那年排的是两回事。《协纪辨方书》还说这是算命的办法，官方的历书不用。`)}</p>
               </More>
               <More title="另外几种老说法（一般用不上）">
-                <p>{tidy(`这几样是旧时修房子、动土时才用的：在这一方修整，说是有利功名。现在一般不必照做，了解一下就好。`)}</p>
+                <p>{tidy(`这几样是旧时修房子、动土时才用的：在这一方修整，说是有利功名。`)}</p>
                 <h4>科名山</h4>
                 <p>{tidy(`《永宁通书》：出生年天干「${res.gan}」属${res.keming}，属${res.keming}的方位就是科名山。`)}</p>
                 <h4>土曲星、官国星</h4>

@@ -424,7 +424,7 @@ export function yongziHints(xing: string, ming: string, gender: string, lib: ZiL
   if (gender === '男' || gender === '女') {
     const other = gender === '男' ? '女' : '男';
     const hit = [...new Set(nannv.chars.filter((e) => e.倾向 === other && given.includes(e.字)).map((e) => e.字))];
-    if (hit.length) out.push(`${hit.join('、')}多用在${other}孩名字里（不必太拘泥）`);
+    if (hit.length) out.push(`${hit.join('、')}多用在${other}孩名字里`);
   }
   return out;
 }
@@ -478,7 +478,7 @@ export function nameVerdict(o: { grades: Grade[]; sancai?: string; yin: number; 
   // 先给一句结论（第四轮 I-58：「总的来看」只是罗列）
   const sum = bad ? '笔画上有书里说不吉的地方' : sancaiOnly ? `人格、地格、总格本身都不凶，只是三才配起来书里说${o.sancai}` : o.yin || o.yong ? '大体不错，有一两处可以再斟酌' : '整体不错';
   // 第六轮 I-19：先说凶数、三才凶，后面又说五格不必当真，读着打架；有凶的时候在同一句结论里说清这套算法的分量
-  const tail = bad || sancaiOnly ? '凶数、三才是近代从日本传来的五格算法，不是古法，书里也说不必为此改名；名字好不好，主要还是看意思、读音和字形。' : '笔画算法只作参考，名字好不好，主要还是看意思、读音和字形。';
+  const tail = bad || sancaiOnly ? '凶数、三才是近代从日本传来的算法，书里说不必为此改名。' : '';
   return `${sum}：${parts.join('，')}。${tail}`;
 }
 

@@ -188,7 +188,7 @@ export default function AnzaoTool() {
                   <p>{tidy(`《剋择讲义》：按她的出生年推出「食神」（管饮食的吉星，书里叫遁真食神），是${z.dun}；和它相冲的${z.chong}日不安灶。往后三次${z.chong}日：${cnDays([0, 60, 120].map((n) => addDay(from, ((JIAZI.indexOf(z.chong) - JIAZI.indexOf(dayGz(from)) + 60) % 60) + n)), nowParts().date).join('、')}（每 60 天一次）。`)}</p>
                   <p>{tidy(`书上又说，冲她生肖的日子、时辰也不用：${z.zhiChong}日（生肖属${ANIMALS[ZHI.indexOf(z.zhiChong)]}的日子）、${PERIOD[z.zhiChong]}。`)}</p>
                   {/* 2026-12-17：《宗镜》说的好日子正好是冲她生肖的日子时，说清听哪一说（原来上面说避开、这里说好，前后打架） */}
-                  <p>{tidy(z.lu === z.zhiChong ? `《造命宗镜集》另说逢${z.lu}日、${z.lu}时安灶好；可${z.lu}正好冲她的生肖，两说相反，这里按避开算，稳妥些。` : `《造命宗镜集》另说逢${z.lu}日、${PERIOD[z.lu]}安灶好，挑日子时可以优先。`)}</p>
+                  <p>{tidy(z.lu === z.zhiChong ? `《造命宗镜集》另说逢${z.lu}日、${z.lu}时安灶好；可${z.lu}正好冲她的生肖，还是避开。` : `《造命宗镜集》另说逢${z.lu}日、${PERIOD[z.lu]}安灶好，挑日子时可以优先。`)}</p>
                   <p>{tidy(`两部书都说安灶不用${TAIWEI.join('、')}这五种日子（每 60 天各轮到一次）。`)}</p>
                 </More>
               )}

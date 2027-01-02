@@ -78,7 +78,7 @@ export function CalTa({ c, today }: { c: CalBack; today: string }) {
           {since && <label><b>哪天在一起的</b><DateBox type="date" max={today} value={from} onChange={(e) => setFrom(e.target.value)} /></label>}
           {err && <p role="alert">{tidy(err)}</p>}
           <div className="home-acts"><button type="submit" className="is-main">记下</button><button type="button" onClick={() => { setOpen(false); setErr(''); }}>取消</button></div>
-          <p><small>{tidy(`${stays('home', '生日')}；这一页算日子，不往外发。`)}</small></p>
+          <p><small>{tidy(`${stays('home', '生日')}，不往外发。`)}</small></p>
         </form>
       )}
       {(told || done) && !hasNativeBridge() && <KeepNote />}

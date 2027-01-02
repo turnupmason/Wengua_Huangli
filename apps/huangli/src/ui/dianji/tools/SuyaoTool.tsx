@@ -110,7 +110,7 @@ function DayPart({ f, who, again = false }: { f: DayFor; who: string; again?: bo
         <li>{tidy(`卷下：${f.xia}`)}</li>
         {f.also && <li>{tidy('卷下又一说：命、胎、危、坏这几位的日子，不宜出行、剃头、裁衣、剪指甲。')}</li>}
       </ul>
-      {f.pos.name === '业' && <p>{tidy('两卷说法相反，照常过就好；《选择》说的和卷上一样。')}</p>}
+      {f.pos.name === '业' && <p>{tidy('两卷说法相反；《选择》说的和卷上一样。')}</p>}
     </>
   );
 }
@@ -253,8 +253,8 @@ export default function SuyaoTool() {
             !res.b ? '' : both.length ? `这一周你们两人都顺的日子：${dayList(both, now.date)}，见面、一起办事可以挑${both.length > 1 ? '这几天' : '这天'}。` : '这一周没有两人都顺的日子，下面是你自己的。',
             first ? '' : shun.length === 1 ? `这一周对你顺的日子是${dn(shun[0].x.date)}，宜${shun[0].q.yi}，想办的可以挑这天。` : shun.length ? `这一周对你顺的日子：${dayList(shun.map(({ x }) => x.date), now.date)}${near && shun[0].x.date !== d.date /* 上面「今天宿曜怎么说」刚说过 */ ? `；${near}` : ''}。` : '',
             first ? '' : noSay,
-            huan.length === 1 ? `${dn(huan[0].x.date)}要缓一缓：书上说不宜${huan[0].q.bu}；已经定好的照常去，不用怕。` : huan.length ? `要缓一缓的日子：${dayList(huan.map(({ x }) => x.date), now.date)}；${huan[0].x.date === now.date ? '' : '最近的'}${dn(huan[0].x.date)}书上说不宜${huan[0].q.bu}。已经定好的照常去，不用怕。` : '',
-            !first && !no && !shun.length && !huan.length ? '这一周没有特别顺、也没有特别要缓的日子，照常过就好。' : '',
+            huan.length === 1 ? `${dn(huan[0].x.date)}要缓一缓：书上说不宜${huan[0].q.bu}；已经定好的照常去。` : huan.length ? `要缓一缓的日子：${dayList(huan.map(({ x }) => x.date), now.date)}；${huan[0].x.date === now.date ? '' : '最近的'}${dn(huan[0].x.date)}书上说不宜${huan[0].q.bu}。已经定好的照常去。` : '',
+            !first && !no && !shun.length && !huan.length ? '这一周没有特别顺、也没有特别要缓的日子。' : '',
           ];
           return (
             <>
@@ -262,18 +262,18 @@ export default function SuyaoTool() {
               <Answer
                 // 第十一轮 r22-3、r20-12：先答「我是什么宿、什么性情」；大字不说这天好坏，免得和黄历对着说。搜「哪天对你顺」来的先答哪天（已和黄历对过）
                 head={first ? (wait ? '这一周哪天对你顺' : shun.length ? `这一周对你顺：${dayList(shun.map(({ x }) => x.date), now.date)}` : '这一周没有特别顺的日子') : two ? `你们两人：${two.h}` /* 填了对方的，问的就是合不合 */ : <>本命宿：{xiuHead(res.a.xiu)}</>}
-                say={first ? (wait ? '正在对照黄历…' : `${near ? `${near}。` : '照常过就好。'}${noSay}`) : two ? two.say : `《宿曜经》说${res.a.xiu}宿的人${xing}。${tip ? `${tip}。` : ''}本命宿按农历生日（${res.a.text}）定，不会换${res.a.leap ? `；${LEAP_SAY}` : ''}。性情是书里说的，看看就好。`}
+                say={first ? (wait ? '正在对照黄历…' : `${near ? `${near}。` : '照常过就好。'}${noSay}`) : two ? two.say : `《宿曜经》说${res.a.xiu}宿的人${xing}。${tip ? `${tip}。` : ''}本命宿按农历生日（${res.a.text}）定，不会换${res.a.leap ? `；${LEAP_SAY}` : ''}。`}
                 rows={first || two ? [mineRow, ...taRow, ...rows] : rows}
               />
               {ran.b ? <SaveTa me={{ birth: ran.a }} ta={{ birth: ran.b }} call="TA" /> : <SaveBirth me={{ birth: ran.a }} />}
-              <Todo items={[...todo, <>理发、搬家、签约、出远门这些能选日子的事，以<a className="dj-inline" href="#/pick">选日子</a>为准；宿曜多一个参考就好。</>]} />
+              <Todo items={[...todo, <>理发、搬家、签约、出远门这些能选日子的事，以<a className="dj-inline" href="#/pick">选日子</a>为准。</>]} />
               <ShareBar tool="宿曜本命宿" path={`suyao?from=1&xiu=${encodeURIComponent(res.a.xiu)}`} big={`我的本命宿是${res.a.xiu}宿`} lines={[`经书说：${xing}`, first && shun.length ? `这一周对我顺：${dayList(shun.map(({ x }) => x.date), '')}` : `${d.date.slice(0, 4) === now.date.slice(0, 4) ? '' : `${Number(d.date.slice(0, 4))}年`}${md(d.date)}：${todaySay.replace(/。$/, '')}` /* 收的人可能第二天才看，写日期不写「今天」（N25g-1）；不在今年的带年份，离了这一页看不出是哪年的 1 月 5 日 */, ...(res.b && rel ? [`两人平日${kin ? '相处' : '来往'}：${rel.jing ? '合得来' : '平常，多体谅'}`] : []), '宿曜是唐代佛经里的一套，办事以黄历为准']} />
               <section>
                 <h3 className="dj-h"><span className="alm-nw">{`${md(res.week[0].date)}起一周，`}</span><span className="alm-nw">宿曜说宜不宜</span></h3>
                 <TagTable caption="接下来七天，宿曜说宜不宜" rows={wk.map(({ x, q, chong }) => {
                   return { tone: q.tone, tag: TAG[q.tone], main: `${md(x.date)} 周${WEEK[x.week]}`, sub: tidy(chong ? '宿曜说顺，可黄历说冲你，要紧的事别放这天' : x.pos.name === '业' ? daySay('业', () => false).replace(/。$/, '') : q.tone === 'xiong' ? `不宜${q.bu}` : q.tone === 'ping' /* 第十轮 p16-12：标「平」的把不宜的也写上，看得出和「宜」差在哪 */ ? (q.bu.startsWith('没有') ? q.yi.replace(/^(?!照常)/, '宜') : `${q.yi.replace(/^(?!照常)/, '宜')}；不宜${q.bu}`) : q.yi.replace(/^(?!照常)/, '宜')) };
                 })} />
-                {off && <p className="dj-scope">{tidy('没连上网，上面只是经书的说法，还没和黄历对过；要办这些事，以选日子为准。')}<button type="button" className="dj-inline" onClick={weekTiers.retry}>重试</button></p>}
+                {off && <p className="dj-scope">{tidy('没连上网，还没和黄历对过。')}<button type="button" className="dj-inline" onClick={weekTiers.retry}>重试</button></p>}
               </section>
               <More title={`《宿曜经》的原话（${when}）`}>
                 <p>{tidy(`${cn(d.date)}，农历${d.text}，${calc.now!.yaoOf(d.week)}（七曜就是星期，${calc.now!.yaoOf(d.week)}是星期${WEEK[d.week]}）。${d.leap ? `这天在闰月，${LEAP_SAY}。` : ''}`)}</p>
@@ -289,7 +289,7 @@ export default function SuyaoTool() {
                     <li>{tidy(`《宿曜经》：两人互相落在${GOOD(calc.now!.JIAO_JING)}这几位的，可以结交${rel.jing ? '。你们两边都在这几位。' : '；你们只有一边在，或者都不在。'}`)}</li>
                     <li>{tidy(`《选择》只算${GOOD(calc.now!.JIAO_XUANZE)}${rel.xuanze === rel.jing ? '，结论一样。' : rel.xuanze ? '。照这部书，你们两边都在这几位。' : '；照这部书，你们只有一边在，或者都不在。'}`)}</li>
                   </ul>
-                  <p>{tidy(kin ? '书里这一节讲的是交朋友；一家人处得好不好，还是看平日。' : '这里讲的是交朋友合不合，不是婚配；两人怎样相处，还是看平日的为人。')}</p>
+                  <p>{tidy(kin ? '书里这一节讲的是交朋友。' : '这里讲的是交朋友合不合，不是婚配。')}</p>
                 </More>
               )}
               <More title="你的二十七宿排位表（三九秘宿）">

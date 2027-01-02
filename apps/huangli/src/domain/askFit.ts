@@ -70,7 +70,7 @@ export function closest(s: string, half: Half): { say: string; w: string } | nul
   for (const h of half) {
     const at = t.filter((w) => alike(w, h.say + (h.re?.source ?? ''))), miss = t.filter((w) => !at.includes(w));
     if (at[0] !== t[0] || !miss.length || miss.length > (at.length > 1 ? 2 : 1) || !gap(s, h.say, h.re).startsWith('物:') || /不编|没有写死|老规矩里没有说/.test(h.say)) continue;
-    return { say: `没有一条正好说到这一点，相近的是：${h.say}`, w: at[0] };
+    return { say: `相近的说法：${h.say}`, w: at[0] };
   }
   return null;
 }

@@ -637,7 +637,7 @@ export const doorSay = (s: string, shan?: string, shop = false) =>
 /** fix16 C2-10：相合（禄、贵人……）那一句后面说清升没升（同「为什么」）：升了的「（升一等）」，和「（降一等）」对得上；几部书已是上吉的「不再往上升」；不吉的日子不升等。 */
 export const xzGoodTail = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe' | 'ji'>) =>
   // 第八轮 T4.1（w10-T4、u3-T3、k12-T3）：不说「不再往上升」「相合不升等」这类讲算法的话
-  ((st) => (st.some((x) => x.includes('不再往上升')) ? (tierOf(j) === '上吉' ? '（几部书合看本来就是「上吉」）' : `（本来是「上吉」；这天另有不利，相抵后是「${tierOf(j)}」）`) : st.some((x) => /很合.*，升一等成「/.test(x)) ? '，所以更好' /* 第八轮二轮 pro#5（T2.3、T4.1）：不说「算高一等」，同选日子「所以更好」 */ : !isGood(j) ? '（但抵不过这天的不利）' : ''))(tierTrace(j).steps);
+  ((st) => (st.some((x) => x.includes('不再往上升')) ? (tierOf(j) === '上吉' ? '（几部书合看本来就是「上吉」）' : `（这天另有不利，合起来是「${tierOf(j)}」）`) : st.some((x) => /很合.*，升一等成「/.test(x)) ? '，所以更好' /* 第八轮二轮 pro#5（T2.3、T4.1）：不说「算高一等」，同选日子「所以更好」 */ : !isGood(j) ? '（但抵不过这天的不利）' : ''))(tierTrace(j).steps);
 
 /** 第八轮 X8-2（z2-T5）：前一句以括号收尾、后一句又以括号起头的，合进一个括号（「（也算相破）（好上加好，算高一等）」→「（也算相破，好上加好，算高一等）」）。 */
 export const joinParen = (a: string, b: string) => (a.endsWith('）') && b.startsWith('（') ? `${a.slice(0, -1)}，${b.slice(1)}` : a + b);
@@ -688,7 +688,7 @@ export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; g
       const tail = o.later ? '最早能办的日子见下面' : '可以再往后看看，不用等到换年';
       // 补做2（z12-A2）：连「平」都没有的（年克再加这些天本身的不利），不说「没有一天到次吉」（读着像有「平」可退）
       const anyFlat = future.some((d) => d.zonghe?.tier === '平');
-      return `${inSpan}里，${sd}：这一年哪天办都要差一些（不是不能办），${anyFlat ? '所以没有一天到「次吉」以上' : '加上这些天本身的不利，没有一天到「平」以上'}；${tail}。${hourNote}`;
+      return `${inSpan}里，${sd}：这一年哪天办都要差一些，${anyFlat ? '所以没有一天到「次吉」以上' : '加上这些天本身的不利，没有一天到「平」以上'}；${tail}。${hourNote}`;
     }
     // 第九轮 J3（m3-B6）：只降一等的（年克山家等）不列进「挑不出」的原因，只说真正挡住的那几条
     const hard = items.filter((x) => vetoed.has(x));
@@ -698,7 +698,7 @@ export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; g
     const nGz = o.nextDown ? yearGzOf(`${o.nextDown.year}-06-01`) : '';
     const nx = [...new Set((o.nextDown?.why ?? []).map((w) => (/今年逢(.+?)（/.exec(w)?.[1] ?? '').replace(/^坐三煞$/, '三煞')))].filter((x) => x && !items.some((y) => y.includes(`${nGz}年`) && y.includes(x)));
     const after = o.later && o.later >= lc ? (nx.length ? `；${o.nextDown!.year}年（立春起）又犯${nx.join('、')}${o.grave ? '' : '（差一些）'}，最早能办的日子见下面` : (o.nextDown?.why ?? []).some((w) => /今年逢/.test(w)) ? '；最早能办的日子见下面' /* 换年后犯的前面已说过 */ : '；换年后仍有讲究，最早能办的日子见下面') : o.later ? '；最早能办的日子见下面' : yearly ? `；到${yearGzOf(lc)}年立春（${Number(lc.slice(0, 4))}年${md(lc)}）换年后再看，那时可能另有讲究` : '，可以再往后看';
-    return `${inSpan}里，${said}：这是整年的讲究，不是这些天本身不好，只是按它挑不出日子${after}。${hourNote}`;
+    return `${inSpan}里，${said}：这是整年的讲究，挑不出日子${after}。${hourNote}`;
   }
   const n = (t: string) => future.filter((d) => d.zonghe?.tier === t).length;
   const parts = (['平', '凶', '大凶'] as const).map((t) => (n(t) ? `${t} ${n(t)} 天` : '')).filter(Boolean);
@@ -722,7 +722,7 @@ export function shaWait(days: DayLike[], today: string, o: { shop?: boolean; ruz
   const home = o.shop ? '店' : '房子';
   const sh = shanOf(fut[0])!;
   const [yr, till, too] = shaYears(fut[0].date, today);
-  return `${home}坐${sh}山（${o.shop ? '店' : '大'}门朝${menXiang(sh).dir}），${yearGzOf(fut[0].date)}年犯三煞：按坐山算，${yr === '今年' ? '今年' : '这一年'}不宜装${o.shop ? '店' : '大'}门，要等${till}${yr === '今年' ? '（立春以后）' : ''}${o.ruzhai ? `；要先装好门再${o.shop ? '拜神入伙' : '入宅'}的，也得等${too}（下面排${o.shop ? '拜神入伙' : '入宅'}时没把装门算进去）` : ''}。这是整年的讲究，不是这些天本身不好`;
+  return `${home}坐${sh}山（${o.shop ? '店' : '大'}门朝${menXiang(sh).dir}），${yearGzOf(fut[0].date)}年犯三煞：按坐山算，${yr === '今年' ? '今年' : '这一年'}不宜装${o.shop ? '店' : '大'}门，要等${till}${yr === '今年' ? '（立春以后）' : ''}${o.ruzhai ? `；要先装好门再${o.shop ? '拜神入伙' : '入宅'}的，也得等${too}（下面排${o.shop ? '拜神入伙' : '入宅'}时没把装门算进去）` : ''}`;
 }
 
 /** 重印：总是按定稿快照，注明与现行规则是否一致。 */
@@ -1387,8 +1387,8 @@ export function yearXzLine(raw: string[], place: string): string {
   const act = place === '坟' ? '下葬、修坟' : '动工'; // 第七轮 R15（w6）：坟说下葬
   // 第十二轮回归 j2-1：乾亥酉丁四山的年克冬至起换用新山运（D-0025 第 2 条追加），只有年克这一条的不说「整年」
   const jin = /房子坐向（([乾亥酉丁])山）今年逢年克/.exec(ys.join('\n'));
-  if (jin && ys.every((x) => /今年逢年克/.test(x))) return `${place}的朝向这一段逢年运克（坐${jin[1]}山的年克按冬至前后分开算，不是整年），这段时间${act}都受影响，不是这天本身不好`;
-  return `${place}的朝向有整年的讲究（${names}${jin ? `；其中年运克坐${jin[1]}山按冬至前后分开算` : ''}），这一年${act}都受影响，不是这天本身不好`;
+  if (jin && ys.every((x) => /今年逢年克/.test(x))) return `${place}的朝向这一段逢年运克（坐${jin[1]}山的年克按冬至前后分开算，不是整年），这段时间${act}都受影响`;
+  return `${place}的朝向有整年的讲究（${names}${jin ? `；其中年运克坐${jin[1]}山按冬至前后分开算` : ''}），这一年${act}都受影响`;
 }
 /** 判语里的「今年（未年）」说的是那天所在的年：看 2028 年 1 月的日子写成「2027 农历年（未年）」，不像在说现在（第十一轮 r11-12）。 */
 const yearOfDate = (z: string, date: string) => { const y = Number(date.slice(0, 4)); return ZHI12[(((y - 4) % 12) + 12) % 12] === z ? y : y - 1; };
@@ -1423,7 +1423,7 @@ export function headNotes(xs: HeadNote[], fold: boolean): [HeadNote[], HeadNote[
 export const CHONG_DOWN_RE = /^日支.冲\S+本命.$/;
 export function chongHead(who: string[], type: KeTypeId, wangDown: boolean, good: boolean, acts: boolean): string {
   const ws = who.map((w) => w.replace(/^亡者（/, '过世的人（')).join('、');
-  return `这天冲${ws}${type === 'marriage' ? (!acts && good ? '（等级里没算相冲，请自己掂量）' : '') : wangDown ? '，已降一等' : good ? '，留意即可' /* 第八轮 K13-2：不说「只作提醒」 */ : ''}`;
+  return `这天冲${ws}${type === 'marriage' ? (!acts && good ? '（等级里没算相冲，请自己掂量）' : '') : wangDown ? '，已降一等' : ''}`;
 }
 /** 婚嫁行嫁月那一条降等（server zonghe「这个月（节气月X月）对某某不利，降一等」）。 */
 export const HUN_MONTH_RE = /^这个月（节气月\S+?月）对\S+?不利，降一等$/;

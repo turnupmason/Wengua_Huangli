@@ -61,7 +61,7 @@ export async function keepHao(m: YueMonth, hao: string[], today: string, birth: 
   const why = new Map<string, string>(), ok = birth && left.length ? await goodOf(left, birth, why) : undefined, keep = left.filter((d) => !ok || ok.has(d));
   if (!left.length) return { ...m, was: m.good?.length ? `日历上写的 ${days}过了，这个月还有：` : `日历上写的 ${days}过了。` };
   // 存了生日以后少了一天的，说一句为什么（r24k-1）
-  const off = left.filter((d) => !keep.includes(d)), whyOf = (d: string) => (m.chong.includes(d) ? '冲你' : why.get(d) ?? '没有适合办的大事'), cut = [...new Set(off.map(whyOf))].map((w) => `${off.filter((d) => whyOf(d) === w).map((d) => Number(d.slice(8))).join('、')}日${w.replace('你', who)}`).join('，'), again = `日历上写的日子，照${who}的生日又算了一遍：`;
+  const off = left.filter((d) => !keep.includes(d)), whyOf = (d: string) => (m.chong.includes(d) ? '冲你' : why.get(d) ?? '没有适合办的大事'), cut = [...new Set(off.map(whyOf))].map((w) => `${off.filter((d) => whyOf(d) === w).map((d) => Number(d.slice(8))).join('、')}日${w.replace('你', who)}`).join('，'), again = `照${who}的生日看，`;
   if (!keep.length) return { ...m, off: true, was: `${again}${cut}，没再列。${m.good?.length ? '换成：' : ''}` };
   if (off.length) return { ...m, good: keep, off: true, was: `${gone.length ? `日历上写的 ${days}过了。` : ''}${again}${cut}，没再列。还剩：` };
   return { ...m, good: keep, ...(gone.length ? { was: `日历上写的 ${days}过了，还剩：` } : {}) };

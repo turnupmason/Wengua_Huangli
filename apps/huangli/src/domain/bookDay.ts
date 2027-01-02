@@ -184,7 +184,7 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
         ...line('裁衣', info.caiyi_song && s(info.caiyi_song)),
         {
           label: '说明',
-          text: `这是佛经里的二十七宿（不用牛宿），按农历月日推，与黄历的二十八宿值日是两套，常常不一样。${(lunar.getMonth() as number) < 0 ? '这天在闰月，按本月推。' : ''}`,
+          text: `这是佛经里的二十七宿（不用牛宿），按农历月日推，和黄历的二十八宿值日是两套。${(lunar.getMonth() as number) < 0 ? '这天在闰月，按本月推。' : ''}`,
         },
       ],
     });
@@ -205,7 +205,7 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
     out.push({
       book: '《禽星易见》',
       title: `值日禽：${q.name}`,
-      plain: `${anjin || fuduan ? '' : `这天值日的是「${q.name}」。`}${anjin ? '逢「暗金」，书里说什么事都忌，最忌上任、从军。' : ''}${fuduan ? `${zhi}日逢${xiu}宿为「伏断」，书里说是大忌，诸事不宜。` : ''}${anjin || fuduan ? '' : '按这本书，这天没有暗金、伏断这两种大忌。'}`,
+      plain: `${anjin || fuduan ? '' : `这天值日的是「${q.name}」。`}${anjin ? '逢「暗金」，书里说什么事都忌，最忌上任、从军。' : ''}${fuduan ? `${zhi}日逢${xiu}宿为「伏断」，书里说是大忌，诸事不宜。` : ''}${anjin || fuduan ? '' : '这天没有暗金、伏断这两种大忌。'}`,
       lines: [
         { label: '值日禽', text: `${q.name}（${q.yao}曜）` },
         { label: '七元', text: `第${CN[yuan.yuan - 1]}元第 ${back + 1} 日，当令将星${jiang}宿` },
@@ -234,7 +234,7 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
     out.push({
       book: '《备急千金要方》',
       title: `人神在${part}`,
-      plain: `古人认为人身上有「人神」，每天在不同的部位，在哪儿，哪儿就不宜针灸。这天在${part}${PART_SAY[part] ? `（${PART_SAY[part]}）` : ''}。这只是旧时针灸的讲究，不作医疗建议，也不管办事的吉凶。`,
+      plain: `古人认为人身上有「人神」，每天在不同的部位，在哪儿，哪儿就不宜针灸。这天在${part}${PART_SAY[part] ? `（${PART_SAY[part]}）` : ''}。这是旧时针灸的讲究，不作医疗建议。`,
       lines: [
         { label: '逐日人神', text: `农历${lunar.getDayInChinese()}，在${s(zr.part)}${zr.variant ? `（${s(zr.variant)}）` : ''}` },
         { label: '日干人神', text: `${gan}日在${s(rs.shigan.table[gan])}` },

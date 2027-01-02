@@ -293,7 +293,7 @@ export function DreamTool() {
   /** 梦里挨打、被关、有声音叫人去死：只给中性的一句和求助那行，不算好坏、不分享、不记（r28j-3）；书里的原文照列。 */
   const dark0 = ran && !english && !quiet ? darkDream(ran) : null, chased = !!ran && CHASED(ran), dark = (dark0 === 'life' && gone) || (dark0 === 'harm' && chased) ? null /* 过世的亲人叫跟着走，另有一段说法；被追、躲起来是常见的梦，照解 */ : dark0;
   /** 吓人、受伤的梦（弹过求助卡点「接着解」的也是）照书列那几样（mayList）；寻死、被侵犯的不列，列不出的也只叫人缓一缓。 */
-  const hardSay = '梦多和白天的经历、心情有关，不是预告，也不是你做错了什么。', soothed = !!ran && soft === ran, mayList = !!ran && darkDream(ran) !== 'life' && !themesAll.some((x) => isCrisis(x.hit)) && !/奸|强[暴上]|侵|猥|非礼|性/.test(ran);
+  const hardSay = '梦多和白天的经历、心情有关，不是预告。', soothed = !!ran && soft === ran, mayList = !!ran && darkDream(ran) !== 'life' && !themesAll.some((x) => isCrisis(x.hit)) && !/奸|强[暴上]|侵|猥|非礼|性/.test(ran);
   /** 像险情的，电话在标题上面。 */
   const phoneUp = !!ran && !sos0 && !quiet && asked !== ran && !near && look !== 'friend' && !mid && (!!dark || risky || judge.now!.halfAwake(ran) || (!known && !judge.now!.softDream(ran) && !judge.now!.onlyDream(ran)));
   /** 整句每一段都认得、不像真事的，才替他说整句；其余照书一样一样说（dreamBook.ts），再问一句醒来是什么感觉。只打了「嗯嗯啊」的不算梦。 */
@@ -337,7 +337,7 @@ export function DreamTool() {
   const zgFar = zgHits.filter((e) => !zgFit.includes(e) && saysIt(e));
   const foldMore = ready && mlData?.soft && mlFold.length + zgFold.length > 0 && (
     <More title={`老书的原话（旧时说得重，${mlFold.length + zgFold.length} 条）`}>
-      <p>{tidy('几百年前的人常拿梦说生死、官司，写的是那时候的担心，不是说你家要出事。当老话看就好。')}</p>
+      <p>{tidy('古人常拿梦说生死、官司，不是说你家要出事。')}</p>
       <ul className="dj-cards">{mlFold.map((e) => <MlItem key={e.id} e={fill(e)} />)}{zgFold.map(zgLi)}</ul>
     </More>
   );
@@ -556,7 +556,7 @@ export function DreamTool() {
       {Array.isArray(all) && (
         <section className="pro-card">
           <h3 ref={browse} tabIndex={-1}>按类别浏览<small>{tidy(["《解梦大全》", list.length, " 个梦中象征"])}</small></h3>
-          <Say max={10} value={find} onValue={setFind} skip={(t) => list.some((d) => d.name === t.trim())} note="这里只找梦里的东西，这句不拿去找。">{(box, help) => <><div className="pro-form"><label className="pro-wide">找一样东西<input {...box} type="search" placeholder="如：桥、楼梯" /></label></div>{help}</>}</Say>
+          <Say max={10} value={find} onValue={setFind} skip={(t) => list.some((d) => d.name === t.trim())} note="这里只找梦里的东西。">{(box, help) => <><div className="pro-form"><label className="pro-wide">找一样东西<input {...box} type="search" placeholder="如：桥、楼梯" /></label></div>{help}</>}</Say>
           {find.trim() && (found1.length ? <ul className="dj-cards dj-found">{found1.map((d) => card(d))}</ul> : <p className="dj-basis">{tidy(`没有「${find.trim()}」这一条，换个近的说法，或把整个梦写在上面解。`)}</p>)}
           {!find.trim() && <div className="alm-groups">{themes.map((t) => <button key={t} type="button" aria-pressed={t === theme} onClick={() => setTheme(t === theme ? '' : t)}>{t}</button>)}</div>}
           {theme && !find.trim() && (

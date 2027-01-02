@@ -391,8 +391,8 @@ export function heedItems(j: AlmanacJudgedData, why: string[], o: HeedOpts = {})
     const yue = /^月建\S冲本命(\S)/.exec(n);
     const yueWho = yue ? (o.owners?.[yue[1]] && !/^(新人|我们俩|家里人)$/.test(o.owners[yue[1]]) ? o.owners[yue[1]] : fam === '家里人' ? '家里一位' : fam) : '';
     if (/^不动工只提醒|^只提醒：/.test(n)) noWork.push(k || '房子朝向有些不利');
-    else if (yue) items.push({ code: '', xz: true, text: `这个月冲${yueWho}的生肖（属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[ZHI.indexOf(yue[1])]}），只提醒` });
-    else items.push({ code: '', xz: true, text: `和${fam}有一处不太合（${k ? `${k}，` : ''}不影响等级）` });
+    else if (yue) items.push({ code: '', xz: true, text: `这个月冲${yueWho}的生肖（属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[ZHI.indexOf(yue[1])]}）` });
+    else items.push({ code: '', xz: true, text: `和${fam}有一处不太合${k ? `（${k}）` : ''}` });
   }
   // 第二次回归 s4 新发现 2：岁破、坐三煞各带一遍「只搬进去、不动工就不受影响」→ 合成一句，尾巴只说一次（安床、安灶说「只安床」「只安灶」，同 pro.ts noWorkTail）
   if (noWork.length) items.push({ code: '', text: `${foldKinds([...new Set(noWork)])}，只${o.ev === 'anchuang' ? '安床' : o.ev === 'anzao' ? '安灶' : '搬进去'}、不动工就不受影响` });
@@ -429,7 +429,7 @@ export const heedPlain = (t: string, grave = false) => {
     .replace(/^这天会让女方出生年的「驿马」落空，\S+?说不宜$/, '这天对新娘出门、走动不太顺（老书说法）')
     .replace(/^这天是「白虎大杀入中宫」日，(\S+?)说不宜(\S+)$/, '$1说这天不宜$2')
     .replace(/^按《剋择讲义》看(女方|男方)的出生年：(.+?)，犯「[^」]+」（古书说不吉）/, (_m, w: string, a: string) => `按${w === '女方' ? '新娘' : '新郎'}的出生年，${a}，老书说不吉`)
-    .replace(/^坐向专忌（[^）]*）：.*$/, `${place}这天另有一条老讲究（只提醒）`)
+    .replace(/^坐向专忌（[^）]*）：.*$/, `${place}这天另有一条老讲究`)
     .replace(/^坐向没定兼向：.*$/, `${place}的兼向没定，有一种兼法今年犯三煞，装修动工前先定好兼向`);
 };
 /**
@@ -466,9 +466,9 @@ export function minorTail(names: string[], ev?: string, parents: string[] = [], 
   const pt = names.filter((n) => n.startsWith('合伙人'));
   const rest = names.filter((n) => !pa.includes(n) && !pt.includes(n));
   const g = [
-    pa.length ? [pa, `要${ev === 'manyue' || ev === 'bairi' ? '到场' : '在场'}，只作提醒，介意的可以另挑`] : null,
-    rest.length ? [rest, `当天留意即可，${minorWay(ev)}`] : null, // 第八轮 R5：不说「不主事」
-    pt.length ? [pt, '只作提醒，要一起出面的可以另挑'] : null,
+    pa.length ? [pa, `要${ev === 'manyue' || ev === 'bairi' ? '到场' : '在场'}，介意的可以另挑`] : null,
+    rest.length ? [rest, `${minorWay(ev)}`] : null, // 第八轮 R5：不说「不主事」
+    pt.length ? [pt, '要一起出面的可以另挑'] : null,
   ].filter((x): x is [string[], string] => !!x);
   return g.map(([n, t]) => (bare && g.length === 1 ? t : `${n.join('、')}${t}`)).join('；');
 }
@@ -499,7 +499,7 @@ export function chongLine(ganzhi: string, o: { names?: string[]; zheng?: string[
     // 合并冲突修：为孩子办的事，爸妈（pa）要到场，不说「不主事」，后面接 spouseWay
     const rfp = rf.filter((n) => pa.includes(n));
     const rg: [string[], string | null][] = [[rf.filter((n) => !pa.includes(n)), way], [rh, ''], [rfp, null]];
-    const rp = rg.filter(([x]) => x.length).map(([x, wy], i) => `${zn.length || i ? '也' : ''}冲到${x.join('、')}（属${a}）${o.zheng ? '：不是正冲，当天留意即可' : wy === null ? '' : `：当天留意即可${wy}`}`).join('；'); // 没给正冲名单的（只知道属相）不断言「不是正冲」
+    const rp = rg.filter(([x]) => x.length).map(([x, wy], i) => `${zn.length || i ? '也' : ''}冲到${x.join('、')}（属${a}）${o.zheng ? '，不是正冲' : wy === null ? '' : `：当天留意即可${wy}`}`).join('；'); // 没给正冲名单的（只知道属相）不断言「不是正冲」
     return `${head}；${[zp, rp, pa.length ? spouseWay(pa.join('、'), o.ev) : ''].filter(Boolean).join('；')}`;
   }
   // 孝子不只「我家」里的人，填了我家也照说
@@ -553,7 +553,7 @@ export function hourHeed(hours: Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range' | '
 /** 2026-12-21 新用户试用：原写「扫码／打开链接能看到」，收到的人没开通打开也看不到，两头落空；只说还有几条。 */
 export function shortHeed(xs: string[], n = 3, tips = 0): string {
   // D-0029 第 3 点：只提醒、不改等级的（tips 条）不进分享，末尾一句说还有几条
-  const tipTail = tips ? `另有 ${tips} 条旧俗讲究，不影响等级` : '';
+  const tipTail = tips ? `另有 ${tips} 条旧俗讲究` : '';
   if (xs.length <= n && tipTail) return [shortHeed(xs, n), tipTail].filter(Boolean).join('；');
   // 1.31.0：订婚、婚嫁等也有了《剋择讲义》可制项，排在相刑破害之后（真正最后；不超过条数时也挪到最后）
   const rank = (t: string) => (/时辰不要选|没有能用的时辰|交节|以后能用/.test(t) ? 0 : /归忌|往亡/.test(t) ? 1 : /^《剋择讲义》.*只提醒（等级不变）/.test(t) ? 4 : /(相刑|相破|相害)（只提醒）|古书说主|古书歌诀|古书说夫妻|古书说对|只提醒（等级不变）/.test(t) ? 3 : 2);

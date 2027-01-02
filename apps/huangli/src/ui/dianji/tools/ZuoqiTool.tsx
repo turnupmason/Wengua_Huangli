@@ -90,7 +90,7 @@ export function ZuoqiTool() {
                   {/* 2026-12-16 第二轮：一句话是头七、七七哪天；百日、周年在要点里；七次做七一张表 */}
                   <Answer
                     head={ji ? `${ji.date === today ? '今天是忌日' : '下一个忌日'}：${day(ji)} ${week(ji.date)}` : passed ? `${next.date === today ? '今天是' : next.label === '忌日' ? '下一个' : '下一次是'}${next.label}：${day(next)} ${week(next.date)}` : [qi[0], qi[6]].map((x, i) => <span key={x.label} className="dj-ph">{tidyWords(`${x.label}：${(i ? md : on)(x.date)} ${week(x.date)}${i ? '' : '，'}`)}</span>) /* 「七七：」和它的日期一块折行，不把日期单掉下来；接着头七说，不再带年份（下面的表里有） */}
-                    say={ji ? `忌日按农历过世那天算，每年一次。${ji.note?.split('；')[1] ? `${ji.note.split('；')[1]}。` : ''}头七到三周年都已过，日期列在下面。` : `${passed && next.date !== today ? '可以提前约好家人。' : ''}${qi[6].date >= today ? '过世当天算第一天，每七天一次' : next?.label === '百日' ? '过世当天算第一天，数到第一百天' : '忌日按农历过世那天算，每年一次'}；日子是定的，不必另挑。` /* 过世是哪天，上面收起的那一行写着 */}
+                    say={ji ? `忌日按农历过世那天算，每年一次。${ji.note?.split('；')[1] ? `${ji.note.split('；')[1]}。` : ''}头七到三周年都已过，日期列在下面。` : `${passed && next.date !== today ? '可以提前约好家人。' : ''}${qi[6].date >= today ? '过世当天算第一天，每七天一次' : next?.label === '百日' ? '过世当天算第一天，数到第一百天' : '忌日按农历过世那天算，每年一次'}。` /* 过世是哪天，上面收起的那一行写着 */}
                     rows={list.slice(7).map((x) => [x.label, <><a className={x.date < today ? 'dj-inline is-past' : 'dj-inline'} href={pick(x)}>{cnDate(x.date)}</a> <span className="alm-nw">{week(x.date)}</span><small><span className="alm-nw">{lunar(x.date)}</span>{((rest) => (rest ? tidy(`，${rest}`) : null))([x.note?.replace(/^按农历过世那天算；?/, '') /* 2026-12-17：下面「各地的不同算法」已说按农历，只留取月底那半句；周年、三周年各说各的 */, x.date < today && '已过'].filter(Boolean).join('，'))}</small></>] as [string, ReactNode])}
                   />
                   <KeepJi death={ran} who={who} />
@@ -128,7 +128,7 @@ export function ZuoqiTool() {
                     <p>{tidy("七七之后，有的地方每十天再「做旬」一次，做四次，到第一百天做百日；多数地方只做七。现在也有人家把四十九天缩成二十四天：头七、七七各七天，中间五次每两天一次。")}</p>
                     <p>{tidy("周年、三周年按农历过世那天算，满一年、满三年。过世在闰月的，按同名的平月；那个月没有这一天的，取月底。古礼的「大祥」和有的地方的「做三年」是满两年那天，早一年。")}</p>
                     <p>{tidy(`做七那天碰上农历初七、十七、廿七，有的地方叫「撞七」。这是民间的说法，书上没有，各地讲究还相反，照家里长辈的做法。${((z) => (z.length ? `这次${z.map((x) => `${x.label}（${lunar(x.date).replace(/^农历/, '')}）`).join('、')}是这样的日子。` : '这次一个也没碰上。'))(calc.now!.zhuangQi(res))}`)}</p>
-                    <p>{tidy("哪一次最要紧、由谁来办，各地也不同。拿不准的照家乡习惯，问问家里长辈。")}</p>
+                    <p>{tidy("哪一次最要紧、由谁来办，各地不同，问问家里长辈。")}</p>
                   </More>
                 </>
               );

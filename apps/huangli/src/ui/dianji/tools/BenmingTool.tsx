@@ -212,9 +212,9 @@ export default function BenmingTool() {
               <Answer
                 tone={ts || light.length /* 第十轮 p32-8：较轻的也不用绿边 */ ? 'ping' : 'ji'}
                 head={ts === '值' ? `${r.year}年是${who}的本命年` : `${r.year}年：${who}${ts === '冲' ? '冲太岁' : light.length ? LIGHT_SAY : '不犯太岁'}`} /* 第十轮 p13-10：「值计都」没人看得懂，星名放到下面那一行 */
-                say={`${ts ? '老说法里这一年做事宜稳当些，别的照常。' : light.length ? '不用怕，比本命年、冲太岁轻得多，照常过。' : '这一年不用担心太岁，照常过就好。'}`}
+                say={`${ts ? '老说法里这一年做事宜稳当些。' : light.length ? '比本命年、冲太岁轻得多。' : ''}`}
                 rows={[
-                  ['太岁', ts ? tidy(ts === '值' ? `${shu(res.gz)}的人逢${shu(r.yearGz)}年，也叫「值太岁」` : `${shu(res.gz)}和${shu(r.yearGz)}年正好相冲`) : light.length ? <>轻微不合<small>{tidy(`${shu(res.gz)}和${shu(r.yearGz)}年民间算「相${light[0].kind}」（也叫${light[0].kind}太岁），比值太岁、冲太岁轻`) /* 第八轮 P10（k22 x6）：和今日页同一说法 */}</small></> : <>不犯<small>{tidy('不值、不冲，也不刑、害、破')}</small></>],
+                  ['太岁', ts ? tidy(ts === '值' ? `${shu(res.gz)}的人逢${shu(r.yearGz)}年，也叫「值太岁」` : `${shu(res.gz)}和${shu(r.yearGz)}年正好相冲`) : light.length ? <>轻微不合<small>{tidy(`${shu(res.gz)}和${shu(r.yearGz)}年民间算「相${light[0].kind}」（也叫${light[0].kind}太岁）`) /* 第八轮 P10（k22 x6）：和今日页同一说法 */}</small></> : <>不犯<small>{tidy('不值、不冲，也不刑、害、破')}</small></>],
                   ['这一年怎么过', r.star ? <>{life.map(([k, v]) => <span key={k} style={{ display: 'block' }}>{tidy(`${k}：${v}`)}</span>)}<small>{tidy(`这年值年的是${starSay(r.star.name)}（九颗星轮着值年${oy ? `；这一格按岁数排，岁数从正月初一算，虚岁 ${r.age}` : ''}）`)}</small></> : !ran.sex ? <><span className="alm-place-pick sd-pick bm-sex">{(['男', '女'] as const).map((s) => <button key={s} type="button" onClick={() => { const f = { ...ran, sex: s }; setForm(f); run(f); } /* 第十一轮 p04-N7：漏选男女的在结果里直接点，不拦（第十轮 p06-N5），也不用回到表单再算一次 */}>{s}</button>)}</span><small>{tidy('点一下，多看这一年要留意什么')}</small></> : <>书里没说<small>{tidy(r.age !== null && r.age < 11 ? '值年星从 11 岁起排' : '值年星排到 99 岁')}</small></>],
                   ...(wed ? [['想结婚的', <>可以办，挑好日子就行<small>{tidy(`${ts === '冲' ? '老说法里冲太岁的年份可以缓一缓，介意的往后放一年；' : ''}${r.star && calc.now!.WED_NOTE[r.star.name] ? `${calc.now!.WED_NOTE[r.star.name]}；` : ''}避开下面几天，`)}<a className="dj-inline" href={`#/pick?e=jiaqu&m=${wedM}`}>{withGo('去挑结婚的日子')}</a></small></>] as [string, ReactNode]] : []),
                   // 第八轮 P10（z1-B5）：天克地冲正、反两种各 60 天轮一次，合在一起不是每 60 天一次
@@ -227,7 +227,7 @@ export default function BenmingTool() {
                 items={[
                   tidy(`${big}这类大事，避开上面列的日子；哪天好，去「选日子」挑。`),
                   tidy('家里要挖地、大修的，才看下面「要动土大修的：家里哪边先别动」；租房、不装修的不用看。'),
-                  ...(ts ? [tidy('犯太岁的，老习俗是年初去庙里拜太岁，求个心安。')] : r.star ? [tidy('值年星可以照老规矩点灯祈福，做法在下面。')] : []), // 设计复审 g5-21：不引用控件名「展开」
+                  ...(ts ? [tidy('犯太岁的，老习俗是年初去庙里拜太岁。')] : r.star ? [tidy('值年星可以照老规矩点灯祈福，做法在下面。')] : []), // 设计复审 g5-21：不引用控件名「展开」
                 ]}
               />
               <ShareBar tool="本命与流年" path="benming" big={ts === '值' ? `${r.year}年是${who === '你' ? '我' : who}的本命年` : `${r.year}年：${who === '你' ? '我' : who}${ts === '冲' ? '冲太岁' : light.length ? LIGHT_SAY : '不犯太岁'}`} lines={[...life.map(([k, v]) => `${k}：${v}`), `小心的日子：${soon.map(ymd).join('、')}`]} />
@@ -240,13 +240,13 @@ export default function BenmingTool() {
                 <p>{tidy(`${who}：${res.gz}年生，${shu(res.gz)}。${r.year}年（${r.yearGz}年）从${md(r.from)}立春起，到${Number(r.to.slice(0, 4))}年${md(r.to)}。`)}</p>
                 <h4>太岁</h4>
                 <p>{tidy(`${r.yearGz}年的太岁在${zhi}（${shu(r.yearGz)}），就是这一年的年支。属相和它相同叫值太岁（本命年），正相对叫冲太岁，是犯太岁里较重的；民间另说相刑、相害、相破，比这两种轻。`)}</p>
-                {(heavy.length > 0 || light.length > 0) && <p>{tidy('《永吉通书》讲动土起房、下葬的选年：太岁和当家人生年相刑、相冲、相破、相害，叫「战斗太岁」，书说不宜用。平常过日子，民间多是这一年做事稳当些，拜一拜太岁，求个心安。')}</p>}
+                {(heavy.length > 0 || light.length > 0) && <p>{tidy('《永吉通书》讲动土起房、下葬的选年：太岁和当家人生年相刑、相冲、相破、相害，叫「战斗太岁」，书说不宜用。')}</p>}
                 <h4>值年星</h4>
                 {r.star ? (
                   <>
                     <p>{tidy(`《玉匣记》说人从 11 岁起每年由九颗星之一「值年」，男女排法不同，九年一轮。${oy ? '岁数按虚岁算，正月初一长一岁。' : ''}${r.year}年${who}虚岁 ${r.age}${ageNote}，${ran.sex}命值「${starSay(r.star.name)}」。${/书上/.test(r.star.say) ? '' : '书上说：'}${adult ? r.star.say : noWed(r.star.say)}`)}</p>
                     {r.star.yuan && <p>{tidy(`原话：「${adult ? r.star.yuan : r.star.yuan.replace(/，婚姻嫁娶.*$/, '')}」。`) /* 孩子、八十以上的老人：说婚事的那半句不引 */}</p>}
-                    <p>{tidy(`燃灯祈福的老规矩：每月农历${r.star.day}这颗星下界，用${r.star.paper}纸写牌位，点灯 ${r.star.lamps} 盏，朝${r.star.face}拜。是旧时民俗，图个心安就好。`)}</p>
+                    <p>{tidy(`燃灯祈福的老规矩：每月农历${r.star.day}这颗星下界，用${r.star.paper}纸写牌位，点灯 ${r.star.lamps} 盏，朝${r.star.face}拜。`)}</p>
                   </>
                 ) : (
                   <p>{tidy(!ran.sex ? '选了性别才能排值年星（男女排法不同）。' : `${r.year}年${who}虚岁 ${r.age}${ageNote}；《玉匣记》的值年星从 11 岁排到 99 岁。`)}</p>

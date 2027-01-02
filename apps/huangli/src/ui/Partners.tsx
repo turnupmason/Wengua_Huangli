@@ -27,7 +27,7 @@ export function Partners({ jia, save }: { jia: Jia; save: (j: Jia) => void }) {
           <button type="submit" className="pick-join" disabled={!ok}>加上</button>
         </form>
       )}
-      <p className="alm-src">{tidy(`最多填 ${MAX} 位，只存在这台设备上。冲到谁只提醒，等级不变；同等级的日子，没冲到的排前面。`)}</p>
+      <p className="alm-src">{tidy(`最多填 ${MAX} 位，只存在这台设备上。冲到谁会提醒。`)}</p>
     </details>
   );
 }

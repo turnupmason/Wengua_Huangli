@@ -1569,7 +1569,7 @@ export const EVENTS: EventRule[] = [
       `${YONGJI}逐日大殓吉时：${byZhi(DALIAN[f.ganzhi]).join('、')}时${((b) => (b.length ? `；其中${b.join('、')}时逢丙，是「天兵时」，《剋择讲义》说入殓要避开` : ''))(byZhi(DALIAN[f.ganzhi]).filter((z) => GAN[((GAN.indexOf(f.gan) % 5) * 2 + ZHI.indexOf(z)) % 10] === '丙'))}`,
       // 1.29.0（D-0025 第 19 点）
       ...('平收'.includes(f.jianchu) ? [`${f.jianchu}日：《永吉通书》说平日、收日可以入殓，《剋择讲义》也没说忌；《臞仙肘后神枢》说忌，所以等级可能低一些`] : []),
-      '官修《协纪辨方书》卷三十五说入殓、成服「各有礼制，不问阴阳」，日子照礼俗定，只挑时辰；想另挑日子的再看这里',
+      '官修《协纪辨方书》卷三十五说入殓、成服「各有礼制，不问阴阳」，日子照礼俗定，只挑时辰',
       // 1.30.0（ZHENGLI 16B-35）：重丧、巳亥那天说一句制化法
       ...(ZHONGSANG[f.monthNo - 1] === f.gan || f.zhi === '巳' || f.zhi === '亥' ? [`当天非入殓不可的，《剋择讲义》《永吉通书》都有化解的办法：用黄纸朱笔写上「${YUELING[f.monthNo - 1]}」四个字，封成小函，入殓时放在棺下，下葬时放在棺上`] : []),
     ],
@@ -1944,7 +1944,7 @@ export function d28Hun(f: DayFacts, c: Couple): string[] {
   const sides = ([['新娘', c.bride], ['新郎', c.groom]] as const).filter((x): x is readonly ['新娘' | '新郎', string] => !!x[1]);
   const hard = (z: string) => CHONG[z] === f.zhi || xingOf(z, f.zhi);
   return [
-    bujiang(f) && '这天是不将日：《协纪辨方书》说宜嫁娶；哪天同时碰上月厌这类凶神，书里照样不用。这里只说明，不加分',
+    bujiang(f) && '这天是不将日：《协纪辨方书》说宜嫁娶；哪天同时碰上月厌这类凶神，书里照样不用',
     JIAZI.indexOf(f.ganzhi) >= 29 && JIAZI.indexOf(f.ganzhi) <= 44 && '这天日游神在屋里（癸巳到戊申十六天）：有的书说这几天屋里不宜办喜事，只提醒',
     hongsha('jiaqu', f),
     (xlr === 3 || xlr === 5) && `这天按小六壬排是「${xlr === 3 ? '赤口' : '空亡'}」：《造命宗镜集》说嫁娶忌，《协纪辨方书》说没有根据，只提醒`,

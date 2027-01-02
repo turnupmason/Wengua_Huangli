@@ -36,7 +36,7 @@ export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?
     ...(/^(订婚|定亲|文定|提亲)/.test(o.name ?? '') ? [{ name: '过大礼', when: '订婚以后、婚礼以前', ...go('dinghun', date, today, '过大礼'), note: '男方把聘礼送到女方家；也有和订婚同一天的，两家商量。' }] : []),
     { name: '婚礼', when: o.wedding ? '已定' : '另挑日子', ...(o.wedding ? { date: o.wedding } : {}), ...go('jiaqu', plus(date, 1), today) }, ...(o.wedding ? [bed(o.wedding)] : [] /* 婚礼没定，安床没有日子可挑 */)];
   // 婚礼用的床：接着看迎亲方位、床怎么摆，不给学生看的书桌（N04f-2）
-  if (chain === 'bed') return o.wedding ? [YING, huimen(o.wedding)] : [{ name: '家里别的地方怎么摆', when: '有空就能挪', hash: '#/tuisuan/wojia', note: '不用动工，点了大门朝向就是一张图。' }];
+  if (chain === 'bed') return o.wedding ? [YING, huimen(o.wedding)] : [{ name: '家里别的地方怎么摆', when: '有空就能挪', hash: '#/tuisuan/wojia', note: '点一下大门朝向就能看。' }];
   if (chain === 'wed') return [bed(date), YING, huimen(date), year('结婚')];
   if (chain === 'baby') {
     const due = date > today;
@@ -61,7 +61,7 @@ export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?
     { name: '暖房', when: '搬进去以后', ...go('yanke', plus(date, 1), today, '暖房'), src: LAO, note: '请亲友来新家坐坐、吃顿饭。' }, year('搬家')];
   if (chain === 'open') return [
     { name: '初五迎财神、开市', when: '过完年', date: nextLunar(1, 5, plus(date, 1)).date, src: LAO },
-    { name: '初八开工', when: '过完年', date: nextLunar(1, 8, plus(date, 1)).date, src: LAO, note: '年后开市多在初四到初八，各地不一，照习俗的日子办就好。' }, year('开业')];
+    { name: '初八开工', when: '过完年', date: nextLunar(1, 8, plus(date, 1)).date, src: LAO, note: '年后开市多在初四到初八，各地不一，' }, year('开业')];
   if (chain === 'car') return [
     ...(/过户|上牌/.test(o.name ?? '') ? [] : [((neu) => ({ name: neu ? '上牌' : '过户、上牌', when: '提车以后，要上班日办', ...go('qiyue', plus(date, 1), today, neu ? '上牌' : '过户'), note: neu ? '先问车管所要带什么。' : '二手车要两边一起去，先问车管所要带什么。' }))(/新/.test(o.name ?? '') /* 新车没有过户（N02f-2） */)]),
     { name: '头一次出远门', when: '提车以后', ...go('chuxing', plus(date, 1), today, '头一次出远门') },
@@ -179,7 +179,7 @@ export const stageAt = (p: Prep, n: number) => stagesOf(p).filter(([, , at]) => 
 /** event：选日子里定的那件事。叫法和事项都认不出的给空。 */
 /** 日历里提前几天各响一次：要备的事 7 天，立碑、婚礼、搬家这类再加 45 天（L06-A）；已经过了的不排。 */
 export const aheadOf = (name: string, event: EventId | undefined, left: number): number[] => { const p = prepOf(name, event); return [p?.d90 ? 90 : 0, p?.far ? FAR_DAYS : 0, p?.d14 ? 14 : 0, p ? 7 : 0].filter((n) => n && n < left); };
-const ANNI: Prep = { week: ['想出去吃的先订位子', '花或小礼物先买好'], eve: ['明天早点收工，手机里那张老照片翻出来看看'] };
+const ANNI: Prep = { week: ['想出去吃的先订位子', '花或小礼物先买好'], eve: ['明天早点收工'] };
 const OWNER = /定做的柜子|新房还差|新房交钥匙|过户/; // 租房的用不上（p16d-2）
 export const prepOf = (name: string, event?: EventId): Prep | undefined => { const p = prep0(name, event); return p && /租/.test(name) && /搬/.test(name) ? Object.fromEntries(Object.entries(p).map(([k, xs]) => [k, (xs as string[]).filter((x) => !OWNER.test(x))])) as unknown as Prep : p; };
 const ANNI_OF = /(结婚|领证|婚礼|搬家|入宅|入伙|开业|开张|认识|相识|在一起|恋爱).*(周年|纪念)/, SHOP_ANNI = /搬家|入宅|入伙|开业|开张/;

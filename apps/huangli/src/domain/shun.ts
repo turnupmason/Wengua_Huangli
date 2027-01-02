@@ -83,7 +83,7 @@ export function shunSays(all: Shuns, zhi = ''): string[] {
   const xs = recs(all), n = xs.length;
   if (!n) return [];
   const gap = (s: Side) => (count(s.on, 1) / s.on.length - count(s.off, 1) / s.off.length) * (s.good ? 1 : -1);
-  const more = n < FIRST ? `再点 ${FIRST - n} 天就能先看一眼。` /* 还没得看时只说这一个数（026-1、39j-4） */ : n < HALF ? `再记 ${HALF - n} 天，和黄历说的对一对。` : n < ENOUGH ? '天数还少，准不准先不下结论，接着记。' : '';
+  const more = n < FIRST ? `再点 ${FIRST - n} 天就能先看一眼。` /* 还没得看时只说这一个数（026-1、39j-4） */ : n < HALF ? `再记 ${HALF - n} 天，和黄历说的对一对。` : n < ENOUGH ? '天数还少，接着记。' : '';
   if (n < FIRST) return [`记了 ${n} 天。${more}`];
   const out: string[] = [];
   const s = sideOf(xs, zhi);

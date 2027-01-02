@@ -165,7 +165,7 @@ export function yearMore(y: number, tables: BookTables): BookEntry[] {
   out.push({
     book: '几龙治水、几日得辛',
     title: `正月初一是${ss.gz}日`,
-    plain: `${y}年是${NUM[ss.long - 1]}龙治水、${NUM[ss.xin - 1]}日得辛、${NUM[ss.niu - 1]}牛耕地。这是旧时通书年页上的说法。`,
+    plain: `${y}年是${NUM[ss.long - 1]}龙治水、${NUM[ss.xin - 1]}日得辛、${NUM[ss.niu - 1]}牛耕地。`,
     lines: [
       { label: '几龙治水', text: `从正月初一（算第一天）往后数，第一个辰日在${chu(ss.long)}，就是${NUM[ss.long - 1]}龙治水` },
       { label: '几日得辛', text: `第一个辛日在${chu(ss.xin)}，就是${NUM[ss.xin - 1]}日得辛；《臞仙肘后神枢》说得辛是祈谷、祭上帝的日子` },

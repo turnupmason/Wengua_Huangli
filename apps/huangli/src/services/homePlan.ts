@@ -157,7 +157,7 @@ export function homeAll(today: string, j: Jia = jiaNow(), hours: Record<string, 
 /** 挑中的那天家里正好有什么，一句：忌日、做七的问一声要不要换，生日、纪念日、宝宝的日子提一声（N37g-1）；就是给他过生日的不说。set：已经定了。 */
 export function homeOn(event: EventId, date: string, name: string, set: boolean): string {
   const xs = homeAll(date).filter((h) => h.date === date && !h.god), ji = xs.find((h) => h.sang);
-  if (ji) return isSang(name) ? '' : event === 'jisi' || event === 'saomu' ? `这天是${ji.title}，日子是定的，照常办，不用另挑。` /* 刷新、从月历点到这天的，也说一声（N26f-4） */ : event === 'kaoshi' || event === 'qiuyi' ? `这天也是${ji.title}。` : set ? `这天也是${ji.title}，上午先上香。想换的点「换一天」。` : `这天是${ji.title}，上午要上香，要不要换一天？`;
+  if (ji) return isSang(name) ? '' : event === 'jisi' || event === 'saomu' ? `这天是${ji.title}，照常办，不用另挑。` /* 刷新、从月历点到这天的，也说一声（N26f-4） */ : event === 'kaoshi' || event === 'qiuyi' ? `这天也是${ji.title}。` : set ? `这天也是${ji.title}，上午先上香。想换的点「换一天」。` : `这天是${ji.title}，上午要上香，要不要换一天？`;
   const x = xs.find((h) => !(h.birth && /生日|寿/.test(name)));
   return x ? `这天${x.kid ? '正' : '也'}是${x.title}。` : '';
 }
@@ -449,7 +449,7 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
     const n = gap(x.date, d), far = n > 45 ? `还有 ${Math.round(n / 30)} 个月` : `还有 ${n} 天`, day = `${dayOf(x.date, d)}（${weekOf(x.date)}）`;
     out.push({ rank: 1, at: `${d}T10:00`, hash: x.hash, ...(dark(x) ? (n <= 5 ? { title: '你先放着的那天快到了', body: '去不去，点开选一下。' } : { title: '你先放着的那天，定不定？', body: '点开再看一眼。' })
       : n <= 5 ? { title: `${x.name}就在 ${n} 天后，定不定？`, body: `你看过${day}，不要这天了也点一下。` }
-      : i % 2 ? { title: `${x.name}想好了没？`, body: `你留着的${day}，${far}。还没想好就再放放。` }
+      : i % 2 ? { title: `${x.name}想好了没？`, body: `你留着的${day}，${far}。` }
       : { title: `${x.name}定不定？`, body: `你看过${day}，${far}，还没定。点开再看一眼。` }) });
   });
   if (r.picked) for (const x of past(today, 366)) for (const f of afterNotes(x)) { const title = dark(x) ? `你记下的那件事，过去${f.t}了` /* 不是「今天有件」：那件事早办完了（10g-B） */ : f.title; out.push({ rank: 1, at: `${f.at}T10:00`, ...(/^今天/.test(f.title) ? {} : { move: (d: string) => (gap(d, f.at) > 3 ? title.replace(/一周(?=了?$)/, '一周多').replace(/个月(?=了?$)/, '个多月') : title) }), title, body: dark(x) ? '后面还有一样要记的，点开看。' : f.body, hash: f.hash }); }

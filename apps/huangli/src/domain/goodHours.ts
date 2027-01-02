@@ -86,7 +86,7 @@ export function goodHours<T extends Hour>(all: T[], off?: { has(zhi: string): bo
 export const pickWhy = (g: GoodHours, all: Hour[], off?: { has(zhi: string): boolean }, h?: number): string => {
   const rest = g.good.length ? all.filter((x) => x.verdict === g.level && !g.good.some((y) => y.zhi === x.zhi) && !off?.has(x.zhi) && !jieTag(x) && !hourGone(x.zhi, h)) : [];
   const say = (day: boolean, why: string) => { const zs = rest.filter((x) => isDayHour(x.zhi) === day).map((x) => x.zhi); return zs.length ? [`${zs.join('、')}时${why}`] : []; };
-  return rest.length ? `一样是「${g.level}」的，${[...say(false, '不在白天'), ...say(true, '见下面「出远门」')].join('，')}，所以先挑${g.good.length > 1 ? '这几个' : '这个'}` : '';
+  return rest.length ? `一样是「${g.level}」的，${[...say(false, '不在白天'), ...say(true, '见下面「出远门」')].join('，')}` : '';
 };
 /** 白天的只剩一个傍晚的，夜里还有更好的：句尾补一句，免得和盘上的「大吉」对不上（r28j-7）。23 点以后的算明天，不提。 */
 export const nightMore = (g: GoodHours, all: Hour[], off?: { has(zhi: string): boolean }): string => {

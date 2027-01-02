@@ -82,9 +82,7 @@ export function YearTool() {
               {y >= thisYear && <Todo
                 items={[
                   tidy([`想看${y}年对自己怎样，到`, <a key="b" className="dj-inline" href="#/tuisuan/benming">本命与流年</a>, '看你的属相和这一年合不合。']),
-                  ...(y > thisYear + 1 ? [] : [tidy(["想挑这一年办事的日子，到", <a key="a" className="dj-inline" href="#/pick">选日子</a>, "按事看。"]),
-                  '过年时把「几龙治水」、春牛颜色这些老风俗讲给家里人听听。',
-                  '种地、出远门请看天气预报。']),
+                  ...(y > thisYear + 1 ? [] : [tidy(["想挑这一年办事的日子，到", <a key="a" className="dj-inline" href="#/pick">选日子</a>, "按事看。"]),]),
                 ]}
               />}
               <ShareBar key={ran} tool="古书论年" path="nianjing" big={`${y}年：${gz}${shu}年`} lines={[dmHead && `《地母经》说${dmHead.replace(/[，；]$/, '')}`, yq && `气候（老说法）：${yqM ? yqM[2] : yq.plain.replace(/下面的术语.*$/, '').replace(/。$/, '')}` /* 和页面那一行同一句 */, long && `几龙治水：${long.split('、')[0]}`].filter((x): x is string => !!x)} />

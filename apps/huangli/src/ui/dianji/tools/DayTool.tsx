@@ -117,7 +117,7 @@ export function DayTool() {
           // 第十轮复测 p22-N5：几本书有说好有说不好的，写「说法不一」并点名，不再笼统说「说得平常」（下一行就是《董公》大吉）
           const good = dongV > 0 ? `《董公选择日要览》说这天${dong!.title.slice(dong!.title.indexOf('：') + 1)}` : '';
           const bads = [dongV < 0 && '《董公选择日要览》说不好', zj && !yi.length && '《诹吉便览》说诸事不宜', bigBad && '《禽星易见》说是大忌日', siLi && !bigBad && `老说法里${siLi}大事都避开`].filter((x): x is string => !!x);
-          const booksSay = good && bads.length ? `几本老书说法不一：${good}，${bads.join('，')}。` : good ? `${good}。` : bads.length > 1 ? `${bads.join('，')}。` : bads.length ? `老书里${bads[0].replace(/^老说法里/, '')}。` : '下面几部老书没说这天特别好，也没说不好。';
+          const booksSay = good && bads.length ? `几本老书说法不一：${good}，${bads.join('，')}。` : good ? `${good}。` : bads.length > 1 ? `${bads.join('，')}。` : bads.length ? `老书里${bads[0].replace(/^老说法里/, '')}。` : '';
           const hou = calc.now!.houOf(...(ran.split('-').map(Number) as [number, number, number]));
           const jie = jieSay(ran);
           // 「袭爵受封」这类旧时官事不上要点，只列今天常办的事
@@ -143,12 +143,12 @@ export function DayTool() {
                 // D-0040「一处一个说法」：第一句先说合看的（和选日子同一份等级），老书各自的说法放后面
                 say={`${lao ? `这天逢${lao}。` : ''}${heSay ? `${sum.own ? '按「我家」和' : ''}几部书合起来看：${heSay}${maiSay}。` : '要办哪件事，以「选日子」里那件事的结论为准。'}上班、平常出门照常。${booksSay}`}
                 rows={[
-                  ...mine.map((e): [string, ReactNode] => { const t = mineTier.tierOn(e)?.tier; return [`你定的${eventLabel(e)}`, <>{t ? `${saidOf(e, t) || t}${/凶/.test(t) && !saidOf(e, t).startsWith('这天对') ? '' : '，以这个为准'}` : '以选日子的结论为准'}<small><a className="dj-inline" href={`#/pick?e=${e}&m=${ran.slice(0, 7)}&d=${ran}`}>{withGo('看这天的讲究和时辰')}</a></small></>]; }),
+                  ...mine.map((e): [string, ReactNode] => { const t = mineTier.tierOn(e)?.tier; return [`你定的${eventLabel(e)}`, <>{t ? saidOf(e, t) || t : '以选日子的结论为准'}<small><a className="dj-inline" href={`#/pick?e=${e}&m=${ran.slice(0, 7)}&d=${ran}`}>{withGo('看这天的讲究和时辰')}</a></small></>]; }),
                   // 第九轮 T2（x12-R2、v8-B4 等）：一部书一行，行名就是书名，不再「单书判断」标董公、下一格注诹吉
-                  ...(dong ? [['《董公选择日要览》', <>{dong.title.slice(dong.title.indexOf('：') + 1)}{dongV === 0 && /要谨慎/.test(dong.plain) && <small>{tidy('书里又说要谨慎')}</small>}{dongV > 0 && heNo.length > 0 && <small>{tidy('只是这一部书的说法；大字是几部书合看以后的')}</small> /* 大字说别选、这行写「大吉」（iPhone 实拍 App-15） */}</>] as [string, ReactNode]] : []),
+                  ...(dong ? [['《董公选择日要览》', <>{dong.title.slice(dong.title.indexOf('：') + 1)}{dongV === 0 && /要谨慎/.test(dong.plain) && <small>{tidy('书里又说要谨慎')}</small>}{dongV > 0 && heNo.length > 0 && <small>{tidy('只是这一部书的说法')}</small> /* 大字说别选、这行写「大吉」（iPhone 实拍 App-15） */}</>] as [string, ReactNode]] : []),
                   // 推算 C12、第九轮 T2（x12-R2、v8-B4 等）：一部书一行，行名就是书名；v9-B2、v10-B4：总评偏凶的不列宜做的事
                   ...(zj && !sum.loading && (yi.length ? score >= 0 && yiShow.length > 0 : true) ? [['《诹吉便览》', <>{yi.length ? `宜${yiShow.join('、')}${yiOk.length > yiShow.length ? '等' : ''}` : '诸事不宜'}</>] as [string, ReactNode]] : []),
-                  ...(bigBad || siLi /* 第十一轮 r26-8：没逢上的不列，「不是」扫一眼像说今天不忌 */ ? [['大忌日', siLi && !bigBad ? <>{`是「${siLi.slice(0, 2)}」日`}<small>{tidy(`${liJueSay(siLi[1])}，老说法大事都避开`)}</small></> : <>{`是「${bigName}」日`}<small>{tidy("《禽星易见》另有一说，书里说诸事不宜，仅供参考") /* 第八轮 P11（x12 x14）：写明哪部书说的，不和上一行的《诹吉便览》连读 */}</small></>] as [string, ReactNode]] : []),
+                  ...(bigBad || siLi /* 第十一轮 r26-8：没逢上的不列，「不是」扫一眼像说今天不忌 */ ? [['大忌日', siLi && !bigBad ? <>{`是「${siLi.slice(0, 2)}」日`}<small>{tidy(`${liJueSay(siLi[1])}，老说法大事都避开`)}</small></> : <>{`是「${bigName}」日`}<small>{tidy("《禽星易见》说诸事不宜") /* 第八轮 P11（x12 x14）：写明哪部书说的，不和上一行的《诹吉便览》连读 */}</small></>] as [string, ReactNode]] : []),
                   // 2026-12-16 第三轮：七十二候先说白话（「老虎开始求偶」），古名放小字
                   ['时令', <>{hou.plain}<small>{tidy(`${hou.qi}${calc.now!.HOU_NTH[hou.k]}「${hou.xieji}」${jie.length ? `；这天也是${jie.join('、')}` : ''}`)}</small></>],
                   // 第六轮 I-35：交节当天说清交节以前的时辰仍属上个月（和选日子、出日课同一说法）
@@ -159,12 +159,12 @@ export function DayTool() {
                 items={[
                   tidy(["搬家、开业、结婚这类大事，到", <a key="a" className="dj-inline" href={`#/pick?m=${ran.slice(0, 7)}&d=${ran}`}>选日子</a>, "按事挑。"]), /* 链接有下划线，不再套引号；句尾「按事挑。」不拆行 */
                   // 第十一轮 r09-10：不是好日子的，不说「图个好彩头」
-                  score > 0 && heOk.length > 0 && !clash ? '生日、纪念日在这天，图个好彩头。' : '老书说的是办大事，生日、纪念日碰上这天不必在意。',
+                  score > 0 && heOk.length > 0 && !clash ? null : '生日、纪念日碰上这天不必在意。',
                 ]}
               />
               <ShareBar key={ran} tool="古书论日" path="riqi" big={`${cnDate(ran)}：${headSay}`} lines={[heSay && `几部书合起来看：${heSay}`, booksSay.replace(/。$/, '') /* 图上、复制的字各条都不带句号 */, `时令：${hou.plain}`].filter((x): x is string => !!x)} />
               <More title={`各部古书怎么说`}>
-                <p>{tidy('各书各说各的，和最上面的结论不一样时，以最上面的为准。')}</p>
+                <p>{tidy('和上面的结论不一样时，以上面的为准。')}</p>
                 <BookEntries entries={res} />
               </More>
               {/* 七十二候、节令与月相、《四民月令》：各卡先一句白话，依据收起 */}

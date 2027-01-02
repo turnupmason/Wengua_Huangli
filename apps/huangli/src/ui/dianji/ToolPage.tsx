@@ -19,7 +19,7 @@ import { UsedBooks } from './toolKit';
 export interface Ctx { ent: EntitlementState; retry: () => void; index: DianjiIndex | null; indexError?: unknown; retryIndex?: () => void; /** 上一页的地址（不带 #） */ from: string }
 
 /** 推算工具的锁说工具本身能做什么（AI 用户 u1：合婚的锁写的是看书）。 */
-const TOOL_LOCK = `开通会员后，这里 ${TOOLS.length} 项推算都可以一直用（合婚、起名、看房子方位、古书论日等），每项按书中的方法算，用白话讲清楚。`;
+const TOOL_LOCK = `开通会员后，这里 ${TOOLS.length} 项推算都可以一直用（合婚、起名、看房子方位、古书论日等）。`;
 /** 会员内容的门：查询中、免费、查询失败各有说明。分界在 domain/dianji.ts 的 DIANJI_ACCESS。 */
 export function Gate({ feature, ctx, title, children, trial, lock }: { feature: DianjiFeature; ctx: Ctx; title: string; children: ReactNode; trial?: boolean; lock?: string }) {
   const a = trial ? 'open' : dianjiAccess(feature, ctx.ent);

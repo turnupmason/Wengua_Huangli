@@ -62,9 +62,9 @@ export interface TodayShare {
   /** 这天能做的一件小事（第十一轮）：没有大事可办的日子，短题、每天一句用它（digest.ts）。 */
   tip: DayTip;
 }
-export const MINE_NOTE = '这里的宜忌按我家的出生年、房子朝向调过，和别人手机上看到的可能不一样';
+export const MINE_NOTE = '这里的宜忌按我家的出生年、房子朝向算';
 /** 没填房子朝向（不看房子）时（fix16 A23）。 */
-export const MINE_NOTE_YEAR = '这里的宜忌按我家的出生年调过，和别人手机上看到的可能不一样';
+export const MINE_NOTE_YEAR = '这里的宜忌按我家的出生年算';
 /** 第九轮 S4（k9-T1）：一个人用时说「按我的出生年」，不说「我家」。 */
 const mineNote = (noHouse?: boolean, single?: boolean) => (single ? (noHouse ? MINE_NOTE_YEAR : MINE_NOTE).replace('我家的', '我的') : noHouse ? MINE_NOTE_YEAR : MINE_NOTE);
 /** 没有宜办的大事那天，不发「宜 没有特别宜办的大事」（第十一轮 r38-4：没人会发一张「今天啥也不行」）：写平常能照做的。字、图同一份。2026-12-24：头一句换成节日的（圣诞）、只提了理发看病的那几天原来漏了，一律这么写。 */
@@ -235,5 +235,5 @@ export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: Z
     t.jiesu ? `节俗：${t.jiesu}` : '',
     `（问卦•黄历；${t.hours && clockSay(leaf.date) ? `${clockSay(leaf.date)}；` : ''}传统民俗参考）`, // 第四轮 O-10；fix16 B2-07 写明哪里的钟点
     more.url ?? BRAND_URL,
-  ].filter(Boolean).map((l) => sayLite(l).replace(/，但不是最重的正冲，当天留意就行/g, '：不是正冲，当天留意即可') /* 第九轮 S4（x7-T3）：和今日页同一句 */).join('\n'));
+  ].filter(Boolean).map((l) => sayLite(l).replace(/，但不是最重的正冲，当天留意就行/g, '，不是正冲') /* 第九轮 S4（x7-T3）：和今日页同一句 */).join('\n'));
 }

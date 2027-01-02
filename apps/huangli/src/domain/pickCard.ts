@@ -98,7 +98,7 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   const first2 = !!soon && ((o.must && !o.home) || daysTo(soon.date, o.soon!) <= sd);
   const nearTag = o.kidMark ? `${o.kidMark}后最近的好日子` : `${far && t.near ? `${mw}最早` : '最近'}的好日子`;
   if (first2) {
-    add(soon, o.must ? '最近能走的，不好不坏，照常走' : '最近能办的，不好不坏，照常去办');
+    add(soon, o.must ? '最近能走的' : '最近能办的');
     add(g0, '最近的好日子', '更好的：');
   } else if (sooner(before)) add(before, '年前最好的一天');
   // 后面月份最早的就是最好的那天，只说「最好的一天」；换日子时头一行给这个月最好的那天，和会员列表、按月页同一天（r12d-2）
@@ -116,7 +116,7 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   if (nearUp(t, o) && rows.length < 2) add(near, nearTag); // 近处有次吉、后面有更好的：两天都摆出来
   // 好日子还早的，紧跟着给最近能办的（房租、合同等不起，L06-1、r16-3）
   const wait = yr?.wait && !o.kidMark && (now || !t.best) && good(near) && daysTo(near!.date, o.today) > FAR_DAYS && !sooner(before) && !first2 ? yr.wait : undefined;
-  add(wait && work && !o.office!(wait.date) ? work : wait, '最近能办的，不好不坏，照常办也行', '等不及的：');
+  add(wait && work && !o.office!(wait.date) ? work : wait, '最近能办的', '等不及的：');
   const first = rows[0]?.day ?? t.best ?? (o.onlyWork ? near : undefined) /* 最近那天是周日、面试不推的，也要接着找上班日（r22e-1：点了什么都不出来） */;
   const od = t.office ?? yr?.office, soonWork = od && o.office && daysTo(od.date, o.today) > 14 ? (t.days ?? []).find((d) => d.tier === '平' && d.date < od.date && o.office!(d.date) && free(d) && !o.avoid?.(d.date)) : undefined; // 过户、签约等不了两个月（r09-A2）
   // 更近的上班日也是「平」、只因逢杨公忌没推的，说出来：不叫「最近」（2026-12-26 走查：29日也能签，写着「最近这天 30日」）
@@ -129,7 +129,7 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   else if (!wait && !first2 && (!flat1 || (free(flat1) /* 冲他的「平」不推（N24f-2） */ && !rows.some((r) => r.day.date === flat1.date) /* 上面说过「不好不坏」了 */))) add(flat1, o.flatSay ?? FLAT_SAY, lead || !yr /* 往后的还没查到，先这么写，查到了不跳字 */ ? `${now ? '这个月' : mw}就要${o.verb ?? '办'}：` : '');
   if (good(near) && near!.date !== lead?.date) add(near, good(rows[0]?.day) && near!.date > rows[0].day.date ? '再往后的好日子' : nearTag); // 「最近」只留真最近的那个（N04-10）
   if (!o.office && !rows.slice(0, 2).some((r) => good(r.day) && o.weekend(r.day.date)) && !(rows[0] && wk && daysTo(wk.date, rows[0].day.date) > 120 /* 开池塘 4月2日，旁边不摆 10月30日 */)) add(wk, good(wk) ? `${far && wk === t.weekend ? `${mw}最早` : '最近'}的周末好日子` : '最近能办的周末');
-  if (!rows.length && near?.tier === '平') add(near, '最近能办的，不好不坏，照常办也行'); // 一年里都没有好日子的，先给能办的，不先给凶日
+  if (!rows.length && near?.tier === '平') add(near, '最近能办的'); // 一年里都没有好日子的，先给能办的，不先给凶日
   if (!rows.length) add(yr?.next, '一年里没有，往后最早能办的一天');
   if (!rows.length) add(t.least, '这个月相对好一点的');
   if (!rows.length && yr) add(t.best, o.flatSay ?? FLAT_SAY); // 往后一年也没有别的，才给让开的那天
@@ -140,7 +140,7 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
     if (eve && o.play && rows.length > 1) rows.splice(rows.indexOf(eve), 1);
     else if (eve && rows[0] !== eve) { rows.splice(rows.indexOf(eve), 1); rows.splice(1, 0, { day: eve.day, tags: ['除夕那天，赶着回家的选这天'] }); }
     const least = [...(t.days ?? []).filter((d) => d.tier === '平' && d.date.startsWith(o.month)).sort(byDay), t.best, t.least].find((d) => !!d && free(d));
-    if (now && !t.top && least?.date.startsWith(o.month) && !first2) rows.splice(0, rows.length, { day: least, tags: [least.tier === '平' && !(least as TeaserDay).hour ? '这个月能走的，不好不坏，照常走' : '这个月非走不可的，这天比别的好些'], ...(o.todayFlat && least.date > o.today ? { note: '今天不好不坏，好钟点已经过了；定了今天走的照常走' } : {}) }, ...rows.filter((r) => r.day.date !== least.date));
+    if (now && !t.top && least?.date.startsWith(o.month) && !first2) rows.splice(0, rows.length, { day: least, tags: [least.tier === '平' && !(least as TeaserDay).hour ? '这个月能走的' : '这个月非走不可的，这天比别的好些'], ...(o.todayFlat && least.date > o.today ? { note: '今天的好钟点已经过了；定了今天走的照常走' } : {}) }, ...rows.filter((r) => r.day.date !== least.date));
   }
   // 翻到后面的月份，那个月没有好日子的：先列当月能走的，别的月份排后面（r35-C：问 1 月，头一行给 2 月）
   const flat = o.must && !o.home && !now && !t.top ? (t.days ?? []).filter((d) => d.tier === '平' && d.date.startsWith(o.month) && free(d)).sort((a, b) => /* 只有天亮前能走的不往后挪，卡上写明钟点：和站在当天看、下一趟同一天（D-0047 第 197、228 条） */ Number(!!o.avoid?.(a.date)) - Number(!!o.avoid?.(b.date)) /* 逢杨公忌的排后面 */ || byDay(a, b)) : [];
@@ -234,7 +234,7 @@ export function warnSay(d: TeaserDay, x: { ev: string; cert?: boolean; /** 选�
     x.work && '这天调休上班',
     x.bed && `冲${x.bed}`,
     x.pals && `冲${x.pals}，都要到场的看不冲的那天`,
-    !x.bed && x.hit && `冲${x.hit}${x.ev === 'banjia' ? '，先看主事的人，照用' : ''}`,
+    !x.bed && x.hit && `冲${x.hit}${x.ev === 'banjia' ? '，照用' : ''}`,
     d.qm !== undefined ? `${qingSay(d.qm, d.date.slice(0, 4))}${d.qm ? '' : '，不讲究的照用'}` : !d.sn && x.sj && `逢${x.sj}${/鬼月|中元|寒衣|除夕/.test(x.sj) ? '，老辈人多避开，不讲究的照用' : ''}`,
     d.wg?.length && `逢${d.wg.join('、')}`,
     d.ts && '家有孕妇的看「为什么」',

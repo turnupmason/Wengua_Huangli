@@ -243,7 +243,7 @@ function BusySay({ busy }: { busy: boolean }) {
     const t = setTimeout(() => setSlow(true), 10000);
     return () => { clearTimeout(t); setSlow(false); };
   }, [busy]);
-  return <span role="status" className={busy ? undefined : 'sr'}>{!busy ? '' : slow ? '网络有点慢，还在查，可以接着等' : '正在查，几秒就好'}</span>;
+  return <span role="status" className={busy ? undefined : 'sr'}>{!busy ? '' : slow ? '网络有点慢，还在查' : '正在查，几秒就好'}</span>;
 }
 /** 要先取资料的推算，放在结果区里一直挂着：没取到就说是网络，就地重试；重试时也有话（第十一轮 D 组复走退回）。 */
 export function Fetching({ what, busy, net, retry }: { what: string; busy: boolean; net: boolean; retry: () => void }) {
@@ -416,7 +416,7 @@ export function ShareBar({ tool, big, lines, path, note }: { tool: string; big: 
 export function Hint({ children, tail }: { children: string; tail?: ReactNode }) {
   return <small {...useLabelNote()} className="alm-jia-small">{tidy(children)}{tail}</small>;
 }
-export const JIAN_HINT = '一圈分二十四个朝向，每个占 15 度。大门没有正对这个朝向、往旁边一个朝向偏出去 3 度以上，古书叫「兼」。这要用罗盘细量，手机常差几度，定不了；没细量过的选第一项。';
+export const JIAN_HINT = '一圈分二十四个朝向，每个占 15 度。大门没有正对这个朝向、往旁边一个朝向偏出去 3 度以上，古书叫「兼」。手机常差几度，要用罗盘量；没量过的选第一项。';
 const SHAN_KEY = 'huangli.lastShan';
 export const keepShan = (s: string) => { try { if (s) localStorage.setItem(SHAN_KEY, s); } catch { /* 无痕窗口：只在本页记着 */ } };
 /** 上次在推算里选的大门朝向：「我家」没填房子时，别的几项先带上（第十轮 p17-10：每个工具都要重选）。 */

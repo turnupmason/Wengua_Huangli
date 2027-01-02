@@ -53,7 +53,7 @@ export function heChong(s: string): { say: string; cover: string } | null {
   if (m) {
     const [i, j] = [GAN.indexOf(m[1]), GAN.indexOf(m[2])], he = Math.abs(i - j) === 5, chong = Math.abs(i - j) === 6 && Math.min(i, j) < 4;
     const w = m[1] + m[2];
-    if (he) return { say: `${w}合是天干五合里的一对，合起来属${'土金水木火'[Math.min(i, j)]}。五对是甲己、乙庚、丙辛、丁壬、戊癸，书里算是和气的，挑日子只作参考。`, cover: m[0] };
+    if (he) return { say: `${w}合是天干五合里的一对，合起来属${'土金水木火'[Math.min(i, j)]}。五对是甲己、乙庚、丙辛、丁壬、戊癸，书里算是和气的。`, cover: m[0] };
     return { say: chong ? `${m[1]}和${m[2]}是天干相冲里的一对，一共四对：甲庚、乙辛、丙壬、丁癸。比属相相冲轻，${DAILY}。` : `${m[1]}和${m[2]}没有合、冲的说法。天干相合的是甲己、乙庚、丙辛、丁壬、戊癸，相冲的是甲庚、乙辛、丙壬、丁癸。`, cover: m[0] };
   }
   return null;
@@ -73,7 +73,7 @@ export function jianCan(s: string, table: (s: string) => [good: string, bad: str
   const m = /([建除满平定执破危成收开闭])日/.exec(s), rest = m ? s.replace(m[0], '') : '';
   if (!m || !CAN.test(rest)) return null;
   const d = m[0], say = JIANCHU_SAY[m[1]], act = DO.find(([re]) => re.test(rest)), tail = `「${d}」${say}。`;
-  if (!act) return PLAIN.test(rest) ? { say: `能，平常过日子没影响，不用看这个。${tail}`, cover: PLAIN } : null;
+  if (!act) return PLAIN.test(rest) ? { say: `能，平常过日子没影响。${tail}`, cover: PLAIN } : null;
   const no = /([^，。；]*?)(?:这些|这些大事)?避开|不办([^，。；]*)/.exec(say.replace(/[^；]*通书说/, '')), yi = /宜([^，。；]+)/.exec(say)?.[1] ?? '', t = table(s);
   const good = yi.includes(act[1]) || !!t?.[0].includes(d), bad = !!(no && (no[1] ?? no[2]).includes(act[1])) || !!t?.[1].includes(d);
   const w = act[0].exec(rest)![0];

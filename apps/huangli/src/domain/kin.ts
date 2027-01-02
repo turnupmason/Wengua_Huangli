@@ -124,6 +124,6 @@ export function kinAsk(s: string): { say: string; w: string } | null {
   const one = base(me), first = me.split('、')[0].replace(/（.*/, '');
   if (back) { const b = BACK[first] ?? BACK[first.replace(/女$/, '')]; const he = b && older !== younger && /^(?:[堂表]?叔叔?、[堂表]?伯伯?)$/.test(b[0]) ? b[0].split('、')[older ? 0 : 1] : b?.[0]; return b ? { say: `${said}叫你：你是男的，叫${he}；你是女的，叫${b[1]}。你跟别人说起对方，说「${me}」；当面叫名字就行。`, w: '称呼' } : null; }
   const face = map().get(first)?.say ?? (/侄|甥|孙/.test(first) ? '当面叫名字就行' : /^[表堂]/.test(first) ? `当面${/叔|伯/.test(one) ? '叫叔叔、伯伯' : /姑/.test(one) ? '叫姑姑' : /舅/.test(one) ? '叫舅舅' : /姨/.test(one) ? '叫阿姨' : /嫂/.test(one) ? '叫嫂子' : /弟妹/.test(one) ? '叫弟妹、叫名字' : /妹夫/.test(first) ? '叫名字' : '叫姐夫、叫哥'}就行` : '');
-  return { say: with_ ? `跟着${with_}叫「${me.replace(/、/g, '」「')}」就行，不用另起叫法。跟别人说起来，说「${said}」最清楚。` : `叫「${me.replace(/、/g, '」「')}」${face ? `，${face}` : ''}。${/^当面跟着/.test(face) ? '' : /^老[公婆]/.test(m[1]) ? `平常跟着${head}叫就不会错。` : '各地叫法不一样，照家里长辈教的叫最稳当。'}`, w: '称呼' };
+  return { say: with_ ? `跟着${with_}叫「${me.replace(/、/g, '」「')}」就行。跟别人说起来，说「${said}」最清楚。` : `叫「${me.replace(/、/g, '」「')}」${face ? `，${face}` : ''}。${/^当面跟着/.test(face) ? '' : /^老[公婆]/.test(m[1]) ? `平常跟着${head}叫就不会错。` : '各地叫法不一样，照家里长辈教的叫。'}`, w: '称呼' };
 }
 const BASE: Record<string, string> = { 堂伯: '伯伯', 堂叔: '叔叔', 堂侄: '侄子', 表侄: '侄子' };

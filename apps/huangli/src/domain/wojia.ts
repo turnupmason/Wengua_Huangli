@@ -174,7 +174,7 @@ export function wojia(home: Home, ym: Ym): Wojia {
       says.push({ key: 'bed', short: '睡觉头朝这边', say: `${spring ? '春天、夏天' : '秋天、冬天'}睡觉，头朝${dir}。`, why: `到${spring ? '立秋' : '立春'}（${md(starts(spring ? y : y + 1)[spring ? 6 : 0])}）换成朝${spring ? '西' : '东'}。床不好挪的，不用跟着来回搬。`, src: [SRC.bed, ...BED2, SRC.bed3] });
     // 婚床另有一套（有的属相床头正好靠北），办婚事的不说这句
     if (bed && dir === '北')
-      says.push({ key: 'head', no: true, short: '头别朝这边', say: '睡觉头别朝北，床也别贴着北墙。挪不开的照旧睡，不用硬挪。', why: `${CALENDAR_ONLY ? '也有老书' : '《梦林玄解》'}说得松一些：冬天头可以朝北。`, src: [SRC.bed, ...BED2] });
+      says.push({ key: 'head', no: true, short: '头别朝这边', say: '睡觉头别朝北，床也别贴着北墙。挪不开的照旧睡。', why: `${CALENDAR_ONLY ? '也有老书' : '《梦林玄解》'}说得松一些：冬天头可以朝北。`, src: [SRC.bed, ...BED2] });
     if (dir === altar)
       says.push({ key: 'altar', short: '上香挂画选这边', say: `过年过节拜祖先、上香，桌子摆在屋里${here}这一边；想挂画、刷墙，也先从这边来。`, why: `书上叫「奏书」，是这一年的贵神。${altarTo}年立春换到${full(altarOf(altarTo))}。家里有固定供位的，不用挪。`, src: [SRC.altar] });
     if (dir === sit)

@@ -99,7 +99,7 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
     did: open && ticked(open),
     // 过世当天算第一天，满一百天为止（原来到七七，D-0047 第 155 条）
     sad,
-    rested: (d) => ((x) => (!x ? '' : x.event === 'kaoshi' ? '考完就好，好好放松' : '辛苦了，好好歇着'))(own.find((x) => x.date === d && !!answerOf(x) && answerOf(x) !== 'moved' && (isCare(x.name, x.event) || isSecret(x.name, x.event) || x.event === 'kaoshi') && !VAX.test(x.name))),
+    rested: (d) => ((x) => (!x ? '' : x.event === 'kaoshi' ? '好好放松' : '辛苦了，好好歇着'))(own.find((x) => x.date === d && !!answerOf(x) && answerOf(x) !== 'moved' && (isCare(x.name, x.event) || isSecret(x.name, x.event) || x.event === 'kaoshi') && !VAX.test(x.name))),
     year: mournYear,
     mourn: (d) => sad(d) || sang.some((x) => Math.abs(gapDays(d, x)) <= 7),
     shop: ((d) => (kai.some((x) => x.date === d && isAgain(x)) ? undefined : d))(eventState('kaiye', today).last),

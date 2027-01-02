@@ -1,0 +1,1157 @@
+[
+ {
+  "at": "src/domain/bookAsk.ts:99",
+  "old": "不用怕，大事稳当些就好。",
+  "new": "大事稳当些就好。",
+  "why": "多余的安慰",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/bookAsk.ts:182",
+  "old": "老书里的说法，当个参考就好。",
+  "new": "",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/bookAsk.ts:216",
+  "old": "照要办的事挑对得上的那天。",
+  "new": "",
+  "why": "和开头「看办什么事」重复",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/bookAsk.ts:228",
+  "old": "要另挑一天。两样不打架，各看各的",
+  "new": "要另挑一天",
+  "why": "一件事说两遍",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/bookAsk.ts:240",
+  "old": "如今多半是图个安心：日子定了，一家人好安排，心里也踏实。",
+  "new": "如今也一样：日子定了，一家人好安排。",
+  "why": "图个安心、心里踏实叠着说",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/bookAsk.ts:274",
+  "old": "点回家，图个心安",
+  "new": "点回家",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/bookAsk.ts:285",
+  "old": "。名字不分高低，当个趣谈。",
+  "new": "。名字不分高低。",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/bookAsk.ts:309",
+  "old": "命，当个趣谈就好",
+  "new": "命",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/bookAsk.ts:448",
+  "old": "，名字不分高低，当个趣谈。",
+  "new": "，名字不分高低。",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/bookAsk.ts:299",
+  "old": "图个规矩，不小心踩着了",
+  "new": "不小心踩着了",
+  "why": "口头禅，话也不通",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/bookAsk.ts:444",
+  "old": "是旧时押韵的口诀，当民俗看就好。",
+  "new": "是旧时押韵的口诀。",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/commonAsk.ts:46",
+  "old": "这只是许多讲究里的一条，黄道日也有",
+  "new": "黄道日也有",
+  "why": "铺垫废话",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/commonAsk.ts:48",
+  "old": "「今日」写的是给大家看的，谁看都一样。",
+  "new": "「今日」谁看都一样。",
+  "why": "一件事说两遍",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/commonAsk.ts:60",
+  "old": "和平常一样挑，这里就是这么排的。",
+  "new": "和平常一样挑。",
+  "why": "自己解释怎么排",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/whyAsk.ts:40",
+  "old": "民间多半还是避着办大事，所以照样告诉你",
+  "new": "民间多半还是避着办大事",
+  "why": "自言自语，给自己找理由",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/whyAsk.ts:41",
+  "old": "这是单看这一个字，当天到底行不行，看下面那件事的结论",
+  "new": "当天行不行，看下面那件事的结论",
+  "why": "啰嗦",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/nianAsk.ts:4",
+  "old": "图个吉利，洗了也没事。",
+  "new": "洗了也没事。",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/nianAsk.ts:5",
+  "old": "都是图个好兆头，做了也没事；",
+  "new": "做了也没事；",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/dreamFeel.ts:68",
+  "old": "高高兴兴的就行，不用担心梦是反的。",
+  "new": "不用担心梦是反的。",
+  "why": "硬凑口语",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamFeel.ts:88",
+  "old": "就当看了一场收尾不错的戏，",
+  "new": "",
+  "why": "硬凑的比喻",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:67",
+  "old": "图个吉利，做了也没事。",
+  "new": "做了也没事。",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:69",
+  "old": "如今照常做也行，图个意思。",
+  "new": "如今照常做也行。",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:81",
+  "old": "话，别的没有什么",
+  "new": "话",
+  "why": "废话",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:105",
+  "old": "如今就是图个热闹，有劲往一处使。",
+  "new": "",
+  "why": "空话",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:118",
+  "old": "是故事，当个趣谈。",
+  "new": "是故事。",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:224",
+  "old": "属相只看出生年一个字，人处得来最要紧。",
+  "new": "属相只看出生年一个字。",
+  "why": "空泛总结，几十条答案后面都带着",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:343",
+  "old": "，属相只看出生年一个字，人处得来最要紧",
+  "new": "，属相只看出生年一个字",
+  "why": "同一句空话反复出现",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:227",
+  "old": "多，留意一下就行",
+  "new": "多",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:227",
+  "old": "比相冲轻得多，不用怕。",
+  "new": "比相冲轻得多。",
+  "why": "前半已说清",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:228",
+  "old": "几样里最轻的，知道有这一说就好。",
+  "new": "几样里最轻的。",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:298",
+  "old": "老话有说不吉利的，听听就好。",
+  "new": "",
+  "why": "口头禅，说了等于没说",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:362",
+  "old": "民间有不好听的老话，听听就好；",
+  "new": "",
+  "why": "口头禅，说了等于没说",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:387",
+  "old": "；人怎样，看怎么过日子。",
+  "new": "。",
+  "why": "空泛总结",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:388",
+  "old": "，那年互相多体谅点",
+  "new": "",
+  "why": "过度体贴",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:412",
+  "old": "，走一天舒坦一天",
+  "new": "",
+  "why": "硬凑口语",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:422",
+  "old": "鞋底，当个好彩头",
+  "new": "鞋底",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:451",
+  "old": "。拜是图个心安；",
+  "new": "。",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:468",
+  "old": "见。有的地方说「喜冲喜」，孕妇不进新房、不碰婚床，图个讲究",
+  "new": "见。有的地方说「喜冲喜」，孕妇不进新房、不碰婚床",
+  "why": "话不通",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:747",
+  "old": "去。有的地方说「喜冲喜」，孕妇不进新房、不碰婚床，图个讲究",
+  "new": "去。有的地方说「喜冲喜」，孕妇不进新房、不碰婚床",
+  "why": "话不通",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:476",
+  "old": "都是图好听，出了岔子笑一笑就过去。",
+  "new": "",
+  "why": "口头禅加空话",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:489",
+  "old": "，防贼比什么都要紧",
+  "new": "",
+  "why": "空泛总结",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:493",
+  "old": "老话说蜂来是兴旺，图个好听。",
+  "new": "老话说蜂来是兴旺。",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:495",
+  "old": "占法，如今当个趣谈",
+  "new": "占法",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:499",
+  "old": "东西吃」，听个乐",
+  "new": "东西吃」",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:508",
+  "old": "这比挑日子要紧。",
+  "new": "",
+  "why": "空泛总结",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:533",
+  "old": "图个心安，也好看。",
+  "new": "",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:565",
+  "old": "，收拾得清清爽爽过生日更好",
+  "new": "",
+  "why": "过度体贴",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:587",
+  "old": "；难得开一回的，拍张照，趁鲜看几天",
+  "new": "",
+  "why": "和问的事无关",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:595",
+  "old": "图个好听，留不留都随你。",
+  "new": "留不留都随你。",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:605",
+  "old": "这个是真要当心的。",
+  "new": "",
+  "why": "自言自语",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:612",
+  "old": "能压惊，图个安心",
+  "new": "能压惊",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:626",
+  "old": "两样都是图个好听。",
+  "new": "",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:664",
+  "old": "；和邻居见面打个招呼，比什么都强",
+  "new": "",
+  "why": "说教，和问的事无关",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:665",
+  "old": "养得活、绿着，就是好的。",
+  "new": "",
+  "why": "空话",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:674",
+  "old": "宜提车，图个安心就好。",
+  "new": "宜提车。",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:677",
+  "old": "的，日子还是自己过出来的",
+  "new": "的",
+  "why": "空泛总结",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:678",
+  "old": "，看看就好，两个人处得来最要紧",
+  "new": "",
+  "why": "口头禅加空话",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:965",
+  "old": "，看看就好。两个人处得来最要紧。",
+  "new": "。",
+  "why": "口头禅加空话",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:706",
+  "old": "」，都是图个好听",
+  "new": "」",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:710",
+  "old": "里兴旺，图个好听",
+  "new": "里兴旺",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:711",
+  "old": "财，都是图个好听",
+  "new": "财",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:720",
+  "old": "图个意思，喜欢什么穿什么。",
+  "new": "喜欢什么穿什么。",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:723",
+  "old": "日不剃头」，当民俗看就好",
+  "new": "日不剃头」",
+  "why": "口头禅（测试里有这句：tests/round9-jt-today.test.tsx）",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:827",
+  "old": "丁不剃头」，当民俗看就好",
+  "new": "丁不剃头」",
+  "why": "口头禅（测试里有这句：tests/round9-jt-today.test.tsx）",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:727",
+  "old": "看个意思，不能拿它",
+  "new": "不能拿它",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:732",
+  "old": "闲话，听个乐就好",
+  "new": "闲话",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:735",
+  "old": "，图个顺口、好记就好",
+  "new": "",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:737",
+  "old": "，看个热闹、当个学问就好",
+  "new": "",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:768",
+  "old": "，图个乐，不当真",
+  "new": "",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:775",
+  "old": "图个心安，不做也没事。",
+  "new": "不做也没事。",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:805",
+  "old": "都是图个彩头，买不买都行。",
+  "new": "买不买都行。",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:818",
+  "old": "想图个心安，立春以后",
+  "new": "想拜的，立春以后",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:819",
+  "old": "这一样，这里不编",
+  "new": "这一样",
+  "why": "自言自语",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:826",
+  "old": "说法，如今当个趣谈",
+  "new": "说法",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:832",
+  "old": "有说法，看看就好",
+  "new": "有说法",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:833",
+  "old": "相书里各有说法，当个趣谈。",
+  "new": "相书里各有说法。",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:838",
+  "old": "来财的，图个好听",
+  "new": "来财的",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:840",
+  "old": "要是开花了，就当是个好彩头。",
+  "new": "",
+  "why": "口头禅，空话",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:843",
+  "old": "图个心安，挑个好日子",
+  "new": "挑个好日子",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:845",
+  "old": "想图个心安：收拾屋子",
+  "new": "收拾屋子",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:846",
+  "old": "填生日看个意思。",
+  "new": "填生日就能看。",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:857",
+  "old": "都是图个好听，老黄历",
+  "new": "老黄历",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:868",
+  "old": "说吉说凶看个意思，梦多半",
+  "new": "梦多半",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:874",
+  "old": "当个趣谈，日子还是自己过出来的。",
+  "new": "当个趣谈。",
+  "why": "空泛总结",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:881",
+  "old": "图个意思，点个小的",
+  "new": "点个小的",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:909",
+  "old": "说法，听个乐就好",
+  "new": "说法",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:994",
+  "old": "猫都行，图个顺眼",
+  "new": "猫都行",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/folkAsk.ts:996",
+  "old": "图个心安，放了没坏处：",
+  "new": "放了没坏处：",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/folkAsk.ts:1003",
+  "old": "孩子哪天来都是好日子。",
+  "new": "",
+  "why": "空话",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/eventSearch.ts:1066",
+  "old": "不一样，这里不编",
+  "new": "不一样",
+  "why": "自言自语（tests/round40-2s.test.tsx:174 断言这句，要一起改）",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/eventSearch.ts:1387",
+  "old": "不在黄历里，这里不算；",
+  "new": "不在黄历里；",
+  "why": "一件事说两遍",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/eventSearch.ts:1388",
+  "old": "，好坏都不用当真",
+  "new": "",
+  "why": "口头禅（测试里有这句：tests/round40-2s.test.tsx）",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/searchAsk.ts:65",
+  "old": "黄历不管别人怎么想，这个答不了。",
+  "new": "黄历不管别人怎么想。",
+  "why": "自言自语",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/searchAsk.ts:106",
+  "old": "房子好不好这里不评。能查的是",
+  "new": "能查的是",
+  "why": "自言自语",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/searchAsk.ts:156",
+  "old": "还钱不用挑日子，早还早安心；",
+  "new": "还钱不用挑日子；",
+  "why": "硬凑口语",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/askTopic.ts:37",
+  "old": "算命的话听听就算。",
+  "new": "",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/askTopic.ts:75",
+  "old": "看个热闹就好，别押钱。",
+  "new": "别押钱。",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/errand.ts:30",
+  "old": "包再看一眼，慢慢来",
+  "new": "包再看一眼",
+  "why": "「慢慢来」在这张表里反复出现",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/errand.ts:31",
+  "old": "物再看一眼，慢慢来",
+  "new": "物再看一眼",
+  "why": "「慢慢来」在这张表里反复出现",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/errand.ts:33",
+  "old": "尺寸和锁先对一遍，慢慢装",
+  "new": "尺寸和锁先对一遍",
+  "why": "「慢慢来」一类的话反复出现",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/errand.ts:34",
+  "old": "尺寸和锁先对一遍，慢慢装",
+  "new": "尺寸和锁先对一遍",
+  "why": "「慢慢来」一类的话反复出现",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/errand.ts:35",
+  "old": "先看一眼，慢慢来",
+  "new": "先看一眼",
+  "why": "「慢慢来」在这张表里反复出现",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/errand.ts:36",
+  "old": "先扫干净，慢慢来",
+  "new": "先扫干净",
+  "why": "「慢慢来」在这张表里反复出现",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/errand.ts:38",
+  "old": "了再开工，慢慢来",
+  "new": "了再开工",
+  "why": "「慢慢来」在这张表里反复出现",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/errand.ts:40",
+  "old": "先试一笔，慢慢来",
+  "new": "先试一笔",
+  "why": "「慢慢来」在这张表里反复出现",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/errand.ts:40",
+  "old": "张了就好，慢慢来",
+  "new": "张了就好",
+  "why": "「慢慢来」在这张表里反复出现",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/errand.ts:45",
+  "old": "工了就好，慢慢来",
+  "new": "工了就好",
+  "why": "「慢慢来」在这张表里反复出现",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/errand.ts:90",
+  "old": "宝宝喂饱，慢慢来",
+  "new": "宝宝喂饱",
+  "why": "「慢慢来」在这张表里反复出现",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/errand.ts:91",
+  "old": "静了再剃，慢慢来",
+  "new": "静了再剃",
+  "why": "「慢慢来」在这张表里反复出现",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/errand.ts:92",
+  "old": "就抱一抱，慢慢来",
+  "new": "就抱一抱",
+  "why": "「慢慢来」在这张表里反复出现",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/errand.ts:100",
+  "old": "供果带上，慢慢来",
+  "new": "供果带上",
+  "why": "「慢慢来」在这张表里反复出现",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/errand.ts:112",
+  "old": "具再看一眼，慢慢来",
+  "new": "具再看一眼",
+  "why": "「慢慢来」在这张表里反复出现",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:57",
+  "old": "图个心安，不做也没事",
+  "new": "不做也没事",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:55",
+  "old": "约一次，心里踏实。",
+  "new": "约一次。",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:86",
+  "old": "，心里就踏实一半",
+  "new": "",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:134",
+  "old": "多是往坏处想的老话，听听就好",
+  "new": "多是往坏处想的老话",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:148",
+  "old": "好，心里就踏实了",
+  "new": "好",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:158",
+  "old": "的说开，心里就轻了",
+  "new": "的说开",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:180",
+  "old": "说明你心里有件想做成的事。",
+  "new": "",
+  "why": "空话",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:194",
+  "old": "，心里踏实了就好睡",
+  "new": "",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:196",
+  "old": "，看一眼就踏实了",
+  "new": "",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:219",
+  "old": "，怕自己没准备好，不是真的不行",
+  "new": "，不是真的不行",
+  "why": "和标题「怕没准备好」重复",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:247",
+  "old": "点说开，心里就轻了",
+  "new": "点说开",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:249",
+  "old": "遍，心里就有数了",
+  "new": "遍",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:261",
+  "old": "劳驾驶，图个安心",
+  "new": "劳驾驶",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:264",
+  "old": "和插座，图个安心",
+  "new": "和插座",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:268",
+  "old": "钱，心里就踏实些",
+  "new": "钱",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:270",
+  "old": "理好，心里就稳了",
+  "new": "理好",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:274",
+  "old": "有事等着别人来评，怕自己没准备好",
+  "new": "有事等着别人来评",
+  "why": "和标题「怕没准备好」重复",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:277",
+  "old": "多半是觉得自己还没准备好，怕在人前难堪。",
+  "new": "多半是怕在人前难堪。",
+  "why": "和标题「怕没准备好」重复",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:278",
+  "old": "份，心里就踏实了",
+  "new": "份",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:288",
+  "old": "月，心里就有数了",
+  "new": "月",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:307",
+  "old": "多半是想换个样子、重新开始。",
+  "new": "多半是想重新开始。",
+  "why": "和标题「想换个样子」重复",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:316",
+  "old": "少有关，平常得很",
+  "new": "少有关",
+  "why": "硬凑口语",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:553",
+  "old": "说好的多一点，平常心看",
+  "new": "说好的多一点",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:553",
+  "old": "有好有坏，平常心看",
+  "new": "有好有坏",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:578",
+  "old": "老话听听就好，不用怕",
+  "new": "不用怕",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:581",
+  "old": "老话听听就好，不用怕",
+  "new": "不用怕",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:581",
+  "old": "说好的多一点，平常心看",
+  "new": "说好的多一点",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:581",
+  "old": "有好有坏，平常心看",
+  "new": "有好有坏",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/dreamPlain.ts:582",
+  "old": "写得吓人，听听就好。",
+  "new": "写得吓人。",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/dreamSits.ts:33",
+  "old": "图个心安；不做也没事",
+  "new": "不做也没事",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/dreamSits.ts:46",
+  "old": "担心的那件事，把已经有把握的两样写下来，看一眼就踏实",
+  "new": "担心的那件事，把已经有把握的两样写下来",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamSits.ts:97",
+  "old": "你怕自己没准备好、过不了关",
+  "new": "你怕过不了关",
+  "why": "和标题「怕没准备好」重复",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamSits.ts:110",
+  "old": "目，知道了就踏实",
+  "new": "目",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamSits.ts:119",
+  "old": "的老话，听听就好",
+  "new": "的老话",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/dreamSits.ts:128",
+  "old": "约一次，心里踏实。",
+  "new": "约一次。",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamSits.ts:136",
+  "old": "变，心里就有了底",
+  "new": "变",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamSits.ts:182",
+  "old": "，心里有数就踏实",
+  "new": "",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/dreamSits.ts:205",
+  "old": "查约上，心里踏实",
+  "new": "查约上",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamSits.ts:208",
+  "old": "一句，心里就清楚",
+  "new": "一句",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamSits.ts:229",
+  "old": "看一遍，图个安心",
+  "new": "看一遍",
+  "why": "口头禅",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/dreamSits.ts:253",
+  "old": "时间，心里就松了",
+  "new": "时间",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamSits.ts:280",
+  "old": "，问准了心里就踏实",
+  "new": "",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamSits.ts:281",
+  "old": "担心的那件事，把已经有把握的两样写下来，看一眼就踏实",
+  "new": "担心的那件事，把已经有把握的两样写下来",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamItems.ts:40",
+  "old": "子走，这样也挺好",
+  "new": "子走",
+  "why": "空话",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamItems.ts:114",
+  "old": "常日子，不用多想",
+  "new": "常日子",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dreamItems.ts:148",
+  "old": "个，看过心里踏实",
+  "new": "个",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dream.ts:518",
+  "old": "旧说要留意，不必当真",
+  "new": "旧说要留意",
+  "why": "口头禅（测试里有这句：tests/round9-g5.test.tsx）",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/dream.ts:522",
+  "old": "旧说偏凶，不必当真",
+  "new": "旧说偏凶",
+  "why": "口头禅",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/plain.ts:91",
+  "old": "这只是这一个字的意思，你要办的事",
+  "new": "你要办的事",
+  "why": "自己解释怎么看",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/plain.ts:919",
+  "old": "，稳妥起见算不宜",
+  "new": "，算不宜",
+  "why": "自己解释怎么定的（测试里有这句：tests/round4-ea.test.ts）",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/plain.ts:1057",
+  "old": "一半，稳妥起见算",
+  "new": "一半，算",
+  "why": "自己解释怎么定的",
+  "sure": 2
+ },
+ {
+  "at": "src/domain/plain.ts:1257",
+  "old": "（不降等；民间习惯年初拜太岁）",
+  "new": "（民间习惯年初拜太岁）",
+  "why": "讲怎么加减分；say.ts 会把它改成「不因此变差」显示出来",
+  "sure": 3
+ },
+ {
+  "at": "src/domain/plain.ts:1285",
+  "old": "，同样等级的日子排在前面",
+  "new": "",
+  "why": "讲怎么排先后",
+  "sure": 3
+ }
+]

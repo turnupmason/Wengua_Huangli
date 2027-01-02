@@ -66,7 +66,7 @@ export function taishenHeed(lunarLabel: string, ganzhi: string, what: string): s
   if (what === 'banjia') return `${head}：搬家时床先不动，安床${m ? '可提前或延后' : '另挑一天'}`;
   // fix16 B3-12（y3）：这天就是本月最好的一天时，「另挑一天」和「最吉」自相矛盾——说清只是老说法提醒、等级不变，介意的再另挑
   // 1.28.0（D-0024 第 13 点）：安灶胎神在灶的月份同安床排后，同一句
-  return m ? `${head}，${w === 'anzao' ? '安灶' : '安床'}可提前或延后` : `${head}，介意的${w === 'anzao' ? '安灶' : '安床'}另挑一天（老说法，只提醒，等级不变）`;
+  return m ? `${head}，${w === 'anzao' ? '安灶' : '安床'}可提前或延后` : `${head}，介意的${w === 'anzao' ? '安灶' : '安床'}另挑一天（老说法）`;
 }
 /** 候选卡、核对单那一句（第七轮 C12：月胎神之外，这天日胎神正占床、灶的也写）。 */
 export function taishenWarn(lunarLabel: string, ganzhi: string, what: string): string {
@@ -101,7 +101,7 @@ export const taishenRank = (lunarLabel: string, ganzhi: string, what: 'anchuang'
 const JZ = Array.from({ length: 60 }, (_, i) => '甲乙丙丁戊己庚辛壬癸'[i % 10] + '子丑寅卯辰巳午未申酉戌亥'[i % 12]);
 export function youshenPreg(ganzhi: string, what: string): string {
   const k = JZ.indexOf(ganzhi);
-  return (what === 'anchuang' || what === '安床') && k >= 29 && k <= 44 ? '家有孕妇的留意：这天日游神在屋里，有的书说孕妇的房里不宜安床（只提醒）' : '';
+  return (what === 'anchuang' || what === '安床') && k >= 29 && k <= 44 ? '家有孕妇的留意：这天日游神在屋里，有的书说孕妇的房里不宜安床' : '';
 }
 /** 这一天还算不算「家有孕妇」（第八轮 R4-2）：过了预产期（宝宝按期已出生）就不再按孕妇提醒、排序。due 不知道的照勾选算。 */
 export const pregnantOn = (pregnant: boolean, date: string, due?: string) => pregnant && (!due || date <= due);

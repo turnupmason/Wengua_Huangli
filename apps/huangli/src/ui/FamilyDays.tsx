@@ -190,7 +190,7 @@ function Received({ xs, today, close }: { xs: Omit<FamilyDay, 'id'>[]; today: st
       <ul className="home-rows">{xs.map((x, i) => <Row key={i} x={x} today={today} yr={yr} />)}</ul>
       <CalendarButton label="一次加到日历，往后 5 年" name="家里的日子" days={() => familyIcs(xs.map((x) => ({ id: '', ...x })), today)} />
       <div className="home-acts"><button type="button" onClick={() => { if (addFamily(xs)) close(); else setMsg(NO_SAVE); }}>存进我的「家里的日子」</button></div>
-      <p><small>{tidy('存在你自己的这台设备上，每年替你换成公历。不用登录，不花钱。')}</small></p>
+      <p><small>{tidy('存在这台设备上，每年替你换成公历。不用登录，不花钱。')}</small></p>
       {msg && <p role="alert">{tidy(msg)}</p>}
     </section>
   );
@@ -252,7 +252,7 @@ export function FamilyDays() {
       {got && <Received xs={got} today={today} close={() => { history.replaceState(history.state, '', FAMILY_HASH); setGot(null); say('存好了，每年替你换成公历。'); }} />}
       <section ref={box} className="home-days is-card">
         <h2>家里的日子</h2>
-        <p><small>{tidy(`${list.length ? '' : '老人的农历生日、忌日、结婚纪念日、拜的神，记一次，每年告诉你是公历哪天，记多少个都行。'}${stays('home')}。`)}</small></p>
+        <p><small>{tidy(`${list.length ? '' : '老人的农历生日、忌日、结婚纪念日、拜的神，记一次，每年告诉你是公历哪天。'}${stays('home')}。`)}</small></p>
         <CallRow today={today} />
         {list.length > 0 && <ul className="home-rows">{near.map((x) => <Row key={x.id} x={x} today={today} yr={yr} at={at} act={acts(x)} said={said && on === x.id && <div ref={sayAt} className="home-said"><p role="status">{tidyUser(said)}</p><KeepAgain what={homeDays([x], today)[0].title} /></div>} />)}</ul>}
         {quiets.length > 0 && <ul className="home-rows">{quiets.map((k) => <li key={k.key}><span><b>{tidy(k.on)}</b><Hushed label="一个日子" text={k.name} /></span><span className="mine-acts"><button type="button" className="is-drop" aria-label={`去掉${k.on}那个日子`} onClick={k.drop}>去掉</button></span></li>)}</ul> /* 只写记的是哪天，不写还有几天（mang5b） */}

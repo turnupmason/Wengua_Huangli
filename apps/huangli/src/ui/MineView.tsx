@@ -372,7 +372,7 @@ function YearCard({ today, state, retry }: { today: string; state: EntitlementSt
     <section className="remind-card mine-year">
       <h2>我们家的一年</h2>
       <p className="remind-note">{tidy(`从今天到${monthName(yearEnd(today).slice(0, 7), today)}，家里的日子、过节、定好的事排在一张上：哪天过、几点好、冲到家里谁。`)}</p>
-      {ts.length > 0 && <p className="mine-ts">{tidyUser(`${ts.join('；')}。`)}<small>{tidy('老说法，做事稳当些就好。')}</small></p>}
+      {ts.length > 0 && <p className="mine-ts">{tidyUser(`${ts.join('；')}。`)}</p>}
       <div className="mine-months">{(open ? months : months.slice(0, free)).map((m) => <Month key={m.ym} m={m} today={today} />)}</div>
       {!open && months.length > free && (
         <dl className="mine-rest">{months.slice(free).map((m, k) => <Fragment key={m.ym}><dt>{tidy(m.ym.slice(0, 4) === months[free + k - 1]!.ym.slice(0, 4) ? `${Number(m.ym.slice(5))}月` : monthName(m.ym, today))}</dt><dd className="is-days">{[...new Set(m.rows.map((r) => r.date))].map((d) => <span key={d}><span>{Number(d.slice(8))}日</span> <span>{m.rows.filter((r) => r.date === d).map((r, i, xs) => <span key={r.title}>{tidyUser(`${r.title.split('，').pop()}${xs[i + 1] ? '、' : ''}`)}</span>)}</span></span>) /* 一天一行，一天两件事的跟在同一行：原来连着排，看不出除夕是哪天（f33-23） */}</dd></Fragment>)}</dl>

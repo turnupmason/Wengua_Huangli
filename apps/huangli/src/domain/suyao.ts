@@ -92,8 +92,8 @@ export const XING: Record<string, string> = {
 };
 /** 书里那半句不好听的，说成平常人做得到的一句提醒（N11-4）；只给本人看，分享和说对方时不带。 */
 export const XING_TIP: Partial<Record<string, string>> = {
-  尾: '和人争起来，让半步更顺', 箕: '酒少喝两杯', 危: '脾气来得快，话慢半拍说', 室: '急的时候，先缓一缓再开口', 壁: '看书坐不住，就一回少看几页',
-  奎: '开了头的事，记得收尾', 胃: '话慢点说，少得罪人', 参: '争起来，先听对方说完', 井: '手头宽的时候，先存一点', 柳: '遇上知心朋友，多走动', 星: '动气的时候，先歇口气', 轸: '少跟别人比，心里更舒坦',
+  尾: '和人争起来，让半步更顺', 箕: '酒少喝两杯', 危: '脾气来得快，话慢半拍说',
+  奎: '开了头的事，记得收尾', 胃: '话慢点说，少得罪人', 参: '争起来，先听对方说完', 井: '手头宽的时候，先存一点', 
 };
 /** 两个人互相落在哪一位，经里对这一位怎么说（卷上结交法、两卷直日宜忌的白话；第十一轮 r25-7）。 */
 const JIAO: Record<string, string> = {
@@ -102,7 +102,7 @@ const JIAO: Record<string, string> = {
 /** kin：对方是另一半、家里人，书里那几句「结交」换成一家人的话（N23h-8）。 */
 const JIAO_KIN: Record<string, string> = { ...JIAO, 友: '宜多聚聚', 亲: '宜亲近、多聚聚' };
 export const jiaoSay = (r: { bInA: Pos; aInB: Pos }, kin = false) => {
-  const s = (p: Pos) => (kin ? JIAO_KIN : JIAO)[p.name] ?? (kin ? '书里没有特别说好，照平常相处就好' : '书里没说特别宜结交，平常来往就好');
+  const s = (p: Pos) => (kin ? JIAO_KIN : JIAO)[p.name] ?? (kin ? '书里没有特别说好' : '书里没说特别宜结交');
   if (r.bInA.name === '命' && r.aInB.name === '命') return `你们俩是同一宿：${s(r.bInA)}。`;
   return `在你这边，对方是「${r.bInA.name}」位：${s(r.bInA)}。在对方那边，你是「${r.aInB.name}」位：${r.aInB.name === r.bInA.name ? '也是一样' : s(r.aInB)}。`;
 };

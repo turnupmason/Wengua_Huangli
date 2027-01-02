@@ -156,7 +156,7 @@ const loadFav = (): QmFav[] => {
   }
 };
 /** 笔画旁的一句：按康熙字典笔画（创始人定），和手写的不同是正常的（D-0047）。 */
-export const KX_SAY = '笔画按康熙字典的繁体字来数（偏旁还原成本字，如「氵」算 4 画），和平时手写的笔画数不一样是正常的。';
+export const KX_SAY = '笔画按康熙字典的繁体字来数（偏旁还原成本字，如「氵」算 4 画）。';
 /** 一个名字的收藏卡：姓、名的笔画按默认繁体算（一简多繁的按字库首选）。 */
 // 候选、详情、收藏、分享都用同一口径。没有时辰时，不能把六个字当作完整八字。
 const birthWording = (text: string, partial: boolean) => partial ? text.replace(/出生时间里缺的/g, '出生年月日里没有的') : text;
@@ -415,7 +415,7 @@ export default function QimingTool() {
         {left > 0 ? (
           <p className="dj-share"><button type="button" onClick={() => setPage(page + 1)}>再看 {Math.min(PER, left)} 个<span className="alm-nw">（还有 {left} 个）</span></button></p>
         ) : (
-          <p className="dj-lead">{tidy([pz.length > 1 ? `${pz.length} 个都列在这里了。` : '合适的只有这一个。', pz.length <= 5 ? `书上要笔画数都吉、读音也顺，${rf.xing}姓${rf.len === '1' ? '单名' : want0 ? `带「${want0}」字的名字` : '的名字'}里合得上的就这么多。` /* 说清为什么少（iPhone 实拍 App-41） */ : '', rf.len === '1' ? '想多看几个，可以改成两个字的名字。' : want0 ? `想多看几个，去掉「${want0}」再看。` : hasMing ? '' : '也可以看下面「自己挑字的建议」。'])}</p>
+          <p className="dj-lead">{tidy([pz.length > 1 ? `${pz.length} 个都列在这里了。` : '合适的只有这一个。', pz.length <= 5 ? `笔画数都吉、读音也顺的，${rf.xing}姓${rf.len === '1' ? '单名' : want0 ? `带「${want0}」字的名字` : '的名字'}里合得上的就这么多。` /* 说清为什么少（iPhone 实拍 App-41） */ : '', rf.len === '1' ? '想多看几个，可以改成两个字的名字。' : want0 ? `想多看几个，去掉「${want0}」再看。` : hasMing ? '' : '也可以看下面「自己挑字的建议」。'])}</p>
         )}
         {stale && <p className="dj-lead" role="status">{tidy("填的内容改了，再点一次「看结果」。")}</p>}
       </>
@@ -483,8 +483,8 @@ export default function QimingTool() {
           head={head}
           say={sancaiBad && !bad
             // 第十一轮 r23-5：两样合起来先说，不只报「都是吉数」；怎么取舍照两本起名书（下面「三才」一节）
-            ? `笔画数${allJi ? '都吉' : '不凶'}，三才（这三个数的五行搭配）配得不好，书里算${sc!.grade}。有两本起名书说三才不如笔画数要紧，不必为它改名。名字主要看意思、读音和字形。`
-            : bad ? `名字好不好，主要看意思、读音和字形，不必为笔画改名。笔画上有 ${bad} 个数老书说不吉${sancaiBad ? '，三才也不好' : ''}。家里老人常看这个，所以列出来，当个参考就好。` : '笔画算法只作参考，名字好不好，主要看意思、读音和字形。'}
+            ? `笔画数${allJi ? '都吉' : '不凶'}，三才（这三个数的五行搭配）配得不好，书里算${sc!.grade}。有两本起名书说三才不如笔画数要紧，不必为它改名。`
+            : bad ? `名字好不好，主要看意思、读音和字形，不必为笔画改名。笔画上有 ${bad} 个数老书说不吉${sancaiBad ? '，三才也不好' : ''}。` : '名字好不好，主要看意思、读音和字形。'}
           rows={[
             // 第十轮 p23-11：最想看的是字义，放第一行
             ...(mingIdx.some((i) => data.ziyi[ents[i]?.z ?? chars[i]]) ? [['字义', <>{mingIdx.filter((i) => data.ziyi[ents[i]?.z ?? chars[i]]).map((i) => <span key={i} style={{ display: 'block' }}>{tidy(`${chars[i]}：${data.ziyi[ents[i]?.z ?? chars[i]]}`)}</span>)}</>] as [ReactNode, ReactNode]] : []),
@@ -492,13 +492,12 @@ export default function QimingTool() {
             ['用字', yongRow],
             ...(wxRow ? [wxRow] : []),
             ...(w ? [['笔画吉凶', <>{bad ? `${bad} 个数可斟酌` : allJi ? '三个数都吉' : '没有凶数'}<small>{tidy(GE.filter((g) => g.k !== 'tian' && g.k !== 'wai').map((g) => `${g.name} ${w[g.k]}（${grade(w[g.k])}）`).join('、'))}</small></>] as [ReactNode, ReactNode]] : []),
-            ...(sc && w ? [['三才', <>{sancaiBad ? `配得不好，书里算${sc.grade}` : sc.grade /* 名字的事不上提醒色（D-0047 第 60 条），也不单摆一个「凶」字 */}<small>{tidy(`另一种算法，和上面的笔画数分开看。${sancaiSmall(w)}`)}</small></>] as [ReactNode, ReactNode]] : []),
+            ...(sc && w ? [['三才', <>{sancaiBad ? `配得不好，书里算${sc.grade}` : sc.grade /* 名字的事不上提醒色（D-0047 第 60 条），也不单摆一个「凶」字 */}<small>{tidy(`${sancaiSmall(w)}`)}</small></>] as [ReactNode, ReactNode]] : []),
           ]}
         />
         {notes.map((x) => <p key={x} className="dj-scope">{tidy(x)}</p>)}
         {/* 设计复审 g4-31：两条只是教点按钮（收藏、展开配名），换成一条能照着做的事 */}
         <Todo items={[
-          ...(mineFav ? [tidy('和家人一起把两三个名字念一念、写一写，再比较。')] : []),
           ...kidTodo,
         ]} />
         {mineFav && (
@@ -596,7 +595,7 @@ export default function QimingTool() {
         {suggest}
         {w && (
           <More title="五格每一格的数和书里的说法">
-            <p>{tidy('《姓名判断术批判》认为凭笔画断吉凶没有根据，断语看看就好。把名字的笔画按固定方法加成五个数，每个数各有吉凶和五行（看个位：1、2 木，3、4 火，5、6 土，7、8 金，9、0 水）。人格、地格、总格最要紧。吉凶和断语按《五行起名详解》。')}</p>
+            <p>{tidy('《姓名判断术批判》认为凭笔画断吉凶没有根据。把名字的笔画按固定方法加成五个数，每个数各有吉凶和五行（看个位：1、2 木，3、4 火，5、6 土，7、8 金，9、0 水）。人格、地格、总格最要紧。吉凶和断语按《五行起名详解》。')}</p>
             {chars.length === 4 && fu === 1 && <p>{tidy('四个字的名字，按《五行起名详解》的做法：前两个字当姓、后两个字当名来算。')}</p>}
             <ul className="qm-ge">
               {GE.map((g) => {
@@ -671,7 +670,7 @@ export default function QimingTool() {
           const RAD: Record<string, string> = { 木: '木、艹（草字头）', 火: '火、日', 土: '土、山', 金: '金（钅）、刀', 水: '氵（三点水）、雨' };
           return (
             <More title="自己挑字的建议：笔画、五行、偏旁、读音">
-              <p>{tidy([<b>一、笔画</b>, "：名的", rf.len === '1' ? '这个字' : '两个字', "按下面的笔画挑（按康熙字典的繁体字来数，偏旁还原成本字，和平时手写的笔画数不一样是正常的），人格、地格、总格三个数都吉，越靠前三才越好。"])}</p>
+              <p>{tidy([<b>一、笔画</b>, "：名的", rf.len === '1' ? '这个字' : '两个字', "按下面的笔画挑（按康熙字典的繁体字来数，偏旁还原成本字），人格、地格、总格三个数都吉，越靠前三才越好。"])}</p>
               <ul className="qm-advice">
                 {rankC.map(({ c, sc }) => (
                   <li key={c.join('-')}>

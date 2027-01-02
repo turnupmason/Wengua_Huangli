@@ -72,12 +72,12 @@ export const HEED_CODE: Record<string, string> = {
   // 第九轮 S2（v4-T3、w6-B3）：凶日落地页和分享文字同几条；过世的人被冲（分享人按他的出生年算过）
   yp: '这天是月破日，老通书说诸事难成',
   hz: '这天是亥日，彭祖百忌说「亥不嫁娶」',
-  wc: '这天冲过世的人的生肖，发给你的结论已经算上这一条',
+  wc: '这天冲过世的人的生肖',
   // 1.27.0（D-0023 第 3、4、11 点）新加的提醒
-  gb: '这天是忌搬家的日子（归忌），所以低一等',
-  wj: '这天逢往亡，古书说忌嫁娶，所以低一等',
+  gb: '这天是忌搬家的日子（归忌）',
+  wj: '这天逢往亡，古书说忌嫁娶',
   wq: '这天逢往亡，古书说不宜求医；看病照常去',
-  qw: '这天逢气往亡（像立春后第七天、惊蛰后第十四天），古书说和往亡一样忌讳，所以低一等',
+  qw: '这天逢气往亡（像立春后第七天、惊蛰后第十四天），古书说和往亡一样忌讳',
   // 第二次回归 F 新 2：这天本来就是凶、大凶，没再往下降（落地页不知道是哪一等，不写等级）
   gb0: '这天是忌搬家的日子（归忌）',
   wj0: '这天逢往亡，古书说忌嫁娶',
@@ -108,7 +108,7 @@ const HEED_MORE: Record<string, string> = {
 const TITOU = ['「建」日', '「破」日', '丙日', '丁日', '农历十五'], CN_MONTH = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
 /** 带字的几句：码 → 句子。 */
 const HEED_FORM: [RegExp, (m: RegExpExecArray, zhi: (k: string) => string) => string][] = [
-  [/^l(\d{1,2})$/, (m) => `${CN_MONTH[Number(m[1]) - 1]}月是女方的「小利月」，可以出嫁，但比「大利月」差一些`],
+  [/^l(\d{1,2})$/, (m) => `${CN_MONTH[Number(m[1]) - 1]}月是女方的「小利月」，可以出嫁`],
   [/^i([bg])$/, (m, zhi) => `这天和${m[1] === 'b' ? '新娘' : '新郎'}（属${zhi(m[1])}）的生肖相害，留意即可`],
   [/^a([0-4]{1,3})$/, (m) => `这天是${[...m[1]].map((k) => TITOU[Number(k)]).join('、')}，《鳌头通书》剃头篇说不宜剃头`],
   [/^v([0-2])$/, (m) => `这天是${'平建收'[Number(m[1])]}日，《选择求真》说安床只忌破日，别的几部书多说这天也忌`],
@@ -168,7 +168,7 @@ export function heedFromCodes(h: string, couple: { bride?: string; groom?: strin
     for (const [re, f] of HEED_FORM) { const m = re.exec(c), z = m && /^i/.test(c) ? (m[1] === 'b' ? couple.bride : couple.groom) : '子'; if (m && z && ZHI.includes(z)) return [f(m, () => '鼠牛虎兔龙蛇马羊猴鸡狗猪'[ZHI.indexOf(z)])]; }
     const late = /^J(\d{1,2})(\d{2})$/.exec(c);
     // 第九轮 S2（x5-B3）：凶日交节和分享文字同一轻重（lateSay），不说「几点以后能用」
-    if (late) return [/凶/.test(tier) ? `这天北京时间 ${Number(late[1])}:${late[2]} 才交节，交节以前的时辰不推荐，交节以后也只是相对好一点` : `这天交节，只有北京时间 ${Number(late[1])}:${late[2]} 以后能用`];
+    if (late) return [/凶/.test(tier) ? `这天北京时间 ${Number(late[1])}:${late[2]} 才交节，交节以前的时辰别用，交节以后稍好一点` : `这天交节，只有北京时间 ${Number(late[1])}:${late[2]} 以后能用`];
     // 第九轮 S2（v4-T3）：凶日落地页也带几部书说不宜（B＋说不宜的部数＋说可以的部数）
     const bk = /^B(\d)(\d)$/.exec(c);
     if (bk) return [Number(bk[2]) ? `有 ${bk[1]} 部古书说不宜（${bk[2]} 部说可以）` : `说到的 ${bk[1]} 部古书都说不宜`];
@@ -302,7 +302,7 @@ export function previewShareText(opts: DayShareOpts): string {
   const pt = opts.previewTier || (opts.ev ? opts.leaf?.tiers?.[opts.ev as EventId] : undefined);
   const tail = shareTail({ date, tier: pt, couple: opts.couple, mine: opts.previewMine, fam: opts.famGz, out: opts.out });
   if (eventLabel && pt) lines.push(`${eventLabel}，${dateLabel(date)}：${pt}（${tail.by.replace(/算的$/, '') || '没按个人生肖算'}）`);
-  else lines.push(eventLabel ? `${eventLabel}，${dateLabel(date)}（只是这天通用的宜忌，没单看这件事）` : dateLabel(date));
+  else lines.push(eventLabel ? `${eventLabel}，${dateLabel(date)}（这天通用的宜忌）` : dateLabel(date));
   lines.push(...notes);
   if (tail.why) lines.push(`${tail.why}。`);
   if (opts.out) lines.push(`${/凶/.test(pt ?? '') ? tail.end : opts.out}。`);

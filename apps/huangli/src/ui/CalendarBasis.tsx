@@ -10,7 +10,7 @@ import { tidy } from './tidy';
 type Status = { checking: boolean; entError?: boolean };
 
 export function PublicBasis({ checking, entError, what, sang, children }: Status & { /** 丧事：不在正文里叫人开通，会员入口只在页尾一行小字（D-0039 第 7 条） */ sang?: boolean; /** 选了哪件事：免费说清下面通用宜忌不是按它看的（第十一轮） */ what?: string; children: ReactNode }) {
-  const general = what ? `上面的「通用宜忌」是不论办什么事的说法，不是按「${what}」看的。` : '';
+  const general = what ? `上面的「通用宜忌」不是按「${what}」看的。` : '';
   if (sang && !checking && !entError) return <>{general && <p className="alm-why-note">{tidy(general)}</p>}{children}</>;
   return (
     <section className="alm-basis">

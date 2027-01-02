@@ -116,8 +116,8 @@ function SafariCard({ user }: { user: boolean }) {
     <section className="remind-card" id="safari">
       <h2>{tidy(mine ? '加到主屏幕，存的就不会丢' : '以前存过，现在没了？')}</h2>
       <p className="remind-note">{tidy(mine
-        ? `一周没来，Safari 会清掉网页存的东西，这是苹果的规定，每个网站都一样。主屏幕上的不会清，${file ? '以后从图标打开就行' : '存的一起带过去'}：`
-        : '一周没来，Safari 会清掉网页存的东西，这是苹果的规定，每个网站都一样。存过文件的，在下面找回来；手机日历里放过的，点开那条里的网址就能再定一次；发给过 TA 的单子，点聊天里那条也行；都没有的再填一次，加到主屏幕就不会丢：')}</p>
+        ? `一周没来，Safari 会清掉网页存的东西。主屏幕上的不会清，${file ? '以后从图标打开就行' : '存的一起带过去'}：`
+        : '一周没来，Safari 会清掉网页存的东西。存过文件的，在下面找回来；手机日历里放过的，点开那条里的网址就能再定一次；发给过 TA 的单子，点聊天里那条也行；都没有的再填一次，加到主屏幕就不会丢：')}</p>
       <ol className="keep-steps">
         {file && <li><span>{tidy('存的东西太多，这次要自己带：先存一份，加好以后从图标打开，再找回来。')}</span><button type="button" onClick={() => void saveAll()}>存一份</button></li>}
         <li><ShareIcon /><span>{tidy('就在这一页，点 Safari 的分享按钮；没看到，先点「⋯」。')}</span></li>

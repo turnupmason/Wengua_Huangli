@@ -198,7 +198,7 @@ function TimeTz({ who, time, tz, date, onTime, onTz, again }: { who: string; tim
         <DateBox type="time" aria-label={`${who}的出生时刻`} value={time ?? ''} onChange={(e) => onTime(e.target.value)} />
         <TimeBad t={time} />
         {/* 第四轮 B-56：正好是立春那天，主动说 */}
-        {isLichunDay(date) ? <small className="alm-jia-small" role="note">{tidy(LICHUN_NOTE(who))}</small> : again ? null /* 第二个人不再重复同一句说明 */ : <small className="alm-jia-small">{tidy("只有生日正好是立春那天才用得上，其他日子出生的不用填。")}</small>}
+        {isLichunDay(date) ? <small className="alm-jia-small" role="note">{tidy(LICHUN_NOTE(who))}</small> : again ? null /* 第二个人不再重复同一句说明 */ : <small className="alm-jia-small">{tidy("只有立春那天出生的才用得上。")}</small>}
       </label>
       {/* 第四轮 O-13：出生地总是给出来，海外出生的不一定想到先填时刻 */}
       <BirthPlace who={who} date={date} time={time} tz={tz} onTz={onTz} again={again} />
@@ -550,9 +550,9 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
       {/* 第四轮 B-37：一句一件事 */}
       <p className="alm-jia-small">{tidy('住公寓、楼房的，看自己家的入户门朝哪边，不是楼的大门，也不是窗。')}</p>
       {/* 第五轮 B-09：室内装修不看朝向，不说「装修按新房」 */}
-      <p className="alm-jia-small">{tidy(event === 'banjia' && !jia.shan ? '搬家看新房：就填要搬进的那处大门朝哪边。现在住的房子不用填。' /* 2026-12-21 新用户试用：从搬家点进来的，都会直接填新房 */ : '这里填现在住的房子。要搬家的，把新房加在下面「另外的地方」，勾上「是要搬进的新家」（或名字带个「新」字，如「新房」），挑搬家、动土的日子就默认按新房。')}</p>
+      <p className="alm-jia-small">{tidy(event === 'banjia' && !jia.shan ? '填要搬进的那处大门朝哪边，现在住的不用填。' /* 2026-12-21 新用户试用：从搬家点进来的，都会直接填新房 */ : '这里填现在住的房子。要搬家的，把新房加在下面「另外的地方」，勾上「是要搬进的新家」（或名字带个「新」字，如「新房」），挑搬家、动土的日子就默认按新房。')}</p>
       <Direction value={draft.shan} none={draft.noHouse} allowNone onNone={(v) => setDraft((d) => ({ ...d, noHouse: v || undefined, shan: v ? undefined : d.shan }))} onChange={(s) => setDraft((d) => ({ ...d, shan: s || undefined }))} />
-      {draft.noHouse && <p className="alm-jia-small">{tidy("不看房子：只按生肖挑。结婚、开业、出行等照常挑；动土、搬家就不按房子朝向挑了。")}</p>}
+      {draft.noHouse && <p className="alm-jia-small">{tidy("不看房子：动土、搬家只按生肖挑，不看朝向。")}</p>}
       {!shopOut && placesBlock}
     </>
   );
@@ -718,7 +718,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
           )}
           {/* D-0021 第 23 点：长辈只提醒冲不冲；家有孕妇勾了才提醒胎神 */}
           <div className="alm-jia-places">
-            <span className="alm-jia-label">{hint(`长辈（选填，最多 ${MAX_ELDERS} 位）：填出生年，提醒这天冲不冲；填农历生日，到时提醒你。不影响日子好坏`)}</span>
+            <span className="alm-jia-label">{hint(`长辈（选填，最多 ${MAX_ELDERS} 位）：填出生年，提醒这天冲不冲；填农历生日，到时提醒你`)}</span>
             {/* 第五轮 B-17：准备结婚的，长辈已不在存在这里，和婚嫁页同步 */}
             {who === '准备结婚' && (
               <>
