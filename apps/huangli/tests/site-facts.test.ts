@@ -170,7 +170,7 @@ describe('不该有的话', () => {
 
 /** 排版只有一套（D-0046 第七节，页面样式开头那段注释）：样式里写出来的字号、字重、行距、字距、圆角，不在表里的就红。真机上量见 docs/site/intro-audit.cjs。 */
 describe('排版一套', () => {
-  const css = [...raw.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  const css = [...raw.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/([\d.]+)rem\b/g, (_, n) => `${Math.round(n * 1600) / 100}px`); // 字号写成 rem：浏览器调大默认字号时跟着变；这里折回 px 查
   const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim(), m[2]] as const).filter(([s]) => !s.startsWith('@font-face'));
   const only = (found: Map<string, string[]>, allowed: string[], odd: Record<string, RegExp> = {}) => {
     for (const [v, where] of found) {

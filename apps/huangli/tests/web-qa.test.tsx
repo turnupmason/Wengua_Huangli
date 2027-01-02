@@ -140,7 +140,7 @@ it('专题页缓存读写失败仍返回结果，北京午夜前限制缓存时�
   const request = new Request('https://example.test/zeri/qiusi');
   const ok = await worker.fetch(request, env);
   expect(ok.status).toBe(200);
-  expect(ok.headers.get('Cache-Control')).toBe('public, max-age=10');
+  expect(ok.headers.get('Cache-Control')).toBe('public, max-age=10, s-maxage=10');
   expect(await ok.text()).toContain('12月24日');
   expect(cache.put).toHaveBeenCalledTimes(1);
   vi.spyOn(almanac, 'teaserOf').mockImplementation(() => { throw new Error('test'); });

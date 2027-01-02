@@ -47,7 +47,7 @@ describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () 
     const spans = [...body.matchAll(/<span data-fx="(\w+)"[^>]*>([^<]+)<\/span>/g)];
     expect(spans.map((m) => m[1])).toEqual(['CN', 'HK', 'MO', 'TW', 'SG', 'MY', 'CA', 'AU', 'GB', 'EU']);
     for (const [, r, t] of spans) {
-      expect(t).toBe(approxLocal(yearly.price, r)!.replace(' / 年', ''));
+      expect(t).toBe(approxLocal(yearly.price, r)!.replace(' / 年', '').replace('（令吉）', ''));
       // 第十轮 v5-N10：月付约合价由脚本照 data-month 补上币种；附注里逐个币种再列一遍的删了（p35-N2）
       const m = approxLocal(monthly.price, r)!.replace(/^约合\S+ (\S+) \/ 月$/, '$1');
       expect(body).toContain(`data-fx="${r}" data-month="${m}"`);

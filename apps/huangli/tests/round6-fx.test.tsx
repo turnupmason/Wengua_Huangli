@@ -229,9 +229,9 @@ const open = (hash: string, r: Partial<PickRoute>, ent: 'free' | 'member' | 'che
 };
 
 describe('落地页（E 区）', () => {
-  it('E-02 等级改成不存在的值：照样出分享卡，说「分享内容未通过核对」', async () => {
+  it('E-02 等级改成不存在的值：照样出分享卡，说「分享的内容对不上」', async () => {
     open('#/pick?e=banjia&m=2026-12&d=2026-12-24&v=%E5%A4%A7%E5%90%89&s=abc', {});
-    expect(await screen.findByText(/分享内容未通过核对，暂不显示原结论/)).toBeTruthy();
+    expect(await screen.findByText(/分享的内容对不上，看不到分享时的结论/)).toBeTruthy();
     expect(screen.getByText(whole('有人分享给你的日子'))).toBeTruthy();
   });
   it('E-21、根因①：还停在分享的那天就不改写地址（刷新后分享卡还在）', async () => {

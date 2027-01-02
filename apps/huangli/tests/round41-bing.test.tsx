@@ -51,7 +51,7 @@ describe('别的几条', () => {
       await press(c, /^就挑\d+月\d+日/); await press(c, /^就定这天$/);
       t = Z(c.textContent);
     });
-    expect(t).toMatch(/面试已定\d+月\d+日/);
+    expect(t).toMatch(/面试已定(\d{4}年)?\d+月\d+日/);
   }, 60_000);
   it('32h-6：面完的当晚，首页不说考试两边的钟点，也不再叫他照时间去', async () => {
     const ls = { 'huangli.picked.v1': { kaoshi: ['2027-01-05'] }, 'huangli.picked.info.v1': { 'kaoshi|2027-01-05': { n: '面试' } } };

@@ -17,7 +17,7 @@ export interface Folk { say: string; go: Go[]; w: string }
 const tool = (id: string, label: string): Go => ({ href: `#/tuisuan/${id}`, label });
 const pick = (id: EventId): Go => ({ href: `#/pick?e=${id}`, label: `看哪几天适合${EVENT_LIST.find((e) => e.id === id)!.label}` });
 const TODAY: Go = { href: '#/today', label: '看今日宜忌' }, FANG: Go = { href: '#/today?to=fang', label: '看今天财神、喜神在哪边' }, JIA: Go = { href: '#/today?jia=1', label: '到「我家」填生日' };
-const YUN: Go = { href: '#/today?jia=1', label: '到「我家」勾上「家有孕妇」，每天看胎神在哪' }, MOON: Go = { href: '#/tixing?to=moon', label: '初一、十五前一晚提醒' }, REN: Go = { href: '#/renqing', label: '记人情账' }, GUONIAN: Go = { href: '#/guonian', label: '过年安排：哪天做什么' };
+const YUN: Go = { href: '#/today?jia=1&yun=1', label: '到「我家」勾上「家有孕妇」，每天看胎神在哪' }, MOON: Go = { href: '#/tixing?to=moon', label: '初一、十五前一晚提醒' }, REN: Go = { href: '#/renqing', label: '记人情账' }, GUONIAN: Go = { href: '#/guonian', label: '过年安排：哪天做什么' };
 const SHEN = tool('shendan', '神诞与斋日：神佛生日在哪天'), HEHUN = tool('hehun', '八字合婚：看两人合不合'), BENMING = tool('benming', '填出生年，看哪一年犯不犯太岁'), ZUOQI = tool('zuoqi', '做七排期：头七、百日是哪天');
 const JIU = tool('wojia', '我家九宫格：书桌、床头、动工各在哪一边'), CHU = tool('chuxing', '出行看日子：哪天走、朝哪边走'), QIMING = tool('qiming', '起名');
 const ZHAN = CALENDAR_ONLY ? [TODAY] : [tool('zhanyan', '眼跳耳鸣：老话怎么说')], LIU = CALENDAR_ONLY ? [TODAY] : [tool('xiaoliuren', '小六壬：掐指一算')];

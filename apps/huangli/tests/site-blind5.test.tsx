@@ -121,7 +121,7 @@ describe('第二十七轮：择日师、丧家、编审', () => {
   });
   it('考试那天自己就是次吉，不说往后这些天里没有', () => { expect(html('kaoshi')).toContain('在这之前没有上吉、次吉的工作日'); });
   it('装修、安门好日子在周末的月份另给工作日；调休上班写明；表里写的是先挑等级最高的，一样高就挑最早的', () => {
-    const y = html('zhuangxiu').split('id="year"')[1].replace(/<[^>]+>/g, ''); expect(y).toContain('要工作日，用6月16日（次吉）'); expect(y).toContain('大陆调休上班'); expect(y).toContain('先挑等级最高的，一样高就挑最早的');
+    const y = html('zhuangxiu').split('id="year"')[1].replace(/<[^>]+>/g, ''); expect(y).toContain('要工作日，用6月16日（次吉）'); expect(y).toContain('大陆调休上班'); expect(y).toContain('先挑等级最高的；一样高的，先挑白天有好钟点、又没忌讳的，再挑最早的');
     expect(html('anmen').split('id="year"')[1].replace(/<[^>]+>/g, '')).toContain('要工作日，用12月28日（次吉）');
   });
   it('安床和入宅谁先谁后写明，给两样都合适的日子', () => { for (const p of ['banjia', 'anchuang']) { const t = html(p).replace(/<[^>]+>/g, ''); expect(t, p).toContain('安床可以和入宅同一天，也可以早几天先安好，两样都合适的有1月23日（周六）、4月17日（周六）'); expect(t).not.toContain('{{'); } });
@@ -152,8 +152,8 @@ describe('冲宝宝的日子不推；官网和 App 没填资料时同一天', ()
     expect(skipDays('manyue', '2027-10-01', {}, '2026-12-31', off)).toContain('2027-10-01');
   });
   it('搬家、安床页答得了「家里有孕妇」；胎神那条点过去就能勾', () => {
-    for (const p of ['banjia', 'anchuang']) expect(html(p), p).toContain('#/today?jia=1"><span class="nw">勾上「家有孕妇」');
-    expect(html('')).toMatch(/#\/today\?jia=1"[^>]*>(?:<[^>]+>)*胎神在哪/);
+    for (const p of ['banjia', 'anchuang']) expect(html(p), p).toContain('#/today?jia=1&yun=1"><span class="nw">勾上「家有孕妇」');
+    expect(html('')).toMatch(/#\/today\?jia=1&(?:amp;)?yun=1"[^>]*>(?:<[^>]+>)*胎神在哪/);
   });
   it('按月的结婚页，两张卡直接挨着排，不另套一层（套了就贴在一起）', () => { for (const p of ['lingzheng/2027-02', 'jiaqu/2027-04']) expect(html(p), p).not.toContain('<div id="yue"'); });
   it('更早那天没推的理由各写各的：只有装修说工人不开工', () => { for (const p of ['chuhuo', 'qiyue', 'qiuyi', 'yangzi']) expect(html(p), p).not.toContain('工人多半不开工'); expect(html('chuhuo')).toContain('只是赶上除夕，老辈人多避开'); });
@@ -179,7 +179,7 @@ describe('领证：图好记的那天、这个月没有的生肖、各月是哪�
     const b = teaserOf('2027-06', 'jiaqu', { bride: '午' }, null, undefined, undefined, false, undefined, undefined, 'month', (d) => d !== '').best!;
     expect([b.date, b.tier]).toEqual(['2027-06-16', '次吉']);
   });
-  it('全年一览写明是哪几个生肖', () => { expect(text('2027-02')).toContain('属兔、马、鸡、猪的另挑'); });
+  it('全年一览写明是哪几个生肖', () => { expect(text('2027-02')).toContain('属兔、马的另挑；属鸡、猪可以考虑'); });
   it('正好相冲的出生年列到一百岁出头，不把 1934 年的说成影响小', () => {
     expect(zeriPage('/zeri/yanke', false, new Date('2026-12-31T04:00:00Z')).html.replace(/<[^>]*>/g, '')).toMatch(/做东的人（做寿看寿星）1934、1946、1994、2006年出生的正好相冲/);
   });
@@ -328,8 +328,8 @@ describe('第二十八轮盲审 j21、j22、j23', () => {
   });
   it('学坐、断奶也让开冲这阵子宝宝的日子；列到的写明', () => {
     for (const ev of ['zuolan', 'duanru'] as EventId[]) expect(kidSkip(ev, '2027-01-01', 90).length, ev).toBeGreaterThan(0);
-    expect(page('zuolan')).toMatch(/2月26日（次吉，冲这阵子出生的宝宝）/);
-    expect(page('duanru')).toContain('宝宝属猴就换一天');
+    expect(page('zuolan')).toMatch(/2月26日（次吉，冲[鼠牛虎兔龙蛇马羊猴鸡狗猪]）/);
+    expect(page('duanru')).toContain('「冲马」就是冲属马的人，宝宝属马就换一天。2027年立春后生的宝宝属羊，立春前生的属马。');
   });
   it('开业逢清明：大字旁边写，介意的用哪天紧跟着', () => {
     expect(page('kaiye/2027-04')).toMatch(/4月5日（周一）上吉逢清明[^。]{0,20}这天是清明[^。]*介意的用6月10日/);
@@ -352,7 +352,7 @@ describe('第二十八轮盲审 j21、j22、j23', () => {
       const low = him.filter((g) => w.good!.some((b) => { const j = eventMonth(m, 'jiaqu', { bride: b, groom: g }).days.find((d) => d.date === w.date)!; return tierOf(j) !== solo[b] && !noHourDay(j); }));
       expect(w.lowHim, m).toEqual(low);
     }
-    expect(page('jiaqu/2027-02')).toContain('新郎属鼠、龙、猴：比按新娘看的再低一等');
+    expect(page('jiaqu/2027-02')).toContain('新郎属鼠、龙、猴：先看新娘是哪一等，再降一等');
     expect(page('jiaqu/2027-02')).toContain('填上新郎的生肖，钟点可能变');
   });
 });
@@ -361,7 +361,7 @@ describe('逐页自查：说得出为什么', () => {
   const text = (ev: string) => zeriPage(`/zeri/${ev}`, false, new Date('2026-12-31T04:00:00Z'))!.html.replace(/<[^>]+>/g, '').replace(/\u2060/g, '');
   it('列到除夕、初一到初三的，写明那天是什么日子', () => {
     expect(text('famu')).toMatch(/2月5日（(上吉，)?除夕/);
-    expect(text('suxiang')).toMatch(/2月6日（(周六，)?上吉，大年初一）/);
+    expect(text('suxiang')).toMatch(/2月6日（(周六，)?(只有[^，]*能用，)?上吉，大年初一）/);
   });
   it('丧葬的事：同一等里有没讲究的，先写没讲究的', () => expect(text('chuling')).toMatch(/2月26日（周五）[^]{0,30}次吉另有2月2日（次吉，岁破）/));
   it('只列办得了这件事的岁数', () => {

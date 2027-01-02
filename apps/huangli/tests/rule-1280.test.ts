@@ -65,8 +65,8 @@ describe('第 2 点：《董公》干支细判点名的事记票，「百事皆�
   it('只笼统说吉的那天（签约 2027-01-20 己亥「诸事可用」）：不算票，页面如实说没算票（unvoted）', () => {
     const dong = duizhaoOf('2027-01-20', 'qiyue').books.find((b) => b.id === 'dong')!;
     expect([dong.verdict, dong.xi]).toEqual(['未提', '宜']);
-    expect(dong.note).toContain('没说到这件事，没算进去');
-    expect(day('qiyue', '2027-01-20').zonghe!.unvoted).toContain('没说到这件事');
+    expect(dong.note).toContain('没提这件事，不算票');
+    expect(day('qiyue', '2027-01-20').zonghe!.unvoted).toContain('没提这件事');
     // 同一句点名的事（修造「起造营为百事皆吉」）记票
     expect(duizhaoOf('2026-12-27', 'xiuzao').books.find((b) => b.id === 'dong')!.verdict).toBe('宜');
   });

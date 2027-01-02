@@ -663,7 +663,7 @@ function Duizhao({ d, ev, yxjNo, sb, why = '', month = '', more = '', list, rows
             <span className={`alm-tag ${yxjNo ? 'is-ji' : 'is-yi'}`}>{tidy(yxjNo ? `说不宜${lbl}` : `说可以${lbl}`)}</span>
           </p>
           {/* 第五轮 J-01（k18、m4）：判定一览里是按名单逐条怎么判，不是原句；F-53：理由直接写在这一栏 */}
-          <p className="alm-src">{tidy((why && !(month && softMonth(why).startsWith(MONTH_OFF)) ? `${why}。` : '') + month + (sb === '《玉匣记》' ? '' /* 审图 2026-12-21：原「按名单逐条怎么说，在上面「每部书怎么说」里」——这里就在「每部书怎么说」里，自己指自己；名单原文就在下面 */ : why?.includes('《玉匣记》') ? `《玉匣记》没有专讲这件事的篇章，这句出自它的建除口诀。` /* 2026-12-17：结拜等按《玉匣记》建除口诀判，不再说「看《鳌头》名单」两头打架 */ : `《玉匣记》没有专讲这件事的篇章，这里看的是${sb}${sb === '《永吉通书》' ? '专讲这件事的忌日（书里只列忌、不列宜）' : '的专门吉日名单'}。`))}</p>
+          <p className="alm-src">{tidy((why && !(month && softMonth(why).startsWith(MONTH_OFF)) ? `${why}。` : '') + month + (sb === '《玉匣记》' ? '' /* 审图 2026-12-21：原「按名单逐条怎么说，在上面「每部书怎么说」里」——这里就在「每部书怎么说」里，自己指自己；名单原文就在下面 */ : why?.includes('《玉匣记》') ? `《玉匣记》没有专讲这件事的篇章，这句出自它的建除口诀。` /* 2026-12-17：结拜等按《玉匣记》建除口诀判，不再说「看《鳌头》名单」两头打架 */ : `${rows?.some((r) => r.name === '《玉匣记》' && r.day) ? '这件事没照《玉匣记》算' : '《玉匣记》没有专讲这件事的篇章'}，这里看的是${sb}${sb === '《永吉通书》' ? '专讲这件事的忌日（书里只列忌、不列宜）' : '的专门吉日名单'}。`))}</p>
           {list && (
             <details className="alm-src alm-listquote">
               <summary><span>{tidy(((t) => { const i = t.lastIndexOf('（'); return i >= 0 && t.slice(i).includes('点开看') ? <>{t.slice(0, i)}<Shut hint t={t.slice(i)} /></> /* 第九轮 U2：左括号不挂行尾 */ : t; })(listSummary(sb, list.section, lbl)))}</span></summary>{/* 包一层：summary 是 flex，几段文字会各成一列竖排（走查 2026-12-20） */}
@@ -672,7 +672,7 @@ function Duizhao({ d, ev, yxjNo, sb, why = '', month = '', more = '', list, rows
           )}
         </li>}
         {!noY && sb !== '《玉匣记》' && <li>{/* 第十轮 v10-N3：上面的部数把《玉匣记》也数进去了，这里照列一行 */}
-          <p className="alm-row-head"><b><BookName t="《玉匣记》" ev={ev} m={mz} /></b><span className="alm-tag">{tidy(`没有专讲${lbl.replace(/^办/, '') || '这件事'}的篇章`)}</span></p>
+          <p className="alm-row-head"><b><BookName t="《玉匣记》" ev={ev} m={mz} /></b><span className="alm-tag">{tidy(rows?.some((r) => r.name === '《玉匣记》' && r.day) ? '另有讲法，没算进等级' : `没有专讲${lbl.replace(/^办/, '') || '这件事'}的篇章`)}</span></p>
         </li>}
         {d.books.map((b, i) => (quiet.includes(b) || (sb === `《${b.short}》` && votes[i] !== 'yes' && votes[i] !== 'no' && votes[i] !== 'merged') ? null /* 第八轮 X5-4（x13）：一书一行，逐日表没说到这件事的不另列 */ : (
           <li key={b.id}>

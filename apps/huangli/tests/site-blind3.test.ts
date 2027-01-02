@@ -22,7 +22,7 @@ describe('没说到这件事的书，照写它给这天的总评', () => {
     const h = html('banjia/2027-08'); // 8 月 11 日壬戌：搬家上吉，《董公》七月壬戌大凶
     expect(h).toContain('董公选择日要览</b><i class="shu">大凶</i>');
     expect(html('banjia/2027-09')).toContain('臞仙肘后神枢</b><i class="shu">中吉</i>');
-    expect(h).toContain('《董公选择日要览》说这天「大凶」，没说到这件事，没算进去');
+    expect(h).toContain('《董公选择日要览》说这天「大凶」，没提这件事，不算票');
     expect(h).not.toContain('没有说忌的');
   });
   it('总评只照写不记票：点了名的不带总评', () => {
@@ -153,8 +153,8 @@ describe('第六轮盲审', () => {
     expect(text(html('saomu'))).toMatch(/《协纪》说这天忌「祭祀」，老口诀也说寅日不宜祭拜，说的是祭祀，没单说扫墓：介意的用1月\d+日（[上次]吉）/);
     expect(html('maifang')).toMatch(/当天要签合同、交定金的，另看<a class="ml il" href="\/huangli\/zeri\/qiyue">/);
     expect(text(html('naquan'))).toContain('忌「纳畜」，说的是领牲口进门，没点名猫狗：介意的用');
-    expect(text(html('baochu'))).toContain('两部评上吉，就定为上吉');
-    expect(text(html('banjia'))).not.toContain('两部评上吉，就定为上吉');
+    expect(text(html('baochu'))).toContain('又把这天评为上吉，就定为上吉');
+    expect(text(html('banjia'))).not.toContain('又把这天评为上吉，就定为上吉');
   });
   it('只有夜里能走的出行日写出从几点起；元旦的写一声；相亲搜得到', () => {
     expect(text(html('chuxing'))).toMatch(/照常走；想挑钟点的，要到晚上22:10以后/);
@@ -223,7 +223,7 @@ describe('第八轮盲审', () => {
   const text = (h: string) => h.replace(/<[^>]+>/g, '');
   const why = (p: string) => /<\/ol>\s*<p>(.*?)<\/p>/.exec(html(p))![1].replace(/<[^>]+>/g, '');
   it('两票就上吉的，写实际说宜的那部；母仓只说算吉神', () => {
-    expect(why('jiebai')).toContain('《鳌头通书》《臞仙》两部评上吉');
+    expect(why('jiebai')).toContain('《鳌头通书》说宜，《臞仙》又把这天评为上吉');
     expect(why('fuzang')).toContain('逢吉神「母仓」');
   });
   it('几条旧讲究叠起来降一等的，写出是哪几条，不和「不降等级」打架', () => {
@@ -306,7 +306,7 @@ describe('第十轮盲审', () => {
     expect(t).not.toContain('老通书说这天逢');
   });
   it('最近的好日子要等几个月的，先给一个近的；别的月的工作日写明是几月', () => {
-    expect(text(page('kaiye'))).toMatch(/早一点1月11日（周一）[^。]*平/);
+    expect(text(page('kaiye'))).toMatch(/赶时间1月11日（周一）[^。]*平/);
     expect(text(page('tiche/2027-07'))).toContain('工作日8月3日');
   });
 });
@@ -550,7 +550,7 @@ describe('第十九轮盲审', () => {
   it('页头收窄的规则管到 384 以下（375 宽原来折成两行，第二十轮盲审；逐宽实量用 docs/site/header-width.cjs）', () => {
     const em = /@container almanac-nav \(max-width: ([\d.]+)em\) \{ \.sn-in \{ gap: 0/.exec(readFileSync('../../site/huangli/index.html', 'utf8'))![1];
     expect(Number(em) * 16).toBeGreaterThanOrEqual(384);
-    expect(Number(/@media \(max-width:(\d+)px\)\{\.sn \.in\{gap:0/.exec(html(''))![1])).toBeGreaterThanOrEqual(384);
+    expect(Number(/@media \(max-width:([\d.]+)em\)\{\.sn \.in\{gap:0/.exec(html(''))![1]) * 16).toBeGreaterThanOrEqual(384);
   });
   it('只去登记的不看钟点，不解释「只有几点能用」', () => {
     expect(html('lingzheng/2027-02')).toContain('怎么说');
@@ -562,7 +562,7 @@ describe('第十九轮盲审', () => {
     expect(p).toContain('日子定了改不了的，点那天，也告诉你几点办合适');
   });
   it('总评不算票的，读屏也听得出来；出殡安葬只有同一个时辰的，写明要在那两小时里办完', () => {
-    expect(html('kaoshi')).toMatch(/<li class="mu"><b class="shu">[^<]+<\/b><i class="shu">(?:大吉|上吉|次吉|小事可用|大凶|凶)<\/i><span class="vh">，没说到这件事，没算进去<\/span>/);
+    expect(html('kaoshi')).toMatch(/<li class="mu"><b class="shu">[^<]+<\/b><i class="shu">(?:大吉|上吉|次吉|小事可用|大凶|凶)<\/i><span class="vh">，没提这件事，不算票<\/span>/);
     if (/出殡 (\d+–\d+ 点)；安葬 \1</.test(html('anzang').replace(/<\/?span[^>]*>|\u2060/g, ''))) expect(html('anzang')).toContain('要在那两小时里办完');
   });
   it('办白事几页的「周末」和黄历里免费预告是同一天', () => {

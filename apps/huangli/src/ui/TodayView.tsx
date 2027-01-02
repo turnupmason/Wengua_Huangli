@@ -595,7 +595,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   // 第九轮 D7（w8-B1）：填到一半点了「改按北京时间」（整页重载），表单接着开着、草稿接回来
   const [jiaOpen, setJiaOpen] = useState(() => { try { return !!sessionStorage.getItem(DRAFT_KEY); } catch { return false; } });
   // 提醒页「去填」点过来的。上面几块陆续取回来会把表单推出屏外（第十一轮 r37-3），没动手以前跟着滚回来
-  useEffect(() => { if (/[?&]jia=1\b/.test(location.hash)) land(() => openJia(undefined, 'instant')); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (/[?&]jia=1\b/.test(location.hash)) land(() => openJia(/yun=1/.test(location.hash) ? 'pregnant' : undefined, 'instant')); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // 常看的几件：顶上一排和「最近的好日子」用同一份，编辑后两处一起变
   const [saved, setOften] = useState(readOften);
   const dflt = useMemo(() => oftenDefault(jiaNow, today), [jiaNow, today]);

@@ -197,10 +197,10 @@ export default {
       );
       return new Response(JSON.stringify(answer.body), { status: answer.status, headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
     }
-    // 按事看吉日专题页（官网 /huangli/zeri/…，官网 Worker 去掉 /huangli 转来）：每天内容会变，边缘按「网址＋北京日期」最多缓存一小时，不跨北京午夜
+    // 按事看吉日专题页（官网 /huangli/zeri/…，官网 Worker 去掉 /huangli 转来）：每天内容会变，边缘按「网址＋北京日期＋版本」缓存到北京半夜，不跨北京午夜
     if (url.pathname === '/zeri/sitemap.xml') return new Response(zeriSitemap(), { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });
     if (url.pathname === '/zeri' || url.pathname.startsWith('/zeri/')) {
-      return serveTopic(url, env.ASSETS, ctx);
+      return serveTopic(url, env.ASSETS, ctx, env.VERSION?.id);
     }
     // 介绍页的繁体网址：分享出去的标题、简介也是繁体
     if (url.pathname === '/intro/' && url.searchParams.get('lang') === 'zh-Hant') {

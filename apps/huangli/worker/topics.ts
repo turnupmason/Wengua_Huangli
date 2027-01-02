@@ -44,12 +44,12 @@ export function validTopic(p: TopicPreview | undefined, date: string): p is Topi
   return true;
 }
 
-export async function serveTopic(url: URL, source: Assets, ctx?: Context): Promise<Response> {
+export async function serveTopic(url: URL, source: Assets, ctx?: Context, ver = ''): Promise<Response> {
   const hant = url.searchParams.get('lang') === 'zh-Hant';
   if (url.pathname === '/zeri') return Response.redirect(url.origin + '/huangli/zeri/' + (hant ? '?lang=zh-Hant' : ''), 301);
   const now = new Date();
   const today = beijingToday(now);
-  const key = new Request(url.origin + url.pathname + '?v=12&lang=' + (hant ? 'hant' : 'hans') + '&d=' + today + '&rules=' + encodeURIComponent(RULESET_TAG));
+  const key = new Request(url.origin + url.pathname + '?v=12&lang=' + (hant ? 'hant' : 'hans') + '&d=' + today + '&rules=' + encodeURIComponent(RULESET_TAG) + '&b=' + ver);
   const cache = (globalThis as unknown as { caches?: { default: Cache } }).caches?.default;
   const hit = await cache?.match(key).catch(error => {
     console.warn('zeri cache read failed', error);
@@ -68,10 +68,10 @@ export async function serveTopic(url: URL, source: Assets, ctx?: Context): Promi
   const { status, html, to } = result;
   if (to) return Response.redirect(url.origin + to, status);
   const midnight = Date.parse(today + 'T00:00:00+08:00') + 86400000;
-  const ttl = Math.max(0, Math.min(3600, Math.floor((midnight - Date.now()) / 1000)));
+  const left = Math.max(0, Math.floor((midnight - Date.now()) / 1000)), ttl = Math.min(3600, left);
   const res = new Response(typeset(html), { status, headers: {
     'Content-Type': 'text/html; charset=utf-8',
-    'Cache-Control': status === 200 && ttl ? 'public, max-age=' + ttl : 'no-store',
+    'Cache-Control': status === 200 && ttl ? 'public, max-age=' + ttl + ', s-maxage=' + left /* 页面一天一换：边缘上存到北京半夜，不每小时重算；发新版换 ver */ : 'no-store',
   } });
   if (status === 200 && ttl && cache) {
     const copy = res.clone();

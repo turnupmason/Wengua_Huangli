@@ -42,7 +42,7 @@ describe('公开专题快照', () => {
     const old = data('2026-12-31', 'banjia');
     const assets = { fetch: vi.fn(async () => Response.json(old)) };
     const first = await serveTopic(url('banjia'), assets);
-    expect(first.headers.get('cache-control')).toBe('public, max-age=1');
+    expect(first.headers.get('cache-control')).toBe('public, max-age=1, s-maxage=1');
     vi.setSystemTime(new Date('2026-12-31T16:00:00Z'));
     const target = typeset(zeriPage('/zeri/banjia', false).html);
     const fresh = data('2027-01-01', 'banjia');

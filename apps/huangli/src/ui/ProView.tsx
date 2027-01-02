@@ -2667,6 +2667,8 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
     const said = JSON.stringify(it.judged?.zonghe?.xz ?? {}) + (hit ? '真三杀' : ''), no = XIAN.filter((x) => !said.includes(x));
     return (hit ? '；时柱犯真三杀，《剋择讲义》说大凶勿用，换个时辰' : '') + (no.length ? `；《剋择讲义》仙命表：${no.join('、')}都没有犯${!no.includes('真三杀') ? '' : full ? '（真三杀连时柱一起查）' : '（真三杀只查到日柱，时辰请另核）'}` : '');
   };
+  /** 月柱冲过世的人的生年：规则只查当天，写出来给师傅自己斟酌（官网第三十轮盲审，择日师）。 */
+  const yueChong = (it: FinalVersion['items'][number]) => ((m) => (m && v.wangGz && (ZHI.indexOf(m[1][1]) + 6) % 12 === ZHI.indexOf(v.wangGz[1]) ? `（月柱${m[1]}冲${v.wangGz}，请自己斟酌）` : ''))(/年 (\S\S)月/.exec(pillars(it)));
   const checked = (it: FinalVersion['items'][number], cls: string, place: string, notes: string[] = [], yearNote = false, chonged: string[] = [], others: string[] = []) => {
     const who = c.type === 'marriage' ? '新人' : [it.itemId === 'anzang' || c.type === 'sangshi' ? v.wangGz && (v.wangRole ?? '亡者或主祭') /* fix16 C1-18：照选的写，同抬头 */ : v.zhuGz && zhuName, isZhai(c.type) && v.nvGz && '女主人'].filter(Boolean).join('、');
     const rule = KE_TYPES[c.type].items.find((x) => x.id === it.itemId)?.ruleEvent;
@@ -2679,7 +2681,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
     const mainChong = hit.chong.some((w) => (two ? w === main : who.split('、').includes(w)));
     const parts = [
       // 第五轮 A-05：婚嫁降等项（太岁冲新人等）另外印着，这里不说「没有降等的项目」
-      who && (c.type === 'marriage' ? newlywedChecked(hit, yearNote) : cls === '葬事' ? `${who}的生年：没有天克地冲${xianming(it)}` : two ? `${main}的生年：没有${mainChong ? '' : '冲、'}羊刃、四煞、空亡${chonged.includes(other) || hit.chong.includes(other) ? '' : `；${other}的生肖：没有冲`}` : `${who}的生年：没有${mainChong ? '' : '冲、'}羊刃、四煞、空亡`),
+      who && (c.type === 'marriage' ? newlywedChecked(hit, yearNote) : cls === '葬事' ? `${who}的生年：当天没有天克地冲${yueChong(it)}${xianming(it)}` : two ? `${main}的生年：没有${mainChong ? '' : '冲、'}羊刃、四煞、空亡${chonged.includes(other) || hit.chong.includes(other) ? '' : `；${other}的生肖：没有冲`}` : `${who}的生年：没有${mainChong ? '' : '冲、'}羊刃、四煞、空亡`),
       // 第五轮 A-27：室内装修不按坐向查，不写「都没有犯」
       // fix16 C2-09：带了合伙人的，也写查过合伙人（只看冲；冲到的上面已列「这天冲合伙人……」）
       ((pt) => pt.length > 0 && `${pt.map((p) => partnerLabel(p.name)).join('、')}的生肖：没有冲`)((c.family ?? []).filter((p) => p.rel === '合伙人' && !!it.judged && !chongFamilyOf({ family: [p] }, it.judged.ganzhi).length)),
@@ -2997,7 +2999,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
                             ...notes.filter((x) => !(home && LORE.test(x))).map((x) => softYearNote(x, [...(xz?.veto ?? []), ...(xz?.minor ?? [])])).filter(Boolean).map((x): [string, string] => ['·', `${/^(按[《新]|这天对|\S时别用)/.test(x) ? '' : '提醒：'}${x}`]),
                             ...(loreLine ? [['·', `提醒：${loreLine}`] as [string, string]] : []),
                             ['', '\u0000ck'],
-                            ...[...heed.filter((x) => !(lateOf(it) && x.startsWith(lateOf(it))) && !(home && LORE.test(x))), ...cau.minnan].filter((x) => !(huibi(it) && /^老规矩：/.test(x)) /* 第十轮 p19-11：上面「当天回避」已写出是哪几种人 */).map((x): [string, string] => ['·', home ? x : x.replace(/^另有(.+?)等讲究，在意的可以再请懂行的人看$/, '$1没有列入，请自行核对') /* 核对单就是给师傅看的（官网第二十轮盲审） */]),
+                            ...[...heed.filter((x) => !(lateOf(it) && x.startsWith(lateOf(it))) && !(home && LORE.test(x))), ...cau.minnan].filter((x) => !(huibi(it) && /^老规矩：/.test(x)) /* 第十轮 p19-11：上面「当天回避」已写出是哪几种人 */).map((x): [string, string] => ['·', home ? x : x.replace(/^(?:另有)?(.+?)(?:等讲究|这几样讲究这里没算)，在意的可以再请懂行的人看$/, '$1没有列入，请自行核对') /* 核对单就是给师傅看的（官网第二十轮盲审） */]),
                             ...(j.cautions.some((x) => x.startsWith(DALI)) ? [['·', DALIYUE_NOTE.replace('这里', '本单')] as [string, string]] : []),
                             // 第七轮 C13（x5）：月忌、杨公忌对这件事不算忌（上面已写「不算忌」）的，不再打 ✕ 说「诸事不宜」
                             // 第七轮 N11（y1）：只因行嫁月降等的（《玉匣记》名单里有这天），同候选卡合成一句「已降一等」，不打 ✕ 和上吉打架

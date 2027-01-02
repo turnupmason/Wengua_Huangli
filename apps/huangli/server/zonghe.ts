@@ -214,7 +214,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   const slot = /（《([^》]+)》）$/.exec(EVENTS.find((e) => e.id === event)?.section ?? '')?.[1];
   // fix14 K1：《董公》干支细判说到这件事却没算票的，汇总句如实带一句（不改等级）；1.28.0 起点名的都记票，只剩笼统说「百事皆吉」这类
   const dx = dz.books.find((b) => b.id === 'dong')?.xi;
-  const unvoted = dx ? '《董公选择日要览》这天的干支细判只笼统说吉利，没说到这件事，没算票' : undefined;
+  const unvoted = dx ? '《董公选择日要览》这天的干支细判只笼统说吉利，没提这件事，不算票' : undefined;
   return { tier, key, yes, no, dengdi: grade, why, base, ...(xzOut ? { xz: xzOut } : {}), mapped: dz.mapped, ...(slot ? { slot } : {}), ...(unvoted ? { unvoted } : {}) }; // mapped 只给页面说明用（第六轮 A-26）
 }
 

@@ -1775,6 +1775,8 @@ export function xiangjiNote(id: EventId, f: DayFacts, ji: string[]): string[] {
 }
 const SHAN_ZANG = new Set('dongtu shangliang xiuzao anmen anzang chuling xiuchu cangku zuoce chuanjing gaiwu pingji zhuqiang jiama dingsang shuzhu kaigou xietu caihua pochou shoumu shengji saomu chaiwu chengfu gaizang nibi rulian chubin shigu libei anling'.split(' '));
 const FU_RI = ['甲庚', '乙辛', '戊己', '丙壬', '丁癸', '戊己', '甲庚', '乙辛', '戊己', '丙壬', '丁癸', '戊己'];
+/** 《玉匣记》「法师选择记」说设斋、设醮凶的日子。 */
+const FASHI_BAD = new Set('丁卯 戊辰 己巳 辛未 壬申 癸酉 庚辰 辛巳 壬午 癸未 丁亥 戊子 庚寅 辛卯 癸巳 甲辰 乙巳 丙午 丁未 丙辰 丁巳 戊午 壬戌 癸亥'.split(' '));
 const JIAN_ZHAI: Record<string, string> = { 不宜凶: '戊辰 己巳 辛未 壬申 癸酉 甲寅 戊午 壬戌 癸亥', 伤人: '丙子 己卯 庚辰 壬午 癸未', 天火: '丙申 丁酉 己亥 壬寅', 忌斋主: '甲辰 乙巳', 遭贼: '丙午 丁未 庚戌 辛亥 壬子 癸丑' };
 const ZHENJIU: [string, string][] = [['', '甲辰庚寅乙卯丙辰辛巳'], ['男子', '壬辰甲辰己巳丙午丁未'], ['女子', '甲寅乙卯乙酉乙巳丁巳'], ['', '甲子壬子甲午丙辰丁巳辛卯癸卯乙亥']];
 const TIANNIU = new Set('庚午 辛未 壬申 癸酉 戊寅 己卯 壬午 癸未 甲申 乙酉 甲午 乙未 丙申 丁酉 壬寅 癸卯 丙午 丁未 戊申 己酉 庚申 辛酉'.split(' '));
@@ -1829,6 +1831,9 @@ export function d28Tips(id: EventId, f: DayFacts): string[] {
     is('xiuzao shangliang dongtu') && isAnjinFuduan(f) && '这天是暗金伏断日：《造命宗镜集》说这才是真伏断，动工、上梁有书说忌，只提醒',
     // Q25 建醮（《臞仙肘后神枢》）
     is('shezhai') && (() => { const k = Object.keys(JIAN_ZHAI).find((x) => JIAN_ZHAI[x].includes(f.ganzhi)); return k && `${f.ganzhi}日：《臞仙肘后神枢》说不宜建醮（${k === '不宜凶' ? '凶' : k === '天火' ? '天火，百事凶' : k}），只提醒`; })(),
+    // 《玉匣记》讲祭祀求福、设斋的两篇都不记票（《协纪》卷三十六说前一篇荒诞；两篇常常相反），那天说不宜的照写（第三十轮盲审 m12）
+    is('jisi') && qifu(f).verdict === '凶' && `${f.ganzhi}日：《玉匣记》说不宜祭祀求福，《协纪》说这篇不可信，只提醒`,
+    is('shezhai') && FASHI_BAD.has(f.ganzhi) && `${f.ganzhi}日：《玉匣记》说不宜设斋，只提醒`,
     // Q37、Q38 长短星
     is('kaiye') && (isLongShort(f) || (lm === 11 && ld === 23)) && '长短星日：《永宁通书》说忌开店，只提醒',
     is('qiyue shoucai caiyi') && [8, 9, 11].includes(lm) && (isLongShort(f) || (lm === 11 && ld === 23)) && '长短星各书排的日子不一样，这是《协纪辨方书》的排法，只提醒',
@@ -1939,7 +1944,7 @@ export function d28Hun(f: DayFacts, c: Couple): string[] {
   const sides = ([['新娘', c.bride], ['新郎', c.groom]] as const).filter((x): x is readonly ['新娘' | '新郎', string] => !!x[1]);
   const hard = (z: string) => CHONG[z] === f.zhi || xingOf(z, f.zhi);
   return [
-    bujiang(f) && '这天是不将日：《协纪辨方书》说宜嫁娶，但碰上月厌这类凶神，书里照样不用；这里不另加分，只说明',
+    bujiang(f) && '这天是不将日：《协纪辨方书》说宜嫁娶；哪天同时碰上月厌这类凶神，书里照样不用。这里只说明，不加分',
     JIAZI.indexOf(f.ganzhi) >= 29 && JIAZI.indexOf(f.ganzhi) <= 44 && '这天日游神在屋里（癸巳到戊申十六天）：有的书说这几天屋里不宜办喜事，只提醒',
     hongsha('jiaqu', f),
     (xlr === 3 || xlr === 5) && `这天按小六壬排是「${xlr === 3 ? '赤口' : '空亡'}」：《造命宗镜集》说嫁娶忌，《协纪辨方书》说没有根据，只提醒`,

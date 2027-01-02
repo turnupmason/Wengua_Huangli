@@ -223,11 +223,11 @@ describe('B2-05、B2-06c、B2-10 落地页', () => {
   });
   it('d（y1）：去掉签名的链接不说成「旧版」', async () => {
     open('#/pick?e=titou&m=2026-12&d=2026-12-12&v=%E6%AC%A1%E5%90%89', {});
-    expect(await screen.findByText(byText(/这个链接缺了核对用的末尾一段（可能是旧版链接，或复制时少了一截）/))).toBeTruthy();
+    expect(await screen.findByText(byText(/这条链接不完整，看不到分享时的结论/))).toBeTruthy();
   });
-  it('B2-10（x6）：v= 空值也出分享卡，说分享内容未通过核对', async () => {
+  it('B2-10（x6）：v= 空值也出分享卡，说分享的内容对不上', async () => {
     open('#/pick?e=titou&m=2026-12&d=2026-12-12&v=&s=abc', {});
-    expect(await screen.findByText(/分享内容未通过核对，暂不显示原结论/)).toBeTruthy();
+    expect(await screen.findByText(/分享的内容对不上，看不到分享时的结论/)).toBeTruthy();
     expect(screen.getByText(whole('有人分享给你的日子'))).toBeTruthy();
   });
   it('b、e、f（会员）：「为什么」一行带你这里的等级和同不同，下面不再各说一遍（源码守住，页面见 e2e 证据）', () => {

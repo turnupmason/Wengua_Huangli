@@ -41,7 +41,7 @@ const re0 = (x: string) => new RegExp(x.replace(/\//g, '|').replace(/[A-Z]/g, (c
 const tool = (id: string, label: string): Go => ({ href: `#/tuisuan/${id}`, label });
 const GO: Record<string, Go> = {
   今: { href: '#/today', label: '看今日宜忌' }, 方: { href: '#/today?to=fang', label: '看今天的方位' }, 时: { href: '#/today', label: '看今天的好时辰' }, 选: { href: '#/pick', label: '说一件事，看哪天好' },
-  家: { href: '#/today?jia=1', label: '到「我家」填生日' }, 孕: { href: '#/today?jia=1', label: '到「我家」勾上「家有孕妇」，每天看胎神在哪' }, 年: { href: '#/guonian', label: '过年安排：哪天做什么' },
+  家: { href: '#/today?jia=1', label: '到「我家」填生日' }, 孕: { href: '#/today?jia=1&yun=1', label: '到「我家」勾上「家有孕妇」，每天看胎神在哪' }, 年: { href: '#/guonian', label: '过年安排：哪天做什么' },
   情: { href: '#/renqing', label: '记人情账' }, 月: { href: '#/tixing?to=moon', label: '初一、十五前一晚提醒' }, 书: { href: '#/dianji', label: '看看有哪些书' },
   神: tool('shendan', '神诞与斋日：神佛生日在哪天'), 合: tool('hehun', '八字合婚：看两人合不合'), 命: tool('benming', '填出生年，看哪一年犯不犯太岁'), 七: tool('zuoqi', '做七排期：头七、百日是哪天'),
   宫: tool('wojia', '我家九宫格：书桌、床头、动工各在哪一边'), 行: tool('chuxing', '出行看日子：哪天走、朝哪边走'), 名: tool('qiming', '起名'), 论: tool('riqi', '古书论日：几部老书怎么说某一天'), 属: tool('nianjing', '古书论年：属相、年景、年俗'),

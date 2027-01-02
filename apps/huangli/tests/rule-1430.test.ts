@@ -30,3 +30,9 @@ it('作者说自己爱用的几天（季春之寅、季秋之申亥、季冬之�
   }
 });
 it('2027-04-17 理发：二宜一忌，定平', () => expect(tierOf(eventMonth('2027-04', 'titou').days[16])).toBe('平'));
+it('R-YXJ-2G0-002：土王用事后的巳、午日添母仓，平常的巳、午日不添，不重复', () => {
+  const mu = (date: string) => duizhaoOf(date).books.filter((b) => /^(xieji|zhuji)$/.test(b.id)).map((b) => b.jishen.filter((x) => x === '母仓').length);
+  expect(mu('2027-05-03')).toEqual([1, 1]);
+  expect(mu('2027-05-15')).toEqual([0, 0]);
+  for (let t = Date.UTC(2027, 0, 1); t < Date.UTC(2028, 0, 1); t += 864e5) expect(Math.max(...mu(new Date(t).toISOString().slice(0, 10)))).toBeLessThan(2);
+});

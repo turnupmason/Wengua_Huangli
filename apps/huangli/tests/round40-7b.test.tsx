@@ -87,6 +87,6 @@ describe('按事、按月专页不前后打架', () => {
     expect(h).toContain('；除夕到初三没列');
     expect(h).not.toMatch(/也能用[^（]*2月[56]日/);
     expect(h).toContain('加看《永吉通书》');
-    expect(plain(page('yanke'))).toContain('《玉匣记》里没有，看另外七部。');
+    expect(plain(page('yanke'))).toContain('《玉匣记》没给这件事列吉日，等级看另外七部。');
   });
 });

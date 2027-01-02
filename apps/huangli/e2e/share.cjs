@@ -3,7 +3,7 @@
  *   HUANGLI_DEV_ENTITLEMENT=member npx vite --host 127.0.0.1 --port 5431
  *   HUANGLI_DEV_ENTITLEMENT=free   npx vite --host 127.0.0.1 --port 5432
  * 再跑：node e2e/share.cjs http://127.0.0.1:5431 http://127.0.0.1:5432 [截图目录]
- * 会员复制链接 → 免费打开（落地页说明、要留意短码）→ 刷新还在（E-21）→ 改等级说「分享内容未通过核对」（E-02）；
+ * 会员复制链接 → 免费打开（落地页说明、要留意短码）→ 刷新还在（E-21）→ 改等级说「分享的内容对不上」（E-02）；
  * 带新人生肖的网址打开不丢（E-08）；分享图先出预览（E-11）；加一行字超长有提示（E-34）；
  * 安葬落地页先给结论（E-35）；海外打开当天的链接不说已经过去（根因⑥）。iPhone 17、16e、17 Pro Max（WebKit）与 Chromium 390、1280 各走一遍，查横向溢出与 pageerror。
  */
@@ -72,14 +72,14 @@ const settle = (page) => page.waitForFunction(() => new Promise((r) => { let y =
     assert((await b.page.evaluate(() => location.hash)).includes('s='), `${tag}: 刷新后分享卡还在、地址不改（E-21）`);
     if (shots) await b.page.screenshot({ path: `${shots}/landing-${tag}.png` });
     await b.page.goto(fl.replace(/v=[^&]+/, 'v=' + encodeURIComponent('大吉')));
-    await b.page.waitForSelector('text=分享内容未通过核对，暂不显示原结论');
-    assert(true, `${tag}: 等级改成不存在的值，说「分享内容未通过核对」（E-02）`);
+    await b.page.waitForSelector('text=分享的内容对不上，看不到分享时的结论');
+    assert(true, `${tag}: 等级改成不存在的值，说「分享的内容对不上」（E-02）`);
     // 空等级也要停在分享卡，不能自动滚到页面下方另一份本地结论。
     await b.page.goto(F + '/#/pick?e=titou&m=2026-12&d=2026-12-12&v=&s=abc');
     await b.page.waitForSelector('.alm-snap .is-error');
     await b.page.waitForSelector('.alm-side .leaf-sum');
     await b.page.waitForTimeout(500);
-    const message = await b.page.locator('.alm-snap .is-error').filter({ hasText: '分享内容未通过核对' }).boundingBox();
+    const message = await b.page.locator('.alm-snap .is-error').filter({ hasText: '分享的内容对不上' }).boundingBox();
     assert(message && message.y >= 0 && message.y + message.height <= b.page.viewportSize().height && !(await b.page.locator('.alm-snap .seal').count()), `${tag}: 空等级分享保留首屏提示，不显示原等级`);
     // 免费页切日时，等日签就绪再复制；请求失败不能只复制一个标题和链接。
     let release;

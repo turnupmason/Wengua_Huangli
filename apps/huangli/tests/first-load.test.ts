@@ -54,7 +54,7 @@ function chain(ends: string[], to: string) {
 it.each(Object.entries(CAPS))('%s：首屏脚本不超上限', (name, [ends, kb, count]) => {
   const list = closure(ends), size = list.map((c) => [gzipSync(c.code).length / 1024, c.fileName] as const).sort((a, b) => b[0] - a[0]);
   const all = size.reduce((s, [n]) => s + n, 0), mods = list.flatMap((c) => Object.entries(c.modules).map(([id, m]) => [m.renderedLength, id] as const)).filter(([, id]) => !/react/.test(id)).sort((a, b) => b[0] - a[0]);
-  const say = `${name} 现在 ${Math.round(all)} KB（上限 ${kb}）、${list.length} 个文件（上限 ${count}）\n${size.map(([n, f]) => `  ${Math.round(n)} KB ${f}`).join('\n')}\n最大的几样，和是谁引进来的：\n${mods.slice(0, 25).map(([n, id]) => `  ${Math.round(n / 1024)} KB ${chain(ends, id)}`).join('\n')}`;
+  const say = `${name} 现在 ${(all).toFixed(3)} KB（上限 ${kb}）、${list.length} 个文件（上限 ${count}）\n${size.map(([n, f]) => `  ${Math.round(n)} KB ${f}`).join('\n')}\n最大的几样，和是谁引进来的：\n${mods.slice(0, 25).map(([n, id]) => `  ${Math.round(n / 1024)} KB ${chain(ends, id)}`).join('\n')}`;
   expect(all, say).toBeLessThanOrEqual(kb);
   expect(list.length, say).toBeLessThanOrEqual(count);
   if (/今日|选日子/.test(name)) expect(mods.filter(([, id]) => NEVER.test(id)).map(([, id]) => chain(ends, id)), '这几样绝不能挡第一眼').toEqual([]);

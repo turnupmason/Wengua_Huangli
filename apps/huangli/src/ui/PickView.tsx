@@ -2691,9 +2691,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           {/* fix16 F-10：结论头一小句（「可以办，」）、后一小句（「比上吉差一点」）各自不拆开，不剩「可」「点」单独一个字 */}
           {snapOk && <p className="alm-snap-say">{cutAfter(snapFolk ? `${folkGo(snap.event, snapFolk.day)}${snapClock ? `，${snapFolk.open}` : ''}` : snapSet ? goAnyway(snap.event, snap.tier) /* 和复制文字第一行同一句 */ : verdictOf({ level: '吉', zonghe: { tier: snap.tier, no: ['x'] } } as never), '，').map((x, k) => <span key={k} className="alm-nw">{x}</span>)}</p>}
           {/* fix16 B2-05d（r6·y1）：去掉签名的（复制时少了末尾）和旧版链接分不出，两种都说 */}
-          {snapState === 'old' && <p className="alm-src">{tidy('这个链接缺了核对用的末尾一段（可能是旧版链接，或复制时少了一截），不显示分享时的结论；可以请分享人再发一次完整的链接，或在下面自己查这一天。')}</p>}
+          {snapState === 'old' && <p className="alm-src">{tidy('这条链接不完整，看不到分享时的结论。请分享的人再发一次，或在下面自己查这一天。')}</p>}
           {snapState === 'checking' && <p className="alm-src" role="status">{tidy("正在核对分享的内容…")}</p>}
-          {snapState === 'bad' && <p className="alm-state is-error" role="alert">{tidy("分享内容未通过核对，暂不显示原结论。请向分享人索取完整链接，或在下方自行查询。")}</p>}
+          {snapState === 'bad' && <p className="alm-state is-error" role="alert">{tidy("分享的内容对不上，看不到分享时的结论。请分享的人再发一次，或在下面自己查这一天。")}</p>}
           {snapState === 'error' && <p className="alm-state is-error" role="alert">暂时没能核对分享的内容（网络不通），稍后再打开看看；下面可以自己查这一天。<button type="button" onClick={snapVerify.retry}>重试</button></p>}
           {/* 第五轮 O-06：分享的日子已经过去（按这里或北京的日期）就说一声 */}
           {/* 第六轮根因⑥：按打开的人这里的日期算（和今日页同一个「今天」），海外打开当天的链接不说已经过去 */}
@@ -2868,7 +2868,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           {shanBlock?.length && zhu?.shan ? (
             <p className="alm-why-note alm-shan-block">
               {/* 上面那张「这一年不宜」已经说了是哪一方、哪些事：这里只解释叫法，不说第二遍 */}
-              {!zang && yearDown.length > 0 ? tidy(`${shanBlock.map((x) => `「${x}」是${SHA_PLAIN[x] ?? '当年凶神占了这一方'}`).join('。')}。${RUSH}`) : <>{placeLabel || '我家'}大门朝{menXiang(zhu.shan).dir}。按古法，房子坐的那一方（大门背后）今年逢{squeeze(shanBlock.map((x) => `「${x}」（${SHA_PLAIN[x] ?? '当年凶神占了这一方'}）`).join('、'))}，一整年都不宜{event === 'dongtu' || event === 'xiuzao' ? '' : `${evL}、`}破土、动土、盖房这类事{nextGood ? '，上面已列出往后最近的好日子' : ''}{tidy('。只搬进去住、不动工的不受影响；楼房里面装修看「室内装修」，也不受这一条影响。')}{tidy(RUSH)}</>}
+              {!zang && yearDown.length > 0 ? tidy(`${shanBlock.map((x) => `「${x}」是${SHA_PLAIN[x] ?? '当年凶神占了这一方'}`).join('。')}。${RUSH}`) : <>{placeLabel || '我家'}大门朝{menXiang(zhu.shan).dir}。按古法，房子坐的那一方（大门背后）今年逢{squeeze(shanBlock.map((x) => `「${x}」（${SHA_PLAIN[x] ?? '当年凶神占了这一方'}）`).join('、'))}，一整年都不宜{event === 'dongtu' || event === 'xiuzao' ? '' : `${evL}、`}破土、动土、盖房这类事{nextGood ? '，上面已列出往后最近的好日子' : ''}{tidy('。只搬进去住的不受影响；屋里装修不算，看「室内装修」。')}{tidy(RUSH)}</>}
             </p>
           ) : null}
           {outside && <p className="pick-outside" role="status">你选的{md(selected!)}不在筛选结果里，照样能看。 
@@ -3240,7 +3240,7 @@ export function YearDownNoteBody({ items, label, single, owners, place, shan, bl
   if (blocked)
     return (
       <div className="alm-infoline alm-yeardown" role="note">
-        <p>{tidy([<b>{tidy(["这一年不宜", label, "："])}</b>, place, shan ? `大门朝${menXiang(shan).dir}，` : '', "房子坐的那一方（大门背后）今年逢", blocked.map((x) => `「${x}」`).join(''), "，一整年都不宜", /破土|动土|动工/.test(label) ? '' : `${label}、`, "破土、动工、盖房这类事（楼房、旧房里面装修看「室内装修」，不受这一条影响）。另外", items.map(bare).join('；').replace(/^房子坐的那一方（大门背后）/, '这个坐向'), gloss, "，", tidy((jin && span ? (span.from === span.first ? `这一条也会让日子降一等，直到${md(span.to).replace(/（.*/, '')}（冬至前一天）为止。${JIN_KE_SAY}，冬至起不再按这一条降等` : `从${md(span.from).replace(/（.*/, '')}冬至起也让日子降一等（到立春前一天为止）；${JIN_KE_SAY}`) /* 第十三轮回归 k 新发现 2：坐亥三煞整年、年克按冬至分两段 */ : jin ? `也让这段时间的日子降一等（${JIN_KE_SAY}）` : '也让这一年的日子降一等') + '。', 4)])}</p>
+        <p>{tidy([<b>{tidy(["这一年不宜", label, "："])}</b>, place, shan ? `大门朝${menXiang(shan).dir}，` : '', "房子坐的那一方（大门背后）今年逢", blocked.map((x) => `「${x}」`).join(''), "，一整年都不宜", /破土|动土|动工/.test(label) ? '' : `${label}、`, "破土、动工、盖房；屋里装修不算，看「室内装修」。另外", items.map(bare).join('；').replace(/^房子坐的那一方（大门背后）/, '这个坐向'), gloss, "，", tidy((jin && span ? (span.from === span.first ? `这一条也会让日子降一等，直到${md(span.to).replace(/（.*/, '')}（冬至前一天）为止。${JIN_KE_SAY}，冬至起不再按这一条降等` : `从${md(span.from).replace(/（.*/, '')}冬至起也让日子降一等（到立春前一天为止）；${JIN_KE_SAY}`) /* 第十三轮回归 k 新发现 2：坐亥三煞整年、年克按冬至分两段 */ : jin ? `也让这段时间的日子降一等（${JIN_KE_SAY}）` : '也让这一年的日子降一等') + '。', 4)])}</p>
         <p className="alm-src">{tidy([until, "。"])}</p>
       </div>
     );
