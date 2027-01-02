@@ -15,7 +15,12 @@ export const CLOUD = {
   revenueCatWebKey: env.VITE_REVENUECAT_WEB_KEY ?? '',
   /** 显示「手机号登录」，不等 Supabase 报告短信登录已开。 */
   phoneLogin: env.VITE_PHONE_LOGIN === '1',
+  /** 微信开放平台「网站应用」的 AppID（公开值）；空着就不出现微信登录。 */
+  wechatWebAppId: env.VITE_WECHAT_WEB_APP_ID ?? '',
 };
+
+/** 微信登录的账号邮箱是服务器按 unionid 推出来的（server/wechat.ts），不收信：不给人看，也不能拿去寄账单。 */
+export const realEmail = (email: string | null | undefined) => (email && !/@wechat\.wengualabs\.com$/.test(email) ? email : null);
 
 /** 订阅旁边按 App Store 规则要给的隐私政策与使用条款（与问卦同一份）。 */
 export const LEGAL = {

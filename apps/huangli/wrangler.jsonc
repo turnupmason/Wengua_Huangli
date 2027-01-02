@@ -14,6 +14,8 @@
     "ALLOWED_ORIGINS": "https://wengualabs.com,capacitor://localhost",
     // 微信开放平台「问卦•黄历」移动应用的 AppID（公开值；审核通过后填）。AppSecret 是密钥，用 wrangler secret put。
     "WECHAT_APP_ID": "",
+    // 同一开放平台账号下「网站应用」的 AppID（公开值；审核通过后填，.env.site 的 VITE_WECHAT_WEB_APP_ID 填同一个）。AppSecret 用 wrangler secret put WECHAT_WEB_APP_SECRET。
+    "WECHAT_WEB_APP_ID": "",
     // 登录的人自愿存一份资料到账号（D-0041，server/keep.ts）的总开关："1" 才接收、页面才显示。隐私政策 2026-12-29 上线后放开；要停改回空（docs/RELEASE.md R12）。
     "KEEP_ON": "1"
   },

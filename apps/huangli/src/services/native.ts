@@ -43,7 +43,7 @@ export async function signInWithGoogleNative(): Promise<void> {
 /** 工程自带的原生插件（ios/App/App/AppleSignIn.swift 的 WechatSignInPlugin）：装了微信且填了 AppID 才 available。 */
 const WechatSignIn = registerPlugin<{ available(): Promise<{ available: boolean }>; authorize(): Promise<{ code: string }> }>('WechatSignIn');
 
-/** 这台手机能不能用微信登录（网页版、没装微信、App 还没填 AppID 都是 false）。 */
+/** 这台手机能不能用微信登录（没装微信、App 还没填 AppID 都是 false；网页扫码见 accounts.ts webWechatReady）。 */
 export const wechatReady = (): Promise<boolean> =>
   isNative() ? WechatSignIn.available().then((r) => r.available, () => false) : Promise.resolve(false);
 

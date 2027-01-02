@@ -1,6 +1,6 @@
 /**
  * 账号与会员（迁自 Wengua_Meihua 的登录页与 MembershipSheet.tsx，只留黄历用得到的部分）。
- * 未登录：微信（只在装了微信的 iPhone 上）、Apple、Google、邮箱验证码（已设密码的账号可用密码，如上架审核账号）、手机号（Supabase 开了短信才显示，开发预览也不显示）。
+ * 未登录：微信（装了微信的 iPhone；电脑网页扫码）、Apple、Google、邮箱验证码（已设密码的账号可用密码，如上架审核账号）、手机号（Supabase 开了短信才显示，开发预览也不显示）。
  * 已登录：头像与称呼、会员状态与到期、开通（包年、包月）、恢复购买、管理订阅、退出登录、删除账号。
  * 问卦•黄历与问卦•梅花易数同一个问卦账号；会员分开（D-0009）：黄历会员只开黄历，梅花易数会员也能用黄历。
  *
@@ -21,9 +21,11 @@ import {
   sendPhoneCode,
   signInWith,
   signInWithPassword,
+  signInWithWechatWeb,
   signOutAccount,
   verifyEmailCode,
   verifyPhoneCode,
+  webWechatReady,
   type CloudUser,
 } from '../services/accounts';
 import { isNative, signInWithAppleNative, signInWithGoogleNative, signInWithWechatNative, wechatReady } from '../services/native';
@@ -288,7 +290,7 @@ function SignIn() {
   const [wait, setWait] = useState(0);
   useEffect(() => {
     void phoneLoginReady().then(setPhoneOn);
-    void wechatReady().then(setWxOn);
+    if (isNative()) void wechatReady().then(setWxOn); else setWxOn(webWechatReady());
   }, []);
   useEffect(() => {
     if (wait <= 0) return;
@@ -372,7 +374,7 @@ function SignIn() {
           </button>
         )}
         {wxOn && (
-          <button type="button" className="acct-wechat" disabled={busy} onClick={() => run(async () => (await signInWithWechatNative(), null), '微信登录未完成，请重试。')}>
+          <button type="button" className="acct-wechat" disabled={busy} onClick={() => run(async () => (await (isNative() ? signInWithWechatNative() : signInWithWechatWeb()), null), '微信登录未完成，请重试。')}>
             微信登录
           </button>
         )}

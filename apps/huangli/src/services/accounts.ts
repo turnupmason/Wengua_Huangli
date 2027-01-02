@@ -1,6 +1,6 @@
 /**
  * 账号（迁自 Wengua_Meihua apps/mobile/src/services/accounts.ts 与 appAuth.ts 的网页部分）：
- * 通过 Apple 登录、Google（网页跳转）、邮箱六位验证码、内部号的邮箱＋密码、手机短信验证码（Supabase 开了才显示）。
+ * 通过 Apple 登录、Google（网页跳转）、微信（电脑网页扫码）、邮箱六位验证码、内部号的邮箱＋密码、手机短信验证码（Supabase 开了才显示）。
  * 与问卦•梅花易数同一个 Supabase 账号体系（cloud.ts）。
  *
  * 与原文件的差别：平常不建游客账号；只有 iPhone 上没登录就付款、恢复购买时建一个匿名身份（store.ts rcNative），它不算登录，这里一律当没登录；
@@ -10,8 +10,9 @@
  * 开发预览没配 Supabase 时（只在 vite 开发服务器，不进构建产物）用本机假账号走通界面：验证码填 000000。
  */
 import { useEffect, useState } from 'react';
-import { setTokenProvider } from './api';
-import { CLOUD, SESSION_KEY, accountsReady, onFirstAccountUse, supabase } from './cloud';
+import { setTokenProvider, wechatTokenHash } from './api';
+import { CLOUD, SESSION_KEY, accountsReady, onFirstAccountUse, realEmail, supabase } from './cloud';
+import { inChat } from './platform';
 
 export interface CloudUser {
   id: string;
@@ -29,8 +30,7 @@ export interface CloudUser {
 type SbUser = { id: string; email?: string | null; phone?: string | null; is_anonymous?: boolean; user_metadata?: Record<string, unknown>; app_metadata?: Record<string, unknown> };
 const toUser = (u: SbUser): CloudUser => ({
   id: u.id,
-  // 微信登录的账号邮箱是服务器按 unionid 推出来的（server/wechat.ts），不收信，不给人看
-  email: u.email && !/@wechat\.wengualabs\.com$/.test(u.email) ? u.email : null,
+  email: realEmail(u.email),
   phone: u.phone ? `+${String(u.phone).replace(/^\+/, '')}` : null,
   name: String(u.user_metadata?.display_name || u.user_metadata?.full_name || u.user_metadata?.name || '').slice(0, 16),
   avatar: null,
@@ -112,7 +112,9 @@ export function startAccounts(deferGuests = false) {
       window.addEventListener('online', () => void subscribe(true), { once: true });
     }
   };
-  if (!deferGuests || !freshCalendarVisit()) {
+  const wx = wechatCode();
+  if (wx) void finishWechat(wx);
+  if (wx || !deferGuests || !freshCalendarVisit()) {
     void subscribe();
     return;
   }
@@ -196,7 +198,53 @@ export async function signInWith(method: 'apple' | 'google'): Promise<void> {
   if (error) throw error;
 }
 
-/** Apple／Google 跳转回来后，回到出发时的页面。 */
+const WX_STATE = 'huangli.wx-state';
+/** 网页能不能用微信登录：填了网站应用的 AppID，而且不是手机（自己屏幕上的码自己扫不了）、不在微信这类软件里。 */
+export const webWechatReady = () => !!CLOUD.wechatWebAppId && !inChat() && Math.min(screen.width, screen.height) >= 600;
+
+/** 微信扫码：跳到微信的二维码页，扫完带着一次性 code 回到这一页（wechatCode）。 */
+export function signInWithWechatWeb() {
+  if (DEV_ACCOUNTS) return void devSignIn(null, 'wechat');
+  const state = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+  // state 存不下就不去了：回来核不了是不是自己发起的
+  sessionStorage.setItem(WX_STATE, state);
+  sessionStorage.setItem('huangli.after-sign-in', location.hash);
+  const q = new URLSearchParams({ appid: CLOUD.wechatWebAppId, redirect_uri: location.origin + location.pathname, response_type: 'code', scope: 'snsapi_login', state });
+  location.assign(`https://open.weixin.qq.com/connect/qrconnect?${q}#wechat_redirect`);
+}
+
+/** 微信跳回来的 code；state 对不上（别人发来的链接）不认。认了就从网址里拿掉，刷新不会再用一次。 */
+function wechatCode(): string | null {
+  const q = new URLSearchParams(location.search), code = q.get('code'), state = q.get('state');
+  if (!code || !state) return null;
+  try {
+    if (sessionStorage.getItem(WX_STATE) !== state) return null;
+    sessionStorage.removeItem(WX_STATE);
+  } catch {
+    return null;
+  }
+  history.replaceState(null, '', location.pathname + location.hash);
+  return code;
+}
+
+async function finishWechat(code: string) {
+  try {
+    const { tokenHash } = await wechatTokenHash(code, true);
+    const { error } = await (await supabase()).auth.verifyOtp({ token_hash: tokenHash, type: 'magiclink' });
+    if (error) throw error;
+  } catch {
+    returnAfterSignIn();
+    // 说话的那一条（ui/Feel.tsx）首屏以后才到，早说了没人听见：等它来，最多半分钟
+    let left = 100;
+    const say = () => {
+      if (document.querySelector('.feel-box')) setTimeout(() => window.dispatchEvent(new CustomEvent('huangli:said', { detail: '微信登录未完成，请重试。' })), 100);
+      else if (left--) setTimeout(say, 300);
+    };
+    say();
+  }
+}
+
+/** Apple／Google／微信跳转回来后，回到出发时的页面。 */
 function returnAfterSignIn() {
   try {
     const hash = sessionStorage.getItem('huangli.after-sign-in');

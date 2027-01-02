@@ -6,7 +6,7 @@
  * 需要的变量（wrangler vars，非密钥）：SUPABASE_URL、SUPABASE_ANON_KEY —— 与原问卦 App 共用账号体系时
  * 取原仓库 apps/mobile/wrangler.jsonc 的同名值（公开值）；ALLOWED_ORIGINS 逗号分隔。
  * 密钥：REVENUECAT_SECRET_KEY（查黄历权益 huangli_member，D-0009）；SHARE_SIGNING_KEY（分享链接签名，D-0022 第 33 点）；
- * WECHAT_APP_SECRET、SUPABASE_SERVICE_ROLE_KEY（微信登录 /api/auth/wechat，server/wechat.ts；没设就回 503，App 里照常用别的登录）。
+ * WECHAT_APP_SECRET、SUPABASE_SERVICE_ROLE_KEY（微信登录 /api/auth/wechat，网页扫码另用 WECHAT_WEB_APP_SECRET，server/wechat.ts；没设就回 503，App 里照常用别的登录）。
  * /api/keep：登录的人自愿存一份资料（D-0041，server/keep.ts），存在 Durable Object；KEEP_ON='1' 才接，步骤见 docs/RELEASE.md R12。
  */
 import { handleAlmanacRequest, leafAnswer } from '../server/almanac';
@@ -40,6 +40,10 @@ interface Env {
   WECHAT_APP_ID?: string;
   /** 密钥：微信 AppSecret。 */
   WECHAT_APP_SECRET?: string;
+  /** 微信开放平台网站应用（网页扫码登录）的 AppID（公开值）。 */
+  WECHAT_WEB_APP_ID?: string;
+  /** 密钥：网站应用的 AppSecret。 */
+  WECHAT_WEB_APP_SECRET?: string;
   /** 存到账号（D-0041）：每个账号一格；预览环境没有这个绑定，一律不接。 */
   KEEP?: KeepEnv['KEEP'];
   /** '1' 才接收、页面才显示开关。隐私政策上线后再改（docs/RELEASE.md R12）。 */
@@ -186,7 +190,7 @@ export default {
     if (url.pathname === '/api/auth/wechat') {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
       if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: cors });
-      const answer = await wechatLogin(await request.json().catch(() => null), { wechatAppId: env.WECHAT_APP_ID, wechatAppSecret: env.WECHAT_APP_SECRET, supabaseUrl: env.SUPABASE_URL, supabaseServiceKey: env.SUPABASE_SERVICE_ROLE_KEY });
+      const answer = await wechatLogin(await request.json().catch(() => null), { wechatAppId: env.WECHAT_APP_ID, wechatAppSecret: env.WECHAT_APP_SECRET, wechatWebAppId: env.WECHAT_WEB_APP_ID, wechatWebAppSecret: env.WECHAT_WEB_APP_SECRET, supabaseUrl: env.SUPABASE_URL, supabaseServiceKey: env.SUPABASE_SERVICE_ROLE_KEY });
       return new Response(JSON.stringify(answer.body), { status: answer.status, headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
     }
     if (url.pathname.startsWith('/api/knowledge/')) {

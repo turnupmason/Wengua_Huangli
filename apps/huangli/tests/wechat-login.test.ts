@@ -53,6 +53,19 @@ describe('微信登录', () => {
     expect(a).toMatch(/^wx_[0-9a-f]{40}@wechat\.wengualabs\.com$/);
   });
 
+  it('网页扫码来的用网站应用那一对密钥；没配就 503，不拿 App 的去顶；同一 unionid 还是同一个账号', async () => {
+    const { calls, fetcher } = fake({ unionid: 'oUnion_ABC-123' });
+    expect((await wechatLogin({ code: 'abcdefgh', web: true }, env(fetcher))).status).toBe(503);
+    expect(calls).toHaveLength(0);
+    const both = { ...env(fetcher), wechatWebAppId: 'wxweb', wechatWebAppSecret: 'websecret' };
+    expect((await wechatLogin({ code: 'abcdefgh', web: true }, both)).status).toBe(200);
+    expect(calls[0].url).toContain('appid=wxweb&secret=websecret&');
+    expect(calls[1].body).toMatchObject({ email: await wechatMail('oUnion_ABC-123') });
+    calls.length = 0;
+    await wechatLogin({ code: 'abcdefgh' }, both);
+    expect(calls[0].url).toContain('appid=wx0000000000000000&secret=secret&');
+  });
+
   it('建账号出错（非 422）：502', async () => {
     const { fetcher } = fake({ unionid: 'u' }, 500);
     expect((await wechatLogin({ code: 'abcdefgh' }, env(fetcher))).status).toBe(502);
