@@ -224,12 +224,13 @@ export const kidDays = (j: Jia, today: string) => (j.kids ?? []).filter((k) => /
 /**
  * 改身份时把本人那一行挪到对的位置（第七轮 C2，x13、x5）：一个人选了「女」、填了自己的生日（称呼、时刻、出生地），
  * 再点「已婚／准备结婚」，挪进妻子／新娘那一行（原来留在丈夫那行、「女」那行消失，所有结论按「丈夫」算）；
- * 反过来只填了妻子一方的改回「一个人」，挪回本人那一行并记成「女」。
+ * 反过来改回「一个人」，自己是妻子／新娘的，挪回本人那一行并记成「女」。
  */
 export function moveForWho(d: Jia, wed: boolean): Jia {
-  if (wed && d.sex === '女' && !d.nvBirth) return { ...d, sex: undefined, birth: undefined, time: undefined, tz: undefined, bd: undefined, nanName: undefined, nvBirth: d.birth, nvTime: d.time, nvTz: d.tz, nvBd: d.bd, nvName: d.nvName ?? d.nanName };
-  if (!wed && !d.birth && d.nvBirth) return { ...d, sex: '女', birth: d.nvBirth, time: d.nvTime, tz: d.nvTz, bd: d.nvBd, nanName: d.nvName, nvBirth: undefined, nvTime: undefined, nvTz: undefined, nvBd: undefined, nvName: undefined, lead: undefined };
-  return d;
+  // 换回两个人：自己是女方的放回妻子那格，下面刚收起来、还没存掉的那一位回丈夫那格
+  if (wed) return d.sex === '女' && (!d.nvBirth || d.self === '女' || d.lead === '丈夫') ? { ...swapSides(d), sex: undefined, self: d.self && '女' } : d;
+  // 改成一个人：留下的是「你」，不是丈夫那一格（盲审八 z52m-1：两人都填了、自己是「妻子」的，存成了对方的生日）
+  return (d.self ? d.self === '女' : !d.yet && meSide(d) === 1) ? { ...swapSides(d), sex: '女' } : d;
 }
 /** 两个人的资料对调（第十一轮 r37-2：先按「你」填了生日，再说自己是妻子）。 */
 export const swapSides = (d: Jia): Jia => ({ ...d, ...(d.lead ? { lead: d.lead === '妻子' ? '丈夫' as const : '妻子' as const } : {}), birth: d.nvBirth, time: d.nvTime, tz: d.nvTz, bd: d.nvBd, nanName: d.nvName, nvBirth: d.birth, nvTime: d.time, nvTz: d.tz, nvBd: d.bd, nvName: d.nanName });
