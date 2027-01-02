@@ -108,7 +108,7 @@ const zangSay = (s: string, wang: boolean, zhuji: boolean) => {
   const t = zangChongSay(s, wang || !zhuji, zhuji);
   if (t !== s) return t;
   // 第九轮回归（n3-RT3）：没填过世的人（也没说冲主祭的人）的，和选日子详情同样不出假设句
-  return wang || !zhuji ? s.replace(/^这天冲(属.)的人：过世的人属.的，?(?:安葬|出殡)?差一些[^；]*；/, '这天冲$1的人：') : zhuji ? s.replace(/^(这天冲属.的人：过世的人属.的，?(?:安葬|出殡)?差一些[^；]*)；属.的孝子当天留意即可$/, '$1') : s;
+  return wang || !zhuji ? s.replace(/^这天冲(属.)的人：过世的人属.的，?(?:安葬|出殡)?差一些[^；]*；/, '这天冲$1的人：') : zhuji ? s.replace(/^(这天冲属.的人：过世的人属.的，?(?:安葬|出殡)?差一些[^；]*)；属.的孝子不碍事$/, '$1') : s;
 };
 /** 第八轮 T6.2：六十女逢某日半吉／凶那句，选日子、分享说白话，名目（冲夫宫、犯破碎）不外露（日课单另由 ProView 合并）。 */
 export const minnanPlain = (t: string) => t.replace(/^按闽台通书的说法（《剋择讲义》引），(\S\S)年生的女方逢\S日「(凶|半吉)」（名目：[^）]*）/, (_m, gz: string, g: string) => `按闽台通书看女方的出生年（${gz}年生），这天只算${g === '凶' ? '「凶」' : '半吉'}`);
@@ -503,7 +503,7 @@ export function chongLine(ganzhi: string, o: { names?: string[]; zheng?: string[
     return `${head}；${[zp, rp, pa.length ? spouseWay(pa.join('、'), o.ev) : ''].filter(Boolean).join('；')}`;
   }
   // 孝子不只「我家」里的人，填了我家也照说
-  return o.known && o.who !== '孝子' ? head : `${head}；属${a}的${o.who ?? '家人'}当天留意即可`;
+  return o.known && o.who !== '孝子' ? head : `${head}；属${a}的${o.who === '孝子' ? '孝子不碍事' : `${o.who ?? '家人'}当天留意即可`}`;
 }
 /** 服务器「日冲属×：……」那一条（安葬：过世的人降一等、孝子只提醒；上梁：宅主不用）。 */
 const CHONG_RULE = /^日冲属.：/;

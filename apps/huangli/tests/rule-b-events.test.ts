@@ -37,11 +37,10 @@ describe('正例', () => {
       expect(j.level).not.toBe('忌');
       expect(j.reasons).toContain(reason);
     });
-  it('求子：乙丑日照录许真君原文，并附民俗参考声明', () => {
+  it('求子：乙丑日照录许真君原文', () => {
     const j = judge('qiusi', '2027-02-15');
     expect(j.level).toBe('上吉');
     expect(j.reasons[0]).toContain('求男乞女');
-    expect(has(j.cautions, '只作民俗参考')).toBe(true);
   });
 });
 

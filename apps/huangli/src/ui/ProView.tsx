@@ -57,6 +57,7 @@ import { tierTrace, upOff, BLACK_OK, DALIYUE_NOTE, hunPlain, xingPoHai, isDaliyu
 import './pro.css';
 import { clientFit, measurePrint, shouldTighten } from './printFit';
 import { DateBox } from './DateBox';
+import { withPlace } from '../domain/placeOf';
 import { letterPaper } from '../services/deviceZone';
 import { sameThing, proShift, pickedChoices, type PrintKind, proHash, down } from './ProHome';
 export { pickedChoices, proHash, parseProQuery, ProView } from './ProHome';
@@ -114,7 +115,7 @@ const swapItem = (type: KeTypeId, nvLead: boolean | undefined, itemId: string) =
 const proSay = (s: string) => say(
   s
     .replace(/这里对家里人不利/g, '本单对家里人不利')
-    .replace(/（填了过世的人的生日会自动算进去）/g, '（不知道过世的人属什么的，先留意）') // 第九轮 J5（k16-T1）：不在单子、比较里说操作
+    .replace(/（填了过世的人的生日会自动算进去）/g, '') // 第九轮 J5（k16-T1）：不在单子、比较里说操作
     .replace(/这天（满、平、收、建这类日子）算「黑道」，和上面说的黄道黑道不是一回事/g, '满、平、收、建这类日子也叫「黑道」（与常说的黄道黑道不是一回事）')
     .replace(/(有的书说这几天屋里不宜(?:动工、搬家|办喜事))，只提醒/g, '$1；只有个别书这么说，不影响这天的好坏，可以不管') // 第十轮 p17-5：说清为什么不用管
     .replace(/，和上面说的黄道黑道不是一回事/g, '（与常说的黄道黑道不是一回事）')
@@ -146,6 +147,8 @@ export const shuOf = (w: string) => w.replace(/^(?:家里的)?(.+?)（属(.)）$
 export const NOT_INDOOR = /动土建屋|犯土|土痕|破土/;
 /** 合成一句以后，「按通用说法是黑道日」那一条不再另列。 */
 const isHeiLine = (l: string) => l === BLACK_OK || /^这天(按通用说法)?是黑道日/.test(l);
+/** 上面「说可以的几部」已写出哪部书哪一章的，不再说一遍「在某书某章的名单里」。 */
+const inJuan = (x: string, j: { zonghe?: { juan?: { yes: string[]; no: string[] } } | null }): boolean => { const m = /^这天(?:（..日）)?不?在(《.+?》「.+?」)的名单里$/.exec(x); return !!m && [...(j.zonghe?.juan?.yes ?? []), ...(j.zonghe?.juan?.no ?? [])].includes(m[1]!); };
 const isMinnan = (c: string) => /闽台|闽南、台湾|黄鞋/.test(c);
 /** 校勘口气、俗书来历这类话（第八轮 K8-5、K14-2：长短星各本不一、大退日伪退、《解梦灵书》俗忌）：只印在核对单，候选卡、比较不列。 */
 const masterOnly = (c: string) => /各本写法不一|长短星各书排的|大退日（罗天|《解梦灵书》/.test(c);
@@ -200,7 +203,7 @@ export function sameTopic(ls: [string, string][]): [string, string][] {
 /** 第十轮 p17-5、p19-11：两句光说「别办」「要回避」不说为什么、是谁的，说清楚。D-0025 第 18 条：几岁、哪年生的只印在核对单，卡上指过去。 */
 export const plainTip = (x: string) => x
   .replace(/^这天日游神在屋里（.*?）：有的书说这几天屋里不宜动工、搬家/, '老说法里有位「日游神」，这几天轮到在屋里，怕惊动，所以有的书说屋里先别动工、搬家')
-  .replace(/^老规矩：当天有几种生年、岁数的亲属在入殓、出殡、下葬那一刻要回避片刻（各家讲究不同，按自家习惯；.*?）$/, '老规矩：那一刻有几位亲属要回避片刻，按生年、岁数算，是哪几种写在定稿后的核对单上（各家讲究不同，按自家习惯）');
+  .replace(/^老规矩：当天有几种生年、岁数的亲属在入殓、出殡、下葬那一刻要回避片刻（各家讲究不同，按自家习惯[^）]*）$/, '老规矩：那一刻有几位亲属要回避片刻，按生年、岁数算，是哪几种写在定稿后的核对单上（各家讲究不同，按自家习惯）');
 const homeSay = (x0: string, home: boolean) => ((x) => home ? homeSix(x).replace(/请师傅定兼向/g, '请懂行的人确认兼向').replace(/请师傅看/g, '请懂行的人看').replace(/请师傅/g, '请懂行的人') : x)(plainTip(x0));
 /**
  * 第九轮 J6（w4-T2、w5-T1、w8-R1、z1-T3、m3-T4）：家用版核对单里几句书上的话说成家常话——
@@ -1968,7 +1971,7 @@ function ItemPanel({ freeDays, it, c, hourWho, follow: fo, bound, cap, retryPick
       !top && pregnantOn(!!c.pregnant, d.date, c.due) && ((t): HeadNote | false => !!t && [4, t])(tsMonths.length && taishenMonthWarn(d.lunarLabel, it.id) ? (taishenDayHit(d.ganzhi, it.id) ? `家有孕妇：这天胎神也正在${it.id === 'anzao' ? '灶' : '床'}` : '') : taishenWarn(d.lunarLabel, d.ganzhi, it.id)), // 第九轮 X7（k8-T2）：胎神在床的月份上面已说一次，每张卡只说这天的
       pregnantOn(!!c.pregnant, d.date, c.due) && youshenPreg(d.ganzhi, it.ruleEvent ?? it.id) && [4, youshenPreg(d.ganzhi, it.ruleEvent ?? it.id)], // 第八轮 R4-1：安床日游神只给家有孕妇的
       due && !top && [4, due],
-      ztAn && [4, `安床周堂值「${ztAn}」，不太好；一个月约一半日子这样，只提醒，不改等级`],
+      ztAn && [4, `安床周堂值「${ztAn}」，书上说不吉`],
       sanniangSay(d.lunarLabel, it.ruleEvent) && [4, sanniangSay(d.lunarLabel, it.ruleEvent)], // D-0024 第 17 点：不改等级、先后
       qing && holShow && [4, holText],
       ztJi && [4, zhouTangText(d.date, couple?.noWengGu)], // 第五轮裁决 38（G-18）：只作资料，不改等级
@@ -2287,7 +2290,7 @@ function ItemPanel({ freeDays, it, c, hourWho, follow: fo, bound, cap, retryPick
             const loose = grave || it.id === 'shuzao';
             // 第九轮 J5（x1-B6、x4-B3、n4-T2、k7-B3、m3-T3）：按日子先后，一天一行；不括号套括号，非婚嫁不提新人
             const tui = tuiYiBu(pool.filter((d) => d.date >= today && inBound(d)), loose).sort((a, b) => (a.date < b.date ? -1 : 1));
-            const whyOf = (d: Judged) => (it.ruleEvent === 'jiaqu' ? d.zonghe!.unYear!.why.map((w) => hunPlain(w.replace(/，降一等$/, '')).replace(/（按新娘的生肖查行嫁月表，叫「妨夫月」）/, '（按新娘的生肖算）')) : d.zonghe!.unYear!.why.map((w) => proSay(w.replace(/，降一等$/, '')).replace(/房子坐向/g, grave ? '坟的坐向' : isShop(c.type) ? '店的坐向' : '房子坐向') /* 第九轮回归 N6 */)).filter(Boolean).join('；');
+            const whyOf = (d: Judged) => (it.ruleEvent === 'jiaqu' ? d.zonghe!.unYear!.why.map((w) => hunPlain(w.replace(/，降一等$/, '')).replace(/（叫「妨夫月」）/, '（按新娘的生肖算）')) : d.zonghe!.unYear!.why.map((w) => proSay(w.replace(/，降一等$/, '')).replace(/房子坐向/g, grave ? '坟的坐向' : isShop(c.type) ? '店的坐向' : '房子坐向') /* 第九轮回归 N6 */)).filter(Boolean).join('；');
             return tui.length > 0 && (
               <div className="pro-why">
                 <p>{tidy(grave ? '退一步：不算坟的坐山整年那几条时不凶、离今天最近的几天' : it.id === 'shuzao' ? '退一步：不算房子坐山整年那几条时到「平」以上、离今天最近的几天' : `退一步：只犯整年一条${c.type === 'marriage' ? '（或对新人不利月一条）' : ''}、其余都好的几天`)}：</p>
@@ -2937,7 +2940,8 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
                     j && (
                       <>
                         <p>{tidy(liChengfu(c, it.itemId) ? '照礼办，不挑日子；下面是吉日表的说法，只供查考' /* 第十轮 p19-2 */ : [levelText(j), "，", j.jianchu, "日"])}</p>
-                        {j.zonghe && <p>{tidy(plainVotes(j.zonghe))}</p>}
+                        {/* 创始人 2027-01-02：说到的每部书写明卷名、章节；旧定稿没存的照旧只写几部 */}
+                        {j.zonghe?.juan ? ([['可以', j.zonghe.juan.yes], ['不宜', j.zonghe.juan.no]] as const).map(([w, xs]) => xs.length > 0 && <div key={w}><p>{tidy(`说${w}的 ${xs.length} 部：`)}</p>{xs.map((x) => <p key={x} className="ps-li ps-tuck"><i>{w === '可以' ? '✓' : '✕'}</i> {tidy(x)}</p>)}</div>) : j.zonghe && <p>{tidy(plainVotes(j.zonghe))}</p>}
                         {/* 1.31.0（D-0027 第 5 条）：定了时辰的，四柱之间互冲互刑只印在核对单；通读 A183：从窄的农历栏挪到这一栏 */}
                         {siZhuClash(it.date, normHour(it.hour), !it.zhu) && <p>{tidy(siZhuClash(it.date, normHour(it.hour), !it.zhu))}</p>}
                         {(() => {
@@ -2951,7 +2955,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
                             .filter((x) => !((xz?.notes ?? []).some((n) => /冲祭主本命/.test(n)) && /^这天冲属.的人：属.的孝子当天留意(?:即可)?$/.test(x)))
                             // 第十轮 v12-B3：室内装修不破土，动土、建屋的忌不列
                             .filter((x) => !(KE_TYPES[c.type]?.items.find((y) => y.id === it.itemId)?.ruleEvent === 'zhuangxiu' && NOT_INDOOR.test(x)))
-                            .map((x) => ((xz?.notes ?? []).some((n) => /冲祭主本命/.test(n)) ? x.replace(/^(这天冲属.的人：过世的人属.的，(?:安葬|出殡)(?:降一等|差一些)[^；]*)；属.的孝子当天留意即可$/, '$1') : x))
+                            .map((x) => ((xz?.notes ?? []).some((n) => /冲祭主本命/.test(n)) ? x.replace(/^(这天冲属.的人：过世的人属.的，(?:安葬|出殡)(?:降一等|差一些)[^；]*)；属.的孝子不碍事$/, '$1') : x))
                             .map((x) => x.replace(/(属(.)的孝子当天留意(?:即可)?)$/, (all, _t: string, a: string) => ((ns) => (ns.length ? `${all}（家里属${a}的：${ns.join('、')}）` : all))(chongFamilyOf(famFor(c, KE_TYPES[c.type]?.items.find((y) => y.id === it.itemId)?.ruleEvent), j.ganzhi).map((f) => f.replace(/^家里的/, '').replace(/（属.）$/, '')))));
                           const heiM = heed.some((x) => x.startsWith('按通用说法是黑道日，「'));
                           const loreLine = home ? zxPlain([...(xz?.notes ?? []).map((x) => proXz(x, pl)), ...heed], (grave ? '坟' : isShop(c.type) ? '店' : '房子')) : ''; // 第九轮 J6：家用版坐山老讲究合成一句
@@ -2999,7 +3003,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
                             ...notes.filter((x) => !(home && LORE.test(x))).map((x) => softYearNote(x, [...(xz?.veto ?? []), ...(xz?.minor ?? [])])).filter(Boolean).map((x): [string, string] => ['·', `${/^(按[《新]|这天对|\S时别用)/.test(x) ? '' : '提醒：'}${x}`]),
                             ...(loreLine ? [['·', `提醒：${loreLine}`] as [string, string]] : []),
                             ['', '\u0000ck'],
-                            ...[...heed.filter((x) => !(lateOf(it) && x.startsWith(lateOf(it))) && !(home && LORE.test(x))), ...cau.minnan].filter((x) => !(huibi(it) && /^老规矩：/.test(x)) /* 第十轮 p19-11：上面「当天回避」已写出是哪几种人 */).map((x): [string, string] => ['·', home ? x : x.replace(/^(?:另有)?(.+?)(?:等讲究|这几样讲究这里没算)，在意的可以再请懂行的人看$/, '$1没有列入，请自行核对') /* 核对单就是给师傅看的（官网第二十轮盲审） */]),
+                            ...[...heed.filter((x) => !(lateOf(it) && x.startsWith(lateOf(it))) && !(home && LORE.test(x))), ...cau.minnan].filter((x) => !(huibi(it) && /^老规矩：/.test(x)) /* 第十轮 p19-11：上面「当天回避」已写出是哪几种人 */).map((x): [string, string] => ['·', home ? x : x.replace(/没有列入$/, '没有列入，请自行核对') /* 核对单就是给师傅看的（官网第二十轮盲审） */]),
                             ...(j.cautions.some((x) => x.startsWith(DALI)) ? [['·', DALIYUE_NOTE.replace('这里', '本单')] as [string, string]] : []),
                             // 第七轮 C13（x5）：月忌、杨公忌对这件事不算忌（上面已写「不算忌」）的，不再打 ✕ 说「诸事不宜」
                             // 第七轮 N11（y1）：只因行嫁月降等的（《玉匣记》名单里有这天），同候选卡合成一句「已降一等」，不打 ✕ 和上吉打架
@@ -3008,7 +3012,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
                           // 第五轮 G-77：不是吉日的，不利的（✕）放在前面
                           // 第六轮回归 G-40、新发现 2：同一件事（冲、刑、太岁冲同一人）只留最重的一条
                           const ck = ckOn && xz ? checked(it, xz.cls, placeName, notes, false, minorWho.map((w) => w.split('（')[0]), lines.map(([, x]) => x)) : '';
-                          const lines1 = lines.flatMap(([m, x]): [string, string][] => (x === '\u0000ck' ? (ck ? [['✓', ck]] : []) : [[m, x]]));
+                          const lines1 = lines.filter(([, x], _k, all) => !inJuan(x, j) && !(/「安床周堂」轮到/.test(x) && all.some(([, y]) => /安床周堂值「.+?」的?(?:化解|可以化解)/.test(y))) /* 上面说过轮到哪一格、怎么化解 */).flatMap(([m, x]): [string, string][] => (x === '\u0000ck' ? (ck ? [['✓', ck]] : []) : [[m, x]]));
                           const kept0 = dedupeLines(c.type === 'marriage' ? lines1.map(([m, x]): [string, string] => [m, unBuild(x)]) : lines1);
                           const kept = sameTopic(kept0.flatMap(([m, x]) => oneSay([x], kept0.map(([, y]) => y).filter((y) => y !== x)).map((y): [string, string] => [m, y]))); // 第八轮二轮 pro#12：核对单同卡片
                           if (l2 && j.zonghe && j.zonghe.base !== tierOf(j)) for (const l of kept) l[1] = l[1].replace(/^(?:还有几条旧讲究说这天不太好|另有 ?\d+ ?条旧书讲究说这天不宜)（(.+)）[，,]?[^（）]*(?:差一些|降一等)[^（）]*$/, (_a, ns: string) => `几部书合看本是「${j.zonghe!.base}」，下面几条旧讲究叠在一起，降为「${tierOf(j)}」：${ns}（单有一条只提醒，不降）`);
@@ -3020,7 +3024,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
                           const dots = order.filter(([m, x]) => m === '·' && !stacked(x));
                           const groups = [0, 1, 2].map((k) => dots.filter(([, x]) => cat(x) === k));
                           const grouped = dots.length >= 6 && (groups.filter((g) => g.length).length > 1 || order.some(([, x]) => stacked(x))) ? [...order.filter(([m, x]) => m !== '·' || stacked(x)), ...groups.flatMap((g, k): [string, string][] => (g.length ? [['§', ['书上点名忌这件事的', '提醒', '旧俗、俗例'][k]], ...(l2 ? g.map(([m, x]): [string, string] => [m, x.replace(/^提醒：/, '')]) : g)] : []))] : order;
-                          return grouped.map(([m, x]) => (m === '§' ? <p key={m + x} className="ps-grp"><b>{tidy(`${x}：`)}</b></p> : <p key={m + x} className={m ? (l2 ? 'ps-li ps-tuck' : 'ps-li') : undefined}>{m && <><i>{m}</i> </>}{tidy(x)}</p>));
+                          return grouped.map(([m, x]) => (m === '§' ? <p key={m + x} className="ps-grp"><b>{tidy(`${x}：`)}</b></p> : <p key={m + x} className={m ? (l2 ? 'ps-li ps-tuck' : 'ps-li') : undefined}>{m && <><i>{m}</i> </>}{tidy(l2 ? withPlace(x, KE_TYPES[c.type].items.find((y) => y.id === it.itemId)?.ruleEvent ?? it.itemId) : x)}</p>));
                         })()}
                       </>
                     )

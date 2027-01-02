@@ -31,8 +31,8 @@ describe('选日子免费预告', () => {
       // 第十一轮：按月页另带结论卡第一行那天（lead），「往后最近的好日子」写它
       const { lead, ...month } = answerFree('/api/almanac/teaser', new URLSearchParams(`${q}&scope=month`), now).body as { lead?: { date: string; books?: object }; best?: { say?: string } };
       expect(lead?.books).toBeUndefined();
-      // 第三十三批：不带各书的话，换成一句几部书说可以（和 App 同一个数，tests/round40-7.test.ts 核）
-      if (month.best) { expect(month.best.say).toMatch(/部书/); delete month.best.say; }
+      // 第三十三批：不带各书的话，换成一句哪几部书说可以（和 App 同一个数，tests/round40-7.test.ts 核）
+      if (month.best) { expect(month.best.say).toMatch(/《.+》说|部书/); delete month.best.say; }
       expect(month, `${m} ${e}`).toEqual(full);
     }
     expect(empty).toBeGreaterThan(0); // 确实碰到整月没有好日子的

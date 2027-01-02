@@ -321,7 +321,7 @@ describe('第 16、18、19 条：说法、提醒', () => {
   });
   it('入殓平、收日说明「可以入殓」是《永吉》说的，《臞仙》说忌', () => {
     const d = Array.from({ length: 31 }, (_, i) => `2026-12-${String(i + 1).padStart(2, '0')}`).find((x) => dayFacts(x).jianchu === '平')!;
-    expect(has(judge('rulian', d).cautions, '《永吉通书》说平日、收日可以入殓')).toBe(true);
+    expect(has(judge('rulian', d).cautions, '《永吉通书》的入殓忌日里没有')).toBe(true);
   });
 });
 

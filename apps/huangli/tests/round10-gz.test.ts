@@ -117,7 +117,7 @@ describe('F 区与新发现：同一结论只说一次', () => {
     const d = days('2026-12', 'anzang').find((x) => x.date === '2026-12-12')!;
     const c = d.cautions.find((x) => x.startsWith('日冲属'))!;
     expect(c).toContain('过世的人属虎的降一等，属虎的孝子只提醒');
-    expect(plainCaution(c)).toContain('属虎的孝子当天留意即可');
+    expect(plainCaution(c)).toContain('属虎的孝子不碍事');
     const notes = shichenOf('2026-12-12', 'anzang', { wang: '戊寅', gz: '戊寅' }).hours.flatMap((h) => h.notes ?? []).join();
     expect(notes).not.toContain('属虎的家人');
   });

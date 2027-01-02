@@ -59,7 +59,7 @@ describe('首屏答案卡「几部书说可以」：和点进去看到的同一�
       expect([site.best!.date, site.lead?.date].includes(open.date), e).toBe(true);
       expect(site.lead?.date === open.date ? site.lead.say : site.best!.say, e).toBe(tally);
       expect(open.say).toBeUndefined();
-      if (site.spring) expect(site.spring.before!.say).toMatch(/^(?:这天是(?:除夕|大年初一)；)?\d 部书/);
+      if (site.spring) expect(site.spring.before!.say).toMatch(/^(?:这天是(?:除夕|大年初一)；)?(?:《|几部书)/);
     }
   });
   it('页面把这句单放一行，没有的（结婚、领证、出错）空着', () => {

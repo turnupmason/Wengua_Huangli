@@ -156,7 +156,7 @@ export function duizhaoOf(date: string, event?: EventId, f: DayFacts = dayFacts(
     // 1.28.0（D-0024 第 2 点）：逐日宜忌栏没说到、干支细判点名说到这件事的，按细判记一票；只笼统说「百事皆吉」的不记，如实写出原话
     const xi = id === 'dong' && al && verdict === '未提' ? dongXi(event!, b) : null;
     if (xi?.named) [verdict, hits, note] = [xi.v, [`干支细判：${b.xi}`], `这天${f.ganzhi}日逐日宜忌栏没说到；干支细判说：「${b.xi}」，${xi.v === '忌' ? '所以算不宜' : '所以算可以'}`];
-    else if (xi) note = `这天${f.ganzhi}日的干支细判只笼统说：「${b.xi}」，没提这件事，不算票`;
+    else if (xi) note = `这天${f.ganzhi}日的干支细判只笼统说：「${b.xi}」，没提这件事`;
     // 1.28.0（D-0024 第 1 点，R-YXJ-1R0-001）：《玉匣记》那一栏已用《鳌头通书》专门名单的，逐日表和专门名单合成一票，以专门名单为准
     const one = id === 'aotou' && !!event && AO_SLOT.has(event) && (verdict === '宜' || verdict === '忌');
     if (one) note = `这部书专讲这件事的名单上面已经列了；它的逐日表说这天${verdict === '宜' ? '可以' : '不宜'}，以名单为准`;

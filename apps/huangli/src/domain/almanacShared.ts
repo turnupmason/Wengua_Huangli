@@ -576,6 +576,8 @@ export interface AlmanacZonghe {
   /** 说宜／说忌的书。 */
   yes: string[];
   no: string[];
+  /** 上面每部书在哪一卷、哪一章说的（只给出日课的核对单；旧定稿没有）。 */
+  juan?: { yes: string[]; no: string[] };
   /** 协纪宜忌等第（上、上次、中、中次、下、下下；不在表内为 null）。 */
   dengdi: string | null;
   why: string[];

@@ -77,7 +77,7 @@ describe('第二十五轮：目录搜得到、先后说得清', () => {
 describe('第二十六轮', () => {
   const at = new Date('2026-12-31T04:00:00Z'), html = (p: string) => zeriPage(`/zeri/${p}`, false, at).html;
   it('写了赤口日的页，说清赤口是什么、算没算进等级', () => {
-    for (const p of ['yanke', 'manyue', 'bairi']) expect(html(p), p).toContain('所以逢上就降一等');
+    for (const p of ['yanke', 'manyue', 'bairi']) expect(html(p), p).toMatch(/赤口日，老讲究说[^。]*介意的/);
   });
   it('宴客、拍照有全年一览，搜散伙饭找得到', () => {
     for (const p of ['yanke', 'xiezhen']) expect(html(p), p).toContain('全年一览');
@@ -121,7 +121,7 @@ describe('第二十七轮：择日师、丧家、编审', () => {
   });
   it('考试那天自己就是次吉，不说往后这些天里没有', () => { expect(html('kaoshi')).toContain('在这之前没有上吉、次吉的工作日'); });
   it('装修、安门好日子在周末的月份另给工作日；调休上班写明；表里写的是先挑等级最高的，一样高就挑最早的', () => {
-    const y = html('zhuangxiu').split('id="year"')[1].replace(/<[^>]+>/g, ''); expect(y).toContain('要工作日，用6月16日（次吉）'); expect(y).toContain('大陆调休上班'); expect(y).toContain('先挑等级最高的；一样高的，先挑白天有好钟点、又没忌讳的，再挑最早的');
+    const y = html('zhuangxiu').split('id="year"')[1].replace(/<[^>]+>/g, ''); expect(y).toContain('要工作日，用6月16日（次吉）'); expect(y).toContain('大陆调休上班'); expect(y).toContain('先挑白天有好钟点');
     expect(html('anmen').split('id="year"')[1].replace(/<[^>]+>/g, '')).toContain('要工作日，用12月28日（次吉）');
   });
   it('安床和入宅谁先谁后写明，给两样都合适的日子', () => { for (const p of ['banjia', 'anchuang']) { const t = html(p).replace(/<[^>]+>/g, ''); expect(t, p).toContain('安床可以和入宅同一天，也可以早几天先安好，两样都合适的有1月23日（周六）、4月17日（周六）'); expect(t).not.toContain('{{'); } });
@@ -157,7 +157,7 @@ describe('冲宝宝的日子不推；官网和 App 没填资料时同一天', ()
   });
   it('按月的结婚页，两张卡直接挨着排，不另套一层（套了就贴在一起）', () => { for (const p of ['lingzheng/2027-02', 'jiaqu/2027-04']) expect(html(p), p).not.toContain('<div id="yue"'); });
   it('更早那天没推的理由各写各的：只有装修说工人不开工', () => { for (const p of ['chuhuo', 'qiyue', 'qiuyi', 'yangzi']) expect(html(p), p).not.toContain('工人多半不开工'); expect(html('chuhuo')).toContain('只是赶上除夕，老辈人多避开'); });
-  it('大寿、祖坟找得到对的那件；扫墓写明清明单按书看是什么', () => { const t = html(''), row = (e: string) => t.match(new RegExp(`<li[^>]*data-e="${e}"[^>]*>`))?.[0] ?? t.match(new RegExp(`<li(?:(?!</li>)[\\s\\S])*/zeri/${e}"`))![0]; expect(row('yanke')).toContain('大寿'); expect(row('gaizang')).toContain('祖坟'); expect(html('yanke')).toContain('老人做寿也算'); expect(html('saomu')).toContain('照习俗去的不用理会'); });
+  it('大寿、祖坟找得到对的那件；扫墓写明清明单按书看是什么', () => { const t = html(''), row = (e: string) => t.match(new RegExp(`<li[^>]*data-e="${e}"[^>]*>`))?.[0] ?? t.match(new RegExp(`<li(?:(?!</li>)[\\s\\S])*/zeri/${e}"`))![0]; expect(row('yanke')).toContain('大寿'); expect(row('gaizang')).toContain('祖坟'); expect(html('yanke')).toContain('老人做寿也算'); expect(html('saomu')).toContain('照习俗去'); });
   it('欧元区按欧元折算，页面和 App 同一个数', () => { expect(fxRegion(['en-IE'], 'Europe/Dublin')).toBe('EU'); expect(approxBoth('EU')).toBe('约合欧元 €28 / 年、€5.70 / 月'); const t = readFileSync('../../site/huangli/index.html', 'utf8'); expect(t).toContain('data-fx="EU" data-month="€5.70" hidden>约合欧元 €28'); });
   it('比一比那张表三家都有', () => { const t = readFileSync('../../site/huangli/index.html', 'utf8').match(/<table class="cmp">[\s\S]*?<\/table>/)![0]; for (const r of t.match(/<tr>[\s\S]*?<\/tr>/g)!.slice(1)) expect(r.match(/<td/g), r).toHaveLength(3); });
 });

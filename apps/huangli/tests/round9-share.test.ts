@@ -49,7 +49,7 @@ describe('S1 升降一句的收尾和等级同向', () => {
 describe('S2 落地页', () => {
   it('w6-B3、x3-B5 安葬落地页不写「过世的人属虎的，安葬降一等」', () => {
     const t = snapChongLine('anzang', '虎');
-    expect(t).toBe('这天冲属虎的人：属虎的孝子当天留意即可。');
+    expect(t).toBe('这天冲属虎的人：属虎的孝子不碍事。');
     expect(t).not.toMatch(/降一等|过世的人属/);
   });
   it('w10-B3、x1-B2 收件人家里正冲：用今日页同一句（调用处给 chongSay），不说轻成「当天留意即可」', () => {

@@ -62,7 +62,7 @@ describe('真单子', () => {
     const folds = [...am.querySelectorAll('.pro-why-fold')].map(flat).join('\n'), copy = am.cloneNode(true) as Element;
     copy.querySelectorAll('details').forEach((d) => d.remove());
     expect(flat(copy).match(/阴府太岁/g)).toHaveLength(1);
-    expect(folds).toContain('这一年能挑的好日子会少很多');
+    expect(folds).toContain('管一整年');
     expect(flat(copy.querySelector('.alm-rank-heed'))).not.toMatch(/整年都在|管一整年|：。/);
   });
   it('「还没有定日」那几行：整行能点、右头有「›」', async () => {

@@ -154,7 +154,7 @@ describe('8. 日课单遗留', () => {
     expect(joinParen('甲', '')).toBe('甲');
   });
   it('R10（u2-B5、w6-B1）：丧事日课的出殡填了过世的人，假设句去掉', () => {
-    const c = ['这天冲属虎的人：过世的人属虎的，出殡差一些（填了过世的人的生日会自动算进去）；属虎的孝子当天留意即可'];
+    const c = ['这天冲属虎的人：过世的人属虎的，出殡差一些（填了过世的人的生日会自动算进去）；属虎的孝子不碍事'];
     expect(sortCautions(c, true).main.join('')).not.toMatch(/过世的人属虎的|填了过世的人/);
     expect(sortCautions(c, false).main.join('')).toMatch(/过世的人属虎的/);
     // 候选卡、两日比较按 zhu.wang 认（丧事日课的出殡也有 wang），不再只认安葬（源码）

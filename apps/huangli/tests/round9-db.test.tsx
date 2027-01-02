@@ -32,7 +32,7 @@ describe('D-0037 Q7 B：日子定死的事先说照常办，等级放后（等�
     expect(f.lunarMonth).toBe(12);
     expect(f.lunarDay).toBe(23);
     const d = dayOf('2027-01', 'jizao', '2027-01-30');
-    expect(jieLingOf(d.cautions)).toMatch(/^这天是北方小年：按节令祭灶、送灶君照常办，下面帮你挑时辰；上面的等级，是给想另挑日子的人看的$/);
+    expect(jieLingOf(d.cautions)).toMatch(/^这天是北方小年：按节令祭灶、送灶君照常办，下面帮你挑时辰$/);
     expect(fixedDay(d.cautions)).toBe('这天是北方小年');
   });
   it('正月初四到初八开市：开业开张照节令认，初三、初九不认；别的事不认', () => {
@@ -46,7 +46,7 @@ describe('D-0037 Q7 B：日子定死的事先说照常办，等级放后（等�
     expect(folkNotes('kaiye', dayFacts('2027-02-13')).join()).toMatch(/按节令民间多在正月初四到初八开市，各地不一：照习俗开门的，在下面挑个时辰就好/);
   });
   it('清明扫墓：照习俗当天办，也说下面帮你挑时辰', () => {
-    expect(folkNotes('saomu', dayFacts('2027-04-05')).join()).toMatch(/这天是清明：按节令扫墓、上坟，照习俗当天办就好，不用另挑日子，下面帮你挑时辰；/);
+    expect(folkNotes('saomu', dayFacts('2027-04-05')).join()).toMatch(/这天是清明：按节令扫墓、上坟，照习俗当天办就好，不用另挑日子，下面帮你挑时辰/);
   });
   it('考试面试：分享第一行先说照常去考，等级放括号；不再说「这天不宜考试、面试」；印章写「照常去」', () => {
     const j = dayOf('2027-06', 'kaoshi', '2027-06-07'); // v1 高考第一天

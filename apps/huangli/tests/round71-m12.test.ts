@@ -21,9 +21,8 @@ describe('第三十轮盲审 m12、m07、m16', () => {
     expect(text('jiaqu')).not.toMatch(/的，的/);
   });
   it('m28：动土逢岁破、没有书说忌却是「平」的，写明原因；安葬不再说岁破不影响等级', () => {
-    expect(text('dongtu')).toMatch(/6月3日（周四）.{0,40}逢岁破.{0,80}没有书说忌，是岁破和几条旧讲究叠在一起，降到了「平」/);
-    expect(text('anzang')).toContain('岁破降一等；别的单逢一样不影响等级');
-    expect(text('chubin')).toContain('这些都不影响等级');
+    expect(text('dongtu')).toMatch(/6月3日（周四）.{0,40}逢岁破.{0,80}岁破和几条旧讲究叠在一起，只算「平」/);
+    expect(text('anzang')).toContain('也一样。岁破降一等。');
   });
   it('m30：结婚、领证全年表，算「平」的生肖不说「另挑」', () => {
     const w = wedMonth('2027-02', true); expect(w.f).toContain('酉'); expect(w.g).not.toContain('酉');

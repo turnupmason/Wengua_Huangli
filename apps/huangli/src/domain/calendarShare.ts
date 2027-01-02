@@ -101,6 +101,7 @@ const HEED_MORE: Record<string, string> = {
   ...Object.fromEntries([['me', '春', '东'], ['ms', '夏', '南'], ['mw', '秋', '西'], ['mn', '冬', '北']].map(([k, s, d]) => [k, `${s}天不宜装${d}门（大门朝${d}的才要留意）`])),
   hx: '按《玉匣记》建除口诀，这天算「黑道」（不是常说的那个黑道），老办法是让新人穿黄鞋化解',
   qz: '《选择求真》说这天不宜嫁娶鼓乐',
+  nj: '这天是不将日，《协纪辨方书》说宜嫁娶',
   xj: '这天是建日，官修《星历考原》说剃头忌建日，《玉匣记》不忌',
   xw: '官修《星历考原》（引《天宝历》）剃头忌每月十五日（人神在头）',
   tw: '「土王用事」期间，《协纪辨方书》说整段都忌动工，《选择求真》只忌其中的戊日、己日（并忌修房屋正中）',
@@ -108,7 +109,7 @@ const HEED_MORE: Record<string, string> = {
 const TITOU = ['「建」日', '「破」日', '丙日', '丁日', '农历十五'], CN_MONTH = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
 /** 带字的几句：码 → 句子。 */
 const HEED_FORM: [RegExp, (m: RegExpExecArray, zhi: (k: string) => string) => string][] = [
-  [/^l(\d{1,2})$/, (m) => `${CN_MONTH[Number(m[1]) - 1]}月是女方的「小利月」，可以出嫁，但比「大利月」差一些`],
+  [/^l(\d{1,2})$/, (m) => `${CN_MONTH[Number(m[1]) - 1]}月是女方的「小利月」，可以出嫁`],
   [/^i([bg])$/, (m, zhi) => `这天和${m[1] === 'b' ? '新娘' : '新郎'}（属${zhi(m[1])}）的生肖相害，留意即可`],
   [/^a([0-4]{1,3})$/, (m) => `这天是${[...m[1]].map((k) => TITOU[Number(k)]).join('、')}，《鳌头通书》剃头篇说不宜剃头`],
   [/^v([0-2])$/, (m) => `这天是${'平建收'[Number(m[1])]}日，《选择求真》说安床只忌破日，别的几部书多说这天也忌`],
@@ -241,7 +242,7 @@ export const spouseWay = (n: string, ev?: string) => (ev && KID_EV.has(ev) ? `${
 // 第九轮 S2（w10-B3、x1-B2、x3-B3）：mine 可直接给今日页同一句（common.tsx chongSay），正冲不再说轻成「当天留意即可」
 export const snapChongLine = (ev: string, a: string, small = false, cg = '', dayGz = '', mine: string[] | string = []) => snapChong0(ev, a, small, cg, dayGz) + (typeof mine === 'string' ? (mine ? `按你填的「我家」，${mine}。` : '') : mine.length ? `按你填的「我家」，${mine.map((n) => (n === '你' ? '你自己' : n)).join('、')}属${a}，当天留意即可。` : '');
 const snapChong0 = (ev: string, a: string, small = false, cg = '', dayGz = '') =>
-  cg && !small && ev !== 'anzang' && ev !== 'shangliang' ? `这天冲属${a}的人：${(dayGz ? zhengOf(dayGz) : zhengPair(cg)).map((g) => `${g}年（${gzYears(g)}）`).join('、')}生的是正冲，${ZANG_EV.has(ev) ? '入殓、封棺、下葬那一刻回避一下' /* 第八轮第二轮 pick#6（x20-T3）：丧事和详情「孝子当天留意」同一轻重 */ : '古书说最要避开'}；其余属${a}的当天留意即可。` : ev === 'anzang' ? `这天冲属${a}的人：属${a}的孝子当天留意即可。` /* 第九轮 S2（w6-B3、x3-B5）：不写「过世的人属×的，安葬降一等」假设句；过世的人真被冲时链接带 wc */ : ev === 'shangliang' ? `这天冲属${a}的人：房主属${a}的不要用这天；属${a}的其他家人当天留意即可。` : small ? `这天冲属${a}的人。` : `这天冲属${a}的人；属${a}的家人当天留意即可。`; // 第三次回归 t2（fx3 照实记录①）：和分享文字冲煞一句、选日子详情同一说法（chongLine）
+  cg && !small && ev !== 'anzang' && ev !== 'shangliang' ? `这天冲属${a}的人：${(dayGz ? zhengOf(dayGz) : zhengPair(cg)).map((g) => `${g}年（${gzYears(g)}）`).join('、')}生的是正冲，${ZANG_EV.has(ev) ? '入殓、封棺、下葬那一刻回避一下' /* 第八轮第二轮 pick#6（x20-T3）：丧事和详情「孝子当天留意」同一轻重 */ : '古书说最要避开'}；其余属${a}的当天留意即可。` : ev === 'anzang' ? `这天冲属${a}的人：属${a}的孝子不碍事。` /* 第九轮 S2（w6-B3、x3-B5）：不写「过世的人属×的，安葬降一等」假设句；过世的人真被冲时链接带 wc */ : ev === 'shangliang' ? `这天冲属${a}的人：房主属${a}的不要用这天；属${a}的其他家人当天留意即可。` : small ? `这天冲属${a}的人。` : `这天冲属${a}的人；属${a}的家人当天留意即可。`; // 第三次回归 t2（fx3 照实记录①）：和分享文字冲煞一句、选日子详情同一说法（chongLine）
 /** 某个生年干支最近两轮的公历年（立春换年；落地页说正冲用）。第八轮 R12-2：九十岁以上的不列（和今日页冲煞一段同一截断）。 */
 const gzYears = (gz: string) => { const i = [...Array(60).keys()].find((k) => '甲乙丙丁戊己庚辛壬癸'[k % 10] + ZHI[k % 12] === gz) ?? 0; const now = new Date().getFullYear(); const y = 1984 + i + (1984 + i > now ? -60 : 0); return `${[y - 60, y].filter((x) => x >= 1901 && now - x + 1 <= 90).join('、')}年`; };
 /**

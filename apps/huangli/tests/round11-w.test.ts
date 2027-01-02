@@ -69,7 +69,7 @@ describe('按月看吉日', () => {
     expect(springOf('2027-03-08').year).toBe(2028);
     const k = text(zeriPage('/zeri/kaigong', false, NOW).html);
     for (const d of ['2月9日', '2月10日', '2月11日', '2月12日', '2月13日']) expect(k).toContain(d);
-    expect(k).toContain('日子是习俗定的，不用另挑'); // r18-5、D-0039：原来写「大凶……照常开门」
+    expect(k).toContain('照习俗'); // r18-5、D-0039：原来写「大凶……照常开门」
     expect(text(zeriPage('/zeri/kaigong', false, new Date('2027-02-20T04:00:00Z')).html)).not.toContain('初四');
     expect(text(zeriPage('/zeri/chunjie-chuxing', false, NOW).html)).toMatch(/年前回家[\s\S]*年后出门、返程[\s\S]*照常走，不用改签/);
   });
@@ -165,7 +165,7 @@ describe('介绍页', () => {
     expect(new Date('2027-04-24').getUTCDay()).toBe(6);
     expect(page).toContain('这个月 24&nbsp;日也是星期六，是上吉');
     expect(page).toContain('这个月 5 日是上吉');
-    for (const s of ['没有广告，不用登录', '为什么，用白话告诉你', '每部书怎么说']) expect(page.slice(0, page.indexOf('id="example"'))).toContain(s);
+    for (const s of ['没有广告，不用登录', '哪几部说可以、哪几部说不宜，点名写给你']) expect(page.slice(0, page.indexOf('id="example"'))).toContain(s);
   });
   it('链接都落得到：按月页、更新记录', () => {
     for (const [, id] of page.matchAll(/href="\/huangli\/zeri\/([\w-]+)"/g)) expect([200, 302], id).toContain(zeriPage(`/zeri/${id}`, false, NOW).status);
