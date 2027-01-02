@@ -435,9 +435,10 @@ describe('第十六轮盲审', () => {
     for (const m of ['2027-04', '2027-12']) expect(text(html(`tiche/${m}`)), m).not.toMatch(/更早的2月5日|赶时间的(?!可以办)/);
   });
   it('全年一览：只有「平」的和一天都没有的分开数', () => {
-    const h = /<section class="card list" id="year">[^]*?<\/section>/.exec(html('kaoshi'))![0], n = (re: RegExp) => (h.match(re) ?? []).length;
-    expect(text(h)).toContain(`有 ${n(/<li>(?:(?!<\/li>)[^])*?平<\/b>/g)} 个月最好的只是「平」`);
-    expect(text(h)).toContain(`有 ${n(/<li>(?:(?!<\/li>)[^])*?class="yd none"/g)} 个月没有合适的日子`);
+    const h = /<section class="card list" id="year">[^]*?<\/section>/.exec(html('kaoshi'))![0], li = h.match(/<li>[^]*?<\/li>/g)!;
+    const say = (re: RegExp) => { const ms = li.filter((x) => re.test(x)).map((x) => `${/(\d+)月/.exec(text(x))![1]}\\s*月`); return ms.length < 5 ? ms.join('、') : `有 ${ms.length} 个月`; };
+    expect(text(h)).toMatch(new RegExp(`${say(/平<\/b>/)}最好的一天只到「平」`));
+    expect(text(h)).toMatch(new RegExp(`${say(/class="yd none"/)}没有合适的日子`));
   });
   it('考试页：日子的链接直接当「自己挑」打开', () => {
     const h = html('kaoshi').replace(/<script[^]*?<\/script>/g, '');

@@ -364,6 +364,10 @@ export function shuBack(event: EventId, why: string[], cautions: string[], ji: s
 const SUI_PO = new Set<EventId>(['rulian', 'chubin', 'gaiwu', 'qiyue', 'maifang', 'dinghun', 'fenjia', 'anzao', 'libei', 'pochou', 'chuling', 'kaiguang', 'xiuqiao', 'dingsang',
   // 第十五轮盲审：同一天有的页写、有的页不写
   'zhuangxiu', 'xiufang', 'xiuchu', 'zuoce', 'chuanjing', 'cangku', 'kaitang', 'pingji', 'jiama', 'zhuqiang', 'kaigou', 'xietu', 'chaiwu', 'chuhuo', 'chengfu', 'anling', 'hulingcuo', 'rulingcuo', 'fuzang', 'shigu', 'gaizang', 'shoumu', 'shengji', 'caishouyi']); // 要紧的事才说；出行、搬家这类规则里已算进等级
+/** 要去店里办的事：那天的好钟点落在 10–20 点里，店开着（理发给了 7–9 点，第十五、三十轮盲审）。 */
+export const SHOP = /^(titou|titai|xiezhen|shoucai)$/;
+export const shopOpen = (d: AlmanacJudgedData, ev: EventId) => ((x) => !x || [...x.matchAll(/(\d+)–(\d+)/g)].some(([, a, b]) => +b > 10 && +a < 20))(lateSay(d, ev));
+export const suiPoEv = (ev: EventId) => SUI_PO.has(ev);
 export const suiPoOf = (ev: EventId, d: string, f: DayFacts = dayFacts(d)) => SUI_PO.has(ev) && chongZhi(f.ganzhi) === f.yearGanzhi[1];
 /** D-0037 Q1 B：婚嫁、订婚、入宅、开业、宴客（满月酒、百日同）逢这几样俗忌，有低一档但不逢俗忌的日子时不当第一张（跨档排后，等级不变；almanacShared compareZonghe 认 zonghe.jump）。 */
 const JUMP_EV = new Set<EventId>(['jiaqu', 'dinghun', 'banjia', 'kaiye', 'yanke']);
@@ -1159,7 +1163,10 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
   // 结论卡第一行（按月页、分享说「往后最近的好日子」也用这天）：等级最高里最早的一天；逢俗忌、书上点名排后、要等交节的让开，都逢才用 b。比它早、低一等的好日子放进 near
   const clean = (d: AlmanacJudgedData) => !skip?.has(d.date) && (!!work || (!sujiDay(d.cautions) && !d.zonghe?.back?.length && !d.cautions.some((c) => LATE_RE.test(c))));
   const early = (ok: (d: AlmanacJudgedData) => boolean) => top.filter((d) => ok(d) && clean(d)).sort((x, y) => (x.date < y.date ? -1 : 1))[0];
-  const lead = (scope === 'now' || scope === 'month') && rowCard(event) && tierOf(b) !== '平' ? (top1 ? undefined : early((d) => !compareTier(d, b, tj(d), tj(b)) && tb(d) === tb(b))) ?? b : undefined;
+  const same = (d: AlmanacJudgedData) => !compareTier(d, b, tj(d), tj(b)) && tb(d) === tb(b);
+  // 要去店里的：先推店开着的那天；它逢伏断日、一周里另有一天一样好、全天能用又没有伏断的，推那天
+  const shopLead = () => { const o = early((d) => same(d) && shopOpen(d, event)), fd = (d: AlmanacJudgedData) => !!d.zonghe?.why.some((w) => /（伏断）$/.test(w)); return o && fd(o) ? early((d) => same(d) && !lateSay(d, event) && !fd(d) && d.date > o.date && Date.parse(d.date) - Date.parse(o.date) <= 7 * 864e5) ?? o : o; };
+  const lead = (scope === 'now' || scope === 'month') && rowCard(event) && tierOf(b) !== '平' ? (top1 ? undefined : (SHOP.test(event) ? shopLead() : undefined) ?? early(same)) ?? b : undefined;
   // 修墓、立碑这类不赶时间的丧事也说最近的一天（今日页推的就是它）
   const from1 = lead ?? (ZANG_EV.has(event) && !URGENT_SANG.has(event) && tierOf(b) !== '平' ? b : undefined);
   // 头一行那天是客户端说别推的（冲合伙人），另给一天让得开的（r20-30-3）

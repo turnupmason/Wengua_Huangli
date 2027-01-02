@@ -17,7 +17,7 @@ it('按钮上不出现换了名字的叫法', () => {
 it('页脚：App、按事看吉日、产品介绍页一句话、一个公司名、条款在隐私前头', () => {
   for (const f of ['src/ui/App.tsx', 'server/zeri.ts', '../../site/huangli/index.html']) {
     const s = readFileSync(f, 'utf8'), foot = s.slice(s.lastIndexOf('<footer'), s.lastIndexOf('</footer>'));
-    expect(foot, f).toContain('传统民俗文化，仅供参考。'); expect(foot, f).toMatch(/© (?:2026 )?Wengua Labs LLC</);
+    expect(foot, f).toContain('传统民俗文化，仅供参考。'); expect(foot, f).toMatch(/© (?:2026(?:–2027)? )?Wengua Labs LLC</);
     expect(foot.indexOf('>使用条款<'), f).toBeGreaterThan(0); expect(foot.indexOf('>隐私政策<'), f).toBeGreaterThan(foot.indexOf('>使用条款<'));
   }
 });
