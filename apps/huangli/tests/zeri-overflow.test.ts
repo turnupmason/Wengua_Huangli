@@ -10,3 +10,9 @@ it('生肖格子里「最近」「好日子要到」和日期分开，能折行'
   expect(zoo).not.toMatch(/<span class="nw">(?:最近|好日子要到|到黄历|到\d)[^<]*\d月/);
 });
 it('「土王用事」那句解释能折行，不锁成一行', () => { expect(legend('土王用事')).toContain('<span class="say">「土王用事」'); });
+it('「另有…」里长的日期窄屏能折行，顿号跟着前一天走', async () => {
+  const { zeriPage } = await import('../server/zeri');
+  const h = JSON.stringify(zeriPage('/huangli/zeri/titou', false, new Date('2027-01-02T04:00:00Z')));
+  expect(h).toContain('.rows .wide .nw{display:inline-block;max-width:100%;white-space:normal}');
+  expect(h).not.toMatch(/日(?:（[^）]*）)?<\/span>、/);
+});

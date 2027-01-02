@@ -820,7 +820,7 @@ main p a.btn{text-decoration:none}
 .rows .yd{font:400 17px/1.5 var(--song);font-variant-numeric:lining-nums}
 .rows .yd.none{font:400 16px/1.6 var(--sans);color:var(--mo-3)}
 .rows small{display:block;font:14px/1.6 var(--sans);color:var(--mo-2)}
-.rows .wide{grid-column:1/-1;margin-top:4px}
+.rows .wide{grid-column:1/-1;margin-top:4px}.rows .wide .nw{display:inline-block;max-width:100%;white-space:normal}
 .rows small.only{color:var(--jin)}
 .rows small.hrs{font-size:16px;font-weight:600;color:var(--mo)}
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule);font:14px/1.6 var(--sans);color:var(--mo-3)}
