@@ -18,6 +18,7 @@
 import { wuhou } from '../src/domain/dayMore';
 import { jieWu } from '../src/domain/jieQuotes';
 import { duizhaoOf } from './duizhao';
+import { withJuan } from './juan';
 import { beforeJieOf, stackTips, zongheOf } from './zonghe';
 import { signShare, verifyShare } from './shareSign';
 import { ruleChangeOf } from './ruleChange';
@@ -257,31 +258,31 @@ export function folkNotes(event: EventId, f: DayFacts): string[] {
   if (allDay && f.festival === '除夕') out.push('民间习俗：除夕多数人放假、在家团圆，能改期的另挑一天（只提醒，等级不变）');
   if (allDay && event !== 'qiuyi' && zheng && f.lunarDay === 1) out.push('民间习俗：正月初一（春节）多数人放假、忙着拜年，能改期的另挑一天（只提醒，等级不变）');
   // 1.27.0（D-0023 第 11 点，F-65）：照建议的说法
-  if (event === 'qiuyi' && zheng && f.lunarDay === 1) out.push('民间习俗：旧说大年初一不看病；真不舒服照常去，听医生的，别为挑日子耽误（只提醒，等级不变）');
+  if (event === 'qiuyi' && zheng && f.lunarDay === 1) out.push('民间习俗：旧说大年初一不看病；真不舒服照常去，别为挑日子耽误（只提醒，等级不变）');
   // 1.27.0（D-0023 第 11 点，F-36、F-86）：除夕、大年初一与彭祖辰日的丧事只提醒，「最近能用」有别的日子时不挑这几天
   // 第二十轮 M2：做寿材、修生基是给在世的人办的，不按丧事口吻说（开头几个字不变，同级排后照旧）
   const live = event === 'shoumu' || event === 'shengji';
   if (SANGSHI.has(event)) {
     if (f.festival === '除夕' || (zheng && f.lunarDay === 1)) out.push(`民间习俗：${f.festival === '除夕' ? '除夕' : '大年初一'}${live ? '一般不办和丧葬有关的事，介意的另挑一天' : '一般不出殡、不办丧事，闽南等地年关尤其避开'}（只提醒，等级不变）`);
-    if (f.zhi === '辰') out.push(`民间习俗：老口诀「辰不哭泣」说辰日不宜哭丧，${live ? '介意的另挑一天' : '安葬、出殡要不要避开，看各地习俗'}（只提醒，等级不变）`);
+    if (f.zhi === '辰') out.push(`民间习俗：老口诀「辰不哭泣」说辰日不宜哭丧${live ? '，介意的另挑一天' : ''}（只提醒，等级不变）`);
   }
   if (SANGSHI.has(event) && f.zhi === '寅') {
     // 1.26.0（D-0022 第 42 点）：《协纪》《鳌头》这天也忌祭祀的，一并说（安葬仍只看本事，等级不变）
     const also = duizhaoOf(f.date, undefined, f).books.filter((b) => (b.id === 'xieji' || b.id === 'aotou') && b.ji.some((x) => x.includes('祭祀'))).map((b) => (b.id === 'xieji' ? '《协纪》' : '《鳌头》'));
-    out.push(`寅日：彭祖百忌说「寅不祭祀」${also.length ? `，${also.join('')}这天也忌祭祀` : ''}，${live ? '介意的另挑一天' : '下葬、除灵当天一般都要祭拜，心里有个数'}（只提醒，等级不变）`);
+    out.push(`寅日：彭祖百忌说「寅不祭祀」${also.length ? `，${also.join('')}这天也忌祭祀` : ''}，${live ? '介意的另挑一天' : '下葬、除灵当天要祭拜的，留意一下'}（只提醒，等级不变）`);
   }
   // fix16 B3-28（k13）：元旦、春节这类节日，一家人聚餐照常，结论第一句就说（同清明扫墓「照习俗当天办」）；等级照存，给另外择日请客办席的人看
-  if (event === 'yanke' && YANKE_FEST.has(f.festival)) out.push(`${yankeFestSay(f.festival)}；上面的等级，是给想另挑日子的人看的`);
+  if (event === 'yanke' && YANKE_FEST.has(f.festival)) out.push(yankeFestSay(f.festival));
   if (event === 'saomu' || event === 'jisi' || event === 'qifu') {
     const jie = f.jieqi === '清明' || f.jieqi === '冬至' ? f.jieqi : f.lunarLabel === '七月十五' ? '中元' : f.lunarLabel === '十月初一' ? '寒衣节' : f.festival === '除夕' ? '除夕' : f.lunarDay === 1 ? '农历初一' : f.lunarDay === 15 ? '农历十五' : '';
     // D-0037 Q7 B：日子是定的，先说照常办、下面帮你挑时辰，等级放后
-    if (jie && (event !== 'qifu' || jie.startsWith('农历'))) out.push(`这天是${jie}：按节令${event === 'qifu' ? '上香拜神' : event === 'saomu' ? '扫墓、上坟' : '拜祭祖先'}，照习俗当天办就好，不用另挑日子，下面帮你挑时辰；上面的等级，是给想另挑日子的人看的`);
+    if (jie && (event !== 'qifu' || jie.startsWith('农历'))) out.push(`这天是${jie}：按节令${event === 'qifu' ? '上香拜神' : event === 'saomu' ? '扫墓、上坟' : '拜祭祖先'}，照习俗当天办就好，不用另挑日子，下面帮你挑时辰`);
   }
   // D-0037 Q7 B：小年祭灶、正月初四到初八开市，同节令扫墓一个说法（不改等级）
   // 第十一轮 r19-4：清明前后立碑、修坟、添土是老习俗（不改等级）
-  if (event === 'libei' && f.jieqi === '清明') out.push('这天是清明：按节令立碑、修坟、添土，照习俗当天办就好，不用另挑日子，下面帮你挑时辰；上面的等级，是给想另挑日子的人看的');
+  if (event === 'libei' && f.jieqi === '清明') out.push('这天是清明：按节令立碑、修坟、添土，照习俗当天办就好，不用另挑日子，下面帮你挑时辰');
   const ff = folkFixedOf(event, f.lunarMonth, f.lunarDay);
-  if (ff && !out.some((x) => /^这天是\S+：按节令/.test(x))) out.push(`${folkFixedSay(event, ff)}；上面的等级，是给想另挑日子的人看的`);
+  if (ff && !out.some((x) => /^这天是\S+：按节令/.test(x))) out.push(folkFixedSay(event, ff));
   return out;
 }
 /** 按事判一天：新名字的入口按旧判定（SAME_RULE），剃胎头另加提醒、初五三十不宜；另加民俗、节令提醒（不改等级）。 */
@@ -300,12 +301,12 @@ export function judgeAs(event: EventId, date: string, couple?: Couple): Judged {
   // 1.29.0（D-0025）：《剋择讲义》可制、两书相反的只提醒；入殓、出殡、下葬当天有人要回避（家庭版只提一句、不点名，第 18 点）
   // 1.30.0：按这件事自己的表（室内装修按修宅表、新入口按各自的表），不再按 SAME_RULE 指过去的那件事
   // 1.30.0（ZHENGLI N4）：订婚填了女方生肖，这个月是女方的槟榔杀月的提醒一句
-  const bl = ruleOf(event) === 'dinghun' && couple?.bride && binlangMonth(couple.bride, j1.facts.monthNo) ? [`这个月是女方（属${ZODIAC.find((z) => z.zhi === couple.bride)?.animal}）的槟榔杀月：闽台俗说只忌订婚纳采、送聘，台湾最讲究，漳州、厦门一带不太管；书上说可以化解（只提醒）`] : [];
+  const bl = ruleOf(event) === 'dinghun' && couple?.bride && binlangMonth(couple.bride, j1.facts.monthNo) ? [`这个月是女方（属${ZODIAC.find((z) => z.zhi === couple.bride)?.animal}）的槟榔杀月：闽台俗说只忌订婚纳采、送聘，台湾最讲究；书上说可以化解（只提醒）`] : [];
   // 1.31.0（D-0027 第 6 条）：槟榔杀日三类（正槟榔杀、槟榔三杀、盘隔山杀），按女方生肖逐日只提醒
   const bd = ruleOf(event) === 'dinghun' && couple?.bride ? binlangDay(couple.bride, j1.facts.zhi) : null;
   // 槟榔杀月里又逢槟榔杀日的并成一句（分享「要留意」条数有限）
   if (bd && bl.length) bl[0] = bl[0].replace('的槟榔杀月：', `的槟榔杀月，这天又是槟榔杀日（${bd}）：`);
-  else if (bd) bl.push(`这天是女方（属${ZODIAC.find((z) => z.zhi === couple!.bride)?.animal}）的槟榔杀日（${bd}）：闽台俗说只忌订婚纳采、送聘，台湾最讲究，漳州、厦门一带不太管；书上说可以化解（只提醒）`);
+  else if (bd) bl.push(`这天是女方（属${ZODIAC.find((z) => z.zhi === couple!.bride)?.animal}）的槟榔杀日（${bd}）：闽台俗说只忌订婚纳采、送聘，台湾最讲究；书上说可以化解（只提醒）`);
   // 第二十轮 L4：按女方生肖的槟榔杀日和按日子干支的那一句说的是一件事，并成一句（干支那句的「宪书不忌」「取禄贵人化解」接在后面）
   const gzBl = bd ? j1.cautions.find((c) => /^\S\S日是闽台俗说的槟榔杀日/.test(c)) : undefined;
   if (gzBl) bl[bl.length - 1] = bl[bl.length - 1].replace(/（只提醒）$/, `；按日子干支（${gzBl.slice(0, 2)}）也是槟榔杀日，${/历书不忌/.test(gzBl) ? '官修历书不忌' : '取禄、贵人化解就可以用'}（只提醒）`);
@@ -1254,7 +1255,7 @@ export function answerMember(body: unknown): Answer {
     if (event === 'jiaqu' && !couple) return { status: 400, body: { error: 'couple' } };
     const m = eventMonth(body.month, event as EventId, couple, zhu, tzf);
     // 日课单（pro）：候选卡「能用的钟点」和定日后的推荐时辰同一个函数（src/domain/proHours.ts，N39-1）；等级、排序键不动
-    if (body.pro === true) return { status: 200, body: { ...m, days: m.days.map((d) => (isGood(d) ? { proHrs: true as const, ...withHours(d, shichenOf(d.date, ruleOf(event as EventId), zhuFor(event as EventId, zhu, couple), couple, tzf ? tzf(d.date) : 0, event as EventId).hours, event as EventId) } : d)) } };
+    if (body.pro === true) return { status: 200, body: { ...m, days: m.days.map((d0) => withJuan(d0, event as EventId)).map((d) => (isGood(d) ? { proHrs: true as const, ...withHours(d, shichenOf(d.date, ruleOf(event as EventId), zhuFor(event as EventId, zhu, couple), couple, tzf ? tzf(d.date) : 0, event as EventId).hours, event as EventId) } : d)) } };
     return { status: 200, body: hb(m) };
   }
   if (body.kind === 'year') {

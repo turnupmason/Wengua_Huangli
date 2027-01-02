@@ -74,7 +74,7 @@ describe('R7（m2 k23 u3）：丧事说法按过世的人', () => {
     const { plainCaution } = await import('../src/domain/plain');
     const s = plainCaution('日冲属鼠：亡人或孝子属鼠者不用');
     expect(s).toContain('过世的人属鼠的，安葬降一等');
-    expect(deadKnownSay(s)).toBe('这天冲属鼠的人：属鼠的孝子当天留意即可');
+    expect(deadKnownSay(s)).toBe('这天冲属鼠的人：属鼠的孝子不碍事');
     expect(deadKnownSay('这天冲属鼠的人；属鼠的家人当天留意即可')).toBe('这天冲属鼠的人；属鼠的家人当天留意即可');
   });
   it('日课单卡、两日比较、核对单都按「已填亡者」去掉假设句；免费安葬预告不说按我家大人算；凶的不说「仍可以」', () => {

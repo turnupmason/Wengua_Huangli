@@ -216,7 +216,7 @@ export function bestCaution(d: AlmanacJudgedData, opts: { owners?: Record<string
 // fix16 C2-15：卡头的降等句已去掉「（小有不利）」，比的时候也去掉；B1-18：妨夫月的注只是补充，比的时候也去掉
 // 2026-12-16：叠加降等那句卡头不带括号里的条目名，比的时候也去掉（本月最好卡上原来说两遍）
 // 第十轮 z7-N1：卡头写了「抵得过「羊刃」这点小不利」的，也算说过
-const saidIn = (x: string, said = '') => !!said && (((m) => !!m && x.includes(`「${m[1]}」`))(/抵得过「([^」]+)」/.exec(said)) || said.includes(x.replace(/，已?降一等$/, '').replace(/^(另有 ?\d+ ?条旧书讲究说这天不宜)（[^）]*）/, '$1').replace(/（老说法）/, '').replace(/（小有不利）/, '').replace(/（按新娘的生肖查行嫁月表，叫「妨夫月」）/, '').replace(/^这天/, '')));
+const saidIn = (x: string, said = '') => !!said && (((m) => !!m && x.includes(`「${m[1]}」`))(/抵得过「([^」]+)」/.exec(said)) || said.includes(x.replace(/，已?降一等$/, '').replace(/^(另有 ?\d+ ?条旧书讲究说这天不宜)（[^）]*）/, '$1').replace(/（老说法）/, '').replace(/（小有不利）/, '').replace(/（叫「妨夫月」）/, '').replace(/^这天/, '')));
 /** fix16 C2-19：取第一个「：」「；」前的半句，括号里的不算（「天转日（乙卯；……）」原来截成半个括号）。 */
 const headOf = (t: string) => { let k = 0; for (let i = 0; i < t.length; i++) { const ch = t[i]; if (ch === '（') k++; else if (ch === '）') k--; else if (k <= 0 && (ch === '：' || ch === '；')) return t.slice(0, i); } return t; };
 function bestCaution0(d: AlmanacJudgedData, opts: { owners?: Record<string, string>; single?: boolean; said?: string }): string {
@@ -252,6 +252,7 @@ function bestCaution0(d: AlmanacJudgedData, opts: { owners?: Record<string, stri
   // 第六轮 A-09：最吉卡排第一，不说「只让它在同样等级的日子里排后一点」
   if (first?.startsWith('排序参考：')) return first.replace(/^排序参考：/, '').replace(/，只管同样等级的日子里谁先谁后.*$/, '，只影响同等级里的先后，这天仍是最好的一天');
   if (first) return first;
+  if (d.cautions.some((c) => /^(月厌|厌对)（/.test(c))) return '《剋择讲义》《协纪辨方书》都说这天忌嫁娶';
   return minnanJi(d.cautions) ? '闽台通书（《剋择讲义》）另把这天列为嫁娶忌；' + MINNAN_TAIL : '';
 }
 

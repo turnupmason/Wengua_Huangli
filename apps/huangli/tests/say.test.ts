@@ -43,7 +43,7 @@ describe('断语说人话', () => {
     expect(t('famu', (n) => n.join() === '危日,正四废')).toBe('《剋择讲义》说这天逢危日，别的方面都好就能用；这天又是正四废日，书上也忌，但《协纪辨方书》说伐木不忌');
     expect(t('banjia', (n) => n.join() === '白虎日')).toBe('《剋择讲义》说这天逢白虎日，要用麒麟符化解');
     // 荒芜（只算季月）直接说这个月算不算凶（w35）
-    for (let i = 0; i < 365; i++) { const f = dayFacts(new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10)), b = b050Of('dinghun', f); if (b.notes.includes('荒芜日')) expect(b050Note(b)[0]).toContain(`三、六、九、十二月才算凶，这个月${f.monthNo % 3 ? '不算' : '正是'}`); }
+    for (let i = 0; i < 365; i++) { const f = dayFacts(new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10)), b = b050Of('dinghun', f); if (b.notes.includes('荒芜日')) expect(b050Note(b)[0]).toContain(`这个月${f.monthNo % 3 ? '不算凶' : '算凶'}`); }
   });
   it('几条旧讲究叠着差一些的那天，留意里点了名的几条不说成没事（w45：穿井 06-03、开沟 02-21、安葬 01-06、上梁 01-05）', () => {
     let n = 0;

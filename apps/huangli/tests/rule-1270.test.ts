@@ -190,7 +190,7 @@ describe('第 10、11 点：胎神在床、俗忌日排后', () => {
     expect(heedItems(day('qiuyi', '2027-02-06'), [], { ev: 'qiuyi' }).map(x => x.code)).toContain('cy');
     expect(heedFromCodes('cy').join()).toContain('别为挑日子拖着');
     expect(day('qiuyi', '2027-02-06').cautions.join()).toContain('别为挑日子耽误');
-    expect(day('qiuyi', '2027-02-06').cautions.some((c) => c.includes('旧说大年初一不看病；真不舒服照常去，听医生的'))).toBe(true);
+    expect(day('qiuyi', '2027-02-06').cautions.some((c) => c.includes('旧说大年初一不看病；真不舒服照常去'))).toBe(true);
   });
 });
 

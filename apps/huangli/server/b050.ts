@@ -442,7 +442,7 @@ const NAXU_SAY: Record<string, string> = {
   大门楣高悬红彩吉: '在大门楣上高挂红彩就吉', 新人入门灶口遮掩: '进门时把灶口遮一下', 新人入门厨门遮掩: '进门时把厨房门遮一下',
   此日不宜嫁娶勿用: '小月轮到这一格，书上说要避开', 此例过泥勿拘其疵: '大月轮到这一格，书上说不必拘泥',
 };
-const NAXU_WHO = '只管招女婿，收养孩子的不用理会；招女婿的，';
+const NAXU_WHO = '招女婿的才看：';
 export const naxuZt = (f: DayFacts): NaxuPos => {
   const p = (f.lunarMonthDays === 30 ? NAXU.big : NAXU.small)[(f.lunarDay - 1) % 8];
   return f.lunarMonthDays === 30 && p.pos === 2 ? { ...p, zhi: '姑' } : p;
@@ -450,7 +450,7 @@ export const naxuZt = (f: DayFacts): NaxuPos => {
 const EXTRA: Partial<Record<EventId | 'gongde', Item[]>> = {
   // 1.31.0（D-0027 第 2 条，R-YXJ-1U0-002）：纳采周堂、纳婿周堂值凶最多降一等；安床周堂只提醒（一个月里约一半日子都这样）
   dinghun: [{ name: '纳采周堂', grade: ZT_CAP, san: '俗', act: 'down', hit: (f) => nacaiZt(f) === '杀', say: '纳采周堂值杀' }],
-  anchuang: [{ name: '安床周堂', grade: '凶位', san: '俗', act: 'note', hit: (f) => '疾凶倒病'.includes(anchuangZt(f)), tip: (f) => `这天安床周堂值「${anchuangZt(f)}」，不太好；一个月里约一半日子都这样，只提醒（等级不变）` /* 第九轮 z10-T1：化解办法（贴黄纸）只印核对单资料，见 ziliaoOf */ }],
+  anchuang: [{ name: '安床周堂', grade: '凶位', san: '俗', act: 'note', hit: (f) => '疾凶倒病'.includes(anchuangZt(f)), tip: (f) => `这天安床周堂值「${anchuangZt(f)}」，书上说不吉，只提醒（等级不变）` /* 第九轮 z10-T1：化解办法（贴黄纸）只印核对单资料，见 ziliaoOf */ }],
   yangzi: [
     // 1.32.0（D-0028 Q105 选 B）：入口不分收养、入赘，值夫也只提醒，入赘的自己避开
     { name: '纳婿周堂值夫', grade: ZT_CAP, san: '俗', act: 'note', hit: (f) => naxuZt(f).zhi === '夫', tip: () => `这天纳婿周堂值「夫」，${NAXU_WHO}避开这天，只提醒（等级不变）` },
@@ -546,9 +546,9 @@ const howOf = (it: Item, f: DayFacts): string => {
   const g = it.grade;
   if (/不宜哭泣/.test(g)) return '只是不宜哭泣';
   if (/新造不忌/.test(g)) return '旧马棚先别修拆，新盖的不忌';
-  if (/季月方凶/.test(g)) return `三、六、九、十二月才算凶，这个月${f.monthNo % 3 ? '不算' : '正是'}`;
+  if (/季月方凶/.test(g)) return `这个月${f.monthNo % 3 ? '不算凶' : '算凶'}`;
   if (it.act === 'note' && /^俗忌/.test(g)) return '按老习俗要避';
-  if (/微嫌/.test(g)) return '按老习俗稍有一点忌讳';
+  if (/微嫌/.test(g)) return '稍有忌讳';
   if (/宅旺/.test(g)) return '宅子本来就兴旺的，照样能用';
   const s = SEASON(f);
   if (/丙/.test(g) && f.gan !== '丙' && f.xiu !== '娄') return ZEI;
@@ -609,7 +609,7 @@ export function b050Of(event: EventId, f: DayFacts, c: B5Ctx = {}): { veto: stri
   if (notes.some((n) => /大退/.test(n))) tips.push('大退日（罗天大退）：只有福建、广东一带避，多数地方不忌。书里说不是真的退气，别的方面都好就能用（只提醒）；《选择求真》也说不可靠'); // 第九轮 w5-T2
   // 1.32.0（D-0028 Q79）：《选择求真》的反方说明（等级照本书三级，不变）
   const all = [...veto, ...down, ...notes];
-  if (all.some((n) => /绝烟/.test(n))) tips.push('「正绝烟火」：《剋择讲义》说忌，《选择求真》说是「以伪传伪」，还说有名家砌灶专挑这种日子（绝处逢生），只说明');
+  if (all.some((n) => /绝烟/.test(n))) tips.push('「正绝烟火」：《剋择讲义》说忌，《选择求真》说是「以伪传伪」，只说明');
   if (all.some((n) => /红纱|红沙/.test(n))) tips.push('「红纱日」：《剋择讲义》说忌，《选择求真》说是后人附会、不可靠，只说明'); // 第九轮 F2（x6-T3）：不再「《剋择讲义》：红纱：」两个冒号连着；页顶也会列，不说「这天」
   if (all.some((n) => /披麻/.test(n))) tips.push('「披麻日」：《剋择讲义》说忌，《选择求真》说是后人附会、不可靠，只说明');
   // 古墓杀（第十、十一期各山小注「此忌祖坟傍附而葬，他事不忌」）：附葬祖坟填了坟的坐向才提醒（D-0026 第 5 条）
@@ -821,9 +821,9 @@ export function ziliaoOf(event: EventId, f: DayFacts, fen?: string): string[] {
   return out;
 }
 /** 家庭版详情那一句（不点名年龄、生年）。 */
-export const HUIBI_HOME = '老规矩：当天有几种生年、岁数的亲属在入殓、出殡、下葬那一刻要回避片刻（各家讲究不同，按自家习惯；在意的可以再请懂行的人看）'; // 第九轮 F1：选日子、分享、日课单同一说法
+export const HUIBI_HOME = '老规矩：当天有几种生年、岁数的亲属在入殓、出殡、下葬那一刻要回避片刻（各家讲究不同，按自家习惯）'; // 第九轮 F1：选日子、分享、日课单同一说法
 /** 除灵的家庭版那一句（D-0026，16B-37）。 */
-export const HUIBI_HOME_CHULING = '老规矩：除灵当天按「除灵周堂」，有一位亲属要在门外、堂后或房里回避片刻（各家讲究不同，按自家习惯；在意的可以再请懂行的人看）';
+export const HUIBI_HOME_CHULING = '老规矩：除灵当天按「除灵周堂」，有一位亲属要在门外、堂后或房里回避片刻（各家讲究不同，按自家习惯）';
 
 // ---------------------------------------------------------------- 过世的人（D-0025 第 10、11 条）与坐向专忌（第 16 条）
 type Xm = Record<string, string>;

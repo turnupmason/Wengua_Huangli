@@ -42,7 +42,7 @@ describe('一个时辰一种说法（N39-1、2）', () => {
     expect(noHourDay(day(pro))).toBe(false);
     expect(day(pro).few).toMatch(/^＃.*可退一步用酉时/);
     expect(day(pro).few).toBe(day(plain).few);
-    const key = (xs: typeof pro) => JSON.stringify(xs.map((d) => [d.date, d.level, d.zonghe]));
+    const key = (xs: typeof pro) => JSON.stringify(xs.map((d) => [d.date, d.level, { ...d.zonghe, juan: undefined }]));
     expect(key(pro)).toEqual(key(plain));
   });
   it('平的时辰写成 calm；宴席不择时，不动', () => {

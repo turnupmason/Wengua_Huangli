@@ -6,6 +6,10 @@ import { BOOKS_N, PICK_COUNT } from '../src/domain/almanacShared';
 import { hero, page } from './zeri';
 
 export const GENGXIN: { date: string; items: string[] }[] = [
+  { date: '2027-01-02', items: [
+    '日课单的核对单：每部书怎么说，写明哪一卷、哪一章，翻得到原书。',
+    '《臞仙肘后神枢》有两组日子的等次原先录反了，已经改对，约一成日子的等级跟着变；定了稿的日课单不变。',
+  ] },
   { date: '2026-12-31', items: [
     '下葬挑时辰：填了过世的人是哪年生的，还会避开那一年生的人忌的时辰（《剋择讲义》说的「真三杀」）。',
   ] },

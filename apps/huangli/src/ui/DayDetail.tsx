@@ -430,7 +430,7 @@ export function DayDetail({ booksUp, own, unset, goName, hourAlt, topSaid, shang
               const zhuji = !zhu?.wang && !!j.zonghe?.xz?.notes.some((n) => /^只提醒：日支\S冲\S+本命/.test(n)) && j.zonghe?.xz?.cls === '葬事';
               const cautions = detailCautions(j, ev, zhu?.shan, zhu?.who?.[0] === '过世的人').filter((c) => !(chongSaid && /^日冲属.：/.test(c.raw)) && !(zhuji && /^日冲属.：过世的人/.test(c.raw)) /* 第八轮 X4-5、R10-2：一页只说一次 */ && !(/^今年（(.)年）太岁冲(新郎|新娘)的生肖（属(.)/.test(c.raw) && (j.zonghe?.xz?.notes ?? []).some((n) => n.startsWith('太岁') && n.includes(`冲本命${'子丑寅卯辰巳午未申酉戌亥'['鼠牛虎兔龙蛇马羊猴鸡狗猪'.indexOf(/属(.)/.exec(c.raw)![1])]}`))) /* 第九轮回归（k14-RT3）：「我家」那一栏已说太岁冲这一位，留意里不再说第二遍 */ && !hunSaid(c.raw, j.zonghe?.why ?? [])) /* 第三次回归 t2 附带：妨翁姑／父母、刑新人已在 ✕、为什么里说了降等 */.filter((c) => !(wgFirst(j) && /^(往亡|气往亡|归忌)日：/.test(c.raw) && !/《剋择讲义》列为嫁娶忌/.test(c.raw))).filter((c) => !topSaid?.has(c.raw)).map((c) => bjLocal(c.text, date))
                 .map((t) => (ev !== 'anzang' && ev !== 'chuling' ? t.replace('下葬、除灵当天一般都要祭拜', `${eventLabel(ev).replace(/（.*$/, '')}当天一般也要祭拜`) : t)) /* 第八轮 R11-7（z9） */
-                .map((t) => (famNamed ? t.replace(/^(这天冲属.的人：过世的人属.的，[^；]*)；属.的孝子当天留意即可$/, '$1') : t)) /* 第八轮 R10-2（n1）：上面已点名冲到家里谁 */
+                .map((t) => (famNamed ? t.replace(/^(这天冲属.的人：过世的人属.的，[^；]*)；属.的孝子不碍事$/, '$1') : t)) /* 第八轮 R10-2（n1）：上面已点名冲到家里谁 */
                 .map((t) => (!famNamed && !zhuji && !zhu?.wang ? deadKnownSay(t) : t)); /* 第九轮回归（n3-RT3）：没填过世的人，不出「过世的人属猴的，安葬差一些」这种假设句 */ // O-02：「X 时交节」换成当地钟点
             // 「时辰不要选 X 时」合成一句（第三轮 F-35）；第六轮回归 C-04：同一个时辰只写一次，名目合在括号里
             const hourBan = cautions.map((c) => /时辰不要选(\S)时，否则(?:凑成|犯)「(.+?)」/.exec(c)).filter((x): x is RegExpExecArray => !!x);

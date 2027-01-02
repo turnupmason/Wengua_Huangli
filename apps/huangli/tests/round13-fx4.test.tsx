@@ -340,7 +340,7 @@ describe('页面（组件）：同一屏同一说法', () => {
       const r = await open('anzang', d, null, ls);
       await waitFor(() => expect(r.container.querySelector('.alm-snap')?.textContent).toContain(`这天冲属${a}的人`), { timeout: 15000 });
       const t = r.container.textContent ?? '';
-      expect(t.split(`属${a}的孝子当天留意`).length - 1, t).toBe(1);
+      expect(t.split(`属${a}的孝子不碍事`).length - 1, t).toBe(1);
       r.unmount();
       localStorage.clear();
       location.hash = '';

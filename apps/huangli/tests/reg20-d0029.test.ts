@@ -124,7 +124,7 @@ describe('M2、M4、L10 做寿材、烧灵屋的口吻', () => {
     expect(detailCautions(d, 'shoumu').map((c) => c.raw)).toContain(y);
   });
   it('安葬的寅日照旧', () => {
-    expect(day('2026-12', 'anzang', '2026-12-18').cautions.some((c) => /下葬、除灵当天一般都要祭拜/.test(c))).toBe(true);
+    expect(day('2026-12', 'anzang', '2026-12-18').cautions.some((c) => /下葬、除灵当天要祭拜的/.test(c))).toBe(true);
   });
   it('烧灵屋、入灵屋不带安灵的那句；安灵照带', () => {
     for (const ev of ['hulingcuo', 'rulingcuo'] as const) expect(eventMonth('2027-02', ev).days.some((d) => d.cautions.some((c) => c.startsWith('安灵（安神主')))).toBe(false);

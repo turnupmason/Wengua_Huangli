@@ -93,7 +93,7 @@ describe('B 说法与显示（不改等级）', () => {
   });
   it('6 入殓、出殡平收说明不说成「歌诀说」', () => {
     const r = eventMonth('2026-12', 'rulian').days.find((x) => x.date === '2026-12-19')!.cautions.find((c) => c.startsWith('平日：'))!;
-    expect(plainLine(r)).toBe('这天是「平」日：《永吉通书》说平日、收日可以入殓，《剋择讲义》也没说忌；《臞仙肘后神枢》说忌，所以等级可能低一些');
+    expect(plainLine(r)).toBe('这天是「平」日，《永吉通书》的入殓忌日里没有，《臞仙肘后神枢》说忌');
     const c = eventMonth('2026-12', 'chubin').days.find((x) => x.date === '2026-12-25')!.cautions.find((x) => x.startsWith('收日：'))!;
     expect(plainLine(c)).not.toContain('歌诀');
     expect(plainLine('平日：宜平治道涂')).toContain('歌诀说'); // 真歌诀照旧

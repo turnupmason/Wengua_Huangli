@@ -23,19 +23,19 @@ describe('F1 丧事回避名目、「请师傅」一种说法', () => {
     expect(all).not.toMatch(/（的呼）|值「婿」|的婿|女夫|每九年一轮/);
   });
   it('家庭版那一句和「没有算」的几句都说「在意的可以再请懂行的人看」，不叫人找师傅', () => {
-    for (const s of [HUIBI_HOME, HUIBI_HOME_CHULING]) expect(s).toMatch(/按自家习惯；在意的可以再请懂行的人看）$/);
+    for (const s of [HUIBI_HOME, HUIBI_HOME_CHULING]) expect(s).toMatch(/按自家习惯）$/);
     const anzang = monthCautions('anzang', '2027-02').map(shown).join('｜');
-    expect(anzang).toContain('勾绞、土禁、八座冰消这几样讲究这里没算，在意的可以再请懂行的人看');
+    expect(anzang).toContain('勾绞、土禁、八座冰消没有列入');
     expect(anzang).not.toMatch(/请师傅/);
     // v2-T2 认亲结拜页顶
-    expect(judge('jiebai', '2026-12-20').cautions.map(shown).join()).toContain('五离、八绝、天败这几样这里没算，在意的可以再请懂行的人看');
+    expect(judge('jiebai', '2026-12-20').cautions.map(shown).join()).toContain('五离、八绝、天败没有列入');
   });
 });
 
 describe('F2 页顶不出「这天」「伪说」', () => {
   it('天贼、红纱、披麻、正绝烟火这几句纯说明照旧是 S 类（页顶说一次），读出来不带「这天」「伪说」，也不两个冒号连着', () => {
     const cs = [...monthCautions('anzang', '2027-02'), ...monthCautions('banjia', '2027-04'), ...monthCautions('zhuangxiu', '2027-03')].filter((c) => tipKind(c) === 'S');
-    const want = ['天贼日各书排得不一样', '「红纱日」', '「正绝烟火」'];
+    const want = ['《协纪辨方书》《星历考原》把天贼日排在别的日子', '「红纱日」', '「正绝烟火」'];
     for (const w of want) expect(cs.some((c) => c.startsWith(w)), w).toBe(true);
     for (const c of cs.filter((x) => want.some((w) => x.startsWith(w)))) {
       expect(shown(c), c).not.toMatch(/这天|伪说|^《剋择讲义》：[^：]+：/);
