@@ -130,7 +130,7 @@ export async function cutMonths(after: string, n = 6): Promise<{ date: string; s
     const late = first ? undefined : await eveCut(can.filter((d) => !off(d) && !zheng(d)));
     const yue = first || late ? undefined : (await wkend(can.filter((d) => off(d) && zheng(d)))) ?? await eveCut(can.filter((d) => !off(d) && zheng(d)));
     const ban = (d: string) => /[六日]/.test(weekOf(d)) && !off(d); // 周末调休上班（N16i-3）
-    const x = first ?? (late ? { ...late, why: `${mon}没有合适的周末，给的${ban(late.date) ? '那天调休上班，下班后去' : '是下班后能去的平日'}` } : yue && { ...yue, why: `${mon}那天还在正月，家里讲究的跳过${ban(yue.date) ? '；那天调休上班，下班后去' : ''}` });
+    const x = first ?? (late ? { ...late, why: `${mon}没有合适的周末，挑的是${ban(late.date) ? '调休上班那天，下班后去' : '平日，下班后能去'}` } : yue && { ...yue, why: `${mon}那天还在正月，家里讲究的跳过${ban(yue.date) ? '；那天调休上班，下班后去' : ''}` });
     if (!x) continue;
     last = x.date;
     out.push(x);

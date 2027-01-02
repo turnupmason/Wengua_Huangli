@@ -51,7 +51,7 @@ describe('别的几条', () => {
       await press(c, /^就挑\d+月\d+日/); await press(c, /^就定这天$/);
       t = Z(c.textContent);
     });
-    expect(t).toMatch(/面试已定\d+月\d+日/);
+    expect(t).toMatch(/面试已定(\d{4}年)?\d+月\d+日/);
   }, 60_000);
   it('32h-6：面完的当晚，首页不说考试两边的钟点，也不再叫他照时间去', async () => {
     const ls = { 'huangli.picked.v1': { kaoshi: ['2027-01-05'] }, 'huangli.picked.info.v1': { 'kaoshi|2027-01-05': { n: '面试' } } };
@@ -77,7 +77,8 @@ describe('别的几条', () => {
     for (const [at, ask] of [['2027-01-21T07:00', true], ['2027-01-21T21:40', false]] as const) { const p = await open(at, H, ls); expect(Z(p.txt).includes('我几点出家门'), at).toBe(ask); }
   }, 60_000);
   it('N36h-P3：宜栏的「（按你算）」跟在事项名后面，不另起一行，也不和老叫法排成两截', async () => {
-    const p = await open('2027-01-09T08:20', '#/today', {}, undefined, '1995-08-15'); await settle(p.el);
+    const p = await open('2027-01-11T08:20', '#/today', {}, undefined, '1995-08-15'); // 1.43.0 换例：1月9日宜栏没有按生日多出来的了
+    await settle(p.el);
     const own = [...p.el.querySelectorAll('.is-yi li')].filter((x) => /（按你算）/.test(x.textContent ?? ''));
     expect(own.length).toBeGreaterThan(0);
     for (const x of own) { expect(x.querySelector('.leaf-yi-tip')).toBeNull(); expect(x.querySelectorAll('small')).toHaveLength(1); }
@@ -90,7 +91,7 @@ describe('别的几条', () => {
   });
 });
 
-// r03h-P3：320 宽、超大字，「每晚 9 点说一声」和两颗钮放不下时，钮成组折到第二行，不压字（文字块不许缩到比字还窄）
+// r03h-P3：320 宽、超大字，「每晚 9 点提醒我」和两颗钮放不下时，钮成组折到第二行，不压字（文字块不许缩到比字还窄）
 it('每天说一声那格：两颗钮包成一组，字那块不缩', async () => {
   const css = (await import('node:fs')).readFileSync('src/ui/ForMe.css', 'utf8'), tsx = (await import('node:fs')).readFileSync('src/ui/TodayExtras.tsx', 'utf8');
   expect(css).toMatch(/\.fm-remind\.is-ask > p \{[^}]*min-width: min-content/);

@@ -44,9 +44,9 @@ export async function dailyIcs(eve: boolean, after = ''): Promise<IcsDay[]> {
   const xs = (await planned({ daily, ta: 'off' }, days, await myTalks(days))).filter((n) => n.at.endsWith(daily)).map((n) => ({ n, d: plus(n.at.slice(0, 10), eve ? 1 : 0) })).filter(({ d }) => d > after && !own.has(d)).slice(0, 30);
   if (!xs.length) return [];
   return [...xs.map(({ n, d }): IcsDay => {
-    const [head, ...rest] = n.daily ? cutAfter(n.body.replace('往后的，打开一下 App 才接着说。', ''), '。') : [n.title, n.body]; // 出车那天是另一条
+    const [head, ...rest] = n.daily ? cutAfter(n.body.replace('打开一次 App，后面的才会接着提醒。', ''), '。') : [n.title, n.body]; // 出车那天是另一条
     return { ...at(d), title: (!eve ? head.replace(/^今天(?![是冲])/, '') : /明天|后天/.test(head) ? head : `明天${head}`).replace(/。$/, ''), note: rest.join(''), url: `${shareBase()}${n.hash.startsWith('#/pick') ? n.hash : `#/today?d=${d}&from=cal&me=1${n.hash.includes('why=1') ? '&why=1' : ''}`}` };
-  }), { ...at(plus(xs.at(-1)!.d, 1)), title: `这 ${xs.length} 句说完了，点开再放 30 天`, url: `${shareBase()}#/tixing?to=day&from=cal` }];
+  }), { ...at(plus(xs.at(-1)!.d, 1)), title: '日历里的提醒到今天为止，点开再加 30 天', url: `${shareBase()}#/tixing?to=day&from=cal` }];
 }
 export const pickedIcs = (picks: Pick<Coming, 'name' | 'date' | 'event' | 'hash' | 'every'>[], jia: Jia): Promise<IcsDay[]> => Promise.all(picks.map(async ({ name, date, event, hash, every }) => {
   if (memoOf({ name, event, every }) && /^#\/today\?d=/.test(hash)) return memoIcs({ name, date, every }); // 发工资、出成绩：和首页那颗放的是同一条

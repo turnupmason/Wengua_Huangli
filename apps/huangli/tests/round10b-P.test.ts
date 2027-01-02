@@ -1,7 +1,7 @@
 /** 第十轮复测 P 组（选日子）：同一个结论只从一处算，扫整年核。 */
 import { readFileSync } from 'node:fs';
 import { answerTeaser, calCells, eventMonth, leafAnswer, leafOf, yearCount } from '../server/almanac';
-import { isJiDay } from '../src/domain/digest';
+import { commonYi, isJiDay } from '../src/domain/digest';
 import { todayShare } from '../src/domain/todayShare';
 import { kzRow } from '../src/domain/booksSay';
 import { dayReason, leadReason, nearGood, orderMine, rowWhy, sujiSkip, whichDay } from '../src/domain/decisive';
@@ -10,9 +10,9 @@ import { searchEvents } from '../src/domain/eventSearch';
 import { holidayOf, isOfficeDay, type HolidayRegion } from '../src/domain/holidays';
 import { icsCalendar } from '../src/domain/ics';
 import { bestWhy, fewSay, hourAltDay } from '../src/domain/rank';
-import { leafTags, plainBooks, plainLead, plainVotes } from '../src/domain/plain';
+import { goodYi, leafTags, plainBooks, plainLead, plainVotes } from '../src/domain/plain';
 import { say } from '../src/domain/say';
-import { chongWang, EVENT_LIST, isGood, jumpDay, noHourDay, tierOf, type AlmanacJudgedData, type EventId } from '../src/domain/almanacShared';
+import { chongWang, EVENT_LIST, isGood, jumpDay, noHourDay, showLabel, tierOf, type AlmanacJudgedData, type EventId } from '../src/domain/almanacShared';
 
 const YEAR = Array.from({ length: 12 }, (_, i) => `2027-${String(i + 1).padStart(2, '0')}`);
 const scan = (e: EventId, couple?: object, zhu?: object): AlmanacJudgedData[] => YEAR.flatMap((m) => (eventMonth as (...a: unknown[]) => { days: AlmanacJudgedData[] })(m, e, couple, zhu).days);
@@ -101,9 +101,9 @@ describe('p15-N3：最近的好日子，免费预告和会员页是同一天', (
 });
 
 describe('p24-N2：日子好、时辰都和新人不合的，先说日子好，再给看哪天', () => {
-  it('五对新人扫一整年', () => {
+  it('六对新人扫一整年', () => { // 1.43.0 换例：补乙亥、丁丑一对（原五对只剩 3 天有别的日子可看）
     let hit = 0, alt = 0;
-    for (const [g, b] of [['丁丑', '乙亥'], ['甲戌', '丙子'], ['壬申', '癸酉'], ['己卯', '庚辰'], ['丙子', '丁丑']]) {
+    for (const [g, b] of [['丁丑', '乙亥'], ['甲戌', '丙子'], ['壬申', '癸酉'], ['己卯', '庚辰'], ['丙子', '丁丑'], ['乙亥', '丁丑']]) {
       const all = scan('jiaqu', { groom: g[1], bride: b[1], groomGz: g, brideGz: b }) as (AlmanacJudgedData & { few?: string })[];
       for (const d of all) {
         if (!d.few?.startsWith('＃') || !isGood(d) || tierOf(d) === '平') continue;
@@ -160,7 +160,7 @@ describe('p03-N2：月历空心点和当天那句「黄道日，但」同一个�
       expect(isJiDay(todayShare(leafAnswer(c.date) as never)), `${c.date} 绿点和「吉利的一天」要一样`).toBe(c.huangdao && !c.baishi && !c.soft);
       if (!c.huangdao || c.baishi) { expect(c.soft, c.date).toBeFalsy(); continue; }
       const l = leafOf(c.date);
-      expect(!!c.soft, c.date).toBe(!l.yi.length || /^黄道日，但/.test(leafTags(l)[0].text));
+      expect(!!c.soft, c.date).toBe(!commonYi(goodYi(l.yi, l.tiers).map(showLabel)).length || /^黄道日，但/.test(leafTags(l)[0].text)); // 2027-01-02：没有一件常办的大事，也不标绿
       if (c.soft) soft++;
     }
     expect(soft).toBeGreaterThan(5);
@@ -176,8 +176,8 @@ describe('v12-N6：括号里再带生肖的不拆成两半', () => {
 });
 
 describe('p11-N2：「吞胎」不吓人，看今年、看明年都一样说', () => {
-  it('先说不碍结婚，再写书里叫什么', () => {
-    for (const y of ['今年', '2027年']) expect(say(`${y}（未年）属牛的新娘犯白虎吞胎：旧俗说宜取太阳、麒麟星到宫、三合六合拱照或贵人登天时制化（整年只提醒）`)).toBe(`${y}（未年）有一条老讲究点到属牛的新娘，不碍结婚，照常办就行（书里叫「白虎吞胎」）`);
+  it('写明叫什么，接着说不碍结婚', () => {
+    for (const y of ['今年', '2027年']) expect(say(`${y}（未年）属牛的新娘犯白虎吞胎：旧俗说宜取太阳、麒麟星到宫、三合六合拱照或贵人登天时制化（整年只提醒）`)).toBe(`${y}（未年）属牛的新娘逢「白虎吞胎」，是条老讲究，不碍结婚，照常办就行`);
   });
 });
 

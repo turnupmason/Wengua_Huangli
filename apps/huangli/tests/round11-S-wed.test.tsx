@@ -25,5 +25,5 @@ it('搜「过大礼」点进婚嫁日课，还没选生肖：过大礼照样给�
   render(<ProView query={`c=${c.id}`} entitlement="free" onRetryEntitlement={() => {}} />);
   await vi.waitFor(() => expect(document.body.textContent).toMatch(/「纳采」[\s\S]*2月20日/), 4000);
   expect(asked).not.toContain('jiaqu');
-  expect(document.body.textContent).not.toContain('这次没取到');
+  expect(document.body.textContent).not.toContain('这次没加载出来');
 });

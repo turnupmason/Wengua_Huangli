@@ -11,7 +11,7 @@ describe('G-57 纳采与安床同一天', () => {
   it('同一天不提醒，纳采晚于安床仍提醒', () => {
     // 第八轮 K2-5（z5-B7）：同一天给一句提醒（一般先过大礼再安床，按当地习惯同一天也可以），不当排反
     expect(orderWarnings('marriage', at({ nacai: '2027-03-10', anchuang: '2027-03-10' })).map((x) => x.text)).toEqual(['纳采（过大礼）和安床定在同一天（3月10日）：一般先过大礼、再安床，按当地习惯同一天办也可以。']);
-    expect(orderWarnings('marriage', at({ nacai: '2027-03-11', anchuang: '2027-03-10' }))[0].text).toContain('过大礼（纳采）应早于安床');
+    expect(orderWarnings('marriage', at({ nacai: '2027-03-11', anchuang: '2027-03-10' }))[0].text).toContain('纳采（过大礼）应早于安床');
   });
 });
 

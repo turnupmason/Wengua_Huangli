@@ -93,11 +93,11 @@ describe('K20 补：宝宝的事「最好」只给等级最高那天，免费、
       });
     }
   }
-  it('k18 原例：满月酒 12/11 次吉是最近能用，不是最好', () => {
+  it('k18 原例：满月酒 12/12 次吉是最近能用，不是最好', () => { // 1.43.0：原来的 12/11「地和」不再算票，成了凶；最近能用的换成 12/12
     const { near, tierBest } = bests('manyue', k18, '2026-12');
-    expect(near.date).toBe('2026-12-11');
+    expect(near.date).toBe('2026-12-12');
     expect(tierOf(near)).toBe('次吉');
-    expect(tierBest.map((d) => d.date)).not.toContain('2026-12-11');
+    expect(tierBest.map((d) => d.date)).not.toContain('2026-12-12');
   });
   it('列表标题：按远近排的不说「好的在前」（源码）', () => {
     const src = pickSource;

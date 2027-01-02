@@ -94,7 +94,7 @@ const TAG: Record<Tone, string> = { ji: '宜', xiong: '不宜', ping: '平' }; /
 const SPECIAL_SAY: Record<string, string> = { 甘露日: '又逢「甘露日」，经里说宜学道、礼佛', 金刚峰日: '又逢「金刚峰日」，经里说宜做刚猛的事', 罗刹日: '又逢「罗刹日」，经里说少办大事，真要办的看选日子' };
 
 /** 闰月经书没说怎么取（B056 卷上 P5–P7、卷下 P20、P22 推法全文都没有；docs/sources/books/B056.md S6-37），这里按所闰的那个月算——照实告诉人（D-0047 第 6 条）。 */
-const LEAP_SAY = '经书没说闰月怎么算，这里按所闰的那个月算';
+const LEAP_SAY = '经书没说闰月怎么算，就按同名的那个月算';
 /** 本命宿怎么推的一句。 */
 function howSay(p: Person) {
   const n = p.d - 15;
@@ -110,7 +110,7 @@ function DayPart({ f, who, again = false }: { f: DayFor; who: string; again?: bo
         <li>{tidy(`卷下：${f.xia}`)}</li>
         {f.also && <li>{tidy('卷下又一说：命、胎、危、坏这几位的日子，不宜出行、剃头、裁衣、剪指甲。')}</li>}
       </ul>
-      {f.pos.name === '业' && <p>{tidy('两卷说法相反，结论就不偏哪一边，照常过；另一部书《选择》和卷上一样。')}</p>}
+      {f.pos.name === '业' && <p>{tidy('两卷说法相反，照常过就好；《选择》说的和卷上一样。')}</p>}
     </>
   );
 }
@@ -286,8 +286,8 @@ export default function SuyaoTool() {
                   <p>{tidy(`对方生于${cn(res.b.date)}，农历${res.b.text}，本命宿是${res.b.xiu}宿${res.b.leap ? `（${LEAP_SAY}）` : ''}。从本人的本命宿往后数，对方落在「${rel.bInA.name}」位；反过来，本人落在对方的「${rel.aInB.name}」位。`)}</p>
                   {res.a.xiu === res.b.xiu && <p>{tidy('你们俩是同一宿，互为「命」位。')}</p>}
                   <ul className="dj-list">
-                    <li>{tidy(`《宿曜经》：两人互相落在${GOOD(calc.now!.JIAO_JING)}这几位的，可以结交${rel.jing ? '。你们两边都在这几位。' : '；你们不是两边都在这几位。'}`)}</li>
-                    <li>{tidy(`《选择》只算${GOOD(calc.now!.JIAO_XUANZE)}${rel.xuanze === rel.jing ? '，结论一样。' : rel.xuanze ? '。按它，你们两边都在这几位。' : '；按它，你们不是两边都在这几位。'}`)}</li>
+                    <li>{tidy(`《宿曜经》：两人互相落在${GOOD(calc.now!.JIAO_JING)}这几位的，可以结交${rel.jing ? '。你们两边都在这几位。' : '；你们只有一边在，或者都不在。'}`)}</li>
+                    <li>{tidy(`《选择》只算${GOOD(calc.now!.JIAO_XUANZE)}${rel.xuanze === rel.jing ? '，结论一样。' : rel.xuanze ? '。照这部书，你们两边都在这几位。' : '；照这部书，你们只有一边在，或者都不在。'}`)}</li>
                   </ul>
                   <p>{tidy(kin ? '书里这一节讲的是交朋友；一家人处得好不好，还是看平日。' : '这里讲的是交朋友合不合，不是婚配；两人怎样相处，还是看平日的为人。')}</p>
                 </More>

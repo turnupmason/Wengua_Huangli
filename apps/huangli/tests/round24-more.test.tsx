@@ -85,7 +85,7 @@ describe('收一批小毛病', () => {
   });
   it('从日历点回来、点了「记回来」，接着能填生日（N29d-2）', async () => {
     const act = async (c: HTMLElement) => { for (let i = 0; i < 40; i++) { const b = [...c.querySelectorAll('button')].find((x) => /记回来/.test(x.textContent ?? '')); if (b) { b.click(); break; } await new Promise((r) => setTimeout(r, 100)); } await new Promise((r) => setTimeout(r, 600)); };
-    expect((await see('#/today?d=2027-01-14&n=考试出成绩&from=cal', { tag: 'r24-memo', act })).face.join('\n')).toMatch(/以前填过生日的，也填回来/);
+    expect((await see('#/today?d=2027-01-14&n=考试出成绩&from=cal', { tag: 'r24-memo', act })).face.join('\n')).toMatch(/以前填的生日，也补上/);
   }, 60000);
 });
 

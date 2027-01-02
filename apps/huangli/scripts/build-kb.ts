@@ -11,8 +11,7 @@
 import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildIndex, builtToJson, dreamIndex, menglinParts } from '../server/knowledge';
-import { cleanDoc } from '../src/domain/dianjiClean';
+import { buildIndex, builtToJson, dreamIndex, menglinParts, shownDoc } from '../server/knowledge';
 import { docsFiles, docsRoot } from './docsFiles';
 
 const out = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '../dist/kb');
@@ -21,7 +20,7 @@ await mkdir(path.join(out, 'book'), { recursive: true });
 const built = await buildIndex(docsFiles);
 const json = builtToJson(built);
 const books: Record<string, Record<string, string>> = {};
-for (const [p, id] of Object.entries(json.bookOf)) (books[id] ??= {})[p] = cleanDoc(await docsFiles.read(p), json.titles, p);
+for (const [p, id] of Object.entries(json.bookOf)) (books[id] ??= {})[p] = await shownDoc(docsFiles, json.titles, p);
 for (const [id, docs] of Object.entries(books)) {
   await writeFile(path.join(out, 'book', `${id}.json`), JSON.stringify(docs));
   for (const [p, t] of Object.entries(docs)) {

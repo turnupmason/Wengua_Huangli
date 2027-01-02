@@ -174,7 +174,7 @@ async function freePro(page, ctx) {
   assert(/四柱：\S+年 \S+月 \S+日 \S+时/.test(sheet) && /干支：\S+年 \S+月 \S+日(?! \S+时)/.test(sheet), '日课表印四柱（定了时辰的到时；没定的叫「干支」，到日为止）');
   // 第五轮 G-69：「回避」改「当天宜谨慎」，与选日子、分享一致
   // 第八轮 K13-4、R12：和今日页同一套正冲名单（两个干支），九十岁以上不列
-  assert(/冲\S（\S\S、\S\S正冲），煞[东南西北]，属\S [\d、]+ 岁者当天宜谨慎/.test(sheet), `日课表印冲某煞某方与岁数（G-06）：${(sheet.match(/冲\S（[^\n]{0,40}/) || [''])[0]}`);
+  assert(/冲\S（\S\S、\S\S正冲），煞[东南西北]，属\S [\d、]+ 岁的人当天多留意/.test(sheet), `日课表印冲某煞某方与岁数（G-06）：${(sheet.match(/冲\S（[^\n]{0,40}/) || [''])[0]}`);
   const whyCells = await page.locator('.ps-table td[data-k="简要理由"]').allTextContents();
   assert(whyCells.every((t) => !/^(上吉|次吉|平|凶|大凶)/.test(t) && !/煞|利月|九星/.test(t)), `客户单不印等级、不印带煞的理由（G-09）：${whyCells.join(' | ')}`);
   assert(sheet.includes('双方家长都方便（示例）') && sheet.includes('馆址：某某路某号（虚构）') && (await page.locator('.print-sheet [aria-label="盖章处"]').count()) === 1, '客户单印师傅改过的理由、馆址与盖章处（G-09、G-32）');
@@ -185,7 +185,7 @@ async function freePro(page, ctx) {
   assert(!INTERNAL.test(sheet), '日课表不出内部用语');
   const rowDates = dates((await page.locator('.ps-table tbody tr:not(.ps-end)').allTextContents()).join(' ')); // 第三十批 7-8：落款成了表格最后一行（tr.ps-end），不算进各件事的日期
   assert(rowDates.join() === [...rowDates].sort().join(), `客户日课表按日期先后排：${rowDates.join(' ')}`);
-  assert(/属\S [\d、]+ 岁者当天宜谨慎/.test(sheet) && !sheet.includes('先后次序'), '客户日课表印冲煞（宜谨慎），不印先后次序提醒');
+  assert(/属\S [\d、]+ 岁的人当天多留意/.test(sheet) && !sheet.includes('先后次序'), '客户日课表印冲煞（宜谨慎），不印先后次序提醒');
   assert((await page.locator('.print-sheet').getByText('某师傅').count()) === 1, '署名只印一次');
   // 手机上整张 A4 按屏宽缩小：不横向滚动，纸宽不超过屏宽
   const box = await page.locator('.print-sheet').boundingBox();

@@ -15,6 +15,6 @@ describe('撕页底部白话解释', () => {
       expect(explainZibai(star)).toContain(ji === '平' ? '书上没说好坏' : `值${ji}星`);
     }
   });
-  it('未日的服药旧说不作医疗建议', () => expect(explainPengzu('乙未')).toContain('请遵医嘱'));
+  it('未日的服药旧说不作医疗建议', () => expect(explainPengzu('乙未')).toContain('吃药听医生的'));
   it('旺相', () => expect(explainWangxiang('甲日相于亥月')).toContain('「甲」属木，在亥月得到当月之气的生扶'));
 });

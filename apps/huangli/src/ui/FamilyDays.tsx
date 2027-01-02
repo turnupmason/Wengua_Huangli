@@ -262,7 +262,7 @@ export function FamilyDays() {
         {said && !on && <div ref={sayAt}><p role="status">{tidyUser(said)}</p></div>}
         {open !== 'share' && <>{picked && <RemindMe kind="picked" how="到日子说一声" />}
         {/* 没开的一直能开（N26-7），开着的一直写在这儿，能一下关掉（N14-1：默认替他开的，要看得见） */}
-        {list.length > 0 && (hasNativeBridge() ? !picked && <RemindMe kind="birth" how={list.every((x) => x.kind === 'god') ? '前一晚 8 点说一声' : undefined /* 只记了拜的神（N15f-4） */} /> : said && <KeepNote cal={cal} />)}
+        {list.length > 0 && (hasNativeBridge() ? !picked && <RemindMe kind="birth" how={list.every((x) => x.kind === 'god') ? '前一晚 8 点提醒我' : undefined /* 只记了拜的神（N15f-4） */} /> : said && <KeepNote cal={cal} />)}
         {list.length > 0 && (!said || hasNativeBridge()) && (fresh.length ? <CalendarButton key={cal.label} {...cal} /> : <p><small>{tidy('都加到日历了。')}</small><button type="button" className="dj-inline" onClick={() => setHad([])}>再加一次</button></p>)}</>}
         </div>
       </section>

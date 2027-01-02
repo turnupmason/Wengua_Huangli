@@ -90,7 +90,7 @@ export function BackBy({ today, none = '' }: { today: string; /** 没定哪天�
   if (r.ask) return <div className="next-thing"><div className="next-ask" role="group" aria-label="回程哪天"><p>{tidyUser(`${mdOf(r.on)}${r.by}，这趟是去办这件事的吗？`)}</p><div className="home-acts"><button type="button" onClick={() => ans(true)}>是，办完再回</button><button type="button" onClick={() => ans(false)}>不是，得赶回来</button></div></div></div>;
   return (
     <div className="next-thing"><div className="next-ask" role="group" aria-label="回程哪天">
-      <p>{tidyUser(r.there ? `${mdOf(r.on)}${r.by}，办完再回：${r.days.map((x) => `${when(x.date)}${/吉/.test(x.tier) ? '合适' : x.tier === '平' ? '也走得' : '轻一些'}`).join('，')}${r.days.length ? '；' : ''}有票的照常回。` : `${mdOf(r.on)}${r.by}，${r.days.length && r.days[0].tier !== '凶' ? `赶在前头回来：${r.days.map((x) => `${when(x.date)}${/吉/.test(x.tier) ? '合适' : '也走得'}`).join('，')}。` : `前头这几天都不算好${r.days.length ? `，${r.days.map((x) => when(x.date)).join('、')}轻一些` : ''}；票买好了的照常回。`}`)}</p>
+      <p>{tidyUser(r.there ? `${mdOf(r.on)}${r.by}，办完再回：${r.days.map((x) => `${when(x.date)}${/吉/.test(x.tier) ? '合适' : x.tier === '平' ? '也走得' : '相对好一点'}`).join('，')}${r.days.length ? '；' : ''}有票的照常回。` : `${mdOf(r.on)}${r.by}，${r.days.length && r.days[0].tier !== '凶' ? `赶在前头回来：${r.days.map((x) => `${when(x.date)}${/吉/.test(x.tier) ? '合适' : '也走得'}`).join('，')}。` : `前头这几天都不算好${r.days.length ? `，${r.days.map((x) => when(x.date)).join('、')}相对好一点` : ''}；票买好了的照常回。`}`)}</p>
       {r.days.length > 0 && <div className="home-acts">{r.days.map((x) => <button key={x.date} type="button" onClick={() => setSaid(fixDay('chuxing', x.date, '返程') ? `记好了，${when(x.date)}回。首页会倒数。` : NO_SAVE)}>{`就定${mdOf(x.date)}回`}</button>)}</div>}
     </div></div>
   );
@@ -101,11 +101,11 @@ export const babyOn = () => hasNativeBridge() && !readRemind().birth && readAsk(
 export function BabyAsk() {
   const [off, setOff] = useState(() => !babyOn()), [set, setSet] = useState(false), [no, setNo] = useState(false);
   if (no) return <p role="alert"><NoNotify /></p>; // 点了不允许的：原来什么也不说，按钮像坏了（2026-12-24 走查）
-  if (set) return <p role="status">{tidy('好，到时说一声。')}</p>;
+  if (set) return <p role="status">{tidy('好，到时候提醒你。')}</p>;
   return off ? null : (
     <div className="next-ask" role="group" aria-label="宝宝的日子">
-      <p>{tidy('往后每满一个月翻一下接种本，还有百日、周岁，要不要到时说一声？')}</p>
-      <div className="home-acts"><button type="button" onClick={() => void turnOn({ birth: true }).then((ok) => (ok ? setSet : setNo)(true))}>到时说一声</button><button type="button" className="is-quiet" onClick={() => { putAsk('baby', 'x'); setOff(true); }}>不用了</button></div>
+      <p>{tidy('往后每满一个月翻一下接种本，还有百日、周岁，要不要到时提醒你？')}</p>
+      <div className="home-acts"><button type="button" onClick={() => void turnOn({ birth: true }).then((ok) => (ok ? setSet : setNo)(true))}>到时提醒我</button><button type="button" className="is-quiet" onClick={() => { putAsk('baby', 'x'); setOff(true); }}>不用了</button></div>
     </div>
   );
 }
@@ -127,9 +127,9 @@ export function NianNext({ today }: { today: string }) {
     <div className="next-ask" role="group" aria-label="过年">
       <p>{tidy(eve ? `除夕是${when(g.eve)}。${eve}。给家里打个电话？` : `除夕还有 ${gap(g.eve, today)} 天，${when(g.eve)}${small ? `；小年 ${when(small.date)}` : ''}。`)}</p>
       {call && (hasNativeBridge() ? <RemindMe kind="call" day={call.on} /> : <CallCal x={call} done={done} />)}
-      {!eve && hasNativeBridge() && !readRemind().fest && !set && !no && <div className="home-acts"><button type="button" onClick={() => void turnOn({ fest: true }).then((ok) => (ok ? setSet : setNo)(true))}>过节前说一声</button></div>}
+      {!eve && hasNativeBridge() && !readRemind().fest && !set && !no && <div className="home-acts"><button type="button" onClick={() => void turnOn({ fest: true }).then((ok) => (ok ? setSet : setNo)(true))}>过节前提醒我</button></div>}
       {no && <p role="alert"><NoNotify /></p>}
-      {set && <p role="status">{tidy('好，到时说一声。')}</p>}
+      {set && <p role="status">{tidy('好，到时候提醒你。')}</p>}
       <p><a href="#/guonian" onClick={done}>{withGo(gap(g.eve, today) < 40 /* 和过年安排同一个条件：没到日子那一段还没有（p13-L2） */ ? '哪天做什么、年前哪天宜理发' : '过年哪天做什么')}</a></p>
       <button type="button" className="is-quiet" onClick={() => { done(); setOff(true); }}>不用了</button>
     </div>

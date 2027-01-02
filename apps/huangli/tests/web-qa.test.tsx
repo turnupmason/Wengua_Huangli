@@ -91,13 +91,13 @@ it('会员查询中打开指定日期，不显示开通会员', async () => {
   expect(view.container.textContent).not.toContain('开通会员');
 });
 
-it('搬家、开业、理发的官网示例与当前规则一致，家用版不承诺印日等级', () => {
+it('搬家、开业、祭祀的官网示例与当前规则一致，家用版不承诺印日等级', () => {
   const html = readFileSync(resolve(__dirname, '../../../site/huangli/index.html'), 'utf8');
-  const tiers = almanac.oftenOf('2027-04-17', 1, [{ e: 'banjia' }, { e: 'kaiye' }, { e: 'titou' }]).days[0].tiers;
+  const tiers = almanac.oftenOf('2027-04-17', 1, [{ e: 'banjia' }, { e: 'kaiye' }, { e: 'jisi' }]).days[0].tiers;
   // 第三十三批：等级写在「五等里定哪一等」那一排上
-  ['move', 'open-shop', 'haircut'].forEach((id, i) => expect(html.split(`<div class="verdict" id="${id}"`)[1].split('class="ml"')[0]).toContain(`<li aria-current="true">${tiers[i].tier}</li>`));
+  ['move', 'open-shop', 'worship'].forEach((id, i) => expect(html.split(`<div class="verdict" id="${id}"`)[1].split('class="ml"')[0]).toContain(`<li aria-current="true">${tiers[i].tier}</li>`));
   // 第十轮 p35-N2：婚嫁那张示例卡删了
-  expect(html).toContain('客户单和家用版上不印等级');
+  expect(html).toContain('等级和每部书的说法，留在自己的核对单上');
 });
 
 it('求子节气提醒含前后第五天，不含第六天，冬至取当年', () => {
@@ -140,7 +140,7 @@ it('专题页缓存读写失败仍返回结果，北京午夜前限制缓存时�
   const request = new Request('https://example.test/zeri/qiusi');
   const ok = await worker.fetch(request, env);
   expect(ok.status).toBe(200);
-  expect(ok.headers.get('Cache-Control')).toBe('public, max-age=10');
+  expect(ok.headers.get('Cache-Control')).toBe('public, max-age=10, s-maxage=10');
   expect(await ok.text()).toContain('12月24日');
   expect(cache.put).toHaveBeenCalledTimes(1);
   vi.spyOn(almanac, 'teaserOf').mockImplementation(() => { throw new Error('test'); });

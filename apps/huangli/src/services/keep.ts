@@ -58,6 +58,19 @@ export function clearMine() {
   }
 }
 
+/**
+ * 删「我家」时，别处顺手记下的同一批人的资料一起清（官网第二十四轮盲审：删完了，小儿关煞那次填的称呼、生日还在本机）。
+ * 每次都清：推算里填过的、没存的草稿、照家里算出来的缓存。all（一套都不剩了）：两位新人的生肖、合婚的出生年、过世的人的生日和坟的朝向也清。
+ */
+export function forgetForms(all: boolean) {
+  const forms = ['huangli.guansha.last', 'huangli.suyao.last', 'huangli.toolTrial.last', 'huangli.lastShan', 'huangli.jia.v1', 'huangli.jia.draft', 'huangli.jia.bad', 'huangli.sx'];
+  const people = ['huangli.couple', 'huangli.hunGz', 'huangli.wang', 'huangli.fen'];
+  const hold = ['huangli.ent.last', 'huangli.trial.used', 'huangli.after-sign-in', 'huangli.keep.v1']; // 会员、登录、存到账号的状态，和家里的人无关
+  for (const s of [localStorage, sessionStorage]) for (const k of Object.keys(s)) {
+    if (forms.includes(k) || k.startsWith('huangli.who:') || (all && people.includes(k)) || (k.startsWith('huangli.') && kindOfKey(k) === 'cache' && !hold.includes(k))) s.removeItem(k);
+  }
+}
+
 // ---------------------------------------------------------------- 拆成一条一条
 
 export type Vals = Map<string, unknown>;
@@ -274,8 +287,9 @@ const muteItem = (id: string, v: unknown): unknown => {
   swapped++;
   return Object.fromEntries(Object.entries(v).filter(([k, x]) => !((k === 'n' || k === 'j') && sos(x))));
 };
-/** 还没到的生日就是预产期：等于写明家里有孕妇，和「家有孕妇」一样不进账号；到了那天才当孩子的生日存。 */
-const unborn = (path: string[], v: unknown) => path[1] === 'kids' && String((v as { birth?: string }).birth) > ymd(new Date());
+/** 还没到的生日就是预产期：等于写明家里有孕妇，和「家有孕妇」一样不进账号；到了那天才当孩子的生日存。
+ *  还勾着「家有孕妇」的，日子过了也不当作已经出生：等填了宝宝哪天出生（勾就去掉了），或过了六周（homeLine bornAsk 问到那时）才存（官网第二十九轮盲审 k30）。 */
+const unborn = (path: string[], v: unknown) => { if (path[1] !== 'kids') return false; const { sets } = loadStore(); return String((v as { birth?: string }).birth) > ymd(new Date(Date.now() - (sets[setKeys(sets).indexOf(path[0])]?.pregnant ? 42 * 864e5 : 0))); };
 /** 不进账号的：替客户存的那套和它的日子，像求助的那几天，预产期，还有 homeOnly。 */
 const localOnly = (id: string, v: unknown) => { const { key, path } = parseId(id)!; return homeOnly(id) || saidDay(id) || (key === 'jia' ? isClient(path[0]) || unborn(path, v) : key === 'picked' && isClient((v as { j?: string }).j)); };
 /** 本机现在有的，全部（存成文件用）；给了 part 是能存到账号的那一份。 */
@@ -450,7 +464,7 @@ export function takeBack(f: KeepFile): { ok: boolean; notes: string[] } {
     if (r?.memoryOnly) { ok = false; notes.push('「我家」没能存进这台设备'); }
     else if (r) {
       if (r.added) notes.push(`「我家」添了 ${r.added} 套`);
-      if (r.over) notes.push(`有 ${r.over} 套没放进来（最多 ${MAX_SETS} 套，先删掉不用的再拿一次）`);
+      if (r.over) notes.push(`有 ${r.over} 套没放进来：最多放 ${MAX_SETS} 套，先删掉不用的再放一次`);
       if (r.invalidDates) notes.push(`${r.invalidDates} 个生日看不懂，请核对后补填`);
     }
   }
@@ -461,7 +475,7 @@ export function takeBack(f: KeepFile): { ok: boolean; notes: string[] } {
   const now = readLocalItems();
   notes.push(...describe([...add].filter(([id]) => now.has(id))).map((x) => `添了${x}`));
   const left = [...add].filter(([id]) => !now.has(id)).length;
-  if (left) notes.push(`有 ${left} 条没放进来（${bad.length ? '存储满了，或原来的资料读不出来' : '这台已经放满'}）`);
+  if (left) notes.push(`有 ${left} 条没放进来（${bad.length ? '存储满了，或原来的资料读不出来' : '这台设备已经存满'}）`);
   for (const [k, v0] of f.more) {
     const mine = readMore(k);
     let v = v0, quiet: Kept | undefined;

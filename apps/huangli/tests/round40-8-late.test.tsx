@@ -74,7 +74,7 @@ it('没到时点「看结果」：按钮说正在取；断网照实说、点重�
     await act(async () => { fireEvent.submit(form); });
     expect(btn().textContent, id).toMatch(/正在取…/); expect(btn().disabled).toBe(true);
     await release('lost');
-    expect(screen.getByRole('alert').textContent, id).toContain('没取到，网络可能断了或太慢');
+    expect(screen.getByRole('alert').textContent, id).toContain('没加载出来，网络可能断了或太慢');
     net.s = 'hold';
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: '重试' })); });
     expect(btn().textContent, id).toMatch(/正在取…/);
@@ -167,10 +167,10 @@ it('解梦：认急事的那套没到就点「解梦」，号码先摆着、不�
   expect(out().textContent).not.toMatch(/老书|只看这/);
   await release('lost');
   expect(calls()).toBeGreaterThan(0);
-  expect(out().textContent).toMatch(/没取到/);
+  expect(out().textContent).toMatch(/没加载出来/);
   net.s = 'ok';
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: '重试' })); });
-  await vi.waitFor(() => expect(out().textContent).not.toMatch(/没取到|正在查/), { timeout: 15000 });
+  await vi.waitFor(() => expect(out().textContent).not.toMatch(/没取到|没加载出来|正在查/), { timeout: 15000 });
   expect(calls()).toBeGreaterThan(0);
   expect(out().textContent).toContain('别一个人扛着');
 }, 30000);

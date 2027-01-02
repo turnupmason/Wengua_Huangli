@@ -113,7 +113,7 @@ export function useLeafTiers(leaf: AlmanacLeafData | null, date: string | null, 
   const at = (label: string, sk?: EventId | 'all') => {
     const id = EVENT_LIST.find((e) => e.label === label)?.id;
     const t = id && id !== sk && o.tierOn(id);
-    // none：这件事的时段里没有能用的时辰（交节当天，第七轮 J3），总评不说「照常」
+    // none：办这件事的钟点里没有能用的时辰（交节当天，第七轮 J3），总评不说「照常」
     return id && t && date ? { tier: t.tier, go: () => onPick(id, date), ...(t.none ? { none: true as const } : {}) } : undefined;
   };
   const f = (label: string) => at(label, skip);
@@ -177,7 +177,7 @@ export const tierSay = (t: string, ev?: EventId | 'all') => ((ev === 'manyue' ||
 export const goodSay = (tier: string, only: string, ev?: EventId | 'all') => (only && !/凶/.test(tier) ? `${tier === '平' ? '可考虑' : '可以办'}${only.startsWith('钟点挑') ? '；' : '，但'}${only}` : tierSay(tier, ev));
 /** 回归 A-33：这件事的时段里没有能用的时辰的「平」，不说「可考虑」。 */
 export const verdictOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'> & { cautions?: string[]; few?: string; date?: string; till?: number; best?: string }, ev?: EventId | 'all', /** 出远门避开几点（homePlan roadAt） */ road?: string) =>
-  tierOf(j) === '平' && (noHourDay({ cautions: j.cautions ?? [] }) || !!j.zonghe?.why?.some((w) => w.startsWith('这件事的时段里没有能用的时辰'))) ? noHourSay(ev, road) : ev && ev !== 'all' && !/凶/.test(tierOf(j)) && onlyNow(ev, j, onlyHours(j, ev)) ? goodSay(tierOf(j), onlyBest(onlyNow(ev, j, onlyHours(j, ev)), j.best, j.date), ev) : tierOf(j) === '平' && j.zonghe && !j.zonghe.no.length ? '可考虑，有些小不利'
+  tierOf(j) === '平' && (noHourDay({ cautions: j.cautions ?? [] }) || !!j.zonghe?.why?.some((w) => /^(这件事的时段里|办这件事的钟点里)没有能用的时辰/.test(w))) ? noHourSay(ev, road) : ev && ev !== 'all' && !/凶/.test(tierOf(j)) && onlyNow(ev, j, onlyHours(j, ev)) ? goodSay(tierOf(j), onlyBest(onlyNow(ev, j, onlyHours(j, ev)), j.best, j.date), ev) : tierOf(j) === '平' && j.zonghe && !j.zonghe.no.length ? '可考虑，有些小不利'
     // 第七轮 J2（x16 B4）：日子定死的事凶日又没有能用的时辰，不叫人「挑个好时辰」
     : ev && ev !== 'qiuyi' && FIXED_DAY.has(ev) && /凶/.test(tierOf(j)) && noHourDay({ cautions: j.cautions ?? [] }) ? `${VERDICT[tierOf(j)].replace('，另挑日子', '')}；时段里也没有能用的时辰，能改就改一天` : tierSay(tierOf(j), ev);
 /**
@@ -186,7 +186,7 @@ export const verdictOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'> & { cau
  */
 export function jielingOf(event: EventId | 'all', jd?: Pick<AlmanacJudgedData, 'cautions'> | null, f?: Pick<AlmanacLeafData, 'jieqi' | 'festival' | 'lunarLabel'> | null): string {
   const c = jd?.cautions.find((x) => /^这天是\S+：(按节令|做七的日子)/.test(x));
-  if (c) return /^这天是(\S+)：/.exec(c)![1];
+  if (c) return /^这天是(\S+?)：/.exec(c)![1];
   if (!jd && f && event === 'yanke' && YANKE_FEST.has(f.festival)) return f.festival;
   // D-0037 Q7 B：小年祭灶、正月初四到初八开市（免费按撕页的农历认，同 server folkNotes）
   if (!jd && f && (event === 'jizao' || event === 'kaiye')) return f.lunarLabel === '腊月廿三' || f.lunarLabel === '腊月廿四' ? folkFixedOf(event, 12, f.lunarLabel.endsWith('三') ? 23 : 24) : /^正月初[四五六七八]$/.test(f.lunarLabel) ? folkFixedOf(event, 1, 4 + '四五六七八'.indexOf(f.lunarLabel.slice(-1))) : '';

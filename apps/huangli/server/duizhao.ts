@@ -109,6 +109,8 @@ const yuejiYi = (event: EventId | undefined, f: DayFacts) => {
   return ns.includes('月忌日') && !ns.some((n) => n.startsWith('月破'));
 };
 
+/** 《臞仙》逐月吉凶日：天宁、地宁、人宁为上吉，天和、地和、人和为中吉，其余（建、破、天罡、河魁……）为凶（成化本神机鬼藏章序、《图书集成》本、《玉匣记》刻本三处同；D-0050 更正：此前两组录反）。 */
+export const quxianLevel = (g: string): '上吉' | '中吉' | '凶' => (/宁/.test(g) ? '上吉' : /和/.test(g) ? '中吉' : '凶');
 export function duizhaoOf(date: string, event?: EventId, f: DayFacts = dayFacts(date)): AlmanacDuizhao {
   const cell = MONTHS[String(f.monthNo)][f.ganzhi];
   const al = event ? ALIASES[event] : undefined;
@@ -116,7 +118,7 @@ export function duizhaoOf(date: string, event?: EventId, f: DayFacts = dayFacts(
   const books = ORDER.map((id) => {
     if (id === 'quxian') {
       const g = cell.quxian;
-      const level = /和/.test(g) ? '上吉' : /宁/.test(g) ? '中吉' : '凶';
+      const level = quxianLevel(g);
       return { id, title: BOOKS[id], short: SHORT[id], grade: `${g}（${level}）`, jishen: [], xiongshen: [], yi: [], ji: [], verdict: null as AlmanacDuizhao['books'][number]['verdict'], hits: [] as string[] };
     }
     const b = cell[id];
@@ -137,28 +139,30 @@ export function duizhaoOf(date: string, event?: EventId, f: DayFacts = dayFacts(
     const j35 = id === 'xieji' && event && J35[event] && verdict !== '忌' && b.j35?.includes(J35[event]!) ? J35[event] : undefined;
     if (j35) [verdict, hits] = ['宜', [j35]];
     // 剃头（剃胎头同判）：《鳌头》一票改按卷三剃头篇——篇中说忌的算忌；逐日表说忌的仍忌（从忌）；篇中说宜的算宜；都没说照逐日表（B-30）
-    let note: string | undefined = j35 ? `《协纪辨方书》卷三十五「${j35}」列了这天，算说可以` : verdict === '宜' && yy && (id === 'xieji' || id === 'zhuji') && !hit(b.yi, al ?? []).length ? '月表这天只写「诸事不宜」；卷十说月忌日宜祭祀、宴会、沐浴、整容剃头、求医疗病等十件事，这件事按卷十算说可以' : undefined;
+    let note: string | undefined = j35 ? `《协纪辨方书》卷三十五「${j35}」列了这天，所以算可以` : verdict === '宜' && yy && (id === 'xieji' || id === 'zhuji') && !hit(b.yi, al ?? []).length ? '月表这天只写「诸事不宜」；卷十说月忌日宜祭祀、宴会、沐浴、整容剃头、求医疗病等十件事，这件事照卷十，算可以' : undefined;
     if (id === 'aotou' && event === 'titou') {
       const t = aoTitou(f, cell.xieji.jishen);
       if (t.ji.length) [verdict, hits] = ['忌', [`剃头篇忌${t.ji.join('、')}`]];
       else if (verdict !== '忌' && t.yi.length) [verdict, hits] = ['宜', [`剃头篇：${t.yi.join('，')}`]];
       note = `按《鳌头通书》卷三专讲剃头的一篇（忌丙日、丁日、建日、破日和每月十五；所列吉日及逢天德、月德、黄道、益后、续世的日子为宜）：${
-        t.ji.length ? `这天逢${t.ji.join('、')}，算说不宜` : verdict === '忌' ? `${t.yi.length ? `这天${t.yi.join('，')}，但` : '篇中没说到这天，'}逐日表这天说不宜，从不宜` : t.yi.length ? `这天${t.yi.join('，')}，算说可以` : `篇中没说到这天；按它的逐日表，这天${verdict === '宜' ? '说可以' : '没有说宜也没有说忌'}`
+        t.ji.length ? `这天逢${t.ji.join('、')}，所以算不宜` : verdict === '忌' ? `${t.yi.length ? `这天${t.yi.join('，')}，但` : '篇中没说到这天，'}逐日表说这天不宜，所以算不宜` : t.yi.length ? `这天${t.yi.join('，')}，所以算可以` : `篇中没说到这天；按它的逐日表，这天${verdict === '宜' ? '说可以' : '没有说宜也没有说忌'}`
       }`;
     }
     // 1.28.0（D-0024 第 3 点，R-YXJ-1R0-003）：书里只写宜「破土」（开挖墓穴）、没写「安葬」的，不算说宜安葬（说忌破土的照算不宜）
     if ((event === 'anzang' || event === 'libei') && verdict === '宜' && !note && hits.length && hits.every((h) => !h.includes('葬'))) { // 董公「埋葬」也算说安葬（1.32.0，Q32 K3）
-      note = `这天书里宜「${hits.join('、')}」（开挖墓穴），没写「安葬」，不算说可以安葬`;
+      note = `这天书里宜「${hits.join('、')}」（开挖墓穴），没写「安葬」，不能算它说可以安葬`;
       [verdict, hits] = ['未提', []];
     }
     // 1.28.0（D-0024 第 2 点）：逐日宜忌栏没说到、干支细判点名说到这件事的，按细判记一票；只笼统说「百事皆吉」的不记，如实写出原话
     const xi = id === 'dong' && al && verdict === '未提' ? dongXi(event!, b) : null;
-    if (xi?.named) [verdict, hits, note] = [xi.v, [`干支细判：${b.xi}`], `这天${f.ganzhi}日逐日宜忌栏没说到；干支细判说：「${b.xi}」，${xi.v === '忌' ? '算说不宜' : '算说可以'}`];
-    else if (xi) note = `这天${f.ganzhi}日的干支细判只笼统说：「${b.xi}」，没点名这件事，不算票`;
+    if (xi?.named) [verdict, hits, note] = [xi.v, [`干支细判：${b.xi}`], `这天${f.ganzhi}日逐日宜忌栏没说到；干支细判说：「${b.xi}」，${xi.v === '忌' ? '所以算不宜' : '所以算可以'}`];
+    else if (xi) note = `这天${f.ganzhi}日的干支细判只笼统说：「${b.xi}」，没提这件事，不算票`;
     // 1.28.0（D-0024 第 1 点，R-YXJ-1R0-001）：《玉匣记》那一栏已用《鳌头通书》专门名单的，逐日表和专门名单合成一票，以专门名单为准
     const one = id === 'aotou' && !!event && AO_SLOT.has(event) && (verdict === '宜' || verdict === '忌');
-    if (one) note = `这部书的专门名单已在上面算了一票；逐日表这天${verdict === '宜' ? '说可以' : '说不宜'}，同一部书只算一票，以专门名单为准`;
-    return { id, title: BOOKS[id], short: SHORT[id], grade: null, jishen: b.jishen, xiongshen: b.xiongshen, yi: b.yi, ji: b.ji ?? [], verdict, hits, buyi: !!b.buyi && !(yy && id === 'xieji'), ...(note ? { note } : {}), ...(xi && !xi.named ? { xi: xi.v } : {}), ...(id === 'dong' && (verdict === '未提' || verdict === null) && b.zd ? { zd: b.zd } : {}), ...(one ? { one: true as const } : {}) };
+    if (one) note = `这部书专讲这件事的名单上面已经列了；它的逐日表说这天${verdict === '宜' ? '可以' : '不宜'}，以名单为准`;
+    // 1.43.0（R-YXJ-2G0-002）：《协纪》月表四个季月「土王用事后……巳、午日添母仓」，只影响同级先后
+    const jishen = (id === 'xieji' || id === 'zhuji') && f.tuWang && '巳午'.includes(f.zhi) && !b.jishen.includes('母仓') ? [...b.jishen, '母仓'] : b.jishen;
+    return { id, title: BOOKS[id], short: SHORT[id], grade: null, jishen, xiongshen: b.xiongshen, yi: b.yi, ji: b.ji ?? [], verdict, hits, buyi: !!b.buyi && !(yy && id === 'xieji'), ...(note ? { note } : {}), ...(xi && !xi.named ? { xi: xi.v } : {}), ...(id === 'dong' && (verdict === '未提' || verdict === null) && b.zd ? { zd: b.zd } : {}), ...(one ? { one: true as const } : {}) };
   });
   const gaps = books.filter((b) => b.verdict === '忌').map((b) => `《${b.short}》${b.hits.join('、')}`);
   return { monthNo: f.monthNo, ganzhi: f.ganzhi, mapped: !!al, books, gaps };

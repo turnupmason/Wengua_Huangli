@@ -427,7 +427,7 @@ export function DreamTool() {
   };
   const keepBtn = !locked && look !== 'mine' && !mine.some((x) => x.q === ran && x.date === dreamDate) && <p className="no-print" style={{ margin: 0 }}><button type="button" className="dj-inline" style={{ minHeight: 44 }} onClick={() => keepOnly(true)}>{withGo('先不解，只记着')}</button></p>;
   /** 「算好还是不好」「老书怎么说」两行；照书一样一样说的不评好坏。 */
-  const oldRows: [string, string][] = !found || quiet || dark || near || book ? [] : oldWait ? [...(mid ? [] : [['算好还是不好', late.net ? '没取到' : '正在翻老书…'] as [string, string]]), ['老书怎么说', late.net ? '没取到，点下面的「重试」。' : '马上就好…']] : [...(old.good && !mid ? [['算好还是不好', old.good] as [string, string]] : []), ...(/^老书里没有正好说到/.test(old.say) || (mid && LUCKY.test(old.say.replace(/老书/g, ''))) ? [] /* 书里没有的不用告诉他（p21c-4） */ : [['老书怎么说', old.say] as [string, string]])];
+  const oldRows: [string, string][] = !found || quiet || dark || near || book ? [] : oldWait ? [...(mid ? [] : [['算好还是不好', late.net ? '没加载出来' : '正在翻老书…'] as [string, string]]), ['老书怎么说', late.net ? '没加载出来，点下面的「重试」。' : '马上就好…']] : [...(old.good && !mid ? [['算好还是不好', old.good] as [string, string]] : []), ...(/^老书里没有正好说到/.test(old.say) || (mid && LUCKY.test(old.say.replace(/老书/g, ''))) ? [] /* 书里没有的不用告诉他（p21c-4） */ : [['老书怎么说', old.say] as [string, string]])];
   // 从典籍搜过来带着字的：会员直接给结果；免费的等他自己点「解梦」（不替他用掉一个）
   useEffect(() => { if (linked && !trial) go(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useReplay(() => { if (linked === undefined && !friend) go(); });
@@ -460,7 +460,7 @@ export function DreamTool() {
         </details>
       </Form>
       {/* 总评只在结果里出现一次；读屏只报一声「结果已列出」，不把总评念两遍（第四轮 I-02、L-37） */}
-      {staleDream && <p className="dj-lead" role="status">已收起上一次的解梦结果。重新解梦后可分享新结果。</p>}
+      {staleDream && <p className="dj-lead" role="status">上次的结果收起来了，再解一次就能分享新的。</p>}
       <Live say={staleDream || zhunStopped ? '' : sos || frame || soft === ran ? '' : english ? '目前只支持中文' : ready ? (ask && !feel ? '结果已列出，再说说醒来是什么感觉' : '解梦结果已列出') : ''} />
       <div ref={box} tabIndex={-1} className="dj-result" hidden={staleDream || zhunStopped}>
         {look === 'friend' && ready && (found || !!book?.list.length) && <p className="alm-state" role="note">{/* 放在结果框里：自动滚到结果时这句在最上面，不被顶栏盖住（r38h-3） */ tidy('原话写得更细，这里只按这几个字看，说法会差一点。想解自己的梦，点上面的「改」。')}</p>}

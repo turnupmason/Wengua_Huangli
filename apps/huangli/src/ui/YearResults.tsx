@@ -80,7 +80,7 @@ export function YearResults({ cert, data, all, days, event, today, label, span, 
           {/* 第五轮 F-78：标题说人话；F-29：「大门朝 X，房子坐的那一方」只说一次；F-35：印章写实际等级 */}
           <h3>如果不算「{reliefWhy.short}」{reliefN > 1 ? `这${reliefN === 2 ? '两' : reliefN}条` : '这一条'}，这些周末可以考虑（只作参考）</h3>{/* fix16 B3-18（y3）：和下面「如果不算这两条」同一说法、同一条数 */}
           <p className="alm-why-note">{tidy(["下面这些周末只犯了", reliefWhy.long, "，括号里是不算这一条时的结论；要不要办，可以请择日师看。"])}</p>
-          <ul>{relief.slice(0, 12).map((d) => row(d, `实际：凶（不算这一条时${d.tier}）`, '凶'))}</ul>
+          <ul>{relief.slice(0, 12).map((d) => row(d, `实际：凶（不算这一条，是「${d.tier}」）`, '凶'))}</ul>
         </>
       )}
       {downOne.length > 0 && (

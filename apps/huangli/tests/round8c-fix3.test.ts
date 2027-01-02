@@ -26,7 +26,10 @@ describe('today#6：通用月忌日理发、洗澡、看病不宜的，说出逢
   });
   // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说，小事只剩理发、看病、考试：全不宜的那天一句说完，原因在括号里
   it('2027-01-12：理发、看病逢「灾煞」（《协纪》灾煞同劫煞，忌剃头、求医）', () => {
-    expect(sumOf('2027-01-12')).toContain('大事小事都别专门挑（逢月忌；另逢天瘟、灾煞）；真有病照常看医生'); // 回归 rg3 z8-B2：各件逢的凶日不同时分开说，不把别件的凶日安到这件头上；理发是《剋择讲义》天瘟日压到凶的，和选日子结论同一主因
+    // 1.43.0：1 月 12 日「人宁」算一票宜，有的大事到了「平」，改说「最好另挑」，小事分开说；大事小事都不宜、合成一句的换 7 月 17 日
+    expect(leafOf('2027-01-12').smallWhy).toEqual({ titou: ['天瘟'], qiuyi: ['灾煞'], kaoshi: ['《玉匣记》'] });
+    expect(sumOf('2027-01-12')).toContain('大事最好另挑日子（逢月忌）；小事因为天瘟、灾煞也不宜；真有病照常看医生');
+    expect(sumOf('2027-07-17')).toContain('大事小事都别专门挑（逢月忌；另逢丁凶、灾煞）；真有病照常看医生'); // 回归 rg3 z8-B2：各件逢的凶日不同时分开说，不把别件的凶日安到这件头上；理发是《剋择讲义》天瘟日压到凶的，和选日子结论同一主因
   });
   it('2026-12-13：看病逢「大时」「河魁」，照常去；洗澡不说', () => {
     expect(leafOf('2026-12-13').smallWhy).toEqual({ muyu: ['河魁'], qiuyi: ['大时', '河魁'], kaoshi: ['河魁'] }); // D-0036 第 11 条：考试也算
@@ -36,8 +39,8 @@ describe('today#6：通用月忌日理发、洗澡、看病不宜的，说出逢
   it('2026-12-22 逢月破照旧点名月破（不改）', () => {
     expect(sumOf('2026-12-22')).toContain('上班、平常出门照常；大事小事都别专门挑（逢月忌、破日）'); // 第十轮 p25-10：月破统一叫破日； 第九轮 D3（z12-T4）：不再「（逢月破，不是月忌）」
   });
-  it('四天的总评、分享都不再有「别的古书另说」', () => {
-    for (const d of ['2027-01-21', '2027-01-12', '2026-12-13', '2026-12-22']) {
+  it('几天的总评、分享都不再有「别的古书另说」', () => {
+    for (const d of ['2027-01-21', '2027-01-12', '2027-07-17', '2026-12-13', '2026-12-22']) {
       expect(sumOf(d)).not.toMatch(/别的古书另说/);
       expect(todayShare(leafOf(d)).summary).not.toMatch(/别的古书另说/);
     }
@@ -48,7 +51,7 @@ describe('today#6：通用月忌日理发、洗澡、看病不宜的，说出逢
   });
   it('等级不变：只加说明（smallWhy 只在凶的几件上）', () => {
     const l = leafOf('2027-01-21');
-    expect(l.tiers).toMatchObject({ titou: '上吉', muyu: '平', qiuyi: '凶', kaoshi: '凶' });
+    expect(l.tiers).toMatchObject({ titou: '次吉', muyu: '平', qiuyi: '大凶', kaoshi: '凶' }); // 1.43.0：「地和」不再算一票
   });
 });
 
@@ -69,7 +72,7 @@ describe('H1：免费八字合婚先列最近能办的月份（k11：男 1998 �
   // 第九轮 T5（k11-B2）：婚凶年只提醒后，书上大利月不再跳到 2032，2027 年就有（注明这年新人宜缓）
   it('书上大利月不跳过婚凶年：2027 年就有', () => {
     expect(r.plan.bestAt[0].startsWith('2027')).toBe(true);
-    expect(r.plan.best[0]).toContain('有老讲究说这年新人宜缓');
+    expect(r.plan.best[0]).toContain('有老讲究说这年别急着结婚');
   });
   it('分享（还没一天天核对时）先说大利月（2027 年起）', () => {
     const w = hehunWhen(r.plan);
@@ -86,7 +89,7 @@ describe('H2：剃头丁日两句合一，不写卷数', () => {
     expect(aotouTitou('《鳌头通书》卷三剃头篇忌丙丁、建破、十五', day)).toBe('');
     const cs = detailCautions(day, 'titou').map((c) => c.text);
     expect(cs.join('|')).not.toMatch(/卷三|剃头篇说不宜/);
-    expect(day.ji.map((x) => plainYxj(x))).toContain('忌丁火日（彭祖百忌说丁日不宜剃头，古书说头上会生疮；《鳌头通书》剃头篇也说丁日不宜）');
+    expect(day.ji.map((x) => plainYxj(x))).toContain('这天是丁日，彭祖百忌说不宜剃头，怕头上生疮；《鳌头通书》也说不宜');
   });
   it('丙日、建破、十五照说，不带卷数', () => {
     expect(aotouTitou('《鳌头通书》卷三剃头篇忌丙丁、建破、十五', { ganzhi: '丙寅', jianchu: '满', lunarLabel: '冬月初十' })).toBe('这天是丙日，《鳌头通书》剃头篇说不宜剃头');
@@ -96,7 +99,7 @@ describe('H2：剃头丁日两句合一，不写卷数', () => {
 
 describe('H3：海外选的不是今天时，标题不挂「北京已是」', () => {
   it('只在选的是当地今天时说', () => {
-    expect(pickSource).toMatch(/here !== bj && date === here \? `（北京已是/);
+    expect(pickSource).toMatch(/here !== bj && date === here \? `（北京/);
   });
 });
 

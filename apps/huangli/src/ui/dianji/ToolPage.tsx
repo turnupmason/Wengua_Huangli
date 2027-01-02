@@ -29,7 +29,7 @@ export function Gate({ feature, ctx, title, children, trial, lock }: { feature: 
     return (
       <p className="alm-state is-error">
         {/* 第六轮 M-18：断网直说断网，不说成会员状态的事 */}
-        {typeof navigator !== 'undefined' && navigator.onLine === false ? `网络断了，${title}要联网；连上网会自动再试。` : '会员状态未取到。'}
+        {typeof navigator !== 'undefined' && navigator.onLine === false ? `网络断了，${title}要联网；连上网会自动再试。` : '没查到你的会员状态。'}
         <button type="button" onClick={ctx.retry}>重试</button>
       </p>
     );

@@ -87,6 +87,7 @@ describe('第 2 条：丁酉乾亥四山冬至后年克换用；冬至取本年�
     const ch = nianke.changes as unknown as Record<string, [string, string]>;
     const T = ['上吉', '次吉', '平', '凶', '大凶'];
     let a = 0, b = 0;
+    const moved: string[] = [];
     for (const [k, [was, now]] of Object.entries(ch)) {
       const [shan, ev, d] = k.split('|');
       // 1.32.0（D-0028 Q05、Q07、Q08、Q34）起竖造、新安葬另看月克山家等，逢这几样的日子等级可能再降，只核其余日子
@@ -95,13 +96,21 @@ describe('第 2 条：丁酉乾亥四山冬至后年克换用；冬至取本年�
       const tier = z.why.some((w) => /^另有 \d+ 条旧书讲究说这天不宜/.test(w)) ? T[T.indexOf(z.tier) - 1] : z.tier;
       const fam = (v: typeof v1310) => (v.zonghe as Record<string, Record<string, string>>)[ev][d.slice(0, 7)]?.[+d.slice(8) - 1];
       // 不填坐山时这天这件事在 1.32.0 也变了的（董公、冲岁日、修造补忌等），同样只核其余日子
-      if (!(z.xz?.minor ?? []).some((w) => /^(月克山家|年家|日家三煞|坐山忌日)/.test(w)) && fam(v1310) !== undefined && fam(v1310) === fam(v1320)) expect(tier, k).toBe(now); // 基线只到 2028 年，2029 年的只核计数
+      if (!(z.xz?.minor ?? []).some((w) => /^(月克山家|年家|日家三煞|坐山忌日)/.test(w)) && fam(v1310) !== undefined && fam(v1310) === fam(v1320)) {
+        // 1.43.0（D-0050）《臞仙》和、宁对调：和日少一票宜，只可能更低；宁日多一票宜，只可能更高；别的日子照旧一模一样
+        const qx = duizhaoOf(d).books.find((x) => x.id === 'quxian')!.grade!, up = T.indexOf(now) - T.indexOf(tier);
+        if (/和/.test(qx)) expect(up, k).toBeLessThanOrEqual(0);
+        else if (/宁/.test(qx)) expect(up, k).toBeGreaterThanOrEqual(0);
+        else expect(tier, k).toBe(now);
+        if (up) moved.push(k);
+      } // 基线只到 2028 年，2029 年的只核计数
       expect(T.indexOf(now) < T.indexOf(was), k).toBe(true);
       if (d >= '2026-12-22' && d <= '2027-02-03') a++;
       else if (d >= '2029-12-07' && d <= '2029-12-20') b++;
       else throw new Error(`解释不了：${k}`);
     }
     expect([a, b]).toEqual([51, 32]);
+    expect(moved).toEqual(['乾|anzang|2026-12-24', '酉|anzang|2026-12-24', '酉|xiuzao|2027-01-15']); // 都是和日
   });
 });
 
@@ -175,7 +184,7 @@ describe('第 6、13 条：其他丧葬事照本书忌例三级', () => {
     expect(has(b5('chubin', d).veto, '大重日')).toBe(true);
     const ss = Array.from({ length: 28 }, (_, i) => `2027-04-${String(i + 1).padStart(2, '0')}`).find((x) => dayFacts(x).monthNo === 3 && dayFacts(x).zhi === '辰')!;
     expect(has(b5('chubin', ss).down, '三丧')).toBe(true);
-    expect(has(judge('chubin', '2026-12-06').cautions, '《剋择讲义》移柩只忌月破')).toBe(true);
+    expect(has(judge('chubin', '2026-12-06').cautions, '《永吉通书》说平日、收日不宜出殡，所以算不宜；《剋择讲义》不忌')).toBe(true);
   });
   it('入殓：三丧降一等；重丧、巳亥本书可制化只提醒（《永吉》那一票照旧忌）', () => {
     const ss = Array.from({ length: 28 }, (_, i) => `2027-04-${String(i + 1).padStart(2, '0')}`).find((x) => dayFacts(x).monthNo === 3 && dayFacts(x).zhi === '辰')!;
@@ -310,9 +319,9 @@ describe('第 16、18、19 条：说法、提醒', () => {
     expect(d.cautions.some((c) => /\d|年生/.test(c) && c.includes('回避'))).toBe(false);
     expect(huibiOf('kaiye', dayFacts('2026-12-17'))).toEqual([]);
   });
-  it('入殓平、收日说明「入殓不忌平收只是《永吉》一说」', () => {
+  it('入殓平、收日说明「可以入殓」是《永吉》说的，《臞仙》说忌', () => {
     const d = Array.from({ length: 31 }, (_, i) => `2026-12-${String(i + 1).padStart(2, '0')}`).find((x) => dayFacts(x).jianchu === '平')!;
-    expect(has(judge('rulian', d).cautions, '只是《永吉通书》一说')).toBe(true);
+    expect(has(judge('rulian', d).cautions, '《永吉通书》说平日、收日可以入殓')).toBe(true);
   });
 });
 
@@ -390,7 +399,7 @@ describe('1.29.0 相对 1.28.0：每个变化都由某一条解释（计数）',
           const r = [
             (b.veto.length || b.down.length) && '剋择三级',
             !b.veto.length && !b.down.length && !!old && (old.veto.length > 0 || old.down.length > 0) && '剋择三级（交节前按上个月）',
-            HOUR_EV.has(rule) && z.why.some((w) => w.startsWith('这件事的时段里没有能用的时辰')) && '按事忌时',
+            HOUR_EV.has(rule) && z.why.some((w) => /^(这件事的时段里|办这件事的钟点里)没有能用的时辰/.test(w)) && '按事忌时',
           ].filter(Boolean).join('+');
           expect(r, `${id} ${d} ${was[i]}→${now[i]}`).not.toBe('');
           why[r] = (why[r] ?? 0) + 1;

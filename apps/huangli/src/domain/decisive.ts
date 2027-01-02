@@ -81,7 +81,7 @@ export function rowWhy(j: AlmanacJudgedData, o: Opts = {}): string {
 /** 填了生日以后这天的等级变了，一句说清从什么变成什么、为什么（D-0042 r10-6、r16-9）。只有「小不利」的写明是低了一级，免得「小不利」和「凶」对不上；看病不写「凶」。 */
 export function movedSay(from: string, to: string, why: string, ev?: string): string {
   const w = why.replace(/。$/, '');
-  if (ev === 'qiuyi' && /凶/.test(to)) return `这天没列进「能去的」${w ? `：${w}` : ''}；约好了的照常去`;
+  if (ev === 'qiuyi' && /凶/.test(to)) return `这天看病不算好日子${w ? `：${w}` : ''}；约好了的照常去`;
   // 往上变的先说为什么好了，再说还差在哪（N01-12：「从凶变成平：逢杨公忌」因果是反的）
   if ((TIERS as string[]).indexOf(to) < (TIERS as string[]).indexOf(from) && !/好在/.test(w)) return `这天从「${from}」变成「${to}」：和出生年合得来，所以好一些${w ? `；还差在${w.replace(/^差在/, '')}` : ''}`;
   const down = (TIERS as string[]).indexOf(to) > (TIERS as string[]).indexOf(from) && /小不利|小有不利|差一些/.test(w) && !/降了?一等/.test(w);
@@ -99,7 +99,7 @@ export const dayReason = (j: AlmanacJudgedData, o: Opts = {}): string => (o.cert
 function reasonOf(j: AlmanacJudgedData, o: Opts): string {
   const lead = leadReason(j, o);
   const z = j.zonghe;
-  const named = j.ji.filter((x) => !x.includes('不在《') && !softJi(j, x)).map(plainYxj)[0]?.replace(/^忌丁火日（.*$/, '老讲究丁日不剃头' /* L03-F：「头上会生疮」这类原话在「每部书怎么说」里 */).replace(/^彭祖百忌说(.)日不宜([^，]+)，古书说.*$/, '老讲究$1日不$2') /* 「夫妻分离」也是（14g-B） */;
+  const named = j.ji.filter((x) => !x.includes('不在《') && !softJi(j, x)).map(plainYxj)[0]?.replace(/^这天是丁日，彭祖.*$/, '老讲究丁日不剃头' /* L03-F：「头上会生疮」这类原话在「每部书怎么说」里 */).replace(/^彭祖百忌说(.)日不宜([^，]+)，古书说.*$/, '老讲究$1日不$2') /* 「夫妻分离」也是（14g-B） */;
   if (lead) {
     const r = lead.replace(/。(几部书合看|好在).*$/, '').replace(/，所以只算「平」$/, '');
     // 只剩「另有几条旧讲究」：前面先说书里点名的那一条，或哪部书说不宜；都没有就直说有几条，「还有」不接在空里
@@ -135,9 +135,12 @@ export function endedHours(date: string, hours: { zhi: string }[]): Set<string> 
 }
 /** 到了 h 点，哪几个时辰已经过完；子时头尾都算，不算过。 */
 export const endedBy = (h: number) => new Set([...'丑寅卯辰巳午未申酉戌亥'].filter((_, i) => 2 * i + 3 <= h));
+/** 户外动工、上梁这些，秋冬只剩 17 点以后能用的：那时天快黑了，看不清、不安全（官网第二十四轮盲审，择日师）。only：「只有 17–19 点能用」那一句。 */
+const OUTDOOR = new Set<string>(['shangliang', 'shuzhu', 'dongtu', 'pingji', 'jiama', 'dingsang', 'gaiwu', 'zhuqiang', 'kaigou', 'xietu', 'chuanjing', 'kaitang', 'xiuqiao', 'xiuzao', 'zuoce', 'libei', 'gaizang']);
+export const duskOnly = (ev: string, date: string, only: string) => OUTDOOR.has(ev) && /-(1[0-2]|0[1-3])-/.test(date) && /点能用/.test(only) && [...only.matchAll(/(\d+)(?::\d+)?–\d+ 点/g)].every(([, a]) => +a >= 17);
 /** 今天的好钟点过了时，接在「可以办，但」后面；没过的照旧说只有几点能用。 */
 /** 理发只有清早能用的，定之前就说清店没开门怎么办（r02f-3：先说只有 7–9 点，定了又说按店里开门去）。 */
-export const onlyNow = (ev: string, d: { date?: string; till?: number }, only: string) => ((n) => (d.date === n.day && goneToday(ev, d, n.h) ? GONE : ev === 'titou' && /–[79] 点能用$/.test(only) && !/、/.test(only) ? `${only}，店没开门的按开门时间去` : OFFICE.has(ev) && /^只有 .+点能用$/.test(only) && [...only.matchAll(/(\d+)(?::\d+)?–(\d+)/g)].every(([, a, b]) => +b <= 9 || +a >= 17) ? `${only}，${offHours(ev)}` /* 定了又换一个说法（34i-5） */ : only))(nowClock());
+export const onlyNow = (ev: string, d: { date?: string; till?: number }, only: string) => ((n) => (d.date === n.day && goneToday(ev, d, n.h) ? GONE : ev === 'titou' && /–[79] 点能用$/.test(only) && !/、/.test(only) ? `${only}，店没开门的按开门时间去` : OFFICE.has(ev) && /^只有 .+点能用$/.test(only) && [...only.matchAll(/(\d+)(?::\d+)?–(\d+)/g)].every(([, a, b]) => +b <= 9 || +a >= 17) ? `${only}，${offHours(ev)}` /* 定了又换一个说法（34i-5） */ : duskOnly(ev, d.date ?? '', only) ? `${only}，那时天快黑了的另挑` : only))(nowClock());
 const offHours = (ev: string) => `上班时间没有好钟点，照约好的${ev === 'shangren' ? '报到' : ev === 'qiyue' ? '签' : '办'}就行`;
 /** 理发只剩清早能剪的：店多半没开门，首句、提醒、小组件都不拿它打头；宜栏和理发页照写几点（N09f-3）。 */
 export const cutEarly = (ev: string, t: { only?: string; till?: number }) => ev === 'titou' && !!t.only && !!t.till && t.till <= 9;

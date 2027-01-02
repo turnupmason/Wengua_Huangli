@@ -28,7 +28,8 @@ it('开业示例等待及失败时不拿通用吉日替代，重试后显示当�
     }, { supabaseUrl: '', supabaseAnonKey: '', member: async () => false });
     return new Response(JSON.stringify(res.body), { status: res.status });
   });
-  const { container } = render(<PickView initial={{ event: 'kaiye', month: '2027-01', date: '2027-01-23', bride: '', groom: '' }}
+  // 1.43.0 换例：1月23日开业成了「平」；换开业仍是凶、别的事吉利的 1月14日
+  const { container } = render(<PickView initial={{ event: 'kaiye', month: '2027-01', date: '2027-01-14', bride: '', groom: '' }}
     entitlement="free" onRetryEntitlement={() => {}} onRoute={() => {}} />);
   const side = () => container.querySelector('.alm-side')!;
   await waitFor(() => expect(side().textContent).toContain('正在查询开业开张'), { timeout: 20000 });
@@ -39,7 +40,7 @@ it('开业示例等待及失败时不拿通用吉日替代，重试后显示当�
   fail = false;
   fireEvent.click([...side().querySelectorAll('button')].find(b => b.textContent === '重试')!);
   await waitFor(() => expect(side().querySelector('.leaf-sum')?.textContent).toMatch(/^对「开业开张」来说：凶/), { timeout: 8000 });
-  expect(side().querySelector('.leaf-sum')?.textContent).toContain('别的事：宜理发、搬家入宅');
+  expect(side().querySelector('.leaf-sum')?.textContent).toContain('别的事：宜理发、宴客开席');
   expect(side().querySelector('.leaf-sum')?.textContent).not.toContain('吉利的一天');
   expect(side().querySelector('.leaf-tags')?.textContent).not.toContain('吉利');
 }, 60000); // 和别的测试一起跑时首屏分包加载慢

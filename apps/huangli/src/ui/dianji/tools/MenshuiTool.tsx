@@ -141,7 +141,7 @@ export function MenshuiTool() {
                 <p>{tidy('城里的楼房、小区，背后没有山势，不用看这一条；老书说这类房子只看房子本身的格局。')}</p>
               </More>
               <More title="各部古书怎么说开门、放水（黄泉）">
-                <p>{tidy('「黄泉」是风水书说的几个不宜开门、不宜放水的方向。上面列的是下面几部书里说到最多的方位（一部书算一次，同一部书说了两处也只算一次；说到次数一样的都列）。')}</p>
+                <p>{tidy('「黄泉」是风水书说的几个不宜开门、不宜放水的方向。上面列的，是下面这几部书说得最多的方位。')}</p>
                 <ul className="dj-list">
                   {hq.silu && <li>{tidy(`四路黄泉（《罗经解定》《铅弹子》）：朝向${fangOf(res.xiang)}，忌${fangs(hq.silu)}方来水、开门。`)}</li>}
                   {hq.dizhi && <li>{tidy(`地支黄泉（《罗经解定》，按朝向）：${fangs(hq.dizhi.join(''))}。`)}</li>}
@@ -176,7 +176,7 @@ export function MenshuiTool() {
                     </>}
                   {res.basha.xiangSha && <li>{tidy(`另按朝向，${fangs(res.basha.xiangSha)}方忌水流走（《罗经解定》「向忌去、山忌来」）。`)}</li>}
                 </ul>
-                {res.jian && <p>{tidy(res.jian.ok ? `兼向：坐${res.shan}兼${res.jian.with}可以兼（《铅弹子》）。` : `兼向：坐${res.shan}兼${res.jian.with}书说不可兼${res.jian.sha ? '，兼过去就落进本卦八煞' : ''}（《铅弹子》）。兼几分要用罗盘实地定。`)}</p>}
+                {res.jian && <p>{tidy(res.jian.ok ? `兼向：坐${res.shan}兼${res.jian.with}可以兼（《铅弹子》）。` : `兼向：坐${res.shan}兼${res.jian.with}，书上说不可兼${res.jian.sha ? '，兼过去就落进本卦八煞' : ''}（《铅弹子》）。兼几分要用罗盘实地定。`)}</p>}
               </More>
             </>
           );

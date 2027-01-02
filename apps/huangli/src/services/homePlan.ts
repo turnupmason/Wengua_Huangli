@@ -422,7 +422,7 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
   const w = later(), op = w && past(today, 120).find((x) => isOp(x) && x.date < w && !fuSet(x, w));
   if (r.picked && op) out.push({ rank: 1, at: `${plus(w, FU_GAP)}T10:00`, title: '你记下的事，约了没有？', body: '约了哪天，点开记一下。', hash: `#/wode?fu=${op.date}` });
   // 考完、入职第二天：成绩哪天出、哪天发工资（N07-C）
-  if (r.picked) for (const x of past(today, ASK_DAYS)) if (nextUp(x) && x.event !== 'qiyue' && !dark(x)) out.push({ rank: 1, at: `${plus(x.date, 1)}T10:00`, title: nextSay(x), body: '点开记下，到那天说一声。', hash: ASK_HASH });
+  if (r.picked) for (const x of past(today, ASK_DAYS)) if (nextUp(x) && x.event !== 'qiyue' && !dark(x)) out.push({ rank: 1, at: `${plus(x.date, 1)}T10:00`, title: nextSay(x), body: '点开记下，到那天提醒你。', hash: ASK_HASH });
   // 签完一个星期，付款哪天还没记的，说一次就好（r31-30-1：首页问到第七天就收了，手机一声不响）
   if (r.picked) for (const x of past(today, 7)) if (x.event && !dark(x) && !x.guest && readAsk()[`${x.name}|${x.date}`] !== 'x' && nextDays(x.name, x.event, today).some((v) => v.what.endsWith('付款'))) out.push({ rank: 1, at: `${plus(x.date, 7)}T10:00`, title: '付款是哪天？记一下，到时叫你', body: `${mdOf(x.date)}${doneWord(x.name, x.event)}。点开就能记；已经付过的不用管。`, hash: '#/wode?done=1&jot=1' });
   // 定了请客的，满月、百日、周岁正日子也说一声（N27-3：百日宴定在后面，百日那天一个字没提）；开了「家里的日子」的，那边会说
@@ -447,7 +447,7 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
   // 「先放着，到时问我」的（r14-C）
   if (r.picked) for (const x of heldDates(today)) x.asks.forEach((d, i) => {
     const n = gap(x.date, d), far = n > 45 ? `还有 ${Math.round(n / 30)} 个月` : `还有 ${n} 天`, day = `${dayOf(x.date, d)}（${weekOf(x.date)}）`;
-    out.push({ rank: 1, at: `${d}T10:00`, hash: x.hash, ...(dark(x) ? (n <= 5 ? { title: '你先放着的那天快到了', body: '去不去，点开说一声。' } : { title: '你先放着的那天，定不定？', body: '点开再看一眼。' })
+    out.push({ rank: 1, at: `${d}T10:00`, hash: x.hash, ...(dark(x) ? (n <= 5 ? { title: '你先放着的那天快到了', body: '去不去，点开选一下。' } : { title: '你先放着的那天，定不定？', body: '点开再看一眼。' })
       : n <= 5 ? { title: `${x.name}就在 ${n} 天后，定不定？`, body: `你看过${day}，不要这天了也点一下。` }
       : i % 2 ? { title: `${x.name}想好了没？`, body: `你留着的${day}，${far}。还没想好就再放放。` }
       : { title: `${x.name}定不定？`, body: `你看过${day}，${far}，还没定。点开再看一眼。` }) });

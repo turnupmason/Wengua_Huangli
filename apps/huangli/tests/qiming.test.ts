@@ -90,7 +90,7 @@ describe('起名：读音与用字（《起名指南》书中例子）', () => {
     expect(has(yongziHints('林', '子涵', '', lib, yitizi, nannv), '用得很多')).toBe(true);
     expect(has(yongziHints('李', '小娟', '', lib, yitizi, nannv), '「小」字开头')).toBe(true);
     expect(has(yongziHints('王', '建国', '', lib, yitizi, nannv), '重名的人会很多')).toBe(true);
-    expect(has(yongziHints('张', '偉', '', lib, yitizi, nannv), '对应的规范简化字「伟」')).toBe(true);
+    expect(has(yongziHints('张', '偉', '', lib, yitizi, nannv), '对应的规范简化字是「伟」')).toBe(true);
     expect(has(yongziHints('王', '明', '', lib, yitizi, nannv), '单名')).toBe(true);
     expect(yongziHints('王', '𠮷', '', lib, yitizi, nannv).join()).toContain('「𠮷」这个字的笔画查不到');
     const yi = [...yitizi].find((c) => !lib.get(c));
@@ -219,7 +219,7 @@ describe('起名：第三轮试用', () => {
   });
   it('名字总评只串各节结果', () => {
     // 第四轮 I-58：先给一句结论，再串各节
-    expect(nameVerdict({ grades: ['吉', '吉', '吉'], sancai: '吉', yin: 0, yong: 0, que: ['木'], bu: ['木'] })).toBe('整体不错：人格、地格、总格都是吉数，三才吉，读音顺口，用字没问题，出生时间里缺的木补上了。笔画算法只作参考，名字好不好，主要还在意思、读音和字形。');
+    expect(nameVerdict({ grades: ['吉', '吉', '吉'], sancai: '吉', yin: 0, yong: 0, que: ['木'], bu: ['木'] })).toBe('整体不错：人格、地格、总格都是吉数，三才吉，读音顺口，用字没问题，出生时间里缺的木补上了。笔画算法只作参考，名字好不好，主要还是看意思、读音和字形。');
     expect(nameVerdict({ grades: ['凶', '吉', '凶'], yin: 1, yong: 0, que: [], bu: [] })).toMatch(/^笔画上有书里说不吉的地方：人格、地格、总格里有 2 个凶数，读音有要留意的地方/);
     expect(nameVerdict({ grades: ['吉', '吉', '吉'], yin: 1, yong: 0, que: [], bu: [] })).toMatch(/^大体不错，有一两处可以再斟酌：/);
   });

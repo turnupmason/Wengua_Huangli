@@ -75,7 +75,7 @@ function text(region: HelpRegion | '', kind: HelpKind | 'all' = 'life'): CrisisT
     case 'lost': return {
       head: '现在就报警，不用等 24 小时。',
       near: '带上照片，说清穿什么衣服，最后几点、在哪儿看见的。留一个人在家等，别的人去他常去的地方找；请物业、商场、车站看监控、广播。',
-      danger: local ? '打当地的报警电话。' : '留了字条、说过不想活的，跟警察说清楚，会先找。找到以后，看看有没有受伤、着凉，不放心就去医院。',
+      danger: local ? '打当地的报警电话。' : '留了字条、说过不想活的，跟警察说清楚，他们会先找。找到以后，看看有没有受伤、着凉，不放心就去医院。',
       tel: join([t?.cop, t?.sick, t?.mind]),
     };
     case 'job': return {

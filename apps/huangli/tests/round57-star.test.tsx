@@ -40,13 +40,13 @@ it.each(EVENTS.flatMap((e) => MONTHS.map((m) => [e, m] as const)))('%s %s：名�
   expect(bad).toEqual([]);
 }, 90000);
 
-it('搬家 2027-12（新房朝西）：第二行就是 16 日，写为什么更好；头一行说逢月忌', async () => {
+it('搬家 2027-12（新房朝西）：第二行就是 31 日（1.43.0 前是 16 日），写为什么更好；头一行说逢月忌', async () => {
   const c = open('banjia', '2027-12', JIA);
   await waitFor(() => expect(plain(c)).toContain('12月最好：'), { timeout: 30000 });
   const rows = rowsOf(c);
   expect(rows).toHaveLength(3);
   expect(rows[0]).toMatch(/12月2日.*最早的好日子.*逢月忌（每月初五、十四、廿三），介意的看下面/);
-  expect(rows[1]).toMatch(/^12月最好：2027年12月16日（周四）次吉好在和丈夫的生肖三合（三个生肖相配成一组），还有\d+天/);
+  expect(rows[1]).toMatch(/^12月最好：2027年12月31日（周五）次吉好在丈夫出生年的「贵人」（主有人相助），还有\d+天/);
   expect(rows[2]).toContain('12月19日');
 }, 60000);
 it('免费的不多给：没有「12月最好：」那行，最多两行', async () => {

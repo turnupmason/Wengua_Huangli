@@ -125,7 +125,7 @@ describe('新发现 2、3：分享升降一句已说的降等原因，「要留�
   it('原步骤 T3 1/23、2/21 复制文字（改前两处重复）', () => {
     const a = shareText(build('jiaqu', '2027-01-23', T3('妻子'), { bride: '戌', groom: '未' }).o);
     // 1.31.0（D-0027 第 5 条）：男方辛未命逢壬寅日正冲天官，嫁娶不能用；妨公婆一句改说「不再往下降」，仍不重复
-    expect(a).toContain('有一部老书按出生年说另挑；这个月不是新娘的大利月（老讲究，不讲究的照常办），所以不宜'); // r14h-1、r12h-3（主线裁决）：头一眼、分享不写对谁不利； 第十轮复测 z7-N3：「命正冲天官」改说白话（原断言「按老书推，这天正冲新郎出生年的「天官」……」）；第九轮 S1：凶日说「所以不宜」
+    expect(a).toContain('有一部老书按出生年说另挑；这个月不是新娘的大利月（老讲究，不在意的照常办），所以不宜'); // r14h-1、r12h-3（主线裁决）：头一眼、分享不写对谁不利； 第十轮复测 z7-N3：「命正冲天官」改说白话（原断言「按老书推，这天正冲新郎出生年的「天官」……」）；第九轮 S1：凶日说「所以不宜」
     expect(a).not.toMatch(/正冲新郎|天官/); // 原因只说一次
     expect(a).not.toContain('不再往下降');
     expect(a).not.toMatch(/公婆|事业/);
@@ -173,7 +173,7 @@ describe('新发现 5：各书原话不再书名号套书名号', () => {
 
 describe('pk3 照实记录：「也可以（次吉）」备选和推荐行同一说法', () => {
   it('recMind 把「介意的可避开」换成「只作提醒，不影响推荐」', () => {
-    expect(recMind('虽是黑道，但有贵人；只是和张哥（属狗）相害、和张嫂（属鼠）相破，介意的可避开')).toBe('虽是黑道，但有贵人；只是和张哥（属狗）、张嫂（属鼠）有点不顺，古书叫相害、相破（只作提醒，不影响推荐）'); // fix16 B1-06a
+    expect(recMind('虽是黑道，但有贵人；只是和张哥（属狗）相害、和张嫂（属鼠）相破，介意的可避开')).toBe('虽是黑道，但有贵人；只是和张哥（属狗）、张嫂（属鼠）有点不顺，古书叫相害、相破（照样能用）'); // fix16 B1-06a
   });
 });
 
@@ -282,10 +282,11 @@ describe('页面（组件）：同一屏同一说法', () => {
       localStorage.clear();
     }
   }, 120_000);
-  it('新发现 1：k23 坟午 安葬全年「不算这一条」的周末说明说坟，不说房子', async () => {
+  // 1.43.0 换例：坟坐午的，不算年忌也没有能葬的周末了，这段不出；换坟坐乾的（2027 年逢阴府太岁，7月4日、8月22日不算这条是平）
+  it('新发现 1：k23 坟乾 安葬全年「不算这一条」的周末说明说坟，不说房子', async () => {
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [K23] }));
     localStorage.setItem('huangli.wang', '"1956-03-10"');
-    localStorage.setItem('huangli.fen', '"午"');
+    localStorage.setItem('huangli.fen', '"乾"');
     const r = render(<PickView entitlement="member" onRetryEntitlement={() => {}} initial={{ event: 'anzang', month: '2026-12', date: null, bride: '', groom: '' }} onRoute={() => {}} />);
     await waitFor(() => expect(r.container.querySelector('details.alm-year')).not.toBeNull(), { timeout: 15000 });
     const el = r.container.querySelector<HTMLDetailsElement>('details.alm-year')!;
@@ -301,8 +302,8 @@ describe('页面（组件）：同一屏同一说法', () => {
     const r = render(<PickView entitlement="free" onRetryEntitlement={() => {}} initial={{ event: 'dongtu', month: '2027-04', date: null, bride: '', groom: '' }} onRoute={() => {}} />);
     await waitFor(() => expect(r.container.textContent).toContain('4月起最近的好日子，也是周末'), { timeout: 15000 });
     const t = r.container.textContent ?? '';
-    // 第十一轮结论卡：周末好日子给 5月15日（上吉）；4月17日（周六）是平，不叫好日子
-    expect(t).toMatch(/5月15日（周六） 上吉4月起最近的好日子，也是周末/);
+    // 第十一轮结论卡：周末好日子给 5月15日（1.43.0 起次吉，原上吉）；4月17日（周六）是平，不叫好日子
+    expect(t).toMatch(/5月15日（周六） 次吉4月起最近的好日子，也是周末/);
     expect(t).not.toMatch(/4月17日（周六）[^。]{0,8}好日子/);
     r.unmount();
   }, 60_000);

@@ -121,8 +121,8 @@ describe('典籍（p26-1、p26-11）', () => {
   it('只有白话的书进门就说明白，不讲底本、版权；有原文的确实有', () => {
     expect(WHITE_ONLY).toBe('这里只收白话讲解和要点，不收全书原文。');
     const has: [string, string][] = [
-      ['dianji/B064.md', '太岁甲子年，水潦损田畴'], ['knowledge/suishi/B020-四民月令.md', '躬率妻孥'], ['knowledge/yunqi/B051/05-卷九至十.md', '肝熱病者，小便先黃'],
-      ['dianji/B056-表.md', '嚴飾、造衣裳'], ['knowledge/liuren/B099-武经总要-出军择日占候.md', '以順天心'],
+      ['dianji/B064.md', '太岁甲子年，水潦损田畴'], ['knowledge/suishi/B020-四民月令.md', '躬率妻孥'], ['knowledge/yunqi/B051/05-卷九至十.md', '肝热病者，小便先黄'],
+      ['dianji/B056-表.md', '严饰、造衣裳'], ['knowledge/liuren/B099-武经总要-出军择日占候.md', '以顺天心'],
     ];
     for (const [p, s] of has) {
       expect(ORIGINAL_BOOKS[/B\d{3}/.exec(p)![0]], p).toBeTruthy();

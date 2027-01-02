@@ -51,11 +51,11 @@ describe('办完以后', () => {
     expect(l?.first.ask).toBeTruthy();
     expect(JSON.stringify(l)).not.toMatch(/明天昨天/);
   });
-  it('从庙里回来，下回有周末先给周末（N23h-7：给过 3月4日周四，3月21日周日也合适）', async () => {
-    at('2027-02-14T21:30:00+08:00');
+  it('从庙里回来，下回有周末先给周末（N23h-7：给过周一，十二天后的周六也合适；1.43.0 换例，原 3月4日周四、3月21日周日）', async () => {
+    at('2027-07-05T21:30:00+08:00');
     put(me('1997-08-12'));
     const { nextAgain } = await import('../src/services/goodDays');
-    expect((await nextAgain('qiusi', '2027-02-14'))?.say).toMatch(/3月21日（周日）/);
+    expect((await nextAgain('qiusi', '2027-07-05'))?.say).toMatch(/7月31日（周六）/); // 7月19日周一先到
   }, 60000);
 });
 

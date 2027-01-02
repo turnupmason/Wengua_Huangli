@@ -77,7 +77,7 @@ export const PAGE: (Root & { on?: Kind[]; test: (p: Page, s: Scene) => Hit[] })[
     test: (p) => {
       const i = Math.max(0, p.lines.findIndex((l) => /^对「/.test(l)));
       const d = p.lines.slice(i);
-      const a = d.find((l) => /诸事难成/.test(l) && !/^(接下来|\d+月\d+日（周.）「)/.test(l));
+      const a = d.find((l) => /诸事难成|老通书说这天逢.*不宜用/.test(l) && !/^(接下来|\d+月\d+日（周.）「)/.test(l));
       const b = a && (/不碍大事/.test(a) ? a : d.find((l) => /^(· )?这天和.*不碍大事/.test(l)));
       return a && b ? [{ at: p.where, a: ['同一天', cut(a)], b: ['同一天', cut(b)] }] : [];
     } },

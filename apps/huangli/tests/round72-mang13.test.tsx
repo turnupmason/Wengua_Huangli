@@ -44,5 +44,5 @@ describe('辞职照他说的那段列', () => {
   it('说了 2027 年 3 月，列的都是三月', async () => { const t = await show('我想2027年3月辞职'); expect(t).toContain('2027年3月有：'); expect(t).toMatch(/3月\d+日/); expect(t).not.toMatch(/(?:1|12)月\d+日/); });
   it('没说哪天，照旧往后两周', async () => { expect(await show('辞职')).toContain('这两周有：'); });
   it('说的那几天没有上班日，说明白再给两周的', async () => { expect(await show('元旦辞职')).toMatch(/没有合适的上班日，这两周有：/); });
-  it('按不上的明说', async () => { expect(await show('生日前一天辞职')).toContain('按不上，没管这一条。'); });
+  it('按不上的明说', async () => { expect(await show('生日前一天辞职')).toContain('「生日前一天」按不上，没管这一条。'); });
 });

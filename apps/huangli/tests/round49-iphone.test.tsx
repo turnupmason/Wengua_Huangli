@@ -94,7 +94,7 @@ describe('顺不顺：没取到', () => {
     localStorage.setItem('huangli.shun.v1', JSON.stringify(Object.fromEntries(['20', '21', '22', '23', '24'].map((d) => [`2026-12-${d}`, { v: 1 }]))));
     const { container: c } = render(<ShunView />);
     await waitFor(() => expect(btn(c, /^重试$/)).toBeTruthy(), { timeout: 15000 });
-    expect(text(c).match(/没取到/g)).toHaveLength(1);
+    expect(text(c).match(/没加载出来/g)).toHaveLength(1);
     expect(c.querySelectorAll('.home-rows small')).toHaveLength(0);
   }, 20000);
   it('格子里只写日，几月到几月写在上面那句', () => {

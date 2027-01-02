@@ -227,7 +227,7 @@ describe('网页上打开看', () => {
     let asked = 0;
     vi.stubGlobal('fetch', (u: string, i?: RequestInit) => (String(u).includes('/api/entitlement') ? (asked++, Promise.reject(new Error('没连上'))) : real(u, i)));
     try {
-      await see('#/wode', { jia: { birth: '1990-05-01', nvBirth: '1992-08-08', shan: '子' }, ls: { 'huangli.family.v1': FAM }, tag: '没取到', act: async (c) => {
+      await see('#/wode', { jia: { birth: '1990-05-01', nvBirth: '1992-08-08', shan: '子' }, ls: { 'huangli.family.v1': FAM }, tag: '没加载出来', act: async (c) => {
         fireEvent.click([...c.querySelectorAll('.mine-year button')].find((x) => /^看这一年/.test(txt(x)))!); await settle(c); // 平常收着
         const year = c.querySelector('.mine-year')!, b = [...year.querySelectorAll('button')].find((x) => /刚才没连上/.test(txt(x)))!;
         expect(txt(b)).toBe('刚才没连上，点这里重试');

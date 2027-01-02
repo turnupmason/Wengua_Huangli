@@ -28,7 +28,7 @@ export function LeafNotice({ day }: { day: ReturnType<typeof useLeaf> }) {
   const say = useNetOnce(day.error, 5);
   if (day.error && !say) return quiet;
   return day.error
-    ? <p className="alm-state is-error" role="alert">这天的宜忌暂时没取到，无法复制。<button type="button" onClick={day.retry}>重试</button></p>
+    ? <p className="alm-state is-error" role="alert">这天的宜忌暂时没加载出来，无法复制。<button type="button" onClick={day.retry}>重试</button></p>
     : <p className="alm-wait" role="status">{tidy("正在读取这天的宜忌，稍后可复制。")}</p>;
 }
 
@@ -37,8 +37,8 @@ export function FamilyNotice({ tiers }: { tiers: ReturnType<typeof useYiTier> })
   const say = useNetOnce(tiers.failed && Error(), 5);
   if (tiers.failed && !say) return quiet;
   return tiers.failed
-    ? <p className="alm-state is-error" role="alert">暂时没取到我家的宜忌，核对后才能复制。<button type="button" onClick={tiers.retry}>重试</button></p>
-    : <p className="alm-wait" role="status">{tidy("正在核对我家的宜忌，稍后可复制。")}</p>;
+    ? <p className="alm-state is-error" role="alert">我家的宜忌暂时没加载出来，等出来了才能复制。<button type="button" onClick={tiers.retry}>重试</button></p>
+    : <p className="alm-wait" role="status">{tidy("正在加载我家的宜忌，出来就能复制。")}</p>;
 }
 
 // 普通月历没有专项判语、图片或签名链接。复用日签与分享格式，不等会员详情分包。

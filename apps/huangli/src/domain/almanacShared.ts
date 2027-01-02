@@ -12,7 +12,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.41.1',
+  version: '1.43.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -25,8 +25,8 @@ export const RULESET_TAG = `${RULESET.id}@${RULESET.version}`;
 export const TIME_BASIS = {
   civilDate: '日期按你手机或电脑所在地的公历日期。',
   // 第四轮 O-07（D-0021 第 30 点）：时辰一律用当地钟点；出生时刻照当地填，出生地选了 App 自己换算，不要先手换
-  lunar: '农历日期、节气按北京时间推；时辰用你所在地的钟点。交节时刻在海外另注当地时间。出生时刻照出生地的钟点填，在「出生地」里选地方，这里会自己换算。',
-  monthBuild: '按月份论吉凶的（比如黄道黑道、天德月德、出嫁的吉利月），月份以节气为界，不按农历初一：过了立春才算正月，过了惊蛰才算二月，依此类推；交节气当天，这一天的宜忌按新的月份论，交节时刻以前的时辰仍属上个月；立春当天起算新的一年。',
+  lunar: '农历日期、节气按北京时间推；时辰用你所在地的钟点。人在海外的，交节时刻旁边另写当地时间。出生时刻照出生地的钟点填，在「出生地」里选好地方，会自动换算。',
+  monthBuild: '黄道黑道、天德月德、出嫁的吉利月这些要看月份的，月份从节气那天换，不看农历初一：过了立春才算正月，过了惊蛰才算二月，往后照推。交节那天，宜忌按新的月份看，只有交节时刻以前的时辰还算上个月。新的一年从立春那天算起。',
   lunarDayRules: '杨公忌、月忌这类日子按农历算。',
   // 创始人 2026-12-10：「7 万多天里只有 42 天不同…」是自言自语，删掉，只说查得到哪些日子（「核对过」也是自言自语，2026-12-10 一并删）
   supported: '可以查1901年2月19日到2099年12月31日。',
@@ -222,7 +222,7 @@ export const EVENT_GROUPS: { label: string; ids: EventId[] }[] = [
   { label: '生活', ids: ['caiyi', 'titou', 'qiuyi', 'namao', 'naquan', 'xiezhen', 'ranbu', 'zaojiu', 'hejiang', 'chuchong', 'muyu', 'yanke'] },
   { label: '祭祀', ids: ['qifu', 'jizao', 'jisi', 'chuhuo', 'saomu', 'suxiang', 'kaiguang', 'shezhai'] },
   // 1.30.0：丧葬加了灵屋两件、附葬祖坟，一组超过 12 个，修坟与给在世的人做的寿材、生基另成一组（两组都算丧事，src/domain/plain.ts isSang、PickView SANG）
-  { label: '丧葬', ids: ['rulian', 'chubin', 'anzang', 'pochou', 'chengfu', 'chuling', 'anling', 'hulingcuo', 'rulingcuo', 'fuzang', 'libei', 'shigu'] },
+  { label: '丧葬', ids: ['rulian', 'chengfu', 'chubin', 'pochou', 'anzang', 'chuling', 'anling', 'hulingcuo', 'rulingcuo', 'fuzang', 'libei', 'shigu'] },
   { label: '修坟寿材', ids: ['gaizang', 'shoumu', 'shengji', 'caishouyi'] },
   { label: '农事', ids: ['zaizhong', 'jingu', 'xiayang', 'zaihe', 'gehe', 'rucang', 'yangcan', 'famu', 'gemi', 'shixin', 'zaihua'] },
   { label: '畜牧', ids: ['maima', 'maoniu', 'majiu', 'niulan', 'maizhu', 'zhujuan', 'maiqin', 'qinshe', 'baochu'] },
@@ -563,8 +563,8 @@ export function tzDiffSay(tier: string, t?: { bj: string; hours: string }, who =
   const zone = chosenZone();
   const place = zone ? cityName(zone) : who + '所在地';
   return TIERS.indexOf(tier as ZongTier) < TIERS.indexOf(t.bj as ZongTier)
-    ? `这是按${place}的钟点算的（${t.hours}有能用的时辰）；在国内办（按北京时间）只算「${t.bj}」`
-    : `按${place}的钟点，这天这件事一般办的时段里没有能用的时辰，所以只算「${tier}」；在国内办（按北京时间）是「${t.bj}」`;
+    ? `这是照${place}的钟点算的，${t.hours}有能用的时辰；要是在国内办（按北京时间），只算「${t.bj}」`
+    : `照${place}的钟点，这天平常办这件事的那几个钟头里没有好用的时辰，所以只算「${tier}」；要是在国内办（按北京时间），是「${t.bj}」`;
 }
 
 export type ZongTier = '上吉' | '次吉' | '平' | '凶' | '大凶';
@@ -662,7 +662,7 @@ export const URGENT_SANG = new Set<EventId>(['anzang', 'pochou', 'chengfu', 'rul
 export const SANNIANG_DAYS = ['初三', '初七', '十三', '十八', '廿二', '廿七'];
 export function sanniangSay(lunarLabel: string | undefined, ev: string | null | undefined): string {
   const day = (ev === 'jiaqu' || ev === 'dinghun') && lunarLabel ? SANNIANG_DAYS.find((x) => lunarLabel.endsWith(x)) : undefined;
-  return day ? `这天是农历${day}，闽南、台湾一带婚嫁讲究避「三娘煞」（每月初三、初七、十三、十八、廿二、廿七）。这是民间讲究，不影响等级和先后，介意的另挑一天。` : '';
+  return day ? `这天是农历${day}，闽南、台湾一带婚嫁讲究避「三娘煞」（每月初三、初七、十三、十八、廿二、廿七）。这是民间讲究，介意的另挑一天。` : '';
 }
 /**
  * 俗忌日（1.26.0，D-0022 第 8、9 点；1.27.0 D-0023 第 11 点扩到除夕初一、辰日的丧事）：民间习俗提醒、闽台通书另列的嫁娶忌、寅日丧事「寅不祭祀」。
@@ -672,6 +672,8 @@ export function sanniangSay(lunarLabel: string | undefined, ev: string | null | 
 export const sujiDay = (cautions: string[] = []) => cautions.some((c) => /^民间习俗：|^寅日：彭祖百忌/.test(c) || /《剋择讲义》列为(大忌|嫁娶忌)/.test(c) || /女逢\S日凶——.*闽台通书口径/.test(c) || /说不宜建醮（/.test(c) /* 设斋建醮，《臞仙》点名说这天不宜：同级先给别的日子（第十五轮盲审） */);
 /** 丧事逢巳、亥的重日，《剋择讲义》说办丧事避开：等级不动，和辰日一样往后放（第十五轮盲审）。 */
 export const chongRi = (d: Pick<AlmanacJudgedData, 'zonghe'>) => !!d.zonghe?.why?.some((w) => w.includes('大重日'));
+/** 入殓、出殡逢岁破又逢复日（almanac.ts judgeAs 合成一句）：同级里有不逢的就排后，等级不变（官网第二十九轮盲审 k28）。 */
+export const fuPo = (d: Pick<AlmanacJudgedData, 'cautions'>) => d.cautions.some((c) => c.startsWith('这天是复日，又逢岁破'));
 /** 鬼月、中元（第八轮 R8：日课单鬼月的日子不标「最好」；server zongOf 婚嫁、开业鬼月再排后一位，同一认法）。 */
 export const guiyueDay = (cautions: string[] = []) => cautions.some((c) => /^民间习俗：(七月十五|农历七月)/.test(c));
 /** 这天碰上的俗忌叫什么（fix14 K2：x20、x9、x3、k8、k14，月份说明不再一律写「如春节、鬼月」）；和 sujiDay 同一份认法。 */
@@ -680,7 +682,7 @@ export function sujiNames(cautions: string[] = []): string[] {
   for (const c of cautions) {
     let m: RegExpExecArray | null;
     if (/^寅日：彭祖百忌/.test(c)) out.push('寅日（老口诀说这天不宜祭拜）');
-    else if (/^民间习俗：彭祖百忌「辰不哭泣」/.test(c)) out.push('辰日（老口诀说这天不宜哭丧）');
+    else if (/^民间习俗：(?:彭祖百忌|老口诀)「辰不哭泣」/.test(c)) out.push('辰日（老口诀说这天不宜哭丧）');
     else if ((m = /^民间习俗：(除夕|大年初一)一般不出殡/.exec(c))) out.push(`${m[1]}（一般不办丧事）`);
     else if (/^民间习俗：七月十五/.test(c)) out.push('中元节');
     else if (/^民间习俗：农历七月/.test(c)) out.push('农历七月（鬼月）');
@@ -707,7 +709,7 @@ const addDay = (d: string, n: number) => { const x = new Date(`${d}T12:00:00Z`);
  *  不是丧事的（日课单按前一件挑、上吉次吉算一档）照旧：一档里有别的日子就让。 */
 export function nearFirst<T extends Pick<AlmanacJudgedData, 'date' | 'cautions' | 'zonghe' | 'soon'>>(days: T[], today = localDay(), sang = true): T[] {
   const near = [...days].sort((a, b) => (a.date < b.date ? -1 : 1));
-  const ok = (d: T) => !chongWang(d) && !(sang && chongRi(d)) && (!sujiDay(d.cautions) || (!!d.soon && d.date >= today && d.date < addDay(today, d.soon)));
+  const ok = (d: T) => !chongWang(d) && !(sang && (chongRi(d) || fuPo(d))) && (!sujiDay(d.cautions) || (!!d.soon && d.date >= today && d.date < addDay(today, d.soon)));
   const ti = (d: T) => (d.zonghe ? TIERS.indexOf(d.zonghe.tier) : 0);
   const i = near.findIndex((d, j) => !chongWang(d) && (ok(d) || (sang && !near.some((e, k) => k > j && ok(e) && ti(e) <= ti(d)))));
   return i > 0 ? [near[i], ...near.slice(0, i), ...near.slice(i + 1)] : near;
@@ -720,7 +722,7 @@ export function sujiAltOf<T extends Pick<AlmanacJudgedData, 'date' | 'cautions' 
   return ok.length ? ok.reduce((a, b) => (ti(b) < ti(a) ? b : a)) : undefined;
 }
 export const LATE_RE = /^(只有[^：]+能用|这天没有能用的时辰)：/;
-/** 这件事的时段里没有能用的时辰（1.27.0，D-0023 第 2 点；1.26.0 只看交节当天）：最多「平」，不进最吉、本月最好、最近能用。 */
+/** 办这件事的钟点里没有能用的时辰（1.27.0，D-0023 第 2 点；1.26.0 只看交节当天）：最多「平」，不进最吉、本月最好、最近能用。 */
 /** 第十一轮 r02-5：剪头发、洗澡这类小事，不好的日子只写「不宜」，不写「凶」「大凶」吓人（等级照旧，「为什么」里照列）。 */
 export const SMALL_SOFT = new Set<string>(['titou', 'titai', 'muyu', 'caiyi', 'yanke' /* D-0042（L03-3）：约饭 */]);
 export const tierWord = (tier: string, ev?: string) => (!/凶/.test(tier) ? tier : ev === 'qiusi' ? '不算好' /* 求子的人不看「凶」（N23-4） */ : SMALL_SOFT.has(ev ?? '') ? '不宜' : tier);
@@ -855,7 +857,7 @@ export interface EntitlementAnswer {
 
 /** 宴客开席逢这几个节日：按节令一家人聚餐的照常办（server folkNotes 与免费撕页同一句；第十轮回归 B3-28：免费原来不说）。 */
 export const YANKE_FEST = new Set(['元旦', '春节', '元宵节', '端午节', '中秋节', '除夕']);
-export const yankeFestSay = (fest: string) => `这天是${fest}：按节令一家人聚餐、团圆饭的，照常办，不必另挑日子`;
+export const yankeFestSay = (fest: string) => `这天是${fest}：按节令一家人聚餐、吃团圆饭照常就好`;
 /**
  * D-0037 Q7 B（创始人 2026-12-19）：日子由节俗定死的几件——小年祭灶（北方腊月廿三、南方廿四）、正月初四到初八开市。
  * 这天第一句先说「日子是定的，照常办，下面帮你挑时辰」，等级放后一行（不改等级）；server folkNotes 写进逐日提醒，免费撕页按同一口径认。
@@ -868,7 +870,7 @@ export function folkFixedOf(event: EventId, lunarMonth: number, lunarDay: number
   return '';
 }
 export const folkFixedSay = (event: EventId, day: string) =>
-  event === 'jisi' ? `这天是${day}：按节令做牙、拜土地公（闽台、广东商家的习俗）的，日子是定的，照常拜，下面帮你挑时辰` : event === 'jizao' ? `这天是${day}：按节令祭灶、送灶君的，日子是定的，照常办，下面帮你挑时辰` : `这天是${day}：按节令开市（民间正月初四到初八开工开市，各地不一）的，日子是定的，照常开门，下面帮你挑时辰`;
+  event === 'jisi' ? `这天是${day}：按节令闽台、广东的商家有拜土地公的习俗，照常拜就好，下面帮你挑时辰` : event === 'jizao' ? `这天是${day}：按节令祭灶、送灶君照常办，下面帮你挑时辰` : `这天是${day}：按节令民间多在正月初四到初八开市，各地不一：照习俗开门的，在下面挑个时辰就好`;
 /**
  * D-0029（创始人 2026-12-15）：家庭版详情里「只提醒、不改等级」的一句收进「还有 N 条旧俗讲究 ›」折叠；改了等级的理由照常直接显示；
  * 师傅日课单、核对单照样全列。按文字认：写了只提醒／只附注／只说明／不另加分，又没说降等、不能用的。
@@ -889,6 +891,8 @@ export const tipKind = (c: string): 'J' | 'G' | 'S' | null =>
 /** 1.34.0：一条讲究的短名（降等理由里点名用）；太长、带书名的不点名，给空。 */
 export const tipName = (c: string) => {
   if (/^这个月是女方（属.）的槟榔杀月/.test(c)) return '女方槟榔杀月'; // 第八轮 U14（x8-B4）：别在「（属X）」处截成「这个月是女方」
+  const su = /^民间习俗：(?:旧说)?(老口诀|七月十五|农历七月|正月初一|正月初三|正月十五|大年初一|清明|除夕)/.exec(c)?.[1]; // 「民间习俗」不是理由，写是哪一样
+  if (su) return su === '老口诀' ? '辰日不哭丧' : su;
   const m = /（(日干休囚)）/.exec(c);
   const n = m ? m[1] : c.replace(/^(不动工)?只提醒：/, '').replace(/^《[^》]+》：/, '').replace(/^这天(是|逢|在|按)?/, '').split(/[：，（；]/)[0];
   // 一条里本身带顿号的（「朱雀中、离别日」）改说「和」，免得点名个数看着比条数多

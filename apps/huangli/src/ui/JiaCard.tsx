@@ -22,7 +22,8 @@ import type { EventId } from '../domain/almanacShared';
 import { EmptyJiaHint } from './EmptyJiaHint';
 import { hasNativeBridge } from '../services/platform';
 import { ymd, chosenZone, cityName,  menXiang, overseas, zhuPlain } from '../domain/almanacShared';
-import { MAX_ELDERS, jiaDue, MAX_SETS,  dropSet, elderName, exportJia, restoreJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, aliasOf, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour,  badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, swapSides, byLunar, DRAFT_KEY, type Bd, type Jia, type JiaStore } from '../services/jia';
+import { forgetForms } from '../services/keep';
+import { MAX_ELDERS, jiaDue, jiaKept, MAX_SETS,  dropSet, elderName, exportJia, restoreJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, aliasOf, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour,  badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, swapSides, byLunar, DRAFT_KEY, type Bd, type Jia, type JiaStore } from '../services/jia';
 import { setWhereCn, whereCn } from '../services/api';
 import { Say } from './Say';
 import { DateBox } from './DateBox';
@@ -54,13 +55,13 @@ function JiaIO({ editing }: { editing: boolean }) {
       try {
         const previous = JSON.parse(localStorage.getItem(key) ?? 'null');
         if (previous) {
-          notes.push(`${label}已填过，保留本机资料`);
+          notes.push(`${label}已填过，留着这台设备上原来的`);
         } else {
           localStorage.setItem(key, JSON.stringify(value));
           notes.push(`${label}也已带过来`);
         }
       } catch {
-        notes.push(`${label}未存入本机，请保留备份后重试`);
+        notes.push(`${label}没存进这台设备，备份先留着，再试一次`);
       }
     }
     setMsg(notes.join('；') + '。');
@@ -440,11 +441,11 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
     keptPlaces.some((p) => p.shop && p.partner && p.partner.name.trim() && !p.partner.year) && '合伙人的出生年（不填就把称呼也清空）',
   ].filter(Boolean);
   const wrong = [
-    ...Object.values(birthIssues).map((label) => `${label}的农历日期未填完整`),
+    ...Object.values(birthIssues).map((label) => `${label}的农历日期没填完整`),
     draft.birth && draft.birth > today && `${me}的生日晚于今天`,
     wed && draft.nvBirth && draft.nvBirth > today && `${she}的生日晚于今天`,
     // 第五轮 B-42：1901 年以前的推不了
-    [draft.birth, wed && draft.nvBirth, ...kids.map((k) => k.birth)].some((b) => b && b < '1901-01-01') && '生日早于1901年（最早能查1901年）',
+    [draft.birth, wed && draft.nvBirth, ...kids.map((k) => k.birth)].some((b) => b && b < '1901-01-01') && '最早只能查到1901年',
     kids.some((k) => k.birth && k.birth > dueMax(today)) && '孩子的生日（预产期）最晚填到一年后',
     names.some((n, i) => n && (n === '家' || names.indexOf(n) !== i)) && '另外的地方不能同名，也不能叫「家」',
     keptElders.some((e) => e.year && !(e.year >= 1901 && e.year <= thisYear)) && `长辈的出生年要在1901到${thisYear}年之间`,
@@ -498,6 +499,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
     };
     if (adding) update((s) => putJia({ ...s, cur: s.sets.length }, data));
     else save(data);
+    if (!adding && (jia.kids ?? []).some((k) => k.birth && !data.kids?.some((x) => x.birth === k.birth))) forgetForms(false); // 删掉一个孩子，推算里填过的也清
     setAdding(false);
     setBornAt('');
     setSaved(true);
@@ -783,12 +785,12 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
           {!!store.sets[store.cur] && !adding &&
             (askDel ? (
               <span role="alert">
-                {multi ? `删掉「${jia.name}」这一套？` : '删掉我家资料？'}删了找不回来。
-                <button type="button" className="alm-jia-clear" onClick={() => { update((s) => dropSet(s, s.cur)); setAskDel(false); }}>确定删掉</button>
-                <button type="button" className="alm-jia-clear" onClick={() => setAskDel(false)}>不删</button>
+                {tidy(multi ? `删去「${jia.name}」这一套？推算里填过的生日也一起清掉，删了找不回来。` : '清除我家资料？推算里填过的生日、两位新人的生肖、过世的人的资料也一起清掉，清了找不回来。')}
+                <button type="button" className="alm-jia-clear" onClick={() => { update((s) => dropSet(s, s.cur)); setAskDel(false); if (jiaKept()) { forgetForms(!multi); location.reload(); /* 内存里填过的也跟着没 */ } }}>{multi ? '确定删去' : '确定清除'}</button>
+                <button type="button" className="alm-jia-clear" onClick={() => setAskDel(false)}>留着</button>
               </span>
             ) : (
-              <button type="button" className="alm-jia-clear" onClick={() => setAskDel(true)}>{multi ? '删掉这一套' : '删掉我家资料'}</button>
+              <button type="button" className="alm-jia-clear" onClick={() => setAskDel(true)}>{multi ? '删去这一套' : '清除我家资料' /* 和隐私政策写的按钮名一字不差 */}</button>
             ))}
         </div>
         {!adding && <JiaIO editing={JSON.stringify(draft) !== JSON.stringify(jia) || !!Object.keys(birthIssues).length} />}

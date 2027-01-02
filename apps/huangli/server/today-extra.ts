@@ -13,7 +13,7 @@ import TAISHEN from './data/B050-taishen.json';
 import { dayFacts, nianZibai, riZibai } from './yuxiaji';
 import { DIMU_BAIHUA, LIUQI, QIN_YAO, WUYUN, ZIBAI_MEANING, dimuText, toJian } from './today-explain';
 import { shichenOf } from './shichen';
-import { duizhaoOf } from './duizhao';
+import { duizhaoOf, quxianLevel } from './duizhao';
 import { stepFang } from '../src/domain/chuxing';
 import { taishenFang, taishenPlace } from '../src/domain/taishen';
 export { taishenPlace };
@@ -77,7 +77,7 @@ const taishenMonth = (lunarMonth: number) => (TAISHEN.month as Record<string, st
 
 const SUIYANG = ['阏逢', '旃蒙', '柔兆', '强圉', '著雍', '屠维', '上章', '重光', '玄黓', '昭阳'];
 const SUIYIN = ['困敦', '赤奋若', '摄提格', '单阏', '执徐', '大荒落', '敦牂', '协洽', '涒滩', '作鄂', '阉茂', '大渊献'];
-const SUIMING_NOTE: Record<string, string> = { 甲: '《淮南子》原文作「阏蓬」', 戊: '《淮南子》原文作「著雝」', 戌: '《淮南子》¶88 又作「掩茂」' };
+const SUIMING_NOTE: Record<string, string> = { 甲: '《淮南子》原文作「阏蓬」', 戊: '《淮南子》原文作「著雝」', 戌: '《淮南子》又作「掩茂」' };
 
 // ---------------------------------------------------------------- 6 五运六气：当前之气（注家通说以大寒起初之气）
 
@@ -111,7 +111,7 @@ export const JIESU: Record<string, string> = {
   清明: '扫墓祭祖、踏青。',
   // 第五轮 H-40：冬至祭祖
   // fix16 A16（w8）：12/25 日期行写了「圣诞节」，节俗也说一句（只写民俗，不判吉凶）
-  圣诞节: '西方节日，华人多是聚餐、交换礼物，不涉黄历宜忌。',
+  圣诞节: '西方节日，华人多是聚餐、交换礼物，和黄历宜忌没关系。',
   冬至: '粤港叫「做冬」，一家人早点回家吃团圆饭、拜祖先，有「冬大过年」的说法；北方多吃饺子，南方多吃汤圆。',
 };
 /** 这天的节俗：节日、节气各取有说法的，如「冬至：粤港叫「做冬」……」；没有就空。 */
@@ -213,7 +213,7 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
   // 9 臞仙逐月吉凶日
   const zy = ZHUYUE as unknown as ZhuyueData;
   const grade = zy.days[f.ganzhi][f.monthNo - 1];
-  const level = /和$/.test(grade) ? '上吉' : /宁$/.test(grade) ? '中吉' : '凶';
+  const level = quxianLevel(grade);
   // 第九轮 v15-B7：表里一格只写一个名，十月申日、冬月卯日受死与天罡同位，把受死也说出来（受死：正戌二辰三亥四巳……）
   const alsoShousi = level === '凶' && grade !== '受死' && '戌辰亥巳子午丑未寅申卯酉'[f.monthNo - 1] === f.zhi;
   sections.push({
@@ -296,7 +296,7 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
       ['岁阳（配天干）', `${SUIYANG[yg]}＝${f.yearGan}${SUIMING_NOTE[f.yearGan] ? `；${SUIMING_NOTE[f.yearGan]}` : ''}`],
       ['岁阴（配地支）', `${SUIYIN[yz]}＝${f.yearZhi}${SUIMING_NOTE[f.yearZhi] ? `；${SUIMING_NOTE[f.yearZhi]}` : ''}`],
     ],
-    src: '《淮南子·天文训》岁阴十二名、岁阳十名（¶38–¶49、¶80–¶91）；岁阳配年干、岁阴配年支为今通行用法，写法从《尔雅》',
+    src: '《淮南子·天文训》岁阴十二名、岁阳十名（¶38–¶49、¶80–¶91）；岁阳配年干、岁阴配年支是现在通行的用法，写法从《尔雅》',
   });
 
   // 5 地母经
@@ -337,7 +337,7 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
       ...yq.kezhu.map((k, i): [string, string] => [`${j(k.step)}（${STEP_RANGE[i]}）${i === stepNo ? '←现在' : ''}`, `客气${qiOf(j(k.keqi))}，主气${qiOf(j(k.zhuqi))}${k.note ? `；${j(k.note)}` : ''}`]),
     ],
     src: `《黄帝内经·素问》天元纪、五运行、六微旨、五常政、六元正纪诸篇（六元正纪行 ${yq.source_line}；按经文推法计算，与原文逐条互校）；原书繁体，这里转为简体`,
-    note: '古籍养生记载，不作医疗建议。',
+    note: '这是古书里的养生说法，不能当看病的依据。',
   });
 
   return { date, sections: sections.map((x) => ({ ...x, src: plainSrc(x.src) ?? '', note: plainSrc(x.note) || undefined })), hours: h.hours };

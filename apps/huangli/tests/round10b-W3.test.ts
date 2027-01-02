@@ -22,7 +22,7 @@ describe('婚嫁分享不吓人、写明哪一年', () => {
       const img = shareImageContent(o).lines.join('\n');
       for (const t of [text, img]) expect(t, j.date).not.toMatch(/男厄|女产|婚凶年|「三杀」|今年/); // 羊刃日是压低等级的原因，照说（round6-fx E-26）
       expect(img, j.date).not.toMatch(/另有 ?\d+ ?条/);
-      if (/2027年有老讲究说新人宜缓，讲究的先问长辈/.test(text)) slow += 1;
+      if (/2027年有老讲究说新人别急着结婚，在意的先问问长辈/.test(text)) slow += 1;
       for (const h of heedFromCodes(dayShareLines(o).heedCodes, couple)) expect(h).not.toMatch(/婚凶年|太岁冲/);
     }
     expect(slow).toBeGreaterThan(20);
@@ -36,7 +36,8 @@ it('立春前算上一年；「今年（未年）」按那个字认', () => {
 });
 
 it('v12-B4：安床分享点名是谁', () => {
-  const day = eventMonth('2027-06', 'anchuang', undefined, { gz: '庚午', nv: '壬申' } as Zhu).days.find((d) => d.date === '2027-06-30')!;
+  // 1.43.0 换例：6 月 30 日成了凶，不说相合；同月 6 日丙辰也是辰日、三合
+  const day = eventMonth('2027-06', 'anchuang', undefined, { gz: '庚午', nv: '壬申' } as Zhu).days.find((d) => d.date === '2027-06-06')!;
   expect(shareText({ date: day.date, eventLabel: '安床', judged: day, ev: 'anchuang', owners: { 午: '你', 申: '小林' }, jiaWord: '我家' })).toContain('和小林的生肖三合');
 });
 

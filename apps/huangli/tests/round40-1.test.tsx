@@ -227,7 +227,7 @@ describe('过节那天四格不和首句唱反调（D-0047 第 173 条）', () =
     for (const [d, ks] of FEST) for (const b of births) {
       const raw = forMe(b, d, {})!, f = festive(raw), slow = raw.items.filter((x) => x.word === '缓一缓');
       for (const x of f.items) if (ks.split(',').includes(x.kind)) expect(`${d} ${b} ${x.name}${x.word}`).not.toMatch(/缓/);
-      if (slow.length === 4) { all++; expect(wordsLine(f)).toBe('过节照常走动，不赶办事'); expect(JSON.stringify([forMeLine(f), forMeCard(f).big, forMeCard(f).lines])).not.toMatch(/缓|慢慢来/); }
+      if (slow.length === 4) { all++; expect(wordsLine(f)).toBe('过节照常走动，别的事不急'); expect(JSON.stringify([forMeLine(f), forMeCard(f).big, forMeCard(f).lines])).not.toMatch(/缓|慢慢来/); }
       else { some++; f.items.forEach((x, i) => { if (!ks.split(',').includes(x.kind)) expect(x).toEqual(raw.items[i]); }); }
       expect(f.items.map((x) => x.open)).toEqual(raw.items.map((x) => x.open));
     }

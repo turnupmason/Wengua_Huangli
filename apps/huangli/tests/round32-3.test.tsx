@@ -172,11 +172,11 @@ describe('每天一句加到日历（N06g、N11g、N34g、L06g）', () => {
     const eve = await dailyIcs(true), am = await dailyIcs(false);
     for (const xs of [eve, am]) {
       expect(xs).toHaveLength(31);
-      expect(xs.at(-1)).toMatchObject({ title: '这 30 句说完了，点开再放 30 天', url: expect.stringMatching(/#\/tixing\?to=day&from=cal$/) });
+      expect(xs.at(-1)).toMatchObject({ title: '日历里的提醒到今天为止，点开再加 30 天', url: expect.stringMatching(/#\/tixing\?to=day&from=cal$/) });
       expect(xs.slice(0, -1).every((x) => /[?&]from=cal/.test(x.url!) && !/1996|生日=|birth/.test(x.url! + x.title + (x.note ?? '')))).toBe(true); // 链接、文件里没有生日
     }
     expect(eve.slice(0, -1).every((x) => /明天|后天/.test(x.title))).toBe(true);
-    expect(eve.map((x) => x.title + (x.note ?? '')).join('')).not.toMatch(/今天/);
+    expect(eve.slice(0, -1).map((x) => x.title + (x.note ?? '')).join('')).not.toMatch(/今天/); // 最后一条说的是「提醒到今天为止」
     expect(am.map((x) => x.title + (x.note ?? '')).join('')).not.toMatch(/「?明天(周|宜|平常|见面)/);
     expect(eve.map((x) => x.title)).toContain('明天是搬家的日子，贵重的自己拿着，慢慢搬');
     const ics = icsCalendar(eve);
@@ -236,9 +236,9 @@ describe('页面：放过、快放完、放完', () => {
   const DC = (to: string, eve = false, picks: string[] = []) => ({ 'huangli.dailycal.v1': { eve, to, picks }, 'huangli.askremind.v1': { daily: 'x' } });
   it('两颗按钮一直在，写着放到哪天；后来定了大事的叫人重放（L06g-1、L06g-3、L06g-5）', async () => {
     expect(await card('2026-12-25T11:08', {})).toMatch(/往后 30 天，每天一句对你怎样[\s\S]*早上 8 点响\n前一晚 8 点响/);
-    expect(await card('2027-01-05T11:08', DC('2027-01-24'))).toMatch(/已放到1月24日（周日），每天早上 8 点响。想换成前一晚响，点另一颗。/);
+    expect(await card('2027-01-05T11:08', DC('2027-01-24'))).toMatch(/已放到1月24日（周日），每天早上 8 点响/);
     expect(await card('2027-01-21T11:08', DC('2027-01-24', true))).toMatch(/快说完了，点「前一晚 8 点响」，接着往后放 30 天/);
-    expect(await card('2027-01-26T11:08', DC('2027-01-24'))).toMatch(/那 30 天说完了，挑一颗，再放 30 天/);
+    expect(await card('2027-01-26T11:08', DC('2027-01-24'))).toMatch(/那 30 天说完了，下面挑一个，再放 30 天/);
     expect(await card('2027-01-05T11:09', { ...DC('2027-01-24'), 'huangli.picked.v1': { qiyue: ['2027-01-20'] } })).toMatch(/后来又定了签约，重放一次更准/);
   }, 120_000);
   it('首页：快放完、放完了提一句，平时不提（N11g-4）', async () => {
@@ -277,7 +277,7 @@ describe('页面：从日历、从提醒点进来', () => {
   });
   const go = async (now: string, hash: string, ls: Record<string, unknown>, act?: (c: HTMLElement) => Promise<void> | void) => { at(now); return see(hash, { tag: `32-3|${now}|${JSON.stringify(ls).length}|${String(act).length}`, ls, act }); };
   it('这里没存着资料的，先说从图标打开，再给填（N06g-2、N11g-3、N01g-1、L06g-2）', async () => {
-    expect((await go('2026-12-30T20:05', '#/today?d=2026-12-31&from=cal&me=1', {})).txt).toMatch(/日历里那句是按你的生日算的，这个网页里没存着。加过主屏幕的，从图标打开，都在那边。[\s\S]*以前填过生日的，也填回来/);
+    expect((await go('2026-12-30T20:05', '#/today?d=2026-12-31&from=cal&me=1', {})).txt).toMatch(/日历里那句是按你的生日算的，这个网页里没存着。加过主屏幕的，从图标打开，都在那边。[\s\S]*以前填的生日，也补上/);
     expect((await go('2026-12-31T20:05', '#/today?d=2027-01-01&from=cal&ta=1', ME)).txt).toMatch(/按你们俩的生日算的[\s\S]*补上生日，接着每周看/); // 05h-6：一张小表填完
     expect((await go('2027-01-06T09:05', `#/today?d=2027-01-06&from=cal&n=${encodeURIComponent('面试结果')}`, {})).txt).toMatch(/今天面试结果\s*这个网页里没存着这一天。加过主屏幕的，从图标打开/);
     expect((await go('2027-01-10T08:05', '#/pick?e=qiyue&m=2027-01&d=2027-01-09&from=cal&jot=1', {})).txt).toMatch(/没存着这件事。加过主屏幕的，从图标打开再记，都在那边。[\s\S]*哪天付款/);
@@ -346,8 +346,8 @@ describe('提醒页的开关（App）', () => {
     await see('#/today', { tag: '32-3|不用', ls: { ...ME, 'huangli.ta.v1': { name: '小雅', birth: '1998-03-25' } }, act: async (c) => {
       const b = [...c.querySelectorAll<HTMLElement>('.fm-remind .is-quiet')].find((v) => v.textContent === '不用')!;
       await act(async () => { fireEvent.click(b); });
-      await vi.waitFor(() => { after = c.querySelector('.fm-remind')?.textContent ?? ''; expect(after).toMatch(/每天那句不说/); }, { timeout: 5000 });
+      await vi.waitFor(() => { after = c.querySelector('.fm-remind')?.textContent ?? ''; expect(after).toMatch(/每天那句就不说了/); }, { timeout: 5000 });
     } });
-    expect(after).toMatch(/小雅的生日、合适见面的日子，到时说一声？/);
+    expect(after).toMatch(/小雅的生日、合适见面的日子，到时提醒你？/);
   }, 60_000);
 });

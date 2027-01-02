@@ -121,7 +121,7 @@ describe('第 39 点：推算、搜索、显示名', () => {
     for (const q of ['美甲', '美容', '做脸']) {
       const r = searchEvents(q);
       expect(r.hits.map((h) => h.id), q).toEqual(['titou']);
-      expect(r.hits[0].note).toContain('整容');
+      expect(r.hits[0].note).toBe(`「${q}」一般不用挑日子；真想挑一天，按「理发」看`);
     }
   });
   it('「合寿木开生坟」显示为「做寿材、修生基」，搜新名也找得到', () => {

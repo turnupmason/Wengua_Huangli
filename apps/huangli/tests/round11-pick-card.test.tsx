@@ -5,17 +5,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { answerFree, eventMonth, handleAlmanacRequest, teaserOf } from '../server/almanac';
 import { appPage } from '../server/sharePage';
 import { nearestGood } from '../server/zeriMonth';
-import { LATE_RE, isGood, noHourDay, sujiDay, tierOf, type EventId } from '../src/domain/almanacShared';
+import { LATE_RE, canUse, isGood, sujiDay, tierOf, type EventId } from '../src/domain/almanacShared';
 import { cardRows, cardTitle, rowCard, rowSay, type CardOpts } from '../src/domain/pickCard';
 import { dayReason } from '../src/domain/decisive';
-import { yearEnd } from '../src/domain/nearBest';
+import { skipPlain, yearEnd } from '../src/domain/nearBest';
 import type { Teaser } from '../src/services/api';
 import { PickView } from '../src/ui/PickView';
 
 const TODAY = '2026-12-23', NOW = new Date('2026-12-23T14:00:00Z');
 const RANK = ['上吉', '次吉', '平'];
 const wkend = (d: string) => new Date(`${d}T12:00:00Z`).getUTCDay() % 6 === 0;
-const ask = (e: EventId, m: string, scope: string) => (answerFree('/api/almanac/teaser', new URLSearchParams({ e, m, from: TODAY, scope }), NOW).body as Teaser);
+const ask = (e: EventId, m: string, scope: string) => (answerFree('/api/almanac/teaser', new URLSearchParams({ e, m, from: TODAY, scope, skip: (skipPlain(e, `${m}-01`, () => false) ?? []).join() }) /* 页面每次都带上让开的那几天 */, NOW).body as Teaser);
 /** 页面怎么问就怎么问：当月没有上吉、次吉的，再问往后一年。 */
 const cardOf = (e: EventId, m: string) => { const t = ask(e, m, 'now'); return t.top ? t : { ...t, year: ask(e, m, 'year').year }; };
 const opts = (month: string, e?: EventId): CardOpts => ({ month, today: TODAY, weekend: wkend, ...(e === 'chuxing' && { must: true }) /* 同 cardBase */ });
@@ -24,16 +24,19 @@ const MONTHS = ['2026-12', '2027-02', '2027-04'];
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); localStorage.clear(); });
 
-describe.each(EVENTS.flatMap((e) => MONTHS.map((m) => [e, m] as const)))('%s %s', (e, m) => {
+// 1.43.0 换例：理发 2027-04 最好的那天排到第三行（前两行是最早的上吉、最早的次吉），换 3 月
+describe.each(EVENTS.flatMap((e) => MONTHS.map((m) => [e, e === 'titou' && m === '2027-04' ? '2027-03' : m] as const)))('%s %s', (e, m) => {
   const t = cardOf(e, m), rows = cardRows(t, opts(m, e)), first = rows[0].day;
   const at = first.date.slice(0, 7);
-  /** 那个月里今天以后、有能用时辰的日子（月历上的等级就是这一份）。 */
-  const days = eventMonth(at, e).days.filter((d) => d.date >= TODAY && isGood(d) && !noHourDay(d));
+  /** 那个月里今天以后、有能用时辰的日子（月历上的等级就是这一份）；出远门逢「平」的，没有好钟点也照常走（D-0045）。 */
+  const all = eventMonth(at, e).days.filter((d) => d.date >= TODAY && isGood(d) && canUse(e, d)), calm = all.filter((d) => !yearEnd(e, d.date));
+  const days = calm.some((d) => /吉/.test(tierOf(d))) ? calm : all; // 除夕到初三让开；别的日子都没有吉的，才照给
   it('第一行是候选里等级最高里最早的一天，等级和月历一样', () => {
     // 逢俗忌、书上点名排后、要等交节的，有别的同等日子时让开（D-0037）；都逢才照排头那天
     const best = Math.min(...days.map((d) => RANK.indexOf(tierOf(d))));
     const same = days.filter((d) => RANK.indexOf(tierOf(d)) === best);
-    const clean = same.filter((d) => !sujiDay(d.cautions) && !d.zonghe?.back?.length && !d.cautions.some((c) => LATE_RE.test(c)));
+    // 出远门只有「平」的：最早能走的那天，交节的也算（32k-1；1.43.0 起十二月没有能走的，接到一月正是这样）
+    const clean = e === 'chuxing' && RANK[best] === '平' ? same : same.filter((d) => !sujiDay(d.cautions) && !d.zonghe?.back?.length && !d.cautions.some((c) => LATE_RE.test(c)));
     expect(first.tier).toBe(RANK[best]);
     if (e === 'chuxing') expect(yearEnd('', first.date)).toBe(false); // 十七轮 N18-B：除夕到初三不排第一
     expect(first.date).toBe((clean.length ? clean.map((d) => d.date).sort()[0] : ask(e, at, 'now').best!.date));

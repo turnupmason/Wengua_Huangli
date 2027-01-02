@@ -17,7 +17,7 @@ import { away } from '../../domain/searchAsk';
 import { askedWord, libAnswer } from '../../domain/searchTerms';
 import { bareWord, bookAsk, longIn, loose, termIn } from '../../domain/bookAsk';
 import { fromPinyin } from '../../domain/dream';
-import { goOf } from '../../domain/muluAsk';
+import { goOf, ownSay } from '../../domain/muluAsk';
 import { folkAsk, fromPY } from '../../domain/folkAsk';
 import { EVENT_PLAIN } from '../../domain/eventPlain';
 import { EVENT_LIST, type EventId } from '../../domain/almanacShared';
@@ -101,7 +101,7 @@ export const citeOf = (b: Pick<DianjiBook, 'id' | 'title'>, doc: string, head: s
     const where = [...new Set(yuan.map(srcOf))];
     return `出处：${where.length < 3 ? where.join('、') : b.title + at}。引号里是原书字句，其余是问卦•黄历「典籍」的白话整理`;
   }
-  if (white && long.length) return `出处：${b.title}${at}。${ORIGINAL_BOOKS[b.id] ? '引号里是原书字句，其余是问卦•黄历「典籍」的白话整理' : '问卦•黄历「典籍」的白话整理；引号里的话，引用前请对原书'}`;
+  if (white && long.length) return `出处：${b.title}${at}。${ORIGINAL_BOOKS[b.id] ? '引号里是原书字句，其余是问卦•黄历「典籍」的白话整理' : '问卦•黄历「典籍」的白话整理；引号里的话，要引用请先核对原书'}`;
   return `出处：${b.title}${at}，${white ? '问卦•黄历「典籍」的白话整理，不是原书字句' : '见问卦•黄历「典籍」'}`;
 };
 /** 手机、平板上目录默认收起（第十一轮 r26-1：点进一本书要划六屏才见正文）；阅读条里另有「目录」。 */
@@ -276,14 +276,18 @@ const sosIn = (raw: string) => helpInBook(raw) ?? (helpKind(raw) && !(raw.trim()
 /** 一条相近的都没有时摆的（第三份盲测：没答上又没有能点的） */
 export const OFTEN = ['搬新家第一顿吃什么', '本命年能不能结婚', '参加完葬礼要洗澡吗'];
 const ZOO: Record<string, string> = { '🐭': '鼠', '🐀': '鼠', '🐮': '牛', '🐂': '牛', '🐯': '虎', '🐅': '虎', '🐰': '兔', '🐇': '兔', '🐲': '龙', '🐉': '龙', '🐍': '蛇', '🐴': '马', '🐎': '马', '🐑': '羊', '🐐': '羊', '🐵': '猴', '🐒': '猴', '🐔': '鸡', '🐓': '鸡', '🐶': '狗', '🐕': '狗', '🐷': '猪', '🐖': '猪' };
-export function readAsk(raw0: string, all: DianjiBook[], now = new Date()): ReturnType<typeof read> {
+export function readAsk(raw: string, all: DianjiBook[], now = new Date()): ReturnType<typeof read> {
+  const r = readAll(raw, all, now), say = r.hold ? null : ownSay(raw, now); if (!say) return r;
+  const ask = { ...(r.ask ?? { go: r.lib?.go ?? [], w: r.q }), say, sure: 9 }; return { ...r, ask, lib: ask, named: [] };
+}
+function readAll(raw0: string, all: DianjiBook[], now: Date): ReturnType<typeof read> {
   // 表情：生肖的换成字，别的去掉；整句只有表情的照原样
   raw0 = raw0.replace(/\p{Extended_Pictographic}/gu, (x) => ZOO[x] ?? ' ').replace(/[\uFE0F\u200D]/g, '').replace(/\s+/g, ' ').trim() || raw0;
   const cn = /^[a-z\s'’?!.,]+$/i.test(raw0) && !sosIn(raw0) ? fromPY(raw0) ?? (CALENDAR_ONLY ? raw0 : fromPinyin(raw0)) : raw0.replace(/^[a-z]+(?:\s+[a-z]+)*(?=\s*[\u4e00-\u9fff])/i, (x) => fromPY(x) ?? x); // 整句拼音的换成汉字再认、再搜；换出来像求助的不换，照原话先问
   const raw = cn !== raw0 && (sosIn(cn) || unsureAway(cn) || maybeMeet(cn)) ? raw0 : cn, b = sosIn(raw) ? null : bareWord(raw);
   const one = b && read(b.w, all, now), hit = !!one && !one.hold && (!!one.lib || one.named.length > 0); // 只问一个词是什么的：和单搜它答同一句
   const std0 = b && !hit && raw !== `${b.w}是什么` ? read(`${b.w}是什么`, all, now) : null, std = std0 && !std0.hold && (std0.ask || std0.lib) ? std0 : null; // 单搜没有、「供品是什么」有话的：「什么是供品」照那样答
-  const book = b?.what && b.w.length > 2 && all.find((x) => toJian(x.title).replace(/[·•《》]/g, '') === b.w || (!libAnswer(b.w) /* 「大六壬」是词，不当《大六壬指南》 */ && x.title.includes(b.w)))?.title, vague = /^(?:问的这一点|没有一条)/; // 书名：有一句专门讲这本书的
+  const book = b?.what && b.w.length > 2 && all.find((x) => toJian(x.title).replace(/[·•《》]/g, '') === b.w || (!libAnswer(b.w) /* 「大六壬」是词，不当《大六壬指南》 */ && x.title.includes(b.w)))?.title, vague = /^(?:你问的这个没有|没有一条)/; // 书名：有一句专门讲这本书的
   const whole0 = read(raw, all, now), whole = book && (!whole0.ask?.say.includes(b!.w.slice(0, 2)) || vague.test(whole0.ask.say)) ? read(`${book.replace(/[《》]/g, '')}是什么书`, all, now) : whole0, same = !!one?.lib && !!whole.ask && !vague.test(whole.ask.say) && whole.ask.say.slice(0, 24).includes(one.lib.say.slice(1, 9));
   // 总目录照问的那一面答了。只问一个词是什么的，和单搜它答同一句；「冬至有什么讲究」先用单搜冬至的那一句说它是什么，再答讲究；名字没认全的（「七赤」不是「七」），照单搜的答
   if (whole.ask?.sure === 9) return whole;
@@ -323,14 +327,14 @@ function read(raw: string, all: DianjiBook[], now: Date) {
   return { ask, half, q, core, named, lib, known, plain, hold: q !== '' && !ask && ((!known && uneasy(raw)) || (raw.length > 3 && (unsureAway(raw) || maybeMeet(raw)))) };
 }
 /** 没答到点上、拿别的顶的那几种话头：不算答话 */
-const VAGUE = /^(?:问的这一点没有现成的答案|没有一条正好说到这一点|先答「|「.*」，收进来的古书没写)/;
+const VAGUE = /^(?:你问的这个没有现成的答案|没有一条正好说到这一点|先答「|「.*」，古书里没查到)/;
 /** 原来那条路给的答话，交给 muluFind 的 judge 核；只问一个词是什么、又正好讲那个词的，不用再核 */
 export function baseAns(raw: string, all: DianjiBook[], now: Date, r = readAsk(raw, all, now)): { say: string; go: { href: string; label: string }[]; w: string; sure?: number } | null {
   if (r.hold && !r.ask) return null;
   const n = r.ask ? [] : searchNotes(r.q), c = !r.ask && !n.length && !r.lib ? commonAsk(r.q, now, true) : null;
   const x = r.ask ?? (n.length ? { say: n.join(''), go: [], w: r.q } : r.lib ? { ...r.lib, w: r.q } : c ? { say: c.say, go: c.go ? [c.go] : [], w: r.q } : null);
   if (!x || VAGUE.test(x.say)) return null;
-  const b = bareWord(raw); return b?.what && x.say.slice(0, 24).includes(b.w) && !/收进来的古书没写/.test(x.say) ? { ...x, sure: 9 } : x;
+  const b = bareWord(raw); return b?.what && x.say.slice(0, 24).includes(b.w) && !/古书里没查到/.test(x.say) ? { ...x, sure: 9 } : x;
 }
 /** 问哪天办、那天合不合适的：指去挑日子就是答案 */
 const PICK_DAY = /哪[一几]?[天日]|几[月号](?!份?过)|(?:什么|啥)时候.{0,8}(?:好|合适|适合|吉利)|(?:选|挑|换|看)(?:个|什么|哪个)?.{0,2}日子|什么日子|(?:[今明后]天|[这下]?周[一二三四五六日末]|下个?月|[\d一二三四五六七八九十腊正]+月份?).{0,10}(?:适合|适不适|合适|宜|能不能|能.{1,6}吗|吉|忌)/;

@@ -1,4 +1,5 @@
 import { ZANG_EV } from './calendarShare';
+import { CHONG, dayGz, zhiAt } from './ganzhi';
 /**
  * 一件事往后哪天好，只算这一处（D-0042 第八节，L02-D）：最近的一天，加它后面七天里更好的一天。
  * 常看、最近的好日子、「往后几天」、「这一周」、过年安排、选日子都从这里取，几页说同一天。
@@ -45,12 +46,19 @@ export function yearEnd(e: string, d: string): boolean {
   const n = SPRING[Number(d.slice(0, 4)) - 2026];
   if (!n || YEAR_OK.has(e)) return false;
   const gap = (Date.parse(d) - Date.UTC(Number(d.slice(0, 4)), n > 31 ? 1 : 0, n > 31 ? n - 31 : n)) / 864e5;
-  return gap >= -1 && gap <= 2;
+  return gap >= (e === 'titai' ? 0 /* 过年前剃头是老习惯，除夕照推 */ : -1) && gap <= 2;
 }
 /** 除夕到初三不当「最好」「最近」推（N18-G），和首页同一条；选日子的预告、会员的排行用它让开。 */
 export const springSkip = (e: string, from: string, n: number) => Array.from({ length: n }, (_, i) => new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)).filter((d) => yearEnd(e, d));
+/** 满月酒、百日宴、剃胎头、学坐、断奶：没填宝宝生日，也算得出这阵子办的宝宝多大、属什么；冲到这个属相的那天不推（2026-12-31 官网盲审：10 月 1 日冲羊，那阵子满月的全属羊）。 */
+const yearFrom = (d: string) => Number(d.slice(0, 4)) - (d.slice(5) < '02-04' ? 1 : 0); // 立春只差一天，多大本来就是约数，不为它把立春时刻表带进首屏
+const KID_AGE: Record<string, [number, number]> = { manyue: [28, 45], bairi: [95, 115], titai: [28, 115], zuolan: [150, 270], duanru: [180, 540] };
+export const kidSkip = (e: string, from: string, n: number): string[] => (KID_AGE[e] ? Array.from({ length: n }, (_, i) => new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)).filter((d) => KID_AGE[e].some((age) => zhiAt(yearFrom(new Date(Date.parse(d) - age * 864e5).toISOString().slice(0, 10)) - 4) === CHONG(dayGz(d)[1]))) : []);
+/** 请工人到家里来做的几件：放假约不到人、邻居在家，那几天不当头一个推，和室内装修一样（第二十八轮盲审 j22：修厨房推了正月初四）。只动先后，等级不变。 */
+export const HOME_WORK: ReadonlySet<string> = new Set(['zhuangxiu', 'anmen', 'xiuchu', 'zuoce', 'nibi', 'chaiwu']);
+export const offSkip = (e: string, from: string, off: (d: string) => boolean): string[] => (HOME_WORK.has(e) ? Array.from({ length: 400 }, (_, i) => new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)).filter(off) : []);
 /** 什么资料都没有的人，选日子不推的那几天（全的在 services/ahead.ts skipDays，没资料时两处一样，tests/first-load.test.tsx）。 */
-export const skipPlain = (e: string, from: string, off: (d: string) => boolean): string[] | undefined => (e === 'zhuangxiu' ? Array.from({ length: 62 }, (_, i) => new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)).filter(off) : ZANG_EV.has(e) ? undefined : springSkip(e, from, 400));
+export const skipPlain = (e: string, from: string, off: (d: string) => boolean): string[] | undefined => (e === 'zhuangxiu' ? Array.from({ length: 62 }, (_, i) => new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)).filter(off) : ZANG_EV.has(e) ? undefined : [...new Set([...offSkip(e, from, off), ...springSkip(e, from, 400), ...kidSkip(e, from, 400)])]);
 /** 这天是不是除夕：推到它就写明（N18-G）。 */
 export const isEve = (d: string) => nextSpring(d) === new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10);
 /** 同一个月写「23日」，别的月写「1月23日」。 */

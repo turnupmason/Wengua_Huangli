@@ -199,10 +199,10 @@ function AccountCard({ user }: { user: CloudUser }) {
           {theirs.length > 0 && <><p>{tidy('账号里已经有一份：')}</p><Lines xs={theirs} /></>}
           <p>{tidy(mine.length ? (theirs.length ? '这台设备上有：' : '会存上去的：') : '这台设备上还没有这些，以后记下的会存上去。')}</p>
           {mine.length > 0 && <Lines xs={mine} />}
-          {theirs.length > 0 && mine.length > 0 && <p className="remind-note">{tidy('两边合在一起，都不丢。「我家」填得不一样的，两套都留着，你再删。')}</p>}
+          {theirs.length > 0 && mine.length > 0 && <p className="remind-note">{tidy('两边合在一起，都不丢。「我家」填得不一样的，两套都留着，不要的你再删。')}</p>}
           {other && (mine.length > 0 || hasMine()) && (
             <div className="remind-warn">
-              <p>{tidy('这台设备上的资料，是另一个账号的人留下的。不是你的，请先清掉。')}</p>
+              <p>{tidy('这台设备上的资料，是另一个账号留下的。如果不是你的，请先清掉。')}</p>
               {clear
                 ? <div className="remind-acts keep-acts"><button type="button" onClick={() => { clearMine(); location.reload(); }}>确定清掉，找不回来</button><button type="button" onClick={() => setClear(false)}>先不清</button></div>
                 : <div className="remind-acts keep-acts"><button type="button" onClick={() => setClear(true)}>从这台设备清掉</button></div>}

@@ -116,11 +116,11 @@ function CellMore({ c, w, home, year, onClose }: { c: Cell; w: Wojia; home: Home
 function EachMonth({ home, today, full, next }: { home: Home; today: string; full: boolean; next: JieMonth }) {
   const r = useRemind();
   const [say, setSay] = useState('');
-  if (!hasNativeBridge()) return <CalendarButton label="每月换的那天说一声" name="我家九宫格" says={`加到日历：往后一年 12 条，换的那天上午 10 点响，头一条是${calc.now!.md(next.a)}。`} days={() => calc.now!.wojiaDays(home, today, full)} />;
+  if (!hasNativeBridge()) return <CalendarButton label="每月换的那天提醒我" name="我家九宫格" says={`加到日历：往后一年 12 条，换的那天上午 10 点响，头一条是${calc.now!.md(next.a)}。`} days={() => calc.now!.wojiaDays(home, today, full)} />;
   return (
     <span className="add-cal">
-      {!r.fang && <button type="button" onClick={async () => setSay(await turnOn({ fang: true }) ? `好，${calc.now!.md(next.a)}上午 10 点告诉你换到哪边。` : NO_NOTIFY)}>每月换的那天说一声</button>}
-      {(say || r.fang) && <small role="status">{tidy(say || `已经开了：${calc.now!.md(next.a)}上午 10 点说换到哪边。`)}{say === NO_NOTIFY ? <SettingsLink /> : <a href="#/tixing?to=fang">{withGo('改')}</a>}</small>}
+      {!r.fang && <button type="button" onClick={async () => setSay(await turnOn({ fang: true }) ? `好，${calc.now!.md(next.a)}上午 10 点告诉你换到哪边。` : NO_NOTIFY)}>每月换的那天提醒我</button>}
+      {(say || r.fang) && <small role="status">{tidy(say || `已经开了：${calc.now!.md(next.a)}上午 10 点告诉你换到哪边。`)}{say === NO_NOTIFY ? <SettingsLink /> : <a href="#/tixing?to=fang">{withGo('改')}</a>}</small>}
     </span>
   );
 }

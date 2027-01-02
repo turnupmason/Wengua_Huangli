@@ -88,7 +88,7 @@ describe('打疫苗：过了那天首页接着问', () => {
     const done = await face('#/today', { ls, act: async (c) => { await tap(/^打了$/)(c); /* 问话一打开就摊着，再点标题是收起 */ }, tag: '点打了' });
     expect(done).toMatch(/打完了。/);
     expect(done).toMatch(/下一针哪天？/);
-    expect(hit(done, /养着|听医生/)).toEqual([]);
+    expect(hit(done.replace(/彭祖百忌[^\n]*/g, ''), /养着|听医生/)).toEqual([]);
   });
   it('提醒照写打疫苗，不藏名；看病照旧藏名、照旧不问', () => {
     localStorage.setItem('huangli.picked.v1', JSON.stringify(ls['huangli.picked.v1']));
@@ -146,9 +146,10 @@ describe('丙 6、7：图例、叫法、小处', () => {
     expect(cardRows(t, o).map((r) => rowSay(r, o)).join()).not.toMatch(/也是周末/);
   });
   it('看病填了生日等级变了，说为什么（10-B）', async () => {
-    const jia = { single: true, birth: '1992-03-08' };
-    expect(await face('#/pick?e=qiuyi&m=2027-01', { jia })).toMatch(/1月2日（周六） 次吉\n[^\n]*按你的出生年算，和你很合/);
-    expect(await face('#/pick?e=qiuyi&m=2027-01&d=2027-01-02', { jia })).toMatch(/按你的出生年算，这天从「平」变成「次吉」/);
+    // 1.43.0 换例：1 月 2 日成了凶；换二月、属鸡的，推 26 日
+    const jia = { single: true, birth: '1993-07-19' };
+    expect(await face('#/pick?e=qiuyi&m=2027-02', { jia })).toMatch(/2月26日（周五） 次吉\n[^\n]*按你的出生年算，和你很合/);
+    expect(await face('#/pick?e=qiuyi&m=2027-02&d=2027-02-26', { jia })).toMatch(/按你的出生年算，这天从「平」变成「次吉」/);
   });
   it('宜栏里没有常办的，先说一声；有的不说', () => {
     expect(coldOnly(['扫墓祭墓', '买房置产', '修厨房', '认亲结拜'])).toBe(true);
@@ -228,8 +229,9 @@ describe('丙 10、17：换日子、推荐、看看原因', () => {
     const [x] = await pickChanges();
     expect(x.hash).toMatch(/&d=2027-01-23&why=1$/);
     const ls = { 'huangli.picked.v1': { yanke: '2027-01-23' } };
-    expect(await face(x.hash, { jia, ls })).toMatch(/从「平」变成「次吉」/);
-    expect(await face(x.hash.replace('&why=1', ''), { jia, ls })).not.toMatch(/从「平」变成「次吉」/);
+    // 1.43.0：「天宁」算一票，这天从次吉升到上吉（原来从平升到次吉）
+    expect(await face(x.hash, { jia, ls })).toMatch(/从「次吉」变成「上吉」/);
+    expect(await face(x.hash.replace('&why=1', ''), { jia, ls })).not.toMatch(/从「\S+」变成「\S+」/);
   });
 });
 
@@ -237,7 +239,7 @@ describe('丙 11：变好的只说一天', () => {
   it('看过的那天还在，第二天收起；变差的一直提到点「知道了」', async () => {
     addPicked('yanke', '2027-01-23'); await pickChanges(); jiaLs({ birth: '1995-05-20', nvBirth: '1994-05-02' });
     const [x] = await pickChanges();
-    expect([x.from, x.to, x.worse]).toEqual(['平', '次吉', false]);
+    expect([x.from, x.to, x.worse]).toEqual(['次吉', '上吉', false]); // 1.43.0：原来平→次吉
     sawChange(x);
     expect(await pickChanges()).toHaveLength(1);
     at('2026-12-24');

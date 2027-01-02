@@ -35,7 +35,8 @@ describe('定稿后还看得见先后反了', () => {
     expect(card('banjia')).toMatch(/2027年1月10日.*(吉|平|凶).*先后反了/);
     expect(card('dongtu')).toContain('2027年1月14日');
     expect(card('dongtu')).not.toContain('先后反了');
-    const h = base('marriage', ['nacai', 'anchuang', 'jiaqu'], { from: '2027-01', months: 6, couple: { bride: '子', groom: '戌', groomGz: '戊戌', brideGz: '庚子' }, choices: { nacai: d('2026-12-30', '巳时'), anchuang: d('2027-01-14', '戌时'), jiaqu: { date: '2027-01-23' } } });
+    // 1.43.0 换例：纳采 12 月 30 日成了凶（自定的日子要写意见才能定稿），三件往后挪；安床仍离婚期 9 天
+    const h = base('marriage', ['nacai', 'anchuang', 'jiaqu'], { from: '2027-01', months: 6, couple: { bride: '子', groom: '戌', groomGz: '戊戌', brideGz: '庚子' }, choices: { nacai: d('2027-01-14', '巳时'), anchuang: d('2027-02-17', '未时'), jiaqu: { date: '2027-02-26' } } });
     const q = await open(h, '婚嫁定稿', true, SURE, tap(/^定稿$/));
     expect(flat(q.el.querySelector('#pro-item-anchuang'))).not.toContain('先后反了');
   });

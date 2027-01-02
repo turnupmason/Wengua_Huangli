@@ -26,7 +26,7 @@ it('目录：一千三百多题，不重复，列都齐', () => {
 });
 it('目录里的每一句都答得上，答到要点', () => {
   const bad: string[] = [];
-  ROWS.forEach(([, , qs, k], i) => { if (process.env.ALL || i % 4 === 1) for (const q of qs.split('｜')) { if (HELD.includes(q)) continue; const a = say(q); if (!a || /^(?:问的这一点|没有一条)/.test(a) || !ok(a, k)) bad.push(`${q} → ${a.slice(0, 40)}`); } });
+  ROWS.forEach(([, , qs, k], i) => { if (process.env.ALL || i % 4 === 1) for (const q of qs.split('｜')) { if (HELD.includes(q)) continue; const a = say(q); if (!a || /^(?:你问的这个没有|没有一条)/.test(a) || !ok(a, k)) bad.push(`${q} → ${a.slice(0, 40)}`); } });
   expect(bad).toEqual([]);
 }, 600_000);
 it('答话里没有内部的话、书上的记号；日子都填上了', () => {

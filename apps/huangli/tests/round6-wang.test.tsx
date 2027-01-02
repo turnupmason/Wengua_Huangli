@@ -33,9 +33,9 @@ describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () 
     // 第八轮 F18（D-0035「推荐 B」）：加丧事日课，七种
     expect(kinds).toHaveLength(7);
     // 第三轮：「丧事七种日课，」包成不拆的一块（<b>…宝宝、</b><span class="nw"><b>丧事</b>七种日课，</span>），先去掉 b、span 再找
-    const li = body.replace(/<\/?(?:b|span)\b[^>]*>/g, '').match(/<li>([^<]+?)(.)种日课/)!;
-    expect(li[2]).toBe('七');
-    for (const k of kinds) expect(li[1]).toContain(k);
+    const li = body.replace(/<\/?(?:b|span)\b[^>]*>/g, '').match(/<li>能排(.)种日课：([^<。]+)/)!;
+    expect(li[1]).toBe('七');
+    for (const k of kinds) expect(li[2]).toContain(k);
     expect(body).toContain('家用版');
   });
   it('推算列出每一项（古书论年并在古书论日那一格）', () => {
@@ -45,9 +45,9 @@ describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () 
   it('年度卡、月度卡的约合价采用 App 汇率', () => {
     const [monthly, yearly] = HUANGLI_PRODUCTS;
     const spans = [...body.matchAll(/<span data-fx="(\w+)"[^>]*>([^<]+)<\/span>/g)];
-    expect(spans.map((m) => m[1])).toEqual(['CN', 'HK', 'MO', 'TW', 'SG', 'MY', 'CA', 'AU', 'GB']);
+    expect(spans.map((m) => m[1])).toEqual(['CN', 'HK', 'MO', 'TW', 'SG', 'MY', 'CA', 'AU', 'GB', 'EU']);
     for (const [, r, t] of spans) {
-      expect(t).toBe(approxLocal(yearly.price, r)!.replace(' / 年', ''));
+      expect(t).toBe(approxLocal(yearly.price, r)!.replace(' / 年', '').replace('（令吉）', ''));
       // 第十轮 v5-N10：月付约合价由脚本照 data-month 补上币种；附注里逐个币种再列一遍的删了（p35-N2）
       const m = approxLocal(monthly.price, r)!.replace(/^约合\S+ (\S+) \/ 月$/, '$1');
       expect(body).toContain(`data-fx="${r}" data-month="${m}"`);

@@ -10,7 +10,7 @@ const tables = Object.fromEntries(BOOK_DAY_TABLES.map((f) => [basename(f), JSON.
 const dong = (y: number, m: number, d: number) => bookDay(y, m, d, tables).find((e) => e.book === '《董公选择日要览》')!;
 
 it('董公：整类日子的宜忌和这一天的细判好坏相反时分开说，不写「这天不好，宜起造」', () => {
-  expect(dong(2028, 6, 30).plain).toBe('「定」日本来宜起造、兴工动土、入宅、开张、婚姻、埋葬；但丙戌这一天书上单独说凶，不用。');
+  expect(dong(2028, 6, 30).plain).toBe('「定」日本来宜起造、兴工动土、入宅、开张、婚姻、埋葬；但丙戌这一天书上单独说凶，这天就不用了。');
   const all: string[] = [];
   for (let t = Date.UTC(2026, 0, 1); t < Date.UTC(2031, 0, 1); t += 864e5) { const x = new Date(t); all.push(dong(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate()).plain); }
   expect(all.filter((x) => /这天不好[^；。]*，宜/.test(x))).toEqual([]);

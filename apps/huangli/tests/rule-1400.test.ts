@@ -56,16 +56,17 @@ describe('R-YXJ-2D0-001 婚嫁组合 A', () => {
     // 2027-05-24：1.39.0 「另有 4 条旧书讲究……降一等」
     expect(z('jiaqu', '2027-05-24', c).why.some((w) => /^另有 \d+ 条旧书讲究/.test(w))).toBe(false);
   });
-  it('15 对新人 2027 全年次吉以上：每对 2–11 天，均 5.9，没有 0 天（D-0035 F01；创始人 2026-12-18 定刑破害新人的时辰不使日子降等，R-YXJ-2D0-009）', { timeout: 300_000 }, () => {
+  // 1.43.0（D-0050，《臞仙》「宁」算一票、「和」不算）重数：原 [2, 5, 8, 5, 8, 4, 3, 6, 11, 7, 7, 5, 7, 2, 8]，均 5.9
+  it('15 对新人 2027 全年次吉以上：每对 1–9 天，均 5.6，没有 0 天（D-0035 F01；创始人 2026-12-18 定刑破害新人的时辰不使日子降等，R-YXJ-2D0-009）', { timeout: 300_000 }, () => {
     const cs = [['癸酉', '乙亥'], ['己卯', '庚辰'], ['戊寅', '己卯'], ['庚午', '辛巳'], ['庚辰', '己卯'], ['戊寅', '庚辰'], ['庚午', '壬申'], ['丙子', '戊寅'], ['丁丑', '丁丑'], ['辛未', '癸酉'], ['甲戌', '丙子'], ['壬申', '甲戌'], ['乙亥', '丁丑'], ['丙子', '乙亥'], ['辛未', '己巳']].map(([g, b]) => C(g, b));
     const n = cs.map((c) => eventYear('2027-01', 'jiaqu', c).days.filter((d) => d.date < '2028' && ['上吉', '次吉'].includes(d.zonghe!.tier)).length);
-    expect(n).toEqual([2, 5, 8, 5, 8, 4, 3, 6, 11, 7, 7, 5, 7, 2, 8]);
+    expect(n).toEqual([3, 5, 9, 4, 8, 4, 1, 5, 8, 8, 8, 6, 5, 3, 7]);
   });
   it('合婚提示：婚凶年、太岁冲只作提醒；对谁不利的月份降一等', () => {
     const s = hunNoteOf('2027-03', { bride: '辰', groom: '寅' });
     // 第八轮第二轮 share#6（T3.7）改说人话。原断言：「婚凶年、太岁冲只作提醒，同样等级的日子排在后面」「对谁不利的月份里的日子降一等」
-    expect(s).toContain('逢宜缓、太岁冲的年份照样能办，只在同样好的日子里排在后面');
-    expect(s).toContain('对谁不利的月份里的日子差一些');
+    expect(s).toContain('碰上要缓一缓、太岁冲的年份照样能办；日子一样好的，先挑别的年份');
+    expect(s).toContain('落在不利月份里的日子差一些');
   });
 });
 
@@ -79,10 +80,10 @@ describe('R-YXJ-2D0-002 旧讲究只对动土的事降等；室内装修不借�
     expect(TIP_STACK_DOWN.has('dongtu')).toBe(true);
     expect(z('dongtu', '2027-01-14').why.some((w) => /^另有 \d+ 条旧书讲究.*降一等$/.test(w))).toBe(true);
   });
-  it('2027 室内装修次吉以上 61、平以上 108（D-0035 F03 统计）', { timeout: 300_000 }, () => {
+  it('2027 室内装修次吉以上 60、平以上 103（D-0035 F03 统计 61、108；1.43.0 重数）', { timeout: 300_000 }, () => {
     let a = 0, p = 0;
     for (let m = 1; m <= 12; m++) for (const d of eventMonth(`2027-${String(m).padStart(2, '0')}`, 'zhuangxiu').days) { const t = d.zonghe!.tier; if (t === '上吉' || t === '次吉') a++; if (t !== '凶' && t !== '大凶') p++; }
-    expect([a, p]).toEqual([61, 108]);
+    expect([a, p]).toEqual([60, 103]);
   });
 });
 
@@ -141,7 +142,7 @@ describe('R-YXJ-2D0-006 同级排后、最近的日子', () => {
     expect(tipKind('民间习俗：除夕多数人放假、在家团圆，能改期的另挑一天（只提醒，等级不变）')).toBe(null);
     expect(z('qiyue', '2027-02-05').key[0]).toBeLessThan(0);
     expect(judgeAs('jisi', '2027-02-05').cautions.some((x) => x.includes('多数人放假'))).toBe(false);
-    expect(judgeAs('qiyue', '2027-02-06').cautions).toContain('民间习俗：正月初一（春节）多数人放假、走亲访友，能改期的另挑一天（只提醒，等级不变）');
+    expect(judgeAs('qiyue', '2027-02-06').cautions).toContain('民间习俗：正月初一（春节）多数人放假、忙着拜年，能改期的另挑一天（只提醒，等级不变）');
   });
   it('F30：开业逢鬼月再排后一位；冲主事人、本命日给 back', () => {
     expect(judgeAs('kaiye', '2027-08-20').cautions.some((x) => x.startsWith('民间习俗：农历七月'))).toBe(true);
@@ -230,7 +231,7 @@ describe('第八轮 F04：规则变化表、分享带版本', () => {
   });
   it('详情给一句「这天在某月更新后从 X 改成 Y」，不出版本号', () => {
     const c = ruleChangeOf('zhuangxiu', '2027-01-14');
-    expect(c?.say).toMatch(/^(2026年12月黄历更新后，这天(不按你家算时)?从「\S+」改成「\S+」：|这天(不按你家算时)?在 12 月 \d+ 日以前的版本是「\S+」，几次更新后[升降]成「\S+」：主因是)/); // 第九轮 X2；D-0037 Q6 几次更新合成一句
+    expect(c?.say).toMatch(/^(2026年12月黄历更新后，这天(不按你家算时)?从「\S+」改成「\S+」：|这天(不按你家算时)?在 12 月 \d+ 日以前的版本是「\S+」，几次更新后[升降]成「\S+」，主要因为)/); // 第九轮 X2；D-0037 Q6 几次更新合成一句
     expect(c?.say).not.toMatch(/1\.\d+\.\d+|yuxiaji|规则集/);
     const g = ruleChangeOf('zhuangxiu', '2027-01-14', undefined, { gz: '甲子' });
     expect(g?.general).toBe(true);
@@ -268,10 +269,11 @@ describe('第八轮 R12、R14 服务器部分', () => {
 });
 
 describe('第八轮 T4.3：升降几步合成一句', () => {
-  it('竖造（我家庚午、坐巽）2027-03-11：好的、不好的各一句，结果只说一次，不出「降一等成」', () => {
-    const d = eventMonth('2027-03', 'xiuzao', undefined, { gz: '庚午', shan: '巽' }).days.find((x) => x.date === '2027-03-11')!;
+  // 1.43.0 换例：3 月 11 日几部书合看已是凶，换 3 月 9 日（平，空亡日、年克、冲朝向三条不好的）
+  it('竖造（我家庚午、坐巽）2027-03-09：好的、不好的各一句，结果只说一次，不出「降一等成」', () => {
+    const d = eventMonth('2027-03', 'xiuzao', undefined, { gz: '庚午', shan: '巽' }).days.find((x) => x.date === '2027-03-09')!;
     const s = tierOneLine(d);
-    expect(s).toMatch(/^几部书合看本是「平」；不好的：.+；最后是「凶」$/);
+    expect(s).toMatch(/^几部书合着看本来是「平」；不好的：.+；最后是「凶」$/);
     expect(s).not.toMatch(/降一等成|升一等成|不再往下降/);
     expect(s.match(/最后是/g)).toHaveLength(1);
   });

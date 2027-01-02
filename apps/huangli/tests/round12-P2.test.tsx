@@ -88,7 +88,7 @@ describe('今天的好钟点过了（D-0042 第八节 2）', () => {
   });
   it('选日子那天写明过了、换到最近一天；晚上不再说「就定这天，钟点…」（N03-1、N03-2）', async () => {
     at('2027-01-21', 22);
-    expect(await face('#/pick?e=titou&m=2027-01&d=2027-01-21', { jia: ME('1996-08-17') })).toMatch(/理发：上吉，但今天的好钟点过了\n?.*换到1月23日/s);
+    expect(await face('#/pick?e=titou&m=2027-01&d=2027-01-21', { jia: ME('1996-08-17') })).toMatch(/理发：次吉，但今天的好钟点过了\n?.*换到1月23日/s); // 1.43.0：21 日上吉变次吉
     at('2026-12-23', 21);
     expect(await face('#/pick?e=titou&m=2026-12&d=2026-12-23')).not.toMatch(/日子改不了的，就定这天/);
   });
@@ -157,7 +157,7 @@ it('这一周：定好那天写那件事的钟点，不出两套（N03-3）；�
   const r = (await weekOfDays('2026-12-24', {})).rows.find((x) => x.date === '2026-12-27')!;
   expect([r.own[0].name, r.own[0].say]).toEqual(['理发', expect.stringMatching(/^钟点挑未时/)]); // 3b3bfd9a：钟点另放一处，跟在名字后面
   expect([r.hour, r.say]).toEqual([undefined, '']);
-  at('2027-01-21', 23);
+  at('2027-01-26', 23); // 1.43.0 换例（原 1-21，23 日变成好日子了）
   expect(await face('#/zhou', { tag: '约人' })).toMatch(/约人吃饭\n?哪天都行/);
 });
 
@@ -188,8 +188,8 @@ describe('说法', () => {
   });
   it('看病：写几部书怎么说，不说「每天都有」（10-B）；只有「平」的理由收起来（10-G）', async () => {
     at('2026-12-23', 20);
-    const a = await face('#/pick?e=qiuyi&m=2027-01', { jia: ME('1993-07-19') });
-    expect(a).toMatch(/看病的好日子有 1 天[^\n]*\n1月2日（周六） 次吉\n[^\n]*按你的出生年算，和你很合/ /* 第三十三批：结论挪到上面那张卡，几部书怎么说收在下面一行 */);
+    const a = await face('#/pick?e=qiuyi&m=2027-01', { jia: ME('1994-07-19') }); // 1.43.0 换例（原 1993 年生，1-2 变平）
+    expect(a).toMatch(/看病的好日子有 1 天[^\n]*\n1月23日（周六） 次吉\n[^\n]*按你的出生年算，和你很合/ /* 第三十三批：结论挪到上面那张卡，几部书怎么说收在下面一行 */);
     expect(a).not.toMatch(/每天都有书说忌/);
     const b = await face('#/pick?e=qiuyi&m=2027-01');
     expect(b).toMatch(/能去看病的有 \d+ 天\n[\s\S]*为什么，几部书怎么说/ /* 10g-F；第三十三批：结论挪到上面那张卡 */);

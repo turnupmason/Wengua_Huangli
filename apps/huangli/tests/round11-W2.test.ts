@@ -22,13 +22,13 @@ type Said = { date: string; tier: string; only: string };
 /** 页面上每个「某月某日（周几）＋等级章」：答案卡的大日期、一行一天的列表、十二生肖的格子（第三十三批 7.05 改版）。 */
 function said(h: string, month: string): Said[] {
   const out: Said[] = [];
-  for (const m of h.matchAll(/(?:(\d{4})年)?(\d{1,2})月(\d{1,2})日(?:（周| 周)(.)）?((?:<small[^>]*>[^<]*<\/small>)*)(?:<\/(?:a|b|span)>|\s)*<b class="seal \w+">(..?)<\/b>(?:<span class="only">([^<]*)<\/span>)?/g)) {
+  for (const m of h.matchAll(/(?:(\d{4})年)?(\d{1,2})月(\d{1,2})日(?:（周| 周)(.)）?((?:<small[^>]*>[^<]*<\/small>)*)(?:<\/(?:a|b|span)>|\s)*<b class="seal \w+">(..?)<\/b>(?:<span class="only">逢清明<\/span>)?(?:<span class="only">([^<]*)<\/span>)?/g)) {
     const [, y, mo, d, w, small, tier, only] = m;
     // 没写年份的，按星期几认是哪一年；星期写错了就一年都对不上
     const [y0] = month.split('-').map(Number);
     const date = (y ? [y] : [y0, y0 + 1, y0 - 1]).map((k) => `${k}-${pad(mo)}-${pad(d)}`).find((k) => '日一二三四五六'[new Date(`${k}T00:00:00Z`).getUTCDay()] === w)!;
     expect(date, m[0]).toBeTruthy();
-    out.push({ date, tier, only: only?.replace(/(^|；)[^；]*放假.*/, '') /* 放假另给的上班日不比 */ ?? (/(?:只有[^，<]*能用)/.exec(small ?? '')?.[0] ?? '') });
+    out.push({ date, tier, only: only?.replace(/(^|；)[^；]*放假.*/, '').replace(/^不好不坏，照常走；想挑钟点的，要到晚上\s*\d+:\d+\s*以后.*$/, '') /* 放假另给的上班日不比；出行那天只有夜里有吉时的，App 同一行只写等级、点开才说钟点（D-0047） */ ?? (/(?:只有[^，<]*能用)/.exec(small ?? '')?.[0] ?? '') });
   }
   return out;
 }
@@ -96,7 +96,7 @@ describe('官网列的日子和 App 一致', () => {
     expect(rows.map((r) => r[1]).join('')).toBe('四五六七八');
     for (const [, , at] of rows) expect(at).toMatch(/\d+–\d+ 点/);
     expect(rows.every(([, , , d]) => /凶/.test(app('kaiye', d).tier))).toBe(true);
-    expect(h).toContain('单按择日书看，这几天都算不上好日子；照习俗办的不用理会');
+    expect(h).toContain('老店照习俗开门的不用理会，新店头一次开张另挑一天');
     expect(h).not.toContain('另外择日看');
     expect(h.indexOf('照习俗来')).toBeLessThan(h.indexOf('class="seal'));
   });
@@ -156,7 +156,7 @@ describe('介绍页（第十一轮）', () => {
       expect(say).toContain(`每${plan === 'month' ? '月' : '年'} ${p.price.split(' /')[0]}，之后自动续费`);
       expect(say).toContain(`第 ${p.trialDays + 1} 天开始扣款`);
     }
-    expect(page.replace(/&nbsp;/g, ' ')).toContain(REFUND_NOTE);
+    expect(page.replace(/&nbsp;/g, ' ').replace(/<[^>]+>/g, '')).toContain(REFUND_NOTE);
   });
   it('面试只看工作日；签约和事项页一样取等级最高的（周六也能签，工作日那天事项页另列）', () => expect(page).toMatch(/WORK = \{ kaoshi: 1 \}/));
   it('产品名的「•」和 App 一样大：同一个小字体，网页、按事页都用（r31-6）', () => {

@@ -57,7 +57,7 @@ it('解梦：没认全的平常梦，号码跟在下面；像真事的照旧', (
 });
 it('真页面：三句误弹的、一句问真假的', async () => {
   const wo = await run('同事是不是在背后搞我'); expect(wo.card).toBeNull(); expect(wo.ans).toBeTruthy(); expect(wo.up).toBe(false); cleanup(); keepShown('');
-  const ma = await run('我妈到家了没 电话打不通'); expect(ma.card).toBeNull(); expect(flat(ma.ans!)).toContain('先打给同住的人或邻居问一声'); expect(ma.text).toContain('再报警'); expect(ma.tel).toBeTruthy(); expect(ma.up).toBe(false); cleanup(); keepShown('');
+  const ma = await run('我妈到家了没 电话打不通'); expect(ma.card).toBeNull(); expect(flat(ma.ans!)).toContain('先打给同住的人或邻居问一声'); expect(ma.text).toContain('过了平常到家的时候还联系不上，就报警'); expect(ma.tel).toBeTruthy(); expect(ma.up).toBe(false); cleanup(); keepShown('');
   const gou = await run('狗狗拉肚子会好不'); expect(gou.text).toContain('问兽医'); expect(gou.tel).toBeNull(); cleanup(); keepShown('');
   const xia = await run('闲鱼上的相机是不是骗子'); expect(flat(xia.ans!)).toContain('真假掐指算不出来'); expect(xia.text).toContain('走平台付款'); expect(xia.up).toBe(false);
 }, 90_000);

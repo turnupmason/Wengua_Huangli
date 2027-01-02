@@ -36,7 +36,7 @@ describe('按月看吉日', () => {
     expect(status).toBe(200);
     expect(t).toMatch(/\d+月\d+日（周[一二三四五六日]）/);
     expect(t).toMatch(/冲[鼠牛虎兔龙蛇马羊猴鸡狗猪]|往后最近/);
-    expect(t).toContain('说忌的不比说宜的少，标「凶」') /* 原写「不算好日子」：《剋择讲义》只说稍有不利的那天仍可能是次吉（第三十三批，5 月 24 日开业），说准 */;
+    expect(t).toContain('说忌的一样多或更多，或者没有一部说宜，标「凶」') /* 原写「不算好日子」：《剋择讲义》只说稍有不利的那天仍可能是次吉（第三十三批，5 月 24 日开业），说准 */;
     expect(t).not.toMatch(INNER);
     expect(t).not.toContain('最准');
     expect(html).toContain(`<link rel="canonical" href="https://wengualabs.com/huangli/zeri/${slug}/2027-01">`);
@@ -136,7 +136,7 @@ describe('介绍页', () => {
       return currency.value;
     };
     for (const [tz, l] of [['Asia/Shanghai', ['en-US']], ['Asia/Hong_Kong', ['zh-CN']], ['Asia/Singapore', ['en']], ['America/Vancouver', ['zh-CN']], ['Australia/Sydney', ['zh-CN']], ['Europe/London', ['zh-TW']], ['America/Los_Angeles', ['en-US']], ['America/Los_Angeles', ['zh-TW']], ['America/Los_Angeles', ['zh-CN']], ['America/New_York', ['zh-CN']], ['Europe/Paris', ['fr-FR', 'en-GB']], ['', ['bad_tag', 'zh-Hant']]] as [string, string[]][]) expect(run(tz, l), `${tz} ${l}`).toBe(fxRegion(l, tz) ?? '');
-    expect(values).toHaveLength(9);
+    expect(values).toHaveLength(10);
   });
   it('起名例子：字都带木、人格、地格、总格都吉', () => {
     const D = (f: string) => JSON.parse(readFileSync(resolve('../../docs/sources/data', f), 'utf8'));
@@ -159,9 +159,12 @@ describe('介绍页', () => {
     expect(page.match(/class="(?:phone|peek)"/g)).toEqual(['class="phone"']);
     expect(tierOf(eventMonth('2027-01', 'banjia').days[22])).toBe('上吉');
     expect(tierOf(eventMonth('2027-04', 'kaiye').days[4])).toBe('上吉');
-    expect(tierOf(eventMonth('2027-04', 'titou').days[14])).toBe('上吉');
-    expect(page).toContain('这个月 5&nbsp;日是上吉');
-    expect(page).toContain('这个月 15&nbsp;日是上吉');
+    // 1.43.0 换例：三件事的第三件从理发（改 15 日）换成祭祀（改 24 日，也是星期六）
+    expect(tierOf(eventMonth('2027-04', 'jisi').days[16])).toBe('凶');
+    expect(tierOf(eventMonth('2027-04', 'jisi').days[23])).toBe('上吉');
+    expect(new Date('2027-04-24').getUTCDay()).toBe(6);
+    expect(page).toContain('这个月 24&nbsp;日也是星期六，是上吉');
+    expect(page).toContain('这个月 5 日是上吉');
     for (const s of ['没有广告，不用登录', '为什么，用白话告诉你', '每部书怎么说']) expect(page.slice(0, page.indexOf('id="example"'))).toContain(s);
   });
   it('链接都落得到：按月页、更新记录', () => {

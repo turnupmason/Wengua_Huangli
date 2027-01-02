@@ -54,7 +54,7 @@ describe('每天一句', () => {
     expect(xs.length).toBeLessThanOrEqual(MAX_NOTICES);
     expect(xs.filter((x) => /初一|十五/.test(x.title) && x.at.endsWith('T20:00')).at(-1)!.at >= '2027-11').toBe(true);
     const daily = xs.filter((x) => x.daily);
-    expect(daily.map((x) => /打开一下 App/.test(x.body))).toEqual(daily.map((_, i) => i === daily.length - 1));
+    expect(daily.map((x) => /打开一次 App/.test(x.body))).toEqual(daily.map((_, i) => i === daily.length - 1));
   });
   it('L05-2：家有孕妇的，头一句是胎神在哪', () => {
     const tai = taiOf({ pregnant: true, kids: [{ name: '', birth: '2027-03-10' }] });

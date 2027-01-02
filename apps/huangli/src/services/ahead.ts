@@ -6,7 +6,7 @@ import type { Near } from '../domain/nearBest';
 import { ZANG_EV } from '../domain/calendarShare';
 import { cardBase, cardRows, cutBefore, nearBetter, type CardOpts } from '../domain/pickCard';
 import { fetchOften, fetchTeaser, type OftenItem, type Teaser } from './api';
-import { springSkip, yearEnd } from '../domain/nearBest';
+import { kidSkip, offSkip, springSkip, yearEnd } from '../domain/nearBest';
 import { readFamily } from './family';
 import { holidayDefault } from './holidayRegion';
 import { LITTLE } from '../domain/homeSay';
@@ -44,9 +44,10 @@ export const skipDays = (e: EventId, from: string, jia: Jia, today: string, off:
   if (due) return Array.from({ length: 62 }, (_, i) => plus(due, i - 21)).filter((d) => d >= from);
   if (e !== 'zhuangxiu') {
     const ding = e === 'jiaqu' ? openDates(today).find((x) => x.event === 'dinghun')?.date : undefined; // 定了订婚的，婚礼从订婚以后推（N25f-5）
-    const spring = ZANG_EV.has(e) /* 丧事等不得 */ ? undefined : springSkip(e, from, 400) /* 选日子从这个月 1 日数起：十二月里只数 62 天，数不到二月的过年，推了正月初三（N23f-2） */;
+    const spring = ZANG_EV.has(e) /* 丧事等不得 */ ? undefined : [...new Set([...offSkip(e, from, off), ...springSkip(e, from, 400)])] /* 选日子从这个月 1 日数起：十二月里只数 62 天，数不到二月的过年，推了正月初三（N23f-2） */;
     // 考试、手术、婚礼那天（和考前一天）不推去理发、约饭：首页小格、「往后几天」、理发页同一天（31d-1、r06-32-2）
     const big = LITTLE.has(e) ? [...openDates(today).flatMap((x) => [plus(x.date, -1), x.date]), ...Array.from({ length: 62 }, (_, i) => plus(from, i))].filter((d, i, all) => d >= from && all.indexOf(d) === i && noLittle(today, d, e)) : [];
+    if (!jia.kids?.some((k) => k.birth)) big.push(...kidSkip(e, from, 400)); // 填了宝宝生日的，冲不冲按那个生日判
     const hit = LITTLE.has(e) ? '' : hitsZhi(e, today); // 签约、出远门：冲「你」的那天，首页写着「大事另挑」（N24f-2）
     if (hit) big.push(...Array.from({ length: 400 }, (_, i) => plus(from, i)).filter((d) => dayGz(d)[1] === hit));
     if (e === 'chuxing') big.unshift(...busyDays(today).filter((d) => d >= from)); // 那天已经定了面试、签约，不荐出远门（32j-4）
@@ -67,7 +68,7 @@ export const withPals = (skip: string[] | undefined, e: EventId, from: string, j
 export async function soonFlat(today: string, e: EventId, jia: Jia): Promise<string> {
   const { couple, zhu } = pickDefaults(e, jia, today), { isOfficeDay, publishedHoliday } = await import('../domain/holidayTables');
   const days = (await Promise.all([1, 8].map((n) => fetchOften(plus(today, n), 7, [{ e, couple, zhu }])))).flatMap((x) => x.days);
-  return days.find((d) => d.tiers[0]?.tier === '平' && isOfficeDay(d.date, publishedHoliday(d.date, holidayDefault() || 'cn')))?.date ?? '';
+  return days.find((d) => d.tiers[0]?.tier === '平' && !d.tiers[0].none /* 白天没好钟点的不荐，和官网同一天 */ && isOfficeDay(d.date, publishedHoliday(d.date, holidayDefault() || 'cn')))?.date ?? '';
 }
 const RANK = ['上吉', '次吉', '平'];
 /** 荐的头一天逢杨公忌、四离四绝的，往后一个星期里有一样好、不逢的就带上（月底那几天，下个月的不在预告里）；没有的照旧。ok：另有不能推的。 */

@@ -77,7 +77,7 @@ describe('D51 孩子生日与会员权益', () => {
     expect(container.querySelector('.alm-jia input')).toBe(birth);
     expect(screen.getByText((_, el) => el?.tagName === 'P' && /大人的生日可以不填/.test(el.textContent ?? '')) /* 句尾不拆行的 span 把这句分成两段 */.compareDocumentPosition(birth) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const benefits = container.querySelector('.pick-benefits')!;
-    expect(benefits.textContent).toContain('填好生日后');
+    expect(benefits.textContent).toContain('填好生日后看孩子与各日的冲合');
     fireEvent.change(birth, { target: { value: '2026-11-20' } });
     fireEvent.click(container.querySelector('.alm-jia-ok')!);
     expect(loadStore().sets[0].kids).toEqual([{ name: '宝宝', birth: '2026-11-20' }]);
@@ -89,7 +89,7 @@ describe('D51 孩子生日与会员权益', () => {
     putSets([ajie]);
     const { container } = render(<PickView entitlement="member" onRetryEntitlement={() => {}} initial={route({ event: 'manyue' })} onRoute={() => {}} />);
     fireEvent.click(await screen.findByText((_, el) => el?.className === 'alm-jia-must' && /点这里加孩子的生日/.test(el.textContent ?? '')));
-    const birth = `${new Date().getFullYear() + 1}-01-15`;
+    const birth = new Date(Date.now() + 200 * 864e5).toISOString().slice(0, 10); // 预产期最晚填到一年后；原来写「明年 1 月 15 日」，年初跑就超了
     fireEvent.change(await screen.findByLabelText('宝宝的生日'), { target: { value: birth } });
     fireEvent.click(screen.getByText(/更多资料（孩子称呼/));
     fireEvent.change(screen.getByLabelText('孩子的称呼（可不填）'), { target: { value: '小满' } });
@@ -114,7 +114,7 @@ describe('「我家」表单（B-23、B-25、B-26、B-42）', () => {
     render(<JiaCard />);
     fireEvent.change(document.querySelector('input[name="birth"]')!, { target: { value: '1850-01-01' } });
     expect(save().disabled).toBe(true);
-    expect(screen.getByText(/生日早于1901年/)).toBeTruthy();
+    expect(screen.getByText(/最早只能查到1901年/)).toBeTruthy();
   });
   it('准备结婚两人都填了，不用选以谁为主', () => {
     render(<JiaCard />);
@@ -158,7 +158,7 @@ describe('分享的说法（E-02、E-03、E-09、E-12、E-15、E-20、E-31）', 
     expect(why.some((w) => w.includes('只有《臞仙肘后神枢》说不宜'))).toBe(true);
     expect(shareHeed(j, why)).not.toContain('只有');
     const j2 = z(['玉匣记', '鳌头', '协纪'], [], [], { veto: [], minor: [], good: [], notes: ['年克山家、阴府太岁：各书不一'] } as never);
-    expect(shareHeed(j2, [])).toBe('这一年房子朝向稍有不利（各书说法不一），已按降一等算');
+    expect(shareHeed(j2, [])).toBe('这一年房子朝向稍有不利（各书说法不一）');
   });
   it('黄道吉日改说黄道日；「很合（…（…）…）」不套括号', () => {
     const j = z(['玉匣记', '鳌头'], [], ['黄道'], { veto: [], minor: [], good: ['本命甲天乙贵人在子日'], notes: [] } as never);

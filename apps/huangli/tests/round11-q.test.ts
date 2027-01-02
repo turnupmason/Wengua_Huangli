@@ -32,7 +32,7 @@ describe('日子改不了的事，第一句只说照常去（D-0039；r06-2、r0
     const good = { cautions: [], level: '宜', zonghe: { tier: '上吉' } } as never;
     for (const e of ['kaoshi', 'qiuyi', 'chuxing']) { expect(goAnyway(e)).toMatch(/照常/); expect(fixedOf(e, bad)).not.toBe(''); expect(fixedOf(e, good)).toBe(''); }
     expect(fixedOf('qiyue', bad)).toBe('');
-    expect(elseSay('凶')).toBe('还能挑日子的看这里：这天凶');
+    expect(elseSay('凶')).toBe('还能挑日子的看这里：这天是「凶」');
   });
   it('前后三天最好的也是凶，不劝人改过去', async () => {
     const { whichDay } = await import('../src/domain/decisive');
@@ -85,8 +85,8 @@ describe('坏消息的说法（r19-1、r19-2、r31-1、r02-5）', () => {
   it('同级里说不宜的书更少却排在后面的，说清输在哪', async () => {
     const { leadWhy, compareWith } = await import('../src/domain/rank');
     const { isGood, noHourDay } = await import('../src/domain/almanacShared');
-    const ds = eventMonth('2027-01', 'qiyue').days.filter((d) => isGood(d) && !noHourDay(d)).sort(compareWith());
-    expect(leadWhy(ds[0], ds)).toContain('1月11日说不宜的书虽然少，但');
+    const ds = eventMonth('2027-05', 'kaiye').days.filter((d) => isGood(d) && !noHourDay(d)).sort(compareWith());
+    expect(leadWhy(ds[0], ds)).toContain('5月24日说不宜的书虽然少，但'); // 1.43.0 换例（原 2027-01 签约）
   });
   it('剪头发、洗澡这类小事只写「不宜」；别的事照写等级，好日子不变', async () => {
     const { tierWord } = await import('../src/domain/almanacShared');
@@ -99,8 +99,8 @@ describe('坏消息的说法（r19-1、r19-2、r31-1、r02-5）', () => {
 it('合并后（D-0039）：各处不再写「婚凶年」，电脑上月历下那颗「就定这天」收起，两颗同一个条件', async () => {
   const { readFileSync } = await import('node:fs');
   const { plainLine } = await import('../src/domain/plain');
-  for (const who of ['虎的新郎不宜娶亲', '鸡的新娘不宜出嫁']) expect(plainLine(`今年（未年）是属${who}的年份（合婚说的婚凶年），只提醒（等级不变）`)).toBe('今年（未年）有老讲究说新人宜缓，讲究的先问长辈');
-  expect(plainLine('今年是新人的婚凶年（男厄、女产年）：《剋择讲义》说逢三德、三奇、贵人登天门可化，这天值天德（只说明）')).toBe('说新人宜缓的那条老讲究可以化解：《剋择讲义》说逢三德、三奇、贵人登天门可化，这天值天德');
+  for (const who of ['虎的新郎不宜娶亲', '鸡的新娘不宜出嫁']) expect(plainLine(`今年（未年）是属${who}的年份（合婚说的婚凶年），只提醒（等级不变）`)).toBe('今年（未年）有老讲究说新人别急着结婚，在意的先问问长辈');
+  expect(plainLine('今年是新人的婚凶年（男厄、女产年）：《剋择讲义》说逢三德、三奇、贵人登天门可化，这天值天德（只说明）')).toBe('「今年别急着结婚」这条老讲究，《剋择讲义》说碰上天德能化解，这天正好有天德');
   expect(readFileSync('src/ui/pick.css', 'utf8')).toMatch(/min-width: 1000px\) \{ .*\.app \.pick-now-row > button \{ display: none/);
   expect(readFileSync('src/ui/PickView.tsx', 'utf8')).toMatch(/const canFix = !!pickRow &&/);
 });

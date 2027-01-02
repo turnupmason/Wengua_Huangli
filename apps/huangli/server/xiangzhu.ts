@@ -65,7 +65,7 @@ const GUA_SHAN: Record<string, string> = { 坎: '子', 离: '午', 震: '卯', �
 const FEI = ['中', '乾', '兑', '艮', '离', '坎', '坤', '震', '巽'];
 const STAR = ['一白', '二黑', '三碧', '四绿', '五黄', '六白', '七赤', '八白', '九紫'];
 
-const SHAN_ZHONG = new Set<EventId>(['dongtu', 'xiuzao', 'shangliang', 'anmen', 'gaiwu', 'pingji', 'zhuqiang', 'jiama', 'dingsang', 'shuzhu', 'kaigou', 'chuanjing', 'zuoce', 'xiuchu', 'chaiwu', 'nibi', 'caihua', 'xietu', 'cangku']);
+export const SHAN_ZHONG = new Set<EventId>(['dongtu', 'xiuzao', 'shangliang', 'anmen', 'gaiwu', 'pingji', 'zhuqiang', 'jiama', 'dingsang', 'shuzhu', 'kaigou', 'chuanjing', 'zuoce', 'xiuchu', 'chaiwu', 'nibi', 'caihua', 'xietu', 'cangku']);
 const MING_ZHONG = new Set<EventId>(['jiaqu', 'dinghun', 'guanji', 'shangren', 'kaiye', 'chuxing', 'qiyue', 'banjia', 'maifang', 'anchuang', 'anzao', 'ruxue', 'kaoshi', 'qiuyi', 'shoucai', 'jiechu', 'xingfan', 'fenjia', 'yangzi', 'jiebai', 'susong', 'shangshu', 'shoufeng', 'qiusi', 'xingchuan']);
 const ZANG = new Set<EventId>(['anzang', 'pochou', 'gaizang', 'saomu', 'chuling', 'chengfu', 'shoumu', 'rulian', 'chubin', 'shigu', 'libei', 'anling', 'shengji']);
 /** 命重而兼看坐山大凶（Y5）：入宅、安床、作灶。 */
@@ -146,7 +146,7 @@ function renming(event: EventId, wang: string, f: DayFacts): ['veto' | 'minor' |
   // 不写过世的人生年的干支（页面、分享不出家里人的出生年干支）
   const tail = zang ? '' : '（这件事只提醒）';
   if (x.寸土无光 === f.ganzhi) out.push([zang ? 'veto' : 'note', `寸土无光（这天冲过世的人的生年、纳音又相剋，《剋择讲义》说勿用）${tail}`]);
-  if (x.真三杀 === f.ganzhi) out.push([zang ? 'minor' : 'note', `真三杀（过世的人的生年忌这天，《剋择讲义》）${tail}`]);
+  if (x.真三杀 === f.ganzhi) out.push([zang ? 'minor' : 'note', `真三杀（按过世的人的出生年，忌这天安葬，《剋择讲义》）${tail}`]);
   // 第十二轮回归 j1 新发现 6：其他丧事也提醒（D-0025 第 11 点「其他丧事这几样都只提醒」）
   if (x.入地空亡 === f.ganzhi) out.push([zang ? 'minor' : 'note', `入地空亡（过世的人的生年忌这天，《剋择讲义》：诸空亡只忌安葬）${tail}`]);
   if (x.三刑 && x.三刑.includes(f.zhi)) out.push(['note', `三刑：这天和过世的人的生年相刑（《剋择讲义》说取三合、六合、贵人可化，只提醒）`]);
@@ -156,8 +156,8 @@ function renming(event: EventId, wang: string, f: DayFacts): ['veto' | 'minor' |
     const jr = [...(x.箭刃 ?? '')];
     const seen = jr.filter((z) => [f.yearZhi, f.monthZhi, f.zhi].includes(z));
     if (jr.length === 2 && seen.length === 2) out.push(['note', `箭刃全：过世的人的生年忌${jr.join('、')}两字全见，这天年月日已全（书说宜太阳、贵人或三合六合化解，只提醒）`]);
-    else if (jr.length === 2 && seen.length === 1) out.push(['note', `箭刃：过世的人的生年忌${jr.join('、')}两字全见，这天年月日已见${seen[0]}，下葬的时辰勿取${jr.find((z) => z !== seen[0])}时（单见可化，只提醒）`]);
-    if ([x.冷地空亡1, x.冷地空亡2, x.冷地空亡3].includes(f.ganzhi)) out.push(['note', '冷地空亡：过世的人的生年忌这天（书说只忌日不忌时；下葬前在墓穴里先焚化金帛或草把再进葬就吉，只提醒）']);
+    else if (jr.length === 2 && seen.length === 1) out.push(['note', `箭刃：过世的人的出生年怕${jr.join('、')}碰到一起，这天已有${seen[0]}，下葬别选${jr.find((z) => z !== seen[0])}时（只提醒）`]);
+    if ([x.冷地空亡1, x.冷地空亡2, x.冷地空亡3].includes(f.ganzhi)) out.push(['note', '冷地空亡：过世的人的出生年忌这天，书上说下葬前先在墓穴里烧些金帛或草把就好（只提醒）']);
     if (x.禄去空亡 === f.ganzhi) out.push(['note', '禄去空亡：过世的人的生年忌这天（书说取禄位的时辰或用禄位填实可以化解，只提醒）']);
   }
   return out;
@@ -414,7 +414,7 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
       const ys = YUE_SANSHA[Object.keys(YUE_SANSHA).find((k) => k.includes(monthZhi))!];
       if (YUE_SANSHA_EV.has(event) && ys.includes(shan)) r.veto.push(`房子坐向（${shan}山）本月逢月三煞（${monthZhi}月三煞在${ys}）`);
       // 1.32.0（D-0028 Q81）：补反方
-      if (YUE_SANSHA_EV.has(event) && ys.includes(shan)) r.notes.push('两说：月家三煞这里照《协纪辨方书》不选；《天元乌兔经》引《永吉通书》说三煞只有年家才有，月家三煞不必论');
+      if (YUE_SANSHA_EV.has(event) && ys.includes(shan)) r.notes.push('两说：《协纪辨方书》说犯月三煞的日子不选；《天元乌兔经》引《永吉通书》说三煞只论年、不论月');
       // 1.29.0（D-0025 第 3 点，R-YXJ-1S0-003）：四维山（艮巽坤乾）兼向一侧逢三煞——选了兼向的不选；只定到大方向的提醒请师傅定兼向（《剋择讲义》书页 643 等、《永吉》卷八）
       if (SIWEI_JIAN[shan]) {
         const sanSha = KS[f.yearGanzhi].三煞;
@@ -431,7 +431,7 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
       // 1.29.0（D-0025 第 16 点，R-YXJ-1S0-016）：坟和房子的坐向专忌，填了坐向才提醒（不改等级）
       r.notes.push(...zuoxiangNotes(event, shan, zhu.jian, f, cls === '葬事' ? zhu.wang : undefined));
       // fix14 K18：只写这天实际只降一等的那几条（新安葬逢年克是不选，不在「稍有不利」里）
-      if (nian.some(soft)) r.notes.push(`${nian.filter(soft).map((x) => x.replace(/（.*$/, '')).join('、')}：《协纪》《罗经解定》照用，但《协纪》说古课犯者甚多、可化克为生、阴府各从其旺可制；《选择求真》以年克为可删，《铅弹子》以为不足信。故只算稍有不利${'乾亥酉丁'.includes(shan) && nian.some((x) => soft(x) && /^年克/.test(x)) ? '；坐乾亥兑丁的年克冬至起换用新山运' : ''}${nian.some((x) => soft(x) && /^年克/.test(x)) ? '。《罗经解定》说年克应在家长，家中没有家长的古书说不忌' : ''}${nian.some((x) => soft(x) && /^阴府/.test(x)) ? '。《造命千金歌》注把阴府列为不可轻试，比这里严' : ''}；《地理辨正疏》一派不取这些年月拘忌`);
+      if (nian.some(soft)) r.notes.push(`${nian.filter(soft).map((x) => x.replace(/（.*$/, '')).join('、')}：《协纪》《罗经解定》照用，但《协纪》说古课犯者甚多、可化克为生、阴府各从其旺可制；《选择求真》以年克为可删，《铅弹子》以为不足信。所以只算稍有不利${'乾亥酉丁'.includes(shan) && nian.some((x) => soft(x) && /^年克/.test(x)) ? '；坐乾亥兑丁的年克冬至起换用新山运' : ''}${nian.some((x) => soft(x) && /^年克/.test(x)) ? '。《罗经解定》说年克应在家长，家中没有家长的古书说不忌' : ''}${nian.some((x) => soft(x) && /^阴府/.test(x)) ? '。《造命千金歌》注把阴府列为不可轻试，比这里严' : ''}；《地理辨正疏》一派不取这些年月拘忌`);
       // 辰戌丑未山不甚忌冲（《造命宗镜集》¶5005、《协纪》）：月、日冲只提醒，岁破仍否决（D-0012 W3）
       const ku = SIKU.includes(sz);
       if (chong(monthZhi, sz)) (ku ? r.notes : r.veto).push(`本月月建${monthZhi}冲房子坐向（${shan}山）${ku ? '，这个坐向不甚忌冲' : ''}`);
@@ -531,7 +531,7 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
   return r;
 }
 
-export interface XzHour { zhi: string; gz: string; ok: boolean; why: string[] }
+export interface XzHour { zhi: string; gz: string; ok: boolean; why: string[]; /** 只提醒、不改等级的 */ tip?: string[] }
 
 /** 九宫吊替（《铅弹子》）：与典籍工具「房子坐向配日子」共用一处实现。 */
 export { daoShan };
@@ -559,10 +559,23 @@ export function xzHours(f: DayFacts, zhu: Zhu, event: EventId): XzHour[] {
   const keShan = !!gwx && KE[riDaoWx!] === gwx; // 到山干支克山
   const xieShan = !!gwx && SHENG[gwx] === riDaoWx; // 山生到山干支，泄山
   const start = GAN.indexOf(WUSHU[GAN.indexOf(f.gan) % 5]);
+  // 1.42.0（R-YXJ-2F0-001）：过世的人的生年忌的时辰（《剋择讲义》仙命表栏注，书页 562–566）。真三杀「日或时，大凶勿用」：安葬最多算凶，其他丧事只提醒；
+  // 官符时「仅忌时」，书说可化；回头贡杀「三字全凶勿用」照日子那层只提醒。寸土无光、冷地空亡「仅忌日」，入地空亡《永吉》「专忌日」、《象吉》「只论葬日」：不看时辰
+  const xm = zhu.wang && classOf(event, zhu) === '葬事' ? xianming(zhu.wang) : undefined;
   return [...ZHI].map((hz, i) => {
     const hg = GAN[(start + i) % 10];
     const why: string[] = [];
+    const tip: string[] = [];
     let ok = true;
+    if (xm?.真三杀 === hg + hz) {
+      if (event === 'anzang') [ok] = [false, why.push('时柱犯真三杀：过世的人的生年忌这个时辰（《剋择讲义》）')];
+      else tip.push('时柱犯真三杀：过世的人的生年忌这个时辰（《剋择讲义》；这件事只提醒）');
+    }
+    if (event === 'anzang' && xm?.官符时 === hg + hz) tip.push('官符时：过世的人的生年忌这个时辰（《剋择讲义》：逢太阳、天赦、解神或贵人可化；只提醒）');
+    if (event === 'anzang' && xm?.回头贡杀) {
+      const zs = [f.yearZhi, f.monthZhi, f.zhi], g = [...xm.回头贡杀];
+      if (g.includes(hz) && !g.every((z) => zs.includes(z)) && g.every((z) => z === hz || zs.includes(z))) tip.push(`回头贡杀：用这个时辰，年月日时就凑齐${g.join('、')}三字（《剋择讲义》说三字全勿用；只提醒）`);
+    }
     // 时破、五不遇、时冲月建太岁等通用吉凶由时辰盘（server/shichen.ts）统一算，这里只看与你家相关的
     if (ming && gzOk(ming)) {
       const [mg, mz] = [ming[0], ming[1]];
@@ -589,7 +602,7 @@ export function xzHours(f: DayFacts, zhu: Zhu, event: EventId): XzHour[] {
       if (LIUHE[sz] === hz) why.push(chong(f.zhi, sz) ? `合解冲：当日冲房子坐向，${hz}时与坐向六合` : `${hz}时与房子坐向六合`);
       else if (sanhe(sz, hz)) why.push(`${hz}时与房子坐向三合`);
     }
-    return { zhi: hz, gz: hg + hz, ok, why };
+    return { zhi: hz, gz: hg + hz, ok, why, ...(tip.length ? { tip } : {}) };
   });
 }
 

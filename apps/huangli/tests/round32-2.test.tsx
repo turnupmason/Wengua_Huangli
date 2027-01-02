@@ -51,7 +51,7 @@ const fill = (who: string) => {
   localStorage.setItem('huangli.remind.v1', JSON.stringify({ daily: '08:00', picked: true }));
 };
 /** 分享写「这天」，别的地方写「今天」；吉利的日子他自己要缓三件以上的，首句不说「日子吉利」：去掉这几个字再比。 */
-const bare = (s: string) => s.replace(/今天|这天|日子吉利，|是个好日子，|日子好，|平常事吉利，|平常事好办，|平常小事好，/g, '');
+const bare = (s: string) => s.replace(/今天|这天|日子吉利，|是个好日子，|日子好，|平常事吉利，|平常事好办，|平常小事好，|这天办平常的事不错，|办平常的事不错，/g, '');
 /** 换一部手机：各留各的本机资料。 */
 const keep = () => JSON.stringify(Object.entries(localStorage));
 const swap = (s: string) => { localStorage.clear(); for (const [k, v] of JSON.parse(s) as [string, string][]) localStorage.setItem(k, v); };
@@ -74,7 +74,7 @@ describe.each(Object.keys(WHO))('同一天只有一句：%s', (who) => {
     fill(who); vi.setSystemTime(new Date(`${FROM}T07:30`)); phone.notices = []; phone.widget = '';
     await syncRemind();
     const rang = new Map(phone.notices.filter((x) => x.extra?.daily !== undefined).map((x) => [new Date(x.schedule.at.getTime() + 8 * 36e5).toISOString().slice(0, 10), x.body]));
-    const cal = new Map((await dailyIcs(false)).filter((x) => !/^出车|说完了/.test(x.title) /* 出车那天说出车，末一条叫人再放 */).map((x) => [x.date, `${x.title}。${x.note}`]));
+    const cal = new Map((await dailyIcs(false)).filter((x) => !/^出车|到今天为止/.test(x.title) /* 出车那天说出车，末一条叫人再放 */).map((x) => [x.date, `${x.title}。${x.note}`]));
     // 大家通用的那份订阅：没填生日的人首页看到哪句，它就写哪句
     const feed = new Map(who !== '没填生日' ? [] : [...feedAnswer('/api/almanac/cal.ics', new URLSearchParams({ k: 'day' }), new Date(`${FROM}T02:00:00Z`))!.body.replace(/\r?\n[ \t]/g, '').matchAll(/DTSTART[^:]*:(\d{4})(\d\d)(\d\d)[\s\S]*?DESCRIPTION:(.*)/g)].map(([, y, m, d, s]): [string, string] => [`${y}-${m}-${d}`, s.replace(/\\([,;])/g, '$1')]));
     const wid = new Map((JSON.parse(phone.widget) as { days: { d: string; t: string }[] }).days.map((x) => [x.d, x.t]));

@@ -216,7 +216,7 @@ export function BeMate({ today, stay }: { today: string; /** 「我的」里的�
     if (two || (jia.birth && jia.nvBirth && !jia.single)) setJia({ ...jia, engaged: undefined, self: mine, ...(who === '老公' ? { nanName: who } : { nvName: who }) });
     if (birth && !putTa({ ...(ta?.birth === birth ? ta : {}), name: who, birth, mate: true })) return setSaid(NO_SAVE);
     putAsk(MATE, 'x');
-    setSaid(`好，往后都叫${who}。${birth ? `每周四晚上说一声周末你俩哪天都顺。` : `在「我家」填上${who}的生日，周末哪天你俩都顺就能告诉你。`}`);
+    setSaid(`好，往后都叫${who}。${birth ? `每周四晚上告诉你，周末哪天你俩都顺。` : `在「我家」填上${who}的生日，就能告诉你周末哪天你俩都顺。`}`);
   };
   return (
     <div className="next-ask" role="group" aria-label="记成家里人">
@@ -371,7 +371,7 @@ export function NextAsk(p: AskOf) {
       {!inAll && no /* 都放好了，不再问「不用」（N16i-P1） */}
     </div>;
   }
-  const got = said.length > 0 && <><p role="status">{tidyUser(keptSay(said, today))}</p>{hasNativeBridge() ? <RemindMe kind="picked" how="到日子说一声" /> : <div className="home-acts">{cal(said[0].name, said)}</div>}<YueAgain key={said[0].date} date={said[0].date} today={today} /></>;
+  const got = said.length > 0 && <><p role="status">{tidyUser(keptSay(said, today))}</p>{hasNativeBridge() ? <RemindMe kind="picked" how="到日子提醒我" /> : <div className="home-acts">{cal(said[0].name, said)}</div>}<YueAgain key={said[0].date} date={said[0].date} today={today} /></>;
   if (!qs.length) return got ? <div className="next-ask">{got}{said[0].name === DEBT && <button type="button" className="is-quiet" onClick={() => { setOwe({}); setMore(true); }}>还借给了别人？再记一笔</button>}</div> : null;
   const save = () => {
     const xs = qs.flatMap(({ what, every }): KeptDate[] => { const d = on[what] ?? ''; return /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= today ? [{ name: what, date: d, hash: `#/today?d=${d}`, ...(mon[what] ?? every ? { every: true as const } : {}), ...(what === DEBT ? { ...oweOf(owe), from: date } : {}) }] : []; });
@@ -414,7 +414,7 @@ function AfterExam({ name, today, late, home }: { /** 到家那天问的：没�
     return xs.filter(([w]) => !kept.some((k) => k.name === w && k.date >= today) && readAsk()[`考完${w}`] !== 'x');
   });
   useEffect(() => { if (home && qs.length && !readAsk()[home]) putAsk(home, today); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  if (said) return <div className="next-ask"><p role="status">{tidy(said)}</p>{put.length > 0 && (hasNativeBridge() ? <RemindMe kind="picked" how="前一晚、当天说一声" /> : <CalendarButton label="加到日历" name={put[0].name} days={() => import('../services/pickedIcs').then((m) => m.pickedIcs(put, jia))} />)}</div>;
+  if (said) return <div className="next-ask"><p role="status">{tidy(said)}</p>{put.length > 0 && (hasNativeBridge() ? <RemindMe kind="picked" how="前一晚、当天提醒我" /> : <CalendarButton label="加到日历" name={put[0].name} days={() => import('../services/pickedIcs').then((m) => m.pickedIcs(put, jia))} />)}</div>;
   if (!qs.length) return null;
   const save = () => {
     const xs = qs.filter(([w]) => (on[w] ?? '') >= today), ks = xs.filter(([w]) => w !== '回家').map(([w]): KeptDate => ({ name: w, date: on[w], hash: `#/today?d=${on[w]}` }));
@@ -741,7 +741,7 @@ export function NextOn({ of = '' }: { of?: string }) {
   const mian = /面试|见工/.test(of); // 找工作的不问开学、下一场考试（r30b-4）
   return (
     <div className="next-steps">
-      <h3>接下来有哪件？记下来，到时说一声</h3>
+      <h3>接下来有哪件？记下来，到时提醒你</h3>
       <ul>{([mian ? ['下一场面试', MIAN] : ['下一场考试', '#/pick?e=kaoshi&huan=1'], ...(NO_TERM.test(of) ? [['回家、出去玩', '#/pick?e=chuxing']] : [])]).map(([t, h]) => <li key={t}><a href={h}><b>{t}</b><span className="go" aria-hidden="true"> ›</span></a></li>)}</ul>
       {/* 票多半早买好了：回家和开学一样当场填，不先去挑日子（L01h-2） */}
       <AfterExam name={/高考|中考/.test(of) ? '' : of} today={nowClock().day} late />
@@ -786,7 +786,7 @@ export function DebtAsk({ item, today, mine }: { item: Pick<LineItem, 'date'> | 
   return (
     <div className="next-thing">
       {!mine && <h3>{tidy(`说好${item.date === today ? '今天' : ` ${when(item.date, today)}`}还钱，还了没有？`)}</h3>}
-      <div className="home-acts">{!mine && <button type="button" onClick={() => end(today, '好，这件事了了。')}>还了</button>}<button type="button" aria-pressed={part} onClick={() => setPart(!part)}>还了一部分</button>{!mine && <button type="button" onClick={() => end(undefined, '好，不再问了。')}>不用再问</button>}</div>
+      <div className="home-acts">{!mine && <button type="button" onClick={() => end(today, '好，这笔清了。')}>还了</button>}<button type="button" aria-pressed={part} onClick={() => setPart(!part)}>还了一部分</button>{!mine && <button type="button" onClick={() => end(undefined, '好，不再问了。')}>不用再问</button>}</div>
       <div className="next-ask home-form">{part && <OweBoxes v={owe} set={setOwe} left />}<label><span>{part ? '剩下的哪天还？' : '还没还，改到哪天？'}</span><DateBox type="date" min={today} value={d} onChange={(e) => setD(e.target.value)} /></label><div className="home-acts"><button type="button" disabled={!d || d < today} onClick={save}>记下</button></div></div>
     </div>
   );
@@ -839,7 +839,7 @@ const fresh = (k: KeptDate, today: string) => !!k.every || k.name === DEBT /* �
 export function CalBirth() {
   const [jia] = useJia(), [had] = useState(() => !!meBirth(jia)), [open, setOpen] = useState(false);
   if (had) return null;
-  return meBirth(jia) ? <p role="status">{tidy('生日记下了，今日页又能看今天对你怎样。')}</p> : !open ? <button type="button" className="next-link" onClick={() => setOpen(true)}>{withGo('以前填过生日的，也填回来')}</button> : <><Suspense fallback={null}><BirthAgain onDone={() => {}} /></Suspense></>;
+  return meBirth(jia) ? <p role="status">{tidy('生日记下了，「今日」又能看今天对你怎样。')}</p> : !open ? <button type="button" className="next-link" onClick={() => setOpen(true)}>{withGo('以前填的生日，也补上')}</button> : <><Suspense fallback={null}><BirthAgain onDone={() => {}} /></Suspense></>;
 }
 
 /** 「每天一句」从手机日历点回来，这个网页里没存着生日的：日历里写着的先原样看得到（p05h），再说是怎么来的，给填（N06g-2、N11g-3、N34g-2、L06g-2）。「周末约小林」在 CalTa.tsx。 */
@@ -868,7 +868,7 @@ export function CalMemo({ c, name, date, today, back }: { c: CalBack; name: stri
       {s && n >= 0 && <p>{tidyUser(s)}</p>}
       <p><small>{tidy(n < 0 && !own ? '已经过了。' : `${n < 0 ? '今年的过了。' : ''}${away()}`)}</small></p>
       {RESULT.test(name) && n <= 0 && <Pass item={{ name, date, of: name }} today={today} onWait={put} />}
-      {(n >= 0 || own) && !(n === 0 && RESULT.test(name)) && <div className="home-acts"><button type="button" className="is-main" onClick={keep}>{own ? '记回来，每年都有' : '记回来'}</button></div>}
+      {(n >= 0 || own) && !(n === 0 && RESULT.test(name)) && <div className="home-acts"><button type="button" className="is-main" onClick={keep}>{own ? '重新记上，每年都提醒' : '记回来'}</button></div>}
     </section>
   );
 }

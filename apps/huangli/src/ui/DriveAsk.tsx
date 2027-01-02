@@ -57,7 +57,7 @@ export function DriveAsk({ date, clocked, up, onQuit }: { date?: string; clocked
     <>
       {!up && bye && !x.on && <p role="status">{tidy(bye)}</p>}
       {!up && ask && x.on === undefined && <div className="next-ask" role="group" aria-label="常跑车吗">
-        <p>{tidy('常跑车、常带团吗？答「是」，再加一天就记成「出车」，过了自己算办完，不用一趟趟登记。')}</p>
+        <p>{tidy('常跑车、常带团吗？答「是」，再加一天就记成「出车」，那天过了就自动算办完，不用一趟趟登记。')}</p>
         <div className="home-acts"><button type="button" onClick={() => put({ on: true })}>是</button><button type="button" className="is-quiet" onClick={() => put({ on: false })}>不是</button></div>
       </div>}
       {/* 点错了「不跑车了」、搜「出车」进来的，都有地方加回来（N12f-4、N12f-8） */}

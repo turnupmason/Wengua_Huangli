@@ -108,11 +108,11 @@ describe('第 11 点：破土动工年克山家不做制化（《协纪》说修
 
 describe('第 12 点：丧事按离今天最近', () => {
   it('安葬：最吉卡就是最近能用的一天；免费那一句同', () => {
-    const m = eventMonth('2026-12', 'anzang').days.filter((d) => d.date >= '2026-12-10');
+    const m = eventMonth('2027-03', 'anzang').days; // 1.43.0 换例（原 2026-12，10 日以后没有能用的了）：4 日平在前，6 日次吉在后
     const r = rankMonth(m, true, undefined, { byDate: true });
     const first = m.filter((d) => ['上吉', '次吉', '平'].includes(d.zonghe!.tier) && !d.cautions.some((c) => c.startsWith('这天没有能用的时辰')))[0];
     expect(r.best.map((d) => d.date)).toEqual([first.date]);
-    expect(teaserOf('2026-12', 'anzang', undefined, '2026-12-10').best?.date).toBe(first.date);
+    expect(teaserOf('2027-03', 'anzang', undefined, '2027-03-01').best?.date).toBe(first.date);
   });
   it('F-59：成服戴孝跟丧事走，同安葬按离今天最近排；除灵、修坟改葬不急', () => {
     expect([...URGENT_SANG].sort()).toEqual(['anling', 'anzang', 'chengfu', 'chubin', 'hulingcuo', 'pochou', 'rulian', 'rulingcuo']); // 1.28.0 加入殓、出殡（移柩）；1.29.0 加安灵（D-0025 第 17 点）；1.30.0 加烧灵屋、安灵屋（D-0026 第 5 条，同安灵）
@@ -184,7 +184,7 @@ describe('第 21 点：个人小事时辰只按为谁办的那一人', () => {
 
 describe('第 42 点：安葬寅日提醒', () => {
   it('2026-12-18 丙寅：《协纪》《鳌头》这天也忌祭祀；等级只看本事', () => {
-    expect(judgeAs('anzang', '2026-12-18').cautions).toContain('寅日：彭祖百忌说「寅不祭祀」，《协纪》《鳌头》这天也忌祭祀，下葬、除灵当天一般都要祭拜，留意（只提醒，等级不变）');
+    expect(judgeAs('anzang', '2026-12-18').cautions).toContain('寅日：彭祖百忌说「寅不祭祀」，《协纪》《鳌头》这天也忌祭祀，下葬、除灵当天一般都要祭拜，心里有个数（只提醒，等级不变）');
   });
 });
 

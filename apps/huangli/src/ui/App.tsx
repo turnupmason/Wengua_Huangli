@@ -549,7 +549,7 @@ export function App() {
         <a href="#/wode" className={`app-acct${user ? ` is-in is-${ent.state}` : ''}`} aria-current={tab === 'wode' ? 'page' : inMine ? 'true' : undefined} aria-label={user ? `我的：${displayName(user)}，${{ checking: '正在确认会员', free: '免费版', member: '会员', error: '会员状态未取到' }[ent.state]}` : '我的'}>
           {user ? <>
             {user.avatar ? <img src={user.avatar} alt="" /> : <span className="app-acct-i" aria-hidden="true">{displayName(user).slice(0, 1).toUpperCase()}</span>}
-            <span className="app-acct-s" aria-hidden="true">{{ checking: '…', free: '免费', member: '会员', error: '未取到' }[ent.state]}</span>
+            <span className="app-acct-s" aria-hidden="true">{{ checking: '…', free: '免费', member: '会员', error: '没查到' }[ent.state]}</span>
           </> : <>
             <svg className="app-acct-ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
             <span className="app-acct-t">我的</span>

@@ -9,17 +9,20 @@ export type HelpRegion = 'cn' | 'us' | 'ca' | 'on' | 'uk' | 'au' | 'hk' | 'tw' |
 /** 欧盟二十七国的时区。 */
 const EU_TZ = /^Europe\/(?:Paris|Berlin|Busingen|Madrid|Rome|Amsterdam|Brussels|Luxembourg|Vienna|Stockholm|Copenhagen|Helsinki|Mariehamn|Dublin|Lisbon|Athens|Warsaw|Prague|Bratislava|Budapest|Bucharest|Sofia|Zagreb|Ljubljana|Malta|Vilnius|Riga|Tallinn|Nicosia)$|^Asia\/(?:Nicosia|Famagusta)$|^Atlantic\/(?:Canary|Madeira|Azores)$|^Africa\/Ceuta$/;
 const MORE_TZ: [HelpRegion, RegExp][] = [['mo', /^Asia\/Maca[uo]$/], ['my', /^Asia\/(?:Kuala_Lumpur|Kuching)$/], ['th', /^Asia\/Bangkok$/], ['vn', /^Asia\/(?:Ho_Chi_Minh|Saigon|Hanoi)$/], ['kh', /^Asia\/Phnom_Penh$/], ['mm', /^Asia\/(?:Yangon|Rangoon)$/], ['id', /^Asia\/(?:Jakarta|Pontianak|Makassar|Ujung_Pandang|Jayapura)$/], ['ph', /^Asia\/Manila$/], ['kr', /^Asia\/Seoul$|^ROK$/], ['ae', /^Asia\/Dubai$/], ['nz', /^Pacific\/(?:Auckland|Chatham)$|^NZ/], ['za', /^Africa\/Johannesburg$/]];
+/** 时区认地区，照先后认头一个。官网「按事看吉日」的搜索也用这一张（只有它的脚本取不到这里的函数）。 */
+export const HELP_ZONES: [HelpRegion, RegExp][] = [
+  ['us', US_TZ],
+  ['on', /^America\/Toronto$|^Canada\/Eastern$/], // 安大略省；魁北克多半也报这个时区，两条热线都打得通
+  ['ca', /^Canada\/|^America\/(?:Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns|Montreal|Moncton|Whitehorse|Yellowknife|Iqaluit|Calgary|Glace_Bay|Goose_Bay|Thunder_Bay|Nipigon|Rankin_Inlet|Inuvik|Dawson|Swift_Current)/],
+  ['uk', /^Europe\/(?:London|Belfast)$|^GB/],
+  ['eu', EU_TZ],
+  ['au', /^Australia\//],
+  ['cn', /^Asia\/(?:Shanghai|Urumqi|Chongqing|Chungking|Harbin|Kashgar)$|^PRC$/],
+  ['hk', /^(?:Asia\/Hong_Kong|Hongkong)$/], ['tw', /^(?:Asia\/Taipei|ROC)$/], ['sg', /^(?:Asia\/)?Singapore$/], ['jp', /^(?:Asia\/Tokyo|Japan)$/],
+  ...MORE_TZ,
+];
 /** 人在哪里：只看手机的时区，不看「办事地」和假日设置（在美国替广东的婚礼挑日子，出事打的还是 911）。认不出的不猜，给空。 */
-export function helpRegion(tz: string): HelpRegion | '' {
-  if (US_TZ.test(tz)) return 'us';
-  if (/^America\/Toronto$|^Canada\/Eastern$/.test(tz)) return 'on'; // 安大略省；魁北克多半也报这个时区，两条热线都打得通
-  if (/^Canada\/|^America\/(?:Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns|Montreal|Moncton|Whitehorse|Yellowknife|Iqaluit|Calgary|Glace_Bay|Goose_Bay|Thunder_Bay|Nipigon|Rankin_Inlet|Inuvik|Dawson|Swift_Current)/.test(tz)) return 'ca';
-  if (/^Europe\/(?:London|Belfast)$|^GB/.test(tz)) return 'uk';
-  if (EU_TZ.test(tz)) return 'eu';
-  if (/^Australia\//.test(tz)) return 'au';
-  if (/^Asia\/(?:Shanghai|Urumqi|Chongqing|Chungking|Harbin|Kashgar)$|^PRC$/.test(tz)) return 'cn';
-  return tz === 'Asia/Hong_Kong' || tz === 'Hongkong' ? 'hk' : tz === 'Asia/Taipei' || tz === 'ROC' ? 'tw' : tz === 'Asia/Singapore' || tz === 'Singapore' ? 'sg' : tz === 'Asia/Tokyo' || tz === 'Japan' ? 'jp' : MORE_TZ.find(([, re]) => re.test(tz))?.[0] ?? '';
-}
+export const helpRegion = (tz: string): HelpRegion | '' => HELP_ZONES.find(([, re]) => re.test(tz))?.[0] ?? '';
 /**
  * 各地电话：mind 心理热线，sick 急救，cop 报警，home 家暴求助。每个号码都在官方页面上核过，2026-12-26；没核到的不写。改号码要连来源、日期一起改。
  */

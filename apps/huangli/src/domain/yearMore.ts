@@ -59,7 +59,7 @@ const MENG = '寅申巳亥';
 const ZHONG = '子午卯酉';
 const tier = <T,>(z: string, a: T, b: T, c: T) => (MENG.includes(z) ? a : ZHONG.includes(z) ? b : c);
 const JI: Record<string, string> = { 金: '两髻在耳前', 木: '两髻在耳后', 水: '右髻在耳后、左髻在耳前', 火: '右髻在耳前、左髻在耳后', 土: '两髻在头顶' };
-const XC: Record<string, string> = { 金: '行缠、鞋、裤都齐全，左边行缠挂在腰上', 木: '行缠、鞋、裤都齐全，右边行缠挂在腰上', 水: '行缠、鞋、裤都齐全', 火: '行缠、鞋、裤都没有', 土: '穿裤，不打行缠、不穿鞋' };
+const XC: Record<string, string> = { 金: '绑腿、鞋、裤都齐全，左边绑腿挂在腰上', 木: '绑腿、鞋、裤都齐全，右边绑腿挂在腰上', 水: '绑腿、鞋、裤都齐全', 火: '绑腿、鞋、裤都没有', 土: '穿裤，不打绑腿、不穿鞋' };
 const YANER: Record<string, string> = { 子: '全戴', 丑: '全戴', 寅: '戴着，揭起左边', 亥: '戴着，揭起右边' };
 
 export interface ChunNiu {
@@ -201,7 +201,7 @@ export function yearMore(y: number, tables: BookTables): BookEntry[] {
       book: '《淮南子·天文训》',
       title: `${name}之岁`,
       // 推算 C10：白话译出来，不照抄原文
-      plain: `太阴在${zhi}的年份叫「${name}」。书里说这一年${HUAINAN_PLAIN[zhi] ?? toJian(hn.年景).replace(/^岁/, '')}；书上记「民食${hn.民食 === '三斗' ? '三斗」（《开元占经》引作「三升」）' : `${hn.民食}」`}，说的是年成的丰歉。`,
+      plain: `太阴在${zhi}的年份叫「${name}」。书里说这一年${HUAINAN_PLAIN[zhi] ?? toJian(hn.年景).replace(/^岁/, '')}；书上记「民食${hn.民食 === '三斗' ? '三斗」（《开元占经》引作「三升」）' : `${hn.民食}」`}，说的是那年收成好坏。`,
       lines: [
         // 推算 A3：数据录到了下一句开头的地支（「……民食二升，午」），页面截到「民食几升」为止，原字不改
         { label: '原文', text: `${toJian(hn.年景src).replace(/，[子丑寅卯辰巳午未申酉戌亥]$/, '')}。` },

@@ -149,7 +149,7 @@ export function kidNames<K extends { name: string }>(kids: K[]): K[] {
 /** 这一天是不是立春（时刻会影响属相，第四轮 B-56）：同一天早晚推出的生年不同就是。 */
 export const isLichunDay = (birth?: string) => !!birth && yearGz(birth, '00:00') !== yearGz(birth, '23:59');
 /** 立春当天出生的提醒（「我家」、合婚同一句，第七轮 C6）。 */
-export const LICHUN_NOTE = (who: string) => `${who}的生日正好是立春那天：几点出生会影响属相，请填出生时刻（不填按当天就算新的一年）。`;
+export const LICHUN_NOTE = (who: string) => `${who}的生日正好是立春那天：几点出生会影响属相，请填出生时刻（不填的话，那天整天都算新的一年）。`;
 
 /** 生年干支（按立春分年）。 */
 // 填了出生时刻按立春交节时刻分年，没填按立春当天（与出日课同一函数）

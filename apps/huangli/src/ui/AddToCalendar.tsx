@@ -117,7 +117,7 @@ export function CalendarButton({ label = '加到日历，前一晚提醒', wait 
       if (ok) { did.current = Date.now(); setPut(true); done?.(); }
     } catch {
       // 批量日期由按需加载的历法模块生成，断网时可能还没进入 deliverIcs 就失败。
-      setMsg('暂时无法准备日程，请稍后重试。');
+      setMsg('日历这次没准备好，过一会儿再试。');
     } finally {
       clearTimeout(t); setSlow(false);
       setBusy(false);

@@ -11,15 +11,16 @@ const day = (mo: string, d: number) => eventMonth(mo, 'titai').days[d - 1];
 const NOTE = '《鳌头通书》卷三剃头篇忌丙丁、建破、十五';
 
 describe('B-30 《鳌头》剃头一票按卷三剃头篇', () => {
-  it('2026-12-18 丙寅（满日）：逐日表没提，按剃头篇忌丙日；剃胎头由次吉变平', () => {
+  it('2026-12-18 丙寅（满日）：逐日表没提，按剃头篇忌丙日；剃胎头由次吉变凶', () => {
     expect(dayFacts('2026-12-18').ganzhi).toBe('丙寅');
     const a = ao('2026-12-18');
     expect(a.verdict).toBe('忌');
     expect(a.hits).toEqual(['剃头篇忌丙日']);
-    expect(a.note).toContain('这天逢丙日，算说不宜');
+    expect(a.note).toContain('这天逢丙日，所以算不宜');
     const d = day('2026-12', 18);
     expect(d.zonghe!.no).toContain('鳌头通书');
-    expect(d.zonghe!.tier).toBe('平');
+    expect(d.zonghe!.yes).toEqual(['玉匣记']); // 1.43.0：「人和」不再算一票，只剩一宜一忌（原来二宜一忌是平）
+    expect(d.zonghe!.tier).toBe('凶');
     expect(d.cautions).toContain(NOTE);
   });
   it('丁日、建日、破日、十五（望日）都算忌，几项并见一起写', () => {
@@ -42,7 +43,7 @@ describe('B-30 《鳌头》剃头一票按卷三剃头篇', () => {
     expect(ao('2025-01-07').verdict).toBe('忌');
     const a = ao('2025-01-05'); // 甲戌 收，黄道；逐日表「诸事不吉」
     expect(a.verdict).toBe('忌');
-    expect(a.note).toContain('逐日表这天说不宜，从不宜');
+    expect(a.note).toContain('但逐日表说这天不宜，所以算不宜');
   });
   it('篇中没说到的日子照逐日表（2025-02-03 癸卯 除：逐日表宜剃头）', () => {
     const f = dayFacts('2025-02-03');

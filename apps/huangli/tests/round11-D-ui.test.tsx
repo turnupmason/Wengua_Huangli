@@ -65,7 +65,7 @@ describe('解梦：我的梦、朋友的链接、孕妇（r21-7、r38-2、r40-2�
   it('孕妇梦见生孩子：不出丧子那句、不叫去验孕；记进「我的梦」，再看不算次数', async () => {
     localStorage.setItem('huangli.jia.v1', JSON.stringify({ pregnant: true }));
     dream('生了个女儿');
-    await screen.findByText(whole(/多半是有新的事在开头/), undefined, { timeout: 15000 });
+    await screen.findByText(whole(/多半是有件新事刚开头/), undefined, { timeout: 15000 });
     const t = document.body.textContent!;
     expect(t).not.toMatch(/失去孩子|悲恸|不孕|验孕/);
     await waitFor(() => expect(JSON.parse(localStorage.getItem('huangli.dreams')!)).toMatchObject([{ q: '生了个女儿' }]));
@@ -122,7 +122,7 @@ describe('同一屏不说两样（说法总检查归 D 的两条）', () => {
     const time = document.querySelector('input[type=time]')!;
     fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: '2026-12-22' } });
     fireEvent.change(time, { target: { value: '23:20' } });
-    expect(document.querySelector('.dj-tool')!.textContent).toMatch(/这一课按《鳌头通书》，23 点到 0 点仍算当天；今日页的时辰盘从 23 点起算明天的子时，是另一种算法/);
+    expect(document.querySelector('.dj-tool')!.textContent).toMatch(/按《鳌头通书》，23 点到 0 点还算当天；「今日」里的时辰从 23 点起就算明天，那是另一种算法/);
     fireEvent.click(screen.getByRole('button', { name: '起一课' }));
     expect(document.querySelector('.dj-ans')!.textContent).toMatch(/农历冬月十四，子时.*23 点到 0 点仍算当天/);
     fireEvent.change(time, { target: { value: '00:20' } });
@@ -150,7 +150,7 @@ describe('小六壬先看问法（复走退回 r21-7）', () => {
     expect(ask('今天运气怎么样', daan).ans).toContain('大安：平稳，照常就好');
     cleanup();
     const { ans, todo } = ask('什么时候搬家比较好', daan);
-    expect(ans).toContain('一课答不了');
+    expect(ans).toContain('起课答不了');
     expect(todo[0]).toBe('想挑哪一天，去选日子');
   });
 });
@@ -181,7 +181,7 @@ describe('第一次要取资料：点下去马上有话，没取到能重试（�
     expect(screen.getAllByRole('status').map((x) => x.textContent).join('')).toContain('正在查');
     const cut = async () => { for (let i = 0; i < 40 && !screen.queryByRole('alert'); i++) { waiting.splice(0).forEach((no) => no(new TypeError('Failed to fetch'))); await act(() => new Promise((r) => setTimeout(r, 100))); } };
     await cut();
-    expect(screen.getByRole('alert').textContent).toMatch(/没取到，网络可能断了或太慢/);
+    expect(screen.getByRole('alert').textContent).toMatch(/没加载出来，网络可能断了或太慢/);
     expect(screen.getByRole('button', { name: label })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '重试' }));
     expect(screen.queryByRole('alert')).toBeNull();

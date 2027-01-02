@@ -102,7 +102,7 @@ describe('U5：官网介绍页', () => {
   it('推算免费说明和 App 同一套分法（k19-B7、D-0038 第 3 条）；讲出生年空亡（x12-RS2）', () => {
     // D-0038 第 1、3 条；第十一轮 D-0039：解梦每天 3 个梦，小六壬每天 1 次，宿曜也天天免费（和 dianji.ts 的 TOOL_FREE 同一套分法）
     // 2026-12-24 介绍页重排：这几句排成一张四行的小表，去掉标签再比；做七排期早已天天免费（dianji.ts 的 REDO_TOOLS，N26-9），页面跟着改
-    const words = page.replace(/<[^>]+>/g, '');
+    const words = page.replace(/<[^>]+>/g, '').replace(/ ›/g, ''); // 名字现在能点，后面带「›」
     expect(words).toContain('解梦每天免费 3&nbsp;个梦');
     expect(words).toContain('小六壬每天免费 1&nbsp;次');
     expect(words).toContain('眼跳耳鸣占、神诞与斋日、古书论日、宿曜本命宿、做七排期、我家九宫格天天免费');

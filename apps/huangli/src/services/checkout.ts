@@ -87,7 +87,7 @@ export function useCheckout(id: string, member: boolean, refresh: Refresh) {
           : '暂时无法核对会员状态，请稍后再试。',
       });
     } catch {
-      update(id, { pending: previous?.pending, error: '恢复购买未完成，请检查网络后重试。' });
+      update(id, { pending: previous?.pending, error: '没恢复成，看看网络再试一次。' });
     }
   }
 

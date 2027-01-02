@@ -174,7 +174,7 @@ describe('第 7 条：从日历哪条进过年安排，那件就在最前', () =
   it('尾牙说几点拜、书上怎么写；没写的照实说', async () => {
     const [, first] = await open('weiya', '2027-01-22T20:05');
     await vi.waitFor(() => expect(document.querySelector('.guonian > section')!.textContent!.replace(/[\u200b\u2060]/g, '')).toMatch(/拜土地公挑 7–9 点/), { timeout: 20_000 });
-    expect(first).toMatch(/尾牙专门怎么摆书上没写/);
+    expect(first).toMatch(/尾牙怎么摆，书上没单说/);
   }, 60_000);
 });
 
@@ -264,13 +264,13 @@ describe('32h-2：生日、忌日、周年记回「家里的日子」；随礼�
     for (const x of all) for (const o of await familyIcs([{ ...x, id: 'x' }], '2027-01-02')) expect(dayFrom(o.title, o.date, o.note, /yr=1/.test(o.url!)), `${o.title} ${o.date}`).toMatchObject(x);
     expect(dayFrom('考试出成绩', '2027-01-14')).toBeUndefined();
   }, 60_000);
-  it('点「记回来，每年都有」进「家里的日子」，不当一件定好的事；过后不问谁随了多少', async () => {
+  it('点「重新记上，每年都提醒」进「家里的日子」，不当一件定好的事；过后不问谁随了多少', async () => {
     const { familyIcs } = await import('../src/services/homePlan'), { withBits } = await import('../src/services/calBits');
     at('2026-12-24T10:00');
     const [x] = await familyIcs([{ id: 'm', kind: 'birth', name: '妈妈', m: 12, d: 12 }], '2026-12-24');
     const p = await visit(hashOf((await withBits(x)).url!), '2027-01-18T20:05');
     await p.sees(/明天是妈妈的农历生日/);
-    await p.tap(/^记回来，每年都有$/);
+    await p.tap(/^重新记上，每年都提醒$/);
     expect(kept('huangli.family.v1')).toMatchObject([{ kind: 'birth', name: '妈妈', m: 12, d: 12 }]);
     expect(kept('huangli.kept.v1')?.next ?? []).toEqual([]);
     for (const n of ['妈妈的农历生日', '外婆百日', '入职', '还款']) expect(giftOf(n), n).toBe('');
@@ -289,7 +289,7 @@ describe('r12-N5：婚礼那条带两个人的属相，清空后点回来框里�
   it('日历那条自己写着等级；备选说「要改日子的话」（r12l-5）；没按生日算的不写等级', async () => {
     const { pickedIcs } = await import('../src/services/pickedIcs'), { withBits } = await import('../src/services/calBits'), { icsText } = await import('../src/domain/ics');
     const note = async (name: string, e: string, d: string, jia: object) => { at('2026-12-26T10:00', { 'huangli.jia.v2': { cur: 0, sets: [jia] } }); return icsText(await withBits((await pickedIcs([{ name, date: d, event: e as never, hash: '' }], jia as never))[0])); };
-    expect(await note('婚礼', 'jiaqu', '2027-05-15', PAIR['huangli.jia.v2'].sets[0])).toMatch(/^时辰：酉时[^\n]*\n按两人生日算过：次吉。\n宜婚礼。要改日子的话，5月21日（周五） 17–19 点也可以/);
+    expect(await note('婚礼', 'jiaqu', '2027-05-15', PAIR['huangli.jia.v2'].sets[0])).toMatch(/^时辰：酉时[^\n]*\n按两人生日算过：次吉。\n宜婚礼。要改日子的话，5月24日（周一） 11–13 点也可以/); // 1.43.0：原来是 5月21日
     const none = await note('理发', 'titou', '2027-01-10', {}); expect(none).toContain('要改日子的话'); expect(none).not.toMatch(/算过|去不了/);
   }, 60_000);
   it('婚礼：两个框选好、说清按什么算；这里还存着的照存的', async () => {

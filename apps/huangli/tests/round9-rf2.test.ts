@@ -20,12 +20,13 @@ import { noKao } from '../src/ui/common';
 const common = readFileSync(resolve(__dirname, '../src/ui/common.tsx'), 'utf8') + '\n' + readFileSync(resolve(__dirname, '../src/ui/AlmanacLeaf.tsx'), 'utf8');
 
 describe('v7-B1（Q2）：当天胎神正在床的上吉不压过只碰上胎神月的次吉', () => {
-  // 晨晨／小刘那套（孕妇，预产期 2027-03-05）
-  const days = eventMonth('2027-01', 'anchuang', undefined, { gz: '乙亥', nv: '丁丑', shan: '子' }).days as AlmanacJudgedData[];
+  // 孕妇，预产期 2027-03-05。1.43.0 换例：原来晨晨／小刘那套（乙亥、丁丑）1/23「天宁」多一票，也成了上吉；换辛未、癸酉这一家，1/23 仍是次吉
+  const days = eventMonth('2027-01', 'anchuang', undefined, { gz: '辛未', nv: '癸酉', shan: '子' }).days as AlmanacJudgedData[];
   const pf = taishenPrefer('anchuang', '2027-03-05');
   const d = (x: string) => days.find((y) => y.date === x)!;
   it('1/14 上吉（月、日胎神都在床）排在 1/23 次吉（只是胎神月）后面，本月最好是 1/23', () => {
     expect(d('2027-01-14').zonghe!.tier).toBe('上吉');
+    expect(d('2027-01-23').zonghe!.tier).toBe('次吉');
     expect(compareWith(pf)(d('2027-01-23'), d('2027-01-14'))).toBeLessThan(0);
     const r = rankMonth(days.filter((x) => x.date >= '2027-01-01'), true, pf, {});
     expect(r.best[0].date).toBe('2027-01-23');
@@ -40,7 +41,7 @@ describe('v7-B1（Q2）：当天胎神正在床的上吉不压过只碰上胎神
     expect(compareTier(z('上吉'), z('次吉'), 1, 1)).toBeLessThan(0); // 两天都是胎神月：照等级
   });
   it('免费预告同一挑法：最好的一天也是 1/23', () => {
-    expect(teaserOf('2027-01', 'anchuang', undefined, null, { gz: '乙亥', nv: '丁丑', shan: '子' }, undefined, true, '2026-12-19', '2027-03-05').best!.date).toBe('2027-01-23');
+    expect(teaserOf('2027-01', 'anchuang', undefined, null, { gz: '辛未', nv: '癸酉', shan: '子' }, undefined, true, '2026-12-19', '2027-03-05').best!.date).toBe('2027-01-23');
   });
 });
 
@@ -58,12 +59,13 @@ describe('Q1：清明、法定假日不跨档，只同级排后、卡上提醒�
 });
 
 describe('免费预告也说俗忌（Q1 ①②、v10-B5）', () => {
-  it('订婚 2027-02 周末好日子 2/20 带「元宵」', () => {
-    const t = teaserOf('2027-02', 'dinghun', undefined, '2026-12-19', { gz: '甲戌', nv: '乙亥' }, undefined, false, '2026-12-19'); // 我们俩（n4）
-    expect(t.weekend).toMatchObject({ date: '2027-02-20', sj: '元宵' });
+  it('安床 2027-02 周末好日子 2/20 带「元宵」', () => { // 1.43.0 换例：2/20「人和」不再算票，订婚成了凶；安床仍是次吉
+    const t = teaserOf('2027-02', 'anchuang', undefined, '2026-12-19', undefined, undefined, false, '2026-12-19');
+    expect(t.weekend).toMatchObject({ date: '2027-02-20', tier: '次吉', sj: '元宵' });
   });
   it('搬家 2027-02（我家）只有「平」：不先推大年初一，给 2/20（第十七轮盲审 y16，原给 2/6 带「正月初一（春节）」）', () => {
-    const t = teaserOf('2027-02', 'banjia', undefined, null, { gz: '庚午', nv: '壬申', shan: '子' }, undefined, false, '2026-12-19');
+    // 1.43.0 换例：原来那家（庚午、壬申）2/21「人宁」多一票成了次吉；换丁亥年生的，这个月仍只有「平」（2/6、2/20、2/21）
+    const t = teaserOf('2027-02', 'banjia', undefined, null, { gz: '丁亥', shan: '子' }, undefined, false, '2026-12-19');
     expect(t.best).toMatchObject({ date: '2027-02-20', tier: '平' });
     expect(t.best!.sj ?? '').not.toContain('春节');
   });

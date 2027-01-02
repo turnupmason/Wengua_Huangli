@@ -214,13 +214,13 @@ describe('宿曜本命宿', () => {
     expect(root('../../docs/sources/books/B056.md')).toContain('闰月取望宿法经未说');
     const go = async (birth: string, day?: string) => { const { container: c } = render(<SuyaoTool />); setDate(c, birth); if (day) setDate(c, day, c.querySelectorAll('input[type=date]').length - 1); fireEvent.click(btn(c, /看本命宿/)); await waitFor(() => expect(text(c)).toContain('本命宿：')); return text(c); };
     const leap = await go('2020-06-01'); // 闰四月初十
-    expect(leap).toContain('本命宿按农历生日（闰四月初十）定，不会换；经书没说闰月怎么算，这里按所闰的那个月算'); expect(leap).toContain('生在闰月：经书没说闰月怎么算');
+    expect(leap).toContain('本命宿按农历生日（闰四月初十）定，不会换；经书没说闰月怎么算，就按同名的那个月算'); expect(leap).toContain('生在闰月：经书没说闰月怎么算');
     cleanup();
     const plain = await go('2020-05-02'); // 四月初十，同一宿
     expect(plain).not.toContain('闰月'); expect(/本命宿：(.)宿/.exec(plain)![1]).toBe(/本命宿：(.)宿/.exec(leap)![1]);
     cleanup();
     let d = '2028-06-01'; while (!dayFor('参', d).leap) d = new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10); // 2028 年闰五月
-    expect(await go('1996-06-15', d)).toContain('这天在闰月，经书没说闰月怎么算，这里按所闰的那个月算。');
+    expect(await go('1996-06-15', d)).toContain('这天在闰月，经书没说闰月怎么算，就按同名的那个月算。');
   });
   it('神诞的名目和提醒、日历订阅用的那份（lunarNext.ts 的 SHEN）逐个对上：书上不是圣诞的那天叫成道日、降神日', () => {
     for (const [n, ds] of SHEN) for (const [m, d, what] of ds) {
@@ -346,7 +346,7 @@ describe('本命与流年', () => {
     const { container: c } = render(<BenmingTool />);
     fireEvent.change(c.querySelector('input[inputmode=numeric]')!, { target: { value: '2027' } }); fireEvent.click(btn(c, /看本命/));
     await waitFor(() => expect(text(c)).toContain('2027年'));
-    expect(text(c)).toMatch(/虚岁 44（农历生年照填的出生那天查，不换成北京时间），男命值「太阴」/); expect(text(c)).toContain('属牛'); expect(text(c)).toContain('平常按正月初一算是属鼠');
+    expect(text(c)).toMatch(/虚岁 44（农历生年按当地出生那天算），男命值「太阴」/); expect(text(c)).toContain('属牛'); expect(text(c)).toContain('平常按正月初一算是属鼠');
     setDate(c, '1985-02-18'); setDate(c, '1985-02-19'); fireEvent.click(btn(c, /^男$/)); fireEvent.click(btn(c, /看本命/)); // 手改过生日的，时刻、出生地清掉：一样是腊月三十，不用再说那一句
     await waitFor(() => expect(text(c)).toMatch(/虚岁 44，男命值「太阴」/));
     expect(text(c)).toContain('平常按正月初一算是属鼠');
@@ -450,7 +450,7 @@ describe('文昌位与考试', () => {
     // D-0047 第 3 条：《协纪》丙→巳是按当年天干排的，不拿丙年生的人去套；逢巳日不说「也是文昌日」
     const t2 = await run('1996-06-15', '2027-06-07');
     expect(t2).toContain('2027年6月7日（周一）不是文昌日'); expect(t2).not.toContain('也是文昌日');
-    expect(t2).toContain('考试那年（丁未年）：《协纪辨方书》排在午位（正南），《鳌头通书》《永吉通书》《选择求真》排在酉位（正西）。这几部是按当年的天干排');
+    expect(t2).toContain('考试那年（丁未年）：《协纪辨方书》排在午位（正南），《鳌头通书》《永吉通书》《选择求真》排在酉位（正西）。这几部按当年的天干排');
     cleanup();
     expect(await run('1996-06-15', '2027-06-10')).toContain('2027年6月10日（周四）正是文昌日'); // 丙年生逢申日
   });
@@ -485,9 +485,9 @@ describe('文昌位与考试', () => {
   it('各书用法不同、科名山书上没列是哪几座，照登记的依据写明', async () => {
     expect(root('../../docs/sources/tools/wenchang.md')).toMatch(/只有《永宁》明说按「生人年干」[\s\S]*书上没列是哪几座/);
     const t = await run('1996-06-15');
-    expect(t).toContain('《永宁通书》：申位（西南偏西）。书上说修屋用这一方，或用这一支的日子、时辰。'); expect(t).toContain('《选择求真》：也按出生那年，取「申」');
+    expect(t).toContain('《永宁通书》：申位（西南偏西）。书上说，修屋在这一方动手，或挑这一支的日子、时辰。'); expect(t).toContain('《选择求真》：也按出生那年，取「申」');
     expect(t).toContain('今年（丙午年）：《协纪辨方书》排在巳位（东南偏南），《鳌头通书》《永吉通书》《选择求真》排在申位（西南偏西）。');
-    expect(t).toContain('书上没说拿来挑日子'); expect(t).not.toContain('借来对照'); expect(t).toContain('就是科名山');
+    expect(t).toContain('是修房子、动土时选方位用的'); expect(t).not.toContain('借来对照'); expect(t).toContain('就是科名山');
   });
   it('孩子的宿曜不提婚事，大人照旧', () => {
     expect(settle('友', () => '吉', true).yi).toBe('交朋友、聚会请客'); expect(settle('友', () => '吉').yi).toContain('谈婚事');

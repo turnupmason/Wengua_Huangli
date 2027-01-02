@@ -19,7 +19,7 @@ const more = async (e: EventId, d: string, v: string) => {
 
 describe('照习俗定的日子不拿「大凶」当头一句', () => {
   it('正月初四开工：落地页、朋友那张卡、开工专页同一个钟点，先说照习俗', async () => {
-    const c = card('kaiye/2027-02-09'), m = await more('kaiye', '2027-02-09', '大凶');
+    const c = card('kaiye/2027-02-09'), m = await more('kaiye', '2027-02-09', '凶');
     expect(c.title).toContain('照习俗开工就好');
     expect(c.title + c.body).not.toMatch(/凶|另挑/);
     expect(c.img).toMatch(/-x\.png$/);
@@ -28,8 +28,8 @@ describe('照习俗定的日子不拿「大凶」当头一句', () => {
     expect(m.why.join()).not.toContain('照常办'); // 第一句说过了，理由里不再说一遍
     const row = /正月初四([\s\S]*?)<\/li>/.exec(zeriPage('/zeri/kaigong', false, new Date('2026-12-25T04:00:00Z'))!.html)![1];
     expect(plain(row)).toMatch(/上午 9–11 点/);
-    const h = plain(renderToStaticMarkup(<SnapMore more={m} fold={folkElse('kaiye', '大凶')} />));
-    expect(h.startsWith('新店头一次开张看这里：这天大凶理由：')).toBe(true);
+    const h = plain(renderToStaticMarkup(<SnapMore more={m} fold={folkElse('kaiye', '凶')} />));
+    expect(h.startsWith('新店头一次开张看这里：这天凶理由：')).toBe(true); // 1.43.0：正月初四从大凶升成凶
   });
   it.each([['jizao', '2027-01-30', '凶', '照习俗祭灶就好'], ['saomu', '2027-04-05', '凶', '照习俗扫墓就好'], ['jisi', '2027-01-23', '凶', '照习俗做牙就好'], ['libei', '2027-04-05', '凶', '照习俗立碑、修坟就好'], ['yanke', '2027-02-06', '平', '一家人聚餐，照常办就好']] as const)('%s %s', async (e, d, v, say) => {
     const m = await more(e, d, v);
@@ -40,7 +40,7 @@ describe('照习俗定的日子不拿「大凶」当头一句', () => {
   it('考试、看病照常去；能挑日子的照旧写等级', () => {
     expect(card('kaoshi/2027-01-12').title).toContain('照常去考');
     expect(card('qiuyi/2027-01-12').title + card('qiuyi/2027-01-12').body).not.toMatch(/凶/);
-    expect(card('banjia/2027-01-12').title).toContain('搬家：大凶');
+    expect(card('banjia/2027-01-13').title).toContain('搬家：大凶'); // 1.43.0 换例：1月12日从大凶升成凶
   });
 });
 
@@ -55,15 +55,16 @@ describe('按事、按月专页不前后打架', () => {
   it('题签有几封就写几部，盖的「宜」和「几部书说可以」一样多', () => {
     for (const e of ['chuchong', 'banjia', 'rulian']) {
       const h = /<div class="qian">[\s\S]*?<\/div>/.exec(page(e))![0], n = (h.match(/<li class=/g) /* 下面「这些字怎么看」也是列表，不算 */ ?? []).length;
-      expect(plain(h)).toContain(n > 8 ? '八部书加上《' : '八部书怎么说这一天');
+      expect(plain(h)).toContain(n > 8 ? '八部书和《' : '八部书怎么说这一天');
       const said = /(\d+) 部书说可以/.exec(plain(h));
       if (said) expect(Number(said[1])).toBe((h.match(/class="yes"/g) ?? []).length);
     }
   });
   it('后头说「差在」的，前头不写「没有说忌的」', () => {
     const hs = ['jiaqu/2027-06', 'jiaqu/2027-09', 'lingzheng/2027-06', 'chuxing/2027-04', 'zaizhong', 'fuzang'].map((p) => plain(page(p)));
-    expect(hs.some((h) => h.includes('部书说可以') && h.includes('；差在'))).toBe(true);
-    for (const h of hs) expect(h).not.toMatch(/没有说忌的[^。]*差在/);
+    expect(hs.some((h) => h.includes('部书说可以') && /；(差在|只是这天冲当年太岁)/.test(h))).toBe(true);
+    // 「差在」在页面上多半换成了「只是这天冲当年太岁」「这天是田痕日……忌下种」「古书说忌安葬」，一并管
+    for (const h of hs) expect(h).not.toMatch(/没有说忌的[^。]*(差在|只是这天冲|都说忌|古书说忌)/);
   });
   it('有一天是照习俗定的，题头先说照办；说到的每一天，按事判断也都认', () => {
     const DAYS: [EventId, RegExp, string[]][] = [
@@ -73,19 +74,19 @@ describe('按事、按月专页不前后打架', () => {
       expect(plain(/<p class="lead">.*?<\/p>/.exec(page(e))![0])).toMatch(say);
       for (const d of ds) expect(fixedDay(judgeAs(e, d).cautions), `${e} ${d}`).not.toBe('');
     }
-    expect(plain(page('kaiye/2027-02'))).toContain('正月初四到初八开就好');
+    expect(plain(page('kaiye/2027-02'))).toMatch(/照习俗正月初四到初八（2月9日到2月13日）开就好/);
     expect(plain(page('kaiye/2027-03'))).not.toContain('正月初四');
   });
   it('这个月还有「平」的，不说「没有合适的」；调休的周六写明上班', () => {
-    expect(plain(page('jiaqu/2027-03'))).toContain('3月没有上吉、次吉的，这天是「平」');
-    expect(plain(page('qiyue/2027-10'))).toMatch(/10月9日（周六）调休，这天上班/);
-    expect(plain(page('qiyue/2027-07'))).toContain('7月的好日子都逢周末');
+    expect(plain(page('jiaqu/2027-03'))).toContain('3月没有上吉、次吉，这天是「平」');
+    expect(plain(page('qiyue/2027-10'))).toMatch(/10月9日（周六）\s*上吉[\s\S]*10月9日大陆调休上班。/); // 1.43.0：10月9日升成上吉，成了头一张卡，调休写在卡上
+    expect(plain(page('qiyue/2027-07'))).toContain('7月的好日子都在周末');
   });
   it('丧事不把除夕到初三列成「也能用」；「加看」的书不是八部里已有的那部', () => {
     const h = plain(page('rulian'));
     expect(h).toContain('；除夕到初三没列');
     expect(h).not.toMatch(/也能用[^（]*2月[56]日/);
     expect(h).toContain('加看《永吉通书》');
-    expect(plain(page('yanke'))).toContain('《玉匣记》里没有，看另外七部。');
+    expect(plain(page('yanke'))).toContain('《玉匣记》没给这件事列吉日，等级看另外七部。');
   });
 });

@@ -8,7 +8,7 @@ const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 type Day = Pick<AlmanacJudgedData, 'date' | 'level' | 'zonghe' | 'cautions'>;
 
 /** 要约别人上班才办得成的事：办手续、请工人（第十轮 p18-N1）。 */
-export const NEEDS_WORK: ReadonlySet<EventId> = new Set<EventId>(['qiyue', 'maifang', 'shangren', 'zhuangxiu', 'dongtu', 'xiuzao', 'xiuchu', 'gaiwu', 'chaiwu', 'nibi', 'anmen', 'anji', 'shangshu', 'susong', 'yangzi', 'shoufeng']);
+export const NEEDS_WORK: ReadonlySet<EventId> = new Set<EventId>(['qiyue', 'maifang', 'shangren', 'zhuangxiu', 'dongtu', 'xiuzao', 'xiuchu', 'gaiwu', 'shangliang', 'pingji', 'zhuqiang', 'jiama', 'dingsang', 'shuzhu', 'kaigou', 'chuanjing', 'chaiwu', 'nibi', 'anmen', 'anji', 'shangshu', 'susong', 'yangzi', 'shoufeng']);
 /** 要到窗口递材料、登记的：放假、周末没人收。 */
 export const AT_WINDOW: ReadonlySet<EventId> = new Set<EventId>(['shangshu', 'susong', 'yangzi']);
 type Hol = { name: string; work?: boolean } | null | undefined;

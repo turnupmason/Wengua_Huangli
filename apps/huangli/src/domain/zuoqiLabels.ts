@@ -3,4 +3,4 @@ export const NAMES = ['头七', '二七', '三七', '四七', '五七', '六七'
 /** 做七排期里每一次的叫法（从做七点到选日子时带在地址里，fix14 K12）。 */
 export const ZUOQI_LABELS = [...NAMES, '百日', '周年', '三周年'];
 /** 做七的日子按过世的日子数，是定的（fix14 K12，x9：头七不能「另挑日子」）：选日子当天加这一句，等级照存、只帮着挑时辰。 */
-export const zuoqiCaution = (label: string) => `这天是${label}：做七的日子按过世的日子数，是定的，照常办，不必另挑日子，下面帮你挑时辰；下面的等级是给另外择日办的人看的`;
+export const zuoqiCaution = (label: string) => `这天是${label}：做七的日子从过世那天数，是定的，照常办就好，下面帮你挑时辰；上面的等级，是给想另挑日子的人看的`;

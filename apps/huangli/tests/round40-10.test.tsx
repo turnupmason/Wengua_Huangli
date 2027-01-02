@@ -69,14 +69,14 @@ describe('1 发给对方的链接，两台手机一个说法（r12h-1）', () =>
   it('改过等级的不认：不显示那句结论，也说清要再发一次', async () => {
     CN();
     const p = await see(out.hash.replace(encodeURIComponent('次吉'), encodeURIComponent('上吉')), { ls: none, tag: '改过' });
-    expect(p.txt).toContain('没通过核对');
+    expect(p.txt).toContain('这条链接里的等级、钟点对不上，先不写。');
     expect(p.txt).not.toContain('按两人生日算过');
   }, 90000);
   it('以前发出去的旧链接（只有 fx=1）照旧打得开，只说日子', async () => {
     CN();
     const p = await see('#/pick?e=jiaqu&m=2027-05&d=2027-05-15&b=丑&g=亥&fx=1', { ls: none, tag: '旧链接' });
     expect(p.face.join('\n')).toContain('婚礼已定 2027年5月15日（周六）');
-    expect(p.txt).not.toMatch(/没通过核对|按两人生日算过|更好的一天/);
+    expect(p.txt).not.toMatch(/没通过核对|对不上|按两人生日算过|更好的一天/);
   }, 90000);
   it('免费签名口：只签免费口本来就给的；旧签名照样核得上', async () => {
     const link = `e=jiaqu&d=2027-05-15&b=丑&g=亥&v=次吉&hs=酉&bd=1&f=1&fx=1`, couple = { bride: '丑', groom: '亥', brideGz: '丁丑', groomGz: '乙亥' };
@@ -160,7 +160,7 @@ describe('3、4 取消定日以后接一句（N32、N32-22）', () => {
     T();
     for (const member of [false, true]) {
       const p = await see(H, { ...o, member, tag: `换一天${member}`, act: then(/^换一天$/) });
-      expect(p.face.join('\n'), String(member)).toContain('2月8日（周一）');
+      expect(p.face.join('\n'), String(member)).toContain('2月5日（周五）'); // 1.43.0 换例（原 2-8 变凶）
       expect(p.face.join('\n'), String(member)).not.toMatch(/2月20日/);
     }
   }, 90000);
@@ -179,11 +179,11 @@ describe('8 换日子只荐一天，几处同一天（r12d-2）；换一天那�
   const swap = (e: string, d: string, jia: never, member: boolean, info: object = {}) => see(`#/pick?e=${e}&m=${d.slice(0, 7)}&d=${d}`, { jia, member, ls: { ...picked(e, d, info), ...none }, tag: `换${e}${d}${member}${JSON.stringify(info)}`, act: tap(/^换一天$/) });
   /** 绿框里大字那天（跨年又在两个月以外的写年份，D-0047 第 154 条）：免费的卡是标题下面头一行，会员的卡是「1月最好」下面那行。 */
   const lead = (p: Awaited<ReturnType<typeof see>>) => /(?:好日子[^\n]*|最好)\n(?:(?:\d+ 月先标|月历上都标着)[^\n]*\n)?(?:\d{4}年)?(\d+月\d+日)（周.）/.exec(p.face.join('\n'))?.[1];
-  it('婚礼 5月24日换一天：免费、会员都只荐 5月21日；原来那天不算在「还有几天」里', async () => {
+  it('婚礼 5月24日换一天：免费、会员都只荐 5月15日；原来那天不算在「还有几天」里', async () => {
     US();
     const [a, b] = [await swap('jiaqu', '2027-05-24', daniel, false), await swap('jiaqu', '2027-05-24', daniel, true)];
-    expect(a.face.join('\n')).toMatch(/婚礼还定在2027年5月24日（周一）[\s\S]*2027年5月还有 3 天好日子[\s\S]*5月最好的一天/);
-    expect([lead(a), lead(b)]).toEqual(['5月21日', '5月21日']);
+    expect(a.face.join('\n')).toMatch(/婚礼还定在2027年5月24日（周一）[\s\S]*2027年5月还有 2 天好日子[\s\S]*5月最好的一天/); // 1.43.0 换例（原 5-21，还有 3 天）
+    expect([lead(a), lead(b)]).toEqual(['5月15日', '5月15日']);
     for (const p of [a, b]) expect(p.txt).not.toMatch(/更好的一天，|去看 ›|也是次吉，比定的/);
   }, 90000);
   it('几件事各换一回：免费、会员荐的是同一天，都不是原来那天', async () => {

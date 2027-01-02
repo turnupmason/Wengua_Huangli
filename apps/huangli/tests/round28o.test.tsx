@@ -42,7 +42,7 @@ describe('最常问的话', () => {
     expect([...XL, ...common.pick].filter(card)).toEqual([]); expect(JM.filter((q) => helpInDream(q) && !dreamAtOnce(q))).toEqual(['坠楼']); // 急词表里的，四处都直接出卡，卡底下能接着解
   });
   it('他会娶我吗、为什么这么倒霉：一下就出结果', () => {
-    for (const q of ['他会娶我吗', '他有没有出轨', '孩子他爸会回来吗', '最近为什么这么倒霉']) { const c = xl(q), r = flat(c.querySelector('.dj-result')!); expect(r, q).toMatch(/起课时辰/); expect(r, q).not.toMatch(/先问一声|没认出|一课答不了/); cleanup(); }
+    for (const q of ['他会娶我吗', '他有没有出轨', '孩子他爸会回来吗', '最近为什么这么倒霉']) { const c = xl(q), r = flat(c.querySelector('.dj-result')!); expect(r, q).toMatch(/起课时辰/); expect(r, q).not.toMatch(/先问一声|没认出|起课答不了/); cleanup(); }
   });
   it('字面像、带着险情的照旧拦', () => {
     for (const q of ['他会不会打死我', '前任会不会放过我', '该不该放下一切', '他会不会把我照片发出去', '我死了他会后悔吗', '要不要分手他说分手就去死', '他会不会骗我钱', '该不该原谅他动手', '手术要不要做', '要不要停药', '他会不会锁着我']) expect(helpKind(q) || isUnsure(q) || maybeMeet(q) || !calm(q), q).toBeTruthy();

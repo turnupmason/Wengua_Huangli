@@ -1,4 +1,4 @@
-/** 全年一览（r33-30-3）：每个月最好的一天，和本页同一份预告：填了「我家」的按我家算（图上写明，不和本页打架），没填的和按事页那张表一样；存成一张长图。点了才取。 */
+/** 全年一览（r33-30-3）：每个月等级最高里最早的一天，和本页同一份预告：填了「我家」的按我家算（图上写明，不和本页打架），没填的和按事页那张表一样；存成一张长图。点了才取。 */
 import { useEffect, useRef, useState } from 'react';
 import type { EventId, Zhu } from '../domain/almanacShared';
 import { shareBase } from '../domain/calendarShare';
@@ -26,12 +26,12 @@ export function YearImage({ event, name, today, zhu, auto = false }: { event: Ev
     setSay('正在排全年的日子…');
     try {
       const rows = await yearRows(event, today, zhu);
-      await shareCard({ tool: '全年一览', list: true, big: `${y}年${name}`, sub: `每个月最好的一天${zhu ? `，按我家算` : ''}`, lines: [...(event === 'kaiye' ? ['老店年后开门：初四到初八照习俗开，不用另挑'] : []) /* r33d-2 */, ...rows.map((r) => r.line), ...(rows.some((r) => !r.good) ? ['写「平」的月份没有上吉、次吉，也能照常办'] : [])], file: `${y}年${name}全年一览`, qr: { url: `${shareBase()}#/pick?e=${event}`, caption: '扫码看哪天、几点' } });
+      await shareCard({ tool: '全年一览', list: true, big: `${y}年${name}`, sub: `每个月挑一天，等级高的优先${zhu ? `，按我家算` : ''}`, lines: [...(event === 'kaiye' ? ['老店年后开门：初四到初八照习俗开，不用另挑'] : []) /* r33d-2 */, ...rows.map((r) => r.line), ...(rows.some((r) => !r.good) ? ['写「平」的月份没有上吉、次吉，也能照常办'] : [])], file: `${y}年${name}全年一览`, qr: { url: `${shareBase()}#/pick?e=${event}`, caption: '扫码看哪天、几点' } });
       setSay('');
     } catch { setSay(navigator.onLine === false ? '网络断了，连上再点一次。' : '没能排出来，过一会儿再点一次。'); }
   };
   // 从官网「存成一张长图」来的：图直接出来，不叫人再找一颗按钮（2026-12-30 第十七轮盲审 y09）
   const went = useRef(false);
   useEffect(() => { if (!auto || went.current) return; went.current = true; land(() => box.current?.scrollIntoView({ block: 'center' })); void go(); }, [auto]);
-  return <section className="pick-mine" ref={box} aria-label="全年一览"><button type="button" className="pick-mine-go" onClick={() => void go()}>{tidy(`${y}年全年一览，存成图片`)}</button><small role="status">{tidy(say || `每个月最好的一天${zhu ? `，按我家算` : ''}，排在一张图上。`)}</small></section>;
+  return <section className="pick-mine" ref={box} aria-label="全年一览"><button type="button" className="pick-mine-go" onClick={() => void go()}>{tidy(`${y}年全年一览，存成图片`)}</button><small role="status">{tidy(say || `每个月挑一天，等级高的优先${zhu ? `，按我家算` : ''}，排在一张图上。`)}</small></section>;
 }

@@ -96,14 +96,14 @@ describe('第 9、10 点：民俗、节令只提醒，不降等', () => {
   const cau = (e: Parameters<typeof judgeAs>[0], d: string) => judgeAs(e, d).cautions.join('｜');
   it('农历七月、中元；正月初一、初三；大年初一看病；寅日丧事', () => {
     expect(cau('manyue', '2027-08-16')).toContain('七月十五是中元节');
-    expect(cau('banjia', '2027-08-11')).toContain('闽台尤忌这个月入厝、搬家');
+    expect(cau('banjia', '2027-08-11')).toContain('闽台尤其忌讳这个月搬家');
     expect(cau('dinghun', '2027-02-08')).toContain('赤狗日');
-    expect(cau('qiuyi', '2027-02-06')).toContain('旧说大年初一忌看病，仅供民俗参考'); // 1.27.0（D-0023 第 11 点）照建议说法
+    expect(cau('qiuyi', '2027-02-06')).toContain('旧说大年初一不看病；真不舒服照常去，听医生的'); // 1.27.0（D-0023 第 11 点）照建议说法
     expect(cau('anzang', '2026-12-18')).toContain('寅不祭祀');
     expect(cau('kaoshi', '2027-08-16')).not.toContain('中元');
   });
   it('清明、冬至、初一十五：按节令办，不必另择；等级与不加提醒时相同', () => {
-    expect(cau('saomu', '2027-04-05')).toContain('这天是清明：按节令扫墓、上坟的，照习俗当天办，不必另挑日子'); // 第五轮 F-21：不再说两遍
+    expect(cau('saomu', '2027-04-05')).toContain('这天是清明：按节令扫墓、上坟，照习俗当天办就好，不用另挑日子'); // 第五轮 F-21：不再说两遍
     expect(cau('saomu', '2027-04-05')).not.toContain('清明当日：俗例扫墓');
     expect(cau('jisi', '2026-12-22')).toContain('这天是冬至');
     expect(cau('qifu', '2026-12-09')).toContain('这天是农历初一');

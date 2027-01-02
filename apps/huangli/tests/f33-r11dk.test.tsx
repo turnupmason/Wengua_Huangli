@@ -70,7 +70,7 @@ it('合婚：只有天亮前能办的那天放在最后，头一句说清为什�
 it('房子朝向配日子：整年的一条和当天的分开说，三处同一个说法', async () => {
   open('zuoxiang');
   await waitFor(() => screen.getByRole('button', { name: '东北' }), { timeout: 15000 });
-  await press('东北'); set(screen.getByLabelText('要办的事'), 'anmen'); set([...document.querySelectorAll('input[type=date]')].at(-1)!, '2027-03-06');
+  await press('东北'); set(screen.getByLabelText('要办的事'), 'anmen'); set([...document.querySelectorAll('input[type=date]')].at(-1)!, '2027-03-15'); // 1.43.0 换例：3月6日本身不再差一等，说不到「有一点不合」
   await press('看结果');
   await until(/2027年3月可选的日子/);
   expect(result()).toContain('2027年整年和房子朝向有一点不合（这天本身相合）');

@@ -73,10 +73,11 @@ describe('领证（14g-B、14g-D、14g-F）', () => {
     expect(g).not.toMatch(/夫妻分离/);
     expect(g).toMatch(/老讲究亥日不嫁娶/);
   }, 60000);
-  it('婚嫁 5 月：那几行不写「逢三娘煞」，点开「为什么」才说是闽南、台湾的讲究', async () => {
+  it('婚嫁 3 月：那几行不写「逢三娘煞」，点开「为什么」才说是闽南、台湾的讲究', async () => {
     at('2027-01-21T21:16');
-    const r = await see('#/pick?e=jiaqu&m=2027-05', { member: false, jia: xk, tag: 'x5' });
-    expect(rowsOf(r.lines)[0]).toMatch(/^5月最好的一天，还有.\d+ 天，挑 9–11 点/);
+    // 1.43.0 换例：这对新人 5月最好的那天换成了 5月24日（不逢三娘煞）；改看另一对的 3月4日（正月廿七，正逢三娘煞）
+    const r = await see('#/pick?e=jiaqu&m=2027-03', { member: false, jia: { birth: '1997-06-15', nvBirth: '1999-03-03', engaged: true } as Jia, tag: 'x5' });
+    expect(rowsOf(r.lines)[0]).toMatch(/^3月最好的一天，还有.\d+ 天，但接亲只有 5–7 点、9–11 点能用/);
     expect(rowsOf(r.lines).join()).not.toMatch(/三娘煞|披麻|闽台/);
     expect(r.txt).toMatch(/闽南、台湾一带婚嫁讲究避「三娘煞」，只是民间讲究/);
   }, 60000);
@@ -85,13 +86,13 @@ describe('请客、看病、国庆', () => {
   it('请客暖房 1/5：头两行里就有最近能办的周末（16g-C）', async () => {
     at('2027-01-05T21:47');
     const r = await see('#/pick?e=yanke&m=2027-01', { member: false, jia: me('1997-05-20'), tag: 'nk' });
-    expect(r.txt).toMatch(/1月23日（周六）\s*平\n最近能办的周末，还有 18 天/);
-    expect(r.txt.indexOf('1月23日（周六）')).toBeLessThan(r.txt.indexOf('3月21日（周日）'));
+    expect(r.txt).toMatch(/1月23日（周六）\s*次吉\n最近的周末好日子，还有 18 天/); // 1.43.0：1月23日从平升成次吉
+    expect(r.txt.indexOf('1月23日（周六）')).toBeLessThan(r.txt.indexOf('1月8日（周五）')); // 折在「为什么」里的那行在后头
   }, 60000);
   it('看病 1 月（近视手术，还没填生日）：说「有几天可考虑」，下面就不问「为什么没有好日子」（10g-F）', async () => {
     at('2026-12-23T20:41');
     const r = await see('#/pick?e=qiuyi&m=2027-01', { member: false, tag: 'kb' });
-    expect(r.txt).toMatch(/能去看病的有 9 天/);
+    expect(r.txt).toMatch(/能去看病的有 7 天/); // 1.43.0：原来 9 天
     expect(r.txt).toMatch(/为什么，几部书怎么说/);
     expect(r.txt).not.toMatch(/为什么没有好日子/);
   }, 60000);
@@ -99,7 +100,7 @@ describe('请客、看病、国庆', () => {
   it('婚礼想放国庆、10 月没有好日子：答案卡底下就能把国庆 7 天挨个比（N25f-1、N25 要什么）', async () => {
     at('2026-12-24T21:07');
     for (const member of [false, true]) {
-      const r = await see('#/pick?e=jiaqu&m=2027-10', { member, jia: jj, tag: `gq${member}`, act: tap(/国庆这 7 天都不算好，挨个比/) });
+      const r = await see('#/pick?e=jiaqu&m=2027-10', { member, jia: jj, tag: `gq${member}`, act: tap(/国庆这 7 天都不算好，比一比哪天强些/) });
       const i = r.lines.indexOf('国庆这 7 天'), seg = r.lines.slice(i, i + 40);
       expect(i, String(member)).toBeGreaterThan(0);
       expect(seg.join('\n')).toMatch(/国庆这 7 天都不在新娘的大利月里.*都不算好，非办不可的，10月\d日（周.）相对轻一点（凶）：/);
@@ -113,7 +114,7 @@ describe('请客、看病、国庆', () => {
     const r = await see('#/pick?e=jiaqu&m=2027-10&d=2027-10-01', { member: false, jia: jj, tag: 'g1' });
     const f = r.face.join('\n');
     expect(f).toMatch(/不是新娘的大利月/); // r14h-1：外面不写对谁不利
-    expect(f).toMatch(/这个月不是新娘的大利月[^\n]*\n国庆这 7 天都不算好，非办不可的，10月5日（周二）相对轻一点（凶）：5 部书说可以，这天只有 3 部。/);
+    expect(f).toMatch(/这个月不是新娘的大利月[^\n]*\n国庆这 7 天都不算好，非办不可的，10月5日（周二）相对轻一点（凶）：4 部书说可以，这天只有 2 部。/); // 1.43.0：这两天《臞仙》都不再算一票
   }, 60000);
   it('只按生肖推过一天，存了两人的生日换成别的天：说一句那天怎么了，说过就收（N25f-2）', async () => {
     at('2026-12-24T21:07');
@@ -153,18 +154,18 @@ describe('冲他的日子不推签约、出远门；两处「最近」同一个'
     at('2026-12-26T13:20');
     const ls = { 'huangli.last.v1': { e: 'zhuangxiu', d: '2026-12-26' } };
     const home = (await see('#/today', { member: false, jia: N24, ls, tag: 'zxhome' })).txt, page = (await see('#/pick?e=zhuangxiu&m=2027-01', { member: false, jia: N24, tag: 'zxpage' })).txt;
-    const near = [...home.matchAll(/装修[^。\n]{0,6}最近 ?(\d+月\d+日)/g)].map((x) => x[1]);
+    const near = [...home.matchAll(/装修[^。\n]{0,6}?(?:最近 ?)?(\d+月\d+日)/g)].map((x) => x[1]); // 1.43.0：1月17日也升成次吉、还更好，1月14日前面不写「最近」
     expect(near.length).toBeGreaterThan(0);
-    expect(new Set(near).size).toBe(1);
+    expect([...new Set(near)]).toEqual(['1月14日']);
     expect(home).not.toMatch(/装修 ?1月1日/);
-    expect(page).toMatch(/1月14日（周四） \S+\n1月最好的一天/);
+    expect(page).toMatch(/1月14日（周四） \S+\n1月最早的好日子/);
     expect(page).toMatch(/更早的1月1日（周五）也是次吉，元旦放假，先问师傅/);
   }, 60000);
   it('装修完才搬：免费会员都停在头一个好日子那个月（N24f-5）', async () => {
     for (const member of [false, true]) {
       at('2026-12-29T12:10');
       const t = (await see('#/pick?e=banjia', { member, jia: N24, ls: { 'huangli.picked.v1': { zhuangxiu: ['2026-12-25'] } }, tag: `mv${member}` })).txt;
-      if (!member) expect(t).toMatch(/2027年4月有 1 天好日子/);
+      if (!member) expect(t).toMatch(/2027年4月有 2 天好日子/); // 1.43.0：原来 1 天
       expect(t).toMatch(/4月2日（周五）[：\s]*次吉/);
     }
   }, 60000);
@@ -180,7 +181,7 @@ describe('日课单：推荐的那张', () => {
     expect(before).toMatch(/1月18日/);
     const b = await sheet(wed('20261223-0001', 1996, 1998, '2027-09', { jiaqu: { date: '2027-10-04', rec: { date: '2028-01-18', tier: '次吉' } } }), 'w2', tap(/^换一天$/)); // 第三十三批：定了的只留那一天，推荐的那张点「换一天」才再出来
     expect(b.card('jiaqu')).toBe(before);
-    expect(b.text('jiaqu')).toMatch(/你定的是2027年10月4日（周一）「平」，比推荐的低一等。/);
+    expect(b.text('jiaqu')).toMatch(/你定的是2027年10月4日（周一）「凶」，比推荐的低两等。/); // 1.43.0：10月4日从平降成凶
     expect(b.text('jiaqu')).not.toMatch(/急着办选/);
     expect(b.card('nacai')).toMatch(/9月10日/); // 9/6 同是上吉，7–21 点全和新人不合
     expect(b.card('nacai')).not.toMatch(/9月6日/);
@@ -207,7 +208,7 @@ describe('日课单：推荐的那张', () => {
   it('和新人哪样不合，一样样写清；定稿前核对也写（N39g-4）', async () => {
     expect(wedHit({ bad: ['巳时与新娘（属虎）生肖相害，不推荐', '巳时与新娘（属虎）生肖相刑，不推荐'], notes: [] } as never)).toMatch(/新娘相(害、相刑|刑、相害)/);
     at('2026-12-23T10:20');
-    const a = await sheet({ ...wed('20261223-0001', 1996, 1998, '2027-09', { jiaqu: { date: '2027-10-04', hour: '酉时（17–19 点，傍晚）' } }), items: ['jiaqu'] } as never, 'h1');
+    const a = await sheet({ ...wed('20261223-0001', 1996, 1998, '2027-09', { jiaqu: { date: '2027-10-04', hour: '酉时（17–19 点，傍晚）', custom: true, note: '两家只有这天' /* 1.43.0：10月4日成了凶，自定的要写明意见才到定稿前核对 */ } }), items: ['jiaqu'] } as never, 'h1');
     expect(a.text('jiaqu')).toMatch(/好时辰都和新人相刑、相破、相害/);
     expect(a.r.txt.replace(/[\u200b\u2060]/g, '')).toMatch(/嫁娶（迎亲）填的酉时，和新郎相破，退一步才用/);
   }, 60000);
@@ -418,13 +419,13 @@ describe('点开的那天：停在原因那儿，换到同一天（N19-3、N19-9
       expect(xs[0], got.join('\n')).toBe(xs[1]);
       expect(xs[0]).not.toBe('12月24日');
     }
-    expect(got.join('\n')).toMatch(/qiyue 2027-01-03：1月4日｜1月4日/);
+    expect(got.join('\n')).toMatch(/qiyue 2027-01-03：1月11日｜1月11日/); // 1.43.0：1月4日从平降成凶
     // 二月只有除夕（2/5）是上吉：点它后面的日子，两种人都给后面一样好的上班日，不叫人往回签
     expect(got.join('\n')).toMatch(/qiyue 2027-02-10：3月29日｜3月29日/);
     // 一样好的先给周末；鬼月里搬家不叫人换到鬼月的另一天
     expect(got.join('\n')).toMatch(/yanke 2027-04-10：4月17日｜4月17日/);
     expect(got.join('\n')).toMatch(/banjia 2027-08-12：9月11日｜9月11日/);
-    expect(got.join('\n')).toMatch(/yanke 2027-08-12：9月11日｜9月11日/);
+    expect(got.join('\n')).toMatch(/yanke 2027-08-12：9月4日｜9月4日/);
   }, 300000);
   it('点的这天后面还有一样好的给哪天：「最好的一天」先，再先周末（要对方上班的先上班日）；都在前面给最好的；最好的就是今天，差一点的也行', () => {
     const row = (date: string, tier: string, ...tags: string[]) => ({ day: { date, tier }, tags });
@@ -439,9 +440,8 @@ describe('点开的那天：停在原因那儿，换到同一天（N19-3、N19-9
     expect(laterDay([rows[0], row('2027-02-14', '次吉')], top, '2027-02-20', { today: '2027-02-05', weekend: wk } as never)?.day.date).toBe('2027-02-14'); // 最好的就是今天
     expect(laterDay([row('2027-02-02', '上吉', '2月最早的好日子'), row('2027-02-14', '上吉', '2月最好的一天')], { date: '2027-02-02', tier: '上吉' }, '2027-02-24', o)?.day.date).toBe('2027-02-14'); // 都在前面：给这个月最好的
     const ghost = { day: { date: '2027-08-06', tier: '上吉', sj: '农历七月（鬼月）' }, tags: ['8月最好的一天'] };
-    expect(offGhost([ghost, row('2027-08-14', '平'), row('2027-09-10', '次吉'), row('2027-09-11', '上吉')] as never).map((c) => c.day.date)).toEqual(['2027-09-11', '2027-09-10']); // 等级高的先
-    expect(offGhost([ghost, row('2027-08-14', '平')] as never)).toHaveLength(2); // 没有别的好日子的照旧
-    expect(offGhost([row('2027-07-14', '平'), ghost] as never)).toHaveLength(2); // 头一行不逢的不动
+    expect(offGhost([ghost, row('2027-08-14', '平'), row('2027-09-11', '上吉'), row('2027-09-10', '次吉')] as never, '2027-08-12')?.date).toBe('2027-09-10'); // 最近的先
+    expect(offGhost([ghost, row('2027-08-14', '平')] as never, '2027-08-12')).toBeUndefined(); // 没有别的好日子的照旧
   });
   it('下面那颗「换到」就在这几天里、一样好：不再另指一天（元旦三天）', async () => {
     for (const member of [false, true]) {

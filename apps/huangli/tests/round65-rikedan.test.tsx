@@ -28,7 +28,8 @@ describe('露哪两句（headNotes）', () => {
 });
 
 describe('真单子', () => {
-  const open = (k: string, choices: boolean, ...acts: ((el: HTMLElement) => Promise<void>)[]) => { const c = { ...C[k], ...(choices ? {} : { choices: {} }) }; return see(`#/pro?c=${c.id}`, { member: true, ls: { 'huangli.pro.v1': [c] }, tag: `${k}${choices}${acts.length}`, act: async (el) => { for (const a of acts) await a(el); } }); };
+  const openOn = (k: string, choices: boolean, over: object, ...acts: ((el: HTMLElement) => Promise<void>)[]) => { const c = { ...C[k], ...(choices ? {} : { choices: {} }), ...over }; return see(`#/pro?c=${c.id}`, { member: true, ls: { 'huangli.pro.v1': [c] }, tag: `${k}${choices}${acts.length}`, act: async (el) => { for (const a of acts) await a(el); } }); };
+  const open = (k: string, choices: boolean, ...acts: ((el: HTMLElement) => Promise<void>)[]) => openOn(k, choices, {}, ...acts);
   it.each([['入宅', false], ['婚嫁', false], ['丧事', false], ['建房安葬', false], ['装修入伙', false], ['开店', false], ['入宅', true], ['婚嫁', true]] as const)('%s（已定 %s）：收起的没有「不宜」；哪部书说不宜，不点开也看得到', async (k, set) => {
     const p = await open(k, set);
     let n = 0;
@@ -49,7 +50,9 @@ describe('真单子', () => {
     expect(n).toBeGreaterThan(0);
   });
   it('入宅每个候选都不宜安床：这一项顶上说一次，卡上不再说', async () => {
-    const it0 = (await open('入宅', false)).el.querySelector('#pro-item-banjia')!;
+    // 1.43.0 换例：十二月、一月的候选里有宜安床的了，换三月起两个月
+    const it0 = (await openOn('入宅', false, { from: '2027-03' })).el.querySelector('#pro-item-banjia')!;
+    expect(it0.querySelectorAll('.pro-cands > li').length).toBeGreaterThan(1);
     expect(flat(it0).match(/不宜安床/g)).toHaveLength(1);
     expect([...it0.querySelectorAll(':scope > .pro-why')].map(flat)).toContain('这几天都不宜安床，安床另挑一天。');
   });
@@ -60,7 +63,7 @@ describe('真单子', () => {
     copy.querySelectorAll('details').forEach((d) => d.remove());
     expect(flat(copy).match(/阴府太岁/g)).toHaveLength(1);
     expect(folds).toContain('这一年能挑的好日子会少很多');
-    expect(flat(copy.querySelector('.alm-rank-heed'))).not.toMatch(/整年都在|：。/);
+    expect(flat(copy.querySelector('.alm-rank-heed'))).not.toMatch(/整年都在|管一整年|：。/);
   });
   it('「还没有定日」那几行：整行能点、右头有「›」', async () => {
     const b = [...(await open('入宅', false)).el.querySelectorAll('.pro-problems button')];

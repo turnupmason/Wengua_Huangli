@@ -1,9 +1,9 @@
 /** 免费预告（第二轮试用第八节）：天数、旬与最好那一天的日期等级（第三轮 D-03），不给理由；与会员候选同一口径。 */
-import { answerFree, eventMonth, handleAlmanacRequest, teaserOf } from '../server/almanac';
+import { answerFree, eventMonth, handleAlmanacRequest, siteSkip, teaserOf } from '../server/almanac';
 import { zhuWire } from '../src/services/api';
 
 const NOW = new Date('2026-12-07T12:00:00Z');
-import { isGood, tierOf } from '../src/domain/almanacShared';
+import { isGood, tierOf, type EventId } from '../src/domain/almanacShared';
 
 describe('选日子免费预告', () => {
   it('天数与会员候选一致，最好的一天落在所说的旬', () => {
@@ -23,7 +23,9 @@ describe('选日子免费预告', () => {
     let empty = 0;
     for (const m of ['2026-12', '2027-01', '2027-02']) for (const e of ['banjia', 'kaiye', 'zhuangxiu', 'lifa', 'dongtu']) {
       const q = `m=${m}&e=${e}&from=2026-12-22&tzn=America%2FLos_Angeles`;
-      const { year, ...full } = answerFree('/api/almanac/teaser', new URLSearchParams(q), now).body as { year?: object; best?: { books?: object } };
+      // 介绍页自己让开除夕到初三、装修的假期；完整版由客户端把同样几天交上来（1.43.0 起 2 月搬家的周末会落到初一，才看得出差别）
+      const skip = [...siteSkip(e as EventId, m)].filter((d) => d.startsWith(m)).join();
+      const { year, ...full } = answerFree('/api/almanac/teaser', new URLSearchParams(`${q}&skip=${skip}`), now).body as { year?: object; best?: { books?: object } };
       if (full.best) delete full.best.books; // D-0038 第 2 条：各书的话只给选日子页，介绍页不带
       if (year) empty++;
       // 第十一轮：按月页另带结论卡第一行那天（lead），「往后最近的好日子」写它

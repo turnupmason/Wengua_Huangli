@@ -7,12 +7,9 @@
 const fs = require('fs'); const path = require('path');
 const { chromium } = require('playwright');
 const { open } = require('./screens.cjs');
-const { seeds } = require('./results/pro.cjs');
+const { seeds, wed } = require('./results/pro.cjs');
 const SRC = path.join(__dirname, '../src'), DATA = path.join(SRC, 'domain/sampleSheet.ts'), PICS = path.join(SRC, 'ui/samples');
 const only = (c, id) => ({ ...c, items: [id], choices: { [id]: c.choices[id] } });
-const d = (date, hour) => ({ date, hour, hourFrom: 'pick' });
-/** 新娘属蛇：和官网「2027 年 9 月结婚」那页写的一样，9 月 11 日六部书都说可以、她也不逢行嫁月不利。 */
-const wed = { ...seeds.婚嫁, couple: { groom: '丑', groomGz: '丁丑', bride: '巳', brideGz: '辛巳' }, from: '2027-07', months: 3, choices: { nacai: d('2027-07-23', '巳时（9–11 点，上午）'), anchuang: d('2027-09-06', '酉时（17–19 点，傍晚）'), jiaqu: d('2027-09-11', '巳时（9–11 点，上午）') } };
 const ALL = { marriage: wed, ruzhai: seeds.入宅, zhuangxiu: seeds.装修入伙, kaidian: seeds.开店, baobao: seeds.宝宝, zaozang: { ...only(seeds.建房安葬, 'shuzao'), fen: null }, anzang: only(seeds.建房安葬, 'anzang'), sangshi: seeds.丧事 };
 const settle = async (page) => { for (let i = 0, last = -1, same = 0; i < 80 && same < 3; i++) { await page.clock.runFor(400); await page.waitForTimeout(120); const l = await page.evaluate(() => document.body.innerText.length + (/正在.{1,14}…/.test(document.body.innerText) ? Math.random() : 0)); same = l === last ? same + 1 : 0; last = l; } };
 const LIST = process.argv[3] ? Object.fromEntries(process.argv[3].split(',').map((k) => [k, ALL[k]])) : ALL;

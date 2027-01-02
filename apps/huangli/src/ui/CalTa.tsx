@@ -33,7 +33,7 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 function together(from: string, today: string): string {
   if (!from || from > today || readFamily().some((x) => /在一起/.test(x.name)) || !addFamily([{ kind: 'other', name: '在一起', m: Number(from.slice(5, 7)), d: Number(from.slice(8)), from }])) return '';
   keepHund(from, today);
-  return '在一起那天也记回来了。';
+  return '在一起的日子也找回来了。';
 }
 
 export function CalTa({ c, today }: { c: CalBack; today: string }) {
@@ -78,7 +78,7 @@ export function CalTa({ c, today }: { c: CalBack; today: string }) {
           {since && <label><b>哪天在一起的</b><DateBox type="date" max={today} value={from} onChange={(e) => setFrom(e.target.value)} /></label>}
           {err && <p role="alert">{tidy(err)}</p>}
           <div className="home-acts"><button type="submit" className="is-main">记下</button><button type="button" onClick={() => { setOpen(false); setErr(''); }}>取消</button></div>
-          <p><small>{tidy(`${stays('home', '生日')}，这里不发给服务器。`)}</small></p>
+          <p><small>{tidy(`${stays('home', '生日')}；这一页算日子，不往外发。`)}</small></p>
         </form>
       )}
       {(told || done) && !hasNativeBridge() && <KeepNote />}

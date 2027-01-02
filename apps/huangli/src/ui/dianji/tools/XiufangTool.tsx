@@ -421,7 +421,7 @@ export default function XiufangTool() {
                 <More title="这个月各方的神和「出游日」">
                   <p>{tidy('月里的神每个月换地方，有的一走就是一整方（书上叫「飞宫」）。')}</p>
                   <ul className="dj-list">
-                    <li>{tidy(`吉方：天道在${ue.天道}方，天德在${shanSay(ue.天德)}，月德在${shanSay(ue.月德)}。书说这几方宜修造。`)}</li>
+                    <li>{tidy(`吉方：天道在${ue.天道}方，天德在${shanSay(ue.天德)}，月德在${shanSay(ue.月德)}。书上说这几方宜修造。`)}</li>
                     <li>{tidy(`紫白吉星：一白到${gongSay(ue.月紫白_一白)}，六白到${gongSay(ue.月紫白_六白)}，八白到${gongSay(ue.月紫白_八白)}，九紫到${gongSay(ue.月紫白_九紫)}。`)}</li>
                     <li>{tidy(`月破在${shanSay(ue.月破)}；月三煞在${[ue.劫煞, ue.灾煞, ue.月煞].map(shanSay).join('、')}。`)}</li>
                     <li>{tidy(`大月建到${gongSay(ue.大月建)}，小月建（小儿煞）到${gongSay(ue.小月建)}。`)}</li>
@@ -432,7 +432,7 @@ export default function XiufangTool() {
                 </More>
               ) : (
                 <More title="「出游日」：哪些日子神不在家">
-                  <p>{tidy(`书说太岁以下的神逢${CHUYOU.map(([f, d]) => `${d[0]}起五天游${f === '中' ? '正中' : `${f}方`}`).join('，')}；游到的那一方仍忌，其余各方可以一起开工。选了月份会列出具体日子。`)}</p>
+                  <p>{tidy(`书上说，太岁以下的神逢${CHUYOU.map(([f, d]) => `${d[0]}起五天游${f === '中' ? '正中' : `${f}方`}`).join('，')}；游到的那一方仍忌，其余各方可以一起开工。选了月份会列出具体日子。`)}</p>
                 </More>
               )}
 
@@ -454,7 +454,7 @@ export default function XiufangTool() {
                   </table>
                 </div>
                 <p>{tidy(`年紫白（九颗星每年轮到各方）：这一年一白到${gongSay(res.zibai.一白)}，六白到${gongSay(res.zibai.六白)}，八白到${gongSay(res.zibai.八白)}，九紫到${gongSay(res.zibai.九紫)}，书说这几方修造吉；五黄到${gongSay(res.zibai.五黄)}，是凶星。`)}</p>
-                {res.nianKe && <p>{tidy(res.nianKe.ke ? `坐${res.nianKe.shan}山这一年逢「年克山家」（这一年的五行克这个坐向），书说屋后修造要避开或请师傅化解。` : res.nianKe.dongzhi ? `坐${res.nianKe.shan}山冬至后到立春前逢「年克山家」（那段时间的五行克这个坐向）。` : `坐${res.nianKe.shan}山这一年没有「年克山家」（这一年的五行克这个坐向）这一忌。`)}</p>}
+                {res.nianKe && <p>{tidy(res.nianKe.ke ? `坐${res.nianKe.shan}山这一年逢「年克山家」（这一年的五行克这个坐向），书上说屋后修造要避开或请师傅化解。` : res.nianKe.dongzhi ? `坐${res.nianKe.shan}山冬至后到立春前逢「年克山家」（那段时间的五行克这个坐向）。` : `坐${res.nianKe.shan}山这一年没有「年克山家」（这一年的五行克这个坐向）这一忌。`)}</p>}
               </More>
             </>
           );

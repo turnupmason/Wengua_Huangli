@@ -45,8 +45,8 @@ describe('9.01 神煞半句话对《协纪辨方书》卷十一用事表', () =>
 
 describe('9.01 词条', () => {
   it('四离是二分二至的前一天，四绝是四立的前一天，不混着说', () => {
-    expect(plainLine('四离日（明日冬至）')).toContain('明天是冬至，春分、夏至、秋分、冬至的前一天叫「四离」，古书说不宜出远门、上任、嫁娶、搬家');
-    expect(plainLine('四绝日（明日立春）')).toMatch(/明天是立春，立春、立夏、立秋、立冬的前一天叫「四绝」/);
+    expect(plainLine('四离日（明日冬至）')).toContain('第二天是冬至（按北京日期），春分、夏至、秋分、冬至的前一天叫「四离」，古书说不宜出远门、上任、嫁娶、搬家');
+    expect(plainLine('四绝日（明日立春）')).toMatch(/第二天是立春（按北京日期），立春、立夏、立秋、立冬的前一天叫「四绝」/);
     expect(GLOSS.四离).toContain('冬至的前一天');
     expect(GLOSS.四绝).toContain('立春');
   });
@@ -76,7 +76,7 @@ describe('9.01 词条', () => {
   });
   it('彭祖酉日「不会客，宾主有伤」：不说客人醉后闹事（那是《鳌头》的另一说）', () => {
     expect(readFileSync('../../sources/text/yuxiaji.wikisource-r2637999.wiki', 'utf8')).toMatch(/酉不會客，賓主有傷/);
-    expect(src('domain/plain.ts')).toMatch(/酉日不宜请客，古书说主人客人都受损/);
+    expect(src('domain/plain.ts')).toMatch(/酉日不宜请客，怕主人客人都受损/);
   });
   it('宝义制专伐：专日说吉（《淮南子》「專而有功」，只忌出兵），制日说平平', () => {
     expect(doc('knowledge/tianwen/B026-淮南子天文训.md')).toContain('以专从事，专而有功');
@@ -309,8 +309,8 @@ describe('第二轮：D-0047 第 152 条定下的四样', () => {
     expect(doc('dianji/B018.md')).toMatch(/王侯腊[^\n]*十二月初八|十二月初八[^\n]*王侯腊/);
   });
   it('天火、天医、飞廉写明这里按哪部书；说法和那部书的表对得上', () => {
-    for (const n of ['天火', '天医']) expect(shenPlain(n)).toContain('几部书排法不同，这里按《协纪辨方书》');
-    expect(say('这天是飞廉日：原文说忌，只提醒')).toBe('这天是飞廉日，《玉匣记》说不宜（几部书排法不同，这里按《六壬大全》）');
+    for (const n of ['天火', '天医']) expect(shenPlain(n)).toMatch(/按《协纪辨方书》排/);
+    expect(say('这天是飞廉日（《六壬大全》的排法），《玉匣记》说不宜，只提醒')).toBe('这天是飞廉日（《六壬大全》的排法），《玉匣记》说不宜');
     const liuren = /\| 飞廉 \| — \| ([^\n]+) \|/.exec(doc('dianji/B045-表.md'))![1].replace(/[ |]/g, '');
     expect(readFileSync('server/yuxiaji.ts', 'utf8')).toContain(`'${liuren}'[m] === f.zhi && '这天是飞廉日`);
   });
@@ -349,6 +349,6 @@ describe('第二轮：推算工具的话逐条对书', () => {
     expect(san.text).toContain('民间说合得来；这部书讲属相合婚没列三合');
     expect(it0(1996, 1998).short).toContain('不合不冲'); // 鼠、虎
     expect(it0(1996, 1996).short).toContain('不合不冲'); // 同属相不算三合
-    expect(src('domain/hehun.ts')).toContain('正好「五合」，书中排在日干搭配的第二好');
+    expect(src('domain/hehun.ts')).toContain('正好「五合」，书里说是日干搭配里第二好的');
   });
 });

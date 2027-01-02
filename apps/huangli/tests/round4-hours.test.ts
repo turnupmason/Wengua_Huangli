@@ -39,7 +39,7 @@ describe('推荐时辰：一套挑法（C-01、C-02、C-05）', () => {
     expect(hoursLine([h('丑', '大吉'), h('辰', '平'), h('戌', '次吉')])).toBe('7–21 点的时辰都一般，挑次吉的：戌时（戌点，晚上）；上午不凶的有辰时（辰点，早上，平）'); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词 // 第八轮第二轮 z2：说法改成「…的时辰都一般，挑次吉的：」。原断言：'7–21 点没有大吉、吉的时辰；也可以：…'
   });
   it('开席不择时，只一行（D-0021 第 17 点，C-08）', () => {
-    expect(BANQUET_LINE).toBe('开席不择时，按习惯的时间开席就行（介意的落在不凶的时辰）'); // 第六轮 F-82
+    expect(BANQUET_LINE).toBe('开席不择时，按习惯的时间开席就行（介意的，挑个不凶的时辰）'); // 第六轮 F-82
   });
 });
 
@@ -47,7 +47,7 @@ describe('一句理由（C-05、C-09、C-10、C-13）', () => {
   const base = { range: '', dao: '青龙黄道', huang: true, yiBy: [], jiBy: [], yi: '', notes: [], ref: [], other: [] };
   it('吉时有降等原因的要说出来', () => {
     const x = { ...base, zhi: '午', verdict: '吉', good: ['你家：午时与本命寅三合'], bad: ['你家：午时与新娘的生肖相害（属牛）'] } as unknown as ZiliaoHour;
-    expect(hourWhy(x)).toMatch(/但和新娘（属牛）的生肖相害，所以差一点/);
+    expect(hourWhy(x)).toMatch(/不过和新娘（属牛）的生肖相害，所以差一点/);
     // 写明是谁
     expect(hourWhy(x, (w) => plainXz(w, false, false, { 寅: '丈夫' }))).toMatch(/和丈夫（属虎）的生肖相合/);
   });

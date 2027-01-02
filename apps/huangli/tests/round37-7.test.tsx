@@ -23,7 +23,7 @@ const SHA = '房子坐向（酉山）今年逢坐三煞（丁未年三煞在申�
 describe('7-1：年底排明年立春以后的日子，三煞那句不说「今年」「明年」', () => {
   it('候选在丁未年、今天还在丙午年：写明丁未年、等到 2028年立春以后', () => {
     const s = shaWait([day('2027-03-01', [SHA]), day('2027-03-02', [SHA])], '2026-12-24', { shop: true, ruzhai: true });
-    expect(s).toBe('店坐酉山（店门朝东），丁未年犯三煞：按坐山算，这一年不宜装店门，要等2028年立春以后；要先装好门再拜神入伙的，也跟着等到那时（下面的拜神入伙先没算装门，照常排）。这是整年的讲究，不是这些天本身不好');
+    expect(s).toBe('店坐酉山（店门朝东），丁未年犯三煞：按坐山算，这一年不宜装店门，要等2028年立春以后；要先装好门再拜神入伙的，也得等到那时（下面排拜神入伙时没把装门算进去）。这是整年的讲究，不是这些天本身不好');
     expect(s).not.toMatch(/今年|明年/);
     expect(shaYears('2027-03-01', '2026-12-24')).toEqual(['丁未年', '2028年立春以后', '到那时']);
     // 立春前的日子还在丙午年，等的是 2027 年立春
@@ -50,21 +50,21 @@ it('7-3：替客户出单的生年下拉也按成年那一年排', () => {
 
 describe('7-4：竖排不拆栏', () => {
   const glued = (s: string, part: string) => nobr(s).includes([...part.replace(/ /g, '\u00a0')].join('\u2060'));
-  it('四柱整组、「这天（戊寅日）」、「煞东」、八个字以内的括号、「岁者当天宜谨慎」都粘住', () => {
+  it('四柱整组、「这天（戊寅日）」、「煞东」、八个字以内的括号、「岁的人当天多留意」都粘住', () => {
     expect(glued('四柱：丁未年 壬寅月 癸酉日 辛酉时　这天', '丁未年 壬寅月 癸酉日 辛酉时')).toBe(true);
     expect(glued('年月日：丙午年 辛丑月 壬寅日', '丙午年 辛丑月 壬寅日')).toBe(true);
     expect(glued('这天（戊寅日）在《玉匣记》', '这天（戊寅日）')).toBe(true);
     expect(glued('冲蛇（乙巳、丁巳正冲），煞东，', '（乙巳、丁巳正冲）')).toBe(true);
     expect(glued('冲蛇（乙巳、丁巳正冲），煞东，', '煞东')).toBe(true);
     expect(glued('的名单里　冲蛇（乙巳、丁巳正冲），煞东，', '冲蛇（乙巳、丁巳正冲）')).toBe(true); // 第二轮：「冲蛇」不单独留在上一栏的末尾
-    expect(glued('属猴二十三、三十五、八十三岁者当天宜谨慎', '八十三岁者当天宜谨慎')).toBe(true);
+    expect(glued('属猴二十三、三十五、八十三岁的人当天多留意', '八十三岁的人当天多留意')).toBe(true);
   });
   it('没要粘的地方不动；字没少', () => {
     expect(nobr('择日为传统民俗参考。')).toBe('择日为传统民俗参考。');
     expect(nobr('四柱：丁未年 壬寅月 癸酉日 辛酉时').replace(/\u2060/g, '').replace(/\u00a0/g, ' ')).toBe('四柱：丁未年 壬寅月 癸酉日 辛酉时');
   });
   it('第二轮：粘住的地方，整理标点时不再往里补断点（原来「四柱：」后面补了一个，四柱照样另起一栏）', () => {
-    const html = renderToStaticMarkup(<p>{tidyUser(nobr('农历正月十八　四柱：丁未年 壬寅月 癸酉日 辛酉时　这天（戊寅日）在《玉匣记》「安床吉日」的名单里；值日的壁宿古书说吉利　冲蛇（乙巳、丁巳正冲），煞东，属蛇二十三、三十五岁者当天宜谨慎'))}</p>);
+    const html = renderToStaticMarkup(<p>{tidyUser(nobr('农历正月十八　四柱：丁未年 壬寅月 癸酉日 辛酉时　这天（戊寅日）在《玉匣记》「安床吉日」的名单里；值日的壁宿古书说吉利　冲蛇（乙巳、丁巳正冲），煞东，属蛇二十三、三十五岁的人当天多留意'))}</p>);
     expect(html).not.toMatch(/<span class="zw"><\/span>\u2060/);
     expect(html).toMatch(/；<span class="zw"><\/span>值/); // 没粘的地方照旧能断
   });
@@ -90,16 +90,18 @@ describe('7-7：客户单理由不到两条的，拿和事主相合的好处补�
   const c: Commission = { ...newCommission('kaidian', '2026-12', new Date('2026-12-24T10:05:00')), items: ['qiyue', 'kaiye'], shan: { shan: '卯', jian: '' }, zhuBirth: '1985-07-15' } as Commission;
   const it0 = KE_TYPES.kaidian.items.find((x) => x.id === 'qiyue')!;
   const zhu = zhuOfItemOf(c, it0);
-  const j = eventMonth('2027-01', it0.ruleEvent!, undefined, zhu).days.find((d) => d.date === '2027-01-09')!;
-  it('名单里没有这天、书上没有可印的好处：原来整格空着，现在印六合、贵人', () => {
+  // 1.43.0 换例：1 月 9 日签约成了凶，换 5 月 18 日（次吉，酉丑三合，书上没有可印的好处）；六合、贵人的另用 2 月 2 日
+  const j = eventMonth('2027-05', it0.ruleEvent!, undefined, zhu).days.find((d) => d.date === '2027-05-18')!;
+  it('名单里没有这天、书上没有可印的好处：原来整格空着，现在印三合、六合、贵人', () => {
     expect(zhu?.gz).toBe('乙丑');
     expect(j.zonghe?.xz?.good.length).toBeGreaterThan(0);
     expect(clientReasons(j)).toEqual([]); // 「只印好的、没有就空着」这个函数本身不变（N39-3、N40-6）
     const rs = defaultReasons(c, 'qiyue', { date: j.date }, j);
-    expect(rs.length).toBeGreaterThan(0);
-    expect(rs.length).toBeLessThanOrEqual(2);
-    expect(rs.join('')).toMatch(/店主（属牛）/);
-    expect(rs.join('')).toMatch(/六合|贵人/);
+    expect(rs).toEqual(['这天和店主（属牛）的生肖三合（三个生肖相配成一组）']);
+    const he = eventMonth('2027-02', it0.ruleEvent!, undefined, zhu).days.find((d) => d.date === '2027-02-02')!;
+    expect(he.zonghe!.xz!.good).toEqual(['日支子与本命丑六合', '本命乙天乙贵人在子日']);
+    expect(clientReasons(he)).toHaveLength(1);
+    expect(defaultReasons(c, 'qiyue', { date: he.date }, he)).toEqual([listSay(clientReasons(he)[0]), '这天和店主（属牛）的生肖六合（十二生肖里最相配的一对）']);
     expect(rs.join('')).not.toMatch(/不宜|降一等|事主|本命/);
   });
   it('自己定的不好的日子、既六合又相破的，照旧不补', () => {

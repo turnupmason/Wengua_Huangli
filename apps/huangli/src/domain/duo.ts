@@ -19,10 +19,10 @@ export const atHome = (name: string) => /^(我)?(家)?(老公|老婆|爱人|媳�
 const nianSay = (name: string) => `过年这几天，给${name}拜个年`;
 function homeSay(me: ForMe, ta: ForMe, name: string, day: string): string {
   const say = (xs: string[]) => xs[dayNo(me.date) % xs.length];
-  if (slow(me) || slow(ta)) return say([`${day}和${name}照常过，要紧话隔天商量`, `${day}各忙各的也好，家里的大事先放一放`, `${day}说话软一点，花钱的事隔天再商量`, `${day}不翻旧账，家务分着做`, `${day}让${name}清静一会儿，你也歇歇`]);
-  if (!canGo(me, ta)) return say(word(me, 'ren') !== '顺' && word(ta, 'ren') !== '顺' ? [`${day}和${name}照平常过`, `${day}和${name}在家做顿饭，吃口热的`, `${day}和${name}照常，一起把家里理一理`, `${day}和${name}照平常过，晚上一起追个剧`] : [`${day}和${name}有商有量，要紧的事可以谈`, `${day}和${name}在家吃顿好的，正合适`, `${day}和${name}商量家里的事，说得拢`, `${day}和${name}在家看部片子，合适`, `${day}和${name}一起做两个菜，正合适`]);
+  if (slow(me) || slow(ta)) return say([`${day}和${name}照常过，要紧的事隔天商量`, `${day}各忙各的也好，家里的大事先放一放`, `${day}说话软一点，花钱的事隔天再商量`, `${day}不翻旧账，家务分着做`, `${day}让${name}清静一会儿，你也歇歇`]);
+  if (!canGo(me, ta)) return say(word(me, 'ren') !== '顺' && word(ta, 'ren') !== '顺' ? [`${day}和${name}照平常过`, `${day}和${name}在家做顿饭，吃口热的`, `${day}和${name}照常，一起把家里理一理`, `${day}和${name}照平常过，晚上一起追个剧`] : [`${day}和${name}有商有量，要紧的事可以谈`, `${day}和${name}在家吃顿好的，正合适`, `${day}和${name}商量家里的事，说得拢`, `${day}和${name}在家看部片子正好`, `${day}和${name}一起做两个菜，正合适`]);
   if (word(me, 'ren') !== '顺' && word(ta, 'ren') !== '顺') return say([`${day}和${name}照平常过`, `${day}和${name}一起买个菜，做顿饭`, `${day}饭后和${name}下楼走走`, `${day}和${name}照常，一起把家里理一理`, `${day}和${name}照平常过，晚上一起追个剧`]);
-  return say([`${day}和${name}有商有量，要紧的事可以谈`, `${day}和${name}做顿好的，正合适`, `${day}和${name}出门转转，合适`, `${day}和${name}商量家里的事，说得拢`, `${day}和${name}去吃顿好的，合适`, `${day}和${name}一起看场电影，合适`]);
+  return say([`${day}和${name}有商有量，要紧的事可以谈`, `${day}和${name}做顿好的，正合适`, `${day}和${name}出门转转正好`, `${day}和${name}商量家里的事，说得拢`, `${day}和${name}去吃顿好的正好`, `${day}和${name}一起看场电影正好`]);
 }
 /** ta：怎么叫 TA。me：自己写「你」。day：今天、明天。 */
 export function duoSay(me: ForMe, ta: ForMe, name: string, day = '今天'): string {
@@ -33,16 +33,16 @@ export function duoSay(me: ForMe, ta: ForMe, name: string, day = '今天'): stri
   const say = (xs: string[]) => xs[dayNo(me.date) % xs.length];
   // 过节不叫人别约（r22-C：圣诞那天写「先不约小雨」）
   if ((slow(me) || slow(ta)) && FEST.has(me.date.slice(5))) return `${day}过节，见面照常。话说软一点，别翻旧账`;
-  if (slow(me) && slow(ta)) return say([`${day}都慢半拍，各忙各的，要紧话隔天说`, `${day}都宜歇着，发个消息就好`, `${day}先不约，想聊的先记着`, `${day}见面不急，往后挪一挪`, `${day}话少一点，早点各自休息`, `${day}各自清静一天，改天再聊`, `${day}见面容易累，歇一歇`, `${day}有话慢慢说，不急着定`, `${day}不约也好，想见的过两天`]);
+  if (slow(me) && slow(ta)) return say([`${day}两人都慢半拍，各忙各的，要紧的事隔天说`, `${day}两人都适合歇着，发个消息就好`, `${day}先不约，想聊的先记着`, `${day}见面不急，往后挪一挪`, `${day}话少一点，早点各自休息`, `${day}各自清静一天，改天再聊`, `${day}见面容易累，歇一歇`, `${day}有话慢慢说，不急着定`, `${day}不约也好，想见的过两天`]);
   // 只说日子，不替 TA 说心里怎么想（N31-5）
-  if (slow(ta)) return say([`${day}对${name}不算顺，发个消息就好，要紧话隔天说`, `${day}不急着约${name}，问候一句就够了`, `${day}先不约${name}，回得慢别催`, `${day}和${name}少说两句，约好了的照去`, `${day}不拉${name}出门，送份点心就好`, `${day}让${name}歇歇，发个表情就好`, `${day}约${name}的事，改成下回`, `${day}找${name}，先问一声有没有空`, `${day}和${name}聊几句就好，别聊太晚`]);
-  if (slow(me)) return say([`你${day}先歇歇，${name}约你也不用赶，要紧话隔天说`, `${day}见面缓一缓，跟${name}说一声改天也行`, `${day}先顾好自己，${name}那边回个消息就好`, `${day}先歇一歇，提前跟${name}说一声`, `${day}不见面也行，和${name}通个电话就好`, `${day}在家歇歇，${name}那边晚点回也行`, `你${day}不用赶着见${name}，改天一样`, `${day}先忙完自己的，再找${name}`, `${day}和${name}线上聊聊就好`]);
+  if (slow(ta)) return say([`${day}对${name}不算顺，发个消息就好，要紧的事隔天说`, `${day}不急着约${name}，问候一句就够了`, `${day}先不约${name}，回得慢别催`, `${day}和${name}少说两句，约好了的照去`, `${day}别拉${name}出门了，送份点心就好`, `${day}让${name}歇歇，发个表情就好`, `${day}约${name}的事，改成下回`, `${day}找${name}，先问一声有没有空`, `${day}和${name}聊几句就好，别聊太晚`]);
+  if (slow(me)) return say([`你${day}先歇歇，${name}约你也不用赶，要紧的事隔天说`, `${day}见面缓一缓，跟${name}说一声改天也行`, `${day}先顾好自己，${name}那边回个消息就好`, `${day}先歇一歇，提前跟${name}说一声`, `${day}不见面也行，和${name}通个电话就好`, `${day}在家歇歇，${name}那边晚点回也行`, `你${day}不用赶着见${name}，改天一样`, `${day}先忙完自己的，再找${name}`, `${day}和${name}线上聊聊就好`]);
   const go = word(me, 'men'), to = word(ta, 'men');
   const where = go === '缓一缓' ? '，就近见' /* 下面出门那格也是缓一缓才说（r04-32-3） */ : go === '顺' && to === '顺' ? '，走远点也行' : '';
   if (me.chong || ta.chong) return `${day}照平常来往${where}`; // 冲着哪一位的，不劝约（N31-5）
   // 合适的日子也五句轮着（r04-31-1）
-  if (a === '顺' && b === '顺') return `${say([`两人${day}都合适见面`, `${day}和${name}吃顿饭正好`, `想见${name}，${day}就合适`, `${day}约${name}出来坐坐正好`, `${day}和${name}见一面，挺好`, `${day}约${name}看场电影，合适`, `${day}和${name}坐下来聊聊正好`, `${day}和${name}吃点好的，正合适`, `${day}叫上${name}，正合适`])}${where}`;
-  if (a === '顺' || b === '顺') return `${say([`${day}合适约${name}见个面`, `${day}可以约${name}喝点东西`, `要约${name}，${day}可以`, `${day}和${name}碰个头，合适`, `${day}找${name}聊聊，可以`, `${day}见见${name}，可以`, `${day}和${name}喝杯东西，合适`, `${day}叫上${name}吃个便饭，可以`, `${day}和${name}散散步，可以`])}${where}`;
+  if (a === '顺' && b === '顺') return `${say([`两人${day}都合适见面`, `${day}和${name}吃顿饭正好`, `想见${name}，${day}就合适`, `${day}约${name}出来坐坐正好`, `${day}和${name}见一面，挺好`, `${day}约${name}看场电影正好`, `${day}和${name}坐下来聊聊正好`, `${day}和${name}吃点好的，正合适`, `${day}叫上${name}，正合适`])}${where}`;
+  if (a === '顺' || b === '顺') return `${say([`${day}合适约${name}见个面`, `${day}可以约${name}喝点东西`, `要约${name}，${day}可以`, `${day}和${name}碰个头正好`, `${day}找${name}聊聊，可以`, `${day}见见${name}，可以`, `${day}和${name}喝杯东西正好`, `${day}可以叫上${name}吃个便饭`, `${day}可以和${name}散散步`])}${where}`;
   return `${say([`${day}照平常来往`, `${day}和${name}照常，发个消息也好`, `${day}和${name}照平常过`, `${day}和${name}想见就见，不用挑`, `${day}和${name}照常来往`, `${day}和${name}随意，有空就见`, `${day}见不见${name}都行`, `${day}和${name}说说话也好`, `${day}和${name}老样子就好`])}${where}`;
 }
 /** 约 TA 合适的日子，全列：两人都不缓、至少一人顺；best 两人都顺。只看那一天，哪天打开都一样；首页、这一周、提醒都从这里取（N17-A）。除夕到初三不约；home：住一起的，过年照列；go：说的是一起出门，出门缓一缓的不列（N23g-2）。 */
@@ -59,7 +59,7 @@ export function duoAhead(xs: { d: string; best: boolean }[], day: (d: string) =>
   if (atHome(name)) return duoAhead(xs, day).replace('往后几天约', '一起出门、商量事');
   const best = xs.filter((x) => x.best).map((x) => day(x.d)), ok = xs.filter((x) => !x.best).map((x) => day(x.d));
   if (!best.length || !ok.length) { const all = [...best, ...ok]; return !all.length ? '' : all.length === 1 ? `往后几天约，挑${all[0]}` : `往后几天约，${all.length > 5 ? '多半' : all.join('、')}都行`; }
-  return `往后几天约，${best.length > 4 ? '多半天天都合适' : `${best.join('、')}${best.length > 1 ? '都' : '最'}好`}，${ok.length > 3 ? '别的也行' : `${ok.join('、')}也行`}`; // 好的在前（r14h）
+  return `往后几天约，${best.length > 4 ? '大多都合适' : `${best.join('、')}${best.length > 1 ? '都' : '最'}好`}，${ok.length > 3 ? '别的也行' : `${ok.join('、')}也行`}`; // 好的在前（r14h）
 }
 /** 前一晚那条的下半句：标题已经说了合适，这里说做什么，不再说一遍合适（r01f-4）。标题四周一轮、去处另轮着，二十天里不重样。 */
 const turn = <T,>(xs: readonly T[], d: string): T => xs[Math.floor(dayNo(d) / 7) % xs.length]; // 一周换一句：隔天重排也还是那一句
@@ -71,7 +71,7 @@ export const meetHour = (h: string) => [...h.matchAll(/(\d+)–(\d+)/g)].filter(
 const EVE_OUT = ['想去哪儿，今晚先说好。', '要订位子、买票的，今晚先订好。', '几点出门，今晚先对一下。', '想买什么、想吃什么，今晚先想好。'];
 /** 两人处得顺、出门却都缓一缓的那天：说在家做什么（N23g-2）。 */
 const EVE_IN = ['要买的菜，今晚先想好。', '手上的事今晚收一收，那天慢慢来。', '想商量什么，今晚先理一理。', '家里的活今晚做掉一点，那天就松快。'];
-const HOME_EASY: ((n: string) => [string, string])[] = [(n) => ['周末在家歇歇也好', `和${n}各忙各的，不赶时间就好。`], () => ['周末随意，照平常过', '家里的活分着做，做完歇一歇。'], (n) => ['这周末不用赶着出门', `和${n}在家追个剧，早点睡。`], (n) => ['周末慢慢过', `要紧话和${n}过两天再商量。`], (n) => ['周末睡个懒觉也好', `早饭晚点吃，和${n}慢慢来。`], (n) => ['这周末在家过就好', `和${n}做点家常的，早点歇。`], (n) => ['周末不用安排太满', `和${n}留半天歇着。`]];
+const HOME_EASY: ((n: string) => [string, string])[] = [(n) => ['周末在家歇歇也好', `和${n}各忙各的，不赶时间就好。`], () => ['周末随意，照平常过', '家里的活分着做，做完歇一歇。'], (n) => ['这周末不用赶着出门', `和${n}在家追个剧，早点睡。`], (n) => ['周末慢慢过', `要紧的事和${n}过两天再商量。`], (n) => ['周末睡个懒觉也好', `早饭晚点吃，和${n}慢慢来。`], (n) => ['这周末在家过就好', `和${n}做点家常的，早点歇。`], (n) => ['周末不用安排太满', `和${n}留半天歇着。`]];
 /** 周末约 TA 做什么：一周换一样，十二周一轮。锁屏上只看得到标题，三周一字不差像坏了（05h-9）；一次放六个周末、五周后再放，前后都没有两条一样。 */
 const DO = ['走一走', '逛逛街', '看电影', '喝杯东西', '去书店坐坐', '看个展', '吃点甜的', '尝家新店', '吃火锅', '拍几张照', '吃烤肉', '唱唱歌']; // 每三样里末一样要订位子、买票，和下面那句对得上
 /** 日历那条标题里说了做什么的，发给 TA 的话照着它说。 */
@@ -143,7 +143,7 @@ export function duoNotes(me: ForMe[], ta: ForMe[], name: string, hours: (d: stri
     const [a] = xs.filter((x) => x.d > shift(mon, 1)).sort((x, y) => Number(y.both) - Number(x.both) || (x.d < y.d ? -1 : 1));
     // 明天也行、后面几天有更好的，照首页那句说全（N17-A）
     const better = (x: { d: string; both: boolean }) => { const n = x.both ? undefined : fits.find((y) => y.best && y.d > x.d && dayNo(y.d) - dayNo(x.d) < 7); return n ? `不急的，${weekday(n.d, shift(x.d, -1)) /* 隔到下一周的写「下周五」，和首页同一个叫法（N17g-10） */}更好。` : ''; };
-    return (a ? [a] : []).map((x) => ({ d: shift(x.d, -1), date: x.d, title: turn(x.both ? [`明天你和${name}都合适见面`, `明天约${name}正合适`, `明天见${name}，正合适`, `明天和${name}碰个面，正好`] : [`明天合适约${name}见个面`, `明天约${name}，可以`, `明天和${name}见一面，可以`, `明天找${name}坐坐，可以`], x.d), body: `${turn(x.say.endsWith('走远点也行') ? ['走远点也行', '想去远一点的地方，也行'] : x.say.endsWith('就近见') ? ['就近见', '挑个近的地方，早点回', '附近找个地方坐坐就好'] : EVE_SAY, x.d)}。${better(x)}` }));
+    return (a ? [a] : []).map((x) => ({ d: shift(x.d, -1), date: x.d, title: turn(x.both ? [`明天你和${name}都合适见面`, `明天约${name}正合适`, `明天见${name}，正合适`, `明天和${name}碰个面，正好`] : [`明天合适约${name}见个面`, `明天约${name}，可以`, `明天可以和${name}见一面`, `明天可以找${name}坐坐`], x.d), body: `${turn(x.say.endsWith('走远点也行') ? ['走远点也行', '想去远一点的地方，也行'] : x.say.endsWith('就近见') ? ['就近见', '挑个近的地方，早点回', '附近找个地方坐坐就好'] : EVE_SAY, x.d)}。${better(x)}` }));
   });
   // 随便哪七天都不超过三回（35h-3）：周日说下周、周四说周末的先占，再是平常日子前一晚的，周六晚上补的那声最后
   const all: { d: string; date?: string; title: string; body: string }[] = [];

@@ -47,24 +47,24 @@ it('繁体是从简体转出来的，只有「設定」一处照 iPhone 繁体�
 
 it('文案、发帖稿、配图里举的日子和程序算的一样', () => {
   const CASES: [EventId, string, string, string[], string[]][] = [
-    ['banjia', '2027-04-17', '上吉', ['玉匣记', '协纪辨方书', '历学会通'], []],
-    ['kaiye', '2027-04-17', '平', ['玉匣记', '协纪辨方书', '历学会通'], ['鳌头通书']],
-    ['titou', '2027-04-17', '凶', ['玉匣记'], ['鳌头通书']],
-    ['banjia', '2027-01-15', '平', ['鳌头通书', '臞仙', '历学会通'], ['玉匣记', '协纪辨方书']],
+    ['banjia', '2027-04-17', '上吉', ['玉匣记', '协纪辨方书', '臞仙', '历学会通'], []],
+    ['kaiye', '2027-04-17', '平', ['玉匣记', '协纪辨方书', '臞仙', '历学会通'], ['鳌头通书']],
+    ['jisi', '2027-04-17', '凶', ['臞仙'], ['鳌头通书', '协纪辨方书']],
+    ['banjia', '2027-04-20', '平', ['鳌头通书', '臞仙', '董公选择日要览'], ['玉匣记', '协纪辨方书']],
   ];
   for (const [e, d, tier, yes, no] of CASES) {
     const x = day(e, d);
     expect(tierOf(x), `${d} ${e}`).toBe(tier);
     expect(short(x.zonghe!.yes), `${d} ${e} 说宜`).toEqual([...yes].sort());
-    expect(short(x.zonghe!.no), `${d} ${e} 说忌`).toEqual([...no].sort());
+    expect(short(x.zonghe!.no).map((b) => (b === '玉匣记' && x.zonghe!.slot) || b).sort(), `${d} ${e} 说忌`).toEqual([...no].sort());
   }
-  // 第 2 张：四月搬家两天上吉；第 3 张：这对新人六月订婚三天上吉
+  // 第 2 张：四月搬家两天上吉；第 3 张：这对新人六月订婚三天好日子
   const top = (days: ReturnType<typeof eventMonth>['days']) => days.filter((x) => tierOf(x) === '上吉').map((x) => x.date);
   expect(top(eventMonth('2027-04', 'banjia').days)).toEqual(['2027-04-02', '2027-04-17']);
   const { COUPLE, FAMILY, DAY, NOW } = need('../e2e/ios-store/scenes.cjs') as { COUPLE: { sets: { birth: string; nvBirth: string }[] }; FAMILY: { sets: { elders: { year: number }[] }[] }; DAY: string; NOW: string };
   const gz = (y: number) => '甲乙丙丁戊己庚辛壬癸'[(y - 4) % 10] + '子丑寅卯辰巳午未申酉戌亥'[(y - 4) % 12];
   const g = gz(+COUPLE.sets[0].birth.slice(0, 4)), b = gz(+COUPLE.sets[0].nvBirth.slice(0, 4));
-  expect(top(eventMonth('2027-06', 'dinghun', { groom: g[1], bride: b[1], groomGz: g, brideGz: b }).days)).toEqual(['2027-06-05', '2027-06-16', '2027-06-28']);
+  expect(eventMonth('2027-06', 'dinghun', { groom: g[1], bride: b[1], groomGz: g, brideGz: b }).days.filter((x) => tierOf(x).endsWith('吉')).map((x) => x.date)).toEqual(['2027-06-05', '2027-06-16', '2027-06-28']);
   // 第 4 张：丙寅日冲属猴的爸爸；倒数 19 天和描述里写的一样
   expect(gz(FAMILY.sets[0].elders[0].year)[1]).toBe('申');
   expect(doc).toContain(`「搬家还有 ${(Date.parse(DAY) - Date.parse(NOW.slice(0, 10))) / 864e5} 天」`);

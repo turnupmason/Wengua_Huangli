@@ -51,5 +51,5 @@ export function ruleChangeOf(event: EventId, date: string, couple?: Couple, zhu?
   const first = TABLE.steps[steps[0].k].at;
   const [, m0, d0] = first.split('-').map(Number);
   const up = sgn < 0;
-  return { at, from, to, why: main.why, ...(general ? { general: true as const } : {}), say: `这天${who}在 ${m0} 月 ${d0} 日以前的版本是「${from}」，几次更新后${up ? '升' : '降'}成「${to}」：主因是${main.why.join('；')}` };
+  return { at, from, to, why: main.why, ...(general ? { general: true as const } : {}), say: `这天${who}在 ${m0} 月 ${d0} 日以前的版本是「${from}」，几次更新后${up ? '升' : '降'}成「${to}」，主要因为${main.why.join('；')}` };
 }

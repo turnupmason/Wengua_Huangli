@@ -42,7 +42,7 @@ export function zhunVerdict(picked: MenglinCheck[]): string {
   if (!picked.length) return '';
   const k = new Set(picked.map((c) => c.kind));
   if (k.has('no')) return '照书里的说法，这个梦属于「不占」的一类，不必当真。';
-  if (k.has('shen')) return '照书里的说法，这是最值得记下的一类梦：先把经过记清楚，别急着断吉凶，等后来的事印证。';
+  if (k.has('shen')) return '照书里的说法，这是最值得记下的一类梦：先把经过记清楚，别急着说吉凶，看后来的事对不对得上。';
   if (k.has('body')) return '照书里的说法，这多半是身体引起的梦，不是什么兆头，先把身子调理好。';
   return '照书里的说法，这个梦可以照书上的条目去看。';
 }

@@ -78,7 +78,7 @@ describe('8.01 没连上：一页只说一遍，点一次「重试」全页都�
     expect(view.getAllByRole('button')).toHaveLength(1);
     expect(view.getByRole('status').textContent).toBe('连上网后就能复制。');
     view.rerender(<><LeafNotice day={day} /></>);
-    expect(view.getByRole('alert').textContent).toBe('这天的宜忌暂时没取到，无法复制。重试');
+    expect(view.getByRole('alert').textContent).toBe('这天的宜忌暂时没加载出来，无法复制。重试');
   });
   it('解梦、出行这几样结果没取到时，页头「先按免费的算」那句收着', async () => {
     const { Fetching } = await import('../src/ui/dianji/toolKit');

@@ -16,6 +16,8 @@ export const GUI: Record<string, string> = { 甲: '丑未', 戊: '丑未', 庚: 
 const YIMA: Record<string, string> = { 申: '寅', 子: '寅', 辰: '寅', 寅: '申', 午: '申', 戌: '申', 巳: '亥', 酉: '亥', 丑: '亥', 亥: '巳', 卯: '巳', 未: '巳' };
 /** 五虎遁：某年干之下某地支的干支（甲年寅为丙寅）。 */
 export const wuhu = (gan: string, z: string) => GAN[([2, 4, 6, 8, 0][GAN.indexOf(gan) % 5] + (ZHI.indexOf(z) - 2 + 12) % 12) % 10] + z;
+/** 真三杀（《剋择讲义》：生年干五虎遁到三杀墓支——申子辰未、巳酉丑辰、寅午戌丑、亥卯未戌）。 */
+export const zhenSansha = (gz: string) => wuhu(gz[0], '未辰丑戌'[ZHI.indexOf(gz[1]) % 4]);
 /** 真禄（《铅弹子》卷七书页 418–419）：命干五虎遁取禄支（辛命丁酉）。 */
 export const zhenLu = (mingGan: string) => wuhu(mingGan, LU[mingGan]);
 /** 本命真禄、真马、真贵人：都以生年干五虎遁取「支干俱全」的干支。 */

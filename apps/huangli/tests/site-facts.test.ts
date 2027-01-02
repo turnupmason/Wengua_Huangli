@@ -28,7 +28,7 @@ describe('数字', () => {
     expect([usd(monthly), usd(yearly)]).toEqual([5.99, 29.99]);
     for (const p of [monthly, yearly]) expect(body).toContain(`<p class="p">${usd(p)} 美元 <small>/ ${p === monthly ? '月' : '年'}</small></p>`);
     expect(body).toContain(`约合每月 ${(usd(yearly) / 12).toFixed(2)} 美元`);
-    expect(body).toContain(`比按月约省 ${Math.round((1 - usd(yearly) / (usd(monthly) * 12)) * 100)}%`);
+    expect(body).toContain(`比按月付一年约省 ${Math.round((1 - usd(yearly) / (usd(monthly) * 12)) * 100)}%`);
     expect(body).toContain(`US$${usd(monthly)} a month or US$${usd(yearly)} a year`);
     expect(body).toContain(`Each account gets one free ${monthly.trialDays}-day trial: you add a payment method first, you are charged on day ${monthly.trialDays + 1}`);
     const ld = JSON.parse(/<script type="application\/ld\+json">\n([^\n]+)\n<\/script>/.exec(page)![1]);
@@ -52,8 +52,8 @@ describe('数字', () => {
     expect(text(body)).toContain(`${groups.length} 类是：${groups.join('、')}。`);
   });
   it('推算免费几次：和 App 里记次数的同一份', () => {
-    expect(body).toContain(`<div><dt>解梦</dt><dd>每天免费 ${DAILY_COUNT.jiemeng} 个梦</dd></div>`);
-    expect(body).toContain(`<div><dt>小六壬</dt><dd>每天免费 ${DAILY_COUNT.xiaoliuren} 次</dd></div>`);
+    expect(body).toContain(`<div><dt><a class="ml" href="/huangli/app/#/tuisuan/jiemeng">解梦 ›</a></dt><dd>每天免费 ${DAILY_COUNT.jiemeng} 个梦</dd></div>`);
+    expect(body).toContain(`<div><dt><a class="ml" href="/huangli/app/#/tuisuan/xiaoliuren">小六壬 ›</a></dt><dd>每天免费 ${DAILY_COUNT.xiaoliuren} 次</dd></div>`);
     const row = text(/<div><dt>((?:(?!<\/dt>).)*)<\/dt><dd>天天免费<\/dd><\/div>/.exec(body)![1]).split('、');
     const label = (id: string) => TOOLS.find((t) => t.id === id)!.label;
     expect(new Set(row)).toEqual(new Set([...REDO_TOOLS].map(label)));
@@ -96,7 +96,7 @@ describe('「日子定了，替你记着」每句对的是 App 哪里', () => {
     const family = src('src/ui/FamilyDays.tsx');
     expect(family).toContain('记多少个都免费');
     expect(family).toContain('一次加到日历，往后 5 年');
-    expect(body).toContain('一次加到日历，往后 5 年');
+    expect(body).toContain('加一次日历，往后 5 年都有');
     expect(family).toMatch(/链接里有称呼、日期和属相[^']*没有出生年份/);
     const remind = src('src/ui/RemindView.tsx');
     expect(remind).toContain("['moon', '初一、十五', '前一晚提醒']");
@@ -170,7 +170,7 @@ describe('不该有的话', () => {
 
 /** 排版只有一套（D-0046 第七节，页面样式开头那段注释）：样式里写出来的字号、字重、行距、字距、圆角，不在表里的就红。真机上量见 docs/site/intro-audit.cjs。 */
 describe('排版一套', () => {
-  const css = [...raw.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  const css = [...raw.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/([\d.]+)rem\b/g, (_, n) => `${Math.round(n * 1600) / 100}px`); // 字号写成 rem：浏览器调大默认字号时跟着变；这里折回 px 查
   const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim(), m[2]] as const).filter(([s]) => !s.startsWith('@font-face'));
   const only = (found: Map<string, string[]>, allowed: string[], odd: Record<string, RegExp> = {}) => {
     for (const [v, where] of found) {
@@ -195,10 +195,10 @@ describe('排版一套', () => {
     only(collect(/font(?:-weight)?:\s*(?:normal\s+)?(\d{3})\b/g), ['400', '600']);
     only(collect(/font:[^;]*?px\/([\d.]+(?:px)?)/g), ['1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.8'], { '1.7': /\.gfoot|\.fb b/, '42px': /\.pro-zoom > span/ /* 加上下边线共 44 */ });
     only(collect(/line-height:\s*([\d.]+)/g), ['1.3'], { '1.25': /\.hero h1/ /* 矮屏的大标题 */ });
-    only(collect(/letter-spacing:\s*([^;]+);/g), ['0', '.04em', '.08em'], { '-.035em': /\.ri b/, '.02em': /\.hero h1/ /* 宽屏大字 */, '-.5em': /^\.pq-r$/, normal: /^\.shu \.pq-r$/, '.12em': /\.fb b/ });
+    only(collect(/letter-spacing:\s*([^;]+);/g), ['0', '.04em', '.08em'], { '.18em': /\.fb b/, '.06em': /\.fb b::after/ /* 和页头同一套标志 */, '-.035em': /\.ri b/, '.02em': /\.hero h1/ /* 宽屏大字 */, '-.5em': /^\.pq-r$/, normal: /^\.shu \.pq-r$/ });
     const radius = new Map<string, string[]>();
     for (const [sel, decl] of rules) for (const m of decl.matchAll(/border-radius:\s*([^;]+);/g)) for (const v of m[1].split(/\s+/)) radius.set(v, [...(radius.get(v) ?? []), sel]);
-    only(radius, ['0', '4px', '10px', '12px', '16px', '999px'], { '8px': /\.sample-switch button/, '30px': /\.phone/, '50%': /^$/ });
+    only(radius, ['0', '4px', '10px', '12px', '16px', '999px'], { '8px': /\.sample-switch button/, '30px': /\.phone/, '50%': /^\.tui h3 i$/ });
   });
   it('能点的不小于 44：按钮、整格的链接、折叠标题都写了最小高度', () => {
     for (const sel of ['.btn', '.links > *', '.ask-list a', '.more a', '.sn-links a', '.gfoot a', '.fold > summary', '.faq summary', '.sample-switch button', '.ask-season a', '#currency']) {

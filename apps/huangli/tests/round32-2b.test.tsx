@@ -32,10 +32,11 @@ const N12: Scene = { at: '2026-12-23T06:26', jia: ME('1997-08-14'), ls: { ...P({
 
 describe('大事别排以前先看他今天的宜', () => {
   it('签约能办的说能办；签过的不劝；钟点过了不说（N11g-1、L06g-4、16-I、N34g-3）', async () => {
-    expect(lead(await open(N11))).toMatch(/签约[^。；，]*可以，别的大事另挑/);
-    const l06 = { at: '2027-01-09T14:00', jia: ME('1993-08-20') };
+    // 1.43.0 换例：1 月 9 日签约成了凶，换 21 日（和下面晚上那条同一天）
+    expect(lead(await open({ ...N11, at: '2027-01-21T10:00' }))).toMatch(/签约[^。；，]*可以，别的大事另挑/);
+    const l06 = { at: '2027-01-21T14:00', jia: ME('1993-08-20') };
     expect(lead(await open(l06))).toMatch(/签约[^。；，]*可以，别的大事另挑/);
-    const done = lead(await open({ ...l06, ls: { ...P({ qiyue: ['2027-01-09'] }), 'huangli.after.v1': { '签约|2027-01-09': 'done' } } }));
+    const done = lead(await open({ ...l06, ls: { ...P({ qiyue: ['2027-01-21'] }), 'huangli.after.v1': { '签约|2027-01-21': 'done' } } }));
     expect(done).not.toMatch(/签约/);
     expect(lead(await open({ at: '2027-01-21T21:10', jia: ME('2003-06-20') }))).not.toMatch(/签约|还能办/); // 晚了不劝今天签，也不说成一件都不行
   }, 60_000);
@@ -55,7 +56,7 @@ describe('敏感的、已经定了的，不说今天凶', () => {
     const D = '2027-01-18', bad: string[] = [];
     for (const [e, n, re] of [['qiusi', '求子', /求子|求嗣|怀孕|备孕/], ['qiuyi', '近视手术', /手术|近视|医生|病历/], ['shangren', '辞职', /辞职|离职|领导/]] as const) for (const x of [-10, -1, 0, 1, 10]) {
       const day = add(D, x), p = await open({ at: `${day}T10:10`, jia: ME('1996-08-12'), ls: { ...P({ [e]: [D] }, { [`${e}|${D}`]: { n, a: '2026-12-23' } }), 'huangli.last.v1': { e, d: day } } });
-      bad.push(...p.lines.filter((l) => re.test(l) && !/真有病照常看医生|就医请按医生|见长辈、见领导|领导谈|^其中/.test(l) /* 讲每个吉神管什么的那段，天天都有 */).map((l) => `${n} ${day}｜${l}`));
+      bad.push(...p.lines.filter((l) => re.test(l) && !/真有病照常看医生|就医请按医生|见长辈、见领导|领导谈|^其中|^彭祖百忌.*当民俗看就好，吃药听医生的$/.test(l) /* 讲每个吉神管什么的那段，天天都有 */).map((l) => `${n} ${day}｜${l}`));
     }
     expect(bad).toEqual([]);
   }, 120_000);
@@ -226,7 +227,7 @@ describe('顺不顺', () => {
     const at = `${D}T21:10`;
     const a = await open({ at, jia: ME('1998-04-22'), hash: '#/shun', ls: shun(3) });
     expect(a.txt).toMatch(/黄历说见面顺的有 3 天，你都过得顺/);
-    expect(a.txt).not.toMatch(/没特别说|没取到/);
+    expect(a.txt).not.toMatch(/没特别说|没取到|没加载出来/);
     const b = await open({ at, hash: '#/shun', ls: shun(3) });
     expect(b.txt).toMatch(/填上生日/);
     expect(b.txt).toMatch(/填生日/);

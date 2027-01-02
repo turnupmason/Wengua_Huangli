@@ -3,7 +3,7 @@
  * 六票合看定等级（1.14.0，D-0010）：玉匣记专项、协纪（与诹吉便览合一票）、鳌头、臞仙逐月吉凶日、董公、历学会通；
  * 同一等级内依说宜减说忌的书数、《协纪辨方书》卷十「宜忌等第表」、大吉神、吉凶神数、臞仙等级、黄道、二十八宿依次比较排先后。
  */
-import { YUEJI_YI, duizhaoOf } from './duizhao';
+import { YUEJI_YI, duizhaoOf, quxianLevel } from './duizhao';
 import { classOf, xiangzhuOf, type Zhu } from './xiangzhu';
 import { B050_BOOK, b050Ming, b050Of, b050Why } from './b050';
 import { EVENTS, TIANZEI, isAnjinFuduan, XIU, XIU_HUN, XIU_ZANG, baishiJi, coupleChecks, dayFacts, dayHuangHei, jieInHours, judge, judgeMarriage, oldMonthFacts, wangGuiOf, type DayFacts } from './yuxiaji';
@@ -47,7 +47,7 @@ export function d28Down(event: EventId, f: DayFacts): string[] {
   return [
     CHONG_SUI.has(event) && CHONG6(f.yearZhi) === f.zhi && `这天的地支冲当年太岁（${f.zhi}冲${f.yearZhi}，叫「冲岁日」），大事古书说要避，降一等`,
     event === 'yanke' && (f.lunarDay - [3, 2, 1, 6, 5, 4][(lm - 1) % 6]) % 6 === 0 && `这天是赤口日（农历${f.lunarLabel}），请客摆酒古书说忌，降一等`,
-    event === 'chuxing' && TIANZEI[f.monthZhi] === f.zhi && '这天是天贼日，出远门古书说忌，降一等',
+    event === 'chuxing' && TIANZEI[f.monthZhi] === f.zhi && '这天是天贼日，古书说忌出远门，降一等',
     event === 'anzang' && '房虚昴星'.includes(f.xiu) && `这天${f.xiu}宿值日（「太阳」四宿之一），安葬古书说忌，降一等`,
     event === 'jiebai' && '卯子酉午'[m % 4] === f.zhi && '这天是咸池日，结拜古书说忌，降一等',
     event === 'jiebai' && '寅午戌巳酉丑申子辰亥卯未'[m] === f.zhi && '这天是六不成日，结拜古书说忌，降一等',
@@ -106,9 +106,9 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   for (const b of dz.books) {
     if (b.one) continue; // 1.28.0（D-0024 第 1 点）：《鳌头》逐日表和那一栏的《鳌头》专门名单合成一票（duizhao.ts AO_SLOT）
     if (b.id === 'quxian') {
-      const g = (b.grade ?? '').replace(/（.*/, '');
-      if (/和/.test(g)) yes.push(`臞仙（${g}）`);
-      else if (!/宁/.test(g)) no.push(`臞仙（${g}）`);
+      const g = (b.grade ?? '').replace(/（.*/, ''), l = quxianLevel(g);
+      if (l === '上吉') yes.push(`臞仙（${g}）`);
+      else if (l === '凶') no.push(`臞仙（${g}）`);
     } else if (b.verdict === '宜') yes.push(b.short);
     else if (b.verdict === '忌') no.push(b.short);
   }
@@ -187,7 +187,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
     -(grade ? DENG.indexOf(grade) : 0),
     big.length,
     xj.jishen.length - xj.xiongshen.length,
-    /和/.test(qx) ? 2 : /宁/.test(qx) ? 1 : 0,
+    { 上吉: 2, 中吉: 1, 凶: 0 }[quxianLevel(qx)],
     hh === '黄道' ? 1 : 0,
     xiu?.luck === '吉' ? 1 : 0,
     level === '上吉' && opt.ui !== 'zhuangxiu' ? 1 : 0, // 第九轮 X1：室内装修不借动土篇，最后一键也不看它
@@ -203,7 +203,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
     ...b050Why(b5),
     ...d28,
     ...bm.notes.map((n) => `${B050_BOOK}：${n}（只提醒）`),
-    ...(ygj ? ['杨公忌日，降一等（《协纪辨方书》卷三十六辨其为伪，《诹吉便览》也说不经）'] : []),
+    ...(ygj ? ['杨公忌日，降一等（《协纪辨方书》卷三十六说这是假托的，《诹吉便览》也说没有根据）'] : []),
     ...(heldUp ? [WANG_NO_UP] : []),
     ...(wgDown.length ? [`${wgDown.join('、')}日（${[...new Set(wgDown.map((x) => (x === '归忌' ? (event === 'banjia' ? '《协纪》忌般移、远回' : '《协纪》忌远回、归家') : event === 'banjia' ? '《协纪》等忌入宅、移徙' : event === 'jiaqu' ? '《协纪》忌嫁娶' : '《协纪》《永吉》忌远行')))].join('；')}），降一等`] : []),
     // 1.27.0（D-0023 第 1 点）：不算的百事忌写明（只提醒）
@@ -214,7 +214,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   const slot = /（《([^》]+)》）$/.exec(EVENTS.find((e) => e.id === event)?.section ?? '')?.[1];
   // fix14 K1：《董公》干支细判说到这件事却没算票的，汇总句如实带一句（不改等级）；1.28.0 起点名的都记票，只剩笼统说「百事皆吉」这类
   const dx = dz.books.find((b) => b.id === 'dong')?.xi;
-  const unvoted = dx ? '《董公选择日要览》这天的干支细判只笼统说吉利，没点名这件事，没算票' : undefined;
+  const unvoted = dx ? '《董公选择日要览》这天的干支细判只笼统说吉利，没提这件事，不算票' : undefined;
   return { tier, key, yes, no, dengdi: grade, why, base, ...(xzOut ? { xz: xzOut } : {}), mapped: dz.mapped, ...(slot ? { slot } : {}), ...(unvoted ? { unvoted } : {}) }; // mapped 只给页面说明用（第六轮 A-26）
 }
 

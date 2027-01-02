@@ -69,7 +69,7 @@ describe('换设备与重复导入', () => {
     const text = exportJia({ cur: 0, sets: [a] }, { wang: '1940-02-29', fen: '午' });
     fireEvent.change(screen.getByLabelText('导入我家资料'), { target: { files: [{ text: async () => text }] } });
     await waitFor(() => expect(localStorage.getItem('huangli.fen')).toBe('"午"'));
-    expect(document.body.textContent).toContain('过世的人的生日未存入本机');
+    expect(document.body.textContent).toContain('过世的人的生日没存进这台设备');
     expect(document.body.textContent).not.toContain('生日、坟的朝向也已带过来');
   });
 });

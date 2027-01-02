@@ -35,7 +35,7 @@ export function SaveTa({ me, ta, pair, call }: { me?: Someone; ta?: Someone; pai
   if (had || state === 'no' || no() === 'ta' || (no() && !mine) || (other ? !other.birth || (!!mine && self?.birth !== mine) || self?.birth === other.birth : !pair || !!mine)) return null;
   return (
     <section className="dj-save no-print" aria-label="把对方存下">
-      <p>{tidyUser(gapName(`存下${name.trim() || call}，每天告诉你们哪天适合见面。`))}</p>
+      <p>{tidyUser(gapName(`存下${name.trim() || call}，每天打开都能看到你们哪天适合见面。`))}</p>
       {/* f30-1：这一格原来是没样式的小框（高 30、圆 5），套上表单的类，和别的输入框一个样 */}
       <Say max={8} value={name} onValue={setName}>{(box, help) => <><div className="pro-form"><label>怎么称呼（选填）<input {...box} placeholder="如：小林" /></label></div>{help}</>}</Say>
       <div className="dj-share">

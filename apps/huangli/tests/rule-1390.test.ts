@@ -43,7 +43,7 @@ describe('送亲避三相按新娘出生年（《玉匣记》注「原是女命�
 describe('说法照原书', () => {
   it('成服：《协纪》卷三十五「入殓、成服各有礼制，不问阴阳」，旧时过世后第三天前后；不说「当天或第二天」', () => {
     const r = JSON.stringify(searchEvents('成服'));
-    expect(r).toContain('一般过世后第三天');
+    expect(r).toContain('一般在过世后第三天');
     expect(r).not.toContain('当天或第二天');
   });
   it('换燃气灶：《剋择讲义》注解本书页 483「现时瓦斯炉非灶」，写明是注解本', () => {

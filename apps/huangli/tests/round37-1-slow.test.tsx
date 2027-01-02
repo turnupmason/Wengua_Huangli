@@ -39,7 +39,7 @@ describe('起名：字表没取到', () => {
     expect([calls, said()]).toEqual([1, '']);
     await pass(1500);
     expect(calls).toBe(1);
-    expect(said()).toContain('起名用的字表没取到，网络可能断了或太慢。');
+    expect(said()).toContain('起名用的字表没加载出来，网络可能断了或太慢。');
     await pass(5000); // 过了原来「隔 1.2 秒再取」的那一下，也没有再取
     expect(calls).toBe(1);
     expect(screen.getByRole('button', { name: '重试' })).toBeTruthy();
@@ -52,7 +52,7 @@ describe('起名：字表没取到', () => {
     await pass(1300);
     expect(calls).toBe(2);
     await pass(400);
-    expect(said()).toContain('起名用的字表没取到');
+    expect(said()).toContain('起名用的字表没加载出来');
     expect(calls).toBe(2);
   });
 });

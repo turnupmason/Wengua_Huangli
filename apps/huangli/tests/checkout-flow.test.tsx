@@ -110,7 +110,7 @@ it('商品缺失、查不到订单和恢复异常分别给出可执行提示', a
   expect(screen.getByRole('alert').textContent).toContain('没有找到可恢复的购买');
   store.restore = vi.fn(async () => { throw Error('offline'); });
   await click('恢复购买');
-  expect(screen.getByRole('alert').textContent).toContain('检查网络');
+  expect(screen.getByRole('alert').textContent).toContain('看看网络');
   v.unmount();
 });
 it('已受理仅在两次自动复查中读权益，不会再次下单', async () => {
@@ -187,7 +187,7 @@ it('恢复购买长时间无回应可重试，服务器确认有效才提示成�
   render(sheet(user(), refresh, member));
   await click('恢复购买');
   await act(async () => { await vi.advanceTimersByTimeAsync(15001); });
-  expect(screen.getByRole('alert').textContent).toContain('检查网络');
+  expect(screen.getByRole('alert').textContent).toContain('看看网络');
   await click('恢复购买');
   expect(document.body.textContent).toContain('当前账号的会员有效');
   expect(screen.queryByRole('alert')).toBeNull();

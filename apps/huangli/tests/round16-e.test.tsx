@@ -78,7 +78,7 @@ describe('E-01～E-04 搜一件事', () => {
     expect(note('宝宝剃头')).toMatch(/第一次剃头（满月头）看「剃胎头」/);
     for (const q of ['上香', '進香']) expect(note(q), q).toMatch(/初一十五上香照常，不用挑日子/);
     expect(note('换锁')).toMatch(/^只换锁、换锁芯不用挑日子/);
-    expect(note('换门')).toMatch(/装门、换门按「安门」看/);
+    expect(note('换门')).toMatch(/「换门」按「安门」看/);
     expect(ids('暖房')).toEqual(['banjia', 'yanke']);
   });
   it('E-04g：520、七夕、情人节链到那一天，说明里不说「今天」', () => {
@@ -133,7 +133,7 @@ describe('E-06～E-11 解梦', () => {
   });
   it('E-11：祖母一条读得通', async () => {
     const all = await dreamIndex(files, {});
-    expect(all.find((d) => d.name === '祖母')!.text).toMatch(/和童年时期的需要有关/);
+    expect(all.find((d) => d.name === '祖母')!.text).toMatch(/和童年时的需要有关/);
   });
 });
 
@@ -181,7 +181,7 @@ describe('E-12～E-22 推算、起名', () => {
       const r = hehun({ y: 1995, m: 3, d }, { y: 1996, m: 4, d }, tables, 2026, '2026-12-11');
       found = r.items.find((i) => i.method === '孤辰寡宿' && i.verdict === '凶')?.short ?? '';
     }
-    expect(found).toMatch(/书中说容易晚婚，只是旧说，不必当真/);
+    expect(found).toMatch(/书里说容易晚婚，只是旧说/);
   });
   it('E-21：两人生日一样时问一句', () => {
     expect(src('src/ui/dianji/tools/HehunTool.tsx')).toMatch(/ran\.md === ran\.fd && `男方、女方填的出生日期一样/);
@@ -224,7 +224,7 @@ describe('E-23～E-27 典籍、开通卡、登录框、合婚分享', () => {
     expect(src('src/ui/AccountSheet.tsx')).not.toMatch(/'典籍全文、白话讲解/);
     expect(PAY_NOTE).not.toMatch(/银联/);
     expect(src('../../site/huangli/index.html')).not.toMatch(/银联/);
-    expect(src('../../site/huangli/index.html').replace(/<\/?span[^>]*>/g, '')).toContain(PAY_NOTE); // App 开通卡与介绍页同一句（介绍页另有不断行的 span）
+    expect(src('../../site/huangli/index.html').replace(/<\/?span[^>]*>/g, '')).toContain(PAY_NOTE.split('。')[0].replace('、Apple Pay、Google Pay ', '')); // 第一句与 App 开通卡相同；Apple Pay、Google Pay 和「不能用微信支付」介绍页在前一段说过（介绍页另有不断行的 span）
   });
   it('E-25：登录窗说日课委托可导出导入', () => {
     // 第八轮 S9：说清在哪导出（原断言「换设备前先各自导出备份」）

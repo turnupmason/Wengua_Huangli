@@ -45,7 +45,7 @@ describe('日课单', () => {
 describe('分享', () => {
   it('p12-6：升降一句里「要留意」已说的名目不再说；只剩这一条理由时照说', () => {
     const line = '这个月对新郎稍有不利；老通书说这天逢「属狗的新郎本命三杀」，稍有不利，所以不宜';
-    const heed = [{ text: '这天（丑日）是新郎生肖（属狗）的「三杀」日：《剋择讲义》说非真三杀也少用' }];
+    const heed = [{ text: '这天（丑日）是新郎生肖（属狗）的「三杀」日：《剋择讲义》说就算不是真三杀，也少用' }];
     expect(onlyHeed(line, heed)).toBe('这个月对新郎稍有不利，所以不宜');
     expect(onlyHeed(line, [{ text: '这天冲属羊的人' }])).toBe(line);
     expect(onlyHeed(line, [{ text: heed[0].text.replace('新郎', '新娘') }])).toBe(line);

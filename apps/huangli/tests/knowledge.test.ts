@@ -122,7 +122,7 @@ describe('/api/knowledge', () => {
         for (const d of b.docs) {
           const text = ((await call(`/api/knowledge/doc?p=${encodeURIComponent(d.path)}`, true)).body as { text: string }).text;
           // 只查显示出来的文字（链接地址不显示）；书里自己的话（「须再三审定」「路空白虎」）先遮掉，和清理时用同一份；《宝宝起名实用宝典》第三章的例子就是英文名
-          const visible = text.replace(/\]\([^)]*\)/g, ']').replace(BOOK, '').replace(/\/B094\/03-/.test(d.path) ? /[A-Z][a-z]{3,}/g : /$^/, '');
+          const visible = text.replace(/\]\([^)]*\)/g, ']').replace(BOOK, '').replace(/\/B102-/.test(d.path) ? /候[选選]|待补(?:首卷|为|者)|覆[盖蓋]|〔[^〕]*\?〕/g : /整理个人经验|业主或创始人/g, '').replace(/\/B094\/03-/.test(d.path) ? /[A-Z][a-z]{3,}/g : /$^/, '');
           const m = visible.match(FORBIDDEN);
           if (m) bad.push(`${d.path}: ${visible.slice(Math.max(0, m.index! - 30), m.index! + 30)}`);
           drafts.push(...draftHits(d.path, visible));
@@ -187,7 +187,7 @@ describe('/api/knowledge', () => {
     }
     expect(bad).toEqual([]);
     const zeji = paths.find((p) => /择吉术-2-/.test(p))!;
-    expect(((await call(`/api/knowledge/head?p=${encodeURIComponent(zeji)}`, null)).body as { text: string }).text).toMatch(/^第一小节：.*吉日选择术/);
+    expect(((await call(`/api/knowledge/head?p=${encodeURIComponent(zeji)}`, null)).body as { text: string }).text).toMatch(/^奇门遁甲占法的最后五项/);
   });
   it('查梦的（N31-1、N31-2）：梦书排前面，搜不到的给古书的说法；会员照旧不带「另外几处」', async () => {
     const find = async (q: string, who: boolean | null) => (await call(`/api/knowledge/search?q=${encodeURIComponent(q)}`, who)).body as DianjiSearch;
@@ -247,7 +247,7 @@ describe('/api/knowledge', () => {
     expect(b087).not.toMatch(/第 1 步|取用神算法|输入|输出|复核/);
     expect(await doc('knowledge/liuren/B045/07-课经集一-元首至繁昌.md')).not.toMatch(/（\d{4}）/);
     const b007j9 = await doc('knowledge/zeri/B007/09-卷九-立成.md');
-    expect(b007j9).toContain('（疑涉甲子行而误）');
+    expect(b007j9).toContain('乙丑、庚戌这一行，冬至的乙印作「坎」，应为离');
     expect(b007j9).not.toContain('⚑');
     expect(await doc('dianji/B064.md')).toContain('## 六十甲子年歌（原文）');
   });

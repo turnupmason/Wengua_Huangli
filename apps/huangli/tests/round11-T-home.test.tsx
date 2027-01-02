@@ -65,7 +65,7 @@ describe('一句话说不宜的，忌栏里都有（r27-7）', () => {
   // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说：不进首句，忌栏收进「展开」
   it('2027-01-23 照原步骤：一句话不说洗澡，忌栏先列的也没有它；考试照常去；诸事不宜的 12-22，忌栏只说理发', async () => {
     const r = render(<AlmanacLeaf date="2027-01-23" brief member home={homeNow(TODAY)} />);
-    await waitFor(() => expect(r.container.querySelector('.leaf-sum')?.textContent).toMatch(/^这天日子吉利，[^。]*理发、搬家/) /* 这天尾牙，没有店、不拜神的不拿它打头（N23g-7） */, { timeout: 8000 });
+    await waitFor(() => expect(r.container.querySelector('.leaf-sum')?.textContent).toMatch(/^这天日子吉利，[^。]*理发、请客吃饭/) /* 1.43.0：宴客也成了上吉，排到搬家前面； 这天尾牙，没有店、不拜神的不拿它打头（N23g-7） */, { timeout: 8000 });
     expect(r.container.querySelector('.leaf-sum')!.textContent).not.toContain('洗澡');
     expect([...r.container.querySelectorAll('.is-ji li')].map((x) => x.textContent).join()).not.toMatch(/洗头沐浴/);
     cleanup();

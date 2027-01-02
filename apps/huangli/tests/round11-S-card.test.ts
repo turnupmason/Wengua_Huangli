@@ -59,8 +59,8 @@ describe('朋友点开的卡片和发的人看到的一样', () => {
     expect(v).toBe('平');
     const got = await open(await link({ e: 'banjia', d: '2027-01-23', v, h: 'o4', j: '2' }, zhu));
     expect(got.more).toMatchObject({ home: true });
-    expect(got.more!.rest.at(-1)).toBe('还有 1 条是按分享人家里的情况说的');
-    expect((await open(await link({ e: 'banjia', d: '2027-01-23', v: '上吉' }))).more!.why[0]).toMatch(/^说到的 3 部古书都说可以/);
+    expect(got.more!.rest.at(-1)).toBe('还有 1 条说的是发给你的那个人家里的情况');
+    expect((await open(await link({ e: 'banjia', d: '2027-01-23', v: '上吉' }))).more!.why[0]).toMatch(/^说到的 4 部古书都说可以/); // 1.43.0：《臞仙》这天地宁也算一票
   });
   it('孩子的事说得出和孩子生肖相冲；卡上已写的几部书怎么说不重复', async () => {
     const got = await open(await link({ e: 'manyue', d: '2027-01-09', v: '凶', w: '午', h: 'B21' }));

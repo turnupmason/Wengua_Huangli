@@ -66,7 +66,7 @@ const T = (r: { container: HTMLElement }, sel?: string) => (sel ? [...r.containe
 // 第十轮 p01-7：先说能照做的「大事别专门挑…上班、平常出门照常（逢月忌）」，小事那半句在分号后
 /** 第十一轮：没大事的日子分享开头先说「今天适合……。」（和首屏同一句），后面仍是页面总评那一句；比后面这句。 */
 /** 这句话说没说「大事另挑」。 */
-const noBig = (t: string) => /大事[^；。]*(另挑|换一天|别专门挑|不宜)|要紧的事往后放|没有特别宜|宜的事少/.test(t);
+const noBig = (t: string) => /大事[^；。]*(另挑|换一天|别专门挑|别特意挑|不宜)|要紧的事往后放|没有特别宜|宜的事少/.test(t);
 /** 分享：点「复制文字」，拿复制出去的文字。 */
 async function shareOf(r: { container: HTMLElement }) {
   let got = '';
@@ -115,9 +115,9 @@ describe('J1、J11：月忌日理发、洗澡、看病——月忌不管，这�
     const titou = (await ask('titou')).days.find((d) => d.date === '2026-12-13')!;
     const ml = plainZonghe(muyu.zonghe).lines.find((l) => l.includes('月忌'))!;
     const tl = plainZonghe(titou.zonghe).lines.find((l) => l.includes('月忌'))!;
-    expect(ml).toContain('这件事这天不宜是别的书另有说法，不是因为月忌');
+    expect(ml).toContain('这天不宜，是因为别的忌讳');
     expect(ml).not.toMatch(/说月忌日宜/);
-    expect(tl).toMatch(/不算忌$/);
+    expect(tl).toMatch(/说这件事不用避$/);
   });
   for (const [name, jia, d] of [['x4 小马', X4, '2026-12-13'], ['不填', undefined, '2026-12-31'], ['x15 家姐家', [X15a, X15b], '2026-12-13'], ['x19 以妻子为主', X19, '2026-12-13']] as const) {
     it(`今日页 ${d}（${name}）：总评、忌栏、「换」面板、选日子洗澡详情的撕页同一句`, async () => {
@@ -174,8 +174,8 @@ describe('J2：凶、大凶日（含正冲本人）不说「日子定了就照�
     member = true;
     seed(X16);
     localStorage.setItem('huangli.often', JSON.stringify(['chuxing', 'titou', 'qiyue', 'banjia', 'kaoshi']));
-    at(NOW);
-    const r = render(<TodayView date={NOW} onDate={() => {}} onPick={() => {}} member free={false} />);
+    at('2026-12-18'); // 1.43.0 换例（原 12-11，那天五件四件不宜，格子改写最近能挑的日子，不出这句）
+    const r = render(<TodayView date="2026-12-18" onDate={() => {}} onPick={() => {}} member free={false} />);
     await waitFor(() => expect(r.container.querySelector('.today-often-tip')).not.toBeNull(), { timeout: 10000 });
     expect(T(r, '.today-often-tip')).toMatch(/(^| \| )考试的日子是定的，照常去考，点它挑时辰。$/); // 第十一轮 r06-10：前面多一句「平」是什么意思 // D-0037 Q7 B：先说照常去，等级在格子里；iOS 终版收成一行
   }, 30000);
@@ -191,12 +191,12 @@ describe('J3、J13：交节日能用的时辰——今日总评、好时辰、�
       expect(T(r, '.leaf-hours')).toMatch(/白天没有推荐的时辰（(北京时间 )?22:10 才交小寒），照原来的时间就行/); // 第八轮 D3、F20：首屏先说结论，交节以后那段在时辰卡里
       expect(T(r, '.today-hours .zl-sum')).toMatch(/交节以后亥时（22:10–23 点，夜里/);
       expect(T(r, '.today-hours .zl-sum')).not.toMatch(/避开[^交]*子、丑/);
-      expect(T(r, '.zl-say')).toContain('交节前不用；22:10 至 23:00 很好');
+      expect(T(r, '.zl-say')).toContain('交节前别挑；22:10 至 23:00 很好');
       expect(T(r, '.zl-say')).not.toContain('夜里 9–11 点很好');
       r.unmount();
     }
     const p = await pick('titou', '2027-01-05', { jia: X11 });
-    expect(T(p, '.alm-state')).toContain('22:10 以后能用');
+    expect(T(p, '.alm-state')).toMatch(/北京时间 22:10 才交小寒：[^|]*交节以后只有亥时后段（22:10 以后[^）]*）能用/);
     expect(T(p, '.alm-hours .zl-cap')).toContain('一个时辰两小时。');
     expect(T(p, '.leaf-jj')).not.toContain('白天（');
     expect(T(p, '.leaf-sum, .leaf-gen')).toContain('理发白天没有能用的时辰，不急的改天；看病、考试照常去'); // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说
@@ -241,7 +241,7 @@ describe('J4：春节 2027-02-06 标签、总评、常看同一口径', () => {
       const r = await today('2027-02-06', { jia });
       const sum = fullSum(r);
       const tag = T(r, '.leaf-tags');
-      expect(r.container.querySelector('.today-hero')!.innerHTML).toMatch(/理发[^"]*合看是不宜/); // 第十一轮 r02-5：小事不写「凶」
+      expect(r.container.querySelector('.today-hero')!.innerHTML).toMatch(/理发[^"]*按这件事合看是不宜/); // 第十一轮 r02-5：小事不写「凶」
       // 第十轮 p28-1：四件都不宜时格子写最近能挑的日子，这天的等级读屏标签里照说
       expect(sum).toMatch(/理发[^。]*(不宜|都忌|改天)|小事也都不宜/); // 合并 pk5 K11：穿耳洞可选为谁办，小马一个人默认按本人（J14），这天穿耳洞也只到平，总评落到「小事也都不宜」
       if (/吉利/.test(tag)) expect(sum).toContain('吉利的一天');
@@ -448,7 +448,7 @@ describe('J14（第七轮 k6、主会话收窄）：理发等「为谁办」没�
       const tiers: string[] = [];
       for (const jia of [J1, J2]) {
         const r = await today(d, { jia });
-        const chip = [...r.container.querySelectorAll('.today-hero button.is-often')].find((b) => b.textContent?.startsWith('理发'))!.getAttribute('aria-description')!.match(/合看是(上吉|次吉|平|大凶|凶|不宜)/)![1]; // 第十轮：格子里可能是「15日好」，这天的等级在读屏标签里
+        const chip = [...r.container.querySelectorAll('.today-hero button.is-often')].find((b) => b.textContent?.startsWith('理发'))!.getAttribute('aria-description')!.match(/按这件事合看是(上吉|次吉|平|大凶|凶|不宜)/)![1]; // 第十轮：格子里可能是「15日好」，这天的等级在读屏标签里
         tiers.push(chip);
         const sum = T(r, '.leaf-sum') + fullSum(r);
         if (/凶/.test(chip)) expect(sum).not.toMatch(/理发[^；。]*照常/);
@@ -474,7 +474,7 @@ describe('J14（第七轮 k6、主会话收窄）：理发等「为谁办」没�
       for (const d of ['2026-12-13', '2026-12-12']) {
         const hit = d === '2026-12-13';
         const r = await today(d, { jia });
-        const chip = [...r.container.querySelectorAll('.today-hero button.is-often')].find((b) => b.textContent?.startsWith('理发'))!.getAttribute('aria-description')!.match(/合看是(上吉|次吉|平|大凶|凶|不宜)/)![1]; // 第十轮：格子里可能是「15日好」，这天的等级在读屏标签里
+        const chip = [...r.container.querySelectorAll('.today-hero button.is-often')].find((b) => b.textContent?.startsWith('理发'))!.getAttribute('aria-description')!.match(/按这件事合看是(上吉|次吉|平|大凶|凶|不宜)/)![1]; // 第十轮：格子里可能是「15日好」，这天的等级在读屏标签里
         expect(chip).toBe(leafOf(d).tiers!.titou);
         if (hit) expect(T(r, '.today-often-tip')).toContain(`上面按一般人算；${who}去办的，点进去选${who}。`); // 第九轮 RF5：出行、签约也选为谁办 // 第八轮 D1（z11、k18）；第九轮 D2：冲谁总评下已说，这里只说点哪件、选谁
         else expect(T(r, '.today-often-tip')).not.toContain('上面按一般人算');
@@ -498,7 +498,7 @@ describe('J10、J7 补（第七轮 k9）：冲我的 12/14，页面说冲谁、�
       expect(share.split('\n')[1]).toBeTruthy(); expect(share).not.toMatch(/冲我|按我家/); // D-0045 第十二节：发给别人的照大家的算
       const btns = [...r.container.querySelectorAll('.today-hero .today-quick button')].map((b) => b.getAttribute('aria-description') ?? '');
       expect(btns.length).toBeGreaterThan(2); // 搬家看过、定过才摆（N07-7）
-      expect(btns.filter((t) => !/合看是(上吉|次吉|平|凶|大凶|不宜)/.test(t))).toEqual([]);
+      expect(btns.filter((t) => !/按这件事合看是(上吉|次吉|平|凶|大凶|不宜)/.test(t))).toEqual([]);
       r.unmount();
     }, 30000);
   }

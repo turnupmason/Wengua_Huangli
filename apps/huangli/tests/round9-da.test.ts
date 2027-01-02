@@ -22,20 +22,26 @@ const good = (ds: AlmanacJudgedData[]) => ds.filter((d) => isGood(d) && !noHourD
 describe('Q1 B：婚嫁、订婚、入宅、开业、宴客逢初一、赤狗、元宵、除夕——跨档排后（等级不变）', () => {
   const feb = eventMonth('2027-02', 'dinghun').days;
   const d8 = feb.find((d) => d.date === '2027-02-08')!;
-  it('2/8 正月初三赤狗日：等级照旧上吉，服务器标 jump', () => {
-    expect(tierOf(d8)).toBe('上吉');
+  it('2/8 正月初三赤狗日：等级照旧（1.43.0 起次吉），服务器标 jump', () => {
+    expect(tierOf(d8)).toBe('次吉');
     expect(d8.zonghe?.jump).toEqual(['正月初三（赤狗日）']);
   });
-  it('w7-B1、w1-B1：订婚 2 月「本月最好」不再是 2/8，排到次吉那一档后面、平的前面', () => {
+  it('w7-B1、w1-B1：订婚 2 月「本月最好」不再是 2/8；逢俗忌的上吉排到次吉那一档后面、平的前面，次吉排到平后面', () => {
+    // 1.43.0：2/8 上吉变次吉，2/17 次吉变平
     const r = rankMonth(feb, true);
     expect(r.best[0].date).toBe('2027-02-17');
-    expect(tierOf(r.best[0])).toBe('次吉');
-    expect(r.skipped).toMatch(/2月8日虽是「上吉」，但正逢正月初三赤狗日（民间一般不办喜事），所以不排第一/);
-    expect(r.behind[0]).toMatchObject({ date: '2027-02-08' });
-    expect(r.behind[0].why).toMatch(/正逢正月初三赤狗日，民间一般不办喜事，有别的日子就先选别的/);
+    expect(tierOf(r.best[0])).toBe('平');
+    expect(r.skipped).toMatch(/另有几天虽是「次吉」，但都正逢正月初三赤狗日（民间一般不办喜事）、正逢除夕（民间一般不办喜事），所以不排第一/);
+    const b8 = r.behind.find((x) => x.date === '2027-02-08')!;
+    expect(b8.why).toMatch(/正逢正月初三赤狗日，民间一般不办喜事，有别的日子就先选别的/);
     const list = good(feb).sort(compareWith()).map((d) => d.date);
-    expect(list.indexOf('2027-02-08')).toBe(1);
-    expect(list.indexOf('2027-02-05')).toBeGreaterThan(list.indexOf('2027-02-26')); // 除夕次吉排到不逢俗忌的「平」后面
+    expect(list).toEqual(['2027-02-17', '2027-02-26', '2027-02-08', '2027-02-05']); // 赤狗日、除夕的次吉排到不逢俗忌的「平」后面
+    // 逢俗忌的是上吉、另有次吉和平的：换 2044 年 1 月（30 日正月初一）
+    const jan = eventMonth('2044-01', 'dinghun').days, r44 = rankMonth(jan, true);
+    expect([r44.best[0].date, tierOf(r44.best[0])]).toEqual(['2044-01-07', '次吉']);
+    expect(r44.skipped).toMatch(/1月30日虽是「上吉」，但正逢大年初一（民间一般不办喜事），所以不排第一/);
+    expect(r44.behind[0]).toMatchObject({ date: '2044-01-30' });
+    expect(good(jan).sort(compareWith()).slice(0, 3).map((d) => tierOf(d))).toEqual(['次吉', '上吉', '平']);
   });
   it('没有低一档、不逢俗忌的日子时照当第一张（开业 2 月只有元宵一天能用）', () => {
     const r = rankMonth(eventMonth('2027-02', 'kaiye').days, true);
@@ -98,7 +104,7 @@ describe('Q3 B：宴客赤口、破家日、书点名的伏断同级排后', () 
   it('横天伏断（《禽星易见》点名这件事忌）：开业、嫁娶也进 back', () => {
     const hits = [...eventMonth('2027-01', 'kaiye').days, ...eventMonth('2027-05', 'jiaqu', { bride: '丑', groom: '戌' }).days].filter((d) => d.cautions.some((c) => c.startsWith('这天逢横天伏断')));
     expect(hits.length).toBeGreaterThan(0);
-    for (const d of hits) expect(d.zonghe?.back).toContain('横天伏断（书点名这件事忌）');
+    for (const d of hits) expect(d.zonghe?.back).toContain('横天伏断（书上点名忌这件事）');
   });
   it('等级不变：back 只动排序键第一项', () => {
     const d = mar.find((x) => x.date === '2027-03-04')!;
@@ -109,7 +115,7 @@ describe('Q3 B：宴客赤口、破家日、书点名的伏断同级排后', () 
 
 describe('Q4 C：丧事俗忌只同级排后，次吉一定在平前', () => {
   const mk = (date: string, tier: string, cautions: string[] = []) => ({ date, level: '吉', cautions, zonghe: { tier, key: [0], yes: [], no: [], dengdi: null, why: [] } }) as unknown as AlmanacJudgedData;
-  const YIN = '寅日：彭祖百忌说「寅不祭祀」，下葬、除灵当天一般都要祭拜，留意（只提醒，等级不变）';
+  const YIN = '寅日：彭祖百忌说「寅不祭祀」，下葬、除灵当天一般都要祭拜，心里有个数（只提醒，等级不变）';
   it('v15-B2：1/23 次吉寅日、2/23 平——1/23 照排第一，卡上说介意的用哪天', () => {
     const xs = [mk('2027-01-23', '次吉', [YIN]), mk('2027-02-23', '平')];
     expect(nearFirst(xs, '2027-01-01').map((d) => d.date)).toEqual(['2027-01-23', '2027-02-23']);
@@ -169,12 +175,12 @@ describe('Q6 B：规则变化说明覆盖 1.27.0 以来各版', () => {
     expect([T.from, T.to, T.since]).toEqual(['1.27.0', RULESET.version, '2026-12']);
     expect(Object.keys(T.days).every((k) => Object.keys(T.days[k]).every((d) => d >= '2026-12-01'))).toBe(true);
   });
-  it('k6、k7、k18：搬家 1/14 更早一版是次吉、现在是凶，有说明', () => {
-    expect(ruleChangeOf('banjia', '2027-01-14')?.say).toMatch(/^2026年12月黄历更新后，这天从「次吉」改成「凶」：/);
+  it('k6、k7、k18：搬家 1/14 更早一版是次吉、现在是平（《臞仙》更正以后），有说明', () => {
+    expect(ruleChangeOf('banjia', '2027-01-14')?.say).toMatch(/^这天在 12 月 \d+ 日以前的版本是「次吉」，几次更新后降成「平」，主要/);
   });
-  it('几次更新的合成一句：「这天在 12 月 X 日以前的版本是 A，几次更新后是 B：主因是……」', () => {
+  it('几次更新的合成一句：「这天在 12 月 X 日以前的版本是 A，几次更新后是 B，主要因为……」', () => {
     const c = ruleChangeOf('zhuangxiu', '2027-01-14');
-    expect(c?.say).toMatch(/^这天在 12 月 \d+ 日以前的版本是「\S+」，几次更新后(升|降)成「\S+」：主因是/);
+    expect(c?.say).toMatch(/^这天在 12 月 \d+ 日以前的版本是「\S+」，几次更新后(升|降)成「\S+」，主要因为/);
     expect(c?.say).not.toMatch(/1\.\d+\.\d+|yuxiaji|规则集/);
   });
   it('详情收在「这天和以前不一样？」折叠里', () => {

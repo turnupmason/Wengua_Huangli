@@ -46,7 +46,7 @@ describe('K17 合婚八字对看：日干相冲、日支半合写出来，等级
   it('说出甲庚相冲与子辰半合，不再说「没有相合相冲」', () => {
     expect(r.male.day).toBe('庚子');
     expect(r.female.day).toBe('甲辰');
-    expect(it8.text).toContain('天干相冲（金与木相克）');
+    expect(it8.text).toContain('相冲（金与木相克）');
     expect(it8.text).toContain('「半合」（合水）');
     expect(it8.short).toBe('生日里一处小的相合、一处小的相冲，平常');
     expect(it8.short).not.toContain('没有相合相冲');

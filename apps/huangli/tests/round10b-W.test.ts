@@ -20,8 +20,8 @@ describe('推荐哪天（altDay）', () => {
     expect(workAlt(l, l[4], 'qiyue', cn)).toBeUndefined();
     expect(workSay(workAlt(l.slice(0, 3), l[0], 'qiyue', cn))).toBe('');
   });
-  it('清明开业：按事页、按月页提到 4月5日 的地方都接同一句，介意的用 5月24日（p34-N1、p34-5）', () => {
-    const say = '这天是清明，民间少办喜事，介意的用5月24日（周一，次吉）';
+  it('清明开业：按事页、按月页提到 4月5日 的地方都接同一句，介意的用 6月10日（p34-N1、p34-5）', () => {
+    const say = '这天是清明，民间少办喜事，介意的用6月10日（周四，上吉）'; // 1.43.0：5月24日从次吉降成平，往后头一个好日子是 6月10日
     for (const [url, now] of [['/zeri/kaiye', '2026-12-22'], ['/zeri/kaiye', '2027-02-10'], ['/zeri/kaiye/2027-04', '2026-12-22'], ['/zeri/kaiye/2027-03', '2026-12-22'], ['/zeri/kaigong', '2026-12-22']]) {
       const r = zeriPage(url, false, new Date(`${now}T04:00:00Z`));
       expect(r.status, url).toBe(200);
@@ -48,7 +48,7 @@ describe('日课单', () => {
       }
     expect(n).toBeGreaterThan(50);
     expect(isLore('另有几种讲究（勾绞、土禁、八座冰消）这里没有算')).toBe(true);
-    for (const x of ['另有几种讲究（勾绞、土禁、八座冰消）这里没有算，讲究的人家可以再请师傅看', '另有勾绞、土禁、八座冰消等讲究，在意的可以再请懂行的人看']) expect(zxPlain([x], '房子')).toBe('');
+    for (const x of ['另有几种讲究（勾绞、土禁、八座冰消）这里没有算，讲究的人家可以再请师傅看', '另有勾绞、土禁、八座冰消等讲究，在意的可以再请懂行的人看', '勾绞、土禁、八座冰消这几样讲究这里没算，在意的可以再请懂行的人看']) expect(zxPlain([x], '房子')).toBe('');
   }, 120000);
   it('开业接在签约后面：次吉、只有早上能用的，不排到平后面（p18-2、v12-N1）', () => {
     const days = eventMonth('2027-01', 'kaiye', undefined, undefined, tzFnOf('America/Los_Angeles')!).days.filter((d) => ['上吉', '次吉', '平'].includes(tierOf(d)));

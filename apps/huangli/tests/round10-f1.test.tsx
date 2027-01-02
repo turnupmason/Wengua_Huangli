@@ -55,8 +55,8 @@ describe('常看的几件（p11-13、p39-4、p28-1、p31-8、p01-8）', () => {
     expect(cells).toHaveLength(3); // 搬家看过、定过才摆（N07-7）
     for (const x of cells) expect(x.textContent).not.toMatch(/凶/);
     const hair = cells.find((x) => x.textContent!.startsWith('理发'))!;
-    await waitFor(() => expect(hair.textContent).toBe('理发27日 次吉')); // 最近能挑的日子另取一次，标题先出来、日子后到（机器忙时偶尔读到「理发…」）
-    expect(hair.getAttribute('aria-description')).toContain('合看是不宜'); // 第十一轮 r02-5：理发这类小事不写「凶」
+    await waitFor(() => expect(hair.textContent).toBe('理发12月27日 次吉')); // 1.43.0：出远门 12 月没有能挑的，最近是 1月5日，跨月了几件都写月份； 最近能挑的日子另取一次，标题先出来、日子后到（机器忙时偶尔读到「理发…」）
+    expect(hair.getAttribute('aria-description')).toContain('今天按这件事合看是不宜'); // 第十一轮 r02-5：理发这类小事不写「凶」
     fireEvent.click(hair);
     expect(pick).toHaveBeenCalledWith('titou', '2026-12-27');
   });
