@@ -65,8 +65,8 @@ const TIANMEN_TABLE = X['贵登天门时_表'] as unknown as { rows: Record<stri
 /** 天辅时（《造命宗镜集》）：甲己日巳、乙庚日申、丙辛日午、丁壬日辰、戊癸日寅。 */
 const TIANFU = '巳申午辰寅';
 const TIANMEN_DOUBT: Record<string, string> = {
-  小满申将丙: '本格协纪总表夕作「戌」，实为阳贵所得之时，疑误（存疑 p287）；这里按协纪本书的图与推法，夜里阴贵所得申时在白天，不取。',
-  小雪寅将甲: '本格协纪总表夕作「亥」，协纪本书甲阴图与推法均为「子」，疑表误（存疑 p287）；这里按图取子时。',
+  小满申将丙: '《协纪》总表这一格夜里写作「戌」，其实是阳贵的时辰，怀疑写错了；这里照书里的图和推法，夜里阴贵落在申时，申时是白天，所以不取。',
+  小雪寅将甲: '《协纪》总表这一格夜里写作「亥」，书里的图和推法都是「子」，怀疑表写错了；这里照图取子时。',
 };
 /** 上面两格按协纪本书的图校正后的［白天，夜里］。 */
 const TIANMEN_FIX: Record<string, [string, string]> = { 小满申将丙: ['', ''], 小雪寅将甲: ['午', '子'] };
@@ -428,7 +428,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
       const t = `时冲太岁（${h}时冲${suiHit}年${suiHit === suiZhi ? '' : '，立春前仍属上一年'}）`;
       if (big) bad.push(`${t}：办大事不用（《宗镜》《协纪》《选择求真》）`);
       else if (event) notes.push(`${t}：本事不算大事，可不论（《协纪》《选择求真》）；《造命宗镜集》说时冲太岁一概不用`);
-      else notes.push(`大事注意：${t}，婚嫁、动土修造、安葬、入宅、开业、上任等大事不用，小事可不论`);
+      else notes.push(`大事注意：${t}，婚嫁、动土修造、安葬、入宅、开业、上任等大事不用，小事不用管`);
     }
 
     // 1.26.0（D-0022 第 16 点）：这件事逢旬空的，旬空优先，贵人登天门不再定大吉（同「时冲月建优先」）
@@ -451,7 +451,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
       else ref.push('截路空亡（与本事无关）');
     }
     if (xunKong.includes(h)) {
-      if (!event) notes.push('嫁娶、上任、修造注意：旬中空亡（协纪），忌上任、嫁娶、出远门回家、修造入宅、开光；协纪说空亡未必尽凶');
+      if (!event) notes.push('嫁娶、上任、修造注意：旬中空亡（协纪），忌上任、嫁娶、出远门回家、修造入宅、开光；协纪说空亡不一定凶');
       else if (XUNKONG_JI.has(event)) {
         evBad = true;
         bad.push('旬中空亡（本事所忌，《选择》择时断例）');
@@ -581,7 +581,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     for (const [k, bs] of extraBad) bad.push(`${DESC[k]}（${bs.join('')}）`);
 
     // 参考：别家之说，不算进去（H8）
-    if (!tianmen && (h === yangGui || h === yinGui)) ref.push(`${h === yangGui ? '阳' : '阴'}贵临天门（按月将加时推法；协纪表此时不取）`);
+    if (!tianmen && (h === yangGui || h === yinGui)) ref.push(`${h === yangGui ? '阳' : '阴'}贵临天门（另一种推法，《协纪辨方书》不取）`);
     // 1.32.0（D-0028 Q80）：去掉「最吉」——诸家注以为这不是真太阳、太阴，只作参考
     if (wutu.yang === h) ref.push('太阳时（《乌兔经》说；诸家注以为不是真太阳，只作参考）');
     if (wutu.yin.includes(h)) ref.push('太阴时（《乌兔经》说；诸家注以为不是真太阴，只作参考）');
@@ -628,7 +628,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
       rows: [
         ['黄道（吉）', hours.filter((x) => x.huang).map((x) => `${x.zhi}（${x.dao.slice(0, 2)}）`).join('　')],
         ['黑道（凶）', hours.filter((x) => !x.huang).map((x) => `${x.zhi}（${x.dao.slice(0, 2)}）`).join('　')],
-        ['怎么合看', '每个时辰看《协纪》《臞仙》《鳌头》《宗镜》四家各说宜还是忌：三家以上说宜、没有说忌的为大吉；有说宜、没有说忌的为吉；说宜多于说忌的为次吉；都不说的为平；三家以上说忌、没有说宜的为大凶；其余为凶。贵人登天门本为大吉，遇其他忌项看最终等级；时辰冲月建最多算凶（贵人登天门也一样）；时辰与当天相冲（时破）最多算凶，犯五不遇的再降一等，时支与日支相刑计入《协纪》的判断；司命黄道只管白天，入夜按黑道算。'],
+        ['怎么合看', '每个时辰看《协纪》《臞仙》《鳌头》《宗镜》四家各说宜还是忌：三家以上说宜、没有说忌的为大吉；有说宜、没有说忌的为吉；说宜多于说忌的为次吉；都不说的为平；三家以上说忌、没有说宜的为大凶；其余为凶。贵人登天门本来是大吉，碰上别的忌就看最后算成哪一等；时辰冲月建最多算凶（贵人登天门也一样）；时辰与当天相冲（时破）最多算凶，犯五不遇的再降一等，时支与日支相刑计入《协纪》的判断；司命黄道只管白天，入夜按黑道算。'],
         // 1.32.0（D-0028 Q80）：子时归属两说
         ['子时算哪一天', '这里照民间通行的算法，晚上十一点一过就算第二天的子时；《鳌头通书》《象吉通书》《臞仙肘后神枢》《选择求真》把子时分成两半，十一点到零点叫「夜子时」，仍算当天，零点以后才算第二天。办事卡在这一个钟头的，请师傅定'],
         ...(sidaShi ? [['四大吉时（参考）', `${list(sidaShi)}四时（每个落在两个时辰之交，如甲在寅卯之间），又叫四煞没时；只作参考`] as [string, string]] : []),
@@ -653,7 +653,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
         ['按推法（月将加时）', `白天（阳贵）：${yangGui}时　夜里（阴贵）：${yinGui}时` /* 走查 2026-12-20 C11：和贵神一行同样先说白天、夜里 */],
       ],
       src: '《协纪辨方书》卷七「贵登天门时」图与总表（p283–288）；推法同《选择求真》卷二、《永吉通书》卷四',
-      note: `月将每过一个中气换一次。${TIANMEN_DOUBT[jiang + gan] ?? ''}《诹吉便览》从严，说贵人登天门也要避开别的凶神；这里遇别的忌也照降等。`,
+      note: `月将每过一个中气换一次。${TIANMEN_DOUBT[jiang + gan] ?? ''}《诹吉便览》从严，说贵人登天门也要避开别的凶神；碰上别的忌也要降等。`,
     },
     {
       id: 'wubuyu',
@@ -665,10 +665,10 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
         return [hard.length ? `避开${shiShort(hard)}` : '', ...soft.map((z) => `${z}时虽犯五不遇，但另有吉神，合看算${hours.find((x) => x.zhi === z)!.verdict}${limit(z)}`)].filter(Boolean).join('；') + '。';
       })(),
       rows: [
-        ['协纪（时干克日干，取此说）', list(wubuyuXj) + '时'],
+        ['协纪（时干克日干）', list(wubuyuXj) + '时'],
         ['另一说（时支克日支，协纪不取）', list(wubuyuZhi) + '时'],
         // 1.32.0（D-0028 Q80）
-        ['《奇门宝鉴》', '五不遇遇戌、亥时可越过不论；这里不取，照《协纪》'],
+        ['《奇门宝鉴》', '落在戌、亥时的五不遇不用管；《协纪》不这么算'],
       ],
       src: '《协纪辨方书》卷七「五不遇时」（p289–290）；《选择求真》卷二亦以时干克日干为五不遇',
     },

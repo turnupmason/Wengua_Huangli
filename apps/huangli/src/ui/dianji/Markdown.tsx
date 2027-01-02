@@ -581,7 +581,7 @@ function Table({ head, rows, il, show, line, cut, onAll, gz, readRow, tail }: { 
   };
   return (
     <div className="dj-table-block" data-line={line} data-read-row={wide ? row : null}>
-      {monthly && <p className="dj-table-how">{tidy("怎么读：找你办事那个月（按节气分）那一行，看那天的干支在不在里面。点干支可以看那个月里下一个这天是几月几日。")}</p>}
+      {monthly && <p className="dj-table-how">{tidy("怎么读：找你办事那个月（按节气分）那一行，看那天的干支在不在里面。点一下干支，可以看它在那个月里是几月几日。")}</p>}
       {wide && <div className="dj-swipe">
         {rows.length > 0 && <button type="button" aria-expanded={row !== null} onClick={toggleRow}>{row === null ? '逐行读' : '收起逐行读'}</button>}
         {row === null && <div className="dj-page-pair">

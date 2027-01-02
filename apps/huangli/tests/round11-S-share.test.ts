@@ -27,7 +27,7 @@ describe('第十一轮：分享的链接兑现分享的话', () => {
         if (m === n) same++;
         for (const x of land.filter((x) => /周堂|黄鞋|小利月|鼓乐|剃头/.test(x))) expect(s.heed, `${ev} ${j.date}`).toContain(x);
         if (n) more++;
-        if (/老讲究说新人宜缓/.test(s.heed)) expect(land.join()).toMatch(/这一年有老讲究说新人宜缓/);
+        if (/老讲究说新人别急着结婚/.test(s.heed)) expect(land.join()).toMatch(/这一年有老讲究说新人别急着结婚/);
         expect(land.join()).not.toMatch(/闽台通书/); // 文字里收进「另有 N 条」的，落地页也不单列
       }
     }

@@ -48,7 +48,7 @@ describe('日课单', () => {
       }
     expect(n).toBeGreaterThan(50);
     expect(isLore('另有几种讲究（勾绞、土禁、八座冰消）这里没有算')).toBe(true);
-    for (const x of ['另有几种讲究（勾绞、土禁、八座冰消）这里没有算，讲究的人家可以再请师傅看', '另有勾绞、土禁、八座冰消等讲究，在意的可以再请懂行的人看']) expect(zxPlain([x], '房子')).toBe('');
+    for (const x of ['另有几种讲究（勾绞、土禁、八座冰消）这里没有算，讲究的人家可以再请师傅看', '另有勾绞、土禁、八座冰消等讲究，在意的可以再请懂行的人看', '勾绞、土禁、八座冰消这几样讲究这里没算，在意的可以再请懂行的人看']) expect(zxPlain([x], '房子')).toBe('');
   }, 120000);
   it('开业接在签约后面：次吉、只有早上能用的，不排到平后面（p18-2、v12-N1）', () => {
     const days = eventMonth('2027-01', 'kaiye', undefined, undefined, tzFnOf('America/Los_Angeles')!).days.filter((d) => ['上吉', '次吉', '平'].includes(tierOf(d)));

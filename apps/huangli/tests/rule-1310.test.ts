@@ -194,7 +194,7 @@ describe('第 6 条：婚嫁只提醒的旧俗讲究', () => {
   });
   it('孤辰寡宿（属鼠：寅、戌）两字全提醒大凶，缺一字提醒时辰勿取', () => {
     const two = find((f) => [f.yearZhi, f.monthZhi, f.zhi].includes('寅') && [f.yearZhi, f.monthZhi, f.zhi].includes('戌'));
-    expect(has(hunFolk(two, c), '孤辰寡宿：书说大凶')).toBe(true);
+    expect(has(hunFolk(two, c), '孤辰寡宿：书上说大凶')).toBe(true);
   });
   it('吞胎：属鸡的胎在卯，未年太岁起第九位白虎落卯；属鼠的胎在午，申年第十一位天狗落午；巳年属鼠的不犯', () => {
     const wei = find((f) => f.yearZhi === '未');
@@ -252,9 +252,12 @@ describe('第 7 条：其余候选', () => {
     const w = taishenMonthWarn('正月初一', 'anchuang');
     if (w) expect(w).toContain('先不移旧床');
   });
-  it('天贼日写制法（丙日丙时、明星时、娄金狗时）', () => {
+  it('天贼日写制法（丙日、娄宿值日这个忌轻一些，别的日子要请人挑时辰）', () => {
     const f = find((x) => has(b050Of('caiyi', x).tips, '天贼日'));
-    expect(has(b050Of('caiyi', f).tips, '娄金狗')).toBe(true);
+    expect(has(b050Of('caiyi', f).tips, f.gan === '丙' ? '正好是丙日，这个忌轻一些' : f.xiu === '娄' ? '正好是娄宿值日，这个忌轻一些' : '要请懂行的人挑时辰化解')).toBe(true);
+    // 书上说丙日、娄宿值日本身就可制，不再叫人另挑时辰
+    const bing = find((x) => x.gan === '丙' && has(b050Of('caiyi', x).tips, '天贼日'));
+    expect(has(b050Of('caiyi', bing).tips, '挑时辰')).toBe(false);
   });
 });
 

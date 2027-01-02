@@ -16,12 +16,12 @@ const body = site.slice(site.indexOf('<body'));
 describe('K8 介绍页与 App 同一叫法（第七轮 x2 k9 x14 x11）', () => {
   it('免费栏照实写周末好日子（最好的那天就是周末、本月没有周末好日子时不另给）', () => {
     expect(body).not.toContain('和最近的周末好日子');
-    expect(body).toContain('另给最近的一个周末好日子');
+    expect(body).toContain('再给你最近一个周末的好日子');
   });
   it('不再写「师傅核对单」、旧名「出日课」、光秃秃的「推算」', () => {
     expect(body).not.toContain('师傅核对单');
     expect(body).not.toContain('出日课');
-    expect(body).toContain('在「推算」里');
+    expect(body).toContain('项「推算」');
   });
   it('典籍页指去推算，和底栏入口同名', () => {
     const dj = readFileSync(resolve('src/ui/dianji/DianjiView.tsx'), 'utf8');
@@ -53,7 +53,7 @@ describe('K22 合婚分享的婚期一句（第七轮 k11）', () => {
     expect(w.filter((x) => x.startsWith(`${HUN_BEST}：`))).toHaveLength(1);
     expect(w.every((x) => /^(最近能办的月份|按女方生肖的大利月)：/.test(x))).toBe(true);
     expect(w.join()).not.toMatch(/节气|辰月|核对|选日子/);
-    expect(readFileSync(resolve('src/ui/dianji/tools/HehunTool.tsx'), 'utf8')).toContain('大利月是按女方生肖推的，还没一天天核对');
+    expect(readFileSync(resolve('src/ui/dianji/tools/HehunTool.tsx'), 'utf8')).toContain('大利月只看女方生肖。具体哪天能办，到「选日子 › 婚嫁」看。');
   });
   it('页面与分享同一叫法，Tools 里不再有「按书最理想」', () => {
     const tools = readFileSync(resolve('src/ui/dianji/tools/HehunTool.tsx'), 'utf8');

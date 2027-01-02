@@ -183,7 +183,7 @@ export function drawShun(canvas: HTMLCanvasElement, x: ShunMonth, words: boolean
     at += 24;
     for (const n of kept) for (const [i, r] of n.rows.entries()) { at += 56; if (!i) text(n.d, L, at, `600 38px ${SANS}`, 0.75); text(r, L + 118, at, `40px ${SANS}`); }
   }
-  foot(ctx, url, ink, '扫码自己也记一记');
+  foot(ctx, url, ink, '扫码，自己也记一记');
 }
 /** 出这张图；预览里点「带上我写的」换成带字的那张，默认不带。 */
 export async function shunFile(x: ShunMonth, url: string, words = false): Promise<File | null> {

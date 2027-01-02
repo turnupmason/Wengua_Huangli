@@ -258,7 +258,7 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
       return <button key={id} type="button" className="is-often" onClick={() => onPick(id, next ?? date)} aria-description={next ? `${nameOf(id)}：定了${cnDay(next)[0].slice(5)}，点开看那天` : `${nameOf(id)}：${did}，点开看看`}>{n}<b className={rest || badNext.includes(`${id}|${next}`) ? '' : 'is-yi'}>{next === date ? (id === 'kaoshi' && day === '今天' && nowClock().h >= 18 ? (/面试/.test(name ?? '') ? '面过了' : '考过了') /* N07d-2 */ : `就是${day}`) : next ? <>定 <span className="alm-nw">{shortDay(next, near)}</span></> : did}</b></button>;
     }
     // 日子定死的考试、看病不劝改天（第十轮复测 p01-N2）
-    if (allOff && DATED[id]) return <button key={id} type="button" className="is-often" onClick={() => onPick(id, date)} aria-description={`${nameOf(id)}：${day}按这件事合看是${t!.tier}，日子定了的${DATED[id]}，点开看${day}`}>{short(id)}<b>{DATED[id]}</b></button>;
+    if (allOff && DATED[id]) return <button key={id} type="button" className="is-often" onClick={() => onPick(id, date)} aria-description={`${nameOf(id)}：${day}办这件事算${t!.tier}，日子定了的${DATED[id]}，点开看${day}`}>{short(id)}<b>{DATED[id]}</b></button>;
     if (clash.includes(id)) return <button key={id} type="button" className="is-often" onClick={() => onPick(id, date)} aria-description={`${nameOf(id)}：${day}冲你，另挑日子，点开看哪天合适`}>{short(id)}<b>冲你</b></button>;
     const gd = allOff && !early(id) ? goodDay(id) : undefined;
     if (allOff && !early(id)) return (

@@ -30,7 +30,7 @@ export function WeekView() {
   return (
     <div className="home-days shun-page">
       <h1>{next ? '下周怎么安排' : '这一周怎么安排'}</h1>
-      {!w ? (r.error ? <p className="alm-state is-error" role="alert">{tidy('这几天没取到，可能是网络不好。')}<button type="button" onClick={r.retry}>重试</button></p> : <p role="status">正在排…</p>) : <>
+      {!w ? (r.error ? <p className="alm-state is-error" role="alert">{tidy('这几天没加载出来，可能是网络不好。')}<button type="button" onClick={r.retry}>重试</button></p> : <p role="status">正在排…</p>) : <>
         {!w.sad && things}
         <section className="home-days is-card">
           <h2 className="shun-head">每天<small>{tidy('钟点是平常办事用的')}</small></h2>

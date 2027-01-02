@@ -34,7 +34,7 @@ describe('zhunVerdict', () => {
   const c = (kind: MenglinCheck['kind']): MenglinCheck => ({ q: kind, kind, say: '', src: [] });
   it('没勾不下结论', () => expect(zhunVerdict([])).toBe(''));
   it('「不占」优先于神灵所告（如忘了一半）', () => expect(zhunVerdict([c('shen'), c('no')])).toContain('不占'));
-  it('神灵所告：记下来等印证', () => expect(zhunVerdict([c('shen'), c('yes')])).toContain('印证'));
+  it('神灵所告：先把经过记清楚，看后来对不对得上', () => expect(zhunVerdict([c('shen'), c('yes')])).toContain('先把经过记清楚'));
   it('身体引起', () => expect(zhunVerdict([c('body'), c('yes')])).toContain('身体'));
   it('只勾可占的', () => expect(zhunVerdict([c('yes')])).toContain('照书上的条目'));
   it('不占、身体引起的就不解；可占、神灵所告照常解', () => {

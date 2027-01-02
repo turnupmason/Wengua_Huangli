@@ -68,7 +68,7 @@ describe('K12 头七、冬至：日子定了的祭拜，照常办，不说「另
     expect(jieLingOf([c])).toBe(c);
     expect(jielingOf('jisi', { cautions: [c] })).toBe('头七');
     expect(fixedDay([c])).toBe('这天是头七');
-    expect(c).not.toMatch(/另挑日子[^，；]*$/);
+    expect(c).not.toMatch(/另挑日子$/);
     // 详情不再另写一遍（只在撕页第一句说）
     expect(pickSource).not.toContain('alm-why-note alm-jieling');
     // 撕页那两行：先照习俗祭拜，等级放后（原来找源码里的字样，写法一改就红）

@@ -12,7 +12,7 @@ describe('B3-28：免费版宴客开席逢节日也说照常办（和会员同�
     expect(jielingOf('yanke', null, { festival: '春节', jieqi: '', lunarLabel: '正月初一' })).toBe('春节');
     expect(jielingOf('yanke', null, { festival: '元旦', jieqi: '', lunarLabel: '冬月廿四' })).toBe('元旦');
     expect(jielingOf('yanke', null, { festival: '', jieqi: '', lunarLabel: '冬月廿五' })).toBe('');
-    expect(yankeFestSay('春节')).toBe('这天是春节：按节令一家人聚餐、团圆饭的，照常办，不必另挑日子');
+    expect(yankeFestSay('春节')).toBe('这天是春节：按节令一家人聚餐、吃团圆饭照常就好');
   });
   it('会员仍取逐日结论里的那句', () => {
     expect(jielingOf('yanke', { cautions: [`${yankeFestSay('元旦')}；下面的等级是给另外择日办的人看的`] }, null)).toBe('元旦');
@@ -35,8 +35,8 @@ describe('g5：日课单与选日子同一说法', () => {
   it('C2-11 合并回退：日课单推荐时辰「通关、化泄」照 hourSay 表说坐向，不说「克宅主」', () => {
     const pro = src('ui/ProView.tsx');
     expect(pro).not.toMatch(/能调和这天克\$\{p\}的不利/);
-    expect(pro).toMatch(/能调和这天五行克坐向的不利/);
-    expect(pro).toMatch(/能补这天泄坐向的不利/);
+    expect(pro).toMatch(/能缓和这天和坐向的相克/);
+    expect(pro).toMatch(/能补上这天对坐向的消耗/);
   });
   it('选日子安葬牛宿不说两遍（suDup 选日子也用）', () => {
     expect(suDup('值日的牛宿，老说法不吉', { ji: ['值日星宿忌（今日牛宿）'] })).toBe(true);

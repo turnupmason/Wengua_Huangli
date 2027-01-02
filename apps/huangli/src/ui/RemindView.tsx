@@ -294,12 +294,12 @@ function DailyCard({ picks, me }: { picks: Coming[]; me: boolean }) {
     <section className="remind-card">
       <h2><span className="alm-nw">每天一句，</span><span className="alm-nw">按你的生日</span></h2>
       <p role="status">{tidyUser(!was ? '往后 30 天，每天一句对你怎样，一次加到日历。早上响的说当天，前一晚响的说第二天。'
-        : left < 0 ? '加到日历的那 30 天说完了，挑一颗，再放 30 天。'
-        : `已放到${dateLabel(was.to).slice(5)}，${was.eve ? '每天前一晚' : '每天早上'} 8 点响。${late.length ? `后来又定了${late.slice(0, 3).map((x) => x.name).join('、')}${late.length > 3 ? `等 ${late.length} 件` : ''}，重放一次更准。` : left <= 5 ? `快说完了，点「${was.eve ? '前一晚' : '早上'} 8 点响」，接着往后放 30 天。` : `想换成${was.eve ? '早上' : '前一晚'}响，点另一颗。`}`)}</p>
+        : left < 0 ? '加到日历的那 30 天说完了，下面挑一个，再放 30 天。'
+        : `已放到${dateLabel(was.to).slice(5)}，${was.eve ? '每天前一晚' : '每天早上'} 8 点响。${late.length ? `后来又定了${late.slice(0, 3).map((x) => x.name).join('、')}${late.length > 3 ? `等 ${late.length} 件` : ''}，重放一次更准。` : left <= 5 ? `快说完了，点「${was.eve ? '前一晚' : '早上'} 8 点响」，接着往后放 30 天。` : `想换成${was.eve ? '早上' : '前一晚'}响，点另一个。`}`)}</p>
       <div className="remind-acts">{([[false, '早上 8 点响'], [true, '前一晚 8 点响']] as const).map(([eve, label]) => <CalendarButton key={label} label={label} name="每天一句" warn={was && left >= 0 && !from(eve) ? '放完看一眼日历，一天有两条的，删掉旧的。' : ''}
         days={async () => {
           const xs = await import('../services/pickedIcs').then((m) => m.dailyIcs(eve, from(eve)));
-          if (!xs.length) throw new Error('没取到');
+          if (!xs.length) throw new Error('没加载出来');
           put.current = { eve, to: xs.at(eve ? -1 : -2)!.date /* 最后一条是「说完了」：前一晚响的，它就在说到的那天 */, picks: picks.map((x) => x.key) };
           return xs;
         }} done={() => { putDailyCal(put.current!); setWas(put.current); setAsked('daily', 'x'); }} />)}</div>

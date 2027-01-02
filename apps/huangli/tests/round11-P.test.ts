@@ -50,7 +50,7 @@ describe('D-0038 第 2 条：免费最好的一天，每部书怎么说', () => 
       expect(n('no') - (kz.says === 'no' ? 1 : 0), `${e} ${d}`).toBe(z.no.length);
       expect(rows.filter((r) => r.says === 'no' && !r.what), `${e} ${d}`).toEqual([]);
       expect(!!bookNos(rows)).toBe(n('no') > 0);
-      expect(say + bookNos(rows)).not.toMatch(/最准|undefined|算进|卷[一二三四五六七八九十]/);
+      expect(say + bookNos(rows)).not.toMatch(/最准|undefined|算进(?!去)|卷[一二三四五六七八九十]/);
       if (NO_YXJ.has(e)) expect(rows[0].says).toBe('mute');
     }
   });

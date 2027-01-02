@@ -28,7 +28,7 @@ describe('K1 董公干支细判', () => {
     expect(dong.xi).toBeUndefined();
     expect(dong.hits[0]).toMatch(/^干支细判：/);
     expect(dong.note).toContain('入宅、定磉拴架不宜');
-    expect(dong.note).toContain('算说不宜');
+    expect(dong.note).toContain('所以算不宜');
     const z = zOf('2027-01-14', 'banjia');
     expect(z.tier).toBe('凶');
     expect(z.no).toContain('董公选择日要览');
@@ -72,25 +72,25 @@ describe('K18 葬事坐山整年的讲究', () => {
     const v = d.zonghe!.xz!.veto.find((x) => x.includes('年克山家'))!;
     expect(v).toBe('房子坐向（癸山）今年逢年克山家（丁未年）：新安葬不选');
     const t = plainXz(v, false, true);
-    expect(t).toContain('新安葬逢年克山家不选，这一年在这处坟地安葬的日子最多只算凶');
+    expect(t).toContain('碰上「年克山家」不做新安葬，在这处坟地安葬，哪天都是「凶」或更差');
     expect(t).not.toContain('降一等');
     // 立春前（丙午年）只有阴府太岁是降一等：说明只写阴府，不把年克说成「稍有不利」
     const n = m.days.find((x) => x.date === '2027-02-01')!.zonghe!.xz!.notes.find((x) => x.includes('稍有不利'))!;
     expect(n.startsWith('阴府太岁：')).toBe(true);
     expect(plainXz(n, false, true)).toMatch(/^「阴府太岁」各书说法不一/);
     // 顶上、日历上方同一句：按立春分两年、各写后果
-    expect(zangRunsSay(zangYearRuns(m.days))).toBe('（丙午年，2月1日到2月3日）犯三煞（不选，最多只算凶）、阴府太岁（降一等）；（丁未年，2月4日起）犯年克山家（新安葬不选，最多只算凶）');
+    expect(zangRunsSay(zangYearRuns(m.days))).toBe('（丙午年，2月1日到2月3日）犯三煞（不选，再好也只算凶）、阴府太岁（降一等）；（丁未年，2月4日起）犯年克山家（新安葬不选，再好也只算凶）');
   });
   it('坟坐子山 2027 整年挑不出：页面说出原因（丁未年年克山家，新安葬不选）', () => {
     const m = eventMonth('2027-03', 'anzang', undefined, { fen: '子', wang: '戊寅' });
     expect(m.days.every((x) => x.zonghe!.tier === '凶' || x.zonghe!.tier === '大凶')).toBe(true);
-    expect(zangRunsSay(zangYearRuns(m.days))).toBe('丁未年犯年克山家（新安葬不选，最多只算凶）');
+    expect(zangRunsSay(zangYearRuns(m.days))).toBe('丁未年犯年克山家（新安葬不选，再好也只算凶）');
   });
   it('修坟改葬逢年克仍是降一等（D-0019 第 7 条只管新安葬）', () => {
     const m = eventMonth('2027-03', 'gaizang', undefined, { fen: '子', wang: '戊寅' });
     expect(zangRunsSay(zangYearRuns(m.days))).toBe('丁未年犯年克山家（降一等）');
     const minor = m.days[0].zonghe!.xz!.minor.find((x) => x.includes('年克'))!;
     expect(minor).toBe('房子坐向（子山）今年逢年克山家（丁未年）');
-    expect(plainXz(minor, false, true)).toContain('都降一等');
+    expect(plainXz(minor, false, true)).toContain('在这处坟地安葬、修坟的事都降一等');
   });
 });

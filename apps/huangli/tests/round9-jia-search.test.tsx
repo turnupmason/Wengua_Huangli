@@ -114,7 +114,7 @@ describe('第六轮 Q 区：常见说法补上、说明对路', () => {
     expect(ids('封阳台')).toEqual(['zhuangxiu']);
     expect(ids('开工')).toContain('zhuangxiu');
     expect(ids('求职')).toEqual(ids('面试'));
-    expect(note('车子开光')).toMatch(/求平安的，看「祈福还愿」/);
+    expect(note('车子开光')).toMatch(/求平安，看「祈福还愿」/);
     expect(note('开光')).toMatch(/求平安看「祈福还愿」/);
     expect(note('见客户')).toMatch(/同城见面不用挑日子/);
     expect(ids('付定金')).toEqual(['qiyue']);

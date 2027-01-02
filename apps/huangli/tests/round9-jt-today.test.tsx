@@ -308,7 +308,7 @@ describe('其余（H-02、H-05、H-07、H-17、H-35、H-36、H-37、H-42）', ()
   it('H-17、H-35、H-36：冲煞、彭祖长解释折起；先说白话；「或 1950」有空格', async () => {
     const r = await page('2027-01-16');
     await waitFor(() => expect(txt(r, '.today-lore')).toMatch(/冲煞.*彭祖百忌/)); // 1.33：两样都收进「今天的老讲究」，一行一样，点开看
-    expect(txt(r, '.today-lore')).toMatch(/未日有服药的旧忌讳，仅作民俗参考，服药请遵医嘱/); // 第十轮 p10-9：白话直接写出来，原话再点一层
+    expect(txt(r, '.today-lore')).toMatch(/未日老话说不吃药，当民俗看就好，吃药听医生的/); // 第十轮 p10-9：白话直接写出来，原话再点一层
     expect(txt(r, '.today-lore')).not.toMatch(/该吃药、该看病照常/);
     expect(explainChongSha('猴', '庚申', '北', 2026)).not.toMatch(/或\d/);
   });

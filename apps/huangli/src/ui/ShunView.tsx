@@ -66,7 +66,7 @@ export function ShunView() {
       {rows.length > 0 && <section className="home-days is-card">
         <h2>你的规律</h2>
         {wait && <p role="status">{tidy('正在看那几天黄历怎么说…')}</p>}
-        {miss && <p className="alm-state is-error" role="status">{tidy('有几天黄历怎么说，没取到。')}{again && <button type="button" onClick={fill}>重试</button>}</p>}
+        {miss && <p className="alm-state is-error" role="status">{tidy('有几天黄历怎么说，没加载出来。')}{again && <button type="button" onClick={fill}>重试</button>}</p>}
         {says.filter((s) => !wait || s.startsWith('记了')).map((s, i) => <p key={s} className={i || wait ? undefined : 'shun-say'}>{cutAfter(s, '，；：').map((x, k) => (/（.*、/.test(x) ? tidy(x) /* 括号里一串日子接着排，不另起一块（r21i-8） */ : <span key={k} className="nobr">{tidy(x)}</span>)) /* 一小句一小句折行，不把「不顺 9 天」拆成「不｜顺 9 天」 */}</p>)}
         <h3>黄历那天说的，你过得怎样</h3>
         <ul className="home-rows">{rows.map((r) => <li key={r.d}><span className="shun-row"><b>{md(r.d)}</b><b>{r.me}</b></span>{(wait || r.huang) && <small>{cutAfter(wait && !all[r.d].s ? '正在取…' : r.huang, '，；').map((x, i) => <span key={i} className="nobr">{tidy(x)}</span>) /* 一样一样折行，不拆成「办事｜顺」 */}</small>}</li>)}</ul>

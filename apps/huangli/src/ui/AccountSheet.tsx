@@ -211,7 +211,7 @@ export const DUE_SAY = '提前两天的晚上 8 点';
 export const dueDay = (due: string, what: '试用' | '会员' = '试用', native = isNative()): IcsDay => {
   const back = (n: number) => new Date(Date.parse(`${due}T00:00:00Z`) - n * 864e5).toISOString().slice(0, 10), md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
   return {
-    title: `问卦•黄历${what}${md(due)}到期，${what === '试用' ? '当天起扣款' : '自动续费的当天扣款'}`,
+    title: `问卦•黄历${what}${md(due)}到期，${what === '试用' ? '当天起扣款' : '开着自动续费的，当天扣款'}`,
     date: back(1),
     ring: DUE_SAY,
     note: `不想续，最晚${md(back(2))}取消：${native ? '' : '打开问卦•黄历，'}${cancelAt(native)}里取消。`,
@@ -297,7 +297,7 @@ function SignIn() {
   }, [wait]);
 
   if (!accountsReady() && !DEV_ACCOUNTS) {
-    return <p className="acct-note">{tidy("账号服务尚未接入，暂时不能登录。每日宜忌、月历照常免费可用。")}</p>;
+    return <p className="acct-note">{tidy("现在还不能登录。每日宜忌、月历照常免费看。")}</p>;
   }
   const e164 = `${country}${phone.replace(/\D/g, '').replace(/^0+/, '')}`;
   const run = async (action: () => Promise<string | null>, failed: string) => {
@@ -533,14 +533,14 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
     await deleteAccount();
     onDone();
     return null;
-  }, '暂时无法确认删除结果。请先核对账号状态，如有疑问请联系支持。');
+  }, '暂时无法确认删除结果。请先核对账号状态，有疑问请联系客服。');
 
   const name = displayName(user);
   const status =
     state === 'checking'
       ? '正在确认会员…'
       : state === 'error'
-        ? '会员状态未取到'
+        ? '会员状态没加载出来'
         : !member
           ? checkout.pending ? '正在核对订阅' : '免费版'
           : `${plan === 'permanent' ? '永久会员' : plan === 'yearly' ? '年度会员' : plan === 'monthly' ? '月度会员' : '会员'}${detail?.until ? `（到${day(detail.until)}）` : ''}`;
@@ -599,7 +599,7 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
         <>
           <Plans on={chosen} pick={pick} money={price} off={unavailable} wait={waiting ? '正在查价…' : ''} />
           {missing && !none && <p className="acct-muted" role="status">部分套餐暂时无法加载。<button className="acct-link" type="button" disabled={busy} onClick={() => setAttempt(n => n + 1)}>重新查价</button></p>}
-          {!store.available && <p className="acct-note">{tidy(isNative() ? '暂时还不能开通，请稍后再来。' : '网页付款尚未接入，请稍后再来。')}</p>}
+          {!store.available && <p className="acct-note">{tidy(isNative() ? '暂时还不能开通，请稍后再来。' : '网页上现在还不能付款，请过些日子再来。')}</p>}
           {store.available && !waiting && <p className="acct-fine">{tidy(missing ? `订阅按所选周期自动续费，可在${isNative() ? ` ${cancelAt()}里` /* App 里没有「订阅管理页」 */ : '订阅管理页'}取消。` : store.isTest ? '开发测试购买，不会扣款。' : `按所选的年度或月度自动续费${tryDays > 0 ? '' : `，随时可在${isNative() ? ' ' : ''}${cancelAt()}里取消`}。付款由 ${isNative() ? 'App Store 处理。' : 'Stripe 处理，我们看不到你的卡号。'}`)}</p>}
           {store.available && !waiting && !none && tryDays <= 0 && <Refund note />}
           {tryDays > 0 && <TrialSteps calendar days={tryDays} />}
@@ -623,7 +623,7 @@ function Account({ user, entitlement, onDone, join, plan: want, pick, signIn }: 
       <div className="acct-actions">
         {store.available && <button type="button" className="acct-ghost" disabled={busy} onClick={() => { setNote(null); setLow(true); void checkout.restore(); }}>恢复购买</button>}
         {/* 付了款但服务器还没认成会员时也要能取消：商店里有订阅就给入口 */}
-        {store.manage && (manageable || (!!checkout.pending && !isNative()) || (member && detail?.source === 'huangli' && plan !== 'permanent')) && <button type="button" className="acct-ghost" disabled={busy} onClick={() => void perform(async () => { await store.manage!(); return null; }, '未能打开管理页面，请从原购买渠道管理或取消订阅。')}>管理订阅</button>}
+        {store.manage && (manageable || (!!checkout.pending && !isNative()) || (member && detail?.source === 'huangli' && plan !== 'permanent')) && <button type="button" className="acct-ghost" disabled={busy} onClick={() => void perform(async () => { await store.manage!(); return null; }, '管理页面没打开。当初在哪里买的，就到哪里管理或取消订阅。')}>管理订阅</button>}
         {guest ? <button type="button" className="acct-ghost" disabled={busy} onClick={signIn}>已有账号，登录</button>
           : <button type="button" className="acct-ghost" disabled={busy} onClick={() => (keptParts().length ? setLeaving(true) : void signOut())}>退出登录</button>}
       </div>

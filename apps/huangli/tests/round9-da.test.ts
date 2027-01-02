@@ -98,7 +98,7 @@ describe('Q3 B：宴客赤口、破家日、书点名的伏断同级排后', () 
   it('横天伏断（《禽星易见》点名这件事忌）：开业、嫁娶也进 back', () => {
     const hits = [...eventMonth('2027-01', 'kaiye').days, ...eventMonth('2027-05', 'jiaqu', { bride: '丑', groom: '戌' }).days].filter((d) => d.cautions.some((c) => c.startsWith('这天逢横天伏断')));
     expect(hits.length).toBeGreaterThan(0);
-    for (const d of hits) expect(d.zonghe?.back).toContain('横天伏断（书点名这件事忌）');
+    for (const d of hits) expect(d.zonghe?.back).toContain('横天伏断（书上点名忌这件事）');
   });
   it('等级不变：back 只动排序键第一项', () => {
     const d = mar.find((x) => x.date === '2027-03-04')!;
@@ -109,7 +109,7 @@ describe('Q3 B：宴客赤口、破家日、书点名的伏断同级排后', () 
 
 describe('Q4 C：丧事俗忌只同级排后，次吉一定在平前', () => {
   const mk = (date: string, tier: string, cautions: string[] = []) => ({ date, level: '吉', cautions, zonghe: { tier, key: [0], yes: [], no: [], dengdi: null, why: [] } }) as unknown as AlmanacJudgedData;
-  const YIN = '寅日：彭祖百忌说「寅不祭祀」，下葬、除灵当天一般都要祭拜，留意（只提醒，等级不变）';
+  const YIN = '寅日：彭祖百忌说「寅不祭祀」，下葬、除灵当天一般都要祭拜，心里有个数（只提醒，等级不变）';
   it('v15-B2：1/23 次吉寅日、2/23 平——1/23 照排第一，卡上说介意的用哪天', () => {
     const xs = [mk('2027-01-23', '次吉', [YIN]), mk('2027-02-23', '平')];
     expect(nearFirst(xs, '2027-01-01').map((d) => d.date)).toEqual(['2027-01-23', '2027-02-23']);
@@ -172,9 +172,9 @@ describe('Q6 B：规则变化说明覆盖 1.27.0 以来各版', () => {
   it('k6、k7、k18：搬家 1/14 更早一版是次吉、现在是凶，有说明', () => {
     expect(ruleChangeOf('banjia', '2027-01-14')?.say).toMatch(/^2026年12月黄历更新后，这天从「次吉」改成「凶」：/);
   });
-  it('几次更新的合成一句：「这天在 12 月 X 日以前的版本是 A，几次更新后是 B：主因是……」', () => {
+  it('几次更新的合成一句：「这天在 12 月 X 日以前的版本是 A，几次更新后是 B，主要因为……」', () => {
     const c = ruleChangeOf('zhuangxiu', '2027-01-14');
-    expect(c?.say).toMatch(/^这天在 12 月 \d+ 日以前的版本是「\S+」，几次更新后(升|降)成「\S+」：主因是/);
+    expect(c?.say).toMatch(/^这天在 12 月 \d+ 日以前的版本是「\S+」，几次更新后(升|降)成「\S+」，主要因为/);
     expect(c?.say).not.toMatch(/1\.\d+\.\d+|yuxiaji|规则集/);
   });
   it('详情收在「这天和以前不一样？」折叠里', () => {

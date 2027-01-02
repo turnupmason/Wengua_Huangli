@@ -12,10 +12,10 @@ describe('搜索', () => {
   // 2026-12-25 第 12 组：在日本的人今日页有六曜了（N36），不再说没有收
   it('六曜说在哪看、给《中华择吉》那一段；别的日本历注直说没有收', () => {
     for (const q of ['六曜', '大安', '先胜', '先负', '友引', '佛灭', '仏滅']) {
-      expect(ask(q)).toMatchObject({ hits: [], link: { href: expect.stringContaining(`b=B081&d=dianji%2FB081.md&s=${encodeURIComponent('五、六曜择吉术')}`) }, none: expect.stringContaining('手机时区在日本的，今日页农历那行写着当天是六曜里的哪一个') });
+      expect(ask(q)).toMatchObject({ hits: [], link: { href: expect.stringContaining(`b=B081&d=dianji%2FB081.md&s=${encodeURIComponent('五、六曜择吉术')}`) }, none: expect.stringContaining('手机时区设在日本的，「今日」里农历那行会写当天是六曜里的哪一个') });
       expect(ask(q).none).not.toContain('没有收');
     }
-    for (const q of ['一粒万倍日', '不成就日']) expect(ask(q)).toMatchObject({ hits: [], none: expect.stringContaining('是日本历注，这里没有收') });
+    for (const q of ['一粒万倍日', '不成就日']) expect(ask(q)).toMatchObject({ hits: [], none: expect.stringContaining('是日本历注，不是中国的老黄历') });
   });
   it('花朝、百花生日到古书里的花朝；大安区这类地名不拦', () => {
     for (const q of ['花朝', '花朝节', '百花生日']) expect(ask(q)).toMatchObject({ link: { href: jieHash('花朝') }, none: expect.stringContaining('下一次是2027年3月22日（周一）：给百花过生日、赏花照这天办') });

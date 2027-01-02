@@ -282,7 +282,7 @@ describe('R-YXJ-1V0-009、010 只提醒（d28Tips、xiangjiNote、d28Hun）', ()
   it('Q25 建醮不宜日、Q37 长短星忌开店、Q60 三九月己日、Q62 复日两干、Q63 日游神', () => {
     expect(tips('shezhai', find((x) => x.ganzhi === '丙子'))).toContain('不宜建醮');
     expect(tips('shezhai', find((x) => x.ganzhi === '甲子'))).not.toContain('不宜建醮');
-    expect(tips('anzang', find((x) => x.monthNo === 3 && x.gan === '己'))).toContain('重丧日（这里照《永吉通书》取戊日）');
+    expect(tips('anzang', find((x) => x.monthNo === 3 && x.gan === '己'))).toContain('把三月、九月的己日算作重丧日，忌办丧事；《永吉通书》算的是戊日');
     expect(tips('anzang', find((x) => x.monthNo === 1 && x.gan === '庚'))).toContain('复日');
     expect(tips('anzang', find((x) => x.monthNo === 1 && x.gan === '甲'))).not.toContain('复日');
     expect(tips('banjia', find((x) => x.ganzhi === '癸巳'))).toContain('日游神');
@@ -334,7 +334,8 @@ describe('R-YXJ-1V0-011 坐山只提醒（xiangzhu）、R-YXJ-1V0-012 说明', (
   });
   it('Q72 大殓吉时三书并列；Q79 安床建平收', () => {
     const f = find((x) => x.ganzhi === '乙丑');
-    expect(d28Say('rulian', f).join('')).toContain('《中华择吉》卯、辰时；官修《协纪辨方书》卷三十五日出');
+    expect(d28Say('rulian', f).join('')).toContain('《中华择吉》卯、辰时；官修《协纪辨方书》日出');
+    expect(d28Say('rulian', find((x) => x.ganzhi === '丙寅')).join('')).toContain('《中华择吉》《协纪辨方书》都说子、亥时'); // 先后写法不同不算两说
     expect(d28Say('anchuang', find((x) => x.jianchu === '平')).join('')).toContain('只忌破日');
     expect(d28Say('anchuang', find((x) => x.jianchu === '成')).join('')).not.toContain('只忌破日');
   });

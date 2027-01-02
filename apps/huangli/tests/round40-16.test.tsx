@@ -93,13 +93,13 @@ describe('N36h-5 除夕、初一不放假的地方，不说「店多半早关」
   }, 60_000);
   it('除夕、初一那句旧俗提醒：详情、分享、日历三处都不说多数人放假', async () => {
     const { plainCaution } = await import('../src/domain/plain'), { nianSay } = await import('../src/domain/almanacShared');
-    const raw = ['民间习俗：除夕多数人放假、在家团圆，能改期的另挑一天（只提醒，等级不变）', '民间习俗：正月初一（春节）多数人放假、走亲访友，能改期的另挑一天（只提醒，等级不变）'];
+    const raw = ['民间习俗：除夕多数人放假、在家团圆，能改期的另挑一天（只提醒，等级不变）', '民间习俗：正月初一（春节）多数人放假、忙着拜年，能改期的另挑一天（只提醒，等级不变）'];
     go('Asia/Shanghai', '2027-01-20T10:00:00');
     expect(raw.map(plainCaution).every((x) => x.includes('多数人放假'))).toBe(true);
     go('Asia/Tokyo', '2027-01-20T10:00:00');
     expect(raw.map(plainCaution).join()).not.toMatch(/放假/);
     expect(raw.map(plainCaution)[0]).toContain('除夕多在家团圆');
-    expect(raw.map(nianSay)[1]).toContain('正月初一（春节）多走亲访友');
+    expect(raw.map(nianSay)[1]).toContain('正月初一（春节）多忙着拜年');
   });
   it('装修：国内过年停工，国外照样干', async () => {
     const { addWork, renoGuess } = await import('../src/services/reno');

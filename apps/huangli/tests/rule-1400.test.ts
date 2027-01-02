@@ -64,8 +64,8 @@ describe('R-YXJ-2D0-001 婚嫁组合 A', () => {
   it('合婚提示：婚凶年、太岁冲只作提醒；对谁不利的月份降一等', () => {
     const s = hunNoteOf('2027-03', { bride: '辰', groom: '寅' });
     // 第八轮第二轮 share#6（T3.7）改说人话。原断言：「婚凶年、太岁冲只作提醒，同样等级的日子排在后面」「对谁不利的月份里的日子降一等」
-    expect(s).toContain('逢宜缓、太岁冲的年份照样能办，只在同样好的日子里排在后面');
-    expect(s).toContain('对谁不利的月份里的日子差一些');
+    expect(s).toContain('碰上要缓一缓、太岁冲的年份照样能办；日子一样好的，先挑别的年份');
+    expect(s).toContain('落在不利月份里的日子差一些');
   });
 });
 
@@ -141,7 +141,7 @@ describe('R-YXJ-2D0-006 同级排后、最近的日子', () => {
     expect(tipKind('民间习俗：除夕多数人放假、在家团圆，能改期的另挑一天（只提醒，等级不变）')).toBe(null);
     expect(z('qiyue', '2027-02-05').key[0]).toBeLessThan(0);
     expect(judgeAs('jisi', '2027-02-05').cautions.some((x) => x.includes('多数人放假'))).toBe(false);
-    expect(judgeAs('qiyue', '2027-02-06').cautions).toContain('民间习俗：正月初一（春节）多数人放假、走亲访友，能改期的另挑一天（只提醒，等级不变）');
+    expect(judgeAs('qiyue', '2027-02-06').cautions).toContain('民间习俗：正月初一（春节）多数人放假、忙着拜年，能改期的另挑一天（只提醒，等级不变）');
   });
   it('F30：开业逢鬼月再排后一位；冲主事人、本命日给 back', () => {
     expect(judgeAs('kaiye', '2027-08-20').cautions.some((x) => x.startsWith('民间习俗：农历七月'))).toBe(true);
@@ -230,7 +230,7 @@ describe('第八轮 F04：规则变化表、分享带版本', () => {
   });
   it('详情给一句「这天在某月更新后从 X 改成 Y」，不出版本号', () => {
     const c = ruleChangeOf('zhuangxiu', '2027-01-14');
-    expect(c?.say).toMatch(/^(2026年12月黄历更新后，这天(不按你家算时)?从「\S+」改成「\S+」：|这天(不按你家算时)?在 12 月 \d+ 日以前的版本是「\S+」，几次更新后[升降]成「\S+」：主因是)/); // 第九轮 X2；D-0037 Q6 几次更新合成一句
+    expect(c?.say).toMatch(/^(2026年12月黄历更新后，这天(不按你家算时)?从「\S+」改成「\S+」：|这天(不按你家算时)?在 12 月 \d+ 日以前的版本是「\S+」，几次更新后[升降]成「\S+」，主要因为)/); // 第九轮 X2；D-0037 Q6 几次更新合成一句
     expect(c?.say).not.toMatch(/1\.\d+\.\d+|yuxiaji|规则集/);
     const g = ruleChangeOf('zhuangxiu', '2027-01-14', undefined, { gz: '甲子' });
     expect(g?.general).toBe(true);
@@ -271,7 +271,7 @@ describe('第八轮 T4.3：升降几步合成一句', () => {
   it('竖造（我家庚午、坐巽）2027-03-11：好的、不好的各一句，结果只说一次，不出「降一等成」', () => {
     const d = eventMonth('2027-03', 'xiuzao', undefined, { gz: '庚午', shan: '巽' }).days.find((x) => x.date === '2027-03-11')!;
     const s = tierOneLine(d);
-    expect(s).toMatch(/^几部书合看本是「平」；不好的：.+；最后是「凶」$/);
+    expect(s).toMatch(/^几部书合着看本来是「平」；不好的：.+；最后是「凶」$/);
     expect(s).not.toMatch(/降一等成|升一等成|不再往下降/);
     expect(s.match(/最后是/g)).toHaveLength(1);
   });

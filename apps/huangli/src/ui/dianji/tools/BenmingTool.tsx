@@ -194,7 +194,7 @@ export default function BenmingTool() {
           const ymd = (d: string) => (d.slice(0, 4) === String(r.year) ? md(d) : `${Number(d.slice(0, 4))}年${md(d)}`);
           const oy = otherYear(ran.birth, res.gz);
           // D-0047 第 54 条：农历生年（虚岁、正月初一算属什么）照填的那个公历日查，不按出生地换北京时间；属相按立春那一刻仍是全站的口径。海外出生的说一句
-          const ageNote = ran.tz ? '（农历生年照填的出生那天查，不换成北京时间）' : '';
+          const ageNote = ran.tz ? '（农历生年按当地出生那天算）' : '';
           const alt: Jia | undefined = oy ? { single: true, elders: [{ name: '你', year: oy }] } : undefined;
           const altSay = noHour(ran) ? `${who}生在立春那天，几点出生决定${shu(yearGz(ran.birth, '00:00')!)}还是${shu(yearGz(ran.birth, '23:59')!)}；没填时刻，先按${shu(res.gz)}看。` : !alt ? '' : `${who}在${lichunSay(ran.birth, res.gz, oy!)}。这一页照老黄历按${shu(res.gz)}看；按${shu(gzOfYear(oy!))}看，这一年${fanTaisui(alt, zhi, now.date).length ? '犯太岁' : taisuiLight(alt, zhi, now.date).length ? LIGHT_SAY : '不犯太岁'}。`;
           const adult = r.age === null || (r.age > 19 && r.age < 80), kid = r.age !== null && r.age <= 19;
@@ -212,7 +212,7 @@ export default function BenmingTool() {
               <Answer
                 tone={ts || light.length /* 第十轮 p32-8：较轻的也不用绿边 */ ? 'ping' : 'ji'}
                 head={ts === '值' ? `${r.year}年是${who}的本命年` : `${r.year}年：${who}${ts === '冲' ? '冲太岁' : light.length ? LIGHT_SAY : '不犯太岁'}`} /* 第十轮 p13-10：「值计都」没人看得懂，星名放到下面那一行 */
-                say={`${ts ? '老说法里这一年做事宜稳当些，别的照常。' : light.length ? '不用怕，比本命年、冲太岁轻得多，照常过。' : '太岁这一年不用担心，照常过就好。'}`}
+                say={`${ts ? '老说法里这一年做事宜稳当些，别的照常。' : light.length ? '不用怕，比本命年、冲太岁轻得多，照常过。' : '这一年不用担心太岁，照常过就好。'}`}
                 rows={[
                   ['太岁', ts ? tidy(ts === '值' ? `${shu(res.gz)}的人逢${shu(r.yearGz)}年，也叫「值太岁」` : `${shu(res.gz)}和${shu(r.yearGz)}年正好相冲`) : light.length ? <>轻微不合<small>{tidy(`${shu(res.gz)}和${shu(r.yearGz)}年民间算「相${light[0].kind}」（也叫${light[0].kind}太岁），比值太岁、冲太岁轻`) /* 第八轮 P10（k22 x6）：和今日页同一说法 */}</small></> : <>不犯<small>{tidy('不值、不冲，也不刑、害、破')}</small></>],
                   ['这一年怎么过', r.star ? <>{life.map(([k, v]) => <span key={k} style={{ display: 'block' }}>{tidy(`${k}：${v}`)}</span>)}<small>{tidy(`这年值年的是${starSay(r.star.name)}（九颗星轮着值年${oy ? `；这一格按岁数排，岁数从正月初一算，虚岁 ${r.age}` : ''}）`)}</small></> : !ran.sex ? <><span className="alm-place-pick sd-pick bm-sex">{(['男', '女'] as const).map((s) => <button key={s} type="button" onClick={() => { const f = { ...ran, sex: s }; setForm(f); run(f); } /* 第十一轮 p04-N7：漏选男女的在结果里直接点，不拦（第十轮 p06-N5），也不用回到表单再算一次 */}>{s}</button>)}</span><small>{tidy('点一下，多看这一年要留意什么')}</small></> : <>书里没说<small>{tidy(r.age !== null && r.age < 11 ? '值年星从 11 岁起排' : '值年星排到 99 岁')}</small></>],
@@ -244,7 +244,7 @@ export default function BenmingTool() {
                 <h4>值年星</h4>
                 {r.star ? (
                   <>
-                    <p>{tidy(`《玉匣记》说人从 11 岁起每年由九颗星之一「值年」，男女排法不同，九年一轮。${oy ? '书上只按岁数排，没说哪天换岁；这里照平常说的虚岁，正月初一长一岁。' : ''}${r.year}年${who}虚岁 ${r.age}${ageNote}，${ran.sex}命值「${starSay(r.star.name)}」。${/书上/.test(r.star.say) ? '' : '书上说：'}${adult ? r.star.say : noWed(r.star.say)}`)}</p>
+                    <p>{tidy(`《玉匣记》说人从 11 岁起每年由九颗星之一「值年」，男女排法不同，九年一轮。${oy ? '岁数按虚岁算，正月初一长一岁。' : ''}${r.year}年${who}虚岁 ${r.age}${ageNote}，${ran.sex}命值「${starSay(r.star.name)}」。${/书上/.test(r.star.say) ? '' : '书上说：'}${adult ? r.star.say : noWed(r.star.say)}`)}</p>
                     {r.star.yuan && <p>{tidy(`原话：「${adult ? r.star.yuan : r.star.yuan.replace(/，婚姻嫁娶.*$/, '')}」。`) /* 孩子、八十以上的老人：说婚事的那半句不引 */}</p>}
                     <p>{tidy(`燃灯祈福的老规矩：每月农历${r.star.day}这颗星下界，用${r.star.paper}纸写牌位，点灯 ${r.star.lamps} 盏，朝${r.star.face}拜。是旧时民俗，图个心安就好。`)}</p>
                   </>
@@ -267,7 +267,7 @@ export default function BenmingTool() {
                   </table>
                 </div>
               </More>
-              <More title="吉星这一年、每月到哪">
+              <More title="吉星这一年、每个月各到哪一边">
                 <p>{tidy(`按${who}的生年天干推出带干支的禄（福禄）、马（奔走）、贵人（贵人相助，每人有两位，各看各的），再用这一年、各月的干支放在正中飞，看落到哪一方。《协纪辨方书》说这几颗星飞到房子坐向的那一方，动土、下葬、安床、入宅都吉。`)}</p>
                 <ul className="dj-list">
                   {r.zhen.map((z, i) => <li key={i}>{tidy(`${z.name}（${z.gz}）到${fang(z.gong)}。`)}</li>)}

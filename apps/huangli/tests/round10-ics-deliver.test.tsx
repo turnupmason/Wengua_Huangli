@@ -52,7 +52,7 @@ it('批量准备期间重复点击只生成一份，失败后能重试', async (
   fireEvent.click(button);
   expect(days).toHaveBeenCalledTimes(1);
   fail();
-  expect((await ui.findByRole('status')).textContent).toContain('请稍后重试');
+  expect((await ui.findByRole('status')).textContent).toContain('过一会儿再试');
   expect(button.disabled).toBe(false);
   fireEvent.click(button);
   await ui.findByText(/已下载/);

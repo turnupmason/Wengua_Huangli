@@ -98,7 +98,7 @@ describe('K6 搜索对上事项', () => {
     expect(searchEvents('入殓').hits[0].note ?? '').not.toContain('都看「安葬」');
   });
   it('x18：典籍搜「三娘煞」给说明，不截成「三娘」引到不相干的句子', () => {
-    expect(searchNotes('三娘煞')[0]).toContain('民间婚嫁俗忌');
+    expect(searchNotes('三娘煞')[0]).toContain('民间结婚的忌讳');
     expect(suggestCandidates(['三娘煞'])).not.toContain('三娘');
     expect(suggestCandidates(['正月开市'])).toContain('正月 开市'); // 别的词照旧截短
   });

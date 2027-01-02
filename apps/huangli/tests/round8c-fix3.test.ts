@@ -69,7 +69,7 @@ describe('H1：免费八字合婚先列最近能办的月份（k11：男 1998 �
   // 第九轮 T5（k11-B2）：婚凶年只提醒后，书上大利月不再跳到 2032，2027 年就有（注明这年新人宜缓）
   it('书上大利月不跳过婚凶年：2027 年就有', () => {
     expect(r.plan.bestAt[0].startsWith('2027')).toBe(true);
-    expect(r.plan.best[0]).toContain('有老讲究说这年新人宜缓');
+    expect(r.plan.best[0]).toContain('有老讲究说这年别急着结婚');
   });
   it('分享（还没一天天核对时）先说大利月（2027 年起）', () => {
     const w = hehunWhen(r.plan);
@@ -86,7 +86,7 @@ describe('H2：剃头丁日两句合一，不写卷数', () => {
     expect(aotouTitou('《鳌头通书》卷三剃头篇忌丙丁、建破、十五', day)).toBe('');
     const cs = detailCautions(day, 'titou').map((c) => c.text);
     expect(cs.join('|')).not.toMatch(/卷三|剃头篇说不宜/);
-    expect(day.ji.map((x) => plainYxj(x))).toContain('忌丁火日（彭祖百忌说丁日不宜剃头，古书说头上会生疮；《鳌头通书》剃头篇也说丁日不宜）');
+    expect(day.ji.map((x) => plainYxj(x))).toContain('这天是丁日，彭祖百忌说不宜剃头，怕头上生疮；《鳌头通书》也说不宜');
   });
   it('丙日、建破、十五照说，不带卷数', () => {
     expect(aotouTitou('《鳌头通书》卷三剃头篇忌丙丁、建破、十五', { ganzhi: '丙寅', jianchu: '满', lunarLabel: '冬月初十' })).toBe('这天是丙日，《鳌头通书》剃头篇说不宜剃头');

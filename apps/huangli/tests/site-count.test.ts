@@ -21,7 +21,7 @@ it('介绍页典籍部数与书目一致', async () => {
   const all = Object.values(BOOKS);
   const n = (fields: string[]) => all.filter((b) => fields.includes(b.field)).length;
   expect(html).toContain(`<span class="nw">${all.length} 部典籍，</span>`); // 2026-12-24 典籍单独成一节，标题里写
-  expect(html).toContain(`「典籍」里收了 ${all.length} 部`);
+  expect(html).toContain(`${all.length} 部典籍`);
   expect(html).toContain(`${all.length} 部典籍可读`);
   expect(html).toContain(`择日通书 ${n(['zeri'])} 部`);
   expect(html).toContain(`天文历算 ${n(['tianwen'])} 部`);

@@ -29,7 +29,7 @@ describe('第 1 点：《鳌头通书》专门名单与逐日表合成一票', (
     const dz = duizhaoOf('2027-01-23', 'yanke');
     const ao = dz.books.find((b) => b.id === 'aotou')!;
     expect(ao.one).toBe(true);
-    expect(ao.note).toContain('同一部书只算一票');
+    expect(ao.note).toContain('名单上面已经列了；它的逐日表说这天可以，以名单为准');
     expect(bookVote(ao, dz.books)).toBe('merged');
     const z = day('manyue', '2027-01-23').zonghe!;
     expect([...z.yes, ...z.no]).not.toContain('鳌头通书');
@@ -63,8 +63,8 @@ describe('第 2 点：《董公》干支细判点名的事记票，「百事皆�
   it('只笼统说吉的那天（签约 2027-01-20 己亥「诸事可用」）：不算票，页面如实说没算票（unvoted）', () => {
     const dong = duizhaoOf('2027-01-20', 'qiyue').books.find((b) => b.id === 'dong')!;
     expect([dong.verdict, dong.xi]).toEqual(['未提', '宜']);
-    expect(dong.note).toContain('没点名这件事，不算票');
-    expect(day('qiyue', '2027-01-20').zonghe!.unvoted).toContain('没点名这件事');
+    expect(dong.note).toContain('没说到这件事，没算进去');
+    expect(day('qiyue', '2027-01-20').zonghe!.unvoted).toContain('没说到这件事');
     // 同一句点名的事（修造「起造营为百事皆吉」）记票
     expect(duizhaoOf('2026-12-27', 'xiuzao').books.find((b) => b.id === 'dong')!.verdict).toBe('宜');
   });
@@ -73,7 +73,7 @@ describe('第 2 点：《董公》干支细判点名的事记票，「百事皆�
 describe('第 3 点：只写「破土」不算赞成安葬；另加入殓、出殡（移柩）', () => {
   it('安葬 2027-01-15：书里只宜「破土」的不算说可以，平→凶；说忌破土的照算', () => {
     const dz = duizhaoOf('2027-01-15', 'anzang');
-    expect(dz.books.some((b) => b.note?.includes('没写「安葬」，不算说可以安葬'))).toBe(true);
+    expect(dz.books.some((b) => b.note?.includes('没写「安葬」，不能算它说可以安葬'))).toBe(true);
     expect(dz.books.every((b) => b.verdict !== '宜' || b.hits.some((h) => h.includes('安葬')))).toBe(true);
     expect(day('anzang', '2027-01-15').zonghe!.tier).toBe('凶');
   });

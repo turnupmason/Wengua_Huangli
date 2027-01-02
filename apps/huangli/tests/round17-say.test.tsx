@@ -27,7 +27,7 @@ describe('第 8 条：宝宝日课客户单家用版印冲家里人与胎神，�
     expect(gz[1]).toBe('未');
     expect(chongNamedLine(c, 'bairi', '2027-02-21', gz, true)).toMatch(/公公（属牛）当天也留意$/);
     expect(chongNamedLine(c, 'bairi', '2027-02-21', gz, false)).not.toContain('公公');
-    expect(chongNamedLine(c, 'bairi', '2027-02-21', gz, false)).toBe('冲牛（乙丑、丁丑正冲），煞西，属牛 31、43 岁者当天宜谨慎'); // 第八轮 K13-4、R12（x19-T2）：和今日页同一套正冲名单
+    expect(chongNamedLine(c, 'bairi', '2027-02-21', gz, false)).toBe('冲牛（乙丑、丁丑正冲），煞西，属牛 31、43 岁的人当天多留意'); // 第八轮 K13-4、R12（x19-T2）：和今日页同一套正冲名单
   });
   it('换一套：只有婆婆（属兔）的家，冲兔的日子家用版点名婆婆', () => {
     const c2 = { ...c, family: [{ name: '婆婆', gz: '癸卯' }] } as Commission;
@@ -49,7 +49,7 @@ describe('第 11 条：出行页顶「能改期的挑个好日子；日子定了
     expect(CHUXING_LEAD).toBe('能改期的挑个好日子；日子定了的，挑个好时辰。');
     const p = pickSource;
     expect(p).toMatch(/: CHUXING_LEAD \/\* D-0024 第 11 点；D-0035 F45/); // D-0035 F45：签约也照出行说
-    expect(p).toContain("'看病听医院安排，不必择时。'");
+    expect(p).toContain("'看病听医院安排，不用挑时辰。'");
     expect(p).toContain("'这天不算好日子；这天签的，挑下面的好时辰。'"); // 第十一轮裁决：照常去只给 goAnyway 名单，签约不在内
     expect(p).not.toMatch(/出门'\}的日子定了就照常去/);
   });
@@ -59,7 +59,7 @@ describe('第 17 条：三娘煞只在纳采、嫁娶提醒一句，不改等级
   it('每月初三、初七、十三、十八、廿二、廿七；只对 jiaqu、dinghun', () => {
     for (const d of SANNIANG_DAYS) {
       expect(sanniangSay(`十一月${d}`, 'jiaqu')).toContain(`这天是农历${d}`);
-      expect(sanniangSay(`闰六月${d}`, 'dinghun')).toContain('这是民间讲究，不影响等级和先后');
+      expect(sanniangSay(`闰六月${d}`, 'dinghun')).toContain('这是民间讲究，介意的另挑一天');
       expect(sanniangSay(`十一月${d}`, 'banjia')).toBe('');
     }
     for (const d of ['初二', '初八', '十二', '十九', '廿三', '廿八', '二十', '三十']) expect(sanniangSay(`十一月${d}`, 'jiaqu')).toBe('');
@@ -68,8 +68,8 @@ describe('第 17 条：三娘煞只在纳采、嫁娶提醒一句，不改等级
   it('不进俗忌（sujiDay 认的 cautions），说法和典籍搜索一致', () => {
     const s = sanniangSay('腊月十三', 'jiaqu');
     expect(sujiDay([s])).toBe(false);
-    expect(s).toContain('不影响等级和先后');
-    expect(searchNotes('三娘煞')[0]).toMatch(/收录的古书里没有这个说法；这里挑日子不按它算（等级、先后都不变），选纳采、嫁娶的日子碰上这几天会提醒一句/);
+    expect(s).toContain('介意的另挑一天');
+    expect(searchNotes('三娘煞')[0]).toMatch(/典籍里的古书没有这个说法。选订婚、结婚的日子碰上这几天，这里会提醒一句/);
   });
   it('选日子详情、日课单候选卡各提醒一句', () => {
     expect(pickSource).toContain('{sanniangSay(j.lunarLabel, ev) && <p className="alm-why-note alm-sanniang">');

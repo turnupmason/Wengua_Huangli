@@ -135,9 +135,9 @@ export default function ChuxingTool() {
   const [to, other] = [fwd[0], bwd[0]].filter((x) => !!x).sort((a, b) => shyLast(a, b) || lvOf(b.t) - lvOf(a.t) || Math.abs(a.n) - Math.abs(b.n));
   const swapSay = (x: Swap) => `${md(x.d)}（${x.t}）`, better = to && lvOf(to.t) < 2 ? fwd.find((x) => x !== to && !x.shy && lvOf(x.t) > 1 && x.n <= 16) : undefined;
   // 叫人改到的那天自己也逢忌：近处没有别的了，直说；另一头的只在不逢忌、不太远时补一句
-  const toSay = !to ? '' : `${to.shy ? `近处只有${md(to.d)}能改，那天也逢${to.shy}，介意的再往后挑。` : ''}${better ? `更好的是${swapSay(better)}。` : ''}${other && !other.shy && other.n <= 16 ? `${swapSay(other)}也可以。` : ''}`;
+  const toSay = !to ? '' : `${to.shy ? `近期能换的只有${md(to.d)}，那天也逢${to.shy}，介意的再往后挑。` : ''}${better ? `更好的是${swapSay(better)}。` : ''}${other && !other.shy && other.n <= 16 ? `${swapSay(other)}也可以。` : ''}`;
   // 逢忌的这天：近处有一样好、不逢的就说是哪天，没有的不劝人换
-  const yangSay = to ? `没定的可以换到${swapSay(to)}` : seen && !aheadQ.error && !back.failed ? '近处没有更合适的，照常走就好' : ''; // 没查到的不说「没有」
+  const yangSay = to ? `没定的可以换到${swapSay(to)}` : seen && !aheadQ.error && !back.failed ? '近期没有更合适的日子，照常走就好' : ''; // 没查到的不说「没有」
   // 除夕本身能走的，单说一句：赶着回家的走那天，和选日子同一句（r22b-1）
   const eve = (() => { for (let k = 0; more && k < 16; k++) { const d = addDay(ran.date, k + 1), t = (k < 8 ? next1 : next2).tierOn('chuxing', k % 8); if (t && !t.none && /吉/.test(t.tier) && hrs.now!.yearEnd('', d) && !hrs.now!.yearEnd('', addDay(d, -1))) return dayGz(d)[1] === hit ? '' : md(d); /* 除夕正好冲你的不说「也是好日子」 */ } return ''; })();
   // 几点出门：和定好日子那张卡、前一晚的提醒同一句（homePlan bestHour），避开几点和今日页时辰盘「长途避」同一份（goodHours v），这里不另挑（r07-N1、r08-N1）
@@ -193,7 +193,7 @@ export default function ChuxingTool() {
         </div>
         <BadTime t={form.time} />
       </Form>
-      <Live say={res ? (tier ? `这天出行${tier.tier}` : off ? '这天出行的结论没取到' : '') : ''} />
+      <Live say={res ? (tier ? `这天出行${tier.tier}` : off ? '这天出行的结论没加载出来' : '') : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
         {res && ran && words.now && (() => {
           const { flatGo, goodSay, noFlat } = words.now;
@@ -250,13 +250,13 @@ export default function ChuxingTool() {
               {ready && fine.length > 0 && <section>
                 {/* 钟点不同，顺的方向也不同：标题就写明按几点（App-66） */}
                 <h3 className="dj-h">{tidy(r.hour ? `${shiList(r.hour)}出发，八个方向` : '这天八个方向')}</h3>
-                <p className="dj-scope">{tidy(`讲究方向的人才看，不讲究的照常走。${r.hour ? '换个钟点出发，顺的方向也会变。' : ''}`)}</p>
+                <p className="dj-scope">{tidy(`不讲究方向的，照常走。${r.hour ? '换个钟点出发，顺的方向也会变。' : ''}`)}</p>
                 <Compass res={r} />
                 <p className="dj-scope">{tidy(`这里说的是走远路往哪边。${r.hour ? '' : '几点走往哪边，看下面「十二个时辰出门往哪边」。'}「今日」里说的出门先朝哪边，只管头几步，${r.hour ? '不看几点走' : '已避开这里标「不宜」的方向'}；「煞」是这天冲煞在哪边，和走哪边是两套说法。`)}</p>
               </section>}
               <More title="各部古书怎么说这一天">
                 <p>{tidy(`${Number(res.date.slice(0, 4))}年${md(res.date)}，农历${res.lunarText}，${res.dayGz}日。`)}</p>
-                <h4>{tidy(`出行专书另有一说，仅供参考：${bookSay(good, bad)}`)}</h4>{/* 第十轮 p04-5：专书说法和大字口气相反时，放在结论卡里不知听哪句，收到这里 */}
+                <h4>{tidy(`讲出行的书里另有一说，仅供参考：${bookSay(good, bad)}`)}</h4>{/* 第十轮 p04-5：专书说法和大字口气相反时，放在结论卡里不知听哪句，收到这里 */}
                 <p>{tidy(`${good.join('，')}${good.length && bad.length ? '；但' : ''}${bad.join('，')}。`)}</p>
                 <h4>{tidy(`诸葛出行图：「${km.name}」日`)}</h4>
                 <p>{tidy(`《玉匣记》里托名诸葛亮的出行日表，按农历月分三张图，这天看${km.yuan}图，叫「${km.name}」，${km.good ? '吉' : '不宜出门'}：${km.say}。另一部书《永吉通书》认为这张图多不准。`)}</p>

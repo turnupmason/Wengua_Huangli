@@ -150,8 +150,8 @@ export function AskDaily({ plain = false }: { /** 没填生日、刚办完一件
   if (cal && left < 4 && left > -15) return <a className="fm-daily" href="#/tixing?to=day">{tidy(left < 0 ? '日历里每天那句说完了，再放 30 天' : `日历里每天那句放到${Number(cal.to.slice(5, 7))}月${Number(cal.to.slice(8))}日，再放 30 天`)}<span className="go" aria-hidden="true"> ›</span></a>;
   if (other) return (
     <div className="fm-remind" role={other.done ? 'status' : 'group'} aria-label={other.done ? undefined : '另外说一声'}>
-      <p>{tidyUser(other.done ? other.say : `好，每天那句不说。${other.say}，到时说一声？`)}{other.done && other.say === NO_NOTIFY && <SettingsLink />}</p>
-      {other.done ? <a href={`#/tixing?to=${other.set.ta ? 'ta' : 'birth'}`}>{withGo('看看、改改')}</a> : <><button type="button" className="is-main" onClick={() => void remind().then(async (m) => setOther({ ...other, done: true, say: (await m.turnOn(other.set)) ? '好，到时说一声。' : m.NO_NOTIFY }), () => {})}>好</button><button type="button" className="is-quiet" onClick={() => setOther(undefined)}>不用</button></>}
+      <p>{tidyUser(other.done ? other.say : `好，每天那句就不说了。${other.say}，到时提醒你？`)}{other.done && other.say === NO_NOTIFY && <SettingsLink />}</p>
+      {other.done ? <a href={`#/tixing?to=${other.set.ta ? 'ta' : 'birth'}`}>{withGo('看看、改改')}</a> : <><button type="button" className="is-main" onClick={() => void remind().then(async (m) => setOther({ ...other, done: true, say: (await m.turnOn(other.set)) ? '好，到时候提醒你。' : m.NO_NOTIFY }), () => {})}>好</button><button type="button" className="is-quiet" onClick={() => setOther(undefined)}>不用</button></>}
     </div>
   );
   if (!st) return null;

@@ -176,7 +176,7 @@ export const readable = (t: string) =>
     // 第十一轮 r08-5：「吸取了令他受益匪浅的教训」不知道「他」是谁
     .replace(/吸取了令(?:他|她)受益匪浅的教训/, '从长辈那里学到受用的道理')
     // 第五轮 I-16：「做梦者通常正在接受心理治疗」读着像在说用户
-    .replace('（做梦者通常正在接受心理治疗）', '（书里这一说多举接受心理治疗的人为例）')
+    .replace('（做梦者通常正在接受心理治疗）', '（书里这一条，多半拿正在接受心理治疗的人举例）')
     .replace(/\s*→\s*/g, '，引申为')
     .replace(/\//g, '、')
     .replace(/[；，]\s*$/, '。');
@@ -448,7 +448,7 @@ export function zgPlain(e: ZhougongEntry, baihua: Record<string, string> = {}, m
     const now = seasonNow(month);
     return `${sj[0]}梦见${e.xiang}是吉，${sj[1]}是凶；现在是${now}天，按这句${sj[0].includes(now) ? '偏吉' : '偏不吉'}。`;
   }
-  if (ZG_UNCLEAR.has(e.ju)) return `这句有的字意思不明，暂不解释${ZG_UNCLEAR_NOTE[e.ju] ? `（${ZG_UNCLEAR_NOTE[e.ju]}）` : ''}。`;
+  if (ZG_UNCLEAR.has(e.ju)) return `这句有几个字意思不明，没法解释${ZG_UNCLEAR_NOTE[e.ju] ? `（${ZG_UNCLEAR_NOTE[e.ju]}）` : ''}。`;
   const own = baihua[zgKey(e)];
   // 「很吉利。」这类太省的白话，带上梦见的是什么（第四轮 I-62）
   if (own) return [...own].length <= 5 ? `梦见${XIANG_NOW[zgRead(e).xiang.replace(/者$/, '')] ?? zgRead(e).xiang.replace(/者$/, '').replace(/^见/, '')}，${own}` : own;

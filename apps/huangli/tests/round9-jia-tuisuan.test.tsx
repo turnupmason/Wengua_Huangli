@@ -73,7 +73,7 @@ describe('合婚（I-16、I-22、I-25、I-26）', () => {
   it('I-26：女方带阴差阳错时，「没有婚姻忌讳」一句点明女方另有提示', () => {
     const r = hehun({ y: 1998, m: 9, d: 2, hh: null }, { y: 2000, m: 5, d: 18, hh: null }, tables, 2026, '2026-12-09');
     expect(r.items.find((i) => i.method === '阴差阳错')!.verdict).toBe('凶');
-    expect(r.summary).toContain('缺时刻的一方只核对了日柱（女方个人另有一条提示）');
+    expect(r.summary).toContain('没填时辰的那一位只看了生日（女方个人另有一条提示）');
     expect(r.items.find((i) => i.method === '生日里的婚姻忌讳')!.short).toContain('女方个人另有一条提示');
   });
   it('I-16：降一等的年份写明原本上吉、次吉仍可办；I-22：最近能办的按时间取，书里「也可以」的不降等月份更近的也算', () => {
@@ -128,7 +128,7 @@ describe('做七、论日、起名、坐向', () => {
     localStorage.clear();
     expect(trialNote('qiming', false)).toMatch(/^免费 1 次，当天随便改/);
     const used = trialNote('nianjing', true, true);
-    expect(used).toContain('已用完');
+    expect(used).toContain('1 次用完了');
     expect(used).not.toContain('随便改');
     expect(trialNote('jiemeng', true, true)).toContain('明天再来');
   });
@@ -217,7 +217,7 @@ describe('坐向工具说法（I-29、I-33）', () => {
   it('I-29：室内装修不说「已经是上吉，不再往上升」；别的事照旧', async () => {
     const { zxSteps } = await import('../src/ui/dianji/Tools');
     const st = ['和你很合（三合），但已经是「上吉」，不再往上升'];
-    expect(zxSteps(st, 'zhuangxiu')[0]).toBe('和你很合（三合），但室内装修按老规矩不因生肖相合升等');
+    expect(zxSteps(st, 'zhuangxiu')[0]).toBe('和你很合（三合），但按老规矩，室内装修不会因为生肖相合就算高一等');
     expect(zxSteps(st, 'dongtu')[0]).toBe(st[0]);
   });
   it('I-33：相合的时辰没进推荐的说清为什么', async () => {
@@ -225,7 +225,7 @@ describe('坐向工具说法（I-29、I-33）', () => {
     const win = '辰巳午未申酉戌';
     expect(notRecWhy({ zhi: '辰', bad: ['旬中空亡：嫁娶上任等忌（本事所忌）'] }, new Set(), new Set(), win)).toBe('（逢旬中空亡，这件事忌）');
     expect(notRecWhy({ zhi: '丑' }, new Set(), new Set(), win)).toBe('（不在 7–21 点里）');
-    expect(notRecWhy({ zhi: '午' }, new Set(), new Set(['午']), win)).toBe('（这天古书说这个时辰勿取）');
+    expect(notRecWhy({ zhi: '午' }, new Set(), new Set(['午']), win)).toBe('（古书说这天别用这个时辰）');
     expect(notRecWhy({ zhi: '午' }, new Set(['午']), new Set(), win)).toBe('');
   });
 });

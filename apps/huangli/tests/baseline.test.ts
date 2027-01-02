@@ -810,7 +810,7 @@ describe('1.27.0：第六轮裁决（D-0023，R-YXJ-1Q0-001～010）；变化都
         n++;
         const why = ds[i].zonghe!.why;
         const soft = why.some((w) => /^(月忌日|杨公忌日)：/.test(w)) || yg62(d);
-        const cap = why.includes('这件事的时段里没有能用的时辰，最多算「平」');
+        const cap = why.some((w) => /^(?:这件事的时段|办这件事的钟点)里没有能用的时辰，最多算「平」$/.test(w));
         const wg = why.some((w) => /^(往亡|气往亡|归忌)\S*日（/.test(w)) && (id !== 'chuxing' || why.some((w) => /气往亡\S*日（/.test(w))) && (id !== 'banjia' || why.some((w) => /(气往亡|归忌)\S*日（/.test(w)));
         if (cap) expect(now[i], `${id} ${d}`).toBe('P');
         else if (soft) expect(Z.indexOf(now[i]) < Z.indexOf(was[i]), `${id} ${d} 变好`).toBe(true);
@@ -860,7 +860,7 @@ describe('1.28.0：第七轮裁决（D-0024，R-YXJ-1R0-001～018）；变化都
         const r = [
           dz.books.some((b) => b.one) && '鳌头合票',
           dz.books.some((b) => b.id === 'dong' && b.hits.some((h) => h.startsWith('干支细判'))) && '董公细判',
-          id === 'anzang' && dz.books.some((b) => b.note?.includes('不算说可以安葬')) && '破土',
+          id === 'anzang' && dz.books.some((b) => b.note?.includes('不能算它说可以安葬')) && '破土',
         ].filter(Boolean).join('+') ||
           // 1.32.0（D-0028 Q32 K3）起董公宜忌栏与细判同一张词表，点名的事可能先从宜忌栏认出、不再标「干支细判」，按当时口径仍算董公细判
           (dz.books.some((b) => b.id === 'dong' && b.verdict !== '未提') ? '董公细判' : '');

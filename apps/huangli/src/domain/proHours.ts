@@ -61,7 +61,7 @@ export function withHours(d: AlmanacJudgedData, hours: Hour[], event: string): A
   }
   const back = use.find((h) => kinds.get(h.zhi) === 'back');
   const x = back && xphFallback(hours, bannedHours(d.cautions), hourWindow(event));
-  const few = x ? `＃${xphSay(x, hourWindow(event))}` : fewOf(use) ? `${fewOf(use)}${event === 'jiaqu' ? '，指接亲出门的时辰，其余流程不受限' : ''}` : '';
+  const few = x ? `＃${xphSay(x, hourWindow(event))}` : fewOf(use) ? `${fewOf(use)}${event === 'jiaqu' ? '，说的是接亲出门的时辰，婚礼别的环节不受这个限制' : ''}` : '';
   // 平常时段以外的吉时，只有丧事算（下葬午后照样能办）；签约只剩 7–9 点的，和选日子一样算没有好钟点
   const nh = !half.length && !use.some((h) => kinds.get(h.zhi) === 'rec' || (kinds.get(h.zhi) === 'late' && h.verdict !== '平' && URGENT_SANG.has(event as EventId)));
   return { ...rest, ...(few ? { few } : {}), ...(nh ? { nh: true } : {}) };

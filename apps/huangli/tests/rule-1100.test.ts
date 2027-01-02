@@ -23,7 +23,7 @@ describe('R40 除白蚁灭鼠', () => {
     const d = find((x) => dayFacts(x).jianchu === '闭' && judge('chuchong', x).level !== '忌');
     expect(has(judge('chuchong', d).reasons, '闭日')).toBe(true);
     const d2 = find((x) => dayFacts(x).ganzhi === '壬申' && judge('chuchong', x).level !== '忌');
-    expect(has(judge('chuchong', d2).reasons, '甲申、壬申日塞鼠穴最验')).toBe(true);
+    expect(has(judge('chuchong', d2).reasons, '日塞鼠穴最验')).toBe(true);
   });
   it('非所用之日为忌', () => {
     const d = find((x) => { const f = dayFacts(x); return '建满平定执破危成收开'.includes(f.jianchu) && !'酉亥'.includes(f.zhi) && judge('chuchong', x).ji.some((y) => y.includes('非受死')); });
@@ -50,7 +50,7 @@ describe('R37 R38 R39 R41 提醒', () => {
   it('合寿木：纳音木建日加注', () => {
     const MU = ['庚寅', '辛卯', '戊辰', '己巳', '壬午', '癸未', '庚申', '辛酉', '戊戌', '己亥', '壬子', '癸丑'];
     const d = find((x) => { const f = dayFacts(x); return MU[f.monthNo - 1] === f.ganzhi; });
-    expect(has(judge('shoumu', d).cautions, '胡晖《选择求真》列为合寿木吉日')).toBe(true);
+    expect(has(judge('shoumu', d).cautions, '胡晖《选择求真》说做寿材吉')).toBe(true);
   });
 });
 

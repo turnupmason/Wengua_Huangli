@@ -106,7 +106,7 @@ describe('页面：K21 签约选了店铺，说法照实；K13 列表小标', ()
       const r = await open('qiyue', '2026-12', jia, { place: shop, who: 'self' }); // 第九轮 RF5：签约改为「为谁办」，选本人
       const t = r.container.textContent ?? '';
       expect(t).not.toContain('日子好坏只看人）');
-      expect(t).toContain('选了店铺，这件事的时段里没有能用时辰的日子最多算「平」');
+      expect(t).toContain('选了店铺，办这件事的钟点里没有好时辰的日子，最多算「平」');
       if (name.startsWith('x18')) expect(t).toMatch(/按「公司」大门朝向排时辰，[^）]*12月23日[^）]*白天没有能用的时辰，不列/); // 第八轮 X2-2（z13、u2）：不说「只算平」
       r.unmount();
     }, 60_000);

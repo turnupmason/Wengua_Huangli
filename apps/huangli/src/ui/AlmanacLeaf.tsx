@@ -328,7 +328,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
   // 第九轮 D3（ios17-3）：月忌、杨公忌只管大事，不再接「，诸事不宜」（和总评「大事逢月忌别办；理发照常」一致）
   const jiHeadGloss = jiMarks.every((x) => x === '诸事不宜') ? `${day}诸事不宜` : `${day}逢${jiMarks.filter((x) => x !== '诸事不宜').map(gl).join('、')}${jiMarks.includes('诸事不宜') && !(f && laoJi(f.ji)) ? '，诸事不宜' : ''}`;
   // 2026-12-17：宜忌说明原来几乎逐字重复总评（大事不宜、小事哪件照常、看医生）；改成只说这天逢的是什么，总评没说的才说
-  const jiNote = jiMarks.length ? `${jiHeadGloss /* 第十轮 p31-7：「哪件还能办」忌栏第一句、总评已说，这里只说逢的是什么 */}${smallJi.length ? `；书上这天另把${smallJi.map(showLabel).join('、')}列为忌，仅供民俗参考${smallJi.includes('求医就诊') ? '。就医请按医生安排，不要因择日推迟' : ''}` : ''}${jieling && !festLead([f!.festival ?? '', f!.jieqi ?? ''], f!.ji) /* 总评第一句已说节俗的不再说 */ ? `；${jieling}${jieling === '冬至' ? '做冬、' : ''}拜祖先照节俗办，不用另挑日子` : ''}。` : '';
+  const jiNote = jiMarks.length ? `${jiHeadGloss /* 第十轮 p31-7：「哪件还能办」忌栏第一句、总评已说，这里只说逢的是什么 */}${smallJi.length ? `；书上这天还忌${smallJi.map(showLabel).join('、')}${smallJi.includes('求医就诊') ? '。看病听医生的，别为了挑日子往后拖' : ''}` : ''}${jieling && !festLead([f!.festival ?? '', f!.jieqi ?? ''], f!.ji) /* 总评第一句已说节俗的不再说 */ ? `；${jieling}${jieling === '冬至' ? '做冬、' : ''}拜祖先照节俗办，不用另挑日子` : ''}。` : '';
   // 诸事不宜、月忌、杨公忌的日子：忌栏不先摊开一长串（第五轮 H-06：月忌「看全部 101 项」吓人；破日只列「祈福还愿」像只忌祈福）
   const jiSmall0 = f ? smallMissing(f.ji, tiers) : [];
   const allBad = !!f && bigBad(f.ji); // 第十轮复测 p27-3：破日也是大事都不宜，同一种写法
@@ -523,7 +523,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
                 return awaitingEvent === 'pending' ? (
                   <p key="waiting" className="alm-state leaf-event-wait" role="status">{tidy(["正在查询", eventLabel(event), "的当日结果…"])}</p>
                 ) : (
-                  <p className="alm-state is-error" role="alert">暂时查不到{eventLabel(event)}的当日结果。下面仅列通用宜忌。<button type="button" onClick={awaitingEvent}>重试</button></p>
+                  <p className="alm-state is-error" role="alert">暂时查不到{eventLabel(event)}这天怎么样。下面先列通用的宜忌。<button type="button" onClick={awaitingEvent}>重试</button></p>
                 );
               }
               // fix15 T9（k18）：填了「我家」的，按我家的结果（会员的另算、常看同一份等级）没到之前，不先摆通用的总评，几秒后再变
@@ -585,9 +585,9 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
                       {/* 2026-12-17 第七批：只说一次——通用说法照列，和这件事的等级不同时补半句；不再「以上面的…为准」「下表只列…」「没有单列」绕三遍 */}
                       {!under && gen}
                       {/* 第四轮 A-16：宜栏里有这件事却不宜，要说以上面为准 */}
-                      {!good && !go && yiList.includes(ev) ? `下面通用的宜栏里列了「${ev}」，但${by}不宜，照这一句。` : ''}
+                      {!good && !go && yiList.includes(ev) ? `下面通用的宜栏里列了「${ev}」，但${by}不宜，以这一句为准。` : ''}
                       {/* 第五轮 A-35：装修的好日子，忌栏里的「彩画装饰」「泥壁粉刷」是单做那一道工序的另一件事 */}
-                      {good && event === 'zhuangxiu' && f.ji.some((x) => x === '彩画装饰' || x === '泥壁粉刷') ? `忌栏里的${f.ji.filter((x) => x === '彩画装饰' || x === '泥壁粉刷').map((x) => `「${x}」`).join('')}是单做那一道工序的另一件事，不改室内装修的结论。` : ''}
+                      {good && event === 'zhuangxiu' && f.ji.some((x) => x === '彩画装饰' || x === '泥壁粉刷') ? `忌栏里的${f.ji.filter((x) => x === '彩画装饰' || x === '泥壁粉刷').map((x) => `「${x}」`).join('')}说的是单做那一样活，室内装修照样能办。` : ''}
                     </small>
                   </p>
                   {under && <>{wayOut}<p className="leaf-wayout leaf-gen">{gen}</p></>}

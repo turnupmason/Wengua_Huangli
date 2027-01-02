@@ -22,7 +22,7 @@ describe('第六轮 F 区说法', () => {
   });
   it('F-03、F-70：闭日不叫凶神，排序参考不当「要留意」', () => {
     const z = { tier: '上吉', yes: ['a', 'b', 'c'], no: [], why: ['x', '协纪宜忌等第：中次（闭日）'], key: [] } as unknown as AlmanacZonghe;
-    expect(plainZonghe(z).bad[0]).toBe('排序参考：这天逢闭日（建除十二日之一），只管同样等级的日子里谁先谁后，等级不变');
+    expect(plainZonghe(z).bad[0]).toBe('排序参考：这天是闭日，只管同样等级的日子里谁先谁后，等级不变');
     expect(bestCaution({ date: '2026-12-27', level: '上吉', reasons: [], cautions: [], ji: [], lunarLabel: '', ganzhi: '乙亥', jianchu: '闭', zonghe: z } as AlmanacJudgedData)).toBe('');
   });
   it('F-20：伏断日（2026-12-17 乙丑斗宿）不拿斗宿当吉利理由，只写一句提醒', () => {
@@ -43,15 +43,15 @@ describe('第六轮 F 区说法', () => {
     expect(t).toMatch(/两样叠起来，所以是「凶」$/);
     expect(t).not.toContain('稍有不利');
   });
-  it('F-82：满月酒、宴客写「开席不择时」', () => {
+  it('F-82：满月酒、宴客写明开席不用挑时辰', () => {
     expect(BANQUET_LINE.startsWith('开席不择时')).toBe(true);
-    expect(banquetLine([{ zhi: '酉', verdict: '凶' }, { zhi: '戌', verdict: '凶' }])).toMatch(/^开席不择时：这天晚宴/);
+    expect(banquetLine([{ zhi: '酉', verdict: '凶' }, { zhi: '戌', verdict: '凶' }])).toMatch(/^这天晚宴.*古书没说开席要挑时辰/);
   });
   it('F-14：跨交节的亥时后半段单说能用，不和「不作数」混在一起', () => {
     const h = (zhi: string, verdict: string, part = false) => ({ zhi, verdict, notes: [`交节注意：${zhi}时${part ? '有一部分' : ''}在北京时间 22:10 交小寒之前，仍属上个月（子月）`] }) as never;
     const s = jieSay([h('子', '大吉'), h('丑', '大吉'), h('亥', '吉', true)]);
     expect(s).toContain('亥时交节以后的那半段按这个月算是'); expect(s.split('22:10').length).toBe(2);
-    expect(s).toContain('交节以前的子、丑时仍属上个月，按上个月算的好坏见时辰盘，不推荐'); // 第六轮回归 C-20；第八轮 F20：盘上照写按上个月的好坏
+    expect(s).toContain('交节以前的子、丑时还算上个月，别挑；想看好坏，看时辰盘'); // 第六轮回归 C-20；第八轮 F20：盘上照写按上个月的好坏
     expect(s).not.toContain('大吉」是按')
   });
   it('F-78：破土动工的说明不再以事名开头', () => {
@@ -59,7 +59,7 @@ describe('第六轮 F 区说法', () => {
   });
   it('F-85：搜「成服」有白话说明', () => {
     const r = searchEvents('成服');
-    expect(JSON.stringify(r)).toContain('一般过世后第三天');
+    expect(JSON.stringify(r)).toContain('一般在过世后第三天');
   });
   it('F-76：过年开市只在含正月初四到初八的月份说', () => {
     expect(hasKaishi('2027-01')).toBe(false);

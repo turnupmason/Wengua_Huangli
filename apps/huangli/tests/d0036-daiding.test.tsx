@@ -206,7 +206,7 @@ describe('独立回归 reg9 四处', () => {
   it('S1：折叠外的说法不带卷数（土符、土王用事、月忌）', async () => {
     const { say } = await import('../src/domain/say');
     const { plainYxj } = await import('../src/domain/plain');
-    expect(say('这天是土符日（古书说忌动土）：土神所在，忌破土、兴造动土（推法据《协纪辨方书》卷六）')).toBe('这天是土符日（古书说忌动土）：土神所在，忌破土、兴造动土（推法据《协纪辨方书》）');
+    expect(say('这天是土符日（古书说忌动土）：土神所在，忌破土、兴造动土（推法据《协纪辨方书》卷六）')).toBe('这天是土符日，古书说不宜破土、动土、盖房');
     expect(plainYxj('土王用事后（至四立前一日）：忌兴造动土（《协纪辨方书》卷十）')).not.toMatch(/卷[一二三四五六七八九十]/);
     expect(src('domain/plain.ts')).not.toMatch(/《协纪辨方书》卷十说月忌不忌/);
   });

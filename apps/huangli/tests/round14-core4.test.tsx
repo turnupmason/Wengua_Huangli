@@ -153,7 +153,7 @@ describe('C6（x17）：合婚、起名不填时刻的立春当天生日，和�
     expect(baziOf({ y: 1995, m: 2, d: 3 }).year).toBe('甲戌');
   });
   it('提醒一句与「我家」同一句', () => {
-    expect(LICHUN_NOTE('女方')).toBe('女方的生日正好是立春那天：几点出生会影响属相，请填出生时刻（不填按当天就算新的一年）。');
+    expect(LICHUN_NOTE('女方')).toBe('女方的生日正好是立春那天：几点出生会影响属相，请填出生时刻（不填的话，那天整天都算新的一年）。');
   });
 });
 
@@ -162,7 +162,7 @@ describe('C7（x16）：合婚总括写出各几项', () => {
   const tables: HehunTables = { hehun: json('B080-hehun.json'), peihun: json('B080-peihun.json'), nv60: json('B050-60nv.json') };
   it('男 2002-03-10、女 2001-08-15：4 项半吉、2 项留意，不说成坏的占多', () => {
     const r = hehun({ y: 2002, m: 3, d: 10 }, { y: 2001, m: 8, d: 15 }, tables, 2026, '2026-12-11', { engaged: true });
-    expect(r.summary).toContain('合起来看：没有特别好的一项（4 项半吉、2 项留意）。');
+    expect(r.summary).toContain('合起来看：没有哪一项特别好（4 项半吉、2 项留意）。');
     expect(r.summary).not.toContain('要留意的比好的多一些');
   });
 });
@@ -210,7 +210,7 @@ describe('C12（x5）：家有孕妇，选日子安床、搬家跟日课单同�
   });
   it('2027-01 安床：免费预告与会员最吉同一天（胎神在床的同级排后），并带同一句', () => {
     const days = eventMonth('2027-01', 'anchuang').days.filter((d) => d.date >= '2027-01-01');
-    const prefer = { of: (d: (typeof days)[number]) => (taishenMonthWarn(d.lunarLabel, 'anchuang') ? 0 : 1), loss: '这个月胎神在床（家有孕妇，安床排后）', notTop: true };
+    const prefer = { of: (d: (typeof days)[number]) => (taishenMonthWarn(d.lunarLabel, 'anchuang') ? 0 : 1), loss: '这个月胎神在床（家有孕妇，安床的日子排在后面）', notTop: true };
     const r = rankMonth(days.filter((d) => isGood(d) && !noHourDay(d)), false, prefer);
     const best = r.best[0];
     const t = teaserOf('2027-01', 'anchuang', undefined, '2027-01-01', undefined, undefined, true);
@@ -223,7 +223,7 @@ describe('C12（x5）：家有孕妇，选日子安床、搬家跟日课单同�
     for (const z of [undefined, zhu]) {
       const days = [...eventMonth('2027-01', 'anchuang', undefined, z).days, ...eventMonth('2027-02', 'anchuang', undefined, z).days].filter((d) => d.date >= '2026-12-11');
       const good = days.filter((d) => isGood(d) && !noHourDay(d));
-      const prefer = { of: (d: (typeof days)[number]) => (taishenMonthWarn(d.lunarLabel, 'anchuang') ? 0 : 1), loss: '这个月胎神在床（家有孕妇，安床排后）', notTop: true };
+      const prefer = { of: (d: (typeof days)[number]) => (taishenMonthWarn(d.lunarLabel, 'anchuang') ? 0 : 1), loss: '这个月胎神在床（家有孕妇，安床的日子排在后面）', notTop: true };
       const r = rankMonth(good, false, prefer);
       // 有不在胎神月的好日子（上吉、次吉）就不拿胎神月的当最吉；只有「平」的不顶
       const alt = good.find((d) => prefer.of(d) && tierOf(d) !== '平');
@@ -330,11 +330,11 @@ describe('C1（x18、x16，O-06 不变）：海外等级按当地钟点；宜忌
   });
   it('洛杉矶 1/5 开业：详情、常看、分享同一句；改按北京就没有', () => {
     const la = basisOf('2027-01-05', 'kaiye', undefined, undefined, -960).judged!;
-    const say = '这是按你所在地的钟点算的（7–11 点有能用的时辰）；在国内办（按北京时间）只算「平」';
+    const say = '这是照你所在地的钟点算的，7–11 点有能用的时辰；要是在国内办（按北京时间），只算「平」';
     expect(tzDiffSay(tierOf(la), la.tzDiff)).toBe(say);
     const often = oftenOf('2027-01-05', 1, [{ e: 'kaiye' }], tzFnOf(ZONES.洛杉矶)!).days[0].tiers[0];
     expect(tzDiffSay(often.tier, often.tzDiff)).toBe(say);
-    expect(shareText({ date: la.date, judged: la, eventLabel: '开业开张', ev: 'kaiye' })).toContain('这是按分享人所在地的钟点算的（7–11 点有能用的时辰）');
+    expect(shareText({ date: la.date, judged: la, eventLabel: '开业开张', ev: 'kaiye' })).toContain('这是照分享人所在地的钟点算的，7–11 点有能用的时辰');
     expect(basisOf('2027-01-05', 'kaiye').judged!.tzDiff).toBeUndefined();
     // 东京反过来：当地 23:10 才交节
     const tk = eventMonth('2027-01', 'kaiye', undefined, undefined, tzFnOf(ZONES.东京)!).days.find((x) => x.date === '2027-01-05')!;

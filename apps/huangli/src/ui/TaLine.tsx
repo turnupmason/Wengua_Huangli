@@ -107,7 +107,7 @@ export function TaLine({ on }: { on?: string }) {
       {err && <p role="alert">{tidy(err)}</p>}
       <div className="home-acts"><button type="submit" className="is-main">看{when}</button><button type="button" onClick={() => { setAsk(false); setErr(''); }}>取消</button></div>
       {ta && <p><button type="button" className="dj-inline" aria-label={`去掉${ta.name}`} /* 带这个名字的，点了底下能撤回（Feel.tsx） */ onClick={() => { putTa(null); putAsk('ta-off', today); setAsk(false); }}>去掉{ta.name}</button></p>}
-      <p><small>{tidy(`${stays('home', '生日')}，这里不发给服务器。`)}</small></p>
+      <p><small>{tidy(`${stays('home', '生日')}；这一页算日子，不往外发。`)}</small></p>
     </form>
     {ta && !ta.quiet && <Together name={ta.name} today={today} pick />}
   </>);

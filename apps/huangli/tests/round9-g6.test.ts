@@ -25,17 +25,17 @@ describe('F1 丧事回避名目、「请师傅」一种说法', () => {
   it('家庭版那一句和「没有算」的几句都说「在意的可以再请懂行的人看」，不叫人找师傅', () => {
     for (const s of [HUIBI_HOME, HUIBI_HOME_CHULING]) expect(s).toMatch(/按自家习惯；在意的可以再请懂行的人看）$/);
     const anzang = monthCautions('anzang', '2027-02').map(shown).join('｜');
-    expect(anzang).toContain('另有勾绞、土禁、八座冰消等讲究，在意的可以再请懂行的人看');
+    expect(anzang).toContain('勾绞、土禁、八座冰消这几样讲究这里没算，在意的可以再请懂行的人看');
     expect(anzang).not.toMatch(/请师傅/);
     // v2-T2 认亲结拜页顶
-    expect(judge('jiebai', '2026-12-20').cautions.map(shown).join()).toContain('另有五离、八绝、天败等讲究，在意的可以再请懂行的人看');
+    expect(judge('jiebai', '2026-12-20').cautions.map(shown).join()).toContain('五离、八绝、天败这几样这里没算，在意的可以再请懂行的人看');
   });
 });
 
 describe('F2 页顶不出「这天」「伪说」', () => {
   it('天贼、红纱、披麻、正绝烟火这几句纯说明照旧是 S 类（页顶说一次），读出来不带「这天」「伪说」，也不两个冒号连着', () => {
     const cs = [...monthCautions('anzang', '2027-02'), ...monthCautions('banjia', '2027-04'), ...monthCautions('zhuangxiu', '2027-03')].filter((c) => tipKind(c) === 'S');
-    const want = ['天贼日各书排法不全一样', '红纱日这一条', '正绝烟火这一条'];
+    const want = ['天贼日各书排得不一样', '「红纱日」', '「正绝烟火」'];
     for (const w of want) expect(cs.some((c) => c.startsWith(w)), w).toBe(true);
     for (const c of cs.filter((x) => want.some((w) => x.startsWith(w)))) {
       expect(shown(c), c).not.toMatch(/这天|伪说|^《剋择讲义》：[^：]+：/);
@@ -45,7 +45,7 @@ describe('F2 页顶不出「这天」「伪说」', () => {
     const cs = [...monthCautions('anzang', '2027-02'), ...monthCautions('banjia', '2027-04')];
     expect(cs.join()).not.toContain('伪说');
     const dt = cs.find((c) => c.includes('大退日'))!;
-    expect(dt).toContain('多数地方不忌，只有闽广一带避');
+    expect(dt).toContain('只有福建、广东一带避，多数地方不忌');
     expect(tipKind(dt)).toBe('J');
   });
 });
@@ -53,8 +53,8 @@ describe('F2 页顶不出「这天」「伪说」', () => {
 describe('F3 其他原句', () => {
   it('求医：《千金要方》男女分开说时写明只管哪一方', () => {
     const cs = monthCautions('qiuyi', '2026-12');
-    expect(cs).toContain('《千金要方》说女子看病避破日、巳日（只说女子，男子不论）；看病照常去，只提醒');
-    expect(cs).toContain('《千金要方》说男子看病避除日、戌日（只说男子，女子不论）；看病照常去，只提醒');
+    expect(cs).toContain('《千金要方》说这天女子不宜看病（逢破日、巳日都避）；真有病照常去看，只提醒');
+    expect(cs).toContain('《千金要方》说这天男子不宜看病（逢除日、戌日都避）；真有病照常去看，只提醒');
   });
   it('《解梦灵书》说明是民间杂占书', () => {
     const cs = monthCautions('kaiye', '2027-01').filter((c) => c.includes('《解梦灵书》'));
@@ -77,8 +77,8 @@ describe('F3 其他原句', () => {
 describe('大凶不说「最多只算凶」（v8-B2、v9-B1）', () => {
   it('选日子「和你家的配合」、推算房子朝向配日子按等级换说法', () => {
     expect(pickSource).toContain("const dx = !!j && tierOf(j) === '大凶';"); // 合并修2：同一处修2 写法（dx），意思不变
-    expect(pickSource).toContain("capSay = dx ? '单这一条就不宜' : '最多只算凶'");
-    expect(pickSource).toContain('dx ? "✕ 不宜：" : "✕ 不宜（最多只算凶）："');
+    expect(pickSource).toContain("capSay = dx ? '单这一条就不宜' : '再好也只算凶'");
+    expect(pickSource).toContain('dx ? "✕ 不宜：" : "✕ 不宜（再好也只算凶）："');
     // 合并修5：推算房子朝向这句修5（T6）已改成按等级说哪一条，大凶说「这一天本身就是大凶」，不再有「最多算凶」
     expect(toolsSrc()).toContain("lv === '大凶' ? `几部古书合看，这一天本身就是大凶");
     expect(toolsSrc()).not.toContain("，这天最多算凶'"); // 注释里提到的不算

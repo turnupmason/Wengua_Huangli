@@ -55,15 +55,16 @@ describe('按事、按月专页不前后打架', () => {
   it('题签有几封就写几部，盖的「宜」和「几部书说可以」一样多', () => {
     for (const e of ['chuchong', 'banjia', 'rulian']) {
       const h = /<div class="qian">[\s\S]*?<\/div>/.exec(page(e))![0], n = (h.match(/<li class=/g) /* 下面「这些字怎么看」也是列表，不算 */ ?? []).length;
-      expect(plain(h)).toContain(n > 8 ? '八部书加上《' : '八部书怎么说这一天');
+      expect(plain(h)).toContain(n > 8 ? '八部书和《' : '八部书怎么说这一天');
       const said = /(\d+) 部书说可以/.exec(plain(h));
       if (said) expect(Number(said[1])).toBe((h.match(/class="yes"/g) ?? []).length);
     }
   });
   it('后头说「差在」的，前头不写「没有说忌的」', () => {
     const hs = ['jiaqu/2027-06', 'jiaqu/2027-09', 'lingzheng/2027-06', 'chuxing/2027-04', 'zaizhong', 'fuzang'].map((p) => plain(page(p)));
-    expect(hs.some((h) => h.includes('部书说可以') && h.includes('；差在'))).toBe(true);
-    for (const h of hs) expect(h).not.toMatch(/没有说忌的[^。]*差在/);
+    expect(hs.some((h) => h.includes('部书说可以') && /；(差在|只是这天冲当年太岁)/.test(h))).toBe(true);
+    // 「差在」在页面上多半换成了「只是这天冲当年太岁」「这天是田痕日……忌下种」「古书说忌安葬」，一并管
+    for (const h of hs) expect(h).not.toMatch(/没有说忌的[^。]*(差在|只是这天冲|都说忌|古书说忌)/);
   });
   it('有一天是照习俗定的，题头先说照办；说到的每一天，按事判断也都认', () => {
     const DAYS: [EventId, RegExp, string[]][] = [
@@ -73,13 +74,13 @@ describe('按事、按月专页不前后打架', () => {
       expect(plain(/<p class="lead">.*?<\/p>/.exec(page(e))![0])).toMatch(say);
       for (const d of ds) expect(fixedDay(judgeAs(e, d).cautions), `${e} ${d}`).not.toBe('');
     }
-    expect(plain(page('kaiye/2027-02'))).toContain('正月初四到初八开就好');
+    expect(plain(page('kaiye/2027-02'))).toMatch(/照习俗正月初四到初八（2月9日到2月13日）开就好/);
     expect(plain(page('kaiye/2027-03'))).not.toContain('正月初四');
   });
   it('这个月还有「平」的，不说「没有合适的」；调休的周六写明上班', () => {
-    expect(plain(page('jiaqu/2027-03'))).toContain('3月没有上吉、次吉的，这天是「平」');
-    expect(plain(page('qiyue/2027-10'))).toMatch(/10月9日（周六）调休，这天上班/);
-    expect(plain(page('qiyue/2027-07'))).toContain('7月的好日子都逢周末');
+    expect(plain(page('jiaqu/2027-03'))).toContain('3月没有上吉、次吉，这天是「平」');
+    expect(plain(page('qiyue/2027-10'))).toMatch(/10月9日（周六）大陆调休，这天上班/);
+    expect(plain(page('qiyue/2027-07'))).toContain('7月的好日子都在周末');
   });
   it('丧事不把除夕到初三列成「也能用」；「加看」的书不是八部里已有的那部', () => {
     const h = plain(page('rulian'));

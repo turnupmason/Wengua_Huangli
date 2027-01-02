@@ -77,7 +77,7 @@ describe('安灶方位', () => {
     click('看灶位');
     const t = fold('厕所、储物间、水井放哪（老说法）');
     expect(t).toContain('两条说法都合的是东南、东南偏南，其中东南偏南袁天罡断也说利。');
-    expect(t).toContain('西偏南、西：按生旺方可以，《剋择讲义》里的袁天罡断说这几方不利，不取。');
+    expect(t).toContain('西偏南、西：按生旺方可以，但《剋择讲义》里的袁天罡断说这几方不利，还是别选。');
     expect(t).not.toMatch(/不宜打井|兑方/); // 西边已经在上一行说了不取，不再说第二遍；原话不在这一段
     expect(t).toContain('井和灶不宜正对。');
     expect(fold('水井不取的方位，古书怎么说')).toContain('西偏南、西：「穿井不宜兑方」');
@@ -88,7 +88,7 @@ describe('安灶方位', () => {
     click('看灶位');
     const t = fold('厕所、储物间、水井放哪（老说法）');
     expect(t).toContain('两条说法都合的是西南、北偏西；北偏西书上另说「透泉深」（泉水在深处）。');
-    expect(t).toContain('西南偏西、北：按生旺方可以，《剋择讲义》里的袁天罡断说这几方不利，不取。');
+    expect(t).toContain('西南偏西、北：按生旺方可以，但《剋择讲义》里的袁天罡断说这几方不利，还是别选。');
     expect(t).toContain('书上还说西边（兑方）宜静，不宜打井；井和灶不宜正对。');
     for (const [, q] of JING_DUAN) if (!/利$/.test(q)) expect(t).not.toContain(q); // 说不好的原话一句都不在主行
     const book = fold('水井不取的方位，古书怎么说');
@@ -200,12 +200,12 @@ describe('分享、复制的文字和页面同一句', () => {
     if (bad) expect(x[2]).toMatch(/^(这几天可以：|最近(能办的一天|的好日子)：).*\d日（(上吉|次吉|平)）/);
     expect(x.join()).not.toMatch(/大凶|没填生日/);
   }, 60000);
-  it('小六壬：问哪天、选哪个的，发出去不带「一课答不了」', async () => {
+  it('小六壬：问哪天、选哪个的，发出去不带「起课答不了」', async () => {
     for (const q of ['哪天搬家好', '选哪个好']) {
       render(<Tools id="xiaoliuren" />); copied = '';
       fireEvent.change(screen.getByLabelText(/^想问什么（选填）/), { target: { value: q } });
       click('起一课');
-      await waitFor(() => expect(result()).toMatch(/没认出问的|一课答不了/), { timeout: 30000 });
+      await waitFor(() => expect(result()).toMatch(/没认出问的|(一|起)课答不了/), { timeout: 30000 });
       const x = await copy();
       expect(x.join()).toContain(`问：${q}`); expect(x.join()).not.toMatch(/没认出|再问|答不了/); expect(x.join()).toMatch(/12月24日（农历冬月十六），.时起/);
       cleanup();
@@ -301,7 +301,7 @@ it('哪年哪月动工：整年逢岁破、三煞的不说成「日子本身多�
   expect(y('2026年（丙午年）', '2027年（丁未年）')).toMatch(/整年：不宜动工，逢岁破.*三煞/);
   expect(y('2026年（丙午年）', '2027年（丁未年）')).not.toContain('逐日看');
   // 2027 丁未年整年稍差（年克山家）：日子是被整年那几样拉低的
-  expect(y('2027年（丁未年）', '2028年（戊申年）')).toContain('整年那几样让每天都');
+  expect(y('2027年（丁未年）', '2028年（戊申年）')).toContain('整年犯的那几条，让每天都差一些');
   // 2028 没有整年的忌：头一次说「日子本身多是凶日」，之后不重复
   expect(t.split('（日子本身多是凶日）').length).toBe(2);
 }, 60000);

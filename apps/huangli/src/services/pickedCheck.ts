@@ -16,7 +16,7 @@ import { EVT, HELD, INFO, badSay, canBad, comingDates, daysTo, infos, readPicked
 const jiaNow = (): Jia => { const s = loadStore(); return s.sets[s.cur] ?? {}; };
 /** 「11–13 点每天都冲属鼠的，」：是哪一段不能用，说出来（r36-C：点「看看原因」没有原因）。 */
 const chongHour = (gz?: string) => { const z = gz?.[1], i = z ? '子丑寅卯辰巳午未申酉戌亥'.indexOf(z) : -1; return i < 0 ? '' : `${zhiRange('子丑寅卯辰巳午未申酉戌亥'[(i + 6) % 12])}每天都冲属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[i]}的，`; };
-const softSay = (t: string) => softMonth(say(t)).replace(/。$/, '').replace('这件事一般办的时段里没有能用的时辰', '白天没有能用的时辰');
+const softSay = (t: string) => softMonth(say(t)).replace(/。$/, '').replace(/(?:平常办这件事的那几个钟头里|这件事一般办的时段里)没有能用的时辰/, '白天没有能用的时辰');
 /**
  * 这件事这天为什么是这个等级，一句白话，免费也给（D-0039：坏消息的原因不收费）；没有特别原因给空。jia 不给就用现在这一套「我家」。
  * 取的是 POST /api/almanac/often 带 why 的那一条，和今日页、选日子同一个判定。

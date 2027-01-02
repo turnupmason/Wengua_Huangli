@@ -55,7 +55,7 @@ describe('敏感的、已经定了的，不说今天凶', () => {
     const D = '2027-01-18', bad: string[] = [];
     for (const [e, n, re] of [['qiusi', '求子', /求子|求嗣|怀孕|备孕/], ['qiuyi', '近视手术', /手术|近视|医生|病历/], ['shangren', '辞职', /辞职|离职|领导/]] as const) for (const x of [-10, -1, 0, 1, 10]) {
       const day = add(D, x), p = await open({ at: `${day}T10:10`, jia: ME('1996-08-12'), ls: { ...P({ [e]: [D] }, { [`${e}|${D}`]: { n, a: '2026-12-23' } }), 'huangli.last.v1': { e, d: day } } });
-      bad.push(...p.lines.filter((l) => re.test(l) && !/真有病照常看医生|就医请按医生|见长辈、见领导|领导谈|^其中/.test(l) /* 讲每个吉神管什么的那段，天天都有 */).map((l) => `${n} ${day}｜${l}`));
+      bad.push(...p.lines.filter((l) => re.test(l) && !/真有病照常看医生|就医请按医生|见长辈、见领导|领导谈|^其中|^彭祖百忌.*当民俗看就好，吃药听医生的$/.test(l) /* 讲每个吉神管什么的那段，天天都有 */).map((l) => `${n} ${day}｜${l}`));
     }
     expect(bad).toEqual([]);
   }, 120_000);
@@ -226,7 +226,7 @@ describe('顺不顺', () => {
     const at = `${D}T21:10`;
     const a = await open({ at, jia: ME('1998-04-22'), hash: '#/shun', ls: shun(3) });
     expect(a.txt).toMatch(/黄历说见面顺的有 3 天，你都过得顺/);
-    expect(a.txt).not.toMatch(/没特别说|没取到/);
+    expect(a.txt).not.toMatch(/没特别说|没取到|没加载出来/);
     const b = await open({ at, hash: '#/shun', ls: shun(3) });
     expect(b.txt).toMatch(/填上生日/);
     expect(b.txt).toMatch(/填生日/);

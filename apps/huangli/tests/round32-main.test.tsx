@@ -1,5 +1,5 @@
 /** 第二十九批·界面：换了一页不冒「回到刚才」；日课单候选不等婚期就先列、资料到了又重排。资料均为虚构。 */
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import * as api from '../src/services/api';
 import { noShousi } from '../src/domain/booksSay';
 import { newCommission, saveCommission } from '../src/domain/pro';
@@ -85,7 +85,7 @@ describe('键盘', () => {
   });
 });
 
-it('婚嫁日课：婚期的资料没到，安床先说正在筛日；到了一次列好，不换次序', async () => {
+it('婚嫁日课：婚期的资料没到，安床先说正在挑日子；到了一次列好，不换次序', async () => {
   vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-24T04:00:00Z'));
   const day = (date: string, level: '上吉' | '次吉') => ({ date, ganzhi: '庚子', lunarLabel: '四月十六', jianchu: '定', level, reasons: [], cautions: [], ji: [] });
   let come = () => {};
@@ -98,10 +98,9 @@ it('婚嫁日课：婚期的资料没到，安床先说正在筛日；到了一�
   const c = { ...newCommission('marriage', '2028-05'), office: '甲堂', master: '甲', months: 1, couple: { bride: '丑', groom: '巳' }, items: ['jiaqu', 'anchuang'], choices: {} };
   saveCommission(c as never);
   const { container } = render(<ProView query={`c=${c.id}`} entitlement="member" onRetryEntitlement={() => {}} />);
-  const card = () => within(container.querySelector<HTMLElement>('#pro-item-anchuang')!);
   await waitFor(() => expect(api.fetchEvent).toHaveBeenCalled());
   await new Promise((f) => setTimeout(f, 80));
-  expect(card().getByText(/正在筛日/)).toBeTruthy();
+  expect(container.querySelector('#pro-item-anchuang .alm-wait')?.textContent).toMatch(/正在挑日子/); // 不拆行的 span 把这句分成两段，读整段
   expect(container.querySelector('#pro-item-anchuang .pro-cands')).toBeNull();
   come();
   const list = () => [...container.querySelectorAll('#pro-item-anchuang .pro-cands li .pro-d b')].map((x) => x.textContent).join();

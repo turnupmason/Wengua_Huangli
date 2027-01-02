@@ -85,7 +85,7 @@ function why(h: Hit, book: string) {
 }
 
 /** 天德、月德是哪个字、带在哪一柱，家长看不懂：外面只说带没带，细的在「两部古书怎么说」。 */
-const freeWord = (s: string) => (/「天德」/.test(s) ? `书里说生辰带「天德」「月德」两个吉字的可以化解，这个生辰${/没有这/.test(s) ? '没有' : '带着；能不能全解，书里没有明说，这里还是算上'}` : s);
+const freeWord = (s: string) => (/「天德」/.test(s) ? `书里说生辰带「天德」「月德」两个吉字的可以化解，这个生辰${/没有这/.test(s) ? '没有' : '带着。不过书里没说能不能全化解，所以还是算一个'}` : s);
 
 export default function GuanshaTool() {
   const [jia] = useJia();
@@ -199,7 +199,7 @@ export default function GuanshaTool() {
             />
             <ShareBar key={`s${JSON.stringify(ran)}`} tool="小儿关煞" path="guansha" big={head} lines={shareLines} note="旧时民俗，和孩子的健康无关" />
             <More title="两部古书怎么说">
-              {hits.length > 0 && <p>{tidy('上面的叮嘱，书里写了的照书说，没写的是照这个关的名字说的。')}</p>}
+              {hits.length > 0 && <p>{tidy('上面的叮嘱，有的是书里写的，有的是看这个关的名字说的。')}</p>}
               {hits.some((r) => TOPIC[r.key]) && <p>{tidy('下面是书里的旧名字，有的听着吓人，只是从前的叫法。')}</p>}
               <p>{tidy(`${who}是${res.bz.yGan}${res.bz.yZhi}年（属${ANIMALS[ZHI.indexOf(res.bz.yZhi)]}）、${res.bz.mZhi}月、${res.bz.dGan}${res.bz.dZhi}日${res.bz.tZhi ? `${res.bz.tZhi}时` : ''}生（年、月按节气算）。${ran && ran.time >= '23:00' ? LATE_ZI : ''}`)}</p>
               {!hits.length && !freed.length && res.bz.tZhi && <p>{tidy('两部书里都没有犯到的关。')}</p>}

@@ -37,7 +37,7 @@ const FEST: Record<Round, [key: string, name: string, ahead: number, prep: strin
   shop: [
     ['qingming', '清明', 10, '哪天放假先贴出来，赶的货往前排'],
     ['duanwu', '端午', 14, '给大家的粽子先订，放假、加班怎么排说清楚'],
-    ['zhongqiu', '中秋送礼', 21, '客户、供货的、自己人各送什么，月饼先订量'],
+    ['zhongqiu', '中秋送礼', 21, '客户、供货的、自己人各送什么，月饼先把数量订好'],
     ['weiya', '尾牙', ROUND_AHEAD.weiya, '收工饭订几桌、请哪些人，拜土地公的东西备好'],
   ],
 };

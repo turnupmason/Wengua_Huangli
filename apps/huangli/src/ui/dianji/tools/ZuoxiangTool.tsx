@@ -74,12 +74,12 @@ const xiongH = (v: string) => v === '凶' || v === '大凶';
 // end：句尾标点跟最后一项一起不拆（审图 2026-12-21：「避开东北、西北｜。」）
 const noJuan = (t: string) => t.replace(/(《[^》]+》)(?:[上下]册)?(?:卷[一二三四五六七八九十百零〇\d]+|书页 ?[\d–-]+)/g, '$1');
 // 第六轮 I-29：室内装修本来就不因生肖相合升等（和选日子同一说法），不说「已经是上吉，不再往上升」
-export const zxSteps = (steps: string[], event: EventId) => steps.map((x) => (event === 'zhuangxiu' ? x.replace(/但已经是「上吉」，不再往上升/, '但室内装修按老规矩不因生肖相合升等') : x));
+export const zxSteps = (steps: string[], event: EventId) => steps.map((x) => (event === 'zhuangxiu' ? x.replace(/但已经是「上吉」，不再往上升/, '但按老规矩，室内装修不会因为生肖相合就算高一等') : x));
 /** 第六轮 I-33：相合的时辰没进推荐的，说清为什么（旬空、勿取、不在时段里……）。rec：推荐的几个时辰。 */
 export function notRecWhy(x: { zhi: string; bad?: string[] }, rec: Set<string>, ban: Set<string>, win: string): string {
   if (rec.has(x.zhi)) return '';
   const fl = (x.bad ?? []).find((b) => /本事所忌|婚嫁忌/.test(b));
-  return ban.has(x.zhi) ? '（这天古书说这个时辰勿取）' : fl ? `（逢${fl.split(/[：（]/)[0]}，这件事忌）` : !win.includes(x.zhi) ? `（不在 ${windowText(win)}里）` : '（时段里有更好的）'; // 2026-12-17：不说「不进推荐」
+  return ban.has(x.zhi) ? '（古书说这天别用这个时辰）' : fl ? `（逢${fl.split(/[：（]/)[0]}，这件事忌）` : !win.includes(x.zhi) ? `（不在 ${windowText(win)}里）` : '（时段里有更好的）'; // 2026-12-17：不说「不进推荐」
 }
 /** 「只搬进去、不动工就不受影响：房子坐的那一方今年逢岁破」「……今年犯三煞」合成「……今年逢岁破、犯三煞」（第六轮 I-34）。 */
 export function mergeNoWork(l: { mark: string; text: string }[]): { mark: string; text: string }[] {
@@ -258,9 +258,9 @@ export function ZuoxiangTool() {
           // 第六轮 I-29：室内装修本来就不因生肖相合升等（和选日子同一说法），不说「已经是上吉，不再往上升」
           // 2026-12-16 小白通读：已经是凶、没再降的，不念「已经是凶，不再往下降」，直接说「本来就是凶，另外……」
           const steps = zxSteps(tr.steps, ran.event as EventId).map((s) => s.replace(/（已经是[^）]*，不再往下降）$/, ''));
-          if (!tr.exact || !tr.base) return `几部古书合看之后，又因为和${jw}有稍不合的地方${where}，${isXiong ? '这天就不宜办了' : '所以再差一些'}。`;
+          if (!tr.exact || !tr.base) return `几部古书合着看过，又和${jw}有点不合${where}，${isXiong ? '这天就不宜办了' : '所以再差一些'}。`;
           // 2026-12-17：为什么不合，上面结论和下表那一行都写了，这里只说降了几等
-          const short = lowRows ? steps.map((x) => x.replace(/^和(.+?)的配合：.+?，降一等成(「[^」]+」)$/, '和$1有稍不合的地方，所以只算$2').replace(/^和(.+?)的配合：.+?，升一等成(「[^」]+」)$/, '和$1很合，所以算$2')) : steps;
+          const short = lowRows ? steps.map((x) => x.replace(/^和(.+?)的配合：.+?，降一等成(「[^」]+」)$/, '和$1有点不合，所以只算$2').replace(/^和(.+?)的配合：.+?，升一等成(「[^」]+」)$/, '和$1很合，所以算$2')) : steps;
           return `${short.join('；')}${where}。`; // 第八轮 T1.5（x9）：不再「几部古书合看本来是「平」；……」逐级报等级
         };
         // 2026-12-17：上面结论已说「最多算凶」「本身偏凶」的，展开里不再说一遍；只有降了等的才在这里说怎么降的
@@ -322,7 +322,7 @@ export function ZuoxiangTool() {
               // 第十轮 p22-4 p24-7 v10-N7：凶日只说换一天，不再列好时辰、「挑某时办最稳妥」
               head={`${md(ran.date).replace(/（.*$/, '')}：${lv}${!good ? '，换一天办' : hBad ? `，但 ${clock} ${h!.verdict}${recH[0] ? `，改${recH[0].zhi}时（${ZHI_HOUR[recH[0].zhi]}）` : ''}` /* 不知道申时是几点（231） */ : recH[0] ? `，${recH[0].zhi}时最好` : ''}`}
               // 按谁的出生年算写在下面「看的是」那一行，这里不再报一遍
-              say={isXiong && why ? `这天不合适办「${eventLabel(ran.event as EventId)}」：${why}。${evNote}` /* 大字已说「换一天办」，不再接一句「另挑日子」 */ : `这天办「${eventLabel(ran.event as EventId)}」：${verdictOf(j).replace(/^但/, '')}。${why ? `${/差一点/.test(verdictOf(j)) ? why.replace(/，所以差一些$/, '') /* 前一句刚说「比上吉差一点」 */ : why}。` : ''}${evNote}`}
+              say={isXiong && why ? `这天不适合办「${eventLabel(ran.event as EventId)}」：${why}。${evNote}` /* 大字已说「换一天办」，不再接一句「另挑日子」 */ : `这天办「${eventLabel(ran.event as EventId)}」：${verdictOf(j).replace(/^但/, '')}。${why ? `${/差一点/.test(verdictOf(j)) ? why.replace(/，所以差一些$/, '') /* 前一句刚说「比上吉差一点」 */ : why}。` : ''}${evNote}`}
               rows={[
                 ['看的是', <>{nwList([ran.event === 'zhuangxiu' ? '室内装修不看朝向' : ran.place && ran.place !== '家' ? `${ran.place}${dir(ran.shan)}` : dir(ran.shan), ...zhuPlain({ ...rz, shan: undefined }, solo || !leadBirth(jia)).split(/[，、]/)].filter(Boolean), '，')}{hasBirth && ran.birth && ran.birth === (leadBirth(jia) ?? '') && same ? <small>{tidyUser(`生日取自「我家」${jia.name && jia.name !== '我家' ? `的「${jia.name}」` : ''}`)}</small> : !same && !(hasBirth && !places.length) && <small>{tidy(places.length ? `生日或朝向改过，按这里填的算，不按「我家」` : ran.event === 'zhuangxiu' ? '没填生日，只看这一天本身' : '没填生日，只看大门朝向')}</small>}</>],
                 // 第十一轮 r17-8、r22-4：日子本身不好时直说，不只写「相合」；没用到房子的不说「人和房子」
@@ -356,7 +356,7 @@ export function ZuoxiangTool() {
               return <section>
               <h3 className="dj-h">{tidy(`${monOf}可选的日子`)}</h3>
               {allYear.map((x) => <p key={x.text} className="dj-scope">{tidy(fams.some((f) => yy(noJuan(plainXz(f, solo, false, ow))).replace(/。$/, '') === noJuan(x.text).replace(/。$/, '')) ? `上面说的${yy('今年')}那一条，下面几天都一样。` /* 整句在上面卡里说过 */ : `下面几天都一样：${noJuan(x.text).replace(/。$/, '')}。`)}</p>)}
-              {!hasBirth && <p className="dj-scope">{tidy('填了家人生日，可再看合不合。')}</p>}
+              {!hasBirth && <p className="dj-scope">{tidy('填上家人的生日，还能看合不合。')}</p>}
               {onlyFlat && <p className="dj-scope">{tidy("这个月都只是「平」。想挑吉日，可以看看别的月份。")}</p>}
                 <div className="dj-zx-days">
                   <TagTable
@@ -403,7 +403,7 @@ export function ZuoxiangTool() {
                 </tbody>
               </table>
               <p>{tidy('年从立春算起，月按节气分。')}</p>
-              {noHourOut.length > 0 && <p>{tidy(`${noHourOut.map((d) => md(d.date)).join('、')}：这件事的时段里没有能用的时辰，最多算「平」。`)}</p>}
+              {noHourOut.length > 0 && <p>{tidy(`${noHourOut.map((d) => md(d.date)).join('、')}：办这件事的钟点里没有能用的时辰，最多算「平」。`)}</p>}
             </More>
           </>
         );

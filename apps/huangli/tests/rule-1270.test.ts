@@ -59,7 +59,7 @@ describe('第 2 点：能用的时辰按这件事的时段', () => {
     // 1.30.0（D-0026 第 1 条）：上个月这天逢财离不能用，跨交节的亥时也不取，改说「这天没有能用的时辰」
     expect(d.cautions.find((c) => c.startsWith('这天没有能用的时辰'))).toContain('交节以后的时辰也不合适');
     expect(rankMonth(m).best.map((x) => x.date)).not.toContain('2027-01-05');
-    expect(tierTrace(d).text).toContain('时段里没有能用的时辰');
+    expect(tierTrace(d).text).toContain('平常办这件事的那几个钟头里没有能用的时辰');
   });
   it('安葬 2027-01-05 不当「最近能用」；免费预告也不给它', () => {
     const m = eventMonth('2027-01', 'anzang').days;
@@ -184,9 +184,9 @@ describe('第 10、11 点：胎神在床、俗忌日排后', () => {
   });
   it('大年初一看病照建议说法', () => {
     expect(heedItems(day('qiuyi', '2027-02-06'), [], { ev: 'qiuyi' }).map(x => x.code)).toContain('cy');
-    expect(heedFromCodes('cy').join()).toContain('不要因择日推迟');
-    expect(day('qiuyi', '2027-02-06').cautions.join()).toContain('不要因择日推迟');
-    expect(day('qiuyi', '2027-02-06').cautions.some((c) => c.includes('旧说大年初一忌看病，仅供民俗参考'))).toBe(true);
+    expect(heedFromCodes('cy').join()).toContain('别为挑日子拖着');
+    expect(day('qiuyi', '2027-02-06').cautions.join()).toContain('别为挑日子耽误');
+    expect(day('qiuyi', '2027-02-06').cautions.some((c) => c.includes('旧说大年初一不看病；真不舒服照常去，听医生的'))).toBe(true);
   });
 });
 

@@ -37,7 +37,7 @@ export function whyDay(f: Pick<AlmanacLeafData, 'lunarLabel' | 'ganzhi' | 'jianc
   }
   if (o.ask && /吉/.test(o.ask.tier) && !out.some((x) => x.includes(o.ask!.name) && x.includes('是吉的')) /* 后面刚要说它吉，不连说两遍 */) out.unshift(`你在看的${o.ask.name}，${day}${o.ask.tier}`);
   const still = can ? ok.filter((l) => !out.some((x) => x.includes(l) && x.includes('是吉的'))) : [];
-  if (still.length) out.push(`${still.join('、')}几部书合起来看是吉的，所以还能办`);
+  if (still.length) out.push(`${still.join('、')}，几部书合起来看是吉的，所以还能办`);
   // 四格写「平」、首句写「大事多半不宜」：到底行不行说清（L06-6）
   const flat = ([['qiyue', '签约'], ['banjia', '搬家'], ['kaiye', '开业']] as const).filter(([id]) => tiers?.[id] === '平').map(([, l]) => l);
   if (flat.length) out.push(`${flat.join('、')}是「平」：定了的照办，还没定的挑个更好的日子`);

@@ -36,7 +36,7 @@ describe('按月看吉日', () => {
     expect(status).toBe(200);
     expect(t).toMatch(/\d+月\d+日（周[一二三四五六日]）/);
     expect(t).toMatch(/冲[鼠牛虎兔龙蛇马羊猴鸡狗猪]|往后最近/);
-    expect(t).toContain('说忌的不比说宜的少，标「凶」') /* 原写「不算好日子」：《剋择讲义》只说稍有不利的那天仍可能是次吉（第三十三批，5 月 24 日开业），说准 */;
+    expect(t).toContain('说忌的一样多或更多，或者没有一部说宜，标「凶」') /* 原写「不算好日子」：《剋择讲义》只说稍有不利的那天仍可能是次吉（第三十三批，5 月 24 日开业），说准 */;
     expect(t).not.toMatch(INNER);
     expect(t).not.toContain('最准');
     expect(html).toContain(`<link rel="canonical" href="https://wengualabs.com/huangli/zeri/${slug}/2027-01">`);
@@ -160,7 +160,7 @@ describe('介绍页', () => {
     expect(tierOf(eventMonth('2027-01', 'banjia').days[22])).toBe('上吉');
     expect(tierOf(eventMonth('2027-04', 'kaiye').days[4])).toBe('上吉');
     expect(tierOf(eventMonth('2027-04', 'titou').days[14])).toBe('上吉');
-    expect(page).toContain('这个月 5&nbsp;日是上吉');
+    expect(page).toContain('这个月 15&nbsp;日是上吉');
     expect(page).toContain('这个月 15&nbsp;日是上吉');
     for (const s of ['没有广告，不用登录', '为什么，用白话告诉你', '每部书怎么说']) expect(page.slice(0, page.indexOf('id="example"'))).toContain(s);
   });

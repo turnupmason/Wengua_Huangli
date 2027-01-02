@@ -396,7 +396,7 @@ export const CROSS: Cross[] = [
   { id: '网页最好×App最好', say: '按月网页说的最好一天、等级、几点才能用，和 App 同月不同', group: 'W/P', samples: ['r07-3', 'r09-1', 'r27-4', 'r27-9', 'r33-1'], run: async ({ full }) => {
     const out: Hit[] = [];
     // 头一句：头一个「几月几日（周几）＋等级＋只有几点能用」。网页按月页取头一张卡，按事页取那个月那行，App 取月历上面那段预告
-    const head = (t: string) => /(\d+)月(\d+)日（周.），?(上吉|次吉|平)(?:，?但?((?:接亲)?只有[^能]+能用))?/.exec(t.replace(/\s/g, ''));
+    const head = (t: string) => /(\d+)月(\d+)日（周.），?(上吉|次吉|平)(?:逢[^只，。]{1,6})?(?:，?但?((?:接亲)?只有[^能]+能用))?/.exec(t.replace(/\s/g, ''));
     const say = (x: RegExpExecArray | null) => (x ? `${x[1]}月${x[2]}日 ${x[3]}${x[4] ? `，${x[4]}` : ''}` : '没说哪天');
     const ms = ['2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05'];
     for (const [slug, ev, pick] of [['banjia', 'banjia', [1, 4]], ['kaiye', 'kaiye', [0, 4]], ['chuxing', 'chuxing', [0, 2, 4]], ['qiyue', 'qiyue', [2, 4]], ['tiche', 'qiyue', [1, 2, 4]], /* 考试：App 不推哪天，只请人记下来（D-0042 L01-6） */ ['maifang', 'maifang', [0]], ['zhuangxiu', 'zhuangxiu', [0]]] as [string, EventId, number[]][]) {
@@ -516,7 +516,7 @@ export const CROSS: Cross[] = [
       }
       for (const [i, l] of p.lines.entries()) if (/^最好：|^可考虑：/.test(l)) {
         const s = p.lines[i + 1] ?? '';
-        if ((s.match(/诸事难成|不利|不顺|相刑|三娘煞|说不宜|不太合/g) ?? []).length >= 3 && !/都说可以|说可以|黄道/.test(s)) out.push({ at: `${from} 起 ${type === 'marriage' ? '婚嫁' : '入宅'}日课`, a: ['最好的一天', cut(l)], b: ['理由', cut(s, 160)] });
+        if ((s.match(/诸事难成|不宜用|不利|不顺|相刑|三娘煞|说不宜|不太合/g) ?? []).length >= 3 && !/都说可以|说可以|黄道/.test(s)) out.push({ at: `${from} 起 ${type === 'marriage' ? '婚嫁' : '入宅'}日课`, a: ['最好的一天', cut(l)], b: ['理由', cut(s, 160)] });
       }
     }
     // 清早、夜里另有几个时辰能用：白天有好时辰的一天、白天一个都没有的一天，同一家人（日课单填了宅主、女主人生日和坐山）
@@ -531,8 +531,8 @@ export const CROSS: Cross[] = [
   } },
   { id: '婚凶年说得一重一轻', say: '合婚把婚凶年说得很重，选日子首屏、日课单收在折叠里', group: 'C/J/P', samples: ['r11-7', 'r15-4'], run: async () => {
     const h = await see('#/tuisuan/hehun', { act: fill(['1996-08-12', '1998-03-25'], /^看结果/), tag: '合婚' });
-    // 2026-12-22 起各处统一说「有老讲究说新人宜缓」（calendarShare yearSlow），页面首屏都要有这一句，也不再直接写「婚凶年」
-    const SLOW = /年有老讲究说新人宜缓/;
+    // 2026-12-22 起各处统一说「有老讲究说新人别急着结婚」（calendarShare yearSlow），页面首屏都要有这一句，也不再直接写「婚凶年」
+    const SLOW = /年有老讲究说新人别急着结婚/;
     const a = line(h, SLOW);
     if (!a) return miss('合婚页说新人宜缓的那句');
     const out: Hit[] = [];

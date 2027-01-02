@@ -88,7 +88,7 @@ describe('打疫苗：过了那天首页接着问', () => {
     const done = await face('#/today', { ls, act: async (c) => { await tap(/^打了$/)(c); /* 问话一打开就摊着，再点标题是收起 */ }, tag: '点打了' });
     expect(done).toMatch(/打完了。/);
     expect(done).toMatch(/下一针哪天？/);
-    expect(hit(done, /养着|听医生/)).toEqual([]);
+    expect(hit(done.replace(/彭祖百忌[^\n]*/g, ''), /养着|听医生/)).toEqual([]);
   });
   it('提醒照写打疫苗，不藏名；看病照旧藏名、照旧不问', () => {
     localStorage.setItem('huangli.picked.v1', JSON.stringify(ls['huangli.picked.v1']));

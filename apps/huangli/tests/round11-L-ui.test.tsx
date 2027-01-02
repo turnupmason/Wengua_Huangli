@@ -91,7 +91,7 @@ describe('存到账号的开关', () => {
     set('huangli.dev-account', DEV); set('huangli.keep.v1', { uid: 'someone-else', parts: {}, base: {}, off: 0 });
     render(<KeepView />);
     fireEvent.click(await screen.findByRole('switch', { name: '存到账号' }));
-    await screen.findByText(whole(/另一个账号的人留下的/));
+    await screen.findByText(whole(/是另一个账号留下的/));
     expect(screen.getByRole('button', { name: '是我的，存到我的账号' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '从这台设备清掉' }));
     expect(localStorage.getItem('huangli.jia.v2')).not.toBeNull();

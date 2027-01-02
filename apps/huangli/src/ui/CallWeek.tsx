@@ -45,9 +45,9 @@ export function CallWeek({ ta, today, hour }: { ta: Ta; today: string; hour?: nu
     <div className="home-form ta-week">
       <label><b>每周几打？</b><select value={ta.wd ?? ''} onChange={(e) => { setErr(!putTa({ ...ta, wd: e.target.value === '' ? undefined : Number(e.target.value) })); setAgain(false); }}><option value="">不定</option>{WD.map((w, i) => <option key={w} value={(i + 1) % 7}>每{w}</option>)}</select></label>
       {err && <p role="alert">{tidy(NO_SAVE)}</p>}
-      {day && <><p>{tidyUser(`下回 ${mdOf(day.date)}（${weekOf(day.date)}），${day.note}${skip.length ? `在家那${['', '', '两', '三', '四', '五'][skip.length] ?? '几'}周（${mds(skip)}）不响。` : ''}别的日子这里不提。`)}</p>
+      {day && <><p>{tidyUser(`下回 ${mdOf(day.date)}（${weekOf(day.date)}），${day.note}${skip.length ? `在家那${['', '', '两', '三', '四', '五'][skip.length] ?? '几'}周（${mds(skip)}）不响。` : ''}`)}</p>
         {!hasNativeBridge() && more.length + less.length > 0 && <p role="status">{tidyUser(`${more.length ? `早先加到日历的那条，${mds(more)}还会响，再加一次就不响了` : `早先加到日历的那条，${mds(less)}不响，再加一次就补上`}。日历里要是有两条，删掉早先那条。`)}</p>}
-        {hasNativeBridge() ? <div className="home-acts"><RemindMe kind="call" day={readRemind().call ?? day.date} how="每周到点说一声" /></div> : had ? <p>{tidy('已加到日历，每周响一回。')}<button type="button" className="dj-inline" onClick={() => setAgain(true)}>再加一次</button></p>
+        {hasNativeBridge() ? <div className="home-acts"><RemindMe kind="call" day={readRemind().call ?? day.date} how="每周到点提醒我" /></div> : had ? <p>{tidy('已加到日历，每周响一回。')}<button type="button" className="dj-inline" onClick={() => setAgain(true)}>再加一次</button></p>
           : <div className="home-acts"><CalendarButton key={ta.wd} label="加到日历，每周响" name={day.title} days={() => [day]} done={() => putAsk(skipKey(ta), skip.join())} /></div>}</>}
     </div>
   );

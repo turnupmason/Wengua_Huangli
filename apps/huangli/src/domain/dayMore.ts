@@ -166,7 +166,7 @@ export function jielingOf(date: string): { name: string; text: string }[] {
 
   for (const dz of [table(y)['冬至'], table(y)['DONG_ZHI']]) {
     const n = diff(ymd(day0(dz)), date);
-    if (n >= 0 && n < 81) out.push({ name: '数九', text: `这天是${NUM[Math.floor(n / 9)]}九第 ${(n % 9) + 1} 天。民间从冬至当天起每九天算一个「九」，数到九九八十一天，现代万年历都这样列。` });
+    if (n >= 0 && n < 81) out.push({ name: '数九', text: `这天是${NUM[Math.floor(n / 9)]}九第 ${(n % 9) + 1} 天。民间从冬至当天起每九天算一个「九」，数到九九八十一天。` });
   }
 
   const she = sheDays(y);
@@ -194,7 +194,7 @@ export function jielingOf(date: string): { name: string; text: string }[] {
   if (date === m.suijin[0]) say.push('按《碎金》（芒种后逢壬日入霉）这天入梅');
   if (date === m.suijin[1]) say.push('按《碎金》（夏至后逢庚日出霉）这天出梅');
   if (say.length)
-    out.push({ name: '入梅出梅', text: `${say.join('；')}。《协纪辨方书》两说都录、没有定论：《神枢经》今年${cn(m.shenshu[0])}入梅、${cn(m.shenshu[1])}出梅；《碎金》${cn(m.suijin[0])}入梅、${cn(m.suijin[1])}出梅。《鳌头通书》按语说芒种后逢丙一说较近实。入梅到出梅之间叫「霉天」。` });
+    out.push({ name: '入梅出梅', text: `${say.join('；')}。《协纪辨方书》两种算法都收了，没说哪种对：《神枢经》今年${cn(m.shenshu[0])}入梅、${cn(m.shenshu[1])}出梅；《碎金》${cn(m.suijin[0])}入梅、${cn(m.suijin[1])}出梅。《鳌头通书》觉得从芒种后逢丙那天算更准。入梅到出梅之间叫「霉天」。` });
 
   const [yy, mm, dd] = date.split('-').map(Number);
   const p = Solar.fromYmd(yy, mm, dd).getLunar().getDay() === 1 ? 0 : phaseOn(date);

@@ -282,7 +282,7 @@ describe('《解梦灵书》卷二逐叶原文放出来（D-0047 第 74 条）',
     const out = cleanDoc(raw, {}, P);
     expect(out.split('\n')).toHaveLength(raw.replace(/\r/g, '').split('\n').length); // 行号不变
     expect(out.match(/^\*\*[上下]栏\*\*<br>/gm)?.length).toBe(99);
-    expect(out).toMatch(/^## 二、逐叶全文\n原书每半叶分上下两栏.*［符］是原书画着符的地方。\n### 上官出行指掌之圖$/m); // 怎么读、记号是什么，先说
+    expect(out).toMatch(/^## 二、逐叶全文\n原书每半叶分上下两栏.*［符］是原书画着符的地方。\n### 上官出行指掌之[圖图]$/m); // 怎么读、记号是什么，先说
     expect(parseMarkdown(out).filter((b) => b.t === 'h' && b.level === 3)).toHaveLength(48);
     expect((out.match(/[\u3400-\u9fff]/g) ?? []).length).toBeGreaterThan(14000); // 原先 1 300 多
     for (const re of [/｜/, /下接|上接/, /续[）)]/, /p\d\d[LR]?/, /\bc\d/, /已看过|核定|盘点|复核/, /\d\s*倍/, /[\ue000-\uefff\u0003]/, /[A-Za-z]{2,}(?<!br)/]) expect(out.split('\n').filter((l) => re.test(l.replace(/<br>/g, ''))).map((l) => l.slice(0, 60))).toEqual([]);
@@ -510,7 +510,7 @@ describe('第四轮：被整行去掉的原文放出来（D-0047 第 104 条）'
   });
   it('《武经总要》残卷行里的「／」是原书另起一行：换行，不露记号', () => {
     const out = shown('knowledge/liuren/B099-武经总要-出军择日占候.md');
-    expect(out).toContain('不可用<br>○皇〔朱：黃〕帝占曰反支日不可出軍');
+    expect(out).toContain('不可用<br>○皇〔朱：黄〕帝占曰反支日不可出军');
     expect(out.split('\n').filter((l) => /^以順天心|^十一日十七日/.test(l) && l.includes('／'))).toEqual([]);
   });
 });
@@ -704,7 +704,7 @@ describe('第四轮补件：长格拆行、长篇折起、标题录入话、灶�
   it('标题里的录入话、重复的篇题不上页面；行数不变', () => {
     const out = cleanDoc('## 經脈別論篇第二十一（卷七，篇题，正文）\n\n- 篇题『經脈別論篇第二十一』\n\n正文。', {}, 'knowledge/yunqi/B051/x.md').split('\n');
     expect(out).toHaveLength(5);
-    expect(out[0]).toBe('## 經脈別論篇第二十一');
+    expect(out[0]).toBe('## 经脉别论篇第二十一');
     expect(out.join('')).not.toMatch(/篇题/);
   });
   it('祀灶、灶神、送灶都指到「祭灶、小年」；安灶是要挑日子的事，不指', () => {
@@ -761,7 +761,7 @@ describe('第四轮再补：章节摘要、□ 的意思、个时辰、差一点
     for (const f of [...walk('../../docs/dianji'), ...walk('../../docs/knowledge')])
       cleanDoc(readFileSync(resolve(f), 'utf8'), {}, f.replace('../../docs/', '')).split('\n').forEach((l, i) => {
         // 留着的：古注（新校正、钟按、四库提要）自己的疑，讲别处已疑当作某的比对，说「不是印误」的
-        if (/新校正|馆臣|不是印误|他医|《考原》|已?疑当作申|已疑当作子/.test(l)) return;
+        if (/新校正|馆臣|不是印误|他医|《考原》|已?疑当作申|已疑当作子|后汤，疑误/.test(l)) return;
         const m = /疑为[「“]|（疑[）「]|疑作[「（]|疑当作|疑脱|疑衍|疑误|误印|(?<!排|不是)印误|原书误作|原书如此|，疑）/.exec(l);
         if (m) bad.push(`${f}:${i + 1} ${l.slice(Math.max(0, m.index - 20), m.index + 20)}`);
       });

@@ -22,7 +22,7 @@ type Said = { date: string; tier: string; only: string };
 /** 页面上每个「某月某日（周几）＋等级章」：答案卡的大日期、一行一天的列表、十二生肖的格子（第三十三批 7.05 改版）。 */
 function said(h: string, month: string): Said[] {
   const out: Said[] = [];
-  for (const m of h.matchAll(/(?:(\d{4})年)?(\d{1,2})月(\d{1,2})日(?:（周| 周)(.)）?((?:<small[^>]*>[^<]*<\/small>)*)(?:<\/(?:a|b|span)>|\s)*<b class="seal \w+">(..?)<\/b>(?:<span class="only">([^<]*)<\/span>)?/g)) {
+  for (const m of h.matchAll(/(?:(\d{4})年)?(\d{1,2})月(\d{1,2})日(?:（周| 周)(.)）?((?:<small[^>]*>[^<]*<\/small>)*)(?:<\/(?:a|b|span)>|\s)*<b class="seal \w+">(..?)<\/b>(?:<span class="only">逢清明<\/span>)?(?:<span class="only">([^<]*)<\/span>)?/g)) {
     const [, y, mo, d, w, small, tier, only] = m;
     // 没写年份的，按星期几认是哪一年；星期写错了就一年都对不上
     const [y0] = month.split('-').map(Number);
@@ -156,7 +156,7 @@ describe('介绍页（第十一轮）', () => {
       expect(say).toContain(`每${plan === 'month' ? '月' : '年'} ${p.price.split(' /')[0]}，之后自动续费`);
       expect(say).toContain(`第 ${p.trialDays + 1} 天开始扣款`);
     }
-    expect(page.replace(/&nbsp;/g, ' ')).toContain(REFUND_NOTE);
+    expect(page.replace(/&nbsp;/g, ' ').replace(/<[^>]+>/g, '')).toContain(REFUND_NOTE);
   });
   it('面试只看工作日；签约和事项页一样取等级最高的（周六也能签，工作日那天事项页另列）', () => expect(page).toMatch(/WORK = \{ kaoshi: 1 \}/));
   it('产品名的「•」和 App 一样大：同一个小字体，网页、按事页都用（r31-6）', () => {

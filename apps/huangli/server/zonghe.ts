@@ -47,7 +47,7 @@ export function d28Down(event: EventId, f: DayFacts): string[] {
   return [
     CHONG_SUI.has(event) && CHONG6(f.yearZhi) === f.zhi && `这天的地支冲当年太岁（${f.zhi}冲${f.yearZhi}，叫「冲岁日」），大事古书说要避，降一等`,
     event === 'yanke' && (f.lunarDay - [3, 2, 1, 6, 5, 4][(lm - 1) % 6]) % 6 === 0 && `这天是赤口日（农历${f.lunarLabel}），请客摆酒古书说忌，降一等`,
-    event === 'chuxing' && TIANZEI[f.monthZhi] === f.zhi && '这天是天贼日，出远门古书说忌，降一等',
+    event === 'chuxing' && TIANZEI[f.monthZhi] === f.zhi && '这天是天贼日，古书说忌出远门，降一等',
     event === 'anzang' && '房虚昴星'.includes(f.xiu) && `这天${f.xiu}宿值日（「太阳」四宿之一），安葬古书说忌，降一等`,
     event === 'jiebai' && '卯子酉午'[m % 4] === f.zhi && '这天是咸池日，结拜古书说忌，降一等',
     event === 'jiebai' && '寅午戌巳酉丑申子辰亥卯未'[m] === f.zhi && '这天是六不成日，结拜古书说忌，降一等',
@@ -203,7 +203,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
     ...b050Why(b5),
     ...d28,
     ...bm.notes.map((n) => `${B050_BOOK}：${n}（只提醒）`),
-    ...(ygj ? ['杨公忌日，降一等（《协纪辨方书》卷三十六辨其为伪，《诹吉便览》也说不经）'] : []),
+    ...(ygj ? ['杨公忌日，降一等（《协纪辨方书》卷三十六说这是假托的，《诹吉便览》也说没有根据）'] : []),
     ...(heldUp ? [WANG_NO_UP] : []),
     ...(wgDown.length ? [`${wgDown.join('、')}日（${[...new Set(wgDown.map((x) => (x === '归忌' ? (event === 'banjia' ? '《协纪》忌般移、远回' : '《协纪》忌远回、归家') : event === 'banjia' ? '《协纪》等忌入宅、移徙' : event === 'jiaqu' ? '《协纪》忌嫁娶' : '《协纪》《永吉》忌远行')))].join('；')}），降一等`] : []),
     // 1.27.0（D-0023 第 1 点）：不算的百事忌写明（只提醒）
@@ -214,7 +214,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   const slot = /（《([^》]+)》）$/.exec(EVENTS.find((e) => e.id === event)?.section ?? '')?.[1];
   // fix14 K1：《董公》干支细判说到这件事却没算票的，汇总句如实带一句（不改等级）；1.28.0 起点名的都记票，只剩笼统说「百事皆吉」这类
   const dx = dz.books.find((b) => b.id === 'dong')?.xi;
-  const unvoted = dx ? '《董公选择日要览》这天的干支细判只笼统说吉利，没点名这件事，没算票' : undefined;
+  const unvoted = dx ? '《董公选择日要览》这天的干支细判只笼统说吉利，没说到这件事，没算票' : undefined;
   return { tier, key, yes, no, dengdi: grade, why, base, ...(xzOut ? { xz: xzOut } : {}), mapped: dz.mapped, ...(slot ? { slot } : {}), ...(unvoted ? { unvoted } : {}) }; // mapped 只给页面说明用（第六轮 A-26）
 }
 

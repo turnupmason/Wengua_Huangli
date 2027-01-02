@@ -249,7 +249,7 @@ describe('第 7 条：核查报告第 1 节其余各行', () => {
     const d = Array.from({ length: 120 }, (_, i) => new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10)).find((x) => dayFacts(x).zhi === '午' && '丙壬'.includes(dayFacts(x).gan))!; // 庚午、戊午是天克地冲，另判
     expect(has(xiangzhuOf(d, 'rulian', dayFacts(d), { wang: '甲子' }).notes, '能避就避')).toBe(true);
     const sx = Array.from({ length: 31 }, (_, i) => `2026-12-${String(i + 1).padStart(2, '0')}`).find((x) => dayFacts(x).zhi === '巳')!;
-    expect(has(judge('rulian', sx).cautions, '制化法')).toBe(true);
+    expect(has(judge('rulian', sx).cautions, '化解的办法')).toBe(true);
   });
   it('16B-37 除灵周堂回避（家庭版只一句）', () => {
     expect(huibiOf('chuling', dayFacts('2026-12-20')).some((x) => x.startsWith('除灵周堂'))).toBe(true);
@@ -358,7 +358,7 @@ describe('1.30.0 相对 1.29.0：每个变化都由某一类解释（计数）',
               // 1.32.0（D-0028 Q87）起忌例表杨公忌按农历月取，1.30.0 当时按节令月取（现行不再判的日子按当时口径认）
               b131 && '剋择三级',
               !b131 && !!old && (old.veto.length > 0 || old.down.length > 0) && '剋择三级（交节前按上个月）',
-              z.why.some((w) => w.startsWith('这件事的时段里没有能用的时辰')) && '按事忌时',
+              z.why.some((w) => w.startsWith('办这件事的钟点里没有能用的时辰')) && '按事忌时',
             ].filter(Boolean).join('+');
           } else r = b.veto.length ? '' : '变好（不能用改降一等或只提醒）';
           expect(r, `${id} ${d} ${was[i]}→${now[i]}`).not.toBe('');

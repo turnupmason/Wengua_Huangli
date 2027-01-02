@@ -66,7 +66,7 @@ describe('T5 往亡、气往亡已是凶：详情、分享、落地页同一句'
   });
   it('落地页和分享一样不说「不再往下降」（2026-12-17 创始人「去掉」）', () => {
     expect(heedFromCodes('wg.qw0', {}, '凶').join('；')).not.toMatch(/不再往下降/);
-    expect(heedFromCodes('wg.qw0').join('；')).toMatch(/这天本来就不宜/);
+    expect(heedFromCodes('wg.qw0').join('；')).toMatch(/和往亡一样忌讳/);
   });
 });
 

@@ -29,7 +29,7 @@ describe('K3 安葬：靠「破土」记的一票如实写', () => {
     expect(books.filter((b) => b.verdict === '宜' && b.hits.every((h) => !h.includes('安葬')))).toEqual([]);
     const bs = books.filter((b) => b.note?.includes('没写「安葬」'));
     expect(bs.length).toBeGreaterThan(0);
-    for (const b of bs) expect([b.verdict, b.note]).toEqual(['未提', expect.stringMatching(/没写「安葬」，不算说可以安葬$/)]);
+    for (const b of bs) expect([b.verdict, b.note]).toEqual(['未提', expect.stringMatching(/没写「安葬」，不能算它说可以安葬$/)]);
   });
   it('真写了安葬的书不加这句；斩草破土本身不加', () => {
     for (const d of ['2027-01-15', '2027-03-06']) {

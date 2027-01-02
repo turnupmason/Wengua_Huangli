@@ -138,7 +138,7 @@ export function leafOf(date: string, zhu?: Zhu): AlmanacLeafData {
   const xieji = duizhaoOf(date, undefined, f).books.find((b) => b.id === 'xieji');
   const buyi = !!xieji?.buyi;
   const xiao = xieji?.yi.filter((x) => XIAO.has(x)) ?? [];
-  // 1.27.0（D-0023 第 1、2 点）：与选日子同一个等级（zongOf：这件事的时段里没有能用的时辰最多「平」、剃胎头初五三十等），宜栏、常看的几件、选日子取同一结论
+  // 1.27.0（D-0023 第 1、2 点）：与选日子同一个等级（zongOf：办这件事的钟点里没有能用的时辰最多「平」、剃胎头初五三十等），宜栏、常看的几件、选日子取同一结论
   const zs0 = t.all.map((r) => ({ id: r.id, label: r.label, level: r.j.level, date, zonghe: zongOf(r.id, { date, level: r.j.level }, f, undefined, zhu, undefined, 0) }));
   // 1.37.0（创始人 2026-12-16「没动的都必须处理好」，R-YXJ-2A0-001）：《玉匣记》没有专篇的事（室内装修、剃胎头、满月酒、祈福还愿等）也照合看进宜忌栏，宜忌栏、等级表、选日子同一份
   const seen = new Set(zs0.map((r) => r.id));
@@ -243,7 +243,7 @@ export function folkNotes(event: EventId, f: DayFacts): string[] {
   const out: string[] = [];
   const zheng = f.lunarMonth === 1;
   if (XISHI.has(event)) {
-    if (Math.abs(f.lunarMonth) === 7) out.push(f.lunarDay === 15 ? '民间习俗：七月十五是中元节（鬼节），民间不办喜事（只提醒，等级不变）' : `民间习俗：农历七月俗称鬼月、盂兰月，民间多不办喜事${event === 'banjia' ? '，闽台尤忌这个月入厝、搬家' : ''}（只提醒，等级不变）`);
+    if (Math.abs(f.lunarMonth) === 7) out.push(f.lunarDay === 15 ? '民间习俗：七月十五是中元节（鬼节），民间不办喜事（只提醒，等级不变）' : `民间习俗：农历七月俗称鬼月、盂兰月，民间多不办喜事${event === 'banjia' ? '，闽台尤其忌讳这个月搬家' : ''}（只提醒，等级不变）`);
     if (zheng && f.lunarDay === 1) out.push('民间习俗：正月初一（春节）一般不办喜事（只提醒，等级不变）');
     if (zheng && f.lunarDay === 3) out.push('民间习俗：正月初三俗称「赤狗日」，台湾、闽南不访客、不办喜事（只提醒，等级不变）');
     if (zheng && f.lunarDay === 15) out.push('民间习俗：正月十五元宵，一般在家团圆，少办喜事（只提醒，等级不变）');
@@ -254,33 +254,33 @@ export function folkNotes(event: EventId, f: DayFacts): string[] {
   // 1.40.0（D-0035 F06 B，R-YXJ-2D0-006）：除夕、正月初一对所有事同级排后（不改等级）；喜事、丧事上面已各有一句，按节令当天办的（祭祖、扫墓、上香、团圆饭）不排后
   const allDay = !XISHI.has(event) && !SANGSHI.has(event) && !['jisi', 'saomu', 'qifu', 'yanke'].includes(event);
   if (allDay && f.festival === '除夕') out.push('民间习俗：除夕多数人放假、在家团圆，能改期的另挑一天（只提醒，等级不变）');
-  if (allDay && event !== 'qiuyi' && zheng && f.lunarDay === 1) out.push('民间习俗：正月初一（春节）多数人放假、走亲访友，能改期的另挑一天（只提醒，等级不变）');
+  if (allDay && event !== 'qiuyi' && zheng && f.lunarDay === 1) out.push('民间习俗：正月初一（春节）多数人放假、忙着拜年，能改期的另挑一天（只提醒，等级不变）');
   // 1.27.0（D-0023 第 11 点，F-65）：照建议的说法
-  if (event === 'qiuyi' && zheng && f.lunarDay === 1) out.push('民间习俗：旧说大年初一忌看病，仅供民俗参考；就医请按医生安排，不要因择日推迟（只提醒，等级不变）');
+  if (event === 'qiuyi' && zheng && f.lunarDay === 1) out.push('民间习俗：旧说大年初一不看病；真不舒服照常去，听医生的，别为挑日子耽误（只提醒，等级不变）');
   // 1.27.0（D-0023 第 11 点，F-36、F-86）：除夕、大年初一与彭祖辰日的丧事只提醒，「最近能用」有别的日子时不挑这几天
   // 第二十轮 M2：做寿材、修生基是给在世的人办的，不按丧事口吻说（开头几个字不变，同级排后照旧）
   const live = event === 'shoumu' || event === 'shengji';
   if (SANGSHI.has(event)) {
     if (f.festival === '除夕' || (zheng && f.lunarDay === 1)) out.push(`民间习俗：${f.festival === '除夕' ? '除夕' : '大年初一'}${live ? '一般不办和丧葬有关的事，介意的另挑一天' : '一般不出殡、不办丧事，闽南等地年关尤其避开'}（只提醒，等级不变）`);
-    if (f.zhi === '辰') out.push(`民间习俗：彭祖百忌「辰不哭泣」是民间口诀，${live ? '介意的另挑一天' : '辰日安葬、出殡当天是否回避按各地习俗'}（只提醒，等级不变）`);
+    if (f.zhi === '辰') out.push(`民间习俗：老口诀「辰不哭泣」说辰日不宜哭丧，${live ? '介意的另挑一天' : '安葬、出殡要不要避开，看各地习俗'}（只提醒，等级不变）`);
   }
   if (SANGSHI.has(event) && f.zhi === '寅') {
     // 1.26.0（D-0022 第 42 点）：《协纪》《鳌头》这天也忌祭祀的，一并说（安葬仍只看本事，等级不变）
     const also = duizhaoOf(f.date, undefined, f).books.filter((b) => (b.id === 'xieji' || b.id === 'aotou') && b.ji.some((x) => x.includes('祭祀'))).map((b) => (b.id === 'xieji' ? '《协纪》' : '《鳌头》'));
-    out.push(`寅日：彭祖百忌说「寅不祭祀」${also.length ? `，${also.join('')}这天也忌祭祀` : ''}，${live ? '介意的另挑一天' : '下葬、除灵当天一般都要祭拜，留意'}（只提醒，等级不变）`);
+    out.push(`寅日：彭祖百忌说「寅不祭祀」${also.length ? `，${also.join('')}这天也忌祭祀` : ''}，${live ? '介意的另挑一天' : '下葬、除灵当天一般都要祭拜，心里有个数'}（只提醒，等级不变）`);
   }
   // fix16 B3-28（k13）：元旦、春节这类节日，一家人聚餐照常，结论第一句就说（同清明扫墓「照习俗当天办」）；等级照存，给另外择日请客办席的人看
-  if (event === 'yanke' && YANKE_FEST.has(f.festival)) out.push(`${yankeFestSay(f.festival)}；下面的等级是给另外择日办的人看的`);
+  if (event === 'yanke' && YANKE_FEST.has(f.festival)) out.push(`${yankeFestSay(f.festival)}；上面的等级，是给想另挑日子的人看的`);
   if (event === 'saomu' || event === 'jisi' || event === 'qifu') {
     const jie = f.jieqi === '清明' || f.jieqi === '冬至' ? f.jieqi : f.lunarLabel === '七月十五' ? '中元' : f.lunarLabel === '十月初一' ? '寒衣节' : f.festival === '除夕' ? '除夕' : f.lunarDay === 1 ? '农历初一' : f.lunarDay === 15 ? '农历十五' : '';
     // D-0037 Q7 B：日子是定的，先说照常办、下面帮你挑时辰，等级放后
-    if (jie && (event !== 'qifu' || jie.startsWith('农历'))) out.push(`这天是${jie}：按节令${event === 'qifu' ? '上香拜神' : event === 'saomu' ? '扫墓、上坟' : '拜祭祖先'}的，照习俗当天办，不必另挑日子，下面帮你挑时辰；下面的等级是给另外择日办的人看的`);
+    if (jie && (event !== 'qifu' || jie.startsWith('农历'))) out.push(`这天是${jie}：按节令${event === 'qifu' ? '上香拜神' : event === 'saomu' ? '扫墓、上坟' : '拜祭祖先'}，照习俗当天办就好，不用另挑日子，下面帮你挑时辰；上面的等级，是给想另挑日子的人看的`);
   }
   // D-0037 Q7 B：小年祭灶、正月初四到初八开市，同节令扫墓一个说法（不改等级）
   // 第十一轮 r19-4：清明前后立碑、修坟、添土是老习俗（不改等级）
-  if (event === 'libei' && f.jieqi === '清明') out.push('这天是清明：按节令立碑、修坟、添土的，照习俗当天办，不必另挑日子，下面帮你挑时辰；下面的等级是给另外择日办的人看的');
+  if (event === 'libei' && f.jieqi === '清明') out.push('这天是清明：按节令立碑、修坟、添土，照习俗当天办就好，不用另挑日子，下面帮你挑时辰；上面的等级，是给想另挑日子的人看的');
   const ff = folkFixedOf(event, f.lunarMonth, f.lunarDay);
-  if (ff && !out.some((x) => /^这天是\S+：按节令/.test(x))) out.push(`${folkFixedSay(event, ff)}；下面的等级是给另外择日办的人看的`);
+  if (ff && !out.some((x) => /^这天是\S+：按节令/.test(x))) out.push(`${folkFixedSay(event, ff)}；上面的等级，是给想另挑日子的人看的`);
   return out;
 }
 /** 按事判一天：新名字的入口按旧判定（SAME_RULE），剃胎头另加提醒、初五三十不宜；另加民俗、节令提醒（不改等级）。 */
@@ -299,15 +299,15 @@ export function judgeAs(event: EventId, date: string, couple?: Couple): Judged {
   // 1.29.0（D-0025）：《剋择讲义》可制、两书相反的只提醒；入殓、出殡、下葬当天有人要回避（家庭版只提一句、不点名，第 18 点）
   // 1.30.0：按这件事自己的表（室内装修按修宅表、新入口按各自的表），不再按 SAME_RULE 指过去的那件事
   // 1.30.0（ZHENGLI N4）：订婚填了女方生肖，这个月是女方的槟榔杀月的提醒一句
-  const bl = ruleOf(event) === 'dinghun' && couple?.bride && binlangMonth(couple.bride, j1.facts.monthNo) ? [`这个月是女方（属${ZODIAC.find((z) => z.zhi === couple.bride)?.animal}）的槟榔杀月：闽台俗说只忌订婚纳采、送聘，台湾最嫌，漳州、厦门一带不拘；书说可以制化（只提醒）`] : [];
+  const bl = ruleOf(event) === 'dinghun' && couple?.bride && binlangMonth(couple.bride, j1.facts.monthNo) ? [`这个月是女方（属${ZODIAC.find((z) => z.zhi === couple.bride)?.animal}）的槟榔杀月：闽台俗说只忌订婚纳采、送聘，台湾最讲究，漳州、厦门一带不太管；书上说可以化解（只提醒）`] : [];
   // 1.31.0（D-0027 第 6 条）：槟榔杀日三类（正槟榔杀、槟榔三杀、盘隔山杀），按女方生肖逐日只提醒
   const bd = ruleOf(event) === 'dinghun' && couple?.bride ? binlangDay(couple.bride, j1.facts.zhi) : null;
   // 槟榔杀月里又逢槟榔杀日的并成一句（分享「要留意」条数有限）
   if (bd && bl.length) bl[0] = bl[0].replace('的槟榔杀月：', `的槟榔杀月，这天又是槟榔杀日（${bd}）：`);
-  else if (bd) bl.push(`这天是女方（属${ZODIAC.find((z) => z.zhi === couple!.bride)?.animal}）的槟榔杀日（${bd}）：闽台俗说只忌订婚纳采、送聘，台湾最嫌，漳州、厦门一带不拘；书说可以制化（只提醒）`);
+  else if (bd) bl.push(`这天是女方（属${ZODIAC.find((z) => z.zhi === couple!.bride)?.animal}）的槟榔杀日（${bd}）：闽台俗说只忌订婚纳采、送聘，台湾最讲究，漳州、厦门一带不太管；书上说可以化解（只提醒）`);
   // 第二十轮 L4：按女方生肖的槟榔杀日和按日子干支的那一句说的是一件事，并成一句（干支那句的「宪书不忌」「取禄贵人化解」接在后面）
   const gzBl = bd ? j1.cautions.find((c) => /^\S\S日是闽台俗说的槟榔杀日/.test(c)) : undefined;
-  if (gzBl) bl[bl.length - 1] = bl[bl.length - 1].replace(/（只提醒）$/, `；按日子干支（${gzBl.slice(0, 2)}）也是槟榔杀日，${/宪书不忌/.test(gzBl) ? '官修宪书不忌' : '取禄、贵人化解就可以用'}（只提醒）`);
+  if (gzBl) bl[bl.length - 1] = bl[bl.length - 1].replace(/（只提醒）$/, `；按日子干支（${gzBl.slice(0, 2)}）也是槟榔杀日，${/历书不忌/.test(gzBl) ? '官修历书不忌' : '取禄、贵人化解就可以用'}（只提醒）`);
   const j1b = gzBl ? { ...j1, cautions: j1.cautions.filter((c) => c !== gzBl) } : j1;
   const b5 = b5Notes(event, j1b.facts);
   const j0 = b5.length ? { ...j1b, cautions: [...j1b.cautions, ...b5] } : j1b;
@@ -335,7 +335,7 @@ export const sujiOf = sujiDay;
  * 1.27.0（D-0023 第 2 点）：不限交节当天——按这件事的时段（usableWindow）看，时段里一个能用的都没有就最多「平」。tierTrace（src/domain/plain.ts）认这一句。
  */
 /** 1.34.0：说忌的旧书讲究叠到降一等时的一句（白话，家庭版、师傅单同一句）。 */
-export const NO_HOUR_WHY = '这件事的时段里没有能用的时辰，最多算「平」';
+export const NO_HOUR_WHY = '办这件事的钟点里没有能用的时辰，最多算「平」';
 /** 综合评级（按 UI 的事）：剃胎头初五、三十最多算凶（B-29）。relax 只给全年视图的参考用。 */
 /** 1.26.0：交节当天没有能用的时辰最多算「平」；只有交节以后能用的、逢俗忌的，同级排最后（排序键第一项）。 */
 /**
@@ -356,8 +356,8 @@ export function shuBack(event: EventId, why: string[], cautions: string[], ji: s
   return [
     yk && why.some((w) => /^这天是赤口日（/.test(w)) && '赤口日（请客摆酒古书说忌）',
     yk && cautions.some((c) => c.startsWith('这天是「会客主破家」日')) && '「会客主破家」日（请客有的书说忌）',
-    cautions.some((c) => c.startsWith('这天逢横天伏断')) && '横天伏断（书点名这件事忌）',
-    ji.some((x) => /^伏断日\S*：\S*所忌/.test(x)) && '伏断日（书点名这件事忌）',
+    cautions.some((c) => c.startsWith('这天逢横天伏断')) && '横天伏断（书上点名忌这件事）',
+    ji.some((x) => /^伏断日\S*：\S*所忌/.test(x)) && '伏断日（书上点名忌这件事）',
   ].filter((x): x is string => !!x);
 }
 /** 入殓、出殡逢岁破（日支冲当年太岁）：书上不因此降等，通书多标出来，写一声（2026-12-30 官网第七轮盲审）。 */
@@ -454,7 +454,7 @@ function hourInfo(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier
     const named = (hs: typeof hours) => hs.map((h) => { const i = hours.indexOf(h); return 120 * i - 60 < b.jie.min && hhmm ? `${h.zhi}时后段（${hhmm[1]}:${hhmm[2]} 以后，${hourTag(h.zhi)}）` : PERIOD[h.zhi]; }).join('、');
     // 第六轮回归 A-45：「只到「凶」」不通，说「会落到」（选日子结论下、留意栏、日课单同一句）
     // 第九轮 X5（u5-B1）：说的是交节以前那几个时辰，不是整天（原「按上个月算这天犯月破」读着像整天犯月破）
-    const pre = b.worse ? `交节以前的时辰按上个月算，${more.length ? `犯${more.join('、')}，` : ''}会落到「${b.tier}」，不用` : '交节以前的时辰仍属上个月，不推荐';
+    const pre = b.worse ? `交节以前的时辰按上个月算，${more.length ? `犯${more.join('、')}，` : ''}会落到「${b.tier}」，别用` : '交节以前的时辰仍属上个月，不推荐';
     if (!inWin.length && !outWin.length) out = [`这天没有能用的时辰：${clockGap(clock)}才交${b.jie.name}，${pre}；交节以后的时辰也不合适`];
     // 第六轮 C-06（我家组）：点名是哪个时辰，跨交节的写「X时后段（22:10 以后）」；F-14：不说整个时辰
     else if (!inWin.length) out = [`只有${clockGap(clock)}以后能用：那时才交${b.jie.name}，${pre}；这件事一般在 ${span}办，这段时间里没有能用的时辰，交节以后能用的只有${named(outWin)}`];
@@ -468,7 +468,7 @@ function hourInfo(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier
   } else if (!inWin.length) {
     // fix15 T3（u3）：时辰盘上标吉、只因这件事另有忌（婚嫁的孤辰寡宿等）不能用的，点名，不说「十二个时辰都不合适」（盘上明明标吉）
     const flawed = hours.filter((h) => !/凶/.test(h.verdict) && evFlawed(h));
-    out = outWin.length ? [`只有${list(outWin)}能用：这件事一般在 ${span}办，这段时间里没有能用的时辰`] : [flawed.length ? `这天没有能用的时辰：时辰盘上不凶的只有${flawed.map((h) => `${h.zhi}时（标「${h.verdict}」）`).join('、')}，这件事另有忌，也不能用` : '这天没有能用的时辰：十二个时辰都不合适'];
+    out = outWin.length ? [`只有${list(outWin)}能用：这件事一般在 ${span}办，这段时间里没有能用的时辰`] : [flawed.length ? `这天没有能用的时辰：时辰盘上不凶的只有${flawed.map((h) => `${h.zhi}时（标「${h.verdict}」）`).join('、')}，办这件事又犯忌，也不能用` : '这天没有能用的时辰：十二个时辰都不合适'];
   }
   // 第八轮第二轮 pick#17（X3-2）：不是交节日、时段里能用的只剩一两个，给页面注一句（不进 cautions，不改等级、先后）
   const okRec = inWin.filter((h) => !noRec(h));
@@ -480,7 +480,7 @@ function hourInfo(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier
   const kindsOf = (hs: typeof inWin) => ['相刑', '相破', '相害'].filter((k) => hs.some((h) => (h.bad ?? []).some((b) => b.includes(`的生肖${k}`)))).join('、') || '不合';
   const xpKinds = kindsOf(xpPick ? [xpPick] : []);
   const xphOnly = !b && (event === 'jiaqu' || ruleOf(event) === 'dinghun') && !okRec.length && xpPick ? `＃${span}的好时辰都和新人${kindsOf(inWin)}，实在要用这天，可退一步用${PERIOD[xpPick.zhi].replace(/）$/, `；也和新人${xpKinds}）`) /* 第九轮回归 N4 */}，介意的另挑一天` : undefined;
-  const few = xphOnly ?? (!b && okRec.length && okRec.length <= 2 ? `${okRec.map((h) => PERIOD[h.zhi]).join('、')}${event === 'jiaqu' ? '，指接亲出门的时辰，其余流程不受限' /* 第九轮回归 N4：不接在时辰括号后面再起括号 */ : ''}` : undefined);
+  const few = xphOnly ?? (!b && okRec.length && okRec.length <= 2 ? `${okRec.map((h) => PERIOD[h.zhi]).join('、')}${event === 'jiaqu' ? '，说的是接亲出门的时辰，婚礼别的环节不受这个限制' /* 第九轮回归 N4：不接在时辰括号后面再起括号 */ : ''}` : undefined);
   // 好时辰到几点为止；一直到这件事的时段末尾的不写（decisive.ts goneToday）
   const last = (okRec.length ? okRec : inWin).slice(-1)[0];
   const till = last && last.zhi !== win[win.length - 1] ? 2 * '子丑寅卯辰巳午未申酉戌亥'.indexOf(last.zhi) + 1 : undefined;
@@ -609,7 +609,7 @@ export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?:
     : (nextXz?.minor ?? []).filter((w) => w.startsWith('房子') && YEAR_DOWN(w) && !cur.has(w));
   // 第八轮 R9-1、R2-1（D-0035 F07 维持、说法写全原因）：整月一天都不能用时，这个月卡在哪几条（三分之一以上的日子都犯的，按犯的天数排，最多 4 条；原话，页面译白话）
   const cnt = new Map<string, number>();
-  if (!days.some(isGood)) for (const d of days) for (const w of new Set([...(d.zonghe?.xz?.veto ?? []), ...(d.zonghe?.xz?.minor ?? []), ...(d.zonghe?.why ?? []).filter((x) => /，(不宜|降一等)$/.test(x)).map((x) => x.replace(/^另有 \d+ 条旧书讲究.*$/, '几条旧书讲究叠在一起，降一等'))])) cnt.set(w, (cnt.get(w) ?? 0) + 1);
+  if (!days.some(isGood)) for (const d of days) for (const w of new Set([...(d.zonghe?.xz?.veto ?? []), ...(d.zonghe?.xz?.minor ?? []), ...(d.zonghe?.why ?? []).filter((x) => /，(不宜|降一等)$/.test(x)).map((x) => x.replace(/^另有 \d+ 条旧书讲究.*$/, '几条老书上的讲究碰在一起，降一等'))])) cnt.set(w, (cnt.get(w) ?? 0) + 1);
   const monthWhy = [...cnt].filter(([, n]) => n * 3 >= days.length).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([w]) => w);
   return { ruleset: RULESET_TAG, days, nextGood, ...(nextFlat ? { nextFlat } : {}), ...(monthWhy.length ? { monthWhy } : {}), yearWarn, usesShan, ...(shanBlock.length ? { shanBlock } : {}), ...(hun ? { hunNote: hun } : {}), ...(nextWhy.length ? { nextYearDown: { year: ny, why: nextWhy } } : {}) };
 }
@@ -634,7 +634,7 @@ export function hunNoteOf(month: string, couple: Couple): string {
     const ys = all.filter((y) => minorOf(y).some((x) => x.includes('婚凶年') && x.includes(who)));
     // 出处：《剋择讲义》另说的那一年注明（AI 用户 n3：2031 没注出处）
     const ke = ys.filter((y) => minorOf(y).some((x) => x.includes('婚凶年') && x.includes(who) && x.includes('《剋择讲义》')));
-    if (ys.length) years.push(`${ys.join('、')}年，老讲究说${who}（属${animal(z)}）宜缓${ke.length && ke.length < ys.length ? `（其中 ${ke.join('、')}年出自《剋择讲义》）` : ''}`);
+    if (ys.length) years.push(`${ys.join('、')}年，老讲究说${who}（属${animal(z)}）结婚最好缓一缓${ke.length && ke.length < ys.length ? `（其中 ${ke.join('、')}年出自《剋择讲义》）` : ''}`);
     // 当年太岁冲新人生肖（AI 用户 y3：2027 太岁冲新娘，全年降一等，顶部没写）
     const ts = all.filter((y) => minorOf(y).some((x) => x.includes('太岁冲') && x.includes(who)));
     if (ts.length) years.push(`${ts.join('、')}年太岁冲${who}（属${animal(z)}）`);
@@ -642,7 +642,7 @@ export function hunNoteOf(month: string, couple: Couple): string {
   // 第五轮 F-99：直接说哪一年起不再逢婚凶年、太岁冲新人
   const allMinor = (y: number) => coupleChecks({ ...f0, yearZhi: ZHI12[(((y - 4) % 12) + 12) % 12] }, couple).tips;
   const clear = years.length ? Array.from({ length: 12 }, (_, k) => y0 + k).find((y) => !allMinor(y).some((x) => x.includes('婚凶年') || x.includes('太岁冲'))) : undefined;
-  if (clear) years.push(`往后最近一个宜缓、太岁冲都不逢的是${clear}年`);
+  if (clear) years.push(`往后最近一个两样都碰不上的是${clear}年`);
   const byWho = new Map<string, number[]>();
   for (let n = 1; n <= 12; n++)
     for (const x of coupleChecks({ ...f0, monthNo: n }, couple).minor) {
@@ -654,7 +654,7 @@ export function hunNoteOf(month: string, couple: Couple): string {
   const parts = [...years, ...(months.length ? [`每年农历（按节气算）${months.join('；')}`] : [])];
   // 1.40.0（D-0035 F01 组合 A）：婚凶年、太岁冲新人只提醒、同级排后；对谁不利的月份仍降一等
   // 第八轮第二轮 share#6（T3.7）：页顶这句说人话，不说「只作提醒」「降一等」
-  const tail = [years.length && '逢宜缓、太岁冲的年份照样能办，只在同样好的日子里排在后面', months.length && '对谁不利的月份里的日子差一些：原本上吉、次吉的仍可办，原本只是「平」的就成了「凶」'].filter(Boolean).join('；');
+  const tail = [years.length && '碰上要缓一缓、太岁冲的年份照样能办；日子一样好的，先挑别的年份', months.length && '落在不利月份里的日子差一些：原本上吉、次吉的仍可办，原本只是「平」的就成了「凶」'].filter(Boolean).join('；');
   return parts.length ? `按两人的生肖合婚：${parts.join('；')}。年份按立春换年（约2月4日）。${tail}。` /* 走查 2026-12-20：只看生肖、生年，不叫「八字」（推算里另有八字合婚）；日期写法和前面「约3月6日起」一样不空格 */ : '';
 }
 /** 节气月大约从公历哪天起（立春约 2 月 4 日起为正月……），只作对照。 */
@@ -1380,7 +1380,7 @@ function shareMore(q: URLSearchParams, ev: EventId, date: string): ShareMore | u
   const heeds = heedFromCodes(h, couple, q.get('v') ?? '').map(say);
   const lines = why.filter((x) => !(/(?:^|\.)[YB]\d/.test(h) && /^(?:说到的 \d+ 部古书|古书里 )/.test(x)) && !heeds.includes(say(x)));
   const kid = KID_EV.has(ev) && q.get('w') === chongZhi(b.judged.ganzhi) ? ['这天和孩子的生肖相冲'] : [];
-  return { ...(fixed ? { fixed: { day: fixed.slice(3), open: openAt(b.hours, b.judged.cautions, ev) } } : {}), why: [...kid, ...lines], rest: n > rest.length ? [...rest, `还有 ${n - rest.length} 条是按分享人家里的情况说的`] : rest, ...(home ? { home: true as const } : {}) };
+  return { ...(fixed ? { fixed: { day: fixed.slice(3), open: openAt(b.hours, b.judged.cautions, ev) } } : {}), why: [...kid, ...lines], rest: n > rest.length ? [...rest, `还有 ${n - rest.length} 条说的是发给你的那个人家里的情况`] : rest, ...(home ? { home: true as const } : {}) };
 }
 
 // ---------------------------------------------------------------- 会员资格

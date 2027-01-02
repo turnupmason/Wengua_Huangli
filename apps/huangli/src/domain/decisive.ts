@@ -81,7 +81,7 @@ export function rowWhy(j: AlmanacJudgedData, o: Opts = {}): string {
 /** 填了生日以后这天的等级变了，一句说清从什么变成什么、为什么（D-0042 r10-6、r16-9）。只有「小不利」的写明是低了一级，免得「小不利」和「凶」对不上；看病不写「凶」。 */
 export function movedSay(from: string, to: string, why: string, ev?: string): string {
   const w = why.replace(/。$/, '');
-  if (ev === 'qiuyi' && /凶/.test(to)) return `这天没列进「能去的」${w ? `：${w}` : ''}；约好了的照常去`;
+  if (ev === 'qiuyi' && /凶/.test(to)) return `这天看病不算好日子${w ? `：${w}` : ''}；约好了的照常去`;
   // 往上变的先说为什么好了，再说还差在哪（N01-12：「从凶变成平：逢杨公忌」因果是反的）
   if ((TIERS as string[]).indexOf(to) < (TIERS as string[]).indexOf(from) && !/好在/.test(w)) return `这天从「${from}」变成「${to}」：和出生年合得来，所以好一些${w ? `；还差在${w.replace(/^差在/, '')}` : ''}`;
   const down = (TIERS as string[]).indexOf(to) > (TIERS as string[]).indexOf(from) && /小不利|小有不利|差一些/.test(w) && !/降了?一等/.test(w);
@@ -99,7 +99,7 @@ export const dayReason = (j: AlmanacJudgedData, o: Opts = {}): string => (o.cert
 function reasonOf(j: AlmanacJudgedData, o: Opts): string {
   const lead = leadReason(j, o);
   const z = j.zonghe;
-  const named = j.ji.filter((x) => !x.includes('不在《') && !softJi(j, x)).map(plainYxj)[0]?.replace(/^忌丁火日（.*$/, '老讲究丁日不剃头' /* L03-F：「头上会生疮」这类原话在「每部书怎么说」里 */).replace(/^彭祖百忌说(.)日不宜([^，]+)，古书说.*$/, '老讲究$1日不$2') /* 「夫妻分离」也是（14g-B） */;
+  const named = j.ji.filter((x) => !x.includes('不在《') && !softJi(j, x)).map(plainYxj)[0]?.replace(/^这天是丁日，彭祖.*$/, '老讲究丁日不剃头' /* L03-F：「头上会生疮」这类原话在「每部书怎么说」里 */).replace(/^彭祖百忌说(.)日不宜([^，]+)，古书说.*$/, '老讲究$1日不$2') /* 「夫妻分离」也是（14g-B） */;
   if (lead) {
     const r = lead.replace(/。(几部书合看|好在).*$/, '').replace(/，所以只算「平」$/, '');
     // 只剩「另有几条旧讲究」：前面先说书里点名的那一条，或哪部书说不宜；都没有就直说有几条，「还有」不接在空里

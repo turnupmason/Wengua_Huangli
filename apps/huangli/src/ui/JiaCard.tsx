@@ -55,13 +55,13 @@ function JiaIO({ editing }: { editing: boolean }) {
       try {
         const previous = JSON.parse(localStorage.getItem(key) ?? 'null');
         if (previous) {
-          notes.push(`${label}已填过，保留本机资料`);
+          notes.push(`${label}已填过，留着这台设备上原来的`);
         } else {
           localStorage.setItem(key, JSON.stringify(value));
           notes.push(`${label}也已带过来`);
         }
       } catch {
-        notes.push(`${label}未存入本机，请保留备份后重试`);
+        notes.push(`${label}没存进这台设备，备份先留着，再试一次`);
       }
     }
     setMsg(notes.join('；') + '。');
@@ -441,11 +441,11 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
     keptPlaces.some((p) => p.shop && p.partner && p.partner.name.trim() && !p.partner.year) && '合伙人的出生年（不填就把称呼也清空）',
   ].filter(Boolean);
   const wrong = [
-    ...Object.values(birthIssues).map((label) => `${label}的农历日期未填完整`),
+    ...Object.values(birthIssues).map((label) => `${label}的农历日期没填完整`),
     draft.birth && draft.birth > today && `${me}的生日晚于今天`,
     wed && draft.nvBirth && draft.nvBirth > today && `${she}的生日晚于今天`,
     // 第五轮 B-42：1901 年以前的推不了
-    [draft.birth, wed && draft.nvBirth, ...kids.map((k) => k.birth)].some((b) => b && b < '1901-01-01') && '生日早于1901年（最早能查1901年）',
+    [draft.birth, wed && draft.nvBirth, ...kids.map((k) => k.birth)].some((b) => b && b < '1901-01-01') && '最早只能查到1901年',
     kids.some((k) => k.birth && k.birth > dueMax(today)) && '孩子的生日（预产期）最晚填到一年后',
     names.some((n, i) => n && (n === '家' || names.indexOf(n) !== i)) && '另外的地方不能同名，也不能叫「家」',
     keptElders.some((e) => e.year && !(e.year >= 1901 && e.year <= thisYear)) && `长辈的出生年要在1901到${thisYear}年之间`,

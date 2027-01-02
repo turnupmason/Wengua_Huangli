@@ -35,7 +35,7 @@ it('典籍：单搜有答案的词，套上问法还答同一条，也不说没�
   const bad: string[] = [], titles = new Set(ALL.map((b) => b.title.replace(/[《》]/g, ''))); let asked = 0;
   words.forEach((w, i) => {
     const one = say(w); if (!one.say) return; asked++;
-    WHAT.forEach((f, j) => { if ((!process.env.ALL && (i + j) % 16) || ELSE.test(f.replace('X', w))) return; const g = say(f.replace('X', w)); if (g.hold || /^(?:问的这一点|没有一条)/.test(g.say) || !(g.say === one.say || g.say.slice(0, 24).includes(one.say.slice(1, 9)) || (titles.has(w) && g.say.includes(w.slice(0, 2))))) bad.push(`${f.replace('X', w)} → ${g.say.slice(0, 20)}`); });
+    WHAT.forEach((f, j) => { if ((!process.env.ALL && (i + j) % 16) || ELSE.test(f.replace('X', w))) return; const g = say(f.replace('X', w)); if (g.hold || /^(?:你问的这个没有|没有一条)/.test(g.say) || !(g.say === one.say || g.say.slice(0, 24).includes(one.say.slice(1, 9)) || (titles.has(w) && g.say.includes(w.slice(0, 2))))) bad.push(`${f.replace('X', w)} → ${g.say.slice(0, 20)}`); });
     HOW.forEach((f, j) => { if (!process.env.ALL && (i + j) % 10) return; const g = say(f.replace('X', w)); if (g.hold || !g.say) bad.push(`${f.replace('X', w)} → 没有话`); });
   });
   expect(asked).toBeGreaterThan(900);

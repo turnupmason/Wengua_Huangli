@@ -53,7 +53,7 @@ describe('L-11：选日子图例那一句，术语先说白话', () => {
     expect(s).not.toMatch(/搬家逢忌回家|出行逢往亡、归忌，搬家逢往亡/);
     expect(s).toContain('忌出远门、忌搬家的日子（往亡、气往亡）');
     expect(s).toContain('忌远行回家、搬家的日子（归忌）');
-    for (const t of ['往亡', '归忌']) expect(s.indexOf(t)).toBeGreaterThan(s.indexOf('的日子（') - 1);
+    for (const t of ['（往亡', '（归忌']) expect(s.slice(0, s.indexOf(t))).toMatch(/日子$/);
   });
 });
 

@@ -69,14 +69,14 @@ describe('1 发给对方的链接，两台手机一个说法（r12h-1）', () =>
   it('改过等级的不认：不显示那句结论，也说清要再发一次', async () => {
     CN();
     const p = await see(out.hash.replace(encodeURIComponent('次吉'), encodeURIComponent('上吉')), { ls: none, tag: '改过' });
-    expect(p.txt).toContain('没通过核对');
+    expect(p.txt).toContain('这条链接里的等级、钟点对不上，先不写。');
     expect(p.txt).not.toContain('按两人生日算过');
   }, 90000);
   it('以前发出去的旧链接（只有 fx=1）照旧打得开，只说日子', async () => {
     CN();
     const p = await see('#/pick?e=jiaqu&m=2027-05&d=2027-05-15&b=丑&g=亥&fx=1', { ls: none, tag: '旧链接' });
     expect(p.face.join('\n')).toContain('婚礼已定 2027年5月15日（周六）');
-    expect(p.txt).not.toMatch(/没通过核对|按两人生日算过|更好的一天/);
+    expect(p.txt).not.toMatch(/没通过核对|对不上|按两人生日算过|更好的一天/);
   }, 90000);
   it('免费签名口：只签免费口本来就给的；旧签名照样核得上', async () => {
     const link = `e=jiaqu&d=2027-05-15&b=丑&g=亥&v=次吉&hs=酉&bd=1&f=1&fx=1`, couple = { bride: '丑', groom: '亥', brideGz: '丁丑', groomGz: '乙亥' };

@@ -30,4 +30,4 @@ export const oneVoice = (s: string) => {
   return s.replace(/(^|[；，。])(?:老通书说)?这天逢/g, (all, sep: string) => (seen ? `${sep}又逢` : ((seen = true), all)));
 };
 /** 河上翁杀两部书说法不同，各处都用这一句，放不下的只用前半句：《剋择讲义》即「回头贡杀」，杀的是本命；《造命宗镜集》卷十一「犯者男家退财、女家穷」。 */
-export const HE_SHANG = '老书说对本人不利，也有说两家破财';
+export const HE_SHANG = '老书说对本人不利，也有的说两家破财';

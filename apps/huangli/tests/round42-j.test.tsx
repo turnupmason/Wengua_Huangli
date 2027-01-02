@@ -36,7 +36,7 @@ describe('每月一条的日子，点开还是那几天（r24j-1）', () => {
       const p = await see(x.url!.slice(x.url!.indexOf('#')), { member: false, tag: `yue${x.date}`, act: settle } as never); await settle(p.el);
       const t = Z(p.el.textContent);
       if (hao.length) for (const d of hao) expect(t, x.title).toMatch(new RegExp(`${Number(d.slice(5, 7))}月${Number(d.slice(8))}日周.\\d+–`));
-      else { expect(x.title).toContain('没有特别突出的日子，办事按事挑'); expect(t).toContain('这个月没有特别突出的日子'); }
+      else { expect(x.title).toContain('没有特别好的日子，要办事的，按那件事单独挑'); expect(t).toContain('这个月没有特别突出的日子'); }
       cleanup();
     }
     expect(n).toBeGreaterThan(2);
@@ -47,8 +47,8 @@ describe('每月一条的日子，点开还是那几天（r24j-1）', () => {
   }, 200_000);
   it('没有突出日子的月份，标题直说（r24j-4）', () => {
     const m = { ym: '2027-03', chong: ['2027-03-05'], good: [], fests: [], own: [] } as YueMonth;
-    for (const ym of ['2027-03', '2027-04', '2027-05']) expect(yueTitle({ ...m, ym })).toMatch(/没有特别突出的日子，办事按事挑$/);
-    expect(yueTitle({ ...m, own: [{ date: '2027-03-01', name: '入职', mine: true }] })).toMatch(/没有特别突出的日子，办事按事挑$/);
+    for (const ym of ['2027-03', '2027-04', '2027-05']) expect(yueTitle({ ...m, ym })).toMatch(/没有特别好的日子，要办事的，按那件事单独挑$/);
+    expect(yueTitle({ ...m, own: [{ date: '2027-03-01', name: '入职', mine: true }] })).toMatch(/没有特别好的日子，要办事的，按那件事单独挑$/);
   });
 });
 

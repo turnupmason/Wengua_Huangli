@@ -17,7 +17,7 @@ describe('伐木季节加注（R14）', () => {
     const at = (z: string) => days2027.find((d) => dayFacts(d).monthZhi === z)!;
     expect(judge('famu', at('未')).cautions.join()).toContain('《四民月令》说正月到六月伐的竹木容易生蛀');
     for (const z of ['申', '酉', '戌']) expect(judge('famu', at(z)).cautions.join()).not.toContain('四民月令');
-    expect(judge('famu', '2027-12-20').cautions.join()).toContain('《四民月令》十一月「伐竹木」');
+    expect(judge('famu', '2027-12-20').cautions.join()).toContain('《四民月令》说十一月宜「伐竹木」');
     expect(judge('famu', '2027-01-20').cautions.join()).not.toContain('四民月令');
   });
   it('戌月有、亥月（立冬后）没有', () => {

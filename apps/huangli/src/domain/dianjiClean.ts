@@ -150,7 +150,7 @@ export function kangxiText(src: string, page: number): string {
     .replace(/([^（：〔〕\s]{2,12})续(?=[（：〕])/g, '$1').replace(/〕表起/g, '〕表')
     .replace(/\s*｜\s*/g, '　')
     .replace(/(接上|下)叶/g, '$1一面').replace(/：(?=）)/g, '')
-    .replace(/(?:……)?\u0003[。；]?/, '（接下一面）').replace(/<br>$/, '')
+    .replace(/(?:……)?\u0003[。；]?/, '').replace(/<br>$/, '')
     .trim();
 }
 
@@ -315,7 +315,7 @@ export function cleanText(s: string, titles: Record<string, string> = {}, strict
     .replace(/[（(][^（）()]*?\bp\d{2,3}[^（）()]*?[）)]/g, '')
     .replace(/\bp\.?\d{1,4}(?:\s*[–\-~]\s*p?\d{1,4})?/g, '')
     .replace(/[（(]\s*段[\s\d–\-、，,]*[）)]/g, '')
-    .replace(/(?<![每阶片])段\s*\d+(?:\s*[–\-]\s*\d+)?/g, '') // 「每段 14.82 日」「第三阶段 20%–50%」是书里的数，不是段号
+    .replace(/(?<![每阶片一])段\s*\d+(?!\d*\.\d)(?:\s*[–\-]\s*\d+)?/g, '') // 「每段 14.82 日」「第三阶段 20%–50%」是书里的数，不是段号
     // 影印本的叶面记号：「149R」「129L–130R」（右、左半叶）只去记号，括注里的书名、歌名留着；表格里只写「13c」「254＝1a」的格是叶次
     .replace(/\*\*\d{1,3}[RL]\*\*[\s　]*/g, '')
     .replace(/\s*\d{1,3}[RL](?:\s*[–\-、]\s*\d{1,3}[RL])*\b\s*/g, '')
@@ -585,7 +585,7 @@ export function cleanDoc(src: string, titles: Record<string, string> = {}, path 
       else if (page && lines[i].trim()) lines[i] = hold(kangxiText(lines[i], page));
     }
     // 标题下面先交代怎么读。卷二没有「全文」这一级标题，借第一面前后的空行补上
-    const how = hold(`原书一叶两面，${path.includes('卷七') ? '一面的话接到下一面' : '每面分上下两栏，两栏各是各的文章，一栏的话接到下一面的同一栏'}。〔〕里是刻本缺了、按文义补的字，〔字?〕是模糊、照字形认的字，□ 是认不出的字；（印「某」）是刻本上原来的字，（似「某」）是字形像哪个字。`);
+    const how = hold(`原书一叶两面，${path.includes('卷七') ? '一面的话接到下一面' : '每面分上下两栏，两栏各是各的文章，一栏的话接到下一面的同一栏'}。〔〕里是刻本缺了、按文义补的字，〔字?〕是模糊、照字形认的字，□ 是认不出的字；（刻作「某」）是刻本上原来的字，（刻似「某」）是刻本上的字形像哪个字。`);
     if (path.includes('卷二')) [lines[from - 1], lines[from], lines[from + 1]] = ['## 一、全文', how, lines[from]];
     else [lines[from - 2], lines[from - 1]] = [lines[from - 2].startsWith('>') ? '' : lines[from - 2], how];
   }
@@ -705,7 +705,7 @@ export function cleanDoc(src: string, titles: Record<string, string> = {}, path 
     if (out[i].startsWith('```')) code = !code;
     else if (!code && /；$/.test(out[i]) && !out[i].trim().startsWith('|') && !out[i + 1]?.trim()) out[i] = `${out[i].slice(0, -1)}。`;
   }
-  dianjiPlain(out); // 速记、编号、套话换成给读者看的话
+  dianjiPlain(out, false, /B096\/0[34]-/.test(path)); // 速记、编号、套话换成给读者看的话
   // 「**动物**｜p187：…」去掉页码以后剩一个「｜」顶在冒号前（《解梦大全》下篇四百多条）
   return out.join('\n').replace(/｜(?=\s*[：:])/g, '').replace(/[\ue001-\uefff]/g, (c) => kept[c.charCodeAt(0) - 0xe001] ?? '');
 }

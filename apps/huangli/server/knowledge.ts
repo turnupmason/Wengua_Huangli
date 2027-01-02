@@ -14,6 +14,7 @@ import { verifiedUser } from './auth';
 import { FIELDS, SEARCH_HINTS, SEARCH_NOTES, SEARCH_PAGE, dianjiAllowed, isTrialDoc, withoutBooks, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../src/domain/dianji';
 import { HIDDEN_DOC, cleanDoc, cleanText, cleanTitle, cnOrdinal, h1Title, noteTitle } from '../src/domain/dianjiClean';
 import { BOOKS } from '../src/domain/dianjiBooks';
+import { gap, jian } from '../src/domain/dianjiPlain';
 import type { DreamSymbol } from '../src/domain/dream';
 import type { MenglinData } from '../src/domain/menglin';
 import { ALIASES } from './duizhao';
@@ -112,7 +113,7 @@ export async function buildIndex(files: KnowledgeFiles): Promise<Built> {
     const kept: { p: string; text: string; raw: string }[] = [];
     for (const p of order) {
       const raw = await files.read(p);
-      const text = cleanDoc(raw, titles, p);
+      const text = await shownDoc(files, titles, p);
       if (p === main || text.replace(/\s+/g, '').length > 400) kept.push({ p, text, raw });
       cleaned.set(p, Promise.resolve(text)); // 建书目时已清过一遍，全文与检索接着用，不再清第二遍
     }
@@ -150,10 +151,258 @@ export async function buildIndex(files: KnowledgeFiles): Promise<Built> {
   return { index: { fields, docCount: docs.size }, docs, data, titles };
 }
 
+/** 逐句审读定下的改句：路径⇥原句⇥改成。底稿（带页码、校勘记）不动，只改给读者看的那一份；改成空的、独占一行的整行去掉。 */
+let gaiju: Promise<Map<string, [string, string, string][]>> | undefined;
+export async function editedDoc(files: KnowledgeFiles, titles: Record<string, string>, p: string): Promise<string> {
+  gaiju ??= files.read('knowledge/gaiju.tsv').then((t) => {
+    const m = new Map<string, [string, string, string][]>();
+    for (const l of t.split(/\r?\n/)) { const [f, o, n, all] = l.split('\t'); if (o) m.set(f, [...(m.get(f) ?? []), all === '末' ? [o.replace(/⏎/g, '\n'), n.replace(/⏎/g, '\n'), all] : /B096\/0[34]-/.test(f) ? [gap(o), n ?? '', all ?? ''] : [jian(gap(o)), jian(n ?? ''), all ?? '']]); } // 第四栏写「全」：同一句在这篇里每处都换；写「末」：句子是下面 shownDoc 排出来的，排完再换
+    return m;
+  }, () => new Map());
+  let raw = await files.read(p);
+  // 《八字合婚》按条编号的，条里夹着【存疑】的旁注：去掉旁注、留下那一条，号码才接得上
+  if (/bazi\/B080\//.test(p)) raw = raw.replace(/^\s*\d+\. .*存疑.*$/gm, (l) => l.replace(/（[^（）]*【存疑[^】]*】[^（）]*）|【(?:[^【】]|【[^】]*】)*存疑(?:[^【】]|【[^】]*】)*】/g, ''));
+  return swap(cleanDoc(raw, titles, p), ((await gaiju).get(p) ?? []).filter((v) => v[2] !== '末'));
+}
+/** 注文里拿「＝」当「是」用的换成字；算式（有数目、加减乘除、箭头的）照旧 */
+function sayIs(t: string): string {
+  return t.replace(/（＝建[+−-]\d(?:＝建[+−-]\d)*＝([\u4e00-\u9fff])）/g, '（就是建除里的「$1」）').replace(/[^，。；：|（）\n]*＝[^，。；：|（）\n]*/g, (s) => {
+    if (/[\dπ＋+×÷−－→√½¼¾⅝]/.test(s)) return s;
+    if (/[\u4e00-\u9fff]＝.*＝[\u4e00-\u9fff]/.test(s)) return s.split('＝').every((x) => x.trim().length < 8) ? s.replace(/\s*＝\s*/, '，也叫').replace(/\s*＝\s*/g, '、') : s.replace(/\s*＝\s*/g, '，就是'); // 「大败＝咸池＝大时」
+    const [, a, b] = /^(.*?)\s*＝\s*(.*)$/.exec(s)!;
+    return !b || (a && !/[\u4e00-\u9fff」』*]$/.test(a)) ? s : a && a.trim().length > 7 ? `${a}，${/^「[^」]+」$/.test(b.trim()) ? '叫' : '就是'}${b}` : a ? `${a}${a.trim().length < 5 && b.trim().length < 5 ? '就是' : '是'}${b}` : `就是${b}`;
+  });
+}
+function swap(t: string, rows: [string, string, string][]): string {
+  for (const [o, n, all] of rows) t = all === '全' ? t.replaceAll(o, n) : !n && t.includes(`\n${o}\n`) ? t.replace(`\n${o}\n`, '\n') : t.replace(o, () => n);
+  return t;
+}
+export async function shownDoc(files: KnowledgeFiles, titles: Record<string, string>, p: string): Promise<string> {
+  let t = await editedDoc(files, titles, p);
+  // 《千金要方》逐卷是老药方：卷首都写明不能照着用
+  if (/yunqi\/B05[12]/.test(p) && !/(?:^> |这一卷是)[^\n]*不能照着/m.test(t.slice(0, 1500))) t = t.replace(/^(\s*)\n\n/, (_, s: string) => `${s}\n> 书里的方子、扎针、艾灸和断生死的话只供了解，不能照着用；身体不舒服，请去看医生。${/商务本/.test(t) ? '文中说的「商务本」，是商务印书馆排印的《黄帝内经》。' : ''}\n\n`);
+  // 标题底下又把标题写一遍的「夫妻健康：」；《八字合婚》篇末只剩题目和「/」的目录行
+  t = t.replace(/^(#+ +(?:[\d一二三四五六七八九十]+[.、] ?)?([^\n]+))\n\s*\n\2：$/gm, '$1\n\n').replace(/^\| \d+ \|.*\| \/(?: [\d–]+)? \|$/gm, '');
+  if (/B045-六壬大全/.test(p)) t = t.replace(/^\| 问题 \| 位置 \| 影响 \|\n(?:\|.*\n|\n(?=\|))+/m, '').replace('| 处理建议 |', '| 这里按哪种 |'); // 末尾那张是整理时的待办
+  t = noCols(t, /B045-六壬大全/.test(p) ? /^(?:出处|详见|在哪)$/ : /B013\/part8/.test(p) ? /^出现次数$/ : undefined).replace(/^(?:学派|流派)：.*$/gm, '').replace(/^问卦$/gm, '');
+  if (/\/B086-/.test(p)) t = t.replace(/^(- (?:\*\*)?([^：\n*]{1,8}?)(?:\*\*)?：)\2：/gm, '$1').replace(/^###(?=[^\s#])/gm, '### ');
+  if (/\/B101-/.test(p)) t = t.replace(/\| ([^|\n]+) \| 近：([^|\n]+) \|/g, (m, a: string, b: string) => (a.trim() === b.trim() ? m.replace('近：', '同：') : m)); // 错字改过以后两边一样了
+  if (/\/B101-/.test(p)) t = t.replace(/^\| 标题 \|\n\|-+\|\n(?:\|.*\n)+/m, ''); // 索引里都是截断的半句
+  if (/yunqi\/B051\//.test(p)) t = suwen(t);
+  if (/yunqi\/B05[12]/.test(p)) t = t.replace(/乾(?![坤卦山宫亥兑位元巽艮离坎震、为])/g, '干').replace(/[，；]?（「干」当作「干」）/g, '');
+  if (/\/B086-/.test(p)) t = t.replace(/^要点：$/gm, '');
+  if (/\/B011-/.test(p)) t = t.replace(/（(?:印|原刻作|原刻)「/g, '（刻作「').replace(/（(?:似|原刻似)「/g, '（刻似「');
+  // 《象吉》康熙本全文：已写了改正的字，刻本原来刻成什么样就不再夹在句子里（底稿里留着）
+  if (/\/B031-/.test(p)) t = t.replace(/（\*\*重点\*\*）/g, '').replace(/(第 \d+ 条) (?=[\u4e00-\u9fff])/g, '$1');
+  // 《六壬大全》逐段录的，行文里还带着段号
+  if (/liuren\/B0(?:45|89)/.test(p)) t = t.replace(/（(?:[据同与另见余]*\s?)\d{4}(?:[–-]\d{4})?(?:[、，；]\s?\d{4}(?:[–-]\d{4})?)*\s?/g, '（').replace(/[、，；]?\s?(?:另见|[同与据见])\s?\d{4}(?:[–-]\d{4})?(?!\s?[年法])/g, '').replace(/(?<=[\u4e00-\u9fff》」）])(?<!或)\s?(?<!或 )\d{4}(?:[–-]\d{4})?(?=[\s，。；、：）（／|])/g, '').replace(/（[，；、\s]*）/g, '').replace(/（[，；、]/g, '（');
+  if (/liuren\/B045\/逐段\/08/.test(p)) t = t.replace(/(\| ?)(《[^》\n]+》)（([^（）\n]{1,8})）。(?! ?\|)/g, '$1$2讲$3：');
+  if (/liuren\/B045/.test(p)) t = t.replace(/(?:[、，]\d{4}(?:[–-]\d{4})?)+(?=\s*\|)/g, '').replace(/\| \d{4}(?:[–-]\d{4})? (?=\|)/g, '|  ')
+    .replace(/小标题：/g, '').replace(/例式([一二三四五六])引子：/g, '例$1：').replace(/([\u4e00-\u9fff]+)例式引子：/g, '$1的例子：').replace(/例式引子：/g, '例：')
+    .replace(/省份「([^」]+)」（以下属/g, '$1（属').replace(/（以下为该省府州县卫所按宿分野的统计数）/g, '（按宿统计的府州县卫所数）').replace(/（原文未标省名）/g, '').replace(/陜/g, '陕')
+    // 「择日用不用」一栏原来没有栏名，只写是、否
+    .replace(/^(\| 神煞 \|.*\| )(?= \|$)/gm, '$1择日用不用').replace(/\| \*{0,2}是\*{0,2}(?=[（ ][^|]*\|$)/gm, '| 用').replace(/\| 择日也用(?=[（，][^|]*\|$)/gm, '| 用').replace(/\| 否(?= \|$)/gm, '| 不用')
+    .replace(/例式引子（/g, '例（').replace(/([\u4e00-\u9fff]+?)?例式盘(?=[：（])/g, (_, h?: string) => `${h ?? ''}课式`).replace(/(?<=\| )例式(?=[：（])/g, '例').replace(/例式断语：/g, '断语：')
+    .replace(/（排列：[^（）\n]*）/g, '').replace(/；?天盘([子丑寅卯辰巳午未申酉戌亥])[子丑寅卯辰巳午未申酉戌亥]{3}\/[^；。\n|，]*(?:，[未寅]旁标「[白贵]」)?/g, '；天盘$1加在地盘巳上，其余顺着排').replace(/[；，]?贵人位标「贵」/g, '')
+    .replace(/(?<=[|。；）」\s])(歌|句)：/g, '歌诀：').replace(/(?<=[|。）」\s])注：/g, '注解：').replace(/；注：/g, '。注解：');
+  if (/08-段4700/.test(p)) t = t.replace(/^(# .*)$/m, '$1\n\n四课、三传里，地支后面跟的一个字是天将的简称：贵是贵人，蛇是螣蛇，朱是朱雀，六是六合，勾是勾陈，青是青龙，空是天空，白是白虎，常是太常，玄是玄武，阴是太阴，后是天后。');
+  if (/B031-开元占经/.test(p)) t = t.replace(/出处（某某曰／小注／史例）/g, '出处').replace(/（组题(?:，原无号)?）/g, '').replace(/讃/g, '赞').replace(/〈阙〉/g, '□').replace(/□是原本缺字/, '「□」是原本缺字')
+    .replace(/^\| 卷 \| 小节 \| 原文「曰」 .*\n(?:\|.*(?:\n|$))+/gm, '').replace(/^(\| 项目 \| 数值 \| 出处 )\| 行 \|\n\|---\|---\|---\|---\|\n((?:\|.*\n)+)/gm, (_, h: string, r: string) => `${h}|\n|---|---|---|\n${r.replace(/\| [^|\n]* \|$/gm, '|')}`);
+  if (/B088-/.test(p)) t = t.replace(/\| 取刻(?= \|)/g, '| 以刻本为准').replace(/取刻：/g, '以刻本为准：').replace(/均取刻/g, '都以刻本为准');
+  // 《易经与姓名学》笔画字库里自造的四字缩写，展开成人话
+  if (/B095\/08/.test(p)) t = t.replace(/（(?:缩写)?「[中晚][\u4e00-\u9fff]」）/g, '');
+  if (/B095\//.test(p)) t = t.replace(/中劳晚吉/g, '中年劳累，晚年吉').replace(/中昌晚安/g, '中年昌盛，晚年平安').replace(/中([平苦劳隆吉昌])(?=晚(?:吉|年|昌|隆))/g, '中$1；').replace(/中苦(?=[；，。、 |])/g, '中年辛苦').replace(/晚(吉隆|吉荣幸|荣贵|劳多疾|吉昌)(?=[；，。、 |])/g, (_, x: string) => `晚年${({ 吉荣幸: '吉，荣幸', 劳多疾: '劳神多疾' } as Record<string, string>)[x] ?? x}`).replace(/([中晚])(隆|劳|平|昌|安|康|吉)(?![年期安心\u4e00-\u9fff]*[年期])(?=[；，。、或 |]|$)/gm, (_, a: string, b: string) => `${a}年${({ 隆: '隆昌', 劳: a === '晚' ? '劳神' : '劳累', 平: '平常', 昌: '昌盛', 安: '平安', 康: '安康', 吉: '吉' } as Record<string, string>)[b]}`);
+  if (/tianwen\//.test(p)) t = t.replace(/(?<![\d\/.])(\d+) (\d+\/\d+)/g, '$1 又 $2').replace(/晋中兴徵/g, '晋中兴征').replace(/徵(?!音|羽|、|角|宫|商)/g, p.includes('/B026-') ? '徵' : '征').replace(/筭/g, '算').replace(/[鈇𫓧]锧/gu, '斧锧').replace(/王历曰/g, '玉历曰').replace(/\*\*目：/g, '**').replace(/（首行空）/g, '')
+    .replace(/^(#+ )([\u4e00-\u9fff])(?=彗孛犯\2)/gm, '$1');
+  // 《开元占经》备注里的校勘记号和条目互指：抄本写成什么字、哪里点了朱点，读的人用不上
+  if (/tianwen\/B031-开元占经\.md/.test(p)) t = t.replace(/\| ([甲乙丙](?:、[甲乙丙])*)(?:（(卷十七?)）)? \|$/gm, (_, a: string, j?: string) => `| ${j ?? a.replace('甲', '卷一至十').replace('乙', '卷十一至二十').replace('丙', '卷二十一至三十')} |`).replace(/^\| 卷 \| 小节 \| 条数（表格行） \|\n(?:\|.*(?:\n|$))+/gm, '');
+  if (/B029-/.test(p)) t = t.replace(/^(\|.*\| )(?:\d{2,3}|全书) \|$/gm, '$1 |').replace(/^(\| 基本数 \| 值 \|) 出处 \|\n\|---\|---\|---\|\n((?:\|.*\n)+)/m, (_, h: string, b: string) => `${h}\n|---|---|\n${b.replace(/\| [^|\n]*\|$/gm, '|')}`);
+  if (/tianwen\/B031-/.test(p)) t = t.replace(/（(?:抄本作|抄作|原作|抄本|原文)「[^」\n]{1,10}」）/g, '').replace(/（(?:抄本夹注「脱一字」|抄本脱宿度|抄本缺宿度|抄本缺星数|抄本空缺|下空一格|重出|择日相关|同表|朱点|「死」朱笔旁补|早，朱笔旁改|「[期主说]」(?:「主」)?旁有朱点)）/g, '').replace(/（朱笔旁补「穆」）/g, '穆')
+    .replace(/^(#+ )择日相关条目/gm, '$1和选日子有关的')
+    .replace(/与\s?第 (\d+) 条(?!\d)/g, '与第 $1 条').replace(/与 (?=[\u4e00-\u9fff]|5c)/g, '与').replace(/卷内 第/g, '与本卷第').replace(/^(\|.*)$/gm, (l) => (/同辞|同事异宿|两说并录|重出|择日相关|同表|朱笔|朱点|下空一格|漫漶|「腊明」脱/.test(l) ? l.split('|').map((c) => {
+      if (!/同辞|同事异宿|两说并录|重出|择日相关|同表|朱笔|朱点|下空一格|漫漶|「腊明」脱/.test(c)) return c;
+      const s = c.trim().split(/[；;]/).filter((x) => !/朱笔|朱点|下空一格|漫漶|「腊明」脱|^(?:两说并录|同表|择日相关|月重出)$/.test(x.trim())).join('；').replace(/，两说并录/g, '').replace(/同事异宿/g, '说的是同一件事，星宿不同').replace(/(.*?)(?<!说)同辞(?:重出|作)?/g, (m: string, a: string) => (m.endsWith('作') ? `${a}说法相同，只是写作` : `${/^与|^和|^本卷/.test(a) ? a.replace(/^本卷/, '与本卷') : `与${a}`}说法相同`)).replace(/(与.*?)重出/g, '$1重复');
+      return ` ${s || '—'} `; }).join('|') : l));
+  if (/tianwen\/B031-开元占经\/卷(?:103|114|70|82)/.test(p)) t = t.replace(/^## 表格\s*\n(?:\s*\n|\|.*\n?|- .*\n?)*/m, '');
+  if (/liuren\//.test(p)) t = t.replace(/（无(?:题注|附喻)）/g, '').replace(/（重出）/g, '');
+  if (/B085-选择/.test(p)) t = t.replace(/组忌([甲乙丙])/g, '$1组忌日').replace(/＋种植总则宜项/g, '，另加种植通用的宜日').replace(/种植总则忌项/g, '种植通用的忌日').replace(/另受种植总则(?:（p\d+）)?/g, '').replace(/- 下表「种植总则宜项／忌项」即指上文。/, '- 下表说的「种植通用的宜日、忌日」就是上面这一条。').replace(/\| —，另加种植通用的宜日/g, '| 种植通用的宜日').replace(/\*\*种植总则\*\*/, '**种植通用的宜忌**');
+  if (/zeri\//.test(p)) t = t.replace(/[(（]小字[:：]([^()（）\n]*)[)）]/g, '（注：$1）').replace(/舡/g, '船').replace(/杯椀/g, '杯碗').replace(/跌蹼/g, '跌扑').replace(/\| 判定写法(?= \|)/g, '| 怎么算合').replace(/本书只提名/g, '书里只提到名字').replace(/竿（应午）/g, '午（书上误印「竿」）').replace(/纳粟秦名/g, '纳粟奏名');
+  // 原书的图不在这里，图号对读者没用；图里的意思都另用文字写了
+  if (/\/B081-/.test(p)) t = t.replace(/（图 ?\d+(?:，[^（）]*)?）/g, '').replace(/（图 ?\d+：/g, '（').replace(/^- \*\*图 ?\d+\*\*：/gm, '- ').replace(/图 ?\d+(?:：| (?=[\u4e00-\u9fff]))/g, '');
+  // 《鳌头》只说「某事 15 日」「书里按月列了表」、不说是哪几天的，没有用处；日子另在表里
+  if (/\/B013\/part3/.test(p)) t = t.replace(/^- (?:\*\*[^*\n]+\*\*(?:（[^）\n]*）)? ?\d+ 日[、。])+\n/gm, '').replace(/^- [^\n。]*(?:原书|书里)按月列(?:有吉日|了表)。\n/gm, '').replace(/^(- \*\*[^*\n]+?)(\*\*(?:（[^）\n]*）)?) ?\d+ 日[，；](?:又(?=宜))?/gm, '$1$2：').replace(/^- \*\*通用 \d+ 日\*\*[；。]/gm, '- **通用**：');
+  // 《协纪》年表、月表后面的补记是几次补的，号码接不上
+  if (/\/B007\/(?:15-19|20-31)/.test(p)) t = t.replace(/^(\s*)\d+\. /gm, '$1- ');
+  if (/\/B012-/.test(p)) t = t.replace(/^- 所忌所主：/gm, '- 忌什么：').replace(/^- 方位查：/gm, '- 在哪一方：查').replace(/^(- [^：\n]{1,10}：)读法：/gm, '$1');
+  t = t.replace(/“([^”\n]*)”/g, '「$1」').replace(/‘([^’\n]*)’/g, '『$1』'); // 各篇都用「」
+  if (/B011-康熙本/.test(p)) t = t.replace(/；（刻作「某」）是刻本上原来的字[^。]*(?=。)/, '').replace(/（(?:刻作|印似|刻似)[^（）]*(?:（[^（）]*）[^（）]*)?）/g, '');
+  if (/\/B011-/.test(p)) t = t.replace(/([\u4e00-\u9fff）」〕]),/g, '$1，');
+  if (/\/B012-/.test(p)) t = t.replace(/〔简释〕：/g, '〔简释〕').replace(/(?:（[^（）]*）〔注作「[^」]*」〕；?)+(?= \|)/g, (c) => { // 「（忌动土。）〔注作「土忌」〕；（忌登高。）〔注作「跌蹼」〕」：两样才分着写名字
+    const xs = [...c.matchAll(/（([^（）]*?)。?）〔注作「([^」]*)」〕/g)];
+    return `${xs.map(([, s, n]) => (xs.length > 1 ? `${n}${/^[宜忌]/.test(s) ? '' : '宜'}${s}` : s)).join('；')}。`;
+  });
+  if (/\/B013\/part2/.test(p)) t = t.replace(/^## 十、小儿关煞与胎产\n/m, '$&\n下面这些关煞都是旧书的说法，孩子不舒服请看医生。\n');
+  if (/\/B013\/part6/.test(p)) t = t.replace(/^## 二、年月日家吉凶神.*\n/m, '$&\n表里说的祸福，都是旧书的话。\n');
+  if (/\/B013\//.test(p)) t = t.replace(/注：钟按(?=《)/g, '注：').replace(/钟按(?=另?引|订|释|说明|补)|钟义明|钟氏(?!按)/g, '后来的注家').replace(/注：钟氏?按：?/g, '注：后来的注家说，').replace(/钟氏?按：/g, '后来的注家说，').replace(/钟氏?按 ?/g, '后来的注家说');
+  if (/\/B079-/.test(p)) t = t.replace(/^### [左右]$/gm, '');
+  if (/\/B08[13]-/.test(p)) t = t.replace(/"([^"\n]*)"/g, '「$1」');
+  if (/\/B083-/.test(p)) t = t.replace(/（(?:附[^（）]*图(?:：[^（）]*)?|图(?:：[^（）]*)?)）/g, '').replace(/^## 一、宜忌条例末尾：吉凶相抵诸例\n[\s\S]*?(?=^## )/m, '').replace(/^(?=1\. \*\*天贼\*\*：协纪)/m, '## 《协纪》和通行说法不同的地方\n\n'); // 页面不配图；那一节和前面二十九条重了
+  if (/fengshui\//.test(p)) t = t.replace(/湾抱/g, '弯抱');
+  // 罗盘那张星度表：半角括号、逗号和「危.95」这种数据写法换成话；同一位注家认字认成了几样，统一成最多的一种
+  if (/\/B090\//.test(p)) t = t.replace(/熊宗[岳嵩吕严]/g, '熊宗岩').replace(/^(- [上下]（表头) ([^）]+)）：(.*)$/gm, (_, h: string, a: string, s: string) => `${h}：${a.replace(/\((?!空)[^)]*\)/g, '').replace(/\(空\)/g, '空亡').replace(/,/g, '、')}）：${s.replace(/(^|；)([一-龥])\.\d+(?=；|。)/g, '').replace(/([一-龥])\.\d+/g, '$1宿余分')}`);
+  if (/\/B082-/.test(p)) t = t.replace(/（原作「[^」]{1,3}」）/g, '');
+  // 《通书大全》一类日子连着抄的「癸酉丁酉丙子」：每天之间加顿号；「甲子乙丑海中金」两个一组的不动
+  if (/\/B089\//.test(p)) t = t.replace(/(?:[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]){2,}(?![金木水火土音海])/g, (m, i: number, s: string) => (m.length > 4 || (/\/07-/.test(p) && /(?:^|[；：])\s*(?:[正一二三四五六七八九十]{1,2}(?:、[一二三四五六七八九十]{1,2})?月?|春|夏|秋|冬)\s?$/.test(s.slice(Math.max(0, i - 9), i))) ? m.match(/../g)!.join('、') : m)).replace(/台本/g, '官刻通书');
+  if (/\/B049-/.test(p)) t = t.replace(/(「[^」\n]{1,12}」)＝/g, '$1是指');
+  if (/\/B050-/.test(p)) t = t.replace(/（注解概括）：/g, '：').replace(/注解概括：/g, '注解说：');
+  if (/\/B011-|\/B101-/.test(p)) t = columns(t);
+  // 《解梦灵书》上栏左边一小栏是一段段小题目连着刻的，照题目分开
+  if (/\/B101-/.test(p)) t = t.replace(/(### 上栏左边的一小栏\n\n)([^\n]+)/, (_, h: string, s: string) => h + s.replace(/(?:歲置閏之法|定閏月法(?=若)|定月大小(?=廖)|定節氣(?:日時|時刻)法|歲時紀事|(?<!歲時紀事)求龍治水|求牛耕地|求得辛日|求二社日|求梅雨日|定三伏日|求臘日法|天文雜占|論(?:日(?=夫)|月(?=月)|星(?=星)|風(?=日)|雨(?=雨)|雲(?=雲)|霞(?=朝)|露(?=正)|虹霓|雷(?=正)|電(?=正)|冰(?=冰)|霜(?=初)|雪(?=正))|斷(?:甲子日|立春法))/g, '\n\n**$&**　').replace(/^(節候制度)/, '**$1**　'));
+  if (/\/B031-/.test(p)) t = t.replace(/^这一卷讲的是：.*$/gm, '').replace(/^#+ 附：(?:择日、历日相关条目总清单|全段择日／历日相关条目汇总).*\n(?:(?!#).*\n)*/gm, '');
+  if (/\/B095\//.test(p)) t = t.replace(/（压缩）/g, '').replace(/与通行本同/g, '和通行的《周易》一样');
+  if (/\/B102-/.test(p)) t = t.replace(/〔X\?〕/g, '〔?〕');
+  t = noHusk(ownHabit(p, t).replace(/^(?!\s*\|).*\S \| .* \|.*$/gm, saidRow));
+  if (/\/B051\//.test(p)) t = t.replace(/(三字|五条)均不见于经文/g, '$1正文里都没有').replace(/不见于经文/g, '正文里没有').replace(/本(篇|卷)(?=[一-龥]{0,2}经文)/g, '这一$1').replace(/经文亦无/g, '正文里也没有').replace(/经文(?:无|不见)(?=[「，。（；）\n]|$)/gm, '正文里没有').replace(/当为注文用字/g, '应是注里的字').replace(/当为注文或异文用字/g, '应是注里或别的本子里的字');
+  if (/\/B007-协纪辨方书/.test(p)) t = t.replace(/\(黄黑道\)/g, '（黄黑道）');
+  // 末行有的照「＝」换成字以前的样子写，有的照换过以后的写：先换找得到的，换过字再补一遍
+  const late: [string, string, string][] = [];
+  for (const v of ((await gaiju!).get(p) ?? []).filter((x) => x[2] === '末')) { if (t.includes(v[0])) t = swap(t, [v]); else late.push(v); }
+  t = sayIs(t);
+  // 这两部逐叶录的原文是另外收拾的，前面那道转简体没管到
+  if (/\/B101-解梦灵书-卷二|\/B011-康熙本/.test(p)) { t = t.split('\n').map((l) => jian(l)).join('\n'); for (const r of late) { r[0] = jian(r[0]); r[1] = jian(r[1]); } }
+  // 「10 000 分」「91.314 375 度」：数目照平常写法连着写
+  if (/\/tianwen\/|\/B079-|\/B084-/.test(p)) return swap(t, late).replace(/\d+(?:\.\d+)?(?: \d{3})+(?:\.\d+(?: \d{3})*)?(?: \d{1,2})?(?!\d)/g, (m) => m.replace(/ /g, ''));
+  if (!/\/B013\/part[568]/.test(p)) return swap(t, late);
+  const last: typeof late = [];
+  for (const r of late) { if (t.includes(r[0])) t = swap(t, [r]); else last.push(r); }
+  return swap(aoTable(t), last);
+}
+/** 《素问》逐条：分类用的标签、只问一声没下文的问答、把上面的引文再抄一遍的索引、简体里两边一样的「某当作某」、和原文一字不差的释文，都不给读者看 */
+function suwen(t: string): string {
+  const bare = (s: string) => s.replace(/[^\u3400-\u9fff]/g, '');
+  // 同一句白话拆成上下两条、各带半句原文的：并成一条，原文都留着
+  const half = /^- ([^『』]{4,}?)[：。]?((?:『[^』]*』)+)。?$/, said = (s: string) => bare(s.replace(/（[^）]*）/g, ''));
+  const join = (s: string) => s.split('\n').reduce<string[]>((out, l) => {
+    const b = half.exec(l), a = b && half.exec(out[out.length - 1] ?? '');
+    if (!a || !b || /（[一二三四五六七八九十]）/.test(a[1] + b[1])) { out.push(l); return out; }
+    const x = said(a[1]), y = said(b[1]), q = bare(a[2]).includes(bare(b[2])) ? a[2] : bare(b[2]).includes(bare(a[2])) ? b[2] : a[2] + b[2];
+    if (x.length > 3 && y.includes(x)) out[out.length - 1] = `- ${b[1]}。${q}。`;
+    else if (y.length > 3 && x.includes(y)) out[out.length - 1] = `- ${a[1]}。${q}。`;
+    else out.push(l);
+    return out;
+  }, []).join('\n');
+  return join(t
+    .replace(/^(- [^『』\n]*[\u4e00-\u9fff）])(『[^』\n]*』。?)$/gm, '$1：$2')
+    .replace(/^( *- )([^：\n]{1,8})：『\2（([^）\n]*)）』：见(『[^』\n]*』)。?$/gm, '$1$2：$3（见$4）。')
+    .replace(/^\*\*(?:与择日、时令相关|讲到日子、时辰的)[^*]*\*\*[：:]?.*\n(?:\s*\n)?(?:\s*[-*] .*\n)*/gm, '')
+    .replace(/^- 【问答】[^『]*『([^』]*)』[。，]?$/gm, (l: string, y: string) => (y.length < 24 || /(?:曰|善|奈何？|何也？)$/.test(y) ? '' : l))
+    .replace(/【(?:运气|时令|病机|针刺|诊法|治则|藏象|脉象|人物书名|方药|天文历法|音义|腧穴|养生|问答|阴阳|经络|药食|灸|时日|地理|先兆|农事|其他|病候)】/g, '')
+    .replace(/「([^」]{1,4})」(?:据商务本|商务本)?(?:当作|作)「\1」[；，]?/g, '').replace(/（[；，、]*）/g, '').replace(/（[；，、]/g, '（').replace(/[；，、]）/g, '）')
+    .replace(/^- ([^『』]+?)：?『([^』]*)』(。?)$/gm, (l: string, a: string, y: string, e: string) => (bare(a) === bare(y) ? `- 『${y}』${e}` : l)));
+}
+/** 照刻本一面一面录的（每面上下两栏）：上栏接上栏、下栏接下栏，断在页边的话接成一句 */
+function columns(t: string): string {
+  if ((t.match(/^\*\*[上下]栏\*\*/gm) ?? []).length < 8) return t;
+  const head: string[] = [], col: Record<string, string[]> = { 上: [], 左: [], 下: [] };
+  let at = '', done = '';
+  const flush = () => { for (const k of ['上', '左', '下']) if (col[k].length) { done += `\n\n### ${k === '左' ? '上栏左边的一小栏' : `${k}栏`}\n\n${col[k].join('\n')}\n`; col[k] = []; } };
+  for (const l of t.split('\n')) {
+    const m = /^\*\*([上下])栏\*\*(?:<br>)?(.*)$/.exec(l);
+    if (m) {
+      at = m[1];
+      // 《解梦灵书》上栏右边、左边又各是一篇，同一面里写成「右段……左段……」：左边的另接成一栏，不插进右边的句子
+      const [right, ...left] = m[2].split(/(?:<br>)?左段[\s\u3000]*/);
+      for (const [k, s] of [[at, right], ...(left.length ? [['左', left.join('')]] : [])]) {
+      const a = col[k], rest = s.replace(/^右段(?:<br>|[\s\u3000]*)/, '');
+      while (a.length && !a[a.length - 1].trim()) a.pop();
+      const last = a[a.length - 1];
+      if (last && rest && !/^[|#]/.test(last) && !/[。！？〇○]$|<br>$/.test(last.replace(/（接下一[面页叶]）$/, '').trim())) a[a.length - 1] = last.replace(/（接下一[面页叶]）$/, '') + rest;
+      else { if (last) a[a.length - 1] = last.replace(/（接下一[面页叶]）$/, ''); a.push('', rest); }
+      }
+    } else if (at && /^#{3,} /.test(l)) continue; // 「第二叶 正面」一类，一面一个的题目
+    else if (/^#{1,2} /.test(l)) { flush(); at = ''; done += `\n${l}`; }
+    else if (at) col[at].push(l.replace(/^(?:右段|左段)(?:<br>|[\s\u3000]*)/, ''));
+    else if (done) done += `\n${l}`; else head.push(l);
+  }
+  flush();
+  return `${head.join('\n')}${done}`.replace(/两栏各是各的文章，一栏的话接到下一面的同一栏/, '两栏各是各的文章；这里把各面的上栏接在一起、下栏接在一起，分开排').replace(/（接下一[面页叶]）/g, '').replace(/\n{3,}/g, '\n\n');
+}
+/** 表里整理时自用的栏（页、能否推算）：连表头整栏不给读者看 */
+/** 《鳌头》几张大表录得像程序的数据（「正:7,21」「年×月→宫」「造作是吉(」）：换成书面的写法 */
+const AO_KIND: [RegExp, string][] = [
+  [/^(?:各月|月：|大小月：)?农历日$/, '农历日子'], [/^年×月→日$|^按年月查日子$/, '按年、月查日子'], [/^年×月→中宫$/, '按年、月查中宫'], [/^年×月：中宫星$/, '按年、月查中宫的星'],
+  [/^年×月→宫$|^按年月查落在哪一宫$/, '按年、月查落在哪一宫'], [/^年×?月：方$/, '按年、月查方位'], [/^年×月$/, '按年、月查'], [/^年：方\(岁起顺数\)$/, '按年查方位，从岁支顺数'],
+  [/^年：山／方$/, '按年查山和方位'], [/^年：日／方$/, '按年查日和方位'], [/^(年|月|日干|日支)：处所$/, '按$1查在什么地方'], [/^日支：宿$/, '按日支查宿'], [/^月相×宿$/, '按月相查宿'],
+  [/^日干：日支$/, '按日干查日支'], [/^日干→时$/, '按日干查时辰'], [/^年→月日时$/, '按年查月、日、时'], [/^年干→日$/, '按年干查日'], [/^月\(三合\)(日[支干])$/, '按月的三合查$1'],
+];
+const nong = (n: string) => (+n <= 10 ? '初' : +n < 20 ? '十' : +n === 20 ? '二十' : +n < 30 ? '廿' : '三十') + (+n % 10 ? '一二三四五六七八九'[(+n % 10) - 1] : +n === 10 ? '十' : '');
+function aoTable(t: string): string {
+  return t.split('\n').map((l) => {
+    const c = l.split('|');
+    if (c.length > 6 && /^ \d+ $/.test(c[1])) {
+      const kind = c[3].trim(), M = '(?:正|十[一二]?|[二三四五六七八九])';
+      if (/月/.test(kind)) c[5] = c[5].replace(new RegExp(`(^ ?|[；:])(${M}):`, 'g'), /农历日$/.test(kind) ? '$1$2月' : '$1$2月：');
+      if (/农历日$/.test(kind)) c[5] = c[5].replace(/\d+/g, nong).replace(/,/g, '、').replace(/入(?=[初十二廿三])/g, '入、');
+      if (/^每节后/.test(kind)) c[5] = c[5].replace(/:(\d+)/g, '后第 $1 天');
+      const k = AO_KIND.find(([re]) => re.test(kind)); if (k) c[3] = ` ${kind.replace(...k)} `;
+      l = c.join('|');
+    }
+    return l.replace(/(造作|埋葬|嫁娶|婚姻|开门放水|行船|起工修筑坟墓)是([吉凶])/g, '$1$2').replace(/\(([^()\n]*[\u4e00-\u9fff][^()\n]*)\)/g, '（$1）')
+      .replace(/(?<=[\u4e00-\u9fff）」]) ?([,;:]) ?/g, (_, x: string) => ({ ',': '，', ';': '；', ':': '：' })[x]!).replace(/(正六十一|二七十二|三八|四九|五十)(?=：顺)/g, (m) => ({ 正六十一: '正、六、十一月', 二七十二: '二、七、十二月', 三八: '三、八月', 四九: '四、九月', 五十: '五、十月' })[m]!);
+  }).join('\n');
+}
+function noCols(t: string, own = /^(?:页|能否推算|详见|在哪|影响)$/): string {
+  let drop: number[] | null = null;
+  return t.split('\n').map((l) => {
+    if (!/^\s*\|.*\|\s*$/.test(l)) { drop = null; return l; }
+    const c = l.trim().slice(1, -1).split('|');
+    drop ??= c.flatMap((x, i) => (own.test(x.trim()) ? [i] : []));
+    if (!drop.length || c.length < 3) return l;
+    return `|${c.filter((_, i) => !drop!.includes(i)).join('|')}|`;
+  }).join('\n');
+}
+/** 几本笔记各有一套整理时的写法，统一换成读者看得懂的：B007 的今人注标签、B081 的竖线与等号、几本的「×3」 */
+function ownHabit(p: string, t: string): string {
+  if (/\/B007\//.test(p)) t = t
+    .replace(/^(#+ )(?:编者按语|主要按语|按语)\s*[／/]\s*裁[决定]汇总$/gm, '$1按语小结')
+    .replace(/^(#+ )(?:今人注|总论白话) · /gm, (_, h: string) => `${h}今人注：`).replace(/^(#+ .*)【白话】/gm, '$1')
+    .replace(/^(#+ .*?)（(?:前|后)半：?([^）]*)）/gm, (_, h: string, x: string) => (x ? `${h}（${x}）` : h)).replace(/^(#+ .*)$/gm, (h) => h.replace(/ · (?=按语|今按|现代注|总论)/g, '：').replace(/ · /g, '、'))
+    .replace(/^\s*- (?:〔今人[^〕]*〕：?|今人|现代)?(?:【白话(?:释意)?】)?：?(?:要点：)?(?:复述|重列)[^。\n]*。?$/gm, '')
+    .replace(/^(\s*- )全页(?:为)?白话(?:释意与提示)?。/gm, '$1')
+    .replace(/^(\s*- (?:注（今人注释）：)?)(?:刘注要点：\s*(?:【注释[①-⑳]?】|【白话】)?|〔今人(?:注释|提示|白话)?[①-⑳]*〕：?(?:要点：|注：)?|(?:今人|现代)(?:注)?(?:【注释】|【白话(?:释意)?】|注释|释意)(?:要点)?：?(?:要点：)?|【白话(?:释意)?】：?(?:要点：|注意：)?)\s*/gm, '$1〔今人注〕')
+    .replace(/按\/注：(?:按：)?/g, '按：').replace(/（(?:最?重要裁决|裁决|重要|关键裁决)）/g, '').replace(/（(?:评注)?观点）/g, '')
+    .replace(/【白话(?:释意)?】：?(?:要点：)?(?=[^\n])/g, '').replace(/(?<=\S)〔今人(?:注释|提示|白话)〕：?/g, '');
+  if (/\/B081-/.test(p)) t = t.replace(/^\s*(?:- )?(?:规则行?：|结构化：)?`[^`\n]*\|[^`\n]*`$/gm, '').replace(/^\s*- 结构化：$/gm, '').replace(/^(\d+\. \*\*[^*\n]+\*\*)\| ?/gm, '$1：').replace(/ = (?=「)/g, '，叫');
+  if (/\/qiming\//.test(p)) t = t.replace(/（仅供参考）|——仅供参考$|，\*\*仅供参考\*\*（第[一二三四五六七八九十]+批结论）/gm, '');
+  if (/\/zeri\//.test(p)) t = t.replace(/(?<=[\u4e00-\u9fff])\s*×([2346])(?=[（；，。\s]|$)/gm, (_, n: string) => `（轮${{ 2: '两', 3: '三', 4: '四', 6: '六' }[n]}遍）`);
+  return t;
+}
+/** 笔记里「名 | 按什么看 | 怎么排 | 宜 | 忌」这种竖线行，连成一句话给读者看 */
+export function saidRow(line: string): string {
+  const m = /^(\s*(?:- )?)(?:规则行?：\s*)?`?([^`]+?)`?$/.exec(line), f = m?.[2].split('|').map((x) => x.trim()) ?? [];
+  if (!m) return line.replace(/^(\s*(?:- )?)规则(?:（[^）]*）)?：/, '$1').replace(/`[^`]*\|[^`]*`/g, saidRow).replace(/。[；]/g, '。');
+  if (f.length < 4 || f.length > 7) return line;
+  const has = (x?: string) => !!x && !/^(?:(?:宜|忌)：)?(?:[—\-–]|无)?$|^\d+$/.test(x), to = f[1].split(/\s*→\s*/);
+  const tag = (x: string, k: string) => (/^(?:宜|忌|主|同|大?[吉凶]|所在|按|用|见)/.test(x) ? x : `${k}：${x}`);
+  const say = [`${f[0]}：${has(f[1] = f[1].replace(/^依据：/, '')) ? (to[1] ? `由${to[0]}看${to[1]}，` : `按${f[1]}看，`) : ''}${f[2]}`, ...(f[4] ? [has(f[3]) && tag(f[3], '宜'), has(f[4]) && tag(f[4], '忌')] : [has(f[3]) && f[3]]), ...f.slice(5).filter(has)];
+  return `${m[1]}${say.filter(Boolean).map((x) => String(x).replace(/[。；]$/, '')).join('。')}。`;
+}
+/** 底下什么都没有的小标题不显示（从后往前看，连着空的一起去掉） */
+function noHusk(t: string): string {
+  const out: string[] = [];
+  let next = 1; // 后一行有字的：标题记级别，正文记 0，篇末记 1
+  for (const l of t.split('\n').reverse()) {
+    const d = /^#+(?=\s)/.exec(l)?.[0].length ?? 0;
+    if (d > 1 && next && next <= d) continue;
+    if (l.trim()) next = d;
+    out.push(l);
+  }
+  return out.reverse().join('\n');
+}
 type DocReader = (p: string) => Promise<string>;
 const cleanedDoc = (files: KnowledgeFiles, b: Built, p: string) => {
   let t = cleaned.get(p);
-  if (!t) cleaned.set(p, (t = files.read(p).then((s) => cleanDoc(s, b.titles, p))));
+  if (!t) cleaned.set(p, (t = shownDoc(files, b.titles, p)));
   return t;
 };
 
@@ -343,7 +592,7 @@ export async function dreamIndex(files: KnowledgeFiles, titles: Record<string, s
   for (const l of lines.slice(start)) {
     const m = l.match(/^- (?:\*\*)?([^*｜：]{1,24}?)(?:\*\*)?(?:｜[^：]*)?：(.+)$/);
     if (!m) continue;
-    const name = m[1].replace(/^(梦见|梦到|梦中)/, '').trim();
+    const name = m[1].replace(/^(梦见|梦到|梦中)/, '').replace(/（第二条）$/, '').trim(); // 同名的第二条并掉
     // 去掉编者按语：【……】、（注意：……）、（对照……）
     const text = cleanText(
       m[2]
@@ -352,10 +601,10 @@ export async function dreamIndex(files: KnowledgeFiles, titles: Record<string, s
         .replace(/(?:用途|流派|古代文化|对问卦)[：:][^。；]*[。；]?/g, '')
         .replace(/流派对照[：:]/g, '各派说法：'),
       titles,
-    ).replace(/[；，]\s*$/, '。');
+    ).replace(/[；，]\s*$/, '。').replace(/(?<=[^。！？」）\s])$/, '。');
     // 整理稿里记页码、封底的行不是梦的象征（AI 用户试用发现「p187」「封底」混进象征表）
     if (/^[pP]\d|^\d|封底|封面|扉页|版权|目录|书脊|勒口|插页|附录/.test(name)) continue;
-    if (!name || !text || seen.has(name)) continue;
+    if (!name || !text || seen.has(name) || name.includes('、')) continue;
     seen.add(name);
     out.push({ name, theme: themeOf.get(name) ?? themeOf.get(m[1].trim()) ?? '', text });
   }

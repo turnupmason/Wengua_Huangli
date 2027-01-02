@@ -21,7 +21,7 @@ describe('B3-02 排序参考不接「照常可以办」', () => {
   it('上吉、次吉、平的日子都不说', () => {
     for (const tier of ['上吉', '次吉', '平'] as const) {
       const s = plainZonghe(z({ tier, why: ['说宜：玉匣记；说忌：无', '协纪宜忌等第：上次（闭日）'] })).bad.join('\n');
-      expect(s).toMatch(/排序参考：这天逢闭日/);
+      expect(s).toMatch(/排序参考：这天是闭日/);
       expect(s).not.toMatch(/照常可以办/);
     }
   });
@@ -163,7 +163,7 @@ describe('B3-21、B3-25 详情理由分组', () => {
 describe('B3-27 降一等又封顶平，两步都说', () => {
   it('不再只说「因此降了一等」（读出来是次吉）', () => {
     const t = downWhy(z({ tier: '平', base: '上吉', why: ['说宜：玉匣记；说忌：无', '这件事的时段里没有能用的时辰，最多算「平」'], xz: { cls: '通用', veto: [], minor: ['本命旬空日'], good: [], notes: [] } }));
-    expect(t).toMatch(/本是「上吉」，降一等成「次吉」；这件事一般办的时段里又没有能用的时辰，所以最多只算「平」/);
+    expect(t).toMatch(/本来是「上吉」，降一等成「次吉」；平常办这件事的钟点里又没有能用的时辰，所以最多只算「平」/);
     const u = downWhy(z({ tier: '次吉', base: '上吉', why: ['说宜：玉匣记；说忌：无'], xz: { cls: '通用', veto: [], minor: ['本命旬空日'], good: [], notes: [] } }));
     expect(u).toMatch(/因此降了一等$/);
   });

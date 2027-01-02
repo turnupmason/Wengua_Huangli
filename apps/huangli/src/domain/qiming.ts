@@ -384,11 +384,11 @@ export function yinyunHints(hanzi: string, syls: string[], fu: number, yy: Yinyu
     for (let b = Math.max(a + 2, fu); b < P.length; b++)
       if (P[a][0] && P[a][0] === P[b][0]) out.push(`「${H[a]}」「${H[b]}」都以 ${P[a][0]} 开头，读着拗口`);
   const inis = new Set(P.map((p) => p[0]));
-  if (inis.has('n') && inis.has('l')) out.push('同时有 n 和 l 声母，有些地方的人分不清，不如只用其一');
+  if (inis.has('n') && inis.has('l')) out.push('同时有 n 和 l 声母，有些地方的人分不清，不如只用一种');
   if (['zh', 'ch', 'sh'].some((x) => inis.has(x)) && ['z', 'c', 's'].some((x) => inis.has(x))) out.push('翘舌音（zh ch sh）和平舌音（z c s）混在一起，发音部位不同，连着读容易咬混，不如只用一组');
   const [, fin, t] = P[P.length - 1];
-  if ((rank[fin] ?? 1) <= 1) out.push('最后一个字的韵母不够响亮，叫起来不够亮');
-  if (t === 3) out.push('最后一个字是第三声（拐弯的调），响亮程度稍差');
+  if ((rank[fin] ?? 1) <= 1) out.push('最后一个字的韵母不够响，喊起来不够亮');
+  if (t === 3) out.push('最后一个字是第三声（拐弯的调），喊起来没那么响亮');
   const bad = badSound(syls, fu);
   if (bad) out.unshift(`「${H.slice(bad.at, bad.at + bad.n).join('')}」连着念，听着像「${bad.word}」`);
   if (yy.homophone_bad[hanzi]) out.push(`读音容易让人联想到「${yy.homophone_bad[hanzi]}」`);
@@ -404,7 +404,7 @@ export function yongziHints(xing: string, ming: string, gender: string, lib: ZiL
   if (none.length) return [`「${none.join('、')}」${none.length > 1 ? '这几个字' : '这个字'}的笔画查不到；太生僻，建议换`, ...none.filter((c) => yitizi.has(c) && !xing.includes(c)).map((c) => `「${c}」列为异体字，登记前请向当地办理机构核实`)];
   for (const ch of new Set(all)) { // 第八轮 U10（k1）：姓和名里同一个字出现两次，提示只说一次
     const e = lib.get(ch)!;
-    if (lib.isFan(ch)) out.push(`「${ch}」是繁体字，对应的规范简化字「${e.z}」`);
+    if (lib.isFan(ch)) out.push(`「${ch}」是繁体字，对应的规范简化字是「${e.z}」`);
     // 1955 年异体字表里后来恢复为规范字的（邱、於、淼、喆等，已在《通用规范汉字表》里）不算淘汰
     // 繁体本字（如「詠」是「咏」的繁体，香港常用）上一条已说，不再说成「已淘汰的异体字」（第三轮试用 m1）
     if (yitizi.has(ch) && !xing.includes(ch) && e.z !== ch && !lib.isFan(ch)) out.push(`「${ch}」列为异体字，登记前请向当地办理机构核实`);
@@ -478,7 +478,7 @@ export function nameVerdict(o: { grades: Grade[]; sancai?: string; yin: number; 
   // 先给一句结论（第四轮 I-58：「总的来看」只是罗列）
   const sum = bad ? '笔画上有书里说不吉的地方' : sancaiOnly ? `人格、地格、总格本身都不凶，只是三才配起来书里说${o.sancai}` : o.yin || o.yong ? '大体不错，有一两处可以再斟酌' : '整体不错';
   // 第六轮 I-19：先说凶数、三才凶，后面又说五格不必当真，读着打架；有凶的时候在同一句结论里说清这套算法的分量
-  const tail = bad || sancaiOnly ? '凶数、三才是近代从日本传来的五格算法，不是古法，书里也说不必为此改名；名字好不好，主要还在意思、读音和字形。' : '笔画算法只作参考，名字好不好，主要还在意思、读音和字形。';
+  const tail = bad || sancaiOnly ? '凶数、三才是近代从日本传来的五格算法，不是古法，书里也说不必为此改名；名字好不好，主要还是看意思、读音和字形。' : '笔画算法只作参考，名字好不好，主要还是看意思、读音和字形。';
   return `${sum}：${parts.join('，')}。${tail}`;
 }
 

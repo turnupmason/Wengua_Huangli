@@ -269,7 +269,7 @@ describe('哪年哪月动工：吉星凶星细目、《永吉通书》逐年逐�
       const c = unmark(raw), t = yongjiSay(c), tag = `${s.shan}山${k} ${m}月「${raw}」→「${t}」`;
       if (/^无/.test(c)) expect(t, tag).toBe('没有好日子');
       else if (/犯|冲|煞/.test(c)) expect(t, tag).toBe(`写「${c}」，不列日子`);
-      else if (c === '（无）') { blank++; expect(`${s.shan}${k}${m}`, tag).toBe('戌2'); expect(t, tag).toBe('原表这一格只印了凶的记号，没印字，不列日子；同山安葬表同月作「犯坐三煞凶」'); expect(s.anzang[k][m], tag).toBe('犯坐三煞凶'); }
+      else if (c === '（无）') { blank++; expect(`${s.shan}${k}${m}`, tag).toBe('戌2'); expect(t, tag).toBe('原书这一格只印了凶的记号，没写日子'); expect(s.anzang[k][m], tag).toBe('犯坐三煞凶'); }
       else if (ODD[`${s.shan}${k}${m}`]) { odd++; expect(t, tag).toBe(ODD[`${s.shan}${k}${m}`]); }
       else {
         for (const x of c.split(/\s+/)) { const y = x.replace(/(俱?上?吉|俱?次[吉之]?)$/, ''); expect(/^[甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥]{2}$/.test(y) && !JIAZI.includes(y), `${tag}：${y} 不成干支，要记进 ODD`).toBe(false); }

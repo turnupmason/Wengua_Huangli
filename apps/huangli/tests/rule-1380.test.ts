@@ -81,7 +81,7 @@ describe('第 16 条 整年坐向提醒、排法两说不当说忌叠加', async
   const { tipKind } = await import('../src/domain/almanacShared');
   it('不动工只提醒：今年五黄……', () => expect(tipKind('不动工只提醒：今年五黄飞到房子坐向（子山，坎宫）')).toBe(null));
   it('两说：贵人', () => expect(tipKind('两说：庚年生的人的贵人，这里照《协纪》《六壬大全》取丑、未；另有书取寅、午，只提醒')).toBe('S'));
-  it('真说忌的照旧', () => expect(tipKind('这天是罪至日：打官司原文说忌，只提醒')).toBe('J'));
+  it('真说忌的照旧', () => expect(tipKind('这天是罪至日，《鳌头通书》说不宜打官司，只提醒')).toBe('J'));
 });
 
 describe('追加（创始人 2026-12-17「4 个更严的做法你按照专业黄历去决定」）', () => {

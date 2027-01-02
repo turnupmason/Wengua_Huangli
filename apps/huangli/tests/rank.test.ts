@@ -13,7 +13,7 @@ describe('最吉、最凶（诸书综合）', () => {
     // 1.34.0（D-0031）：同为大凶时说忌的旧书讲究多的排后（排序键第二项），13 日（4 部说忌、2 条讲究）排到 31 日（5 部说忌、1 条）后面成了最凶；31 日的说法照查
     // D-0037 Q3：12/22 逢横天伏断（《禽星易见》点名出行忌），同为大凶再排后一位，成了最凶（原 12-13）
     expect(r.worst.map((d) => d.date)).toEqual(['2026-12-22']);
-    expect(r.worst[0].zonghe?.back).toContain('横天伏断（书点名这件事忌）');
+    expect(r.worst[0].zonghe?.back).toContain('横天伏断（书上点名忌这件事）');
     const d31 = eventMonth('2026-12', 'chuxing').days.find((d) => d.date === '2026-12-31')!;
     expect(worstWhy(d31)).toMatch(/^「大凶」：说到的 5 部古书都说不宜；《协纪辨方书》写明这天「诸事不宜」[；。]/); // 1.21.0 青龙起例：31 日为黄道，不再列黑道
     expect(worstWhy(d31)).toContain('《玉匣记》说不宜：这天是月忌日（每月初五、十四、廿三），古书说诸事不宜。');
